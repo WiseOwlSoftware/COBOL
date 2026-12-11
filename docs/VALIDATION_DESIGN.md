@@ -39,14 +39,14 @@ semantics).
   ALSO fails to bind: the bound node it would have produced is dropped (`BoundUnsupported`/`BoundNop`), but its
   PARSE node is always present. Every parse-arm gate goes through `ParseArm.Check`, which reports a construct once among the FORMAT PHRASES of one
   statement or entry (`ParseArm.PhraseOwnerOf`: a `...Phrase` or `...Clause` node that is one of the nearest `...Statement` or
-  `...Entry` node's own phrases; kb/Work PB6883): a phrase the format allows once, written twice (GOBACK's `(raisingPhrase |
+  `...Entry` node's own phrases): a phrase the format allows once, written twice (GOBACK's `(raisingPhrase |
   statusPhrase)*`, a data description entry's clauses in any order), is one construct whose repetition is the binder's own error
   (`ChoiceIndicators.AtMostOnce`). Every other occurrence (a subscript, a function call, a literal at another site) is independent
   and refused where it stands. The binder is edition-AGNOSTIC (save the documented exception ledger, DESIGN-version-conformance-pipeline §1.1) (zero `Check` calls of its own; the one principled
   exception is the UDF-invocation gate, which stays bind-time because an intrinsic FUNCTION and a user-function
   call are syntactically identical). ALL severity routes through `Removed()`/the registry
   (see `docs/rearchitecture/DESIGN-version-conformance-pipeline.md`).
-- **Positions** (kb/Work PB82 — `WiseOwl.Cobol.Editions/DiagnosticCursor.cs`, `Binding/DiagnosticCursorAt.cs`,
+- **Positions** (`WiseOwl.Cobol.Editions/DiagnosticCursor.cs`, `Binding/DiagnosticCursorAt.cs`,
   `Frontend/Common/SourceLineMap.cs`): every diagnostic names the file, line and column the USER edits, in the
   `file(line,col): ` shape the parse layer prints, through TWO structural mechanisms — no report site passes a
   location. (1) **The diagnostic CURSOR**: `IDiagnosticSink.Cursor` (a default no-op member) is positioned by the
@@ -56,30 +56,29 @@ semantics).
   `DataItem.DeclaredAt` (captured from the cursor when the item is bound; a TYPE / SAME AS copy carries its template
   member's, so a fault of PLACEMENT born at the reference — the file-section ban on a dynamic-capacity table, the OCCURS
   DEPENDING ON placement rules, the seven-subscript limit — is positioned at `DataItem.ReferenceSite`, the entry that wrote
-  the clause, kb/Work PB1629; a fault whose every involved entry lies inside the one copy is the declaration's fact and
+  the clause; a fault whose every involved entry lies inside the one copy is the declaration's fact and
   is reported there only, `DataItem.IsCopiedUnder`), and the two parse-tree passes through
   `Validation/CursorFollowingVisitor` (the cursor follows the walk, restored on exit), and a data REFERENCE is positioned
   at its own first token by `ReferenceResolver.ResolveImpl`, the one chokepoint every verb's operand resolution passes
   through, so an undefined or ambiguous name (COBOL1639) on the continuation line of a long DISPLAY / MOVE / ADD names that
-  line and column and not the statement's first token (kb/Work PB4383; `DISPLAY`'s operand screens position per operand,
+  line and column and not the statement's first token (`DISPLAY`'s operand screens position per operand,
   `AcceptDisplayBinder.BindDisplay`). What the binder reports about an operand AFTER the
   resolution is positioned by the member that reports it, because the resolver's scope has closed: the expression mapping
   (`ExpressionBinder.RefExpr`, `FieldOperand`), the receiving chokepoint (`ResolveReceiving`, `RefuseNonReceivable`), the
   arithmetic resultant's category screen (`ScreenResultant`) and the literal screens each open `At(...)` on the operand,
   so COBOL1637, COBOL0844, COBOL1675 and the receiving bars of a continued statement name the operand's line and column
-  (kb/Work PB4406; `PostResolutionOperandPositionDriftTests` lists the members, `DiagnosticPositionTests` pins the position).
+  (`PostResolutionOperandPositionDriftTests` lists the members, `DiagnosticPositionTests` pins the position).
   A pass that runs AFTER the
   bind, over the BOUND tree (`VersionConformancePass`'s bound-tree arm: the SORT/MERGE/COMMIT/ROLLBACK placement
   rules, the SET and MOVE statement gates), has no parse tree to read, and a bound node carries no span: the
-  position is `BoundStatement.At`, stamped on every statement node by the same funnel (`StatementBinder.BindStatement`,
-  kb/Work PB1925), read by `WalkStatement`; its data gates position at `DataItem.DeclaredAt` and its `>>COBOL-WORDS`
+  position is `BoundStatement.At`, stamped on every statement node by the same funnel (`StatementBinder.BindStatement`), read by `WalkStatement`; its data gates position at `DataItem.DeclaredAt` and its `>>COBOL-WORDS`
   SR3/SR4 checks at `CobolWordsOp.At`. A NEW bound statement node or a new gate over one inherits the position;
   `BoundArmDiagnosticPositionTests` pins each arm. `EditionContext` implements
   the cursor for real and `Error`/`Warning` stamp the prefix AUTOMATICALLY; no cursor ⇒ the bare
   `error CODE: message` (a diagnostic about the unit as a whole — never a fabricated line). (2) **The ORIGIN LINE
   MAP**: the cursor is in RESULTANT-text space (the ANTLR token line and column after the reference-format
   conversion, COPY / REPLACE / continuation joins); `EditionContext.LocationOf` maps it to the source file, physical
-  line AND physical column (kb/Work PB1801: the fixed-form program text keeps the columns it was written in) through
+  line AND physical column (the fixed-form program text keeps the columns it was written in) through
   `Frontend.LineMap`, the table the
   preprocessing chain builds (`MappedText`/`OriginWriter` through the normalizer, the CC+COPY driver, REPLACE) —
   the same map the parser listener, the directive stages' diagnostics, `EXCEPTION-LOCATION`'s line identifier and
@@ -94,13 +93,12 @@ semantics).
 - **Reserved words**: `scripts/gen-reserved-words.ps1` derives the
   per-edition table from its sources — the in-repo ISO 2023 §2023:8.9 list (authoritative for 2023), VCR row 32
   (the Annex E.2 item-25 additions), the transcribed ISO 2002 §2002:8.9 list (`tests/version-matrix/reserved-words-2002.json`,
-  authoritative for 2002), the 2009 committee draft's 8.9/8.10 lists (`words-2009-cd.json`, one 2014 correction,
-  kb/Work PB4297), and GnuCOBOL's per-standard 85/2014 word lists (curl disk-to-disk into the gitignored `.cache/`;
+  authoritative for 2002), the 2009 committee draft's 8.9/8.10 lists (`words-2009-cd.json`, one 2014 correction), and GnuCOBOL's per-standard 85/2014 word lists (curl disk-to-disk into the gitignored `.cache/`;
   GPL files stay out — only derived FACTS with provenance are committed).
   Outputs: `WiseOwl.Cobol.Editions/ReservedWords.Table.cs` + `tests/version-matrix/reserved-words.json`, drift-tested
   both directions. Conservative policy: only `confidence: high` rows reject. ISO Annex E overrides source
   disagreements; continuity interpolation covers single-source gaps; a CCVS-85 program that uses a word as a user-defined word would PROVE it unreserved at 85
-  (none does: kb/Work PB3957 retired the ORDER override, which misread ST127A's WITH DUPLICATES IN ORDER keyword), and the
+  (none does; an ORDER override would misread ST127A's WITH DUPLICATES IN ORDER keyword), and the
   2002 Annex F.1 item 6 list of the words 2002 ADDED holds the 85 flag to the text (`reserved-words-2002.json`). Consumers go through **`ReservedWordSet`** (the per-unit D9 seam — the
   2023 COBOL-WORDS directive mutates the effective set per compilation group, roadmap Phase 7).
   **The funnel** (`VisitCobolWord`) checks IDENTIFIER occurrences (the whole newly-reserved payload) + the six
@@ -169,7 +167,7 @@ semantics).
 
 85→2002 removals (0902): LABEL RECORDS · VALUE OF · DATA RECORDS (FD+SD, pinned 0873) · MULTIPLE FILE [TAPE]
 · MEMORY SIZE · SEGMENT-LIMIT · WITH DEBUGGING MODE (modelled clauses gated at
-their nodes — kb/Work PB830) · the five identification comment paragraphs · REMARKS (≥2002 only — CCVS carve-out)
+their nodes) · the five identification comment paragraphs · REMARKS (≥2002 only — CCVS carve-out)
 · STOP literal (85 semantics implemented: `BoundStopLiteral` → operator channel/stderr + continue) · OPEN
 REVERSED · **the notInGrammar 85-acceptance gates (VCR Table 7 rows 7.15–7.18): RERUN (the integer-1 RECORDS form provided, the other forms without effect)
 · ENTER (BoundNop; system-name operands outside the funnel) · USE FOR DEBUGGING (the '85 debug module, VCR

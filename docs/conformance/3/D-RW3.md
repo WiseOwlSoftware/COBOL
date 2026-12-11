@@ -1,5 +1,4 @@
-- **D-RW3 — the COBOL-85, 2002 and 2014 reservation flags, and how they meet the removed-construct rows (kb/Work
-  PB656, PB4297).** §2023:8.9 decides the 2023 flags. For 2002 the repository records the 2002 standard's own §2023:8.9 list,
+- **D-RW3 — the COBOL-85, 2002 and 2014 reservation flags, and how they meet the removed-construct rows .** §2023:8.9 decides the 2023 flags. For 2002 the repository records the 2002 standard's own §2023:8.9 list,
   transcribed from its post-ballot text (`tests/version-matrix/reserved-words-2002.json`, words only), and an ISO text
   outranks GnuCOBOL (CLAUDE.md rule 1), so that list IS the 2002 flag, with one correction from the same text: ALIGNED,
   which its Annex F.1 item 6 lists among the reserved words 2002 added and its 13.16.1 defines, though its §2023:8.9 omits it.
@@ -17,7 +16,7 @@
   previous COBOL standard and this" one (`cite.py --check E.1 "substantive changes between the previous COBOL standard
   and this"` → OK): its 16 words were user-defined at 2014, which the generator ASSERTS of the 2014 list. SEND, RECEIVE
   and END-RECEIVE are on the 2002 §2002:8.9 list, like the rest of the communication facility's vocabulary (CD, DISABLE,
-  ENABLE, PURGE, …), obsolete there and removed at 2014. ORDER is reserved at 85 as well (kb/Work PB3957): the 1985 standard's own list holds it (§1985:IV.8, the 85 flag's source since kb/Work PB5138, with GnuCOBOL's 85 list its net), the 2002 standard's Annex F.1 item 6 (printed page 835 of its
+  ENABLE, PURGE, …), obsolete there and removed at 2014. ORDER is reserved at 85 as well: the 1985 standard's own list holds it (§1985:IV.8, the 85 flag's source, with GnuCOBOL's 85 list its net), the 2002 standard's Annex F.1 item 6 (printed page 835 of its
   post-ballot text, "The following reserved words have been added") does not name it among the words 2002 added although
   the same text's 8.9 list holds it, and `scripts/gen-reserved-words.ps1` asserts that for EVERY 8.9 word
   (`reserved-words-2002.json` `addedByAnnexF1`: a 2002 word the item does not name must be in the 85 source). An earlier revision cleared ORDER at 85
