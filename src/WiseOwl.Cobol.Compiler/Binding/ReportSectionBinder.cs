@@ -40,7 +40,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
 {
     /// <summary>The syntax rule that CODE's literal-1 shall be an alphanumeric literal (§2023:13.18.12.3 SR1), in the edition in force; at
     /// COBOL-85 it is the rule that asks for a two-character nonnumeric literal (kb/Work PB4950).</summary>
-    private string CodeLiteralRule => Edition.Edition.CiteByChain("§2023:13.18.12.3 SR1");
+    private string CodeLiteralRule => Edition.Edition.CiteByChain("§2023:13.18.12.3 SR1", y2002: "§2002:13.16.12.2 SR1", y2014: "§2014:13.18.12.2 SR1");
 
     /// <summary>⛔ THE ONE POINT A CONTAINER'S GLOBAL REPORTS BECOME VISIBLE to this unit (ISO §2023:13.18.27.4 GR1/GR2):
     /// the end of <see cref="DataBinder.BindDeclarations"/> — after this unit's own report-name and data-names are declared, so
@@ -112,8 +112,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         if (usage is Usage.Display or Usage.National) return;
         Edition.Error(DiagnosticCatalog.ReportUsageNotDisplayOrNational, $"RD '{reportName}' entry "
             + $"'{entryName ?? "FILLER"}'{(written is null ? "" : $" ({written})")}: usage {UsageFamilies.UsageWord(usage)} is not "
-            + "admitted here — only the " + Edition.Edition.Cite("DISPLAY", "DISPLAY or NATIONAL") + " phrase may be specified in any USAGE clause "
-            + $"associated with a report group item ({Edition.Edition.CiteRule("§1985:XIII.3.21.3 SR3", "§2023:13.18.60.3 SR7")})");
+            + "admitted here — only the " + Edition.Edition.Cite("DISPLAY", "DISPLAY or NATIONAL", y2002: "DISPLAY or NATIONAL", y2014: "DISPLAY or NATIONAL") + " phrase may be specified in any USAGE clause "
+            + $"associated with a report group item ({Edition.Edition.CiteRule("§1985:XIII.3.21.3 SR3", "§2023:13.18.60.3 SR7", y2002: "§2002:13.16.58.2 SR6", y2014: "§2014:13.18.60.2 SR7")})");
     }
 
     /// <summary>Bind one RD entry's description clauses: PAGE geometry (§2023:13.18.39) with the GR3 defaults,
@@ -126,13 +126,13 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         var rdClauses = rd.reportDescriptionClause();
         string rdWhere = $"RD '{model.Name}'";
         UnrepeatedElements.AtMostOnce(Edition, rdClauses.Count(c => c.globalClause() is not null), rdWhere,
-            "the GLOBAL clause", Edition.Edition.CiteRule("§1985:XIII.3.5.2", "§2023:13.14.2"));
+            "the GLOBAL clause", Edition.Edition.CiteRule("§1985:XIII.3.5.2", "§2023:13.14.2", y2002: "§2002:13.12.1", y2014: "§2014:13.14.1"));
         UnrepeatedElements.AtMostOnce(Edition, rdClauses.Count(c => c.reportCodeClause() is not null), rdWhere,
-            "the CODE clause", Edition.Edition.CiteRule("§1985:XIII.3.5.2", "§2023:13.14.2"));
+            "the CODE clause", Edition.Edition.CiteRule("§1985:XIII.3.5.2", "§2023:13.14.2", y2002: "§2002:13.12.1", y2014: "§2014:13.14.1"));
         UnrepeatedElements.AtMostOnce(Edition, rdClauses.Count(c => c.reportControlClause() is not null), rdWhere,
-            "the CONTROL clause", Edition.Edition.CiteRule("§1985:XIII.3.5.2", "§2023:13.14.2"));
+            "the CONTROL clause", Edition.Edition.CiteRule("§1985:XIII.3.5.2", "§2023:13.14.2", y2002: "§2002:13.12.1", y2014: "§2014:13.14.1"));
         UnrepeatedElements.AtMostOnce(Edition, rdClauses.Count(c => c.reportPageClause() is not null), rdWhere,
-            "the PAGE clause", Edition.Edition.CiteRule("§1985:XIII.3.5.2", "§2023:13.14.2"));
+            "the PAGE clause", Edition.Edition.CiteRule("§1985:XIII.3.5.2", "§2023:13.14.2", y2002: "§2002:13.12.1", y2014: "§2014:13.14.1"));
         foreach (var clause in rdClauses)
         {
             // §2023:13.18.27.3 SR1e) — the report-name is a global name. The containment half (visibility in contained
@@ -164,8 +164,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                                     + (model.Controls.Skip(clauseStart).Any(c => c.IsFinal)
                                         ? "FINAL is written more than once in the CONTROL clause"
                                         : $"FINAL is written after the data-name '{model.Controls[^1].Display}'")
-                                    + $" — {Edition.Edition.CiteRule("§1985:XIII.3.7.2", "§2023:13.18.16.2")} admits FINAL once, as the first operand (`FINAL "
-                                    + $"[ data-name-1 ] …`, {Edition.Edition.Cite("§1985:XIII.3.7.2", "§2023:5.2.7")}), and {Edition.Edition.Cite("§1985:XIII.3.7.4 GR1", "§2023:13.18.16.4 GR2")} makes it the highest level");
+                                    + $" — {Edition.Edition.CiteRule("§1985:XIII.3.7.2", "§2023:13.18.16.2", y2002: "§2002:13.16.15.1", y2014: "§2014:13.18.16.1")} admits FINAL once, as the first operand (`FINAL "
+                                    + $"[ data-name-1 ] …`, {Edition.Edition.Cite("§1985:XIII.3.7.2", "§2023:5.2.7", y2002: "§2002:5.1.6", y2014: "§2014:5.2.6")}), and {Edition.Edition.Cite("§1985:XIII.3.7.4 GR1", "§2023:13.18.16.4 GR2", y2002: "§2002:13.16.15.3 GR2", y2014: "§2014:13.18.16.3 GR2")} makes it the highest level");
                             model.Controls.Add(new ReportControlModel { IsFinal = true });
                             break;
                         case Core.DataReferenceContext dref:
@@ -221,7 +221,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 var subs = page.reportPageSubclause();
                 foreach (var phrase in Enum.GetValues<PagePhrase>())
                     UnrepeatedElements.AtMostOnce(Edition, subs.Count(s => PagePhraseOf(s) == phrase), rdWhere,
-                        $"the PAGE clause's {PagePhraseWords(phrase)} phrase", Edition.Edition.CiteRule("§1985:XIII.3.8.2", "§2023:13.18.39.2"));
+                        $"the PAGE clause's {PagePhraseWords(phrase)} phrase", Edition.Edition.CiteRule("§1985:XIII.3.8.2", "§2023:13.18.39.2", y2002: "§2002:13.16.37.1", y2014: "§2014:13.18.39.1"));
                 // §2023:13.18.39.3 SR3 — "The HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, or FOOTING
                 // phrase may be specified only if integer-1 is specified." Each phrase subdivides the page
                 // (GR2c–GR2g) and a report with no page limit has no page to subdivide.
@@ -232,7 +232,9 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         + Edition.Edition.Cite(
                             "the general format prints integer-1 as a required element of the clause, with those phrases after "
                             + "it (§1985:XIII.3.8.2)",
-                            "those phrases may be specified only if integer-1 is specified (ISO §2023:13.18.39.3 SR3)"));
+                            "those phrases may be specified only if integer-1 is specified (ISO §2023:13.18.39.3 SR3)",
+                                y2002: "those phrases may be specified only if integer-1 is specified (ISO §2002:13.16.37.2 SR3)",
+                                y2014: "those phrases may be specified only if integer-1 is specified (ISO §2014:13.18.39.2 SR3)"));
                 var writtenPhrases = new List<(PagePhrase Phrase, int Value, Core.ReportPageSubclauseContext Ctx)>();
                 foreach (var sub in subs)
                 {
@@ -284,7 +286,9 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             Edition.Error(DiagnosticCatalog.ReportPageClauseRule, $"RD '{model.Name}': the page limit {limit} exceeds "
                 + $"{MaxPageLimit}; " + Edition.Edition.Cite(
                     "integer-1 must not exceed three significant digits in length (§1985:XIII.3.8.3 SR2)",
-                    $"integer-1 shall not exceed {MaxPageLimit} (ISO §2023:13.18.39.3 SR5)"));
+                    $"integer-1 shall not exceed {MaxPageLimit} (ISO §2023:13.18.39.3 SR5)",
+                        y2002: $"integer-1 shall not exceed {MaxPageLimit} (ISO §2002:13.16.37.2 SR5)",
+                        y2014: $"integer-1 shall not exceed {MaxPageLimit} (ISO §2014:13.18.39.2 SR5)"));
         }
         // §1985:XIII.3.8.3 SR2 — "Integer-1 must not exceed three significant digits in length."
         else if (limit is { } written && ExceedsThreeSignificantDigits85(written) && page.integerOperand() is { } limit85Ctx)
@@ -314,7 +318,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             Edition.Error(DiagnosticCatalog.ReportPageClauseRule, $"RD '{model.Name}': the {PagePhraseWords(phrase)} integer "
                 + $"{value} is greater than {nextWords} {next}; the PAGE clause's integers shall be in ascending order, "
                 + "HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, FOOTING, then the page limit, with equality "
-                + $"allowed ({Edition.Edition.CiteRule($"§1985:XIII.3.8.3 {rule1985}", "§2023:13.18.39.3 SR6")})");
+                + $"allowed ({Edition.Edition.CiteRule($"§1985:XIII.3.8.3 {rule1985}", "§2023:13.18.39.3 SR6", y2002: "§2002:13.16.37.2 SR6", y2014: "§2014:13.18.39.2 SR6")})");
         }
     }
 
@@ -368,7 +372,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             {
                 Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names the constant-name '{WrittenSource.Of(dref)}' "
                     + $"for {k.StandsFor}, which is not an alphanumeric literal: literal-1 shall be an alphanumeric literal "
-                    + $"({EditionInfo.Designated(CodeLiteralRule)}{Edition.Edition.Cite("", "; §2023:13.10.4 GR1")})");
+                    + $"({EditionInfo.Designated(CodeLiteralRule)}{Edition.Edition.Cite("", "; §2023:13.10.4 GR1", y2002: "; §2002:13.9.3 GR1", y2014: "; §2014:13.10.3 GR1")})");
                 return null;
             }
             return Screen85CodeLiteral(k.Text, WrittenSource.Of(dref), where)
@@ -468,7 +472,13 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     + "for the report group in which the RESET phrase appears (§1985:XIII.3.19.3 SR4)",
                 $"not a higher level control than '{model.Controls[footing.ControlLevel].Display}', the control of the control "
                     + "footing that holds the SUM clause; the control footing's level of control shall be a lower level than "
-                    + "that of data-name-3 (ISO §2023:13.18.54.3 SR8)"));
+                    + "that of data-name-3 (ISO §2023:13.18.54.3 SR8)",
+                        y2002: $"not a higher level control than '{model.Controls[footing.ControlLevel].Display}', the control of the control "
+                    + "footing that holds the SUM clause; the control footing's level of control shall be a lower level than "
+                    + "that of data-name-3 (ISO §2002:13.16.52.2 SR7)",
+                        y2014: $"not a higher level control than '{model.Controls[footing.ControlLevel].Display}', the control of the control "
+                    + "footing that holds the SUM clause; the control footing's level of control shall be a lower level than "
+                    + "that of data-name-3 (ISO §2014:13.18.54.2 SR8)"));
     }
 
     /// <summary>§1985:XIII.3.7.3 SR2 — "Each recurrence of data-name-1 must identify a different data item." The rule is about
@@ -758,7 +768,9 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         Edition.Error(DiagnosticCatalog.ReportDescriptionWithoutGroup, $"RD '{model.Name}' is followed by no report "
             + "group description entry ("
             + Edition.Edition.CiteRule("§1985:XIII.3.4: the description of each report \"must begin with a report description entry (RD entry) and be followed by one or more report group description entries\")",
-                "§2023:13.8.4: an RD entry shall be followed by one or more report group description entries)"));
+                "§2023:13.8.4: an RD entry shall be followed by one or more report group description entries)",
+                y2002: "§2002:13.7.3: an RD entry shall be followed by one or more report group description entries)",
+                y2014: "§2014:13.8.3: an RD entry shall be followed by one or more report group description entries)"));
     }
 
     /// <summary>⛔ THE REPORT SECTION'S ENTRIES IN SOURCE ORDER (ISO §2023:13.8.2: <c>{ constant-entry |
@@ -828,7 +840,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     private void BindNextGroupClauses(Core.ReportGroupEntryContext[] entries, ReportModel model)
     {
         string NextGroupRule(string rule2023, string rule1985) =>
-            Edition.Edition.Cite(rule1985, $"§2023:13.18.37.3 {rule2023}");
+            Edition.Edition.Cite(rule1985, $"§2023:13.18.37.3 {rule2023}",
+                y2002: $"§2002:13.16.35.2 {rule2023}", y2014: $"§2014:13.18.37.2 {rule2023}");
         foreach (var ge in entries)
         {
             int level = ge.levelNumber().Value() ?? 0;
@@ -839,7 +852,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     using var _ = Edition.At(misplaced);
                     Edition.Error(DiagnosticCatalog.ReportNextGroupClauseRule, $"RD '{model.Name}' entry "
                         + $"'{ge.dataName().NameOrNull() ?? "FILLER"}' is a level {level} entry; the NEXT GROUP "
-                        + $"clause may be specified only in a level 1 entry ({Edition.Edition.CiteRule("§1985:XIII.3.9.2, whose format 1 alone prints it", "§2023:13.15.3 SR6")})");
+                        + $"clause may be specified only in a level 1 entry ({Edition.Edition.CiteRule("§1985:XIII.3.9.2, whose format 1 alone prints it", "§2023:13.15.3 SR6", y2002: "§2002:13.13.2 SR6", y2014: "§2014:13.15.2 SR6")})");
                 }
         }
         foreach (var g in model.Groups)
@@ -1033,14 +1046,14 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     if (iAbsolute && jAbsolute && lj.Value < li.Value)
                         Violation(lj, $"the absolute lines {LineWords(li)} and {LineWords(lj)} of one report group are not in "
                             + "increasing numerical order and are not each subject to a different PRESENT WHEN clause "
-                            + $"({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR4", "§2023:13.18.35.3 SR6a")})");
+                            + $"({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR4", "§2023:13.18.35.3 SR6a", y2002: "§2002:13.16.33.2 SR6a", y2014: "§2014:13.18.35.2 SR6a")})");
                     else if (iAbsolute && jAbsolute && lj.Value == li.Value)
                         Violation(lj, $"the lines {LineWords(li)} and {LineWords(lj)} of one report group overlap and are not "
-                            + $"each subject to a different PRESENT WHEN clause ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR4", "§2023:13.18.35.3 SR6b")})");
+                            + $"each subject to a different PRESENT WHEN clause ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR4", "§2023:13.18.35.3 SR6b", y2002: "§2002:13.16.33.2 SR6b", y2014: "§2014:13.18.35.2 SR6b")})");
                     else if (!iAbsolute && jAbsolute)
                         Violation(lj, $"the absolute line {LineWords(lj)} is described after the relative line {LineWords(li)} "
                             + "of one report group, and they are not each subject to a different PRESENT WHEN clause "
-                            + $"({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR3", "§2023:13.18.35.3 SR6e")})");
+                            + $"({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR3", "§2023:13.18.35.3 SR6e", y2002: "§2002:13.16.33.2 SR6e", y2014: "§2014:13.18.35.2 SR6e")})");
                 }
 
             if (!model.Paged) continue;
@@ -1054,8 +1067,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 Violation(l, $"the absolute line {LineWords(l)} of {ReportGroupTypeWords(g.Kind).ToLowerInvariant()} report group "
                     + $"'{g.Name ?? "FILLER"}' lies "
                     + (l.Value < upper ? $"above the upper limit {upper}" : $"below the lower limit {lower}")
-                    + $" the report group may occupy ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR1", "§2023:13.18.35.3 SR6 c")}); limits per "
-                    + Edition.Edition.Cite("§1985:XIII.3.8.3 SR8 from the PAGE clause)", "§2023:13.18.57.4 GR7/GR8 from the PAGE clause, §2023:13.18.39.4)"));
+                    + $" the report group may occupy ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR1", "§2023:13.18.35.3 SR6 c", y2002: "§2002:13.16.33.2 SR6c", y2014: "§2014:13.18.35.2 SR6c")}); limits per "
+                    + Edition.Edition.Cite("§1985:XIII.3.8.3 SR8 from the PAGE clause)", "§2023:13.18.57.4 GR7/GR8 from the PAGE clause, §2023:13.18.39.4)", y2002: "§2002:13.16.55.3 GR7/GR8 from the PAGE clause, §2002:13.16.37.3)", y2014: "§2014:13.18.57.3 GR7/GR8 from the PAGE clause, §2014:13.18.39.3)"));
             }
 
             // §2023:13.18.39.4 GR1/GR2 — a heading or footing group is confined to its region. A group of RELATIVE lines
@@ -1103,12 +1116,12 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         bool heading = g.Kind is ReportGroupKindModel.ReportHeading or ReportGroupKindModel.PageHeading;
                         Violation(l, $"the relative {LineWords(l)} can be the first line of "
                             + $"{ReportGroupTypeWords(g.Kind).ToLowerInvariant()} report group '{g.Name ?? "FILLER"}', and "
-                            + $"{Edition.Edition.Cite("§1985:XIII.3.15.4 GR4", "§2023:13.18.35.4 GR5 b)")} prints it on line {first}, "
+                            + $"{Edition.Edition.Cite("§1985:XIII.3.15.4 GR4", "§2023:13.18.35.4 GR5 b)", y2002: "§2002:13.16.33.3 GR5b", y2014: "§2014:13.18.35.3 GR5b")} prints it on line {first}, "
                             + (heading ? $"above the HEADING integer {model.Heading}, the first line position on which a heading "
-                                + $"may be printed ({Edition.Edition.CiteRule("§1985:XIII.3.8.3 SR8)", "§2023:13.18.39.4 GR2 c))")}"
+                                + $"may be printed ({Edition.Edition.CiteRule("§1985:XIII.3.8.3 SR8)", "§2023:13.18.39.4 GR2 c))", y2002: "§2002:13.16.37.3 GR2c)", y2014: "§2014:13.18.39.3 GR2c)")}"
                                 : $"not after the FOOTING integer {model.Footing}, after which a footing shall begin ("
-                                + $"{EditionInfo.Designated(Edition.Edition.Cite("§1985:XIII.3.8.3 SR8)", "§2023:13.18.39.4 GR2 g))"))}")
-                            + Edition.Edition.Cite("", "; limits per §2023:13.18.57.4 GR7)"));
+                                + $"{EditionInfo.Designated(Edition.Edition.Cite("§1985:XIII.3.8.3 SR8)", "§2023:13.18.39.4 GR2 g))", y2002: "§2002:13.16.37.3 GR2g)", y2014: "§2014:13.18.39.3 GR2g)"))}")
+                            + Edition.Edition.Cite("", "; limits per §2023:13.18.57.4 GR7)", y2002: "; limits per §2002:13.16.55.3 GR7)", y2014: "; limits per §2014:13.18.57.3 GR7)"));
                     }
                     if (l.PresentWhenCtxs.Count == 0 && l.RepetitionGuards.Count == 0) break;
                 }
@@ -1152,7 +1165,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     using var at = Edition.At(tail[^1].Entry);
                     Violation(tail[^1], $"the relative lines at the end of {ReportGroupTypeWords(g.Kind).ToLowerInvariant()} "
                         + $"report group '{g.Name ?? "FILLER"}' carry its last line to line {last}, past the group's lower limit "
-                        + $"{lower}, and are not each subject to a different PRESENT WHEN clause ({Edition.Edition.CiteRule("§1985:XIII.3.8.3 SR9", "§2023:13.18.35.3 SR6d")})");
+                        + $"{lower}, and are not each subject to a different PRESENT WHEN clause ({Edition.Edition.CiteRule("§1985:XIII.3.8.3 SR9", "§2023:13.18.35.3 SR6d", y2002: "§2002:13.16.33.2 SR6d", y2014: "§2014:13.18.35.2 SR6d")})");
                 }
             }
         }
@@ -1206,7 +1219,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         if (value > model.VerticalLimit)
                             Violation($"{(absolute ? "integer-1" : "integer-2")} {WrittenSource.Of(lit)} exceeds {model.VerticalLimitWords}"
                                 + "; neither integer-1 nor integer-2 shall exceed the page limit, or 9999 if the report "
-                                + $"is not divided into pages ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR1", "§2023:13.18.35.3 SR3")})");
+                                + $"is not divided into pages ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR1", "§2023:13.18.35.3 SR3", y2002: "§2002:13.16.33.2 SR3", y2014: "§2014:13.18.35.2 SR3")})");
                         else if (ExceedsThreeSignificantDigits85(value))
                             Violation($"{(absolute ? "integer-1" : "integer-2")} {WrittenSource.Of(lit)} has more than three significant "
                                 + "digits; integer-1 and integer-2 must not exceed three significant digits in length "
@@ -1216,7 +1229,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         Violation($"the report is not divided into pages, so all its LINE clauses shall be relative — "
                             + (absolute ? $"LINE {WrittenSource.Of(op.integerOperand()!)}{(op.NEXT() is not null ? " ON NEXT PAGE" : "")} is absolute"
                                         : "the ON NEXT PAGE operand is not the relative form {PLUS|+} integer-2")
-                            + $" ({Edition.Edition.CiteRuleByChain("§2023:13.18.35.3 SR5")})");
+                            + $" ({Edition.Edition.CiteRuleByChain("§2023:13.18.35.3 SR5", y2002: "§2002:13.16.33.2 SR5", y2014: "§2014:13.18.35.2 SR5")})");
                     // SR9 — "If the current report group is a control heading with the OR PAGE phrase, all the LINE
                     // clauses in the report group description shall be relative." A bare NEXT PAGE operand is no
                     // relative form either, exactly as SR5 reads it.
@@ -1236,11 +1249,11 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     if (op.NEXT() is null) continue;
                     if (k == 0 && !firstLineClause)
                         Violation("a NEXT PAGE phrase, if present, shall be specified only in the first LINE clause of "
-                            + $"the report group description ({Edition.Edition.CiteRuleByChain("§2023:13.18.35.3 SR7")})");
+                            + $"the report group description ({Edition.Edition.CiteRuleByChain("§2023:13.18.35.3 SR7", y2002: "§2002:13.16.33.2 SR7", y2014: "§2014:13.18.35.2 SR7")})");
                     if (kind is not (ReportGroupKindModel.ControlHeading or ReportGroupKindModel.Detail
                         or ReportGroupKindModel.ControlFooting or ReportGroupKindModel.ReportFooting))
                         Violation($"the NEXT PAGE phrase may appear only in the description of a body group or a report "
-                            + $"footing, not a {ReportGroupTypeWords(kind)} ({Edition.Edition.CiteRuleByChain("§2023:13.18.35.3 SR8")})");
+                            + $"footing, not a {ReportGroupTypeWords(kind)} ({Edition.Edition.CiteRuleByChain("§2023:13.18.35.3 SR8", y2002: "§2002:13.16.33.2 SR8", y2014: "§2014:13.18.35.2 SR8")})");
                 }
                 firstLineClause = false;
             }
@@ -1296,7 +1309,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 if (!entries[k].reportGroupBody().reportGroupClause().Any(c => c.reportLineClause() is not null)) continue;
                 using var _ = Edition.At(entries[k]);
                 Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.Name}': an entry that contains a LINE "
-                    + $"clause shall not have a subordinate entry that also contains a LINE clause ({Edition.Edition.CiteRuleByChain("§2023:13.18.35.3 SR4")})");
+                    + $"clause shall not have a subordinate entry that also contains a LINE clause ({Edition.Edition.CiteRuleByChain("§2023:13.18.35.3 SR4", y2002: "§2002:13.16.33.2 SR4", y2014: "§2014:13.18.35.2 SR4")})");
                 break;
             }
         }
@@ -1381,10 +1394,10 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             // entry are each refused below.
             if (level == 1 && !type)
                 Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} is a level 1 entry with no TYPE clause; "
-                    + $"the TYPE clause shall be specified in every level 1 entry ({Edition.Edition.CiteRule("§1985:XIII.3.9.2 Format 1", "§2023:13.15.3 SR5")})");
+                    + $"the TYPE clause shall be specified in every level 1 entry ({Edition.Edition.CiteRule("§1985:XIII.3.9.2 Format 1", "§2023:13.15.3 SR5", y2002: "§2002:13.13.2 SR5", y2014: "§2014:13.15.2 SR5")})");
             else if (level != 1 && type)
                 Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} writes a TYPE clause at level {level}; "
-                    + $"the TYPE clause may be specified only in a level 1 entry ({Edition.Edition.CiteRule("§1985:XIII.3.9.2", "§2023:13.15.3 SR5")})");
+                    + $"the TYPE clause may be specified only in a level 1 entry ({Edition.Edition.CiteRule("§1985:XIII.3.9.2", "§2023:13.15.3 SR5", y2002: "§2002:13.13.2 SR5", y2014: "§2014:13.15.2 SR5")})");
             // SR9 — "Every elementary entry with a COLUMN clause but no LINE clause shall be subordinate to an entry
             // with a LINE clause" (and §2023:13.18.14.3 SR3, the same rule from the COLUMN clause's side). It is a rule
             // about the entry's ANCESTRY, so it reads the level hierarchy — never the line the build happens to have
@@ -1394,7 +1407,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} has a COLUMN clause but neither a LINE "
                     + "clause of its own nor an entry above it that has one; every elementary entry with a COLUMN clause "
                     + "but no LINE clause shall be subordinate to an entry with a LINE clause ("
-                    + Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR10c", "§2023:13.15.3 SR9, §2023:13.18.14.3 SR3") + ")");
+                    + Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR10c", "§2023:13.15.3 SR9, §2023:13.18.14.3 SR3", y2002: "§2002:13.13.2 SR9, §2002:13.16.14.2 SR3", y2014: "§2014:13.15.2 SR9, §2014:13.18.14.2 SR3") + ")");
             // SR12 — "A PICTURE clause shall be specified in every elementary entry that has a SOURCE or SUM clause."
             // The rule has no COLUMN condition: an unprintable SOURCE entry and a SUM entry that prints nothing need
             // one too (§2023:13.18.54.4 GR1 sizes the counter from it). SR14's VALUE-implied picture is the VALUE
@@ -1402,7 +1415,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             if (elementary && (source || sum) && !picture)
                 Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} has a {(sum ? "SUM" : "SOURCE")} clause "
                     + "but no PICTURE clause; a PICTURE clause shall be specified in every elementary entry that has a "
-                    + $"SOURCE or SUM clause ({Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR11", "§2023:13.15.3 SR12")})");
+                    + $"SOURCE or SUM clause ({Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR11", "§2023:13.15.3 SR12", y2002: "§2002:13.13.2 SR12", y2014: "§2014:13.15.2 SR12")})");
             // §2023:13.18.54.2 — the SUM clause is the repeated `SUM OF … [UPON …]` group followed by ONE RESET phrase and ONE
             // rounded-phrase; the grammar's reportSumClause takes the groups together, so a SECOND clause in an entry
             // means a RESET or ROUNDED phrase (or another clause) was written BETWEEN two SUM groups.
@@ -1410,7 +1423,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"{where} writes its SUM clause in more than one "
                     + "piece: the RESET phrase and the rounded-phrase come once, after the whole repeated SUM … UPON "
                     + "group, so neither of them, nor any other clause, may be written between two SUM groups ("
-                    + Edition.Edition.CiteRule("§1985:XIII.3.19.2", "§2023:13.18.54.2") + ")");
+                    + Edition.Edition.CiteRule("§1985:XIII.3.19.2", "§2023:13.18.54.2", y2002: "§2002:13.16.52.1", y2014: "§2014:13.18.54.1") + ")");
             // §1985:XIII.3.19.3 SR3 — "A SUM clause can appear only in the description of a control footing report group."
             // COBOL-2002 lifts it (§2023:13.18.54.3 SR4f names a detail, report footing and page footing as SUM groups).
             if (sum && !DialectBehaviors.IsActive(DialectBehavior.SumOnlyInControlFooting, Edition.DialectLevel) && groupKind != ReportGroupKindModel.ControlFooting)
@@ -1429,7 +1442,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 if (notElementary.Count > 0)
                     Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"{where} is a group entry and writes "
                         + $"{string.Join(", ", notElementary)}; the PICTURE, COLUMN, SOURCE, VALUE, SUM, and GROUP INDICATE "
-                        + $"clauses may be written only in an elementary entry ({Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR4d", "§2023:13.15.3 SR11")})");
+                        + $"clauses may be written only in an elementary entry ({Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR4d", "§2023:13.15.3 SR11", y2002: "§2002:13.13.2 SR11", y2014: "§2014:13.15.2 SR11")})");
             }
             else
             {
@@ -1484,7 +1497,11 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         + (Edition.Edition.Cite(
                             "a detail report group entry that defines a printable item, one with a COLUMN NUMBER clause (§1985:XIII.3.13.3 SR1; §1985:III.2)",
                             "a detail report group description, in an elementary entry that also contains a COLUMN "
-                                + "clause and a SOURCE or VALUE clause (ISO §2023:13.18.28.3 SR1)")));
+                                + "clause and a SOURCE or VALUE clause (ISO §2023:13.18.28.3 SR1)",
+                                y2002: "a detail report group description, in an elementary entry that also contains a COLUMN "
+                                + "clause and a SOURCE or VALUE clause (ISO §2002:13.16.26.2 SR1)",
+                                y2014: "a detail report group description, in an elementary entry that also contains a COLUMN "
+                                + "clause and a SOURCE or VALUE clause (ISO §2014:13.18.28.2 SR1)")));
             }
         }
     }
@@ -1847,7 +1864,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             // a) "The NEXT PAGE phrase, if specified, shall appear only with the first operand."
             if (k > 0 && ops[k].NEXT() is not null)
                 Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.Name}': in a multiple LINE clause the "
-                    + $"NEXT PAGE phrase shall appear only with the first operand ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR6", "§2023:13.18.35.3 SR10a")})");
+                    + $"NEXT PAGE phrase shall appear only with the first operand ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR6", "§2023:13.18.35.3 SR10a", y2002: "§2002:13.16.33.2 SR10a", y2014: "§2014:13.18.35.2 SR10a")})");
             if (ops[k].integerOperand() is not { } lit) continue;   // a bare `ON NEXT PAGE` operand
             if (ops[k].reportRelativeSign() is not null) { relativeSeen = true; continue; }
             // b) "All absolute operands, if present, shall precede all relative operands, if present."
@@ -2121,7 +2138,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             if (group is null)
             {
                 Edition.Error(DiagnosticCatalog.ReportGroupBefore01, $"RD '{model.Name}': report group entry before any 01-level entry"
-                    + Edition.Edition.Cite(" (§1985:XIII.3.9.3 SR4a: \"The first entry that describes a report group must be a format 1 entry\")", ""));
+                    + Edition.Edition.Cite(" (§1985:XIII.3.9.3 SR4a: \"The first entry that describes a report group must be a format 1 entry\")", "", y2002: "", y2014: ""));
                 return;
             }
             var chain = st.Chain;
@@ -2312,7 +2329,9 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     + "written on the group entry above it — when a USAGE clause is written on a group item and "
                     + "on an entry subordinate to it, the same usage shall be specified in both ("
                     + Edition.Edition.CiteRule("§1985:XIII.3.21.3 SR3",
-                        "§2023:13.18.60.3 SR2, imported into the report group description entry by §2023:13.15.4 GR2") + ")");
+                        "§2023:13.18.60.3 SR2, imported into the report group description entry by §2023:13.15.4 GR2",
+                        y2002: "§2002:13.16.58.2 SR2, imported into the report group description entry by §2002:13.13.3 GR2",
+                        y2014: "§2014:13.18.60.2 SR2, imported into the report group description entry by §2014:13.15.3 GR2") + ")");
 
             if (lineOperand is { } lop)
                 opened = RepeatedLine(lop, lineOperandIndex, group.Lines.Count == 0, anchorKey, st);
@@ -2424,7 +2443,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"RD '{model.Name}': printable item at COLUMN {col} "
                             + "has a VALUE clause but no PICTURE clause, and none is implied: the PICTURE clause may be "
                             + "omitted only when an alphanumeric, boolean or national literal that is not a zero-length "
-                            + $"literal is specified in the VALUE clause ({Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR11", "§2023:13.15.3 SR14")})");
+                            + $"literal is specified in the VALUE clause ({Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR11", "§2023:13.15.3 SR14", y2002: "§2002:13.13.2 SR14", y2014: "§2014:13.15.2 SR14")})");
                     chain.Add((level, ownCond, EntryRepetitions(columns, ownOccurs), entryName));
                     return;
                 }
@@ -2753,7 +2772,9 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     group.OrPage
                         ? "§1985:XIII.3.20.3 SR3 asks a PAGE clause for a page heading or page footing, and COBOL-85 has no OR PAGE phrase"
                         : "§1985:XIII.3.20.3 SR3",
-                    "§2023:13.18.57.3 SR12") + ")");
+                    "§2023:13.18.57.3 SR12",
+                            y2002: "§2002:13.16.55.2 SR12",
+                            y2014: "§2014:13.18.57.2 SR12") + ")");
     }
 
     /// <summary>THE §2023:13.15.4 GR3 REPETITION COUNT of one report group description entry: "An entry that contains
@@ -3139,7 +3160,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             Edition.Error(DiagnosticCatalog.ReportSumEntryCategory, $"{where}: its PICTURE {picText} is of a category that cannot "
                 + $"receive a numeric sum, and the entry contains a SUM clause: {why}. The category of the subject of the entry "
                 + "shall be valid as the category of a receiving operand in a MOVE statement for a sending operand of the "
-                + $"category numeric ({Edition.Edition.CiteRuleByChain("§2023:13.18.54.3 SR2")})");
+                + $"category numeric ({Edition.Edition.CiteRuleByChain("§2023:13.18.54.3 SR2", y2002: "§2002:13.16.52.2 SR2", y2014: "§2014:13.18.54.2 SR2")})");
     }
 
     /// <summary>Bind ONE OCCURRENCE of an entry's SUM clause (ISO §2023:13.18.54) into the <see cref="ReportSumModel"/>
@@ -3230,9 +3251,9 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         if (sfx.RefMods > 0)
         {
             Edition.Error(DiagnosticCatalog.ReportSumAddendNotNumeric, $"RD '{model.Name}': SUM addend '{written}' is reference-modified. "
-                + $"The addend shall specify a numeric data item ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR5")}), and reference "
+                + $"The addend shall specify a numeric data item ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR5", y2002: "§2002:13.16.52.2 SR4", y2014: "§2014:13.18.54.2 SR5")}), and reference "
                 + "modification creates a data item of class and category alphanumeric unless the usage is "
-                + $"national ({Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6 c")}), so a reference-modified addend is never numeric.");
+                + $"national ({Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6 c", y2002: "§2002:8.4.2.3.3 GR6c", y2014: "§2014:8.4.2.3.3 GR6c")}), so a reference-modified addend is never numeric.");
             addend.Rejected = true;
         }
         return addend;
@@ -3258,9 +3279,11 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         {
             Edition.Error(DiagnosticCatalog.ReportSumUponNotDetail, $"RD '{model.Name}': the UPON operand '{written}' is "
                 + $"{(sfx.RefMods > 0 ? "reference-modified" : "subscripted")}. Data-name-2 shall be the name of "
-                + $"a detail ({Edition.Edition.CiteRuleByChain("§2023:13.18.54.3 SR7")}) — a report group is named, never indexed, and where a general "
+                + $"a detail ({Edition.Edition.CiteRuleByChain("§2023:13.18.54.3 SR7", y2002: "§2002:13.16.52.2 SR6", y2014: "§2014:13.18.54.2 SR7")}) — a report group is named, never indexed, and where a general "
                 + "format writes data-name-n reference modification is not permitted"
-                + Edition.Edition.Cite("", " (§2023:8.4.3.3.3 SR5 NOTE)") + ".");
+                + Edition.Edition.Cite("", " (§2023:8.4.3.3.3 SR5 NOTE)",
+                    y2002: " (§2002:8.4.2.3.2 SR5, which allows reference modification only where an identifier is permitted)",
+                    y2014: " (§2014:8.4.2.3.2 SR5, which allows reference modification only where an identifier is permitted)") + ".");
             return null;
         }
         if (quals.Count > 1)
@@ -3268,8 +3291,10 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             Edition.Error(DiagnosticCatalog.ReportSumUponNotDetail, $"RD '{model.Name}': the UPON operand '{written}' carries "
                 + $"{quals.Count} qualifiers; "
                 + Edition.Edition.Cite("data-name-1 \"may be qualified by a report-name\" (§1985:XIII.3.19.3 SR2)",
-                    "data-name-2 \"may be qualified only by a report-name\" (ISO §2023:13.18.54.3 SR7)")
-                + ", which is one qualifier" + Edition.Edition.Cite("", " (§2023:8.4.2.2.2 Format 1)") + ".");
+                    "data-name-2 \"may be qualified only by a report-name\" (ISO §2023:13.18.54.3 SR7)",
+                    y2002: "data-name-2 \"may be qualified by a report-name\" (ISO §2002:13.16.52.2 SR6)",
+                    y2014: "data-name-2 \"may be qualified only by a report-name\" (ISO §2014:13.18.54.2 SR7)")
+                + ", which is one qualifier" + Edition.Edition.Cite("", " (§2023:8.4.2.2.2 Format 1)", y2002: " (§2002:8.4.1.1.1 Format 1)", y2014: " (§2014:8.4.1.1.1 Format 1)") + ".");
             return null;
         }
         return new ReportDetailRef { Ctx = dref };
@@ -3296,11 +3321,11 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     is not { } named)
                     Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"file '{file.CobolName}': the REPORT clause names "
                         + $"'{name}', which is not the subject of a report description entry in the report section: each "
-                        + $"report-name-1 shall be ({Edition.Edition.CiteRuleByChain("§2023:13.18.46.3 SR1")})");
+                        + $"report-name-1 shall be ({Edition.Edition.CiteRuleByChain("§2023:13.18.46.3 SR1", y2002: "§2002:13.16.44.2 SR1", y2014: "§2014:13.18.46.2 SR1")})");
                 else if (firstClause.TryGetValue(named, out var first))
                     Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"file '{file.CobolName}': the REPORT clause names "
                         + $"'{name}', which is already named by the REPORT clause of file '{first.CobolName}': each "
-                        + $"report-name-1 may appear in only one REPORT clause ({Edition.Edition.CiteRule("§1985:XIII.3.3.3 SR2", "§2023:13.18.46.3 SR2; §2023:13.14.3 SR1")})");
+                        + $"report-name-1 may appear in only one REPORT clause ({Edition.Edition.CiteRule("§1985:XIII.3.3.3 SR2", "§2023:13.18.46.3 SR2; §2023:13.14.3 SR1", y2002: "§2002:13.16.44.2 SR2; §2002:13.12.2 SR1", y2014: "§2014:13.18.46.2 SR2; §2014:13.14.2 SR1")})");
                 else
                     firstClause[named] = file;
             }
@@ -3324,7 +3349,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     + $"{string.Join(", ", members.Where(r => r.CodeWritten).Select(r => $"'{r.Name}'"))} but not for "
                     + $"{string.Join(", ", members.Where(r => !r.CodeWritten).Select(r => $"'{r.Name}'"))}: if the CODE clause is "
                     + "specified for any report, it shall be specified for each report associated with the same report file "
-                    + $"({Edition.Edition.CiteRuleByChain("§2023:13.18.12.3 SR3")})");
+                    + $"({Edition.Edition.CiteRuleByChain("§2023:13.18.12.3 SR3", y2002: "§2002:13.16.12.2 SR3", y2014: "§2014:13.18.12.2 SR3")})");
             }
         }
     }
@@ -3351,7 +3376,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             if (model.File is null)
                 Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"RD '{model.Name}' is not named in any file description "
                     + "entry's REPORT clause: there shall be one and only one REPORT clause specifying report-name-1 "
-                    + $"({Edition.Edition.CiteRuleByChain("§2023:13.14.3 SR1")})");
+                    + $"({Edition.Edition.CiteRuleByChain("§2023:13.14.3 SR1", y2002: "§2002:13.12.2 SR1", y2014: "§2014:13.14.2 SR1")})");
 
             foreach (var ctl in model.Controls)
                 if (!ctl.IsFinal && ctl.Operand is { } op)
@@ -3368,7 +3393,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         if (IsReportSectionOnlyName(op.Operand.Name))
                             Edition.Error(DiagnosticCatalog.ReportControlOperandShape, $"RD '{model.Name}': CONTROL operand '{op}' names a "
                                 + "report section data item: data-name-1 shall not be defined in the report "
-                                + $"section ({Edition.Edition.CiteRuleByChain("§2023:13.18.16.3 SR2")})");
+                                + $"section ({Edition.Edition.CiteRuleByChain("§2023:13.18.16.3 SR2", y2002: "§2002:13.16.15.2 SR2", y2014: "§2014:13.18.16.2 SR2")})");
                         else
                             Edition.Error(DiagnosticCatalog.ReportControlOperandUnresolved, $"RD '{model.Name}': CONTROL operand '{op}' does not "
                                 + $"resolve to a data item ({EditionInfo.Designated(Edition.Edition.Citation())})");
@@ -3422,7 +3447,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         Edition.Error(DiagnosticCatalog.ReportControlTypeOperand, $"RD '{model.Name}': the TYPE C{(group.Kind == ReportGroupKindModel.ControlHeading ? "H" : "F")} operand "
                             + $"{(group.ControlOperand is { } d ? $"'{d}' " : "")}shall be the same as one of the "
                             + "operands of the CONTROL clause ("
-                            + Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR4", "§2023:13.18.57.3 SR10/SR11") + ")");
+                            + Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR4", "§2023:13.18.57.3 SR10/SR11", y2002: "§2002:13.16.55.2 SR10/SR11", y2014: "§2014:13.18.57.2 SR10/SR11") + ")");
                 }
                 foreach (var ln in group.Lines)
                     foreach (var f in ln.Fields)
@@ -3443,7 +3468,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                                         + "report counter nor a sum counter of this report. If identifier-1 specifies a "
                                         + "report section item, it shall be a report counter identifier or a sum counter "
                                         + "defined in the current report ("
-                                        + Edition.Edition.CiteRule("§1985:XIII.3.18.3 SR1", "§2023:13.18.53.3 SR4") + ").");
+                                        + Edition.Edition.CiteRule("§1985:XIII.3.18.3 SR1", "§2023:13.18.53.3 SR4", y2002: "§2002:13.16.51.2 SR4", y2014: "§2014:13.18.53.2 SR4") + ").");
                                     rs.Rejected = true;
                                     break;
                                 // §2023:13.18.53.3 SR4, last sentence — "This same Syntax rule applies to any
@@ -3458,7 +3483,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                                         + "identifier of a SOURCE clause — including any identifier inside "
                                         + "arithmetic-expression-1 — may name a report section item only in those "
                                         + "two shapes ("
-                                        + Edition.Edition.CiteRule("§1985:XIII.3.18.3 SR1", "§2023:13.18.53.3 SR4") + ").");
+                                        + Edition.Edition.CiteRule("§1985:XIII.3.18.3 SR1", "§2023:13.18.53.3 SR4", y2002: "§2002:13.16.51.2 SR4", y2014: "§2014:13.18.53.2 SR4") + ").");
                                     cs.Rejected = true;
                                     break;
                             }
@@ -3495,7 +3520,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 if ((sum.ResetFinal || sum.ResetOperand is not null) && sum.ResetLevel < 0)
                     Edition.Error(DiagnosticCatalog.ReportResetNotControlOperand, $"RD '{model.Name}': RESET ON '{sum.ResetOperand?.ToString() ?? "FINAL"}' is "
                         + "not an operand of the CONTROL clause ("
-                        + Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR4", "§2023:13.18.54.3 SR8") + ")");
+                        + Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR4", "§2023:13.18.54.3 SR8", y2002: "§2002:13.16.52.2 SR7", y2014: "§2014:13.18.54.2 SR8") + ")");
                 else if (sum.ResetLevel >= 0 && sum.PrintedIn is { Kind: ReportGroupKindModel.ControlFooting, ControlLevel: >= 0 } footing)
                     ScreenResetLevel(model, sum, footing);
             }
@@ -3561,7 +3586,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     Edition.Error(DiagnosticCatalog.ReportRecordShorterThanCode, $"RD '{model.Name}': the CODE clause "
                         + $"{code.Written} places {codeLength} character{(codeLength == 1 ? "" : "s")} at the start of every logical record, "
                         + $"and the RECORD clause of file '{model.File.CobolName}' gives a record of {record} "
-                        + Edition.Edition.Cite("(§1985:XIII.3.6.4 GR1)", "(ISO §2023:13.18.12.4 GR1)"));
+                        + Edition.Edition.Cite("(§1985:XIII.3.6.4 GR1)", "(ISO §2023:13.18.12.4 GR1)", y2002: "(ISO §2002:13.16.12.3 GR1)", y2014: "(ISO §2014:13.18.12.3 GR1)"));
                 }
                 model.LineWidth = Math.Max(0, record - codeLength);
             }
@@ -3578,11 +3603,10 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             ScreenRolledChains();
     }
 
-    private const string ColumnOrderRule =
-        "are not each subject to a different PRESENT WHEN clause (ISO §2023:13.18.14.3 SR7)";
-
-    private const string ColumnOverlapRule =
-        "are not each subject to a different PRESENT WHEN clause (ISO §2023:13.18.14.3 SR8a)";
+    /// <summary>The words both column-placement rules (SR7, SR8) end their message with: the items "shall each be subject to a
+    /// different PRESENT WHEN clause", and the citation of <paramref name="rule"/>.</summary>
+    private static string ColumnPresentWhenRule(string rule) =>
+        $"are not each subject to a different PRESENT WHEN clause ({EditionInfo.Designated(rule)})";
 
     /// <summary>⛔ THE PRINTABLE ITEMS OF ONE REPORT LINE, AS A SET (ISO §2023:13.18.14.3 SR7, SR8), asked
     /// of each line after the whole source element is described, because the printable-size is a picture's. The
@@ -3651,7 +3675,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         + $"'{EntryName(pj.Field)}' (COLUMN {pj.Spec.Value}) are not in increasing numerical order and "
                         + Edition.Edition.Cite(
                             "the printable items of a print line must be defined in ascending column number order (§1985:XIII.3.11.3 SR2)",
-                            ColumnOrderRule));
+                            ColumnPresentWhenRule("§2023:13.18.14.3 SR7"),
+                            y2002: ColumnPresentWhenRule("§2002:13.16.14.2 SR7"), y2014: ColumnPresentWhenRule("§2014:13.18.14.2 SR7")));
                     continue;
                 }
                 // SR8 a)
@@ -3660,7 +3685,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         + $"'{EntryName(pj.Field)}' (columns {pj.Left}-{pj.Right}) overlap and "
                         + Edition.Edition.Cite(
                             "each printable item must occupy a unique sequence of contiguous character positions (§1985:XIII.3.11.3 SR2)",
-                            ColumnOverlapRule));
+                            ColumnPresentWhenRule("§2023:13.18.14.3 SR8a"),
+                            y2002: ColumnPresentWhenRule("§2002:13.16.14.2 SR8a"), y2014: ColumnPresentWhenRule("§2014:13.18.14.2 SR8a")));
             }
         }
 
@@ -3753,7 +3779,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             Edition.Error(DiagnosticCatalog.ReportSumAddendUnresolved, $"RD '{model.Name}': SUM addend '{addend.Written}' does not resolve "
                 // At 85 the rule is the SUM clause's SR1: "If identifier-1 is defined in the Report Section, identifier-1 must
                 // reference a sum counter" (a PAGE-COUNTER or LINE-COUNTER addend is no sum counter).
-                + $"to a data item outside the report section ({Edition.Edition.Cite("§1985:XIII.3.19.3 SR1", "ISO §2023:13.18.54.3 SR5")})");
+                + $"to a data item outside the report section ({Edition.Edition.Cite("§1985:XIII.3.19.3 SR1", "ISO §2023:13.18.54.3 SR5", y2002: "ISO §2002:13.16.52.2 SR4", y2014: "ISO §2014:13.18.54.2 SR5")})");
             return;
         }
         // SR5's category half. A group item and every non-numeric category fail it — the addend is added into
@@ -3764,8 +3790,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         {
             Edition.Error(DiagnosticCatalog.ReportSumAddendNotNumeric, $"RD '{model.Name}': SUM addend '{addend.Written}' is "
                 + $"{(item.IsGroup ? "a group item" : $"of category {(item.Pic is { } pic ? ItemCategory.CategoryName(pic) : "unknown")}")}; "
-                + $"the addend shall specify a numeric data item ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR5")}) — its content is added "
-                + $"into the sum counter by an implicit ADD ({Edition.Edition.Cite("§1985:XIII.3.19.4 GR2", "§2023:13.18.54.4 GR3")}).");
+                + $"the addend shall specify a numeric data item ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR5", y2002: "§2002:13.16.52.2 SR4", y2014: "§2014:13.18.54.2 SR5")}) — its content is added "
+                + $"into the sum counter by an implicit ADD ({Edition.Edition.Cite("§1985:XIII.3.19.4 GR2", "§2023:13.18.54.4 GR3", y2002: "§2002:13.16.52.3 GR3", y2014: "§2014:13.18.54.3 GR3")}).");
             return;
         }
         addend.Item = item;
@@ -3859,6 +3885,12 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                     + "and no entry that is no sum counter has a value to add.",
                     "data-name-1 shall be the name of a numeric data item in the report section (ISO §2023:13.18.54.3 SR4), and "
                     + "§2023:13.18.54.4 GR6 adds the sum counter of an entry containing a SUM clause or the operand of its SOURCE or "
+                    + "VALUE clause — an entry with none of them has no value to add.",
+                        y2002: "data-name-1 shall be the name of a numeric data item in the report section (ISO §2002:13.16.52.2 SR3), and "
+                    + "§2002:13.16.52.3 GR6 adds the sum counter of an entry containing a SUM clause or the operand of its SOURCE or "
+                    + "VALUE clause — an entry with none of them has no value to add.",
+                        y2014: "data-name-1 shall be the name of a numeric data item in the report section (ISO §2014:13.18.54.2 SR4), and "
+                    + "§2014:13.18.54.3 GR6 adds the sum counter of an entry containing a SUM clause or the operand of its SOURCE or "
                     + "VALUE clause — an entry with none of them has no value to add."));
             return null;
         }
@@ -3869,7 +3901,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} names the entry '{data.Name}', whose PICTURE is "
                 + $"{(source.Category is { } cat ? $"of category {ItemCategory.CategoryName(cat)}" : "absent")}: "
                 + "data-name-1 shall be the name of a numeric data item in the report section ("
-                + Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR4") + ").");
+                + Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR4", y2002: "§2002:13.16.52.2 SR3", y2014: "§2014:13.18.54.2 SR4") + ").");
             return null;
         }
         // §1985:XIII.3.19.3 SR1 — "If identifier-1 is defined in the Report Section, identifier-1 must reference a sum
@@ -3925,7 +3957,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 + $"{ReportGroupTypeWords(target.Group.Kind)} report group: that combination of report types is not one SR4 f) permits "
                 + "(a control footing: a detail or a control footing of a lower level of control; a detail: a different detail; "
                 + "a report footing: any other group but the report heading; a page footing: any body group — "
-                + Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR4 f)") + ").");
+                + Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR4 f)", y2002: "§2002:13.16.52.2 SR3f", y2014: "§2014:13.18.54.2 SR4f") + ").");
             return null;
         }
         return data;
@@ -4030,7 +4062,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         if (match == ReportGroupResolution.Match.None)
         {
             Edition.Error(DiagnosticCatalog.ReportSumUponNotDetail, $"{where} does not name a report group. Data-name-2 shall be "
-                + $"the name of a detail ({Edition.Edition.CiteRuleByChain("§2023:13.18.54.3 SR7")}).");
+                + $"the name of a detail ({Edition.Edition.CiteRuleByChain("§2023:13.18.54.3 SR7", y2002: "§2002:13.16.52.2 SR6", y2014: "§2014:13.18.54.2 SR7")}).");
             return;
         }
         if (group!.Kind is not ReportGroupKindModel.Detail)
@@ -4040,7 +4072,11 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 + Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR2) — only a detail is the operand of a GENERATE statement (§1985:XIII.4.3.3 SR1), "
                     + "which is the event the UPON phrase selects subtotalling on (§1985:XIII.3.19.4 GR8).",
                     "§2023:13.18.54.3 SR7) — only a detail is the operand of a GENERATE statement (§2023:14.9.16.3 SR1), "
-                    + "which is the event §2023:13.18.54.4 GR7c.2 accumulates on."));
+                    + "which is the event §2023:13.18.54.4 GR7c.2 accumulates on.",
+                        y2002: "§2002:13.16.52.2 SR6) — only a detail is the operand of a GENERATE statement (§2002:14.8.15.2 SR1), "
+                    + "which is the event §2002:13.16.52.3 GR7c.2 accumulates on.",
+                        y2014: "§2014:13.18.54.2 SR7) — only a detail is the operand of a GENERATE statement (§2014:14.9.15.2 SR1), "
+                    + "which is the event §2014:13.18.54.3 GR7c.2 accumulates on."));
             return;
         }
         if (!DialectBehaviors.IsActive(DialectBehavior.SumUponSameReport, Edition.DialectLevel) && !ReferenceEquals(owner, model))
@@ -4253,7 +4289,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         Edition.Error(DiagnosticCatalog.ReportSubscriptCounter, $"RD '{model.Name}' entry "
                             + $"'{ge.dataName().NameOrNull() ?? "FILLER"}': '{word}' is used as a subscript. In the report "
                             + "section, neither a sum counter nor the LINE-COUNTER and PAGE-COUNTER identifiers may be used "
-                            + $"as a subscript ({Edition.Edition.CiteRule("§1985:XIII.1.2.4", "§2023:8.4.2.3.3 SR8")})");
+                            + $"as a subscript ({Edition.Edition.CiteRule("§1985:XIII.1.2.4", "§2023:8.4.2.3.3 SR8", y2002: "§2002:8.4.1.2.2 SR8", y2014: "§2014:8.4.1.2.2 SR8")})");
                     }
             }
     }
@@ -4331,26 +4367,33 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         if (dataItems.Count > 1) return false;
         if (_d.Symbols.Declared.ReportEntriesNamed(name, qualifiers) is not [var entry, ..]) return false;
         bool isSumCounter = entry.Kind == DeclarationKind.ReportSumCounter;
-        const string sr7 = "ISO §2023:13.15.3 SR7: \"The data-name shall not be referenced in any other way\" than in a GENERATE "
-            + "statement, a USE BEFORE REPORTING statement, as a qualifier for a SUM counter, in the UPON phrase of the SUM "
-            + "clause, or as an operand in a SUM clause.";
-        string sectionRule = inReportSection
+        string SectionRule(string sr7Rule, string sourceRule, string reportItemsRule)
+        {
+            string sr7 = $"{EditionInfo.Designated(sr7Rule)}: \"The data-name shall not be referenced in any other way\" than in a GENERATE "
+                + "statement, a USE BEFORE REPORTING statement, as a qualifier for a SUM counter, in the UPON phrase of the SUM "
+                + "clause, or as an operand in a SUM clause.";
+            return inReportSection
                 ? sr7 + (isSumCounter
-                    ? " A sum counter is admitted in the report section only by a SOURCE clause (ISO §2023:13.18.53.3 SR4) or a "
+                    ? $" A sum counter is admitted in the report section only by a SOURCE clause ({EditionInfo.Designated(sourceRule)}) or a "
                       + "SUM clause."
                     : "")
-                : "ISO §2023:13.8.6.2.3: \"Report items shall not be accessed or referred to by any clauses in any other section "
+                : $"{EditionInfo.Designated(reportItemsRule)}: \"Report items shall not be accessed or referred to by any clauses in any other section "
                   + "of the data division or by any other procedure division statements, except in the following cases: "
                   + "1) Sum counters may be inspected or altered in the procedure division. 2) Report groups of type DETAIL "
                   + "are accessed by the GENERATE statement\"; and " + sr7
                   + (isSumCounter ? " A sum counter is admitted in the procedure division only." : "");
+        }
+        string section2023 = SectionRule("§2023:13.15.3 SR7", "§2023:13.18.53.3 SR4", "§2023:13.8.6.2.3");
+        string section2002 = SectionRule("§2002:13.13.2 SR7", "§2002:13.16.51.2 SR4", "§2002:13.7.5.1.3");
+        string section2014 = SectionRule("§2014:13.15.2 SR7", "§2014:13.18.53.2 SR4", "§2014:13.8.5.1.3");
+        string sectionRule = Edition.Edition.Choose(section2023, section2023, section2002, section2014);
         Edition.Error(DiagnosticCatalog.ReportItemReference,
             $"{subject} names the report group description entry '{entry.Spelling}' of report '{entry.Report}', which a reference "
             + "here may not name. "
             + (isSumCounter
                 ? sectionRule
                 // COBOL-85 has no section rule (SumCounterOperand85); its rule is the entry's, one per format, and this entry defines no sum counter.
-                : Edition.Edition.Cite(EntryDataNameRule1985(entry.ReportFormat), sectionRule)));
+                : Edition.Edition.Cite(EntryDataNameRule1985(entry.ReportFormat), section2023, y2002: section2002, y2014: section2014)));
         return true;
     }
 
@@ -4417,7 +4460,11 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                         "to an OCCURS clause: data-name-1 \"may be qualified\" and its general format prints no subscript (§1985:XIII.3.7.3 SR1), "
                         + "so a subscripted control operand is never legal.",
                         "to an OCCURS clause (ISO §2023:13.18.16.3 SR3), and a subscript may be written only for an item that "
-                        + "has one (§2023:8.4.2.3.3 SR2), so a subscripted control operand is never legal."));
+                        + "has one (§2023:8.4.2.3.3 SR2), so a subscripted control operand is never legal.",
+                        y2002: "to an OCCURS clause: data-name-1 \"may be qualified\" (§2002:13.16.15.2 SR3), which this edition reads as "
+                        + "admitting a subscript",
+                        y2014: "to an OCCURS clause (ISO §2014:13.18.16.2 SR3, \"Data-name-1 shall not be subscripted\"), and a subscript "
+                        + "may be written only for an item that has one (§2014:8.4.1.2.2 SR2), so a subscripted control operand is never legal."));
         }
         if (sfx.RefMods > 1)
             Edition.Error(DiagnosticCatalog.RefModOfRefMod, $"{where} '{WrittenSource.Of(dref)}' carries {sfx.RefMods} reference "
@@ -4470,12 +4517,13 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         if (!occursAdmitted && item.SubscriptLevels() is [.., var innermost])
             return (DiagnosticCatalog.ReportControlOperandShape,
                 $"is subject to the OCCURS clause on '{innermost.CobolName ?? innermost.ClrName}': data-name-1 shall "
-                + $"not be subject to any OCCURS clauses ({edition.CiteRule("§1985:XIII.3.7.3 SR1: only qualification of data-name-1 is permitted, and a data-name in a general format \"must not be reference-modified, subscripted, or qualified unless specifically permitted\", §1985:III.2", "§2023:13.18.16.3 SR3")})");
+                + $"not be {edition.Cite("subject to any OCCURS clauses", "subject to any OCCURS clauses", y2014: "subscripted")} "
+                + $"({edition.CiteRule("§1985:XIII.3.7.3 SR1: only qualification of data-name-1 is permitted, and a data-name in a general format \"must not be reference-modified, subscripted, or qualified unless specifically permitted\", §1985:III.2", "§2023:13.18.16.3 SR3", y2002: "§2002:13.16.15.2 SR3", y2014: "§2014:13.18.16.2 SR3")})");
         if (DataItem.OdoTableBeneath(item) is { } odo)
             return (DiagnosticCatalog.ReportControlOperandShape,
                 $"has the occurs-depending table '{odo.CobolName ?? odo.ClrName}' subordinate to it: the "
                 + "entry specified by data-name-1 shall not have an occurs-depending table subordinate to it "
-                + $"({edition.CiteRuleByChain("§2023:13.18.16.3 SR5")})");
+                + $"({edition.CiteRuleByChain("§2023:13.18.16.3 SR5", y2002: "§2002:13.16.15.2 SR5", y2014: "§2014:13.18.16.2 SR5")})");
         if (item.IsGroup && DataItem.HasVariableLengthSubordinate(item))
             return (DiagnosticCatalog.ReportControlOperandShape,
                 "is a variable-length group (ISO §2023:8.5.1.12.1 — a dynamic-length elementary item or a "
@@ -4510,13 +4558,13 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         _d.UniqueOrReportAmbiguous(_d.Symbols.IdentifyDataName(operand, Model.Scope.Program), face, operand.Written, out ambiguous);
 
     /// <summary>The rule that a report OCCURS clause subordinate to another has no DEPENDING ON phrase, by edition: 2002's SR9 (and
-    /// at COBOL-85, which has no report OCCURS, the edition gate reads 2002), 2014's and 2023's §2023:13.18.38.3 SR10 (kb/Work PB4950).</summary>
+    /// at COBOL-85, which has no report OCCURS, the edition gate reads 2002), 2014's §2014:13.18.38.2 SR10 and 2023's §2023:13.18.38.3 SR10 (kb/Work PB4950).</summary>
     private string ReportOccursDependingRule
     {
         get
         {
-            const string y2002 = "§2002:13.16.36.2 SR9", from2014 = "§2023:13.18.38.3 SR10";
-            return Edition.Edition.Cite(y2002, from2014, y2002, from2014);
+            const string y2002 = "§2002:13.16.36.2 SR9", y2014 = "§2014:13.18.38.2 SR10", from2023 = "§2023:13.18.38.3 SR10";
+            return Edition.Edition.Cite(y2002, from2023, y2002, y2014);
         }
     }
 

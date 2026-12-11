@@ -205,15 +205,17 @@ public readonly record struct EditionInfo
 
     /// <summary>⛔ THE CITATION OF A 2023 RULE AT THE EDITION IN FORCE, ITS 1985 COUNTERPART READ FROM THE RULE LINEAGE (
     /// PB4950): at COBOL-85 the one 1985 rule whose change record carries into <paramref name="rule2023"/>, or <paramref name="rule2023"/>
-    /// itself where the lineage records it NEW (<see cref="RuleChains.At1985"/>); from COBOL-2002 on <paramref name="rule2023"/>, as a
-    /// two-arm <see cref="Cite"/> gives it (the lineage links no 2002 or 2014 rule yet, kb/Work PB5256). The call is
-    /// <see cref="Cite"/>'s, so the edition is chosen in one place. A site whose 2023 rule several 1985 rules carry into names the one it
-    /// violates with <see cref="Cite"/> (the RULE CHAINS audit, <c>scripts/spec/rule_chains.py --check</c>, refuses the other way
-    /// round as well: a hand pair the chain derives).</summary>
-    public string CiteByChain(string rule2023) => Cite(RuleChains.At1985(rule2023), rule2023);
+    /// itself where the lineage records it NEW (<see cref="RuleChains.At1985"/>); from COBOL-2002 on <paramref name="y2002"/> and
+    /// <paramref name="y2014"/>, each the site's own rule of that edition (the lineage links no 2002 or 2014 rule yet, kb/Work PB5256),
+    /// else <paramref name="rule2023"/>. The call is <see cref="Cite"/>'s, so the edition is chosen in one place. A site whose 2023 rule
+    /// several 1985 rules carry into names the one it violates with <see cref="Cite"/> (the RULE CHAINS audit,
+    /// <c>scripts/spec/rule_chains.py --check</c>, refuses the other way round as well: a hand pair the chain derives).</summary>
+    public string CiteByChain(string rule2023, string? y2002 = null, string? y2014 = null) =>
+        Cite(RuleChains.At1985(rule2023), rule2023, y2002, y2014);
 
     /// <summary>The rule <see cref="CiteByChain"/> chooses, as a message prints it (through <see cref="Designated"/>).</summary>
-    public string CiteRuleByChain(string rule2023) => Designated(CiteByChain(rule2023));
+    public string CiteRuleByChain(string rule2023, string? y2002 = null, string? y2014 = null) =>
+        Designated(CiteByChain(rule2023, y2002, y2014));
 
     /// <summary>⛔ THE ONE CITATION OF THE RULE THAT BARS A RESERVED WORD FROM A USER-DEFINED WORD OR SYSTEM-NAME:
     /// §2023:8.3.2.1 SR1, "Reserved words shall not be used as user-defined words or system-names", and its counterpart at each

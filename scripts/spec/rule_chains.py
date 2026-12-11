@@ -35,8 +35,8 @@ citation, a 1985 rule stating the same requirement under another subject's numbe
 record. `--list` prints each, for a reader to settle; `--check` prints their count.
 
 Only 1985 to 2023 is derived: the lineage links no other pair yet (`inventory_schema.Edition.linked`, kb/Work PB5256),
-so at 2002 and 2014 a chain call cites the 2023 rule, as a two-arm hand call does (`TwoArmCiteRatchetDriftTests` counts
-both). The rules are read through the one view (`inventory_view.inventory`) and cited through the one citation writer
+so a chain call names its 2002 and 2014 rules itself (`CiteByChain("§2023:…", y2002: "§2002:…", y2014: "§2014:…")`); one that
+does not cites the 2023 rule at those editions, as a two-arm hand call does (`TwoArmCiteRatchetDriftTests` counts both). The rules are read through the one view (`inventory_view.inventory`) and cited through the one citation writer
 (`citation.render`, `citation.rule_designator`); no code here spells a change record's kind.
 """
 from __future__ import annotations
@@ -63,9 +63,10 @@ OLDER, NEWER = 1985, 2023
 NUMBERED_KINDS = frozenset({"SR", "GR", "AR", "RV"})
 
 _LIT = r'"((?:[^"\\]|\\.)*)"'
-#: A chain call, and its argument when that is one string literal.
+#: A chain call, and its argument when that is one string literal; the 2002 and 2014 arms, which the lineage does not derive,
+#: may follow it as `y2002: "…", y2014: "…"`.
 CHAIN_CALL = re.compile(r"\.Cite(?:Rule)?ByChain\(")
-CHAIN_LITERAL = re.compile(r"\s*" + _LIT + r"\s*\)")
+CHAIN_LITERAL = re.compile(r"\s*" + _LIT + r"\s*(?:,\s*y2002:\s*" + _LIT + r"\s*,\s*y2014:\s*" + _LIT + r"\s*)?\)")
 #: A hand two-arm call whose arms are each one literal: `.Cite("§1985:<rule>", "§2023:<rule>")`, `.CiteRule(...)`, or a helper
 #: that takes the edition's source first and passes the two arms on (`CiteAt(recognizer, "§1985:<rule>", "§2023:<rule>")`).
 HAND_PAIR = re.compile(r'\bCite(Rule)?(?:At)?\(\s*(?:\w+\s*,\s*)?"(?P<y1985>(?:[^"\\]|\\.)*)"\s*,\s*"(?P<later>(?:[^"\\]|\\.)*)"\s*\)')

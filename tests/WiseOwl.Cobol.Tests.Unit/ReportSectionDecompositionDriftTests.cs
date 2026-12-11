@@ -27,7 +27,7 @@ public sealed class ReportSectionDecompositionDriftTests
 
     /// <summary>The names <c>ReportSectionBinder</c> declares (methods, properties, fields, constants and nested types, an
     /// overload once, compiler-generated members aside), as steps 1 to 3 left them. Each later step lowers it.</summary>
-    private const int DriverMembers = 102;
+    private const int DriverMembers = 101;
 
     /// <summary>The types outside the folder whose code names <c>ReportSectionBinder</c> or a member of it (through
     /// <c>DataBinder.ReportSection</c>), each with the step that ends it. A comment is no code: a
