@@ -23,7 +23,11 @@ and nothing else: the Roslyn IL and the diagnostics are identical (baseline 52c0
 AlphanumericMoveTests, EmitFamiliesDriftTests, ZeroLengthSubstitutionDriftTests, MoveOverlapDriftTests, Gr4GroupDecisionDriftTests, UnconvertedCSharpRatchetDriftTests,
 PlaceTreeDriftTests, ThrowArmRatchetDriftTests, RuntimeRefsDriftTests, ReceivingStoreDriftTests, ExtractBoundaryDriftTests) printed `Passed! - Failed: 0, Passed: 76`.
 The two new tests, `GroupMoveTests.TheZeroLengthItemRoute_IsOneIfNodeOfTheMoveFamily` and `TheLoudStatementNode_PrintsAsItsText`, printed `Passed: 2`. No conformance row
-moves: the conversion is behaviour-neutral (the note's `closes_rows_reason`). No file was re-recorded.
+moves: the conversion is behaviour-neutral (the note's `closes_rows_reason`).
+
+**Re-recorded** (`WISEOWL_COBOL_UPDATE_SNAPSHOTS`, DESIGN-test-build-ci.md §3.3; the change intends the text change and the oracle proved the IL identical):
+`tests/WiseOwl.Cobol.Tests.Characterization/Snapshots/char_intrinsics.85.g.cs.txt` and `char_string_ops.85.g.cs.txt`, where UNSTRING's implied MOVE from its dynamic-length
+temporary now prints the route as the `If` node's lines (`if (… .Length == 0)`, then `{`, the store, `}`, `else`).
 
 **Self-review.** Architecture: one node form of the loud statement beside its text, one reason per island arm, the route's arms built by the existing per-kind packages and
 not by a second dispatch. Code: the node path asks the same `ReferenceEquals(identified, target)` and no-overlap conditions as the plain store, and the length reader is
