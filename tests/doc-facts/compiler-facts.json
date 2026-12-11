@@ -140,6 +140,11 @@
       "changedIn": 2023
     },
     {
+      "id": "figurative-associates-with-literal",
+      "vcrRow": "7.144",
+      "changedIn": 2002
+    },
+    {
       "id": "file-sharing-facility",
       "vcrRow": "7.39",
       "changedIn": 2002
@@ -152,16 +157,6 @@
     {
       "id": "fixed-file-rewrite-counts-file-record-size",
       "vcrRow": "7.143",
-      "changedIn": 2002
-    },
-    {
-      "id": "figurative-associates-with-literal",
-      "vcrRow": "7.144",
-      "changedIn": 2002
-    },
-    {
-      "id": "linage-violation-latches-until-close",
-      "vcrRow": "7.145",
       "changedIn": 2002
     },
     {
@@ -257,6 +252,11 @@
     {
       "id": "linage-violating-open-leaves-file-open",
       "vcrRow": "7.84",
+      "changedIn": 2002
+    },
+    {
+      "id": "linage-violation-latches-until-close",
+      "vcrRow": "7.145",
       "changedIn": 2002
     },
     {
