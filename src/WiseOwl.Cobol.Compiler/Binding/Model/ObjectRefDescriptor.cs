@@ -103,7 +103,8 @@ public enum ObjectRefKind
 /// name under <c>global::</c> for one IMPORTED from another assembly (DESIGN-external-repository §10.1). Like
 /// <paramref name="Identity"/> a function of <paramref name="Name"/> over the class table, so not part of the equality.</param>
 /// <param name="Carried">The class <paramref name="Name"/> names is CARRIED (<c>OoClassSymbol.IsCarried</c>): an
-/// object of it may be of a class that carries its definitions as a copy and does not derive from its emitted type, so a
+/// object of it may be of a class that carries its definitions as a copy and does not derive from its emitted type (every
+/// class that is not FINAL, since a module compiled later may copy it), so a
 /// reference that admits a subclass is typed by the class's interface (<see cref="ClrTypeName"/>). A function of
 /// <paramref name="Name"/> over the class table like <paramref name="Identity"/>, so not part of the equality.</param>
 /// <param name="Standard">The class <paramref name="Name"/> names is the standard class BASE (<c>OoSymbolOrigin.Standard</c>, §2023:16.1), which the runtime declares:

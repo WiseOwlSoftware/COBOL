@@ -35,9 +35,11 @@ internal static class OoClassTableBuilder
     /// implementation does not claim, deep-dive D9).
     /// <para>§2023:9.3.5.3 is "Parametric polymorphism", whose rule 7 is "Parametric polymorphism is an optional feature
     /// in this Working Draft International Standard"; Annex A.4.10 item 3 is "Parametric polymorphism (9.3.5.3)".</para>
+    /// <para><paramref name="expansionAssembly"/> is true for the compilation of an expansion's own assembly (<c>ExpansionAssemblies</c>), whose
+    /// one class is an expansion though its text names no EXPANDS entry here.</para>
     /// </summary>
     internal static OoClassTable Build(OoExpansion.Result expanded, SourceElementScopes elements, SourceMap sources, EditionContext edition,
-        DirectiveTimeline<CompilationVariableEvent> variables, IOoImporter? importer = null)
+        DirectiveTimeline<CompilationVariableEvent> variables, IOoImporter? importer = null, bool expansionAssembly = false)
     {
         var classes = expanded.Classes;
         var interfaces = expanded.Interfaces;
@@ -414,6 +416,14 @@ internal static class OoClassTableBuilder
         foreach (var sym in table.Classes)
             foreach (var carried in sym.CopiedSuperclasses())
                 carried.IsCarried = true;
+        // ⛔ EVERY CLASS THAT MAY BE INHERITED IS REFERENCED THROUGH ITS CLASS INTERFACES (docs/OO_DESIGN.md, "A copy of an imported
+        // class", R3): a module compiled later may carry it as a copy on a lineage this compilation cannot see, and an object of that
+        // subclass is an object of it (§2002:9.3.9) whose emitted type does not derive from its own. So every class this group
+        // defines that is not FINAL (§2023:11.3.4 GR3: a FINAL class "shall not be the superclass for any other class") is carried.
+        // An expansion keeps its class type: it is referenced across assemblies by its placement, which names its class.
+        if (!expansionAssembly)
+            foreach (var sym in table.Classes.Where(c => c.Origin is OoSymbolOrigin.Source && !c.IsFinal && sources.ExpansionOf(c) is null))
+                sym.IsCarried = true;
 
         // The PARAMETERIZED class definitions. OoExpansion keeps each out of the table — it is a
         // skeleton, and its expansions are the classes — but it is a class definition all the same, and §2023:11.3.3's rules

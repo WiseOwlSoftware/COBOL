@@ -132,26 +132,35 @@ internal static class RepositoryAttributes
             (nameof(CobolUnitAttribute.Name), skeleton.Name), (nameof(CobolUnitAttribute.ExternalizedName), skeleton.ExternalizedName));
     }
 
-    /// <summary>A skeleton's <c>[CobolSkeleton(source, …)]</c> (DESIGN-external-repository §6.2, §2023:10.5), written on the <c>public static class</c> that carries
-    /// the parameterized definition's <c>[CobolUnit]</c>, with the formals, the specifier resolutions and the
-    /// <see cref="CompileState"/> it was compiled under (a module built with <c>--repository-update on</c>).</summary>
+    /// <summary>A skeleton's <c>[CobolSkeleton]</c> (DESIGN-external-repository §6.2, §10.5), written on the <c>public static class</c> that carries
+    /// the parameterized definition's <c>[CobolUnit]</c>, with the formals (a module built with <c>--repository-update on</c>); its definition is
+    /// the <see cref="DefinitionAttribute"/> beside it.</summary>
     internal static AttributeApplication SkeletonAttribute(SkeletonRecord s)
     {
         var named = new Arguments();
         named.Texts(nameof(CobolSkeletonAttribute.Formals), s.Formals);
         named.Flags(nameof(CobolSkeletonAttribute.FormalIsInterface), s.FormalIsInterface);
-        named.Texts(nameof(CobolSkeletonAttribute.ResolutionWord), s.Definition.Resolutions.Select(r => r.Word));
-        named.Flags(nameof(CobolSkeletonAttribute.ResolutionIsInterface), s.Definition.Resolutions.Select(r => r.IsInterface));
-        named.Texts(nameof(CobolSkeletonAttribute.ResolutionIdentity), s.Definition.Resolutions.Select(r => r.Identity));
-        named.Number(nameof(CobolSkeletonAttribute.Edition), s.Definition.State.Edition);
-        named.Flag(nameof(CobolSkeletonAttribute.Permissive), s.Definition.State.Permissive);
-        named.Kind(nameof(CobolSkeletonAttribute.SignEncoding), s.Definition.State.SignEncoding);
-        named.Flag(nameof(CobolSkeletonAttribute.FlagExtensions), s.Definition.State.FlagExtensions);
-        named.Kind(nameof(CobolSkeletonAttribute.NumericDisplay), s.Definition.State.NumericDisplay);
-        named.Text(nameof(CobolSkeletonAttribute.CobolWordsMap), s.Definition.State.CobolWordsMap);
-        named.Text(nameof(CobolSkeletonAttribute.DirectiveFolds), s.Definition.State.DirectiveFolds);
-        named.Text(nameof(CobolSkeletonAttribute.CompilationVariables), s.Definition.State.CompilationVariables);
-        return Application(typeof(CobolSkeletonAttribute), named, (nameof(CobolSkeletonAttribute.Source), s.Definition.Source));
+        return Application(typeof(CobolSkeletonAttribute), named);
+    }
+
+    /// <summary>A carried definition's <c>[CobolDefinition(source, …)]</c> (DESIGN-external-repository §6.2, §10.5): a skeleton's, beside its
+    /// <see cref="SkeletonAttribute"/>, and a published class's (<see cref="ClassRecord.Definition"/>) on its type, with the specifier
+    /// resolutions and the <see cref="CompileState"/> it was compiled under.</summary>
+    internal static AttributeApplication DefinitionAttribute(CarriedDefinition d)
+    {
+        var named = new Arguments();
+        named.Texts(nameof(CobolDefinitionAttribute.ResolutionWord), d.Resolutions.Select(r => r.Word));
+        named.Flags(nameof(CobolDefinitionAttribute.ResolutionIsInterface), d.Resolutions.Select(r => r.IsInterface));
+        named.Texts(nameof(CobolDefinitionAttribute.ResolutionIdentity), d.Resolutions.Select(r => r.Identity));
+        named.Number(nameof(CobolDefinitionAttribute.Edition), d.State.Edition);
+        named.Flag(nameof(CobolDefinitionAttribute.Permissive), d.State.Permissive);
+        named.Kind(nameof(CobolDefinitionAttribute.SignEncoding), d.State.SignEncoding);
+        named.Flag(nameof(CobolDefinitionAttribute.FlagExtensions), d.State.FlagExtensions);
+        named.Kind(nameof(CobolDefinitionAttribute.NumericDisplay), d.State.NumericDisplay);
+        named.Text(nameof(CobolDefinitionAttribute.CobolWordsMap), d.State.CobolWordsMap);
+        named.Text(nameof(CobolDefinitionAttribute.DirectiveFolds), d.State.DirectiveFolds);
+        named.Text(nameof(CobolDefinitionAttribute.CompilationVariables), d.State.CompilationVariables);
+        return Application(typeof(CobolDefinitionAttribute), named, (nameof(CobolDefinitionAttribute.Source), d.Source));
     }
 
     /// <summary>A method's <c>[CobolMethod(name, externalizedName, …)]</c> (DESIGN-external-repository §6.2), written before the CLR method that

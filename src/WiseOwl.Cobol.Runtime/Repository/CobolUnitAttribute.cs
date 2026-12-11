@@ -78,8 +78,9 @@ public sealed class CobolUnitAttribute(RepositoryUnitKind kind, string name, str
     ///so this says which type of its derivation renders each superclass's methods; absent otherwise.</summary>
     public string? EmittedBase { get; set; }
 
-    /// <summary>Some class of the class's compilation carries it as a copy of its definitions (multiple inheritance),
-    /// so its module declares its class and factory interfaces and every reference to it that admits a subclass is typed by
+    /// <summary>An object of a class whose type does not derive from this class's may be an object of it: the class is not FINAL, so a
+    /// class of a module compiled later may carry it as a copy of its definitions (multiple inheritance), or a class of its own compilation
+    /// does. Its module declares its class and factory interfaces, and every reference to it that admits a subclass is typed by
     /// them.</summary>
     public bool Carried { get; set; }
 
