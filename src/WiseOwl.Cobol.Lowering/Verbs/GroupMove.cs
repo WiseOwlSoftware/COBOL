@@ -221,10 +221,10 @@ internal static class GroupMove
         {
             // StorageImage.Of reads a variable-length group's current extent (PlaceRenderer.VarGroupOperandImage); every other group is its one-way sending image
             // (an occurs-depending group's current extent, §2023:13.18.38.4 GR8)
-            return PlaceTree.TryBuild(() => PlaceRenderer.IsVarGroupOperand(place) ? tree.Places.CurrentImage(place) : tree.Places.SendingGroupImage(place, transfer: true),
+            return PlaceTree.TryBuild(() => PlaceRenderer.IsVarGroupOperand(place) ? tree.Places.CurrentImage(place, transfer: true) : tree.Places.SendingGroupImage(place, transfer: true),
                 out var image) ? image : null;
         }
-        if (item.StoreAsImage) return null;   // its access path states the numeric carrier, not the image the field holds (kb/Work PB6890)
+        if (item.StoreAsImage) return null;   // a numeric item stored as its image: a shape this class does not convert yet (its access path states the image, kb/Work PB6890)
         var b = tree.Builder;
         EmitExpr? characters = item.Pic switch
         {

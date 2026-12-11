@@ -34,8 +34,9 @@ public sealed class ClassConditionTableDriftTests
         ["validateClassOperand"] =
             "ISO §2023:13.18.11.2's CLASS clause of a DATA DESCRIPTION entry (the VALIDATE band) — a different "
             + "construct with its own printed brace group (PDF p412 / folio 382), which also offers "
-            + "alphabet-name-1 and class-name-1 but is a data-description clause, not a condition. The clause "
-            + "is DECLINED as a whole (Core/CobolDeclined.g4), so its operand arms are never bound.",
+            + "alphabet-name-1 and class-name-1 but is a data-description clause, not a condition. Its operand is "
+            + "bound through the class condition's own rules (ValidateBinder.ClassTest), so the list it shares "
+            + "is checked by that binder, not copied.",
     };
 
     /// <summary>The <c>classConditionName</c> rule body, comments stripped.</summary>

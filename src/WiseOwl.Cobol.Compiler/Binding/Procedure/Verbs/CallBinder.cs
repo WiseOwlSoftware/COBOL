@@ -777,7 +777,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     if (!f.Optional)
                         ctx.Edition.Error(DiagnosticCatalog.CallOmittedNeedsOptional,
                             $"CALL USING OMITTED at argument {i + 1}: the corresponding formal parameter "
-                            + $"'{f.Item.CobolName}' is not declared OPTIONAL ({CallSyntaxRules.Rule(ctx.Edition.Edition, 24)})");
+                            + $"'{f.Item.DisplayName}' is not declared OPTIONAL ({CallSyntaxRules.Rule(ctx.Edition.Edition, 24)})");
                     continue;
                 }
                 // §2023:14.9.4.3 SR19/SR21: the EXPLICIT phrase's mode must match the
@@ -786,12 +786,12 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 if (arg.Mode is CobolPassMode.Reference or CobolPassMode.Content && f.ByValue)
                     ctx.Edition.Error(DiagnosticCatalog.CallArgumentMode,
                         $"CALL argument {i + 1} passes {(arg.Mode == CobolPassMode.Content ? "BY CONTENT" : "BY REFERENCE")} "
-                        + $"where the corresponding formal parameter '{f.Item.CobolName}' is BY VALUE "
+                        + $"where the corresponding formal parameter '{f.Item.DisplayName}' is BY VALUE "
                         + $"({CallSyntaxRules.Rule(ctx.Edition.Edition, 19)})");
                 else if (arg.Mode is CobolPassMode.Value && !f.ByValue)
                     ctx.Edition.Error(DiagnosticCatalog.CallArgumentMode,
                         $"CALL argument {i + 1} passes BY VALUE where the corresponding formal parameter "
-                        + $"'{f.Item.CobolName}' is not BY VALUE ({CallSyntaxRules.Rule(ctx.Edition.Edition, 21)})");
+                        + $"'{f.Item.DisplayName}' is not BY VALUE ({CallSyntaxRules.Rule(ctx.Edition.Edition, 21)})");
                 // §2023:14.8.2.3.2 / §2023:14.8.2.2 (BY REFERENCE) and §2023:14.8.2.3.3 (BY CONTENT / BY VALUE), the address-
                 // identifier's class-pointer paragraph and the restricted-pointer sentence — THE ONE ARGUMENT HALF
                 // OF §2023:14.8.2, shared with the function-identifier's §2023:8.4.3.2.3 SR13 lane so the two
@@ -837,7 +837,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 ctx.Edition.Error(DiagnosticCatalog.CallReturningConformance,
                     returning is null
                         ? $"{calleeWhere}: the activated program's procedure division header declares "
-                          + $"RETURNING '{calleeSig.Returning!.CobolName}' but the CALL statement specifies no "
+                          + $"RETURNING '{calleeSig.Returning!.DisplayName}' but the CALL statement specifies no "
                           + $"RETURNING item ({ReturningGeneral} — one shall be specified if and only if the "
                           + "activated element specifies one)"
                         : $"{calleeWhere} specifies a RETURNING item but the activated program's procedure "
@@ -846,8 +846,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                      && (host.Params.ReturningConformanceReason(cr, rr.Item)
                          ?? ParameterConformance.ReturningCarrierResidue(cr, rr, ctx.Edition.Edition)) is { } rwhy)
                 ctx.Edition.Error(DiagnosticCatalog.CallReturningConformance,
-                    $"{calleeWhere} RETURNING '{rr.Item.CobolName}' does not conform to the activated "
-                    + $"program's returning item '{cr.CobolName}': {rwhy} ({EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition, returning: true))} via {CallSyntaxRules.Clause(ctx.Edition.Edition, 25)})");
+                    $"{calleeWhere} RETURNING '{rr.Item.DisplayName}' does not conform to the activated "
+                    + $"program's returning item '{cr.DisplayName}': {rwhy} ({EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition, returning: true))} via {CallSyntaxRules.Clause(ctx.Edition.Edition, 25)})");
         }
 
         // ── Exception phrases — edition-gated spellings (deep-dive "Edition gating"; VERSION_CHANGE_REFERENCE

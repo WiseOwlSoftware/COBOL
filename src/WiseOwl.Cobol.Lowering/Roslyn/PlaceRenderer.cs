@@ -1022,12 +1022,13 @@ internal static class PlaceRenderer
             VarGroupComposition.Struct { Inner: var inner, Odo: var odo } => $"{Read(inner)}.{RecordStructMembers.CurrentImageName}({odo})",
         };
 
-    /// <summary>The struct arm of <see cref="VarGroupCurrentImage"/>'s one-way transfer composition, for <c>PlaceTree.CurrentImage</c>: the place whose record struct's generated
+    /// <summary>The struct arm of <see cref="VarGroupCurrentImage"/>'s composition, for <c>PlaceTree.CurrentImage</c>: the place whose record struct's generated
     /// <c>CurrentImage</c> composes the image, and the occurs-depending wrapper whose CURRENT count that method takes (§2023:13.18.38.4 GR8), null for a group that holds no
     /// such table. Null when <see cref="ComposeVarGroup"/> composes the group from a storage cell's window or not at all (the Tier-C loud), so the tree and the text read
-    /// the one decision.</summary>
-    internal static (Place Inner, OdoGroupPlace? Odo)? VarGroupTransferStruct(Place group) =>
-        ComposeVarGroup(group, VarGroupUse.TransferImage) is VarGroupComposition.Struct { Inner: var inner } ? (inner, group as OdoGroupPlace) : null;
+    /// the one decision. <paramref name="transfer"/> is <see cref="VarGroupCurrentImage"/>'s: the one-way transfer's capability, else the record's.</summary>
+    internal static (Place Inner, OdoGroupPlace? Odo)? VarGroupStruct(Place group, bool transfer) =>
+        ComposeVarGroup(group, transfer ? VarGroupUse.TransferImage : VarGroupUse.Image) is VarGroupComposition.Struct { Inner: var inner }
+            ? (inner, group as OdoGroupPlace) : null;
 
     /// <summary>⛔ THE ONE-WAY CHARACTER IMAGE OF A VARIABLE-LENGTH GROUP OPERAND, or null when <paramref name="p"/> is not
     /// one: the current-extent image DISPLAY shows (CONFORMANCE.md A.1 item 57), gated by

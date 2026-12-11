@@ -154,28 +154,28 @@ public sealed class DeclinedFacilityTests
     /// the contract had never been exercised and could not fail. CLASS's operands are the RESERVED WORDS
     /// NUMERIC / ALPHABETIC / ALPHABETIC-LOWER / ALPHABETIC-UPPER (§2023:13.18.11.2, rendered at PDF p412), so an
     /// inlined alternation would make the leading terminal run "CLASS NUMERIC" and the diagnostic would rename
-    /// the clause after whatever the user wrote. <c>validateClassOperand</c> is why it does not.
+    /// the clause after whatever the user wrote. <c>validateClassOperand</c> is why it does not. The CLASS clause is
+    /// built from COBOL-2002 (stage S3 of the VALIDATE facility, docs/rearchitecture/DESIGN-validate-facility.md), so the name is asserted where it is still reported: the edition
+    /// refusal at COBOL-85, which names the clause the same way.
     /// <para>Make it fail once: inline the operand alternation into <c>validateClassClause</c> and the
     /// <c>DoesNotContain</c> goes red.</para></summary>
     [Fact]
     public void ClassClause_IsNamedByItsClauseWord_NotByItsOperand()
     {
-        var (ok, errors, _) = EditionHarness.CompileFull(ClassEntry, 2023);
-        Assert.False(ok, "strict: the declined A.4.14 CLASS clause is an ERROR (Annex A.4.1)");
-        EditionHarness.AssertHasDiagnostic(errors, "COBOL1708");
+        var (ok, errors, _) = EditionHarness.CompileFull(ClassEntry, 85);
+        Assert.False(ok, "the §2023:13.18.11 CLASS clause does not exist at COBOL-85");
         string message = string.Join("\n", errors);
-        Assert.Contains("the CLASS clause of the", message, StringComparison.Ordinal);
+        Assert.Contains("the CLASS clause", message, StringComparison.Ordinal);
         Assert.DoesNotContain("CLASS NUMERIC clause", message, StringComparison.Ordinal);
     }
 
-    /// <summary>⛔ EVERY OPERAND §2023:13.18.11.2 PRINTS DRAWS THE SAME REFUSAL. The brace group offers
-    /// NUMERIC, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN, alphabet-name-1 and class-name-1, and
-    /// the clause is declined whichever is written, so each draws COBOL1708 and nothing else. BOOLEAN drew
-    /// COBOL0901 ("'BOOLEAN' is a reserved word … cannot be used as a user-defined word") because the operand
-    /// rule had no arm for it and the word fell to cobolWord, which refuses a reserved word: a false statement
-    /// about a word the format prints as the clause's own keyword. The no-0901 and no-0001 legs are what fail
-    /// for an omitted keyword; <c>DeclinedFacilityDriftTests.EveryPrintedKeyword_IsAnArmOfItsRule</c> derives
-    /// the keyword list from the spec, and this runs it through the compiler at every edition the clause has.</summary>
+    /// <summary>⛔ EVERY OPERAND §2023:13.18.11.2 PRINTS IS ACCEPTED. The brace group offers NUMERIC, ALPHABETIC,
+    /// ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN, alphabet-name-1 and class-name-1, each a legal class test of an
+    /// alphanumeric subject (§2023:13.18.11.3 SR1; §2023:8.8.4.4.3 SR3 to SR5), so each compiles with no diagnostic.
+    /// BOOLEAN drew COBOL0901 ("'BOOLEAN' is a reserved word … cannot be used as a user-defined word") because the
+    /// operand rule had no arm for it and the word fell to cobolWord, which refuses a reserved word: a false statement
+    /// about a word the format prints as the clause's own keyword. <c>DeclinedFacilityDriftTests.EveryPrintedKeyword_IsAnArmOfItsRule</c>
+    /// derives the keyword list from the spec, and this runs it through the compiler at every edition the clause has.</summary>
     [Theory]
     [InlineData("NUMERIC", 2002)]
     [InlineData("ALPHABETIC", 2002)]
@@ -186,7 +186,7 @@ public sealed class DeclinedFacilityTests
     [InlineData("BOOLEAN", 2023)]
     [InlineData("HEXDIG", 2023)]
     [InlineData("EBC", 2023)]
-    public void ClassClause_EveryPrintedOperand_DrawsTheDeclinedRefusalAlone(string operand, int edition)
+    public void ClassClause_EveryPrintedOperand_IsAccepted(string operand, int edition)
     {
         string src = $"""
                    IDENTIFICATION DIVISION.
@@ -204,10 +204,8 @@ public sealed class DeclinedFacilityTests
                        STOP RUN.
                """;
         var (ok, errors, _) = EditionHarness.CompileFull(src, edition);
-        Assert.False(ok, "strict: the declined A.4.14 CLASS clause is an ERROR (Annex A.4.1)");
-        EditionHarness.AssertHasDiagnostic(errors, "COBOL1708");
-        EditionHarness.AssertNoDiagnostic(errors, "COBOL0901");
-        EditionHarness.AssertNoDiagnostic(errors, "COBOL0001");
+        Assert.True(ok, $"the CLASS clause with {operand} is legal at {edition}: " + string.Join("\n", errors));
+        Assert.Empty(errors);
     }
 
     /// <summary>THE EDITION ARM, and it is NOT the control every other declined validation clause has — "the word is a legal user-defined word at COBOL-85, so

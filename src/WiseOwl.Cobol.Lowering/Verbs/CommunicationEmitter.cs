@@ -41,14 +41,14 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
             using (w.Block("if (!__initialCdSet)"))
             {
                 w.Line("__initialCdSet = true;");
-                w.Node(seqIo.EmitImageInto(area, RuntimeApi.McsInitialArea(ActivationOf(cd), FormatOf(cd), RecordAreaImage.Of(area)), storesIntoOwnItem: false));
+                w.Node(seqIo.EmitImageInto(area, RuntimeApi.McsInitialArea(ActivationOf(cd), FormatOf(cd), RecordAreaImage.Of(ctx.Tree, area)), storesIntoOwnItem: false));
             }
         }
     }
 
     public void Emit(BoundCommunicationStatement n)
     {
-        string image = RecordAreaImage.Of(n.Area);
+        string image = RecordAreaImage.Of(ctx.Tree, n.Area);
         string cd = ActivationOf(n.Cd);
         string format = FormatOf(n.Cd);
         switch (n.Verb)
@@ -109,7 +109,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
         // §1985:IV.4.3.8: identifier-1 was identified by the binder (BoundIdentify), before the MCS updates the CD, so the receipt lands in the place the statement identified.
         var into = n.Into!;
         string receipt = $"__receipt{ctx.Names.NextEc()}";
-        w.Line($"var {receipt} = {RuntimeApi.McsReceive(cd, format, image, n.Segment, RecordAreaImage.Of(into, use: AreaUse.Receiving), n.NoData is not null)};");
+        w.Line($"var {receipt} = {RuntimeApi.McsReceive(cd, format, image, n.Segment, RecordAreaImage.Of(ctx.Tree, into, use: AreaUse.Receiving), n.NoData is not null)};");
         w.Node(seqIo.EmitImageInto(n.Area, $"{receipt}.Area", storesIntoOwnItem: false));
         // A reference-modified receiver is a window, whose write splices; the image store is for an item's whole storage.
         if (into is RefModPlace) w.Line(PlaceRenderer.Write(into, $"{receipt}.Into"));

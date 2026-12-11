@@ -425,7 +425,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         List<string> instAttributes = [RepositoryAttributeRenderer.UnitRecord(expansions.KindOf(cls.Symbol.ClrName, RepositoryUnitKind.Class), cls.Name, cls.Symbol.ExternalizedName, record)];
         if (record is not null)
             instAttributes.AddRange(RepositoryAttributeRenderer.TableRecords(record)
-                .Concat(RepositoryAttributeRenderer.PropertyRecords(record.Class!, factory: false)));
+                .Concat(RepositoryAttributeRenderer.PropertyRecords(record.Class!, factory: false))
+                .Concat(record.Class!.Definition is { } definition ? [RepositoryAttributeRenderer.DefinitionRecord(definition)] : []));
         // A class whose module publishes its record can be imported and inherited, so every type of its derivation renders each
         // method's SUPER target, which a SUPER in the importing module reaches (DESIGN-external-repository §6.2).
         bool publishes = record is not null && !cls.Symbol.IsFinal;
@@ -675,7 +676,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// declares, except its return type, which is the C# return type of the method it overrides at the root of its override
     /// chain (<see cref="OverriddenRoot"/>): C# implements an interface member through an override's overridden member, so a
     /// copy whose slot is another superclass's override of the same root, with its own covariant return type, implements it
-    /// too. Each extends the interfaces of the carried classes it inherits from, hiding a method they declare.
+    /// too. Each extends the interfaces of the carried classes it inherits from and the interfaces the class's half implements
+    /// (its IMPLEMENTS, and those of every class of its lineage that is not carried: §2023:11.8.4 GR2, the conformance closure), so a
+    /// reference to the class converts to each as the class itself does, hiding a method they declare.
     /// The methods of the standard class BASE are among them (New and FactoryObject, §2023:16.2), typed as the runtime declares
     /// them (<see cref="OoReturnClrType"/>). Returns the two interfaces as one run of the module's top-level text.</summary>
     private UnconvertedStatements EmitClassInterfaces(OoClassSymbol sym, CodeWriter w)
@@ -685,10 +688,14 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         foreach (bool factory in new[] { false, true })
         {
             string name = factory ? NamingConvention.FactoryInterfaceName(sym.ClrName) : NamingConvention.ClassInterfaceName(sym.ClrName);
-            string bases = carriedAncestors.Count == 0 ? ""
-                : " : " + string.Join(", ", carriedAncestors.Select(c => factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName)));
+            var implemented = sym.Lineage().Where(c => ReferenceEquals(c, sym) || !c.IsCarried)
+                .SelectMany(c => factory ? c.FactoryImplements : c.Implements).DistinctBy(i => i.ClrName).ToList();
+            var baseNames = carriedAncestors.Select(c => factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName))
+                .Concat(implemented.Select(i => i.ClrName)).ToList();
+            string bases = baseNames.Count == 0 ? "" : " : " + string.Join(", ", baseNames);
             var hidden = new HashSet<ExternalizedMethodName>(carriedAncestors
-                .SelectMany(c => c.Lineage()).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.RosterKey));
+                .SelectMany(c => c.Lineage()).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.RosterKey)
+                .Concat(implemented.SelectMany(InterfaceClosure).SelectMany(i => i.Prototypes).Select(m => m.RosterKey)));
             using (w.Block($"public interface {name}{bases}"))
             {
                 var seen = new HashSet<ExternalizedMethodName>();
@@ -704,6 +711,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         }
         return run.Close();
     }
+
+    /// <summary><paramref name="iface"/> and every interface it inherits, directly or indirectly (§2023:11.6.4 GR2).</summary>
+    private static IEnumerable<OoInterfaceSymbol> InterfaceClosure(OoInterfaceSymbol iface) => iface.Inherits.SelectMany(InterfaceClosure).Prepend(iface);
 
     /// <summary>The method at the root of <paramref name="m"/>'s override chain: the one it overrides, through every
     /// <see cref="OoMethodSymbol.OverrideOf"/>, that overrides nothing (<paramref name="m"/> itself when it overrides nothing).</summary>
@@ -1465,7 +1475,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                         // containing class — GR22 e) guarantees the invoker's class is that class or a subclass.
                         var (rType, rInit) = fields.RootDecl(root);
                         string adopt = OoIsActiveClassFormal(root)
-                            ? $"ManagedPointer<{rType}>.OverField(() => ({rType}){bf.ParamName}.Value, __v => {bf.ParamName}.Value = __v)"
+                            ? $"ManagedPointer<{rType}>.OverField(() => ({rType}){bf.ParamName}.Value, __v => {bf.ParamName}.Value = {CallEmitter.ObjectReferenceAs(root, OoFormalCrossingType(root), "__v")})"
                             : bf.ParamName;
                         // An OMITTED formal (§2023:14.9.23.4 GR9) has no argument: its storage starts at its initial state,
                         // which an unchecked reference reads (GR10 leaves it undefined — the documented leniency).
@@ -1795,7 +1805,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
 
     /// <summary>Emit a PARAMETERIZED definition's skeleton (ISO §2023:9.3.12, §2023:9.3.13; DESIGN-external-repository §7.2): a
     /// <c>public static class</c> that carries the definition's <c>[CobolUnit]</c> and, with <c>--repository-update on</c>
-    /// (<paramref name="publishesSignatures"/>, <see cref="BoundCompilation.PublishesSignatures"/>), its <c>[CobolSkeleton]</c>.
+    /// (<paramref name="publishesSignatures"/>, <see cref="BoundCompilation.PublishesSignatures"/>), its <c>[CobolSkeleton]</c> and its <c>[CobolDefinition]</c>.
     /// The definition itself emits nothing else — its expansions are the classes. A declaration of the module, as nodes (kb/Work PB6980): a type with no member,
     /// its records the repository attributes <see cref="RepositoryAttributeNodes"/> lowers.</summary>
     public static TypeDecl EmitSkeletonUnit(PublishedSkeleton skeleton, bool publishesSignatures)
@@ -1804,7 +1814,11 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
         var attributes = ImmutableArray.CreateBuilder<AttributeUse>();
         attributes.Add(RepositoryAttributeNodes.Node(b, RepositoryAttributes.SkeletonUnitAttribute(skeleton, publishesSignatures)));
-        if (publishesSignatures) attributes.Add(RepositoryAttributeNodes.Node(b, RepositoryAttributes.SkeletonAttribute(skeleton.Skeleton)));
+        if (publishesSignatures)
+        {
+            attributes.Add(RepositoryAttributeNodes.Node(b, RepositoryAttributes.SkeletonAttribute(skeleton.Skeleton)));
+            attributes.Add(RepositoryAttributeNodes.Node(b, RepositoryAttributes.DefinitionAttribute(skeleton.Skeleton.Definition)));
+        }
         return b.Stamp(new TypeDecl(skeleton.ClrName, TypeDeclKind.StaticClass, Visibility.Public, [], [], attributes.ToImmutable()));
     }
 
@@ -2191,7 +2205,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 Decl(OoFormalCrossingType(a.Formal), "this");
             else if (a.Formal.Pic is { Category: PicCategory.ObjectReference or PicCategory.Pointer
                                                  or PicCategory.ProgramPointer or PicCategory.FunctionPointer })
-                Decl(OoFormalCrossingType(a.Formal), PlaceRenderer.Read(a.Source!));
+                Decl(crossing, CallEmitter.ObjectReferenceAs(a.Source!.Item, crossing, PlaceRenderer.Read(a.Source!)));
             else if (a.Formal.Pic is { IsFloat: true })
                 // Same-usage float — a BY REFERENCE pairing (§2023:14.8.2.3.2, bind-enforced), or a BY CONTENT identifier
                 // of the formal's own usage (every other BY CONTENT shape took IsFloatLanding above): read the float

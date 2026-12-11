@@ -275,4 +275,55 @@ public sealed class SetNodesTests
             Assert.Contains(line, printed, StringComparison.Ordinal);
         Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("D = CobolDynString.SetSize(D, (double)(F), 10);", StringComparison.Ordinal));
     }
+
+    private const string ImageAmountSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. SIMGAMT.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 G.
+                  05 N1 PIC 9(4) VALUE 3.
+                  05 N2 PIC S9(3)V9 VALUE -1.
+                  05 NU PIC 9(25) COMP-5 VALUE 2.
+               01 H PIC X(40).
+               01 T.
+                  05 E PIC X OCCURS 9 INDEXED BY IX.
+               01 P USAGE POINTER.
+               01 D PIC X DYNAMIC LENGTH LIMIT 10.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE G TO H.
+                   SET IX TO N1.
+                   SET IX UP BY NU.
+                   SET IX DOWN BY N2.
+                   SET P UP BY N1.
+                   SET SIZE OF D TO N1.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ An amount that is a fixed-point numeric data item stored as its character image (a leaf under a group the program uses as a whole) is its image decoded
+    /// through its own profile, the checked sending read of §2023:14.6.13.2 GR2 (<c>CobolNum.ParseImageSending</c>; an unsigned 16-byte item's <c>ParseImageU128Sending</c>
+    /// through <c>CobolNum.Widen</c>), at its picture's scale, landed once as a native item's value is: SET index TO and UP/DOWN BY, a pointer's amount and SET SIZE are Set
+    /// statement nodes with no hole (kb/Work PB6874).</summary>
+    [Fact]
+    public void AnImageStoredAmount_IsItsDecodedImage_AsSetStatementNodes()
+    {
+        var module = EmitTreeLoweringTests.Lowered(ImageAmountSource, 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var sets = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Set).ToList();
+        Assert.All(sets, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.Contains("ParseImage", StringComparison.Ordinal));
+        string[] expected =
+        [
+            "Int128 __amt0 = CobolNum.ParseImageSending(G.N1, _P_",
+            "Int128 __amt1 = CobolNum.Widen(CobolNum.ParseImageU128Sending(G.NU, _P_",
+            "Int128 __amt2 = CobolNum.ParseImageSending(G.N2, _P_",
+            "SetAmountRule.IndexBy, \"SET index-name DOWN BY\", out __set2)",
+            "D = CobolDynString.SetSize(D, CobolNum.ParseImageSending(G.N1, _P_",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+        Assert.Contains("CobolNum.ParseImageSending(G.N1, _P_", printed[printed.IndexOf("__ptrBy", StringComparison.Ordinal)..], StringComparison.Ordinal);
+    }
 }

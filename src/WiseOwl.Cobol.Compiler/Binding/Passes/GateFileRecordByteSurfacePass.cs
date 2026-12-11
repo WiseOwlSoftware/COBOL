@@ -54,6 +54,6 @@ internal sealed class GateFileRecordByteSurfacePass : IBindPass
                 foreach (var leaf in DataItem.LeavesOf(rec))
                     if (DataBinder.ByteWindowResidueOf(leaf) is { } residue)
                         binder.Edition.Error(DiagnosticCatalog.NationalData, $"a file record cannot be laid out — record "
-                            + $"'{rec.CobolName}' has {residue} — recognized but not yet implemented");
+                            + $"'{rec.DisplayName}' has {residue} — recognized but not yet implemented");
     }
 }

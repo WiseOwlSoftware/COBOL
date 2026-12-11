@@ -258,6 +258,7 @@ CobolDecWithPrecision.Own	static ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.C
 CobolDecWithPrecision.Sub	static ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDecWithPrecision::Sub(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDecWithPrecision,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDecWithPrecision,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolRounding)~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDecWithPrecision
 CobolDecWithPrecision.get_Value	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDecWithPrecision::get_Value()~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec
 CobolDecWithPrecision.set_Value	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDecWithPrecision::set_Value(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
+CobolDefinitionAttribute.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute::.ctor(string)void
 CobolDescriptionAttribute.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Repository.CobolDescriptionAttribute::.ctor(i4,i4)void
 CobolDynString.Agree	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynString::Agree(string,i4)string
 CobolDynString.SetSize_String_CobolDec_Int32	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynString::SetSize(string,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec,i4)string
@@ -820,7 +821,7 @@ CobolReturningAttribute.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtim
 CobolSizeError.FalseWhenRaised	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolSizeError::FalseWhenRaised([System.Runtime]System.Func`1<bool>)bool
 CobolSizeError.Truncation	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolSizeError::Truncation(string)[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolSizeError
 CobolSizeError.get_IsProhibitedInexact	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolSizeError::get_IsProhibitedInexact()bool
-CobolSkeletonAttribute.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute::.ctor(string)void
+CobolSkeletonAttribute.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Repository.CobolSkeletonAttribute::.ctor()void
 CobolSort.AfterActivationReturn	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AfterActivationReturn()void
 CobolSort.AfterUseProcedure	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AfterUseProcedure(object,i4)i4
 CobolSort.AssociationMade	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolSort::AssociationMade(string)bool
@@ -1538,6 +1539,7 @@ Types.CobolContiguousLayout	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolCo
 Types.CobolDate	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDate
 Types.CobolDec	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec
 Types.CobolDecWithPrecision	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDecWithPrecision
+Types.CobolDefinitionAttribute	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute
 Types.CobolDescriptionAttribute	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Repository.CobolDescriptionAttribute
 Types.CobolDynString	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynString
 Types.CobolDynStructure	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDynStructure

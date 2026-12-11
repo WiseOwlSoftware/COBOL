@@ -53,7 +53,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         if (ReceiversDisagreeing(targets, ctx.Symbols.Prototypes.FunctionSignatureOf) is { } clash)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
-                $"SET '{clash.A.Item.CobolName}' '{clash.B.Item.CobolName}' TO ADDRESS OF FUNCTION: the receiving "
+                $"SET '{clash.A.Item.DisplayName}' '{clash.B.Item.DisplayName}' TO ADDRESS OF FUNCTION: the receiving "
                 + $"function-pointers are restricted to function-prototypes '{clash.A.Item.Pic?.RestrictedPrototypeName}' "
                 + $"and '{clash.B.Item.Pic?.RestrictedPrototypeName}', which do not have the same signature, so one "
                 + "sender cannot satisfy both (ISO §2023:14.9.39.3 SR20)");
@@ -91,7 +91,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
                 string? receiverProto = t.Item.Pic?.RestrictedPrototypeName;
                 if (!PrototypeSignatures.Differ(ctx.Symbols.Prototypes.FunctionSignatureOf(t.Item), prototype.CalleeSignature)) continue;
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
-                    $"SET '{t.Item.CobolName}' TO ADDRESS OF FUNCTION {wordWritten}: the receiving function-pointer "
+                    $"SET '{t.Item.DisplayName}' TO ADDRESS OF FUNCTION {wordWritten}: the receiving function-pointer "
                     + $"is restricted to function-prototype '{receiverProto}' and the function-address-identifier has "
                     + $"the characteristics of a function-pointer restricted to '{wordWritten}' (ISO §2023:8.4.3.12.4 GR3), and "
                     + "the two do not have the same signature (ISO §2023:14.9.39.3 SR20)");
@@ -317,7 +317,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         if (ReceiversDisagreeing(targets, ctx.Symbols.Prototypes.ProgramSignatureOf) is { } clash)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
-                $"SET '{clash.A.Item.CobolName}' '{clash.B.Item.CobolName}' TO ADDRESS OF PROGRAM: the receiving "
+                $"SET '{clash.A.Item.DisplayName}' '{clash.B.Item.DisplayName}' TO ADDRESS OF PROGRAM: the receiving "
                 + $"program-pointers are restricted to program-prototypes '{clash.A.Item.Pic?.RestrictedPrototypeName}' "
                 + $"and '{clash.B.Item.Pic?.RestrictedPrototypeName}', which do not have the same signature, so one "
                 + "sender cannot satisfy both (ISO §2023:14.9.39.3 SR22)");
@@ -337,7 +337,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
                         is PrototypeSignatures.ProgramPointerStoreFault.None)
                     continue;
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
-                    $"SET '{t.Item.CobolName}' TO ADDRESS OF PROGRAM {word}: the receiving "
+                    $"SET '{t.Item.DisplayName}' TO ADDRESS OF PROGRAM {word}: the receiving "
                     + $"program-pointer is restricted to program-prototype '{receiverProto}' and the "
                     + $"program-address-identifier has the characteristics of a program-pointer restricted to "
                     + $"'{word}' (ISO §2023:8.4.3.13.4 GR3), and the two do not have the same signature "

@@ -402,13 +402,14 @@ internal sealed class PlaceTree
             _b.Constant(Int, o.FixedUnits), _b.Constant(Int, o.ElemUnits), _b.Constant(Int, o.TrailingUnits))
         : _b.Binary(BinaryOp.Divide, CurrentChars(o), _b.Constant(Int, RuntimeApi.BytesPerNational));
 
-    /// <summary>⛔ THE CURRENT-EXTENT IMAGE OF A VARIABLE-LENGTH GROUP (DOC-A.1-57): <c>PlaceRenderer.VarGroupCurrentImage</c>'s one-way transfer arm for a group held as a record
+    /// <summary>⛔ THE CURRENT-EXTENT IMAGE OF A VARIABLE-LENGTH GROUP (DOC-A.1-57): <c>PlaceRenderer.VarGroupCurrentImage</c>'s struct arm for a group held as a record
     /// struct, its generated <c>CurrentImage</c> (<see cref="RecordStructMembers.CurrentImage"/>), given the CURRENT count of the OCCURS DEPENDING table it holds
-    /// (§2023:13.18.38.4 GR8: <c>CobolTable.OdoExtent</c> of data-name-1 over a unit element, <c>PlaceRenderer.OdoCountArgument</c>). A group the text composes from a storage
-    /// cell's window or not at all (the Tier-C island) refuses (<see cref="PlaceRenderer.VarGroupTransferStruct"/>, the one decision).</summary>
-    public EmitExpr CurrentImage(Place group)
+    /// (§2023:13.18.38.4 GR8: <c>CobolTable.OdoExtent</c> of data-name-1 over a unit element, <c>PlaceRenderer.OdoCountArgument</c>). <paramref name="transfer"/> is the text's: a
+    /// one-way transfer (DISPLAY, a MOVE's sender) asks the transfer capability, a record sent to a file and read back the record's. A group the text composes from a storage
+    /// cell's window or not at all (the Tier-C island) refuses (<see cref="PlaceRenderer.VarGroupStruct"/>, the one decision).</summary>
+    public EmitExpr CurrentImage(Place group, bool transfer)
     {
-        if (PlaceRenderer.VarGroupTransferStruct(group) is not var (inner, odo))
+        if (PlaceRenderer.VarGroupStruct(group, transfer) is not var (inner, odo))
             throw Unbuilt("the current-extent image of a variable-length group in a storage cell or with no image (a cell window's composition, the Tier-C island)");
         EmitExpr[] count = odo is null ? [] : [_b.Call(RuntimeRefs.CobolTable.OdoExtent, null, ToOccurrence(CountRead(odo.Depending)),
             _b.Constant(Int, odo.MinOccurs), _b.Constant(Int, odo.MaxOccurs), _b.Constant(Int, 0), _b.Constant(Int, 1))];
@@ -475,7 +476,33 @@ internal sealed class PlaceTree
         _ => WriteGroupImage(record, image),
     };
 
-    /// <summary>The leaf vector of the strongly-typed group <paramref name="group"/>: <c>PlaceRenderer.GroupLeaves</c>' record-struct arm, the struct's <c>AsLeaves()</c>. A group in a
+    /// <summary>⛔ THE STORAGE IMAGE OF A PLACE (kb/Work PB6999): <c>StorageImage.Of</c>, arm for arm, for the places this class builds; the bytes an item occupies, one
+    /// character per byte. A group is its sending image (<see cref="SendingGroupImage"/>: an occurs-depending group's current extent, §2023:13.18.38.4 GR8), or under a one-way
+    /// <paramref name="transfer"/> a variable-length group's current-extent image (<see cref="CurrentImage"/>, §2023:8.5.1.11.2). An elementary item is its characters
+    /// (<see cref="Read"/>) serialized by its usage: a usage-bit item's boolean positions packed (<c>CobolBits.Pack</c>), a usage-national item's characters as UTF-16BE pairs
+    /// (<c>NationalImage.Bytes</c>, docs/CONFORMANCE.md D-N1). A reference-modified slice and a native numeric item (whose bytes are <c>NumericRenderer.ImageOfCarrier</c>'s) refuse,
+    /// as does an item with no storage image (a pointer or an object reference, the Tier-C island).</summary>
+    public EmitExpr StorageImage(Place p, bool transfer)
+    {
+        if (p is RefModPlace) throw Unbuilt("the storage image of a reference-modified slice");
+        if (p.Item.IsGroup)
+            return transfer && PlaceRenderer.IsVarGroupOperand(p) ? CurrentImage(p, transfer: true) : SendingGroupImage(p, transfer);
+        var characters = p.Item.Pic switch
+        {
+            { Category: PicCategory.National } => Read(p),
+            { Category: PicCategory.Boolean, Usage: Usage.Bit } when p.Item.IsDynamicLength => _b.Call(RuntimeRefs.CobolBits.Pack_String, null, Read(p)),
+            { Category: PicCategory.Boolean, Usage: Usage.Bit } pic => _b.Call(RuntimeRefs.CobolBits.Pack_String_Int32, null, Read(p), _b.Constant(Int, pic.Length)),
+            { Category: PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.Boolean } => Read(p),
+            { Category: PicCategory.Numeric } when p.Item.StoreAsImage => Read(p) is { Type: PrimitiveType { Kind: Primitive.String } } image ? image
+                : throw Unbuilt("the storage image of a numeric item held as its image whose path the model types as a number"),
+            { HasImageByteForm: true } => throw Unbuilt("the storage image of a native numeric item (NumericRenderer.ImageOfCarrier)"),
+            // a partial function over the PICTURE, StorageImage.Of's: a pointer or an object reference has no storage image
+            _ => throw Unbuilt("the storage image of an item that has none (the Tier-C island)"),
+        };
+        return p.Item.Pic is { Usage: Usage.National } ? _b.Call(RuntimeRefs.NationalImage.Bytes, null, characters) : characters;
+    }
+
+    /// <summary>The leaf vector of the strongly-typed group <paramref name="group"/>:<c>PlaceRenderer.GroupLeaves</c>' record-struct arm, the struct's <c>AsLeaves()</c>. A group in a
     /// storage cell composes its vector member by member through windows (<c>PlaceRenderer.CellLeaves</c>), which has no tree.</summary>
     public EmitExpr GroupLeaves(Place group) => group switch
     {

@@ -267,7 +267,7 @@ internal sealed class VersionConformancePass
                 foreach (var arg in call.Args)
                     if (arg.Place is { DenotesGroupItem: true, DenotedItem: { Level: not (1 or 77) } item })
                         Check(Constructs.CallUsingGroupAnyLevel2002,
-                            $"the CALL USING argument '{item.CobolName}', a group item at level {item.Level:00}");
+                            $"the CALL USING argument '{item.DisplayName}', a group item at level {item.Level:00}");
                 break;
             case BoundSetSize:
                 // SET [SIZE OF] dynamic-length-item TO n (§2023:14.9.39 Format 16) — a 2023 introduction. Semantic (the
@@ -326,8 +326,8 @@ internal sealed class VersionConformancePass
             // to name the statement the programmer wrote: `RELEASE R FROM QUOTE` is the removal §2023:14.9.32.4 GR4
             // makes it, not a MOVE anywhere in their source.
             string where = m.ImplicitOf is { } phrase
-                ? $"MOVE {figText} TO {t.Item.CobolName}, {phrase.Where(t.Item.CobolName)}"
-                : $"MOVE {figText} TO {t.Item.CobolName}";
+                ? $"MOVE {figText} TO {t.Item.DisplayName}, {phrase.Where(t.Item.CobolName)}"
+                : $"MOVE {figText} TO {t.Item.DisplayName}";
             // The rows are FigurativeAssociation.GateSr5's — ONE body for every asker of the MOVE rules.
             FigurativeAssociation.GateSr5(_edition, _sink, m.Source, receiver.Category, receiver.Integer, where);
         }
@@ -381,7 +381,7 @@ internal sealed class VersionConformancePass
         {
             if (d.OccursSpec?.DependingOperand is null) continue;
             Check(Constructs.InitializeVariableOccurrence2002,
-                $"INITIALIZE of '{written.Item.CobolName ?? "FILLER"}': '{d.CobolName ?? "FILLER"}' is described with OCCURS … DEPENDING ON {d.OccursSpec.DependingOperand?.Name}");
+                $"INITIALIZE of '{written.Item.DisplayName}': '{d.DisplayName}' is described with OCCURS … DEPENDING ON {d.OccursSpec.DependingOperand?.Name}");
             return;
         }
     }
@@ -405,7 +405,7 @@ internal sealed class VersionConformancePass
     private void GateData(DataBinder data)
     {
         foreach (var item in data.ConformanceForest())
-            GateDataItem(item, $"data item '{item.CobolName ?? "FILLER"}'");
+            GateDataItem(item, $"data item '{item.DisplayName}'");
         // Report printable items are SYNTHETIC DataItems in the RD model (off the forest) — their national/boolean
         // PICTURE gates fired in Analyze with the report where-string (ReportSectionBinder.cs); reproduce that here.
         foreach (var report in data.State.Reports.Declared)
@@ -414,7 +414,7 @@ internal sealed class VersionConformancePass
                 foreach (var line in grp.Lines)
                     foreach (var field in line.Fields)
                         GateDataItem(field.PrintItem,
-                            $"RD '{report.Name}' printable item '{field.PrintItem.CobolName ?? "FILLER"}'");
+                            $"RD '{report.Name}' printable item '{field.PrintItem.DisplayName}'");
             // SUM counters (§2023:13.18.54) analyze their PICTURE for the counter scale (GR1) in a DISTINCT Analyze call off
             // both the forest AND the printable-item walk (ReportSectionBinder.cs:BindSumClause), so an external-float /
             // national-edited SUM-counter picture carries its 0900 here on ReportSumModel.SkeletonGate (DEVLOG 740 —

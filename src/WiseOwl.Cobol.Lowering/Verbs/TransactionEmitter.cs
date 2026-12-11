@@ -40,7 +40,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
         using (w.Block("private void __CommitSave()   // ISO §2023:14.9.7.4 GR5: the data items are saved"))
             for (int i = 0; i < clause.Items.Count; i++)
                 if (places.Of(clause.Items[i]) is { } place)
-                    w.Line($"__commitImage{i} = {RecordAreaImage.Of(place)};");
+                    w.Line($"__commitImage{i} = {RecordAreaImage.Of(ctx.Tree, place)};");
         using (w.Block("private void __CommitRestore()   // ISO §2023:14.9.36.4 GR3: the data items are restored"))
             for (int i = 0; i < clause.Items.Count; i++)
                 if (places.Of(clause.Items[i]) is { } place)

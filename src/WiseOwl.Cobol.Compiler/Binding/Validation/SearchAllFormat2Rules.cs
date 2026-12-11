@@ -79,7 +79,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         if (keys is null || keys.Count == 0)
         {
             data.Edition.Error(DiagnosticCatalog.SearchAllTableNoKeyPhrase,
-                $"SEARCH ALL '{table.CobolName}': "
+                $"SEARCH ALL '{table.DisplayName}': "
                 + data.Edition.Edition.Cite("\"The description of identifier-1 in format 2 must also contain the KEY IS phrase in its OCCURS clause\"",
                         KeyPhraseRequired, y2002: KeyPhraseRequired, y2014: KeyPhraseRequired)
                 + $" ({Rule("SR7")}). Declare ASCENDING/DESCENDING KEY on the OCCURS clause, or "
@@ -100,7 +100,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         var conjuncts = new List<Core.ComparisonExpressionContext>();
         if (!TryConjuncts(cond, conjuncts, out string? why))
             return validation.RejectStatementOperand(
-                $"SEARCH ALL '{table.CobolName}' WHEN {WrittenSource.Of(cond)} — the Format-2 WHEN phrase "
+                $"SEARCH ALL '{table.DisplayName}' WHEN {WrittenSource.Of(cond)} — the Format-2 WHEN phrase "
                 + "is `data-name-1 IS EQUAL TO {identifier-3 | literal-1 | arithmetic-expression-1}` or a "
                 + $"bare condition-name, repeated with AND ({Format2}); this WHEN specifies "
                 + $"{why}. The serial SEARCH (Format 1) is the form whose WHEN takes any conditional "
@@ -179,7 +179,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     {
         if (ShapeViolation(ce) is { } shape)
             return validation.RejectStatementOperand(
-                $"SEARCH ALL '{table.CobolName}' WHEN {WrittenSource.Of(ce)} — the Format-2 WHEN phrase is "
+                $"SEARCH ALL '{table.DisplayName}' WHEN {WrittenSource.Of(ce)} — the Format-2 WHEN phrase is "
                 + "`data-name-1 IS EQUAL TO {identifier-3 | literal-1 | arithmetic-expression-1}` or a bare "
                 + $"condition-name ({Format2}); this operand specifies {shape}. The serial SEARCH "
                 + $"(Format 1) is the form whose WHEN takes any conditional expression ({Rule("SR6")}).");
@@ -248,13 +248,13 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             && !data.Symbols.ConditionNameHiddenByNearerDataItem(written)
             && data.Symbols.Declared.ConditionNameHiddenByNearerNonDataName(written.Name, written.QualifierWords, data.ActiveScope) is null)
             return validation.RejectStatementOperand(
-                $"SEARCH ALL '{table.CobolName}' WHEN {WrittenSource.Of(dref)} … — '{written.Name}' is a "
+                $"SEARCH ALL '{table.DisplayName}' WHEN {WrittenSource.Of(dref)} … — '{written.Name}' is a "
                 + "condition-name, and Format 2 prints condition-name-1 as an ALTERNATIVE to the whole "
                 + $"`data-name-1 IS EQUAL TO …` comparison, never as its receiving operand ({Format2}). "
                 + $"Write `WHEN {WrittenSource.Of(dref)}` alone, or compare the key data-name itself.");
         if (pos < 0)
             return Key(table, $"'{WrittenSource.Of(dref)}' is not referenced in the KEY phrase of the OCCURS clause "
-                + $"associated with '{table.CobolName}' — "
+                + $"associated with '{table.DisplayName}' — "
                 + data.Edition.Edition.Cite("each data-name-1, data-name-2 \"must be referenced in the KEY IS phrase in the OCCURS clause "
                         + "referenced by identifier-1\"",
                         WhenOperandKeyShort, y2002: WhenOperandKeyShort, y2014: WhenOperandKeyShort)
@@ -266,7 +266,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         // one suffix this operand MUST carry (SR8), so the shared data-name-n screen's reference-modifier arm is
         // asked on its own: `WHEN TK(IX)(1:2) = "AB"` otherwise resolved to the base item TK and ran a search on
         // the whole key. It does not disturb the SR11 accounting above (referenced[pos]).
-        bool ok = DataBinder.ScreenReferenceModifier(dref, $"SEARCH ALL '{table.CobolName}' WHEN key operand",
+        bool ok = DataBinder.ScreenReferenceModifier(dref, $"SEARCH ALL '{table.DisplayName}' WHEN key operand",
                                                      data.Edition);
         ok &= CheckKeySubscript(dref, item!, table, firstIndex, "SR8");
         // SR12 — "Data-name-1, data-name-2, identifier-3, or identifier-4 shall not specify a variable-length
@@ -289,7 +289,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             // does not print (§2023:14.9.37.2), so say that rather than that no condition-name was written.
             string written = WrittenSource.Of(operand);
             return validation.RejectStatementOperand(
-                $"SEARCH ALL '{table.CobolName}' WHEN {written} — a WHEN phrase written without a "
+                $"SEARCH ALL '{table.DisplayName}' WHEN {written} — a WHEN phrase written without a "
                 + "relational operator is Format 2's condition-name-1 alternative, and this operand is "
                 + (written.StartsWith('(')
                     ? "a parenthesized operand, where Format 2 prints a bare condition-name"
@@ -302,7 +302,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         string name = reference?.Name ?? WrittenSource.Of(dref);
         if (reference is not { } conditionName || !data.Symbols.DeclaresConditionName(conditionName))
             return validation.RejectStatementOperand(
-                $"SEARCH ALL '{table.CobolName}' WHEN {WrittenSource.Of(operand)} — '{name}' is not a condition-name, and "
+                $"SEARCH ALL '{table.DisplayName}' WHEN {WrittenSource.Of(operand)} — '{name}' is not a condition-name, and "
                 + "a WHEN phrase written without a relational operator is Format 2's condition-name-1 alternative "
                 + $"({Format2}). Write `data-name-1 IS EQUAL TO …` to compare a key.");
 
@@ -344,8 +344,8 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         int pos = KeyPositionOf(cond.Parent, keyItems);
         if (pos < 0)
         {
-            Key(table, $"the condition-name '{name}' is defined on '{cond.Parent.CobolName}', which is not "
-                + $"specified in the KEY phrase of the OCCURS clause associated with '{table.CobolName}' — "
+            Key(table, $"the condition-name '{name}' is defined on '{cond.Parent.DisplayName}', which is not "
+                + $"specified in the KEY phrase of the OCCURS clause associated with '{table.DisplayName}' — "
                 + data.Edition.Edition.Cite("\"The data-name associated with a condition-name must appear in the KEY IS phrase in the OCCURS "
                         + "clause referenced by identifier-1\"",
                         ConditionKeyRule, y2002: ConditionKeyRule, y2014: ConditionKeyRule)
@@ -413,10 +413,10 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         bool ok = true;
         if (KeyPositionOf(item, keyItems) >= 0)
             ok &= Sending(table, $"the sending operand '{WrittenSource.Of(dref)}' is referenced in the KEY phrase of the "
-                + $"OCCURS clause associated with '{table.CobolName}'; {role} {Sr10Words} ({Rule("SR10")})");
+                + $"OCCURS clause associated with '{table.DisplayName}'; {role} {Sr10Words} ({Rule("SR10")})");
         if (table.Indexes.Count > 0 && refs.Subscripts.SubscriptNamesIndex(dref, table.Indexes[0]))
             ok &= Sending(table, $"the sending operand '{WrittenSource.Of(dref)}' is subscripted by '{firstIndex}', the "
-                + $"first index-name associated with '{table.CobolName}'; {role} {Sr10Words} ({Rule("SR10")}) — "
+                + $"first index-name associated with '{table.DisplayName}'; {role} {Sr10Words} ({Rule("SR10")}) — "
                 + "the search varies that index, so such an operand moves with the probe instead of being compared "
                 + "against it");
         return ok;
@@ -538,7 +538,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             || (refs.Names.ResolveIndexName(reference, toks[0]) is { Outcome: IndexRefOutcome.Resolved } ix
                 && !ReferenceEquals(ix.Decl, first)))
             return Key(table, $"'{WrittenSource.Of(dref)}' selects identifier-1's occurrence with '{Written(toks)}' where "
-                + $"the first index-name associated with '{table.CobolName}' — '{firstIndex}' — is required "
+                + $"the first index-name associated with '{table.DisplayName}' — '{firstIndex}' — is required "
                 + $"({Rule(rule)})");
         if (toks.Count == next) return true;
         toks = [toks[0], .. toks.Skip(next)];
@@ -587,14 +587,14 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
 
     private bool Key(DataItem table, string message)
     {
-        data.Edition.Error(DiagnosticCatalog.SearchAllWhenKeyOperand, $"SEARCH ALL '{table.CobolName}': {message}");
+        data.Edition.Error(DiagnosticCatalog.SearchAllWhenKeyOperand, $"SEARCH ALL '{table.DisplayName}': {message}");
         return false;
     }
 
     private bool Sending(DataItem table, string message)
     {
         data.Edition.Error(DiagnosticCatalog.SearchAllWhenSendingOperand,
-            $"SEARCH ALL '{table.CobolName}': {message}");
+            $"SEARCH ALL '{table.DisplayName}': {message}");
         return false;
     }
 }

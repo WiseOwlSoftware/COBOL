@@ -371,7 +371,8 @@ internal sealed class ActivatedFormalEmitter
             return atoms is not null
                 ? RuntimeApi.ArgAdaptStoreReturnGroup("__ret", CallEmitter.CallStringRead(ret), atoms)
                 : RuntimeApi.ArgAdaptStoreReturn("__ret", CallEmitter.CallStringRead(ret), profile);
-        return RuntimeApi.ArgAdaptStoreReturn("__ret", PlaceRenderer.Read(ret), profile);
+        return RuntimeApi.ArgAdaptStoreReturn("__ret", ret.DescribedItem is { } described
+            ? CallEmitter.ObjectReferenceAs(described, ObjectRefDescriptor.UniversalClrName + "?", PlaceRenderer.Read(ret)) : PlaceRenderer.Read(ret), profile);
     }
 
     /// <summary>A variable-length group formal's §2023:8.5.1.12 atoms, emitted for its adapter.</summary>

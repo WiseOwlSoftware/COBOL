@@ -504,7 +504,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             }
             string? fault =
                 RecordLayout.OccursSubjectOf(subject) is { } table
-                    ? (ReferenceEquals(table, subject) ? "it is" : $"it is subordinate to '{table.CobolName ?? "FILLER"}', which is")
+                    ? (ReferenceEquals(table, subject) ? "it is" : $"it is subordinate to '{table.DisplayName}', which is")
                       + " described with an OCCURS clause; the PROPERTY clause shall not be specified for data items "
                       + "subject to an OCCURS clause (ISO §2023:13.18.42.3 SR2)"
                 : LinkageNames.NeedsQualificationAmong(subject, objectItems)

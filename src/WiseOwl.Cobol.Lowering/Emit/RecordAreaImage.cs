@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
@@ -49,12 +51,40 @@ internal static class RecordAreaImage
     /// and a POINTER or MESSAGE-TAG record its 8-position TOKEN (A.1 items 212/216 - the file carries the token and READ decodes it back);
     /// an object-reference record the zero-length image - it has no character image (A.1 item 210), so there is nothing of it for a file to carry.
     /// <paramref name="transfer"/> asks for the one-way current-extent image of a variable-length group holding a message tag, the SEND's.
-    /// <paramref name="use"/> is how much of an OCCURS DEPENDING group the operation uses (<see cref="AreaUse"/>).</para></summary>
-    public static string Of(Place record, bool transfer = false, AreaUse use = AreaUse.Sending) =>
+    /// <paramref name="use"/> is how much of an OCCURS DEPENDING group the operation uses (<see cref="AreaUse"/>).</para>
+    /// <para>⛔ THE IMAGE IS A NODE WHEREVER <see cref="PlaceTree"/> BUILDS THE RECORD'S PLACE (kb/Work PB6999; DESIGN-emit-tree.md section 4): with the unit's
+    /// <paramref name="tree"/>, <see cref="TryNode"/>'s expression, carried in the caller's text as a hole (<see cref="EmitHole.Text"/>); else, and for a unit with no program
+    /// class (<paramref name="tree"/> null), the text <see cref="Text"/> renders.</para></summary>
+    public static string Of(TreeEmission? tree, Place record, bool transfer = false, AreaUse use = AreaUse.Sending) =>
+        tree is not null && TryNode(tree, record, transfer, use, out var image) ? EmitHole.Text(image) : Text(record, transfer, use);
+
+    /// <summary>⛔ THE RECORD-AREA IMAGE AS A NODE (kb/Work PB6999): <see cref="Of"/>'s arms, arm for arm, as nodes of the file input-output family, or false when a place they
+    /// reach has no tree (<see cref="PlaceTree.UnbuiltPlaceException"/>): a REDEFINES view's window, a level-66 alias, a variable-length group composed in a storage cell, a
+    /// pointer or message-tag record's token, a native numeric record and a group with no image are the text's. A member that converts takes this; one that composes text
+    /// takes <see cref="Of"/>.</summary>
+    public static bool TryNode(TreeEmission tree, Place record, bool transfer, AreaUse use, [NotNullWhen(true)] out EmitExpr? image)
+    {
+        using var family = tree.Builder.Family(EmitFamily.FileInputOutput);
+        return PlaceTree.TryBuild(() => Node(tree, record, transfer, use), out image);
+    }
+
+    private static EmitExpr Node(TreeEmission tree, Place record, bool transfer, AreaUse use) =>
+        record is OdoGroupPlace o && use.UsesWholeTable(o) && !IsVarGroupRecord(record)
+            ? Node(tree, o.Inner, transfer, use)
+        : IsVarGroupRecord(record)
+            ? tree.Places.CurrentImage(record, transfer)
+        : record.Item.IsElementary && SlotWindow.CarriedBySlot(record.Item)
+            ? SlotWindow.CarriesTokenImage(record.Item)
+                ? throw new PlaceTree.UnbuiltPlaceException("the token image of a pointer or message-tag record (the overload its carrier's type selects)")
+                : tree.Builder.Constant(new PrimitiveType(Primitive.String), "")
+        : tree.Places.StorageImage(record, transfer: transfer || (!record.ImageCapable && record.RecordImageCapable));
+
+    /// <summary>The text of <see cref="Of"/>, for a place <see cref="TryNode"/> refuses and a unit with no program class.</summary>
+    private static string Text(Place record, bool transfer, AreaUse use) =>
         // A use's whole table is a CHARACTER-WINDOW record's: an out-of-line variable-length group has no window, so its image
         // is its current composition whatever the use (D-FRA, the arm below).
         record is OdoGroupPlace o && use.UsesWholeTable(o) && !IsVarGroupRecord(record)
-            ? Of(o.Inner, transfer, use)
+            ? Text(o.Inner, transfer, use)
         : IsVarGroupRecord(record)
             ? PlaceRenderer.VarGroupCurrentImage(record, "record-area image of", transfer)
         // An ELEMENTARY pointer or message-tag record sends its 8-position token, as one inside a group does;
@@ -90,11 +120,11 @@ internal static class RecordAreaImage
     /// <para><paramref name="use"/> is how much of an OCCURS DEPENDING record the image spans (<see cref="AreaUse"/>): a
     /// record-name-1 sends the part its DEPENDING item specifies; the record AREA, which a statement sends for the bytes past a
     /// shorter record-name-1 or reads a key out of, is <see cref="AreaUse.Whole"/>.</para></summary>
-    public static string SendImage(Place record, AreaUse use = AreaUse.Sending) =>
-        !RecordLayout.CarriesStructure(record.Item) ? Of(record, use: use)
+    public static string SendImage(TreeEmission? tree, Place record, AreaUse use = AreaUse.Sending) =>
+        !RecordLayout.CarriesStructure(record.Item) ? Of(tree, record, use: use)
         : IsVarGroupRecord(record)
-            ? $"{PlaceRenderer.VarGroupCurrentExtents(record)}.MediumImage({Of(record, use: use)})"
-            : RuntimeApi.DynStructureFrame(RecordLayout.StructureOf(record.Item)!.Code, Of(record, use: use));
+            ? $"{PlaceRenderer.VarGroupCurrentExtents(record)}.MediumImage({Of(tree, record, use: use)})"
+            : RuntimeApi.DynStructureFrame(RecordLayout.StructureOf(record.Item)!.Code, Of(tree, record, use: use));
 
     /// <summary>The extent table that travels beside <see cref="SendImage"/> — <see cref="Extents"/>,
     /// widened to describe the MEDIUM image where a DYNAMIC LENGTH STRUCTURE lays a member out. A
@@ -132,7 +162,7 @@ internal static class RecordAreaImage
             n.File.RecordClauseExceedsDescriptions
                 ? n.File.IsSortMerge ? RuntimeApi.SortLastReturnedImage(EmitText.FileKeyExpr(n.File))
                                      : RuntimeApi.FileCurrentRecord(EmitText.FileKeyExpr(n.File))
-                : Of(n.Area, use: AreaUse.Whole),
+                : Of(null, n.Area, use: AreaUse.Whole),
             "1", CurrentRecordLength(n));
 
     /// <summary>§2023:13.18.43.4 GR16's two arms, rendered — "the number of bytes in the current record that
