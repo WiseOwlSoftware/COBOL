@@ -104,7 +104,19 @@ public sealed class InitializeLaneDriftTests
         var pattern = StepPattern(leaves);
         Assert.Matches(pattern, "case InitializeLoop lp when InitStores(lp.Body): return true;");
         Assert.Matches(pattern, "if (step is ValidateElement e)");
+        Assert.Matches(pattern, "InitializeStore s => s.Receiver,");
+        Assert.Matches(pattern, "InitializeLoop { Body: var b } => InitStores(b),");
+        Assert.Matches(pattern, "InitializeLoop { Body: { Count: 0 } } => false,");
+        Assert.Matches(pattern, "ValidateElement e when e.Elements.Count > 0 => true,");
+        Assert.Matches(pattern, "steps.OfType<InitializeLoop>()");
+        Assert.Matches(pattern, "steps.Cast<ValidateLoop>()");
+        Assert.Matches(pattern, "if (step is not InitializeStore)");
+        Assert.Matches(pattern, "step is InitializeStore or InitializeSetNull");
+        Assert.Matches(pattern, "var l = step as InitializeLoop;");
         Assert.DoesNotMatch(pattern, "public bool Visit(InitializeLoop x)");
+        Assert.DoesNotMatch(pattern, "public bool Visit(InitializeLoop x) => x.Body.Count > 0;");
+        Assert.DoesNotMatch(pattern, "Func<InitializeLoop, bool> f = (InitializeLoop x) => true;");
+        Assert.DoesNotMatch(pattern, "List<InitializeStore> stores = new();");
     }
 
     /// <summary>Every concrete leaf of the two expansion roots, read from the compiler assembly.</summary>
@@ -116,8 +128,18 @@ public sealed class InitializeLaneDriftTests
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToList();
 
-    private static Regex StepPattern(IEnumerable<string> leaves) =>
-        new($@"\b(?:case|is)\s+(?:{string.Join("|", leaves.Select(Regex.Escape))})\b");
+    /// <summary>The spellings that dispatch on a step's type: a pattern after <c>case</c>, <c>is</c>, <c>not</c>, <c>or</c>
+    /// or <c>and</c>; <c>as Leaf</c>; a switch-expression arm (<c>Leaf s =&gt;</c>, <c>Leaf { Body: ... } =&gt;</c>, with an
+    /// optional <c>when</c> guard), whose type token has no keyword before it; and <c>OfType&lt;Leaf&gt;()</c> or
+    /// <c>Cast&lt;Leaf&gt;()</c>. A visitor's <c>Visit(Leaf x)</c> declares the type in a parameter list and matches none of them.</summary>
+    private static Regex StepPattern(IEnumerable<string> leaves)
+    {
+        string leaf = $"(?:{string.Join("|", leaves.Select(Regex.Escape))})";
+        const string Properties = @"(?:\{(?:[^{}]|\{[^{}]*\})*\})";
+        return new($@"\b(?:case|is|not|or|and|as)\s+{leaf}\b"
+                   + $@"|(?<![\w.<(,]\s*){leaf}(?:\s+\w+)?\s*{Properties}?\s*(?:when\b[^=]*)?=>"
+                   + $@"|\b(?:OfType|Cast)\s*<\s*{leaf}\s*>");
+    }
 
     /// <summary>⛔ AN <c>InitializeSetFrom</c> IS THE IMPLICIT SET OF §2023:14.9.20.4 GR4, SO IT IS BUILT ONLY BEHIND THE
     /// ONE SET-RULE SCREEN OF ITS RECEIVER. The phrase-level category check cannot see a restricted

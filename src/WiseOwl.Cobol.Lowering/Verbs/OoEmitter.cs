@@ -314,14 +314,14 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             var fsId = f.FileStatusOperand is null ? null : f.FileStatusItem?.ExternalItemIdentity(f.FileStatusSubscripts);
             var rkId = f.RelativeKeyOperand is null ? null : f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeySubscripts);
             bool nonExternal = (f.FileStatusOperand is not null && fsId is null) || (f.RelativeKeyOperand is not null && rkId is null)
-                || (f.Linage?.Operands.Any(op => op.DataName is not null && op.Item?.ExternalItemIdentity() is null) ?? false);
+                || (f.Linage?.Operands.Any(op => op.DataName is not null && op.Item?.ExternalItemIdentity(op.Subscripts) is null) ?? false);
             string? ItemRef(string? clauseName, ExternalDataItemIdentity? identity) => clauseName is null ? null
                 : identity?.Key ?? "!";   // "!" = the place of an item that is not external; NonExternalItem says so
             // Each LINAGE operand's token is written with its length before it, so the joined text is injective whatever a key holds.
             string? linage = f.Linage is null ? null
                 : string.Concat(f.Linage.Operands.Select(op => op.DataName is null
                     ? $"={op.Literal}"
-                    : op.Item?.ExternalItemIdentity()?.Key ?? "!").Select(tok => $"{tok.Length}:{tok};"));
+                    : op.Item?.ExternalItemIdentity(op.Subscripts)?.Key ?? "!").Select(tok => $"{tok.Length}:{tok};"));
             string fingerprint = f.SelectFingerprint
                 ?? throw new InvalidOperationException($"OoEmitter: the EXTERNAL file '{f.ExternalName}' has no bound entry identity (BackendAnswers writes one for every EXTERNAL file)");
             body.Add(Describe(f.ExternalName!, b.New(RuntimeRefs.ExternalFileDescriptor.New, Text(ItemRef(f.FileStatusOperand?.Name, fsId)),

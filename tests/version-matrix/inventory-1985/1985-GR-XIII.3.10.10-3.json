@@ -1,9 +1,12 @@
 {
  "rule-id": "1985-GR-XIII.3.10.10-3",
  "rule-digest": "c5260d105a4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentClosingFootings; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportLinePlacement.cs#FirstLine; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#AnyGroupOnThisPage; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#PageFootingOnThisPage",
  "test-ref": "conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf35_06; conformance:cases/13.18.35-LINE/pb6778_report_footing_next_page_empty_page",
+ "notes": "§1985:XIII.3.10.10 GR3c presents a report footing whose first LINE clause is NEXT PAGE 'on a page on which no other report group has been presented'; §2023:13.18.35.4 GR5a prints it 'beginning on a new page' with no condition (kb/Work PB6778's ruling, VCR row 7.140, DialectBehavior.ReportFootingNextPageAlwaysAdvances): the rule is CHANGED for a program both editions accept whose current page holds no report group. The other arms (absolute, relative after a page footing or not, unpaged, no LINE clause) are the same in both texts. Runtime right at each edition; witnesses g85_bf35_06 and pb6778_report_footing_next_page_empty_page (kb/Work PB6784).",
  "next": {
-  "kind": "KEPT",
+  "kind": "CHANGED",
   "edition": 2023,
   "to": [
    "GR-13.18.35.4-5",
@@ -14,8 +17,8 @@
    "GR-13.18.57.4-6"
   ],
   "bridge": true,
-  "reason": "1985 RF first line: absolute integer; relative after a PF on the page = PF final LINE-COUNTER + integer, else FOOTING + integer; NEXT PAGE = own page; unpaged LINE-COUNTER + integer; no LINE, not presented. §2023:13.18.35.4 GR5a 'If in addition the NEXT PAGE phrase is present and the report group is a report footing, the first line is printed beginning on a new page', b) 5. 'if no page footing has been printed on the same page, the line number is given by (FOOTING integer + integer-2)' else LINE-COUNTER + integer-2, c) unpaged; LINE-COUNTER per §2023:8.4.3.15.4 GR4, §2023:13.18.37.4 GR5; alone per §2023:13.18.57.4 GR6f; §2023:13.18.35.4 GR1, GR6. Same results.",
-  "source": "adjudicate-712-r2/slice-10",
+  "reason": "Table 5's NP R arm differs. §1985:XIII.3.10.10 GR3c presents the footing 'on a page on which no other report group has been presented', so a report footing NEXT PAGE on a page that holds no report group stays on that page; §2023:13.18.35.4 GR5a: 'the first line is printed beginning on a new page' with no condition, so it always advances. Every other arm (absolute integer, relative after a page footing or not, unpaged, no LINE clause) states the same requirement.",
+  "source": "kb/Work/PB6778/2026-12-05-ruling.md",
   "digests": {
    "GR-13.18.35.4-5": "8d7c40e355c7",
    "GR-13.18.35.4-1": "8b6991986b24",

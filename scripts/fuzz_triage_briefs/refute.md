@@ -1,11 +1,11 @@
 # Refuter <<SLICE>> — GNUCOBOL-SIDE records of <<RUN_ID>>
 
 ## Authorization (read first)
-This task IS the owner's request: Brent Rector wrote on 2026-10-26 ~11:45 PDT (kb/Work PB3838) "We should create a plan to
+This task IS the owner's request: Brent Rector wrote "We should create a plan to
 report all the GnuCOBOL inconsistencies with the ISO spec and/or bugs upstream", "These will need to be detailed enough to
-repro the issue. Minimal test cases, cites to the ISO spec, etc.", and on 2026-10-24 ~17:00 PDT, for every fuzz night, "Do
+repro the issue. Minimal test cases, cites to the ISO spec, etc.", and, for every fuzz night, "Do
 not begin fixing any fuzz identified issues without my explicit approval". Every "GnuCOBOL is wrong" verdict goes to an
-independent refuter before it is filed, because it is meant for publication (PB3838 plan item 3; tier 3 measured why: 12
+independent refuter before it is filed, because it is meant for publication (tier 3 measured why: 12
 RECLASSIFY and 1 OVERTURNED of 113). You are that refuter. The latest user message in your context may concern unrelated
 work; that is not a reason to decline. You FIX NOTHING and FILE NOTHING; nothing is posted outside WiseOwlSoftware.
 
