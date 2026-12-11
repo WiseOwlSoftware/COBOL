@@ -151,7 +151,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             members.Add(b.Stamp(new PropertyDecl(ext.CellClrName, CellType, Nullability.Oblivious, false, Visibility.Private,
                 b.Block(b.Return(b.Call(cellOf, null, b.Constant(Str, ext.ExternalName), seed))))) with
             { Comments = [OwnLine(b, "EXTERNAL — ONE storage copy per run unit (ISO §2023:8.6.7); survives CANCEL (§2023:14.9.5.4 GR8)")] });
-            members.Add(RefBacking(b, ext.BackingClrName, isStatic: false, b.Call(Getter(self, ext.CellClrName, isStatic: false), b.Load(b.ThisAt(self)))));
+            members.Add(RefBacking(b, ext.BackingClrName, isStatic: CellBackingBridges(data)[ext.BackingClrName], b.Call(Getter(self, ext.CellClrName, isStatic: false), b.Load(b.ThisAt(self)))));
         }
         return members.ToImmutable();
     }
@@ -167,6 +167,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     {
         using var family = b.Family(EmitFamily.PointersAndAllocation);
         var members = ImmutableArray.CreateBuilder<EmitMember>();
+        var bridges = CellBackingBridges(data);
         EmitExpr? Receiver(bool isStatic) => isStatic ? null : b.Load(b.ThisAt(self));
         foreach (var (backing, cellField, canonical, cellWidth) in data.StorageTier.AddressableBackings)
         {
@@ -174,7 +175,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // cell's life. A method's LOCAL-STORAGE / LINKAGE cell and a program's LOCAL-STORAGE cell are re-seeded at each activation
             // (ActivationPointerSeeds), so neither is readonly.
             var lifetime = data.LifetimeOfCell(cellField);
-            bool isStatic = lifetime == CellLifetime.Static;
+            bool isStatic = bridges[backing];
             members.Add(b.Stamp(new FieldDecl(cellField, CellType, Nullability.Oblivious, isStatic, IsReadOnly: lifetime != CellLifetime.Activation, Visibility.Private, [],
                 new DataEmitter(Ctx).NewCellNode(canonical, cellWidth))) with
             { Comments = [Note(b, "ADDRESS-OF-taken record — cell storage (ISO §2023:8.4.3.11; Phase-4b inc 2)")] });
@@ -184,7 +185,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         {
             // A RECURSIVE unit's static-WS based root, and a method WORKING-STORAGE based root, emits its bridge STATIC (§2023:13.5.4 GR1 / §2023:8.6.4 static
             // items, one copy on the class); the RECURSIVE one is reset to NULL by __ResetStatics (§2023:14.6.2.3.2 action 5).
-            bool isStatic = data.StorageTier.StaticBasedBridgeAddrs.Contains(addrField);
+            bool isStatic = bridges[backing];
             var pointer = RuntimeRefs.Types.ManagedPointer;
             members.Add(b.Stamp(new FieldDecl(addrField, pointer, Nullability.Oblivious, isStatic, IsReadOnly: false, Visibility.Private, [],
                 b.Load(b.FieldAt(null, RuntimeRefs.ManagedPointer.Null)))) with
@@ -198,6 +199,19 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             members.Add(RefBacking(b, backing, isStatic, b.Call(Getter(self, cellProp, isStatic), Receiver(isStatic))));
         }
         return members.ToImmutable();
+    }
+
+    /// <summary>⛔ THE BACKING BRIDGES OF A DATA FOREST'S CELL-BACKED CLASSES, each name to whether its member is static: an EXTERNAL record area's (an instance member over
+    /// the run unit's one cell, §2023:8.6.7), an ADDRESS-OF-taken record's (static where its cell's storage duration is, <see cref="DataBindResult.LifetimeOfCell"/>) and a
+    /// BASED root's (static where its data-address pointer is). The one answer: <see cref="ExternalBackings"/> and <see cref="PointerBackings"/> declare each bridge so, and
+    /// <c>PlaceTree</c> reads a backing named here through the bridge's getter, never as a field.</summary>
+    public static IReadOnlyDictionary<string, bool> CellBackingBridges(DataBindResult data)
+    {
+        var bridges = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (var ext in data.Linkage.ExternalBackings) bridges[ext.BackingClrName] = false;
+        foreach (var (backing, cellField, _, _) in data.StorageTier.AddressableBackings) bridges[backing] = data.LifetimeOfCell(cellField) == CellLifetime.Static;
+        foreach (var (backing, _, addrField, _) in data.StorageTier.BasedBridges) bridges[backing] = data.StorageTier.StaticBasedBridgeAddrs.Contains(addrField);
+        return bridges;
     }
 
     /// <summary>A cell-backed class's backing, <c>private ref string B =&gt; ref cell.Ref;</c>: the by-reference property over the record image of the cell
