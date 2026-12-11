@@ -22,6 +22,7 @@ ld = selftest_cases.subject(__file__)   # scripts/orchestrator/landing_driver.py
 import coord  # noqa: E402
 import land_lane  # noqa: E402
 import landing_measure  # noqa: E402
+import owner  # noqa: E402
 import review_findings  # noqa: E402
 
 ORCH = Path(ld.__file__).resolve().parent
@@ -76,10 +77,16 @@ def case_010_a_cycle_runs_land_then_review_and_names_each_step_before_it_runs(ex
     expect("the run record ends the cycle with no step", coord.read_json(ld.driver_dir(c) / ld.RUN, {})["step"] is None)
 
 
+def _train_lane(c: Path) -> Path:
+    """The train lane's state of the account this process runs as (train_lane.lane_dir): the driver reads only its own."""
+    d = c / "train-lane" / owner.mine(c)
+    d.mkdir(parents=True)
+    return d
+
+
 def case_020_a_path_in_flight_makes_the_driver_cycle_again_within_the_fast_wait(expect):
     c = _cdir()
-    (c / "train-lane").mkdir()
-    coord.write_json(c / "train-lane" / "cycle.json", {"train": "t", "gate": {}})
+    coord.write_json(_train_lane(c) / "cycle.json", {"train": "t", "gate": {}})
     wait = ld.cycle(c, Path("repo"), [], "t0", _sup(c), lambda s: None, Runner(c))
     expect.equal("a train cycle in flight: the fast wait, not the supervisor's period", wait, ld.FAST_S)
     expect("the fast wait is far under the lane period the supervisor ticked at", ld.FAST_S * 4 <= ld.IDLE_S)
@@ -252,8 +259,7 @@ def case_110_every_path_in_flight_is_named_once_with_the_step_that_moves_it_next
     """THE PATH RECORDS (module doc): each lane's own per-path record, read into one list the run record carries after
     every cycle and `status` prints; a train's members are its path, never listed again from the survey."""
     c = _cdir()
-    (c / "train-lane").mkdir()
-    coord.write_json(c / "train-lane" / "cycle.json", {"train": "T1", "members": ["m1", "m2"], "gate": {"head": "e" * 40}})
+    coord.write_json(_train_lane(c) / "cycle.json", {"train": "T1", "members": ["m1", "m2"], "gate": {"head": "e" * 40}})
     atts = land_lane.lane_dir(c) / land_lane.ATTEMPTS
     atts.mkdir(parents=True)
     coord.write_json(atts / "000001-y.json", {"branch": "y", "id": "1", "head": "f" * 40})   # no rc: running

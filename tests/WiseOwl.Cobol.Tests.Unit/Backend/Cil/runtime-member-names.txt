@@ -1415,10 +1415,15 @@ ReadOnlySpan_1.op_Implicit	static ~[System.Runtime]System.ReadOnlySpan`1::op_Imp
 RecordExtents.Medium	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.RecordExtents::Medium()[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.RecordExtents
 RecordExtents.MediumImage	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.RecordExtents::MediumImage(string)string
 RecordFormat.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordFormat::.ctor(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordFormatKinds,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordPlan[],i4,char[])void
+RecordGuard.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordGuard::.ctor(i4,i4,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile,i4,i4,i4)void
 RecordPlan.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordPlan::.ctor(i4,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordStep[])void
 RecordPlan.get_National	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordPlan::get_National()bool
+RecordPlan.get_OutsideCount	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordPlan::get_OutsideCount()[System.Runtime]System.Func`1<i4>
 RecordPlan.set_National	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordPlan::set_National(bool)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
+RecordPlan.set_OutsideCount	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordPlan::set_OutsideCount([System.Runtime]System.Func`1<i4>)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 RecordStep.New	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordStep::.ctor(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordStepKind,i4,i4,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile,i4[])void
+RecordStep.get_Guard	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordStep::get_Guard()[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordGuard
+RecordStep.set_Guard	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordStep::set_Guard([WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordGuard)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 RefSafetyRulesAttribute.New	instance [System.Runtime]System.Runtime.CompilerServices.RefSafetyRulesAttribute::.ctor(i4)void
 ReportGroup.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.ReportGroup::.ctor(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.ReportGroupKind,string,i4,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.ReportGroupLine[])void
 ReportGroup.SetPresence	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.ReportGroup::SetPresence(i4,[System.Runtime]System.Action`1<bool[]>)void
@@ -1691,6 +1696,7 @@ Types.ReadOnlySpan_1	~[System.Runtime]System.ReadOnlySpan`1
 Types.RecordExtents	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.RecordExtents
 Types.RecordFormat	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordFormat
 Types.RecordFormatKinds	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordFormatKinds
+Types.RecordGuard	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordGuard
 Types.RecordPlan	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordPlan
 Types.RecordStep	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordStep
 Types.RecordStepKind	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordStepKind

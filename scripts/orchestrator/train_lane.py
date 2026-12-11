@@ -13,7 +13,8 @@ a train by hand. So `land_lane.py tick` runs `step` every tick, under its tick l
 HALT starts nothing here either; a gate already running finishes), BEFORE it decides its landings, so a branch that a
 train just took is not waited on in the same tick.
 
-THE CYCLE, one train at a time (`<coord>/train-lane/cycle.json`, the train in flight):
+THE CYCLE, one train at a time per account (`<coord>/train-lane/<account lane>/cycle.json`, the train in flight; `lane_dir`:
+each account's driver steps only its own train, whose members are all that account's):
   1. PLAN  no train in flight and no hold: the READY branches (`train.ready_branches`, less every branch a live train
            carries, `train.live_trains`: a train the operator built by hand is respected), of THIS account only
            (owner.py: a READY branch another account owns, or whose owner cannot be read, is never a
@@ -55,7 +56,7 @@ THE CYCLE, one train at a time (`<coord>/train-lane/cycle.json`, the train in fl
   HOLDS for HOLD_MIN before it plans again (`hold.json`): an environment that kills gates is not retried every tick,
   and no operator command is needed to resume.
 
-Every outcome is appended to `<coord>/train-lane/history.jsonl`. `STARTED_BY` names, for each command a refusal, wait or
+Every outcome is appended to the account's `<coord>/train-lane/<account lane>/history.jsonl`. `STARTED_BY` names, for each command a refusal, wait or
 train report tells an operator to run, the function of this lane that runs it: the drift test
 (scripts/selftests/orchestrator/train_lane) holds every such command to a starter reached from `step`, and `step` to
 being called by the landing lane's tick.
@@ -113,8 +114,11 @@ STARTED_BY: dict[str, tuple[str, str]] = {
 Say = Callable[[str], None]
 
 
-def lane_dir(cdir: pathlib.Path) -> pathlib.Path:
-    return cdir / LANE_DIR
+def lane_dir(cdir: pathlib.Path, account: str) -> pathlib.Path:
+    """The train lane's state of ONE account lane (`owner.mine`): its cycle, hold and history. A train carries only its own
+    account's branches (`train.ready_branches`), and its bisection reads that account's READY list, so only that account's
+    driver steps, bisects or records it; the other account's driver reads its own state and never sees the train."""
+    return cdir / LANE_DIR / account
 
 
 def now_iso(t: float) -> str:
@@ -137,38 +141,39 @@ class Effects:
     record_built: Callable[[str, int, list[train.Ready], dict[str, str]], None]
     notify: Callable[[str, str], None]                           # (subject, body) to the account's lane
     hang: Callable[[dict[str, Any]], list[dict[str, Any]]]      # a HUNG gate's `hung` records
+    account: str                                                 # the account lane whose train this is (`lane_dir`)
     now: Callable[[], float] = time.time
 
 
 # ── the state ──────────────────────────────────────────────────────────────────────────────────────────────────────
-def read_cycle(cdir: pathlib.Path) -> dict[str, Any] | None:
-    return coord.read_json(lane_dir(cdir) / CYCLE, None)
+def read_cycle(cdir: pathlib.Path, account: str) -> dict[str, Any] | None:
+    return coord.read_json(lane_dir(cdir, account) / CYCLE, None)
 
 
-def write_cycle(cdir: pathlib.Path, c: dict[str, Any] | None) -> None:
-    path = lane_dir(cdir) / CYCLE
+def write_cycle(cdir: pathlib.Path, account: str, c: dict[str, Any] | None) -> None:
+    path = lane_dir(cdir, account) / CYCLE
     if c is None:
         path.unlink(missing_ok=True)
     else:
         coord.write_json(path, c)
 
 
-def history(cdir: pathlib.Path, t: float, event: str, **fields: Any) -> None:
-    with (lane_dir(cdir) / HISTORY).open("a", encoding="utf-8", newline="\n") as fh:
+def history(cdir: pathlib.Path, account: str, t: float, event: str, **fields: Any) -> None:
+    with (lane_dir(cdir, account) / HISTORY).open("a", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps({"at": now_iso(t), "event": event, **fields}) + "\n")
 
 
-def hold(cdir: pathlib.Path, t: float, why: str) -> None:
-    coord.write_json(lane_dir(cdir) / HOLD, {"until": t + HOLD_MIN * 60, "why": why, "at": now_iso(t)})
+def hold(cdir: pathlib.Path, account: str, t: float, why: str) -> None:
+    coord.write_json(lane_dir(cdir, account) / HOLD, {"until": t + HOLD_MIN * 60, "why": why, "at": now_iso(t)})
 
 
-def held(cdir: pathlib.Path, t: float) -> str | None:
+def held(cdir: pathlib.Path, account: str, t: float) -> str | None:
     """Why the lane plans no train now (a hold not yet expired), or None; an expired hold is removed."""
-    h = coord.read_json(lane_dir(cdir) / HOLD, None)
+    h = coord.read_json(lane_dir(cdir, account) / HOLD, None)
     if not isinstance(h, dict):
         return None
     if t >= float(h.get("until", 0)):
-        (lane_dir(cdir) / HOLD).unlink(missing_ok=True)
+        (lane_dir(cdir, account) / HOLD).unlink(missing_ok=True)
         return None
     return f"held until {now_iso(float(h['until']))}: {h.get('why')}"
 
@@ -176,8 +181,8 @@ def held(cdir: pathlib.Path, t: float) -> str | None:
 # ── the cycle ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def step(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
     """One step of the train cycle (module doc). The landing lane's tick calls it under its tick lock, after its stops."""
-    lane_dir(cdir).mkdir(parents=True, exist_ok=True)
-    c = read_cycle(cdir)
+    lane_dir(cdir, fx.account).mkdir(parents=True, exist_ok=True)
+    c = read_cycle(cdir, fx.account)
     if c is None:
         plan(cdir, fx, say)
         return
@@ -198,7 +203,7 @@ def step(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
 def plan(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
     """Step 1: build a train when READY branches wait and waiting longer buys nothing (module doc)."""
     t = fx.now()
-    if why := held(cdir, t):
+    if why := held(cdir, fx.account, t):
         say(f"train lane: no train planned: {why}")
         return
     ready = fx.ready()
@@ -220,8 +225,8 @@ def plan(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
     c = {"train": tid, "n": n, "members": [m.branch for m in built["merged"]], "bisect": None, "bisect_gates": 0,
          "why": why, "gate": None}
     c["gate"] = launch_gate(cdir, fx, say, tid, built, tries=1)
-    write_cycle(cdir, c)
-    history(cdir, t, "built", train=tid, members=c["members"], dropped=built["dropped"], why=why)
+    write_cycle(cdir, fx.account, c)
+    history(cdir, fx.account, t, "built", train=tid, members=c["members"], dropped=built["dropped"], why=why)
     say(f"train lane: train {tid} built ({why}): {len(c['members'])} member(s), {len(built['dropped'])} dropped; gate started")
 
 
@@ -231,8 +236,8 @@ def build_train(cdir: pathlib.Path, fx: Effects, say: Say, members: list[train.R
         return fx.build(members, tid)
     except SystemExit as exc:
         t = fx.now()
-        hold(cdir, t, f"train {tid} was not built: {exc}")
-        history(cdir, t, "build-failed", train=tid, why=str(exc))
+        hold(cdir, fx.account, t, f"train {tid} was not built: {exc}")
+        history(cdir, fx.account, t, "build-failed", train=tid, why=str(exc))
         fx.notify(f"Train lane: train {tid} was not built", f"train.build of {', '.join(m.branch for m in members)}: {exc}. "
                   f"The lane holds {HOLD_MIN} min, then plans again.")
         say(f"train lane: train {tid} was not built ({exc}); holding {HOLD_MIN} min")
@@ -258,7 +263,7 @@ def on_green(cdir: pathlib.Path, c: dict[str, Any], detail: str, fx: Effects, sa
     except SystemExit as exc:
         no_verdict(cdir, c, f"GREEN read, but the release refused it: {exc}", fx, say)
         return
-    history(cdir, fx.now(), "released", train=g["id"], report=name, gate=detail)
+    history(cdir, fx.account, fx.now(), "released", train=g["id"], report=name, gate=detail)
     say(f"train lane: {g['id']} GREEN ({detail}): released as {name}; the review lane reviews it, the landing lane lands it")
     if c["bisect"] is None:
         finish(cdir, c, "green", fx, say)
@@ -270,7 +275,7 @@ def on_red(cdir: pathlib.Path, c: dict[str, Any], detail: str, fx: Effects, say:
     """Step 5: shelve the RED train (or subset) and bisect."""
     g = c["gate"]
     fx.shelve(g["id"], detail)
-    history(cdir, fx.now(), "red", train=g["id"], gate=detail)
+    history(cdir, fx.account, fx.now(), "red", train=g["id"], gate=detail)
     say(f"train lane: {g['id']} RED ({detail}): shelved; bisecting")
     bisect_red(cdir, c, fx, say)
 
@@ -294,7 +299,7 @@ def on_hung(cdir: pathlib.Path, c: dict[str, Any], detail: str, fx: Effects, say
     fx.shelve(g["id"], detail)
     paths = sorted({p for h in hangs for p in h.get("paths") or []})
     tests = sorted({t for h in hangs for t in h.get("tests") or []}) or ["(no test frame on its stacks)"]
-    history(cdir, fx.now(), "hung", train=g["id"], gate=detail, tests=tests, paths=paths)
+    history(cdir, fx.account, fx.now(), "hung", train=g["id"], gate=detail, tests=tests, paths=paths)
     say(f"train lane: {g['id']} HUNG ({detail}) in {', '.join(tests)}: shelved; bisecting until a gate reproduces it")
     bisect_red(cdir, c, fx, say, confirmed=False)
 
@@ -305,7 +310,7 @@ def continue_bisect(cdir: pathlib.Path, c: dict[str, Any], state: dict[str, Any]
     if state.get("unreproduced"):
         why = (f"train {c['train']}'s gate failed, but no gate of its bisection ({c['bisect_gates']} subset gate(s)) "
                f"reproduced it, the last a member alone ({c['gate']['id']}: {c['gate']['log']}): no member is the red one "
-               "(kb/Work PB6487). File the failure the train's gate named (train-lane/history.jsonl) as a kb/Work defect "
+               "(kb/Work PB6487). File the failure the train's gate named (train-lane/<account lane>/history.jsonl) as a kb/Work defect "
                "with its run's evidence and fix it at its root (a flake is a defect, PB6076); the members ride the next train.")
         fx.notify(f"Train lane: train {c['train']}'s failure did not reproduce", why)
         say(f"train lane: train {c['train']}: no subset gate reproduced its failure; nobody is marked red, the rest ride "
@@ -344,8 +349,8 @@ def continue_bisect(cdir: pathlib.Path, c: dict[str, Any], state: dict[str, Any]
     c["bisect"] = {k: state[k] for k in ("members", "lo", "hi", "confirmed")}
     c["bisect_gates"] += 1
     c["gate"] = launch_gate(cdir, fx, say, sub, built, tries=1)
-    write_cycle(cdir, c)
-    history(cdir, fx.now(), "bisect", train=c["train"], subset=sub, members=ask)
+    write_cycle(cdir, fx.account, c)
+    history(cdir, fx.account, fx.now(), "bisect", train=c["train"], subset=sub, members=ask)
 
 
 def no_verdict(cdir: pathlib.Path, c: dict[str, Any], detail: str, fx: Effects, say: Say) -> None:
@@ -353,8 +358,8 @@ def no_verdict(cdir: pathlib.Path, c: dict[str, Any], detail: str, fx: Effects, 
     g = c["gate"]
     if g["tries"] < GATE_TRIES:
         c["gate"] = launch_gate(cdir, fx, say, g["id"], g, tries=g["tries"] + 1)
-        write_cycle(cdir, c)
-        history(cdir, fx.now(), "regate", train=g["id"], why=detail)
+        write_cycle(cdir, fx.account, c)
+        history(cdir, fx.account, fx.now(), "regate", train=g["id"], why=detail)
         say(f"train lane: {g['id']}: its gate gave no verdict ({detail}); gated again")
         return
     t = fx.now()
@@ -364,20 +369,20 @@ def no_verdict(cdir: pathlib.Path, c: dict[str, Any], detail: str, fx: Effects, 
         # outcome-less record, which measured_params.train_n counts as no sample.
         fx.record(c["train"], outcome="red", bisect_gates=c["bisect_gates"])
     fx.shelve(g["id"], f"no verdict after {g['tries']} gates: {detail}")
-    hold(cdir, t, f"{g['id']}'s gate gave no verdict {g['tries']} times: {detail}")
-    history(cdir, t, "no-verdict", train=g["id"], why=detail)
+    hold(cdir, fx.account, t, f"{g['id']}'s gate gave no verdict {g['tries']} times: {detail}")
+    history(cdir, fx.account, t, "no-verdict", train=g["id"], why=detail)
     fx.notify(f"Train lane: {g['id']}'s gate gave no verdict", f"{g['tries']} gates of {g['worktree']} ended with no verdict "
               f"about the train ({detail}; {g['log']}). Its report is shelved, the lane holds {HOLD_MIN} min, then plans again.")
     say(f"train lane: {g['id']}: no verdict after {g['tries']} gates ({detail}); shelved, holding {HOLD_MIN} min")
-    write_cycle(cdir, None)
+    write_cycle(cdir, fx.account, None)
 
 
 def finish(cdir: pathlib.Path, c: dict[str, Any], outcome: str, fx: Effects, say: Say, red: str | None = None) -> None:
     """The cycle's end: the train's outcome and its bisection's gates in its record (`train.py record`), the cycle cleared."""
     fx.record(c["train"], outcome=outcome, bisect_gates=c["bisect_gates"])
-    history(cdir, fx.now(), "finished", train=c["train"], outcome=outcome, bisect_gates=c["bisect_gates"], red=red)
+    history(cdir, fx.account, fx.now(), "finished", train=c["train"], outcome=outcome, bisect_gates=c["bisect_gates"], red=red)
     say(f"train lane: train {c['train']} {outcome.upper()} recorded ({1 + c['bisect_gates']} gate(s))")
-    write_cycle(cdir, None)
+    write_cycle(cdir, fx.account, None)
 
 
 # ── the loop's effects ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -451,12 +456,13 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
     import measured_params  # noqa: PLC0415
     import reports as reports_mod  # noqa: PLC0415
     rdir = coord.reports_dir(str(cdir))
+    account = owner.mine(cdir)
 
     def ready() -> list[train.Ready]:
         reps = reports_mod.load_reports(rdir, cdir)
         got, refused = train.ready_branches(reps, train.tip_of, train.landed,
                                             train.live_trains(rdir, train.tip_of, train.landed),
-                                            accounts=owner.Accounts.read(cdir, reps))
+                                            accounts=owner.Accounts.read(cdir, reps, account))
         for line in foreign_skips(refused):
             say(line)
         return got
@@ -478,7 +484,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
 
     def notify(subject: str, body: str) -> None:
         import land_lane  # noqa: PLC0415  (the account's mailbox, one message per subject)
-        land_lane.notify_account(cdir, subject, body, str(lane_dir(cdir) / HISTORY), say)
+        land_lane.notify_account(cdir, subject, body, str(lane_dir(cdir, account) / HISTORY), say)
 
     return Effects(
         ready=ready,
@@ -489,7 +495,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         mark_red=mark_red,
         record=lambda tid, **f: train.record_outcome(cdir, tid, f["outcome"], f["bisect_gates"], rdir),
         record_built=lambda tid, n, merged, dropped: train.record_built(cdir, tid, n, merged, dropped),
-        notify=notify, hang=gate_hangs)
+        notify=notify, hang=gate_hangs, account=account)
 
 
 def real_step(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> None:
@@ -498,11 +504,12 @@ def real_step(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> None:
 
 
 def status(cdir: pathlib.Path, say: Say) -> int:
-    c = read_cycle(cdir)
-    say(f"train lane: {'no train in flight' if c is None else json.dumps(c, indent=1)}")
-    if why := held(cdir, time.time()):
+    account = owner.mine(cdir)
+    c = read_cycle(cdir, account)
+    say(f"train lane ({account}): {'no train in flight' if c is None else json.dumps(c, indent=1)}")
+    if why := held(cdir, account, time.time()):
         say(f"train lane: {why}")
-    path = lane_dir(cdir) / HISTORY
+    path = lane_dir(cdir, account) / HISTORY
     for line in (path.read_text(encoding="utf-8").splitlines()[-10:] if path.is_file() else []):
         say(f"  {line}")
     return 0
