@@ -19,11 +19,11 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// own. It is <c>MoveEmitter.ConvertSource</c>'s numeric arm for these operands, as nodes.
 /// <para><b>What it converts.</b> A receiver that is an elementary numeric data item of a fixed-point picture held in a native carrier (<c>long</c> up to 18 digits,
 /// <c>Int128</c> past them, <c>ulong</c> for an unsigned 8-byte binary item; not floating-point, not stored as its character image, not an unsigned 16-byte binary item),
-/// and a sender that is a numeric data item of the same kind, a fixed-point numeric literal, or a fill that sends a number (§2023:14.9.25.4 GR6d.3.b: a digit-only <c>ALL literal</c>
+/// and a sender that is a numeric data item of the same kind or a fixed-point one stored as its character image (<see cref="NumValue.OfImage"/>), a fixed-point numeric literal, or a fill that sends a number (§2023:14.9.25.4 GR6d.3.b: a digit-only <c>ALL literal</c>
 /// or a figurative constant whose character is a digit; <c>MoveEmitter.FillNumber</c> decides it once for both paths), the figurative constant ZERO, or an alphanumeric or
 /// national literal or elementary item held in its own carrier, read as an unsigned integer (§2023:14.9.25.4 GR6d.3; kb/Work PB6886). Also GR6c's same-usage copy between two
 /// floating-point items held in their native carriers (<see cref="SameUsageFloat"/>), and a numeric-edited receiver edited by its fixed-point mask (<see cref="Edited"/>) from a
-/// fixed-point literal, ZERO or a native fixed-point item (kb/Work PB6886). A numeric-edited sender held in its own carrier is the value de-editing establishes
+/// fixed-point literal, ZERO or a fixed-point item, native or image-stored (kb/Work PB6886). A numeric-edited sender held in its own carrier is the value de-editing establishes
 /// (<see cref="DeEdited"/>), and a floating-point sender of another usage than the receiver's, held in its native carrier, is its binary64 value (<see cref="FloatSent"/>),
 /// landed at a fixed-point or edited receiver's scale (<see cref="Landed"/>) or stored into a floating-point one (<see cref="FloatStored"/>; kb/Work PB6886). Every other
 /// numeric MOVE keeps <see cref="MoveEmitter"/>'s text, and kb/Work PB6886
@@ -171,9 +171,9 @@ internal static class NumericMove
 
     /// <summary>The sending value a mask-edited receiver edits (§2023:14.9.25.4 GR6) and a floating-point receiver converts (GR6d.4), the scaled value
     /// <c>NumericRenderer.AsNum</c> gives <c>MoveEmitter.ConvertSource</c>'s numeric-edited and floating-point arms: <see cref="Sent"/>'s value of a fixed-point numeric literal,
-    /// the figurative constant ZERO, a fixed-point numeric item held in its native carrier, or a numeric-edited item de-edited (<see cref="DeEdited"/>). Null for every other
+    /// the figurative constant ZERO, a fixed-point numeric item held in its native carrier or stored as its image, or a numeric-edited item de-edited (<see cref="DeEdited"/>). Null for every other
     /// sender: a fill that sends a number (the text's <c>MoveEmitter.AllLiteralNumber</c> digits), an alphanumeric sender (the text's character move or <c>AlnumNum</c>), a
-    /// computed or floating-point value (<see cref="Landed"/> and <see cref="FloatSent"/> take a floating-point item), an image-stored item, and a place with no tree.</summary>
+    /// computed or floating-point value (<see cref="Landed"/> and <see cref="FloatSent"/> take a floating-point item), and a place with no tree.</summary>
     private static NumValue? FixedPointSender(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target) =>
         sender is BoundNumericLiteral or BoundFigurative { Kind: 'Z' }
             or BoundFieldOperand { Place: MemberPlace or DynTablePlace, Place.Item.Pic.Category: PicCategory.Numeric or PicCategory.NumericEdited }
@@ -244,6 +244,8 @@ internal static class NumericMove
                 return new NumValue(b.Constant(Long, 0L), 0);
             case BoundFieldOperand { Place: MemberPlace or DynTablePlace } field when NativeCarrier(field.Place.Item) is not null:
                 return places.TryRead(field.Place, out var read) ? new NumValue(read, field.Place.Item.Pic!.Scale) : null;
+            case BoundFieldOperand { Place: MemberPlace or DynTablePlace, Place.Item.StoreAsImage: true } field:
+                return NumValue.OfImage(b, places, field.Place, SendingRef.MoveToNumeric);
             case BoundFieldOperand { Place: MemberPlace or DynTablePlace } field
                 when field.Place.Item is { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.NumericEdited, IsFloatEdited: false } }:
                 return DeEdited(b, places, field.Place);
