@@ -50,6 +50,11 @@ public sealed class DisplayNodesTests
                   05 VTE OCCURS 2.
                      10 VTA PIC X(2).
                      10 VTD PIC X DYNAMIC LENGTH LIMIT 3.
+               01 BN PIC 9 VALUE 2.
+               01 BO GROUP-USAGE BIT.
+                  05 BOE PIC 1 OCCURS 0 TO 8 DEPENDING ON BN.
+               01 NOG GROUP-USAGE NATIONAL.
+                  05 NOE PIC N OCCURS 0 TO 4 DEPENDING ON BN.
                PROCEDURE DIVISION.
                MAIN-PARA.
                    DISPLAY "A=" A.
@@ -64,6 +69,8 @@ public sealed class DisplayNodesTests
                    DISPLAY VG.
                    DISPLAY VO.
                    DISPLAY VTE(2).
+                   DISPLAY BO.
+                   DISPLAY NOG.
                    STOP RUN.
         """;
 
@@ -74,13 +81,13 @@ public sealed class DisplayNodesTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The eleven DISPLAYs of the class are statement nodes of the DISPLAY family, none of them holding a hole or text.</summary>
+    /// <summary>The thirteen DISPLAYs of the class are statement nodes of the DISPLAY family, none of them holding a hole or text.</summary>
     [Fact]
     public void EveryDisplayOfTheClass_IsOneDisplayStatementNode_AndNoOtherDisplayIs()
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Display).ToList();
-        Assert.Equal(11, nodes.Count);
+        Assert.Equal(13, nodes.Count);
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
         Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
@@ -91,7 +98,9 @@ public sealed class DisplayNodesTests
     /// a boolean item checked (§2023:14.6.13.2 GR1), a float through its display image, a figurative as one character (§2023:14.9.11.4 GR3) and an <c>ALL literal</c> once, and a mnemonic bound to
     /// SYSERR writing the standard-error stream; a call the binder folded to a literal shows the temporary its value describes (DOC-A.1-92); an alphanumeric group shows its
     /// storage image (DOC-A.1-56, kb/Work PB6895) and a national group its national positions (§2023:13.18.29.4 GR2b); an occurs-depending group sends the part of its table
-    /// area its data-name-1 names (§2023:13.18.38.4 GR8), and a variable-length group shows its current-extent image (DOC-A.1-57), given the current count of the table it holds.</summary>
+    /// area its data-name-1 names (§2023:13.18.38.4 GR8), a bit or national one in its value's positions (bit positions without the last occurrence's trailing filler, national
+    /// positions as the character extent over two bytes each), and a variable-length group shows its current-extent image (DOC-A.1-57), given the current count of the table it
+    /// holds.</summary>
     [Fact]
     public void TheConvertedDisplays_PrintAsTheDevicesWrite()
     {
@@ -109,6 +118,10 @@ public sealed class DisplayNodesTests
             "global::System.Console.WriteLine(VG.CurrentImage());",
             "global::System.Console.WriteLine(VO.CurrentImage(CobolTable.OdoExtent(CobolPosition<PositionUse.Subscript>.Read(VN, _P_",
             "global::System.Console.WriteLine(CobolTable.At(VT.VTE, (Occurrence)((long)(2))).CurrentImage());",
+            "global::System.Console.WriteLine(BO.AsBits().Substring(0, CobolTable.OdoExtentTrimmed(CobolPosition<PositionUse.Subscript>.Read(BN, _P_",
+            "global::System.Console.WriteLine(NOG.AsNat().Substring(0, CobolTable.OdoExtentChars(CobolPosition<PositionUse.Subscript>.Read(BN, _P_",
+            "), 0, 8, 0, 1, 0)));",
+            "), 0, 4, 0, 2, 0, 1) / 2));",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -198,6 +211,60 @@ public sealed class DisplayNodesTests
         var display = Assert.Single(recorded, o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Display);
         Assert.True(display.Holes.IsDefaultOrEmpty);
         Assert.Contains("global::System.Console.WriteLine(\"PC=\" + CobolNum.FormatUnsignedDisplay((Int128)(__RPT_0.PageCounter), 10) + \" LC=\" + CobolNum.FormatUnsignedDisplay((Int128)(__RPT_0.LineCounter), 10));",
+            CSharpPrinter.Print(module), StringComparison.Ordinal);
+    }
+
+    private const string GlobalReportCounterSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. DGRPT.
+               ENVIRONMENT DIVISION.
+               INPUT-OUTPUT SECTION.
+               FILE-CONTROL.
+                   SELECT RFIL ASSIGN TO "DGRPT.TXT"
+                       ORGANIZATION IS LINE SEQUENTIAL.
+               DATA DIVISION.
+               FILE SECTION.
+               FD RFIL GLOBAL REPORT IS RPT.
+               REPORT SECTION.
+               RD RPT IS GLOBAL PAGE LIMIT 20 LINES.
+               01 DL TYPE DETAIL LINE PLUS 1.
+                  05 COLUMN 1 PIC X(5) VALUE "LINE".
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   OPEN OUTPUT RFIL.
+                   INITIATE RPT.
+                   CALL "DGRPTB".
+                   TERMINATE RPT.
+                   CLOSE RFIL.
+                   STOP RUN.
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. DGRPTB.
+               PROCEDURE DIVISION.
+               B-PARA.
+                   CALL "DGRPTC".
+                   GOBACK.
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. DGRPTC.
+               PROCEDURE DIVISION.
+               C-PARA.
+                   GENERATE DL.
+                   DISPLAY "PC=" PAGE-COUNTER " LC=" LINE-COUNTER OF RPT.
+                   GOBACK.
+               END PROGRAM DGRPTC.
+               END PROGRAM DGRPTB.
+               END PROGRAM DGRPT.
+        """;
+
+    /// <summary>⛔ A GLOBAL report's PAGE-COUNTER and LINE-COUNTER are global (§2023:13.14.4 GR1), so a program it contains references them (§2023:8.4.6.2.1): the report is
+    /// the declaring program's one engine, read two programs out through each contained class's containing instance, in a Display statement node with no hole (kb/Work PB6895).</summary>
+    [Fact]
+    public void AGlobalReportsCounters_AreReadThroughTheContainingInstances_InADisplayNode()
+    {
+        var module = EmitTreeLoweringTests.Lowered(GlobalReportCounterSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var display = Assert.Single(recorded, o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Display);
+        Assert.True(display.Holes.IsDefaultOrEmpty);
+        Assert.Contains("global::System.Console.WriteLine(\"PC=\" + CobolNum.FormatUnsignedDisplay((Int128)(__outer.__outer.__RPT_0.PageCounter), 10) + \" LC=\" + CobolNum.FormatUnsignedDisplay((Int128)(__outer.__outer.__RPT_0.LineCounter), 10));",
             CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
 }

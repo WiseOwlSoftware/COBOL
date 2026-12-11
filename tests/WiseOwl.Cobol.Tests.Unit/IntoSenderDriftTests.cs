@@ -44,8 +44,7 @@ public sealed class IntoSenderDriftTests
     /// verb with an INTO phrase means adding its binder here — and routing it through the builder.</summary>
     public static TheoryData<string> IntoBinders() => new()
     {
-        "SequentialIoBinder.cs",   // READ … INTO, sequential + line-sequential organizations
-        "KeyedIoBinder.cs",        // READ … INTO, relative + indexed organizations
+        "ReadPhraseBinder.cs",     // READ … INTO, every organization (the one READ phrase binder both arms call)
         "SortBinder.cs",           // RETURN … INTO
     };
 
