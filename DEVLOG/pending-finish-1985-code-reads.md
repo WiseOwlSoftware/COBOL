@@ -1,7 +1,9 @@
-## 1985 code reads to zero, the last unnumbered unit numbered, PB6213 PB6745 PB6784 closed
+## 1985 code reads from 14 to 4, the last unnumbered unit numbered, PB6213 PB6745 PB6784 closed
 
 `python scripts/spec/edition_status.py --edition 1985` before: inventory GAP 1 (0 rows + 1 unit of unnumbered text pending), code reads 14
-(6 owed a read, 2 owed a re-read, 6 undecided; 9 stale). After: inventory GAP 0 of 3110 rows, code reads 0.
+(6 owed a read, 2 owed a re-read, 6 undecided; 9 stale). After: inventory GAP 0 of 3110 rows, code reads 4
+(2 owed a read, 0 owed a re-read, 2 undecided: the two undecided records of 1985-GR-VII.1.3.5-3 and 1985-GR-VII.4.7.4-9, each counted
+once owed and once undecided, are left to the PB6967/PB6968 branch); the verdict line reads `EDITION 1985: NOT COMPLETE — 4 code reads`.
 
 **The unnumbered unit (§1985:III.2 p331).** The two NOTEs printed after the COBOL character set table (page III-4) were the one unit of the
 1985 text with no disposition. Reader record: `restates` three rows. Its independent refuter OVERTURNED it: NOTE 2 is a live definition
