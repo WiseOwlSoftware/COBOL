@@ -1,4 +1,4 @@
-## PB6488 S2: statement validation names its 2002 and 2014 clauses
+## Entry 4668 — 2026-12-11 05:04 PST — PB6488 S2: statement validation names its 2002 and 2014 clauses
 
 Slice S2 of the two-arm `EditionInfo.Cite` sweep (kb/Work PB6488, the cut in `kb/Work/PB6488/2026-12-10-ratchet-exact-and-slices.md`): the 62 two-arm
 calls of `Binding/Validation/*` (`StatementValidation.cs` 52, `SearchAllFormat2Rules.cs` 8, `RecordAreaRule.cs` 2) each carry a 2002 and a 2014
@@ -34,3 +34,4 @@ RepoDrift `TwoArmCiteRatchetDriftTests` 18 passed.
 quotes the edition's text, checked; sibling arms (`SearchIdentifier1Rule`, `SearchOccursQuote`, `SearchVariesIndexRule`, `SetConditionRule`) agree.
 Seen and left to later slices: `SortBinder.cs` passes its own 2023-only citation for RETURN without AT END (S3), and plain message text naming a
 §2023 clause with no `Cite` call (the closing net).
+
