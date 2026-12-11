@@ -213,7 +213,7 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 | `main` | `yes`: the test runs as the run unit's main program, alone; the only test that may write a STOP statement |
 | `build` | WiseOwl tests only: ordered compile steps of a multi-unit test, `"<file>"` or `"<file> > <output>"`, `"{self}"` for the test; it runs solo. Refused in `cases/`: how separate units find each other is implementor-defined |
 | `servers` | WiseOwl tests only (DESIGN-message-control.md §0 Q9): a map from a message server name to a declared file, `{BALANCE: balsrv.cbl}`. The in-process runner compiles each file as a `build` unit is (its options `wiseowl/options/<id>.<file>.json`) and starts its main program, before the test, as a concurrent run unit serving the name in the test's own MCS directory; it ends them with the test. A name is compared as a server name is (trailing spaces removed, without regard to case); a file's assembly is neither the test's nor a build step's nor another server's. It runs solo. Refused in `cases/`: how a second run unit is started and found is implementor-defined |
-| `portable` | `unverified` on every migrated test until its clause pass clears it; the suites carry only cleared tests |
+| `portable` | `unverified` on every migrated test until its clause pass clears it; the suites carry only cleared tests. A test a decision withdrew from the portable suites carries a comment line `*> kb/Work PB<n>: NOT PORTABLE.` with the reason, and the generator refuses it without `portable: unverified`, so no clearing (`harness/clear.py`, an edit) puts it back while the note stands |
 
 A flagged test has no block of its own: it is one line of its file's `<file>.flagged.jsonl` (§3.2).
 
@@ -1493,6 +1493,26 @@ a GO TO past, which nothing reaches and which report nothing. The five flags tak
 section names. The refuter (its own reader, token stream, section parse and reach): 219 checked, 0 refuted; swapped 219 of 219, dropped
 219 of 219, flipped 219 of 219. Mapped 6,209 to 6,420, ambiguous 19 to 14, unmapped 343 to 129, excluded 325 to 333; the NIST
 term 5,088 of 6,569. `--check` GREEN.
+
+**Stage 4, fifteenth step: the Inter-Program Communication module**. The 92 open units of IC101A to IC401M are adjudicated to `rows`.
+The reading is the tenth step's with chapter X (§1985:X.5): a unit's test CALLs, CANCELs or EXITs a program or touches a sequential
+file from a called or containing program. A CALL's target (a literal, a data-name's moved values, a program of the file or of the
+corpus) runs its statements as the caller's unit; the callee's USING header adds §1985:X.5.1, its Linkage Section §1985:X.4.1, a
+CANCEL or a callee with Working-Storage or the INITIAL attribute §1985:X.2.4, COMMON or INITIAL §1985:X.3.1, nesting §1985:X.2.1 to
+X.2.3 and X.2.5, EXTERNAL §1985:X.4.5 and X.1.3.4, GLOBAL §1985:X.4.6 and X.1.3.3 (with X.4.2 for a file and X.4.3 for an item), a
+GLOBAL USE procedure §1985:X.5.5. A contained program sees its ancestors' GLOBAL files; a paragraph numbered 0 is setup and does not
+break a run; a locator's rows are the union of its own and those filed beneath it (`under(X.2.3)` alone drops the FMT and GR rows).
+The refuter shares only the reference grammar: 92 checked, 0 refuted; swapped, dropped and flipped controls 92 of 92 each. Beside
+the steps above, mapped +92, ambiguous -6, unmapped -86; the NIST term -2.
+
+**Stage 4, sixteenth step: the obsolete elements**. The 51 open units of OBNC1M, OBNC2M, OBSQ1A, OBSQ3A, OBSQ4A and OBSQ5A are
+adjudicated to `rows`. OBSQ is the tenth step's with the Appendix C.1 rows of each unit's element (LABEL RECORDS §1985:VII.3.6, DATA
+RECORDS §1985:VII.3.5, VALUE OF §1985:VII.3.9, MULTIPLE FILE TAPE §1985:VII.2.11). OBNC's statements are ALTER (§1985:VI.6.7), a
+GO TO in a paragraph an ALTER names (it adds the ALTER rows) or with no procedure-name (§1985:VI.6.15), STOP (§1985:VI.6.24), and
+PERFORM of a test paragraph (§1985:VI.6.21), each with its C.1 candidates; a qualified procedure-name adds qualification's rule 6
+(§1985:IV.4.3.8.1), a numeric paragraph-name §1985:IV.4.2.2.1.1.3; comment-only units take §1985:IV.7.2.4 and DATE-COMPILED
+§1985:VI.3.4. The refuter is independent: 51 checked, 0 refuted; swapped, dropped and flipped controls 100% each. Beside the steps above, mapped +51, ambiguous -8,
+unmapped -43; the NIST term -2. `--build` keeps every adjudicated entry verbatim, 0 conflicts; `--check` GREEN.
 
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
