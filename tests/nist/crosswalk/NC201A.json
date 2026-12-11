@@ -495,13 +495,12 @@
    ],
    "feature": "VARYING BY FRAC.",
    "ansi": "VI-112 6.20.4 GR10(d)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.21.4-10"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the perform statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "PFM-TEST-F4-21",
@@ -510,13 +509,12 @@
    ],
    "feature": "CHANGE BY INCR.",
    "ansi": "VI-112 6.20.4 GR10(d)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.21.4-10"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the perform statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "PFM-TEST-F4-22",
@@ -526,13 +524,12 @@
    ],
    "feature": "CHANGE BY INCR.",
    "ansi": "VI-110 6.20.4 GR5",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.21.4-5"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-5",
+    "1985-FMT-VI.6.21.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the perform statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "PFM-TEST-F4-23",
@@ -541,13 +538,12 @@
    ],
    "feature": "CHANGE BY INCR.",
    "ansi": "VI-114 6.20.4 GR10(d)1",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.21.4-10"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the perform statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "PFM-TEST-F4-24",
@@ -558,13 +554,12 @@
    ],
    "feature": "CHANGE BY INCR.",
    "ansi": "VI-112 6.20.4 GR10(d)",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-GR-VI.6.21.4-10"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.21.4-10",
+    "1985-FMT-VI.6.21.2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the perform statement, held to the rule NIST's reference names of it (and its format when the name is format-keyed). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   }
  ]
 }
