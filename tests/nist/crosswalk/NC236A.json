@@ -9,9 +9,26 @@
    ],
    "feature": "SEARCH",
    "ansi": "VI-121 6.21.6",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10"
+   ],
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SCH-TEST-F1-2",
@@ -20,9 +37,26 @@
    ],
    "feature": "SEARCH",
    "ansi": "VI-121 6.21.6",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10"
+   ],
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SCH-TEST-F1-3",
@@ -31,9 +65,26 @@
    ],
    "feature": "SEARCH",
    "ansi": "VI-121 6.21.6",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10"
+   ],
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SCH-TEST-F1-4",
@@ -42,9 +93,26 @@
    ],
    "feature": "SEARCH",
    "ansi": "VI-121 6.21.6",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10"
+   ],
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SCH-TEST-F1-5",
@@ -53,9 +121,26 @@
    ],
    "feature": "SEARCH",
    "ansi": "VI-121 6.21.6",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10"
+   ],
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SCH-TEST-F1-6",
@@ -64,9 +149,26 @@
    ],
    "feature": "SEARCH",
    "ansi": "VI-121 6.21.6",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10"
+   ],
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SCH-TEST-F1-7",
@@ -75,9 +177,26 @@
    ],
    "feature": "SEARCH",
    "ansi": "VI-121 6.21.6",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10"
+   ],
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SCH-TEST-F1-8",
@@ -86,9 +205,26 @@
    ],
    "feature": "SEARCH",
    "ansi": "VI-121 6.21.6",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10"
+   ],
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SCH-TEST-F1-9",
@@ -97,9 +233,26 @@
    ],
    "feature": "SEARCH",
    "ansi": "VI-121 6.21.6",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10"
+   ],
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SCH-TEST-F1-10",
@@ -108,9 +261,26 @@
    ],
    "feature": "SEARCH",
    "ansi": "VI-121 6.21.6",
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10"
+   ],
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   }
  ]
 }

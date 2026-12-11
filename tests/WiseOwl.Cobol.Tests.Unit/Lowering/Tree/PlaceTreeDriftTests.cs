@@ -150,7 +150,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
         var tree = new PlaceTree(b, Self.QualifiedName, unit.Data.StorageTier.StaticRootFields, unit.Data.StorageTier.StaticIndexCells,
-            TreeEmission.ProfileOwners(unit.Data, Self.QualifiedName, []), ProgramClassEmitter.ReferenceBridges(unit));
+            TreeEmission.ProfileOwners(unit.Data, Self.QualifiedName, []), ProgramClassEmitter.ReferenceBridges(unit), []);
         var printer = new CSharpExprPrinter(Self.QualifiedName);
         string readText, writeText;
         string readTree, writeTree;
@@ -232,7 +232,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         var vector = new LocalVector(new StatementLocal(StatementLocalRole.TableAllIndices, 2));
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
-        var tree = new PlaceTree(b, Self.QualifiedName, new HashSet<string>(), new HashSet<string> { "IX2" }, new Dictionary<string, string> { [item.ProfileName] = Self.QualifiedName }, new HashSet<string>());
+        var tree = new PlaceTree(b, Self.QualifiedName, new HashSet<string>(), new HashSet<string> { "IX2" }, new Dictionary<string, string> { [item.ProfileName] = Self.QualifiedName }, new HashSet<string>(), []);
         tree.Declare(counter, b.NewLocal(LocalNames.Of(counter), new PrimitiveType(Primitive.Int32)));
         tree.Declare(vector.Local, b.NewLocal(LocalNames.Of(vector.Local), new ArrayType(new PrimitiveType(Primitive.Int64))));
         var printer = new CSharpExprPrinter(Self.QualifiedName);
