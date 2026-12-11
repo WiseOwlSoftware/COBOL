@@ -11395,7 +11395,8 @@
      "unit": "p331",
      "digest": "df4a3fce6a0c",
      "order": 0,
-     "disposition": "pending"
+     "disposition": "GR",
+     "refuted": "docs/rearchitecture/spec-dispositions-1985/85z-01-refute.jsonl"
     },
     {
      "unit": "p30",
