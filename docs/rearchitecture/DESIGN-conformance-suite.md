@@ -336,7 +336,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   comparison), unless the unit's sequence fixes the place it reads: an alphabet that is STANDARD-1 or STANDARD-2 fixes
   every place; an alphabet of literals fixes the characters it lists before its first THRU phrase or numeric literal,
   since the characters it does not list follow in native order (§1985:VI.4.5.4 GR4d), so ORD and the comparing functions
-  pass only literals of listed characters and CHAR only a literal place among them. Under any sequence a result no sequence can change passes: ORD of CHAR and CHAR of ORD, the inner the outer's whole argument (inverses, §1989:A.2.9.1 p1); a comparing function of one argument, or of arguments equal once the shorter is extended with spaces (§1985:VI.6.3.1.1.2 GRL2.2; a tie returns the leftmost, §1989:A.2.32.4 RV3), each a literal or an item only its VALUE clause sets (named in no statement but as a function argument); and one whose arguments are all numeric, a numeric function's result among them (§1989:A.2.3 GR2, GR3). The lint reads no other identifier's value. **The convention: 1985 fixes no order and no contiguity in the native character set or the native collating sequence**, not even for the digits or the letters: the native character set is "The implementor-defined character set" (§1985:III.2 p179) and the native collating sequence "The implementor-defined collating sequence associated with the computer" (§1985:III.2 p180); no rule of the character set (§1985:IV.4.1), the comparison of nonnumeric operands (§1985:VI.6.3.1.1.2), the class condition or the CLASS and ALPHABET clauses (§1985:VI.4.5.4) orders them. So a portable test reads a place in the native order nowhere, and a CLASS THRU phrase, "the contiguous characters in the native character set" between its literals (§1985:VI.4.5.4 GR10), holds for certain only its two end characters (or, for numeric literals, the ordinal positions between them) and excludes no other character for certain: a class test of an alphanumeric THRU class reads only end characters, and a test that a character is outside a class uses a class whose literal lists its characters. A nonnumeric relation condition, a SORT or MERGE key, a SEARCH ALL of a nonnumeric table key and a THRU range between two different alphanumeric literals (a condition-name VALUE, an EVALUATE WHEN) read the native order too (§1985:VI.4.4.4 GR7, GR8), and `cobol_source.ordering_issues` refuses each unless the program fixes the sequence: a STANDARD-1 or STANDARD-2 alphabet as the program collating sequence (or, for a SORT or MERGE, as its COLLATING SEQUENCE phrase), the relation against HIGH-VALUE or LOW-VALUE (the highest and lowest place of any sequence), or a relation between literals an alphabet of literals lists. A START statement's KEY relation is no relation condition. A test that reads such an order and has no alphabet of its own declares `ALPHABET ISO-SEQ IS STANDARD-1` as its program collating sequence; a class test of an alphanumeric THRU class is not seen, so the portable 1985 tests with a CLASS THRU phrase are read by hand under this convention. A number is MOVEd to a numeric-edited item
+  pass only literals of listed characters and CHAR only a literal place among them. Under any sequence a result no sequence can change passes: ORD of CHAR (n) for a literal n from 1 to the places the program fixes, at least one (§1989:A.2.9.3 AR2), and CHAR of ORD under an alphabet of literals with no ALSO phrase (§1989:A.2.9.4 RV1; under the native sequence CHAR's value is the implementor's, RV2), the inner the outer's whole argument; a comparing function of one argument, or of arguments equal once the shorter is extended with spaces (§1985:VI.6.3.1.1.2 GRL2.2; a tie returns the leftmost, §1989:A.2.32.4 RV3), each a literal or an item only its VALUE clause sets (named in no statement but as a function argument); and one whose arguments are all numeric, a numeric function's result among them (§1989:A.2.3 GR2, GR3). The lint reads no other identifier's value. **The standard: 1985 fixes no order and no contiguity in the native character set or the native collating sequence**, not even for the digits or the letters: the native character set is "The implementor-defined character set" (§1985:III.2 p179) and the native collating sequence "The implementor-defined collating sequence associated with the computer" (§1985:III.2 p180); no rule of the character set (§1985:IV.4.1), the comparison of nonnumeric operands (§1985:VI.6.3.1.1.2), the class condition or the CLASS and ALPHABET clauses (§1985:VI.4.5.4) orders them. **The convention**: where the program can fix the sequence a test reads, the portable test fixes it (below), and reads a place in the native order nowhere. Two reads no program sequence reaches: a CLASS clause's THRU range, "the contiguous characters in the native character set" between its literals (§1985:VI.4.5.4 GR10), and a START, whose comparison is "according to the collating sequence of the file" (§1985:IX.4.7.4 GR4). For those two a portable test relies only on what the two native character sets implementors use, ASCII and EBCDIC, share: the digits ascend side by side; the capitals ascend, side by side in three runs (A to I, J to R, S to Z), and the small letters likewise; the space sorts below all of them. A digit against a letter, or a letter of one case against the other, is where the two sets part, and a test reads no such place. A THRU range of numeric literals names ordinal positions, which no character set moves, and a test that a character is outside a class uses a class whose literal lists its characters. A nonnumeric relation condition, a SORT or MERGE key, a SEARCH ALL of a nonnumeric table key and a THRU range between two different alphanumeric literals (a condition-name VALUE, an EVALUATE WHEN) read the native order too (§1985:VI.4.4.4 GR7, GR8), and `cobol_source.ordering_issues` refuses each unless the program fixes the sequence: a STANDARD-1 or STANDARD-2 alphabet as the program collating sequence (or, for a SORT or MERGE, as its COLLATING SEQUENCE phrase), the relation against HIGH-VALUE or LOW-VALUE (the highest and lowest place of any sequence), or a relation between literals an alphabet of literals lists. A START of an indexed file by an ordering relation on a nonnumeric key compares "according to the collating sequence of the file" (§1985:IX.4.7.4 GR4), which no program collating sequence changes, so `ordering_issues` refuses it unless the values the program puts in the key's storage order alike in ASCII and in EBCDIC (digits against digits, capitals against capitals, a space against anything): the literals, figurative constants and VALUE clauses that reach the key through a MOVE, a WRITE FROM or a READ INTO, a group or REDEFINES over it, or the record of another file ASSIGNed to the same name, each cut to the key's positions; a character that reaches the key at a position the lint does not follow (a STRING, a reference-modified receiver) holds every value it gets to one class, and a key the program puts nothing in is refused; an EQUAL START, a START without a KEY phrase and a numeric or relative key are by value. A test that reads such an order and has no alphabet of its own declares `ALPHABET ISO-SEQ IS STANDARD-1` as its program collating sequence; a CLASS clause's THRU range between two different alphanumeric literals is refused by `ordering_issues` (the range is the native character set's, whatever the program collating sequence) unless both bounds lie in one run ASCII and EBCDIC keep side by side: the digits or one of the three runs of letters of a case. A symbolic-character reaches DISPLAY through a MOVE, STRING, INSPECT or INITIALIZE as the item it fills (`_symbolic_holders`); one defined IN an alphabet of literals that lists its place, or in STANDARD-1 or STANDARD-2, names a character the program fixes (§1985:VI.4.5.4 GR8). A WORKING-STORAGE item with no VALUE clause that the program only reads (a DISPLAY operand, a MOVE sender) and never writes holds the implementor's initial content (§1985:VI.5.2.4 p1), which `initialization_issues` refuses. A number is MOVEd to a numeric-edited item
   first; a national test compares inside the program and DISPLAYs a literal naming the outcome. DISPLAY shows "the
   alphanumeric representation of that figurative constant" (GR 3), but only SPACE, ZERO, QUOTE and ALL literals of
   allowed characters are portable, since "The character that has the highest ordinal position in the program collating
@@ -1096,7 +1096,9 @@ unheld 1985 text.
   F.1 item 1 elements). The unit is the obligation; its entry names the 85 test reproducing it, which names
   `construct:<id>` and derives its output from the unit's own expectation. Reported as unit-level coverage.
 - `excluded`, with a reason: `fips-pub-21-1` (decision 11), `ccvs-scaffolding` (CCVS's own machinery, such as the
-  X-card parameters) or `nist-deleted` (a test NIST ships deleted: its golden reports it TEST DELETED, or control never
+  X-card parameters, and a test number the program reserves and never writes: the map itself excludes a unit every one of
+  whose `PAR-NAME` moves is a NOT USED line, `MOVE "NOT USED" TO RE-MARK`, the move and `PERFORM PRINT-DETAIL` with nothing
+  between, whatever its reference says, and `--check` refuses an entry disposing of one otherwise) or `nist-deleted` (a test NIST ships deleted: its golden reports it TEST DELETED, or control never
   reaches it, so it checks no statement; the rules it was written for stay owed through their own rows). A CCVS check a later edition's text contradicts is not excluded: RL118A's REL-TEST-2 holds at
   85 (a key of 0 is the invalid key condition '24', §1985:VIII.1.3.4) and fails from 2014 (§2014:14.9.47.3 GR26b
   answers '34', a permanent error), so it maps as `rows`, its 2014 report a per-edition golden.
@@ -1414,10 +1416,88 @@ disposition flipped, the refuter refuted 1,484 of 1,484 each time. Mapped 3,556 
 844, excluded 233 to 306; the NIST term 5,357 of 6,669 to 5,276 of 6,596. `--build` keeps 4,167 adjudicated entries verbatim, 0 conflicts;
 `--check` GREEN.
 
+**Stage 4, thirteenth step: the Nucleus module, part 2**. The 916 open units of the Nucleus programs NC2xx, NC3xx and NC4xx (906
+paragraph units and the 10 OBSOLETE flags of NC302M and NC303M, in 39 of their 49 programs) are dispositioned: 903 to `rows`, 13
+`excluded` (`ccvs-scaffolding`), 11 of the exclusions by the map's NOT USED rule. A unit's region is the words-agree window (from the last other unit's `PAR-NAME` move before the
+unit's first to the first after its last, cut at CCVS-EXIT), widened to the test group for a sub-unit named `STEM-n-m` and to the
+run of units sharing a name prefix and the first eight characters of FEATURE, since one statement a run's first unit executes
+is checked by the units after it (NC202A's ADD CORRESPONDING); literals are blanked per physical line. Its rows are: for a
+statement the unit's words or program prefix name and the region applies, the rules NIST's reference names when it names rules,
+the statement's format when the unit is format-keyed, else every row of the statement's section (a page-only cite takes the whole
+section, as NC240A's TH1-TEST-GF-2); for a concept or clause the unit's feature or reference names (qualification
+§1985:IV.4.3.8.1, subscripting §1985:IV.4.3.8.2, reference modification, continuation §1985:IV.7.2.2, the relation, class,
+condition-name, switch-status, sign, complex and abbreviated conditions of §1985:VI.6.3, CORRESPONDING §1985:VI.6.4.3, OCCURS,
+REDEFINES, RENAMES, SEARCH's and SET's sections), the rows of the reference else of the concept's section, each gated on the
+concept's application in the region, and a unit whose gate fails is held, never guessed. A reference naming a section whose concept
+the test does not apply (NC238A SCH-TEST-F2-10's §1985:VI.6.2) is dropped only beside a statement claim. Two numbering facts
+were found and handled in the adjudicator, not in `crosswalk.py`: NIST's 4.3.8.3 (reference modification) is the held text's
+§1985:IV.4.3.8.4, the 1989 amendment having inserted 4.3.8.3 Function-Identifier (§1985:IV.4.3.8.3.1), as chapter VI's ENTER
+shift, and the references `VI-16 4.5.4 GR5/7` (GR5 and GR7), `IV-21 & II-15 4.4.2` (chapter II is not in the catalog; its page
+IV-21 is subscripting), `VI-121 6.21.6` (no such held SEARCH subsection) and `VI-943` (an unresolvable page, read as INSPECT)
+are read by hand. A reported unit is a test even when its golden omits it, if the program checks it. The 13 exclusions are NC235A
+INIT-TBL-TH309 and NC246A INIT-TABLE (they only print the table the program built, a remark with no PASS, FAIL or INSPT, adjudicated)
+and the 11 reserved test numbers NC250A and NC252A write as NOT USED (NC250A IF--TEST-44, 45, 57, 58, 62, 70 and 119, NC252A
+COMP-TEST-39 to 42), which the map excludes itself. The words-agree region is the wrong reading for a reserved number: the window of
+the last number of a NOT USED run runs on into the next test's code and finds its statement there, so the adjudication first
+mapped six of them to that statement's rows; the map's rule (above) decides them from the NOT USED line alone, and `--check`
+refuses any other disposition of one. The refuter is a second extraction sharing no code with the adjudicator (its own reader,
+windows, statement scan, hand-written reference table, rows from the inventory): 916 checked, 0 refuted; given every proposal's
+rows swapped for another's (916), one row dropped (909) or each disposition flipped (916), it refuted all of them; it shared the
+window reading, and so passed the six. Mapped 4,967 to 5,870, ambiguous 779 to 24, unmapped 844 to 683, excluded 306
+to 319; the NIST term 5,276 of 6,596 to 5,121 of 6,583. `--check` GREEN.
+
+**Stage 4, fourteenth step: the Segmentation module**. The 345 open units of SG101A to SG303M, 5 of them OBSOLETE flags (SG302M's
+and SG303M's), are adjudicated: 339 to `rows`, 6 `excluded` (`ccvs-scaffolding`). The reading is the sequential step's with chapter
+XVI. A unit's region is the paragraphs from the one named for it (the nearest at or before its `PAR-NAME` move; where a test's move
+sits inside CCVS's report routines, the SG104A to SG106A shape, the routine names mark the scaffolding) through the first paragraph
+at or after the move that PERFORMs PRINT-DETAIL, and its reach is the region plus, transitively, every paragraph or section a PERFORM,
+GO TO or ALTER in it names (a PERFORM THRU whose last name comes first in the source, SG202A's `P4501 THRU P0003`, names only its two
+ends), less CCVS's routines and the other units' own paragraphs and report paragraphs. The rows are those the reach could invoke
+(the overclaim side: a row is cleared only when a cleared test witnesses it). Always the section header format (§1985:XVI.3.2.2), the
+segment-number range (§1985:XVI.3.2.3 SR1), the rule that sections of one segment constitute it (§1985:XVI.3.2.4 GR1) and the
+segmentation-module level rule (§1985:XVI.1.4.1); a section reached with no segment-number adds §1985:XVI.3.2.3 SR2; a section of the
+reach other than the unnumbered section the tests run in adds the fixed classes (§1985:XVI.3.2.4 GR2, §1985:XVI.1.4.2, and
+§1985:XVI.2.3.4 GR3 when the program has no SEGMENT-LIMIT clause) or the independent class (§1985:XVI.3.2.4 GR3, §1985:XVI.1.4.3); with a
+SEGMENT-LIMIT clause, its format and rules (§1985:XVI.2.3.2) and the permanent or overlayable fixed rules for the numbers below or from
+the limit up to 49; a transfer, explicit or by falling into the next section, between sections of different effective segment-numbers
+(an omitted number is 0) adds the segment-change rule and, into an independent segment, the initial-state rows of §1985:XVI.1.4.3; an
+ALTER adds the ALTER restriction (§1985:XVI.3.3.1), a PERFORM the range restriction for its performer's class (§1985:XVI.3.3.2: p1, -1
+and -2 for a non-independent performer, p2 and L2.1 and L2.2 for an independent one), and a SORT whose input or output procedure
+contains the reach the SORT restriction (§1985:XVI.3.3.4) with the sort step's rows (§1985:XI.4.4.2 and the SORT general rules, the
+RELEASE and RETURN formats). The 6 exclusions are error exits that hold no IF and no PERFORM of PASS and that the golden never lists: the
+RETURN-ERROR paragraphs of SG104A, SG105A and SG106A, and SG204A's TERMINAL-1 to TERMINAL-3 (premature end of file). The five flags take
+their element's chapter XVI candidates for the entry they describe (a section header with a segment-number, or SEGMENT-LIMIT) and none of
+the other modules'. The refuter is a second extraction sharing no code with the adjudicator (its own fixed-form reader, token stream,
+paragraph table, statement scan and reach, rows by locator): 345 checked, 0 refuted; given every proposal's rows swapped for another's,
+one row dropped, or each disposition flipped, it refuted 345 of 345 each time. Mapped 5,870 to 6,209, ambiguous 24 to 19, unmapped
+683 to 343, excluded 319 to 325.
+
+**Stage 4, fifteenth step: the Debug module**. The 219 open units of DB101A to DB305M, 5 of them OBSOLETE flags (DB302M to DB305M), are
+adjudicated: 211 to `rows`, 8 `excluded` (4 `ccvs-scaffolding`, 4 `nist-deleted`). The region is the paragraphs after the previous unit's
+report paragraph through the unit's own report (DB105A, whose tests are numbered by procedure, uses this reading throughout; the other
+programs name a paragraph per test). The debugging sections that matter to a unit are those whose operand the region's text (including
+the literals it moves and the REDEFINES aliases of its items) names, or ALL PROCEDURES; when the program has no WITH DEBUGGING MODE clause
+(DB103M) or says its object time switch is off (DB102A) every section matters, as the test is that none runs; and a region that names no
+operand matters to the sections that store an item it reads. Rows: the WITH DEBUGGING MODE clause (§1985:XV.2.1.2, and
+§1985:XV.2.1.3 GR1 or, with no clause, GR2), the object time switch (§1985:XV.1.3.4), the USE FOR DEBUGGING statement
+(§1985:XV.3.2.2, §1985:XV.3.2.3 SR1 and SR6), the rule of each operand kind that section names (§1985:XV.3.2.4 GR2 file, GR3 procedure,
+GR4 ALL PROCEDURES with SR7 and SR8, GR5 ALL REFERENCES, GR6 identifier, GR8 cd-name; SR9 and SR10 for an identifier, the latter for a
+table), the loop rule (§1985:XV.3.2.4 GR7) for a PERFORM that iterates, and, for the DEBUG-ITEM fields the region consumes (read directly,
+copied by a declarative's MOVE, or supplied by an ALL PROCEDURES section), SR11, §1985:XV.1.3.2 and §1985:XV.3.2.4 GR10 to GR15
+(by field); and the statement GRs, GR16 to GR22, by the statement the monitored operand meets in the program (an ALTER or GO TO naming it, a PERFORM,
+a SORT or MERGE procedure, a USE procedure, fall-through into it), with GR23 and GR24 for a file, cd or identifier whose fields are consumed;
+a debugging line (a D in column 7) adds §1985:VI.7.3. The 4 `nist-deleted` units (DB201A's SUBSC-TEST-1E and 1F, QUAL-TEST-5D and 5E)
+are paragraphs that PERFORM DE-LETE and that the paragraph before falls into, so NIST ships them deleted; the 4 `ccvs-scaffolding`
+(DB104A's SORT-IN and SORT-OUT, DB202A's CLOSE-TEST-1C, DB205A's ACCEPT-TEST-1-1A) are the delete paragraphs the paragraph before ends in
+a GO TO past, which nothing reaches and which report nothing. The five flags take the USE FOR DEBUGGING rows for the operand their
+section names. The refuter (its own reader, token stream, section parse and reach): 219 checked, 0 refuted; swapped 219 of 219, dropped
+219 of 219, flipped 219 of 219. Mapped 6,209 to 6,420, ambiguous 19 to 14, unmapped 343 to 129, excluded 325 to 333; the NIST
+term 5,088 of 6,569. `--check` GREEN.
+
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden
-without `differs`; an exclusion without a known reason; a unit with no disposition.
+without `differs`; an exclusion without a known reason; a test number written NOT USED that is not excluded; a unit with no disposition.
 
 **"Subsumes and replaces NIST-85"** holds when no unit is `open`, every `rows` and `unit` unit is subsumed, every
 divergent unit has its `differs`, and the report reads 100% of the units not excluded, rule-level and unit-level apart,
