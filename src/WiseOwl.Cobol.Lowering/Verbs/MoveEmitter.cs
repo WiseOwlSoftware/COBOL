@@ -152,7 +152,13 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 else w.Line(LoudStmt(reason));
                 continue;
             }
-            if (TryElementLoop(e.Var, sc, rc, move)) continue;
+            if (ElementLoopHeadOf(e.Var, sc, rc) is { } head)
+            {
+                var run = w.OpenStatements();
+                Emit(move);
+                w.Node(ElementLoop(head, run.CloseAsNodes(head.Builder)));
+                continue;
+            }
             string v = LocalNames.Of(e.Var);
             using (w.Block($"for (long {v} = 1, {v}n = global::System.Math.Min((long)({PlaceRenderer.OccurrenceCount(sc)}), "
                     + $"(long)({PlaceRenderer.OccurrenceCount(rc)})); {v} <= {v}n; {v}++)"))
@@ -160,35 +166,37 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         }
     }
 
-    /// <summary><see cref="EmitElementMoves"/>'s loop over one pair of tables as a <see cref="Tree.For"/> node of family Move, or false when the unit lowers no tree or a count has
-    /// none (a report writer DEPENDING level): the loop variable <paramref name="var"/> from 1 to its bound, a second variable of the one declaration holding the smaller of the
-    /// two current counts (<c>Math.Min</c>), each pass the bound element MOVE <paramref name="move"/>, whose places name the variable (declared to <see cref="PlaceTree"/>). The
-    /// body is the MOVE's nodes when every store of it is one, else the one hatch of its text (<c>CodeWriter.StatementRun.CloseAsNodes</c>).</summary>
-    private bool TryElementLoop(MethodLocal var, AllCount sending, AllCount receiving, BoundMove move)
+    /// <summary>The head of <see cref="EmitElementMoves"/>'s loop over one pair of tables as nodes of family Move, or null when the unit lowers no tree or a count has none (a
+    /// report writer DEPENDING level): the loop variable <paramref name="var"/>, declared to <see cref="PlaceTree"/> so the element MOVE's places name it, and its bound, the
+    /// smaller of the two current counts (<c>Math.Min</c>), a second variable of the one declaration.</summary>
+    private ElementLoopHead? ElementLoopHeadOf(MethodLocal var, AllCount sending, AllCount receiving)
     {
-        if (ctx.Tree is not { } tree) return false;
+        if (ctx.Tree is not { } tree) return null;
         var b = tree.Builder;
-        Tree.EmitExpr? bound;
+        Tree.EmitExpr bound;
         using (b.Family(Tree.EmitFamily.Move))
             if (!PlaceTree.TryBuild(() => b.Call(Tree.RuntimeRefs.Math.Min, null, tree.Places.OccurrenceCount(sending), tree.Places.OccurrenceCount(receiving)), out var min))
-                return false;
+                return null;
             else bound = min;
         string v = LocalNames.Of(var);
         var index = b.NewLocal(v, ElementIndex);
-        var last = b.NewLocal(v + "n", ElementIndex);
         tree.Places.Declare(var, index);
-        var run = ctx.Writer.OpenStatements();
-        Emit(move);
-        var body = run.CloseAsNodes(b);
-        using (b.Family(Tree.EmitFamily.Move))
-        {
-            var current = b.Load(b.LocalAt(index));
-            ctx.Writer.Node(b.For([b.LocalDecl(index, b.Constant(ElementIndex, 1L)), b.LocalDecl(last, bound)],
-                b.Binary(Tree.BinaryOp.LessOrEqual, current, b.Load(b.LocalAt(last))),
-                b.Store(b.LocalAt(index), b.Binary(Tree.BinaryOp.Add, b.Load(b.LocalAt(index)), b.Constant(ElementIndex, 1L))), b.Block(body)));
-        }
-        return true;
+        return new ElementLoopHead(b, index, b.NewLocal(v + "n", ElementIndex), bound);
     }
+
+    /// <summary>The loop of <paramref name="head"/> as one <see cref="Tree.For"/> of family Move: <c>for (long v = 1, vn = bound; v &lt;= vn; v = v + 1)</c>, each pass
+    /// <paramref name="body"/>, the element MOVE's nodes when every store of it is one, else the one hatch of its text.</summary>
+    private static Tree.For ElementLoop(ElementLoopHead head, System.Collections.Immutable.ImmutableArray<Tree.EmitStmt> body)
+    {
+        var b = head.Builder;
+        using var family = b.Family(Tree.EmitFamily.Move);
+        return b.For([b.LocalDecl(head.Index, b.Constant(ElementIndex, 1L)), b.LocalDecl(head.Last, head.Bound)],
+            b.Binary(Tree.BinaryOp.LessOrEqual, b.Load(b.LocalAt(head.Index)), b.Load(b.LocalAt(head.Last))),
+            b.Store(b.LocalAt(head.Index), b.Binary(Tree.BinaryOp.Add, b.Load(b.LocalAt(head.Index)), b.Constant(ElementIndex, 1L))), b.Block(body));
+    }
+
+    /// <summary>An element loop's variable, its bound's variable and the bound, built before the body so the body's places name the variable.</summary>
+    private sealed record ElementLoopHead(Tree.EmitBuilder Builder, Tree.Local Index, Tree.Local Last, Tree.EmitExpr Bound);
 
     private static readonly Tree.PrimitiveType ElementIndex = new(Tree.Primitive.Int64);
 
