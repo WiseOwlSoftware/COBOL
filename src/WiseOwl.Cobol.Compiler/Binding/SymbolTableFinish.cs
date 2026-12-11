@@ -408,7 +408,7 @@ internal static class SymbolTableFinish
 /// </summary>
 internal sealed class SymbolTableWriter(EntryStore bound)
 {
-    private readonly List<(NameClass Class, string Name, SymbolPosition At, Func<Func<object, int?>, SymbolAttributes> Attributes,
+    private readonly List<(NameClass Class, string Name, string Written, SymbolPosition At, Func<Func<object, int?>, SymbolAttributes> Attributes,
         object Symbol)> _entries = [];
     private readonly Dictionary<object, int> _ids = new(ReferenceEqualityComparer.Instance);
 
@@ -416,17 +416,17 @@ internal sealed class SymbolTableWriter(EntryStore bound)
     public void Declare(SymbolId id, Func<Func<object, int?>, SymbolAttributes> attributes)
     {
         var entry = bound[id];
-        Declare(entry.Symbol, entry.Class, entry.Name, entry.At, attributes);
+        Declare(entry.Symbol, entry.Class, entry.Name, entry.At, attributes, entry.Written);
     }
 
     /// <summary>Declare <paramref name="symbol"/> (once) as the next entry: a name whose declaration enters no entry of the bind's
     /// yet (<c>SymbolTableFinish.DeclareEntered</c>).</summary>
     public void Declare(object symbol, NameClass nameClass, string name, SymbolPosition at,
-        Func<Func<object, int?>, SymbolAttributes> attributes)
+        Func<Func<object, int?>, SymbolAttributes> attributes, string? written = null)
     {
         if (!_ids.TryAdd(symbol, _entries.Count + 1))
             throw new InvalidOperationException($"the symbol table declared '{name}' twice");
-        _entries.Add((nameClass, name, at, attributes, symbol));
+        _entries.Add((nameClass, name, written ?? name, at, attributes, symbol));
     }
 
     /// <summary>Make <paramref name="other"/> name the entry <paramref name="symbol"/> was written as (the item a report group
@@ -444,6 +444,6 @@ internal sealed class SymbolTableWriter(EntryStore bound)
         IReadOnlyList<SymbolOccurrence> OccurrencesOf(object symbol) =>
             occurrences is not null && bound.IdOf(symbol) is { IsSet: true } id && occurrences.Contains(id) ? [.. occurrences[id]] : [];
         return new SymbolTableSnapshot([.. _entries.Select((e, i) =>
-            new SymbolEntry(i + 1, e.Class, e.Name, e.At, e.Attributes(IdOf), OccurrencesOf(e.Symbol), CobolNames.UpperFold(e.Name)))]);
+            new SymbolEntry(i + 1, e.Class, e.Written, e.At, e.Attributes(IdOf), OccurrencesOf(e.Symbol), CobolNames.UpperFold(e.Name)))]);
     }
 }

@@ -41,7 +41,12 @@ internal static class RecordStructMembers
     /// elementary item of §2023:13.18.29.4 GR2b.</summary>
     public const string FromNatName = "FromNat";
 
+    /// <summary>The name of a variable-length group's <c>public readonly string CurrentImage()</c>, <c>CurrentImage(int __odo)</c> when the group holds an OCCURS DEPENDING
+    /// table: its current-extent image, DISPLAY's format of the group (DOC-A.1-57), the table's occurrences cut to the count the operand passes (§2023:13.18.38.4 GR8).</summary>
+    public const string CurrentImageName = "CurrentImage";
+
     private static readonly PrimitiveType Text = new(Primitive.String);
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Void = new(Primitive.Void);
     private static readonly ArrayType Leaves = new(new PrimitiveType(Primitive.Object));
 
@@ -65,6 +70,10 @@ internal static class RecordStructMembers
 
     /// <summary><c>FromNat(string)</c> of the national group's record struct <paramref name="structType"/>.</summary>
     public static MethodRef FromNat(ModuleType structType) => new(structType, FromNatName, [Text], Void, false, 0);
+
+    /// <summary><c>CurrentImage()</c> of the variable-length group's record struct <paramref name="structType"/>, or <c>CurrentImage(int)</c> when <paramref name="odo"/>: the group
+    /// holds an OCCURS DEPENDING table whose current count the caller passes (<see cref="GroupImageCodec.OdoParameter"/>).</summary>
+    public static MethodRef CurrentImage(ModuleType structType, bool odo) => new(structType, CurrentImageName, odo ? [Int] : [], Text, false, 0);
 
     /// <summary><c>WithLeaves(object?[])</c> of the record struct <paramref name="structType"/>, which returns the struct.</summary>
     public static MethodRef WithLeaves(ModuleType structType) => new(structType, WithLeavesName, [Leaves], structType, false, 0);

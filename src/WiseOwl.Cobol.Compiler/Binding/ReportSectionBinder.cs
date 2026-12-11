@@ -71,6 +71,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             var model = new ReportModel
             {
                 Name = name,
+                WrittenName = CobolWordRule.WrittenSpelling(rd.reportName(), name),
                 At = Edition.Cursor,   // positioned at the RD by the `using var _ = Edition.At(rd)` above
                 WrittenEntries = rd.reportGroupEntry(),
                 CsIndex = _scope.Declared.Count,

@@ -36,8 +36,8 @@ internal sealed record SkeletonSource(string Name, string Identity, bool IsInter
     /// <summary>The record this skeleton publishes (§2023:6.1 <see cref="SkeletonRecord"/>); <paramref name="resolve"/> says what a
     /// specifier of the definition's REPOSITORY paragraph stands for: its word, whether it is an interface, and its identity.</summary>
     public SkeletonRecord ToRecord(Func<Core.RepositoryEntryContext, ResolutionRecord> resolve) =>
-        new(new RecordList<string>([.. Formals]), new RecordList<bool>([.. FormalIsInterface]), Text,
-            new RecordList<ResolutionRecord>([.. ResolutionEntries.Select(resolve)]), State);
+        new(new RecordList<string>([.. Formals]), new RecordList<bool>([.. FormalIsInterface]),
+            new CarriedDefinition(Text, new RecordList<ResolutionRecord>([.. ResolutionEntries.Select(resolve)]), State));
 }
 
 /// <summary>

@@ -140,18 +140,18 @@ internal static class RepositoryAttributes
         var named = new Arguments();
         named.Texts(nameof(CobolSkeletonAttribute.Formals), s.Formals);
         named.Flags(nameof(CobolSkeletonAttribute.FormalIsInterface), s.FormalIsInterface);
-        named.Texts(nameof(CobolSkeletonAttribute.ResolutionWord), s.Resolutions.Select(r => r.Word));
-        named.Flags(nameof(CobolSkeletonAttribute.ResolutionIsInterface), s.Resolutions.Select(r => r.IsInterface));
-        named.Texts(nameof(CobolSkeletonAttribute.ResolutionIdentity), s.Resolutions.Select(r => r.Identity));
-        named.Number(nameof(CobolSkeletonAttribute.Edition), s.State.Edition);
-        named.Flag(nameof(CobolSkeletonAttribute.Permissive), s.State.Permissive);
-        named.Kind(nameof(CobolSkeletonAttribute.SignEncoding), s.State.SignEncoding);
-        named.Flag(nameof(CobolSkeletonAttribute.FlagExtensions), s.State.FlagExtensions);
-        named.Kind(nameof(CobolSkeletonAttribute.NumericDisplay), s.State.NumericDisplay);
-        named.Text(nameof(CobolSkeletonAttribute.CobolWordsMap), s.State.CobolWordsMap);
-        named.Text(nameof(CobolSkeletonAttribute.DirectiveFolds), s.State.DirectiveFolds);
-        named.Text(nameof(CobolSkeletonAttribute.CompilationVariables), s.State.CompilationVariables);
-        return Application(typeof(CobolSkeletonAttribute), named, (nameof(CobolSkeletonAttribute.Source), s.Source));
+        named.Texts(nameof(CobolSkeletonAttribute.ResolutionWord), s.Definition.Resolutions.Select(r => r.Word));
+        named.Flags(nameof(CobolSkeletonAttribute.ResolutionIsInterface), s.Definition.Resolutions.Select(r => r.IsInterface));
+        named.Texts(nameof(CobolSkeletonAttribute.ResolutionIdentity), s.Definition.Resolutions.Select(r => r.Identity));
+        named.Number(nameof(CobolSkeletonAttribute.Edition), s.Definition.State.Edition);
+        named.Flag(nameof(CobolSkeletonAttribute.Permissive), s.Definition.State.Permissive);
+        named.Kind(nameof(CobolSkeletonAttribute.SignEncoding), s.Definition.State.SignEncoding);
+        named.Flag(nameof(CobolSkeletonAttribute.FlagExtensions), s.Definition.State.FlagExtensions);
+        named.Kind(nameof(CobolSkeletonAttribute.NumericDisplay), s.Definition.State.NumericDisplay);
+        named.Text(nameof(CobolSkeletonAttribute.CobolWordsMap), s.Definition.State.CobolWordsMap);
+        named.Text(nameof(CobolSkeletonAttribute.DirectiveFolds), s.Definition.State.DirectiveFolds);
+        named.Text(nameof(CobolSkeletonAttribute.CompilationVariables), s.Definition.State.CompilationVariables);
+        return Application(typeof(CobolSkeletonAttribute), named, (nameof(CobolSkeletonAttribute.Source), s.Definition.Source));
     }
 
     /// <summary>A method's <c>[CobolMethod(name, externalizedName, …)]</c> (DESIGN-external-repository §6.2), written before the CLR method that

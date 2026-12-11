@@ -392,7 +392,12 @@ public sealed record BoundLinageCounterRef(FileModel File) : BoundExpr;
 /// Writer Control System alone maintains (GR1–GR4) — runtime-sourced from the report's engine instance (the
 /// register-attaches-to-its-subsystem rule, the <see cref="BoundLinageCounterRef"/> precedent), never a storage
 /// item. SR3 bars LINE-COUNTER from receiving positions (receiving resolution rejects at bind).</summary>
-public sealed record BoundReportCounterRef(ReportModel Report, bool IsPage, int Depth = 0) : BoundExpr;
+public sealed record BoundReportCounterRef(ReportModel Report, bool IsPage, int Depth = 0) : BoundExpr
+{
+    /// <summary>The index of the report's engine among its declaring program's reports (<see cref="ReportModel.CsIndex"/>), the one fact of the report the lowering of a counter
+    /// read needs.</summary>
+    public int ReportIndex => Report.CsIndex;
+}
 
 // ⛔ THERE IS DELIBERATELY NO `BoundReportSumRef`: a SECOND way to read a sum counter, alongside the ordinary
 // identifier machinery, would carry the counter's identity as a STRING — the entry's data-name — and two entries that
