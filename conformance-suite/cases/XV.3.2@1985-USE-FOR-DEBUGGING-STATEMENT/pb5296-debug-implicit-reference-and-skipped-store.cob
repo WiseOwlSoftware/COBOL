@@ -5,6 +5,11 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. The debugging lines run only where the object time switch is on, which "cannot be
+      *> addressed in the program; it is controlled outside the COBOL environment" (§1985:XV.1.3.4), and the test
+      *> DISPLAYs a numeric item as it is ("Any conversion of data required between literal-1 or the data item referenced
+      *> by identifier-1 and the device is defined by the implementor" (§2023:14.9.11.4 GR1)).
+      *>
       *> kb/Work PB5296. §1985:XV.3.2.4 GR5: ALL REFERENCES OF runs the
       *> section "for every statement that explicitly references
       *> identifier-1", and an explicit reference is one where "the name

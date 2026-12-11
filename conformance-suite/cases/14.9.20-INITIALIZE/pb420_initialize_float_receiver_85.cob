@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. COMP-1 and COMP-2 are no usages of the 1985 USAGE format (§1985:VI.5.14.2); a
+      *> float item has no PICTURE, so no edited view of it exists.
+      *>
       *> kb/Work PB420 — the IMPLICIT MOVE of ISO 14.9.20.4 GR4 into a FLOATING-POINT receiver, at the edition
       *> where the construct is oldest. USAGE COMP-1 / COMP-2 and the INITIALIZE REPLACING phrase are both
       *> COBOL-85, so every line below is conforming COBOL-85 source and the defect this file pins was
