@@ -441,13 +441,16 @@
    ],
    "feature": "SUBSCRIPTING",
    "ansi": "IV-22 4.3.8.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3",
     "1985-GR-IV.4.3.8.4.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the lines from the previous unit's PAR-NAME move to its own: TABTEST-15B, TABINIT-16, TABTEST-16, TTST-161, TTST-162) exercises GO (VI.6.15; lines 637, 638); the unit's own reference IV-22 4.3.8.4 GR4 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "TABTEST-17",
@@ -456,13 +459,16 @@
    ],
    "feature": "SUBSCRIPTING",
    "ansi": "IV-22 4.3.8.4 GR4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3",
     "1985-GR-IV.4.3.8.4.4-4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's test (the lines from the previous unit's PAR-NAME move to its own: TTST-162, TABINIT-17, TABTEST-17, TTST-171, TTST-172) exercises GO (VI.6.15; lines 656, 657); the unit's own reference IV-22 4.3.8.4 GR4 names the section its test is about, so that section's rule rows join them; NUCLEUS module, part 1 (PB4696)"
   }
  ]
 }

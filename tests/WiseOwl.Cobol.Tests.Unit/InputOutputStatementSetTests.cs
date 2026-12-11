@@ -156,7 +156,7 @@ public sealed class InputOutputStatementSetTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver { InitialFormat = InitialReferenceFormat.Fixed, DialectLevel = 85 }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = InitialReferenceFormat.Fixed, DialectLevel = 85 }.Parse(path, diags).Tree;
             Assert.NotNull(tree);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics.Select(d => d.ToString())));
             var found = new List<CobolParserCore.StatementContext>();

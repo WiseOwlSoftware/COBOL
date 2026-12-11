@@ -262,21 +262,27 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             data.Edition.Error(DiagnosticCatalog.LinkageItemNotReferenceable,
                 $"'{WrittenSource.Of(dref)}' implicitly references '{depending.Item.CobolName}', its OCCURS DEPENDING ON "
                 + $"object (which fixes its length or its number of occurrences), and '{depending.Item.CobolName}' belongs to LINKAGE SECTION record '{record.CobolName}': the "
-                + "procedure division may not reference it ("
-                + data.Edition.Edition.Cite(
-                    "§1985:X.5.1 GR4; §1985:IV.4.4.1: an implicit reference \"occurs if and only if the data item "
-                        + "contributes to the execution of the statement\"",
-                    "ISO §2023:13.7.3 SR4; §2023:8.4.5: an implicit reference occurs when \"it contributes to, or is "
-                        + "affected by, the execution of the statement\"",
-                    y2002: "ISO §2002:13.6.2 SR4; §2002:8.4.4: an implicit reference \"occurs if and only if the data item "
-                        + "contributes to the execution of the statement\"",
-                    y2014: "ISO §2014:13.7.2 SR4; §2014:8.4.4: an implicit reference occurs when \"it contributes to, or is "
-                        + "affected by, the execution of the statement\"")
-                + $"). Name '{record.CobolName}' in the procedure division header"
-                + data.Edition.Edition.Cite(".", ", or describe it BASED."));
+                + $"procedure division may not reference it ({ImplicitLinkageRuleText(data.Edition.Edition)}). {HeaderAdvice(record, data.Edition.Edition)}");
             return;
         }
     }
+
+    /// <summary>THE ONE CITATION of the rule an IMPLICIT reference to a linkage item is refused by: the edition's linkage-reference rule
+    /// and the sentence that makes a contributing item referenced.</summary>
+    internal static string ImplicitLinkageRuleText(EditionInfo edition) =>
+        edition.Cite(
+            "§1985:X.5.1 GR4; §1985:IV.4.4.1: an implicit reference \"occurs if and only if the data item "
+                + "contributes to the execution of the statement\"",
+            "ISO §2023:13.7.3 SR4; §2023:8.4.5: an implicit reference occurs when \"it contributes to, or is "
+                + "affected by, the execution of the statement\"",
+            y2002: "ISO §2002:13.6.2 SR4; §2002:8.4.4: an implicit reference \"occurs if and only if the data item "
+                + "contributes to the execution of the statement\"",
+            y2014: "ISO §2014:13.7.2 SR4; §2014:8.4.4: an implicit reference occurs when \"it contributes to, or is "
+                + "affected by, the execution of the statement\"");
+
+    /// <summary>The repair every refusal of a linkage reference names: put the record in the header (and from 2002 describe it BASED).</summary>
+    internal static string HeaderAdvice(DataItem record, EditionInfo edition) =>
+        $"Name '{record.CobolName}' in the procedure division header" + edition.Cite(".", ", or describe it BASED.");
 
     /// <summary>Whether <see cref="ScreenLinkageReference"/> would refuse a reference to <paramref name="item"/>: a caller that QUEUES the screen
     /// (the subscript walk, which reports only once it commits to a position) asks this before it allocates the entry.</summary>

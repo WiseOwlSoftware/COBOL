@@ -132,12 +132,13 @@ public sealed class ReferenceOccurrenceDriftTests
     {
         var frontend = CompilerDriver.NewFrontend(options, new Frontend.Common.CompilationInputs(), recordsListing: false);
         var diagnostics = new DiagnosticBag();
-        var tree = frontend.Parse(options.SourcePath, diagnostics);
+        var parsed = frontend.Parse(options.SourcePath, diagnostics);
+        var tree = parsed.Tree;
         Assert.False(diagnostics.HasErrors, string.Join("\n", diagnostics.Diagnostics));
         Assert.NotNull(tree);
         var edition = new EditionContext(options.Edition.Year, options.Edition.Permissive) { RecordsReferences = true, VerifiesStorePairing = true };
         var binder = new BinderDriver();
-        binder.Bind(tree!, edition, frontend.Directives);
+        binder.Bind(tree!, edition, parsed.Directives);
         var store = binder.Session.Elements.Entries;
         var occurrences = store.Occurrences().Select(o => (o.Occurrence, store[o.Entry].Class, store[o.Entry].Name)).ToList();
         var entryLines = new HashSet<string>(StringComparer.Ordinal);

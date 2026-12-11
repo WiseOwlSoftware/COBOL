@@ -38,7 +38,7 @@ public sealed class InvokeContentOperandChannelTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }.Parse(path, diags).Tree;
             return (tree, diags);
         }
         finally { FileHarness.TryDelete(path); }

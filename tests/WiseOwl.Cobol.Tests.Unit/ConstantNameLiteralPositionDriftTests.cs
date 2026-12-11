@@ -173,7 +173,7 @@ public sealed class ConstantNameLiteralPositionDriftTests
         {
             var frontend = new WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver { DialectLevel = program.Year, InitialFormat = TestSourceFormat.Inline };
             frontend.AddCopySearchPath(Path.GetDirectoryName(program.Path)!);
-            if (frontend.Parse(program.Path, new DiagnosticBag()) is not { } tree) return;
+            if (frontend.Parse(program.Path, new DiagnosticBag()).Tree is not { } tree) return;
             Interlocked.Increment(ref count);
             var constants = Descendants(tree).OfType<CobolParserCore.ConstantEntryBodyContext>()
                 .Select(EntryName).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);

@@ -9,9 +9,23 @@
    ],
    "feature": "UNFINISHED GO TO",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-SR-VI.6.15.3-3",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test GO 1) executes ALTER (lines 594); GO TO (602 unfinished); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "ALTER-TEST-1",
@@ -20,9 +34,22 @@
    ],
    "feature": "SERIES ALTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test ALTER 1) executes ALTER (lines 614); GO TO (622 altered, 629 altered, 634 altered); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "ALTER-TEST-2",
@@ -31,9 +58,39 @@
    ],
    "feature": "SERIES ALTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3",
+    "1985-FMT-VI.6.21.2",
+    "1985-GR-VI.6.21.4-1",
+    "1985-GR-VI.6.21.4-2",
+    "1985-GR-VI.6.21.4-3",
+    "1985-GR-VI.6.21.4-4",
+    "1985-GR-VI.6.21.4-5",
+    "1985-GR-VI.6.21.4-6",
+    "1985-GR-VI.6.21.4-7",
+    "1985-GR-VI.6.21.4-8",
+    "1985-GR-VI.6.21.4-9",
+    "1985-GR-VI.6.21.4-10",
+    "1985-GR-VI.6.21.4-11",
+    "1985-GR-VI.6.21.4-12",
+    "1985-GR-VI.6.21.4-13",
+    "1985-GR-VI.6.21.4-14",
+    "1985-GR-VI.6.21.4-15",
+    "1985-GR-VI.6.21.4-16"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test ALTER 2) executes ALTER (lines 681); GO TO (655 altered, 657 altered, 667 altered); PERFORM of ALTER-A-2, ALTER-G-2; its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "ALTER-TEST-3 THRU 13",
@@ -42,9 +99,22 @@
    ],
    "feature": "SERIES ALTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test ALTER 3) executes ALTER (lines 705); GO TO (717 altered); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "ALTER-TEST-3",
@@ -53,9 +123,22 @@
    ],
    "feature": "SERIES ALTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test ALTER 3) executes ALTER (lines 705); GO TO (717 altered); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "ALTER-TEST-4",
@@ -64,9 +147,22 @@
    ],
    "feature": "SERIES ALTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test ALTER 4) executes the ALTER statement of the GO TO it alters; GO TO (731 altered); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "ALTER-TEST-5",
@@ -75,9 +171,22 @@
    ],
    "feature": "SERIES ALTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test ALTER 5, reaching back to TEST-4A, the nearest paragraph before it holding a statement) executes the ALTER statement of the GO TO it alters; GO TO (731 altered, 748 altered); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "ALTER-TEST-6",
@@ -86,9 +195,22 @@
    ],
    "feature": "SERIES ALTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test ALTER 6, reaching back to TEST-5A, the nearest paragraph before it holding a statement) executes the ALTER statement of the GO TO it alters; GO TO (748 altered, 764 altered); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "ALTER-TEST-7",
@@ -97,9 +219,22 @@
    ],
    "feature": "SERIES ALTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test ALTER 7, reaching back to TEST-6A, the nearest paragraph before it holding a statement) executes the ALTER statement of the GO TO it alters; GO TO (764 altered, 776 altered); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "ALTER-TEST-8",
@@ -108,9 +243,22 @@
    ],
    "feature": "SERIES ALTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test ALTER 8) executes the ALTER statement of the GO TO it alters; GO TO (787 altered); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "ALTER-TEST-9",
@@ -119,9 +267,22 @@
    ],
    "feature": "SERIES ALTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test ALTER 9, reaching back to TEST-8B, the nearest paragraph before it holding a statement) executes the ALTER statement of the GO TO it alters; GO TO (787 altered, 806 altered); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "ALTER-TEST-10",
@@ -130,9 +291,22 @@
    ],
    "feature": "SERIES ALTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test ALTER 10, reaching back to TEST-9A, the nearest paragraph before it holding a statement) executes the ALTER statement of the GO TO it alters; GO TO (806 altered); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "ALTER-TEST-11",
@@ -141,9 +315,22 @@
    ],
    "feature": "SERIES ALTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test ALTER 11) executes the ALTER statement of the GO TO it alters; GO TO (824 altered, 829 altered); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "ALTER-TEST-12",
@@ -152,9 +339,22 @@
    ],
    "feature": "SERIES ALTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test ALTER 12, reaching back to TEST-11A, the nearest paragraph before it holding a statement) executes the ALTER statement of the GO TO it alters; GO TO (829 altered, 848 altered); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "ALTER-TEST-13",
@@ -163,9 +363,22 @@
    ],
    "feature": "SERIES ALTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test ALTER 13, reaching back to TEST-12B, the nearest paragraph before it holding a statement) executes the ALTER statement of the GO TO it alters; GO TO (848 altered, 862 altered); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "DATE-COMPILED",
@@ -174,9 +387,14 @@
    ],
    "feature": "DATE-COMPILED",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.2.4-p1",
+    "1985-FMT-VI.3.4.2",
+    "1985-SR-VI.3.4.3-1",
+    "1985-GR-VI.3.4.4-1"
+   ],
+   "basis": "adjudicated: the unit's test is the DATE-COMPILED paragraph of the Identification Division: it holds no statement of the language, so its rows are the DATE-COMPILED paragraph (§1985:VI.3.4) and its comment lines (§1985:IV.7.2.4) (PB4696) (OBSOLETE ELEMENTS)"
   },
   {
    "unit": "PARA-TEST-5",
@@ -185,9 +403,23 @@
    ],
    "feature": "DATE-COMPILED",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-SR-IV.4.3.8.1-L2.6",
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test PARA 5) executes ALTER (lines 877); GO TO (880 altered); a qualified procedure-name (§1985:IV.4.3.8.1 SR6); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   },
   {
    "unit": "PARA-TEST-6",
@@ -196,9 +428,23 @@
    ],
    "feature": "DATE-COMPILED",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-SR-IV.4.3.8.1-L2.6",
+    "1985-GR-VI.6.7.1-p1",
+    "1985-FMT-VI.6.7.2",
+    "1985-SR-VI.6.7.3-1",
+    "1985-SR-VI.6.7.3-2",
+    "1985-GR-VI.6.7.4-1",
+    "1985-GR-VI.6.7.4-2",
+    "1985-GR-VI.6.15.1-p1",
+    "1985-FMT-VI.6.15.2",
+    "1985-SR-VI.6.15.3-2",
+    "1985-GR-VI.6.15.4-1",
+    "1985-GR-VI.6.15.4-2",
+    "1985-GR-VI.6.15.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs of test PARA 6) executes ALTER (lines 895); GO TO (901 altered); a qualified procedure-name (§1985:IV.4.3.8.1 SR6); its rows are each such statement's format and general rules with the rows Appendix C.1 names for its obsolete element (OBSOLETE ELEMENTS) (PB4696)"
   }
  ]
 }

@@ -569,6 +569,20 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx, IS
             // and a plain figurative word takes its context's, which RelationCategories resolved.
             if (IsFig(r.Left) && IsFig(r.Right))
                 return $"{RuntimeApi.StrCompare(FigSeed(r.Left, leftCat), FigSeed(r.Right, rightCat), pad + collate)} {CSharpOperators.Spell(r.Op)} 0";
+            // ⛔ A LITERAL IS NOT A DATA ITEM BEFORE 2002. §1985:IV.4.2.2.2.3 GRL2.1 repeats a figurative constant only to "the
+            // number of character positions in the associated data item" and GRL2.2 and GRL2.3 give one that "is not associated with
+            // another data item" its own length: one character, or the length of the literal for ALL literal. §2002:8.3.1.2.5.3 GR2b
+            // (VCR row 7.144) extends the association to "a data item, literal, or intermediate result", so only from
+            // 2002 is a figurative constant opposite a literal repeated to the literal's size; at --std 85 `ALL "AB"` against
+            // "ABAB" is the two characters "AB", compared by the shorter-operand-padded rule.
+            if (!DialectBehaviors.IsActive(DialectBehavior.FigurativeAssociatesWithLiteral, ctx.Data.DialectLevel)
+                && anchor is BoundStringLiteral or BoundNumericLiteral { FunctionValue: false })
+            {
+                bool figFirst = IsFig(r.Left);
+                string seed = FigSeed(figFirst ? r.Left : r.Right, figFirst ? leftCat : rightCat),
+                       literal = ComparisonText(anchor, deSign: true);
+                return $"{RuntimeApi.StrCompare(figFirst ? seed : literal, figFirst ? literal : seed, pad + collate)} {CSharpOperators.Spell(r.Op)} 0";
+            }
             // Exactly one side figurative — GR2 repeats its seed to the ASSOCIATED operand's own character-position
             // count, which the runtime reads off that operand's rendered value (§2023:8.4.3.3.4 GR5: a ref-modified
             // operand's positions are the slice's, and with computed bounds they exist only at runtime).

@@ -69,6 +69,16 @@ public sealed class ProcedureRangeDeclarativesDriftTests
 
     // ── The rule: both halves, every edition, plus the controls ──────────────────────────────────────────────
 
+    /// <summary>The syntax rule each edition's own text states: COBOL-85's SR11 of PERFORM, §2002:14.8.27.2 SR9,
+    /// §2014:14.9.27.2 SR9 and §2023:14.9.28.3 SR11.</summary>
+    private static string RuleAt(int level) => level switch
+    {
+        85 => "§1985:VI.6.21.3 SR11",
+        2002 => "§2002:14.8.27.2 SR9",
+        2014 => "§2014:14.9.27.2 SR9",
+        _ => "§2023:14.9.28.3 SR11",
+    };
+
     /// <summary>HALF 1 — procedure-name-1 in the declaratives, procedure-name-2 outside. SR11 is COBOL-85's rule
     /// carried unchanged through 2002/2014/2023, so it is refused at every edition, not gated at one.</summary>
     [Theory]
@@ -79,7 +89,7 @@ public sealed class ProcedureRangeDeclarativesDriftTests
     public void ARangeStraddlingTheDeclarativesBoundary_IsRefused(int level)
     {
         var diagnostics = BindDiagnostics(Straddle, level);
-        Assert.Contains(diagnostics, d => d.Contains("COBOL2186") && (d.Contains("§2023:14.9.28.3 SR11") || d.Contains("§1985:VI.6.21.3 SR11")));
+        Assert.Contains(diagnostics, d => d.Contains("COBOL2186") && d.Contains(RuleAt(level)));
     }
 
     /// <summary>HALF 2 — the quiet one. Both names ARE in the declaratives portion, so a screen written as "one
@@ -92,7 +102,7 @@ public sealed class ProcedureRangeDeclarativesDriftTests
     public void ARangeSpanningTwoDeclarativeSections_IsRefused(int level)
     {
         var diagnostics = BindDiagnostics(TwoDeclarativeSections, level);
-        Assert.Contains(diagnostics, d => d.Contains("COBOL2186") && (d.Contains("§2023:14.9.28.3 SR11") || d.Contains("§1985:VI.6.21.3 SR11")));
+        Assert.Contains(diagnostics, d => d.Contains("COBOL2186") && d.Contains(RuleAt(level)));
     }
 
     /// <summary>The control, and it is the load-bearing half: a range whose two ends are procedures of the SAME
@@ -218,7 +228,7 @@ public sealed class ProcedureRangeDeclarativesDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = level }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = level }.Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var edition = new EditionContext(level);
             new BinderDriver().Bind(tree!, edition);
