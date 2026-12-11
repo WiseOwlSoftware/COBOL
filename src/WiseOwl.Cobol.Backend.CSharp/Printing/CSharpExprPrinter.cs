@@ -184,6 +184,9 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
             // a property of `this` prints by its name alone, as a field of `this` does and as every emitter wrote a program member
             case MethodRole.Getter when n is { Args.IsEmpty: true, Receiver: Load { Place: ThisPlace } }:
                 return PropertyName(method);
+            // a static property of the class being printed prints by its name alone, as a static field of it does (a static cell-backed backing's bridge)
+            case MethodRole.Getter when n is { Args.IsEmpty: true, Receiver: null } && method.DeclaringType is ModuleType self && self.QualifiedName == selfType:
+                return PropertyName(method);
             case MethodRole.Getter:
                 return n.Args.IsEmpty ? $"{callee}.{PropertyName(method)}" : $"{callee}[{string.Join(", ", n.Args.Select(Print))}]";
             case MethodRole.Setter:

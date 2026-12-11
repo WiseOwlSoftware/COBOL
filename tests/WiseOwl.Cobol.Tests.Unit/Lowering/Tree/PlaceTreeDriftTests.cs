@@ -61,6 +61,10 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
     /// <summary>The census's name for a bit or national group's place, whose store is its value's (<c>FromBits</c> / <c>FromNat</c>, kb/Work PB6874): the witness set must hold one.</summary>
     private const string GroupValueStore = "BitOrNationalGroupValueStore";
 
+    /// <summary>The census's names for a REDEFINES view read and written through its byte window (kb/Work PB6878), at a constant offset and at one displaced by a subscript: the witness
+    /// set must hold one of each.</summary>
+    private const string ByteWindow = "ByteWindowView", ByteWindowSubscripted = "ByteWindowViewSubscripted";
+
     /// <summary>One place of the census and the verdict on it.</summary>
     private sealed record Compared(string Program, string Item, string Kind, string Text, string Tree, bool Exact);
 
@@ -91,7 +95,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         Assert.True(census.Mismatches.Count == 0, census.Mismatches.Count + " places print differently:\n" + string.Join("\n", census.Mismatches.Take(20)));
         Assert.True(census.TypesChecked >= 1000, $"only {census.TypesChecked} places had their segment types checked");
         Assert.True(census.Compared >= 3000, $"only {census.Compared} places compared; the witness set stopped witnessing");
-        foreach (var kind in new[] { nameof(RootFieldSegment), nameof(MemberSegment), nameof(FixedTableSegment), nameof(CarrierValueSegment), "GuardedCarrierRoot", GroupValueStore })
+        foreach (var kind in new[] { nameof(RootFieldSegment), nameof(MemberSegment), nameof(FixedTableSegment), nameof(CarrierValueSegment), "GuardedCarrierRoot", GroupValueStore, ByteWindow, ByteWindowSubscripted })
             Assert.True(census.SegmentKinds.Contains(kind), $"no place of the witness set has a {kind}");
     }
 
@@ -138,7 +142,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
                         : unit.Places.Window(item, [.. Enumerable.Range(0, item.SubscriptArity).Select(i => (Position)new PositionConstant(i + 1))]);
                 }
                 catch (InvalidOperationException) { continue; }   // an item the place table never saw (a level-88, a renames): no place to compare
-                if (place is not (MemberPlace or DynTablePlace)) continue;
+                if (place is not (MemberPlace or DynTablePlace or RedefViewPlace { Coding: null })) continue;
                 CompareOne(census, program, unit, item, place);
             }
         }
@@ -146,11 +150,11 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
 
     private static void CompareOne(Census census, string program, BoundUnit unit, DataItem item, Place place)
     {
-        var path = place is MemberPlace m ? m.Path : ((DynTablePlace)place).Path;
+        var path = place switch { MemberPlace m => m.Path, DynTablePlace d => d.Path, _ => ((RedefViewPlace)place).Backing };
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
         var tree = new PlaceTree(b, Self.QualifiedName, unit.Data.StorageTier.StaticRootFields, unit.Data.StorageTier.StaticIndexCells,
-            TreeEmission.ProfileOwners(unit.Data, Self.QualifiedName, []), ProgramClassEmitter.ReferenceBridges(unit), []);
+            TreeEmission.ProfileOwners(unit.Data, Self.QualifiedName, []), ProgramClassEmitter.ReferenceBridges(unit), WiseOwl.Cobol.Lowering.Verbs.OoEmitter.CellBackingBridges(unit.Data), []);
         var printer = new CSharpExprPrinter(Self.QualifiedName);
         string readText, writeText;
         string readTree, writeTree;
@@ -168,7 +172,8 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
             readNode = tree.Read(place);
             readTree = printer.Print(readNode);
             // A bit or national group receives its value, boolean or national positions (§2023:13.18.29.4 GR1b, GR2b), through FromBits / FromNat: not its record struct.
-            EmitType rhsType = item.IsAsIfElementary ? new PrimitiveType(Primitive.String) : StorageTypes.Of(StorageType.OfElement(item));
+            // A REDEFINES view's byte window receives the characters of its window (§2023:13.18.44.4 GR1).
+            EmitType rhsType = item.IsAsIfElementary || place is RedefViewPlace ? new PrimitiveType(Primitive.String) : StorageTypes.Of(StorageType.OfElement(item));
             var rhsLocal = b.NewLocal("RHS", rhsType);
             writeNode = tree.Write(place, b.Load(b.LocalAt(rhsLocal)));
             writeTree = CSharpStmtPrinter.OneLine(writeNode, printer);
@@ -188,7 +193,8 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
             if (segment is RootSegment { Guard: { } guard }) census.SegmentKinds.Add(guard.PassesCarrier ? "GuardedCarrierRoot" : "GuardedStorageRoot");
         }
         if (item.IsAsIfElementary) census.SegmentKinds.Add(GroupValueStore);
-        CheckTypes(census, program, item, path);
+        if (place is RedefViewPlace view) census.SegmentKinds.Add(view.Offset is PositionOffset { Terms.Count: > 0 } ? ByteWindowSubscripted : ByteWindow);
+        else CheckTypes(census, program, item, path);
         foreach (var (text, built, node, what) in new (string, string, EmitNode, string)[] { (readText, readTree, readNode, "read"), (writeText, writeTree, writeNode, "write") })
         {
             census.Compared++;
@@ -232,7 +238,7 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         var vector = new LocalVector(new StatementLocal(StatementLocalRole.TableAllIndices, 2));
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.Move);
-        var tree = new PlaceTree(b, Self.QualifiedName, new HashSet<string>(), new HashSet<string> { "IX2" }, new Dictionary<string, string> { [item.ProfileName] = Self.QualifiedName }, new HashSet<string>(), []);
+        var tree = new PlaceTree(b, Self.QualifiedName, new HashSet<string>(), new HashSet<string> { "IX2" }, new Dictionary<string, string> { [item.ProfileName] = Self.QualifiedName }, new HashSet<string>(), new Dictionary<string, bool>(), []);
         tree.Declare(counter, b.NewLocal(LocalNames.Of(counter), new PrimitiveType(Primitive.Int32)));
         tree.Declare(vector.Local, b.NewLocal(LocalNames.Of(vector.Local), new ArrayType(new PrimitiveType(Primitive.Int64))));
         var printer = new CSharpExprPrinter(Self.QualifiedName);

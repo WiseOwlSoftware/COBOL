@@ -1578,6 +1578,9 @@ internal static class RuntimeApi
     /// Distinct from −1 so a specified negative length raises EC-BOUND-REF-MOD (review C14).</summary>
     public static string OmittedRefModLength => $"{nameof(CobolString)}.{nameof(CobolString.OmittedRefModLength)}";
 
+    /// <summary>The value of the OMITTED-length sentinel, for an emit tree that states it as a constant (<c>PlaceTree</c>'s slice length).</summary>
+    public const int OmittedRefModLengthValue = CobolString.OmittedRefModLength;
+
     /// <summary>⛔ THE ONE EMIT of a COBOL integer VALUE narrowed to a host <c>int</c>: the
     /// runtime's saturating <see cref="CobolNum.Position32"/>, never a C# <c>(int)</c> cast, which WRAPS a value
     /// past the carrier back into range. <paramref name="integerExpr"/> is an integer-valued expression — the
