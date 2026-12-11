@@ -399,6 +399,24 @@ def read_handoff(path: str | None) -> dict | None:
         return None
 
 
+#: The queued landing attempts an enqueue unit was chosen for (land_lane.snapshot), in the coordination directory.
+ENQUEUE_SNAPSHOT = "enqueue-queued.json"
+
+
+def settle_enqueue_snapshot(handoff: dict | None, cdir: pathlib.Path) -> None:
+    """Before the next choice: the enqueue unit chosen with a snapshot read each queued attempt it names for leads, so
+    when its handoff says `done` they are collected (land_lane.collect_snapshot); any other end leaves them as agent
+    work. Without this, a unit that found no leads to file collected nothing, and rule 4 chose it again for the same
+    attempts. Said on stderr: stdout is the choice's JSON."""
+    import land_lane  # noqa: PLC0415  (as in enqueue_work)
+    snap = cdir / ENQUEUE_SNAPSHOT
+    if not snap.exists():
+        return
+    if handoff and handoff.get("unit") == "enqueue" and handoff.get("outcome") == "done":
+        land_lane.collect_snapshot(cdir, snap, say=lambda s: print(s, file=sys.stderr))
+    snap.unlink()
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--operator-handoff", help="the operator's steer, handoff.operator.json, already validated by the "
@@ -416,8 +434,14 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(enqueue_chains(unit_history(coord.coord_dir(a.coord)))))
         return 0
     handoff, operator = read_handoff(a.handoff), read_handoff(a.operator_handoff)
+    cdir = coord.coord_dir(a.coord)
+    settle_enqueue_snapshot(handoff, cdir)
     now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(dt.timezone.utc)
-    print(json.dumps(choose(handoff, coord.coord_dir(a.coord), now, a.cluster, pathlib.Path(a.work), operator)))
+    choice = choose(handoff, cdir, now, a.cluster, pathlib.Path(a.work), operator)
+    if choice.get("unit") == "enqueue":
+        import land_lane  # noqa: PLC0415  (as in enqueue_work)
+        land_lane.snapshot(cdir, cdir / ENQUEUE_SNAPSHOT)
+    print(json.dumps(choice))
     return 0
 
 

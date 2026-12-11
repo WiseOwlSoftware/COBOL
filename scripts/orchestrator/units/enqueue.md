@@ -91,7 +91,7 @@ leads, the records and the ledger.
      name it in the handoff.
    When steps 4 and 5 have handled them, `python scripts/orchestrator/land_lane.py collect <branch> ...` for every
    STOPPED and DONE branch this unit handled, so the next choice of unit does not count them again (next_unit.py rule
-   6). The DONE attempts that were queued when this unit started are collected by the supervisor once you end
+   6). The DONE attempts that were queued when this unit was chosen are collected by next_unit.py once you end
    `done`, so step 5 must have read each of them for leads before you do. A finisher's new tip is landed by the lane once it is reviewed CLEAN (a new head). A stop resolved with NO new
    commit is landed again only on this unit's word: `python scripts/orchestrator/land_lane.py rearm <branch> --why
    "<what resolved it>"` (the lane lands it once more at the same head, on its next tick; steps 2 and 4 say when).

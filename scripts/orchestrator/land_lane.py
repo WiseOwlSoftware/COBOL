@@ -1821,16 +1821,15 @@ def queued_ids(cdir: pathlib.Path) -> list[str]:
 
 
 def snapshot(cdir: pathlib.Path, out: pathlib.Path) -> int:
-    """Write `queued_ids` to `out`: the supervisor takes it as an enqueue unit starts."""
+    """Write `queued_ids` to `out` (next_unit.py, as it chooses an enqueue unit) and return how many it names."""
     ids = queued_ids(cdir)
     coord.write_json(out, {"queued": ids})
-    print(f"land lane: {len(ids)} queued attempt(s) not collected, written to {out}")
-    return 0
+    return len(ids)
 
 
 def collect_snapshot(cdir: pathlib.Path, snap: pathlib.Path, say: Say = print) -> int:
-    """Collect the attempts a snapshot names: the supervisor runs it when the enqueue unit that started with that
-    snapshot ends `done`, because that unit read every one of them (its step 5 files their leads). An attempt the
+    """Collect the attempts a snapshot names: next_unit.py runs it when the enqueue unit that started with that
+    snapshot ended `done`, because that unit read every one of them (its step 5 files their leads). An attempt the
     snapshot does not name (one queued while the unit ran) stays for the next unit, and one already collected is left
     as it is. Without it a unit that finds nothing to file and so collects nothing leaves the same attempts as agent
     work, and the next choice of unit is that unit again, with nothing for it to do."""
@@ -1853,12 +1852,7 @@ def main(argv: list[str] | None = None) -> int:
     st = sub.add_parser("status", help="each branch's latest attempt, one line each")
     st.add_argument("--json", action="store_true")
     co = sub.add_parser("collect", help="the enqueue unit handled these branches' finished attempts")
-    co.add_argument("branches", nargs="*")
-    co.add_argument("--snapshot", type=pathlib.Path,
-                    help="the supervisor: collect the queued attempts this `snapshot` file names")
-    sn = sub.add_parser("snapshot", help="the supervisor: write the queued, uncollected attempts an enqueue unit starts "
-                                         "with")
-    sn.add_argument("out", type=pathlib.Path)
+    co.add_argument("branches", nargs="+")
     rr = sub.add_parser("rearm", help="the enqueue unit: land the branch again at its current tip (a stop resolved "
                                       "with no new commit)")
     rr.add_argument("branch")
@@ -1892,13 +1886,7 @@ def main(argv: list[str] | None = None) -> int:
             print("\n".join(status_lines(cdir)))
         return 0
     if a.verb == "collect":
-        if a.snapshot:
-            return collect_snapshot(cdir, a.snapshot)
-        if not a.branches:
-            ap.error("collect: name the branches, or --snapshot")
         return collect(cdir, a.branches)
-    if a.verb == "snapshot":
-        return snapshot(cdir, a.out)
     if a.verb == "rearm":
         return rearm(cdir, a.branch, a.why)
     if a.verb == "clear-halt":
