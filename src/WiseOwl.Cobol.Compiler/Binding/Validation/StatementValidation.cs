@@ -30,34 +30,36 @@ using DialectBehaviors = WiseOwl.Cobol.Runtime.DialectBehaviors;
 /// <param name="Phrase">The phrase AS WRITTEN, for the message.</param>
 /// <param name="AdmitsOrganization">The rule's own organization predicate over the file control entry.</param>
 /// <param name="OrganizationFace">How the admitted organization is named in the message.</param>
-/// <param name="OrganizationClause">The clause that states the organization rule.</param>
+/// <param name="OrganizationClause">The rule that states the organization rule, in each edition's own number:
+/// the 1985 clause is what a program compiled at <c>--std 85</c> reads, <see cref="EditionCite.Iso2002"/> and
+/// <see cref="EditionCite.Iso2014"/> the editions' own.</param>
 /// <param name="Modes">The open modes the phrase's group may specify.</param>
-/// <param name="OpenModeClause">The clause that states the open-mode rule.</param>
+/// <param name="OpenModeClause">The rule that states the open-mode rule, in each edition's own number.</param>
 /// <param name="OrganizationCode">The diagnostic for the organization rule.</param>
 /// <param name="OpenModeCode">The diagnostic for the open-mode rule.</param>
-/// <param name="OrganizationClause1985">The 1985 rule that states the organization rule (kb/Work PB4950), the one a program
-/// compiled at <c>--std 85</c> reads in place of <paramref name="OrganizationClause"/>.</param>
-/// <param name="OpenModeClause1985">The 1985 rule that states the open-mode rule, in place of <paramref name="OpenModeClause"/>.</param>
 internal readonly record struct OpenTapePhraseRule(
-    string Phrase, Func<FileModel, bool> AdmitsOrganization, string OrganizationFace, string OrganizationClause,
-    BoundOpenMode[] Modes, string OpenModeClause, string OrganizationCode, string OpenModeCode,
-    string OrganizationClause1985, string OpenModeClause1985)
+    string Phrase, Func<FileModel, bool> AdmitsOrganization, string OrganizationFace, EditionCite OrganizationClause,
+    BoundOpenMode[] Modes, EditionCite OpenModeClause, string OrganizationCode, string OpenModeCode)
 {
     /// <summary>The organization rule's citation text in the edition in force.</summary>
-    public string OrganizationClauseIn(EditionInfo edition) => edition.Cite(OrganizationClause1985, OrganizationClause);
+    public string OrganizationClauseIn(EditionInfo edition) => OrganizationClause.AtEveryOrganization(edition.Year);
 
     /// <summary>The open-mode rule's citation text in the edition in force.</summary>
-    public string OpenModeClauseIn(EditionInfo edition) => edition.Cite(OpenModeClause1985, OpenModeClause);
+    public string OpenModeClauseIn(EditionInfo edition) => OpenModeClause.AtEveryOrganization(edition.Year);
 
-    /// <summary>§2023:14.9.27.3 SR5 + SR6 — NO REWIND is for sequential files (§2023:9.1.7.2 admits BOTH sequential
-    /// kinds, the same <see cref="FileModel.IsSequential"/> predicate the CLOSE twin §2023:14.9.6.3 SR1 tests) under
-    /// INPUT or OUTPUT.</summary>
+    /// <summary>§2023:14.9.27.3 SR5 + SR6 (§2002:14.8.26.2 SR4 + SR5, §2014:14.9.26.2 SR4 + SR5) — NO REWIND is for sequential
+    /// files (§2023:9.1.7.2 admits BOTH sequential kinds, the same <see cref="FileModel.IsSequential"/> predicate the CLOSE twin
+    /// §2023:14.9.6.3 SR1 tests) under INPUT or OUTPUT.</summary>
     private static readonly OpenTapePhraseRule NoRewind = new(
-        "WITH NO REWIND", f => f.IsSequential, "sequential", "ISO §2023:14.9.27.3 SR5",
-        [BoundOpenMode.Input, BoundOpenMode.Output], "ISO §2023:14.9.27.3 SR6",
-        DiagnosticCatalog.OpenNoRewindOrganization.Code, DiagnosticCatalog.OpenNoRewindOpenMode.Code,
-        "§1985:VII.4.3.2 — the Sequential I-O module's OPEN general format is the one that prints WITH NO REWIND",
-        "§1985:VII.4.3.2 — WITH NO REWIND is written in the INPUT and OUTPUT groups only");
+        "WITH NO REWIND", f => f.IsSequential, "sequential",
+        new EditionCite("ISO §2023:14.9.27.3 SR5",
+            Sequential1985: "§1985:VII.4.3.2 — the Sequential I-O module's OPEN general format is the one that prints WITH NO REWIND",
+            Iso2002: "ISO §2002:14.8.26.2 SR4", Iso2014: "ISO §2014:14.9.26.2 SR4"),
+        [BoundOpenMode.Input, BoundOpenMode.Output],
+        new EditionCite("ISO §2023:14.9.27.3 SR6",
+            Sequential1985: "§1985:VII.4.3.2 — WITH NO REWIND is written in the INPUT and OUTPUT groups only",
+            Iso2002: "ISO §2002:14.8.26.2 SR5", Iso2014: "ISO §2014:14.9.26.2 SR5"),
+        DiagnosticCatalog.OpenNoRewindOrganization.Code, DiagnosticCatalog.OpenNoRewindOpenMode.Code);
 
     /// <summary>COBOL-85's REVERSED — NARROWER than its sibling on BOTH axes (VERSION_CHANGE_REFERENCE row
     /// 7.12): RECORD sequential organization only, because the phrase's whole effect is the backward retrieval
@@ -67,16 +69,23 @@ internal readonly record struct OpenTapePhraseRule(
     /// admitted: the phrase is COBOL-85's alone, and at COBOL-85 the implementor-name chooses only "the method used for
     /// determining the length of a variable length record" (§1985:VII.2.8.4 GR3), which "will not be reflected in the record
     /// area or the record size" (GR1), so the file is a sequential file, which §1985:VII.4.3.3 SR1 admits; whether its medium can
-    /// deliver the records in reversed order is the run time's question (§1985:VII.4.3.4 GR10).</summary>
+    /// deliver the records in reversed order is the run time's question (§1985:VII.4.3.4 GR10). Only --std 85 reaches this row
+    /// (COBOL2210 and COBOL2211 refuse the phrase's source from COBOL-2002 on, which removed it, §2002:F.1 item 1), so the later
+    /// editions' arms name that removal.</summary>
     private static readonly OpenTapePhraseRule Reversed = new(
         "REVERSED", f => f.Organization is FileOrganization.Sequential || f.LineSequentialByDelimiter, "record sequential",
-        "ISO §2023:14.9.30.4 GR21c — REVERSED establishes the backward retrieval only a record sequential "
-        + "file's record number supports (§2023:14.9.30.3 SR7 denies it to LINE SEQUENTIAL); "
-        + "VERSION_CHANGE_REFERENCE row 7.12",
-        [BoundOpenMode.Input], "VERSION_CHANGE_REFERENCE row 7.12 — COBOL-85's OPEN general format writes "
-        + "REVERSED in the INPUT group only",
-        DiagnosticCatalog.OpenReversedOrganization.Code, DiagnosticCatalog.OpenReversedOpenMode.Code,
-        "§1985:VII.4.3.3 SR1", "§1985:VII.4.3.2 — REVERSED is written in the INPUT group only");
+        new EditionCite(
+            "ISO §2023:14.9.30.4 GR21c — REVERSED establishes the backward retrieval only a record sequential "
+            + "file's record number supports (§2023:14.9.30.3 SR7 denies it to LINE SEQUENTIAL); "
+            + "VERSION_CHANGE_REFERENCE row 7.12",
+            Sequential1985: "§1985:VII.4.3.3 SR1", Iso2002: RemovedFrom2002),
+        [BoundOpenMode.Input],
+        new EditionCite(
+            "VERSION_CHANGE_REFERENCE row 7.12 — COBOL-85's OPEN general format writes REVERSED in the INPUT group only",
+            Sequential1985: "§1985:VII.4.3.2 — REVERSED is written in the INPUT group only", Iso2002: RemovedFrom2002),
+        DiagnosticCatalog.OpenReversedOrganization.Code, DiagnosticCatalog.OpenReversedOpenMode.Code);
+
+    private const string RemovedFrom2002 = "ISO §2002:F.1 item 1 — the REVERSED phrase of the OPEN statement is removed";
 
     /// <summary>⛔ THE ONE LOOKUP, and the reason the rows are named rather than indexed: a switch over the
     /// enum cannot silently mis-key when a member is inserted, and a member with NO row is LOUD at the first
@@ -104,31 +113,37 @@ internal readonly record struct OpenTapePhraseRule(
 /// </summary>
 /// <param name="Verb">MOVE | ADD | SUBTRACT — the statement the programmer wrote, for the message.</param>
 /// <param name="Clause">The caller's own rule, e.g. "§2023:14.9.2.3 SR6".</param>
+/// <param name="Clause1985">The 1985 rule of the same effect.</param>
+/// <param name="Clause2002">The 2002 rule of the same effect.</param>
+/// <param name="Clause2014">The 2014 rule of the same effect.</param>
 /// <param name="Admitted">The group kinds the rule's own text admits.</param>
 /// <param name="ExcludesLevel66">True when the rule's text names level-number 66 (the arithmetic spellings), so
 /// the diagnostic may quote it. MOVE's SR12 does not, and quoting it there was a miscitation.</param>
 internal readonly record struct CorrespondingOperandRule(
-    string Verb, string Clause, string Clause1985, GroupKinds Admitted, bool ExcludesLevel66)
+    string Verb, string Clause, string Clause1985, string Clause2002, string Clause2014, GroupKinds Admitted, bool ExcludesLevel66)
 {
     /// <summary>The syntax rule of the edition in force that makes the CORRESPONDING operands group items, without the "ISO " lead-in:
-    /// §1985:VI.6.19.3 SR3 (MOVE), §1985:VI.6.6.3 SR1 (ADD) and §1985:VI.6.26.3 SR1 (SUBTRACT) at COBOL-85 (kb/Work PB4950).</summary>
-    public string ClauseAt(EditionInfo edition) => edition.Cite(Clause1985, Clause);
+    /// §1985:VI.6.19.3 SR3 (MOVE), §1985:VI.6.6.3 SR1 (ADD) and §1985:VI.6.26.3 SR1 (SUBTRACT) at COBOL-85 (kb/Work PB4950), and
+    /// each edition's own number from COBOL-2002 on (<see cref="Clause2002"/>, <see cref="Clause2014"/>).</summary>
+    public string ClauseAt(EditionInfo edition) => edition.Cite(Clause1985, Clause, Clause2002, Clause2014);
 
     /// <summary>ISO §2023:14.9.25.3 SR12 — "Identifier-3 and identifier-4 shall specify group data items and shall
     /// not be reference-modified." Every group kind is a group data item, and NOTE 5 under §2023:14.9.25.4 GR11 puts
     /// it beyond doubt for the two the other verbs exclude: "For purposes of MOVE CORRESPONDING, bit group items
     /// and national group items are processed as group items, rather than as elementary items."</summary>
     public static readonly CorrespondingOperandRule Move =
-        new("MOVE", "§2023:14.9.25.3 SR12", "§1985:VI.6.19.3 SR3", GroupKinds.Any, ExcludesLevel66: false);
+        new("MOVE", "§2023:14.9.25.3 SR12", "§1985:VI.6.19.3 SR3", "§2002:14.8.24.2 SR10", "§2014:14.9.24.2 SR12", GroupKinds.Any,
+            ExcludesLevel66: false);
 
     /// <summary>ISO §2023:14.9.2.3 SR6 — "Identifier-4 and identifier-5 shall be alphanumeric group items, national
     /// group items, variable-length groups, or strongly-typed group items and shall not be described with
     /// level-number 66."</summary>
-    public static readonly CorrespondingOperandRule Add = new("ADD", "§2023:14.9.2.3 SR6", "§1985:VI.6.6.3 SR1", ArithmeticKinds, true);
+    public static readonly CorrespondingOperandRule Add =
+        new("ADD", "§2023:14.9.2.3 SR6", "§1985:VI.6.6.3 SR1", "§2002:14.8.2.2 SR6", "§2014:14.9.2.2 SR6", ArithmeticKinds, true);
 
     /// <summary>ISO §2023:14.9.44.3 SR6 — word for word ADD's SR6, with identifier-4 the subtrahend group.</summary>
     public static readonly CorrespondingOperandRule Subtract =
-        new("SUBTRACT", "§2023:14.9.44.3 SR6", "§1985:VI.6.26.3 SR1", ArithmeticKinds, true);
+        new("SUBTRACT", "§2023:14.9.44.3 SR6", "§1985:VI.6.26.3 SR1", "§2002:14.8.40.2 SR6", "§2014:14.9.40.2 SR6", ArithmeticKinds, true);
 
     /// <summary>SR6's four admitted kinds, written ONCE because the two rules are the same sentence: a bit group
     /// is the one kind left out, and §2023:14.7.6 GR3 is why — "In an ADD or SUBTRACT statement, both of the data
@@ -243,6 +258,12 @@ internal sealed class StatementValidation(DataBinder data)
                 + "(§1985:IV.4.3.8.4.1) decorate data items, not file-names.",
                 "ISO §2023:8.4.2.2.2 gives a file-name no qualified format (it appears there only as the file-report-qualifier "
                 + "of another name), and subscripting (§2023:8.4.2.3.1) and reference modification (§2023:8.4.3.3.1) decorate "
+                + "identifiers, not file-names.",
+                "ISO §2002:8.4.1.1.1 gives a file-name no qualified format (it appears there only as the qualifier of another "
+                + "name), and subscripting (§2002:8.4.1.2) and reference modification (§2002:8.4.2.3) decorate "
+                + "identifiers, not file-names.",
+                "ISO §2014:8.4.1.1.1 gives a file-name no qualified format (it appears there only as the qualifier of another "
+                + "name), and subscripting (§2014:8.4.1.2) and reference modification (§2014:8.4.2.3) decorate "
                 + "identifiers, not file-names.")
             + " Write the file-name as its SELECT clause spells it.");
         return null;
@@ -297,7 +318,13 @@ internal sealed class StatementValidation(DataBinder data)
                 + "with the OUTPUT or EXTEND phrase\"",
                 "§2023:13.4.5.3 SR9: \"The subject of a file description entry that specifies a "
                 + "REPORT clause may be referenced in the procedure division only by the USE statement, the WHEN phrase "
-                + "of a PERFORM statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase\"")
+                + "of a PERFORM statement, the CLOSE statement, or the OPEN statement with the OUTPUT or EXTEND phrase\"",
+                "§2002:13.3.4.2 SR8: \"The subject of a file description entry that specifies a REPORT clause may be "
+                + "referenced in the procedure division only by the USE statement, the CLOSE statement, or the OPEN statement "
+                + "with the OUTPUT or EXTEND phrase\"",
+                "§2014:13.4.4.2 SR8: \"The subject of a file description entry that specifies a REPORT clause may be "
+                + "referenced in the procedure division only by the USE statement, the CLOSE statement, or the OPEN statement "
+                + "with the OUTPUT or EXTEND phrase\"")
             + (string.IsNullOrEmpty(statementRule) ? "" : $"; {statementRule}")
             + ". A report file is written only through INITIATE, GENERATE and TERMINATE.");
         return false;
@@ -341,7 +368,9 @@ internal sealed class StatementValidation(DataBinder data)
             $"{verb} '{refText}' names no procedure: no paragraph or section in this source element carries "
             + $"that name, so the reference identifies no resource ({EditionInfo.Designated(data.Edition.Edition.QuotedDash())}; "
             + data.Edition.Edition.Cite("§1985:IV.4.3.8.1 SRL2.6 — a paragraph-name or section-name \"may not be referenced from any other program\"",
-                "§2023:8.4.6.1 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\"")
+                "§2023:8.4.6.1 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\"",
+                "§2002:8.4.5 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\"",
+                "§2014:8.4.5 — a paragraph-name or section-name \"may be referenced only by statements in the source element in which the user-defined word is declared\"")
             + ")"
             + (isDataName
                 ? $"; '{head}' is declared as a DATA ITEM, and a procedure-name is a different class of "
@@ -393,6 +422,14 @@ internal sealed class StatementValidation(DataBinder data)
                     "and it is explicitly referenced here (ISO §2023:8.4.2.2.3 SR7 — \"If explicitly referenced, a "
                     + "paragraph-name shall not be duplicated within a section\"). No qualifier can separate the "
                     + "two: §2023:8.4.2.2.2 format 4 gives a paragraph-name only its section-name as a qualifier, and "
+                    + "both declarations carry the same one — rename one of the paragraphs.",
+                    y2002: "and it is explicitly referenced here (ISO §2002:8.4.1.1.2 SR5 — \"If explicitly referenced, a "
+                    + "paragraph-name shall not be duplicated within a section\"). No qualifier can separate the "
+                    + "two: §2002:8.4.1.1.1 format 4 gives a paragraph-name only its section-name as a qualifier, and "
+                    + "both declarations carry the same one — rename one of the paragraphs.",
+                    y2014: "and it is explicitly referenced here (ISO §2014:8.4.1.1.2 SR7 — \"If explicitly referenced, a "
+                    + "paragraph-name shall not be duplicated within a section\"). No qualifier can separate the "
+                    + "two: §2014:8.4.1.1.1 format 4 gives a paragraph-name only its section-name as a qualifier, and "
                     + "both declarations carry the same one — rename one of the paragraphs."));
             return false;
         }
@@ -430,28 +467,51 @@ internal sealed class StatementValidation(DataBinder data)
                 + "SRL2.6 excuses only a paragraph-name referred to from within the same section, which this reference is not. "
                 + "Write the qualifier — paragraph-name IN section-name, §1985:IV.4.3.8.1 format 2 — or rename one of the "
                 + "declarations; a duplicated SECTION-name takes no qualifier at all and can only be renamed.",
-                SameUniquenessRules));
+                SameUniquenessRules("§2023:8.4.2.2.1", "§2023:8.4.2.2.2"),
+                y2002: SameUniquenessRules2002,
+                y2014: SameUniquenessRules("§2014:8.4.1.1", "§2014:8.4.1.1.1")));
         return false;
     }
 
-    private const string PerformRangeDeclarativesRule =
+    /// <summary>The words of §2023:14.9.49.3 SR3, which §2002:14.8.45.2 SR3 and §2014:14.9.45.2 SR3 print alike.</summary>
+    private const string DeclarativeNoReference =
+        "Within a declarative procedure, there shall be no reference to any nondeclarative procedures except in a RESUME statement";
+
+    /// <summary>The PERFORM range's declaratives rule: <paramref name="clause"/> is the rule's designator in the edition
+    /// (§2023:14.9.28.3 SR11, §2014:14.9.27.2 SR9, §2002:14.8.27.2 SR9, which word it alike).</summary>
+    private static string PerformRangeDeclarativesRule(string clause) =>
         "\"When procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in the "
         + "declaratives portion of the procedure division, both shall be procedure-names in the same declarative section\" "
-        + "(ISO §2023:14.9.28.3 SR11)";
+        + $"({EditionInfo.Designated(clause)})";
 
-    private const string PerformRangeSequenceRule =
-        "§2023:14.9.28.4 GR4 — \"all statements beginning with the first statement of procedure-name-1 and ending with the last "
+    /// <summary>The PERFORM range's sequence rule: <paramref name="clause"/> is its designator in the edition
+    /// (§2023:14.9.28.4 GR4, §2014:14.9.27.3 GR2, §2002:14.8.27.3 GR2, which word it alike).</summary>
+    private static string PerformRangeSequenceRule(string clause) =>
+        $"{clause} — \"all statements beginning with the first statement of procedure-name-1 and ending with the last "
         + "statement of procedure-name-2\"";
 
-    /// <summary>The uniqueness-by-qualification sentences of §2023:8.4.2.2.1 as the 2002 and later editions read them (kb/Work PB4950).</summary>
-    private const string SameUniquenessRules =
-        "§2023:8.4.2.2.1 requires that \"uniqueness shall be established through qualification for each "
+    /// <summary>The uniqueness-by-qualification sentences of §2023:8.4.2.2.1 (§2014:8.4.1.1 words them alike) as the 2014 and
+    /// 2023 editions read them (kb/Work PB4950): <paramref name="clause"/> is the clause of the qualification rules and
+    /// <paramref name="format4"/> the qualified-procedure-name format.</summary>
+    private static string SameUniquenessRules(string clause, string format4) =>
+        clause + " requires that \"uniqueness shall be established through qualification for each "
         + "user-defined name explicitly referenced, except as specified in rules 2 through 6\": rule 1 "
         + "(\"No other name has the identical spelling\") is false here, and rule 6 (\"The name is a "
         + "paragraph-name and the section containing the reference also contains the named paragraph\") "
         + "does not apply to this reference. Write the qualifier — paragraph-name IN section-name, "
-        + "§2023:8.4.2.2.2 format 4 — or rename one of the declarations; a duplicated SECTION-name takes no "
+        + format4 + " format 4 — or rename one of the declarations; a duplicated SECTION-name takes no "
         + "qualifier at all and can only be renamed.";
+
+    /// <summary>The same sentences as §2002:8.4.1.1 and §2002:8.4.1.1.2 SR5 read them: the 2002 text has no rule that excuses a
+    /// reference by the section it lies in; its SR5 says a paragraph-name "need not be qualified when referred to from within the
+    /// same section".</summary>
+    private const string SameUniquenessRules2002 =
+        "§2002:8.4.1.1 requires that every user-defined name explicitly referenced \"shall be uniquely referenced\", "
+        + "either because \"No other name has the identical spelling\" (rule 1), which is false here, or through "
+        + "qualifiers (rule 6), and §2002:8.4.1.1.2 SR5 excuses only a paragraph-name referred to from within the same "
+        + "section (\"A paragraph-name need not be qualified when referred to from within the same section\"), which this "
+        + "reference is not. Write the qualifier — paragraph-name IN section-name, §2002:8.4.1.1.1 format 4 — or "
+        + "rename one of the declarations; a duplicated SECTION-name takes no qualifier at all and can only be renamed.";
 
     /// <summary>⛔ ISO §2023:14.9.28.3 SR11 — the DECLARATIVES constraint on a <c>procedure-name-1 THRU
     /// procedure-name-2</c> range: "When procedure-name-1 and procedure-name-2 are both
@@ -494,11 +554,15 @@ internal sealed class StatementValidation(DataBinder data)
                 "\"Where procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in "
                 + "the declaratives portion of the Procedure Division, both must be procedure-names in the same declarative "
                 + "section\" (§1985:VI.6.21.3 SR11)",
-                PerformRangeDeclarativesRule)
+                PerformRangeDeclarativesRule("§2023:14.9.28.3 SR11"),
+                y2002: PerformRangeDeclarativesRule("§2002:14.8.27.2 SR9"),
+                y2014: PerformRangeDeclarativesRule("§2014:14.9.27.2 SR9"))
             + ". The range is a SEQUENCE of procedures ("
             + data.Edition.Edition.Cite(
                 "§1985:VI.6.21.4 GR7 — control is transferred to \"the first statement of the specified set of statements\"",
-                PerformRangeSequenceRule)
+                PerformRangeSequenceRule("§2023:14.9.28.4 GR4"),
+                y2002: PerformRangeSequenceRule("§2002:14.8.27.3 GR2"),
+                y2014: PerformRangeSequenceRule("§2014:14.9.27.3 GR2"))
             + "), and the procedures between the two ends here belong to a different USE "
             + "procedure, or to none. Perform the declarative range and the nondeclarative range separately, "
             + "or name two procedures of the one declarative section.");
@@ -557,11 +621,12 @@ internal sealed class StatementValidation(DataBinder data)
                     ? $"in a different declarative section, '{referencingSection!.Name}'"
                     : "in the nondeclarative portion of the procedure division")
                 + " — \"" + data.Edition.Edition.Cite("Procedure-names associated with a USE statement",
-                    "Procedure-names within a declarative section")
+                    "Procedure-names within a declarative section", y2002: "Procedure-names within a declarative section",
+                    y2014: "Procedure-names within a declarative section")
                 + " may be referenced in a different declarative section or in a nondeclarative procedure only with a PERFORM "
                 + "statement\" ("
-                + EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR4", "§1985:VII.4.6.4 GR3", "§1985:VIII.4.8.4 GR3", "§1985:IX.4.8.4 GR3")
-                    .AtEveryOrganization(data.Edition.Edition.Year))
+                + EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR4", "§1985:VII.4.6.4 GR3", "§1985:VIII.4.8.4 GR3", "§1985:IX.4.8.4 GR3",
+                    "§2002:14.8.45.2 SR4", "§2014:14.9.45.2 SR4").AtEveryOrganization(data.Edition.Edition.Year))
                 + "). A USE "
                 + "procedure is entered by its USE dispatch or performed; PERFORM it, or move the shared code out of "
                 + "the declaratives.");
@@ -573,10 +638,10 @@ internal sealed class StatementValidation(DataBinder data)
                 $"{verb} '{name}': '{name}' is in the nondeclarative portion of the procedure division, and this "
                 + $"statement is in declarative section '{referencingSection!.Name}' — \""
                 + data.Edition.Edition.Cite("Within a declarative procedure, there must be no reference to any nondeclarative procedures",
-                    "Within a declarative procedure, there shall be no reference to any nondeclarative procedures except in a RESUME statement")
+                    DeclarativeNoReference, y2002: DeclarativeNoReference, y2014: DeclarativeNoReference)
                 + "\" ("
-                + EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR3", "§1985:VII.4.6.4 GR2", "§1985:VIII.4.8.4 GR2", "§1985:IX.4.8.4 GR2")
-                    .AtEveryOrganization(data.Edition.Edition.Year))
+                + EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR3", "§1985:VII.4.6.4 GR2", "§1985:VIII.4.8.4 GR2", "§1985:IX.4.8.4 GR2",
+                    "§2002:14.8.45.2 SR3", "§2014:14.9.45.2 SR3").AtEveryOrganization(data.Edition.Edition.Year))
                 + ")");
         return true;
     }
@@ -639,7 +704,9 @@ internal sealed class StatementValidation(DataBinder data)
                     "ISO §2014:12.3.6), and §2014:8.4.3 distinguishes that kind from the level-88 kind, which is the one associated "
                     + "with a conditional variable. ")
                 + "\"" + data.Edition.Edition.Cite("Condition-name-1 must be associated with a conditional variable",
-                    "Condition-name-1 shall be associated with a conditional variable") + "\" (" + SetConditionRule(data.Edition.Edition) + "), "
+                    "Condition-name-1 shall be associated with a conditional variable",
+                    y2002: "Condition-name-1 shall be associated with a conditional variable",
+                    y2014: "Condition-name-1 shall be associated with a conditional variable") + "\" (" + SetConditionRule(data.Edition.Edition) + "), "
                 + "so this operand is not admitted in Format 4. Set the switch through Format 3 — "
                 + "SET <mnemonic-name> TO ON or OFF (SR5).");
         else if (name is not null && WrongCategoryOf(name, qualifiers, declared, isProcedureName) is { } category)
@@ -746,7 +813,9 @@ internal sealed class StatementValidation(DataBinder data)
                     + data.Edition.Edition.Cite(
                         "§1985:IV.4.3.8.4.4 GR2: the item \"is operated upon for purposes of reference modification as if it were "
                         + "redefined as an alphanumeric data item\"",
-                        "ISO §2023:8.4.3.3.4 GR6: \"The unique data item is considered to be an elementary data item without the JUSTIFIED clause\"")
+                        "ISO §2023:8.4.3.3.4 GR6: \"The unique data item is considered to be an elementary data item without the JUSTIFIED clause\"",
+                        "ISO §2002:8.4.2.3.3 GR6: \"The unique data item is considered to be an elementary data item without the JUSTIFIED clause\"",
+                        "ISO §2014:8.4.2.3.3 GR6: \"The unique data item is considered to be an elementary data item without the JUSTIFIED clause\"")
                     + $"), so it is not one ({EditionInfo.Designated(rule.ClauseAt(data.Edition.Edition))}). "
                     + "Name the group itself, or MOVE the modified reference to a matching item.");
                 return false;
@@ -873,6 +942,12 @@ internal sealed class StatementValidation(DataBinder data)
                         + "\"may be qualified\" and no more",
                         "ISO §2023:5.2.4 gives a \"User-defined word, including qualification and subscripting if needed\" those two "
                         + "decorations and no other, and §2023:8.4.3.3.3 SR5 permits reference modification only \"anywhere an identifier "
+                        + "referencing a data item of class alphanumeric, boolean, or national is permitted\"",
+                        "ISO §2002:5.1.3 gives a \"User-defined word, including qualification and subscription if needed\" those two "
+                        + "decorations and no other, and §2002:8.4.2.3.2 SR5 permits reference modification only \"anywhere an identifier "
+                        + "referencing a data item of class alphanumeric, boolean, or national is permitted\"",
+                        "ISO §2014:5.2.3 gives a \"User-defined word, including qualification and subscription if needed\" those two "
+                        + "decorations and no other, and §2014:8.4.2.3.2 SR5 permits reference modification only \"anywhere an identifier "
                         + "referencing a data item of class alphanumeric, boolean, or national is permitted\"")
                     + $". {rule}. Write the record-name "
                     + "alone; to send part of a record, use the FROM phrase or a MOVE.");
@@ -933,7 +1008,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (file.IsSortMerge) return true;
         data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
             $"RELEASE '{refText}' — record-name-1 shall be the name of a logical record in a sort-merge (SD) "
-            + $"file description entry ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.32.3 SR1")}); '{refText}' is a record of '{file.CobolName}', "
+            + $"file description entry ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.32.3 SR1", y2002: "§2002:14.8.30.2 SR1", y2014: "§2014:14.9.30.2 SR1")}); '{refText}' is a record of '{file.CobolName}', "
             + "which is described by an FD");
         return false;
     }
@@ -948,7 +1023,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (file.IsSortMerge) return true;
         data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
             $"RETURN '{file.CobolName}' — file-name-1 shall be described by a sort-merge (SD) file description "
-            + $"entry in the data division ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.34.3 SR1")}); this file is described by an FD");
+            + $"entry in the data division ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.34.3 SR1", y2002: "§2002:14.8.32.2 SR2", y2014: "§2014:14.9.32.2 SR1")}); this file is described by an FD");
         return false;
     }
 
@@ -1038,7 +1113,8 @@ internal sealed class StatementValidation(DataBinder data)
         // TABLE, and a character slice of one is not a table.
         if (operand.IsReferenceModified)
             Identifier1(verb, written, data.Edition.Edition.Cite("\"identifier-1 must not be subscripted or reference modified\"",
-                "\"Identifier-1 shall not be reference-modified\"")
+                "\"Identifier-1 shall not be reference-modified\"",
+                y2002: SearchNoSubscriptNoRefMod, y2014: SearchNoSubscriptNoRefMod)
                 + $" ({SearchIdentifier1Rule("SR1")})");
 
         // SR2's second sentence — the ONLY written-form rule the subscript count can decide, and it is an UPPER
@@ -1074,7 +1150,8 @@ internal sealed class StatementValidation(DataBinder data)
                 + (superordinate == 0 ? "no enclosing table"
                     : superordinate == 1 ? "1 enclosing table" : $"{superordinate} enclosing tables")
                 + " — " + data.Edition.Edition.Cite("\"identifier-1 must not be subscripted or reference modified\"",
-                    "\"identifier-1 shall not be subscripted at the level for which the SEARCH is applicable\"")
+                    "\"identifier-1 shall not be subscripted at the level for which the SEARCH is applicable\"",
+                    y2002: SearchNoSubscriptNoRefMod, y2014: SearchNoSubscriptNoRefMod)
                 + $" ({SearchIdentifier1Rule("SR2")}). The search supplies that occurrence itself by varying the table's first "
                 + $"index ({SearchVariesIndexRule}); "
                 + (IdentifierOneMayWriteEnclosingSubscripts
@@ -1119,15 +1196,25 @@ internal sealed class StatementValidation(DataBinder data)
     /// OCCURS clause with an INDEXED BY phrase and the absence of a subscript and a reference modifier, in one syntax rule
     /// (§1985:VI.6.22.3 SR1); COBOL-2002 and later split it over SR1 to SR3.</summary>
     private string SearchIdentifier1Rule(string sr2023) =>
-        data.Edition.Edition.CiteRule("§1985:VI.6.22.3 SR1", "§2023:14.9.37.3 " + sr2023);
+        data.Edition.Edition.CiteRule("§1985:VI.6.22.3 SR1", "§2023:14.9.37.3 " + sr2023,
+            y2002: "§2002:14.8.34.2 SR1", y2014: "§2014:14.9.34.2 SR1");
 
     /// <summary>The words of the OCCURS-with-INDEXED requirement of identifier-1, in the edition's own text.</summary>
     private string SearchOccursQuote => data.Edition.Edition.Cite(
         "\"its description must contain an OCCURS clause including an INDEXED BY phrase\"",
-        "\"the data description of identifier-1 shall contain an OCCURS clause with an INDEXED phrase\"");
+        "\"the data description of identifier-1 shall contain an OCCURS clause with an INDEXED phrase\"",
+        y2002: SearchOccursQuote2002, y2014: SearchOccursQuote2002);
+
+    /// <summary>The words of SR1 of §2002:14.8.34.2 and of §2014:14.9.34.2 that ban a subscript and a reference modifier on identifier-1.</summary>
+    private const string SearchNoSubscriptNoRefMod = "\"Identifier-1 shall not be subscripted or reference modified\"";
+
+    /// <summary>SR1 of §2002:14.8.34.2 and of §2014:14.9.34.2, which holds the OCCURS-with-INDEXED requirement beside the bans on a
+    /// subscript and a reference modifier.</summary>
+    private const string SearchOccursQuote2002 = "\"its data description entry shall contain an OCCURS clause including an INDEXED phrase\"";
 
     /// <summary>The rule that a SEARCH varies the first index of identifier-1's table, in the edition's own text.</summary>
-    private string SearchVariesIndexRule => data.Edition.Edition.Cite("§1985:VI.6.22.4 GR2", "§2023:14.9.37.4 GR1");
+    private string SearchVariesIndexRule => data.Edition.Edition.Cite("§1985:VI.6.22.4 GR2", "§2023:14.9.37.4 GR1",
+        y2002: "§2002:14.8.34.3 GR1", y2014: "§2014:14.9.34.3 GR1");
 
     /// <summary>The identifier-1 sink (ISO §2023:14.9.37.3 SR1–SR3) — one code for one operand position, the same way
     /// COBOL1964–1966 group SR7–SR13 by the operand each is about.</summary>
@@ -1153,7 +1240,9 @@ internal sealed class StatementValidation(DataBinder data)
         data.Edition.Error(DiagnosticCatalog.SearchEndSearchNextSentence,
             $"{verb}: the END-SEARCH phrase is specified and a WHEN phrase's body is NEXT SENTENCE — \"If the "
             + data.Edition.Edition.Cite("END-SEARCH phrase is specified, the NEXT SENTENCE phrase must not be specified\" (§1985:VI.6.22.3 SR5",
-                "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2023:14.9.37.3 SR4")
+                "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2023:14.9.37.3 SR4",
+                "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2002:14.8.34.2 SR2",
+                "END-SEARCH phrase is specified, the NEXT SENTENCE phrase shall not be specified\" (ISO §2014:14.9.34.2 SR2")
             + "). Write CONTINUE in that WHEN phrase, or remove END-SEARCH and end the sentence with a period.");
         return false;
     }
@@ -1169,7 +1258,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (ItemCategory.IsElementaryNumericReference(counter)) return true;
         string why = counter is RefModPlace
             ? ": a reference-modified item is class and category alphanumeric ("
-              + data.Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6") + ")"
+              + data.Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6", "§2002:8.4.2.3.3 GR6", "§2014:8.4.2.3.3 GR6") + ")"
             : "";
         data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT TALLYING counter '{counter.Item.CobolName}' shall "
             + $"be an elementary numeric data item ({InspectRuleCitation("SR5", "SR6")}){why}");
@@ -1187,7 +1276,8 @@ internal sealed class StatementValidation(DataBinder data)
     /// <summary>The rule's citation in the edition being compiled: the 2023 number, or the 1985 number at --std 85, where
     /// the REPLACING pair is SR7 and the CHARACTERS rule SR8 (CONVERTING's is SR9 in both).</summary>
     private string InspectRuleCitation(string rule2023, string rule1985) =>
-        data.Edition.Edition.Cite($"§1985:VI.6.18.3 {rule1985}", $"§2023:14.9.22.3 {rule2023}");
+        data.Edition.Edition.Cite($"§1985:VI.6.18.3 {rule1985}", $"§2023:14.9.22.3 {rule2023}",
+            y2002: $"§2002:14.8.21.2 {rule2023}", y2014: $"§2014:14.9.21.2 {rule2023}");
 
     /// <summary>SR7 — with REPLACING CHARACTERS, literal-3 shall be ONE character (§1985:VI.6.18.3 SR8 at --std 85, which
     /// asks a data item's size too, being a syntax rule there; from 2002 an identifier-5 of another size is the
@@ -1328,7 +1418,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// <summary>The citation of the rule that an INSPECT operand reference an elementary item of usage display (or, from 2002,
     /// national): §1985:VI.6.18.3 SR2 ("must reference an elementary item described, implicitly or explicitly, as USAGE IS
     /// DISPLAY") at --std 85, §2023:14.9.22.3 SR2 from 2002 (kb/Work PB4950).</summary>
-    private string InspectOperandUsageCitation => "(" + data.Edition.Edition.CiteRuleByChain("§2023:14.9.22.3 SR2") + ")";
+    private string InspectOperandUsageCitation => "(" + data.Edition.Edition.CiteRuleByChain("§2023:14.9.22.3 SR2", y2002: "§2002:14.8.21.2 SR2", y2014: "§2014:14.9.21.2 SR2") + ")";
 
     /// <summary>SR1's function-identifier half: identifier-1 "shall reference either an alphanumeric or
     /// national group item or an elementary item described implicitly or explicitly as usage display or national", and
@@ -1339,7 +1429,8 @@ internal sealed class StatementValidation(DataBinder data)
         if (!IntrinsicArgumentRules.FunctionIsNotDisplayOrNational(function, out var category)) return true;
         data.Edition.Error(DiagnosticCatalog.CharacterOperandUsage, $"INSPECT identifier-1 '{refText}' is {IntrinsicArgumentRules.FunctionUsageReason(category)}, "
             + "so it is not an elementary item described implicitly or explicitly as "
-            + data.Edition.Edition.Cite("USAGE IS DISPLAY (§1985:VI.6.18.3 SR1)", "usage display or national (ISO §2023:14.9.22.3 SR1)"));
+            + data.Edition.Edition.Cite("USAGE IS DISPLAY (§1985:VI.6.18.3 SR1)", "usage display or national (ISO §2023:14.9.22.3 SR1)",
+                "usage display or national (ISO §2002:14.8.21.2 SR1)", "usage display or national (ISO §2014:14.9.21.2 SR1)"));
         return false;
     }
 
@@ -1546,7 +1637,9 @@ internal sealed class StatementValidation(DataBinder data)
             $"{verb}: the composite of operands spans {composite} digits ({maxInt} integer + {maxFrac} fraction); "
             + data.Edition.Edition.Cite(
                 "ISO/IEC 1989:1985 caps the composite of operands at 18 digits (§1985:VI.6.4.4 SR2)",
-                "ISO/IEC 1989 caps the composite of operands at 31 digits (§2023:14.7.7 rule 2 a))"));
+                "ISO/IEC 1989 caps the composite of operands at 31 digits (§2023:14.7.7 rule 2 a))",
+                "ISO/IEC 1989 caps the composite of operands at 31 digits (§2002:14.6.6 SR2a)",
+                "ISO/IEC 1989 caps the composite of operands at 31 digits (§2014:14.7.6 item 2)"));
         return false;
     }
 
@@ -1564,6 +1657,10 @@ internal sealed class StatementValidation(DataBinder data)
             + data.Edition.Edition.Cite(
                 "(§1985:VI.6.17.3 SR3 — \"The same category cannot be repeated in a REPLACING phrase\")",
                 "(ISO §2023:14.9.20.3 SR6 — each category at most once in the phrase; §2023:5.2.6.4 — each alternative at "
+                + "most once within one category-name)",
+                "(ISO §2002:14.8.19.2 SR5 — each category at most once in the phrase; §2002:5.1.5.3 — each alternative at "
+                + "most once within one category-name)",
+                "(ISO §2014:14.9.19.2 SR5 — each category at most once in the phrase; §2014:5.2.5.3 — each alternative at "
                 + "most once within one category-name)"));
         return false;
     }
@@ -1628,7 +1725,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (place.NamedItem.Renames is null) return true;   // the entry the name denotes, under any decoration (Place.NamedItem)
         data.Edition.Error(DiagnosticCatalog.InitializeRenamesItem,
             $"INITIALIZE '{refText}' — the data description entry for identifier-1 shall not contain a RENAMES "
-            + "clause (" + data.Edition.Edition.CiteRuleByChain("§2023:14.9.20.3 SR5") + ")");
+            + "clause (" + data.Edition.Edition.CiteRuleByChain("§2023:14.9.20.3 SR5", y2002: "§2002:14.8.19.2 SR4", y2014: "§2014:14.9.19.2 SR4") + ")");
         return false;
     }
 
@@ -1646,7 +1743,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (!file.IsSortMerge) return null;
         string msg = $"{verb} may not name the sort-merge file '{file.CobolName}' — an SD file-name may "
             + "appear only in SORT/MERGE/RELEASE/RETURN ("
-            + data.Edition.Edition.CiteRule("§1985:XI.3.2.3 SR3", "§2023:13.4.6.3 SR3/SR4")
+            + data.Edition.Edition.CiteRule("§1985:XI.3.2.3 SR3", "§2023:13.4.6.3 SR3/SR4", y2002: "§2002:13.3.5.2 SR3/SR4", y2014: "§2014:13.4.5.2 SR3/SR4")
             + (verbRule is null ? ")" : $"; {verbRule})");
         data.Edition.Error(DiagnosticCatalog.SortMergeFileInIoStatement, msg);
         return msg;
@@ -1734,14 +1831,16 @@ internal sealed class StatementValidation(DataBinder data)
     /// <param name="sequential">The 1985 rule in the sequential I-O module (also a line-sequential file's).</param>
     /// <param name="relative">The 1985 rule in the relative I-O module.</param>
     /// <param name="indexed">The 1985 rule in the indexed I-O module.</param>
-    /// <param name="later">The 2002, 2014 and 2023 rule.</param>
-    public string IoRule(FileModel file, string sequential, string relative, string indexed, string later) =>
+    /// <param name="later">The 2023 rule.</param>
+    /// <param name="y2002">The 2002 rule.</param>
+    /// <param name="y2014">The 2014 rule.</param>
+    public string IoRule(FileModel file, string sequential, string relative, string indexed, string later, string y2002, string y2014) =>
         data.Edition.Edition.CiteRule(file.Organization switch
         {
             FileOrganization.Relative => relative,
             FileOrganization.Indexed => indexed,
             _ => sequential,
-        }, later);
+        }, later, y2002, y2014);
 
     /// <summary>⛔ THE ONE SCREEN for the L1–L3 "phrase written where this statement's syntax rules forbid it"
     /// leniency family. Three syntax rules across READ/REWRITE/DELETE say a phrase "shall not be
@@ -1791,7 +1890,8 @@ internal sealed class StatementValidation(DataBinder data)
             return true;
         ScreenForbiddenPhrase(true, present, "READ",
             "a file whose file control entry specifies ACCESS MODE RANDOM",
-            IoRule(file, "§1985:VII.4.4.2", "§1985:VIII.4.5.3 SR4", "§1985:IX.4.5.3 SR6", "§2023:14.9.30.3 SR6"));
+            IoRule(file, "§1985:VII.4.4.2", "§1985:VIII.4.5.3 SR4", "§1985:IX.4.5.3 SR6", "§2023:14.9.30.3 SR6",
+                "§2002:14.8.29.2 SR6", "§2014:14.9.29.2 SR5"));
         return false;
     }
 
@@ -1892,14 +1992,14 @@ internal sealed class StatementValidation(DataBinder data)
         var ed = data.Edition.Edition;
         string? refusal = WrittenSequentialReadPhrases(advancing, atEnd, notAtEnd, next, previous) is { } phrases
             ? $"the KEY phrase belongs to the random READ (Format 2), whose general format prints none of the phrases "
-                + $"ADVANCING, AT END, NEXT, NOT AT END or PREVIOUS ({ed.CiteRule("§1985:IX.4.5.2", "§2023:14.9.30.2")}), and this statement specifies {phrases}; "
-                + $"those phrases make a sequential read ({ed.CiteRule("§1985:IX.4.5.3 SR4", "§2023:14.9.30.4 GR19")}), which has no KEY phrase"
+                + $"ADVANCING, AT END, NEXT, NOT AT END or PREVIOUS ({ed.CiteRule("§1985:IX.4.5.2", "§2023:14.9.30.2", y2002: "§2002:14.8.29.1", y2014: "§2014:14.9.29.1")}), and this statement specifies {phrases}; "
+                + $"those phrases make a sequential read ({ed.CiteRule("§1985:IX.4.5.3 SR4", "§2023:14.9.30.4 GR19", y2002: "§2002:14.8.29.3 GR16", y2014: "§2014:14.9.29.3 GR17")}), which has no KEY phrase"
             : file.AccessMode == FileAccessMode.Sequential
                 ? "the file's access mode is SEQUENTIAL"
-                    + (file.AccessModeWritten ? "" : $" (the ACCESS MODE clause is not specified, so sequential access is assumed, {ed.CiteRule("§1985:IX.2.4.4 GR1", "§2023:12.4.5.5.3 GR1")})")
-                    + $", so the NEXT phrase is implied ({ed.CiteRule("§1985:IX.4.5.4 GR2", "§2023:14.9.30.3 SR8")}) and the READ is a sequential read ({ed.CiteRule("§1985:IX.4.5.3 SR4", "§2023:14.9.30.4 GR19")}), "
-                    + $"which has no KEY phrase: the KEY phrase belongs to the random READ (Format 2, {ed.CiteRule("§1985:IX.4.5.3 SR6", "§2023:14.9.30.2")}); specify "
-                    + $"ACCESS MODE IS RANDOM, or DYNAMIC to read both ways ({ed.CiteRule("§1985:IX.2.4.4 GR3, GR4", "§2023:12.4.5.5.3 GR3, GR4")})"
+                    + (file.AccessModeWritten ? "" : $" (the ACCESS MODE clause is not specified, so sequential access is assumed, {ed.CiteRule("§1985:IX.2.4.4 GR1", "§2023:12.4.5.5.3 GR1", y2002: "§2002:12.3.4.4.3 GR1", y2014: "§2014:12.4.4.4.3 GR1")})")
+                    + $", so the NEXT phrase is implied ({ed.CiteRule("§1985:IX.4.5.4 GR2", "§2023:14.9.30.3 SR8", y2002: "§2002:14.8.29.2 SR7", y2014: "§2014:14.9.29.2 SR6")}) and the READ is a sequential read ({ed.CiteRule("§1985:IX.4.5.3 SR4", "§2023:14.9.30.4 GR19", y2002: "§2002:14.8.29.3 GR16", y2014: "§2014:14.9.29.3 GR17")}), "
+                    + $"which has no KEY phrase: the KEY phrase belongs to the random READ (Format 2, {ed.CiteRule("§1985:IX.4.5.3 SR6", "§2023:14.9.30.2", y2002: "§2002:14.8.29.1", y2014: "§2014:14.9.29.1")}); specify "
+                    + $"ACCESS MODE IS RANDOM, or DYNAMIC to read both ways ({ed.CiteRule("§1985:IX.2.4.4 GR3, GR4", "§2023:12.4.5.5.3 GR3, GR4", y2002: "§2002:12.3.4.4.3 GR3, GR4", y2014: "§2014:12.4.4.4.3 GR3, GR4")})"
                 : null;
         if (refusal is null) return true;
         data.Edition.Error(DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY on '{file.CobolName}': {refusal}");
@@ -1926,9 +2026,10 @@ internal sealed class StatementValidation(DataBinder data)
             + "description entry specifies no record description entries, so an INTO phrase shall be specified on "
             + "all READ statements associated with the file ("
             + data.Edition.Edition.Cite("§1985:VII.3.1: \"Each file is defined by a file description entry and one or more record description entries\"",
-                "ISO §2023:13.4.5.3 SR3c")
+                "ISO §2023:13.4.5.3 SR3c", "ISO §2002:13.3.4.2 SR3c", "ISO §2014:13.4.4.2 SR3c")
             + ") — its record area is the implied record of "
-            + data.Edition.Edition.Cite("a file without record description entries, which has no name", "§2023:14.9.30.4 GR6, which has no name")
+            + data.Edition.Edition.Cite("a file without record description entries, which has no name", "§2023:14.9.30.4 GR6, which has no name",
+                "§2002:14.8.29.3 GR5, which has no name", "§2014:14.9.29.3 GR6, which has no name")
             + ", and only READ … INTO can deliver the record. Write "
             + $"READ {file.CobolName} INTO identifier, or describe the record under the FD.");
         return false;
@@ -1945,7 +2046,7 @@ internal sealed class StatementValidation(DataBinder data)
     {
         if (file.Organization == FileOrganization.Indexed) return true;
         data.Edition.Error(DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY on '{file.CobolName}': the KEY phrase may be "
-            + $"specified only when ORGANIZATION IS INDEXED ({data.Edition.Edition.CiteRule("§1985:IX.4.5.2", "§2023:14.9.30.3 SR10")})");
+            + $"specified only when ORGANIZATION IS INDEXED ({data.Edition.Edition.CiteRule("§1985:IX.4.5.2", "§2023:14.9.30.3 SR10", y2002: "§2002:14.8.29.2 SR9", y2014: "§2014:14.9.29.2 SR8")})");
         return false;
     }
 
@@ -1986,7 +2087,7 @@ internal sealed class StatementValidation(DataBinder data)
         data.Edition.Error(DiagnosticCatalog.FormatRequiredPhraseOmitted,
             $"the {phrase} phrase is required on every {verb} statement and is omitted — {because} "
             + $"({citation}; brackets are the only convention that makes a portion of a general format "
-            + $"omissible, {data.Edition.Edition.CiteRule("§1985:IV.2.1.4", "§2023:5.2.6.2")})");
+            + $"omissible, {data.Edition.Edition.CiteRule("§1985:IV.2.1.4", "§2023:5.2.6.2", y2002: "§2002:5.1.5.1", y2014: "§2014:5.2.5.1")})");
         return true;
     }
 
@@ -2086,7 +2187,8 @@ internal sealed class StatementValidation(DataBinder data)
         {
             data.Edition.Error(DiagnosticCatalog.OpenReportFileMode,
                 $"OPEN {OpenModeFace(mode)} '{file.CobolName}' — a report file shall not be opened INPUT or I-O "
-                + $"({data.Edition.Edition.CiteRule("§1985:XIII.4.5.3 SR1", "§2023:14.9.27.3 SR1; §2023:13.18.46.3 SR3")})");
+                + $"({data.Edition.Edition.CiteRule("§1985:XIII.4.5.3 SR1", "§2023:14.9.27.3 SR1; §2023:13.18.46.3 SR3",
+                y2002: "§2002:14.8.26.2 SR1; §2002:13.16.44.2 SR3", y2014: "§2014:14.9.26.2 SR1; §2014:13.18.46.2 SR3")})");
             ok = false;
         }
         if (file.Format is not null && mode is BoundOpenMode.IO)
@@ -2102,14 +2204,15 @@ internal sealed class StatementValidation(DataBinder data)
             data.Edition.Error(DiagnosticCatalog.OpenExtendAccessLinage,
                 $"OPEN EXTEND '{file.CobolName}' — the file's access mode is "
                 + $"{file.AccessMode.ToString().ToUpperInvariant()}; EXTEND requires sequential access "
-                + $"({data.Edition.Edition.CiteRule(file.Organization is FileOrganization.Indexed ? "§1985:IX.4.4.3 SR1" : "§1985:VIII.4.4.3 SR1", "§2023:14.9.27.3 SR2")})");
+                + $"({data.Edition.Edition.CiteRule(file.Organization is FileOrganization.Indexed ? "§1985:IX.4.4.3 SR1" : "§1985:VIII.4.4.3 SR1", "§2023:14.9.27.3 SR2",
+                y2002: "§2002:14.8.26.2 SR2", y2014: "§2014:14.9.26.2 SR2")})");
             ok = false;
         }
         if (extendRefusals.HasFlag(ExtendRefusal.Linage))
         {
             data.Edition.Error(DiagnosticCatalog.OpenExtendAccessLinage,
                 $"OPEN EXTEND '{file.CobolName}' — the file description entry specifies a LINAGE clause, which "
-                + $"EXTEND does not admit ({data.Edition.Edition.CiteRule("§1985:VII.4.3.3 SR3", "§2023:14.9.27.3 SR2")})");
+                + $"EXTEND does not admit ({data.Edition.Edition.CiteRule("§1985:VII.4.3.3 SR3", "§2023:14.9.27.3 SR2", y2002: "§2002:14.8.26.2 SR2", y2014: "§2014:14.9.26.2 SR2")})");
             ok = false;
         }
         // The X3.23-1985 multiple file reel rules: the MULTIPLE FILE TAPE clause is the program's statement
@@ -2153,7 +2256,7 @@ internal sealed class StatementValidation(DataBinder data)
     {
         if (file.Linage is not null) return true;
         data.Edition.Error(DiagnosticCatalog.WriteEndOfPageWithoutLinage, $"WRITE END-OF-PAGE on file '{file.CobolName}', whose file "
-            + $"description entry has no LINAGE clause ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR19")})");
+            + $"description entry has no LINAGE clause ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR19", y2002: "§2002:14.8.47.2 SR18", y2014: "§2014:14.9.47.2 SR18")})");
         return false;
     }
 
@@ -2166,7 +2269,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (!advancingPageWithAtEop) return true;
         data.Edition.Error(DiagnosticCatalog.WriteAdvancingPageWithEndOfPage, "WRITE ADVANCING PAGE with an END-OF-PAGE phrase: the two "
             + "shall not both be specified in a single WRITE statement ("
-            + data.Edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR18") + ")");
+            + data.Edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR18", y2002: "§2002:14.8.47.2 SR17", y2014: "§2014:14.9.47.2 SR17") + ")");
         return false;
     }
 
@@ -2190,7 +2293,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (!(file.Linage is not null && advancingNamesMnemonic)) return true;
         data.Edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"WRITE ADVANCING mnemonic-name on file '{file.CobolName}', whose "
             + "file description entry contains a LINAGE clause ("
-            + data.Edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR13") + ")");
+            + data.Edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR13", y2002: "§2002:14.8.47.2 SR13", y2014: "§2014:14.9.47.2 SR13") + ")");
         return false;
     }
 
@@ -2418,7 +2521,7 @@ internal sealed class StatementValidation(DataBinder data)
             case RelationComparabilityBreach.NumericAgainstCharacter when data.Edition.Permissive:
                 data.Edition.Warning(DiagnosticCatalog.RelationNumericNotInteger, "a numeric operand that is not an "
                     + "integer literal or an integer numeric data item of usage display or national is compared with a "
-                    + $"character operand ({data.Edition.Edition.CiteRule("§1985:VI.6.3.1.1.2", "§2023:8.8.4.2.5")}) — accepted under --permissive as the character comparison of "
+                    + $"character operand ({data.Edition.Edition.CiteRule("§1985:VI.6.3.1.1.2", "§2023:8.8.4.2.5", y2002: "§2002:8.8.4.1.1.4", y2014: "§2014:8.8.4.1.1.4")}) — accepted under --permissive as the character comparison of "
                     + "its value's text");
                 break;
             case RelationComparabilityBreach.NumericAgainstCharacter:
@@ -2426,19 +2529,28 @@ internal sealed class StatementValidation(DataBinder data)
                     + "operand of class alphanumeric, alphabetic or national shall be "
                     // At COBOL-85 the words are the rule's own (quoted beside its citation below), never 2023's in quotation marks.
                     + data.Edition.Edition.Cite("an integer literal or an integer numeric data item of usage display",
-                        "\"an integer literal or an integer numeric data item of usage display or national\"")
+                        NumericIntegerAgainstCharacterWords, y2002: NumericIntegerAgainstCharacterWords, y2014: NumericIntegerAgainstCharacterWords)
                     + " ("
                     + data.Edition.Edition.Cite(
                         "§1985:VI.6.3.1.1.2: \"If one of the operands is specified as numeric, it must be an integer data item or an integer literal\", "
                         + "and \"Numeric and nonnumeric operands may be compared only when their usage is the same\") — a non-integer, "
                         + "COMPUTATIONAL, packed or floating-point operand has no defined comparison with it",
-                        "ISO §2023:8.8.4.2.5; §2023:8.8.4.2.1 item 6 is the only such pair the standard defines) — a non-integer, "
+                        "ISO §2023:8.8.4.2.5; §2023:8.8.4.2.1 GR6 is the only such pair the standard defines) — a non-integer, "
                         + "COMPUTATIONAL, packed, floating-point, arithmetic-expression or numeric, integer or index function-identifier "
-                        + "operand (§2023:15.2 states no usage for the item such a function returns) has no defined comparison with it"));
+                        + "operand (§2023:15.2 states no usage for the item such a function returns) has no defined comparison with it",
+                        "ISO §2002:8.8.4.1.1.4; §2002:8.8.4.1.1 SR6 is the only such pair the standard defines) — a non-integer, "
+                        + "COMPUTATIONAL, packed, floating-point, arithmetic-expression or numeric, integer or index function-identifier "
+                        + "operand (§2002:15.1 states no usage for the item such a function returns) has no defined comparison with it",
+                        "ISO §2014:8.8.4.1.1.4; §2014:8.8.4.1.1 item 6 is the only such pair the standard defines) — a non-integer, "
+                        + "COMPUTATIONAL, packed, floating-point, arithmetic-expression or numeric, integer or index function-identifier "
+                        + "operand (§2014:15.2 states no usage for the item such a function returns) has no defined comparison with it"));
                 break;
         }
     }
 
+
+    /// <summary>The words of §2023:8.8.4.2.5, which §2002:8.8.4.1.1.4 and §2014:8.8.4.1.1.4 print alike.</summary>
+    private const string NumericIntegerAgainstCharacterWords = "\"an integer literal or an integer numeric data item of usage display or national\"";
 
     /// <summary>§2023:8.3.3.6.3 SR3 over one side of a relation: <paramref name="figurative"/> compared with the DATA
     /// ITEM <paramref name="other"/> names — an elementary item's own category (a reference-modified view is
