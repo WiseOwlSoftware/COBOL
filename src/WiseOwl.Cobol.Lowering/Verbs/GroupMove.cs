@@ -88,19 +88,44 @@ internal static class GroupMove
                 statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, image, StringType,
                     value => PlaceTree.TryBuild(() => tree.Places.WriteGroupImage(target, value), out var store) ? store : null);
                 return statement is not null;
+            case GroupMoveArm.Island:
+                statement = EmitText.LoudStmt(b, IslandReason(target.Item));
+                return true;
             default:
-                return false;   // GR9's variable-length composer and the Tier-C island keep their text (kb/Work PB6894)
+                return false;   // GR9's variable-length composer keeps its text (kb/Work PB6894)
         }
     }
+
+    /// <summary>Why a group MOVE into <paramref name="receiver"/>, a group with no character image (<see cref="GroupMoveArm.Island"/>), fails loud: the one text both its
+    /// statement forms state.</summary>
+    internal static string IslandReason(DataItem receiver) => TierCIsland.Reason(receiver, "MOVE to group");
+
+    /// <summary>Why a group MOVE into the elementary <paramref name="receiver"/>, an operand with no character image, fails loud: the one text both its statement forms
+    /// state.</summary>
+    internal static string ElementaryIslandReason(DataItem receiver) => TierCIsland.Reason(receiver, "group MOVE into");
+
+    /// <summary>An elementary receiver of a group MOVE that is the Tier-C island: an operand with no character image (<see cref="Place.ImageCapable"/>, the operand's
+    /// capability), neither a reference-modified slice nor a dynamic-length item, which <c>MoveEmitter.EmitGroupToElementaryMove</c> stores before it asks.</summary>
+    internal static bool IsElementaryIsland(Place target) => target switch
+    {
+        RefModPlace => false,   // EmitGroupToElementaryMove's first arm, the slice's storage area
+        _ => !target.Item.IsDynamicLength && !target.ImageCapable,
+    };
 
     /// <summary>The statement that moves the group <paramref name="sender"/> into the elementary <paramref name="target"/> (§2023:14.9.25.4 GR4), or false when the move is
     /// not this class or a place has no tree.</summary>
     public static bool TryBuildToElementary(EmitContext ctx, Place target, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
     {
         statement = null;
-        if (ctx.Tree is not { } tree || !IsCharacterReceiver(target)) return false;
+        if (ctx.Tree is not { } tree) return false;
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Move);
+        if (IsElementaryIsland(target))
+        {
+            statement = EmitText.LoudStmt(b, ElementaryIslandReason(target.Item));
+            return true;
+        }
+        if (!IsCharacterReceiver(target)) return false;
         if (SenderImage(tree, sender) is not { } image) return false;
         var item = target.Item;
         statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, image, StringType,

@@ -13,6 +13,10 @@
 *> "LINAGE operand 'T-LINES' is not resolvable to storage" throw, which is a process kill where §2023:4.2.2
 *> requires the implementation to indicate the violation; the message also cited SR2 for what is SR1's
 *> obligation. The rule is present in all four supported editions.
+*> COBOL-2002 states no OCCURS exclusion for these data-names (§2002:13.16.32.2 SR1): there T-LINES is a table element
+*> written without its subscript, refused under "Each table element reference shall be subscripted" (§2002:8.4.1.2.2
+*> SR5) with COBOL2270, which cases/13.16.32@2002-LINAGE-CLAUSE/pb5658_linage_table_unsubscripted pins. This program is
+*> refused with COBOL2025 at 85, 2014 and 2023.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB489N4.
        ENVIRONMENT DIVISION.

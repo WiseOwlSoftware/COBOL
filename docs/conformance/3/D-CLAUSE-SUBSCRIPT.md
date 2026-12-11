@@ -14,7 +14,14 @@
     SR1), RELATIVE KEY (§2002:12.3.4.13.2 SR1), key-level COLLATING SEQUENCE (§2002:12.3.4.6.2 SR4), CONTROL and its TYPE CH/CF and
     RESET ON twins (§2002:13.16.15.2 SR3), the READ and START KEY phrase (§2002:14.8.29.2 SR11), ASSIGN USING (§2002:12.3.4.2 SR8)
     and RECORD VARYING DEPENDING ON (§2002:13.16.41.2 SR5) admit the subscript, each saying only that the operand "may be qualified"
-    or printing no rule about it. (LINAGE, OCCURS DEPENDING ON, PADDING CHARACTER, SAME AS and the SORT table key admit it too.)
+    or printing no rule about it; so do LINAGE (§2002:13.16.32.2 SR1), OCCURS DEPENDING ON in the data and the report section
+    (§2002:13.16.36.2 SR2), PADDING CHARACTER (§2002:12.3.4.10.2 SR2) and SAME AS (§2002:13.16.47.2 SR1). SAME AS
+    data-name-1 is then an item subordinate to an OCCURS entry, never one carrying its own (§2002:13.16.47.2 SR5), and every
+    occurrence has the one description it copies.
+  - The table SORT's key data-name at COBOL-2002 prints no rule about a subscript (§2002:14.8.36.2 SR14), but it names the key data
+    item of every table element: "the table element containing the key data item with the lower value has the lower occurrence
+    number" (§2002:14.8.36.3 GR18), and a subscript would name the key data item of one element. **WiseOwl COBOL refuses it at
+    COBOL-2002** (COBOL2024), as COBOL-2014 and COBOL-2023 do in words (§2014:14.9.36.2 SR14b, §2023:14.9.40.3 SR14b).
   - COBOL-2014 and COBOL-2023: ASSIGN USING (§2014:12.4.4.2 SR7, §2023:12.4.5.2 SR7) and RECORD VARYING DEPENDING ON
     (§2014:13.18.43.2 SR5, §2023:13.18.43.3 SR6) admit it, no rule of either clause refusing a subscript. The other clauses above
     refuse it: COBOL-2014 by "shall not be subscripted" (§2014:13.18.16.2 SR3, §2014:12.4.4.11.2 SR1), COBOL-2023 by "shall not be
@@ -32,7 +39,8 @@
   would make the key's, the status's, the control's, the assignment's or the length register's location a run-time quantity the
   connector registration and the prior-control save have no place for.
   Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataBinder.ScreenDataNameShape`,
-  `DataBinder.ClauseDataNameSubscripted`, `DataBinder.ScreenOperandOccurrence`, `FileControlBinder.ScreenClauseOperandOccurrence`,
+  `DataBinder.ClauseDataNameSubscripted`, `DataBinder.ScreenOperandOccurrence`, `DataBinder.ScreenClauseOperandOccurrence`,
+  `PlaceBuilder.ResolveDepending` (the one place of an OCCURS DEPENDING ON object), `TypeExpansion.ExpandSameAs`,
   `ReportSectionBinder.ControlOperandRef`, `PlaceTable.OccurrenceOf`, `RecordLayout.OffsetOf(DataItem, IReadOnlyList<int>)` (a key's
   location), `RecordKey.Names`; pinned by
   `conformance:cases/13.16.15@2002-CONTROL-CLAUSE/pb5602-control-subscripted-2002`,
@@ -40,4 +48,10 @@
   `conformance:cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb5602-indexed-keys-subscripted-2002`,
   `conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/pb5602-collating-key-subscripted-2002`,
   `conformance:cases/12.4.5-File-control/pb6993_assign_using_subscripted` and
-  `conformance:cases/13.18.43-RECORD/pb6993_record_depending_subscripted`.
+  `conformance:cases/13.18.43-RECORD/pb6993_record_depending_subscripted`,
+  `conformance:cases/13.16.32@2002-LINAGE-CLAUSE/pb5658_linage_subscripted`,
+  `conformance:cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/pb5658_padding_subscripted`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb5658_odo_subscripted`,
+  `conformance:cases/13.16.36@2002-OCCURS-CLAUSE/pb5658_report_odo_subscripted`,
+  `conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/pb5658_same_as_subscripted` and the refusal
+  `conformance:cases/14.8.36@2002-SORT-STATEMENT/pb5658_sort_table_key_subscripted`.

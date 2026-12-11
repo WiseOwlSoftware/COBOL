@@ -229,7 +229,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         if (file.Records.Count != 1) return null;
         var record = file.Records[0];
         if (DataItem.OdoTableBeneath(record) is not { OccursSpec: { } spec } table || spec.Depending is not { } depItem
-            || places.Of(depItem) is not { } dep)
+            || places.OccurrenceOf(depItem, spec.DependingSubscripts) is not { } dep)
             return null;
         int max = table.Occurs ?? spec.Max;
         bool bits = record.HasBitDescendant && BitLayout.StartBitOf(record, table) >= 0;
