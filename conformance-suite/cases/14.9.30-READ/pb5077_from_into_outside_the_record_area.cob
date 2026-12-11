@@ -10,9 +10,16 @@
       *> DERIVATION. WRITE FROM stores ABCDEFGH. READ INTO moves the record to WS-IN: IN=ABCDEFGH. REWRITE FROM stores 12345678 over it
       *>   (2023:14.9.35.4 GR7 b), and the record read back is NOW=12345678. RELEASE FROM sends BBBB then AAAA; the SORT orders them by SK
       *>   and RETURN INTO delivers AAAA, then BBBB.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5077P1.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SF ASSIGN TO "PB5077P1.DAT"

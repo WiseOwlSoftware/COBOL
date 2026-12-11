@@ -21,8 +21,16 @@
       *>  N=3 "XXY": 88 ALL "X" F; GV = ALL "X" F (the control: the extent is really read)
       *>  N=2 HIGH-VALUES moved: 88 VALUE HIGH-VALUE T (*); 88 VALUE ALL "X" F
       *>  N=2 "  ": 88 VALUE SPACES T; 88 VALUE ZERO F
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1477ODO.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 5.

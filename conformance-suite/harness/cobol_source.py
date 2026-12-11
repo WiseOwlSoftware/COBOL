@@ -2086,6 +2086,289 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     return issues
 
 
+# ── Reads of the native collating order beyond the intrinsic functions (kb/Work PB6853) ─────────────────────────────────
+
+#: The words that begin a statement, so end the one before: a SORT or MERGE statement's phrases hold none of them.
+_VERBS = frozenset(_DISPLAY_STOP - {"UPON", "WITH", "NO", "ON", "NOT", "AT", "LINE", "COLUMN", "COL", "END-DISPLAY",
+                                     "ELSE", "WHEN", "THEN", "OTHER", "ALSO"})
+#: The words after ASCENDING or DESCENDING KEY that end a key list: the next phrase of a SORT or MERGE statement or the
+#: next clause of an OCCURS clause.
+_KEY_LIST_END = frozenset({"ASCENDING", "DESCENDING", "ON", "WITH", "DUPLICATES", "COLLATING", "USING", "GIVING", "INPUT",
+                           "OUTPUT", "INDEXED", "DEPENDING", "VALUE", "PICTURE", "PIC", "USAGE"})
+_HIGH_LOW = frozenset({"HIGH-VALUE", "HIGH-VALUES", "LOW-VALUE", "LOW-VALUES"})
+_CHARACTER_FIGURATIVES = _HIGH_LOW | {"SPACE", "SPACES", "QUOTE", "QUOTES"}
+_ARITHMETIC = frozenset("+-*/")
+_THRU = frozenset({"THRU", "THROUGH"})
+#: Words that end an operand's token run without being one: a condition's connectives and the words of a relational
+#: operator.
+_NOT_OPERANDS = frozenset({"AND", "OR", "NOT", "IS", "IF", "UNTIL", "WHEN", "ELSE", "THEN", "THAN", "TO", "EQUAL"})
+
+
+def _is_nonnumeric_class(classes: set[str] | None) -> bool:
+    """Whether an operand of these classes makes a comparison nonnumeric: a comparison is numeric only when both operands
+    are numeric (§1985:VI.6.3.1.1.1 p1), so a group, an alphanumeric, a numeric-edited or a national item makes it
+    nonnumeric, and so does a symbolic character."""
+    return bool(classes) and any(c in (ALPHANUMERIC_CLASS, NUMERIC_EDITED_CLASS, NATIONAL_CLASS, SYMBOLIC_CLASS)
+                                 or c.startswith(_HOLDING) for c in classes)
+
+
+@dataclass(frozen=True)
+class _Read:
+    """One operand of a relation condition, read from the tokens: whether it is nonnumeric, whether it is HIGH-VALUE or
+    LOW-VALUE (the highest and lowest place of whatever the sequence is, so its order against any character is the same
+    in every sequence), and the characters of an alphanumeric literal."""
+
+    nonnumeric: bool
+    end_of_sequence: bool = False
+    literal: str | None = None
+
+
+def _qualified_start(tokens: list[Token], e: int) -> int:
+    """The index of the data-name that starts the `name OF qualifier` chain ending at `tokens[e]`."""
+    while e >= 2 and tokens[e - 1].kind == WORD and tokens[e - 1].upper in ("OF", "IN") and tokens[e - 2].kind == WORD:
+        e -= 2
+    return e
+
+
+def _qualifiers(tokens: list[Token], start: int, end: int) -> tuple[str, ...]:
+    """The qualifiers written after the data-name at `tokens[start]`, up to `tokens[end]`."""
+    return tuple(tokens[m].upper for m in range(start + 2, end + 1, 2) if tokens[m].kind == WORD)
+
+
+def _read_operand_ending(tokens: list[Token], e: int, lookup: Callable[..., set[str] | None]) -> _Read | None:
+    """The operand of a relation condition whose last token is `tokens[e]`, or None when that token is no operand (the
+    subject of an abbreviated condition is omitted)."""
+    if e < 0:
+        return None
+    t = tokens[e]
+    if e > 0 and tokens[e - 1].kind == PUNCT and tokens[e - 1].text in _ARITHMETIC and (
+            t.kind in (NUMBER, WORD) or (t.kind == PUNCT and t.text == ")")):
+        return _Read(False)   # the end of an arithmetic expression
+    if t.kind in (ALPHANUMERIC, NATIONAL, BOOLEAN):
+        if e > 0 and tokens[e - 1].kind == WORD and tokens[e - 1].upper == "ALL":
+            return _Read(True)
+        return _Read(True, literal=_literal_value(t) if t.kind == ALPHANUMERIC and t.text[:1] in _QUOTES else None)
+    if t.kind == NUMBER:
+        return _Read(False)
+    if t.kind == PUNCT and t.text == ")":
+        depth, k = 0, e
+        while k >= 0:
+            if tokens[k].kind == PUNCT and tokens[k].text == ")":
+                depth += 1
+            elif tokens[k].kind == PUNCT and tokens[k].text == "(":
+                depth -= 1
+                if depth == 0:
+                    break
+            k -= 1
+        if k <= 0 or tokens[k - 1].kind != WORD:
+            return _Read(False)   # a parenthesized arithmetic expression
+        if k >= 2 and tokens[k - 2].kind == WORD and tokens[k - 2].upper == "FUNCTION":
+            result, _ = _function_result(tokens, k - 2, lookup)
+            return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS))
+        if any(tokens[m].kind == PUNCT and tokens[m].text == ":" for m in range(k, e)):
+            return _Read(True)   # a reference-modified item is alphanumeric (reference modification, §1985:IV.4.3.8.4)
+        start = _qualified_start(tokens, k - 1)
+        return _Read(_is_nonnumeric_class(lookup(tokens[start].upper, _qualifiers(tokens, start, k - 1))))
+    if t.kind == WORD:
+        word = t.upper
+        if word in _CHARACTER_FIGURATIVES:
+            return _Read(True, end_of_sequence=word in _HIGH_LOW)
+        if word in ("ZERO", "ZEROS", "ZEROES"):
+            return _Read(False)
+        if word in _NOT_OPERANDS:
+            return None
+        if e > 0 and tokens[e - 1].kind == WORD and tokens[e - 1].upper == "FUNCTION":
+            result, _ = _function_result(tokens, e - 1, lookup)
+            return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS))
+        start = _qualified_start(tokens, e)
+        return _Read(_is_nonnumeric_class(lookup(tokens[start].upper, _qualifiers(tokens, start, e))))
+    return None
+
+
+def _read_operand_starting(tokens: list[Token], j: int, lookup: Callable[..., set[str] | None]) -> _Read | None:
+    """The operand of a relation condition whose first token is `tokens[j]`."""
+    if j >= len(tokens):
+        return None
+    t = tokens[j]
+    if t.kind == PUNCT and t.text in "+-(":
+        return _Read(False)   # a signed number or a parenthesized arithmetic expression
+    if t.kind == WORD and t.upper == "ALL" and j + 1 < len(tokens):
+        return _Read(True)
+    if t.kind == WORD and t.upper == "FUNCTION" and j + 1 < len(tokens):
+        end, _, _ = _function_span(tokens, j)
+        if end < len(tokens) and tokens[end].kind == PUNCT and tokens[end].text in _ARITHMETIC:
+            return _Read(False)
+        result, _ = _function_result(tokens, j, lookup)
+        return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS))
+    if t.kind in (ALPHANUMERIC, NATIONAL, BOOLEAN, NUMBER) or (t.kind == WORD and t.upper not in _NOT_OPERANDS):
+        k = j
+        while k + 2 < len(tokens) and tokens[k + 1].kind == WORD and tokens[k + 1].upper in ("OF", "IN") and tokens[k + 2].kind == WORD:
+            k += 2
+        k, _ = _skip_parens(tokens, k + 1)
+        if k < len(tokens) and tokens[k].kind == PUNCT and tokens[k].text in _ARITHMETIC:
+            return _Read(False)
+        return _read_operand_ending(tokens, k - 1, lookup)
+    return None
+
+
+def _relation_operators(proc: list[Token]) -> list[tuple[int, int]]:
+    """For each ordering relational operator of `proc` (`<`, `>`, `<=`, `>=`, GREATER, LESS, with an optional IS and NOT
+    before it and THAN, OR EQUAL TO after it: §1985:VI.6.3.1.1 general format) the index of its first token and the index
+    past its last."""
+    found: list[tuple[int, int]] = []
+    j = 0
+    while j < len(proc):
+        t = proc[j]
+        if (t.kind == PUNCT and t.text in "<>") or (t.kind == WORD and t.upper in ("GREATER", "LESS")):
+            start = j
+            while start > 0 and proc[start - 1].kind == WORD and proc[start - 1].upper in ("IS", "NOT"):
+                start -= 1
+            if start > 0 and proc[start - 1].kind == WORD and proc[start - 1].upper == "KEY":
+                j += 1   # a START statement's KEY phrase is no relation condition (§1985:VI.4.4.4 GR7 lists conditions only)
+                continue
+            end = j + 1
+            while end < len(proc) and ((proc[end].kind == PUNCT and proc[end].text == "=")
+                                       or (proc[end].kind == WORD and proc[end].upper in ("THAN", "OR", "EQUAL", "TO"))):
+                end += 1
+            found.append((start, end))
+            j = end
+            continue
+        j += 1
+    return found
+
+
+def _ordering_relations(proc: list[Token], lookup: Callable[..., set[str] | None], fixed: frozenset[str]) -> list[Token]:
+    """The first tokens of the ordering relation conditions of `proc` that read the program collating sequence: a
+    relation with a nonnumeric operand ("a comparison is made with respect to a specified collating sequence of
+    characters", §1985:VI.6.3.1.1.2 p1), unless one operand is HIGH-VALUE or LOW-VALUE or both are alphanumeric
+    literals of characters `fixed` lists."""
+    found: list[Token] = []
+    subject: _Read | None = None
+    for start, end in _relation_operators(proc):
+        left = _read_operand_ending(proc, start - 1, lookup)
+        if left is None:
+            left = subject   # an abbreviated condition: `A > B AND < C` compares A with C
+        right = _read_operand_starting(proc, end, lookup)
+        if left is None or right is None:
+            continue
+        subject = left
+        if not (left.nonnumeric or right.nonnumeric) or left.end_of_sequence or right.end_of_sequence:
+            continue
+        if left.literal is not None and right.literal is not None and set(left.literal + right.literal) <= fixed:
+            continue
+        found.append(proc[start])
+    return found
+
+
+def _statement_after(proc: list[Token], j: int) -> int:
+    """The index past the statement that begins at `proc[j]`: at the next period or the next statement's verb."""
+    k = j + 1
+    while k < len(proc) and proc[k].kind != PERIOD and not (proc[k].kind == WORD and proc[k].upper in _VERBS):
+        k += 1
+    return k
+
+
+def _key_names(tokens: list[Token]) -> list[tuple[str, tuple[str, ...]]]:
+    """The keys the ASCENDING and DESCENDING KEY phrases of `tokens` (a SORT or MERGE statement, or an OCCURS entry) name,
+    each with the qualifiers written after it."""
+    keys: list[tuple[str, tuple[str, ...]]] = []
+    i = 0
+    while i < len(tokens):
+        if not (tokens[i].kind == WORD and tokens[i].upper in ("ASCENDING", "DESCENDING")):
+            i += 1
+            continue
+        i += 1
+        while i < len(tokens) and tokens[i].kind == WORD and tokens[i].upper in ("KEY", "IS"):
+            i += 1
+        while i < len(tokens) and tokens[i].kind == WORD and tokens[i].upper not in _KEY_LIST_END:
+            if tokens[i].upper == "IN" and i + 1 < len(tokens) and tokens[i + 1].upper == "ORDER":
+                break
+            name, qualifiers = tokens[i].upper, []
+            i += 1
+            while i + 1 < len(tokens) and tokens[i].upper in ("OF", "IN") and tokens[i + 1].kind == WORD:
+                qualifiers.append(tokens[i + 1].upper)
+                i += 2
+            i, _ = _skip_parens(tokens, i)
+            keys.append((name, tuple(qualifiers)))
+    return keys
+
+
+def _sort_reads_the_sequence(statement: list[Token], lookup: Callable[..., set[str] | None], environment: list[Token],
+                             program_fixes_every_character: bool) -> bool:
+    """Whether a SORT or MERGE statement orders a nonnumeric key by a sequence the program does not fix: "The program
+    collating sequence established in the OBJECT-COMPUTER paragraph is applied to any nonnumeric merge or sort keys
+    unless the COLLATING SEQUENCE phrase is specified in the respective SORT or MERGE statement" (§1985:VI.4.4.4 GR8), and
+    the phrase's alphabet then orders them. A key the lint cannot class is a nonnumeric one."""
+    if not any(_is_nonnumeric_class(lookup(name, q)) or not lookup(name, q) for name, q in _key_names(statement)):
+        return False
+    words = [t.upper for t in statement]
+    for k in range(len(words) - 1):
+        if words[k:k + 2] == ["COLLATING", "SEQUENCE"]:
+            return alphabet_characters(environment, collating_alphabet(statement, k + 2))[0] is not EVERY_CHARACTER
+    return not program_fixes_every_character
+
+
+def _thru_ranges_of_characters(tokens: list[Token]) -> list[Token]:
+    """The THRU and THROUGH words of `tokens` between two different alphanumeric literals: the values they bound are the
+    characters between the two in the program collating sequence."""
+    return [t for j, t in enumerate(tokens)
+            if t.kind == WORD and t.upper in _THRU and 0 < j < len(tokens) - 1
+            and tokens[j - 1].kind == ALPHANUMERIC and tokens[j + 1].kind == ALPHANUMERIC
+            and tokens[j - 1].text != tokens[j + 1].text]
+
+
+def _search_all_reads(unit: SourceUnit, lookup: Callable[..., set[str] | None]) -> list[Token]:
+    """The SEARCH words of the SEARCH ALL statements of `unit` that name a table's nonnumeric key. Its results are
+    predictable only when "The data in the table is ordered in the same manner as described in the KEY IS phrase"
+    (§1985:VI.6.22.4 GR3a), and the order of a nonnumeric key is the program collating sequence's, so what the search
+    finds is the sequence's."""
+    keys = {name for sentence in _sentences(unit.data) for name, q in _key_names(sentence)
+            if _is_nonnumeric_class(lookup(name, q))}
+    proc = unit.procedure
+    found: list[Token] = []
+    for j, t in enumerate(proc[:-1]):
+        if t.kind == WORD and t.upper == "SEARCH" and proc[j + 1].kind == WORD and proc[j + 1].upper == "ALL":
+            end = j + 2
+            while end < len(proc) and proc[end].kind != PERIOD and not (proc[end].kind == WORD and proc[end].upper == "END-SEARCH"):
+                end += 1
+            if any(b.kind == WORD and b.upper in keys for b in proc[j:end]):
+                found.append(t)
+    return found
+
+
+def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
+    """Every read of the program collating sequence other than a function's (`collating_issues`) in the compilation group
+    `tokens` (COPY already expanded) that the program does not fix (`fixed_characters`): an ordering relation condition with
+    a nonnumeric operand (`_ordering_relations`), a SORT or MERGE statement whose nonnumeric key no fixed COLLATING SEQUENCE
+    orders (`_sort_reads_the_sequence`), a SEARCH ALL of a nonnumeric key (`_search_all_reads`) and a THRU range of
+    alphanumeric literals in a condition-name's VALUE clause or an EVALUATE's WHEN (`_thru_ranges_of_characters`). "If the
+    PROGRAM COLLATING SEQUENCE clause is not specified, the program collating sequence is the native collating sequence"
+    (§1985:VI.4.4.4 GR6), "the implementor-defined collating sequence associated with the computer" (§1985:III.2 p180).
+    A CLASS clause's THRU phrase is not read here: a portable test reads only its two end characters (the convention,
+    DESIGN-conformance-suite.md §3.3)."""
+    why = ("it reads the program collating sequence, which the program does not fix, the native sequence's "
+           "(§1985:VI.4.4.4 GR6, GR8; §1985:VI.6.3.1.1.2 p1; §1985:C.2 item 83)")
+    issues: list[PortabilityIssue] = []
+    units = source_units(tokens)
+    for unit, (lookup, environment) in zip(units, _unit_lookups(units)):
+        fixed, _ = fixed_characters(environment)
+        every = fixed is EVERY_CHARACTER
+        proc = unit.procedure
+        reads: list[tuple[Token, str]] = []
+        if not every:
+            reads += [(t, "an ordering relation condition") for t in _ordering_relations(proc, lookup, fixed)]
+            reads += [(t, "a THRU range of alphanumeric literals") for t in _thru_ranges_of_characters(proc)]
+            reads += [(t, "a THRU range of alphanumeric literals") for s in _sentences(unit.data)
+                      if _level(s) == 88 for t in _thru_ranges_of_characters(s)]
+            reads += [(t, "a SEARCH ALL of a nonnumeric key") for t in _search_all_reads(unit, lookup)]
+        for j, t in enumerate(proc):
+            if t.kind == WORD and t.upper in ("SORT", "MERGE") and j + 1 < len(proc) and proc[j + 1].kind == WORD:
+                if _sort_reads_the_sequence(proc[j:_statement_after(proc, j)], lookup, environment, every):
+                    reads.append((t, f"a {t.upper} on a nonnumeric key"))
+        issues += [PortabilityIssue(t.line, t.source, what, why) for t, what in reads]
+    return issues
+
+
 def _sole_function(args: list[Token]) -> str | None:
     """The name of the function-identifier, not reference modified, that is the whole of an argument list, or None."""
     if len(args) > 1 and args[0].kind == WORD and args[0].upper == "FUNCTION":
@@ -2139,7 +2422,8 @@ def _constant_values(units: list[SourceUnit], k: int) -> dict[str, str]:
     """The data-names of `units[k]` whose value is the alphanumeric literal of their VALUE clause throughout the run: a
     level-1 or level-77 elementary item of the WORKING-STORAGE SECTION, neither EXTERNAL, GLOBAL, OCCURS, redefined nor
     renamed, declared once among the units, and named in no procedure division except inside a function's argument
-    list (an argument is never a receiving operand), so no statement changes it."""
+    list (an argument is never a receiving operand), so no statement changes it, and named by no FILE STATUS or RELATIVE KEY
+    clause (the input-output statements write such an item without naming it)."""
     declared: dict[str, int] = {}
     for unit in units:
         for name in _entry_names(unit.data):
@@ -2170,6 +2454,13 @@ def _constant_values(units: list[SourceUnit], k: int) -> dict[str, str]:
             for i, w in enumerate(words[:-1]):
                 if w in ("REDEFINES", "RENAMES", "THRU", "THROUGH"):
                     found.pop(words[i + 1], None)
+        for i, w in enumerate(unit.environment[:-2]):
+            # An item the input-output statements write without naming it: "the I-O status ... is moved to" the data item
+            # of the FILE STATUS clause, and a relative key item receives the key a READ or WRITE sets.
+            if w.kind == WORD and w.upper in ("STATUS", "KEY") and unit.environment[i - 1].upper in ("FILE", "RELATIVE"):
+                at = i + 1 + (unit.environment[i + 1].upper == "IS")
+                if at < len(unit.environment):
+                    found.pop(unit.environment[at].upper, None)
         proc = unit.procedure
         inside: set[int] = set()
         for j, t in enumerate(proc):
@@ -2314,25 +2605,42 @@ def fixed_characters(environment: list[Token]) -> tuple[frozenset[str] | None, i
     native collating sequence, which are not explicitly specified in the literal phrase" follow in native order
     (§1985:VI.4.5.4 GR4d), so their places are the implementor's."""
     words = [t.upper for t in environment]
-    named = None
     for k in range(len(words) - 2):
         if words[k:k + 3] == ["PROGRAM", "COLLATING", "SEQUENCE"]:
-            i = k + 3
-            while i < len(words):
-                if words[i] == "FOR" and i + 1 < len(words):
-                    alphanumeric = words[i + 1] == "ALPHANUMERIC"
-                    i += 3 if i + 2 < len(words) and words[i + 2] == "IS" else 2
-                    if alphanumeric and i < len(words):
-                        named = words[i]
-                    i += 1
-                    continue
-                if words[i] == "IS":
-                    i += 1
-                if named is None and i < len(words) and environment[i].kind == WORD:
-                    named = words[i]
-                break
+            return alphabet_characters(environment, collating_alphabet(environment, k + 3))
+    return frozenset(), 0
+
+
+def collating_alphabet(tokens: list[Token], i: int) -> str | None:
+    """The alphabet-name a COLLATING SEQUENCE phrase names, read from the token after the words COLLATING SEQUENCE: the
+    first name (after an optional IS), or, where the phrase gives a FOR ALPHANUMERIC and a FOR NATIONAL form, the one FOR
+    ALPHANUMERIC. The program's clause (`fixed_characters`) and a SORT or MERGE statement's (`ordering_issues`) read it the
+    same way."""
+    words = [t.upper for t in tokens]
+    named = None
+    while i < len(words):
+        if words[i] == "FOR" and i + 1 < len(words):
+            alphanumeric = words[i + 1] == "ALPHANUMERIC"
+            i += 3 if i + 2 < len(words) and words[i + 2] == "IS" else 2
+            if alphanumeric and i < len(words):
+                named = words[i]
+            i += 1
+            continue
+        if words[i] == "IS":
+            i += 1
+        if named is None and i < len(words) and tokens[i].kind == WORD:
+            named = words[i]
+        break
+    return named
+
+
+def alphabet_characters(environment: list[Token], named: str | None) -> tuple[frozenset[str] | None, int]:
+    """What the SPECIAL-NAMES ALPHABET clause of `named` fixes (`fixed_characters`'s reading of it): EVERY_CHARACTER for a
+    STANDARD-1 or STANDARD-2 alphabet; the listed characters and how many places they fill for an alphabet of literals;
+    nothing for NATIVE, an implementor-name, an alphabet the unit does not define, or no name."""
     if named is None:
         return frozenset(), 0
+    words = [t.upper for t in environment]
     for k in range(len(words) - 2):
         if not (words[k] == "ALPHABET" and words[k + 1] == named):
             continue

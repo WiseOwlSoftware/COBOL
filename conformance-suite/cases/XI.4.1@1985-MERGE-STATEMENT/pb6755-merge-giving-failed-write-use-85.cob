@@ -12,9 +12,16 @@
       *> writes the remaining records (GR11b) and closes F3 (GR11c), so the program's OPEN INPUT answers 00 and F3
       *> holds AA01 and BB02. docs/conformance/3/D-SORT-IMPLICIT-TRANSFERS.md (e). An OPEN answering 41 (and a third
       *> USE line) means the MERGE left the file open.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6755B.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SW ASSIGN TO "PB6755B.tmp".

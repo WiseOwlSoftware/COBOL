@@ -12,9 +12,16 @@
       *>   output procedure reaches its RETURN (in HELPERS) by a plain
       *>   GO TO. Expected output: BBB. Fails if a GO TO is not followed,
       *>   or an ALTER outside the range is not (COBOL7081 at either).
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5104GT.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SORT-A ASSIGN TO P5104GT.

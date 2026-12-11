@@ -29,9 +29,16 @@
       *>   3  MERGE ASCENDING KEY SK USING IXF IXH GIVING RLH (RLH ACCESS SEQUENTIAL). IXH holds A2aa and D4dd, so
       *>      the merged order is A1yy, A2aa, B2zz, C3xx, D4dd, written as relative records 1..5 (GR12 b), and RK3
       *>      reads 5.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB994KEY.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SW ASSIGN TO "pb994key.tmp".

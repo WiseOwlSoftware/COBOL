@@ -105,5 +105,10 @@
    "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#OpenTapePhraseRule: the Reversed row's organization test ('record sequential files') carries the 1985 SR1 citation at 85"
   ],
   "corrected": "NON-CONFORMING at 85: the implementor-name LINE-SEQUENTIAL must select only the length-determination method (GR1, GR3). It must not make the file a different organization that rejects legal 1985 sequential-file syntax. OPEN INPUT ... REVERSED on such a file is legal under §1985:VII.4.3.3 SR1 and is refused (COBOL2210), so legal source is rejected."
+ },
+ "adjudication": {
+  "verdict": "CONFORMS",
+  "reason": "The refuter's REVERSED refusal (COBOL2210 on a RECORD DELIMITER IS LINE-SEQUENTIAL file) was kb/Work PB6965, landed: the phrase is accepted and ignored per VII.4.3.4 GR10, re-probed at this tree.",
+  "ref": "kb/Work/PB6745/2026-12-10-code-read-adjudications.md"
  }
 }

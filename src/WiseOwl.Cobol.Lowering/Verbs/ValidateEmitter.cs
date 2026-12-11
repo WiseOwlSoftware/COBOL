@@ -60,8 +60,9 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
         // the DEPENDING item cannot change it. A loop at the operand's top level is counted once here; a nested one at each entry to it.
         var counts = new Dictionary<ValidateLoop, string>(ReferenceEqualityComparer.Instance);
         if (distributes)
-            foreach (var loop in v.Steps.OfType<ValidateLoop>())
+            foreach (var step in v.Steps)
             {
+                if (step.Accept(TopLevelLoop.Instance) is not { } loop) continue;
                 string count = $"__vn{id}_{counts.Count}";
                 counts[loop] = count;
                 w.Line($"long {count} = {PlaceRenderer.OccurrenceCount(loop.Count)};   // the occurrences every stage processes (§2002:14.8.46.3 GR7c)");
@@ -93,6 +94,15 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
     {
         var walker = new StageWalker(ctx, stage, counts);
         foreach (var step in steps) step.Accept(walker);
+    }
+
+    /// <summary>The step itself when it is a loop, else null: the generated exhaustive visitor makes a new kind of step a compile error here,
+    /// where a type filter over the steps would pass it in silence.</summary>
+    private sealed class TopLevelLoop : IValidateStepVisitor<ValidateLoop?>
+    {
+        public static readonly TopLevelLoop Instance = new();
+        public ValidateLoop? Visit(ValidateElement e) => null;
+        public ValidateLoop? Visit(ValidateLoop l) => l;
     }
 
     /// <summary>What one stage renders for one element.</summary>
