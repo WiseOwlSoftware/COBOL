@@ -120,7 +120,7 @@ _SLOT_FILE = re.compile(r"(\d+)\.lock")
 # within 1.25x, but at cap 1 implementer gates waited 62 % of their wall time; the owner chose the
 # throughput. Measured for the whole-population gate (quiet box, compile cache off):
 # one gate's three populations 247 s; three whole gates started together 503 s each, 2.04x, so three gates finish
-# in 503 s where one-at-a-time takes 741 s. The cap is 2 since 2026-12-10 (the coordinator, kb/Work PB6988): a gate costs about 5,000 CPU seconds on the
+# in 503 s where one-at-a-time takes 741 s. The cap is 2: a gate costs about 5,000 CPU seconds on the
 # 32 processors, so N gates testing at once take at least N x 156 s, 312 s at 2 and 470 s at 3, and the test phase has a 360 s limit.
 DEFAULT_SLOTS = 2
 DEFAULT_POLL_S = 1.0
