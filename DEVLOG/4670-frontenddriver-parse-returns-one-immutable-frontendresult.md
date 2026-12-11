@@ -1,4 +1,4 @@
-## FrontendDriver.Parse returns one immutable FrontendResult; DebuggingLineRewriter is the one decider of WITH DEBUGGING MODE (PB6244 step 1, PB6242)
+## Entry 4670 — 2026-12-11 05:38 PST — FrontendDriver.Parse returns one immutable FrontendResult; DebuggingLineRewriter is the one decider of WITH DEBUGGING MODE (PB6244 step 1, PB6242)
 
 **PB6244, step 1 (status half).** `FrontendDriver` kept the result of a parse in eleven mutable last-parsed-source properties
 (`LineMap`, `Directives`, `Areas`, `CopyNames`, `ListingTrace`, `ReferenceFormats`, `UnitFacts`, `ResultantText`, `TextClasses`), which `Parse` set unevenly:
@@ -24,3 +24,4 @@ the written text's set (not probed), so such a unit may read "no mode" where it 
 container and its contained program (on), a separate sibling (off), a program with no clause, a function and a class (on) and an interface (off).
 
 Proof of neutrality: see the report's oracle line (`compare_oracle.py --base 52fe76447d`).
+
