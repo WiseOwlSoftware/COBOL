@@ -6,7 +6,7 @@
 *>---
       *> kb/Work PB5922 - a diagnostic at --std 2014 cites the rule of 2014. A POINTER passed BY CONTENT to a PIC X(8)
       *> formal of a prototyped program is refused COBOL1688 under §2014:14.8.1.2.2: "Otherwise, the conformance rules are the same as for a MOVE statement"
-      *>   cite.py: OK  §2014:14.8.1.2.2 rule 2 d)
+      *>   cite.py: OK  §2014:14.8.1.2.2, item 2 d
       *> and a MOVE refuses a sender of class pointer under §2014:14.9.24.2 SR1: "The class of identifier-1 or identifier-2
       *> shall not be index, object, or pointer."  cite.py: OK  §2014:14.9.24.2 SR1
       *> The message names the MOVE rule of 2014, never the 2023 number.
