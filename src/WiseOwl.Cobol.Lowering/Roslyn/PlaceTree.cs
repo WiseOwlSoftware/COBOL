@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// renderer. <c>PlaceTreeDriftTests</c> holds it to the text over a fixed witness set meanwhile, so the two cannot disagree.</para>
 /// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition whose presence is a method's parameter (no program class's code names it), a
 /// REDEFINES view whose window is coded (a bit, national, pointer-slot, dynamic-slot or variable-length-group window), a store through a view of a pointer-located class
-/// that records its receipt, a decorator (but an occurs-depending group's sending image or value, <see cref="SendingGroupImage"/> and <see cref="SendingGroupValue"/>), a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement) throw
+/// that records its receipt, a store into a reference-modified slice and any other decorator (but an occurs-depending group's sending image or value, <see cref="SendingGroupImage"/> and <see cref="SendingGroupValue"/>), a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement) throw
 /// <see cref="NotSupportedException"/> naming what is missing: the family package that needs one adds the fact and the arm, and a place it cannot build never prints as another.</para>
 /// </summary>
 internal sealed class PlaceTree
@@ -45,6 +45,9 @@ internal sealed class PlaceTree
     private static readonly MethodRef Subscript = RuntimeRefs.CobolTable.Subscript_Occurrence_Int64;
     private static readonly MethodRef SubscriptOdo = RuntimeRefs.CobolTable.Subscript_Occurrence_Int64_Occurrence_Int32_Int32;
     private static readonly PrimitiveType Char = new(Primitive.Char);
+    private static readonly MethodRef RefMod = RuntimeRefs.CobolString.RefMod;
+    private static readonly MethodRef SpliceInto = RuntimeRefs.CobolString.SpliceInto;
+    private static readonly MethodRef SpecifiedRefModLength = RuntimeRefs.CobolString.SpecifiedRefModLength;
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly EmitType OccurrenceType = RuntimeRefs.Types.Occurrence;
     private static readonly EmitType NumProfileType = RuntimeRefs.Types.NumProfile;
@@ -98,6 +101,7 @@ internal sealed class PlaceTree
         DynTablePlace d => Value(Walk(d.Path, AccessDir.Sending)),
         RedefViewPlace { Coding: null } v => _b.Call(Window, null, Value(Walk(v.Backing, AccessDir.Sending)), WindowStart(v), _b.Constant(Int, v.Width)),
         RedefViewPlace v => throw Unbuilt($"a read through a {v.Coding!.GetType().Name} of a REDEFINES view"),
+        RefModPlace r => _b.Call(RefMod, null, SliceBase(r), SliceStart(r), SliceLength(r), _b.Constant(Bool, r.AllowZeroLength)),
         PlaceDecorator d => throw Unbuilt($"a read of a {d.GetType().Name} over a place (a slice, an image or a depending-count view)"),
         _ => throw Unbuilt($"a read of a {p.GetType().Name}"),
     };
@@ -114,6 +118,9 @@ internal sealed class PlaceTree
             DynTablePlace d => Store(Walk(d.Path, AccessDir.Receiving), rhs),
             RedefViewPlace { Coding: null } v => WindowWrite(v, rhs),
             RedefViewPlace v => throw Unbuilt($"a store through a {v.Coding!.GetType().Name} of a REDEFINES view"),
+            // A store into a slice splices it into its inner item (§2023:8.4.3.3.4 GR5), but the families that store fit the value to the receiver's width, and a
+            // slice's width is its run-time length (PlaceRenderer.SliceLength), which no caller's fit asks yet: until one does, the store keeps its text (kb/Work PB6878).
+            RefModPlace => throw Unbuilt("a store into a reference-modified slice (the storing families fit the value to the item, not to the slice's run-time length)"),
             PlaceDecorator d => throw Unbuilt($"a store into a {d.GetType().Name} over a place (a splice, an image or a depending-count view)"),
             _ => throw Unbuilt($"a store into a {p.GetType().Name}"),
         };
@@ -139,6 +146,25 @@ internal sealed class PlaceTree
         var spliced = _b.Call(WindowInto, null, Value(Walk(v.Backing, AccessDir.Receiving)), WindowStart(v), _b.Constant(Int, v.Width), image, _b.Constant(Char, ' '));
         return Store(Walk(v.Backing, AccessDir.Receiving), spliced);
     }
+
+    /// <summary>The characters of a reference-modified slice's inner item: its read, which must be a string.</summary>
+    private EmitExpr SliceBase(RefModPlace r)
+    {
+        var characters = Read(r.Inner);
+        return EmitTypeText.Is(characters.Type, Primitive.String) ? characters : throw Unbuilt($"the characters of a {EmitTypeText.Format(characters.Type)} reference-modified as a string");
+    }
+
+    /// <summary>The leftmost position of a slice (§2023:8.4.3.3.4 GR5b) as the runtime's <see cref="Occurrence"/>: <c>RuntimeApi.RefModStart</c>.</summary>
+    private EmitExpr SliceStart(RefModPlace r) => ToOccurrence(PositionOf(r.Start));
+
+    /// <summary>The length of a slice: the omitted-length sentinel for "to the end" (§2023:8.4.3.3.4 GR5c), a non-negative literal as written, and any other length through
+    /// <c>CobolString.SpecifiedRefModLength</c>, which keeps it apart from the sentinel: <c>RuntimeApi.RefModLength</c>.</summary>
+    private EmitExpr SliceLength(RefModPlace r) => r.Length switch
+    {
+        null => ToOccurrence(LongConstant(CobolString.OmittedRefModLength)),
+        { Int32Literal: >= 0 } length => ToOccurrence(PositionOf(length)),
+        { } length => _b.Call(SpecifiedRefModLength, null, ToOccurrence(PositionOf(length))),
+    };
 
     /// <summary>The 1-based leftmost character of a view's window, its 0-based offset plus one narrowed to the runtime's <c>int</c>: <c>PlaceRenderer.RvOffset</c>.</summary>
     private EmitExpr WindowStart(RedefViewPlace v) =>
