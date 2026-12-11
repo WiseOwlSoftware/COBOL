@@ -33,13 +33,14 @@ internal sealed class TreeEmission
     /// <param name="profileOwners">The class that declares each <c>NumProfile</c> field the unit's code may name (<see cref="ProfileOwners"/>).</param>
     /// <param name="referenceBridges">The members of the unit's class that alias a containing program's storage by reference (a contained program's GLOBAL bridges,
     /// <c>ProgramClassEmitter.ReferenceBridges</c>): each is a by-reference property, never a field.</param>
+    /// <param name="containerClasses">The qualified names of the unit's containing programs' classes, nearest first (<see cref="PlaceTree"/>'s walk out of a contained program).</param>
     public TreeEmission(string selfType, IReadOnlySet<string> staticRootFields, IReadOnlySet<string> staticIndexCells, IReadOnlyDictionary<string, string> profileOwners,
-        IReadOnlySet<string> referenceBridges)
+        IReadOnlySet<string> referenceBridges, IReadOnlyList<string> containerClasses)
     {
         SelfType = selfType;
         Builder = new EmitBuilder();
         Self = new ModuleType(selfType);
-        Places = new PlaceTree(Builder, selfType, staticRootFields, staticIndexCells, profileOwners, referenceBridges);
+        Places = new PlaceTree(Builder, selfType, staticRootFields, staticIndexCells, profileOwners, referenceBridges, containerClasses);
     }
 
     /// <summary>⛔ THE CLASS THAT DECLARES EACH <c>NumProfile</c> A UNIT'S CODE MAY NAME: every profile of the unit's own data (<c>RecordStructEmitter.ProfiledItems</c>, the one
