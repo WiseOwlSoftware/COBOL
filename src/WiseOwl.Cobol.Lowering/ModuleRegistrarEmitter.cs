@@ -23,7 +23,7 @@ using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 /// </summary>
 internal static class ModuleRegistrarEmitter
 {
-    /// <summary>Declare the module registrar and the run-unit entry wrapper (<see cref="EmitModuleRegistrar"/>, then <see cref="EmitMain"/>) in the current unit. <c>Main</c>
+    /// <summary>Declare the module registrar and the run-unit entry wrapper (<see cref="EmitModuleRegistrar"/>, then <see cref="EmitMain"/>), returned as declarations of the module its builder places (kb/Work PB6980). <c>Main</c>
     /// runs the first program as main and performs the §2023:14.6.11 implicit CLOSE at run-unit termination; STOP RUN unwinds to here (§2023:14.9.42.4 GR1); a
     /// main-program GOBACK already returned normally through its activation entry. Which unit is the main program is the implementor's to say (§2023:15.65.4 RV5:
     /// "The implementor shall document how a main program is identified"): here the group's first program; a library (<paramref name="mainUnit"/> null) names none,
@@ -32,13 +32,13 @@ internal static class ModuleRegistrarEmitter
     /// <c>MovedRecordBuilder.MovedRecord</c> returns as C# text (<c>CallEmitter.RegisterFormal</c>; kb/Work PB6882 decision 8), and a node cannot take a producer's
     /// text (kb/Work PB6882 decision 7). Its other formals and its RETURNING item are nodes, taken into the text through <c>EmitHole.Text</c>. The run stands in
     /// <c>Register()</c> where the unit's call stands.</para></summary>
-    internal static void EmitEntryWrapper(IReadOnlyList<BoundUnit> units, BoundUnit? mainUnit, CodeWriter w, bool anyFiles, ModuleNamespace ns,
+    internal static ImmutableArray<TypeDecl> EmitEntryWrapper(IReadOnlyList<BoundUnit> units, BoundUnit? mainUnit, CodeWriter w, bool anyFiles, ModuleNamespace ns,
         CallEmitter? call)
     {
         var b = new EmitBuilder();
         using var shell = b.Family(EmitFamily.ProgramShell);
-        w.Declare(EmitModuleRegistrar(b, units, ns, call, AsText));
-        if (mainUnit is not null) w.Declare(EmitMain(b, mainUnit, anyFiles));
+        TypeDecl registrar = EmitModuleRegistrar(b, units, ns, call, AsText);
+        return mainUnit is null ? [registrar] : [registrar, EmitMain(b, mainUnit, anyFiles)];
 
         UnconvertedStatements AsText(BoundUnit u, Registration r)
         {
@@ -59,13 +59,13 @@ internal static class ModuleRegistrarEmitter
         }
     }
 
-    /// <summary>The registrar and the empty <c>Main</c> of a module that declares no program unit (a class-only or interface-only compilation unit, §2023:10.6).</summary>
-    internal static void EmitEmptyEntry(CodeWriter w, ModuleNamespace ns)
+    /// <summary>The registrar and the empty <c>Main</c> of a module that declares no program unit (a class-only or interface-only compilation unit, §2023:10.6), as declarations of the module.</summary>
+    internal static ImmutableArray<TypeDecl> EmitEmptyEntry(ModuleNamespace ns)
     {
         var b = new EmitBuilder();
         using var shell = b.Family(EmitFamily.ProgramShell);
-        w.Declare(EmitModuleRegistrar(b, [], ns, call: null, asText: (_, _) => throw new InvalidOperationException("a module with no program unit registers none")));
-        w.Declare(EmitMain(b, mainUnit: null, anyFiles: false));
+        return [EmitModuleRegistrar(b, [], ns, call: null, asText: (_, _) => throw new InvalidOperationException("a module with no program unit registers none")),
+            EmitMain(b, mainUnit: null, anyFiles: false)];
     }
 
     /// <summary>What a unit registered as text states beyond its identity (<see cref="RegisterUnit"/>): the count facts, the checking bit, the RETURNING item's and the
