@@ -74,7 +74,7 @@ public sealed class ElementReturnProtocolDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }.Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             return RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(2002)), "RETDRIFT");
         }

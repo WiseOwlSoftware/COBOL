@@ -61,67 +61,19 @@ public sealed partial class FrontendDriver
     /// <see cref="SourceUnitFacts"/>. False (the default) does no listing work at all.</summary>
     public bool RecordsListing { get; init; }
 
-    /// <summary>The text stages' trace of the LISTED pass of the last parsed source (DESIGN-listing.md section 4.4): the pass
-    /// whose diagnostics are the compilation's, the same one <see cref="LineMap"/> describes.
-    /// <see cref="Preprocessor.TextStageTrace.None"/> when <see cref="RecordsListing"/> is false.</summary>
-    public Preprocessor.TextStageTrace ListingTrace { get; private set; } = Preprocessor.TextStageTrace.None;
-
-    /// <summary>The reference-format map of every text the listed pass read, by file (the source and each library text): their
-    /// physical text and the kind of each physical line (<see cref="Preprocessor.ReferenceFormatMap.KindAt"/>). Empty until a
-    /// source has been read.</summary>
-    public IReadOnlyDictionary<string, Preprocessor.ReferenceFormatMap> ReferenceFormats { get; private set; } =
-        new Dictionary<string, Preprocessor.ReferenceFormatMap>();
-
-    /// <summary>What the listed pass's parse says about the source units (DESIGN-listing.md section 4.3), or null when
-    /// <see cref="RecordsListing"/> is false or no text was parsed.</summary>
-    public SourceUnitFacts? UnitFacts { get; private set; }
-
-    /// <summary>The RESULTANT text of the listed pass: the text the parser read, whose lines <see cref="LineMap"/> maps (the
-    /// source listing prints the line a REPLACE or COPY REPLACING changed as compiled from it, DESIGN-listing.md section 6.2).
-    /// Empty until a source has been read.</summary>
-    public string ResultantText { get; private set; } = "";
-
-    /// <summary>What the listed pass's lexer and parse read each stretch of <see cref="ResultantText"/> as (DESIGN-listing.md
-    /// section 7.2): every token of the final stream and every inline comment, classified at the edition in force
-    /// (<see cref="Parsing.SourceTextClassifier"/>), which the HTML listing colours the source by. Null when
-    /// <see cref="RecordsListing"/> is false or no text was lexed.</summary>
-    public IReadOnlyList<SourceTextSpan>? TextClasses { get; private set; }
-
     /// <summary>Add a directory to the COPY copybook search path.</summary>
     public void AddCopySearchPath(string path) => _copySearchPaths.Add(path);
 
-    /// <summary>The RESULTANT-line → source-origin map of the last parsed source: built by the
-    /// preprocessing chain (fixed-form continuation joins, conditional compilation, COPY, REPLACE — the stages that
-    /// change line counts), consulted by every user-facing position: the parser's diagnostic locations (via
-    /// <see cref="CobolErrorListener"/>), the binder's diagnostic cursor and <c>FUNCTION EXCEPTION-LOCATION</c>'s
-    /// line identifier. The directive stages after COPY are line-count preserving (asserted below), so their
-    /// resultant lines — the &gt;&gt;TURN / &gt;&gt;FLAG anchors — stay directly comparable to token lines.</summary>
-    public SourceLineMap LineMap { get; private set; } = SourceLineMap.Identity("<source>", 0);
-
-    /// <summary>EVERY directive-derived fact the binder consumes, as ONE record (the fifth
-    /// positional parameter on <c>Bind</c> was the growing-list shape). Reflects the LAST parsed source, with
-    /// §2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL already replayed into every event timeline (the front end places them, because the conditional-compilation driver's state needs them too).</summary>
-    public DirectiveResults Directives { get; private set; } = DirectiveResults.None;
-
-    /// <summary>Where each position of the last parsed source stands with respect to the areas of a fixed-form line
-    /// — its resultant-line map composed with the reference-format map of every text it read, the main
-    /// source and each copybook — for the COBOL-85 area-placement rules (<c>AreaPlacementPass</c>).</summary>
-    public FixedFormAreas Areas { get; private set; } = FixedFormAreas.None;
-
-    /// <summary>The text-name and library-name each COPY statement of the last parsed source wrote as a COBOL word:
-    /// below COBOL-2002 they are user-defined words of the program, which the binder asks the one-type-per-word rule of
-    /// (<c>UserWordDeclarations.DeclareUserWord</c>; §1985:IV.4.2.2.1.1).</summary>
-    public IReadOnlyList<CopyNameUse> CopyNames { get; private set; } = [];
-
     /// <summary>
-    /// Preprocess and parse a COBOL source file. Returns the parse tree, or <see langword="null"/> if a fatal
-    /// syntax error was reported (collected into <paramref name="diagnostics"/>).
+    /// Preprocess and parse a COBOL source file. Returns the ONE immutable <see cref="FrontendResult"/> of the parse — its tree
+    /// (<see langword="null"/> if a fatal syntax error was reported, collected into <paramref name="diagnostics"/>) and every
+    /// fact of the pass beside it — from every exit: an arm cannot set half of it.
     /// </summary>
-    public CobolParserCore.CompilationUnitContext? Parse(string sourcePath, DiagnosticBag diagnostics)
+    public FrontendResult Parse(string sourcePath, DiagnosticBag diagnostics)
     {
         // The bytes become characters in SourceTextDecoder (A.1 items 25 and 26): a marked file that is not well-formed in its
         // encoding is COBOL5434 and ends the compilation here, an unmarked non-UTF-8 file is read as ISO/IEC 8859-1 with COBOL5435.
-        if (SourceTextFindings.Read(Inputs, sourcePath, diagnostics) is not { } raw) return null;
+        if (SourceTextFindings.Read(Inputs, sourcePath, diagnostics) is not { } raw) return FrontendResult.None;
 
         // ISO §2023:14.9.28.4 GR14: "An implicit PUSH ALL … is assumed at the end of
         // imperative-statement-1. Immediately preceding the END PERFORM phrase, there is an implicit POP ALL". ALL is
@@ -139,7 +91,7 @@ public sealed partial class FrontendDriver
         var formatOps = ImplicitFormatOps.None;
         // The FIRST pass that did not parse, kept so a speculative re-run that does no better reports the user's own
         // syntax errors, not ours (see below).
-        (DiagnosticBag Diagnostics, DirectiveResults Directives, SourceLineMap LineMap, ListedPass Listed)? firstFailure = null;
+        (DiagnosticBag Diagnostics, FrontendResult Result)? firstFailure = null;
         for (int pass = 1; ; pass++)
         {
             // Every stage from the normalizer on reports into THIS pass's bag; only the converged pass's diagnostics
@@ -150,13 +102,12 @@ public sealed partial class FrontendDriver
                 RunTextStages(raw, sourcePath, implicitOps, formatOps);
             preprocessSpan.Dispose();
             var passLineMap = new SourceLineMap(processed.Lines);
-            LineMap = passLineMap;
             var passAreas = new FixedFormAreas(passLineMap, formats);
             int diagnosticsBeforeLexing = passDiagnostics.Diagnostics.Count;
             var lexParseSpan = PhaseTimings.Begin(CompilePhase.LexParse);
             var (tree, parsed, sourceDebuggingLines, commentLines, textClasses) = LexAndParse(processed.Text, sourcePath, directives.CobolWordsMap, passDiagnostics, passAreas, referenceFormatGates);
             lexParseSpan.Dispose();
-            // What the source listing reads of this pass (DESIGN-listing.md section 4.4): taken from the SAME pass as LineMap.
+            // What the source listing reads of this pass (DESIGN-listing.md section 4.4): taken from the SAME pass as the line map.
             var listed = new ListedPass(trace, formats, RecordsListing ? SourceUnitFacts.Read(tree, recovered: !parsed) : null, processed.Text,
                 textClasses);
             // A debugging line the §2023:6.5 walk passed over as a comment between the parts of a literal, and that the unit's
@@ -166,6 +117,8 @@ public sealed partial class FrontendDriver
             // The COBOL-85 `*>` the text stages left in the text, judged now that the debugging comment treatment has said which
             // of it is comment.
             referenceFormatGates.ReportSurvivingFloatingComments(commentLines, diagnosticsBeforeLexing);
+            // What this pass says of the source, whichever exit takes it (the tree joins it only at the converged exit).
+            var passResult = new FrontendResult(null, passLineMap, directives, passAreas, copyNames, listed);
             bool mayMatter = directives.HasLineScopedEvents() || encounters.Encounters.Any(e => e.ChangesState)
                 || formats.Values.Any(f => f.DirectiveLines.Count > 0);
             // The ops are read off the parse tree even when the parse reported errors: the state an op restores is what
@@ -187,28 +140,21 @@ public sealed partial class FrontendDriver
                 // (the source's own errors, not the guess's).
                 if (!settled && pass <= SpeculationBound(encounters, formats))
                 {
-                    firstFailure ??= (passDiagnostics, directives, passLineMap, listed);
+                    firstFailure ??= (passDiagnostics, passResult);
                     implicitOps = keyed;
                     formatOps = placed;
                     continue;
                 }
-                var (finalDiagnostics, finalDirectives, finalLineMap, finalListed) = firstFailure ?? (passDiagnostics, directives, passLineMap, listed);
+                var (finalDiagnostics, final) = firstFailure ?? (passDiagnostics, passResult);
                 foreach (var d in finalDiagnostics.Diagnostics) diagnostics.Add(d);
                 diagnostics.AddCompileOutput(finalDiagnostics.CompileOutput);   // a DISPLAY directive's lines belong to the pass whose result this is
-                LineMap = finalLineMap;
-                Listed(finalListed);
-                Directives = finalDirectives.WithStackOps([]);
-                return null;
+                return final with { Directives = final.Directives.WithStackOps([]) };
             }
             if (settled)
             {
                 foreach (var d in passDiagnostics.Diagnostics) diagnostics.Add(d);
                 diagnostics.AddCompileOutput(passDiagnostics.CompileOutput);
-                Directives = directives.WithStackOps(ops);
-                Areas = passAreas;
-                CopyNames = copyNames;
-                Listed(listed);
-                return tree;
+                return passResult with { Tree = tree, Directives = directives.WithStackOps(ops) };
             }
             if (pass > SpeculationBound(encounters, formats))
                 throw new InvalidOperationException(
@@ -217,22 +163,6 @@ public sealed partial class FrontendDriver
             implicitOps = keyed;
             formatOps = placed;
         }
-    }
-
-    /// <summary>What the source listing reads of one pass of the text stages and its parse (DESIGN-listing.md section 4.4).</summary>
-    private readonly record struct ListedPass(Preprocessor.TextStageTrace Trace,
-        IReadOnlyDictionary<string, Preprocessor.ReferenceFormatMap> Formats, SourceUnitFacts? UnitFacts, string ResultantText,
-        IReadOnlyList<SourceTextSpan>? TextClasses);
-
-    /// <summary>Expose <paramref name="pass"/> as the listed pass, beside <see cref="LineMap"/>, which the caller set from the
-    /// same pass.</summary>
-    private void Listed(ListedPass pass)
-    {
-        ListingTrace = pass.Trace;
-        ReferenceFormats = pass.Formats;
-        UnitFacts = pass.UnitFacts;
-        ResultantText = pass.ResultantText;
-        TextClasses = pass.TextClasses;
     }
 
     /// <summary>The text stages — the normalizer, then <see cref="Preprocess"/> — run to a FIXED POINT of the comment-entry
@@ -556,9 +486,9 @@ public sealed partial class FrontendDriver
         // parse or bind sees it, so the one place that knows of it says so.
         // The header's RESULTANT position goes through the map's one conversion: a fixed-form resultant line has lost the sequence
         // and indicator areas, so its raw column is not the physical one.
-        if (reading.HiddenSections is [var hiddenSection, ..] && LineMap.Origin(hiddenSection.Line) is not null)
+        if (reading.HiddenSections is [var hiddenSection, ..] && areas.LineMap.Origin(hiddenSection.Line) is not null)
         {
-            var hiddenAt = LineMap.Locate(hiddenSection.Line, hiddenSection.Column, sourcePath);
+            var hiddenAt = areas.LineMap.Locate(hiddenSection.Line, hiddenSection.Column, sourcePath);
             gates.OnHiddenDebuggingSection(hiddenAt.FileName, hiddenAt.Line + 1, hiddenAt.Column);
         }
         // The COBOL-85 `*>` gate reports after this stage (Parse), yet its error keeps the binder from running like any prior
@@ -566,7 +496,7 @@ public sealed partial class FrontendDriver
         priorErrors |= gates.HasProgramTextFloatingComment(reading.CommentLines);
         // Only the LAST lexer's errors describe the text the parse reads: an earlier one lexed a debugging
         // line's carrier this loop has since blanked.
-        lexErrors.ReportInto(diagnostics, sourcePath, LineMap);
+        lexErrors.ReportInto(diagnostics, sourcePath, areas.LineMap);
         // ISO §2023:4.2.14 — each embedded precompiler block (EXEC … END-EXEC) becomes the one token that stands for what its
         // precompiler writes, BEFORE every reader of the stream: the screens below skip its text, which is another
         // language, and every prediction of the parse sees the token. A no-op for a source with none.
@@ -576,7 +506,7 @@ public sealed partial class FrontendDriver
         // ISO §2023:13.18.40.3 SR7 — decided from the characters PICMODE delimited, once per PICTURE clause of every
         // entry kind. Reported through the listener's typed screen entry so it is located
         // exactly like a parse error; the parse itself still runs, so every other diagnostic of the unit is reported too.
-        var screens = new CobolErrorListener(diagnostics, sourcePath, LineMap, areas, edition);
+        var screens = new CobolErrorListener(diagnostics, sourcePath, areas.LineMap, areas, edition);
         // ISO §2023:6.3.5 SR1 / §2023:6.4.2 — a literal its line ends inside, FIRST: it is why whatever else its line
         // and the next draw is drawn, and a parse it breaks never reaches the bind-time literal walk.
         ReportTokenScreens(text, tokens.GetTokens(), edition, screens.Report);
@@ -596,7 +526,7 @@ public sealed partial class FrontendDriver
         // ReservationGateRewriter.ParseToFixpoint re-parses until no newly declared free gated word remains.
         int parseStart = diagnostics.Diagnostics.Count;   // the parse's own reports start here (the cause below is placed among them)
         var tree = ReservationGateRewriter.ParseToFixpoint(parser, tokens, retypes, diagnostics,
-            bag => new CobolErrorListener(bag, sourcePath, LineMap, areas, edition)).Tree;
+            bag => new CobolErrorListener(bag, sourcePath, areas.LineMap, areas, edition)).Tree;
         // The units whose mode the rewriter decided on this stream: the binder asks the tree, never the clause (PB6242).
         tree.DebuggingModeUnits = reading.DebuggingModeUnits;
 
@@ -606,7 +536,7 @@ public sealed partial class FrontendDriver
         if (parser.MissingPeriods > 0)
         {
             var missingPeriods = new DiagnosticBag();
-            var missingListener = new CobolErrorListener(missingPeriods, sourcePath, LineMap, areas, edition);
+            var missingListener = new CobolErrorListener(missingPeriods, sourcePath, areas.LineMap, areas, edition);
             foreach (var (at, error) in MissingPeriodStream.Violations(tokens, tree, edition))
                 missingListener.ParseError(parser, at, error);
             diagnostics.AddBeforeEffects(missingPeriods.Diagnostics, parseStart);
@@ -617,7 +547,7 @@ public sealed partial class FrontendDriver
         if (embeddedBlocks.Any)
         {
             var blockReports = new DiagnosticBag();
-            var blockListener = new CobolErrorListener(blockReports, sourcePath, LineMap, areas, edition);
+            var blockListener = new CobolErrorListener(blockReports, sourcePath, areas.LineMap, areas, edition);
             embeddedBlocks.Report(blockListener.Report, edition);
             diagnostics.AddBeforeEffects(blockReports.Diagnostics, parseStart);
         }
@@ -642,7 +572,7 @@ public sealed partial class FrontendDriver
         {
             var screened = new DiagnosticBag();
             WordCharacterScreen.RunOnTokens(tokens.GetTokens(), tree, edition,
-                new BagSink(screened, (line, column) => LineMap.Locate(line, column, sourcePath)));
+                new BagSink(screened, (line, column) => areas.LineMap.Locate(line, column, sourcePath)));
             diagnostics.AddBeforeEffects(screened.Diagnostics, parseStart);
         }
 
@@ -655,7 +585,7 @@ public sealed partial class FrontendDriver
         // carry the facility as obsolete or not at all (docs/CONFORMANCE.md D-DEBUG).
         if (DialectLevel < 2002)
         {
-            ReportMisplacedDebuggingLines(reading.MisplacedLines, diagnostics, sourcePath);
+            ReportMisplacedDebuggingLines(reading.MisplacedLines, diagnostics, sourcePath, areas.LineMap);
             if (parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any)
                 ReportDebuggingLinesBreakingTheProgram(tree, tokens.GetTokens(), sourceDebuggingLines, retypes, edition, cobolWordsMap,
                     sourcePath, areas, diagnostics);
@@ -675,11 +605,12 @@ public sealed partial class FrontendDriver
 
     /// <summary>§1985:VI.7.3: "A debugging line is only permitted in the separately compiled program after the OBJECT-COMPUTER
     /// paragraph." Each line <see cref="DebuggingLineRewriter.Rewrite"/> found before it is COBOL7060, at the line.</summary>
-    private void ReportMisplacedDebuggingLines(IReadOnlyList<IToken> misplaced, DiagnosticBag diagnostics, string sourcePath)
+    private static void ReportMisplacedDebuggingLines(IReadOnlyList<IToken> misplaced, DiagnosticBag diagnostics, string sourcePath,
+        SourceLineMap lineMap)
     {
         var descriptor = Editions.Diagnostics.DiagnosticCatalog.DebuggingLineBeforeObjectComputer;
         foreach (var marker in misplaced)
-            diagnostics.ReportError(descriptor.Code, descriptor.Title, LineMap.Locate(marker.Line, marker.Column, sourcePath), default);
+            diagnostics.ReportError(descriptor.Code, descriptor.Title, lineMap.Locate(marker.Line, marker.Column, sourcePath), default);
     }
 
     /// <summary>§1985:VI.7.3: "The content of a debugging line must be such that a syntactically correct program is formed with or
@@ -702,19 +633,19 @@ public sealed partial class FrontendDriver
             // Only the units that hold one of the lines can read differently (DebuggingLineUnits).
             var verdict = ParseCopyOf(DebuggingLineUnits.Slice(tree, lineNumbers, hidden) ?? hidden, retypes, edition, cobolWordsMap,
                 sourcePath, areas);
-            ReportIfDebuggingLinesBreak(verdict.Clean, verdict.Offender?.Line ?? int.MaxValue, sourceLines, sourcePath, diagnostics);
+            ReportIfDebuggingLinesBreak(verdict.Clean, verdict.Offender?.Line ?? int.MaxValue, sourceLines, sourcePath, diagnostics, areas.LineMap);
         }
     }
 
     /// <summary>COBOL7061 for a debugging-line direction whose parse failed: at the last of <paramref name="lines"/> at or before the
     /// first syntax error, else at the first line.</summary>
-    private void ReportIfDebuggingLinesBreak(bool clean, int errorLine, List<IToken> lines, string sourcePath,
-        DiagnosticBag diagnostics)
+    private static void ReportIfDebuggingLinesBreak(bool clean, int errorLine, List<IToken> lines, string sourcePath,
+        DiagnosticBag diagnostics, SourceLineMap lineMap)
     {
         if (clean) return;
         var at = lines.Where(t => t.Line <= errorLine).MaxBy(t => t.Line) ?? lines.MinBy(t => t.Line)!;
         var descriptor = Editions.Diagnostics.DiagnosticCatalog.DebuggingLineSyntaxBothWays;
-        diagnostics.ReportError(descriptor.Code, descriptor.Title, LineMap.Locate(at.Line, at.Column, sourcePath), default);
+        diagnostics.ReportError(descriptor.Code, descriptor.Title, lineMap.Locate(at.Line, at.Column, sourcePath), default);
     }
 
     /// <summary>The syntax rules decided from the token stream and its text, before any parse: a literal its line ends inside
@@ -776,7 +707,7 @@ public sealed partial class FrontendDriver
             edition, cobolWordsMap, sourcePath, areas);
         ReportArithmeticOperatorScreen(asSourceText, verdict.Tree, edition, Note);
         ReportIfDebuggingLinesBreak(verdict.Clean && screenLine == int.MaxValue,
-            Math.Min(screenLine, verdict.Offender?.Line ?? int.MaxValue), hiddenLines, sourcePath, diagnostics);
+            Math.Min(screenLine, verdict.Offender?.Line ?? int.MaxValue), hiddenLines, sourcePath, diagnostics, areas.LineMap);
     }
 
     /// <summary>The whole-group parser of <paramref name="tokens"/>: the ONE place the driver hands it the edition (both axes),
@@ -807,7 +738,7 @@ public sealed partial class FrontendDriver
         copy.Fill();
         var parser = NewParser(copy, edition, cobolWordsMap, areas);
         var parse = ReservationGateRewriter.ParseToFixpoint(parser, copy, retypes, new DiagnosticBag(),
-            bag => new CobolErrorListener(bag, sourcePath, LineMap, areas, edition));
+            bag => new CobolErrorListener(bag, sourcePath, areas.LineMap, areas, edition));
         // The last round's first offender: only the last round of the gate's loop describes the stream.
         return (parser.NumberOfSyntaxErrors == 0, parse.Offenders.FirstOrDefault(), parse.Tree);
     }

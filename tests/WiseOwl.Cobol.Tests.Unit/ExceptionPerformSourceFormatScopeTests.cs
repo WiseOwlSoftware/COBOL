@@ -367,7 +367,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
             var diags = new DiagnosticBag();
             var frontend = new FrontendDriver { InitialFormat = initial, DialectLevel = 2023 };
             if (copyDir is not null) frontend.AddCopySearchPath(copyDir);
-            var tree = frontend.Parse(path, diags);
+            var tree = frontend.Parse(path, diags).Tree;
             return (tree, diags.HasErrors ? [.. diags.Diagnostics.Select(d => d.Message)] : []);
         }
         finally { ScratchDirectory.Remove(dir); }

@@ -74,7 +74,7 @@ public sealed class FormatWordDriftTests
 
     /// <summary>Violations in one parsed program: every IDENTIFIER <c>cobolWord</c> whose spelling is a tokenless
     /// §2023:8.9-reserved word the program's edition reserves, and that is not a non-positional use.</summary>
-    private static IEnumerable<string> Violations(CobolParserCore.CompilationUnitContext tree, FrontendDriver fe,
+    private static IEnumerable<string> Violations(CobolParserCore.CompilationUnitContext tree, FrontendResult fe,
         int edition, HashSet<string> words, string label)
     {
         var reserved = ReservedWordSet.Compose(fe.Directives.CobolWordsMap);
@@ -88,11 +88,12 @@ public sealed class FormatWordDriftTests
         }
     }
 
-    private static (CobolParserCore.CompilationUnitContext? Tree, FrontendDriver Fe) Parse(string path, int edition)
+    private static (CobolParserCore.CompilationUnitContext? Tree, FrontendResult Fe) Parse(string path, int edition)
     {
         var fe = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition };
         fe.AddCopySearchPath(Path.GetDirectoryName(path)!);
-        return (fe.Parse(path, new DiagnosticBag()), fe);
+        var parsed = fe.Parse(path, new DiagnosticBag());
+        return (parsed.Tree, parsed);
     }
 
     /// <summary>The conformance-suite tests accepted at <paramref name="edition"/>: (id, source path).</summary>
