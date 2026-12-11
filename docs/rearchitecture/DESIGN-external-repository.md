@@ -867,7 +867,7 @@ internal sealed record PrototypeRecord(int Index, RepositoryUnitKind Kind, strin
     RecordList<FormalRecord> Formals, DescriptionRecord? Returning);
 internal sealed record ExpansionIdentity(string DefinitionIdentity, RecordList<string> ActualIdentities, string Key, RecordList<string> Parts, bool OwnAssembly);
 internal sealed record ResolutionRecord(string Word, bool IsInterface, string Identity);
-/// A definition another compilation binds again (a skeleton's expansion, §10.5; a copy of an imported class, OO_DESIGN, kb/Work PB6969):
+/// A definition another compilation binds again (a skeleton's expansion, §10.5; a copy of an imported class, OO_DESIGN):
 /// its post-text-manipulation source, its own REPOSITORY's class and interface resolutions, and the state it was compiled under.
 internal sealed record CarriedDefinition(string Source, RecordList<ResolutionRecord> Resolutions, CompileState State);
 internal sealed record SkeletonRecord(RecordList<string> Formals, RecordList<bool> FormalIsInterface, CarriedDefinition Definition);
