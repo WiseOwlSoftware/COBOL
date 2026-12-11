@@ -2,77 +2,70 @@
  "rule-id": "1985-GR-VI.6.27.4-2",
  "rule-digest": "646a12dc1caa",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-115",
+  "pin": "043311737b44606c2bcda8c410e9ed411317d4da",
+  "slice": "reread-1985",
   "sources": {
-   "reader": "69c771359a168cf7d7cc8744a6c562d623513d60aa5edacc3cf3ab03cbabd784",
-   "refuter": "03f03007c1fc0a432010088b88914ea4e7c24ae81d905af2465248e3baa89d09"
+   "reader": "a9ea5ad74df115694f5d97b381ede769f943abee3c7b1d12374084c970bc0a3b",
+   "refuter": "e2ba91c523ae55d099582430bf87fa78198843314886ab4390dd1532932207f3"
   },
   "imported": {
-   "reader": "897e28af631ee6516a33fb6c5a08d2152573c64ec511ce3e90eb736580a1b7ef",
-   "refuter": "931109091fc5a987434c0d9c71830b3d4fcf4d9bed372994c3fd808d37d9f83e"
+   "reader": "ce14a138a0b9fedde4b2edeaff2becac7f884ad191c6955ebce35118f7674a01",
+   "refuter": "1ed244974ef28de28cbcd18eff69ecade55eee4dd1072f7df78bd1b799e1474d"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.27.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the item referenced by identifier-1 (an elementary alphanumeric item, a group item of any shape including one with an OCCURS DEPENDING ON table, a subscripted item, or an alphanumeric function under Amendment 1) is the area examined and split; its whole current image is the sending area, and its examination size is its current size.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrSender; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#UnstringSenderCategory; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#strUnstrSender; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#SenderText; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#IdentifyOperands; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUnstringStatement",
+  "requirement": "The UNSTRING's identifier-1 (a data item of category alphanumeric or a group, not reference-modified at 85, possibly a function-identifier) is the sending area: its current content at its sending length (an ODO group's current length) is what is examined, and it receives nothing.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrSender; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#UnstringSenderCategory; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandIdentification.cs#Identify; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#SenderText; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUnstringStatement",
   "edition-consulted": [
    {
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+    "switches": "DialectBehavior.UnstringZeroLengthSenderTerminates (2002): from 2002 a zero-length identifier-1 ends the statement; at 85 the first receiving area is acted upon with an empty field and only a written POINTER out of range overflows",
+    "same-arm-as-latest": false
+   },
+   {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUnstringStatement",
-    "switches": "a reference-modified sending operand (data-name, function or inline invocation) is the construct unstring-sender-reference-modified-2002: refused COBOL0900 below 2002 (§1985:VI.6.27.3 SR7), accepted at 2002+",
+    "switches": "a reference-modified identifier-1 is refused at 85 (§1985:VI.6.27.3 SR7; construct unstring-sender-reference-modified-2002)",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "Beyond the reference-modification gate: grep -i 'edition|version|dialect|DialectLevel' over StringUnstringBinder.cs, StringEmitter.cs, CobolStringOps.cs, OperandText.cs, FigurativeConstants.cs; grep -i 'unstring|delimit' over ConstructRegistry.g.cs and VersionConformancePass.cs. The binder's ctx.Edition uses are BoundRejected.Report/BoundOperandError.Report (the diagnostic channel, fixed EditionSeverity.Error) and ctx.Edition.At (the diagnostic cursor); neither switches behaviour. The only UNSTRING construct gate is unstring-sender-reference-modified-2002 (the sender, not this rule).",
-  "behaviour-differs-by-edition": "yes: only the admissible spelling of identifier-1 differs (reference modification refused at 85, legal from 2002); the sending-area semantics are the one emitter path at every edition",
-  "witnesses-cover": "part: da4 covers only a function sender; a group sender, an ODO group sender at two extents, a subscripted sender whose subscript the statement stores into, and POINTER at the last position and past the end are not exercised",
+  "edition-search": "grepped StringUnstringBinder, StringEmitter and CobolStringOps for Edition/DialectBehavior/Year, and VersionConformancePass for its UNSTRING visitor; the binder's Edition.Cite calls choose diagnostic wording only.",
+  "behaviour-differs-by-edition": "yes: at 85 identifier-1 must not be reference-modified (refused, COBOL0900), and a zero-length sender without POINTER acts upon the first receiving area (no 2002 GR2 termination); reading identifier-1 as the sending area is the same code at every edition",
+  "witnesses-cover": "part: da4 covers a function-identifier sender; not a group, an ODO group of current length, a zero-length sender, a subscripted sender whose subscript the statement stores into, or the 85 refusals",
   "probes": [
    {
-    "class": "a,d,e,f",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-115/gr2a.cob",
-    "printed": "E1 [AB  ][CD  ][EF  ] / G1 [PQ12][RS  ] / V3 [a   ][bc  ][d   ] 03 / V2 [a   ][bc  ][    ] 02 / S1 I=3 [44  ] / N1 [ABCD] 0042 P=09 / NOVF / P11 [H   ] P=12 / OVF12 / P12 [zzzz] P=12 (MATCH)",
-    "expected": "GR2: a group's whole image (numeric leaf included), an ODO group at its current extent (6 then 4 characters), TE(I) identified once so the second field comes from TE(2) after I was stored; GR13a and GR17a pointer bounds"
+    "class": "a,d,f",
+    "file": "E:/Temp/claude/s/348860242435/scratchpad/pb6230/reread/work/src/uns02.cob",
+    "printed": "U1=[AB ][CD ][EF ] U3=[3  ][X  ][   ] U4=[0][b  ] U5=[P  ][Q12] (run uns02-002)",
+    "expected": "an ODO group sender examined at its current length 4 (\"3,X,\"); SE(I) identified with I=1 before INTO I stores; a group with a numeric leaf is an alphanumeric sending area"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-115/rf_num.cob; rf_alpha.cob; rf_edit.cob; rf_fnnum.cob",
-    "printed": "COBOL1651 sender 'SN' is category numeric; 'SA' category alphabetic; 'SE' category alphanumeric-edited; FUNCTION ORD category Numeric (plus COBOL1627)",
-    "expected": "§1985:VI.6.27.3 SR2: identifier-1 must be category alphanumeric; §1985:IV.4.3.8.3.3 SR3: only an alphanumeric function"
+    "class": "a,c",
+    "file": "E:/Temp/claude/s/348860242435/scratchpad/pb6230/reread/work/src/uns0.cob",
+    "printed": "Z1 NOT Z1=[   ][yyy] T=1; Z2 OVF Z2=[zzz] P=1; Z3=[   ][yyy] T=2 (run uns0-001)",
+    "expected": "a size-0 sender at 85: GR13 initiation acts upon A1 (space-filled, tally 1), no overflow; with POINTER 1 the GR17a overflow, nothing moved"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-115/rf_refmod.cob; rf_lit.cob",
-    "printed": "COBOL0900 a reference-modified UNSTRING sending operand requires COBOL-2002 (targeting COBOL-85); literal sender: COBOL5506 no literal is expected at this position",
-    "expected": "§1985:VI.6.27.3 SR7 refuses reference modification of identifier-1; the format admits an identifier only"
+    "class": "b,c",
+    "file": "E:/Temp/claude/s/348860242435/scratchpad/pb6230/reread/work/src/unsr1.cob; unsr2.cob; unsr3.cob",
+    "printed": "a literal sender: COBOL5506 no literal is expected at this position; a PIC 9 sender: COBOL1651 (§1985:VI.6.27.3 SR2); S(2:4): COBOL0900 requires COBOL-2002 (§1985:VI.6.27.3 SR7)",
+    "expected": "identifier-1 is a data item of category alphanumeric, not reference-modified at 85"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-115/ok_fn.cob",
-    "printed": "[ DC ][BA  ]",
-    "expected": "FUNCTION REVERSE(\"AB,CD \") = \" DC,BA\" is the sending area (Amendment 1 alphanumeric function)"
+    "file": "E:/Temp/claude/s/348860242435/scratchpad/pb6230/reread/work/src/unsfn.cob",
+    "printed": "F1=[AB ][   ][CD ] (run unsfn-001)",
+    "expected": "a function-identifier sender UPPER-CASE(S) examined as the sending area"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.27.4 GR2",
-    "check": "OK  §1985:VI.6.27.4 GR2  the text is in GR2 (quoted: \"represents the sending area\")"
-   },
-   {
-    "cite": "§1985:VI.6.27.3 SR2",
-    "check": "OK  §1985:VI.6.27.3 SR2  the text is in SR2 (quoted: \"must reference data items described, implicitly or explicitly, as category alphanumeric\")"
-   },
-   {
-    "cite": "§1985:VI.6.27.3 SR7",
-    "check": "OK  §1985:VI.6.27.3 SR7  the text is in SR7 (quoted: \"Identifier-1 must not be reference modified\")"
-   },
-   {
-    "cite": "§1985:IV.4.3.8.3.3 SR3",
-    "check": "OK  §1985:IV.4.3.8.3.3 SR3  the text is in SR3 (quoted: \"may be specified anywhere in the general formats that an identifier is permitted\")"
+    "check": "OK  §1985:VI.6.27.4 GR2  (║6.27.4 General Rules║)  the text is in GR2"
    }
   ],
-  "notes": "StringEmitter.SenderText reads the sender's image after IdentifyOperands has frozen its subscripts, and an ODO group renders at its current extent. At --std 85 the diagnostics quote the §2023 wording ('or national'), which affects only the message text. GR21 leaves overlap of identifier-1 with a receiver undefined, so the emitter's in-place re-read (LiveReads) is not judged here.",
+  "notes": "BindUnstring binds identifier-1 through StrUnstrSender as a sending operand only (never at the receiving chokepoint) and identifies it once (OperandIdentification, BoundIdentify); EmitUnstring reads its image into the source local and UnstringExtract examines it. The 85-only arms (the ref-mod refusal, no zero-length termination) both behaved per the 1985 text.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -86,25 +79,10 @@
   "rule-id": "1985-GR-VI.6.27.4-2",
   "refutation": "UPHELD",
   "classes": "a,b,c,d",
-  "evidence": "Probes under E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-115/src, run with run_case.py --std 85. u2.cob: group senders whose image holds a PACKED-DECIMAL S999 (2 bytes), a BINARY S9(4) (2 bytes) and a SIGN TRAILING SEPARATE S99 (3 chars) leaf, DELIMITED BY \"C\": COUNT IN 04 / 04 / 05 and R1 [AB05-], so the sending area is the storage image, not a rendering of the leaf's value (LEN 06 06 07). u4.cob: a 66 RENAMES RA THRU RB sender gives [AB] 02. k_1: PIC N sender refused COBOL0900 (national requires 2002); k_2: FUNCTION TRIM sender refused COBOL1502; k_5: FUNCTION CURRENT-DATE sender (Amendment 1 alphanumeric function) DELIMITED BY \"1\" gives [2026]. The reader's ODO, subscript and refmod probes stand. cite.py: OK §1985:VI.6.27.4 GR2 (\"represents the sending area\"); OK §1985:VI.6.27.3 SR4.",
-  "edition-sites-missed": [],
+  "evidence": "work2/src/runs2.cob (run runs2-001, exit 0): a sender that is an ODO group whose object is OUTSIDE the group (not probed by the reader), current length 4 of max 8: U1=[AB ][C  ][   ] T=02, with POINTER U2 P=05 (examined only 'AB,C', §1985:VI.5.8.4 GR3a). work2/src/runsa.cob (run runsa-001): an alphabetic sender and an alphanumeric-edited sender refused COBOL1651 (§1985:VI.6.27.3 SR2, category alphanumeric only; the 2002-only AlphabeticIsAlphanumeric arm is not taken at 85). cite.py: OK  §1985:VI.6.27.4 GR2; OK  §1985:VI.6.27.3 SR2; OK  §1985:VI.5.8.4 GR3a.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#IsAlphanumericOrNational: via EditionInfo.AlphabeticIsAlphanumeric (Year == 2002) the sender category admits PIC A only at 2002; at 85 refuses it as the text requires (the reader listed only the ref-mod and zero-length switches)"
+  ],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#EmitUnstring",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
-   "digest": "0cb6cc0e0ae01e244e04397836c409bb438d66963ef1b3cdb3c4c827f8ea58aa"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#SenderText",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#SenderText",
-   "digest": "790e410289816d14207f1e690e5b9631b7ce11c0870f38395f27309eabd3bc5f"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/StringEmitter.cs#IdentifyOperands",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#IdentifyOperands",
-   "digest": "06f165490168ec735b7c606c275d4f003b719d4a8aa3436a50cbdc295ffcfb3c"
-  }
- ]
+ }
 }

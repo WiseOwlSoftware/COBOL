@@ -194,6 +194,33 @@ internal static class ItemIdentification
     private static Position Hoist(Position position, IIdentificationHoist hoist) =>
         position.IsSelfEvaluating ? position : hoist.Hoist(position);
 
+    /// <summary>⛔ WHETHER <paramref name="place"/> STILL HOLDS A FRAGMENT ITS STATEMENT HAS NOT IDENTIFIED: a run-time address fragment
+    /// <see cref="Freeze"/> would hoist that is not already a local the binder's identification point evaluated
+    /// (<see cref="StatementLocalRole.IdentifiedOperand"/>, <c>BoundIdentify</c>). A place the binder identified reads only those locals, which
+    /// hold the statement's one identification (§2023:14.6.4 GR7), so a reader that freezes the place again (a debugging section's
+    /// <c>DebugTriggerEmitter</c>) has nothing left to freeze: it reads the place as it is. Its storage cell, once identified, is a
+    /// <see cref="LocalRootSegment"/> that <see cref="Freeze"/> never hoists again.</summary>
+    public static bool HoldsUnidentifiedFragment(Place place)
+    {
+        var probe = new UnidentifiedProbe();
+        Freeze(place, probe);
+        return probe.Found;
+    }
+
+    /// <summary>The hoist of <see cref="HoldsUnidentifiedFragment"/>: it evaluates nothing and records a fragment no identification point evaluated.</summary>
+    private sealed class UnidentifiedProbe : IIdentificationHoist
+    {
+        public bool Found { get; private set; }
+
+        public Position Hoist(Position position)
+        {
+            if (position is not PositionLocal { Local: StatementLocal { Role: StatementLocalRole.IdentifiedOperand } }) Found = true;
+            return position;
+        }
+
+        public MethodLocal HoistCell(RootFieldSegment root) { Found = true; return ProbedCell.Instance; }
+    }
+
     /// <summary>The hoist of <see cref="IdentifiesAtRunTime(Place)"/>: it evaluates nothing and records that it was asked.</summary>
     private sealed class Probe : IIdentificationHoist
     {

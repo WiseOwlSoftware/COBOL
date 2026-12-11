@@ -153,7 +153,19 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // StringEmitter identifies identifier-3 and identifier-4 at the start and stores each before ON OVERFLOW, so an
         // object-property receiver's accessors go there.
         ctx.Data.Procedure.ClaimInterleavedReceiver(into, pointer);
-        return new BoundStringStmt(sendings, into, pointer, onOvf, notOvf)
+        // ⛔ §2023:14.6.4 GR7 — every identifier of the statement is identified ONCE, in source order (each sending and its delimiter,
+        // identifier-3, identifier-4), as the statement's first operation, so a subscript naming the receiver or the pointer keeps the
+        // value it had at the start. The identification point is a pre-op of the statement (BoundIdentify).
+        var identification = new OperandIdentification(ctx.Data);
+        var identifiedSendings = sendings.Select(x => x with
+        {
+            Value = identification.Identify(x.Value),
+            Delimiter = x.Delimiter is null ? null : identification.Identify(x.Delimiter),
+        }).ToList();
+        var identifiedInto = identification.Identify(into);
+        var identifiedPointer = identification.IdentifyOptional(pointer);
+        identification.Queue();
+        return new BoundStringStmt(identifiedSendings, identifiedInto, identifiedPointer, onOvf, notOvf)
         {
             // §2023:14.9.43.4 GR2 — a figurative literal-1 / literal-2 takes identifier-3's usage.
             CharacterCategory = IntrinsicArgumentRules.ClassOf(intoOperand) is CobolClass.National
@@ -376,7 +388,29 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // StringEmitter identifies every receiver at the start and stores each before ON OVERFLOW; the
         // INTO and DELIMITER IN receivers are claimed by the implicit MOVEs that store them (MoveBinder.BindMoveOf).
         ctx.Data.Procedure.ClaimInterleavedReceiver([.. receivers.Select(r => r.CountIn), pointer, tallying]);
-        return new BoundUnstringStmt(source, delims, receivers, pointer, tallying, onOvf, notOvf)
+        // ⛔ §2023:14.6.4 GR7 — every identifier of the statement is identified ONCE, left to right (identifier-1, each DELIMITED BY
+        // identifier, each receiving area's INTO / DELIMITER IN / COUNT IN, then WITH POINTER and TALLYING IN), as its first operation:
+        // §2023:14.9.48.4 states no other timing, so `UNSTRING S INTO I UE(I)` stores into UE(1), the occurrence I named before the
+        // first store changed it. The implicit MOVEs are retargeted onto the identified places.
+        var identification = new OperandIdentification(ctx.Data);
+        var identifiedSource = identification.Identify(source);
+        var identifiedDelims = delims.Select(d => d with { Value = identification.Identify(d.Value) }).ToList();
+        var identifiedReceivers = new List<BoundUnstringReceiver>(receivers.Count);
+        foreach (var r in receivers)
+        {
+            var target = identification.Identify(r.Target);
+            var delimIn = identification.IdentifyOptional(r.DelimiterIn);
+            var countIn = identification.IdentifyOptional(r.CountIn);
+            identifiedReceivers.Add(new BoundUnstringReceiver(
+                target, delimIn, countIn,
+                r.Store.Retargeted([target]),
+                r.DelimiterStore?.Retargeted([delimIn!]),
+                r.ZeroFill?.Retargeted([target])));
+        }
+        var identifiedPointer = identification.IdentifyOptional(pointer);
+        var identifiedTallying = identification.IdentifyOptional(tallying);
+        identification.Queue();
+        return new BoundUnstringStmt(identifiedSource, identifiedDelims, identifiedReceivers, identifiedPointer, identifiedTallying, onOvf, notOvf)
         {
             CharacterCategory = itemCategory, Examined = examined, Delimiting = delimiting,
         };
