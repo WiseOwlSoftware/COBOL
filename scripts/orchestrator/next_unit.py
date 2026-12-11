@@ -399,9 +399,10 @@ def read_handoff(path: str | None) -> dict | None:
         return None
 
 
-#: A STALL: the last STALL_WINDOW units all ended `done`, each in under STALL_MAX_S seconds, and among them were at most
-#: STALL_DISTINCT (unit, reason) pairs, so the loop is choosing the same few units for the same reasons and none of them
-#: runs long enough to launch and await a fleet. Each threshold is the smallest that names both stalls of record (an
+#: A STALL: the last STALL_WINDOW units all ended `done`, each in under STALL_MAX_S seconds, and they were at most
+#: STALL_DISTINCT distinct unit types, so the loop keeps choosing the same one or two units and none of them runs long
+#: enough to launch and await a fleet. Unit types, not reasons: a reason carries the note ids of the moment, which vary
+#: from one unit to the next of the same stall. Each threshold is the smallest that names both stalls of record (an
 #: enqueue unit chosen over and over for attempts it never collected; a wave and a campaign alternating, each planning
 #: 0 groups) and no unit that ran a Workflow (those run past 15 minutes).
 STALL_WINDOW = 6
@@ -415,26 +416,33 @@ def stall(history: list[dict]) -> str | None:
     if len(last) < STALL_WINDOW or any(r.get("handoff_outcome") != "done" or float(r.get("duration_s") or 0) >= STALL_MAX_S
                                        for r in last):
         return None
-    pairs = sorted({(str(r.get("unit")), str(r.get("reason"))) for r in last})
-    if len(pairs) > STALL_DISTINCT:
+    units = sorted({str(r.get("unit")) for r in last})
+    if len(units) > STALL_DISTINCT:
         return None
     since = str(last[0].get("started_at", ""))[:16]
-    return (f"the last {STALL_WINDOW} units since {since} each ended done in under {STALL_MAX_S} s, choosing only: "
-            + "; ".join(f"{u} ({why})" for u, why in pairs))
+    latest = {str(r.get("unit")): str(r.get("reason")) for r in last}
+    return (f"the last {STALL_WINDOW} units since {since} each ended done in under {STALL_MAX_S} s, choosing only "
+            + "; ".join(f"{u} (latest reason: {latest[u]})" for u in units))
 
 
 def raise_stall(cdir: pathlib.Path, history: list[dict]) -> None:
-    """Name a stall in the running account's inbox, once while it stays open (the attended session acts: an EXAMINE
-    line, a hold, a defect in the choice). The choice itself is unchanged: a stall is the operator's to diagnose."""
+    """Name a stall in the running account's inbox, once while its message stays open (the attended session acts: an
+    EXAMINE line, a hold, a defect in the choice; closed while the stall lasts, the next choice names it again). The
+    choice itself is unchanged, and a message that cannot be written is said on stderr, never a failed choice."""
     what = stall(history)
     if not what:
         return
     import mailbox  # noqa: PLC0415  (only a stall writes a message)
-    to = mailbox.account_lane(cdir)
-    path = mailbox.send(cdir, to=to, sender="loop", kind="question", unless_pending=True,
-                        subject="loop stall: the same units, none of them launching work",
-                        body=what[:mailbox.BODY_MAX] + " — read their handoffs (logs/*.handoff.json) and act on what "
-                             "holds the work.", refs=["scripts/orchestrator/next_unit.py"])
+    tail = " — read their handoffs (logs/*.handoff.json) and act on what holds the work."
+    body = (what if len(what) + len(tail) <= mailbox.BODY_MAX else what[:mailbox.BODY_MAX - len(tail) - 1] + "…") + tail
+    try:
+        to = mailbox.account_lane(cdir)
+        path = mailbox.send(cdir, to=to, sender="loop", kind="question", unless_pending=True,
+                            subject="loop stall: the same units, none of them launching work", body=body,
+                            refs=["scripts/orchestrator/next_unit.py"])
+    except (mailbox.Malformed, OSError) as e:
+        print(f"next_unit: ⛔ a loop stall could not be written to the inbox ({e}): {what}", file=sys.stderr)
+        return
     if path:
         print(f"next_unit: loop stall named in the {to} inbox ({path.name})", file=sys.stderr)
 

@@ -57,7 +57,7 @@ def case_003_a_unit_that_ended_short_of_done_is_no_stall(expect):
 def case_004_varied_choices_are_no_stall(expect):
     history = _run(nu.STALL_WINDOW, ("wave", WAVE_WHY), ("campaign", CAMPAIGN_WHY), ("enqueue", ENQUEUE_WHY))
     what = nu.stall(history)
-    expect(f"more than {nu.STALL_DISTINCT} distinct choices in the window is no stall", what is None, repr(what))
+    expect(f"more than {nu.STALL_DISTINCT} distinct unit types in the window is no stall", what is None, repr(what))
 
 
 def case_005_a_short_history_is_no_stall(expect):
@@ -84,6 +84,49 @@ def case_006_a_stall_is_named_once_while_its_message_stays_open(expect):
         m = open_msgs[0] if open_msgs else {}
         expect("the message comes from the loop and names the choice",
                m.get("from") == "loop" and m.get("kind") == "question" and "enqueue (" in m.get("body", ""), repr(m))
+
+
+def case_007_reasons_naming_different_notes_are_one_stall(expect):
+    history = [_unit("campaign" if i % 2 else "wave", f"{CAMPAIGN_WHY if i % 2 else WAVE_WHY} PB{7100 + i}")
+               for i in range(nu.STALL_WINDOW)]
+    what = nu.stall(history)
+    expect("a wave and a campaign whose reasons name other notes each time are still one stall", what is not None,
+           repr(what))
+
+
+def case_008_a_long_stall_line_still_makes_one_well_formed_message(expect):
+    import mailbox
+    history = _run(nu.STALL_WINDOW, ("enqueue", ENQUEUE_WHY + ", " + ", ".join(f"q{i}" for i in range(400))))
+    with tempfile.TemporaryDirectory() as tmp:
+        cdir = pathlib.Path(tmp)
+        lane = mailbox.account_lane
+        mailbox.account_lane = lambda _c, _e=None: "operator"
+        try:
+            nu.raise_stall(cdir, history)
+        finally:
+            mailbox.account_lane = lane
+        msgs = mailbox.listing(cdir, "operator")
+        body = msgs[0].get("body", "") if msgs else ""
+        expect("a stall line longer than the mailbox's body limit is cut to fit, never refused",
+               len(msgs) == 1 and 0 < len(body) <= mailbox.BODY_MAX, f"{len(msgs)} message(s), body {len(body)}")
+
+
+def case_009_a_message_that_cannot_be_written_never_fails_the_choice(expect):
+    import mailbox
+    history = _run(nu.STALL_WINDOW, ("enqueue", ENQUEUE_WHY))
+    send = mailbox.send
+
+    def _refuse(*_a, **_k):
+        raise mailbox.Malformed("refused")
+    mailbox.send = _refuse
+    try:
+        nu.raise_stall(pathlib.Path(tempfile.gettempdir()), history)
+        ok = True
+    except Exception as e:  # noqa: BLE001  (the case asserts nothing escapes)
+        ok = repr(e)
+    finally:
+        mailbox.send = send
+    expect("a refused message is said on stderr and the choice goes on", ok is True, str(ok))
 
 
 if __name__ == "__main__":
