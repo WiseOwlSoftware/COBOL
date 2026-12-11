@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
@@ -212,7 +213,8 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
         string file = Path.Combine(TempDir, "brace.cob");
         var outer = new WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan(file, 1, 8, 1, 20, 12);
         var inner = new WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan(file, 2, 12, 2, 24, 16);
-        var w = new CodeWriter();
+        var f = new RecordedFragment();
+        var w = f.Writer;
         w.HideUnmappedLines(TempDir);
         using (w.Block("class C"))
         {
@@ -227,7 +229,7 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
                 if (trailer.Length > 0) w.Line(trailer);
             }
         }
-        var points = VisiblePoints(CSharpPrinter.Print(w.ToModule("test")));
+        var points = VisiblePoints(f.Print());
         Assert.All(points, p => Assert.Equal("brace.cob", p.Document));
         var atOuter = points.Where(p => (p.Line, p.Column) == (1, 8)).OrderBy(p => p.Offset).ToList();
         var atInner = Assert.Single(points, p => (p.Line, p.Column) == (2, 12));
@@ -260,7 +262,8 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
         var before = new WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan(file, 1, 8, 1, 20, 12);
         var statement = new WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan(file, 2, 8, 2, 30, 11);
         var nested = new WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan(file, 3, 12, 3, 24, 16);
-        var w = new CodeWriter();
+        var f = new RecordedFragment();
+        var w = f.Writer;
         w.HideUnmappedLines(TempDir);
         using (w.Block("class C"))
         {
@@ -281,7 +284,7 @@ public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
                 }
             }
         }
-        var points = VisiblePoints(CSharpPrinter.Print(w.ToModule("test")));
+        var points = VisiblePoints(f.Print());
         Assert.Equal(0, Assert.Single(points, p => p.Line == 1).Offset);
         if (resumed)
         {

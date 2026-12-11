@@ -10,8 +10,9 @@ namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
 /// ⛔ THE LOWERING'S WRITER (kb/Work PB6838, PB6839; DESIGN-backend-abstraction.md §3.2; the plan's §2.5): the emitters write the generated
-/// program through it, and it RECORDS what they write, as <see cref="RecordedOperation"/>s, instead of building text. The recording is the
-/// emit module's <see cref="UnconvertedStatements"/>, which the C# printer (<c>WiseOwl.Cobol.Backend.CSharp.CSharpPrinter</c>) replays
+/// program through it, and it RECORDS what they write, as <see cref="RecordedOperation"/>s, instead of building text. Each run of the recording
+/// (<see cref="OpenUnit"/>, <see cref="OpenMembers"/>, <see cref="OpenStatements"/>) closes into a hatch node the module's builders place: the module, its units and its
+/// declared types are theirs (kb/Work PB6980), never the writer's. The hatch is the <see cref="UnconvertedStatements"/> (or <see cref="UnconvertedMembers"/>), which the C# printer (<c>WiseOwl.Cobol.Backend.CSharp.CSharpPrinter</c>) replays
 /// verbatim into its line-directive writer, so the program's text, its <c>#line</c> directives and its sequence points are the printer's, not
 /// the lowering's, and the lowering references no Roslyn package (the directives are read with Roslyn's parser).
 /// <para>Two answers the emitters ask DURING emission are given here, from the operations the recorder holds: whether a
@@ -21,74 +22,34 @@ namespace WiseOwl.Cobol.Lowering;
 /// </summary>
 public sealed class CodeWriter
 {
-    private List<RecordedOperation> _operations = [];        // inside Record: the nested recording's own list
-    private readonly List<(string Name, int Start, string Site, string? SelfType)> _units = [];
-    private readonly List<(int Unit, TypeDecl Type)> _declared = [];   // the module's top-level types, each with the unit that prints it
+    private List<RecordedOperation> _operations = [];        // inside a run: the run's own list
     private readonly SortedSet<string> _textRecords = new(StringComparer.Ordinal);   // the record structs written as text (EmitModule.TextRecords)
-    private ModuleDecl? _module;                                      // the module's own declaration (DeclareModule), whose types ToModule fills in
+    private readonly bool _textInUnitsOnly;                   // the module's writer: every operation stands in a run (OpenUnit, and the runs inside one)
+
+    /// <summary>A writer. <paramref name="textInUnitsOnly"/> makes it the MODULE's writer (<c>ProgramEmitter</c>): the module's units are values its builder places
+    /// (kb/Work PB6980), so text written outside every run would belong to no unit, and the writer refuses it, loudly, instead of losing it. A writer that records a
+    /// fragment (a test's, or a text a producer splices into another through <see cref="ToString"/>) writes outside every run.</summary>
+    public CodeWriter(bool textInUnitsOnly = false) => _textInUnitsOnly = textInUnitsOnly;
 
     /// <summary>The record struct <paramref name="name"/> is declared as text, here (<see cref="EmitModule.TextRecords"/>).</summary>
     public void DeclareTextRecord(string name) => _textRecords.Add(name);
 
-    /// <summary>⛔ DECLARE THE MODULE ITSELF (the program shell): its namespace, imports and assembly attributes, a node of the family that built it; <see cref="ToModule"/>
-    /// gives it the declared types. A recording that declares none (a fragment of the lowering a test prints) is a module of no namespace, of the hatch's family.</summary>
-    public void DeclareModule(ModuleDecl module)
-    {
-        if (_module is not null) throw new InvalidOperationException("the module is declared twice");
-        _module = module;
-    }
+    /// <summary>The record structs declared as text so far (<see cref="DeclareTextRecord"/>), in ordinal order: what the module's builder states as
+    /// <see cref="EmitModule.TextRecords"/>. A read of what was recorded, as <see cref="ToString"/> is.</summary>
+    public ImmutableArray<string> TextRecords => [.. _textRecords];
+
     private readonly List<StatementSpan> _mappings = [];       // the statements being emitted, innermost last (mirrors the printer's)
     private StringBuilder? _capture;                           // inside CaptureText: the captured lines, which are never recorded
     private int _capturedIndent;                               // the capture's own indentation
 
-    /// <summary>Begin the next emitted unit (the module header, an interface, a class, a program class, the host entries, the module
-    /// trailer): the operations written from here until the next call are that unit's <see cref="UnconvertedStatements"/>. The caller's file and
-    /// member are the recording's <see cref="UnconvertedStatements.Site"/>.</summary>
-    public void StartUnit(string name, string? selfType = null, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
+    /// <summary>⛔ OPEN A RUN OF THE MODULE'S TOP-LEVEL TEXT (kb/Work PB6980): until <see cref="UnitRun.Close"/>, what the emitters write is text of an emitted unit, at
+    /// the module's top level, which the module's builder places as a unit's body or a part of one (<see cref="EmitUnit.Body"/>). A unit run is the outermost run: the runs
+    /// of members and of statements stand inside one, and a converted member may stand in it (<see cref="Member"/>), where the C# printer prints it. The caller's file and
+    /// member are its <see cref="UnconvertedStatements.Site"/>.</summary>
+    public UnitRun OpenUnit([CallerFilePath] string file = "", [CallerMemberName] string member = "")
     {
-        if (_capture is not null || _runs.Count > 0) throw new InvalidOperationException($"unit '{name}' started inside a captured text or a nested recording");
-        _units.Add((name, _operations.Count, SiteName.Of(file, member), selfType));
-    }
-
-    /// <summary>The recorded program as an emit module: one <see cref="EmitUnit"/> per <see cref="StartUnit(string, string, string)"/>, each one
-    /// <see cref="UnconvertedStatements"/> of <see cref="EmitFamily.Unconverted"/>. Operations written before the first unit form a unit named
-    /// <c>module</c>. <paramref name="moduleName"/> names the module's (empty) declaration: the emitted assembly's simple name; <paramref name="ooTypes"/> are the
-    /// object types a node names that the module does not declare (<see cref="EmitModule.OoTypes"/>).</summary>
-    public EmitModule ToModule(string moduleName, IEnumerable<string>? ooTypes = null, [CallerFilePath] string file = "", [CallerMemberName] string member = "")
-    {
-        var units = new List<EmitUnit>(_units.Count + 1);
-        int first = _units.Count > 0 ? _units[0].Start : _operations.Count;
-        if (first > 0 || _units.Count == 0) units.Add(Unit(-1, "module", 0, first, SiteName.Of(file, member), null));
-        for (int i = 0; i < _units.Count; i++)
-        {
-            int end = i + 1 < _units.Count ? _units[i + 1].Start : _operations.Count;
-            units.Add(Unit(i, _units[i].Name, _units[i].Start, end, _units[i].Site, _units[i].SelfType));
-        }
-        ModuleDecl declaration = _module is { } declared
-            ? declared.Name == moduleName ? declared with { Types = [.. _declared.Select(d => d.Type)] }
-                : throw new InvalidOperationException($"the module was declared as '{declared.Name}' and recorded as '{moduleName}'")
-            : new ModuleDecl(moduleName, [.. _declared.Select(d => d.Type)], []) { Origin = EmitFamily.Unconverted };
-        return new EmitModule(units, declaration,
-            ooTypes is null ? [] : [.. ooTypes.Distinct(StringComparer.Ordinal)], [.. _textRecords]);
-    }
-
-    private EmitUnit Unit(int index, string name, int start, int end, string site, string? selfType)
-    {
-        var types = _declared.Where(d => d.Unit == index).Select(d => d.Type.Name).ToImmutableArray();
-        // a unit that recorded nothing holds no code: its body is the empty block, of the family that declared the module, which every printer takes
-        EmitStmt body = end == start
-            ? new Block([]) { Origin = _module?.Origin ?? EmitFamily.Unconverted }
-            : new UnconvertedStatements([.. _operations.GetRange(start, end - start)], site) { Origin = EmitFamily.Unconverted };
-        return new(name, body, selfType, types.IsEmpty ? default : types);
-    }
-
-    /// <summary>⛔ DECLARE A TOP-LEVEL TYPE OF THE MODULE (kb/Work PB6902, the program shell): <paramref name="type"/> joins <see cref="ModuleDecl.Types"/> and is printed by the
-    /// current unit after its recording (<see cref="EmitUnit.Types"/>), so it stands where the text around it always stood.</summary>
-    public void Declare(TypeDecl type)
-    {
-        if (_units.Count == 0 || _capture is not null || _runs.Count > 0)
-            throw new InvalidOperationException($"the type '{type.Name}' is declared outside a unit, or inside a captured text or a nested recording");
-        _declared.Add((_units.Count - 1, type));
+        if (_capture is not null || _runs.Count > 0) throw new InvalidOperationException("a unit's text is opened inside a captured text or another run of text");
+        return Open(new UnitRun(this, SiteName.Of(file, member)));
     }
 
     private readonly Stack<(List<RecordedOperation> Outer, RecordedRun Run)> _runs = new();   // the open runs of text, innermost on top
@@ -216,13 +177,32 @@ public sealed class CodeWriter
         }
     }
 
+    /// <summary>An open run of the module's top-level text (<see cref="OpenUnit"/>).</summary>
+    public sealed class UnitRun : RecordedRun
+    {
+        internal UnitRun(CodeWriter writer, string site) : base(writer, site) { }
+
+        /// <summary>End the run: the text written since it opened, as the hatch the module's builder places in a unit's body (an empty recording when nothing was
+        /// written).</summary>
+        public UnconvertedStatements Close() => new(Take(), Site) { Origin = EmitFamily.Unconverted };
+    }
+
+    /// <summary>Record one operation in the innermost open run, or outside every run when the writer records a fragment; the module's writer refuses an operation
+    /// outside every run, which no unit would hold.</summary>
+    private void Record(RecordedOperation operation)
+    {
+        if (_textInUnitsOnly && _runs.Count == 0)
+            throw new InvalidOperationException($"the module's writer recorded a {operation.Kind} outside every unit's run of text (CodeWriter.OpenUnit): no unit holds it");
+        _operations.Add(operation);
+    }
+
     /// <summary>Increase the indentation level by one (4 spaces).</summary>
     public void Indent()
     {
         if (_capture is not null) _capturedIndent++;
         else
         {
-            _operations.Add(new RecordedOperation(RecordedKind.Indent));
+            Record(new RecordedOperation(RecordedKind.Indent));
         }
     }
 
@@ -232,7 +212,7 @@ public sealed class CodeWriter
         if (_capture is not null) _capturedIndent = Math.Max(0, _capturedIndent - 1);
         else
         {
-            _operations.Add(new RecordedOperation(RecordedKind.Outdent));
+            Record(new RecordedOperation(RecordedKind.Outdent));
         }
     }
 
@@ -260,9 +240,9 @@ public sealed class CodeWriter
         {
             // A converted node stands in this line (EmitHole): the operation holds the nodes, and the text its markers renumbered to them.
             string resolved = EmitHole.Resolve(text, out var holes);
-            _operations.Add(new RecordedOperation(RecordedKind.Line, resolved, Holes: holes));
+            Record(new RecordedOperation(RecordedKind.Line, resolved, Holes: holes));
         }
-        else _operations.Add(new RecordedOperation(RecordedKind.Line, text));
+        else Record(new RecordedOperation(RecordedKind.Line, text));
     }
 
     /// <summary>⛔ WRITE A CONVERTED MEMBER: inside a run of members (<see cref="OpenMembers"/>) the node becomes one of the type's members where it was
@@ -270,9 +250,9 @@ public sealed class CodeWriter
     /// member cannot stand inside a captured text or a run of statements.</summary>
     public void Member(EmitMember member)
     {
-        if (_capture is not null || _runs.Count > 0 && _runs.Peek().Run is not MemberRun)
+        if (_capture is not null || _runs.Count > 0 && _runs.Peek().Run is StatementRun)
             throw new InvalidOperationException($"a member node ({member.GetType().Name}) is written inside a captured text or a run of statements");
-        _operations.Add(new RecordedOperation(RecordedKind.Member, Member: member));
+        Record(new RecordedOperation(RecordedKind.Member, Member: member));
     }
 
     /// <summary>⛔ WRITE A CONVERTED STATEMENT (kb/Work PB6863): the node is recorded as it is, and the C# printer prints it where the recording stands, at the indentation the
@@ -282,7 +262,7 @@ public sealed class CodeWriter
     {
         if (_capture is not null) { Append(EmitHole.Text(statement)); return; }
         _deferred?.Open();
-        _operations.Add(new RecordedOperation(RecordedKind.Statement, Node: statement));
+        Record(new RecordedOperation(RecordedKind.Statement, Node: statement));
     }
 
     /// <summary>
@@ -369,7 +349,7 @@ public sealed class CodeWriter
     /// <paramref name="documentRoot"/> (<see cref="BackendOptions.DocumentRoot"/>), or by its full path when it is null. The printer writes
     /// the directives; this records that they are wanted.</summary>
     public void HideUnmappedLines(string? documentRoot) =>
-        _operations.Add(new RecordedOperation(RecordedKind.HideUnmappedLines, documentRoot));
+        Record(new RecordedOperation(RecordedKind.HideUnmappedLines, documentRoot));
 
     /// <summary>Map the C# a statement emits to where the statement is written (<paramref name="span"/>; null: a statement with no
     /// position of its own, whose code belongs to the statement enclosing it), until the scope is disposed (the printer's
@@ -381,14 +361,14 @@ public sealed class CodeWriter
         _mappings.Add(span);
         // Recorded inside a captured text too: the captured lines are the printer's no line, but a statement that ends there resumes the
         // statement enclosing it (CodeWriter.EndStatement), as it always did.
-        _operations.Add(new RecordedOperation(RecordedKind.BeginStatement, Span: span));
+        Record(new RecordedOperation(RecordedKind.BeginStatement, Span: span));
         return new StatementScope(this);
     }
 
     private void EndStatement()
     {
         _mappings.RemoveAt(_mappings.Count - 1);
-        _operations.Add(new RecordedOperation(RecordedKind.EndStatement));
+        Record(new RecordedOperation(RecordedKind.EndStatement));
     }
 
     /// <summary>
