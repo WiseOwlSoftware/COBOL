@@ -288,7 +288,7 @@ internal static class BackendContract
             "Model.DataItem.ExternalStorageName()", "Model.FileModel.ExternalAreaName()", "Model.FileModel.ExternalAreaPrefix",
             // an expansion's key and the labeled digests it is made of: compared for identity, written as attribute strings
             "Model.ExpansionIdentity.Key", "Model.ExpansionIdentity.Parts",
-            // a copied class's definition digest: compared at run time with the deployed class's (kb/Work PB6969 R2), written as a string literal
+            // a copied class's definition digest: compared at run time with the deployed class's, written as a string literal
             "Model.CarriedDefinition.Digest",
             "Model.StrongTypeModel.EssentialCharacteristicsKey()", "Model.StrongTypeModel.AnalyzedProfileKey()",
             "Model.StrongTypeModel.TypeIdentityKey()", "Model.StrongTypeModel+TypeRestriction.Key",

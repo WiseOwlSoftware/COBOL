@@ -8581,7 +8581,7 @@ public static class DiagnosticCatalog
     /// was compiled without <c>--repository-definitions on</c> (or withheld it, COBOL9437): a copy is made from the class's definition
     /// (§2002:9.3.9 NOTE: "as if their source code had a copy of the superclass definitions"), and the importer has only its signatures.
     /// Raised only when no class of the lineage serves as the emitted base without that copy (the standard class BASE alone always
-    /// serves), chiefly two imported classes on two lineages (kb/Work/PB6969/2026-12-10-decision-r1-carried-source.md).</summary>
+    /// serves), chiefly two imported classes on two lineages; a module carries its definitions only under --repository-definitions on.</summary>
     public static readonly DiagnosticDescriptor InheritedCopyWithoutDefinition = new(
         "COBOL9467", "inherited-copy-without-definition", DiagnosticSeverity.Error,
         "A class that inherits from more than one class derives from one class of its lineage and carries every other class of "
