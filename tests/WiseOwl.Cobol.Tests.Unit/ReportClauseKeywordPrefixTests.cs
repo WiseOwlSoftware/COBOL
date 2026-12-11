@@ -168,7 +168,7 @@ public sealed class ReportClauseKeywordPrefixTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags).Tree;
             return (tree, diags);
         }
         finally { FileHarness.TryDelete(path); }

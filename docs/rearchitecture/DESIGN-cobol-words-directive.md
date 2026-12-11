@@ -345,7 +345,7 @@ the EFFECTIVE word:
 ## §8 Threading
 
 `DirectiveResults.CobolWordsMap` (built in `Preprocess`, applied in `LexAndParse`, exposed as
-`Frontend.Directives`, the one directive-output record) → `CompilerDriver` →
+`FrontendResult.Directives`, the one directive-output record) → `CompilerDriver` →
 `BinderDriver.Bind(..., directives)` → the bind session's `CobolWords`, which `VersionConformancePass.Run` reads (the
 composed set + SR3/SR4 validation) and `IntrinsicBinder` reads. Empty map ⇒ every consumer is
 a no-op and output is byte-identical (the zero-overhead invariant).

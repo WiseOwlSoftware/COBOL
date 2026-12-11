@@ -96,7 +96,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     // cursor with `using var _ = edition.At(ctx)`, and Error/Warning stamp the prefix AUTOMATICALLY — no report
     // site changes and a new one cannot forget. The cursor is in RESULTANT-text space (the ANTLR token line after
     // COPY / REPLACE / continuation joins); the prefix maps it to the file and line the USER edits through
-    // LineMap, the origin table the preprocessing chain built (Frontend.LineMap). SourceLineOf is the same map for
+    // LineMap, the origin table the preprocessing chain built (FrontendResult.LineMap). SourceLineOf is the same map for
     // the bound tree's user-facing lines (DEBUG-LINE, EXCEPTION-LOCATION's third part).
 
     /// <summary>The RESULTANT-line → source-origin map of the compilation unit being bound; the driver sets it from
@@ -106,12 +106,12 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <summary>The main source file — the identity origin when no <see cref="LineMap"/> is set.</summary>
     public string SourceFile { get; set; } = "<source>";
 
-    /// <summary>Where each token of the unit being bound stands with respect to the areas of a fixed-form line; the driver sets it from the frontend (<c>Frontend.Areas</c>), beside <see cref="LineMap"/>, whose map it
+    /// <summary>Where each token of the unit being bound stands with respect to the areas of a fixed-form line; the driver sets it from the frontend (<c>FrontendResult.Areas</c>), beside <see cref="LineMap"/>, whose map it
     /// composes. Null = no source text was read (a unit-test bind without a frontend), so no position has an area.</summary>
     public Frontend.Preprocessor.FixedFormAreas? Areas { get; set; }
 
     /// <summary>The text-name and library-name each COPY statement of the compilation wrote as a COBOL word; the
-    /// driver sets it from the frontend (<c>Frontend.CopyNames</c>). Below COBOL-2002 each is a user-defined word of the program it
+    /// driver sets it from the frontend (<c>FrontendResult.CopyNames</c>). Below COBOL-2002 each is a user-defined word of the program it
     /// stands in (<see cref="CopyNameCensus"/>). Empty when the source has no COPY statement or a binder no frontend made.</summary>
     public IReadOnlyList<Frontend.Preprocessor.CopyNameUse> CopyNames { get; set; } = [];
 

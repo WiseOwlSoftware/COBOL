@@ -328,9 +328,10 @@ public sealed class SortMergeStatementEcTests
         {
             var diags = new DiagnosticBag();
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = dialectLevel };
-            var tree = frontend.Parse(path, diags);
+            var parsed = frontend.Parse(path, diags);
+            var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            cs = RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(dialectLevel), frontend.Directives), "DRIFTPROBE");
+            cs = RoslynBackend.Render(new BinderDriver().Bind(tree!, new EditionContext(dialectLevel), parsed.Directives), "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
         int boundary = cs.IndexOf("== \"24\"", StringComparison.Ordinal);

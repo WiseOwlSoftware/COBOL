@@ -190,10 +190,11 @@ public sealed class ExceptionCheckingPerformDirectiveBanDriftTests
         {
             var diags = new DiagnosticBag();
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
-            var tree = frontend.Parse(path, diags);
+            var parsed = frontend.Parse(path, diags);
+            var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var edition = new EditionContext(2023);
-            new BinderDriver().Bind(tree!, edition, frontend.Directives);
+            new BinderDriver().Bind(tree!, edition, parsed.Directives);
             return edition;
         }
         finally { FileHarness.TryDelete(path); }
