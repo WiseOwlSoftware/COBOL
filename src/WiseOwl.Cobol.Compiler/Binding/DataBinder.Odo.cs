@@ -97,13 +97,17 @@ public sealed partial class DataBinder
         // reference's GetText() stood here: `DEPENDING ON CNT OF G1` became the undefined name `CNTOFG1` (legal
         // source rejected), and `DEPENDING ON WS-TE (2)` drew "not defined" instead of §2023:13.18.38.3 SR2.
         WrittenDataName? dependingOperand = null;
+        IReadOnlyList<int> dependingSubscripts = [];
         if (depending && occ.dataReference() is { } depRef)
-            dependingOperand = ClauseDataName(depRef, $"{where}: OCCURS DEPENDING ON", OperandSubscriptRule("", "\"Data-name-1 and data-name-2 may be qualified.\" (ISO §2002:13.16.36.2 SR2) — the clause's own rule refuses no subscript, and WiseOwl COBOL does not yet read one on this operand", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
+            (dependingOperand, dependingSubscripts) = ClauseDataNameSubscripted(depRef, $"{where}: OCCURS DEPENDING ON",
+                SubscriptedClauseOperand.OccursDependingOn,
+                OperandSubscriptRule("", "", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2014:13.18.38.2 SR2)", "\"Data-name-1 and data-name-2 shall not be subscripted\" (ISO §2023:13.18.38.3 SR2)"));
         var spec = new OccursSpec
         {
             Min = min,
             Max = max,
             DependingOperand = dependingOperand,
+            DependingSubscripts = dependingSubscripts,
         };
         spec.Keys.AddRange(keys);
         return spec;
@@ -226,15 +230,22 @@ public sealed partial class DataBinder
 /// position within the range of the first byte position defined by the data description entry containing the OCCURS
 /// clause and the last byte position defined by the record description entry containing that OCCURS clause"). <see cref="OccursSpec.Depending"/> records data-name-1 only when all three facts are false, so no consumer
 /// of the link can cycle. Asked by the binder (<c>OdoResolvePass</c>, which also reports each fact) and by the
-/// repository decoder (<c>RepositoryCodec</c>), which refuses a record whose link the rules forbid.</summary>
-internal readonly record struct DependingAdmission(bool NotInteger, bool Subscripted, bool InTableRange)
+/// repository decoder (<c>RepositoryCodec</c>), which refuses a record whose link the rules forbid.
+/// <para>COBOL-2002's SR2 says only "Data-name-1 and data-name-2 may be qualified." (§2002:13.16.36.2 SR2), so there data-name-1
+/// may be a table element its integer-literal subscripts select (<see cref="OccursSpec.DependingSubscripts"/>,
+/// <see cref="SubscriptedClauseOperand.OccursDependingOn"/>): one occurrence, an elementary integer like any other counter, and
+/// SR18's byte range is measured at that occurrence (§2002:13.16.36.2 SR18).</para></summary>
+internal readonly record struct DependingAdmission(bool NotInteger, bool UnselectedTableElement, bool InTableRange)
 {
-    /// <summary>The three facts of <paramref name="dep"/> as the object of <paramref name="table"/>'s DEPENDING phrase.</summary>
-    public static DependingAdmission Of(DataItem table, DataItem dep) =>
-        new(dep.Pic is not { IsIntegerDescription: true }, dep.SubscriptArity > 0, DependingInsideTableRange(table, dep));
+    /// <summary>The three facts of <paramref name="dep"/>, written with <paramref name="subscripts"/>, as the object of
+    /// <paramref name="table"/>'s DEPENDING phrase. <see cref="UnselectedTableElement"/>: data-name-1 lies in a table and its
+    /// subscripts do not select one occurrence of it (none written, or not one per OCCURS level).</summary>
+    public static DependingAdmission Of(DataItem table, DataItem dep, IReadOnlyList<int> subscripts) =>
+        new(dep.Pic is not { IsIntegerDescription: true }, dep.SubscriptArity != subscripts.Count,
+            DependingInsideTableRange(table, dep, subscripts));
 
     /// <summary>The link may be recorded.</summary>
-    public bool Admitted => !NotInteger && !Subscripted && !InTableRange;
+    public bool Admitted => !NotInteger && !UnselectedTableElement && !InTableRange;
 
     /// <summary>⛔ §2023:13.18.38.3 SR20 over the record's STORAGE AREA, not its entry. The range is
     /// byte positions — from the table's first to its record's last — and a byte position belongs to an AREA, which
@@ -249,8 +260,11 @@ internal readonly record struct DependingAdmission(bool NotInteger, bool Subscri
     /// occupies every byte of the range, and the test that looked for data-name-1 itself among the leaves passed it.
     /// Across the records of one area the counter's byte window is compared with the table's:
     /// its offset in its own record against the table's offset and its record's extent (the table at its maximum,
-    /// §2023:8.5.1.8 — the allocation every record of the area is described against).</para></summary>
-    private static bool DependingInsideTableRange(DataItem table, DataItem dep)
+    /// §2023:8.5.1.8 — the allocation every record of the area is described against). A subscripted counter's window is the
+    /// occurrence its subscripts select (<see cref="RecordLayout.OffsetOf(DataItem, IReadOnlyList{int})"/>); within one record
+    /// every occurrence of a counter table lies at or after its first leaf and at or before its last, so the leaf test holds
+    /// for each.</para></summary>
+    private static bool DependingInsideTableRange(DataItem table, DataItem dep, IReadOnlyList<int> subscripts)
     {
         if (ReferenceEquals(dep.Root, table.Root))
         {
@@ -260,7 +274,7 @@ internal readonly record struct DependingAdmission(bool NotInteger, bool Subscri
             return tableStart >= 0 && depLast >= tableStart;
         }
         if (dep.Root.Class is not { } area || !ReferenceEquals(table.Root.Class, area)) return false;
-        if (RecordLayout.FirstOccurrenceOffsetOf(table) is not { } first || RecordLayout.OffsetOf(dep) is not { } at)
+        if (RecordLayout.FirstOccurrenceOffsetOf(table) is not { } first || RecordLayout.OffsetOf(dep, subscripts) is not { } at)
             return false;
         int recordEnd = RecordLayout.PhysicalWidth(table.Root);
         return at < recordEnd && at + RecordLayout.PhysicalOccurrenceWidth(dep) > first;
