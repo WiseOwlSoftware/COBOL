@@ -466,7 +466,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // data item that results from the evaluation of a function" (§2023:8.4.3.2.1), never a literal. One arm for the
         // call, the lowered tree and the fold; it precedes the literal arm so the fold never reaches it.
         _ when IntrinsicArgumentRules.FunctionIsNotDisplayOrNational(op, out var functionCategory) =>
-            $"is {IntrinsicArgumentRules.FunctionUsageReason(functionCategory)}, so it is not described as usage display or national; "
+            $"is {IntrinsicArgumentRules.FunctionUsageReason(functionCategory, edition)}, so it is not described as usage display or national; "
             + UsageRequirement(edition),
         BoundNumericLiteral => "is a numeric literal; " + edition.Cite("SR2 admits only nonnumeric literals",
             "SR1 admits only alphanumeric, boolean and national literals"),
@@ -515,7 +515,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     private BoundStatement Sr1Reject(string where, string offence)
     {
         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandUsage,
-            $"{where} {offence} ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR1")})");
+            $"{where} {offence} ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR1", y2002: "§2002:14.8.39.2 SR1", y2014: "§2014:14.9.39.2 SR1")})");
     }
 
     /// <summary>UNSTRING's receiver rule as the 2002 text and later word it.</summary>
