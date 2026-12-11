@@ -1,4 +1,4 @@
-## Finish the 1985 suite residue, second pass: the 58 tests of PB6842 and PB6843 decided, four more lint arms and R4-2 (PB6853)
+## Entry 4662 — 2026-12-11 02:40 PST — Finish the 1985 suite residue, second pass: the 58 tests of PB6842 and PB6843 decided, four more lint arms and R4-2 (PB6853)
 
 **PB6842 / PB6843.** The first pass left 21 tests marked `portable: unverified` of the 58. Re-probed at this head: `rewrite.py` over
 them gave DIFF 6, SKIP 14, OK 1, and every DIFF is a test whose point is the item's own printed form, so no field-by-field
@@ -31,3 +31,4 @@ Re-recorded: `wiseowl/status-reads/85.json` and `wiseowl/points/` (coverage.py -
 GnuCOBOL baseline gains `pb5787-linage-counter-nearest-container-1985` and `pb5793_list_separator_where_space` (both FAIL, causes already
 recorded). Self-review: the new lint arms are read-only functions of the token stream, one mechanism each, no C# touched; the one
 heuristic is `initialization_issues`' text-order read, documented in its docstring.
+
