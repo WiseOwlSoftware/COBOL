@@ -156,7 +156,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // ⛔ §2023:14.6.4 GR7 — every identifier of the statement is identified ONCE, in source order (each sending and its delimiter,
         // identifier-3, identifier-4), as the statement's first operation, so a subscript naming the receiver or the pointer keeps the
         // value it had at the start. The identification point is a pre-op of the statement (BoundIdentify).
-        var identification = new OperandIdentification(ctx.Data.Procedure);
+        var identification = new OperandIdentification(ctx.Data);
         var identifiedSendings = sendings.Select(x => x with
         {
             Value = identification.Identify(x.Value),
@@ -392,7 +392,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // identifier, each receiving area's INTO / DELIMITER IN / COUNT IN, then WITH POINTER and TALLYING IN), as its first operation:
         // §2023:14.9.48.4 states no other timing, so `UNSTRING S INTO I UE(I)` stores into UE(1), the occurrence I named before the
         // first store changed it. The implicit MOVEs are retargeted onto the identified places.
-        var identification = new OperandIdentification(ctx.Data.Procedure);
+        var identification = new OperandIdentification(ctx.Data);
         var identifiedSource = identification.Identify(source);
         var identifiedDelims = delims.Select(d => d with { Value = identification.Identify(d.Value) }).ToList();
         var identifiedReceivers = new List<BoundUnstringReceiver>(receivers.Count);

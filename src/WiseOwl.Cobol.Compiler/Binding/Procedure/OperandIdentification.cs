@@ -9,21 +9,30 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// statement's operands identified ONCE, in the order the caller offers them (SOURCE order). Each operand is rewritten by
 /// <see cref="ItemIdentification.Freeze(Place, IIdentificationHoist)"/>, which hands every run-time address fragment to this hoist; the hoist mints
 /// a <see cref="StatementLocal"/> (<see cref="StatementLocalRole.IdentifiedOperand"/>, ordinal from the unit's
-/// <see cref="ProcedureBindState.NextIdentifiedOperand"/>) and records the <see cref="IdentifiedFragment"/>. <see cref="Queue"/>
+/// <c>ProcedureBindState.NextIdentifiedOperand</c>) and records the <see cref="IdentifiedFragment"/>. <see cref="Queue"/>
 /// queues the resulting <see cref="BoundIdentify"/> before the statement; a statement with no run-time fragment queues nothing.</summary>
-internal sealed class OperandIdentification(ProcedureBindState state) : IIdentificationHoist
+internal sealed class OperandIdentification(DataBinder data) : IIdentificationHoist
 {
     private readonly List<IdentifiedFragment> _fragments = [];
+    private ProcedureBindState State => data.Procedure;
 
-    /// <summary>The place with its run-time fragments identified into locals.</summary>
-    public Place Identify(Place place) => ItemIdentification.Freeze(place, this);
+    /// <summary>The place with its run-time fragments identified into locals. A place with none is returned as it is: the symbol table links a written
+    /// reference's place INSTANCE to its occurrence (<c>ReferenceResolver.Linked</c>), so the listing's use of the reference (written, modified, read) is found
+    /// by that instance; an identified place is a new instance and takes the original's link (<c>EntryStore.Relink</c>).</summary>
+    public Place Identify(Place place)
+    {
+        int before = _fragments.Count;
+        var identified = ItemIdentification.Freeze(place, this);
+        return _fragments.Count == before ? place : data.Symbols.Entries.Group.Relink(place, identified);
+    }
 
     /// <summary>The optional place with its run-time fragments identified; null stays null.</summary>
     public Place? IdentifyOptional(Place? place) => place is null ? null : Identify(place);
 
     /// <summary>The operand with its data reference identified; a literal, a figurative or a function result has no run-time address of its own and is
     /// returned unchanged (a function result is not thereby identified: only a function-bearing subscript was hoisted at bind time).</summary>
-    public BoundOperand Identify(BoundOperand op) => op is BoundFieldOperand f ? f with { Place = Identify(f.Place) } : op;
+    public BoundOperand Identify(BoundOperand op) =>
+        op is BoundFieldOperand f && Identify(f.Place) is var place && !ReferenceEquals(place, f.Place) ? f with { Place = place } : op;
 
     /// <summary>The optional operand identified; null stays null.</summary>
     public BoundOperand? IdentifyOptional(BoundOperand? op) => op is null ? null : Identify(op);
@@ -31,19 +40,19 @@ internal sealed class OperandIdentification(ProcedureBindState state) : IIdentif
     /// <summary>Queue the identification step before the statement being bound.</summary>
     public void Queue()
     {
-        if (_fragments.Count > 0) state.PendingPreOps.Add(new BoundIdentify(_fragments));
+        if (_fragments.Count > 0) State.PendingPreOps.Add(new BoundIdentify(_fragments));
     }
 
     Position IIdentificationHoist.Hoist(Position position)
     {
-        var local = new StatementLocal(StatementLocalRole.IdentifiedOperand, state.NextIdentifiedOperand());
+        var local = new StatementLocal(StatementLocalRole.IdentifiedOperand, State.NextIdentifiedOperand());
         _fragments.Add(new IdentifiedFragment(local, position, null));
         return new PositionLocal(local);
     }
 
     MethodLocal IIdentificationHoist.HoistCell(RootFieldSegment root)
     {
-        var local = new StatementLocal(StatementLocalRole.IdentifiedOperand, state.NextIdentifiedOperand());
+        var local = new StatementLocal(StatementLocalRole.IdentifiedOperand, State.NextIdentifiedOperand());
         _fragments.Add(new IdentifiedFragment(local, null, root));
         return local;
     }
