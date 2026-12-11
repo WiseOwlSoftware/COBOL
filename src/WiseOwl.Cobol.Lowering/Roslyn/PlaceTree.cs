@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// families that call them are converted, and each is deleted in the change that converts its last caller (kb/Work PB6869, "Deletions owed"): this class is then the one
 /// renderer. <c>PlaceTreeDriftTests</c> holds it to the text over a fixed witness set meanwhile, so the two cannot disagree.</para>
 /// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition whose presence is a method's parameter (no program class's code names it), a
-/// window or view place, a decorator (but an alphanumeric occurs-depending group's sending image, <see cref="SendingGroupImage"/>), a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement, a window offset) throw
+/// window or view place, a decorator (but an occurs-depending group's sending image or value, <see cref="SendingGroupImage"/> and <see cref="SendingGroupValue"/>), a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement, a window offset) throw
 /// <see cref="NotSupportedException"/> naming what is missing: the family package that needs one adds the fact and the arm, and a place it cannot build never prints as another.</para>
 /// </summary>
 internal sealed class PlaceTree
