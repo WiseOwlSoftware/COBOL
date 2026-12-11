@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate a spec citation against the transcription of the edition it names — the mechanical check for CLAUDE.md
 rule 1. `--check` takes a WHOLE citation in the format `scripts/spec/citation.py` specifies
-(`§<edition>:<locator>[ <rule>]`) and a quotation of the standard; `--find` searches the transcription `--edition` names (default 2023).
+(`§<edition>:<locator>[ <rule>]`) and a quotation of the standard; `--find` searches the transcription `--edition` names (default 2023), printing for each hit the citation `--check` accepts for that hit's text, with the printed label path beside it.
 
 WHY THIS EXISTS. Rule 1 requires the exact §/GR for any semantics question, and the failure mode is not
 inventing a citation — it is INHERITING one. A fix-queue entry or design doc carries "§8.4.1.2 GR2", the text
@@ -1376,7 +1376,14 @@ def _found(text: str, sources) -> tuple[int, list[str]]:
     out = []
     for edition, lines, n, t, s, i in hits[:12]:
         mark = f" {RECONSTRUCTED_MARK}" if in_reconstruction(lines, i) else ""
-        out.append(f"§{edition}:{n} {rule_path(lines, i, s, labels_of(edition))}  ({t}){mark}\n    {lines[i].strip()[:190]}\n")
+        book = rule_book(edition)
+        line = norm(lines[i])
+        designator = book.where(n, line) or book.unit_holding(n, line)
+        # The citation is what `--check` accepts for this hit's text: the clause and the designator of the catalog unit
+        # holding it. The printed label path stays as a reading aid beside it.
+        cite = f"§{edition}:{n}" + (f" {designator}" if designator else "")
+        printed = rule_path(lines, i, s, labels_of(edition))
+        out.append(f"{cite}  [printed {printed}]  ({t}){mark}\n    {lines[i].strip()[:190]}\n")
     out.append(f"{len(hits)} occurrence(s)")
     return 0, out
 
@@ -1485,6 +1492,17 @@ def self_test() -> int:
     def fails(cite_: str, text: str | None, kind: str, names: str | None = None, **kw) -> bool:
         got = v(cite_, text, **kw)
         return got.kind == kind and (names is None or (got.suggestion or "").endswith(names) or names in got.message)
+
+    def round_trips(query: str, edition: int) -> bool:
+        """Does each `--find` hit's printed citation pass `--check` with the hit's own line?"""
+        code, out = find_printed(query, edition)
+        blocks = [o for o in out if o.startswith("§")]
+        for block in blocks:
+            head, _, body = block.partition("\n")
+            quoted = " ".join(body.split()[:14])
+            if not v(head.split("  [printed")[0], quoted).ok:
+                return False
+        return code == 0 and bool(blocks)
 
     def refused(fn, exc) -> bool:
         try:
@@ -1690,18 +1708,18 @@ def self_test() -> int:
          fails("§2002:8.1.2", "Basic digits | 0, 1, ... 9 | digits", "quote-too-short", "names")
          and fails("§2002:8.1.2 Table 2", "Basic digits | 0, 1, ... 9 | digits", "quote-too-short")
          and fails("§2023:6.3.4", "All spaces.", "quote-too-short")),
-        ("pins 14.9.8.4 1) b)", find(lines, cls, q23, 2023)[1][0].startswith("§2023:14.9.8.4 1) b)  (")),  # citation-audit: example
+        ("pins 14.9.8.4 1) b)", find(lines, cls, q23, 2023)[1][0].partition("  (")[0].endswith("[printed 1) b)]")),  # citation-audit: example
         ("pins 14.7.7 2) bare (trailing paragraph)",
-         find(lines, cls, "The composite of operands is a hypothetical data item", 2023)[1][0].startswith("§2023:14.7.7 2)  (")),  # citation-audit: example
+         find(lines, cls, "The composite of operands is a hypothetical data item", 2023)[1][0].partition("  (")[0].endswith("[printed 2)]")),  # citation-audit: example
         # a letter AFTER a nested `N.` list at its own indent is the list's sibling, not inside it
         ("pins 7.2.3.4 9) d) (letter after a nested list)",
-         find(lines, cls, "If no match occurs, the comparison is repeated with each", 2023)[1][0].startswith("§2023:7.2.3.4 9) d)  (")),  # citation-audit: example
+         find(lines, cls, "If no match occurs, the comparison is repeated with each", 2023)[1][0].partition("  (")[0].endswith("[printed 9) d)]")),  # citation-audit: example
         ("pins 12.3.7.3 17) d) (letter after a nested list)",
          find(lines, cls, "Alphabet-name-4 shall not reference an alphabet specified with the LOCALE phrase", 2023)[1][0]
-         .startswith("§2023:12.3.7.3 17) d)  (")),  # citation-audit: example
+         .partition("  (")[0].endswith("[printed 17) d)]")),  # citation-audit: example
         ("pins 7.2.3.4 9) c) 2. (the nested item keeps its letter)",
          find(lines, cls, "Each operand and operator of a concatenation expression is a separate text-word", 2023)[1][0]
-         .startswith("§2023:7.2.3.4 9) c) 2.  (")),  # citation-audit: example
+         .partition("  (")[0].endswith("[printed 9) c) 2.]")),  # citation-audit: example
         ("accepts the CORRECTED form (C6), in its clause and its rule",
          v("§2023:14.9.10.4", "The value '62' is placed into the I-O status").ok
          and v("§2023:14.9.10.4 GR15", "The value '62' is placed into the I-O status").ok),
@@ -1713,7 +1731,11 @@ def self_test() -> int:
          fails("§2023:14.9.27.4", "The valu62' is placed into the I-O status", "text-not-in-clause", "§2023:14.9.10.4 GR15")),
         ("--find prints the edition form", find(lines, cls, "equivalent to a literal", 2023)[1][0].startswith("§2023:")),
         ("--find prints the 1985 path in the 1985 style",
-         any(o.startswith("§1985:XI.4.4.4 (6) b.  (") for o in find(*load(1985), q85b, 1985)[1])),
+         any(o.startswith("§1985:XI.4.4.4 GR6b  [printed (6) b.]  (") for o in find(*load(1985), q85b, 1985)[1])),
+        ("every --find hit prints a citation --check accepts for that hit's own text, in every edition",
+         all(round_trips(q, e) for q, e in [(q85b, 1985), ("each inherited class upward in the hierarchy", 2002),
+                                            ("shall fall within the bounds from integer-1", 2023),
+                                            ("equivalent to a literal", 2023)])),
         ("--find --edition 1985 searches the amendments printed with it, citing each hit by its own token, never as a "
          "§1985 page (kb/Work PB5059)",
          (got := find_printed("each table element associated with that subscript position were specified", 1985))[0] == 0
