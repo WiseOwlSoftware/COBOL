@@ -58,8 +58,9 @@ public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
     /// <summary>The types whose methods record text: the writer today, its writing half after the split (W1-1).</summary>
     private static readonly ImmutableHashSet<string> Recorders = ImmutableHashSet.Create(StringComparer.Ordinal, "CodeWriter", "CSharpRecorder");
 
-    /// <summary>The recorder's members that write no text: a converted node (<c>Node</c>, <c>Member</c>, <c>Declare</c>, <c>DeclareModule</c>) or the recording read back (<c>ToString</c>).</summary>
-    private static readonly ImmutableHashSet<string> NodeWriters = ImmutableHashSet.Create(StringComparer.Ordinal, "Node", "Member", "Declare", "DeclareModule", "ToString");
+    /// <summary>The recorder's members that write no text: a converted node (<c>Node</c>, <c>Member</c>) or the recording read back (<c>ToString</c>; a property such as
+    /// <c>TextRecords</c> is no method, so no raw text).</summary>
+    private static readonly ImmutableHashSet<string> NodeWriters = ImmutableHashSet.Create(StringComparer.Ordinal, "Node", "Member", "ToString");
 
     /// <summary>The builder's members that make a hatch node from text.</summary>
     private static readonly ImmutableHashSet<string> HatchDoors = ImmutableHashSet.Create(StringComparer.Ordinal, "Text", "Unconverted", "UnconvertedExpr");
@@ -218,7 +219,7 @@ public sealed class ConvertedFamilyRawTextAnalyzer : DiagnosticAnalyzer
     /// <summary>Whether <paramref name="method"/> records raw C#: a method of a recorder that writes text (every one but those in <see cref="NodeWriters"/>, which write a converted
     /// node or read the recording, so a method added to the recorder is text until it is listed there), <c>Close</c> of a run of text nested in a recorder (the door the run
     /// recorded), or one of the builder's hatch doors, which make a node of text the family did not convert (<c>EmitBuilder.Text</c>, <c>Unconverted</c> and <c>UnconvertedExpr</c>; kb/Work PB6863).
-    /// <c>CodeWriter.Node</c>, <c>Member</c>, <c>Declare</c> and <c>DeclareModule</c> are not raw text: the node they take was built by the builder (DESIGN-emit-tree.md section 9).</summary>
+    /// <c>CodeWriter.Node</c> and <c>Member</c> are not raw text: the node they take was built by the builder (DESIGN-emit-tree.md section 9).</summary>
     public static bool IsRawText(IMethodSymbol method)
     {
         var type = method.ContainingType;

@@ -106,7 +106,8 @@ the PREFLIGHT and then the WHOLE population of every test target (`scripts/build
   passed cases at harness key …`, and every other case runs. The landing (`python scripts/orchestrator/enqueue.py land <branch>`, kb/Work
   PB3023, MANDATORY-PRACTICES L1, L2) reads this record; CI's merge group is the first run of the merged tree, of Linux
   and of Release.
-- **The cap is ONE shared setting, 3 by default** (owner decision 10:20 PDT: "Cap 3 permanently"):
+- **The cap is ONE shared setting, 2 by default** (decision, kb/Work PB7002: N gates testing at once take at least N x 156 s of
+  the 32 processors, so only 2 fit the 360 s test-phase limit):
   `python scripts/gate_slot.py set-cap N [--until ISO] [--why TEXT]` departs from it in the slot directory every
   worktree shares; every gate re-reads it while it waits, so a change reaches the queue at once, and an expired setting
   is the coded default again with no one acting. `gate_slot.py clear` returns it to its coded default at once, and

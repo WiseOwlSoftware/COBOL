@@ -22,7 +22,7 @@ Every later section describes one mechanism of it in detail.
    no slot). A TOOLING-LANE change (every non-inert path in `scripts/`, `.github/`, `tools/` or `.claude/` and none the
    build or a compiler test reads, `CODE_READS`) runs the audits with the script self-tests whose
    recorded inputs it touches, no slot and no build. Any other change builds the solution once and runs the WHOLE population
-   of every test target (`scripts/build_targets.json`) not up to date at its key on Windows, one host each at once under a gate slot (cap 3), the classes red last time first and then
+   of every test target (`scripts/build_targets.json`) not up to date at its key on Windows, one host each at once under a gate slot (cap 2), the classes red last time first and then
    longest first by `tests/_shared/test-weights.json` (`GateOrderer`), each population checked by name against its
    listing (`scripts/test_population.py check`); the audits run beside the build and the hosts, and a change that touches
    a SCRIPT (`scripts/`, `.github/`, `tools/`, `.claude/`, any `.py`/`.ps1`/`.sh`) adds the script self-tests whose
@@ -1216,8 +1216,8 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
   at 12.1 GiB (its slot-held job 7.6 GiB), so `GATE_PEAK_COMMIT_BYTES` is 13 GiB and the need 21 GiB. The host's commit
   limit is 137.7 GiB (127.7 GB of RAM and a 10.25 GB paging file, which grows to about 147.9 GiB on demand); with no gate
   running 81 GiB was already committed, 26.5 GiB of it by every process together and the rest by the kernel's pools. Three
-  gates (39 GiB) fit on that with nothing else running, so the cap of 3 is safe on commit alone; what ran the host out was
-  the three beside two probe fleets, and an interactive program of 30 GiB later showed the same pressure, which the
+  gates (39 GiB) fit on that with nothing else running, so a cap of 3 is safe on commit alone and the cap of 2 more so; what ran the host out was
+  three gates beside two probe fleets, and an interactive program of 30 GiB later showed the same pressure, which the
   admission now waits out.
 - **Long holds are flagged, never killed.** Every released hold records its duration per kind in
   `holds.json` (the last 50 per kind); `gate_slot.py status` marks a held slot older than 5 times the median of its kind
@@ -1228,13 +1228,18 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
   reaches the queue at once (while each gate read N from its own environment, a cap-1 gate at the head waited for slot 1
   while slot 3 stood free, blocking every cap-3 gate behind it). An expiry (an ISO time with its UTC offset) returns the
   CODED DEFAULT with no one acting; `clear [cap]` removes the setting (the one repair of a malformed file); malformed settings
-  stop the gate with the reason. ⛔ THE CODED DEFAULT IS THE OWNER'S DECISION, in `gate_slot.py`
-  and nowhere else: `DEFAULT_SLOTS = 3`. A setting lives in the slot directory's OWN file, never as a new key of another
+  stop the gate with the reason. ⛔ THE CODED DEFAULT IS A RECORDED DECISION (kb/Work PB7002), in `gate_slot.py`
+  and nowhere else: `DEFAULT_SLOTS = 2`. A setting lives in the slot directory's OWN file, never as a new key of another
   tool's settings (every worktree reads it with its own copy of `gate_slot.py` and refuses an unknown key).
-- **Why 3.** At cap 1 implementer gates waited 62 % of their wall time (the w1033 survey), and a whole-Conformance
-  leg stayed within 1.25× of its quiet time only with no other gate beside it (1.24× and 1.30× with one implementer gate,
-  1.58× with two, 1.56× with three: evidence `m13`). Re-measured for the whole-population gate (§3.13): three gates together take
-  503 s each, 2.04 times one gate alone, so they finish 238 s sooner than three run one after another. **The host's
+- **Why 2.** The bound is the growth trigger's test-phase limit of 360 s (§3.14.13, `gate_growth.py`): a gate's test legs cost
+  about 5,000 CPU seconds (Conformance host about 2,500 to 2,700, Unit 1,450 to 1,800, RepoDrift about 400, the capture about
+  350; `process_job` accounting), so N gates testing at once on the 32 processors take at least N × 156 s: 312 s at 2, inside
+  the limit, and 470 s at 3, past it whatever else the host runs. A lower cap costs throughput: three whole gates started
+  together take 503 s each, 2.04 times one gate alone (247 s), and finish 238 s sooner than three run one after another; at
+  cap 1 implementer gates waited 62 % of their wall time (the w1033 survey), and a whole-Conformance leg stayed within 1.25×
+  of its quiet time only with no other gate beside it (1.24× and 1.30× with one other gate, 1.58× with two, 1.56× with three:
+  evidence `m13`). The trade is measured by `flow_numbers.py` (landings per day, gate minutes per landed note); kb/Work PB7002
+  names the reading that raises the cap (`gate_slot.py set-cap 3`). **The host's
   throughput at N concurrent legs (the reserved host):** N copies of the Conformance assembly
   started together inside one slot, runs per hour = N × 3600 / the batch's wall:
 
@@ -1245,7 +1250,7 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
 
   Throughput rises 23 % from one leg to three and not at all beyond (one quiet leg already keeps most of the 32 processors
   busy, counting the compiled programs it runs as children). At N = 8 ten runs ended RED on a HARNESS NON-OBSERVATION (a
-  compiled program not finished in two 120 s attempts at 77–87 % host load), never on a value. The owner kept the cap at 3.
+  compiled program not finished in two 120 s attempts at 77–87 % host load), never on a value.
 - **Who takes one.** Every gate (one shape, kb/Work PB3022). The BATTERY never takes a slot and never waits.
   `gate_slot.py status` prints the cap with who set it, EVERY held slot (one taken under an earlier, higher cap included) and
   the live tickets in queue order. ⛔ The cap does not span operating systems: a Windows lock and a WSL lock on a drvfs mount

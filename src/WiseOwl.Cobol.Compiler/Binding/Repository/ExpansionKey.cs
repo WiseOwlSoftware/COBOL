@@ -37,10 +37,11 @@ internal static class ExpansionKey
         var parts = new List<string>
         {
             Part("definition", definitionIdentity),
-            Part("skeleton source", skeleton.Source, skeleton.Formals, skeleton.FormalIsInterface),
-            Part("compile state", skeleton.State),
+            Part("skeleton source", skeleton.Definition.Source, skeleton.Formals, skeleton.FormalIsInterface),
+            Part("compile state", skeleton.Definition.State),
         };
-        for (int i = 0; i < resolutions.Count; i++) parts.Add(Part($"resolution {skeleton.Resolutions[i].Word}", skeleton.Resolutions[i], Surface(resolutions[i])));
+        var carried = skeleton.Definition.Resolutions;
+        for (int i = 0; i < resolutions.Count; i++) parts.Add(Part($"resolution {carried[i].Word}", carried[i], Surface(resolutions[i])));
         foreach (var actual in actuals) parts.Add(Part($"actual {actual.Identity}", Surface(actual)));
         return (Digest(string.Join("|", parts)), parts);
     }

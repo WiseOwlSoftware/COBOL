@@ -148,6 +148,7 @@ internal static class CilAdmissionCensusPins
             "ImageUnit: Int32",
             "ImageWidth: Int32",
             "IndexNames: List<String>",
+            "IndexNamesWritten: List<String>",
             "Indexes: List<IndexDeclaration>",
             "IsAliasView: Boolean",
             "IsAligned: Boolean",
@@ -238,6 +239,7 @@ internal static class CilAdmissionCensusPins
             "VariableComponentMax: Int32",
             "ViaReference: String",
             "WrittenDefinition: DataItem",
+            "WrittenName: String",
             "WrittenTypeName: String",
         ],
         ["DataItem.Pic"] =

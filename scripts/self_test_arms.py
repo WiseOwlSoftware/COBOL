@@ -277,7 +277,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
         'one shared cap: a raise from another worktree reaches the queued gates at once, no head-of-line block',
         'an expired setting is the default again; a malformed file stops the gate; bad values are refused',
         'status shows every held slot, one above the cap in force included',
-        'the coded default, with no setting: cap 3 (three gates at once, a fourth queues), and no scope or light pool',
+        'the coded default, with no setting: cap 2 (two gates at once, a third queues), and no scope or light pool',
         'clear returns the cap to its coded default, and repairs a malformed file',
         'gate classes in service order: landing, then fix, then implementer tickets, FIFO within each class',
         "a hold far past the median of its kind's recorded holds is flagged by status, never killed",

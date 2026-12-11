@@ -67,7 +67,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     internal void Declare(FileModel file, string name, bool selected)
     {
         // The entry stands at the file control entry (FileModel.EntryAt; none for the model an FD or SD with no SELECT synthesizes).
-        entries.Enter(NameClass.File, file.SelectName, NameKeys.PositionOf(file.EntryAt), file);
+        entries.Enter(NameClass.File, file.SelectName, NameKeys.PositionOf(file.EntryAt), file, file.WrittenName);
         files.Declare(file);
         _ownFiles[NameKeys.Key(name)] = file;
         if (selected) _selectedFiles[NameKeys.Key(name)] = file;
