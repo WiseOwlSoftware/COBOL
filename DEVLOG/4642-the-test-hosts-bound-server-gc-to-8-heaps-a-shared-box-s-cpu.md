@@ -1,4 +1,4 @@
-## The test hosts bound Server GC to 8 heaps: a shared box's CPU is the gate's cost
+## Entry 4642 — 2026-12-10 16:26 PST — The test hosts bound Server GC to 8 heaps: a shared box's CPU is the gate's cost
 
 Fable tooling review change 4, the second landing (the first, one compile per carried program, is `pending-pb6988-pb6989-one-compile-per-program.md`).
 The goal is a gate's test phase under 6 minutes at the median; the previous landing measured that a gate costs about 5,600 CPU seconds
@@ -31,3 +31,4 @@ classification, a cap other than three gates (the arithmetic is in the report), 
 Self-review. Architecture: one knob in the one props file, one audit holding it. Full code: the audit reads the runtimeconfig value as an
 AppContext datum (an int, or a string the host may hand back), absent fails. Performance: this is it. Duplication: none. Sweep:
 every test project inherits the props but the Benchmarks and BenchmarkDotNet projects, which stay as they were.
+
