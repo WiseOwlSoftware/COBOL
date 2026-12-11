@@ -497,9 +497,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// record's current size (its OCCURS DEPENDING ON occurrences, §1985:II.2.1.4.2) and the floor. The image sent with it is the record AREA's
     /// (<see cref="SentRecordImage"/>, <see cref="FileModel.TransfersPastRecord"/>), so the runtime's cut keeps the area's content past the record.
     /// Null when the floor does not apply.</summary>
-    public static string? FloorLengthArg(FileModel file, Place record) =>
+    public static string? FloorLengthArg(TreeEmission? tree, FileModel file, Place record) =>
         file.ReleaseFloor(record.Item) is { } floor
-            ? $"global::System.Math.Max(({RecordAreaImage.SendImage(record)}).Length, {floor})"
+            ? $"global::System.Math.Max(({RecordAreaImage.SendImage(tree, record)}).Length, {floor})"
             : null;
 
     /// <summary>⛔ THE ONE RECORD-AREA STORE of a READ / RETURN — "the record is made available in the record
