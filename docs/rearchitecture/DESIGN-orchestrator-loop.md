@@ -114,7 +114,7 @@ every coordination tool, never an assumption:
   spec, the implementer writes it into its report's Status line (`**account:** `<lane>``; a finisher keeps it), and a
   train's report carries its members' one owner (`train.train_owner` refuses a train of two accounts' branches). The one
   reader is `scripts/orchestrator/owner.py` (`Accounts.owner`): the report's account field, else a train's members' owner,
-  else the ledger's lane of the report's wave (one lane), else UNKNOWN, which every lane refuses loudly with the remedy and
+  else the lane of the ledger group that is the report's own dispatch (its `w<wave><letter>` slug, its lead among the group's notes; a wave number alone attributes nothing), else UNKNOWN, which every lane refuses loudly with the remedy and
   never reads as its own. The branch survey reads another account's branch OTHER ACCOUNT and an unknown one OWNER UNKNOWN
   (4.9 step 2), and no review, train or landing lane and no planned finisher of this account acts on either (4.9, 4.9.1,
   9, 17.1, 17.6).
