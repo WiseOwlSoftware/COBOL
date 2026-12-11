@@ -9,15 +9,15 @@
 | lander | a commit in ITS worktree after each numbered step + `STATUS.md` | one step |
 | orchestrator | reports are FILES under the wave scratch (`reports/<cluster>-report.md`), briefs are FILES referenced by path; the conversation carries only pointers | — |
 
-⭐ **GRACEFUL STOP — the quota-suspend signal (owner 2026-09-22: "attempt to not lose work due to a quota kill").**
+⭐ **GRACEFUL STOP — the quota-suspend signal (owner decision: "attempt to not lose work due to a quota kill").**
 Workflow agents cannot be messaged, so every dispatch prompt carries this line: *"Before starting each new step,
 check for the owner's global stop `<coord>\scratch\STOP` and this fleet's own `<scratch>\STOP-<scope>`; if either
 exists, checkpoint-commit, write STATUS.md NEXT, and return your structured result with status SPLIT."* At the
 session or weekly soft stop the orchestrator creates ITS FLEET's `STOP-<scope>` (never the global one: another
-session's agents obey that, kb/Work PB2483), waits for the returns, and only then `TaskStop`s stragglers and
+session's agents obey that), waits for the returns, and only then `TaskStop`s stragglers and
 WIP-commits their worktrees — so a quota kill never lands mid-step. Delete that `STOP-<scope>` before resuming.
 
-⛔ **A WORKFLOW AGENT NEVER ENDS ITS TURN WHILE A BACKGROUND JOB RUNS.** Measured 2026-09-22 (wave 45): an agent told
+⛔ **A WORKFLOW AGENT NEVER ENDS ITS TURN WHILE A BACKGROUND JOB RUNS.** Measured: an agent told
 "run the gate in the background and wait for the notification" ENDS its turn, is RETURNED by the harness, and its
 background gate is KILLED — five implementers and the train-46 lander all came back "gate PENDING" with logs that stop
 mid-leg. Every dispatch prompt says: start the job in the background to a log, then BLOCK in the foreground on
@@ -25,12 +25,12 @@ mid-leg. Every dispatch prompt says: start the job in the background to a log, t
 `enqueue.py land`, block on its `=== ENQUEUE: ` line).
 
 **A killed agent is replaced by a FRESH agent that reads the checkpoint** (`STATUS.md` + `git log`, or the `.jsonl`).
-⭐ **EVERY FLEET-OPTIMIZATION EXPERIMENT IS RECORDED (owner 2026-09-28, for a later research report).** When an
+⭐ **EVERY FLEET-OPTIMIZATION EXPERIMENT IS RECORDED (owner decision, for a later research report).** When an
 experiment, measurement or design attempt on the fleet ends, write `docs/rearchitecture/evidence/fleet-optimization/
 YYYY-MM-DD-<slug>.{md,json}` in the format of that directory's README. The `.md` holds the question, hypothesis,
 design, every attempt, result, limits and decision. The `.json` holds the raw per-agent data from
 `scripts/telemetry/workflow_metrics.py`, because transcripts are pruned. Failures and null results are recorded too.
-⭐ **The handoff is STAMPED (kb/Work/PB1698, 2026-09-28).** STATUS.md's first line is `STATUS-AT: <sha>`, which names
+⭐ **The handoff is STAMPED.** STATUS.md's first line is `STATUS-AT: <sha>`, which names
 the commit it describes and is written after that commit. A resumer or same-file successor runs
 `python tools/claude-skills/skills/agent-fleet/references/status_delta.py <worktree>`:
 - CURRENT: the summary covers the whole branch.

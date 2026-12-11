@@ -8,7 +8,7 @@
   `0BBB`), and a replacing operand that is the counter reads the counter's new value. The re-read is the same
   `StorageOverlap` test as D-INS1, applied between the two halves. GnuCOBOL 3.2 emits the two statements separately
   and gives the same lines. Pinned by `conformance:cases/14.9.22-INSPECT/pb1907_inspect_format3_counter_overlap`, and at 2002 by `conformance:cases/14.8.21@2002-INSPECT-STATEMENT/g2-inspect-tally-counter-overlap` (its F3A-F3C lines).
-  **The length of an occurs-depending identifier-1 (kb/Work PB5119, VCR row 7.57)** is part of that identification
+  **The length of an occurs-depending identifier-1 (VCR row 7.57)** is part of that identification
   (§2023:14.6.4 step 6; the 2002 text words it for a variable-length data item), so from 2002 a TALLYING counter that is
   the DEPENDING ON item does not change the length the REPLACING half works over (`ZZZBA`, pinned by
   `conformance:cases/14.9.22-INSPECT/pb5119_format3_odo_length`). At `--std 85` GR17 fixes only the subscripting, so the
@@ -20,4 +20,4 @@
   pinned by `pb5119_format3_odo_forms` and `pb5119_format3_odo_forms_1985`. STRING, UNSTRING, MOVE and SEARCH store into
   an operand's object correctly at every edition (`14.6.4-Item-identification/pb5119_odo_object_changed_by_statement`).
   A function-identifier operand of any phrase is identified once, before the first counter is stored (§2023:14.9.22.4 GR6,
-  kb/Work PB5184, `pb5184_replacing_function_once`).
+  `pb5184_replacing_function_once`).

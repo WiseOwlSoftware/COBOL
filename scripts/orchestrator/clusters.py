@@ -1,10 +1,9 @@
-"""THE PLANNABLE POPULATION (docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.3): the work
-notes (Note, note_of, load_notes, the harm weights), the lead notes that exist only on a report's own branch
-(branch_lead_notes), the notes an unlanded branch closes (closed_by_branch, add_closed_notes),
-the fix lane's clusters (fix_clusters.py over the notes that wait on nothing: run_fix_clusters,
-declare_fix_lane), a campaign's clusters on the sites its notes declare (campaign_clusters) and
-the tiers that order them (lift_tiers), a cluster's claim (cluster_claim, set_claim), and the size of
-a group, the notes whose predicted turns one implementer holds (predicted_turns, turn_budget, notes_cap; kb/Work PB4396).
+"""THE PLANNABLE POPULATION (docs/rearchitecture/DESIGN-orchestrator-loop.md section 16.3): the work notes (Note,
+note_of, load_notes, the harm weights), the lead notes that exist only on a report's own branch (branch_lead_notes), the
+notes an unlanded branch closes (closed_by_branch, add_closed_notes), the fix lane's clusters (fix_clusters.py over the
+notes that wait on nothing: run_fix_clusters, declare_fix_lane), a campaign's clusters on the sites its notes declare
+(campaign_clusters) and the tiers that order them (lift_tiers), a cluster's claim (cluster_claim, set_claim), and the size
+of a group, the notes whose predicted turns one implementer holds (predicted_turns, turn_budget, notes_cap).
 
 Its readers: the wave planner (plan_wave.py), the branch survey's train order (prune_worktrees.note_rank: harm_weights) and
 the landing lane's conflict brief (land_lane._note_line: note_of). In the import DAG of section 16.10

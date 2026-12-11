@@ -1,5 +1,5 @@
 - **D-MCS-TRANSPORT — the transport between run units is a peer AF_UNIX stream socket, in a per-user socket directory**
-  (kb/Work PB4742; DESIGN-message-control.md §5, §6). §2023:3.118 defines the message control system as an "implementor-defined
+  (DESIGN-message-control.md §5, §6). §2023:3.118 defines the message control system as an "implementor-defined
   system that sends and receives messages exchanged between run units", so the transport is the implementor's. The runtime
   has no broker and keeps no message on disk: each run unit holds its own messages in memory and exchanges them with the
   run units of the same user on the same machine over `AF_UNIX` stream sockets (`SocketTransport`, one `PeerLink` per

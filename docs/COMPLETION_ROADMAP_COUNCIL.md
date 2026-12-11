@@ -1,15 +1,12 @@
-> **Status: RATIFIED (2026-07-03, owner). This is the ratified G7→G8 completion plan.** The edition-conformance
-> and M2/M3/M4 feature work it scopes is now carried under `docs/REARCHITECTURE_PLAN.md` (its phases
-> 09–14 subsume this G7→G8 drive), and this report's ISO adjudications, feature catalog, and owner decisions
-> remain the reference for that work. ⚠ FROZEN HISTORICAL RECORD (2026-07-19): superseded by the consolidated plan `docs/REARCHITECTURE_PLAN.md` (its §0 banner
-> points to the rearchitecture plan, not here. The owner resolved the §5
-> decision packet: **#1 = NO further standards acquisition** — the ISO docs in hand are the authority
+> **Status: owner-ratified G7→G8 completion plan.** The edition-conformance and M2/M3/M4 feature work it
+> scopes is carried under `docs/REARCHITECTURE_PLAN.md` (its phases 09–14); that plan's §0 is the live state.
+> This report's ISO adjudications, feature catalog, and owner decisions are the reference for that work.
+> The owner's rulings on the §5 decision packet: **#1 = NO further standards acquisition** — the ISO docs in hand are the authority
 > (`specs/ISO_COBOL_2023.pdf` + the extracted `specs/ISO_COBOL_2023.md`); prior-edition
 > edges derive from the 2023 spec's Annex E + the legacy inventory as interim authority, with
-> provisional-confidence markers retained wherever the 2023 text cannot adjudicate (the "blocked on standards
-> acquisition" track in Phase 4 is thereby re-scoped to that permanent policy). **#2–#11 = the council's
-> recommended defaults ADOPTED as written** (incl. #6 — the OO/M2 grammar grant, same log + full-guard +
-> committed-regen discipline; memory `never-change-grammar-without-user-approval` updated).
+> provisional-confidence markers retained wherever the 2023 text cannot adjudicate (Phase 4's standards
+> track follows that permanent policy). **#2–#11 = the council's recommended defaults, adopted as written**
+> (incl. #6 — the OO/M2 grammar grant, same log + full-guard + committed-regen discipline).
 >
 > Provenance: produced by an 8-agent council workflow (5 advisors — edition-gating,
 > feature-catalog, architecture-readiness, verification, sequencing — → 2 adversarial critics [26 challenges,
@@ -109,7 +106,7 @@ The council **confirms** the SSOT §16 / kickoff-banner backbone (now the plan �
 
 ## 5. Decisions needed from the owner
 
-> ✅ **RATIFIED 2026-07-03:** the owner adopted the council recommendation on every row. For #1
+> **Ratified:** the owner adopted the council recommendation on every row. For #1
 > the ruling is **no acquisition** — the in-repo 2023 spec (PDF + extracted MD in `specs/`) is the sole ISO
 > authority; Annex E + the legacy inventory adjudicate prior-edition edges, provisional markers stay where
 > they cannot. #6's grammar grant is standing (logged in memory). The table below is preserved as decided.
@@ -180,7 +177,7 @@ The council **confirms** the SSOT §16 / kickoff-banner backbone (now the plan �
 > re-verified every contested point in the spec text. All *Change* instructions in §2 below are APPLIED INLINE
 > in the roadmap above; this appendix is the permanent audit trail and citation source. Spec
 > references are line numbers in `specs/ISO_COBOL_2023.md` at submodule commit c1435f3.
-# Appendix — ISO Validation of the Completion Roadmap (2026-07-03)
+# Appendix — ISO Validation of the Completion Roadmap
 
 ## 1. Verdict
 
@@ -270,7 +267,7 @@ Ordered by severity. Spec references are line numbers in `specs/ISO_COBOL_2023.m
 
 ## 4. Unverifiable-by-design (2002/2014 TEXT claims)
 
-When the council sat, the in-repo authority was the 2023 edition only; Annex E covers only the 2014→2023 delta (49019). The 2002 and 2014 texts are now held (`specs/ISO_COBOL_2002.md`, kb/Work PB4813; `specs/ISO_COBOL_2014.md`, kb/Work PB5268), so each claim below can now be checked against its edition's own text. The following could not then be decided in-repo; the ratified decision-#1 provisional-marker policy **already covers each** unless noted:
+When the council sat, the in-repo authority was the 2023 edition only; Annex E covers only the 2014→2023 delta (49019). The 2002 and 2014 texts are now held (`specs/ISO_COBOL_2002.md`; `specs/ISO_COBOL_2014.md`), so each claim below can now be checked against its edition's own text. The following could not then be decided in-repo; the ratified decision-#1 provisional-marker policy **already covers each** unless noted:
 
 - **Exact post-85 deletion editions** for LABEL/VALUE-OF/DATA-RECORDS, STOP-literal, ALTER, no-operand GO TO (proven ≤2014 removals by Annex E absence; the "2002" timing is uncontradicted but unprovable) — covered.
 - **TYPEDEF / SAME AS / TYPE TO 2002 edges** — covered (roadmap already marks them provisional).

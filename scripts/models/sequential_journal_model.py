@@ -89,16 +89,16 @@ ZERO = "ZERO"      # the record a SetLength past the end of F appends: zero byte
 
 # name -> (what the mutation puts back or breaks, the rows of ROWS that must turn RED under it — its witnesses)
 MUTATIONS = {
-    "R1-1": ("an R record journaled after a capture, re-applied over the restored before file (review round 1)",
-             ("R1-1 capture then REWRITE",)),
-    "R1-2": ("a creation journaled as START P with L = 0: the rollback truncates the created file instead of removing it",
-             ("R1-2 OPTIONAL created by OPEN EXTEND", "R1-2 created by OPEN OUTPUT")),
+    "J1": ("an R record journaled after a capture, re-applied over the restored before file",
+             ("J1 capture then REWRITE",)),
+    "J2": ("a creation journaled as START P with L = 0: the rollback truncates the created file instead of removing it",
+             ("J2 OPTIONAL created by OPEN EXTEND", "J2 created by OPEN OUTPUT")),
     "R1": ("the header not synced before the first change", ("first WRITE under EXTEND",)),
     "R3": ("the L record not synced before the first append", ("first WRITE under EXTEND",)),
     "R4": ("the K record synced before the before file", ("DELETE FILE then COMMIT",)),
-    "R2-1": ("L read at the BEGIN, as the first text had it: it counts another transaction's appends, undone or in flight",
-             ("R2-1 a transaction begun beside another's append, undone",
-              "R2-1 a transaction begun beside another's append, committed")),
+    "J3": ("L read at the BEGIN, as the first text had it: it counts another transaction's appends, undone or in flight",
+             ("J3 a transaction begun beside another's append, undone",
+              "J3 a transaction begun beside another's append, committed")),
 }
 REFUSE, DIE, POWER = "refuse", "die", "power"
 
@@ -572,7 +572,7 @@ class RunUnit:
             self.h.lock(live, self)
             self.m.create(j)
             self.m.write(j, ("H", start))
-            if start == "P" and self.mutation == "R2-1":
+            if start == "P" and self.mutation == "J3":
                 self.m.write(j, ("L", len(self._recs())))   # the mutation: the first text's L, read at the begin
             if self.mutation != "R1":                 # the mutation: the header not synced before the first change
                 self.m.sync(j)
@@ -584,7 +584,7 @@ class RunUnit:
                     self.m.delete(p)
             raise
         self.txn = Txn(t, start, "BASE" if start == "P" else "REPLACED")
-        if start == "P" and self.mutation == "R2-1":
+        if start == "P" and self.mutation == "J3":
             self.txn.L = len(self._recs())
         if self.m.exists(self.F):
             self.h.append[self.F] = self
@@ -592,8 +592,8 @@ class RunUnit:
     def _begin_creation(self):
         """The first change creates F: START A, REPLACED from the start (the mutation: journaled as START P on an empty
         file, so the rollback truncates the created file to nothing instead of removing it)."""
-        self._begin("P" if self.mutation == "R1-2" else "A")
-        if self.mutation == "R1-2":
+        self._begin("P" if self.mutation == "J2" else "A")
+        if self.mutation == "J2":
             self.txn.L = 0
             self.m.write(self.J(self.txn.id), ("L", 0))
             self.m.sync(self.J(self.txn.id))
@@ -790,7 +790,7 @@ class RunUnit:
             txn = self.txn
             # R2: an image of every record that is not this transaction's own append (every ordinal before its first
             # append; k < L after it), in the base phase only (the mutation in the REPLACED phase too)
-            if (txn.phase == "BASE" or self.mutation == "R1-1") and (txn.L is None or k < txn.L) \
+            if (txn.phase == "BASE" or self.mutation == "J1") and (txn.L is None or k < txn.L) \
                     and k not in txn.journaled:
                 try:
                     self.m.write(self.J(txn.id), ("R", k, recs[k]))
@@ -1248,15 +1248,15 @@ def sweep_interleavings(base: Scenario, b_prog: list, b_covered: bool) -> int:
 # The named rows of 2.2.2.12 (each also lies inside the sweep; named so the table and the model agree by name)
 # ----------------------------------------------------------------------------------------------------------------------
 ROWS = [
-    ("R1-1 capture then REWRITE", ("C1", "C2", "C3"), False,
+    ("J1 capture then REWRITE", ("C1", "C2", "C3"), False,
      [("OO",), ("W", "X1"), ("W", "X2"), ("CL",), ("OI",), ("R",), ("RW", "Y1"), ("RB",)]),
-    ("R1-1 append then capture", ("C1", "C2"), False,
+    ("J1 append then capture", ("C1", "C2"), False,
      [("OE",), ("W", "X1"), ("CL",), ("OO",), ("W", "X2"), ("RB",)]),
     ("REWRITE then capture", ("C1", "C2"), False,
      [("OI",), ("R",), ("RW", "Y1"), ("CL",), ("OO",), ("W", "X1"), ("RB",)]),
-    ("R1-2 OPTIONAL created by OPEN EXTEND", ABSENT, True,
+    ("J2 OPTIONAL created by OPEN EXTEND", ABSENT, True,
      [("OE",), ("W", "X1"), ("RB",), ("CL",), ("ON",)]),
-    ("R1-2 created by OPEN OUTPUT", ABSENT, False,
+    ("J2 created by OPEN OUTPUT", ABSENT, False,
      [("OO",), ("W", "X1"), ("RB",), ("CL",), ("ON",)]),
     ("DELETE FILE then re-create then ROLLBACK", ("C1", "C2"), False,
      [("DF",), ("OO",), ("W", "X1"), ("CL",), ("RB",), ("ON",)]),
@@ -1274,9 +1274,9 @@ ROWS = [
     # shortened F (an L read at the begin would be 3: the extension with zero bytes); or begins in flight, between A's
     # begin and its write, and rolls back after A's COMMIT kept X1 (that L would be 2: the cut). "rewrite-open-append-
     # roll" appends into the end A's ROLLBACK vacated and rolls back.
-    ("R2-1 a transaction begun beside another's append, undone", ("C1", "C2"), False,
+    ("J3 a transaction begun beside another's append, undone", ("C1", "C2"), False,
      [("OE",), ("W", "X1"), ("CL",), ("RB",)]),
-    ("R2-1 a transaction begun beside another's append, committed", ("C1", "C2"), False,
+    ("J3 a transaction begun beside another's append, committed", ("C1", "C2"), False,
      [("OE",), ("W", "X1"), ("CL",), ("CM",)]),
 ]
 

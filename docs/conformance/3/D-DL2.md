@@ -1,4 +1,4 @@
-- **D-DL2 — the SIZE of a dynamic-length RECEIVING operand is its maximum size** (2026-09-22; kb/Work PB871).
+- **D-DL2 — the SIZE of a dynamic-length RECEIVING operand is its maximum size**.
   §2023:8.5.1.10.4 fixes a dynamic-length item's size only where it is a SENDING operand or reference-modified —
   *"treated as a fixed-length data item whose length is the dynamic-length elementary item's current length"* — and
   for a receiving operand gives the new CONTENT (*"the new value becomes the content of the item"*), not a size.
@@ -14,8 +14,8 @@
   which makes an empty dynamic-length item unwritable by STRING (every character an overflow) and makes UNSTRING
   examine zero characters. Written once for the emitters (`ReceivingStore.DynamicReceivingSize`, beside the one
   elementary character receiving store `ReceivingStore.Characters`) and read through the ONE receiver-size reader
-  `ReceivingStore.CharacterPositions` — by ACCEPT format 1's device transfer (kb/Work PB1013, which also answers an
+  `ReceivingStore.CharacterPositions` — by ACCEPT format 1's device transfer (which also answers an
   ANY LENGTH receiver's size with its argument's, §2023:13.18.2.4 GR1b) and by UNSTRING's examination size
-  (`ReceivingStore.ExaminationSize`, kb/Work PB979); witnessed by `conformance:cases/14.9.43-STRING/pb871_dynamic_length_receivers`
+  (`ReceivingStore.ExaminationSize`); witnessed by `conformance:cases/14.9.43-STRING/pb871_dynamic_length_receivers`
   (STRING into an empty item, into a longer one, through a grown gap and past the maximum; UNSTRING with and
   without DELIMITED BY).

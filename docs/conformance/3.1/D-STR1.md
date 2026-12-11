@@ -25,7 +25,7 @@
   the sender as it stood when that transfer began (`ABABCDEFIJKL`; a character-at-a-time smear, GR6 read literally,
   would give `ABABABABIJKL`). WiseOwl COBOL does the same, because a transfer is one `StringTransfer` over the sender's
   image, and it is pinned as the platform's behavior, not as a rule. The decision "can a transfer reach this operand?"
-  is `StorageOverlap.MayShareStorage` (the finer of the two predicates, kb/Work PB1911) asked by
+  is `StorageOverlap.MayShareStorage` (the finer of the two predicates) asked by
   `StringEmitter.ReadsStorageOf`, and a STRING whose operands are provably disjoint, or whose only reachable operand is
   its first sending, renders the single store it always did. Pinned by
   `conformance:cases/14.9.43-STRING/pb1908_string_overlap_sender` (S1 to S5) and
