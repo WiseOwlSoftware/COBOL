@@ -43,10 +43,12 @@ def _report(d: Path, wave: int, letter: str, lead: str, status: str, branch: str
 class World:
     """Planted effects: READY branches, a gate pool, a gate whose verdict is RED exactly when it holds a red member."""
 
-    def __init__(self, names: list[str], red: set[str] = frozenset(), n: int = 20, docs: frozenset[str] = frozenset(), age_min: float = 30 * 24 * 60):
+    def __init__(self, names: list[str], red: set[str] = frozenset(), n: int = 20, docs: frozenset[str] = frozenset(), age_min: float = 30 * 24 * 60,
+                 account: str = "operator", cdir: Path | None = None):
         self.d = scratch_dir("train-lane-")
-        self.cdir = self.d / "coord"
-        self.cdir.mkdir()
+        self.account = account
+        self.cdir = cdir if cdir is not None else self.d / "coord"
+        self.cdir.mkdir(exist_ok=True)
         self.t = time.time()
         self.readies = []
         for i, b in enumerate(names):
@@ -100,7 +102,8 @@ class World:
             shelve=lambda tid, why: self.shelved.append(tid), mark_red=mark_red,
             record=lambda tid, **f: self.records.append((tid, f["outcome"], f["bisect_gates"])),
             record_built=lambda tid, n, merged, dropped: self.built_records.append((tid, n, len(merged))),
-            notify=lambda subject, body: self.notes.append(subject), hang=lambda g: list(self.hangs), now=lambda: self.t)
+            notify=lambda subject, body: self.notes.append(subject), hang=lambda g: list(self.hangs), account=self.account,
+            now=lambda: self.t)
 
     def step(self, k: int = 1) -> None:
         for _ in range(k):
@@ -110,7 +113,7 @@ class World:
         """Steps until no train is in flight (at most `cap`); -> the steps taken after the first."""
         self.step()
         k = 0
-        while tl.read_cycle(self.cdir) is not None and k < cap:
+        while tl.read_cycle(self.cdir, self.account) is not None and k < cap:
             self.step()
             k += 1
         return k
@@ -120,27 +123,27 @@ def case_010_nothing_ready_plans_nothing(expect):
     w = World([])
     w.step()
     expect.equal("no READY branch: no train, no gate, no cycle, nothing said",
-                 (w.built, w.launched, tl.read_cycle(w.cdir), w.said), ([], [], None, []))
+                 (w.built, w.launched, tl.read_cycle(w.cdir, w.account), w.said), ([], [], None, []))
 
 
 def case_020_one_young_ready_branch_waits_for_a_second(expect):
     w = World(["b-a"], age_min=5)
     w.step()
-    expect.equal("one READY branch, the oldest report young: no train, no cycle", (w.built, tl.read_cycle(w.cdir)), ([], None))
+    expect.equal("one READY branch, the oldest report young: no train, no cycle", (w.built, tl.read_cycle(w.cdir, w.account)), ([], None))
     expect("the wait is said, naming the lone-branch bound", any("wait for a second branch" in s for s in w.said), w.said)
 
 
 def case_030_two_ready_branches_form_a_train_and_start_its_one_gate(expect):
     w = World(["b-a", "b-b"], age_min=0)
     w.step()
-    c = tl.read_cycle(w.cdir)
+    c = tl.read_cycle(w.cdir, w.account)
     expect.equal("two READY branches: the train is built of both, recorded with the N in force, and ONE gate started",
                  (len(w.built), w.built[0][1], w.built_records[0][1:], len(w.launched)), (1, ["b-a", "b-b"], (20, 2), 1))
     expect.equal("the cycle holds the train and its gate at the built head", (c["members"], c["gate"]["head"].startswith("c0ffee"),
                                                                               c["gate"]["tries"], c["bisect"]), (["b-a", "b-b"], True, 1, None))
     w.verdicts = ["RUNNING"]
     w.step()
-    expect.equal("while its gate runs, a step changes nothing", (len(w.built), len(w.launched), tl.read_cycle(w.cdir) == c), (1, 1, True))
+    expect.equal("while its gate runs, a step changes nothing", (len(w.built), len(w.launched), tl.read_cycle(w.cdir, w.account) == c), (1, 1, True))
 
 
 def case_040_a_lone_branch_goes_once_it_has_waited_the_bound(expect):
@@ -152,7 +155,7 @@ def case_040_a_lone_branch_goes_once_it_has_waited_the_bound(expect):
     w = World(["b-a"], age_min=lone + 1)
     w.step()
     expect.equal("past train.lone_wait_min: the lone branch goes, and the why names the bound",
-                 (len(w.built), "lone_wait_min" in tl.read_cycle(w.cdir)["why"]), (1, True))
+                 (len(w.built), "lone_wait_min" in tl.read_cycle(w.cdir, w.account)["why"]), (1, True))
     w = World(["b-a"], age_min=24 * 60 * 30)
     w.step()
     expect.equal("a branch that has waited a month goes: no wait is unbounded", len(w.built), 1)
@@ -162,7 +165,7 @@ def case_040_a_lone_branch_goes_once_it_has_waited_the_bound(expect):
 def case_045_a_full_train_builds_at_once(expect):
     w = World(["b-a", "b-b", "b-c"], n=3, age_min=0)
     w.step()
-    expect.equal("N READY branches fill the train", (len(w.built), "fill N=3" in tl.read_cycle(w.cdir)["why"]), (1, True))
+    expect.equal("N READY branches fill the train", (len(w.built), "fill N=3" in tl.read_cycle(w.cdir, w.account)["why"]), (1, True))
 
 
 def case_047_docs_only_branches_batch_into_one_landing(expect):
@@ -191,7 +194,27 @@ def case_050_a_green_train_is_released_and_recorded(expect):
     steps = w.run_out()
     tid = w.built[0][0]
     expect.equal("GREEN: released (the review and landing lanes take it), recorded green with no bisect gate, the cycle ends",
-                 (steps, w.released, w.records, w.shelved, w.marked, tl.read_cycle(w.cdir)), (1, [tid], [(tid, "green", 0)], [], [], None))
+                 (steps, w.released, w.records, w.shelved, w.marked, tl.read_cycle(w.cdir, w.account)), (1, [tid], [(tid, "green", 0)], [], [], None))
+
+
+def case_059_the_other_accounts_driver_never_steps_a_red_train(expect):
+    """A train carries only its own account's branches, and its state is that account's (`lane_dir`): the other account's
+    driver, stepping the same coordination directory, reads no train in flight and never shelves, bisects or records the
+    RED train, so its owner's driver still bisects it down to the red member."""
+    mine = World(["m-a", "m-b"], red={"m-a"}, n=2, account="mythos")
+    mine.step()
+    tid = mine.built[0][0]
+    before = tl.read_cycle(mine.cdir, "mythos")
+    other = World([], account="operator", cdir=mine.cdir)
+    other.step(3)
+    expect.equal("the other account's driver plans nothing, launches nothing, shelves, marks and records nothing, and leaves the "
+                 "RED train's cycle as it was",
+                 (other.built, other.launched, other.shelved, other.marked, other.records, tl.read_cycle(mine.cdir, "operator"),
+                  tl.read_cycle(mine.cdir, "mythos") == before),
+                 ([], [], [], [], [], None, True))
+    mine.run_out()
+    expect.equal("the owner's driver bisects its RED train down to the red member, which turns SPLIT",
+                 (mine.marked, [r[:2] for r in mine.records], tl.read_cycle(mine.cdir, "mythos")), (["m-a"], [(tid, "red")], None))
 
 
 def case_060_a_red_train_is_bisected_to_its_red_member(expect):
@@ -205,7 +228,7 @@ def case_060_a_red_train_is_bisected_to_its_red_member(expect):
                   [f"{tid}-b1"], [tid, f"{tid}-b2"]))
     expect.equal("the red member's report turns SPLIT (its finisher), the account is told, and the train is recorded red with its "
                  "two bisect gates; the cycle ends, so b-d rides the next train",
-                 (w.marked, len(w.notes), w.records, tl.read_cycle(w.cdir), [r.branch for r in w.effects().ready()]),
+                 (w.marked, len(w.notes), w.records, tl.read_cycle(w.cdir, w.account), [r.branch for r in w.effects().ready()]),
                  (["b-c"], 1, [(tid, "red", 2)], None, ["b-d"]))
     w.step()
     expect.equal("the next step builds the next train from what is left", w.built[-1][1], ["b-d"])
@@ -220,7 +243,7 @@ def case_070_a_gate_with_no_verdict_is_regated_once_then_the_lane_holds(expect):
     w.verdicts = ["NONE", "NONE"]
     w.run_out()
     expect.equal("no verdict: gated again once; the second time the report is shelved, the account told, nothing recorded",
-                 (len(w.launched), w.shelved, len(w.notes), w.records, w.released, tl.read_cycle(w.cdir)),
+                 (len(w.launched), w.shelved, len(w.notes), w.records, w.released, tl.read_cycle(w.cdir, w.account)),
                  (2, [w.built[0][0]], 1, [], [], None))
     w.step()
     expect.equal("the hold: no train is planned while it lasts, and that is said", (len(w.built), any("held until" in s for s in w.said)),
@@ -252,7 +275,7 @@ def case_076_a_red_no_subset_reproduces_names_nobody(expect):
     expect.equal("the train RED, [b-a] GREEN, and [b-b], left by elimination, gated alone GREEN: NOT REPRODUCED, nobody "
                  "marked, both subsets released (their members land), the account told, recorded red with 2 gates "
                  "(kb/Work PB6487 addendum 2026-11-29)",
-                 (w.marked, w.released, len(w.notes), "did not reproduce" in w.notes[0], w.records, tl.read_cycle(w.cdir)),
+                 (w.marked, w.released, len(w.notes), "did not reproduce" in w.notes[0], w.records, tl.read_cycle(w.cdir, w.account)),
                  ([], [f"{tid}-b1", f"{tid}-b2"], 1, True, [(tid, "red", 2)], None))
 
 
@@ -280,7 +303,7 @@ def case_078_a_hang_that_does_not_come_back_blames_nobody(expect):
     tid = w.built[0][0]
     expect.equal("a train of one that hung is gated again alone; GREEN there: released (it lands), NOT REPRODUCED, nobody "
                  "marked, the account told, recorded red with that one gate",
-                 (w.built[1:], w.released, w.marked, len(w.notes), w.records, tl.read_cycle(w.cdir)),
+                 (w.built[1:], w.released, w.marked, len(w.notes), w.records, tl.read_cycle(w.cdir, w.account)),
                  ([(f"{tid}-b1", ["b-solo"])], [f"{tid}-b1"], [], 1, [(tid, "red", 1)], None))
 
 
@@ -308,7 +331,7 @@ def case_090_a_bisection_whose_member_moved_on_ends_without_naming_a_red_branch(
     w.gone.add("b-a")        # its implementer resumed: no READY branch any more
     w.run_out()
     expect.equal("the bisection ends, recorded red, no member marked: the rest ride the next train",
-                 (w.marked, [r[1] for r in w.records], tl.read_cycle(w.cdir), len(w.built)), ([], ["red"], None, 1))
+                 (w.marked, [r[1] for r in w.records], tl.read_cycle(w.cdir, w.account), len(w.built)), ([], ["red"], None, 1))
 
 
 def case_100_live_trains_carry_members_until_shelved_and_a_red_member_turns_split(expect):

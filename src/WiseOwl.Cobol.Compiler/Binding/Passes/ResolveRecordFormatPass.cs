@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// pass sits after <c>ResolveFilesPass</c>, which settles the file's RECORD clause and its records' association with the file.</para>
 /// <para><b>What it settles for the emitter.</b> <see cref="SelectWhenSpec.Condition"/> of each clause, so the emitter compiles the
 /// selector from the bound level-88 entries and never reads a name; and the refusals (<c>COBOL7342</c>, <c>COBOL7343</c>, <c>COBOL7344</c>)
-/// of a file whose record plan cannot be built.</para>
+/// of a file whose record plan cannot be built (<see cref="RecordPlans.UnplannableReason"/>).</para>
 /// <para><b>Edition axis.</b> The rules are the same text at 2002, 2014 and 2023, cited by the edition's own numbers
 /// (<see cref="RecordFormatCitations"/>); the clauses' introduction gate is <c>VersionConformancePass</c>'s.</para>
 /// </summary>
@@ -230,12 +230,13 @@ internal sealed class ResolveRecordFormatPass : IBindPass
                 + $"({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2")} c): this implementation formats the items of record description entries");
             return;
         }
-        foreach (var record in records.Where(RecordPlans.HasVariableLayout))
+        foreach (var record in records)
         {
+            if (RecordPlans.UnplannableReason(record, file) is not { } why) continue;
             using var _ = edition.At(record);
             edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
-                $"record description entry '{record.DisplayName}' of file '{file.DisplayName}' holds a table whose size depends on a data item or is dynamic, and its items have no fixed "
-                + $"place in the record, which the translation by item ({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR3")}) needs");
+                $"record description entry '{record.DisplayName}' of file '{file.DisplayName}' {why}, which the translation by item "
+                + $"({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR3")}) needs");
         }
     }
 
