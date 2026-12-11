@@ -1,4 +1,4 @@
-## PB4696 Stage 4, eleventh step: the Nucleus module, part 2
+## Entry 4661 — 2026-12-11 02:22 PST — PB4696 Stage 4, eleventh step: the Nucleus module, part 2
 
 The 916 open units of the Nucleus programs NC2xx, NC3xx and NC4xx (39 programs; 906 paragraph units and the 10 OBSOLETE flags of
 NC302M and NC303M) are dispositioned in `tests/nist/crosswalk/`: 903 to `rows`, 13 `excluded` (`ccvs-scaffolding`). Re-probe at
@@ -19,3 +19,4 @@ a unit every one of whose `PAR-NAME` moves is a NOT USED line, mechanically, and
 Refuter (second extraction, shares no code): 916 checked, 0 refuted after aligning its section-rows rule with `Catalog.under`;
 controls swap 916 of 916, drop 909 of 909, flip 916 of 916. Addendum `kb/Work/PB4696/2026-12-11-nc2-tranche.md`; design §6.3 "Nucleus,
 part 2". PB4696 stays open: 2,708 units remain (NC1xx 1,484, IX, SG, DB, IC, OB).
+
