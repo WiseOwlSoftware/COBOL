@@ -236,7 +236,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     private For Loop(Func<Local, EmitExpr> bound, Func<Local, EmitStmt[]> body)
     {
         var i = b.NewLocal("__i", Int);
-        return b.For(b.LocalDecl(i, I(0)), b.Binary(BinaryOp.Less, Ld(i), bound(i)), b.Store(b.LocalAt(i), Add(Ld(i), I(1))), b.Block([.. body(i)]));
+        return b.For([b.LocalDecl(i, I(0))], b.Binary(BinaryOp.Less, Ld(i), bound(i)), b.Store(b.LocalAt(i), Add(Ld(i), I(1))), b.Block([.. body(i)]));
     }
 
     /// <summary>A numeric member's profile as the <c>in</c> argument of a runtime call: the entry class's static field (<see cref="profileOf"/>).</summary>

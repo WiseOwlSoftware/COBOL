@@ -602,7 +602,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// continues with the statement following the WRITE statement"</i>).</returns>
     private bool Position(int lines, LinagePage? page)
     {
-        if (page is { } pg && Linage.HasLogicalPage) return Linage.PositionOnLogicalPage(lines, pg);
+        if (page is { } pg && (Linage.HasLogicalPage || Linage.Broken)) return Linage.PositionOnLogicalPage(lines, pg);
         Advance(lines);
         return true;
     }
@@ -1203,7 +1203,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         // sequential file's AFTER write. A line sequential file takes the same path.
         if (SupportsVerticalPositioning(page))
             return WriteAdvancingRecord(image, length, 1, before: false, page, national, extents);
-        if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var appendStep) is { } refused) return refused;
+        if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var appendStep, advancesPage: false) is { } refused) return refused;
         using var releaseStep = appendStep;   // an uncovered sharing writer's entry mutex, held through the release (UncoveredChangeGuard)
         // A LINE SEQUENTIAL record goes out as its characters alone: a line is plain text (§2023:12.4.5.10.3 GR2), so
         // `extents` has nowhere to live and is deliberately not consulted by either line arm below — the READ splits
@@ -1235,7 +1235,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// returned; <see langword="null"/> admits the record at <paramref name="len"/> bytes, with
     /// <paramref name="releaseStep"/> the journal's append step the caller holds through the release.</summary>
     private string? AdmitWrite(ref string image, ref int length, ref bool national, ref RecordExtents? extents, out int len,
-        out IDisposable? releaseStep)
+        out IDisposable? releaseStep, bool advancesPage)
     {
         len = 0;
         releaseStep = null;
@@ -1245,7 +1245,11 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         // §2023:13.18.34.4 GR6b 2 — "all subsequent WRITE statements referencing the file cause the EC-I-O-LINAGE
         // exception condition to continue to exist until the file is closed". Ahead of every record check, because the
         // statement is not executed at all: nothing reaches the medium, nothing is released (GR12), the counter stays 0.
-        if (Linage.Broken) return LinageViolationStatus();
+        // ⛔ BEFORE 2002 THE LATCH ENDS AT AN ADVANCING PAGE: §1985:VII.3.7.4 GR7b uses the values "at the time a WRITE statement with the
+        // ADVANCING PAGE phrase is executed" for the next logical page and states no continuation of a violation, so that one WRITE re-reads
+        // them (Position → PositionOnLogicalPage) while every other WRITE finds no logical page and answers the '90' of §1985:VII.1.3.5 GR5.
+        if (Linage.Broken && !(advancesPage && !DialectBehaviors.IsActive(DialectBehavior.LinageViolationLatchesUntilClose, Edition)))
+            return LinageViolationStatus();
         if (Format is not null && ExternalRecord(ref image, ref length, ref national, ref extents) is { } untranslated) return Status = untranslated;
         // The ONE length decision: what the '91' test asks of, GR14's bound, and the characters presented
         // are all the record at §2023:13.18.43.4 GR13's length. ⛔ GR14's size rule is stated BEFORE GR23, and the record's
@@ -1339,7 +1343,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     private string WriteAdvancingRecord(string image, int length, int lines, bool before, LinagePage? page, bool national,
         RecordExtents? extents)
     {
-        if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var appendStep) is { } refused) return refused;
+        if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var appendStep, advancesPage: lines < 0 && page is not null) is { } refused) return refused;
         using var releaseStep = appendStep;   // as WriteRecord
         _printControl = true;
         // ⛔ THE RECORD'S FORM ON THE MEDIUM, by the stream's shape (docs/CONFORMANCE.md DOC-A.1-146 (c′)).
