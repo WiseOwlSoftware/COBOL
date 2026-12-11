@@ -5,6 +5,10 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. The key the test writes is outside the file's boundaries only where the
+      *> implementor's largest relative record number says so (PB6900, PB6903); the status the program then reads is the
+      *> implementor's boundary, not the text's.
+      *>
       *> kb/Work PB5125 - a random WRITE of a relative file whose key is outside the file's boundaries, written WITHOUT an
       *> INVALID KEY phrase, under a USE AFTER EXCEPTION procedure and with a FILE STATUS item.
       *>

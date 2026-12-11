@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. The test pins WiseOwl's documented result of a move between overlapping operands,
+      *> which the standard leaves undefined ("the result of the statement is undefined", §2023:14.6.10 GR1).
+      *>
       *> ISO 14.6.10 1) - OVERLAPPING OPERANDS OF MOVE: AN UNDEFINED RESULT
       *> THAT WISEOWL COBOL DOCUMENTS AND PINS (kb/Work PB1910, PB1907;
       *> D-OVL2 in docs/CONFORMANCE.md section 3).
