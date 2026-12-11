@@ -871,6 +871,9 @@ internal sealed record ResolutionRecord(string Word, bool IsInterface, string Id
 /// its post-text-manipulation source, its own REPOSITORY's class and interface resolutions, and the state it was compiled under.
 internal sealed record CarriedDefinition(string Source, RecordList<ResolutionRecord> Resolutions, CompileState State);
 internal sealed record SkeletonRecord(RecordList<string> Formals, RecordList<bool> FormalIsInterface, CarriedDefinition Definition);
+/// ClassRecord (Binding/Model/RepositoryRecord.cs) ends with `CarriedDefinition? Definition`: a class's own definition, carried by a class
+/// that is not FINAL under --repository-definitions on (CarriedDefinitions.OfClass), withheld with COBOL9437 when a directive inside it
+/// changes its state; not part of the class's surface (ExpansionKey.Normalized).
 /// EVERY compile-time input that changes what a carried definition's source MEANS (§10.5): the importer re-parses and re-binds under it.
 /// CompileStateDriftTests holds it exhaustive for every definition a module may carry (a skeleton, and a class definition from 2002 on,
 /// whose own ENVIRONMENT DIVISION travels in its text).
@@ -961,7 +964,8 @@ re-parse) and `>>FLAG-02` / `>>FLAG-14` (`FlagState`: they add warnings and chan
 |---|---|---|---|
 | `CobolRepositoryAttribute` | assembly | `(int schemaVersion, string runtimeVersion, int callAbi)` | `CompilerVersion`, `Edition`, `Units`, `Registrar`, `HasSignatures` |
 | `CobolUnitAttribute` | host-entry class (programs, functions, prototypes) / OO class / interface | `(RepositoryUnitKind, string name, string externalizedName)` | `EntryConvention`, `DecimalPointIsComma`, the currencies as `CurrencySymbol` / `CurrencyText` / `CurrencyClass` and the RAISING phrase as `RaisingKind` / `RaisingIdentity` / `RaisingFactory` (parallel arrays, rule 3), `Final`, `Superclasses`, `Carried` (schema version 3), `Implements`, `FactoryImplements`, `FactoryType` (landed), `ExpandsDefinition`, `ExpandsActuals`, `ExpansionKey`, `ExpansionParts`, `ExpansionHomes`, `ExpansionOwnAssembly` (slice 8, landed) |
-| `CobolSkeletonAttribute` | the `public static class` of a parameterized definition | `(string source)` | `Formals`, `FormalIsInterface`, `ResolutionWord` / `ResolutionIsInterface` / `ResolutionIdentity` (parallel arrays, rule 3), `Edition`, `Permissive`, `SignEncoding`, `FlagExtensions`, `NumericDisplay`, `CobolWordsMap`, `DirectiveFolds`, `CompilationVariables` |
+| `CobolSkeletonAttribute` | the `public static class` of a parameterized definition | `()` | `Formals`, `FormalIsInterface` (parallel arrays, rule 3) |
+| `CobolDefinitionAttribute` | a carried definition (`CarriedDefinition`): the skeleton's `public static class`, always; a published class's type that is not FINAL under `--repository-definitions on` (`ClassRecord.Definition`, schema 5) | `(string source)` | `ResolutionWord` / `ResolutionIsInterface` / `ResolutionIdentity` (parallel arrays, rule 3), `Edition`, `Permissive`, `SignEncoding`, `FlagExtensions`, `NumericDisplay`, `CobolWordsMap`, `DirectiveFolds`, `CompilationVariables` |
 | `CobolFormalAttribute` | parameter | `(int position, string name)` | `Mode`, `Optional` (with the position and the name, `CobolFormalFieldsAttribute`'s) |
 | `CobolReturningAttribute` | return value | `()` | — |
 | `CobolDescriptionAttribute` | parameter / return value, `AllowMultiple` | `(int ordinal, int parent)` | every `DescriptionRecord` + `PicRecord` field |
@@ -1274,6 +1278,11 @@ to, and every unqualified SUPER of the class calls it. What an importer override
 runtime class, overrides each SUPER entry of an imported lineage class whose §2023:8.4.3.8.4 GR3 answer it changes, and
 reaches that answer by a base call or by a SUPER target cast to the type that holds the body. A version-3 module is any
 other version, as above (the reader implements one).
+**Version 4 → 5 (carried definitions, kb/Work PB6969).** A skeleton's source, resolutions and `CompileState` move from
+`[CobolSkeleton]`, which keeps the formals, to `[CobolDefinition]`, which a published class that is not FINAL also carries on its type
+under `--repository-definitions on` (`ClassRecord.Definition`), so a later module can bind it again as a copy (docs/OO_DESIGN.md, "A copy
+of an imported class"). Every class that is not FINAL is `Carried`: it emits its class and factory interfaces and every reference to it
+that is not ONLY is typed by them, since any later module may copy it. A version-4 module is any other version, as above.
 
 ---
 
