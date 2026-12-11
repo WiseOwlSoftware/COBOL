@@ -500,7 +500,7 @@ def case_start_by_ordering_relation_reads_the_files_collating_sequence(expect):
         "START F KEY IS = K", "START F KEY IS EQUAL TO K", "START F", values=("'A1'", "'1A'")), [])
     expect.equal("a relative file's START is by number", found("START S KEY IS > RK", values=("'A1'", "'1A'")), [])
 
-    # R1-1: the key's values are what reaches its storage, from any item, any literal kind and any record over it.
+    # The key's values are what reaches its storage, from any item, any literal kind and any record over it.
     def keyed(data, *statements, files=()):
         got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
                     "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.", "           SELECT F ASSIGN TO 'F'",
