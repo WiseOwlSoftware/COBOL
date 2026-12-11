@@ -207,6 +207,9 @@ public sealed record BackendArtifact(
   `BinderDriver` produces the `BoundCompilation`, per `DESIGN-binder-bound-tree.md §3.1`).
 - **Produces:** a `BackendArtifact` (success + diagnostics + optional `.g.cs` path + assembly path + PDB path). Every
   back end writes a `.dll` + `.runtimeconfig.json` (via `AssemblyPackager`) + `.pdb`; only the C# back end has a `.g.cs`.
+  The runtimeconfig names the shared framework and sets `System.Diagnostics.Tracing.EventSource.IsSupported` false: a run unit
+  builds no managed event source at start (20 ms of the 77 ms of CPU a hello program takes, 56 against 77). The runtime's native
+  EventPipe provider is unaffected; `dotnet-counters` sees no managed counters of a run unit.
 
 ### 2.2 Shared visitor vs per-backend visitor
 
