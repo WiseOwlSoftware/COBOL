@@ -170,7 +170,6 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         var identified = new Dictionary<Place, IReadOnlyList<string>>(ReferenceEqualityComparer.Instance);
         _identified = identified;
         if (!fires.Any(Identifiable)) return fires;
-        var hoist = PlaceIdentification.Hoister(ctx);
         // One freeze per reference the statement holds: every fire through it describes the one identification.
         var frozen = new Dictionary<Place, Place>(ReferenceEqualityComparer.Instance);
         return [.. fires.Select(f => Identifiable(f) ? f with { Referenced = Frozen(f.Referenced!) } : f)];
@@ -179,12 +178,8 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         {
             if (frozen.TryGetValue(referenced, out var place)) return place;
             var locals = new List<string>();
-            place = PlaceIdentification.Freeze(referenced, fragment =>
-            {
-                string local = hoist(fragment);
-                locals.Add(local);
-                return local;
-            });
+            // Each local is a node where its fragment builds, declared to the unit's PlaceTree, so the store that identifies the receiver again builds too.
+            place = PlaceIdentification.FreezeIntoLocals(ctx, Tree.EmitFamily.Debugging, referenced, locals);
             identified[referenced] = locals;
             return frozen[referenced] = place;
         }
