@@ -17,21 +17,21 @@ self-test case and a sweep (`generate.py --check` over every test, GREEN at the 
   GnuCOBOL PASS), `g85_f06_04` is portable by the IN phrase.
 - **A CLASS clause's THRU range** (`_class_ranges_of_characters`): the range is "the contiguous characters in the native character
   set" (§1985:VI.4.5.4 GR10), and no program collating sequence changes that, so it is refused unless both bounds lie in one run
-  ASCII and EBCDIC keep side by side (the numerals; A-I, J-R, S-Z; a-i, j-r, s-z). The old convention (a class test reads only end
-  characters) is gone from the design doc. Sweep: 0 tests refused.
+  ASCII and EBCDIC keep side by side (the numerals; A-I, J-R, S-Z; a-i, j-r, s-z). Section 3.3 of the design doc states the
+  convention this rests on (the review-round-1 answer, `2026-12-11-review-round-1.md`). Sweep: 0 tests refused.
 - **An item read and never written** (`initialization_issues`): an elementary WORKING-STORAGE item with no VALUE (and none above it)
-  that only a DISPLAY or a MOVE sender mentions has an undefined initial value (§1985:VI.5.2.4). FILE STATUS, RELATIVE KEY and
+  that only a DISPLAY or a MOVE sender mentions has an undefined initial value (§1985:VI.5.2.4 p1). FILE STATUS, RELATIVE KEY and
   DEPENDING items, REDEFINES, RENAMES, OCCURS, EXTERNAL items, condition-name SETs and function arguments are not judged. The
   statements are read in text order, so an item written only by a paragraph that runs before the read is counted as written when
   it is written anywhere, and one written textually first but run later is missed (stated in its docstring). Sweep: 0 tests
   refused after the exclusions above (8 refusals in 6 tests before them, all false: condition-name SETs, a function argument, a
   renamed span).
 - **START on an indexed file** (`_start_reads`): an ordering relation on a nonnumeric key compares "according to the collating
-  sequence of the file" (§1985:IX.4.7.4 GR4), which a PROGRAM COLLATING SEQUENCE does not change. Refused unless the literals the
-  program gives each item (`_data_literals`: VALUE, MOVE senders) sort alike in every native set (`_orders_alike_everywhere`: a
-  numeral against a numeral, a capital against a capital, a space against anything). Sweep: 21 refusals in 11 tests with the plain
-  rule, 0 with the literal rule (every one of those tests keeps like against like at each position). An EQUAL START, a START with
-  no KEY phrase and a relative file's START are by value.
+  sequence of the file" (§1985:IX.4.7.4 GR4), which a PROGRAM COLLATING SEQUENCE does not change. Refused unless the values the
+  program puts in the key's storage (`_key_values`, rebuilt in review round 1) sort alike in ASCII and EBCDIC
+  (`_orders_alike_in_ascii_and_ebcdic`: a numeral against a numeral, a capital against a capital, a space against anything).
+  Sweep: 21 refusals in 11 tests with the plain rule, 0 with the key-value rule (every one of those tests keeps like against like
+  at each key position). An EQUAL START, a START with no KEY phrase and a relative file's START are by value.
 
 R4-3 (SEARCH ALL) was landed in the first pass; the scan command is `python conformance-suite/harness/generate.py --check`, whose
 refusals are the sweep. Status `landed`.

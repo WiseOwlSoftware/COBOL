@@ -19,10 +19,13 @@ the PB6842 addendum; the derivation row in docs/CONFORMANCE.md section 8 needs a
   an alphabet of literals that lists its place, or in STANDARD-1/2, names a fixed character (§1985:VI.4.5.4 GR8). `1985-SR-VI_1_3_3-p1`
   now tests the characters by comparison.
 - A CLASS clause's THRU range of alphanumeric literals is the native character set's (§1985:VI.4.5.4 GR10), refused outside the runs ASCII
-  and EBCDIC keep side by side. The design doc's "a class test reads only end characters" convention is replaced.
-- An item with no VALUE that the program reads (DISPLAY, MOVE sender) and never writes (§1985:VI.5.2.4): `initialization_issues`.
-- START of an indexed file by an ordering relation on a nonnumeric key (§1985:IX.4.7.4 GR4), unless the literals each item receives sort
-  alike in every native set. Plain rule: 21 refusals in 11 tests; with the literal rule none.
+  and EBCDIC keep side by side. Section 3.3's convention now says so: 1985 orders no native character, and where no program sequence
+  reaches (a CLASS THRU range, a START) a portable test relies only on what ASCII and EBCDIC share (a decision, kb/Work PB6853).
+- An item with no VALUE that the program reads (DISPLAY, MOVE sender) and never writes (§1985:VI.5.2.4 p1): `initialization_issues`.
+- START of an indexed file by an ordering relation on a nonnumeric key (§1985:IX.4.7.4 GR4), unless the values the program puts in the
+  key's storage sort alike in ASCII and EBCDIC: literals, figurative constants and VALUE clauses that reach it through a MOVE, a WRITE
+  FROM, a READ INTO, a group or REDEFINES over it or another file ASSIGNed to the same name, each cut to the key's positions; a key
+  given nothing is refused. Plain rule: 21 refusals in 11 tests; with the key-value rule none.
 
 Re-recorded: `wiseowl/status-reads/85.json` and `wiseowl/points/` (coverage.py --record; a test's header or text changed), the
 GnuCOBOL baseline gains `pb5787-linage-counter-nearest-container-1985` and `pb5793_list_separator_where_space` (both FAIL, causes already
