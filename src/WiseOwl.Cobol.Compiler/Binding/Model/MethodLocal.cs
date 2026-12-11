@@ -61,6 +61,12 @@ public enum StatementLocalRole
     /// the method-local <c>ManagedPointer&lt;T&gt;</c> every reference to the formal reads and writes
     /// through. The ordinal is the formal's <see cref="DataItem.Uid"/>.</summary>
     MethodFormalCarrier,
+
+    /// <summary>A run-time address fragment a statement's identification point evaluated (ISO §2023:14.6.4 GR7: "the identifiers within a
+    /// statement are evaluated in left to right order as the first operation of the execution of that statement"; <c>BoundIdentify</c>):
+    /// a subscript, a reference-modification start or length, a window offset or a storage cell held for the statement. The ordinal is
+    /// the unit's identified-operand serial.</summary>
+    IdentifiedOperand,
 }
 
 /// <summary>A method local the BINDER declares: the construct that declares it (<paramref name="Role"/>) and its ordinal among

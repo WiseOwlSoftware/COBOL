@@ -106,9 +106,8 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
     private void EmitReceive(BoundCommunicationStatement n, string cd, string format, string image)
     {
         var w = ctx.Writer;
-        // §1985:IV.4.3.8: identifier-1's subscripts and reference modifiers are evaluated once, as the first operation of the statement —
-        // before the MCS updates the CD (a subscript may read TEXT LENGTH), so the receipt lands in the place the statement identified.
-        var into = PlaceIdentification.Freeze(n.Into!, PlaceIdentification.Hoister(ctx));
+        // §1985:IV.4.3.8: identifier-1 was identified by the binder (BoundIdentify), before the MCS updates the CD, so the receipt lands in the place the statement identified.
+        var into = n.Into!;
         string receipt = $"__receipt{ctx.Names.NextEc()}";
         w.Line($"var {receipt} = {RuntimeApi.McsReceive(cd, format, image, n.Segment, RecordAreaImage.Of(into, use: AreaUse.Receiving), n.NoData is not null)};");
         w.Node(seqIo.EmitImageInto(n.Area, $"{receipt}.Area", storesIntoOwnItem: false));
