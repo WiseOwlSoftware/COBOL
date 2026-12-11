@@ -1,4 +1,4 @@
-## Finish the 1985 suite residue: the ordering lint (PB6853), four portable witnesses (PB6842/PB6843), PB6594 discharged, PB6964 diagnosed
+## Entry 4651 — 2026-12-10 21:27 PST — Finish the 1985 suite residue: the ordering lint (PB6853), four portable witnesses (PB6842/PB6843), PB6594 discharged, PB6964 diagnosed
 
 **PB6853.** The portability lint missed three reads of the native collating order. `cobol_source.ordering_issues` (wired in
 `generate.py`) now refuses a nonnumeric ordering relation, a SORT/MERGE key with no fixed COLLATING SEQUENCE, a SEARCH ALL ordered
@@ -19,3 +19,4 @@ with the next step.
 
 **PB6964.** No block reproduces (24 parallel 4000-record writers, 12 s, all exit 0). The cost is the per-record two-rename parking in
 `LockFileHolder.Rename`; removing it is a protocol change, so the note stays `open` with the exact next step (addendum).
+

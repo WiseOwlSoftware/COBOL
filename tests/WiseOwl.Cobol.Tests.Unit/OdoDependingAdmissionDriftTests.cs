@@ -61,7 +61,7 @@ public sealed class OdoDependingAdmissionDriftTests
         Assert.Contains("admission.Admitted", writers.Single(w => w.File == "OdoResolvePass.cs").Line);
         Assert.Contains("DependingAdmission.Of(", writers.Single(w => w.File == "RepositoryCodec.cs").Line);
         string rule = File.ReadAllText(CompilerSrc("Binding", "DataBinder.Odo.cs"));
-        Assert.Contains("public bool Admitted => !NotInteger && !Subscripted && !InTableRange;", rule);
+        Assert.Contains("public bool Admitted => !NotInteger && !UnselectedTableElement && !InTableRange;", rule);
         Assert.Contains("clonedSpec.Depending = frozen", writers.Single(w => w.File == "SendingValueTemp.cs").Line);
     }
 

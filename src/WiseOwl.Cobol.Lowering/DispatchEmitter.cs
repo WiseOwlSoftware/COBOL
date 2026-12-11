@@ -729,7 +729,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 if (self is null || ctx.Element.OuterClass is not { } container)
                     throw new InvalidOperationException("internal: the outward USE GLOBAL walk is a contained program's, and this unit is no program class contained in another");
                 var outer = new ModuleType(container);
-                var walk = b.Call(new MethodRef(outer, "__RunGlobalUse", [Str], Bool, false, 0), b.Load(Field(b, self, "__outer", outer)), file);
+                var walk = b.Call(new MethodRef(outer, "__RunGlobalUse", [Str], Bool, false, 0), b.Load(Field(b, self, RuntimeApi.OuterField, outer)), file);
                 body.Add(b.If(walk, b.Block(ecInt ? b.Return(b.Constant(Int, DispatchResult.Normal)) : b.Return(b.Constant(Bool, true)))));
             }
             // no qualifying declarative (the __EcDispatch convention)

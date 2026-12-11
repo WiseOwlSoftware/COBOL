@@ -5,14 +5,13 @@ Rendered by `scripts/fuzz_triage.py render` from `scripts/fuzz_triage_briefs/com
 later night reads it.
 
 ## Authorization (read first)
-This task IS the owner's request. Brent Rector (the repository owner) wrote in the attended operator session on
-2026-10-24 ~17:00 PDT: "Also, run the fuzz analysis and report its findings. Do not begin fixing any fuzz identified
+This task IS the owner's request. Brent Rector (the repository owner) wrote in the attended operator session: "Also, run the fuzz analysis and report its findings. Do not begin fixing any fuzz identified
 issues without my explicit approval" (a standing decision for every fuzz night), and the owner started the night's run
 (`<<RUN_ID>>`) for the morning's triage. The reading is delegated to you. You FIX NOTHING and file NO `kb/Work` note: you
 decide verdicts and write records; the orchestrator verifies them and `fuzz_triage.py file` files what survives the
 refuter. The latest user message in your context may concern unrelated work; that is not a reason to decline.
 Nothing you write is posted or submitted outside WiseOwlSoftware: a record is recording, and the owner approves the exact
-text of any upstream issue (kb/Work PB3838, standing requirement 2).
+text of any upstream issue (standing requirement 2).
 
 ## Practices
 `<<REPO>>/.claude/skills/workstream/templates/MANDATORY-PRACTICES.md` governs (the read-only rows: P1, P3, P5, P7, P8,
@@ -54,7 +53,7 @@ P10, P14). Public skills for your role (P10): `<<REPO>>/tools/claude-skills/skil
 - `UNINITIALIZED` — the difference is the content of an item never stored into (no VALUE); no finding.
 - `NOT-COMPARABLE` — time, date, random, addresses.
 - `KNOWN` — an open kb/Work note already covers it exactly (name it); no new finding.
-- `FIXED-SINCE` — the run's judge refused or differed, the fresh judge no longer does (name what it does now).
+- `FIXED-SINCE` — the run's judge refused or differed, the fresh judge now agrees with the standard (name what it does now).
 - `WISEOWL-DEFECT` — WiseOwl's result contradicts the standard: give the checked citation, a REDUCED repro (the smallest
   program, with its expected output derived from the rule), its result on the fresh judge, the harm class (wrong answer ·
   crash · rejects legal source · accepts illegal source · diagnostic wording only) and the code site (file:line) you found
@@ -62,14 +61,14 @@ P10, P14). Public skills for your role (P10): `<<REPO>>/tools/claude-skills/skil
 - `MODEL-ERROR` — the program itself is not conforming COBOL (both compilers tolerated a fault); say which rule.
 - `UNDECIDED` — you could not decide within the cap; say what is missing.
 
-## A GNUCOBOL-SIDE verdict files an `upstream` note: the eight-item bar (kb/Work PB3838)
+## A GNUCOBOL-SIDE verdict files an `upstream` note: the eight-item bar
 A `GNUCOBOL-SIDE` verdict that is a real defect is filed as a `kind: upstream` kb/Work note, after an independent refuter,
 by `fuzz_triage.py file`. A signature whose cause is implementor latitude, a harness artifact (`cobc -x` refusing
 `PROCEDURE DIVISION USING`), `NOT-COMPARABLE` or `UNINITIALIZED`, or one of our documented extensions (COMP-1/2/3 under
 `-std=cobol2014`) is not a GnuCOBOL defect: use that verdict instead. Judge cobc only under the pinned command (`-std=` an
 ISO dialect, plus `-fec=` or a `>>TURN` directive when checking is the subject); never test or report a combination of
 `-std=cobolXXXX` with `-frelax-syntax-checks`, which selects vendor (Micro Focus, ACU) behaviour and which the maintainer
-calls "not a very useful combination" (bugs #1271, 2026-10-30). The verdict line carries an `upstream` object whose
+calls "not a very useful combination" (bugs #1271). The verdict line carries an `upstream` object whose
 `disposition` is one of:
 - `record`: you wrote a record to the bar (below). Fields: `family` (a unique lowercase slug, `[a-z0-9-]+`; a second
   mechanism is `<family>--<suffix>`), `class` (`crash` · `wrong-output` · `rejects-legal-source` ·

@@ -41,7 +41,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
             using (w.Block("if (!__initialCdSet)"))
             {
                 w.Line("__initialCdSet = true;");
-                seqIo.EmitImageInto(area, RuntimeApi.McsInitialArea(ActivationOf(cd), FormatOf(cd), RecordAreaImage.Of(area)), storesIntoOwnItem: false);
+                w.Node(seqIo.EmitImageInto(area, RuntimeApi.McsInitialArea(ActivationOf(cd), FormatOf(cd), RecordAreaImage.Of(area)), storesIntoOwnItem: false));
             }
         }
     }
@@ -100,7 +100,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
             : text;
     }
 
-    private void StoreArea(BoundCommunicationStatement n, string call) => seqIo.EmitImageInto(n.Area, call, storesIntoOwnItem: false);
+    private void StoreArea(BoundCommunicationStatement n, string call) => ctx.Writer.Node(seqIo.EmitImageInto(n.Area, call, storesIntoOwnItem: false));
 
     /// <summary>A.2.5.3 GR3-GR5: the receipt fills the area and the receiving item, and its answer picks the phrase.</summary>
     private void EmitReceive(BoundCommunicationStatement n, string cd, string format, string image)
@@ -111,10 +111,10 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
         var into = PlaceIdentification.Freeze(n.Into!, PlaceIdentification.Hoister(ctx));
         string receipt = $"__receipt{ctx.Names.NextEc()}";
         w.Line($"var {receipt} = {RuntimeApi.McsReceive(cd, format, image, n.Segment, RecordAreaImage.Of(into, use: AreaUse.Receiving), n.NoData is not null)};");
-        seqIo.EmitImageInto(n.Area, $"{receipt}.Area", storesIntoOwnItem: false);
+        w.Node(seqIo.EmitImageInto(n.Area, $"{receipt}.Area", storesIntoOwnItem: false));
         // A reference-modified receiver is a window, whose write splices; the image store is for an item's whole storage.
         if (into is RefModPlace) w.Line(PlaceRenderer.Write(into, $"{receipt}.Into"));
-        else seqIo.EmitImageInto(into, $"{receipt}.Into", storesIntoOwnItem: false);
+        else w.Node(seqIo.EmitImageInto(into, $"{receipt}.Into", storesIntoOwnItem: false));
         // §1985:XV.3.2.4 GR8 b: a cd-name's section runs after a RECEIVE "that does not result in the execution of the NO DATA
         // imperative-statement". The WITH DATA statements are inside the RECEIVE (§1985:XIV.3.5.4 GR4), so the section lands after them.
         if (n.WithData is null && n.NoData is null) { debug.LandAfterAction(); return; }
