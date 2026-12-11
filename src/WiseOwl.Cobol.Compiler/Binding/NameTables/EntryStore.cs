@@ -185,6 +185,17 @@ internal sealed class EntryStore
         return place;
     }
 
+    /// <summary>⛔ THE LINK OF A REBUILT PLACE (an identified place, <c>OperandIdentification</c>): <paramref name="to"/>, made from <paramref name="from"/> with its run-time address
+    /// fragments identified, stands for the same written reference, so it takes the occurrence <paramref name="from"/> was linked to (walking inward as
+    /// <see cref="LinkedOccurrence"/> does) and the statement funnel classifies it by the store position it stands at. A place linked to nothing stays unlinked.</summary>
+    internal T Relink<T>(Place from, T to) where T : Place
+    {
+        if (_linked is null || ReferenceEquals(from, to) || LinkedOccurrence(from) is not { IsSet: true } occurrence) return to;
+        _linked[to] = occurrence;
+        _linkOrder!.Add(to);
+        return to;
+    }
+
     /// <summary>Link the index-name receiver node a binder made for a written index-name (an index-name's cell is held by its field
     /// name, no place stands for it: section 6.7.1, "Store kind") to its occurrence, as <see cref="Link{T}"/> links a place. The node is
     /// made for the one reference, so it is never already linked.</summary>

@@ -1070,4 +1070,91 @@ public sealed class DebugFacilityTests
         Assert.Equal(["AT END", "NONE", "WHEN", "FOUND", "  DB1 [2 ]", "EVALUATE", "FOUND", "  DB1 [2 ]", "PLAIN", "OTHER", "  DB1 [2 ]", "END"],
             lines);
     }
+
+    /// <summary>INSPECT, STRING and UNSTRING identify their operands in the binder (<c>BoundIdentify</c>, before the statement), and a debugging section
+    /// of a subscripted operand describes that one identification: "any subscripting and reference modification are evaluated only once as the first
+    /// operation of the execution of that statement" (§1985:IV.4.3.8), and DEBUG-SUB-1 is "the occurrence number of each level" of the reference
+    /// (§1985:XV.3.2.4 GR14). <c>INSPECT TE (SUB) TALLYING SUB FOR ALL "A"</c> counts the one A of TE (1) into SUB, so SUB is 2 when the section runs,
+    /// and the section still describes TE (1). The fire reads the binder's locals, which the statement declares: a second freeze at the head of the
+    /// debug wrapper read them before they existed (CS0841). Hand-derived stdout.</summary>
+    [Fact]
+    public void BinderIdentifiedOperands_At85_DescribeTheStatementsOneIdentification()
+    {
+        const string src = """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. DBGIDT.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            SOURCE-COMPUTER. IBM-PC WITH DEBUGGING MODE.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 T.
+               02 TE PIC X(3) OCCURS 3.
+            01 SUB PIC 9 VALUE 1.
+            01 S3 PIC X(3).
+            PROCEDURE DIVISION.
+            DECLARATIVES.
+            DBG SECTION.
+                USE FOR DEBUGGING ON ALL REFERENCES OF TE.
+            DBG-BODY.
+                DISPLAY DEBUG-NAME (1:2) " " DEBUG-SUB-1 " " DEBUG-CONTENTS (1:3).
+            END DECLARATIVES.
+            MAIN SECTION.
+            P1.
+                MOVE "AXX" TO TE (1).
+                INSPECT TE (SUB) TALLYING SUB FOR ALL "A".
+                STRING "X" "YZ" DELIMITED BY SIZE INTO TE (SUB).
+                UNSTRING TE (SUB) INTO S3.
+                DISPLAY SUB " " S3.
+                STOP RUN.
+            """;
+        var (ok, stdout, detail) = EditionHarness.CompileAndRun(src, 85);
+        Assert.True(ok, detail);
+        Assert.Equal(["TE +0001 AXX", "TE +0001 AXX", "TE +0002 XYZ", "TE +0002 XYZ", "2 XYZ"], stdout.Replace("\r", "").TrimEnd('\n').Split('\n'));
+    }
+
+    /// <summary>A CALL BY REFERENCE identifies its subscripted argument in the binder too, and the section after the CALL (§1985:XV.3.2.4 GR5d) reads
+    /// the binder's locals: DEBUG-CONTENTS is what the called program stored into TE (2) (§1985:XV.3.2.4 GR24c). Hand-derived stdout.</summary>
+    [Fact]
+    public void CallByReferenceIdentifiedArgument_At85_RunsTheSectionAfterTheCall()
+    {
+        const string src = """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. DBGIDC.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            SOURCE-COMPUTER. IBM-PC WITH DEBUGGING MODE.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 T.
+               02 TE PIC X(3) OCCURS 3.
+            01 SUB PIC 9 VALUE 2.
+            PROCEDURE DIVISION.
+            DECLARATIVES.
+            DBG SECTION.
+                USE FOR DEBUGGING ON ALL REFERENCES OF TE.
+            DBG-BODY.
+                DISPLAY DEBUG-NAME (1:2) " " DEBUG-CONTENTS (1:3).
+            END DECLARATIVES.
+            MAIN SECTION.
+            P1.
+                MOVE "ABA" TO TE (SUB).
+                CALL "SUBP" USING TE (SUB).
+                STOP RUN.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. SUBP.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 L PIC X(3).
+            PROCEDURE DIVISION USING L.
+            Q1.
+                MOVE "QQQ" TO L.
+                EXIT PROGRAM.
+            END PROGRAM SUBP.
+            END PROGRAM DBGIDC.
+            """;
+        var (ok, stdout, detail) = EditionHarness.CompileAndRun(src, 85);
+        Assert.True(ok, detail);
+        Assert.Equal(["TE ABA", "TE QQQ"], stdout.Replace("\r", "").TrimEnd('\n').Split('\n'));
+    }
 }

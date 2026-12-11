@@ -33,8 +33,7 @@ internal static class PlaceIdentification
     /// <summary>The ONE hoist every verb emitter hands <see cref="Freeze(Place, Func{string, string})"/>: it writes
     /// <c>var __identN = &lt;fragment&gt;;</c> at the current point of the statement's emission and returns the local's
     /// name. A verb freezes ALL of its operands before it reads or stores any (§2023:14.6.4 GR7), so the locals are assigned
-    /// at the head of the statement. UNSTRING and INSPECT share it, and so does any verb adopted
-    /// next.</summary>
+    /// at the head of the statement. INVOKE and the debug triggers share it; a verb the binder identifies for (BoundIdentify) does not use it.</summary>
     public static Func<string, string> Hoister(EmitContext ctx) => fragment =>
     {
         string name = $"__ident{ctx.Names.NextIdentTmp()}";
@@ -88,6 +87,19 @@ internal static class PlaceIdentification
     /// <summary>The block-scoped local <see cref="SenderFirst(BoundOperand, Place, string, Func{string, string})"/> evaluates the sending value into, in text and in nodes. Each use is its own
     /// block, and no store nests another, so one name serves every statement.</summary>
     internal const string SendingValueLocal = "__sending";
+
+    /// <summary>⛔ AN IDENTIFICATION POINT RENDERED (<see cref="BoundIdentify"/>; ISO §2023:14.6.4 GR7): each fragment the binder identified is
+    /// evaluated into its statement local, in the step's (source) order, before the statement it precedes reads or stores anything. The binder decided
+    /// what is identified and which local reads it; this only spells each declaration, and the statement emitter writes the lines.</summary>
+    public static IEnumerable<string> Declarations(BoundIdentify step)
+    {
+        foreach (var fragment in step.Fragments)
+        {
+            // Exactly one of Value and Cell is set (IdentifiedFragment), so a fragment with no position is a cell.
+            string value = fragment.Value is { } position ? PositionRenderer.Render(position) : PlaceRenderer.RootStorage(fragment.Cell!);
+            yield return $"var {LocalNames.Of(fragment.Local)} = {value};";
+        }
+    }
 
     /// <summary>The operand with its data reference frozen — a field operand's <see cref="Place"/>; a literal, a
     /// figurative or a function result has no run-time address of its own and is returned unchanged. ⛔ A FUNCTION

@@ -311,7 +311,41 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // 2014 texts) from the leftmost one, whatever the AFTER phrase says.
         bool beforeFromLeftmost = !DialectBehaviors.IsActive(
             DialectBehavior.InspectBeforeFromFirstEligiblePosition, ctx.Edition.Edition.Year);
-        return new BoundInspect(targetOperand, tallying, replacing, converting, backward, beforeFromLeftmost);
+        // ⛔ GR6 — ITEM IDENTIFICATION IS THE FIRST OPERATION, AND IT IS DONE ONCE (§2023:14.9.22.4 GR6; GR19 extends it across a format 3's two
+        // passes): every operand's subscripts / reference modifier are identified here, left to right, ahead of the statement (BoundIdentify), so a
+        // subscript that names a TALLYING counter (`YE(J) … TALLYING J`) still addresses the item the statement identified when the replaced image
+        // is stored, and a REPLACING operand `T(ND)` reads the occurrence ND named BEFORE the tally incremented it.
+        var identification = new OperandIdentification(ctx.Data);
+        var identifiedTarget = identification.Identify(targetOperand);
+        var identifiedTallying = new List<BoundInspectTally>(tallying.Count);
+        foreach (var t in tallying)
+        {
+            var counter = identification.Identify(t.Counter);
+            var pattern = identification.IdentifyOptional(t.Pattern);
+            var before = identification.IdentifyOptional(t.Before);
+            var after = identification.IdentifyOptional(t.After);
+            identifiedTallying.Add(t with { Counter = counter, Pattern = pattern, Before = before, After = after });
+        }
+        var identifiedReplacing = new List<BoundInspectReplace>(replacing.Count);
+        foreach (var r in replacing)
+        {
+            var pattern = identification.IdentifyOptional(r.Pattern);
+            var replacement = identification.Identify(r.Replacement);
+            var before = identification.IdentifyOptional(r.Before);
+            var after = identification.IdentifyOptional(r.After);
+            identifiedReplacing.Add(r with { Pattern = pattern, Replacement = replacement, Before = before, After = after });
+        }
+        BoundInspectConvert? identifiedConverting = null;
+        if (converting is { } cv)
+        {
+            var from = identification.Identify(cv.From);
+            var to = identification.Identify(cv.To);
+            var before = identification.IdentifyOptional(cv.Before);
+            var after = identification.IdentifyOptional(cv.After);
+            identifiedConverting = cv with { From = from, To = to, Before = before, After = after };
+        }
+        identification.Queue();
+        return new BoundInspect(identifiedTarget, identifiedTallying, identifiedReplacing, identifiedConverting, backward, beforeFromLeftmost);
     }
 
     /// <summary>Bind a per-operand BEFORE/AFTER delimiter pair (ISO §2023:14.9.22.2 after-before-phrase; both may

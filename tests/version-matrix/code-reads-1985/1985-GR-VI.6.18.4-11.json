@@ -2,66 +2,53 @@
  "rule-id": "1985-GR-VI.6.18.4-11",
  "rule-digest": "92494d7b3b23",
  "read": {
-  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
-  "slice": "1985-pb6849-d",
+  "pin": "043311737b44606c2bcda8c410e9ed411317d4da",
+  "slice": "reread-1985",
   "sources": {
-   "reader": "ec696539bd0eee406a9c35d555877bc05ae245af9517152f2f03625c364ffc42",
-   "refuter": "4b804f648bc9fcef090b9fa6dd5f61888c6524114411d0dc6f5cbb89c44c3aad"
+   "reader": "a9ea5ad74df115694f5d97b381ede769f943abee3c7b1d12374084c970bc0a3b",
+   "refuter": "e2ba91c523ae55d099582430bf87fa78198843314886ab4390dd1532932207f3"
   },
   "imported": {
-   "reader": "37910849c20f0ea0541c066fb8a3a9e84334cd3bab71b93d6fa58a706b326f59",
-   "refuter": "83191d976574ef2f80dc47ba4eb1479c74e89ec68d9daccf5d8cd3524447bff1"
+   "reader": "bf9a35171a2868eb7c1c5c6352edb60e203dac6753f7de92e8c4020d2e69cc35",
+   "refuter": "fba741e41a751721442966ac3fdb1cbbebbeb6e1a19132120cdcfd55cd839936"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.18.4-11",
   "verdict": "CONFORMS",
-  "requirement": "At COBOL-85 an INSPECT TALLYING (format 1, and the tallying half of format 3) never initializes the counter identifier-2: each count is added to the counter's existing content (GR12a-c increments), so a counter that matched nothing keeps its value and a counter named under several operands accumulates.",
-  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#IdentifyOperands; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#StoreArith; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Tally; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#Bind",
+  "requirement": "A format 1 INSPECT (and the tallying half of a format 3) adds its counts to the existing content of each identifier-2 and never initializes it, for every counter the 1985 SR6 admits (an elementary numeric item of any usage), a counter named more than once, and a subscripted counter.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandIdentification.cs#Identify; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Tally",
   "edition-consulted": [
    {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands",
+    "switches": "DialectBehavior.InspectBeforeFromFirstEligiblePosition (2023): BEFORE measured from the leftmost position at 85/2002/2014 (§1985:VI.6.18.4 GR8b), from the first eligible position at 2023",
+    "same-arm-as-latest": false
+   },
+   {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#Bind",
-    "switches": "DialectBehavior.InspectFormat3LengthIdentifiedOnce (2002+): at 85 a format 3 over an ODO identifier-1 sets ReplacingTakesLengthAnew instead of freezing the extent; affects only when the REPLACING half re-reads identifier-1, not the counter store",
+    "switches": "DialectBehavior.InspectFormat3LengthIdentifiedOnce (2002): at 85 a format 3 over an ODO identifier-1 re-reads the length for the REPLACING half (ReplacingTakesLengthAnew); from 2002 the ODO object is frozen",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhrases",
-    "switches": "DialectBehavior.InspectBeforeFromFirstEligiblePosition (2023): BeforeFromLeftmost flag for the BEFORE region; does not touch the counter add",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands",
+    "switches": "CheckInspectConvertingRepeatedCharacter: §1985 SR10 (repeated CONVERTING character) refused at --std 85 only",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody",
-    "switches": "nothing edition-keyed on the counter path: every edition emits counter := counter + count through StoreArith",
-    "same-arm-as-latest": true
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitInspectStatement",
+    "switches": "INSPECT BACKWARD gated to 2023",
+    "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Dialect|Edition|Version over InspectEmitter.cs, InspectBinder.cs, CobolInspect.cs; the two DialectBehavior flags found change region/length handling only.",
-  "behaviour-differs-by-edition": "no: for this rule the counter is added to at every edition; the edition flags change only the BEFORE region (2023) and the format 3 ODO length reading (85 vs 2002+).",
-  "witnesses-cover": "part: g85_bf16_01 exercises a preloaded counter under ALL/LEADING/CHARACTERS; not a counter with no match, a binary signed counter, a counter named twice, format 3, an ODO or reference-modified identifier-1.",
+  "edition-search": "grepped the INSPECT binder, emitter and runtime for edition reads; the counter add (StoreArith of counter + count) consults no edition; the listed switches govern BEFORE measurement, the format 3 ODO length, SR10 and BACKWARD.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf16_01 C1/C2 covers a DISPLAY counter over two statements; not COMP/COMP-3/negative counters, a counter repeated within one statement, a subscripted counter whose subscript the statement changes, or an ODO identifier-1",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/ins1.cob",
-    "printed": "C1 10 (5 + 5 A's); C2 +0002 (S9(4) COMP -3 + 5); C3 007 (no match, unchanged); C4 0110 (100 + 5 ALL A + 5 CHARACTERS, same counter twice)",
-    "expected": "counter incremented from its prior content, never reset (GR11, GR12a/c)"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/ins1.cob",
-    "printed": "ODO 05 (counter 1 + 4 A's in a 4-occurrence ODO group); RM 03 (2 + 1 for X(10:1))",
-    "expected": "1 + 4 = 5; 2 + 1 = 3"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/ins1.cob",
-    "printed": "C1F3 11 ZBZCZDZEZF (format 3: 10 + 1 LEADING A, then replacement)",
-    "expected": "10 + 1 = 11; tallying half does not initialize"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-d/src/ins1.cob",
-    "printed": "C5 08 (PIC 99 at 98 + 10 CHARACTERS keeps low-order digits)",
-    "expected": "98 + 10 added, not initialized; the overflow disposition is not this rule's"
+    "class": "a,d,f",
+    "file": "E:/Temp/claude/s/348860242435/scratchpad/pb6230/reread/work/src/ins11.cob",
+    "printed": "C0=4 [zz zz zz]; C1=11; C2=17; C3=-0007 +00105; C4=071007 K=5; C5=071007 K=5; C6=10; C7=4; C8=999999999999999998; C9=0 (run ins11-001)",
+    "expected": "counts added to the prior content: 5+6=11, +6=17; COMP -10+3=-7, COMP-3 100+5 (CHARACTERS shares the cycle with ALL \"A\"); CN(K) identified with K=2 before K is tallied (GR5); one counter twice 4+3+3=10; an ODO identifier-1 of current length 4 holds 3 A, 1+3=4; an 18-digit counter 999999999999999990+8; zero matches leave the content"
    }
   ],
   "citations": [
@@ -70,11 +57,11 @@
     "check": "OK  §1985:VI.6.18.4 GR11  (6.18.4 General Rules)  the text is in GR11"
    },
    {
-    "cite": "§1985:VI.6.18.4 GR12",
-    "check": "OK  §1985:VI.6.18.4 GR12  (6.18.4 General Rules)  the text is in GR12"
+    "cite": "§1985:VI.6.18.4 GR5",
+    "check": "OK  §1985:VI.6.18.4 GR5  (6.18.4 General Rules)  the text is in GR5"
    }
   ],
-  "notes": "EmitBody stores each operand's count as StoreArith(counter, counter + __cnt[k]) in source order; nothing zeroes the counter, and a zero-length identifier-1 skips the body so the counter is untouched. Every probe accumulated onto the prior content, including the format 3 and ODO forms.",
+  "notes": "EmitBody stores counter := counter + count per tallying operand in source order; nothing on the path initializes a counter. The counter's subscripts are identified in BindPhraseOperands before the statement, so a counter subscripted by another counter keeps the occurrence the statement started with.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -87,8 +74,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.18.4-11",
   "refutation": "UPHELD",
-  "classes": "b,d,f",
-  "evidence": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/refute-1985-pb6849-d/src/in1.cob at --std 85 (runs/in1-001): AFTER INITIAL with an absent delimiter leaves C1 07; ALL \"A\" plus CHARACTERS BEFORE INITIAL \"C\" accumulate onto SIGN LEADING SEPARATE -10 -> -006 and COMP-3 -1 -> +0000; the same subscripted counter CE(I) named twice (LEADING then ALL) 41 -> 44; three operands with no match leave C4 050; two successive INSPECTs accumulate 7 -> 15; format 3 ALL \"AB\" adds 2 to 50 -> 052. Every value is the prior content plus the count. cite.py: OK §1985:VI.6.18.4 GR11 (6.18.4 General Rules) the text is in GR11.",
+  "classes": "d,f",
+  "evidence": "work2/src/rcnt.cob (run rcnt-001, exit 0): a scaled counter PIC 9V9 1.5+3=K1=4.5; SIGN LEADING SEPARATE -2+3=K2=+01; an embedded trailing-sign counter -9+6=K3=-03; PIC 9PP 100+3 stored 100 (P positions, store rules not GR11's); a COMP counter named twice 7+3+3=0013; a PIC 9 counter 8+3 truncated to 1 (high-order truncation, size not governed by GR11). Never initialized in any form. work2/src/rf3.cob (run rf3-001): a counter that is the ref-modifier, the ODO object, or the subscript of identifier-1 in a format 3: F1=[BBBAAAAA] K=6, F2=[BBBBBBAA] (85 arm re-reads the ODO length per GR17's two statements), F3=[BBBBAAAAAAAA] J=5; the counter adds to its content in each. cite.py: OK  §1985:VI.6.18.4 GR11; OK  §1985:VI.6.18.4 GR17; OK  §1985:IV.4.3.8 (evaluated only once as the first operation).",
   "edition-sites-missed": [],
   "corrected": ""
  }
