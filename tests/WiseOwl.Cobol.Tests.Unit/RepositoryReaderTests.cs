@@ -296,7 +296,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
     }
 
     /// <summary>A class that is not FINAL carries its definition when its module is compiled with <c>--repository-definitions on</c>, and
-    /// only then (docs/OO_DESIGN.md, "A copy of an imported class"; kb/Work PB6969 decision R1): <c>[CobolDefinition]</c> on the class's
+    /// only then (docs/OO_DESIGN.md, "A copy of an imported class", R1): <c>[CobolDefinition]</c> on the class's
     /// type reads back as <see cref="ClassRecord.Definition"/>, its text from its IDENTIFICATION DIVISION header to the end marker, a resolution for each
     /// specifier of its REPOSITORY paragraph (ISO §2023:12.3.8.4 GR2: the externalized name it stands for) and the compile state at its
     /// first line. The interface carries none: only a class is copied.</summary>

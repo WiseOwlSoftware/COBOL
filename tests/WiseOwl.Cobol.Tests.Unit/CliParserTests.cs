@@ -247,7 +247,7 @@ public sealed class CliParserTests
         Assert.NotEmpty(Errors("a.cob", "--repository-update", "--run"));
     }
 
-    /// <summary><c>--repository-definitions</c>: off unless the publisher asks (kb/Work PB6969 decision R1), on/off in any case, anything
+    /// <summary><c>--repository-definitions</c>: off unless the publisher asks (docs/OO_DESIGN.md, "A copy of an imported class", R1), on/off in any case, anything
     /// else a CLI argument error; the driver options carry what the command line says.</summary>
     [Fact]
     public void RepositoryDefinitions_DefaultsToOff_SelectsOn_AndRejectsAnythingElse()

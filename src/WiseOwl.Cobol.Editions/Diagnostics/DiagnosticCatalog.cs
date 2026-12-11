@@ -8591,8 +8591,7 @@ public static class DiagnosticCatalog
     /// <c>&gt;&gt;PROPAGATE</c>, <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c>, <c>&gt;&gt;DEFINE</c>, or a <c>&gt;&gt;POP</c> of one of
     /// them). A carried definition states ONE compile state, taken at its first line (DESIGN-external-repository §6.1), and its text holds no
     /// directive line, so a module compiled later that copies the class would compile the part after the directive under the wrong state;
-    /// the class is published as one compiled with <c>--repository-definitions off</c> is (docs/OO_DESIGN.md, "A copy of an imported class";
-    /// kb/Work PB6969).</summary>
+    /// the class is published as one compiled with <c>--repository-definitions off</c> is (docs/OO_DESIGN.md, "A copy of an imported class").</summary>
     public static readonly DiagnosticDescriptor RepositoryDefinitionWithheld = new(
         "COBOL9437", "repository-definition-withheld", DiagnosticSeverity.Warning,
         "The compilation was asked to publish the definition of each class that is not FINAL (--repository-definitions on), so that a "

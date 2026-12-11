@@ -84,7 +84,7 @@ public static class CompilerDriver
     /// <c>--repository-definitions on|off</c>, default off; DESIGN-external-repository §0 item 10): its source text after text manipulation, its
     /// REPOSITORY's resolutions and its <c>CompileState</c>, so that a module compiled later can bind it again as a copy in a subclass of several
     /// superclasses (docs/OO_DESIGN.md, "A copy of an imported class"; §2002:9.3.9). The definition is the publisher's source, so carrying it is
-    /// the publisher's choice (kb/Work PB6969 decision R1). Read only under <paramref name="RepositoryUpdate"/>, which writes the records.</param>
+    /// the publisher's choice (docs/OO_DESIGN.md, "A copy of an imported class", R1). Read only under <paramref name="RepositoryUpdate"/>, which writes the records.</param>
     public sealed record Options(
         string SourcePath,
         Editions.EditionInfo Edition,
