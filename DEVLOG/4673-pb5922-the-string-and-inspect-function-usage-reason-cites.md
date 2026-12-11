@@ -1,4 +1,17 @@
-## PB6878: a REDEFINES view's byte window and a slice's read as PlaceTree nodes
+## Entry 4673 — 2026-12-11 07:38 PST — PB5922: the STRING and INSPECT function-usage reason cites the rule of the edition; PB6878: a REDEFINES view's byte window and a slice's read as PlaceTree nodes
+
+### PB5922: the STRING and INSPECT function-usage reason cites the rule of the edition
+
+Re-probe (`STRING FUNCTION INTEGER(N) ...` and `INSPECT FUNCTION INTEGER(N) TALLYING ...` at --std 85, 2002, 2014, 2023):
+COBOL1626 printed `§2023:15.2 4), 5) and 6)` at every edition, and STRING's closing rule at 2002 and 2014 printed `§2023:14.9.43.3 SR1`.
+
+Fix: `IntrinsicArgumentRules.FunctionUsageReason` takes the edition and chooses through `EditionInfo.Cite`: §2002:15.1 GR2/GR4-GR6, §2014:15.2 items 2, 4-6, §2023:15.2 GR2/GR4-GR6, each quotation checked with `cite.py --check` (OK). COBOL-85 has no function-type rule, so its reason carries no citation. `StringUnstringBinder.Sr1Reject` now cites §2002:14.8.39.2 SR1 and §2014:14.9.39.2 SR1 (both checked). Callers: STRING (StringUnstringBinder), INSPECT SR1 and SR2 (StatementValidation).
+
+Goldens: `pb5922-string-function-usage-{2002,2014}` and `pb5922-inspect-function-usage-{2002,2014}` (refused with COBOL1626 naming the edition's function-type rule); the four ran Passed in Conformance.trx. The 1985 and 2023 arms are unchanged in value (pb3665 goldens still pass).
+
+Not done: the other 2023-only STRING/INSPECT citations without 2002/2014 arms (PB6488's sweep), COBOL1560, COBOL1707, the EC-REPORT-INACTIVE text (PB6488 S7).
+
+### PB6878: a REDEFINES view's byte window and a slice's read as PlaceTree nodes
 
 **The mechanism.** `PlaceTree`, the emit-tree twin of `PlaceRenderer`'s place access, refused every window or view place by name. Converted families
 that reach one through `TryRead`/`TryWrite` (MOVE, DISPLAY, SET and the rest) kept its text. The retry of the note (`kb/Work/PB6878/2026-12-11-examined.md`)
@@ -28,3 +41,4 @@ asked for windows and slices. This change does the windows and a slice's read. A
 The targeted unit run (PlaceTree, EmitFamilies, RuntimeRefs, the printer, the window, store, ref-mod and position drift classes): `Passed!  - Failed:     0, Passed:   217, Skipped:     0, Total:   217`.
 
 **Left for later, by name:** coded windows, receipt-recording stores, BASED-displaced offsets, and a store into a slice. No conformance row moves: this is a behaviour-neutral conversion.
+
