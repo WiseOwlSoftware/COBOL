@@ -134,6 +134,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     {
         using var family = b.Family(EmitFamily.ExternalAndGlobalData);
         var members = ImmutableArray.CreateBuilder<EmitMember>();
+        var bridges = CellBackingBridges(data);
         foreach (var ext in data.Linkage.ExternalBackings)
         {
             // §2023:13.18.63.4 GR4a: a PLAIN external item's VALUE takes effect only during INITIALIZE, so its cell seeds
@@ -151,7 +152,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             members.Add(b.Stamp(new PropertyDecl(ext.CellClrName, CellType, Nullability.Oblivious, false, Visibility.Private,
                 b.Block(b.Return(b.Call(cellOf, null, b.Constant(Str, ext.ExternalName), seed))))) with
             { Comments = [OwnLine(b, "EXTERNAL — ONE storage copy per run unit (ISO §2023:8.6.7); survives CANCEL (§2023:14.9.5.4 GR8)")] });
-            members.Add(RefBacking(b, ext.BackingClrName, isStatic: CellBackingBridges(data)[ext.BackingClrName], b.Call(Getter(self, ext.CellClrName, isStatic: false), b.Load(b.ThisAt(self)))));
+            members.Add(RefBacking(b, ext.BackingClrName, isStatic: bridges[ext.BackingClrName], b.Call(Getter(self, ext.CellClrName, isStatic: false), b.Load(b.ThisAt(self)))));
         }
         return members.ToImmutable();
     }
