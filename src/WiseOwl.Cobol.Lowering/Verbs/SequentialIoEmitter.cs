@@ -527,9 +527,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
                 // SAME RECORD AREA clause may: the shared character area holds the record too (§2023:12.4.6.4.4 GR2;
                 // the READ twin of the released-record rule). It takes the CURRENT RECORD, not the
                 // area image: an out-of-line file's area image is cut to its own character width, which is not the record.
-                if (AreaCharacterViewFor(file, area.Item) is { } peerChars) EmitImageInto(peerChars, currentRecord, storesIntoOwnItem: false);
+                if (AreaCharacterViewFor(file, area.Item) is { } peerChars) ctx.Writer.Node(EmitImageInto(peerChars, currentRecord, storesIntoOwnItem: false));
             }
-            else EmitImageInto(area, areaImage, storesIntoOwnItem: file.AreaHasOneDescription);
+            else ctx.Writer.Node(EmitImageInto(area, areaImage, storesIntoOwnItem: file.AreaHasOneDescription));
         }
         foreach (var record in file.OutOfLineRecords)
             if (places.Of(record) is { } place)
@@ -565,10 +565,18 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// area with one description (<see cref="FileModel.AreaHasOneDescription"/>). A shared area (a multi-record FD, a SAME
     /// RECORD AREA peer's view, the "also available" store of a released record) and an APPLY COMMIT restore (§2023:14.9.36.4
     /// GR3, back to the state at the last COMMIT) hold bytes another description reads, so converting them would rewrite
-    /// that description's content.</para></summary>
-    public void EmitImageInto(Place record, string imageExpr, bool storesIntoOwnItem)
+    /// that description's content.</para>
+    /// <para>⛔ IT RETURNS THE STATEMENT, AND WRITES NOTHING (kb/Work PB6999): the caller places it (<c>CodeWriter.Node</c>, or a converted member's statement list). The
+    /// store is <see cref="RecordAreaStore.TryImageInto"/>'s nodes wherever <see cref="PlaceTree"/> builds the record's place, with <paramref name="imageExpr"/> the
+    /// node it stands for (a hole) or the hatch's expression door; for any other place the text below is recorded as one run and returned.</para></summary>
+    public EmitStmt EmitImageInto(Place record, string imageExpr, bool storesIntoOwnItem)
     {
+        if (ctx.Tree is { } tree)
+            using (tree.Builder.Family(EmitFamily.FileInputOutput))
+                if (RecordAreaStore.TryImageInto(tree, record, tree.Builder.Text(imageExpr, new PrimitiveType(Primitive.String)), storesIntoOwnItem, out var node))
+                    return node;
         var w = ctx.Writer;
+        var run = w.OpenStatements();
         // A character-image group record distributes the read image into its typed leaves via the generated FromImage.
         // A Tier-B view record (a multi-01 FD whose shared area is a synthesized REDEFINES) has no struct to call
         // FromImage on — its Read() is a string window — so splice the padded image into its backing via Write, as for
@@ -585,7 +593,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             // kind but NATIONAL, so this is byte-identical for national-free records.
             w.Line(PlaceRenderer.WriteRecordAreaImage(record, RuntimeApi.StrStore(imageExpr, $"{record.Item.ByteWidth}"),
                 $"record area '{record.Item.CobolName}' read"));
-            return;
+            return run.Close();
         }
         // ⛔ AN ELEMENTARY RECORD AREA DECODES ITS STORAGE BYTES — the receiving inverse of
         // RecordAreaImage.Of, arm for arm, through THE ONE elementary storage-area store: a record
@@ -602,41 +610,47 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         w.Line(storesIntoOwnItem
             ? ReceivingStore.StorageArea(record, area, positions)
             : ReceivingStore.VerbatimStorageArea(record, area, positions));
+        return run.Close();
     }
 
-    /// <summary>After an I/O verb, store the file's two-character I-O status into its FILE STATUS item (ISO §2023:9.1.13),
-    /// when the SELECT declared one.</summary>
-    public void EmitStoreFileStatus(FileModel file)
+    /// <summary>After an I/O verb, the statement that stores the file's two-character I-O status into its FILE STATUS item (ISO §2023:9.1.13), or null when the
+    /// SELECT declared none.
+    /// <para>⛔ IT RETURNS THE STATEMENT, AND WRITES NOTHING (kb/Work PB6999): the caller places it (<c>CodeWriter.Node</c>, or a converted member's statement list). The
+    /// store is <see cref="RecordAreaStore.TryFileStatus"/>'s nodes wherever <see cref="PlaceTree"/> builds the item's place; for any other place the text below is recorded as
+    /// one run and returned.</para></summary>
+    public EmitStmt? EmitStoreFileStatus(FileModel file)
     {
         // ISO §2023:12.4.5.8 / §2023:9.1.13.1 — the two-character status is stored into the FILE STATUS item as part of
         // the I/O statement's execution, BEFORE any exception processing.
-        if (file.FileStatusOperand is null) return;   // no FILE STATUS clause — nothing to store
+        if (file.FileStatusOperand is null) return null;   // no FILE STATUS clause — nothing to store
         // An INHERITED GLOBAL file stores into the OWNER's status item (§2023:12.4.5.8.4 GR1 NOTE 1 - the item is updated by
         // contained-program references to the global file-name even though it is a LOCAL name of the owner): the item
         // is one of the file's clause operands, which the contained unit's table holds like every other.
         Place? place = places.FileStatusOf(file);
+        if (ctx.Tree is { } tree && file.FileStatusItem is { } statusItem && place is not null
+            && RecordAreaStore.TryFileStatus(tree, file, place, statusItem, out var node))
+            return node;
+        var w = ctx.Writer;
+        var run = w.OpenStatements();
         if (file.FileStatusItem is not { } item || place is null)
         {
             // §1.4 loud-guard doctrine: a DECLARED FILE STATUS name that did not resolve is never silent.
-            ctx.Writer.Line(LoudStmt($"FILE STATUS item '{file.FileStatusOperand?.Name}' is not resolvable to storage (ISO §2023:12.4.5.8)"));
-            return;
+            w.Line(LoudStmt($"FILE STATUS item '{file.FileStatusOperand?.Name}' is not resolvable to storage (ISO §2023:12.4.5.8)"));
+            return run.Close();
         }
         string status = RuntimeApi.StrStore(RuntimeApi.FileStatus(FileKeyExpr(file)), $"{item.Pic?.Length ?? item.ImageWidth}");
         if (item.IsGroup && place is not RedefViewPlace)
         {
-            // Same image-capability rule as every other group receiver (DESIGN §14.4): a mixed-usage
-            // status group distributes via FromImage; only a VARIABLE-LENGTH group or a group with a pointer/object-class leaf stays loud (§1.4).
-            if (!item.IsImageCapable)
-            {
-                ctx.Writer.Line(LoudStmt(TierCIsland.Reason(item, "FILE STATUS into group")));
-                return;
-            }
-            // A GROUP status item fills without conversion through the image facility (§2023:14.9.25.4 GR4 — the
-            // CCVS shape `01 SQ-FS2-STATUS. 03 KEY-1 PIC X. 03 KEY-2 PIC X.`); a struct field cannot take the
+            // Same image-capability rule as every other group receiver (DESIGN §14.4): a mixed-usage status group distributes via FromImage; only a
+            // VARIABLE-LENGTH group or a group with a pointer/object-class leaf stays loud (§1.4). A GROUP status item fills without conversion through the
+            // image facility (§2023:14.9.25.4 GR4 — the CCVS shape `01 SQ-FS2-STATUS. 03 KEY-1 PIC X. 03 KEY-2 PIC X.`); a struct field cannot take the
             // raw string write.
-            ctx.Writer.Line(PlaceRenderer.WriteFullGroupImage(place, status, "FILE STATUS group"));   // the ONE full-image store
-            return;
+            w.Line(item.IsImageCapable
+                ? PlaceRenderer.WriteFullGroupImage(place, status, "FILE STATUS group")   // the ONE full-image store
+                : LoudStmt(TierCIsland.Reason(item, "FILE STATUS into group")));
+            return run.Close();
         }
-        ctx.Writer.Line(PlaceRenderer.Write(place, status));
+        w.Line(PlaceRenderer.Write(place, status));
+        return run.Close();
     }
 }
