@@ -13,9 +13,16 @@
       * s-19 p13a: MERGE in non-independent SECTION 10 with its
       * OUTPUT PROCEDURE wholly in a single independent segment, 70
       * (1985 XVI.3.3.3 p1, SR2). Expect: O70 AAAA, BBBB, CCCC, DONE.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S19P13A.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "S19MIN1".

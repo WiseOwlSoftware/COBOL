@@ -129,7 +129,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
         if (table.OccursSpec is { Depending: { } dep } odo)
         {
             always = odo.Min;
-            count = CountPlace(dep, root);
+            count = CountPlace(odo, dep, root);
             if (count is null)
             {
                 unbuilt = $"the OCCURS DEPENDING ON object of '{table.DisplayName}'";
@@ -155,10 +155,12 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
 
     /// <summary>The place of data-name-1 as the operand rooted at <paramref name="root"/> holds it: an item inside
     /// the group is reached through the group's own cursor (so a subscripted group's subscripts stay on the path);
-    /// one outside it is the item itself. Null when the item sits under an OCCURS within the group.</summary>
-    private Place? CountPlace(DataItem dep, PlaceCursor root)
+    /// one outside it is the item itself, and so is a COBOL-2002 object written with subscripts, whose literals select every
+    /// table level it lies under (<see cref="PlaceBuilder.ResolveDepending"/>). Null when the item sits under an OCCURS within
+    /// the group.</summary>
+    private Place? CountPlace(OccursSpec odo, DataItem dep, PlaceCursor root)
     {
-        if (!OdoModel.IsWithin(dep, root.Item)) return ctx.Refs.Places.ResolveItem(dep);
+        if (odo.DependingSubscripts.Count > 0 || !OdoModel.IsWithin(dep, root.Item)) return ctx.Refs.Places.ResolveDepending(odo);
         var chain = new List<DataItem>();
         for (DataItem? n = dep; n is not null && !ReferenceEquals(n, root.Item); n = n.Parent) chain.Add(n);
         chain.Reverse();

@@ -56,6 +56,11 @@ public sealed class OccursSpec
     /// name <c>CNTOFG1</c> and reject legal source.</summary>
     public WrittenDataName? DependingOperand { get; init; }
 
+    /// <summary>The integer-literal subscripts written on data-name-1, outermost table level first: COBOL-2002 admits them
+    /// (<see cref="Binding.SubscriptedClauseOperand.OccursDependingOn"/>), and the table's count is then the
+    /// occurrence they select (<see cref="PlaceBuilder.ResolveDepending"/>); empty when none is written.</summary>
+    public IReadOnlyList<int> DependingSubscripts { get; set; } = [];
+
     /// <summary>The resolved data-name-1 item — set by the post-build <c>OdoResolvePass</c> pass
     /// (data-name-1 may legally be declared anywhere outside the span the table starts, §2023:13.18.38.3 SR20, so
     /// resolution must wait for the complete forest).
@@ -261,6 +266,6 @@ public static class OdoModel
     /// caller uses the compile-time maximum) or a DYNAMIC table (a runtime <c>Capacity</c>, rendered from the table
     /// path — mutually exclusive with the Format-2 DEPENDING form). data-name-1 is resolved post-build (SR20).</summary>
     internal static Place? SearchDepending(DataItem table, PlaceBuilder places) =>
-        table.OccursSpec is { Depending: { } dep } ? places.ResolveItem(dep) : null;
+        table.OccursSpec is { } spec ? places.ResolveDepending(spec) : null;
 }
 

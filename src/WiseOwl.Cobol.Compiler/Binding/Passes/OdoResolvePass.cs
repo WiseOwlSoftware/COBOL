@@ -175,7 +175,17 @@ internal sealed class OdoResolvePass : IBindPass
             // the table where an undefined data-name-1 leaves it (COBOL0851): Depending unset, the compile failed.
             // The predicates are facts of the entries, so a TYPE declaration and its clone refuse the same link even
             // where only one of them REPORTS the fault (DeclarationFact).
-            var admission = DependingAdmission.Of(item, dep);
+            // Where the row admits a subscript (COBOL-2002, §2002:13.16.36.2 SR2), data-name-1 is the occurrence its written
+            // subscripts select, and their own rules (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2) are the one verdict on them:
+            // a table element written without one is SR5's unsubscripted reference there, not SR2's subscript. A copy whose
+            // counter lies inside it was screened where it is written (DeclarationFact), and the admission below still refuses
+            // its link when the subscripts select no one occurrence.
+            bool occurrenceAdmitted = SubscriptedClauseOperand.OccursDependingOn.AdmitsAt(binder.Edition.Edition);
+            if (occurrenceAdmitted && !DeclarationFact(dep)
+                && !binder.ScreenClauseOperandOccurrence(dep, SubscriptedClauseOperand.OccursDependingOn, spec.DependingSubscripts,
+                    $"data item '{subject}': OCCURS DEPENDING ON", dependingOperand, binder.Edition.Cursor))
+                continue;
+            var admission = DependingAdmission.Of(item, dep, spec.DependingSubscripts);
             var (notInteger, subscripted, inTableRange) = admission;
             if (admission.Admitted) spec.Depending = dep;
 
@@ -201,7 +211,7 @@ internal sealed class OdoResolvePass : IBindPass
             // leaves Occurs null — and "is or lies within a table" is the ONE arity answer,
             // DataItem.SubscriptArity (a walk written nowhere else: SubscriptAdmissionDriftTests); the fault involves
             // data-name-1 and the innermost table that makes it subscripted.
-            if (subscripted && !DeclarationFact(dep, dep.SubscriptLevels()[^1]))
+            if (subscripted && !occurrenceAdmitted && !DeclarationFact(dep, dep.SubscriptLevels()[^1]))
                 binder.Edition.Error(DiagnosticCatalog.OccursDependingObjectSubscripted, $"OCCURS DEPENDING ON '{dependingOperand.SpelledName}' on '{subject}': "
                     + "data-name-1 shall not be subscripted ("
                     + binder.Edition.Edition.CiteRule(

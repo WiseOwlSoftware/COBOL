@@ -1351,6 +1351,26 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return true;
     }
 
+    /// <summary>⛔ THE WRITTEN SUBSCRIPTS OF A RESOLVED data-name-n CLAUSE OPERAND, SCREENED: a data-name-n is a user-defined word
+    /// "including qualification and subscripting if needed" (§2023:5.2.4), so where the operand's <paramref name="row"/> admits a
+    /// subscript the operand names the occurrence its literal subscripts select, and the subscript rules of the edition
+    /// (§2023:8.4.2.3.3 SR2/SR3/SR5, §2023:8.4.2.3.4 GR2) are asked of it once, by <see cref="ScreenOperandOccurrence"/>.
+    /// A refusal makes the clause resolve to no item, so the rules judging the item stay silent and the refusal is the one
+    /// verdict. Only an edition whose row admits the subscript asks (the others refused it at capture and reach the item as
+    /// before).</summary>
+    internal bool ScreenClauseOperandOccurrence(DataItem? item, SubscriptedClauseOperand row, IReadOnlyList<int> subscripts, string face,
+        WrittenDataName operand, Editions.DiagnosticCursor at)
+    {
+        if (item is null || !row.AdmitsAt(Edition.Edition)) return true;
+        using var _ = Edition.At(at);
+        return ScreenOperandOccurrence(item, subscripts, face, operand.Written + SubscriptText(subscripts),
+            Edition);
+    }
+
+    /// <summary>The subscripts as written, <c>(2, 1)</c>, for a diagnostic; empty for none.</summary>
+    private static string SubscriptText(IReadOnlyList<int> subscripts) =>
+        subscripts.Count == 0 ? "" : $"({string.Join(", ", subscripts)})";
+
     /// <summary>ISO §2023:8.4.3.3.3's NOTE as a screen of its own, for the one data-name-n operand that LEGITIMATELY
     /// carries a subscript and so cannot take <see cref="ScreenDataNameShape"/> whole: SEARCH ALL Format 2's
     /// <c>data-name-1</c> / <c>data-name-2</c> (§2023:14.9.37.2), which §2023:14.9.37.3 SR8 requires to be "subscripted by the
@@ -1712,7 +1732,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         var c = new OccursSpec
         {
-            Min = s.Min, Max = s.Max, DependingOperand = s.DependingOperand,
+            Min = s.Min, Max = s.Max, DependingOperand = s.DependingOperand, DependingSubscripts = s.DependingSubscripts,
             IsDynamic = s.IsDynamic,
             CapacityName = s.CapacityName, InitialCap = s.InitialCap, ExpectedMax = s.ExpectedMax,
             Initialized = s.Initialized,
@@ -2416,6 +2436,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         bool isConstantRecord = false; // CONSTANT RECORD (ISO §2023:13.18.15 — a structured constant; P10 Step 15)
         string? typeRefName = null;    // TYPE IS type-name — the type this entry clones, expanded post-build (D17)
         WrittenDataName? sameAs = null;   // SAME AS data-name-1 and its OF/IN qualifiers: the entry this one copies, expanded post-build (§2023:13.18.49)
+        IReadOnlyList<int> sameAsSubscripts = [];   // its COBOL-2002 integer-literal subscripts (SubscriptedClauseOperand.SameAs)
         bool isAligned = false;        // ALIGNED (ISO §2023:13.18.1 — bit alignment at the first bit of the first available byte)
         SelectWhenSpec? selectWhen = null;   // SELECT WHEN (ISO §2023:13.18.51 — the record description entry's selection condition)
         Core.ValidateDefaultClauseContext? validateDefault = null;          // DEFAULT (§2002:13.16.16; the VALIDATE facility's stage one)
@@ -2515,17 +2536,17 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // VersionConformancePass ParseArm.VisitTypeClause (14g.2, recognition-based — TypeRefName is
                     // nulled by ExpandTypes during bind, so a bound-arm gate would drop it).
                     typeRefName = trn;
-                else if (clause.SameAsTargetName() is { } san)
+                else if (clause.SameAsTarget() is { } sat)
                     // SAME AS data-name-1 (ISO §2023:13.18.49; P10 Step 16) — the subject copies data-name-1's
                     // description via the ONE ExpandTypes/CloneItem machinery (ExpandSameAs, GR1/GR2). The
                     // COBOL-2002 introduction gate is VersionConformancePass ParseArm.VisitSameAsClause
                     // (recognition-based — SameAs is nulled by ExpandSameAs during bind, the TypeRefName
                     // pattern).
-                    sameAs = new WrittenDataName(san, [.. clause.SameAsQualifiers()])
-                    {
-                        NameAsWritten = clause.SameAsWordsWritten()[0],
-                        QualifiersAsWritten = [.. clause.SameAsWordsWritten().Skip(1)],
-                    };
+                    // data-name-1 through the ONE data-name-n capture: its qualifiers kept, a special register, a reference-modifier
+                    // and a subscript its edition's own rule refuses reported there (§2002:13.16.47.2 SR1; §2014:13.18.49.2 SR1).
+                    (sameAs, sameAsSubscripts) = ClauseDataNameSubscripted(sat, $"'{cobolName ?? "FILLER"}' SAME AS", SubscriptedClauseOperand.SameAs,
+                        OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:13.18.49.2 SR1)",
+                            "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.49.3 SR1)"));
                 else if (clause.justifiedClause() is not null)
                     justified = true;   // JUSTIFIED [RIGHT] (ISO §2023:13.18.32 — right-justify alphanumeric receives)
                 else if (clause.blankWhenZeroClause() is not null)
@@ -3074,6 +3095,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             TypeRefName = typeRefName,
             WrittenTypeName = typeRefName,
             SameAs = sameAs,
+            SameAsSubscripts = sameAsSubscripts,
         };
         if (occursClause is not null)
         {

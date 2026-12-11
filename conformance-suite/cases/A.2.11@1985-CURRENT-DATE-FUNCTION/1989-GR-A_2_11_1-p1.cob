@@ -11,8 +11,16 @@
       *> lineage-reads-1985/s-20.json by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
       *> s-20 probe current-date-85: CURRENT-DATE: value and type (the control of current-date-type-refused-85)
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PCURRENT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC S9(8)V9(6).

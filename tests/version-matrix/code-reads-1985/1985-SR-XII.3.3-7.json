@@ -111,5 +111,10 @@
   "evidence": "Read §1985:XII.3.3 SR7 ('OK  §1985:XII.3.3 SR7 ... the text is in SR7': 'Pseudo-text-1 must not consist entirely of a separator comma or a separator semicolon') and the 85 glossary ('OK  §1985:III.2 ... it lies in GRL4.1': a separator other than space is a TEXT WORD at 85), so ==, ;== holds two text words and SR3 does not refuse it. The reader's requirement extends SR7 from 'a separator comma or a separator semicolon' (singular) to any sequence of them; the compiler refuses ==, ;== and ==, ; ,== citing SR7 (reader sr7b/sr7c). That refusal is right only on the reading that GR6b ('OK  §1985:XII.3.4 GR6b', each comma/semicolon counts as a single space) makes such pseudo-text equal to a lone separator. Refuter probes at --std 85: rsr7k (==, <D-line AAA>== BY ==BBB==) printed BBB: the debugging-line word counts per GR8 ('OK  §1985:XII.3.4 GR8'), so it is not refused; rsr7m (=='\",\"'== literal comma, and ==; RUNX== beside a real word) printed X and ran STOP RUN. Every form whose legality the text settles behaves correctly.",
   "edition-sites-missed": [],
   "corrected": "Unchanged where the text decides. Under the literal singular reading of SR7, ==, ;== is legal 85 source that COBOL2572 refuses (rejects-legal-source). The verdict depends on the GR6b-equivalence reading."
+ },
+ "adjudication": {
+  "verdict": "CONFORMS",
+  "reason": "SR7 screen refuses ==, ;== and accepts a comma and semicolon around a real text word (probed); the ==,== boundary is D-TW1's, as for XII.2.3 SR9, decided in the ruling.",
+  "ref": "kb/Work/PB6745/2026-12-10-code-read-adjudications.md"
  }
 }

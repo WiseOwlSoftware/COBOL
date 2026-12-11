@@ -493,7 +493,12 @@ internal sealed class TypeExpansion(DataBinder data)
     {
         using var _ = data.Edition.At(item);
         var operand = item.SameAs!.Value;
+        var subscripts = item.SameAsSubscripts;
         item.SameAs = null;
+        item.SameAsSubscripts = [];
+        // An operand the capture refused (a special register, a reference-modifier, a subscript the edition's own rule refuses)
+        // was reported there; one fault, one verdict.
+        if (data.State.Clauses.RefusedClauseOperands.Contains(operand.Name)) return false;
         string targetName = operand.Name;
         string subject = item.DisplayNameOrMember;
 
@@ -513,8 +518,8 @@ internal sealed class TypeExpansion(DataBinder data)
         // continues under the already-failed compile.
         ScreenSuperordinateRepresentation(item, subject, CompositionClause.SameAs);
 
-        // Resolve data-name-1: an ordinary data-name reference (qualification narrows by ancestor names);
-        // never subscripted — SR1 makes a table-subordinate target illegal anyway. TYPEDEF template members
+        // Resolve data-name-1: an ordinary data-name reference (qualification narrows by ancestor names); its COBOL-2002
+        // subscripts are screened against the target below (SR1, SubscriptedClauseOperand.SameAs). TYPEDEF template members
         // are OFF ByName (§2023:13.18.58.4 GR1), so a type declaration's insides are unreachable here by design.
         // ⛔ Through the ONE §2023:8.4.2.2 resolver and the ONE ambiguity verdict: a private
         // qualifier matcher would know nothing of the file-name qualifier (§2023:8.4.2.2.2 Format 1's
@@ -606,9 +611,16 @@ internal sealed class TypeExpansion(DataBinder data)
                 + "(ISO §2023:13.18.49.3 SR5)");
             return false;
         }
+        // COBOL-2002's SR1 says only "Data-name-1 may be qualified." (§2002:13.16.47.2 SR1), so there data-name-1 may be a table
+        // element its integer-literal subscripts select (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2, the one occurrence
+        // screen); every occurrence has the one description GR1 copies.
+        if (!data.ScreenClauseOperandOccurrence(target, SubscriptedClauseOperand.SameAs, subscripts, $"'{subject}': SAME AS", operand,
+                data.Edition.Cursor))
+            return false;
         // §2023:13.18.49.3 SR1: data-name-1 shall not be SUBJECT TO any OCCURS clause (no table ancestor — the
         // reference is a bare data-name, never subscripted). RecordLayout.OccursSubjectOf asks it.
-        if (target.Parent is { } parent && RecordLayout.OccursSubjectOf(parent) is not null)
+        if (!SubscriptedClauseOperand.SameAs.AdmitsAt(data.Edition.Edition)
+            && target.Parent is { } parent && RecordLayout.OccursSubjectOf(parent) is not null)
         {
             data.Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS target "
                 + $"'{targetName}' shall not be subject to any OCCURS clause (ISO §2023:13.18.49.3 SR1)");

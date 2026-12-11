@@ -28,9 +28,16 @@
       *>      lines (RETURN makes the record available in the whole area, §2023:13.18.33.4 GR3).
       *>   3  RELEASE A FROM F4 moves F4 ("CCCC") into A first (§2023:14.9.32.4 GR4a and then releases, so with B holding
       *>      "QQQQQQQQQQ" before the MOVE the record is CCCCQQQQQQ.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB322F.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SW ASSIGN TO "pb322f.tmp".

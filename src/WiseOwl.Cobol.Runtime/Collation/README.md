@@ -1,6 +1,6 @@
 # The WiseOwl COBOL collation subsystem — `WiseOwl.Cobol.Runtime/Collation/`
 
-> **Conformance statement (owner decision Q4, 2026-08-18, verbatim and never reworded):**
+> **Conformance statement (owner decision Q4, verbatim and never reworded):**
 > *"Implements collation behavior consistent with ISO/IEC 14651 through derived tables and CLDR/UCA data."*
 >
 > ⚖ **Legal posture.** No ISO/IEC 14651 text, table or template is embedded, quoted or read anywhere in this
@@ -43,13 +43,13 @@ for `ORD`/`CHAR`/`HIGH-VALUE`. `CompareInfo` remains a *cross-check oracle* in t
 | `ContractionWalker.cs` | The ONE UTS #10 S2.1 walk: code point decoding, the longest contiguous contraction, then the discontiguous extension over unblocked non-starters (S2.1.1–S2.1.3), consumed marks skipped. It decides which mapping each step takes; two callers read it — the iterator over a built table, and the CLDR builder over the mappings its rules have built so far (`CLDR/README.md` §5). |
 | `CollationElementIterator.cs` | The streaming UTS #10 S2 walk: the `ContractionWalker` steps fetched as elements (S2.2) — expansions, Hangul, implicit weights; with `numeric` a maximal run of decimal digits is ONE mapping, a number (lead, significant-digit count, digits). Allocation-free on the common path. |
 | `Normalizer.cs` | NFD from the table's own data (canonical decomposition + canonical reordering) — applied only when a text holds a combining mark, or (at Identical strength) any decomposable character. Pooled working arrays; `Compare` takes the span form into a stack buffer, so a comparison allocates nothing. |
-| `Collator.cs` | `CollationOptions` (strength, alternate, maxVariable, caseFirst, backwards secondaries, caseLevel, numericOrdering — the UTS #35 settings the engine implements) and the `Collator`: a configured comparison over one table. `Compare` streams level by level (level 1 for both strings; only on a tie level 2; …; level 2 from the END under backwards secondaries); `GetKey` materializes a `CollationKey` (the key cache, `Cache/CollationKeyCache.For(collator)`, sits above it; kb/Work PB6425). `Collator.Root` = root table, tertiary, non-ignorable (the CLDR/ICU default). |
+| `Collator.cs` | `CollationOptions` (strength, alternate, maxVariable, caseFirst, backwards secondaries, caseLevel, numericOrdering — the UTS #35 settings the engine implements) and the `Collator`: a configured comparison over one table. `Compare` streams level by level (level 1 for both strings; only on a tie level 2; …; level 2 from the END under backwards secondaries); `GetKey` materializes a `CollationKey` (the key cache, `Cache/CollationKeyCache.For(collator)`, sits above it). `Collator.Root` = root table, tertiary, non-ignorable (the CLDR/ICU default). |
 | `CollationKey.cs` | The materialized sort key: the weights of each level (`Level(n)`, the case level at `Collator.CaseLevelNumber`; `Primary` for level 1), `CompareTo`, `Equals` / `GetHashCode`. |
 | `CollationEngine.cs` | The static façade: `Compare(a, b)` (root default), `Root`, `Standard` (the ISO/IEC 14651-style four-level ordering STANDARD-COMPARE's default table `"ISO 14651_2020_TABLE1"` names), `OrderingAtLevel(table, n)` (the shifted ordering of an ordering table at level n, cached per pair), `For(table, options)`. A locale's collation (`ForLocale`, `ResolveLocale`, `GetKey`, `TryGetOrderingTable`) is `Locale/LocaleCollationResolver.cs`'s. All results are cached and thread-safe. |
 | `TailoringRules.cs` | The `.tailor` file format (numeric weights, root scale, the SITE-OVERRIDE layer), loading (disk directories, then embedded resources), locale resolution with language fallback, and `Apply(table)`. |
-| `Cldr/` (`README.md`) | **The CLDR locale loader** (kb/Work PB105): every CLDR release file (135 locales, embedded), the LDML/JSON parser, the rule-syntax parser, `CldrLocaleLoader.LoadExact` / `ResolveCollation` (parent chain, `-u-` keys) and `CldrTailoringBuilder` — CLDR rules → a tailored table + settings. The primary source of every locale's order. |
-| `Cache/` (`README.md`) | **The collation key cache** (kb/Work PB106): a thread-safe per-collator `CollationKeyCache` (LRU / size-based eviction, `CacheConfig`), what SORT/MERGE and the indexed-file key comparison key their values through. |
-| `Locale/` | **Locale selection** (`LocaleManager`): the host selects a locale for the run unit by any spelling a LOCALE clause accepts (L1, `LocaleIdentification.Normalize`) and reads the engine's one `ResolvedLocaleCollation` of it — the CLDR collation, the `.tailor` layer, the settings, what is unsupported, whether it is available; lists the CLDR and tailored locales. Every locale spelling is canonicalized by `Globalization/LocaleTag` (kb/Work PB2763). |
+| `Cldr/` (`README.md`) | **The CLDR locale loader**: every CLDR release file (135 locales, embedded), the LDML/JSON parser, the rule-syntax parser, `CldrLocaleLoader.LoadExact` / `ResolveCollation` (parent chain, `-u-` keys) and `CldrTailoringBuilder` — CLDR rules → a tailored table + settings. The primary source of every locale's order. |
+| `Cache/` (`README.md`) | **The collation key cache**: a thread-safe per-collator `CollationKeyCache` (LRU / size-based eviction, `CacheConfig`), what SORT/MERGE and the indexed-file key comparison key their values through. |
+| `Locale/` | **Locale selection** (`LocaleManager`): the host selects a locale for the run unit by any spelling a LOCALE clause accepts (L1, `LocaleIdentification.Normalize`) and reads the engine's one `ResolvedLocaleCollation` of it — the CLDR collation, the `.tailor` layer, the settings, what is unsupported, whether it is available; lists the CLDR and tailored locales. Every locale spelling is canonicalized by `Globalization/LocaleTag`. |
 | `../Control/CollationRuntime.cs` | Initialization (in the control layer, beside `RunUnit`, its one product caller): `Initialize()` (cheap, every run unit — the cache configuration from the environment), `Warmup(tag)` (eager: tables, CLDR, the default locale), `Status`. |
 | `../Unicode/README.md` | The sibling **normalization** subsystem (`UnicodeNormalizer`): the public NFD/NFC surface — NFD IS this engine's table-driven `Normalizer` (one NFD), NFC wraps the host. `../Unicode/Segmentation/README.md`: grapheme cluster segmentation (UAX #29) — and why keys are per text, not per cluster. |
 | `Tailoring/*.tailor` | The shipped tailorings: `en-US`, `fr-FR` (root order, header-only), `es-ES` and `es` (Spanish ñ — a site override that a drift test keeps in agreement with the CLDR derivation). |
@@ -184,7 +184,7 @@ moves with it; tailor U+0301 and every letter with an acute does) — so a text 
 spelled (`CanonicalClosureDriftTests` checks every decomposable code point, per front-end). Errors name the file and
 line (`LocaleCollationException`); a duplicate mapping is an error, not "last wins".
 
-**The failure contract** (kb/Work PB2773). Every data problem on the resolution path is ONE type,
+**The failure contract**. Every data problem on the resolution path is ONE type,
 `LocaleCollationException` (file, line where it has one, reason): a site CLDR file that cannot be read or parsed (raised
 by `CldrLocaleLoader` at the file boundary, cached so it is read once), a `.tailor` that cannot be read or parsed, a
 `.tailor` written for another UCA version (`CollationTable.WithTailoring`), and a CLDR collation the builder cannot
@@ -221,9 +221,8 @@ comparison consumer (`CobolString.Compare`, `CobolSort`, the indexed-file key co
 PROGRAM COLLATING SEQUENCE / ORDER TABLE clauses; the locale arm resolves the run-unit's current locale (or the
 named one) at each use, as §2023:12.3.7.4 GR7e requires. `docs/rearchitecture/DESIGN-locale-facility.md` §4.4/§4.9 is
 the design of that carrier and of its consumers; this README stops at the engine. (Landing state: the carrier (T2)
-and the LOCALE arm for the CURRENT-locale `IS LOCALE` phrase with its consumers (T3) landed 2026-08-18 — kb/Work
-PB101; the named `IS LOCALE locale-name` form waits for the LOCALE clause (T1); STANDARD-COMPARE / ORDER TABLE (T7)
-per the design's §12 table and kb/Work/PB101.md.) The consumers that compare the SAME values many times — SORT/MERGE
+and the LOCALE arm for the CURRENT-locale `IS LOCALE` phrase with its consumers (T3) implemented; the named `IS LOCALE locale-name` form waits for the LOCALE clause (T1); STANDARD-COMPARE / ORDER TABLE (T7)
+per the design's §12 table.) The consumers that compare the SAME values many times — SORT/MERGE
 key columns and the indexed-file key comparison — key their values once through the **key cache**
 (`Cache/README.md`; `CobolCollation.SupportsKeys` / `KeyOf`); a relation condition streams (`Collator.Compare`),
 which is cheaper for one comparison. Nothing is initialized eagerly (`CollationRuntime`): the derived tables decode
@@ -244,7 +243,7 @@ latency-sensitive host.
 - `CollationConformanceTests` — the CLDR conformance test files (`CollationTest_CLDR_NON_IGNORABLE_SHORT.txt`,
   `CollationTest_CLDR_SHIFTED_SHORT.txt`, release-48-2): every consecutive pair non-decreasing at Identical
   strength. The committed 1-in-25 samples run always; the full files run when `WISEOWL_COBOL_UCA_CONFORMANCE_DIR`
-  names their directory. **Full run, 2026-08-18: 206,298 + 227,809 lines, 0 violations.**
+  names their directory. **Full run: 206,298 + 227,809 lines, 0 violations.**
 - `CldrLocaleLoaderTests` — every pack file parses (0 unsupported constructs), the rule syntax, the JSON mirror,
   the `-u-` keys and the parent chain, and the locale orders (Spanish, German phonebook, Danish, Swedish, Canadian
   French, Russian / Croatian / Arabic / Hebrew reordering, Czech, Hungarian, Vietnamese, Thai, POSIX, Chinese,
