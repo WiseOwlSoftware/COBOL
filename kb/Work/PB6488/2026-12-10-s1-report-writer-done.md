@@ -11,14 +11,14 @@ and 28 `Cite` calls.
 - `EditionInfo.CiteByChain(rule2023, y2002, y2014)` and `CiteRuleByChain(...)` take the 2002 and 2014 rules as optional arguments, so a
   chain site names the two rules the lineage does not link (kb/Work PB5256) and keeps its 1985 arm derived. The RULE CHAINS audit
   (`scripts/spec/rule_chains.py`, `CHAIN_LITERAL`) reads a chain call that carries them; its self-test has a planted case for each form.
-- A message fragment that spells its own clause (`Cite("…(§1985:…)", "…(ISO §2023:…)")`) carries the same fragment with the clause of
-  each edition. Where 2002 or 2014 words the rule differently the fragment says so: the CONTROL operand's subscript rule is "Data-name-1
+- A message fragment that spells its own clause (a two-argument `Cite` whose arms are sentences with a clause in parentheses) carries the
+  same fragment with the clause of each edition. Where 2002 or 2014 words the rule differently the fragment says so: the CONTROL operand's subscript rule is "Data-name-1
   may be qualified" in 2002 (§2002:13.16.15.2 SR3, which `SubscriptedClauseOperand.Control` reads as admitting a subscript, so that arm
   is not reached at 2002) and "shall not be subscripted" in 2014 (§2014:13.18.16.2 SR3); the UPON operand's report-name qualifier is
   "may be qualified" in 2002 (§2002:13.16.52.2 SR6); the NOTE of §2023:8.4.3.3.3 SR5 has no 2002 or 2014 counterpart, so those
   arms cite SR5 itself (§2002:8.4.2.3.2 SR5, §2014:8.4.2.3.2 SR5), which states the reference-modification rule the NOTE restates.
-- The one 1985-only citation (`Cite(" (§1985:XIII.3.9.3 SR4a: …)", "")`, report group before any 01 entry) names nothing at 2002 and 2014:
-  both arms are empty, as the 2023 arm was.
+- The one 1985-only citation (the message for a report group entry before any 01 entry, whose 1985 arm quotes the format-1 first-entry
+  rule) names nothing at 2002 and 2014: both arms are empty, as the 2023 arm was.
 - `ReportNameVerb` (INITIATE, TERMINATE) carries SR1 of its own clause per edition (§2002:14.8.20.2, §2014:14.9.20.2 and
   §2002:14.8.42.2, §2014:14.9.42.2); it said the 2002 and 2014 statements carry the 2023 wording and cited the 2023 clause.
 - Found and fixed in the same files: `ReportOccursDependingRule` cited §2023:13.18.38.3 SR10 at 2014 (a four-argument call, not a

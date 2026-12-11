@@ -35,7 +35,7 @@ citation, a 1985 rule stating the same requirement under another subject's numbe
 record. `--list` prints each, for a reader to settle; `--check` prints their count.
 
 Only 1985 to 2023 is derived: the lineage links no other pair yet (`inventory_schema.Edition.linked`, kb/Work PB5256),
-so a chain call names its 2002 and 2014 rules itself (`CiteByChain("§2023:…", y2002: "§2002:…", y2014: "§2014:…")`); one that
+so a chain call names its 2002 and 2014 rules itself (`CiteByChain(<2023 rule>, y2002: <2002 rule>, y2014: <2014 rule>)`); one that
 does not cites the 2023 rule at those editions, as a two-arm hand call does (`TwoArmCiteRatchetDriftTests` counts both). The rules are read through the one view (`inventory_view.inventory`) and cited through the one citation writer
 (`citation.render`, `citation.rule_designator`); no code here spells a change record's kind.
 """
