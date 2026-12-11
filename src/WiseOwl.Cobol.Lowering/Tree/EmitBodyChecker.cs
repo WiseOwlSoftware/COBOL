@@ -227,11 +227,15 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     }
 
     /// <summary>A <c>for</c> (kb/Work PB6912): its variable is in scope in the condition, the step and the body only; what the body or the step assigns may not have run when the
-    /// loop exits, which happens only where the condition fails.</summary>
+    /// loop exits, which happens only where the condition fails. Its declaration is one C# declaration: at least one variable, every one of one type (C# states the type
+    /// once, <c>for (long v = 1, n = …; …)</c>).</summary>
     Unit IEmitStmtVisitor<Unit>.Visit(For n)
     {
         _localScopes.Add([]);
-        Statement(n.Init);
+        if (n.Init.IsEmpty) Report(n, "a for declares no variable");
+        else if (n.Init.FirstOrDefault(d => !EmitTypeText.Same(d.Local.Type, n.Init[0].Local.Type)) is { } other)
+            Report(n, $"a for's variable '{other.Local.Name}' is a {EmitTypeText.Format(other.Local.Type)} where its declaration states {EmitTypeText.Format(n.Init[0].Local.Type)}");
+        foreach (var init in n.Init) Statement(init);
         Boolean(n, Value(n.Condition), "a for's condition");
         var exit = _flow.Copy();
         BlockBody(n.Body);

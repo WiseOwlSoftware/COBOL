@@ -27,6 +27,8 @@ internal sealed class PlaceTree
     private static readonly MethodRef RefSending = RuntimeRefs.CobolDynTable_1.RefSending;
     private static readonly MethodRef RefReceiving = RuntimeRefs.CobolDynTable_1.RefReceiving;
     private static readonly MethodRef DynTableAt = RuntimeRefs.StorageCell.DynTableAt;
+    private static readonly MethodRef DynTableCapacity = RuntimeRefs.CobolDynTable_1.get_Capacity;
+    private static readonly MethodRef OdoExtent = RuntimeRefs.CobolTable.OdoExtent;
     private static readonly FieldRef CellRef = RuntimeRefs.StorageCell.Ref;
     private static readonly MethodRef CarrierGet = RuntimeRefs.ManagedPointer_1.get_Value;
     private static readonly MethodRef CarrierSet = RuntimeRefs.ManagedPointer_1.set_Value;
@@ -460,6 +462,20 @@ internal sealed class PlaceTree
         // A pointer's displacement and a window's offset state no type of their own yet: the window families add them (kb/Work PB6869).
         PositionPointerOffset or PositionPointerDynBase or PositionOffset => throw Unbuilt($"a {p.GetType().Name} (its type is no fact of the model)"),
     };
+
+    /// <summary>The number of occurrences a table holds now, as a <c>long</c>: <c>PlaceRenderer.OccurrenceCount</c>'s arms. A fixed table's OCCURS integer; an occurs-depending
+    /// table's extent, the DEPENDING ON item clamped to [integer-1, integer-2] (§2023:13.18.38.4 GR7, <c>CobolTable.OdoExtent</c> over a unit element); a dynamic-capacity table's
+    /// current capacity (§2023:8.5.1.9.1, the table's <c>Capacity</c>). A report writer's DEPENDING level (§2023:13.18.38.4 GR13) has no tree yet and is refused.</summary>
+    public EmitExpr OccurrenceCount(AllCount count) => count switch
+    {
+        AllCount.Fixed f => LongConstant(f.Occurs),
+        AllCount.Odo o => _b.Convert(_b.Call(OdoExtent, null, ToOccurrence(CountRead(o.Depending)), _b.Constant(Int, o.MinOccurs), _b.Constant(Int, o.MaxOccurs),
+            _b.Constant(Int, 0), _b.Constant(Int, 1)), Long, ConversionKind.NumericWiden),
+        AllCount.Capacity cap => Capacity(Walk(cap.Register.Table, AccessDir.Sending)),
+        AllCount.ReportDepending => throw Unbuilt("a report writer OCCURS DEPENDING level's count (RuntimeApi.ReportDependingCount)"),
+    };
+
+    private EmitExpr Capacity(Access table) => _b.Call(Instance(DynTableCapacity, (GenericInstance)StorageTypes.Of(table.Type)), Loaded(table));
 
     /// <summary>A compile-time position: an <c>int</c> constant widened where it fits (it prints as the bare digits every emitter wrote), else a <c>long</c> constant.</summary>
     private EmitExpr LongConstant(long value) => value is >= int.MinValue and <= int.MaxValue
