@@ -104,10 +104,10 @@ The design names the structures each part reads. Every claim is from the tree at
 | Fixed or free form of each physical line | `ReferenceFormatMap.AreaAt`, `ReferenceFormatMap.Create` (format changes by line) |
 | The indicator area of a fixed-form line | `FixedFormLine.Indicator` (src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs): `internal`, THE one reader of fixed-form columns, and the front end grants `InternalsVisibleTo` to two test assemblies only (`WiseOwl.Cobol.Tests.Unit`, and `WiseOwl.Cobol.Tests.Conformance` for the parse oracle's observer), so the Compiler cannot read it |
 | The kind of each fixed-form line | `FixedFormConverter.KindOf` classifies each line it converts into a PRIVATE enum `FixedFormConverter.LineKind` (`Source`, `Comment` for both '*' and '/', `Continuation`, `Debugging`, `CcvsExcluded`, `NotAnIndicator`) and keeps no record of the answer; `FixedFormConverter._inCommentEntry` knows a comment-entry line; `FreeFormConverter.Convert` classifies free-form lines the same way, unrecorded |
-| Resultant line to physical file, line and column | `SourceLineMap.Origin`, `SourceLineMap.Locate`, `LineOrigin.Spans`, `OriginSpan.Layout` (src/WiseOwl.Cobol.Frontend/Common/SourceLineMap.cs); `Frontend.LineMap` |
+| Resultant line to physical file, line and column | `SourceLineMap.Origin`, `SourceLineMap.Locate`, `LineOrigin.Spans`, `OriginSpan.Layout` (src/WiseOwl.Cobol.Frontend/Common/SourceLineMap.cs); `FrontendResult.LineMap` |
 | Lines a false `>>IF`/`>>WHEN` branch omitted | `LineOrigin.Omitted`, `SourceLineMap.IsOmitted`, marked in `ConditionalCompilationProcessor.Run.Render` |
 | COPY expansion, its depth, the copybook found | `CopyProcessor.ExpandCopiesOneLevel` (the `expandCopybook` callback gets the depth and the resultant line piece where the copybook begins), `CopyProcessor.ResolveOneCopy` (`OneCopyResult`: outcome, path, mapped text), `CopyProcessor.ParseCopyStatement` (reads SUPPRESS) |
-| COPY text-names and library-names | `CopyNameUse`, `Frontend.CopyNames` |
+| COPY text-names and library-names | `CopyNameUse`, `FrontendResult.CopyNames` |
 | REPLACE and COPY REPLACING | `ReplaceStatementProcessor.ApplyReplaceStatements`, `ReplacingMatcher.ApplyReplacements` |
 | `>>LISTING`, `>>PAGE` | (before step 4a) Consumed with no effect: `ConditionalCompilationProcessor.Run.Render`'s default arm (`CompilerDirectiveCatalog.IsDirective`); `DirectiveStateRegistry`'s `Constructs.ListingDirective2002` row said "NONE HELD". (Step 4a:) `Render`'s `LISTING` and `PAGE` arms; the driver holds the LISTING state, carried for PUSH / POP; section 4.4 |
 | `>>DISPLAY` | `ConditionalCompilationProcessor.ApplyDisplay` and `DisplayDestinations` (ConditionalCompilationProcessor.Display.cs): (before step 4a) LISTING mapped to `CompileOutputStream.Standard`; lines collected on `DiagnosticBag.CompileOutput` as `CompileOutputLine(Stream, Text)` with no position. (Step 4a:) LISTING maps to `CompileOutputStream.Listing`, which `ApplyDisplay` sends into the trace when a listing is produced |
@@ -359,10 +359,10 @@ follows: one `TextStageTrace` per pass, created in `Frontend.RunTextStages` besi
 
 **Which pass is listed.** The listing takes EVERY fact from ONE pass, the pass whose diagnostics are the compilation's:
 the settled pass when the parse succeeds, and on a failed parse the pass `Frontend.Parse` already reports
-(`firstFailure ?? this pass`: the FIRST failing pass when a speculative re-run did no better, else the last). Today the
-`firstFailure` tuple holds that pass's diagnostics, directives and `LineMap`; it gains the pass's `TextStageTrace`, its
-format maps (`ReferenceFormatMap` per file) and its `SourceUnitFacts`, and `Frontend.Parse` sets `Frontend.ListingTrace`,
-`Frontend.ReferenceFormats` and `Frontend.UnitFacts` from the same tuple it sets `LineMap` from, in both arms. So the
+(`firstFailure ?? this pass`: the FIRST failing pass when a speculative re-run did no better, else the last). Each pass is
+built as one `FrontendResult` (its `LineMap`, `Directives`, `Areas`, `CopyNames` and its `ListedPass`: `TextStageTrace`, format
+maps (`ReferenceFormatMap` per file), `SourceUnitFacts`, resultant text and text classes), the `firstFailure` pair holds that
+pass's diagnostics and result, and `FrontendDriver.Parse` returns the one record from every exit. So the
 line index, the inclusion ranges and the anchored diagnostics always describe one resultant frame. A test pins the
 failed case: the shape (a `>>SOURCE FORMAT` in an exception-checking PERFORM's WHEN phrase) plus a syntax error,
 which forces the speculative re-run, and the listing anchors each syntax error on the line `diagnostics` names. The test (`ListingOutcomeTests.AFailedParse_ListsThePassWhoseDiagnosticsAreReported`)
@@ -417,7 +417,7 @@ Events, each recorded at the one place the stage acts:
   frame by `ToResultantFrame` with the inclusion ranges; the listing places it through `ListingLineIndex.Of(int, SourceOrigin)`.
 - **The 'R' rows are the resultant text, placed by the one index.** The `Replaced` event of the table above carried the matched
   and the replacement text; the listing needs the text the compiler COMPILED from the line, which the resultant text holds
-  (`Frontend.ResultantText`, the listed pass's text, beside its `LineMap`). `DirectiveEffectsBuilder.MarkReplaced` gives each
+  (`FrontendResult.Listed.ResultantText`, the listed pass's text, beside its `LineMap`). `DirectiveEffectsBuilder.MarkReplaced` gives each
   changed line every resultant line the index places on it, so a replacement that spans lines or joins them is shown whole.
 - **SUPPRESS** is parsed by `ParseCopyStatement` and recorded on the inclusion (`TextInclusion.Suppress`, `ListingInclusion.Suppress`).
 - **DISPLAY** (the paragraph below): `CompileOutputLine` does NOT gain an origin. The decision "into the listing or to an output
@@ -2553,7 +2553,7 @@ inside its span; the text listing ignores the spans; the JSON carries them. As b
   comments (a `*>` the text stages leave, COBOL-85's surviving floating indicator) are recorded by the lexer's comment rules
   (`CobolLexer.CommentStarts`, null without a listing).
 - **The tokens are the listed pass's FINAL stream, classed by the parse that read them, at the edition in force.**
-  `SourceTextClassifier` (Frontend, `Parsing/`; `Frontend.TextClasses`, built only when `RecordsListing`) classes each token after
+  `SourceTextClassifier` (Frontend, `Parsing/`; `FrontendResult.Listed.TextClasses`, built only when `RecordsListing`) classes each token after
   every retype (the §2023:8.9 reservation gate's, COBOL-WORDS', the debugging lines', the embedded blocks'): by its TYPE
   (`FixedClassOf`: the literals, the picture character-string, the separators and operators, the figurative ZERO_ARITH, the
   embedded block), refined by the rule that holds it (a `cobolWord` name slot is a user-defined word, a FUNCTION reference's name a
@@ -2726,7 +2726,7 @@ accepts the sections built so far (`source`, `programs`, `diagnostics`, `options
   collector and the wrapper returns the body's result. The one fact recorded for every compilation is the line-kind
   array of section 4.4.1, one byte per physical line, written where the converter already decides the kind. The guard
   is structural, never a wall-clock limit: `ListingOffDoesNoWorkDriftTests` compiles with `Options.Listing = null` and
-  asserts `Frontend.ListingTrace` is the `TextStageTrace.None` instance, `Frontend.UnitFacts` is null, no
+  asserts `FrontendResult.Listed.Trace` is the `TextStageTrace.None` instance, `FrontendResult.Listed.UnitFacts` is null, no
   occurrence was recorded and no `ListingFacts` was built. The test is in the Unit assembly, because it reads
   the front end the driver builds through the internal `CompilerDriver.NewFrontend`; it also asserts that no file was
   hashed (`CompilationInputs.FileDigests` empty) and the clock was not read, and a control case with a listing shows each

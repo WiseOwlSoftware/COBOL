@@ -55,9 +55,10 @@ public sealed class NegativeZeroPromotionTests
         {
             var diags = new DiagnosticBag();
             var frontend = new FrontendDriver { InitialFormat = InitialReferenceFormat.Fixed, DialectLevel = edition };
-            var tree = frontend.Parse(path, diags);
+            var parsed = frontend.Parse(path, diags);
+            var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var bound = new BinderDriver().Bind(tree!, new EditionContext(edition, permissive: false), frontend.Directives);
+            var bound = new BinderDriver().Bind(tree!, new EditionContext(edition, permissive: false), parsed.Directives);
             var data = bound.Units.Single().Data;
             return name => data.Forest.ItemNamed(name);
         }

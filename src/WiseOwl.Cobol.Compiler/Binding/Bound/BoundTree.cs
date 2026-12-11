@@ -1650,11 +1650,11 @@ public sealed record BoundMove(BoundOperand Source, IReadOnlyList<Place> Targets
     public IReadOnlyList<TableElementMove> ElementMoves { get; init; } = [];
 
     /// <summary>This move over the SAME sender with its receivers replaced by <paramref name="targets"/>, which
-    /// must be the receivers' own places with their run-time address fragments FROZEN
-    /// (<c>PlaceIdentification.Freeze</c>) — the same items, so every screen <c>MoveBinder.BindMoveOf</c> asked of this
+    /// must be the receivers' own places with their run-time address fragments IDENTIFIED
+    /// (<c>OperandIdentification</c>) — the same items, so every screen <c>MoveBinder.BindMoveOf</c> asked of this
     /// move still holds, and <see cref="Stores"/> is recomputed over the new places by construction (a
-    /// <c>with</c> expression would copy the stale <see cref="Stores"/>). A verb that identifies its operands once
-    /// at the head of the statement (§2023:14.6.4 7; UNSTRING's INTO / DELIMITER IN stores) renders its bound moves
+    /// <c>with</c> expression would copy the stale <see cref="Stores"/>). A verb whose binder identifies its operands once
+    /// at the head of the statement (§2023:14.6.4 7; UNSTRING's INTO / DELIMITER IN stores) rebuilds its bound moves
     /// through this. A move that owes §2023:14.6.9.2 element moves cannot be retargeted — their places carry their own
     /// subscripts — and that is refused loudly rather than answered with the unfrozen ones.</summary>
     public BoundMove Retargeted(IReadOnlyList<Place> targets) =>

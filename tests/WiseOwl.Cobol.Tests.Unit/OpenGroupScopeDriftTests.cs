@@ -132,10 +132,11 @@ public sealed class OpenGroupScopeDriftTests
         {
             var diags = new DiagnosticBag();
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
-            var tree = frontend.Parse(path, diags);
+            var parsed = frontend.Parse(path, diags);
+            var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var edition = new EditionContext(2023);
-            var bound = new BinderDriver().Bind(tree!, edition, frontend.Directives);
+            var bound = new BinderDriver().Bind(tree!, edition, parsed.Directives);
             Assert.Empty(edition.Diagnostics);
             var entries = new List<BoundOpenFile>();
             foreach (BoundStatement statement in bound.Units.SelectMany(u => u.Bound.Paragraphs).SelectMany(p => p.Statements))

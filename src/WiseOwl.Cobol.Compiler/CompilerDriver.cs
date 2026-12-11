@@ -299,8 +299,9 @@ public static class CompilerDriver
         var suppression = WarningSuppression.Of(options.Suppress ?? []);
         var diagnostics = new DiagnosticBag { Suppression = suppression };
         var frontend = NewFrontend(options, inputs, recordsListing: listing is not null);
-        var tree = frontend.Parse(options.SourcePath, diagnostics);
-        listing?.DepositFrontend(frontend);   // the listed pass (DESIGN-listing.md section 4.4)
+        var parsed = frontend.Parse(options.SourcePath, diagnostics);
+        var tree = parsed.Tree;
+        listing?.DepositFrontend(parsed);   // the listed pass (DESIGN-listing.md section 4.4)
         // Frontend WARNINGS (the preprocessor 0902-permissive/0903 gates) ride Result.Warnings on every
         // outcome, merged ahead of the edition channel's — same contract as edition warnings.
         var feWarnings = diagnostics.Diagnostics.Where(d => !d.IsError).Select(d => d.ToString()!).ToList();
@@ -314,18 +315,18 @@ public static class CompilerDriver
         // diagnostics (the four-compilers rule: a construct the targeted edition lacks or forbids REJECTS the
         // program) are semantic errors, not runtime guards; they fail the compile here, BEFORE emit — a removed
         // or not-yet-introduced construct may have no emit path at all (exit criterion 9: no codegen on an
-        // errored tree). frontend.Directives carries the >>TURN directive events (ISO §2023:7.3.25) that build the
+        // errored tree). parsed.Directives carries the >>TURN directive events (ISO §2023:7.3.25) that build the
         // group's compile-time TurnState (deep-dive D10).
         var edition = new Binding.EditionContext(options.Edition.Year, options.Edition.Permissive)
         {
             // Bind-time diagnostics and the bound tree's user-facing lines (DEBUG-LINE,
             // EXCEPTION-LOCATION) name the file and line the USER edits, through the frontend's origin map.
-            LineMap = frontend.LineMap,
+            LineMap = parsed.LineMap,
             SourceFile = options.SourcePath,
             // The COBOL-85 area-placement rules read where each token begins its fixed-form line.
-            Areas = frontend.Areas,
+            Areas = parsed.Areas,
             // Below COBOL-2002 a COPY statement's text-name and library-name are user-defined words of the program.
-            CopyNames = frontend.CopyNames,
+            CopyNames = parsed.CopyNames,
             // kb/Work PB803: the compilation's over-punch convention travels to the emitter on the SAME
             // per-compilation object the edition does (DataBinder.Edition → EmitContext.SignEncoding), so every
             // NumProfile and every signed class condition this compile emits states one convention.
@@ -357,7 +358,7 @@ public static class CompilerDriver
         // and before the frontend gate: it needs no parse tree, so a program that also fails to parse reports it beside the parse
         // errors instead of losing it behind them. A directive that fails SR3/SR4 on a program that parses
         // reaches the bind with the same diagnostics on the edition's sink, as before.
-        Validation.CobolWordsCategoryPass.Run(frontend.Directives.CobolWordsMap, edition);
+        Validation.CobolWordsCategoryPass.Run(parsed.Directives.CobolWordsMap, edition);
         // The records of the diagnostics reported so far, and of <later> (an expansion's own compilation, the backend): the one list
         // every return below carries as Result.Diagnostics (DESIGN-listing.md section 6.3).
         Diagnostic[] Reported(IEnumerable<Diagnostic>? later = null) => [.. diagnostics.Diagnostics, .. edition.Records, .. later ?? []];
@@ -377,7 +378,7 @@ public static class CompilerDriver
         {
             var binder = new Binding.BinderDriver();
             using var bindSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Bind);
-            bound = binder.Bind(tree, edition, frontend.Directives, repository, options.PublishAs);   // Phase 2a — BIND (terminal = conformance pass)
+            bound = binder.Bind(tree, edition, parsed.Directives, repository, options.PublishAs);   // Phase 2a — BIND (terminal = conformance pass)
             // The finished symbol table, when the bind accepted the program (DESIGN-listing.md section 4.3: a refused program has none).
             if (binder.Symbols is { } symbols && !edition.HasErrors) listing?.DepositSymbols(symbols);
         }

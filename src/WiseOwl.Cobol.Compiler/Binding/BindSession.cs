@@ -55,6 +55,11 @@ internal sealed class BindSession
     /// the tree does. From <c>CompilationUnitContext.TokenRetypes</c>.</summary>
     public Frontend.Parsing.TokenRetypes Retypes { get; init; } = Frontend.Parsing.TokenRetypes.None;
 
+    /// <summary>The units in WITH DEBUGGING MODE, the one decision <c>DebuggingLineRewriter</c> took on the token stream
+    /// (§2023:12.3.5.4 GR1, containment included): every unit's configuration slice is seeded from it
+    /// (<see cref="ConfigurationStep.Produce"/>). From <c>CompilationUnitContext.DebuggingModeUnits</c>.</summary>
+    public Frontend.Parsing.DebuggingModeUnits DebuggingMode { get; init; } = Frontend.Parsing.DebuggingModeUnits.None;
+
     /// <summary>The group's <c>&gt;&gt;LEAP-SECOND</c> resolution (ISO §2023:7.3.17): folded per
     /// compilation unit at its first line — ON means a formatted-time argument's seconds subfield may be 60
     /// (§2023:15.3.3.3) and standard numeric time form is bounded at 86,401 (GR4). Every unit's

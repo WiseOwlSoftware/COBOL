@@ -111,7 +111,9 @@ internal sealed class VersionConformancePass
         //    A repository text's reports are withdrawn when its expansion is compiled apart or imported, so a set shared across texts
         //    let that withdrawn report suppress the same word in the written tree's or a group-placed expansion's text, and the report
         //    the group answers for was lost; per text, each text reports as its own compilation would. ──
-        foreach (var text in group.Texts) new ParseArm(pass, reservedWords, group.Session.CobolWords, group.Session.Edition.ClientWritten).VisitPositioned(text);
+        foreach (var text in group.Texts)
+            new ParseArm(pass, reservedWords, group.Session.CobolWords, group.Session.Edition.ClientWritten,
+                (text as CobolParserCore.CompilationUnitContext)?.DebuggingModeUnits ?? DebuggingModeUnits.None).VisitPositioned(text);
         // ⛔ A COPY STATEMENT'S TEXT-NAME AND LIBRARY-NAME REACH NO TREE (the preprocessor consumes the statement), so the walk above never
         // asks the reserved-word rule of them: the preprocessor's own record of them is asked here, once.
         // The EDITION's own table, never the group's composed one: "A COBOL-WORDS directive does not affect any Compiler directing
@@ -598,7 +600,8 @@ internal sealed class VersionConformancePass
     /// dropped the pre-bind fail-fast), so a below-edition construct surfaces BOTH its edition diagnostic and
     /// its bind diagnostics — intended (both are true; the tests are contains-based).
     /// </summary>
-    private sealed class ParseArm(VersionConformancePass p, ReservedWordSet reservedWords, CobolWordsMap cobolWords, ClientWrittenTokens clientWritten)
+    private sealed class ParseArm(VersionConformancePass p, ReservedWordSet reservedWords, CobolWordsMap cobolWords, ClientWrittenTokens clientWritten,
+        DebuggingModeUnits debuggingModes)
         : CursorFollowingVisitor(p._sink)   // the cursor follows the walk
     {
         private readonly VersionConformancePass _p = p;
@@ -654,12 +657,21 @@ internal sealed class VersionConformancePass
         private HashSet<string>? _flaggedWords;
         // One COBOL1567 per distinct over-long word per text (the §2023:8.3.2.1 length ceiling).
         private HashSet<string>? _overlongWords;
-        // Whether the CURRENT source unit declares SOURCE-COMPUTER … WITH DEBUGGING MODE (the X3.23-1985
-        // compile-time debug switch): decides the USE FOR DEBUGGING posture (VCR Table 7 row 7.17) — without it
-        // a debugging section is comment-treated (never walked); with it, DEBUG-* register references diagnose
-        // 0899 (the deferred facility), not 0901. Reset per top-level program unit; nestedProgram subtrees are
-        // walked within the outer unit, so contained programs INHERIT the switch (the '85 rule).
+        // Whether the CURRENT source unit is in WITH DEBUGGING MODE (the X3.23-1985 compile-time debug switch): decides
+        // the USE FOR DEBUGGING posture (VCR Table 7 row 7.17) — without it a debugging section is comment-treated (never
+        // walked); with it, DEBUG-* register references diagnose 0899 (the deferred facility), not 0901. Read from
+        // debuggingModes, DebuggingLineRewriter's one decision (containment included, §2023:12.3.5.4 GR1), on entering each
+        // unit and restored on leaving it, so a unit after a contained one reads its own.
         private bool _debuggingModeDeclared;
+
+        /// <summary>Walk <paramref name="unit"/> with <see cref="_debuggingModeDeclared"/> as the rewriter decided it for the unit.</summary>
+        private object? InUnit(Antlr4.Runtime.ParserRuleContext unit)
+        {
+            bool outer = _debuggingModeDeclared;
+            _debuggingModeDeclared = debuggingModes.IsOn(unit);
+            try { return base.VisitChildren(unit); }
+            finally { _debuggingModeDeclared = outer; }
+        }
 
         /// <summary>⛔ THIS WALK NEVER ENTERS A CONSTRUCT REFUSED WHOLE: a node that
         /// <see cref="DeclinedFacilityPass.IsDeclined"/> answers for is not descended, so no word inside one reaches the
@@ -670,12 +682,12 @@ internal sealed class VersionConformancePass
         public override object? VisitChildren(Antlr4.Runtime.Tree.IRuleNode node) =>
             DeclinedFacilityPass.IsDeclined(node) ? DefaultResult : base.VisitChildren(node);
 
-        /// <summary>Reset the per-source-unit state at each TOP-LEVEL unit (nested programs keep the outer's).</summary>
-        public override object? VisitProgramUnit(CobolParserCore.ProgramUnitContext ctx)
-        {
-            _debuggingModeDeclared = false;
-            return base.VisitChildren(ctx);
-        }
+        /// <summary>The per-source-unit state at each program unit, contained ones included: each reads its own mode.</summary>
+        public override object? VisitProgramUnit(CobolParserCore.ProgramUnitContext ctx) => InUnit(ctx);
+
+        public override object? VisitNestedProgram(CobolParserCore.NestedProgramContext ctx) => InUnit(ctx);
+
+        public override object? VisitMethodDefinition(CobolParserCore.MethodDefinitionContext ctx) => InUnit(ctx);
 
         // ── P2.6 removal gates: every override routes through the pass's ONE Check (one policy) ────────────
 
@@ -826,9 +838,6 @@ internal sealed class VersionConformancePass
         public override object? VisitDebuggingModeClause(CobolParserCore.DebuggingModeClauseContext ctx)
         {
             Check(Constructs.DebuggingModeRemoved2014, "the SOURCE-COMPUTER WITH DEBUGGING MODE clause");
-            // The switch also drives the USE FOR DEBUGGING posture (row 7.17): the configuration section precedes
-            // the procedure division in the walk, so the flag is set before any declarative section is visited.
-            _debuggingModeDeclared = true;
             return base.VisitChildren(ctx);
         }
 
@@ -1943,7 +1952,7 @@ internal sealed class VersionConformancePass
         {
             Check(Constructs.ClassDefinition2002,
                 $"class definition '{ctx.classIdParagraph().className(0).GetText()}' (CLASS-ID compilation unit)");
-            return base.VisitChildren(ctx);
+            return InUnit(ctx);
         }
 
         /// <summary>An interface definition (INTERFACE-ID compilation unit, ISO §2023:11.5/§2023:11.6) — a COBOL-2002
@@ -1953,7 +1962,7 @@ internal sealed class VersionConformancePass
         {
             Check(Constructs.InterfaceDefinition2002,
                 $"interface definition '{ctx.interfaceName(0).GetText()}' (INTERFACE-ID compilation unit)");
-            return base.VisitChildren(ctx);
+            return InUnit(ctx);
         }
 
         /// <summary>The OCCURS DYNAMIC clause (a dynamic-capacity table, ISO §2023:13.18.38 Format 4; data-model D9) — a

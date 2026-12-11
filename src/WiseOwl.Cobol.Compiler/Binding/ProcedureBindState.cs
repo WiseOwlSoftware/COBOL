@@ -24,6 +24,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </summary>
 internal sealed class ProcedureBindState
 {
+    private int _identifiedOperands;
+
+    /// <summary>The next ordinal of the unit's <see cref="StatementLocalRole.IdentifiedOperand"/> locals (<c>OperandIdentification</c>).</summary>
+    public int NextIdentifiedOperand() => _identifiedOperands++;
+
     /// <summary>The OPTIONS model the statement now binding is governed by: the unit's own (<see cref="ConfigurationSlice.Options"/>,
     /// the root the reader passes to <see cref="Scoped{T}.Over"/>), or, while a method's sentences bind, the method's own
     /// OPTIONS model pushed over it

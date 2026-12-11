@@ -9,9 +9,23 @@
    ],
    "feature": "MARGIN TESTING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.1-p1",
+    "1985-SR-IV.7.2-p2",
+    "1985-SR-IV.7.2-p3",
+    "1985-SR-IV.7.2-p4",
+    "1985-SR-IV.7.2-p5",
+    "1985-SR-IV.7.2-p6",
+    "1985-SR-IV.7.2-p7",
+    "1985-SR-IV.7.2-p8",
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.2-p10",
+    "1985-SR-IV.7.3.3-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.3.3-p3"
+   ],
+   "basis": "adjudicated: the unit's test (a paragraph-name written at the margin under test, its PAR-NAME move and PRINT-DETAIL (a visual check: the test holds no IF)) exercises the reference format (IV.7.1), the margins and areas (IV.7.2) and the paragraph-name starting in area A (IV.7.3.3); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "MAR-TEST-15",
@@ -20,9 +34,23 @@
    ],
    "feature": "MARGIN TESTING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.1-p1",
+    "1985-SR-IV.7.2-p2",
+    "1985-SR-IV.7.2-p3",
+    "1985-SR-IV.7.2-p4",
+    "1985-SR-IV.7.2-p5",
+    "1985-SR-IV.7.2-p6",
+    "1985-SR-IV.7.2-p7",
+    "1985-SR-IV.7.2-p8",
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.2-p10",
+    "1985-SR-IV.7.3.3-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.3.3-p3"
+   ],
+   "basis": "adjudicated: the unit's test (a paragraph-name written at the margin under test, its PAR-NAME move and PRINT-DETAIL (a visual check: the test holds no IF)) exercises the reference format (IV.7.1), the margins and areas (IV.7.2) and the paragraph-name starting in area A (IV.7.3.3); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "MAR-TEST-7",
@@ -31,9 +59,23 @@
    ],
    "feature": "MARGIN TESTING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.1-p1",
+    "1985-SR-IV.7.2-p2",
+    "1985-SR-IV.7.2-p3",
+    "1985-SR-IV.7.2-p4",
+    "1985-SR-IV.7.2-p5",
+    "1985-SR-IV.7.2-p6",
+    "1985-SR-IV.7.2-p7",
+    "1985-SR-IV.7.2-p8",
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.2-p10",
+    "1985-SR-IV.7.3.3-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.3.3-p3"
+   ],
+   "basis": "adjudicated: the unit's test (a paragraph-name written at the margin under test, its PAR-NAME move and PRINT-DETAIL (a visual check: the test holds no IF)) exercises the reference format (IV.7.1), the margins and areas (IV.7.2) and the paragraph-name starting in area A (IV.7.3.3); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "MAR-TEST-12",
@@ -42,9 +84,23 @@
    ],
    "feature": "MARGIN TESTING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.1-p1",
+    "1985-SR-IV.7.2-p2",
+    "1985-SR-IV.7.2-p3",
+    "1985-SR-IV.7.2-p4",
+    "1985-SR-IV.7.2-p5",
+    "1985-SR-IV.7.2-p6",
+    "1985-SR-IV.7.2-p7",
+    "1985-SR-IV.7.2-p8",
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.2-p10",
+    "1985-SR-IV.7.3.3-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.3.3-p3"
+   ],
+   "basis": "adjudicated: the unit's test (a paragraph-name written at the margin under test, its PAR-NAME move and PRINT-DETAIL (a visual check: the test holds no IF)) exercises the reference format (IV.7.1), the margins and areas (IV.7.2) and the paragraph-name starting in area A (IV.7.3.3); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "MAR-TEST-4",
@@ -53,9 +109,23 @@
    ],
    "feature": "MARGIN TESTING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.1-p1",
+    "1985-SR-IV.7.2-p2",
+    "1985-SR-IV.7.2-p3",
+    "1985-SR-IV.7.2-p4",
+    "1985-SR-IV.7.2-p5",
+    "1985-SR-IV.7.2-p6",
+    "1985-SR-IV.7.2-p7",
+    "1985-SR-IV.7.2-p8",
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.2-p10",
+    "1985-SR-IV.7.3.3-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.3.3-p3"
+   ],
+   "basis": "adjudicated: the unit's test (a paragraph-name written at the margin under test, its PAR-NAME move and PRINT-DETAIL (a visual check: the test holds no IF)) exercises the reference format (IV.7.1), the margins and areas (IV.7.2) and the paragraph-name starting in area A (IV.7.3.3); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "MAR-TEST-9",
@@ -64,9 +134,23 @@
    ],
    "feature": "MARGIN TESTING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.1-p1",
+    "1985-SR-IV.7.2-p2",
+    "1985-SR-IV.7.2-p3",
+    "1985-SR-IV.7.2-p4",
+    "1985-SR-IV.7.2-p5",
+    "1985-SR-IV.7.2-p6",
+    "1985-SR-IV.7.2-p7",
+    "1985-SR-IV.7.2-p8",
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.2-p10",
+    "1985-SR-IV.7.3.3-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.3.3-p3"
+   ],
+   "basis": "adjudicated: the unit's test (a paragraph-name written at the margin under test, its PAR-NAME move and PRINT-DETAIL (a visual check: the test holds no IF)) exercises the reference format (IV.7.1), the margins and areas (IV.7.2) and the paragraph-name starting in area A (IV.7.3.3); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "MAR-TEST-8",
@@ -75,9 +159,23 @@
    ],
    "feature": "MARGIN TESTING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.1-p1",
+    "1985-SR-IV.7.2-p2",
+    "1985-SR-IV.7.2-p3",
+    "1985-SR-IV.7.2-p4",
+    "1985-SR-IV.7.2-p5",
+    "1985-SR-IV.7.2-p6",
+    "1985-SR-IV.7.2-p7",
+    "1985-SR-IV.7.2-p8",
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.2-p10",
+    "1985-SR-IV.7.3.3-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.3.3-p3"
+   ],
+   "basis": "adjudicated: the unit's test (a paragraph-name written at the margin under test, its PAR-NAME move and PRINT-DETAIL (a visual check: the test holds no IF)) exercises the reference format (IV.7.1), the margins and areas (IV.7.2) and the paragraph-name starting in area A (IV.7.3.3); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "MAR-TEST-1",
@@ -86,9 +184,23 @@
    ],
    "feature": "MARGIN TESTING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.1-p1",
+    "1985-SR-IV.7.2-p2",
+    "1985-SR-IV.7.2-p3",
+    "1985-SR-IV.7.2-p4",
+    "1985-SR-IV.7.2-p5",
+    "1985-SR-IV.7.2-p6",
+    "1985-SR-IV.7.2-p7",
+    "1985-SR-IV.7.2-p8",
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.2-p10",
+    "1985-SR-IV.7.3.3-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.3.3-p3"
+   ],
+   "basis": "adjudicated: the unit's test (a paragraph-name written at the margin under test, its PAR-NAME move and PRINT-DETAIL (a visual check: the test holds no IF)) exercises the reference format (IV.7.1), the margins and areas (IV.7.2) and the paragraph-name starting in area A (IV.7.3.3); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "MAR-TEST-5",
@@ -97,9 +209,23 @@
    ],
    "feature": "MARGIN TESTING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.1-p1",
+    "1985-SR-IV.7.2-p2",
+    "1985-SR-IV.7.2-p3",
+    "1985-SR-IV.7.2-p4",
+    "1985-SR-IV.7.2-p5",
+    "1985-SR-IV.7.2-p6",
+    "1985-SR-IV.7.2-p7",
+    "1985-SR-IV.7.2-p8",
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.2-p10",
+    "1985-SR-IV.7.3.3-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.3.3-p3"
+   ],
+   "basis": "adjudicated: the unit's test (a paragraph-name written at the margin under test, its PAR-NAME move and PRINT-DETAIL (a visual check: the test holds no IF)) exercises the reference format (IV.7.1), the margins and areas (IV.7.2) and the paragraph-name starting in area A (IV.7.3.3); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "MAR-TEST-13",
@@ -108,9 +234,23 @@
    ],
    "feature": "MARGIN TESTING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.1-p1",
+    "1985-SR-IV.7.2-p2",
+    "1985-SR-IV.7.2-p3",
+    "1985-SR-IV.7.2-p4",
+    "1985-SR-IV.7.2-p5",
+    "1985-SR-IV.7.2-p6",
+    "1985-SR-IV.7.2-p7",
+    "1985-SR-IV.7.2-p8",
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.2-p10",
+    "1985-SR-IV.7.3.3-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.3.3-p3"
+   ],
+   "basis": "adjudicated: the unit's test (a paragraph-name written at the margin under test, its PAR-NAME move and PRINT-DETAIL (a visual check: the test holds no IF)) exercises the reference format (IV.7.1), the margins and areas (IV.7.2) and the paragraph-name starting in area A (IV.7.3.3); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "MAR-TEST-3",
@@ -119,9 +259,23 @@
    ],
    "feature": "MARGIN TESTING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.1-p1",
+    "1985-SR-IV.7.2-p2",
+    "1985-SR-IV.7.2-p3",
+    "1985-SR-IV.7.2-p4",
+    "1985-SR-IV.7.2-p5",
+    "1985-SR-IV.7.2-p6",
+    "1985-SR-IV.7.2-p7",
+    "1985-SR-IV.7.2-p8",
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.2-p10",
+    "1985-SR-IV.7.3.3-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.3.3-p3"
+   ],
+   "basis": "adjudicated: the unit's test (a paragraph-name written at the margin under test, its PAR-NAME move and PRINT-DETAIL (a visual check: the test holds no IF)) exercises the reference format (IV.7.1), the margins and areas (IV.7.2) and the paragraph-name starting in area A (IV.7.3.3); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "MAR-TEST-14",
@@ -130,9 +284,23 @@
    ],
    "feature": "MARGIN TESTING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.1-p1",
+    "1985-SR-IV.7.2-p2",
+    "1985-SR-IV.7.2-p3",
+    "1985-SR-IV.7.2-p4",
+    "1985-SR-IV.7.2-p5",
+    "1985-SR-IV.7.2-p6",
+    "1985-SR-IV.7.2-p7",
+    "1985-SR-IV.7.2-p8",
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.2-p10",
+    "1985-SR-IV.7.3.3-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.3.3-p3"
+   ],
+   "basis": "adjudicated: the unit's test (a paragraph-name written at the margin under test, its PAR-NAME move and PRINT-DETAIL (a visual check: the test holds no IF)) exercises the reference format (IV.7.1), the margins and areas (IV.7.2) and the paragraph-name starting in area A (IV.7.3.3); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "MAR-TEST-11",
@@ -141,9 +309,23 @@
    ],
    "feature": "MARGIN TESTING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.1-p1",
+    "1985-SR-IV.7.2-p2",
+    "1985-SR-IV.7.2-p3",
+    "1985-SR-IV.7.2-p4",
+    "1985-SR-IV.7.2-p5",
+    "1985-SR-IV.7.2-p6",
+    "1985-SR-IV.7.2-p7",
+    "1985-SR-IV.7.2-p8",
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.2-p10",
+    "1985-SR-IV.7.3.3-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.3.3-p3"
+   ],
+   "basis": "adjudicated: the unit's test (a paragraph-name written at the margin under test, its PAR-NAME move and PRINT-DETAIL (a visual check: the test holds no IF)) exercises the reference format (IV.7.1), the margins and areas (IV.7.2) and the paragraph-name starting in area A (IV.7.3.3); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "MAR-TEST-10",
@@ -152,9 +334,23 @@
    ],
    "feature": "MARGIN TESTING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.1-p1",
+    "1985-SR-IV.7.2-p2",
+    "1985-SR-IV.7.2-p3",
+    "1985-SR-IV.7.2-p4",
+    "1985-SR-IV.7.2-p5",
+    "1985-SR-IV.7.2-p6",
+    "1985-SR-IV.7.2-p7",
+    "1985-SR-IV.7.2-p8",
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.2-p10",
+    "1985-SR-IV.7.3.3-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.3.3-p3"
+   ],
+   "basis": "adjudicated: the unit's test (a paragraph-name written at the margin under test, its PAR-NAME move and PRINT-DETAIL (a visual check: the test holds no IF)) exercises the reference format (IV.7.1), the margins and areas (IV.7.2) and the paragraph-name starting in area A (IV.7.3.3); NUCLEUS module, part 1 (PB4696)"
   },
   {
    "unit": "MAR-TEST-6",
@@ -163,9 +359,23 @@
    ],
    "feature": "MARGIN TESTING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-IV.7.1-p1",
+    "1985-SR-IV.7.2-p2",
+    "1985-SR-IV.7.2-p3",
+    "1985-SR-IV.7.2-p4",
+    "1985-SR-IV.7.2-p5",
+    "1985-SR-IV.7.2-p6",
+    "1985-SR-IV.7.2-p7",
+    "1985-SR-IV.7.2-p8",
+    "1985-SR-IV.7.2-p9",
+    "1985-SR-IV.7.2-p10",
+    "1985-SR-IV.7.3.3-p1",
+    "1985-SR-IV.7.3.3-p2",
+    "1985-SR-IV.7.3.3-p3"
+   ],
+   "basis": "adjudicated: the unit's test (a paragraph-name written at the margin under test, its PAR-NAME move and PRINT-DETAIL (a visual check: the test holds no IF)) exercises the reference format (IV.7.1), the margins and areas (IV.7.2) and the paragraph-name starting in area A (IV.7.3.3); NUCLEUS module, part 1 (PB4696)"
   }
  ]
 }

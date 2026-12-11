@@ -79,11 +79,12 @@ internal static class StorageFormEquivalence
         if (Path.GetDirectoryName(Path.GetFullPath(path)) is { } srcDir
             && Path.GetFullPath(Path.Combine(srcDir, "..", "copylib")) is { } copylib && Directory.Exists(copylib))
             frontend.AddCopySearchPath(copylib);
-        var tree = frontend.Parse(path, diags);
+        var parsed = frontend.Parse(path, diags);
+        var tree = parsed.Tree;
         if (tree is null || diags.HasErrors) return null;
 
         var edition = new EditionContext(dialect, permissive: false);
-        var bound = new BinderDriver().Bind(tree, edition, frontend.Directives);
+        var bound = new BinderDriver().Bind(tree, edition, parsed.Directives);
         return [.. bound.Units.Select(u => u.Data)
             .Concat(bound.ClassUnits.SelectMany(c => new[] { c.Data, c.FactoryData }))];
     }
