@@ -1891,3 +1891,4 @@ virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.PrintMembers(System.Text.String
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.VarComponent.ToString() -> string
+WiseOwl.Cobol.Runtime.DialectBehavior.FigurativeAssociatesWithLiteral = 88 -> WiseOwl.Cobol.Runtime.DialectBehavior
