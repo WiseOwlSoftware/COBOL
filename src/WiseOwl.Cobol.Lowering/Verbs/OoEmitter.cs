@@ -410,7 +410,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         List<string> instAttributes = [RepositoryAttributeRenderer.UnitRecord(expansions.KindOf(cls.Symbol.ClrName, RepositoryUnitKind.Class), cls.Name, cls.Symbol.ExternalizedName, record)];
         if (record is not null)
             instAttributes.AddRange(RepositoryAttributeRenderer.TableRecords(record)
-                .Concat(RepositoryAttributeRenderer.PropertyRecords(record.Class!, factory: false)));
+                .Concat(RepositoryAttributeRenderer.PropertyRecords(record.Class!, factory: false))
+                .Concat(record.Class!.Definition is { } definition ? [RepositoryAttributeRenderer.DefinitionRecord(definition)] : []));
         // A class whose module publishes its record can be imported and inherited, so every type of its derivation renders each
         // method's SUPER target, which a SUPER in the importing module reaches (DESIGN-external-repository §6.2).
         bool publishes = record is not null && !cls.Symbol.IsFinal;
@@ -1789,7 +1790,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
 
     /// <summary>Emit a PARAMETERIZED definition's skeleton (ISO §2023:9.3.12, §2023:9.3.13; DESIGN-external-repository §7.2): a
     /// <c>public static class</c> that carries the definition's <c>[CobolUnit]</c> and, with <c>--repository-update on</c>
-    /// (<paramref name="publishesSignatures"/>, <see cref="BoundCompilation.PublishesSignatures"/>), its <c>[CobolSkeleton]</c>.
+    /// (<paramref name="publishesSignatures"/>, <see cref="BoundCompilation.PublishesSignatures"/>), its <c>[CobolSkeleton]</c> and its <c>[CobolDefinition]</c>.
     /// The definition itself emits nothing else — its expansions are the classes. A declaration of the module, as nodes (kb/Work PB6980): a type with no member,
     /// its records the repository attributes <see cref="RepositoryAttributeNodes"/> lowers.</summary>
     public static TypeDecl EmitSkeletonUnit(PublishedSkeleton skeleton, bool publishesSignatures)
@@ -1798,7 +1799,11 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
         var attributes = ImmutableArray.CreateBuilder<AttributeUse>();
         attributes.Add(RepositoryAttributeNodes.Node(b, RepositoryAttributes.SkeletonUnitAttribute(skeleton, publishesSignatures)));
-        if (publishesSignatures) attributes.Add(RepositoryAttributeNodes.Node(b, RepositoryAttributes.SkeletonAttribute(skeleton.Skeleton)));
+        if (publishesSignatures)
+        {
+            attributes.Add(RepositoryAttributeNodes.Node(b, RepositoryAttributes.SkeletonAttribute(skeleton.Skeleton)));
+            attributes.Add(RepositoryAttributeNodes.Node(b, RepositoryAttributes.DefinitionAttribute(skeleton.Skeleton.Definition)));
+        }
         return b.Stamp(new TypeDecl(skeleton.ClrName, TypeDeclKind.StaticClass, Visibility.Public, [], [], attributes.ToImmutable()));
     }
 

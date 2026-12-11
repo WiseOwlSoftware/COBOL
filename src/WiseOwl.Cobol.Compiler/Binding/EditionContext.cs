@@ -144,6 +144,11 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// default.</summary>
     public bool RepositoryUpdate { get; set; } = true;
 
+    /// <summary>Whether each published class that is not FINAL carries its definition — the CLI's <c>--repository-definitions on|off</c>
+    /// (DESIGN-external-repository §0 item 10; kb/Work PB6969 decision R1): read by <c>RepositoryPublication</c> under
+    /// <see cref="RepositoryUpdate"/>. Not semantic (it decides what the build writes). Defaults to off, the documented default.</summary>
+    public bool RepositoryDefinitions { get; set; }
+
     /// <summary>Which tokens of the text being compiled the client wrote into an expansion: the screens of the bind
     /// report a fault of one of them once, where the group wrote it, and never again in the expansion's text
     /// (<see cref="ClientWrittenTokens"/>).</summary>
