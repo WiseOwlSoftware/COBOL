@@ -79,3 +79,14 @@ public sealed record ValidateLoop(MethodLocal Var, AllCount Count, IReadOnlyList
     /// <inheritdoc/>
     public override IEnumerable<ValidateElement> Elements() => Body.SelectMany(s => s.Elements());
 }
+
+/// <summary>A group of the operand that is an element of its own (<see cref="Group"/>: its entry wrote a DESTINATION clause, a CLASS clause or
+/// content-validation entries) with the steps of its subordinates (<see cref="Members"/>), in definition order. The tree is kept because the stages
+/// order a group differently against its subordinates: stages one and two take the elements in definition order, the group first, while stage three
+/// checks "the subordinate data item ... before content validation on the group item" (§2002:14.8.46.3 GR6c) and stage four the same for relation
+/// validation (GR6d). A group with no stage of its own is no step: its subordinates' steps stand in its place.</summary>
+public sealed record ValidateGroup(ValidateElement Group, IReadOnlyList<ValidateStep> Members) : ValidateStep
+{
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateElement> Elements() => [Group, .. Members.SelectMany(s => s.Elements())];
+}

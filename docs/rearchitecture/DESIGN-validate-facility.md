@@ -32,7 +32,10 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
 
 - `BoundValidate(Place Written, IReadOnlyList<ValidateStep> Steps)` - one node per identifier-1, in source order in a
   `BoundImplicitSeries` (§2002:14.8.46.3 GR3: a separate implicit VALIDATE per identifier; a declarative that RESUMEs NEXT STATEMENT
-  continues at the next one). A step is a `ValidateElement` or a `ValidateLoop` over one table dimension.
+  continues at the next one). A step is a `ValidateElement`, a `ValidateLoop` over one table dimension, or a `ValidateGroup`: a group
+  that is an element of its own (a DESTINATION, CLASS or content-validation entry) holding its subordinates' steps, so each stage orders the group
+  against them by its own rule (stages one and two: the group first, definition order; stages three and four: every subordinate first, GR6c, GR6d)
+  through the emitter's `GroupOrder`. A group with no stage of its own is no step; its subordinates' steps stand in its place.
 - The plan is built by `ValidateBinder` (`Binding/Procedure/Verbs/ValidateBinder.cs`) walking the operand's elements (GR2: the
   operand and every subordinate item except class index, object and pointer) in DEFINITION ORDER over a `PlaceCursor`. Each element
   becomes a `ValidateElement` carrying its `Place`, and the clauses
@@ -80,7 +83,8 @@ four's relation test reads the same shape; the per-occurrence indicator S4 holds
    value is established for every item §2002:13.16.16 covers, even with no DEFAULT clause. EC-DATA-INCOMPATIBLE raised by
    the format test is non-fatal inside VALIDATE (GR6).
 2. **Input distribution.** DESTINATION receivers get the item by an implicit MOVE: the existing MOVE path.
-3. **Content (S3 built).** CLASS clause and the level-88 VALID/INVALID entries (§2002:13.16.61 format 5). Subordinate before group.
+3. **Content (S3 built).** CLASS clause and the level-88 VALID/INVALID entries (§2002:13.16.61 format 5). Subordinate before group
+   (GR6c): the content stage walks a `ValidateGroup` with `GroupOrder.AfterSubordinates`.
    Each element carries one `ContentValid` condition (`ValidateElement`), the AND of: every CLASS test that applies to it (its own
    entry's; for an elementary item each group's above it within the operand, §2002:13.16.11.3 GR4), each a class condition bound by the
    class condition's own rules (`ValidateBinder.ClassTest`, retargeted to the element by `ClassTestOn`); and the value sets of the
@@ -89,7 +93,8 @@ four's relation test reads the same shape; the per-occurrence indicator S4 holds
    always applies, GR23), INVALID entries `NOT OR(when_i AND in_i)` (GR24). Where §2002:13.16.16.3 GR1 makes stage three read the default
    value and it can differ from the content (a DEFAULT clause's value, a national group's INITIALIZE default), the check reads the
    default temporary under the GR1 condition and the item otherwise.
-4. **Relation.** INVALID WHEN conditions, subordinate before group, through the ONE condition renderer.
+4. **Relation.** INVALID WHEN conditions, subordinate before group (GR6d: the same `GroupOrder.AfterSubordinates` walk), through the ONE
+   condition renderer.
 5. **Error indication.** Set EC-VALIDATE and, per kind, EC-VALIDATE-FORMAT, -CONTENT, -RELATION; then update every
    VALIDATE-STATUS item whose FOR names an element, in data-division order (GR6e, §2002:13.16.60).
 

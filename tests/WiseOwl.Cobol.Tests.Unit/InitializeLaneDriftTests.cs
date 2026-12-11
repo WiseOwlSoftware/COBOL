@@ -99,7 +99,7 @@ public sealed class InitializeLaneDriftTests
         var leaves = ExpansionStepLeaves();
         foreach (string expected in new[]
                  { "InitializeStore", "InitializeStoreValue", "InitializeLoop", "InitializeSetNull", "InitializeErrorAction",
-                   "InitializeOccurrenceSelect", "InitializeSetFrom", "ValidateElement", "ValidateLoop" })
+                   "InitializeOccurrenceSelect", "InitializeSetFrom", "ValidateElement", "ValidateLoop", "ValidateGroup" })
             Assert.Contains(expected, leaves);
         var pattern = StepPattern(leaves);
         Assert.Matches(pattern, "case InitializeLoop lp when InitStores(lp.Body): return true;");

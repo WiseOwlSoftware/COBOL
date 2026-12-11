@@ -354,14 +354,28 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             }
             var place = cur.ToPlace();
             if (!OperandClassScreen.IsIn(place, ElementClasses)) return true;
-            return AddElement(steps, place, FormatTest(place, item), operand, classes);
+            if (!BindElement(place, FormatTest(place, item), operand, classes, out var element)) return false;
+            if (element is not null) steps.Add(element);
+            return true;
         }
         if (!item.IsGroup) return true;
-        // A group is an element of its own when its entry wrote a DESTINATION clause (stage two) or content-validation entries follow it (stage three);
-        // it precedes its subordinates, in definition order. Its CLASS clause checks each subordinate elementary item (§2002:13.16.11.3 GR4), so it
-        // travels down with the walk, never tested on the group itself.
-        if (!AddElement(steps, cur.ToPlace(), format: null, operand, classes: [])) return false;
-        IReadOnlyList<BoundCondition> below = ClassTestOf(item) is { } own ? [.. classes, own] : classes;
+        // A group is an element of its own when its entry wrote a DESTINATION clause (stage two) or content-validation entries follow it (stage three):
+        // a ValidateGroup holding its subordinates' steps, so each stage orders it against them as its rule says (§2002:14.8.46.3 GR6c: a subordinate
+        // before its group). Its CLASS clause checks each subordinate elementary item (§2002:13.16.11.3 GR4), so it travels down with the walk, never
+        // tested on the group itself. A group with no stage of its own adds its subordinates' steps where it stands.
+        if (!BindElement(cur.ToPlace(), format: null, operand, classes: [], out var group)) return false;
+        List<ValidateStep> members = group is null ? steps : [];
+        if (!ExpandMembers(cur, members, operand, key, ClassTestOf(item) is { } own ? [.. classes, own] : classes)) return false;
+        if (group is not null) steps.Add(new ValidateGroup(group, members));
+        return true;
+    }
+
+    /// <summary>The steps of the immediate subordinates of <paramref name="cur"/>'s group, in definition order, each with the CLASS tests of the
+    /// groups above it (<paramref name="below"/>); a table's in the loop over its occurrences (GR7 b). False as <see cref="Expand"/> is.</summary>
+    private bool ExpandMembers(PlaceCursor cur, List<ValidateStep> steps, Operand operand, IReadOnlyList<Position>? key, IReadOnlyList<BoundCondition> below)
+    {
+        var item = cur.Item;
+        string written = operand.Written;
         foreach (var child in item.Children)
         {
             if (!(child.IsGroup || child.IsElementary) || child.Renames is not null) continue;   // no storage of its own (a 66-level entry)
@@ -396,12 +410,14 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         return true;
     }
 
-    /// <summary>Add the element at <paramref name="place"/> with its stage-one test <paramref name="format"/> (null when every content suits it), its
+    /// <summary>Bind the element at <paramref name="place"/> with its stage-one test <paramref name="format"/> (null when every content suits it), its
     /// stage two when its entry wrote a DESTINATION clause (§2002:14.8.46.3 GR6b), and its stage three when its entry wrote a CLASS clause, a group
     /// above it within the operand wrote one (<paramref name="classes"/>, §2002:13.16.11.3 GR4), or content-validation entries follow its entry
-    /// (GR6c). An element with no stage is left out. False when the element is one this stage does not build or breaks GR9 or GR10 (reported).</summary>
-    private bool AddElement(List<ValidateStep> steps, Place place, BoundCondition? format, Operand operand, IReadOnlyList<BoundCondition> classes)
+    /// (GR6c). An element with no stage is left out (<paramref name="element"/> null). False when the element is one this stage does not build or breaks
+    /// GR9 or GR10 (reported).</summary>
+    private bool BindElement(Place place, BoundCondition? format, Operand operand, IReadOnlyList<BoundCondition> classes, out ValidateElement? element)
     {
+        element = null;
         var item = place.Item;
         var (declared, container) = ClausesOf(item);
         if (declared is not null && _refusedClauses.Contains(item)) declared = null;   // a clause ScreenClauses refused, under the failed compile
@@ -409,7 +425,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         bool distributes = declared is { Destination: not null };
         if (!distributes && content.IsEmpty)
         {
-            if (format is not null) steps.Add(new ValidateElement(place, format));
+            if (format is not null) element = new ValidateElement(place, format);
             return true;
         }
         string name = item.DisplayName;
@@ -489,7 +505,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
         if (!distributes)
         {
-            steps.Add(new ValidateElement(place, format, fromClause, initialize, ContentValid: contentValid));
+            element = new ValidateElement(place, format, fromClause, initialize, ContentValid: contentValid);
             return true;
         }
         // GR6: "moved to the data item referenced by each identifier-1 in the order specified, according to the rules for the MOVE statement" - one
@@ -499,7 +515,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         var phrase = ImplicitMovePhrase.ValidateDestination with { ValidityAskedByStatement = true };
         var fromActual = receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(place), [r], phrase)).ToList();
         var fromDefault = held is null || none ? null : receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(held), [r], phrase)).ToList();
-        steps.Add(new ValidateElement(place, format, fromClause, initialize, DefaultApplies(place, item, format, none), fromActual, fromDefault, contentValid));
+        element = new ValidateElement(place, format, fromClause, initialize, DefaultApplies(place, item, format, none), fromActual, fromDefault, contentValid);
         return true;
     }
 
@@ -548,10 +564,14 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The WHEN phrase's condition-1 of a content-validation entry for one statement (§2002:13.16.61.3 GR22), bound in the scope of the
     /// element that declares the entry, as its screen bound it. Null when the condition reads storage of the operand: §2002:13.16.16.3 GR1 makes
     /// such a reference read the default value stage one established for that element, which this stage does not substitute (S4, with the
-    /// INVALID clause's conditions); or when its binding was refused (reported by the screen).</summary>
+    /// INVALID clause's conditions); or when its binding was refused (reported by the screen).
+    /// <para>Stage three evaluates the condition at each check, for each occurrence, and only for an element a check reaches, so a function it
+    /// activates is activated there (§2023:8.4.3.2.4 GR1: the value "is determined when the function is referenced at runtime"): the activations
+    /// ride the condition as a per-evaluation window, never hoisted ahead of the statement's first stage.</para></summary>
     private BoundCondition? BindWhen(Core.ConditionContext when, DataItem item, Operand operand)
     {
         int errors = ctx.Edition.ErrorsRecorded;
+        var mark = host.Window.Mark;
         BoundCondition bound;
         using (ctx.Data.EnterScopeOf(item)) bound = host.Cond.BindCondition(when);
         if (ctx.Edition.ErrorsRecorded != errors) return null;
@@ -561,7 +581,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 + "the operand whose default value this stage does not substitute");
             return null;
         }
-        return bound;
+        return host.Window.AttachPerEvaluation(bound, mark);
     }
 
     /// <summary>Stage three's checks of one element, built over a place: the element itself, or the default value stage one holds for it.
@@ -588,6 +608,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 BoundCondition inSet = members.Count == 1 ? members[0] : new BoundLogical(LogicalOperator.Or, members);
                 if (!Valid) all.Add(new BoundNot(inSet));
                 else if (Entries.Any(e => e.When is null)) all.Add(inSet);
+                else if (Entries is [(var values, { } when)])
+                    all.Add(new BoundLogical(LogicalOperator.Or, [new BoundNot(when), new BoundCondition88(at, values)]));   // the one WHEN asked once
                 else
                 {
                     // Every VALID entry has a WHEN phrase: when none applies, no set of allowable values is defined.
