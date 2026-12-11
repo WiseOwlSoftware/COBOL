@@ -276,7 +276,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             if (tooLong is null) SuccessSteps();
             else using (w.Block($"if ({IoStatusClass.Successful(st)})")) SuccessSteps();
         }
-        seqIo.EmitStoreFileStatus(file);
+        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
         var hook = seqIo.EmitUseHook(file, "READ", atEndHandled: rd.AtEnd is not null, invalidKeyHandled: rd.InvalidKey?.Invalid is not null);
 
         // The §2023:9.1.14 / §2023:14.9.30.4 GR24 transfer-of-control branches, uniform across the read kinds (a phrase
@@ -368,7 +368,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             && places.RelativeKeyOf(file) is { } rkPlace)
             using (w.Block($"if ({IoStatusClass.Successful(st)})"))
                 arith.StoreArith(rkPlace, new NumX(RuntimeApi.FileRelativeSlot(name), 0), CobolRounding.Truncation);
-        seqIo.EmitStoreFileStatus(file);
+        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
         var hook = seqIo.EmitUseHook(file, "WRITE", invalidKeyHandled: wr.InvalidKey?.Invalid is not null);
         seqIo.EmitInvalid(st, wr.InvalidKey, hook);
     }
@@ -406,7 +406,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         string? released = seqIo.Released.BeginReleasedRecord(file, rw.Record, ref rimg);
         w.Line($"var {st} = {RuntimeApi.FileRewriteShared(name, rimg, lenArg, SequentialIoEmitter.RuntimeRecordLock(rw.Lock), retryKind, retryAmount, RecordAreaImage.SendExtents(rw.Record))};");
         seqIo.Released.EndReleasedRecord(file, rw.Record, released, lenArg, RuntimeApi.FileStatus(name));
-        seqIo.EmitStoreFileStatus(file);
+        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
         var hook = seqIo.EmitUseHook(file, "REWRITE", invalidKeyHandled: rw.InvalidKey?.Invalid is not null);
         seqIo.EmitInvalid(st, rw.InvalidKey, hook);
     }
@@ -444,7 +444,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // is what stops a clause-less connector DELETING a record another one holds locked.
         var (retryKind, retryAmount) = seqIo.RenderRetry(del.Retry);
         w.Line($"var {st} = {RuntimeApi.FileDeleteShared(name, image, retryKind, retryAmount, areaExtents)};");
-        seqIo.EmitStoreFileStatus(file);
+        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
         var hook = seqIo.EmitUseHook(file, "DELETE", invalidKeyHandled: del.InvalidKey?.Invalid is not null);
         using (debug.OweAfterAction()) seqIo.EmitInvalid(st, del.InvalidKey, hook);
         debug.LandAfterAction();   // §1985:XV.3.2.4 GR2 c: "after the execution of any DELETE or START statement" — the USE procedure and the INVALID KEY phrases are part of it
@@ -473,7 +473,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         }
         else
             w.Line($"var {st} = {RuntimeApi.FileDeleteFile(FileKeyExpr(df.File), ovr)};");
-        seqIo.EmitStoreFileStatus(df.File);
+        if (seqIo.EmitStoreFileStatus(df.File) is { } statusStore) w.Node(statusStore);
         // §2023:14.9.10.4 GR20b: the enabled level-3 EC-I-O for the status is set to exist EVEN when the ON
         // EXCEPTION phrase is written — the phrase suppresses only the declarative dispatch and the fatal
         // default (GR20c), the same third-flag shape the AT END / INVALID KEY suppressions use. The old
@@ -553,7 +553,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
                 ? RecordAreaImage.SendExtents(extentArea) : null;   // its extent table (D-FRA (v))
             w.Line($"var {st} = {RuntimeApi.FileStartIndexed(name, ConnectorKeyIndex(file, sta.KeyIndex), CsLiteral(Emit.CSharpOperators.Spell(sta.Op)), areaImage, len, areaExtents)};");
         }
-        seqIo.EmitStoreFileStatus(file);
+        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
         var hook = seqIo.EmitUseHook(file, "START", invalidKeyHandled: sta.InvalidKey?.Invalid is not null);
         using (debug.OweAfterAction()) seqIo.EmitInvalid(st, sta.InvalidKey, hook);   // §2023:14.9.41.4 GR6 — transfer per §2023:9.1.14
         debug.LandAfterAction();   // §1985:XV.3.2.4 GR2 c: "after the execution of any DELETE or START statement" — the USE procedure and the INVALID KEY phrases are part of it
