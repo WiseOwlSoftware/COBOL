@@ -1,4 +1,4 @@
-## Examine the fifteen PB3160 suite-slice notes held for diagnosis
+## Entry 4683 — 2026-12-11 15:06 PST — Examine the fifteen PB3160 suite-slice notes held for diagnosis
 
 The campaign planner held fifteen PB3160 notes for examination (kb/Work PB6983), so every PB3160 wave planned 0 groups.
 Three read-only adjudicators read each note's reports and wrote `kb/Work/<id>/2026-12-11-examined.md`.
@@ -13,3 +13,4 @@ Three read-only adjudicators read each note's reports and wrote `kb/Work/<id>/20
 Three counts follow the plan's figure, which includes train and finisher reports (PB4690 10, PB4696 24, PB4699 2).
 A dry run of the campaign plan afterwards printed no EXAMINE line. PB4696 waits only on PB7009's READY branch, which
 edits the same member, `crosswalk.py#Catalog.under`.
+
