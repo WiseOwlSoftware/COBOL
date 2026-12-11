@@ -43,6 +43,9 @@ public sealed class OoNameResolutionDriftTests
         [Path.Combine("Binding", "Repository", "ExpansionPlacementPass.cs")] =
             (4, "the expansion key of a parameterized definition reads what each specifier and each actual it names stands for "
                 + "(its identity and its record), a declaration, never a reference"),
+        [Path.Combine("Binding", "Repository", "CarriedDefinitions.cs")] =
+            (1, "a carried definition (a skeleton's or a class's) records what each specifier of its own REPOSITORY paragraph stands for, "
+                + "so that the compilation that binds it again resolves the word as this one did: a declaration, never a reference"),
     };
 
     /// <summary>A reading of a specifier's written word outside the funnel.</summary>

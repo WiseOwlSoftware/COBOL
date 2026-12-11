@@ -52,6 +52,7 @@ public sealed class CompileStateDriftTests
         [nameof(CompilerDriver.Options.RepositoryPaths)] = "where the build reads the repository, not what the source means",
         [nameof(CompilerDriver.Options.ReferencePaths)] = "where the build reads the repository, not what the source means",
         [nameof(CompilerDriver.Options.RepositoryCheck)] = "whether the build flags differences, not what the source means",
+        [nameof(CompilerDriver.Options.RepositoryDefinitions)] = "whether the build writes a class's definition, not what the source means",
         [nameof(CompilerDriver.Options.Suppress)] = "which warnings the build reports, not what the source means (kb/Work PB2652)",
         [nameof(CompilerDriver.Options.ConformanceChecking)] = "which violations of the §2023:14.8.2 / 14.8.3 / 9.3.8.2.3 conformance rules the build reports, not what a conforming source means (kb/Work PB6127)",
         [nameof(CompilerDriver.Options.Listing)] = "an output selection: which listing the build writes, not what the source means (DESIGN-listing.md section 8)",

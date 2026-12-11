@@ -392,7 +392,7 @@ internal sealed class BinderDriver
         var entryUnits = RepositoryPublication.EntryUnitsOf(units);
         bool publishes = edition.RepositoryUpdate && !edition.HasErrors;
         var interfaceRecords = publishes
-            ? RepositoryPublication.Publish(entryUnits, classes, table, expansions, session.Binders)
+            ? RepositoryPublication.Publish(entryUnits, classes, table, expansions, session.Binders, sources, elements, compileInputs, edition)
             : new Dictionary<OoInterfaceSymbol, RepositoryRecord>();
         // The answers the backend reads of the binder's rule families (the activation descriptions, the RAISING resolution, an
         // external file's entry identity), written over the finished bind, so no backend asks the class table.

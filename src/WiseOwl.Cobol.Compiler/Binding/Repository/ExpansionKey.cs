@@ -75,10 +75,12 @@ internal static class ExpansionKey
         return text.ToString();
     }
 
-    /// <summary>The surface form of a named class's or interface's record: no expansion identity, a class's kind.</summary>
+    /// <summary>The surface form of a named class's or interface's record: no expansion identity, a class's kind, and no carried
+    /// definition (<see cref="ClassRecord.Definition"/>: the class's bodies, which nothing generated against the class reads).</summary>
     internal static RepositoryRecord Normalized(RepositoryRecord record) => record with
     {
         Expansion = null,
+        Class = record.Class is { Definition: not null } c ? c with { Definition = null } : record.Class,
         Kind = record.Kind is Runtime.Repository.RepositoryUnitKind.Expansion
             ? (record.Class?.FactoryType is null ? Runtime.Repository.RepositoryUnitKind.Interface : Runtime.Repository.RepositoryUnitKind.Class)
             : record.Kind,

@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Cli;
 /// <remarks>
 /// Usage: <c>cobol &lt;source.cob&gt; [-o out.dll] [--nist [NAME]] [--std YEAR] [--permissive]
 /// [--copy DIR] [--run] [--sign-encoding ibm|ascii] [--numeric-display decimal|digits] [--source-format fixed|free|auto] [--flag-extensions] [--repository-update on|off]
-/// [--repository DIR] [--reference FILE.dll] [--repository-check on|off] [--listing [on|off]] [--listing-output BASE]
+/// [--repository DIR] [--reference FILE.dll] [--repository-check on|off] [--repository-definitions on|off] [--listing [on|off]] [--listing-output BASE]
 /// [--listing-format text|json|html]... [--listing-sections LIST] [--listing-page-length N] [--listing-page-width N]</c>. Every value option accepts BOTH <c>--opt value</c> and <c>--opt=value</c>; no
 /// option can swallow a following flag. The generated C# is written next to the output assembly
 /// (<c>&lt;name&gt;.g.cs</c>) so the translation is directly inspectable.
@@ -326,6 +326,16 @@ internal static class Program
             HelpName = string.Join("|", OnOffSpellings),
         };
         repositoryCheckOption.Validators.Add(result => ValidateOnOff(result, "--repository-check"));
+        // Whether a published class that is not FINAL carries its definition, so that a module compiled later can copy it into a
+        // subclass of several superclasses (docs/OO_DESIGN.md, "A copy of an imported class"; DESIGN-external-repository §0 item 10). The
+        // definition is the publisher's source text, so it is the publisher's choice, off by default (kb/Work PB6969 decision R1).
+        var repositoryDefinitionsOption = new Option<string?>("--repository-definitions")
+        {
+            Description = "Whether each published class that is not FINAL carries its definition (its source text after COPY and "
+                + "REPLACE), so that a later compilation can inherit it beside another imported class: on, or off (default).",
+            HelpName = string.Join("|", OnOffSpellings),
+        };
+        repositoryDefinitionsOption.Validators.Add(result => ValidateOnOff(result, "--repository-definitions"));
 
         // The source listing (DESIGN-listing.md section 8). §1985:IV.7.1 requires "an output listing of the source
         // program in reference format" of each compiler, so it is ON by default at --std 85; the later editions leave it to the
@@ -399,7 +409,7 @@ internal static class Program
         {
             sourceArgument, outputOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
             signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, emitCSharpOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, timingsOption, repositoryUpdateOption,
-            repositoryOption, referenceOption, repositoryCheckOption,
+            repositoryOption, referenceOption, repositoryCheckOption, repositoryDefinitionsOption,
             listingOption, listingOutputOption, listingFormatOption, listingSectionsOption, listingPageLengthOption,
             listingPageWidthOption,
         };
@@ -457,6 +467,8 @@ internal static class Program
             _ = TryParseOnOff(parse.GetValue(repositoryUpdateOption), out bool repositoryUpdate);
             // Likewise: on, the documented default (DESIGN-external-repository §9.2).
             _ = TryParseOnOff(parse.GetValue(repositoryCheckOption), out bool repositoryCheck);
+            // Likewise: off is the documented default (kb/Work PB6969 decision R1), and an absent option parses as false.
+            bool repositoryDefinitions = TryParseOnOff(parse.GetValue(repositoryDefinitionsOption), out bool definitionsOn) && definitionsOn;
             // Likewise: on, the documented default.
             _ = TryParseOnOff(parse.GetValue(conformanceCheckingOption), out bool conformanceChecking);
             // A selection the validator accepted (the option, else WISEOWL_COBOL_BACKEND, else the default back end; kb/Work PB6834, PB6855): a parse it refused never reaches here.
@@ -491,7 +503,7 @@ internal static class Program
                 signEncoding, sourceFormat, parse.GetValue(flagExtensionsOption), numericDisplay, repositoryUpdate,
                 repositories, parse.GetValue(referenceOption) ?? [], repositoryCheck, listing,
                 parse.GetValue(suppressOption) is { Length: > 0 } suppress ? suppress : null, conformanceChecking,
-                parse.GetValue(timingsOption), backend, parse.GetValue(emitTreeOption));
+                parse.GetValue(timingsOption), backend, parse.GetValue(emitTreeOption), repositoryDefinitions);
         }
 
         // The root's OWN action: a bare `cobol <source>` compiles.
@@ -678,7 +690,8 @@ internal static class Program
         return value is not null && Array.IndexOf(StdSpellings, value) >= 0 && int.TryParse(value, out year);
     }
 
-    /// <summary>The spellings an on/off option (<c>--repository-update</c>, <c>--repository-check</c>, <c>--conformance-checking</c>) accepts.</summary>
+    /// <summary>The spellings an on/off option (<c>--repository-update</c>, <c>--repository-check</c>, <c>--repository-definitions</c>,
+    /// <c>--conformance-checking</c>) accepts.</summary>
     internal static readonly string[] OnOffSpellings = ["on", "off"];
 
     /// <summary>Parse an on/off option's value (case-insensitive); an absent value is the default, on, and answers
@@ -714,7 +727,7 @@ internal static class Program
         FlagExtensions: options.FlagExtensions, NumericDisplay: options.NumericDisplay,
         RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryPaths,
         ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck, Listing: options.Listing,
-        Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking);
+        Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking, RepositoryDefinitions: options.RepositoryDefinitions);
 
     /// <summary>What a compile prints, and the exit code it ends with: the ONE rendering of a <see cref="CompilerDriver.Result"/> as the
     /// command's standard output and error (the lines of the compilation's own DISPLAY directives, ISO §2023:7.3.12.4 GR1, DOC-A.1-53,

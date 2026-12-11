@@ -45,6 +45,8 @@ namespace WiseOwl.Cobol.Cli;
 /// <see cref="WiseOwl.Cobol.Compiler.Backend.BackendNames"/>; kb/Work PB6834); <see cref="Backends.Create"/> constructs it. Defaults
 /// to <see cref="Backends.Default"/>, <c>auto</c> (a parameter default must be a constant, so it is spelled here too; the
 /// parser always passes the resolved value).</param>
+/// <param name="RepositoryDefinitions">Whether a published class that is not FINAL carries its definition (<c>--repository-definitions
+/// on|off</c>; DESIGN-external-repository §0 item 10, kb/Work PB6969). Defaults to off.</param>
 /// <param name="EmitTree">Write the lowered emit tree beside the assembly as <c>BASE.tree.txt</c> (<c>--emit-tree</c>, hidden; kb/Work PB6848); the C# back end only.</param>
 internal sealed record CliOptions(
     string SourcePath,
@@ -67,4 +69,5 @@ internal sealed record CliOptions(
     bool ConformanceChecking = true,
     bool Timings = false,
     WiseOwl.Cobol.Compiler.Backend.BackendId Backend = WiseOwl.Cobol.Compiler.Backend.BackendId.Auto,
-    bool EmitTree = false);
+    bool EmitTree = false,
+    bool RepositoryDefinitions = false);
