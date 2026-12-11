@@ -11025,6 +11025,19 @@ public static class DiagnosticCatalog
         "§2002:13.16.16.2 SR1 / §2002:13.16.17.2 SR3",
         No1985Rule: No1985Validate);
 
+    /// <summary>COBOL9446 — a syntax rule of the content validation stage's data description (stage three of the VALIDATE statement,
+    /// §2002:14.8.46.3 GR6c): the CLASS clause written for a subject that is not of class alphabetic, alphanumeric or national (§2002:13.16.11.2
+    /// SR1); the VALID phrase and the INVALID phrase both specified for one conditional variable (§2002:13.16.61.2 SR27); or a content-validation
+    /// entry that also writes the condition-name format's WHEN SET TO FALSE phrase, which its general format does not print (§2002:13.16.61.1
+    /// format 5).</summary>
+    public static readonly DiagnosticDescriptor ContentValidationRule = new(
+        "COBOL9446", "content-validation-rule", DiagnosticSeverity.Error,
+        "A CLASS clause or a content-validation entry breaks a rule of its own: §2002:13.16.11.2 SR1 — the subject of the entry shall be of "
+        + "class alphabetic, alphanumeric, or national; §2002:13.16.61.2 SR27 — the VALID phrase and the INVALID phrase shall not both be "
+        + "specified for the same conditional variable; or §2002:13.16.61.1 — the content-validation-entry format has no WHEN SET TO FALSE phrase.",
+        "§2002:13.16.11.2 SR1 / §2002:13.16.61.2 SR27",
+        No1985Rule: No1985Validate);
+
     /// <summary>COBOL9098 — a VALIDATE operand that contains or overlaps a data item a DESTINATION or DEFAULT clause of its elements names
     /// (§2002:14.8.46.3 GR9, GR10): stage two would change the operand it is distributing, and stage one would read a default
     /// from storage the statement validates before that storage's own entry was processed.</summary>

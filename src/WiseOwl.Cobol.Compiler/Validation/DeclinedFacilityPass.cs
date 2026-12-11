@@ -110,7 +110,7 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
     /// is written of Annex A.3 PROCESSOR-DEPENDENT elements, and these rules are Annex A.4 optional ones.
     /// </para></summary>
     internal static bool IsDeclined(Antlr4.Runtime.Tree.IParseTree node) =>
-        DeclinedConstructRoots.Contains(node.GetType()) && !(node is CobolParserCore.ValidationClauseContext v && IsBuilt(v));
+        DeclinedConstructRoots.Contains(node.GetType()) && !IsBuilt(node);
 
     /// <summary>The declined construct enclosing <paramref name="node"/>, or null: <see cref="IsDeclined"/> asked of each
     /// ancestor, for a caller handed a node from outside a walk (<c>FormatWordDriftTests</c>). A walk asks
@@ -122,12 +122,18 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
         return null;
     }
 
-    /// <summary>True for a clause of the validation group whose stage is BUILT, so it is this implementation's syntax and is neither
-    /// declined nor exempt from the passes that diagnose syntax: DEFAULT (§2002:13.16.16) and DESTINATION (§2002:13.16.17), stage two of
-    /// docs/rearchitecture/DESIGN-validate-facility.md, bound by <c>ValidateBinder</c>. The other alternatives stay declined
-    /// until their stages land.</summary>
-    internal static bool IsBuilt(CobolParserCore.ValidationClauseContext ctx) =>
-        ctx.validateDefaultClause() is not null || ctx.validateDestinationClause() is not null;
+    /// <summary>True for a construct of the VALIDATE facility whose stage is BUILT, so it is this implementation's syntax and is neither
+    /// declined nor exempt from the passes that diagnose syntax (docs/rearchitecture/DESIGN-validate-facility.md section 6): the DEFAULT
+    /// (§2002:13.16.16) and DESTINATION (§2002:13.16.17) clauses of stage S2, and the CLASS clause (§2002:13.16.11) and the content-validation
+    /// entry's VALID or INVALID phrase (§2002:13.16.61 format 5) of stage S3, each bound by <c>ValidateBinder</c>. The other alternatives of the
+    /// validation group stay declined until their stages land.</summary>
+    internal static bool IsBuilt(Antlr4.Runtime.Tree.IParseTree node) => node switch
+    {
+        CobolParserCore.ValidationClauseContext c =>
+            c.validateDefaultClause() is not null || c.validateDestinationClause() is not null || c.validateClassClause() is not null,
+        CobolParserCore.ValidateValidPhraseContext => true,
+        _ => false,
+    };
 
     /// <summary>The §2023:13.16.2 "validation-clauses" group of the DECLINED A.4.14 VALIDATE facility: CLASS
     /// (§2023:13.18.11), DEFAULT (§2023:13.18.17), DESTINATION (§2023:13.18.18), INVALID (§2023:13.18.31), PRESENT WHEN format 2
@@ -145,7 +151,7 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
     /// not.</para></summary>
     private bool OnValidationClause(CobolParserCore.ValidationClauseContext ctx)
     {
-        if (IsBuilt(ctx)) return false;   // DEFAULT and DESTINATION bind (ValidateBinder)
+        if (IsBuilt(ctx)) return false;   // DEFAULT, DESTINATION and CLASS bind (ValidateBinder)
         _edition.Declined(DiagnosticCatalog.ValidateDataDivisionClauseUnsupported,
             $"the {ClauseName(ctx)} clause of the §2023:13.16.2 validation-clauses group");
         return false;   // nothing below a declined A.4 clause is diagnosed (§2023:4.2.7 / A.4.1: the element's
@@ -155,15 +161,9 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
     /// <summary>The §2023:13.18.63.2 Format-5 content-validation entry's own tail — <c>[IS|ARE] {INVALID|VALID}
     /// [WHEN condition-1]</c> — which is what turns an ordinary level-88 VALUE list into the A.4.14 item-7
     /// construct. Its own rule rather than a <c>validationClause</c> alternative because it is a PHRASE of the
-    /// VALUE clause, whose formats 1–4 are fully supported: only this tail is declined.</summary>
-    private bool OnValidateValidPhrase(CobolParserCore.ValidateValidPhraseContext ctx)
-    {
-        _edition.Declined(DiagnosticCatalog.ValidateDataDivisionClauseUnsupported,
-            "the VALUE clause's content-validation entry (ISO §2023:13.18.63 format 5 — the "
-            + $"'{(ctx.VALID() is not null ? "VALID" : "INVALID")}' phrase; §2023:13.16.2 format 4, Annex A.4.14 "
-            + "item 7); the ordinary condition-name VALUE formats 1, 3 and 4 are unaffected");
-        return false;
-    }
+    /// VALUE clause. Its stage (S3) is built: <c>DataBinder.BindCondition</c> binds the entry's value set and
+    /// <c>ValidateBinder</c> its content check, so nothing is refused here (<see cref="IsBuilt"/>).</summary>
+    private static bool OnValidateValidPhrase(CobolParserCore.ValidateValidPhraseContext _) => false;
 
     /// <summary>Name the clause from its OWN leading keywords — the terminals before the first sub-rule, minus
     /// the §2023:5.2.3 optional connectives. Derived rather than switched so a new alternative added to
