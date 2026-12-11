@@ -1456,6 +1456,26 @@ section names. The refuter (its own reader, token stream, section parse and reac
 219 of 219, flipped 219 of 219. Mapped 4,798 to 5,009, ambiguous 1,445 to 1,440, unmapped 401 to 187, excluded 252 to 260; the NIST
 term 5,221 of 6,642. `--build` keeps 4,152 adjudicated entries verbatim, 0 conflicts; `--check` GREEN.
 
+**Stage 4, fifteenth step: the Inter-Program Communication module**. The 92 open units of IC101A to IC401M are adjudicated to `rows`.
+The reading is the tenth step's with chapter X (§1985:X.5): a unit's test CALLs, CANCELs or EXITs a program or touches a sequential
+file from a called or containing program. A CALL's target (a literal, a data-name's moved values, a program of the file or of the
+corpus) runs its statements as the caller's unit; the callee's USING header adds §1985:X.5.1, its Linkage Section §1985:X.4.1, a
+CANCEL or a callee with Working-Storage or the INITIAL attribute §1985:X.2.4, COMMON or INITIAL §1985:X.3.1, nesting §1985:X.2.1 to
+X.2.3 and X.2.5, EXTERNAL §1985:X.4.5 and X.1.3.4, GLOBAL §1985:X.4.6 and X.1.3.3 (with X.4.2 for a file and X.4.3 for an item), a
+GLOBAL USE procedure §1985:X.5.5. A contained program sees its ancestors' GLOBAL files; a paragraph numbered 0 is setup and does not
+break a run; a locator's rows are the union of its own and those filed beneath it (`under(X.2.3)` alone drops the FMT and GR rows).
+The refuter shares only the reference grammar: 92 checked, 0 refuted; swapped, dropped and flipped controls 92 of 92 each. Beside
+the steps above, mapped +92, ambiguous -6, unmapped -86; the NIST term -2.
+
+**Stage 4, sixteenth step: the obsolete elements**. The 51 open units of OBNC1M, OBNC2M, OBSQ1A, OBSQ3A, OBSQ4A and OBSQ5A are
+adjudicated to `rows`. OBSQ is the tenth step's with the Appendix C.1 rows of each unit's element (LABEL RECORDS §1985:VII.3.6, DATA
+RECORDS §1985:VII.3.5, VALUE OF §1985:VII.3.9, MULTIPLE FILE TAPE §1985:VII.2.11). OBNC's statements are ALTER (§1985:VI.6.7), a
+GO TO in a paragraph an ALTER names (it adds the ALTER rows) or with no procedure-name (§1985:VI.6.15), STOP (§1985:VI.6.24), and
+PERFORM of a test paragraph (§1985:VI.6.21), each with its C.1 candidates; a qualified procedure-name adds qualification's rule 6
+(§1985:IV.4.3.8.1), a numeric paragraph-name §1985:IV.4.2.2.1.1.3; comment-only units take §1985:IV.7.2.4 and DATE-COMPILED
+§1985:VI.3.4. The refuter is independent: 51 checked, 0 refuted; swapped, dropped and flipped controls 100% each. Beside the steps above, mapped +51, ambiguous -8,
+unmapped -43; the NIST term -2. `--build` keeps every adjudicated entry verbatim, 0 conflicts; `--check` GREEN.
+
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden
