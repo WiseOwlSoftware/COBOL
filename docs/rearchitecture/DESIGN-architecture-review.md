@@ -2318,8 +2318,8 @@ nested types; `docs/REPORT_WRITER_DESIGN.md` §3 describes what it binds). Thirt
   `Cobol85FinalLineCounter`, `GroupLimits`, `RelativeFirstLineFloor`, `NominalPlacements` with `NominalPlacement`,
   `PresentWhenClausesOf`, `DifferentPresentWhen`, `EachDifferentPresentWhen`.
 - **The NEXT GROUP binding and the layout screens over the bound groups**: `BindNextGroupClauses` (bind phase, after the walk),
-  `ScreenReportGroupCensus`, `ScreenReportGroupLines` and `ScreenReportColumnArrangement` with `ColumnOrderRule` and
-  `ColumnOverlapRule` (resolve phase).
+  `ScreenReportGroupCensus`, `ScreenReportGroupLines` and `ScreenReportColumnArrangement` with `ColumnPresentWhenRule`
+  (resolve phase).
 - **The entry walk**: `BindReportSectionEntries`, `BindReportEntries` (the one replay of a repeating entry), `BindReportEntry`
   (495 lines), the repetition readers (`ReportRepetitionOf`, `ReportOccursOf`, `MultipleLineOperands`, `ReportEntryLineSpan`,
   `ReportEntryPictureWidth`, `RepeatedLine` with `BareNextPageInterval`, `RepeatedPlacements`, and `ReportOccursDependingRule`, an
