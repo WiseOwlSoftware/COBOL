@@ -1,5 +1,5 @@
-- **D-SRCH-DYN — which enclosing occurrence bounds a SEARCH of a dynamic-capacity table nested under other tables**
-  (kb/Work PB3365). The scan of a SEARCH or SEARCH ALL ends at the table's "highest permissible occurrence number"
+- **D-SRCH-DYN — which enclosing occurrence bounds a SEARCH of a dynamic-capacity table nested under other tables**.
+ The scan of a SEARCH or SEARCH ALL ends at the table's "highest permissible occurrence number"
   (§2023:14.9.37.4 GR4, GR9), which for a dynamic-capacity table is its current capacity (§2023:8.5.1.9.1), and each occurrence of an
   enclosing table holds a capacity of its own (§2023:8.5.1.9.2). The standard names the enclosing occurrence only by §2023:14.9.37.4
   GR1 ("The subscript that is used to determine the occurrence of each superordinate table to search is specified by the
@@ -10,7 +10,7 @@
   once, when the statement begins; the standard leaves a table referenced at two different enclosing occurrences in its
   WHEN phrases undefined. A fixed or occurs-depending table needs no such choice: its bound is the same for every
   occurrence of its enclosing tables. **The enclosing tables' subscripts on identifier-1 are a COBOL-2023 permission
-  (kb/Work PB4609, PB4577; owner decision of 2026-11-04 on PB4547, "Revert: 2023-only").** §2023:14.9.37.3 SR2 and SR3 permit them
+  (owner decision, "Revert: 2023-only").** §2023:14.9.37.3 SR2 and SR3 permit them
   (`cite.py --check 14.9.37.3 "Identifier-1 may be contained within one or more other tables, for which the subscripting is
   still required"` → OK); the 2002 text, the 2009 committee draft and the 2014 FCD 1.0 (14.9.34.2 ALL FORMATS rule 1) say "Identifier-1 shall not
   be subscripted or reference modified" (outside the tracked tree, so not `cite.py`-checkable), so the relaxation is the

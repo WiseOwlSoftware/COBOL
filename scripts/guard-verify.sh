@@ -1,4 +1,5 @@
 #!/bin/bash
+# SELF-TEST-TEXT: scripts/guard-fast.sh
 # THE NIST GUARD'S SELF-TEST: the compiler-identity watchdog's self-test (scripts/guard-compiler.sh), then THE
 # EVIDENCE-RULE WITNESSES — synthetic runs through the REAL scripts/guard-run-group.sh, each built so that exactly one
 # evidence rule (or the run-directory isolation) decides its verdict. No corpus, no compiler.

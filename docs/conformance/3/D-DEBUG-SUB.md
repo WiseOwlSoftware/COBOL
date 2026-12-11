@@ -1,4 +1,4 @@
-- **D-DEBUG-SUB — what DEBUG-SUB-1 to DEBUG-SUB-3 are** (kb/Work PB4810). General rule 10 of the 1985 text describes each as `PICTURE S9999
+- **D-DEBUG-SUB — what DEBUG-SUB-1 to DEBUG-SUB-3 are**. General rule 10 of the 1985 text describes each as `PICTURE S9999
   SIGN IS LEADING SEPARATE`, and a member the reference does not use is SPACES. **Determination (the text decides, no latitude):** each is a
   NUMERIC item of that PICTURE, carried as its five-character image (`+0003`, or five spaces; one description and one profile for the three,
   `ImplicitRegisters.DebugSubRegisters`), so a numeric comparison, COMPUTE and DISPLAY read the occurrence number (DISPLAY shows `+0003`), and a

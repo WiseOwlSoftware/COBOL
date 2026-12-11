@@ -1,5 +1,5 @@
 ---
-heading: "### 3.12 A literal EVALUATE selection subject against a literal selection object, at COBOL-85 (kb/Work PB5481)"
+heading: "### 3.12 A literal EVALUATE selection subject against a literal selection object, at COBOL-85"
 ---
 | Item | Determination |
 |---|---|

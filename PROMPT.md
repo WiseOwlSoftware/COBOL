@@ -76,7 +76,7 @@ PB1754).
 - **Honest reporting.** Log missteps, dead ends and friction in the DEVLOG. Never write "verified" or "complete"
   without the evidence in hand. A "flake" verdict requires a named test and a clean re-run of that test.
 - **Proven.** Every claim in a report carries the evidence produced for it: the command and its verdict line, the merged
-  pull request, the count before and after (owner 2026-11-10: "You should always prove your work"). A check counts only
+  pull request, the count before and after (owner decision: "You should always prove your work"). A check counts only
   if it could have failed.
 - **Frugal.** Money, tokens and waiting are costs of the change. Do not redo work whose inputs did not change; a long
   job checkpoints to disk (WIP commits, `STATUS.md`) so a killed session costs one step. Whether and how to use

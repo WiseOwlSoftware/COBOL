@@ -2,7 +2,7 @@
 order: 24
 ---
 > ⚖ **DETERMINATION — a SUM entry's category is judged against the INTEGER numeric row of Table 16 (§2023:13.18.54.3 SR2)**
-> (2026-10-04; kb/Work PB1295). SR2 requires "the category of the subject of the entry" to be "valid as the category of a
+>. SR2 requires "the category of the subject of the entry" to be "valid as the category of a
 > receiving operand in a MOVE statement for a sending operand of the category numeric", and Table 16 (§2023:14.9.25.3 SR10)
 > splits the numeric sender into an Integer and a Noninteger row. The category of the entry's PICTURE does not say
 > whether the sum has a decimal point, so the screen refuses only what the INTEGER row refuses — a numeric operand does

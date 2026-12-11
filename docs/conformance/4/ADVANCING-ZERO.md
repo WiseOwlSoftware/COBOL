@@ -1,8 +1,8 @@
 ---
 order: 17
 ---
-> ⚖ **DETERMINATION — ADVANCING 0 is an overprint, represented by a bare carriage return** (2026-09-30; owner
-> decision kb/Work R54; kb/Work PB1667). §2023:14.9.51.4 GR25c: "If integer-1 or the value of the data item referenced
+> ⚖ **DETERMINATION — ADVANCING 0 is an overprint, represented by a bare carriage return** (owner
+> decision kb/Work R54). §2023:14.9.51.4 GR25c: "If integer-1 or the value of the data item referenced
 > by identifier-2 is zero, no repositioning of the representation of the printed page is performed." The NEXT line is
 > therefore presented at the SAME vertical position as the line the device stands on — an overprint, never a
 > continuation of that line's text. The standard leaves the device REPRESENTATION to the implementor, so CLAUDE.md
@@ -28,7 +28,7 @@ order: 17
 > and the first line travels to its own number. Pinned by `2023/pb1667_advancing_zero_overprint` and
 > `2002/pb1667_reinitiate_open_report_file`.
 >
-> **A line presented onto an open line is the same overprint (kb/Work PB1840).** §2023:14.9.51.4 GR25e: a BEFORE
+> **A line presented onto an open line is the same overprint.** §2023:14.9.51.4 GR25e: a BEFORE
 > write's "line is presented before the representation of the printed page is advanced", and GR25 f): an AFTER write's
 > line is presented after its advance. So when an earlier write left its line open (an AFTER write's record, a plain
 > WRITE's - an AFTER ADVANCING 1 LINE - or a BEFORE ADVANCING 0's), no advance lies between the two lines and the new
@@ -46,7 +46,7 @@ order: 17
 > of spaces, the report writer's page-feed carrier) overprints nothing and writes no return; a blank line presented
 > with no line open is itself an open line, with the device at its START (`DeviceLine.Returned`), so the record
 > presented onto it next, or an AFTER 0, finds nothing to return over and writes none (a stray return there would
-> become data of the next record on a line sequential file, kb/Work PB1540). (3) A WRITE that is
+> become data of the next record on a line sequential file). (3) A WRITE that is
 > refused - '44' outside the RECORD IS VARYING bounds, '71' for a character outside the line sequential character
 > set, '91', a lock refusal - presents nothing, so it neither writes the return nor closes the open line; a BEFORE
 > write whose page transition then fails (§2023:13.18.34.4 GR6b.2 HAS presented, so its overprint stands. Pinned by
