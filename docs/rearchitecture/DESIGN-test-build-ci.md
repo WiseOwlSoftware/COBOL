@@ -232,7 +232,9 @@ change of its own that carries the hosts' update and lands like any other, so CI
 **The bump is ONE operator unit, run while no train or finisher of the fix lane is in flight:**
 (1) `toolchain.py bump` on a branch of its own; (2) the hosts' update (winget on the Windows dev box,
 `scripts/wsl/setup-wsl.sh` in WSL, the cloud environment's setup script pasted again); (3) the branch's gate, which
-measures under its own manifest because it moves it; (4) its landing, alone or in a train (a train that carries it
+measures under its own manifest because it moves it, and, when semgrep moves, `python scripts/semgrep/verify.py`,
+which no gate runs (a new semgrep can read a control the rules depend on it not reading, or stop reading a product
+file); (4) its landing, alone or in a train (a train that carries it
 moves the manifest, so the train's gate measures under the new tools too). From step 2 until the landing reaches
 origin/main every other gate on that host stops `NOT RUN [toolchain]`, since it measures under origin/main's
 manifest; that window is the bump's own gate and landing, which is why the unit runs with the lane idle. After it,
