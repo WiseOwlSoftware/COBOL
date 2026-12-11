@@ -611,7 +611,7 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
-    [Fact]   // kb/Work/PB6969/2026-12-10-decision-r1-carried-source.md: a module compiled without --repository-definitions on carries no
+    [Fact]   // a module compiled without --repository-definitions on carries no
              // definition, so the copy P6969C needs cannot be made: refused COBOL9467 at the INHERITS clause, naming the class, its module and
              // the option.
     public void TwoImportedClassesOnTwoLineages_PublishedWithoutTheirDefinitions_AreRefused()

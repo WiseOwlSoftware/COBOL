@@ -645,7 +645,7 @@ internal static class OoClassTableBuilder
 
 
     /// <summary>Whether an imported class can be copied: its module carries its definition (<see cref="ClassRecord.Definition"/>, written
-    /// under <c>--repository-definitions on</c>; kb/Work/PB6969/2026-12-10-decision-r1-carried-source.md).</summary>
+    /// under <c>--repository-definitions on</c>).</summary>
     private static bool CarriesItsDefinition(OoClassSymbol c) =>
         c.Origin is OoSymbolOrigin.Source || c.Origin is OoSymbolOrigin.Imported && c.Record?.Class?.Definition is not null;
 
