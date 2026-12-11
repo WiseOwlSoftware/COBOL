@@ -16,9 +16,16 @@
       *> listing it first (the leftmost data-name is the major key); S5
       *> is DESCENDING on both. Every K1/K2 pair is distinct, so GR4's
       *> undefined tie order is never consulted.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85F2704.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SF ASSIGN TO "g85f2704s.tmp".

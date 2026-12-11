@@ -1,10 +1,7 @@
 {
  "generated_from": "specs/ANSI_COBOL_1985.md",
- "rule_count": 3109,
+ "rule_count": 3110,
  "blocks": 671,
- "outside-denominator": {
-  "pending-units": 1
- },
  "rules": [
   {
    "id": "1985-GR-II.3.2.4.2-1",
@@ -683,6 +680,31 @@
    "folio": "III-3",
    "band": "",
    "text": "<u>COBOL Character Set</u>. The complete COBOL character set consists of the characters listed below.",
+   "provisional": "none",
+   "shape": "paragraph"
+  },
+  {
+   "id": "1985-GR-III.2-p331",
+   "citation": "§1985:III.2 p331",
+   "document": "X3.23-1985",
+   "section": "III",
+   "paragraph": "2",
+   "locator": "III.2",
+   "module": null,
+   "subject": "(section preamble)",
+   "kind": "GR",
+   "ordinal": 331,
+   "sublist": 1,
+   "box": "none",
+   "level": null,
+   "amended_by": [
+    "X3.23b-1993"
+   ],
+   "status": "normal",
+   "page": 124,
+   "folio": "III-4",
+   "band": "",
+   "text": "NOTE 1: In the cases where an implementation does not provide all of the COBOL character set to be graphically represented, substitute graphics may be specified by the implementor to replace the characters not represented. The COBOL character set graphics are a subset of American National Standard X3.4-1977, Code for Information Interchange. With the exception of '$', they are also a subset of the graphics defined for the International Reference Version of International Standard ISO 646-1973, 7-Bit Coded Character Set for Information Processing Interchange. NOTE 2: When the computer character set includes lowercase letters, they may be used in character-strings and text words. Except when used in nonnumeric literals and some PICTURE symbols, each lowercase letter is equivalent to the corresponding uppercase letter.",
    "provisional": "none",
    "shape": "paragraph"
   },

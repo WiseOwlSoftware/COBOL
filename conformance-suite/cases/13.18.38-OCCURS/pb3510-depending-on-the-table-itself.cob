@@ -10,6 +10,13 @@
       *> (COBOL0853, the code this refusal expects - before PB3510 only an
       *> item WITHIN a table drew it, never the table itself); and SR20 - WS-T
       *> occupies the table's own first byte (COBOL0857).
+      *> At COBOL-2002 data-name-1 "may be qualified" (13.16.36.2 SR2)
+      *> and is subscripted if needed (5.1.3), so WS-T written without
+      *> its subscript is refused as a table element reference that
+      *> "shall be subscripted" (8.4.1.2.2 SR5), COBOL2270: the 2002
+      *> twin is cases/13.16.36@2002-OCCURS-CLAUSE/
+      *> pb5658_odo_depending_on_the_table_itself. COBOL0853 is the
+      *> refusal at 85, 2014 and 2023.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3510N4.
        DATA DIVISION.

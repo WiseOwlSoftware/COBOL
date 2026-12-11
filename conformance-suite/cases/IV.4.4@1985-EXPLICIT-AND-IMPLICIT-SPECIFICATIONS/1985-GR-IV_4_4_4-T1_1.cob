@@ -3,6 +3,7 @@
       *> rules: [1985-GR-IV.4.4.4-T1.1, 1985-GR-IV.4.4.4-T1.2, 1985-GR-IV.4.4.4-T1.3, 1985-GR-IV.4.4.4-T1.4, 1985-GR-IV.4.4.4-T1.5, 1985-GR-IV.4.4.4-T1.6, 1985-GR-IV.4.4.4-T1.7, 1985-GR-IV.4.4.4-p1]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §1985:IV.4.4.4 Table 1 row 1; §1985:IV.4.4.4 Table 1 row 2;
       *> §1985:IV.4.4.4 Table 1 row 3; §1985:IV.4.4.4 Table 1 row 4;
