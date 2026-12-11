@@ -154,8 +154,8 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
     /// the execution of that statement" (§1985:IV.4.3.8), and DEBUG-SUB-n and DEBUG-CONTENTS describe "the occurrence number of each level" of that reference
     /// (§1985:XV.3.2.4 GR14) and the content of the item it names "at the time that control passes to the debugging section" (§1985:XV.3.2.4 GR24). A <see cref="Place"/> renders its subscripts at each point of use, so a fire that
     /// runs after <c>MOVE TE (SUB) TO SUB</c> would describe the occurrence the NEW SUB names; each data fire's place is therefore frozen into statement locals
-    /// before anything of the statement runs (<see cref="PlaceIdentification.FreezeIntoLocals"/>, the freeze INSPECT, STRING, UNSTRING and RECEIVE identify their
-    /// operands by, each local a node where it builds). Not frozen: a loop phase (each evaluation of a VARYING, AFTER or UNTIL phrase is the
+    /// before anything of the statement runs (<see cref="PlaceIdentification.FreezeIntoLocals"/>: the statement locals of <see cref="PlaceIdentification.Hoister"/>,
+    /// which INSPECT, STRING, UNSTRING and RECEIVE identify their operands into, each declared as a node where it builds). Not frozen: a loop phase (each evaluation of a VARYING, AFTER or UNTIL phrase is the
     /// statement that references the item, so its own subscripts are read then), a fire guarded by a phrase (the phrase may never be evaluated, and
     /// identifying its operands first could raise an exception the statement would not), and a fire with no data place (file-name, cd-name, counter register).
     /// <para>⛔ A RECEIVER ITS STATEMENT IDENTIFIES AT ITS STORE IS IDENTIFIED AGAIN THERE, INTO THE SAME LOCALS. The statement-start rule
