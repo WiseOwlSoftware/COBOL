@@ -9,9 +9,21 @@
    ],
    "feature": "GO TO DEP/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-GR-XV.3.2.4-7",
+    "1985-GR-XV.3.2.4-18"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through G-T-D-2; reaching CCVS1 OPEN-FILES CLOSE-FILES TERMINATE-CCVS TERMINATE-CALL INSPT PASS FAIL DE-LETE PRINT-DETAIL ...) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); a PERFORM that iterates (§1985:XV.3.2.4 GR7); a GO TO to a monitored procedure (§1985:XV.3.2.4 GR18); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "G-T-D-2",
@@ -20,9 +32,20 @@
    ],
    "feature": "GO TO DEP/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-GR-XV.3.2.4-18"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through G-T-D-2; reaching GO-TO-DEPENDING-0 GO-TO-DEPENDING-DELETE G-T-D-1 G-T-D-2 DELETE-SUBTESTS-2 G-T-D-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); a GO TO to a monitored procedure (§1985:XV.3.2.4 GR18); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "G-T-D-2A",
@@ -32,9 +55,24 @@
    ],
    "feature": "GO TO DEP/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-12",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through G-T-D-2A; reaching G-T-D-2-DELETE DELETE-SUBTESTS-2 G-T-D-2A G-T-D-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "G-T-D-2B",
@@ -44,9 +82,24 @@
    ],
    "feature": "GO TO DEP/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through G-T-D-2B; reaching G-T-D-2B G-T-D-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "G-T-D-2C",
@@ -56,9 +109,24 @@
    ],
    "feature": "GO TO DEP/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through G-T-D-2C; reaching G-T-D-2C G-T-D-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "G-T-D-3",
@@ -68,9 +136,17 @@
    ],
    "feature": "GO TO DEP/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through G-T-D-3; reaching G-T-D-3 DELETE-SUBTESTS-3 G-T-D-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "G-T-D-3A",
@@ -80,9 +156,22 @@
    ],
    "feature": "GO TO DEP/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-12"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through G-T-D-3A; reaching G-T-D-3-DELETE DELETE-SUBTESTS-3 G-T-D-3A G-T-D-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "G-T-D-3B",
@@ -92,9 +181,23 @@
    ],
    "feature": "GO TO DEP/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-18"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through G-T-D-3B; reaching G-T-D-3B G-T-D-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a GO TO to a monitored procedure (§1985:XV.3.2.4 GR18); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "G-T-D-3C",
@@ -104,9 +207,22 @@
    ],
    "feature": "GO TO DEP/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through G-T-D-3C; reaching G-T-D-3C G-T-D-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "G-T-D-4",
@@ -116,9 +232,17 @@
    ],
    "feature": "GO TO DEP/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through G-T-D-4; reaching G-T-D-4) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "G-T-D-6",
@@ -127,9 +251,18 @@
    ],
    "feature": "GO TO DEP/NOT ALL",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through G-T-D-6-DELETE; reaching G-T-D-4-DELETE G-T-D-5 G-T-D-WRITE G-T-D-6-INIT G-T-D-6 G-T-D-6-DELETE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "PERFORM-VARY-1",
@@ -138,9 +271,19 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-GR-XV.3.2.4-7"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through PERFORM-VARYING-1-DELETE; reaching G-T-D-WRITE G-T-D-6 G-T-D-6-DELETE G-T-D-7 G-T-D-8 G-T-D-9 PERFORM-TESTS-INIT PERFORM-VARY-1 PERFORM-VARYING-1-DELETE DELETE-VARYING-SUBTESTS ...) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); a PERFORM that iterates (§1985:XV.3.2.4 GR7); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "P-V-1A",
@@ -150,9 +293,25 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-GR-XV.3.2.4-7",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-12",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through P-V-1A; reaching PERFORM-VARY-1 PERFORM-VARYING-1-DELETE DELETE-VARYING-SUBTESTS P-V-1-SUBR P-V-1-TEST P-V-1A P-V-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); a PERFORM that iterates (§1985:XV.3.2.4 GR7); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "P-V-1B",
@@ -162,9 +321,24 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through P-V-1B; reaching P-V-1B P-V-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "P-V-1C",
@@ -174,9 +348,24 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through P-V-1C; reaching P-V-1C P-V-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "PERFORM-VARY-2",
@@ -186,9 +375,19 @@
    ],
    "feature": "PERFORM VARYING",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-GR-XV.3.2.4-7"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through PERFORM-VARYING-2-DELETE; reaching P-V-1-SUBR PERFORM-VARY-2 PERFORM-VARYING-2-DELETE P-V-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); a PERFORM that iterates (§1985:XV.3.2.4 GR7); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "PERFORM-AFTER-1",
@@ -197,9 +396,20 @@
    ],
    "feature": "PERFORM AFTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-GR-XV.3.2.4-7"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through PERFORM-AFTER-1-DELETE; reaching P-V-1-SUBR PERFORM-VARYING-2-DELETE P-V-2-TEST P-V-WRITE PERFORM-AFTER-INIT PERFORM-AFTER-1 PERFORM-AFTER-1-DELETE P-A-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); an identifier monitored (§1985:XV.3.2.4 GR6); a PERFORM that iterates (§1985:XV.3.2.4 GR7); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "PERFORM-AFT-1A",
@@ -209,9 +419,26 @@
    ],
    "feature": "PERFORM AFTER",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-GR-XV.3.2.4-7",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through PERFORM-AFT-1A; reaching P-V-1-SUBR PERFORM-AFTER-1 PERFORM-AFTER-1-DELETE PERFORM-AFTER-1-TEST PERFORM-AFT-1A P-A-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); an identifier monitored (§1985:XV.3.2.4 GR6); a PERFORM that iterates (§1985:XV.3.2.4 GR7); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "PERFORM-UNTIL-1",
@@ -220,9 +447,19 @@
    ],
    "feature": "PERFORM UNTIL",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-GR-XV.3.2.4-7"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through PERFORM-UNTIL-1-DELETE; reaching P-V-1-SUBR DELETE-AFTER-SUBTEST P-A-WRITE PERFORM-UNTIL-INIT PERFORM-UNTIL-1 PERFORM-UNTIL-1-DELETE P-U-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); a PERFORM that iterates (§1985:XV.3.2.4 GR7); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "PERFORM-UNT-1A",
@@ -232,9 +469,25 @@
    ],
    "feature": "PERFORM UNTIL",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-GR-XV.3.2.4-7",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through PERFORM-UNT-1A; reaching P-V-1-SUBR P-A-WRITE PERFORM-UNTIL-1 PERFORM-UNTIL-1-DELETE PERFORM-UNTIL-1-TEST PERFORM-UNT-1A P-U-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); a PERFORM that iterates (§1985:XV.3.2.4 GR7); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "BYPASSED-CODE-1",
@@ -243,9 +496,19 @@
    ],
    "feature": "ALL REF OF IDENT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through BYPASSED-CODE-WRITE; reaching DELETE-UNTIL-SUBTEST P-U-WRITE BYPASSED-CODE-1 BYPASSED-CODE-DELETE BYPASSED-CODE-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); an identifier monitored (§1985:XV.3.2.4 GR6); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "REDEFINED-ID-1",
@@ -254,9 +517,18 @@
    ],
    "feature": "ALL REF OF IDENT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through REDEFINED-ID-WRITE; reaching REDEFINED-ID-1 REDEFINED-ID-DELETE REDEFINED-ID-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "MOVE-TEST-1",
@@ -265,9 +537,18 @@
    ],
    "feature": "ALL REF OF IDENT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MOVE-TEST-1; reaching MOVE-TEST-1-INIT MOVE-TEST-1 DELETE-MOVE-1-SUBTESTS MOVE-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "MOVE-TEST-1A",
@@ -277,9 +558,24 @@
    ],
    "feature": "ALL REF OF IDENT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-12",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MOVE-TEST-1A; reaching MOVE-TEST-1 MOVE-TEST-1-DELETE DELETE-MOVE-1-SUBTESTS MOVE-TEST-1A MOVE-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "MOVE-TEST-1B",
@@ -289,9 +585,24 @@
    ],
    "feature": "ALL REF OF IDENT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MOVE-TEST-1B; reaching MOVE-TEST-1B MOVE-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "MOVE-TEST-1C",
@@ -301,9 +612,24 @@
    ],
    "feature": "ALL REF OF IDENT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MOVE-TEST-1C; reaching MOVE-TEST-1C MOVE-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "MOVE-TEST-2",
@@ -312,9 +638,18 @@
    ],
    "feature": "NOT ALL REF OF IDENT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MOVE-TEST-2; reaching MOVE-TEST-2-INIT MOVE-TEST-2 MOVE-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "MOVE-TEST-2A",
@@ -324,9 +659,24 @@
    ],
    "feature": "NOT ALL REF OF IDENT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MOVE-TEST-2A; reaching MOVE-TEST-2 DELETE-MOVE-2-SUBTEST MOVE-TEST-2A MOVE-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "MOVE-TEST-3",
@@ -336,9 +686,18 @@
    ],
    "feature": "REPEATED NOT ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MOVE-TEST-3; reaching MOVE-TEST-3-INIT MOVE-TEST-3 MOVE-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "MOVE-TEST-4",
@@ -347,9 +706,19 @@
    ],
    "feature": "SRC OPR/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MOVE-TEST-4; reaching MOVE-TEST-3 MOVE-TEST-3-DELETE MOVE-TEST-4-INIT MOVE-TEST-4 DELETE-MOVE-4-SUBTESTS MOVE-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); an identifier monitored (§1985:XV.3.2.4 GR6); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "MOVE-TEST-4A",
@@ -359,9 +728,24 @@
    ],
    "feature": "SRC OPR/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-12",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MOVE-TEST-4A; reaching MOVE-TEST-4 MOVE-TEST-4-DELETE DELETE-MOVE-4-SUBTESTS MOVE-TEST-4A MOVE-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "MOVE-TEST-4B",
@@ -371,9 +755,24 @@
    ],
    "feature": "SRC OPR/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MOVE-TEST-4B; reaching MOVE-TEST-4B MOVE-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "MOVE-TEST-4C",
@@ -383,9 +782,24 @@
    ],
    "feature": "SRC OPR/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MOVE-TEST-4C; reaching MOVE-TEST-4C MOVE-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "MOVE-TEST-5",
@@ -394,9 +808,18 @@
    ],
    "feature": "SRC OPR/NOT ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MOVE-TEST-5; reaching MOVE-TEST-5-INIT MOVE-TEST-5 MOVE-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "ADD-TEST-1",
@@ -405,9 +828,19 @@
    ],
    "feature": "MULT SRC OPR/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through ADD-TEST-1; reaching MOVE-TEST-5 MOVE-TEST-5-DELETE MOVE-TEST-WRITE ADD-TEST-1-INIT ADD-TEST-1 ADD-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); an identifier monitored (§1985:XV.3.2.4 GR6); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "ADD-TEST-1A",
@@ -417,9 +850,24 @@
    ],
    "feature": "MULT SRC OPR/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-12",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through ADD-TEST-1A; reaching ADD-TEST-1 ADD-TEST-1-DELETE DELETE-ADD-1-SUBTESTS ADD-TEST-1A ADD-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "ADD-TEST-1B",
@@ -429,9 +877,24 @@
    ],
    "feature": "MULT SRC OPR/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through ADD-TEST-1B; reaching ADD-TEST-1B ADD-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "ADD-TEST-1C",
@@ -441,9 +904,24 @@
    ],
    "feature": "MULT SRC OPR/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through ADD-TEST-1C; reaching ADD-TEST-1C ADD-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "ADD-TEST-2",
@@ -452,9 +930,18 @@
    ],
    "feature": "MULT SRC OPR/NOT ALL",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through ADD-TEST-2; reaching ADD-TEST-2-INIT ADD-TEST-2 ADD-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "ADD-TEST-3",
@@ -463,9 +950,19 @@
    ],
    "feature": "SRC-RCV OPR/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through ADD-TEST-3; reaching ADD-TEST-2 ADD-TEST-2-DELETE ADD-TEST-3-INIT ADD-TEST-3 DELETE-ADD-TEST-3-SUBTEST ADD-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); an identifier monitored (§1985:XV.3.2.4 GR6); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "ADD-TEST-3A",
@@ -475,9 +972,24 @@
    ],
    "feature": "SRC-RCV OPR/ALL REF",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through ADD-TEST-3A; reaching ADD-TEST-3 ADD-TEST-3-DELETE DELETE-ADD-TEST-3-SUBTEST ADD-TEST-3A ADD-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "ADD-TEST-4",
@@ -486,9 +998,18 @@
    ],
    "feature": "SRC-RCV OPR/NOT ALL",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through ADD-TEST-4; reaching ADD-TEST-4-INIT ADD-TEST-4 DELETE-ADD-TEST-4-SUBTEST ADD-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "ADD-TEST-4A",
@@ -498,9 +1019,24 @@
    ],
    "feature": "SRC-RCV OPR/NOT ALL",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through ADD-TEST-WRITE; reaching ADD-TEST-4 ADD-TEST-4-DELETE DELETE-ADD-TEST-4-SUBTEST ADD-TEST-4A ADD-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SUBSC-TEST-1",
@@ -509,9 +1045,19 @@
    ],
    "feature": "ONE-DIM SUBSCRIPT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SUBSC-TEST-1; reaching ADD-TEST-WRITE SUBC-TEST-1-INIT SUBSC-TEST-1 DELETE-SUBSC-TEST-1-SUBTESTS SUBSC-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SUBSC-TEST-1A",
@@ -521,9 +1067,25 @@
    ],
    "feature": "ONE-DIM SUBSCRIPT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-12",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SUBSC-TEST-1A; reaching SUBSC-TEST-1 SUBSC-TEST-1-DELETE DELETE-SUBSC-TEST-1-SUBTESTS SUBSC-TEST-1A SUBSC-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SUBSC-TEST-1B",
@@ -533,9 +1095,25 @@
    ],
    "feature": "ONE-DIM SUBSCRIPT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SUBSC-TEST-1B; reaching SUBSC-TEST-1B SUBSC-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SUBSC-TEST-1C",
@@ -545,9 +1123,24 @@
    ],
    "feature": "ONE-DIM SUBSCRIPT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SUBSC-TEST-1C; reaching SUBSC-TEST-1C SUBSC-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SUBSC-TEST-1D",
@@ -557,9 +1150,27 @@
    ],
    "feature": "ONE-DIM SUBSCRIPT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10",
+    "1985-GR-XV.3.2.4-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-14",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SUBSC-TEST-1D; reaching SUBSC-TEST-1D SUBSC-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); an identifier monitored (§1985:XV.3.2.4 GR6); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); a qualified name (§1985:XV.3.2.4 GR9); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SUBSC-TEST-1E",
@@ -569,9 +1180,9 @@
    ],
    "feature": "ONE-DIM SUBSCRIPT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: the paragraph holding this unit's report PERFORMs DE-LETE and the paragraph before it falls through to it, so NIST ships the test deleted and its report line reads TEST DELETED (DEBUG module) (PB4696)"
   },
   {
    "unit": "SUBSC-TEST-1F",
@@ -581,9 +1192,9 @@
    ],
    "feature": "ONE-DIM SUBSCRIPT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: the paragraph holding this unit's report PERFORMs DE-LETE and the paragraph before it falls through to it, so NIST ships the test deleted and its report line reads TEST DELETED (DEBUG module) (PB4696)"
   },
   {
    "unit": "SUBSC-TEST-2",
@@ -592,9 +1203,19 @@
    ],
    "feature": "THR-DIM SUBSCRIPT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SUBSC-TEST-2; reaching SUBSC-TEST-2-INIT SUBSC-TEST-2 DELETE-SUBSC-TEST-2-SUBTESTS SUBSC-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SUBSC-TEST-2A",
@@ -604,9 +1225,25 @@
    ],
    "feature": "THR-DIM SUBSCRIPT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SUBSC-TEST-2A; reaching SUBSC-TEST-2 SUBSC-TEST-2-DELETE DELETE-SUBSC-TEST-2-SUBTESTS SUBSC-TEST-2A SUBSC-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SUBSC-TEST-2B",
@@ -616,9 +1253,27 @@
    ],
    "feature": "THR-DIM SUBSCRIPT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10",
+    "1985-GR-XV.3.2.4-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-14",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SUBSC-TEST-2B; reaching SUBSC-TEST-2B SUBSC-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); an identifier monitored (§1985:XV.3.2.4 GR6); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); a qualified name (§1985:XV.3.2.4 GR9); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SUBSC-TEST-2C",
@@ -628,9 +1283,25 @@
    ],
    "feature": "THR-DIM SUBSCRIPT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-14",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SUBSC-TEST-2C; reaching SUBSC-TEST-2C SUBSC-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SUBSC-TEST-2D",
@@ -640,9 +1311,25 @@
    ],
    "feature": "THR-DIM SUBSCRIPT",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-14",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SUBSC-TEST-WRITE; reaching SUBSC-TEST-2D SUBSC-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); an identifier monitored (§1985:XV.3.2.4 GR6); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "QUAL-TEST-1",
@@ -651,9 +1338,19 @@
    ],
    "feature": "1-LEVEL QUALIFICATN",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-GR-XV.3.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through QUAL-TEST-1; reaching SUBSC-TEST-WRITE QUAL-TEST-1-INIT QUAL-TEST-1 DELETE-QUAL-TEST-1-SUBTESTS QUAL-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); a qualified name (§1985:XV.3.2.4 GR9); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "QUAL-TEST-1A",
@@ -663,9 +1360,25 @@
    ],
    "feature": "1-LEVEL QUALIFICATN",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-GR-XV.3.2.4-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-12",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through QUAL-TEST-1A; reaching QUAL-TEST-1 QUAL-TEST-1-DELETE DELETE-QUAL-TEST-1-SUBTESTS QUAL-TEST-1A QUAL-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); a qualified name (§1985:XV.3.2.4 GR9); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "QUAL-TEST-1B",
@@ -675,9 +1388,25 @@
    ],
    "feature": "1-LEVEL QUALIFICATN",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-GR-XV.3.2.4-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through QUAL-TEST-1B; reaching QUAL-TEST-1B QUAL-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); a qualified name (§1985:XV.3.2.4 GR9); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "QUAL-TEST-1C",
@@ -687,9 +1416,24 @@
    ],
    "feature": "1-LEVEL QUALIFICATN",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through QUAL-TEST-1C; reaching QUAL-TEST-1C QUAL-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "QUAL-TEST-2",
@@ -698,9 +1442,20 @@
    ],
    "feature": "1-LEVEL QUALIFICATN",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10",
+    "1985-GR-XV.3.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through QUAL-TEST-2; reaching QUAL-TEST-2-INIT QUAL-TEST-2 QUAL-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); a qualified name (§1985:XV.3.2.4 GR9); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "QUAL-TEST-3",
@@ -709,9 +1464,20 @@
    ],
    "feature": "1-LEVEL QUALIFICATN",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10",
+    "1985-GR-XV.3.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through QUAL-TEST-3; reaching QUAL-TEST-2 QUAL-TEST-2-DELETE QUAL-TEST-3-INIT QUAL-TEST-3 QUAL-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); a qualified name (§1985:XV.3.2.4 GR9); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "QUAL-TEST-4",
@@ -720,9 +1486,20 @@
    ],
    "feature": "2-LEVEL QUALIFICATN",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10",
+    "1985-GR-XV.3.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through QUAL-TEST-4; reaching QUAL-TEST-3 QUAL-TEST-3-DELETE QUAL-TEST-4-INIT QUAL-TEST-4 DELETE-QUAL-TEST-4-SUBTESTS QUAL-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); a qualified name (§1985:XV.3.2.4 GR9); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "QUAL-TEST-4A",
@@ -732,9 +1509,26 @@
    ],
    "feature": "2-LEVEL QUALIFICATN",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10",
+    "1985-GR-XV.3.2.4-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through QUAL-TEST-4A; reaching QUAL-TEST-4 QUAL-TEST-4-DELETE DELETE-QUAL-TEST-4-SUBTESTS QUAL-TEST-4A QUAL-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); a qualified name (§1985:XV.3.2.4 GR9); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "QUAL-TEST-4B",
@@ -744,9 +1538,24 @@
    ],
    "feature": "2-LEVEL QUALIFICATN",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through QUAL-TEST-4B; reaching QUAL-TEST-4B QUAL-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "QUAL-TEST-5",
@@ -755,9 +1564,20 @@
    ],
    "feature": "QUALIFIED SUBSC ITEM",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10",
+    "1985-GR-XV.3.2.4-9"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through QUAL-TEST-5; reaching QUAL-TEST-5-INIT QUAL-TEST-5 DELETE-QUAL-TEST-5-SUBTESTS QUAL-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); a qualified name (§1985:XV.3.2.4 GR9); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "QUAL-TEST-5A",
@@ -767,9 +1587,26 @@
    ],
    "feature": "QUALIFIED SUBSC ITEM",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10",
+    "1985-GR-XV.3.2.4-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through QUAL-TEST-5A; reaching QUAL-TEST-5 QUAL-TEST-5-DELETE DELETE-QUAL-TEST-5-SUBTESTS QUAL-TEST-5A QUAL-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); a qualified name (§1985:XV.3.2.4 GR9); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "QUAL-TEST-5B",
@@ -779,9 +1616,24 @@
    ],
    "feature": "QUALIFIED SUBSC ITEM",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through QUAL-TEST-5B; reaching QUAL-TEST-5B QUAL-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "QUAL-TEST-5C",
@@ -791,9 +1643,27 @@
    ],
    "feature": "QUALIFIED SUBSC ITEM",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-5",
+    "1985-GR-XV.3.2.4-6",
+    "1985-SR-XV.3.2.3-9",
+    "1985-SR-XV.3.2.3-10",
+    "1985-GR-XV.3.2.4-9",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-14",
+    "1985-GR-XV.3.2.4-24"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through QUAL-TEST-5C; reaching QUAL-TEST-5C QUAL-TEST-WRITE) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); ALL REFERENCES OF an identifier (§1985:XV.3.2.4 GR5); an identifier monitored (§1985:XV.3.2.4 GR6); an identifier of a table, named without its subscripts (§1985:XV.3.2.3 SR10); a qualified name (§1985:XV.3.2.4 GR9); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); an identifier monitored (§1985:XV.3.2.4 GR24); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "QUAL-TEST-5D",
@@ -803,9 +1673,9 @@
    ],
    "feature": "QUALIFIED SUBSC ITEM",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: the paragraph holding this unit's report PERFORMs DE-LETE and the paragraph before it falls through to it, so NIST ships the test deleted and its report line reads TEST DELETED (DEBUG module) (PB4696)"
   },
   {
    "unit": "QUAL-TEST-5E",
@@ -815,9 +1685,9 @@
    ],
    "feature": "QUALIFIED SUBSC ITEM",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "nist-deleted",
+   "basis": "adjudicated: the paragraph holding this unit's report PERFORMs DE-LETE and the paragraph before it falls through to it, so NIST ships the test deleted and its report line reads TEST DELETED (DEBUG module) (PB4696)"
   }
  ]
 }

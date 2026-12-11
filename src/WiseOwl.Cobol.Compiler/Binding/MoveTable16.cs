@@ -288,13 +288,15 @@ public static class MoveTable16
         MoveValidity.BinaryWidthRefusal(IsBinaryWidth(sender), receiver.Heading, cites);
 
     /// <summary>⛔ THE CITATIONS OF §2023:14.9.25.3's RULES IN THE EDITION IN FORCE (kb/Work PB4950), which every asker of the chain hands
-    /// to <see cref="MoveValidity"/>: the 2023 numbers from COBOL-2002 on, and at COBOL-85 the three general rules of
+    /// to <see cref="MoveValidity"/>: the edition's own numbers from COBOL-2002 on (<see cref="ConformanceChapter.Of"/>, the one table the
+    /// conformance reasons cite from too), and at COBOL-85 the three general rules of
     /// §1985:VI.6.19.4 GR3 that state what Table 16 prints — a) SPACE, an alphabetic, alphanumeric-edited item to a numeric one,
     /// b) a numeric item (ZERO included) to an alphabetic one, c) a noninteger one to an alphanumeric one. A rule 85 lacks (the boolean
     /// and national cells, SR7's boolean characters, SR8's binary usages: categories and usages COBOL-2002 introduced) stays at its 2023
     /// number and says so with the edition gate's own phrase, "(targeting COBOL-85)".</summary>
     public static MoveCitations CitationsOf(EditionInfo edition)
     {
+        if (edition.Has(2002)) return ConformanceChapter.Of(edition).Move;
         string toNumeric = edition.Cite("§1985:VI.6.19.4 GR3a", MoveCitations.Iso2023.ToNumeric);
         string toAlphabetic = edition.Cite("§1985:VI.6.19.4 GR3b", MoveCitations.Iso2023.NumericToAlphabetic);
         string notIn85(string cite, string what) => edition.Cite(
