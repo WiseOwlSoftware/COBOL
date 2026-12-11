@@ -1,0 +1,81 @@
+      *>--- conformance-case
+      *> id: pb5577-validate-relation-stage
+      *> rules: [GR-14.9.50.4-5, GR-14.9.50.4-6, GR-13.18.31.4-1,
+      *>    GR-13.18.31.4-2, GR-13.18.31.4-3, FMT-13.18.31.2]
+      *> accept: [2002, 2014, 2023]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> ISO §2023:14.9.50 VALIDATE (§2002:14.8.46), its relation
+      *> validation stage: the INVALID clause (§2023:13.18.31). TRACE4
+      *> displays its argument and returns 1, so each "TRACE4(x) = 0"
+      *> condition is false and the output records which relation
+      *> checks ran, and in what order.
+      *>   - a subordinate is checked before its group (§2023:14.9.50.4
+      *>     GR6 d): A, B, then G;
+      *>   - several INVALID clauses act as one condition joined by OR
+      *>     (GR6 d): C is invalid on relation when LIMIT-FLAG is "X"
+      *>     or "Y";
+      *>   - the clause takes effect only while the indicator is still
+      *>     valid (§2023:13.18.31.4 GR2; GR5: "a data item that is
+      *>     invalid on content does not undergo a relation check"): B,
+      *>     invalid on format in run 3, is not checked;
+      *>   - G's own indicator stays valid when C is invalid, so G is
+      *>     still checked (§2023:13.18.31.4 GR2).
+      *> Run 1: all valid, no exception. Run 2: C invalid on relation,
+      *> EC-VALIDATE-RELATION. Run 3: B invalid on format, B not
+      *> checked, EC-VALIDATE-FORMAT.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. TRACE4.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  TAG           PIC X.
+       01  RES           PIC 9.
+       PROCEDURE DIVISION USING TAG RETURNING RES.
+           DISPLAY "CHECK " TAG
+           MOVE 1 TO RES
+           GOBACK.
+       END FUNCTION TRACE4.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5577R.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION TRACE4.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LIMIT-FLAG    PIC X VALUE "N".
+       01  G INVALID WHEN FUNCTION TRACE4("G") = 0.
+           05  A         PIC X VALUE "A"
+                         INVALID WHEN FUNCTION TRACE4("A") = 0.
+           05  B         PIC 9 VALUE 1
+                         INVALID WHEN FUNCTION TRACE4("B") = 0.
+           05  C         PIC X VALUE "C"
+                         INVALID WHEN LIMIT-FLAG = "X"
+                         INVALID WHEN LIMIT-FLAG = "Y".
+       01  G-X REDEFINES G PIC X(3).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       D-FORMAT SECTION.
+           USE AFTER EXCEPTION CONDITION EC-VALIDATE-FORMAT.
+       D-F.
+           DISPLAY "  EC-VALIDATE-FORMAT".
+       D-RELATION SECTION.
+           USE AFTER EXCEPTION CONDITION EC-VALIDATE-RELATION.
+       D-R.
+           DISPLAY "  EC-VALIDATE-RELATION".
+       END DECLARATIVES.
+       MAIN SECTION.
+       M-PARA.
+           >>TURN EC-VALIDATE CHECKING ON
+           DISPLAY "1 valid"
+           VALIDATE G
+           DISPLAY "2 relation"
+           MOVE "Y" TO LIMIT-FLAG
+           VALIDATE G
+           DISPLAY "3 format"
+           MOVE "N" TO LIMIT-FLAG
+           MOVE "AXC" TO G-X
+           VALIDATE G
+           STOP RUN.
+       END PROGRAM PB5577R.

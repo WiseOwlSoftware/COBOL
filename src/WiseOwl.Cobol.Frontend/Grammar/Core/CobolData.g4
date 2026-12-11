@@ -884,7 +884,11 @@ valueClause
       // is the token-level reservation gate's (Parsing/ReservationGateRewriter.cs): a program that declares VALID
       // (a symbolic-character, §2023:8.3.3.6.3 SR1, may stand as a VALUE operand) has every occurrence retyped to a
       // user-defined word, so this arm cannot take it.
-      validateValidPhrase?
+      // ⛔ `INVALID WHEN` AFTER THE VALUE CLAUSE OF AN ENTRY THAT IS NOT LEVEL 88 IS THE INVALID CLAUSE (§2023:13.18.31.2), not
+      // this phrase: format 5 is written only on a level-88 entry (§2023:13.18.63.3 SR33), and the entry's clauses may be written
+      // in any order (§2023:13.16.3 SR4), so `05 A PIC X VALUE "A" INVALID WHEN B = 1.` has one conforming reading
+      // (contentValidationPhraseHere). Any other spelling of the phrase on such an entry stays here, where SR33 names it.
+      ({contentValidationPhraseHere()}? validateValidPhrase)?
     ;
 
 // Format 3's SECOND literal position: `[ WHEN SET TO FALSE IS literal-4 ]` (ISO §2023:13.18.63.2 format 3 — the
