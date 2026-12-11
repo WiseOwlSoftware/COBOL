@@ -300,9 +300,15 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
                 // reference-modifier where the format prints data-name-n): the one data-name-n screen, ahead of
                 // KeyReference, which keeps the qualifiers and DROPS every other suffix — `SORT E ON ASCENDING
                 // KEY K(4:3)` would sort on all of K.
-                // A table key lies UNDER the table's OCCURS by SR14 a), so the subscript sentence is SR14 b)'s own.
-                if (!DataBinder.ScreenDataNameShape(dref, "SORT table key", ctx.Edition,
-                        "\"Key data names shall not be subscripted\" (ISO §2023:14.9.40.3 SR14b)"))
+                // A table key lies UNDER the table's OCCURS by SR14 a), so the subscript sentence is SR14 b)'s own. COBOL-2002
+                // prints no SR14 b) sentence; there the key data-name names the key data item each table element contains, which
+                // GR18 compares element by element, and a subscript would name one element's key instead (D-CLAUSE-SUBSCRIPT).
+                if (!DataBinder.ScreenDataNameShape(dref, "SORT table key", ctx.Edition, DataBinder.OperandSubscriptRule(ctx.Edition.Edition, "",
+                        "a key data-name names the key data item of every table element, for \"the table element containing the key data "
+                        + "item with the lower value has the lower occurrence number\" (ISO §2002:14.8.36.3 GR18), and a subscript would "
+                        + "name the key data item of one element (docs/conformance, D-CLAUSE-SUBSCRIPT)",
+                        "\"Key data items shall not be subscripted\" (ISO §2014:14.9.36.2 SR14b)",
+                        "\"Key data names shall not be subscripted\" (ISO §2023:14.9.40.3 SR14b)")))
                     return BoundRejected.Reported(ctx.Edition);
                 // §2023:14.9.40.3 SR14a's own walk — "The data item identified by a key data-name shall be the same
                 // as, or subordinate to, the data item referenced by data-name-2" — over data-name-2's subtree,

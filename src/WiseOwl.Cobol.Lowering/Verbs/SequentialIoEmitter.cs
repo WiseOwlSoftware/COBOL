@@ -381,7 +381,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     {
         if (op is null) return absent;
         if (op.Literal is { } lit) return lit.ToString();
-        if (op.Item is { } item && places.Of(item) is { } p)
+        if (op.Item is { } item && places.OccurrenceOf(item, op.Subscripts) is { } p)
             // The integer landing (a P-scaled or unsigned-wide item by VALUE), then the ONE saturating narrowing
             // — a bare `(int)` wrapped a 10-digit LINAGE value back into a small page.
             return RuntimeApi.HostInt32(NumericRenderer.Align(num.FieldNum(p), 0));
