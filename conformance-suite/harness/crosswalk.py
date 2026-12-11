@@ -632,8 +632,10 @@ def audit(catalog: Catalog, programs: dict[str, str], directory: Path) -> list[s
         problems += [f"{name}: entry {n} is no unit of the program" for n in sorted(set(have) - set(want))]
         if stored.get("unenumerated") != fresh[name].get("unenumerated"):
             problems.append(f"{name}: the unenumerated sites disagree with the program")
+        lines = source_lines(programs[name])
         for n in sorted(set(want) & set(have)):
             problems += audit_unit(catalog, name, want[n], have[n])
+            problems += statement_problems(catalog, f"{name}:{n}", lines, have[n])
         problems += rebuild_problems(fresh[name], stored)
     return problems
 
@@ -683,6 +685,45 @@ def audit_unit(catalog: Catalog, program: str, want: dict[str, Any], have: dict[
     if disposition == "rows" and not named:
         problems.append(f"{where}: a rows unit names no row")
     problems += [f"{where}: row {r} is no row of the 1985 catalog" for r in named if r not in catalog.rows]
+    return problems
+
+
+#: a file I-O statement that takes a conditional phrase, at the start of a line as CCVS writes it
+_IO_STATEMENT = re.compile(r"^\s*(?P<verb>READ|WRITE|REWRITE|DELETE|START|RETURN)\s+(?P<operand>[A-Z0-9][A-Z0-9-]*)", re.I)
+_CONDITIONAL_PHRASE = re.compile(r"\b(?:INVALID|AT\s+END|END-OF-PAGE|EOP)\b", re.I)
+
+
+def enclosing_statement(lines: list[SourceLine], line: int) -> tuple[str, str, int] | None:
+    """The verb, operand and line of the file I-O statement in whose conditional phrase line `line` sits (a CCVS failure
+    branch, `REWRITE R INVALID KEY MOVE "X" TO PAR-NAME ...`), else None. The walk back stops at the sentence's start: a
+    line ending in a period or a paragraph header."""
+    seen_phrase = False
+    for ln in reversed(lines[:line - 1]):
+        if ln.comment:
+            continue
+        text = ln.area.strip()
+        if text.endswith(".") or _PARAGRAPH.fullmatch(text):
+            return None
+        seen_phrase = seen_phrase or bool(_CONDITIONAL_PHRASE.search(text))
+        m = _IO_STATEMENT.match(text)
+        if m:
+            return (m.group("verb").upper(), m.group("operand").upper(), ln.number) if seen_phrase else None
+    return None
+
+
+def statement_problems(catalog: Catalog, where: str, lines: list[SourceLine], entry: dict[str, Any]) -> list[str]:
+    """A `rows` unit whose PAR-NAME move sits in the conditional phrase of a file I-O statement exists for that statement,
+    so its rows hold one of the statement's own (a row whose subject names the verb) (kb/Work PB4696 review R1-1: a region
+    built from the paragraphs after the statement left IX106A's REWRITE-TEST-GF-01 with no REWRITE row)."""
+    if entry.get("disposition") != "rows":
+        return []
+    subjects = {catalog.rows[r]["subject"].upper() for r in entry.get("rows", []) if r in catalog.rows}
+    problems = []
+    for line in entry.get("lines", []):
+        found = enclosing_statement(lines, line)
+        if found and not any(re.search(rf"\b{found[0]}\b", s) for s in subjects):
+            problems.append(f"{where}: line {line} is in the conditional phrase of {found[0]} {found[1]} (line {found[2]}), "
+                            f"and no row names the {found[0]} statement")
     return problems
 
 

@@ -10,9 +10,16 @@
       *> three rules end "and it may be qualified", so the OF form binds. Each RELEASE releases exactly the
       *> record named (§2023:14.9.32.4 GR2), so the count is the number of RELEASE statements executed and
       *> nothing else reaches the sort (kb/Work PB347).
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB347RI.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SRTF ASSIGN TO "pb347ri.tmp".

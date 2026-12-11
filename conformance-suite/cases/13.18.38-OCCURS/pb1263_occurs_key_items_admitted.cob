@@ -12,8 +12,16 @@
       *> when data-name-2 is the subject of the entry"). Both SEARCH ALLs find their element:
       *> T is ascending on G ("1", "2", "3" - K2 is B at the match), E is descending (9, 5, 1 -
       *> the WHEN value 1 is element 3). Fails if any admitted key is refused, or a search misses.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1263OK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R.

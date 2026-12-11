@@ -3,6 +3,7 @@
       *> rules: [1985-FMT-XVI.2.2.2, 1985-FMT-XVI.2.3.2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       * The twin of pb5298_collating_then_segment_limit with the
       * optional IS written: SEQUENCE IS A SEGMENT-LIMIT IS 5 (X3.23-

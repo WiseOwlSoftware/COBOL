@@ -20,9 +20,16 @@
       *> to 4: BC and YZ) ascending: 5ABCDE before 3XYZ.
       *> Fails if: the program is refused with COBOL1757 (SW sized at 2 to 7)
       *> or COBOL0874 (SK past a minimum of 2), or the order differs.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5731S.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SW ASSIGN TO "PB5731S.TMP".

@@ -13,6 +13,10 @@
 *> ⛔ THE SUBSCRIPT USED TO BE DISCARDED SILENTLY (kb/Work PB489): the capture kept the base word alone, so
 *> this source compiled and then killed the process at OPEN OUTPUT with a runtime "not resolvable to storage"
 *> throw — a crash where §2023:4.2.2 requires a compile-time indication.
+*> COBOL-2002 admits the subscript, so this program is refused at 85, 2014 and 2023 only: its LINAGE data-names "may
+*> be qualified and shall reference elementary unsigned numeric integer data items" (§2002:13.16.32.2 SR1), with no
+*> OCCURS exclusion, and a data-name-n operand is a "User-defined word, including qualification and subscription if
+*> needed" (§2002:5.1.3). The 2002 witness is cases/13.16.32@2002-LINAGE-CLAUSE/pb5658_linage_subscripted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB489N3.
        ENVIRONMENT DIVISION.

@@ -72,5 +72,11 @@
   "evidence": "Open-connector half, which the reader did not probe, now probed at --std 85: pw1-002 wrote a 3-record sequential file; pr1 run while another process held a byte-range lock on it (PowerShell job, FileStream.Lock(0,30)): OPEN INPUT 00; READ1 30 and USE runs; READ2 30, USE runs; OPEN of the open file 30 (not 41), USE runs; WRITE on input 30 (not 48), USE runs; CLOSE 00 ends it; READ after close 47. So the 3x is latched, replayed with the USE procedure, and the documented technique CLOSE corrects it. Failed-OPEN half: pe2-001 OPEN INPUT F1 of a missing file 35 (USE runs), READ F1 47, the file is then made through F2, and OPEN INPUT F1 again answers 00 and READ 00 [WXYZ], with no technique invoked by the program. cite.py: OK §1985:VII.1.3.5 GR3 'The permanent error condition remains in effect for all subsequent input-output operations on the file unless' (an implementor-defined technique is invoked); OK §1985:VII.1.3.5 p5 'If more than one value applies, the implementor determines which'. The verdict rests on reading DOC-A.1-105's 'the closed state is already the corrected state' as an implementor-defined technique being invoked. Under the plain words, nothing was invoked between the 35 and the second OPEN, so the condition should still be in effect, and the second OPEN of F1 succeeding with 00 is the observable difference. Read the other way, the re-OPEN is the technique and the 47 is the implementor's p5 choice among applicable values. The text does not settle which reading is right.",
   "edition-sites-missed": [],
   "corrected": "CONFORMS for a 3x on an open connector (probed). The failed-OPEN arm conforms only if a later OPEN, or the closed state itself, counts as 'an implementor-defined technique ... invoked'. Under the plain reading it is NON-CONFORMING: after OPEN 35 the condition lapses without any invocation (pe2-001: the re-OPEN answers 00)."
- }
+ },
+ "adjudication": {
+  "verdict": "CONFORMS",
+  "reason": "A second OPEN after a failed OPEN (35) meets the closed state: GR3 leaves the correcting technique implementor-defined (implementor-defined item 44) and docs/conformance/7/DOC-A.1-105.md defines it; CLOSE of the unopened file answers 42, so no program verb could otherwise invoke one. The open-connector half is latched and replayed (probed by the refuter).",
+  "ref": "kb/Work/PB6967/2026-12-10-adjudication.md"
+ },
+ "work": "PB6967"
 }

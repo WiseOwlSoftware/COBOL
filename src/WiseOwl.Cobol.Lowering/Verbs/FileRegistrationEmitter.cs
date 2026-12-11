@@ -236,7 +236,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
         w.Line($"{RuntimeApi.FileRegisterRecordSelector(key, "(string __sw) =>")}");
         w.Line("{");
         w.Indent();
-        if (area is not null) io.EmitImageInto(area, "__sw", storesIntoOwnItem: false);
+        if (area is not null) w.Node(io.EmitImageInto(area, "__sw", storesIntoOwnItem: false));
         for (int i = 0; i < records.Count; i++)
         {
             if (selecting[i] is not { } sw) continue;

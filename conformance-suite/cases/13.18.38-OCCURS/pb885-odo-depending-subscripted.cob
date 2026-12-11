@@ -8,6 +8,9 @@
       *> ISO/IEC 1989:2023 §2023:13.18.38.3 SR2 (all formats): "Data-name-1 and data-name-2 shall not be
       *> subscripted." The capture used to glue the reference into the name WS-TE(2) and report it "not
       *> defined"; it is now the ONE data-name-n screen, which names the subscript (COBOL2024).
+      *> COBOL-2002 admits the subscript: data-name-1 "may be qualified" (§2002:13.16.36.2 SR2), and a data-name-n operand
+      *> is a "User-defined word, including qualification and subscription if needed" (§2002:5.1.3). This program is
+      *> refused at 85, 2014 and 2023; cases/13.16.36@2002-OCCURS-CLAUSE/pb5658_odo_subscripted is the 2002 witness.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB885ODS.
        DATA DIVISION.

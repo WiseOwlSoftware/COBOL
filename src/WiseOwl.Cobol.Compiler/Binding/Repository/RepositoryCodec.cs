@@ -251,7 +251,7 @@ internal static class RepositoryCodec
             int? entry = spec.Depending is { } dep ? PreorderIndex(root, dep) : null;
             string? depending = spec.DependingOperand is null ? null : entry is not null ? spec.DependingOperand?.Name : OccursRecord.OutsideTheRecord;
             return new(spec.Min, spec.Max, depending, entry, spec.IsDynamic, spec.CapacityName, spec.InitialCap, spec.ExpectedMax,
-                spec.Initialized);
+                spec.Initialized, entry is null ? RecordList<int>.Empty : new([.. spec.DependingSubscripts]));
         }
 
         /// <summary>The index of <paramref name="item"/> in the preorder of <paramref name="root"/>'s tree (the root 0, the
@@ -410,7 +410,7 @@ internal static class RepositoryCodec
                 var dep = At(entries, entry, $"'{table.CobolName}' DEPENDING ON entry");
                 if (dep.CobolName is not { } word || !CobolNames.Same(word, spec.DependingOperand!.Value.Name))
                     throw Malformed($"'{table.CobolName}' DEPENDING ON '{spec.DependingOperand?.Name}', which entry {entry} ('{dep.CobolName}') is not");
-                spec.Depending = DependingAdmission.Of(table, dep).Admitted ? dep
+                spec.Depending = DependingAdmission.Of(table, dep, spec.DependingSubscripts).Admitted ? dep
                     : throw Malformed($"'{table.CobolName}' DEPENDING ON '{spec.DependingOperand?.Name}', which ISO §2023:13.18.38.3 SR17 / SR2 / SR20 refuse");
             }
             return root;
@@ -431,7 +431,8 @@ internal static class RepositoryCodec
                 HasExternalClause = r.External, Occurs = r.Occurs,
                 OccursSpec = r.Table is { } t ? new OccursSpec
                 {
-                    Min = t.Min, Max = t.Max, DependingOperand = t.Depending is { } depending ? new WrittenDataName(depending) : null, IsDynamic = t.Dynamic, CapacityName = t.Capacity,
+                    Min = t.Min, Max = t.Max, DependingOperand = t.Depending is { } depending ? new WrittenDataName(depending) : null,
+                    DependingSubscripts = [.. t.DependingSubscripts], IsDynamic = t.Dynamic, CapacityName = t.Capacity,
                     InitialCap = t.InitialCapacity, ExpectedMax = t.ExpectedMax, Initialized = t.Initialized,
                 } : null,
                 Parent = parent,
