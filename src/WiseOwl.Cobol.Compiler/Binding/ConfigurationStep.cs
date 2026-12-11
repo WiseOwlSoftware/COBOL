@@ -60,10 +60,13 @@ internal closed record ConfigurationSource
 internal static class ConfigurationStep
 {
     /// <summary>Seed <paramref name="unit"/>'s own slice and configuration-section names from <paramref name="source"/>. Called
-    /// once per unit, before the unit binds.</summary>
-    public static void Produce(ConfigurationSource source, DataBinder unit)
+    /// once per unit, before the unit binds. <paramref name="debuggingMode"/> is whether the unit is in WITH DEBUGGING MODE: the
+    /// one fact <see cref="Frontend.Parsing.DebuggingModeUnits"/> holds (<c>DebuggingLineRewriter</c> decided it, containment
+    /// included, §2023:12.3.5.4 GR1), so no arm inherits or reads the SOURCE-COMPUTER clause again.</summary>
+    public static void Produce(ConfigurationSource source, DataBinder unit, bool debuggingMode)
     {
         var slice = unit.State.Configuration;
+        slice.DebuggingModeDeclared = debuggingMode;
         switch (source)
         {
             case ConfigurationSource.Own own:
@@ -116,8 +119,6 @@ internal static class ConfigurationStep
         into.Collating = from.Collating;
         into.Classification = from.Classification;
         into.NationalCollating = from.NationalCollating;
-        // SOURCE-COMPUTER … WITH DEBUGGING MODE (the '85 compile-time switch; §2023:12.3.5.4 GR1)
-        into.DebuggingModeDeclared = from.DebuggingModeDeclared;
         // REPOSITORY (§2023:12.3.8). The containee's OWN specifier wins on a name clash — TryAdd, the sibling posture, and the one
         // §2023:12.3.8.3 SR15 shape that matters here (the containee may re-specify a name the container also declares).
         // §2023:12.3.8.2's program-specifiers reach contained units on the same rule: §2023:12.3.8.4 GR10 scopes

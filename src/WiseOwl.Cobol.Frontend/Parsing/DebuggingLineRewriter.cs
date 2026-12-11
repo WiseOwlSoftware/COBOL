@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <para><b>Per source unit.</b> ISO §2023:12.3.5.4 GR1: "All clauses of the SOURCE-COMPUTER paragraph apply to the source
 /// unit in which they are explicitly or implicitly specified and to any source unit contained within that source
 /// unit" (<c>cite.py --check 12.3.5.4</c>), so a debugging line is source when its own unit — or a unit that contains
-/// it (the binder's <c>ConfigurationStep</c> twin of this rule) — declares the mode. A unit is the
+/// it (the one decision, which the binder reads as <see cref="DebuggingModeUnits"/>) — declares the mode. A unit is the
 /// run of tokens from its <c>PROGRAM-ID</c>/<c>FUNCTION-ID</c>/<c>CLASS-ID</c>/<c>INTERFACE-ID</c>/<c>METHOD-ID</c>
 /// paragraph header to its <c>END PROGRAM/FUNCTION/CLASS/INTERFACE/METHOD</c> header, nesting as the source nests.
 /// The clause itself is read from the tokens of the unit's SOURCE-COMPUTER paragraph, never from a debugging line
@@ -58,18 +58,20 @@ public static class DebuggingLineRewriter
         var tokens = tokenStream.GetTokens();
         if (tokens is null) return DebuggingLineReading.None;
         var lines = DebugLines(tokens);
-        if (lines.Count == 0 && !(debuggingSectionsAreComments && tokens.Any(t => t.Type == CobolLexer.DEBUGGING)))
+        // A DEBUGGING word is where the mode can matter: a debugging line, the clause, a USE FOR DEBUGGING section.
+        if (lines.Count == 0 && !tokens.Any(t => t.Type == CobolLexer.DEBUGGING))
             return DebuggingLineReading.None;
 
         var visible = VisibleIndices(tokens, lines);
         var units = new Stack<UnitFrame>();
-        var outside = new UnitFrame(inheritedMode: false);   // debugging lines before any unit header: no clause can govern them
+        var outside = new UnitFrame(inheritedMode: false, headerOffset: -1);   // debugging lines before any unit header: no clause can govern them
         var kept = new List<int>();                          // the region lines that are source (token indices)
         var misplaced = new List<int>();                     // the lines that stand where no debugging line may (token indices)
         var keptSource = new List<int>();                    // the other lines that are source (token indices)
         var comment = new HashSet<int>();                    // the text lines this pass makes comment
         var hidden = new List<int>();                        // the lines that are comment (token indices)
         var hiddenSections = new List<IToken>();             // the USE FOR DEBUGGING section headers this pass makes comment
+        var modeUnits = new HashSet<int>();                  // the header offsets of the units whose mode is on (DebuggingModeUnits)
         int nextLine = 0;
         for (int v = 0; v < visible.Count; v++)
         {
@@ -83,11 +85,11 @@ public static class DebuggingLineRewriter
                 case CobolLexer.PROGRAM_ID or CobolLexer.FUNCTION_ID or CobolLexer.CLASS_ID
                     or CobolLexer.INTERFACE_ID or CobolLexer.METHOD_ID:
                     units.Push(units.Count > 0
-                        ? new UnitFrame(units.Peek().Mode) { PermittedFrom = units.Peek().PermittedFrom }   // a contained program is in the same separately compiled program (§1985:VI.7.3): the container's OBJECT-COMPUTER already precedes it
-                        : new UnitFrame(inheritedMode: false));
+                        ? new UnitFrame(units.Peek().Mode, tokens[at].StartIndex) { PermittedFrom = units.Peek().PermittedFrom }   // a contained program is in the same separately compiled program (§1985:VI.7.3): the container's OBJECT-COMPUTER already precedes it
+                        : new UnitFrame(inheritedMode: false, tokens[at].StartIndex));
                     break;
                 case CobolLexer.END when v + 1 < visible.Count && IsUnitKind(tokens[visible[v + 1]].Type):
-                    if (units.Count > 0) Resolve(tokens, units.Pop(), kept, keptSource, misplaced, comment, hidden, hiddenSections);
+                    if (units.Count > 0) Resolve(tokens, units.Pop(), kept, keptSource, misplaced, comment, hidden, hiddenSections, modeUnits);
                     break;
                 case CobolLexer.DECLARATIVES when debuggingSectionsAreComments && units.Count > 0
                     && v + 1 < visible.Count && tokens[visible[v + 1]].Type == CobolLexer.DOT
@@ -108,8 +110,8 @@ public static class DebuggingLineRewriter
             }
         }
         while (nextLine < lines.Count) (units.Count > 0 ? units.Peek() : outside).Lines.Add(lines[nextLine++]);
-        while (units.Count > 0) Resolve(tokens, units.Pop(), kept, keptSource, misplaced, comment, hidden, hiddenSections);
-        Resolve(tokens, outside, kept, keptSource, misplaced, comment, hidden, hiddenSections);
+        while (units.Count > 0) Resolve(tokens, units.Pop(), kept, keptSource, misplaced, comment, hidden, hiddenSections, modeUnits);
+        Resolve(tokens, outside, kept, keptSource, misplaced, comment, hidden, hiddenSections, modeUnits);
         tokenStream.Seek(0);
         return new DebuggingLineReading(
             kept.Count == 0 ? null : tokens[kept.Min()],
@@ -117,7 +119,8 @@ public static class DebuggingLineRewriter
             [.. misplaced.Order().Select(i => tokens[i])],
             comment,
             [.. hidden.Order().Select(i => tokens[i])],
-            hiddenSections);
+            hiddenSections,
+            new DebuggingModeUnits(modeUnits));
     }
 
     /// <summary>The text with the carrier of every one of <paramref name="lines"/> (a <see cref="CobolLexer.DEBUG_LINE_IN_REGION"/>
@@ -282,8 +285,9 @@ public static class DebuggingLineRewriter
     }
 
     private static void Resolve(IList<IToken> tokens, UnitFrame unit, List<int> keptRegionLines, List<int> keptSourceLines,
-        List<int> misplacedLines, HashSet<int> commentLines, List<int> hiddenLines, List<IToken> hiddenSections)
+        List<int> misplacedLines, HashSet<int> commentLines, List<int> hiddenLines, List<IToken> hiddenSections, HashSet<int> modeUnits)
     {
+        if (unit.Mode && unit.HeaderOffset >= 0) modeUnits.Add(unit.HeaderOffset);
         if (!unit.Mode)
             foreach (var (first, last, lastLine, isSection) in unit.DebuggingSections)
             {
@@ -341,9 +345,11 @@ public static class DebuggingLineRewriter
 
     /// <summary>One source unit being walked: whether a container or the unit itself declared the mode (so its lines are
     /// source), and the debugging lines inside it that are not inside a unit it contains.</summary>
-    private sealed class UnitFrame(bool inheritedMode)
+    private sealed class UnitFrame(bool inheritedMode, int headerOffset)
     {
         public bool DeclaresMode { get; set; }
+        /// <summary>The offset of the unit's header token (<see cref="DebuggingModeUnits"/>); -1 for the text before any unit.</summary>
+        public int HeaderOffset => headerOffset;
         /// <summary>The token index at or before which a debugging line is misplaced: where the unit's OBJECT-COMPUTER paragraph ends
         /// or, with none, where its Data or Procedure Division begins (§1985:VI.7.3); -1 while neither has been met.</summary>
         public int PermittedFrom { get; set; } = -1;
@@ -376,15 +382,18 @@ public static class DebuggingLineRewriter
 /// <para><paramref name="HiddenSections"/>: the header token of every USE FOR DEBUGGING section this pass makes comment, so the
 /// caller can still say the program holds one: a comment-treated section is an element the obsolete Debug module has
 /// (§1985:p.XVII-86 (obsolete list item 18)), and the warning mechanism of §1985:I.1.5.2.3 indicates its use whether or not the
-/// mode compiles it.</para></summary>
+/// mode compiles it.</para>
+/// <para><paramref name="DebuggingModeUnits"/>: the units whose WITH DEBUGGING MODE is on, this pass's one decision, which
+/// the binder reads instead of deciding again (kb/Work PB6242).</para></summary>
 public sealed record DebuggingLineReading(
     IToken? FirstSourceRegionLine,
     IReadOnlyList<IToken> SourceLines,
     IReadOnlyList<IToken> MisplacedLines,
     IReadOnlySet<int> CommentLines,
     IReadOnlyList<IToken> HiddenLines,
-    IReadOnlyList<IToken> HiddenSections)
+    IReadOnlyList<IToken> HiddenSections,
+    DebuggingModeUnits DebuggingModeUnits)
 {
-    /// <summary>The reading of a stream that holds no debugging line (and, where sections are comments, no debugging section).</summary>
-    public static DebuggingLineReading None { get; } = new(null, [], [], new HashSet<int>(), [], []);
+    /// <summary>The reading of a stream that holds no debugging line and no DEBUGGING word at all: no unit is in the mode.</summary>
+    public static DebuggingLineReading None { get; } = new(null, [], [], new HashSet<int>(), [], [], DebuggingModeUnits.None);
 }
