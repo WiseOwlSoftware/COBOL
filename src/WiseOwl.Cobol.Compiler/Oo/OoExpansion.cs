@@ -298,7 +298,7 @@ internal static class OoExpansion
             // marker by Validation.EndMarkerPass, over the written tree, before any expansion renames it.
             // What this group publishes for the definition (DESIGN-external-repository §10.5): its text, the state it is compiled
             // under and the specifiers of its own REPOSITORY paragraph that are not its formals.
-            var source = new SkeletonSource(name, SkeletonIdentity(asPhrase, name), isInterface, ctx, SkeletonText.Of(ctx), inputs.At(ctx.Start.Line),
+            var source = new SkeletonSource(name, SkeletonIdentity(asPhrase, name), isInterface, ctx, SkeletonText.Of(ctx), inputs.AtDefinition(ctx),
                 [.. formals.Select(f => f.GetText())], [.. kinds.Select(k => k ?? false)],
                 [.. repo.Where(r => !ExpansionNames.IsFormal(formals, DeclaredName(r)!))], null);
             if (names.DeclareSkeleton(new Skeleton(ctx, name, isInterface, formals, kinds, source))) published.Add(source);
