@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cases of owner.py: a branch's owning account is read from its report's account field, else a train's
-members, else the dispatch ledger's lane of its wave, else it is UNKNOWN and refused loudly; and the drift test of the
+members, else the lane of the ledger group that is its dispatch, else it is UNKNOWN and refused loudly; and the drift test of the
 owner's rule (each account runs its own branches start to finish): reports and survey rows of TWO accounts are
 planted, and each account's train lane (its member selection), branch survey, landing lane and review lane take only that
 account's own, pass over the other's with a line, and never read an unknown owner as their own. The incident it pins:
@@ -43,8 +43,10 @@ def _write(d: Path, name: str, status: str, branch: str, head: str, account: str
     return p
 
 
-def _ledger(groups: list[dict]) -> list[dict]:
-    return [{"wave": str(w), "letter": letter, "lane": lane, "notes": [], "files": []} for w, letter, lane in groups]
+def _ledger(groups: list[tuple]) -> list[dict]:
+    """Ledger groups from (wave, letter, lane, notes)."""
+    return [{"wave": str(w), "letter": letter, "lane": lane, "notes": list(notes), "files": []}
+            for w, letter, lane, notes in groups]
 
 
 def _two_accounts(d: Path) -> dict[str, str]:
@@ -57,7 +59,8 @@ def _two_accounts(d: Path) -> dict[str, str]:
     return {"b-op-1": "1" * 12, "b-op-2": "2" * 12, INCIDENT: "3" * 12, "b-my-ledger": "4" * 12, "b-nobody": "5" * 12}
 
 
-LEDGER = _ledger([(20262320, "a", OP), (20262320, "b", OP), (20262321, "c", MY), (20262322, "a", MY)])
+LEDGER = _ledger([(20262320, "a", OP, ["PB6712"]), (20262320, "b", OP, ["PB6762"]), (20262321, "c", MY, ["PB6761"]),
+                  (20262322, "a", MY, ["PB5577"])])
 
 
 def case_010_the_owner_is_the_field_then_a_trains_members_then_the_ledgers_wave(expect):
@@ -74,9 +77,9 @@ def case_010_the_owner_is_the_field_then_a_trains_members_then_the_ledgers_wave(
     _write(d, "w100t2-PB2-report.md", "DONE", "train-T2", "8" * 12, None, " · **Train:** `T2`", mixed + "\n## Gate\nx\n")
     reps = reports.load_reports(d)
     by = {r.branch: r for r in reps}
-    acc = ow.Accounts.of(OP, reps, _ledger([(101, "a", MY), (104, "a", OP), (104, "b", MY)]))
+    acc = ow.Accounts.of(OP, reps, _ledger([(101, "a", MY, ["PB3"]), (104, "a", OP, ["PB6"]), (104, "a", MY, ["PB6"])]))
     got = {b: acc.owner(by[b]) for b in ("b-op", "b-my", "b-ledger", "b-none", "b-bad", "b-both", "train-T1", "train-T2")}
-    expect.equal("the report's account field first; a train with none takes its members' owner; else the ledger's lane of its "
+    expect.equal("the report's account field first; a train with none takes its members' owner; else its dispatch group's lane of its "
                  "wave; else no owner",
                  {b: o.lane for b, o in got.items()},
                  {"b-op": OP, "b-my": MY, "b-ledger": MY, "b-none": None, "b-bad": None, "b-both": None, "train-T1": OP,
@@ -84,7 +87,7 @@ def case_010_the_owner_is_the_field_then_a_trains_members_then_the_ledgers_wave(
     expect.equal("each unknown says why: no ledger lane, a field naming no lane, a wave both lanes recorded, two accounts' "
                  "members", ("no dispatch-ledger group of wave 102" in got["b-none"].how,
                              "`account1`, which is no account lane" in got["b-bad"].how,
-                             "both lanes recorded wave 104" in got["b-both"].how,
+                             "both lanes recorded group w104a" in got["b-both"].how,
                              "two accounts'" in got["train-T2"].how), (True, True, True, True))
     expect.equal("the reports' reader reads the field and a train's members (one reader of a report)",
                  (by["b-op"].account, by["b-none"].account, by["train-T2"].members, by["b-op"].members),
@@ -104,6 +107,29 @@ def case_010_the_owner_is_the_field_then_a_trains_members_then_the_ledgers_wave(
         refused = str(e)
     expect.equal("an account that is no lane is refused: a lane's owner is never read for an unknown account",
                  "no account lane" in refused, True)
+
+
+def case_015_the_ledger_attributes_a_report_only_to_the_group_that_is_its_dispatch(expect):
+    d = scratch_dir("owner-ledger-match-")
+    _write(d, "w20262450a-PB6874-report.md", "READY", "b-own", "a" * 12, None)
+    _write(d, "w20262450b-PB6967-report.md", "READY", "b-foreign-lead", "b" * 12, None)   # group b exists; PB6967 is not its note
+    _write(d, "w20262450c-PB6874-report.md", "READY", "b-no-letter", "c" * 12, None)      # wave in the ledger; no group c
+    _write(d, "w20262451a-PB1-report.md", "READY", "b-no-wave", "d" * 12, None)           # wave in no group
+    ledger = _ledger([(20262450, "a", MY, ["PB6874"]), (20262450, "b", MY, ["PB6874", "PB6886"])])
+    by = {r.branch: r for r in reports.load_reports(d)}
+    acc = ow.Accounts.of(OP, by.values(), ledger)
+    got = {b: acc.owner(r) for b, r in by.items()}
+    expect.equal("the report of the group's own letter whose lead the group names is that group's lane; the same wave and "
+                 "letter with a lead the group does not name, a wave with no group of the report's letter, and a wave no "
+                 "group holds are all unknown",
+                 {b: o.lane for b, o in got.items()},
+                 {"b-own": MY, "b-foreign-lead": None, "b-no-letter": None, "b-no-wave": None})
+    expect.equal("the mismatch names the group, the lead and the remedy",
+                 ("`w20262450b` with PB6967 among its notes" in got["b-foreign-lead"].how,
+                  "alloc.py wave" in got["b-foreign-lead"].how, "`w20262450c`" in got["b-no-letter"].how,
+                  "no dispatch-ledger group of wave 20262451" in got["b-no-wave"].how), (True, True, True, True))
+    expect.equal("an unknown owner is never this account's, so the foreign lane passes it over loudly",
+                 acc.foreign(by["b-foreign-lead"])[0], ow.OWNER_UNKNOWN)
 
 
 def case_020_each_accounts_train_lane_takes_only_its_own_members(expect):

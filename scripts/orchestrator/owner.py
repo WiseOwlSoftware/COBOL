@@ -21,11 +21,14 @@ THE OWNER of a branch is read from its newest fix-lane report, in this order (`A
      train.py writes its members' owner into a train's report; an attended report writes `Account: <lane>`;
   2. else, for a TRAIN report with no field, its members' owner: one account for every member (train.py refuses to
      build a train of two accounts' branches);
-  3. else the DISPATCH LEDGER: the lane its wave's groups were recorded under (`dispatch_ledger.record_dispatch` writes
-     `lane`), when every group of that wave names the same lane;
+  3. else the DISPATCH LEDGER: the lane of the ledger group that IS this report's dispatch (`dispatch_ledger.record_dispatch`
+     writes `lane`): the group whose slug (`w<wave><letter>`) is the report's and whose notes name the report's lead. A wave
+     number alone attributes nothing: a report written under a wave id someone invented by hand, or a lead its group of that
+     wave never dispatched, matches no group;
   4. else it is UNKNOWN. An unknown owner is never "mine" (PROMPT.md: no plausible default): the branch reads OWNER
      UNKNOWN, no lane of either account acts on it, and every pass says so with the remedy (write the field).
-A field that names no account lane, members of two accounts, or a wave both lanes recorded is UNKNOWN too, with why.
+A field that names no account lane, members of two accounts, a dispatch both lanes recorded, or a report whose wave the
+ledger holds but whose letter or lead no group of that wave names is UNKNOWN too, with why.
 
 WHAT THE READERS DO WITH IT. The branch survey (prune_worktrees.live_survey) carries each row's owner; a row whose owner is
 another account reads OTHER ACCOUNT, and one whose owner cannot be read reads OWNER UNKNOWN, in place of every state
@@ -48,6 +51,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "spec"))   # work: the register `claim` reads
 import coord  # noqa: E402
+import reports  # noqa: E402  (ledger_slug: the slug a ledger group's report carries)
 import mailbox  # noqa: E402  (account_lane: THE lane of the account a process runs under; PARTIES: the lanes)
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -86,10 +90,7 @@ class Accounts:
             raise ValueError(f"{mine!r} is no account lane ({', '.join(mailbox.PARTIES)}): a lane's owner cannot be read")
         self.mine = mine
         self.newest_of = newest_of
-        self.wave_lanes: dict[str, set[str]] = {}
-        for g in groups:
-            if g.get("lane"):
-                self.wave_lanes.setdefault(str(g.get("wave")), set()).add(str(g["lane"]))
+        self.groups = [g for g in groups if g.get("lane")]
 
     @classmethod
     def of(cls, mine: str, reports: Iterable[Any], groups: Iterable[Mapping[str, Any]] = ()) -> "Accounts":
@@ -124,12 +125,18 @@ class Accounts:
                 return Owner(None, "its train report has no account field and its members are two accounts' ("
                              + ", ".join(f"{m}: {o.lane}" for m, o in got.items()) + ")")
             return Owner(lanes.pop(), f"its train's members ({', '.join(rep.members)})")
-        lanes = self.wave_lanes.get(str(rep.wave), set())
+        slug = rep.path.name.split("-", 1)[0].lower()
+        mine_ = [g for g in self.groups if reports.ledger_slug(g) == slug and rep.lead in g.get("notes", ())]
+        lanes = {str(g["lane"]) for g in mine_}
         if len(lanes) == 1:
-            return Owner(next(iter(lanes)), f"the dispatch ledger's lane of wave {rep.wave}")
+            return Owner(next(iter(lanes)), f"the dispatch ledger's lane of group {slug} ({rep.lead})")
         if lanes:
-            return Owner(None, f"its report has no account field and both lanes recorded wave {rep.wave} "
+            return Owner(None, f"its report has no account field and both lanes recorded group {slug} "
                                f"({', '.join(sorted(lanes))})")
+        if any(str(g.get("wave")) == str(rep.wave) for g in self.groups):
+            return Owner(None, f"its report has no account field and wave {rep.wave} is in the dispatch ledger, but no group "
+                               f"of it is `{slug}` with {rep.lead} among its notes: this report is no dispatch of that wave; "
+                               f"stamp `**account:**` or take a wave from `alloc.py wave`")
         return Owner(None, f"its report has no account field and no dispatch-ledger group of wave {rep.wave} names a lane")
 
     def foreign(self, rep: Any) -> tuple[str, str] | None:
