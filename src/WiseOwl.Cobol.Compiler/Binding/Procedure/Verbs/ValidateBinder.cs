@@ -101,9 +101,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (clauses.Class is { } classClause)
         {
             using var at = ctx.Edition.At(classClause);
-            if (IntrinsicArgumentRules.ClassOfPlace(subject) is not (CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National) and var subjectClass)
+            if (!IsCharacterClass(subject))
                 ctx.Edition.Error(DiagnosticCatalog.ContentValidationRule,
-                    $"'{name}' has a CLASS clause and is of class {(subjectClass is { } c ? IntrinsicArgumentRules.Name(c) : "none of the classes")}; "
+                    $"'{name}' has a CLASS clause and is of class "
+                    + $"{(StrongTypeModel.IsStrongGroup(item) ? "its type-name" : IntrinsicArgumentRules.ClassOfPlace(subject) is { } c ? IntrinsicArgumentRules.Name(c) : "none of the classes")}; "
                     + "the subject of the entry shall be of class alphabetic, alphanumeric, or national "
                     + $"({Rule("§2002:13.16.11.2 SR1", "§2014:13.18.11.2 SR1", "§2023:13.18.11.3 SR1")})");
             else if (ClassTest(classClause.validateClassOperand(), new BoundFieldOperand(subject)) is { } test)
@@ -112,6 +113,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         ScreenContentEntries(clauses);
         return new ClauseOperands(defaultSender, receivers);
     }
+
+    /// <summary>Whether the item at <paramref name="p"/> is "of class alphabetic, alphanumeric, or national", the classes a CLASS clause may be
+    /// written for (§2002:13.16.11.2 SR1) and so the classes this stage checks: the class lattice's own question, but a strongly-typed group's
+    /// class is its type-name ("Both the class and the category of a strongly-typed group item are the type-name", §2023:8.5.2.1), where the
+    /// lattice answers alphanumeric for a function argument alone.</summary>
+    private static bool IsCharacterClass(Place p) => !StrongTypeModel.IsStrongGroup(p.Item)
+        && IntrinsicArgumentRules.ClassOfPlace(p) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National;
 
     /// <summary>The class test the CLASS clause's operand names (§2002:13.16.11.3 GR3: each character is checked "as described in 8.8.4.1.3,
     /// Class condition"), over <paramref name="subject"/>: the class condition's own binder, so its operand rules (§2023:8.8.4.4.3) and the
@@ -137,7 +145,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>A class test bound over one subject, asked of another: the CLASS clause's test (<see cref="ValidationClauseBindings.ClassTestOf"/>)
-    /// over an element of the operand, or over the default value stage one holds for it.</summary>
+    /// over an element of the operand, or over the default value stage one holds for it. A partial function over the open condition root: its
+    /// arms are the three nodes <see cref="ClassTest"/> binds, the only conditions <see cref="ValidationClauseBindings.RecordClassTest"/> holds.</summary>
     private static BoundCondition ClassTestOn(BoundCondition test, Place at) => test switch
     {
         BoundClassCondition c => c with { Operand = new BoundFieldOperand(at) },
@@ -511,7 +520,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     {
         var item = place.Item;
         var tests = new List<BoundCondition>(classes);
-        if (tests.Count > 0 && IntrinsicArgumentRules.ClassOfPlace(place) is not (CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National))
+        if (tests.Count > 0 && !IsCharacterClass(place))
         {
             // §2002:13.16.11.3 GR4 checks a group's subordinate elementary items "as described in 8.8.4.1.3", and the class condition's
             // own rules refuse some class words over a numeric or boolean item (§2023:8.8.4.4.3 SR4): this stage checks the subordinates of

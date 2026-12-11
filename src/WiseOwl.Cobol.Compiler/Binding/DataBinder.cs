@@ -843,7 +843,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 {
                     // A §2023:13.16.2 format 4 entry that writes no condition-name is still a content-validation entry of the item it
                     // follows (§2023:13.16.4 GR4), bound for the VALIDATE statement's stage three; it names no condition to associate.
-                    if (!WiseOwl.Cobol.Compiler.Validation.LevelNumberRules.HasContentValidationPhrase(entry)) continue;
+                    if (ContentValidationEntry.PhraseOf(entry) is null) continue;
                     if (lastDescribed is { } validated) BindCondition(entry, validated, registerGlobal: false);
                     else
                     {
@@ -1814,7 +1814,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private void BindCondition(Core.DataDescriptionEntryContext entry, DataItem parent, bool registerGlobal = true)
     {
         string? name = entry.dataName()?.GetText();
-        var validPhrase = WiseOwl.Cobol.Compiler.Validation.LevelNumberRules.ContentValidationPhraseOf(entry);
+        var validPhrase = ContentValidationEntry.PhraseOf(entry);
         if (name is null && validPhrase is null) return;   // neither format: LevelNumberPass reports the missing condition-name
         string subject = name is null ? $"the content-validation entry of '{parent.DisplayName}'" : $"condition-name '{name}'";
         var cond = new Condition88
@@ -2634,7 +2634,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // entry of every section reaches, so SR1's level screen is made here, once: "only at the 01 level of a record
                     // description entry in the file, linkage, local-storage, or working-storage section" (a 77 is not a record).
                     selectWhen = new SelectWhenSpec { ConditionName = sw.OTHER() is not null ? null : sw.conditionName().GetText(), At = Edition.Cursor };
-                else if (clause.validationClause() is { } vc && WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass.IsBuilt(vc))
+                else if (clause.validationClause() is { } vc && ValidationClauses.IsBuilt(vc))
                 {
                     // DEFAULT, DESTINATION (§2002:13.16.16, §2002:13.16.17; S2) and CLASS (§2002:13.16.11; S3) of
                     // docs/rearchitecture/DESIGN-validate-facility.md: captured as written, their operands resolved in the procedure phase
