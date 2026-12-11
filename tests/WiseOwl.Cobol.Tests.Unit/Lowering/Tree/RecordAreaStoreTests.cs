@@ -115,25 +115,60 @@ public sealed class RecordAreaStoreTests
     }
 
     /// <summary>The two primitives write nothing, so a call whose statement no one places stores nothing, silently: no line of the lowering calls one as a bare statement
-    /// (its result discarded). The scan is able to fail: it finds the primitives' callers.</summary>
+    /// (its result discarded): an invocation that is an expression statement (bare, or the one statement of an <c>if</c>, <c>else</c> or loop), or the body of a
+    /// <c>void</c> member or local function written <c>=&gt; call</c>. The scan reads the syntax, so a line break or a nested statement cannot hide a call, and it is able to
+    /// fail: it finds the primitives' callers.</summary>
     [Fact]
     public void NoCallerDiscardsTheStatementAPrimitiveReturns()
     {
-        var discarded = new System.Text.RegularExpressions.Regex(@"^\s*(else\s+)?([A-Za-z_][A-Za-z0-9_.]*\.)?(EmitImageInto|EmitStoreFileStatus)\(");
-        var called = new System.Text.RegularExpressions.Regex(@"\b(EmitImageInto|EmitStoreFileStatus)\(");
         int calls = 0;
         var offenders = new List<string>();
         foreach (var file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Lowering"), "*.cs", SearchOption.AllDirectories))
         {
-            string[] lines = File.ReadAllLines(file);
-            for (int i = 0; i < lines.Length; i++)
+            var root = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(File.ReadAllText(file)).GetRoot();
+            foreach (var call in root.DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.InvocationExpressionSyntax>())
             {
-                if (lines[i].TrimStart().StartsWith("//", StringComparison.Ordinal)) continue;
-                if (called.IsMatch(lines[i])) calls++;
-                if (discarded.IsMatch(lines[i])) offenders.Add($"{Path.GetFileName(file)}:{i + 1}: {lines[i].Trim()}");
+                string? name = call.Expression switch
+                {
+                    Microsoft.CodeAnalysis.CSharp.Syntax.MemberAccessExpressionSyntax m => m.Name.Identifier.Text,
+                    Microsoft.CodeAnalysis.CSharp.Syntax.IdentifierNameSyntax i => i.Identifier.Text,
+                    _ => null,
+                };
+                if (name is not ("EmitImageInto" or "EmitStoreFileStatus")) continue;
+                calls++;
+                if (Discards(call))
+                    offenders.Add($"{Path.GetFileName(file)}:{call.GetLocation().GetLineSpan().StartLinePosition.Line + 1}: {call.Parent!.ToString().Trim()}");
             }
         }
         Assert.True(calls >= 29, $"only {calls} calls of the primitives found: the scan no longer reads the lowering");
         Assert.True(offenders.Count == 0, "a call of an input-output store primitive discards the statement it returns (kb/Work PB6999):\n" + string.Join("\n", offenders));
+    }
+
+    /// <summary>The two discarding shapes the scan refuses (each planted below): a call that is its own statement, and the arrow body of a <c>void</c> method or local function.</summary>
+    private static bool Discards(Microsoft.CodeAnalysis.CSharp.Syntax.InvocationExpressionSyntax call) => call.Parent switch
+    {
+        Microsoft.CodeAnalysis.CSharp.Syntax.ExpressionStatementSyntax => true,
+        Microsoft.CodeAnalysis.CSharp.Syntax.ArrowExpressionClauseSyntax { Parent: Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax m } => IsVoid(m.ReturnType),
+        Microsoft.CodeAnalysis.CSharp.Syntax.ArrowExpressionClauseSyntax { Parent: Microsoft.CodeAnalysis.CSharp.Syntax.LocalFunctionStatementSyntax f } => IsVoid(f.ReturnType),
+        _ => false,
+    };
+
+    private static bool IsVoid(Microsoft.CodeAnalysis.CSharp.Syntax.TypeSyntax type) =>
+        type is Microsoft.CodeAnalysis.CSharp.Syntax.PredefinedTypeSyntax p && p.Keyword.Text == "void";
+
+    /// <summary>The scan sees each discarding shape: <c>if (…) io.EmitImageInto(…);</c> and a void <c>=&gt; seqIo.EmitImageInto(…);</c>,
+    /// and passes a call whose statement is kept.</summary>
+    [Theory]
+    [InlineData("void M(bool c) { if (c) io.EmitImageInto(a, b); }", true)]
+    [InlineData("void StoreArea() => seqIo.EmitImageInto(a, b);", true)]
+    [InlineData("void M() { io.EmitStoreFileStatus(a); }", true)]
+    [InlineData("EmitStmt StoreArea() => seqIo.EmitImageInto(a, b);", false)]
+    [InlineData("void M() { w.Node(io.EmitImageInto(a, b)); }", false)]
+    public void TheDiscardScan_SeesEachDiscardingShape(string member, bool discards)
+    {
+        var root = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText($"class C {{ {member} }}").GetRoot();
+        var call = root.DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.InvocationExpressionSyntax>()
+            .Single(c => c.Expression is Microsoft.CodeAnalysis.CSharp.Syntax.MemberAccessExpressionSyntax { Name.Identifier.Text: "EmitImageInto" or "EmitStoreFileStatus" });
+        Assert.Equal(discards, Discards(call));
     }
 }

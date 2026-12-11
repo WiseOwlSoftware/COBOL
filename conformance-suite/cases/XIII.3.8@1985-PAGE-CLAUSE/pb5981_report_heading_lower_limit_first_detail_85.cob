@@ -16,12 +16,15 @@
       *> 1 from the value of integer-3 of the FIRST DETAIL phrase"
       *> (each cite.py --check OK). Here HEADING 1 and FIRST DETAIL 8,
       *> so the region is lines 1 to 7, and RH1's LINE 4 lies in it.
-      *> The page heading's LINE 3 is in its own region (SR8b, 1 to
-      *> 7). The 2002 and later limit, the line before the page
-      *> heading's first line (§2023:13.18.57.4 GR8b), would be 2; a
-      *> compiler that borrows it refuses this program. The test
-      *> proves translation only: no report is generated, so the
-      *> output is empty.
+      *> The page heading's LINE 5 is in its own region (SR8b, 1 to
+      *> 7). The page heading, presented after the report heading,
+      *> begins on the line after the report heading's final
+      *> LINE-COUNTER setting, 5 (§1985:XIII.3.10.7 GR1, cite.py OK,
+      *> kb/Work PB7008), so its LINE 5 is the first line it may
+      *> take. The 2002 and later limit, the line before the page
+      *> heading's first line (§2023:13.18.57.4 GR8b), would be 4,
+      *> which RH1's LINE 4 also meets. The test proves translation
+      *> only: no report is generated, so the output is empty.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5981A.
        ENVIRONMENT DIVISION.
@@ -37,7 +40,7 @@
            05  LINE 4.
                10  COLUMN 1 PIC X VALUE "R".
        01  PH1 TYPE PAGE HEADING.
-           05  LINE 3.
+           05  LINE 5.
                10  COLUMN 1 PIC X VALUE "P".
        01  D1 TYPE DETAIL.
            05  LINE PLUS 1.

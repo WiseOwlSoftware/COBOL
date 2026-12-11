@@ -9,9 +9,19 @@
    ],
    "feature": "MERGE OUTPUT PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-GR-XV.3.2.4-7",
+    "1985-GR-XV.3.2.4-19"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MERGE-TEST; reaching CCVS1 OPEN-FILES CLOSE-FILES TERMINATE-CCVS TERMINATE-CALL INSPT PASS FAIL DE-LETE PRINT-DETAIL ...) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); a PERFORM that iterates (§1985:XV.3.2.4 GR7); a SORT or MERGE procedure monitored (§1985:XV.3.2.4 GR19); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "MERGE-TEST-A",
@@ -21,9 +31,23 @@
    ],
    "feature": "MERGE OUTPUT PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-12",
+    "1985-GR-XV.3.2.4-19"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MERGE-TEST-A; reaching MERGE-TEST MERGE-TEST-DELETE DELETE-MERGE-TEST-SUBTESTS MERGE-TEST-A) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a SORT or MERGE procedure monitored (§1985:XV.3.2.4 GR19); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "MERGE-TEST-B",
@@ -33,9 +57,23 @@
    ],
    "feature": "MERGE OUTPUT PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-19"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MERGE-TEST-B; reaching MERGE-TEST-B) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a SORT or MERGE procedure monitored (§1985:XV.3.2.4 GR19); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "MERGE-TEST-C",
@@ -45,9 +83,23 @@
    ],
    "feature": "MERGE OUTPUT PROC",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-3",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-19"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through MERGE-TEST-C; reaching MERGE-TEST-C) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a procedure-name monitored (§1985:XV.3.2.4 GR3); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a SORT or MERGE procedure monitored (§1985:XV.3.2.4 GR19); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   }
  ]
 }
