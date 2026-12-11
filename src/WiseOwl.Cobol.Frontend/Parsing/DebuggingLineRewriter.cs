@@ -384,7 +384,7 @@ public static class DebuggingLineRewriter
 /// (§1985:p.XVII-86 (obsolete list item 18)), and the warning mechanism of §1985:I.1.5.2.3 indicates its use whether or not the
 /// mode compiles it.</para>
 /// <para><paramref name="DebuggingModeUnits"/>: the units whose WITH DEBUGGING MODE is on, this pass's one decision, which
-/// the binder reads instead of deciding again (kb/Work PB6242).</para></summary>
+/// the binder reads instead of deciding again.</para></summary>
 public sealed record DebuggingLineReading(
     IToken? FirstSourceRegionLine,
     IReadOnlyList<IToken> SourceLines,

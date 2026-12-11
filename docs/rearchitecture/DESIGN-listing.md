@@ -362,7 +362,7 @@ the settled pass when the parse succeeds, and on a failed parse the pass `Fronte
 (`firstFailure ?? this pass`: the FIRST failing pass when a speculative re-run did no better, else the last). Each pass is
 built as one `FrontendResult` (its `LineMap`, `Directives`, `Areas`, `CopyNames` and its `ListedPass`: `TextStageTrace`, format
 maps (`ReferenceFormatMap` per file), `SourceUnitFacts`, resultant text and text classes), the `firstFailure` pair holds that
-pass's diagnostics and result, and `FrontendDriver.Parse` returns the one record from every exit (PB6244). So the
+pass's diagnostics and result, and `FrontendDriver.Parse` returns the one record from every exit. So the
 line index, the inclusion ranges and the anchored diagnostics always describe one resultant frame. A test pins the
 failed case: the shape (a `>>SOURCE FORMAT` in an exception-checking PERFORM's WHEN phrase) plus a syntax error,
 which forces the speculative re-run, and the listing anchors each syntax error on the line `diagnostics` names. The test (`ListingOutcomeTests.AFailedParse_ListsThePassWhoseDiagnosticsAreReported`)

@@ -5,7 +5,7 @@ using Antlr4.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>⛔ THE ONE ANSWER TO "IS THIS SOURCE UNIT IN WITH DEBUGGING MODE?" — the units whose mode is on, as
-/// <see cref="DebuggingLineRewriter"/> decided it (the only decider; kb/Work PB6242). The rewriter must decide before the parse
+/// <see cref="DebuggingLineRewriter"/> decided it (the only decider). The rewriter must decide before the parse
 /// (which debugging lines and USE FOR DEBUGGING sections reach the parser depends on it), reads the SOURCE-COMPUTER paragraph
 /// of each unit from the tokens and applies §2023:12.3.5.4 GR1 ("All clauses of the SOURCE-COMPUTER paragraph apply to the source unit in
 /// which they are explicitly or implicitly specified and to any source unit contained within that source unit"): a unit

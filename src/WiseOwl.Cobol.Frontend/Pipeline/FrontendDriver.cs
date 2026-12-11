@@ -527,7 +527,7 @@ public sealed partial class FrontendDriver
         int parseStart = diagnostics.Diagnostics.Count;   // the parse's own reports start here (the cause below is placed among them)
         var tree = ReservationGateRewriter.ParseToFixpoint(parser, tokens, retypes, diagnostics,
             bag => new CobolErrorListener(bag, sourcePath, areas.LineMap, areas, edition)).Tree;
-        // The units whose mode the rewriter decided on this stream: the binder asks the tree, never the clause (PB6242).
+        // The units whose mode the rewriter decided on this stream: the binder asks the tree, never the clause.
         tree.DebuggingModeUnits = reading.DebuggingModeUnits;
 
         // ISO §1985:IV.7.3.3 / §1985:IV.7.4 — each separator period the reference format shows forgotten before an area-A
