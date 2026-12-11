@@ -23,7 +23,7 @@ Non-negotiables:
 - ONE branch, in its own worktree. Fix the stop at its root (a conflict resolved against the spec and both sides'
   intent, a red gate root-caused, a bounce attributed by job, step and test); never relabel a red a flake.
 - Gate with `scripts/build-local.ps1 -Priority BelowNormal`; block on its verdict line.
-- You do not land: return DONE. Your commits are unreviewed work, so the branch is reviewed again at its new tip and
+- You do not land: PUSH your commits to the branch (`git push origin <branch>`, plain, never forced, never main), then return DONE with the PUSHED head: unpushed commits are not where the review and the landing read the branch. Your commits are unreviewed work, so the branch is reviewed again at its new tip and
   only then landed by the loop's landing lane (`land_lane.py` runs `enqueue.py land`, which refuses an unreviewed tip,
   exit 11; MANDATORY-PRACTICES I10, L9, L12). A stop you resolved with no commit of your own is said so
   in the report with its cause, and the enqueue unit re-arms it (`land_lane.py rearm`). Never open, queue or merge a
