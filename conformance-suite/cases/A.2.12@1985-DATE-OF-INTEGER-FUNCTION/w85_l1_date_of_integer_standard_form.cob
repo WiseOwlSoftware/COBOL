@@ -112,4 +112,4 @@
            MOVE DD2 TO DD2-E
            DISPLAY "MID-DD=" DD2-E
            STOP RUN.
-       END PROGRAM L1DOI01.
+       END PROGRAM L1DOI0185.
