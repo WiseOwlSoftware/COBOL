@@ -2,56 +2,66 @@
  "rule-id": "1985-GR-VI.6.18.4-16",
  "rule-digest": "37cba5b720f9",
  "read": {
-  "pin": "dba6315f97446d10948e983219a53bc347ee9b1a",
-  "slice": "1985-pb6832-c",
+  "pin": "043311737b44606c2bcda8c410e9ed411317d4da",
+  "slice": "reread-1985",
   "sources": {
-   "reader": "f0a94e251f704583c8d453086e43670972a97b39f723e46da46352a7a4734db1",
-   "refuter": "b1f80942caf5a2c52990e153933245b93144b8b1d69f9b8983b44911ea2b2131"
+   "reader": "a9ea5ad74df115694f5d97b381ede769f943abee3c7b1d12374084c970bc0a3b",
+   "refuter": "e2ba91c523ae55d099582430bf87fa78198843314886ab4390dd1532932207f3"
   },
   "imported": {
-   "reader": "1e56542c7eb4a6cef193d3d6e446df3c024b3b3de43b89e2b4f8d843614d921e",
-   "refuter": "027868fc311ba4ff7b660eaf7f1741843c013f581b1a267a3c72d3413ed1806d"
+   "reader": "1846e06bfbd8984eeff9cd80e0b2ab9f8bc9a802ea0915d3c425fb2c12b0a863",
+   "refuter": "06ee5a069a88b1f6770ec644ca9cc32ea97b929d2b95bacb6da1c1cc36e3c54d"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.6.18.4-16",
   "verdict": "CONFORMS",
-  "requirement": "A format 2 (and format 3/4) INSPECT whose identifier-3, -4 or -5 shares storage with identifier-1 is legal source with an undefined result: the compiler must accept and run it (WiseOwl documents a deterministic result, D-INS3: every operand and identifier-1's image read when the REPLACING pass starts, one store at the end); the witness covers ALL with reference-modified and REDEFINES overlap.",
-  "code-location": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitBody; src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#ReplaceOperandTexts; src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitStore; src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#IdentifyOperands; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Replace",
+  "requirement": "For a format 2 INSPECT (and the replacing half of a format 3) whose identifier-3, identifier-4 or identifier-5 shares storage with identifier-1, the 1985 text imposes no result (undefined; also §1985:VI.6.4.5): the compiler must accept such source and execute it without failing, any result being conforming.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandIdentification.cs#Identify; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitStore; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Replace",
   "edition-consulted": [
    {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands",
+    "switches": "DialectBehavior.InspectBeforeFromFirstEligiblePosition (2023): BEFORE measured from the leftmost position at 85/2002/2014 (§1985:VI.6.18.4 GR8b), from the first eligible position at 2023",
+    "same-arm-as-latest": false
+   },
+   {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#Bind",
-    "switches": "DialectBehavior.InspectFormat3LengthIdentifiedOnce: whether the REPLACING half of a format 3 re-takes an ODO identifier-1's length (ReplacingTakesLengthAnew at 1985)",
+    "switches": "DialectBehavior.InspectFormat3LengthIdentifiedOnce (2002): at 85 a format 3 over an ODO identifier-1 re-reads the length for the REPLACING half (ReplacingTakesLengthAnew); from 2002 the ODO object is frozen",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#BindPhraseOperands",
-    "switches": "CiteRule wording of the TRAILING refusal (diagnostic text only; TRAILING is refused at every edition)",
-    "same-arm-as-latest": true
+    "switches": "CheckInspectConvertingRepeatedCharacter: §1985 SR10 (repeated CONVERTING character) refused at --std 85 only",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitInspectStatement",
+    "switches": "INSPECT BACKWARD gated to 2023",
+    "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep DialectBehavior|Edition|CobolVersion over InspectEmitter.cs (none); InspectBinder.cs sites listed",
-  "behaviour-differs-by-edition": "no: the read-at-pass-start, single write-back shape is the same at every edition (D-INS3 pins it at 1985 and 2002)",
-  "witnesses-cover": "part: a group identifier-1 with an overlapping subordinate pattern and replacement, an ODO identifier-1 with subscripted operands inside it, a subscripted operand inside identifier-1, format 3 and format 4 overlap, a numeric identifier-1, and LEADING with an overlapping BEFORE delimiter are probed here",
+  "edition-search": "grepped InspectBinder, InspectEmitter, CobolInspect, OperandIdentification and PlaceIdentification for EditionContext/Edition/DialectBehavior/Year; the overlap path (operands read once at the start of the pass, one write-back) consults no edition; the listed switches govern other INSPECT rules on the same path.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: pb1907 covers ref-modified and REDEFINES overlaps of fixed items; not a subscripted operand inside an ODO identifier-1 group, nor a signed numeric identifier-1",
   "probes": [
    {
-    "class": "a,b,d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6832/out/work-1985-pb6832-c/p4ovl.cob",
-    "printed": "H1=[BBBB] H2=[BABA] H3=[AB*A] H4=[RZQZ] H5=[AAAA] C1=02 H6=[9292] H7=[CDCD] H8=[QBAB]",
-    "expected": "undefined by GR16; the documented D-INS3 result (operands read at the start of the pass, matched against that image): exactly these"
+    "class": "a,b,d,f",
+    "file": "E:/Temp/claude/s/348860242435/scratchpad/pb6230/reread/work/src/ins16.cob",
+    "printed": "O1=[4AQAQ] O2=[BABB] O3=[A***] O4=[-222] (run ins16-001, exit 0)",
+    "expected": "undefined by §1985:VI.6.18.4 GR16; the compiler must accept and run. Observed: each operand read once at the start of the pass, one store at the end (docs/CONFORMANCE.md D-INS3)"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.6.18.4 GR16",
-    "check": "OK  §1985:VI.6.18.4 GR16  (6.18.4 General Rules)  the text is in GR16 -- \"occupies the same storage area as identifier-1, the result of the execution of this statement is undefined\""
+    "check": "OK  §1985:VI.6.18.4 GR16  (6.18.4 General Rules)  the text is in GR16"
    },
    {
-    "cite": "§1985:VI.6.18.4 GR17",
-    "check": "OK  §1985:VI.6.18.4 GR17  (6.18.4 General Rules)  the text is in GR17 -- \"executed as though two successive INSPECT statements specifying the same identifier-1\""
+    "cite": "§1985:VI.6.4.5",
+    "check": "OK  §1985:VI.6.4.5  (6.4.5 Overlapping Operands)  the text is in the clause; it lies in p1"
    }
   ],
-  "notes": "The rule leaves the overlapping case undefined; the compiler accepts every probed overlap form at --std 85 and gives the deterministic D-INS3 result (docs/conformance/3.1/D-INS3.md), because operand texts are taken through Once/ReplaceOperandTexts before InspectReplace runs and EmitStore is the only write.",
+  "notes": "The operands are identified in the binder (BindPhraseOperands through OperandIdentification, rendered by PlaceIdentification.Emit) and read as the Replace call's arguments, so an operand never observes the replacement; the image is stored once. The result is undefined in 1985, so the documented implementor choice conforms; an ODO group identifier-1 with a subscripted GE(I) operand, self-ref-modified operands and a signed numeric identifier-1 all compile and run.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -64,31 +74,9 @@
  "refuter": {
   "rule-id": "1985-GR-VI.6.18.4-16",
   "refutation": "UPHELD",
-  "classes": "b,d",
-  "evidence": "The rule makes the overlapping case undefined, so the only refutable half is a refusal of legal source. Probe runs/r2insp-002 --std 85 accepted and ran the same-data-description forms the reader did not try: INSPECT W TALLYING C1 FOR ALL W (identifier-3 = identifier-1) -> count 1; INSPECT W REPLACING ALL W BY S -> S's text; REPLACING CHARACTERS BY 'Z' AFTER INITIAL G1 (identifier-4 subordinate to identifier-1) -> ABZZZZZZ; format 3 TALLYING FOR ALL G2 REPLACING FIRST G1 BY G2 (1:2) (identifier-3 and identifier-5 inside identifier-1) -> CDCDEFGH; LEADING W (1:1) BY W (2:1) BEFORE INITIAL W (3:1) -> AAAA. All compile without error and give a deterministic result. cite.py: OK  §1985:VI.6.18.4 GR16 'the result of the execution of this statement is undefined'.",
+  "classes": "a,d,f",
+  "evidence": "work2/src/rov.cob (run rov-001, exit 0): identifier-3 = GC, the ODO object inside the ODO group identifier-1, replaced so that the object itself changes (V1=[69AA3AA]); the same in a format 3 at 85 where the REPLACING half takes the length anew (V2=[66AA3AA] N=02); identifier-3/-4/-5 subscripted elements of a REDEFINES of identifier-1 (V3=[ABCDEF], V4=[FFFDEF]). Every overlap form compiled and ran without failure; the result is undefined by the text, so any result conforms. cite.py: OK  §1985:VI.6.18.4 GR16  (6.18.4 General Rules)  the text is in GR16.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitBody",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody",
-   "digest": "f948cdf96f65a0747790e327b31f8a4ee4dd2db6acbb588c5bd6a2a4b77e08dd"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#ReplaceOperandTexts",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#ReplaceOperandTexts",
-   "digest": "509e0cb3b7c4e4bb773cd52248d8c2488a855ad4bca93d9c6bc2546a204646f3"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#EmitStore",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitStore",
-   "digest": "9a624baa6a0c62868c5f33e84b7a18e5af71d078e5bc06840018e6bc24a50a18"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Backend.CSharp/Verbs/InspectEmitter.cs#IdentifyOperands",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#IdentifyOperands",
-   "digest": "a7a9551eb01e2af70b497c925c8563840e6f65e77e5f6336f13347cda657284c"
-  }
- ]
+ }
 }

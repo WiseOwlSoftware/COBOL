@@ -29,3 +29,5 @@ the debug triggers, INITIALIZE (which asks the debug triggers), and the 1985 per
 
 **1985 code reads.** Six stored reads named `InspectEmitter#IdentifyOperands` and `StringEmitter#IdentifyOperands`; their text moved to the binder, so a pure re-site is refused
 and each was re-read (reader and refuter) and replaced at the branch's pin.
+
+**Preflight corrections.** An identified place is a new instance, so `EntryStore.Relink` gives it the original's occurrence link: the listing's cross-reference keeps STRING's INTO as written and POINTER as modified (`ListingCrossReferenceTests`). `PlaceIdentification.Declarations` returns the lines and `StatementEmitter` writes them, so no raw-text member joins the ratchet. Re-recorded, all intended: `char_call.85.g.cs.txt` (`__ident0` to `__idn0`), `RuntimeAbi.pin` (a rename of the boundary fixture's locals), `binder-member-readers.json` (`OperandIdentification` reads `DataBinder.Procedure` and `Symbols`), and five inventory rows (`GR-14.6.4-7`, `GR-14.9.22.4-6`, `-19`, `1985-GR-VI.6.18.4-5`, `-17`) through `record_verdicts`.
