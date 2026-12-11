@@ -222,4 +222,10 @@ internal static partial class IntrinsicCitations
     /// is required").</summary>
     public static string NumericFunctionAsInteger(EditionInfo edition) =>
         edition.Cite("§1989:A.2.3", "§2023:8.4.3.2.3 SR11", "§2002:8.4.2.2.2 SR9", "§2014:8.4.2.2.2 SR11");
+
+    /// <summary>The rule that bars an integer function (all but the integer form of ABS) from a position that needs an unsigned integer —
+    /// §2023:8.4.3.2.3 SR12, §2014:8.4.2.2.2 SR12 and §2002:8.4.2.2.2 SR10; the 1989 module states no such rule, so at COBOL-85 the 2023
+    /// rule is named with the edition gate's own phrase.</summary>
+    public static string IntegerFunctionAsUnsigned(EditionInfo edition) =>
+        edition.Cite("§2023:8.4.3.2.3 SR12 (targeting COBOL-85)", "§2023:8.4.3.2.3 SR12", "§2002:8.4.2.2.2 SR10", "§2014:8.4.2.2.2 SR12");
 }
