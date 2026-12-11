@@ -239,4 +239,55 @@ public sealed class NumericMoveTests
         Assert.Contains("Z = CobolEdit.Format((Int128)(0L), 0, \"ZZ9\", true);", printed, StringComparison.Ordinal);
         Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("FE = CobolEdit.FormatFloatStore(", StringComparison.Ordinal));
     }
+
+    private const string ImageSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NMIMAGE.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 G.
+                  05 N1 PIC 9(4) VALUE 3.
+                  05 N2 PIC S9(3)V99 VALUE -12.34.
+                  05 NU PIC 9(25) COMP-5 VALUE 9.
+               01 H PIC X(40).
+               01 R1 PIC S9(6)V99.
+               01 R2 PIC 9(25) COMP-5.
+               01 R3 PIC ZZZ9.99-.
+               01 R4 COMP-2.
+               01 R5 COMP-1.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE G TO H.
+                   MOVE N1 TO R1.
+                   MOVE NU TO R2.
+                   MOVE N2 TO R3.
+                   MOVE N2 TO R4.
+                   MOVE N1 TO R5.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ A fixed-point sender stored as its character image (a leaf under a group the program uses as a whole, §2023:14.9.25.4 GR4) is its image decoded through its
+    /// own profile, the checked sending read §2023:14.6.13.2 GR2 asks of a MOVE (<c>CobolNum.ParseImageSending</c>, an unsigned 16-byte item's
+    /// <c>ParseImageU128Sending</c>), and every receiver of the class takes it as it takes a native sender's value: the store, the edit and both floating-point
+    /// conversions are Move statement nodes with no hole (kb/Work PB6886).</summary>
+    [Fact]
+    public void AnImageStoredSender_IsItsDecodedImage_AsMoveStatementNodes()
+    {
+        var module = EmitTreeLoweringTests.Lowered(ImageSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.Contains("ParseImage", StringComparison.Ordinal));
+        string[] expected =
+        [
+            "R1 = (long)(CobolNum.Store(CobolNum.ParseImageSending(G.N1, _P_",
+            "R2 = (UInt128)(CobolNum.StoreU(CobolNum.ParseImageU128Sending(G.NU, _P_",
+            "R3 = CobolEdit.Format(CobolNum.ParseImageSending(G.N2, _P_",
+            "R4 = (double)(CobolFloat.ScaledToDouble(CobolNum.ParseImageSending(G.N2, _P_",
+            "R5 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle(CobolNum.ParseImageSending(G.N1, _P_",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+    }
 }

@@ -17,12 +17,12 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// ⛔ THE SET STATEMENT AS EMIT-TREE NODES (kb/Work PB6874; the plan's P1a-4; DESIGN-emit-tree.md section 4). The second family conversion of the PB6838 pilot, after
 /// <see cref="AlphanumericMove"/>: each format is built from <see cref="PlaceTree"/> for every place and <c>RuntimeRefs</c> for every runtime call, with no hole and no text of its own.
 /// <para><b>What it converts.</b> SET Format 1 and 2 (<c>TO value</c>, <c>UP BY</c>/<c>DOWN BY</c>) over index-name and native index-data-item receivers, and a Format 1 numeric receiver held in its native carrier (GR2c, the MOVE's store), with an amount that is an
-/// integer literal, an index-name or an index data item; Format 3 (external switches); Format 4 (condition-names TO TRUE or FALSE, the VALUE recipe's node stored into the
+/// integer literal, an index-name, an index data item or a fixed-point numeric data item, held in its native carrier or stored as its image; Format 3 (external switches); Format 4 (condition-names TO TRUE or FALSE, the VALUE recipe's node stored into the
 /// conditional variable); Format 10 (a pointer moved by the same amounts); Format 13 (<c>SET LAST EXCEPTION TO OFF</c>); Format 14 (a
 /// dynamic table's capacity) with the same amounts; Formats 7 (identifier receivers, no <c>ADDRESS OF</c> sender), 8, 9 and 17 (a handle copy); Formats 11 and 12 (the run unit's locale state);
 /// and the canonical floating-point values of Format 15. The amount is evaluated ONCE through the landing <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1, GR3, GR29: a value that "does not
 /// result in an integer", or lies outside the implementor range, is the unsuccessful statement with every receiver unchanged), and every receiver is stored inside the landing's success leg.</para>
-/// <para><b>What it refuses, and keeps as text.</b> An amount that is an image-stored, floating-point or unsigned 16-byte numeric data item or an arithmetic expression (their value is <c>NumericRenderer</c>'s text, the arithmetic family's
+/// <para><b>What it refuses, and keeps as text.</b> An amount that is a floating-point numeric data item or an arithmetic expression (their value is <c>NumericRenderer</c>'s text, the arithmetic family's
 /// to convert), a numeric receiver the MOVE's store refuses (<c>ArithmeticEmitter.StoreArith</c>: an image-stored or floating-point item), an index data item or a float stored through an image window, a receiver with object-property accessors
 /// around its store or identified again at its store for a debugging section, a place <see cref="PlaceTree"/> has no tree for. A refusal builds nothing and allocates nothing, and the
 /// statement keeps the text <see cref="SetEmitter"/> writes. Not built here, each with its owner in DESIGN-emit-tree.md: a conditional variable that is a REDEFINES view, an occurs-depending group or a group with no image, Format 5, ENTRY and ADDRESS OF FUNCTION,
@@ -60,7 +60,7 @@ internal static class SetNodes
     /// literal <see cref="SetEmitter.ConditionLiteral"/> chooses (GR6 the first VALUE literal, GR7 the FALSE literal), "placed in the conditional variable according to the rules for
     /// the VALUE clause": the one §2023:13.18.63 VALUE recipe's node (<see cref="DataEmitter.ValueOf"/>), stored into an ordinary group through its image
     /// (<see cref="PlaceTree.WriteGroupImage"/>, §2023:14.9.25.4 GR4) and into any other variable through <see cref="PlaceTree.Write"/> (a bit or national group by its
-    /// value, §2023:13.18.29.4 GR1b and GR2b). False, and nothing is written, when any variable is stored as its image (its access path states a carrier the recipe's image is not, kb/Work PB6890) or is a place
+    /// value, §2023:13.18.29.4 GR1b and GR2b). False, and nothing is written, when any variable is stored as its image (a shape not converted yet, kb/Work PB6874) or is a place
     /// <see cref="PlaceTree"/> builds no store for (a REDEFINES view, an
     /// occurs-depending group, a group with no image): the statement keeps <see cref="SetEmitter.EmitSet"/>'s text.</summary>
     public static bool TryConditions(EmitContext ctx, DataEmitter data, BoundSetConditions set, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
@@ -72,7 +72,7 @@ internal static class SetNodes
         var stores = ImmutableArray.CreateBuilder<EmitStmt>(set.Sets.Count);
         foreach (var (variable, condition, toTrue) in set.Sets)
         {
-            // An item stored as its image takes the recipe's image, while its access path states its carrier (kb/Work PB6890): its store keeps the text.
+            // An item stored as its image is a shape not converted yet (kb/Work PB6874): its store keeps the text.
             if (variable.Item.StoreAsImage) return false;
             var value = data.ValueOf(variable.Item, SetEmitter.ConditionLiteral(condition, toTrue));
             bool image = SetEmitter.TakesGroupImage(variable.Item);
@@ -209,8 +209,8 @@ internal static class SetNodes
 
     // ── Format 10: a pointer moved by an amount ─────────────────────────────────────────────────
 
-    /// <summary><c>SET pointer… {UP | DOWN} BY amount</c> (§2023:14.9.39 Format 10): the amount evaluates ONCE as the exact scaled <c>Int128</c> (an integer literal, an index-name or an
-    /// index data item here), and each pointer takes <c>CobolPtr.UpByAmount</c>, which holds every rule over the statement: GR18's NULL trap, GR19's integrality test on the amount and
+    /// <summary><c>SET pointer… {UP | DOWN} BY amount</c> (§2023:14.9.39 Format 10): the amount evaluates ONCE as the exact scaled <c>Int128</c> (<see cref="Amount"/>'s: an integer literal, an index-name, an
+    /// index data item or a fixed-point numeric data item), and each pointer takes <c>CobolPtr.UpByAmount</c>, which holds every rule over the statement: GR18's NULL trap, GR19's integrality test on the amount and
     /// GR20's range test on the resulting address. DOWN is a flag, never a negated amount, which at the carrier's boundary would be the overflow the guard exists to catch.</summary>
     public static bool TryPointerUpDown(EmitContext ctx, BoundSetPointerUpDown s, [NotNullWhen(true)] out ImmutableArray<EmitStmt> statements)
     {
@@ -343,7 +343,7 @@ internal static class SetNodes
     /// <summary><c>SET SIZE OF data-name TO amount</c> (§2023:14.9.39 Format 16): the dynamic-length item takes <c>CobolDynString.SetSize</c> of its current content and the amount
     /// evaluated once as its exact scaled <c>Int128</c> (an unsigned 16-byte item's <c>UInt128</c> through that overload) and scale, the runtime holding GR37 to GR39 (the sign
     /// and toward-zero truncation of the exact value, the clamp to the LIMIT, the space fill of grown positions); <see cref="SetEmitter.SetSizeCall"/>'s scaled and unsigned-wide
-    /// arms, as nodes. The amount is <see cref="Amount"/>'s; an arithmetic expression, a floating-point item, an item stored as its image (the binary64 and SDIDI lanes) and a
+    /// arms, as nodes. The amount is <see cref="Amount"/>'s; an arithmetic expression, a floating-point item (the binary64 and SDIDI lanes) and a
     /// place with no tree (a dynamic-length LINKAGE item, whose read is the runtime's agreement) keep the text.</summary>
     public static bool TrySize(EmitContext ctx, BoundSetSize s, [NotNullWhen(true)] out EmitStmt? statement)
     {
@@ -375,7 +375,7 @@ internal static class SetNodes
     }
 
     /// <summary>The amount as the scaled <c>Int128</c> the landing takes and its scale, or null when it is not an integer literal, an index-name, an index data item or a
-    /// fixed-point numeric data item held in its native carrier. A literal is <c>EmitText.UnscaledLit</c>'s: its digits at its own scale, as a <c>long</c> constant while they
+    /// fixed-point numeric data item held in its native carrier or stored as its image. A literal is <c>EmitText.UnscaledLit</c>'s: its digits at its own scale, as a <c>long</c> constant while they
     /// are eighteen or fewer.</summary>
     private static (EmitExpr Value, int Scale)? Amount(EmitBuilder b, PlaceTree places, BoundExpr e) => e switch
     {
@@ -393,10 +393,12 @@ internal static class SetNodes
     /// <summary>A fixed-point numeric data item's value at its picture's scale (<c>NumericRenderer.FieldNumCore</c>'s native arm, which <c>SetEmitter.LandAmount</c> lands
     /// unchanged): its <c>long</c> or <c>ulong</c> carrier widened to <c>Int128</c> through <c>Int128</c>'s implicit operator, an <c>Int128</c> carrier as it is, and an
     /// unsigned 16-byte binary item's <c>UInt128</c> as it is, which each consumer takes on its own lane (<see cref="Exact"/> for the landing and the pointer, the
-    /// <c>UInt128</c> overload for SIZE). The landing then applies §2023:14.9.39.4 GR2a.1's and GR3's integrality and range rules to the scaled value (kb/Work PB6874). An item
-    /// stored as its image and a floating-point item are refused.</summary>
+    /// <c>UInt128</c> overload for SIZE). An item stored as its image is its decoded value on the same two lanes (<see cref="NumValue.OfImage"/>, an ordinary sending
+    /// reference). The landing then applies §2023:14.9.39.4 GR2a.1's and GR3's integrality and range rules to the scaled value (kb/Work PB6874). A floating-point item
+    /// is refused.</summary>
     private static (EmitExpr Value, int Scale)? NumericItem(EmitBuilder b, PlaceTree places, Place p)
     {
+        if (p.Item.StoreAsImage) return NumValue.OfImage(b, places, p, SendingRef.Normal) is { } decoded ? (decoded.Unscaled, decoded.Scale) : null;
         if (p is not (MemberPlace or DynTablePlace)
             || p.Item is not { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.Numeric, IsFloat: false } pic }
             || !places.TryRead(p, out var read)) return null;

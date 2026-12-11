@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
@@ -32,4 +34,24 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     /// <see cref="Widened"/> refuses: each consumer takes it on that lane's own member (<c>CobolNum.StoreU</c>, <c>CobolNum.RescaleStoreCapU</c>, <c>CobolNum.Widen</c>,
     /// a <c>UInt128</c> overload).</summary>
     public static bool IsUnsignedWide(EmitExpr value) => value.Type is PrimitiveType { Kind: Primitive.UInt128 };
+
+    /// <summary>⛔ THE TREE'S ONE WINDOWED NUMERIC READER, the twin of <see cref="NumericRenderer.WindowedNum"/>'s fixed-point lanes: the value of an elementary
+    /// fixed-point numeric item stored as its character image (<see cref="DataItem.StoreAsImage"/>), its image decoded through the item's own profile at its picture's
+    /// scale. An unsigned 16-byte binary item decodes onto its <c>UInt128</c> lane (<c>CobolNum.ParseImageU128</c>), every other onto the signed <c>Int128</c> one
+    /// (<c>CobolNum.ParseImage</c>); where <paramref name="sending"/> is not exempt from §2023:14.6.13.2 GR2 ("the content of that sending operand would evaluate to false in
+    /// a numeric class condition"), the decode is the checked one (<c>ParseImageSending</c>, <c>ParseImageU128Sending</c>). Null, and the caller keeps its text, for a
+    /// floating-point item (its IEEE window bytes), a place <see cref="PlaceTree"/> builds no read for (a window or a view, kb/Work PB6878) and a profile the unit's class
+    /// chain does not declare.</summary>
+    public static NumValue? OfImage(EmitBuilder b, PlaceTree places, Place p, SendingRef sending)
+    {
+        if (p is not (MemberPlace or DynTablePlace)
+            || p.Item is not { IsGroup: false, StoreAsImage: true, Pic: { Category: PicCategory.Numeric, IsFloat: false } pic }
+            || !places.TryRead(p, out var image) || image.Type is not PrimitiveType { Kind: Primitive.String }
+            || !places.TryProfile(p.Item, out var profile)) return null;
+        bool check = sending.FixedPointChecked();
+        var decode = pic.IsUnsignedWideBinary
+            ? check ? RuntimeRefs.CobolNum.ParseImageU128Sending : RuntimeRefs.CobolNum.ParseImageU128
+            : check ? RuntimeRefs.CobolNum.ParseImageSending : RuntimeRefs.CobolNum.ParseImage;
+        return new NumValue(b.Call(decode, null, image, profile), pic.Scale);
+    }
 }
