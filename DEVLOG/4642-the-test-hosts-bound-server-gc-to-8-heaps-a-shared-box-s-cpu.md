@@ -1,4 +1,4 @@
-## The test hosts bound Server GC to 8 heaps: a shared box's CPU is the gate's cost
+## Entry 4642 — 2026-12-10 16:26 PST — The test hosts bound Server GC to 8 heaps: a shared box's CPU is the gate's cost
 
 Fable tooling review change 4, the second landing (the first, one compile per carried program, is `pending-pb6988-pb6989-one-compile-per-program.md`).
 The goal is a gate's test phase under 6 minutes at the median; the previous landing measured that a gate costs about 5,600 CPU seconds
@@ -19,7 +19,10 @@ The fix is the one runtime setting: `System.GC.HeapCount` = 8 in every test host
 `MaxGcHeapCount`, 16), and DESIGN-test-build-ci.md section 3.14's Server GC paragraph states it. The same assembly and pass set, legs
 run at once: one leg 1,480 to 1,670 CPU seconds either way (4, 8 and 16 heaps equal; a workstation GC 1,915 CPU seconds and 559 s);
 two legs 1,816 and 1,840 CPU seconds in 233 s with the default, 1,457 and 1,471 in 207 s with 8 heaps; four legs 1,931 (mean) in 360 s
-against 1,353 in 312 s: 30 % less CPU and 13 % less wall under the load a gate meets.
+against 1,353 in 312 s: 30 % less CPU and 13 % less wall under the load a gate meets. An explicit heap count also turns DATAS off
+(a probe's `GC.GetConfigurationVariables`: default HeapCount 32 and GCDynamicAdaptationMode 1, with the setting 8 and 0), and the
+props and the design paragraph say so; their first wording quoted a loaded default reading against a quiet 8-heap one, which the
+branch review caught (R1-1) and the controlled pairs above replaced.
 
 Not done, with the measurements in the PB6988 addenda: the runtime built-bits key (of the 163 first-parent landings, 32 touched the
 runtime and 8 of them only comments or whitespace, 5 %: about 45 CPU seconds a gate; not worth a key mechanism), the closure
@@ -28,3 +31,4 @@ classification, a cap other than three gates (the arithmetic is in the report), 
 Self-review. Architecture: one knob in the one props file, one audit holding it. Full code: the audit reads the runtimeconfig value as an
 AppContext datum (an int, or a string the host may hand back), absent fails. Performance: this is it. Duplication: none. Sweep:
 every test project inherits the props but the Benchmarks and BenchmarkDotNet projects, which stay as they were.
+

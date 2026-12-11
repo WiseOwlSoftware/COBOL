@@ -1,5 +1,5 @@
 ---
-heading: "### 3.11 The RERUN clause at COBOL-85: one of its seven forms is provided (kb/Work PB5198)"
+heading: "### 3.11 The RERUN clause at COBOL-85: one of its seven forms is provided"
 ---
 The clause (§1985:VII.2.12) is an obsolete element, deleted from 2002 (COBOL0902, VCR Table 7 row 7.15). It is not in the hardware dependent list (§1985:p.XVII-94), so
 §1985:I.1.5.2.2 asks the function of it ("An implementation must accept the syntax and provide the function for all Standard COBOL language elements"), and §1985:VII.2.12.4

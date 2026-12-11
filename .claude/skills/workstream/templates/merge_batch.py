@@ -38,13 +38,12 @@ TESTREF_CLEARED = re.compile(
 #: would have overwritten one with CONFORMS. The SAME batch then carried a FOURTH, which no refuter saw
 #: because that row was never adjudicated CONFORMS: GR-13.18.63.4-24, DOCUMENTED-NON-SUPPORT → DIVERGES.
 #: Downgrading looks harmless — it does not fake a closure — but it still moves the burn-down denominator
-#: on an agent's say-so and detaches the row from the notes that own the declined modules (PB260/PB261/
-#: PB281-PB283). So the rule is structural, read from the inventory rather than hand-listed: a record whose
+#: on an agent's say-so and detaches the row from the notes that own the declined modules. So the rule is structural, read from the inventory rather than hand-listed: a record whose
 #: row ALREADY carries an owner verdict is EXCLUDED and raised as an owner question. The measurement is not
 #: lost — it lands as a kb/Work note that claims the row.
 OWNER_VERDICTS = {"DOCUMENTED-NON-SUPPORT"}
 sys.path.insert(0, "scripts/spec")
-from inventory_view import inventory  # noqa: E402  (the one view of the inventory, kb/Work PB4992)
+from inventory_view import inventory  # noqa: E402  (the one view of the inventory)
 OWNED_ROWS = {r["rule-id"] for r in inventory() if r["verdict"] in OWNER_VERDICTS}
 
 records, digest, unrefuted, skipped = [], collections.OrderedDict(), [], []

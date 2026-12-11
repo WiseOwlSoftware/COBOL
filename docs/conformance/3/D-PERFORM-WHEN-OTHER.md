@@ -1,5 +1,5 @@
 - **D-PERFORM-WHEN-OTHER — Exception-checking PERFORM — where control goes after WHEN OTHER's imperative-statement-3 (§2023:14.9.28.4 GR18, a GENUINE
-  STANDARD DEFECT: two consecutive sentences, two destinations)** (kb/Work PB438). GR18 prints, one after the other, "At the
+  STANDARD DEFECT: two consecutive sentences, two destinations)**. GR18 prints, one after the other, "At the
   completion of the execution of imperative-statement-3, control is passed to the end of the PERFORM statement or, if WHEN COMMON
   is specified, to imperative-statement-4" and "At the completion of the execution of imperative-statement-3, control is passed
   as indicated in General rule 14.9.29 or, if WHEN COMMON is specified, to imperative-statement-4". Both are on the printed page

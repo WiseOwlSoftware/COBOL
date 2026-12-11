@@ -162,23 +162,23 @@ public sealed class EcRaiseSiteDriftTests
     {
         var exit = EcRaiseSite.Exit("EXIT PROGRAM");
         var e2023 = EditionInfo.Of(2023);
-        Assert.Equal("ISO §2023:14.9.14.3 SR3", exit.Cite(e2023, EcRaiseRule.Level3));
-        Assert.Equal("ISO §2023:14.9.14.3 SR5d", exit.Cite(e2023, EcRaiseRule.Object, "d"));
-        Assert.Equal("ISO §2023:14.9.18.3 SR4a", EcRaiseSite.Goback.Cite(e2023, EcRaiseRule.Object, "a"));
-        Assert.Equal("ISO §2014:14.9.13.2 SR2", exit.Cite(EditionInfo.Of(2014), EcRaiseRule.GlobalDeclarative));
-        Assert.Equal("ISO §2014:14.9.17.2 SR1", EcRaiseSite.Goback.Cite(EditionInfo.Of(2014), EcRaiseRule.GlobalDeclarative));
-        Assert.Equal("ISO §2002:14.8.17.2 SR1", EcRaiseSite.Goback.Cite(EditionInfo.Of(2002), EcRaiseRule.GlobalDeclarative));
-        Assert.Equal("ISO §2002:14.8.28.2 SR1", EcRaiseSite.Raise.Cite(EditionInfo.Of(2002), EcRaiseRule.Level3));
+        Assert.Equal("ISO §2023:14.9.14.3 SR3", exit.Citation(e2023, EcRaiseRule.Level3));
+        Assert.Equal("ISO §2023:14.9.14.3 SR5d", exit.Citation(e2023, EcRaiseRule.Object, "d"));
+        Assert.Equal("ISO §2023:14.9.18.3 SR4a", EcRaiseSite.Goback.Citation(e2023, EcRaiseRule.Object, "a"));
+        Assert.Equal("ISO §2014:14.9.13.2 SR2", exit.Citation(EditionInfo.Of(2014), EcRaiseRule.GlobalDeclarative));
+        Assert.Equal("ISO §2014:14.9.17.2 SR1", EcRaiseSite.Goback.Citation(EditionInfo.Of(2014), EcRaiseRule.GlobalDeclarative));
+        Assert.Equal("ISO §2002:14.8.17.2 SR1", EcRaiseSite.Goback.Citation(EditionInfo.Of(2002), EcRaiseRule.GlobalDeclarative));
+        Assert.Equal("ISO §2002:14.8.28.2 SR1", EcRaiseSite.Raise.Citation(EditionInfo.Of(2002), EcRaiseRule.Level3));
         // GOBACK's RAISING phrase answers to EXIT PROGRAM's rules at COBOL-2002 (§2002:14.8.17.3 GR1).
         Assert.Equal("ISO §2002:14.8.13.2 SR3, by §2002:14.8.17.3 GR1",
-            EcRaiseSite.Goback.Cite(EditionInfo.Of(2002), EcRaiseRule.Level3));
+            EcRaiseSite.Goback.Citation(EditionInfo.Of(2002), EcRaiseRule.Level3));
         // COBOL-85: EXIT PROGRAM's own GLOBAL rule; a statement or phrase it lacks cites COBOL-2002, which introduced it.
         var e85 = EditionInfo.Of(85);
-        Assert.Equal("§1985:X.5.4.3 SR2", exit.Cite(e85, EcRaiseRule.GlobalDeclarative));
-        Assert.Equal("ISO §2002:14.8.17.2 SR1", EcRaiseSite.Goback.Cite(e85, EcRaiseRule.GlobalDeclarative));
-        Assert.Equal("ISO §2002:14.8.13.2 SR2", EcRaiseSite.Exit("EXIT FUNCTION").Cite(e85, EcRaiseRule.GlobalDeclarative));
-        Assert.Equal("ISO §2002:14.8.13.2 SR3", exit.Cite(e85, EcRaiseRule.Level3));
-        Assert.Throws<ArgumentOutOfRangeException>(() => EcRaiseSite.Raise.Cite(e2023, EcRaiseRule.Last));
+        Assert.Equal("§1985:X.5.4.3 SR2", exit.Citation(e85, EcRaiseRule.GlobalDeclarative));
+        Assert.Equal("ISO §2002:14.8.17.2 SR1", EcRaiseSite.Goback.Citation(e85, EcRaiseRule.GlobalDeclarative));
+        Assert.Equal("ISO §2002:14.8.13.2 SR2", EcRaiseSite.Exit("EXIT FUNCTION").Citation(e85, EcRaiseRule.GlobalDeclarative));
+        Assert.Equal("ISO §2002:14.8.13.2 SR3", exit.Citation(e85, EcRaiseRule.Level3));
+        Assert.Throws<ArgumentOutOfRangeException>(() => EcRaiseSite.Raise.Citation(e2023, EcRaiseRule.Last));
     }
 
     /// <summary>The numbered syntax rules of <paramref name="clause"/> in COBOL-2002 or COBOL-2014, read from that edition's own
@@ -212,7 +212,7 @@ public sealed class EcRaiseSiteDriftTests
         { 2014, "RAISE" }, { 2014, "GOBACK" }, { 2014, "EXIT PROGRAM" },
     };
 
-    /// <summary>⛔ COBOL-2002 and COBOL-2014 number these rules as COBOL-2023 does (the premise of <see cref="EcRaiseSite.Cite"/>),
+    /// <summary>⛔ COBOL-2002 and COBOL-2014 number these rules as COBOL-2023 does (the premise of <see cref="EcRaiseSite.Citation"/>),
     /// re-derived from each edition's own text by the rule's words, as the 2023 ordinals are above. GOBACK at
     /// COBOL-2002 states only its GLOBAL-declarative rule, and its RAISING phrase answers to EXIT PROGRAM's (§2002:14.8.17.3 GR1).</summary>
     [Theory]

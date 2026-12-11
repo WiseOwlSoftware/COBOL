@@ -9,7 +9,7 @@ description: Use BEFORE implementing, debugging, or adjudicating any COBOL seman
 > no project marketplace), Read `tools/claude-skills/skills/spec-oracle/SKILL.md` instead
 > (`git submodule update --init tools/claude-skills` if the path is missing). THEN apply this overlay: where the
 > COBOL standard, its tools and the owner's decisions live. It wins on conflict. Pinned: **brent-tools 1.22.0**
-> (`tools/claude-skills`, kb/Work/PB1699).
+> (`tools/claude-skills`).
 
 # Spec lookup
 
@@ -47,17 +47,17 @@ The base's triple (citation · derived expectation · applicability) is what a g
 from — never an oracle's output. Applicability here is the edition: does this differ across 85/2002/2014/2023?
 Check Annex E. **Write the citation with its edition** — `§<edition>:<locator>[ <rule>]`, e.g. `§2023:14.9.25.3 SR1`,
 `§1985:VI.5.3.4 GR3` (the Roman section, then that section's own paragraph); `scripts/spec/citation.py` is the format's
-specification and its parser (kb/Work PB4887). **Check it mechanically:**
+specification and its parser. **Check it mechanically:**
 `python scripts/spec/cite.py --check "§2023:<clause>[ <rule>]" "<text>"` (CLAUDE.md rule 1 — a citation you did not run
 `--check` on is not a citation, and an INHERITED one is the usual failure). It checks every part in every edition: the
 clause, the rule list of that kind, the ordinal, a sub-item path (`GR6c`, `GR6d.2`), and that the quotation (four real
 words or more) lies inside that rule or sub-item; a FAIL names the part (`no-ordinal`, `text-not-in-rule`, ...) and the
-designator the text really sits under (kb/Work PB5317). In an edition with no rule catalog yet (2014) it reads
+designator the text really sits under. In an edition with no rule catalog yet (2014) it reads
 rule boundaries from the printed labels and marks the verdict `[LABEL MODE ...]`.
 
 ## 4. Latitude and defects in the standard
 
-- **Implementor latitude** follows the owner's precedence (CLAUDE.md rule 1, 2026-08-08 via `kb/Work/R13`): the ISO
+- **Implementor latitude** follows the owner's precedence (CLAUDE.md rule 1, via `kb/Work/R13`): the ISO
   spec where it controls → otherwise GnuCOBOL → if GnuCOBOL has nothing, IBM Enterprise COBOL or Micro Focus. It
   settles latitude only, never GnuCOBOL's non-ISO extensions. Record the choice in `docs/conformance/`
   (a `D-<KEY>.md` file in `3/`, or the row file of its register; `docs/CONFORMANCE.md` is the rendered view, never edited).
