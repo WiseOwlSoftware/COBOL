@@ -1843,7 +1843,7 @@ contract is therefore the same for all four as-if statements, OPEN, READ, WRITE 
 the explicit verbs: the status is stored into the FILE STATUS item after the statement whatever it was, and a hook
 runs when something can observe it. `SortEmitter.EmitSuccessfulTransfer` / `EmitSuccessfulTransferHook` are the two
 halves for the retrieval and the write: the store is emitted per record only for a file with a FILE STATUS clause
-(`EmitStoreFileStatus` emits nothing without one), and the hook only where an EC-I-O name is enabled for the file
+(`EmitStoreFileStatus` returns no statement without one), and the hook only where an EC-I-O name is enabled for the file
 (`EcEmitter.IoMaskFor`, the predicate `EmitUseHook`'s own `successArm` asks, so the guard and the hook cannot
 disagree), behind one `IoStatusClass.Warning` test, so a clean transfer of a file with no EC-I-O checking pays one
 status assignment per record at most and no hook call. The plain `USE AFTER EXCEPTION` declarative still runs only

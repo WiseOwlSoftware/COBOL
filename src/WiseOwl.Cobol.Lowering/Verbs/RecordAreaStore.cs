@@ -38,7 +38,7 @@ internal static class RecordAreaStore
     }
 
     /// <summary>The statement that stores <paramref name="file"/>'s two-character I-O status into its FILE STATUS item <paramref name="place"/> (ISO §2023:12.4.5.8.4 GR1;
-    /// §2023:9.1.13), or false when the place has no tree. The status is fitted to the item's width (<c>CobolString.Store</c>); a group item (an alphanumeric group of two
+    /// §2023:9.1.13.1), or false when the place has no tree. The status is fitted to the item's width (<c>CobolString.Store</c>); a group item (an alphanumeric group of two
     /// characters, §2023:12.4.5.8.3 SR2) takes it as its whole image (<see cref="PlaceTree.WriteFullGroupImage"/>), an elementary one as its value. A group with no image
     /// is refused: its store is the loud Tier-C island the primitive's text writes.</summary>
     public static bool TryFileStatus(TreeEmission tree, FileModel file, Place place, DataItem item, [NotNullWhen(true)] out EmitStmt? statement)
