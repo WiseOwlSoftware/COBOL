@@ -231,6 +231,8 @@ internal static class BackendContract
             "Bound.BoundBoolError.Feature", "Bound.BoundConditionError.Feature", "Bound.BoundFailure.Feature",
             // the ledger wording of an unreported refusal: diagnostic text the binder notes, which no backend reads
             "Bound.IBoundErrorNode`1.RefusalNote()",
+            // why a FORMAT record has no layout (COBOL7344): diagnostic text of the binder's refusal, which no backend reads
+            "Model.RecordPlans.OdoRefusal()", "Model.RecordPlans.OutsideCountRefusal()", "Model.RecordPlans.UnplannableReason()",
             "Bound.BoundConditionError.WiseOwl.Cobol.Compiler.Binding.Bound.IBoundErrorNode<WiseOwl.Cobol.Compiler.Binding.Bound.BoundConditionError>.RefusalNote()", "Bound.BoundDeferredToExpansion.Construct",
             "Bound.BoundExprError.Feature", "Bound.BoundObjectView.Written", "Bound.BoundOpenFile.Unsupported",
             "Bound.BoundOperandError.Feature", "Bound.BoundRead.Unsupported", "Bound.BoundRejected.Code",
