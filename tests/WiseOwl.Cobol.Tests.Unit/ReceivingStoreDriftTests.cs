@@ -128,13 +128,19 @@ public sealed class ReceivingStoreDriftTests
         Assert.Contains("DecodedStorage(target.Item, area, positions)", verbatim);
         Assert.DoesNotContain("StorageCharacters(", verbatim);
         string seqIo = verbs("SequentialIoEmitter.cs");
-        Assert.Contains("ReceivingStore.VerbatimStorageArea(", Between(seqIo, "public void EmitImageInto(", "public void EmitStoreFileStatus("));
+        Assert.Contains("ReceivingStore.VerbatimStorageArea(", Between(seqIo, "public EmitStmt EmitImageInto(", "public EmitStmt? EmitStoreFileStatus("));
         var imageCalls = Regex.Matches(seqIo + verbs("TransactionEmitter.cs") + verbs("SortEmitter.cs") + verbs("KeyedIoEmitter.cs"),
-            @"(?<!void )EmitImageInto\([^;]*;");
+            @"(?<!EmitStmt )EmitImageInto\([^;]*;");
         Assert.NotEmpty(imageCalls);
         foreach (Match call in imageCalls)
             Assert.Contains("storesIntoOwnItem:", call.Value);
         Assert.Single(Regex.Matches(seqIo, Regex.Escape("storesIntoOwnItem: file.AreaHasOneDescription")));
+        // The emit-tree twin of the same decode (kb/Work PB6999) lives beside it and converts under the same two conditions: a store into the item's own storage
+        // (booleanPositions) of a boolean item that is not USAGE BIT. The record-area store passes the image channel's own answer, never a constant.
+        string nodes = Between(home, "internal static EmitExpr StorageCharacters(", "private static readonly PrimitiveType NodeInt");
+        Assert.Contains("booleanPositions && item.OperandPic is { Category: PicCategory.Boolean, Usage: not Usage.Bit }", nodes);
+        Assert.Contains("RuntimeRefs.CobolBool.FromCharacters", nodes);
+        Assert.Contains("booleanPositions: storesIntoOwnItem", verbs("RecordAreaStore.cs"));
         Assert.Contains("storesIntoOwnItem: false", verbs("TransactionEmitter.cs"));
         // ...and the one-description predicate counts every sharer: a second record, a SAME RECORD AREA peer and an EXTERNAL
         // file's run-unit area, which another runtime element describes too (§2023:13.18.22.4 GR4b).
