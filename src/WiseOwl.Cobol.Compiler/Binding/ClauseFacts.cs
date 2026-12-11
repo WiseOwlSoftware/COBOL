@@ -11,12 +11,24 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// entry describing a data item.</summary>
 internal readonly record struct ConditionAssociation(string Name, DataItem? Variable, DiagnosticCursor At);
 
-/// <summary>The DEFAULT and DESTINATION clauses one data description entry wrote (§2002:13.16.16, §2002:13.16.17; the VALIDATE facility's
-/// stage two, docs/rearchitecture/DESIGN-validate-facility.md section 6 S2), captured at bind time as written: their operands are
-/// identifiers and literals the PROCEDURE phase resolves (<c>ValidateBinder.ScreenClauses</c>, before any statement binds), as a report SOURCE
-/// clause's are. <paramref name="Default"/> or <paramref name="Destination"/> is null when the entry did not write that clause.</summary>
+/// <summary>The validation clauses one data description entry wrote and the content-validation entries that follow it (the VALIDATE
+/// facility, docs/rearchitecture/DESIGN-validate-facility.md section 6): DEFAULT and DESTINATION (§2002:13.16.16, §2002:13.16.17; stages one
+/// and two, S2), CLASS (§2002:13.16.11) and the level-88 entries written in the content-validation format (§2002:13.16.61 format 5; both
+/// stage three, S3), captured at bind time as written: their operands are identifiers, literals, class words and conditions the PROCEDURE
+/// phase resolves (<c>ValidateBinder.ScreenClauses</c>, before any statement binds), as a report SOURCE clause's are. A clause the entry did
+/// not write is null; <see cref="ContentEntries"/> is empty when no format-4 entry (§2002:13.14.1) follows it.</summary>
 internal sealed record ValidationClauses(DataItem Item, CobolParserCore.ValidateDefaultClauseContext? Default,
-    CobolParserCore.ValidateDestinationClauseContext? Destination);
+    CobolParserCore.ValidateDestinationClauseContext? Destination, CobolParserCore.ValidateClassClauseContext? Class)
+{
+    /// <summary>The content-validation entries whose conditional variable is <see cref="Item"/>, in the order written (§2002:13.16.61.3 GR23
+    /// and GR24 take the union of each kind's sets).</summary>
+    internal List<ContentValidationEntry> ContentEntries { get; } = [];
+}
+
+/// <summary>One level-88 entry written in the content-validation format (§2002:13.14.1 format 4; §2002:13.16.61 format 5): its value set as the
+/// condition-name binder screened and bound it (<paramref name="Values"/>, whose name is empty for an entry that writes none), whether the
+/// set is VALID or INVALID, and its WHEN phrase's condition-1, which each VALIDATE statement binds (GR22).</summary>
+internal sealed record ContentValidationEntry(Condition88 Values, bool Valid, CobolParserCore.ConditionContext? When);
 
 /// <summary>
 /// What the declaration walk recorded about the CLAUSES an entry's own source wrote, for the passes that screen them after the
@@ -60,17 +72,25 @@ public sealed class ClauseFacts
     internal void RecordRefusedClauseOperand(string written) => _refusedClauseOperands.Add(written);
     internal void RecordConditionAssociation(ConditionAssociation association) => _conditionAssociations.Add(association);
 
-    /// <summary>The entries that wrote a DEFAULT or DESTINATION clause, in definition order (<see cref="ValidationClauses"/>): filled at entry
-    /// bind, read by the procedure phase, which screens every one once (<c>ValidateBinder.ScreenClauses</c>) and by each VALIDATE statement
-    /// whose operand holds the entry.</summary>
+    /// <summary>The entries that wrote a validation clause or are followed by a content-validation entry, in definition order
+    /// (<see cref="ValidationClauses"/>): filled at entry bind, read by the procedure phase, which screens every one once
+    /// (<c>ValidateBinder.ScreenClauses</c>) and by each VALIDATE statement whose operand holds the entry.</summary>
     internal IReadOnlyList<ValidationClauses> ValidationClauseEntries => _validationClauseOrder;
 
-    /// <summary>The DEFAULT and DESTINATION clauses <paramref name="item"/>'s entry wrote, or null.</summary>
+    /// <summary>The validation clauses <paramref name="item"/>'s entry wrote and the content-validation entries that follow it, or null.</summary>
     internal ValidationClauses? ValidationClausesOf(DataItem item) => _validationClauses.GetValueOrDefault(item);
 
     internal void RecordValidationClauses(ValidationClauses clauses)
     {
         _validationClauses[clauses.Item] = clauses;
         _validationClauseOrder.Add(clauses);
+    }
+
+    /// <summary>Record a content-validation entry on its conditional variable <paramref name="variable"/>. The variable's own entry is bound
+    /// before it (a level-88 entry follows the entry it is associated with), so its clauses are recorded already or not at all.</summary>
+    internal void RecordContentEntry(DataItem variable, ContentValidationEntry entry)
+    {
+        if (ValidationClausesOf(variable) is not { } clauses) RecordValidationClauses(clauses = new ValidationClauses(variable, null, null, null));
+        clauses.ContentEntries.Add(entry);
     }
 }

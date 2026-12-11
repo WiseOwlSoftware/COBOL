@@ -175,14 +175,18 @@ internal static class LevelNumberRules
     /// the phrase that makes the entry a §2023:13.16.2 FORMAT 4 (validation) entry rather than a format 3?
     /// <para>It is what decides whether the condition-name may be omitted, because format 4 is the only one of
     /// the two that brackets the name, and format 4's value-clause is format 5 (a required choice per the
-    /// printed figure). The A.4.14 validation facility itself is DECLINED and refused by name at bind
-    /// (COBOL1708) — that is a separate verdict about a construct this compiler does not claim, and it must
-    /// not be pre-empted by an entry-FORMAT message that would be simply wrong about it.</para></summary>
-    internal static bool HasContentValidationPhrase(CobolParserCore.DataDescriptionEntryContext entry)
+    /// printed figure). <c>DataBinder.BindCondition</c> binds such an entry for the VALIDATE statement's content
+    /// validation stage.</para></summary>
+    internal static bool HasContentValidationPhrase(CobolParserCore.DataDescriptionEntryContext entry) =>
+        ContentValidationPhraseOf(entry) is not null;
+
+    /// <summary>The <c>{ INVALID | VALID } [ WHEN condition-1 ]</c> phrase of this entry's VALUE clause (§2023:13.18.63.2 format 5),
+    /// or null when the entry is written in no content-validation format (<see cref="HasContentValidationPhrase"/>).</summary>
+    internal static CobolParserCore.ValidateValidPhraseContext? ContentValidationPhraseOf(CobolParserCore.DataDescriptionEntryContext entry)
     {
-        var clauses = entry.dataDescriptionBody()?.dataDescriptionClauses()?.dataDescriptionClause();
-        return clauses is not null
-            && Array.Exists(clauses, c => c.valueClause()?.validateValidPhrase() is not null);
+        foreach (var c in entry.dataDescriptionBody()?.dataDescriptionClauses()?.dataDescriptionClause() ?? [])
+            if (c.valueClause()?.validateValidPhrase() is { } phrase) return phrase;
+        return null;
     }
 
     /// <summary>The NAME obligation of the §2023:13.16.2 format this entry is written in — the requirement text when
