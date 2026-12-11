@@ -12,10 +12,9 @@ strings only). Disposed GR through `import_dispositions.py --edition 1985 --slic
 witness `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p331` (lowercase words and data-names equal their uppercase,
 nonnumeric literals "abc" and "ABC" distinct; run at --std 85: EXPECT MATCH), recorded CONFORMS through `record_verdicts.py --edition 1985`.
 
-**The six undecided reads** were decided from the 1985 text by independent adjudicators, probes re-run at --std 85 on this tree; the ruling is
+**Four of the six undecided reads** (1985-GR-VII.1.3.5-3 and 1985-GR-VII.4.7.4-9 went to another branch, PB6967 and PB6968) were decided from the 1985 text by independent adjudicators, probes re-run at --std 85 on this tree; the ruling is
 `kb/Work/PB6745/2026-12-10-code-read-adjudications.md`. Two refuter findings (VII.2.8.4-3, VII.3.8.4-3) were defects already fixed by landed
-notes (PB6965 REVERSED on a line-delimited file, PB6966 REWRITE length on a fixed file); VII.1.3.5-3 and VII.4.7.4-9 read the text literally
-where it needs the documented technique or Amendment 2's GR9. XII.2.3-9 and XII.3.3-7 rest on determination D-TW1; one adjudicator read
+notes (PB6965 REVERSED on a line-delimited file, PB6966 REWRITE length on a fixed file). XII.2.3-9 and XII.3.3-7 rest on determination D-TW1; one adjudicator read
 IV.4.2.1 SR1/SR2 the other way for `==,==`, recorded as a lead in the ruling.
 
 **The two reads owed a re-read** (IX.2.5.4-4, IX.2.7.4-3: `RecordLayout.KeyWindowOf` is now `FileKeyMatching.KeyWindowOf`, not a pure move)
