@@ -12,13 +12,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE BIND-TIME RENDERER NAMES A FIELD AND LETS C# OVERLOAD RESOLUTION SUPPLY THE CONVERSION — SO THE SET OF
-/// CARRIERS IT MAY NAME IS THE RUNTIME METHOD'S OVERLOAD SET, AND NOTHING ELSE (kb/Work PB201, PB1117).
+/// CARRIERS IT MAY NAME IS THE RUNTIME METHOD'S OVERLOAD SET, AND NOTHING ELSE.
 /// </summary>
 /// <remarks>
 /// <para>
 /// <c>PositionRenderer</c> renders a <c>PositionItemRead</c> as <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read(&lt;field&gt;, _P_n)</c> for a
 /// NUMERIC subscript, <c>CobolPosition&lt;PositionUse.RefMod&gt;.Read(&lt;field&gt;, _P_n)</c> for a NUMERIC reference-modification bound (the item's own
-/// profile carries its scale, its sign and the byte form §2023:14.6.13.2 GR2's check reads — kb/Work PB1117), and
+/// profile carries its scale, its sign and the byte form §2023:14.6.13.2 GR2's check reads), and
 /// the profile-less <c>CobolPosition.Digits(&lt;field&gt;)</c> only for a NON-numeric <c>--permissive</c> operand. That is a
 /// deliberate design: the post-bind whole-group analysis has not yet chosen the field's storage form when the
 /// text is produced, so ONE text has to serve a <c>long</c> field and the <c>string</c> image it may become, and
@@ -35,10 +35,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// them leaves the fast path routing a carrier it could now render, and widening them without the overload puts the CS1503
 /// back. Both directions fail here. The kinds are spelled by the C# printer (<c>CSharpTypes.EmitType</c>, the one spelling the
 /// emitted read carries, kb/Work PB6849). The BINDER decides a direct read from the item's description alone
-/// (<c>PositionBinder.HasDirectRead</c>, kb/Work PB6301: a bound node carries no backend's carrier), so the last
+/// (<c>PositionBinder.HasDirectRead</c>: a bound node carries no backend's carrier), so the last
 /// test holds that decision to the sets over every category and usage a description can carry. The subscript and reference-modification
-/// arms cannot diverge: since kb/Work PB2645 they are one generic read whose use is a type argument (they were
-/// <c>CobolTable.Occ</c> and <c>CobolString.RefModPosition</c>, held together by a two-arm assertion here).
+/// arms cannot diverge: they are one generic read whose use is a type argument.
 /// </para>
 /// <para>
 /// PROVEN TO FAIL, both directions, before being trusted: adding <c>CarrierKind.Double</c> to the numeric set made the
@@ -88,7 +87,7 @@ public sealed class PositionCarrierOverloadDriftTests
                 .Select(m => Spelling(m.GetParameters()[0].ParameterType)));
 
     /// <summary>The one numeric position read, at either use (the use is a type argument, so both closed types share
-    /// one overload set by construction, kb/Work PB2645).</summary>
+    /// one overload set by construction).</summary>
     private static readonly Type NumericRead = typeof(CobolPosition<PositionUse.Subscript>);
 
     /// <summary>A NUMERIC position operand renders <c>CobolPosition&lt;use&gt;.Read(path, _P_n)</c>, so the numeric
@@ -117,7 +116,7 @@ public sealed class PositionCarrierOverloadDriftTests
             + $"CobolPosition.Digits(x) accepts [{string.Join(", ", actual)}].");
     }
 
-    /// <summary>⛔ THE PROFILE-LESS ARITY IS NOT A NUMERIC READ (kb/Work PB1117). A numeric item read without its
+    /// <summary>⛔ THE PROFILE-LESS ARITY IS NOT A NUMERIC READ. A numeric item read without its
     /// profile cannot apply §2023:14.6.13.2 GR2 to a character image and cannot see its sign or scale, which is
     /// exactly how EC-DATA-INCOMPATIBLE became unreachable on the item-identification lane. So the digit decode may
     /// not accept a carrier only a NUMERIC item has (the wide and unsigned-binary tiers), and no profile-less scale
@@ -156,7 +155,7 @@ public sealed class PositionCarrierOverloadDriftTests
         }
     }
 
-    /// <summary>⛔ THE BINDER'S DESCRIPTION TEST AND THE BACKEND'S CARRIER SETS AGREE (kb/Work PB6301). The binder admits a direct
+    /// <summary>⛔ THE BINDER'S DESCRIPTION TEST AND THE BACKEND'S CARRIER SETS AGREE. The binder admits a direct
     /// position read from the item's COBOL description (<see cref="PositionBinder.HasDirectRead"/>); the Roslyn backend reads
     /// the admitted item through the overload set its carrier must be in. Over every category and usage an elementary item
     /// can be described with, at both carrier widths and both signs, and over a group, the two answers are one: an item is

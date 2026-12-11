@@ -29,7 +29,7 @@ from edition conformance (`VersionConformancePass`, keyed on `_edition.Year`) an
 ### 0.1 Directive syntax (settled from the corrected figure notes — no PDF render needed)
 
 Both general formats (spec figures at §2023:7.3.14.2 / §2023:7.3.15.2) wrap the option list in **§2023:5.2.6.4 choice
-indicators** (the `|…|` bars the OCR dropped, restored in the `.md` figure notes 2026-07-19):
+indicators** (the `|…|` bars the OCR dropped, restored in the `.md` figure notes):
 
 ```
 >> FLAG-02  { ALL | { |EC-PROGRAM-EXCEPTIONS | I-O-STATUS-07 | MOVE-TO-SAME-NAME
@@ -44,8 +44,8 @@ indicators** (the `|…|` bars the OCR dropped, restored in the `.md` figure not
   word is a syntax error, COBOL1622, §2023:5.2.6.4), then `ON | OFF`. In BOTH directives the printed format leaves
   `ALL` and `ON` un-underlined (rendered ISO PDF pp. 100 and 102): optional words (§2023:5.2.3), so each is the
   DEFAULT of its braces (§2023:5.2.6.3) and is selected when the other alternative is not written. A bare directive
-  is `ALL ON`, a lone `OFF` is `ALL OFF`, a lone option list is `ON`, and `ON`/`OFF` is the last word
-  (kb/Work PB1374). One parse rule for both directives; only the option vocabulary differs.
+  is `ALL ON`, a lone `OFF` is `ALL OFF`, a lone option list is `ON`, and `ON`/`OFF` is the last word.
+ One parse rule for both directives; only the option vocabulary differs.
 * **SR1 (placement, both):** only between clauses outside the procedure division, and between statements
   within it — i.e. a free-standing directive line at a clause/statement boundary.
 * **State semantics (GR2/GR3/GR5, both):** default **OFF** for every option (GR5). `ON` is **sticky-forward**
@@ -69,7 +69,7 @@ The directive *words* were added at different editions (Annex E.2 item 5 lists `
   Recognized-and-flagged even when obsolete — never silently dropped. (F.2, which §2023:4.2.13 says lists obsolete
   elements, does not name FLAG-02 — an ISO gap; the §2023:7.3.14.1 NOTE is the direct authority.)
 
-## 1. The verified census (adversarially reviewed 2026-07-21)
+## 1. The verified census (adversarially reviewed)
 
 Every row: the GR4 sub-rule (verbatim-checked), the construct to detect, where it is visible today, and the
 implementation increment. `[F]` = frontend-inline (no bound residue); `[B]` = bound/data walk in
@@ -82,7 +82,7 @@ implementation increment. `[F]` = frontend-inline (no bound residue); `[B]` = bo
 | a ALL | fan-out to b–m | directive parse | 0 | sets every FLAG-14 option; `ALL OFF` is the GR2 reset |
 | b COMPILE-TIME-ARITHMETIC-EXPRESSIONS | a compile-time arithmetic expr with a real operator, at EVERY site §2023:7.3.6.1 lists: the DEFINE / EVALUATE / DISPLAY directive operands, a constant conditional expression, and a CONSTANT entry's arithmetic-expression-1 | `[F]` `ConditionalCompilationProcessor` (the directive operands) + `[B]` `FlagConformancePass.VisitConstantEntryBody` (the constant entry) — both ask the ONE predicate `FlagOptions.IsFlaggableCompileTimeArithmetic` | 2 | E.2 item 6. Guard on operator present (sole literal not flagged) |
 | c EVALUATE | a `>>EVALUATE` directive with both a WHEN and a WHEN OTHER | `[F]` `ConditionalCompilationProcessor` Evaluate/When frames | 2 | E.2 item 8. NOT the EVALUATE statement |
-| d I-O-DECLARATIVE | an INVALID-KEY-capable I-O stmt (WRITE/START/random-READ on a keyed file; REWRITE except on a sequential-organization file or a relative file in sequential access, §2023:14.9.35.3 SR2; DELETE except on a file in sequential access mode, §2023:14.9.10.3 SR2) without INVALID KEY, or a sequential READ without AT END, while a USE INPUT/OUTPUT/I-O/EXTEND declarative is present | `[B]` DONE — `VisitRead/Write/Rewrite/Delete/StartStatement` + the element's recorded declaratives' modes (`ProcedureElement.Declaratives`) + the org and access mode of the file the binder resolved (`ResolvedOperands.FileOf`) through `AdmitsInvalidKey` | 4 | E.2 item 19. ⚠ A FLAG, NOT A GATE: §2023:7.3.15.4 GR4d is a normative FLAGGING obligation over Annex E.2's list, so the construct is flagged even though WiseOwl COBOL's own ANSWER for it does NOT vary by edition — the open-mode USE tier runs at 85/2002/2014/2023 alike (kb/Work PB344; VERSION_CHANGE_REFERENCE rows 25/26 are `ref-only`) |
+| d I-O-DECLARATIVE | an INVALID-KEY-capable I-O stmt (WRITE/START/random-READ on a keyed file; REWRITE except on a sequential-organization file or a relative file in sequential access, §2023:14.9.35.3 SR2; DELETE except on a file in sequential access mode, §2023:14.9.10.3 SR2) without INVALID KEY, or a sequential READ without AT END, while a USE INPUT/OUTPUT/I-O/EXTEND declarative is present | `[B]` DONE — `VisitRead/Write/Rewrite/Delete/StartStatement` + the element's recorded declaratives' modes (`ProcedureElement.Declaratives`) + the org and access mode of the file the binder resolved (`ResolvedOperands.FileOf`) through `AdmitsInvalidKey` | 4 | E.2 item 19. ⚠ A FLAG, NOT A GATE: §2023:7.3.15.4 GR4d is a normative FLAGGING obligation over Annex E.2's list, so the construct is flagged even though WiseOwl COBOL's own ANSWER for it does NOT vary by edition — the open-mode USE tier runs at 85/2002/2014/2023 alike (VERSION_CHANGE_REFERENCE rows 25/26 are `ref-only`) |
 | e I-O-STATUS-04 | a reference testing a FILE STATUS item for `'04'` — a relation (including the abbreviated combined relation `FS = "00" OR "04"`), a level-88 whose VALUE is `'04'`, or an EVALUATE subject/object pair (value or partial-expression object) | `[B]` DONE — `FlagConformancePass.FileStatus.cs` (`VisitCondition` / `VisitEvaluateStatement`); the operand is RESOLVED in the current unit's scope and is the reference when it IS (reference identity) a visible file's `FileStatusItem`, or the conditional variable of the level-88 it names | 4 | E.2 item 15 |
 | f I-O-STATUS-07 | a reference testing a FILE STATUS item for `'07'` — a relation, or a level-88 whose VALUE is `'07'` | `[B]` DONE — same detector as e (only the literal differs) | 4 | E.2 item 16 |
 | g NUM-ED-ZERO-FIGCONST | figurative ZERO in a VALUE clause of a numeric-edited item (a numeric picture with BLANK WHEN ZERO is numeric-edited, §2023:13.18.8.4 GR2) | `[B]` `FlagConformancePass.VisitDataDescriptionEntry` + `PictureAnalyzer` (BLANK WHEN ZERO and the unit's CURRENCY SIGN set threaded to it) | 1 | E.2 item 28. **Same predicate as l** — one detector serves both |
@@ -126,7 +126,7 @@ bespoke switch — `feedback_path_a_leverage_tooling`). Options whose trigger is
 CLOSE NO REWIND/UNIT, WRITE-without-EOP, SET-index, the VALUE-clause data options, MOVE shape) are decided from
 the parse node directly; options needing a **resolved fact** (TERMINATE's report has a VARYING clause; a WRITE's file has a LINAGE
 clause; a MOVE's operands share a DDE; a condition tests a FILE STATUS item) **read what the procedure binder resolved
-the operand node to** (`DataBindState.ResolvedOperands`, kb/Work PB6388: recorded at the binder's identification steps —
+the operand node to** (`DataBindState.ResolvedOperands`: recorded at the binder's identification steps —
 `ReferenceResolver.Identify`, the subscript renderer, `ConditionBinder.ConditionOf`, `NameResolution.ResolveIndexName`,
 `StatementValidation.ResolveFileWord` / `ResolveRecordName`, `ReportWriterBinder.BindReportNameSeries` — in the name scope the
 statement stands in, so qualification, §2023:8.4.6.2.1 visibility and a method's own names, §2023:11.7.4 GR5, are the
@@ -135,14 +135,14 @@ binder's by construction) and read the **role off the resolved object** (the `Fi
 and enters no binder scope: each source element's procedure state (its files, `FilesOfContainingChain` for a FILE STATUS
 item; its configuration; the OPTIONS paragraph in effect for its body; its own USE declaratives) is the binder's record
 too (`ProcedureElement`, keyed by a unit's IDENTIFICATION DIVISION or a method's definition), which the walk enters with
-the element. It used to rebuild the unit and method scopes and resolve every operand a second time, and each scope rule
-it missed was a defect (PB1952, PB3288, PB4119, PB5932). It builds **no name set** either: a spelling shared by an
-unrelated item of another program or another group never carries the role (kb/Work PB3288).
+the element. It does not rebuild the unit and method scopes or resolve any operand a second time: a second resolution
+misses the scope rules the binder applies. It builds **no name set** either: a spelling shared by an
+unrelated item of another program or another group never carries the role.
 
 **D3 — ONE FlagState, ONE FlagOption catalog, ONE directive-line parser, ONE warning.** A single `FlagState`
 (`WiseOwl.Cobol.Frontend/Preprocessor`) owns the ONE fold of the toggle events — the last toggle in effect before the
 site that `FlagEvent.Affects` the option wins, none ⇒ OFF — asked as `IsOnAt(siteLine, FlagOption)` by the compiler and
-as `FlagState.Scan.IsOn(FlagOption)` by the conditional-compilation stage (kb/Work PB2737); a single `FlagOption` enum + descriptor table enumerates all 17 real
+as `FlagState.Scan.IsOn(FlagOption)` by the conditional-compilation stage; a single `FlagOption` enum + descriptor table enumerates all 17 real
 options across both directives (ALL is a parse-time fan-out, not a stored option); a single `FlagDirectiveLine`
 parser splits `>>FLAG-nn [ALL | opt…] {ON|OFF}` into `(FlagDirective, ISet<FlagOption>, bool On)` and is reused
 by BOTH collection sites (§3); a single `FlagOptions.Warning(option, where)` builds the warning a flagged construct
@@ -184,7 +184,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
 1. **COLLECT** — `record FlagEvent(int Line, FlagDirective Which, bool On, IReadOnlyList<FlagOption> Options)`
    (Options empty ⇒ ALL). New `FlagDirectiveProcessor` (`WiseOwl.Cobol.Frontend/Preprocessor`), a line-by-line
    clone of `RefModZeroLengthDirectiveProcessor` (blank-not-delete, H3-preserving). ⛔ The introduction gate is
-   NOT here: kb/Work PB725 moved every directive's edition check to the ONE point
+   NOT here: every directive's edition check is made at the ONE point
    `ConditionalCompilationProcessor` recognizes a `>>` word, so this stage takes no dialect at all and
    `flag-02-directive-2014` / `flag-14-directive-2023` gate through their `directiveWords`. Wired by
    `Frontend.LeftDirectives` (which answers only WHICH STAGE OWNS THE LINE; FLAG-02/14 are catalog rows either
@@ -193,7 +193,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
    inside `ConditionalCompilationProcessor` from its own in-scan `FlagState.Scan`.
 2. **THREAD + FOLD** — `FlagState` (`WiseOwl.Cobol.Frontend/Preprocessor`): `Build(events)` + `IsOnAt(int siteLine,
    FlagOption)` folding "last toggle strictly before the site wins, default OFF" per option, with ALL fan-out
-   and `ALL OFF` reset. Threaded `frontend.Directives` (the ONE `DirectiveResults` record, kb/Work PB65) →
+   and `ALL OFF` reset. Threaded `frontend.Directives` (the ONE `DirectiveResults` record) →
    `CompilerDriver` (`new BinderDriver().Bind(tree, edition, frontend.Directives, …)`) →
    `BinderDriver` (`FlagState.Build(flagEvents)`), carried on `BindSession` alongside `RefModZeroLength`.
 3. **EMIT** — `FlagConformancePass.Run(group, flagState, sink)` invoked right after `VersionConformancePass.Run`
@@ -216,15 +216,15 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
   * **1a (DONE)** g NUM-ED-ZERO-FIGCONST + l VALUE-ZERO — `VisitDataDescriptionEntry`; numeric-edited via the ONE
     `PictureAnalyzer` (discard edition); figurative ZERO via `FirstDescendant<FigurativeConstantContext>`.
   * **1c (DONE)** m WRITE-END-OF-PAGE (WRITE + `FileModel.Linage` + no AT END-OF-PAGE phrase in its `conditionalPhrases`) + FLAG-02 f
-    TERMINATE-WITH-VARYING (TERMINATE + a report whose fields carry `Varyings`) — scope-exact (kb/Work PB3288): the
+    TERMINATE-WITH-VARYING (TERMINATE + a report whose fields carry `Varyings`) — scope-exact: the
     WRITE's record-name (qualified or not) or `FILE file-name` is the file the binder resolved it to
     (`StatementValidation.ResolveRecordName` / `ResolveFileWord`: the element's own files, then its containers' GLOBAL ones,
     §2023:13.18.27.4 GR1; a method's are its FACTORY or OBJECT half's, kb/Work PB5932), and each TERMINATE report-name the
-    report the binder resolved it to (kb/Work PB6388); `Run` builds no lookup.
+    report the binder resolved it to; `Run` builds no lookup.
   * **1b (DONE for j)** j VALUE-EDITING — a numeric-edited VALUE that is a LITERAL (not figurative) with no
     editing symbols (§2023:13.18.63.3 SR6/SR11 + E.2 item 29: numeric literals get editing auto-supplied, alphanumeric/
     national literals now require it). The literal is read as its VALUE (`CobolLiteral.Decode`, the one literal
-    decoder: a doubled delimiter is one character, `X"2E"` is `.`; kb/Work PB3234). "Editing symbols" scanned via the unambiguous insertion set
+    decoder: a doubled delimiter is one character, `X"2E"` is `.`). "Editing symbols" scanned via the unambiguous insertion set
     `{space / , . + - $ *}` + trailing CR/DB; `0`/`B` insertions are a documented rare false-negative.
   * **1b (DONE) k VALUE-FIG-CON-LENGTH** — a figurative-constant VALUE (any figurative, via
     `FirstDescendant<FigurativeConstantContext>`) on a data item with **no specified length** (§2023:7.3.15.4 GR4 k;
@@ -250,7 +250,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     `{ Category: PicCategory.Alphanumeric, EditMask: not null }` (there is **no** `PicCategory.AlphanumericEdited`
     member) or (2) `DataItem.OdoTableBeneath(item) is { OccursSpec.Depending: {} dep } && OdoModel.IsWithin(dep, item)`.
     Both MOVE forms; a literal/function sender is skipped. Scope-exact because the binder resolved each operand in the
-    name scope its statement stands in (kb/Work PB6388).
+    name scope its statement stands in.
   * **e RANGE-EXCEPTION-FOR-INDEX** — `VisitSetToStatement` (a Format-1-shaped SET: an arithmetic sender and no ADDRESS phrase) +
     `VisitSetIndexStatement` (Format 2) flag once when the binder resolved a receiver as an INDEXED BY **index-name**
     (`ResolvedOperands.IsIndexName`, recorded by `NameResolution.ResolveIndexName`) AND `_turn.Enabled("EC-RANGE-INDEX", null, line)`.
@@ -259,7 +259,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     INDEX data-item receiver is **NOT** flagged (matching only `IndexFields` names realizes this exactly, and the
     shared SET grammar's pointer / capacity / dynamic-length / object receivers are intrinsically excluded).
   * **Scope note (d/e):** an OO **METHOD body**'s operands are the ones the binder resolved through the method's own name
-    scope over its class half's forest (kb/Work PB1952), and its procedure state is the method's own over that half's files
+    scope over its class half's forest, and its procedure state is the method's own over that half's files
     (a FACTORY or OBJECT declares files too; kb/Work PB5932): `OoDriver.RecordMethodElements` records it keyed by the method's
     definition. A contained program has its own state, which `BinderDriver.BindUnitProcedure` records keyed by its
     IDENTIFICATION DIVISION node, the one node a contained program shares with the synthetic `programUnit` its binder is
@@ -270,15 +270,14 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     `comparisonExpression` with 2 `comparisonOperand`s + a `comparisonOperator`, the FILE-STATUS item on either side
     and the nonnumeric literal '04'/'07' on the other); an **abbreviated combined relation** (`FS = "00" OR "04"`,
     `AND NOT = "04"` — §2023:8.8.4.12.4 GR1 inserts the last preceding stated subject; the scan reads the subject the
-    condition binder inserted before the object, `ResolvedOperands.InsertedSubjectOf`, and carries none of its own,
-    kb/Work PB6679); a
+    condition binder inserted before the object, `ResolvedOperands.InsertedSubjectOf`, and carries none of its own); a
     bare **level-88 condition-name** (the one the condition binder resolved, `ConditionBinder.ConditionOf`; an ambiguous
     reference names none) whose singleton `Condition88.Values` DECODE (`CobolLiteral.Decode`;
     `X"3034"` is '04', `"0'4"` is three characters) to '04'/'07' and whose conditional variable is the FILE-STATUS
     item; and an **EVALUATE** selection subject/object pair (§2023:14.9.13.3 SR2 pairs them by position, SR8 reads a
     partial expression as preceded by its subject). A range (`WHEN "00" THRU "09"`) is not a test FOR '04': its
     membership depends on the collating sequence. The role is read off the RESOLVED
-    operand, scope-exact like d/e (kb/Work PB3288; there is no group-wide name set): a data
+    operand, scope-exact like d/e (there is no group-wide name set): a data
     reference is the item the binder identified (qualifiers honoured) and is flagged only when the item IS some file's
     `FileStatusItem` in the current unit or a containing program. Operand navigation reuses the canonical
     `SoleOperand.DataRef` (a lone reference, not an expression) + `valueOperand().nonNumericLiteral()`
@@ -323,7 +322,7 @@ Because flagging is a Warning (never fatal), a golden asserts on stderr/warning 
 comprehensive gate (full Conformance + the NIST guard) runs once pre-merge; the GnuCOBOL differential is a triage
 net (flagging adds warnings, never rejects — expect zero accept/reject flips).
 
-## 6. FLAG-85 and FLAG-NATIVE-ARITHMETIC (§2002:7.2.11 / §2002:7.2.12; kb/Work PB5600)
+## 6. FLAG-85 and FLAG-NATIVE-ARITHMETIC (§2002:7.2.11 / §2002:7.2.12)
 
 The two COBOL-2002 directives (obsolete in 2014, removed in 2023 by Annex E.2 item 21 — rows `flag-85-directive-window` and
 `flag-native-arithmetic-directive-window`) ride the SAME three seams as FLAG-02 / FLAG-14: they are two more values of

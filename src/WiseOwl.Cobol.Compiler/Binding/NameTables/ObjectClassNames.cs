@@ -116,8 +116,7 @@ internal sealed class ObjectClassNames
     // ---- the external repository's identities ------------------------------------------------------------------------
 
     /// <summary>The class whose EXTERNALIZED name (its CLASS-ID's <c>AS literal-1</c>, or its name) is
-    /// <paramref name="externalized"/>: what a REPOSITORY class-specifier's <c>AS literal-1</c> names (ISO §2023:12.3.8.4 GR2;
-    /// kb/Work PB974). The standard class BASE is externalized as its own name, and answers only when no definition of the group
+    /// <paramref name="externalized"/>: what a REPOSITORY class-specifier's <c>AS literal-1</c> names (ISO §2023:12.3.8.4 GR2). The standard class BASE is externalized as its own name, and answers only when no definition of the group
     /// claims it; then a class already imported under that identity.</summary>
     internal OoClassSymbol? FindByExternalizedName(string externalized)
     {
@@ -211,7 +210,7 @@ internal sealed class ObjectClassNames
     /// SR9), and INVOKE's receiver, which may instead be an identifier. The partition uses the SAME scoped set: a class the
     /// source element cannot reference is not a class-name in that position. A name of several words names nothing.
     /// <para>A name that resolves is a USE of the word as that type in the referring source element, which that element's
-    /// §2023:8.3.2.2 census records (<see cref="SourceElementScopes.RecordReferenceUse"/>, kb/Work PB3132): the one thing this half
+    /// §2023:8.3.2.2 census records (<see cref="SourceElementScopes.RecordReferenceUse"/>): the one thing this half
     /// reports, and only for a word the element has made two types. A parameter-name is recorded as the type its own
     /// definition's REPOSITORY specifier declares it (§2023:11.3.3 SR8 / §2023:11.6.3 SR4 require that specifier), so the
     /// definition's own references to its formal agree with its declaration of it. The census records the word as written,
@@ -253,7 +252,7 @@ internal sealed class ObjectClassNames
         // A parameter-name of the enclosing parameterized definition, in a position of the kind its own REPOSITORY specifier
         // declares (§2023:11.3.3 SR8 / §2023:11.6.3 SR4 make that declaration mandatory). Asked FIRST: inside the definition
         // the word names the formal even when some class of the group is spelled the same, since every expansion replaces it
-        // (§2023:12.3.8.4 GR5 / GR8; kb/Work PB2051).
+        // (§2023:12.3.8.4 GR5 / GR8).
         if (scope.IsFormal(name)
             && (want is OoNameWant.Class or OoNameWant.Either && scope.DeclaresClass(name)
                 || want is OoNameWant.Interface or OoNameWant.Either && scope.DeclaresInterface(name)))
@@ -271,7 +270,7 @@ internal sealed class ObjectClassNames
     /// <paramref name="word"/> names (<see cref="InterfaceSpecified"/> is its interface twin, the same rule over the interfaces). With the AS phrase
     /// (<paramref name="externalized"/>, its literal-1 or literal-2) it is the definition whose EXTERNALIZED name is the literal
     /// (§2023:12.3.8.4 GR2: "literal-1, literal-2 … is the externalized name by which the class, interface … is known to the
-    /// operating environment"; kb/Work PB974); without it, the group's definition of that name. Either way the standard class
+    /// operating environment"); without it, the group's definition of that name. Either way the standard class
     /// BASE and then the external repository answer an identity the group does not define (<see cref="ImportClass"/>,
     /// <see cref="ImportInterface"/>; the group's definition wins a tie with the repository, DESIGN-external-repository §8.4).
     /// Null when nothing answers. Every asker asks this, and keeps only its own question: <see cref="Find"/> (a reference) and
@@ -327,7 +326,7 @@ internal sealed class ObjectClassNames
     internal OoInterfaceSymbol? InterfaceOf(RaisingTarget raised) => InterfaceKeyed(raised.Name);
 
     /// <summary>The unexpanded parameterized class an ACTIVE-CLASS description written inside it names (its containing class,
-    /// <see cref="ObjectRefDescriptor.ActiveClass"/>; kb/Work PB2937): it is in no name lookup (it creates no class), but its
+    /// <see cref="ObjectRefDescriptor.ActiveClass"/>): it is in no name lookup (it creates no class), but its
     /// bodies bind as themselves and SELF there is described by it.</summary>
     internal OoClassSymbol? SkeletonOf(ObjectRefDescriptor described) =>
         described.IsActiveClass && described.Name is { } n
@@ -377,7 +376,7 @@ internal sealed class ObjectClassNames
     /// <summary>The accessor kind (<c>'G'</c> get, <c>'S'</c> set) of the first of <paramref name="methods"/> that is a property
     /// accessor of the property <paramref name="property"/> (the name the declared classes know it by: a PROPERTY specifier's
     /// literal-4, or its property-name-1, §2023:12.3.8.3 SR16); <c>'\0'</c> when none is. The search over a roster is the table's,
-    /// so no caller applies a name equality to each method (step 6b-r5 review round 1, lead R1-2).</summary>
+    /// so no caller applies a name equality to each method.</summary>
     internal static char AccessorAmong(IEnumerable<OoMethodSymbol> methods, string property)
     {
         var key = NameKeys.Key(property);
@@ -387,8 +386,8 @@ internal sealed class ObjectClassNames
     }
 
     /// <summary>Does the RETURNING reference graph lead from the class or interface named <paramref name="start"/> to the one
-    /// named <paramref name="target"/> (the start itself counting — a DIRECT reference)? ISO §2023:9.3.8.2.3's closing sentence
-    /// (kb/Work PB1498, R63): a class or an interface is a node by its NAME, the key this tier resolves both by; the edges are
+    /// named <paramref name="target"/> (the start itself counting — a DIRECT reference)? ISO §2023:9.3.8.2.3's closing sentence:
+    /// a class or an interface is a node by its NAME, the key this tier resolves both by; the edges are
     /// every RETURNING item of a class's methods (instance and factory) or an interface's prototypes (inherited ones included),
     /// a class's INHERITS and both IMPLEMENTS lists, an interface's INHERITS. Breadth-first with a visited set.</summary>
     internal bool ReturningReaches(string start, string target)
@@ -446,8 +445,7 @@ internal sealed class ObjectClassNames
     }
 
     /// <summary>Is <paramref name="written"/> the parameter-name a parameterized class definition bound as itself names in its
-    /// INHERITS clause (<see cref="OoClassSymbol.FormalBaseName"/>; §2023:8.4.3.8.3 SR4 over a formal superclass, kb/Work
-    /// PB2937)?</summary>
+    /// INHERITS clause (<see cref="OoClassSymbol.FormalBaseName"/>; §2023:8.4.3.8.3 SR4 over a formal superclass)?</summary>
     internal static bool NamesFormalBase(ParserRuleContext written, OoClassSymbol cls) =>
         cls.FormalBaseName is { } formal && NameKeys.Key(written.GetText()) == NameKeys.Key(formal);
 }

@@ -1,4 +1,4 @@
-- **D-GLOBAL-EXIT — EC-FLOW-GLOBAL-EXIT is set at 2002 and 2014, and never from 2023** (kb/Work PB3102, PB5715). §2002:14.8.13.3
+- **D-GLOBAL-EXIT — EC-FLOW-GLOBAL-EXIT is set at 2002 and 2014, and never from 2023**. §2002:14.8.13.3
   GR2 (§2014:14.9.13.3 GR2 the same) sets it: "If an EXIT statement is executed within the range of a declarative procedure whose
   USE statement contains the GLOBAL phrase and that USE statement is specified in the same function, method, or program as the
   function format, method format, or program format EXIT statement respectively, the EC-FLOW-GLOBAL-EXIT exception condition is

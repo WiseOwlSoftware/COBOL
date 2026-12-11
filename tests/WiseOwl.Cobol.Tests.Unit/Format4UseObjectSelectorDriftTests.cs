@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Frontend.Pipeline;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB366 + PB365 — the invariants that keep ISO/IEC 1989:2023 §2023:14.9.49.4 GR14 true as the OO emitter
+/// The invariants that keep ISO/IEC 1989:2023 §2023:14.9.49.4 GR14 true as the OO emitter
 /// grows: <b>each of the Format-4 USE selector's two passes covers EVERY C# type the backend emits for the name
 /// that pass's operand alternative wrote, and the class pass precedes the interface pass.</b>
 ///
@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para><b>Why the ORDER fact exists.</b> GR14 is a TWO-PASS rule: every object-class-name-1 entry in source
 /// order, and only "otherwise, all of the USE statements in the source element are analyzed again" for the
 /// interface-name-1 entries. The fixture writes the INTERFACE declarative FIRST on purpose, so an interleaved
-/// single pass — the shape PB365 replaced — puts the interface test first and fails here.</para>
+/// single pass puts the interface test first and fails here.</para>
 ///
 /// <para>Every fact is asserted against the GENERATED C# rather than by reading the emitter's source.</para>
 /// </summary>
@@ -138,7 +138,7 @@ public sealed class Format4UseObjectSelectorDriftTests
         Assert.Equal(cls.FactoryOrInstanceClrNames.ToHashSet(StringComparer.Ordinal), emitted);
     }
 
-    /// <summary>The interface twin of the census fact (kb/Work PB365's alternative, PB366's shape). A COBOL
+    /// <summary>The interface twin of the census fact (GR14 b). A COBOL
     /// INTERFACE-ID emits exactly ONE C# interface, which both emitted halves of an implementing class carry —
     /// so GR14 b) needs one type test where GR14 a) needs two. That "one" is MEASURED here, not assumed: a
     /// second emitted half would fail at the census, where it is one line to fix.</summary>
@@ -158,8 +158,8 @@ public sealed class Format4UseObjectSelectorDriftTests
 
     /// <summary>The generated §2023:14.9.49.4 GR14 selector tests each operand's WHOLE census — for a class, the
     /// instance half AND the factory half, so "a factory object or instance object of object-class-name-1"
-    /// selects the declarative for either kind (testing one half is the PB366 wrong answer); for an interface,
-    /// the emitted interface every implementing half carries (GR14 b), the PB365 alternative).</summary>
+    /// selects the declarative for either kind (testing one half is wrong); for an interface,
+    /// the emitted interface every implementing half carries (GR14 b).</summary>
     [Fact]
     public void ObjDispatchSelector_TestsEveryHalfOfTheNamedClass()
     {
@@ -177,7 +177,7 @@ public sealed class Format4UseObjectSelectorDriftTests
     /// <summary>⛔ GR14 IS TWO PASSES, and the generated code shows it: every object-class-name-1 entry is
     /// tested before ANY interface-name-1 entry, because pass b) runs only when "all of the USE statements in
     /// the source element are analyzed again". The fixture writes the INTERFACE declarative FIRST, so a single
-    /// interleaved source-order scan — which is what the selector was before kb/Work PB365 — emits the
+    /// interleaved source-order scan emits the
     /// interface test first and fails here (and at runtime would let an earlier interface entry beat a later
     /// class entry, which GR14 orders the other way round).</summary>
     [Fact]

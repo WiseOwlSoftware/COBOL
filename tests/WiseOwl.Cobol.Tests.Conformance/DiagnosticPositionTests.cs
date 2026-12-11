@@ -10,9 +10,9 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// kb/Work PB82 — every user-facing diagnostic names the file, line and column the USER edits, through the ONE
-/// origin map the preprocessing chain builds: the parse layer (the ANTLR listener, which used to report every
-/// syntax error one line late), the binder (whose ~160 report sites used to append a bare
+/// Every user-facing diagnostic names the file, line and column the USER edits, through the ONE
+/// origin map the preprocessing chain builds: the parse layer (the ANTLR listener, which reports every
+/// syntax error at its own line), the binder (whose report sites each carry the position instead of a bare
 /// <c>error CODE: message</c>), and the parse-tree conformance passes. A COPY, a REPLACE, a fixed-form
 /// continuation join and a NIST archive marker each shift the RESULTANT text; none of them may shift a reported
 /// line. Positions are <c>file(line,col)</c>, 1-based, the shape the parse-layer diagnostics always printed.
@@ -28,7 +28,7 @@ public sealed class DiagnosticPositionTests : IDisposable
     /// <summary>Compile <paramref name="mainName"/> (already written into the test directory) and return every
     /// error + warning line the driver produced. The test directory, which holds the copybooks too, is named as a
     /// <c>--copy</c> search path, as a user names theirs: the default COBOL library is the working directory plus the
-    /// --copy directories, never the source file's own (docs/CONFORMANCE.md DOC-A.1-40, kb/Work PB1355).</summary>
+    /// --copy directories, never the source file's own (docs/CONFORMANCE.md DOC-A.1-40).</summary>
     private (bool Ok, List<string> Lines) Compile(string mainName, int edition = 2023, bool checkOnly = true,
         string? nist = null, InitialReferenceFormat format = TestSourceFormat.Inline)
     {
@@ -70,10 +70,10 @@ public sealed class DiagnosticPositionTests : IDisposable
         var (ok, lines) = Compile("b.cob");
         Assert.False(ok);
         AssertPositioned(lines, "b.cob", 7, "error COBOL1639");
-        Assert.Contains(lines, d => d.Contains("b.cob(7,17): error COBOL1639"));   // column 17 = the U of UNDEF, the reference (MOVE is at 12; kb/Work PB4383)
+        Assert.Contains(lines, d => d.Contains("b.cob(7,17): error COBOL1639"));   // column 17 = the U of UNDEF, the reference (MOVE is at 12)
     }
 
-    [Fact] // kb/Work PB4383: a diagnostic about an OPERAND stands at the operand, on the line of a continued statement
+    [Fact] // a diagnostic about an OPERAND stands at the operand, on the line of a continued statement
     public void OperandOnAContinuationLine_NamesItsOwnLineAndColumn()
     {
         const string DataHead =
@@ -108,7 +108,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.Contains(lines, d => d.Contains("pb4383e.cob(10,16): error COBOL1637"));
     }
 
-    /// <summary>kb/Work PB4406 (the post-resolution half of PB4383): the screens that run AFTER a reference resolved — the
+    /// <summary>The post-resolution half of the operand-position rule: the screens that run AFTER a reference resolved — the
     /// expression mapping's (§2023:13.18.38.3 SR7 index-name, §2023:8.8.1.1 class, LINAGE-COUNTER, a keyword-omitted function), the
     /// receiving chokepoint's bars, the arithmetic resultant's category (§2023:14.9.2.3 …) and a literal's refusal — name the
     /// OPERAND'S own line and column. The statement is on line 12 of the program below, its continuation on line 13.</summary>
@@ -142,7 +142,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.DoesNotContain(lines, d => d.Contains("pb4406.cob(12,12): error"));   // the statement's own first token
     }
 
-    /// <summary>kb/Work PB6599: a floating-point literal refused for its FORM (§2023:8.3.3.3.3 SR3, an exponent of more than four
+    /// <summary>A floating-point literal refused for its FORM (§2023:8.3.3.3.3 SR3, an exponent of more than four
     /// digits) is refused once. Its value is not judged again, neither against the decimal128 range of an expression operand
     /// (<c>ExpressionBinder.CheckLiteral</c>) nor against the binary64 range of a FLOAT-LONG item's VALUE (§2023:13.18.63.3 SR2,
     /// <c>ValueLiteralScreen</c>), so each written literal draws exactly one COBOL1661. A literal of the admitted form whose value
@@ -162,7 +162,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.Single(lines, d => d.Contains("pb6599.cob(10,") && d.Contains("COBOL1661") && d.Contains("decimal128"));   // admitted form, operand range
     }
 
-    /// <summary>kb/Work PB6715: the FLAG-14 data-description detectors read the description a TYPE clause stands for, "as though
+    /// <summary>The FLAG-14 data-description detectors read the description a TYPE clause stands for, "as though
     /// the data description identified by type-name-1 had been coded in place of the TYPE clause" (§2023:13.18.57.4 GR1). An item
     /// typed by a numeric-edited typedef with VALUE ZERO is flagged VALUE-ZERO (§2023:7.3.15.4 GR4l) like its written twin, and
     /// neither it nor an item typed by PIC X(3) has "no specified length", so neither is flagged VALUE-FIG-CON-LENGTH (GR4 k).</summary>
@@ -182,7 +182,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.DoesNotContain(lines, d => d.Contains("VALUE-FIG-CON-LENGTH"));
     }
 
-    /// <summary>kb/Work PB4485: the 2002 Annex F.2 item 108 gate (qualified-index-name-2002) and item 16 gate
+    /// <summary>The 2002 Annex F.2 item 108 gate (qualified-index-name-2002) and item 16 gate
     /// (class-condition-alphabet-name-2002) report at the WRITTEN WORD they gate — the qualified index-name, the
     /// alphabet-name — never at the SEARCH / SET / PERFORM / IF statement they sit in, which carries several operands
     /// (ISO §2023:8.4.2.2.3 SR6 names the qualified form; the gate fires once per written reference). Each program is
@@ -209,7 +209,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.DoesNotContain(lines, d => d.Contains("pb4485.cob(14,12): error"));   // the statement's own first token
     }
 
-    /// <summary>kb/Work PB4485 (review R1-1): EVERY report <c>NameResolution.ResolveIndexName</c> makes about a written
+    /// <summary>EVERY report <c>NameResolution.ResolveIndexName</c> makes about a written
     /// index-name reference stands at that word, not only the edition gate — the ISO §2023:8.4.2.2.3 SR6 "not defined"
     /// (the qualifier names no table declaring the index-name), the SR1 ambiguity (two tables declare the same index-name,
     /// the bare reference names neither), and the §2023:13.7.3 SR4e refusal of a linkage table's index-name. Default
@@ -233,7 +233,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.DoesNotContain(lines, d => d.Contains("pb4485r.cob(13,12): error COBOL1639"));   // the statement first token
     }
 
-    [Fact] // kb/Work PB4485 (review R1-1): the §2023:13.7.3 SR4e refusal of a linkage table's index-name stands at the word
+    [Fact] // the §2023:13.7.3 SR4e refusal of a linkage table's index-name stands at the word
     public void LinkageIndexNameRefusal_NamesTheWordNotTheStatement()
     {
         Write("pb4485l.cob",
@@ -246,9 +246,9 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.DoesNotContain(lines, d => d.Contains("pb4485l.cob(10,12): error"));
     }
 
-    [Fact] // kb/Work PB1728: a PICTURE string's trimmed clause separator (`PIC X, VALUE …`) must not shift the column
-    // of every later token on the line — the lexer used to seek back over the ',' without restoring its column, so a
-    // diagnostic on the VALUE literal pointed one column right. The two lines differ only in ',' versus ' ', so the
+    [Fact] // a PICTURE string's trimmed clause separator (`PIC X, VALUE …`) must not shift the column
+    // of every later token on the line — the lexer restores its column after it seeks back over the ',', so a
+    // diagnostic on the VALUE literal does not point one column right. The two lines differ only in ',' versus ' ', so the
     // literal is at the same column in both, and a diagnostic anchored on it must say so.
     public void TokenAfterTrimmedPictureSeparator_KeepsItsColumn()
     {
@@ -336,7 +336,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         AssertPositioned(lines, "n.cob", 8, "error COBOL1639");
     }
 
-    [Fact] // and without --nist the same line is NOT discarded: its indicator area holds 'R' (§2023:6.3.3; kb/Work PB1803)
+    [Fact] // and without --nist the same line is NOT discarded: its indicator area holds 'R' (§2023:6.3.3)
     public void ArchiveMarker_OutsideNist_IsDiagnosedAtItsOwnLine()
     {
         Write("m.cob", "*HEADER,COBOL,PB82N\n" + Head + "       PROCEDURE DIVISION.\n           STOP RUN.\n");
@@ -345,16 +345,16 @@ public sealed class DiagnosticPositionTests : IDisposable
         AssertPositioned(lines, "m.cob", 1, "error COBOL2616");
     }
 
-    /// <summary>⛔ kb/Work PB1688 / PB1801 — a diagnostic names the PHYSICAL COLUMN, in every producer arm of the source
+    /// <summary>A diagnostic names the PHYSICAL COLUMN, in every producer arm of the source
     /// map. The fixed-form logical conversion (§2023:6.5) keeps only the program-text area (positions 8 to margin R), joins a
     /// continuation line's text onto the latest logical line, and the line-entry stage expands a TAB; COPY and REPLACE
     /// splice text of other lengths into a line. The resultant column the parser and the binder hold is none of the
-    /// user's columns, so each arm is pinned at the column the programmer's editor shows: `char_neg_typedef85` used to
-    /// report `(5,9)` for a word written at column 16.</summary>
+    /// user's columns, so each arm is pinned at the column the programmer's editor shows: `char_neg_typedef85` reports
+    /// the word written at column 16 at its physical column, not at the resultant `(5,9)`.</summary>
     [Theory]
     // a plain fixed-form line: the parse error at the '.' written in column 21
     [InlineData("plain", "       PROCEDURE DIVISION.\n           MOVE 1 TO.\n           STOP RUN.\n", "plain.cob(7,21)", "COBOL5506")]
-    // the binder's operand cursor on a plain fixed-form line: the undefined UNDEF at column 20 (DISPLAY is at 12; kb/Work PB4383)
+    // the binder's operand cursor on a plain fixed-form line: the undefined UNDEF at column 20 (DISPLAY is at 12)
     [InlineData("cursor", "       PROCEDURE DIVISION.\n           DISPLAY UNDEF.\n           STOP RUN.\n", "cursor.cob(7,20)", "COBOL1639")]
     // a fixed continuation FRAGMENT: the '.' is on the continuation line, at its own line and column
     [InlineData("contin", "       PROCEDURE DIVISION.\n           MOVE \"ABC\n      -    \"DEF\" TO.\n           STOP RUN.\n", "contin.cob(8,20)", "COBOL5506")]
@@ -371,7 +371,7 @@ public sealed class DiagnosticPositionTests : IDisposable
             $"expected '{position}: error {code}'; got:\n" + string.Join("\n", lines));
     }
 
-    /// <summary>⛔ kb/Work PB6113 (review R1-1) — the period-where-an-operand-is-due sentence cites the rule it states: a
+    /// <summary>The period-where-an-operand-is-due sentence cites the rule it states: a
     /// bracketed portion of a general format may be omitted (§2023:5.2.6.2), and only names the clause, with no gloss, true of every format whether or not its
     /// operand is in braces (`MOVE CORRESPONDING G1 TO.` has identifier-4 unbraced); it quotes no brace rule.</summary>
     [Theory]
@@ -385,10 +385,10 @@ public sealed class DiagnosticPositionTests : IDisposable
         var line = Assert.Single(lines, d => d.Contains("error COBOL5506"));
         Assert.Contains("§2023:5.2.6.2", line.Replace("ISO ", ""));
         Assert.DoesNotContain("within braces", line);
-        Assert.DoesNotContain("only a portion", line);   // R3-1: no gloss the clause does not carry
+        Assert.DoesNotContain("only a portion", line);   // no gloss the clause does not carry
     }
 
-    [Fact] // kb/Work PB1688 / PB1801 — the copybook arm and the REPLACE arm keep the physical column
+    [Fact] // the copybook arm and the REPLACE arm keep the physical column
     public void FixedForm_CopybookAndReplacedText_NameThePhysicalColumn()
     {
         Write("cols.cpy", "      *> line 1\n               MOVE 1 TO.\n");   // the '.' in column 25 of the copybook's line 2
@@ -404,7 +404,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.Contains(lines, d => d.Contains("r7.cob(8,41): error COBOL5506"));
     }
 
-    /// <summary>⛔ kb/Work PB2986 — the --nist CCVS placeholder substitution is a MAPPED stage: a placeholder and its
+    /// <summary>The --nist CCVS placeholder substitution is a MAPPED stage: a placeholder and its
     /// substitute differ in length, and every token to the right of one keeps the column the programmer wrote it at. Each
     /// arm of the stage is pinned with a ')' (a stray token the parser reports) written after the placeholder: the
     /// substitute LONGER than the placeholder (<c>XXXXX058</c> → <c>"CONTROL"</c>, 8 → 9), SHORTER (<c>XXXXX083</c> →
@@ -434,8 +434,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.False(ok);
         Assert.Contains(lines, d => d.Contains("nd.cob(7,31): error COBOL2269"));   // deleted: the ')' STAYS in column 31
 
-        // the unit is COBOL-85, so COPY names its library text by a WORD (a literal name is COBOL-2002: VCR row 7.44,
-        // kb/Work PB1601)
+        // the unit is COBOL-85, so COPY names its library text by a WORD (a literal name is COBOL-2002: VCR row 7.44)
         Write("NC.CPY", "           DISPLAY XXXXX058 W ) .\n");
         Write("nk.cob", Head + "       PROCEDURE DIVISION.\n           COPY NC.\n           STOP RUN.\n");
         (ok, lines) = Compile("nk.cob", edition: 85, nist: "NK");
@@ -448,7 +447,7 @@ public sealed class DiagnosticPositionTests : IDisposable
     /// character positions.</summary>
     private const string Wide = "\U0001000D\U0001000E";
 
-    /// <summary>⛔ kb/Work PB2983 — ONE column unit for every diagnostic: the CHARACTER POSITION (ISO §2023:6.1 GR1a, §2023:6.3.1).
+    /// <summary>ONE column unit for every diagnostic: the CHARACTER POSITION (ISO §2023:6.1 GR1a, §2023:6.3.1).
     /// The parser counts UTF-16 units and the reference-format gates counted positions, so on a line holding a
     /// supplementary-plane character a parser diagnostic named a column two to the right of the gate's for the same place.
     /// Each producer arm of the source map is pinned: a plain fixed-form line, a line that also holds a TAB, a continuation
@@ -511,7 +510,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.Contains(lines, d => d.Contains("sup.cpy(1,24): error COBOL1941"));
     }
 
-    /// <summary>⛔ kb/Work PB3031 — text a stage WRITES is counted in character positions too (ISO §2023:6.1 GR1a, §2023:6.3.1): a
+    /// <summary>Text a stage WRITES is counted in character positions too (ISO §2023:6.1 GR1a, §2023:6.3.1): a
     /// REPLACE replacement (§2023:7.2.4.4 GR2) and COPY ... REPLACING text (§2023:7.2.3.4 GR8) holding supplementary-plane letters is
     /// two units per letter, one position per letter, so the parser's error at a word after them names the position the
     /// programmer counts. The replacement ends in a second TO, which the parser rejects: the word "X" stands at position
@@ -531,7 +530,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.Contains(lines, d => d.Contains("srepl.cpy(1,23): error COBOL5506"));
     }
 
-    /// <summary>⛔ kb/Work PB2982 — the indicator-column gates name column 7, and column 7 IS the physical column of the
+    /// <summary>The indicator-column gates name column 7, and column 7 IS the physical column of the
     /// indicator on every line the gates fire on. A TAB written in positions 1-7 fills through position 8 (DOC-A.1-157), so
     /// the indicator area of such a line holds a space and the line is no continuation line (the hyphen after the tab
     /// stands in position 9, program text), and a supplementary-plane character in the sequence area is one position, so
@@ -553,10 +552,10 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.DoesNotContain(lines, d => d.Contains("COBOL0903") || d.Contains("COBOL2685") || d.Contains("COBOL2687"));
     }
 
-    [Fact] // kb/Work PB2490 - a debugging line that is SOURCE (the unit says WITH DEBUGGING MODE) between the parts of a
+    [Fact] // a debugging line that is SOURCE (the unit says WITH DEBUGGING MODE) between the parts of a
     // continued literal is diagnosed where it is written, in a copybook too: the copybook is read by the same walker, and
     // the line is named by its own file and physical line, not by a resultant ordinal. The unit is COBOL-85, so COPY
-    // names its library text by a WORD (a literal name is COBOL-2002: VCR row 7.44, kb/Work PB1601).
+    // names its library text by a WORD (a literal name is COBOL-2002: VCR row 7.44).
     public void SourceDebuggingLine_BetweenLiteralParts_InACopybook_IsDiagnosedAtItsOwnLine()
     {
         Write("DBG.CPY", "           MOVE \"" + new string('A', 55) + "\n      D    DISPLAY \"X\".\n      -    \"TAIL\" TO W.\n");
@@ -577,7 +576,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.DoesNotContain(lines, d => d.Contains("COBOL3473"));
     }
 
-    [Fact] // kb/Work PB1671 — a COPY / REPLACE / directive diagnostic names the column of what it is about, not column 1
+    [Fact] // a COPY / REPLACE / directive diagnostic names the column of what it is about, not column 1
     public void TextManipulationAndDirectiveDiagnostics_NameTheirColumn()
     {
         Write("t7.cob", Head

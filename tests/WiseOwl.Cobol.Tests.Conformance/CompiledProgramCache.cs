@@ -63,8 +63,9 @@ internal static class CompiledProgramCache
         ResolveEnabled(Environment.GetEnvironmentVariable(SwitchVariable), Environment.GetEnvironmentVariable("CI"));
 
     /// <summary>A scope in which <see cref="Compile"/> compiles for real and takes nothing from the store:
-    /// the architecture oracle observes the COMPILER, and a hit returns a result whose <see cref="CompilerDriver.Result.Inputs"/>
-    /// is empty, so an observation made through a warm store would differ from one made through a cold store. Staging
+    /// the architecture oracle's whole-text observations (<c>capture</c>, <c>parse</c> and the censuses) observe the COMPILER, and
+    /// the emit tree and the IL a stored result lacks are part of them. The program differential's digests do not need them, and
+    /// they observe a stored result as a fresh compile's (<see cref="ArchOracle.OracleCase.Digest"/>). Staging
     /// (<see cref="StageSource"/>) is unchanged: its directory is named by the staged content alone.</summary>
     internal static IDisposable Cold(bool emitTree = false)
     {
@@ -80,6 +81,11 @@ internal static class CompiledProgramCache
     /// architecture oracle hashes as its TreeHash (kb/Work PB6856). Only a cold scope sets it, so nothing stored or replayed ever carries
     /// the file and the entry layout is unchanged.</summary>
     private static readonly AsyncLocal<bool> s_emitTree = new();
+
+    /// <summary>Whether the enclosing <see cref="Cold"/> scope asked for the emit tree: the architecture oracle's whole observation, which
+    /// also hashes the assembly's IL (<see cref="ArchOracle.Observe(string, CompilerDriver.Result)"/>). Outside it a compile is observed
+    /// for its C#, diagnostics and program bytes alone.</summary>
+    internal static bool AsksEmitTree => s_emitTree.Value;
 
     private sealed class Restore(Action undo) : IDisposable
     {
@@ -111,8 +117,8 @@ internal static class CompiledProgramCache
 
     /// <summary>Compile through the cache: a verified hit materializes the stored outputs where the compiler would
     /// have written them and returns the stored result; anything else compiles for real (and stores what it may).
-    /// Result-equivalent to <see cref="CompilerDriver.Compile"/> for every caller, except that a hit's
-    /// <see cref="CompilerDriver.Result.Inputs"/> is empty (the inputs were verified, not re-read).</summary>
+    /// Result-equivalent to <see cref="CompilerDriver.Compile"/> for every caller: a hit's <see cref="CompilerDriver.Result.Inputs"/>
+    /// is the record the first compile made, which this lookup has just verified (<see cref="CompilationInputs.Replayed"/>).</summary>
     /// <para>The program is compiled by the back end <paramref name="backend"/> names (null: <see cref="DefaultBackend"/>; kb/Work PB6834), constructed as the
     /// command line constructs it (<see cref="Backends.Create"/>); the key carries it, so one source compiled by two back ends
     /// is two entries.</para>
@@ -528,6 +534,7 @@ internal static class CompiledProgramCache
                 CompileOutput = entry.CompileOutput,
                 Library = entry.Library,
                 Diagnostics = [.. entry.Diagnostics.Select(d => d.ToDiagnostic())],
+                Inputs = CompilationInputs.Replayed(entry.Reads.Select(r => r.Path), entry.Probes, entry.Environment),
             };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)

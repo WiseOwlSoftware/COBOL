@@ -54,10 +54,8 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
     /// the REPLACE general formats of §2023:7.2.4.2 both end with their period), and a period inside pseudo-text is a text-word of the operand and ends nothing, so
     /// the walk is the statements' own: the same <see cref="TextWordScanner"/> words, a statement opened by the keyword
     /// <see cref="FindStatementKeyword"/> finds, the pseudo-text delimiters toggling. The merged driver asks it of the
-    /// text before each compiler directive line (§2023:7.3.3 SR8b): "within a source text manipulation statement",
-    /// kb/Work PB1384), so the question has ONE answer for COPY and REPLACE alike. <c>InPseudoText</c> says the text ends
-    /// between a pair of pseudo-text delimiters — the place §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10 bar a directive line from
-    ///.</summary>
+    /// text before each compiler directive line (§2023:7.3.3 SR8b): "within a source text manipulation statement", so the question has ONE answer for COPY and REPLACE alike. <c>InPseudoText</c> says the text ends
+    /// between a pair of pseudo-text delimiters — the place §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10 bar a directive line from appearing.</summary>
     internal static (string Keyword, int Start, bool InPseudoText)? OpenStatementAt(string text, EditionInfo edition)
     {
         int pos = 0;
@@ -136,7 +134,7 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
         }
 
         /// <summary>The 0-based offset into the program-text area of the character text position <paramref name="at"/> was
-        /// written at, tabs expanded (<see cref="ReplacingMatcher.ProgramTextOffsetAt"/>; kb/Work PB5503).</summary>
+        /// written at, tabs expanded (<see cref="ReplacingMatcher.ProgramTextOffsetAt"/>).</summary>
         public int ProgramTextOffset(int at) => ProgramTextOffsetAt(formats, mapped.LocateAt(at));
 
         /// <summary>The statement's text from <paramref name="from"/> up to <paramref name="to"/>, with the origins of the

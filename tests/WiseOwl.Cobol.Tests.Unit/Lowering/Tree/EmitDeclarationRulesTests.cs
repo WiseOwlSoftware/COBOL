@@ -292,7 +292,7 @@ public sealed class EmitDeclarationRulesTests
         "D20f" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, FieldOf(b, "n", Int), MethodOf(b, "Bump", isStatic: true, parameters: [RefOf(b, "r", Int)]),
             MethodOf(b, "Show", body: b.Block(b.Do(b.Call(new MethodRef(M("R"), "Bump", [new ByRefType(Int, EmitRefKind.Ref)], VoidT, true, 0), null,
                 b.AddressOf(b.FieldAt(b.Load(b.ThisAt(M("R"))), new FieldRef(M("R"), "n", Int, false))))))) with { IsReadOnly = true })]),
-        // a field of a value-typed field is this's own storage (this.s.n), and so is this itself, stored or passed by ref (review round 1 of step 3, R1-1)
+        // a field of a value-typed field is this's own storage (this.s.n), and so is this itself, stored or passed by ref
         "D20g" => Module(b => [RecordOf(b, "S", TypeDeclKind.RecordStruct, FieldOf(b, "n", Int)), RecordOf(b, "R", TypeDeclKind.RecordStruct, FieldOf(b, "s", M("S")), MethodOf(b, "Show", body: b.Block(
             b.Do(b.Store(b.FieldAt(b.Load(b.FieldAt(b.Load(b.ThisAt(M("R"))), new FieldRef(M("R"), "s", M("S"), false))), new FieldRef(M("S"), "n", Int, false)), K(b, 1))))) with { IsReadOnly = true })]),
         "D20h" => Module(b => [RecordOf(b, "R", TypeDeclKind.RecordStruct, FieldOf(b, "n", Int), MethodOf(b, "Show", body: b.Block(
@@ -327,7 +327,7 @@ public sealed class EmitDeclarationRulesTests
         // a call names a by-reference parameter by its by-ref type (kb/Work PB6912): Bump(ref int) is no Bump(int)
         "B1k" => Module(b => [TypeOf(b, "C", methods: [MethodOf(b, "Bump", isStatic: true, parameters: [RefOf(b, "r", Int)]),
             MethodOf(b, "Run", isStatic: true, body: b.Block(b.Do(b.Call(new MethodRef(M("C"), "Bump", [Int], VoidT, true, 0), null, b.Constant(Int, 1)))))])]),
-        // B2 (review R3-2): (long)x * (long)y with both conversions implicit prints x * y, an int multiply; M((double)i) printed M(i) binds M(int); and a lambda's return, whose
+        // B2: (long)x * (long)y with both conversions implicit prints x * y, an int multiply; M((double)i) printed M(i) binds M(int); and a lambda's return, whose
         // target type is the delegate's, which the checker does not hold the value to, is no typed target.
         "B2" => Wrap(b => b.Block(b.Return(b.Binary(BinaryOp.Multiply, b.Convert(K(b, 3), Long, ConversionKind.NumericWiden, isImplicit: true),
             b.Convert(K(b, 4), Long, ConversionKind.NumericWiden, isImplicit: true)))), ret: Long, isStatic: true),
@@ -345,7 +345,7 @@ public sealed class EmitDeclarationRulesTests
         "B5" => Wrap(b => b.Block(Use(b, b.MethodGroup(Parse, ActionT))), isStatic: true),
         "B5b" => Wrap(b => b.Block(Use(b, b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, false, 0), ActionT))), isStatic: true),
         "B5c" => Wrap(b => b.Block(Use(b, b.MethodGroup(new MethodRef(ConsoleT, "Beep", [], VoidT, true, 0), Int))), isStatic: true),
-        // B6 (kb/Work PB6902 review R1-2): an exception region C# compiles. A catch names an exception class (CS0155: a string, a module type, which has no base type); no catch
+        // B6: an exception region C# compiles. A catch names an exception class (CS0155: a string, a module type, which has no base type); no catch
         // follows an unfiltered catch of a base of its type (CS0160); a rethrow stands in a catch body (CS0156) with no finally nearer (CS0724); a try has a handler (CS1524)
         "B6" => Wrap(b => b.Block(b.Try(b.Block(), [b.Catch(Str, null, null, b.Block())]))),
         "B6b" => Wrap(b => b.Block(b.Try(b.Block(), [b.Catch(Self, null, null, b.Block())]))),
@@ -369,14 +369,14 @@ public sealed class EmitDeclarationRulesTests
         "B7e" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.GuardCase(b.Binary(BinaryOp.Add, b.Constant(Int, 1), b.Constant(Int, 2)))], b.Block())]))),
         "B7f" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.GuardCase(b.Constant(Bool, true))], b.Block()), b.StringSection(["F"], b.Block())]))),
         "B7g" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.Stamp(new ConstantCase(b.Constant(Int, 1)))], b.Block())]))),
-        // B7 over a guard C# folds to a constant (kb/Work PB6908 review R1-3): `true && true`, `1 == 1` and `"a" == "a"` are constant expressions (ECMA-334 clause 12.23), so a later
+        // B7 over a guard C# folds to a constant (kb/Work PB6908): `true && true`, `1 == 1` and `"a" == "a"` are constant expressions (ECMA-334 clause 12.23), so a later
         // case is unreachable (CS8120); and a switch on the null literal has no type (CS8119)
         "B7h" => GuardedSwitch(b => b.Logical(LogicalOp.AndAlso, b.Constant(Bool, true), b.Constant(Bool, true))),
         "B7i" => GuardedSwitch(b => b.Binary(BinaryOp.Equal, K(b, 1), K(b, 1))),
         "B7j" => GuardedSwitch(b => b.Call(RuntimeRefs.String.op_Equality, null, b.Constant(Str, "a"), b.Constant(Str, "a"))),
         "B7k" => Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, null), [b.StringSection(["F"], b.Block())]))),
         // B9 (kb/Work PB6908): a null test's operand is a reference (CS0037: an int is never null, nor a record struct), and a value: not the null literal (CS8117), no
-        // lambda or method group (CS0837; review R1-4)
+        // lambda or method group (CS0837)
         // B11: C# admits as a statement, and as a for's step, only an assignment, a call, an increment or decrement, an await or an object creation (CS0201)
         "B11" => Wrap(b => b.Block(b.Do(b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "count", Int, false))))), fields: b => [FieldOf(b, "count", Int)]),
         "B11b" => Wrap(b =>
@@ -391,7 +391,7 @@ public sealed class EmitDeclarationRulesTests
         }),
         // B10 (kb/Work PB6912): a span of constants holds constants of its element type (CS0029: a string in a ReadOnlySpan<int>)
         "B10" => Wrap(b => b.Block(b.Do(b.Call(RuntimeRefs.VarGroupRunCodec.RunOf, null, b.Constant(Str, ""), b.SpanInit(Int, b.Constant(Str, "a")), b.SpanInit(Int))))),
-        // B10's other two parts (review round 1 of step 4a, R1-2): C# admits both, so they are the node set's contract that a span is constant integral data, held by the checker alone
+        // B10's other two parts: C# admits both, so they are the node set's contract that a span is constant integral data, held by the checker alone
         "B10b" => Wrap(b => b.Block(b.Do(b.Call(RuntimeRefs.VarGroupRunCodec.RunOf, null, b.Constant(Str, ""), b.SpanInit(Str, b.Constant(Str, "a")), b.SpanInit(Int))))),
         "B10c" => Wrap(b => b.Block(b.Do(b.Call(RuntimeRefs.VarGroupRunCodec.RunOf, null, b.Constant(Str, ""), b.SpanInit(Int, b.Load(b.FieldAt(b.Load(b.ThisAt(Self)), new FieldRef(Self, "count", Int, false)))), b.SpanInit(Int)))),
             fields: b => [FieldOf(b, "count", Int)]),
@@ -434,7 +434,7 @@ public sealed class EmitDeclarationRulesTests
     private static EmitModule GuardedSwitch(Func<EmitBuilder, EmitExpr> guard) =>
         Wrap(b => b.Block(b.StringSwitch(b.Constant(Str, "s"), [b.StringSection([b.GuardCase(guard(b))], b.Block()), b.StringSection(["F"], b.Block())])));
 
-    /// <summary>B9 in a FRAGMENT (kb/Work PB6908 review R1-4): a null test of a module type the module does not declare (the program class, until P2 declares it) cannot be
+    /// <summary>B9 in a FRAGMENT (kb/Work PB6908): a null test of a module type the module does not declare (the program class, until P2 declares it) cannot be
     /// proven a reference, since the type may be a record struct, which C# refuses to test against null (CS0037, the declared form <c>B9e</c>). The fragment checker refuses it.</summary>
     [Fact]
     public void ANullTestOfAnUndeclaredModuleType_InAFragment_IsRefused()
@@ -511,7 +511,7 @@ public sealed class EmitDeclarationRulesTests
             $"{rule}: expected a finding '{id} …{fragment}…', got: {string.Join(" | ", findings)}");
     }
 
-    /// <summary>B6 is held to C# (kb/Work PB6902 review R1-2): each planted exception-region defect prints as C# that Roslyn refuses with an error the rule table names.</summary>
+    /// <summary>B6 is held to C#: each planted exception-region defect prints as C# that Roslyn refuses with an error the rule table names.</summary>
     [Theory]
     [InlineData("B6", "CS0155")]
     [InlineData("B6b", "CS0155")]
@@ -587,8 +587,8 @@ public sealed class EmitDeclarationRulesTests
     [Fact]
     public void EveryDeclarationProperty_HasARuleRowOrANoRuleRow()
     {
-        // Every state-bearing property: a primary-constructor parameter, and any public property with a setter or init accessor declared in a record's body
-        // (review round 6, R6-2), less the inherited Origin and the compiler's EqualityContract. A computed property (PropertyDecl.GetterName) has neither.
+        // Every state-bearing property: a primary-constructor parameter, and any public property with a setter or init accessor declared in a record's body,
+        // less the inherited Origin and the compiler's EqualityContract. A computed property (PropertyDecl.GetterName) has neither.
         var properties = typeof(EmitDecl).Assembly.GetTypes()
             .Where(t => (t.IsSubclassOf(typeof(EmitDecl)) && !t.IsAbstract) || t == typeof(MethodRef) || t == typeof(CtorRef))   // and the references a call carries (B1, B2)
             .SelectMany(t => t.GetConstructors(BindingFlags.Public | BindingFlags.Instance).MaxBy(c => c.GetParameters().Length)!.GetParameters().Select(p => p.Name!)
@@ -612,7 +612,7 @@ public sealed class EmitDeclarationRulesTests
 
     /// <summary>The review rounds' probe cases that the narrowed node set can still state are refused by a rule: a private top-level type (round 5 case F, D2), a void
     /// field (M, D10), two parameters of one name (N, D12), a record struct holding itself through a generic instance (H's sibling through a runtime generic, D9b),
-    /// a member of a less accessible type (O's sibling, D14). The rest are no longer statable: see DESIGN-emit-tree.md §6.</summary>
+    /// a member of a less accessible type (O's sibling, D14). The rest are not statable: see DESIGN-emit-tree.md §6.</summary>
     [Theory]
     [InlineData("D2")]
     [InlineData("D10")]

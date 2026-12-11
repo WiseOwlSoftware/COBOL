@@ -5,72 +5,68 @@
 
 groups.json:
 {
-  "wave": "58", "scratch": "E:\\\\COBOL-coord\\\\scratch\\\\fleet58", "base": "5b42b5156 or later — ...",   # each spec's Scratch is <scratch>\\<slug>\\ (P16, PB4466)
-  "stop_file": "E:\\\\COBOL-coord\\\\scratch\\\\fleet58\\\\STOP-w58",   # REQUIRED: this fleet's own stop (kb/Work PB2483)
+  "wave": "58", "scratch": "E:\\\\COBOL-coord\\\\scratch\\\\fleet58", "base": "5b42b5156 or later — ...",   # each spec's Scratch is <scratch>\\<slug>\\ (P16)
+  "stop_file": "E:\\\\COBOL-coord\\\\scratch\\\\fleet58\\\\STOP-w58",   # REQUIRED: this fleet's own stop
   "groups": [
-    {"letter": "KA", "slug": "w58a", "group": "INTRINSICS BEYOND BINARY64", "notes": "PB999, PB1000", "lead": "PB999",
-     "codes": "COBOL2400–COBOL2402", "root": "...", "files": "`kb/Work/PB999.md`, ...", "body": "...",
+    {"letter": "KA", "slug": "w58a", "group": "INTRINSICS BEYOND BINARY64", "notes": "PBnnnn, PBmmmm", "lead": "PBnnnn",
+     "codes": "COBOL2400–COBOL2402", "root": "...", "files": "`kb/Work/PBnnnn.md`, ...", "body": "...",
      "file_set": ["src/...", ...],   # the files the group changes, a LIST (plan_wave.py writes it); when absent or
                                       # empty, the set computed now from its notes (inflight.computed_file_set);
                                       # a file under src/WiseOwl.Cobol.Runtime/IO/ makes it a host-I-O group (below)
      "member_set": {"src/...": ["Type.Member", ...]},   # optional: the members it claims in those files (a file
-                                      # absent is claimed whole; kb/Work PB3670), recorded in the ledger with them
+                                      # absent is claimed whole), recorded in the ledger with them
      "pred": "",          # optional: predecessor-branch / resume instruction, rendered into the spec
      "continues": [...],  # optional: the branches it continues (merges or cherry-picks), recorded in the ledger: the
-                          # branch survey holds each IN FLIGHT until this group's branch lands it (kb/Work PB4396)
+                          # branch survey holds each IN FLIGHT until this group's branch lands it
      "overflow": [...],   # optional: the notes of its file family a LATER wave plans onto its branch, recorded in the
-                          # ledger: its branch does not land alone while one of them is open (kb/Work PB4396)
+                          # ledger: its branch does not land alone while one of them is open
      "after": "K"}        # optional: DEPENDENCY SUCCESSOR of group K (a campaign's blocked_by; two groups
-                          # editing one member never share a wave, kb/Work PB4452) — ignored here;
+                          # editing one member never share a wave) — ignored here;
                           # wf_rolling_wave.js runs this group only after K returns and hands it K's branch and report
                           # (workstream references/rolling-wave.md)
   ]
 }
 Refuses (exit 2, nothing written) a groups file whose `scratch` or `stop_file` is not a fleet path (coord.scratch_problem,
-coord.fleet_stop_problem: absolute, the scratch outside the checkout, the stop file STOP-<scope>; kb/Work PB3114: Git Bash
-made `E:COBOL-coordscratch` of an unquoted Windows path three times). Writes <scratch>\\msg-w<wave>-<letter
+coord.fleet_stop_problem: absolute, the scratch outside the checkout, the stop file STOP-<scope>; Git Bash
+makes `E:COBOL-coordscratch` of an unquoted Windows path). Writes <scratch>\\msg-w<wave>-<letter
 lower-cased>.txt per group (the file wf_rolling_wave.js opens), runs check_practices.py over the specs AND the groups
 file (exit 1 on a miss), and only when that is GREEN RECORDS every rendered group in the dispatch ledger
 (<coord>/inflight-groups.json) through dispatch_ledger.record_dispatch, an upsert on (wave, letter) with the group's notes,
-file set and member claims: a RED render records nothing, so it holds no note from a later plan (kb/Work PB3114). `--no-record` renders
+file set and member claims: a RED render records nothing, so it holds no note from a later plan. `--no-record` renders
 and checks only (the planner's first pass on peeked codes, before it reserves any).
 
-THE DISPATCHING ACCOUNT (kb/Work PB6759): the groups file's `account` (plan_wave.py writes the planning process's lane,
+THE DISPATCHING ACCOUNT: the groups file's `account` (plan_wave.py writes the planning process's lane,
 `owner.mine`; a hand-built file is given this process's) must be the lane this process runs as (`mailbox.account_lane`),
 or nothing is rendered. Every spec's `{account}` tells the implementer to write `**account:** `<lane>`` into its report,
 and the ledger records the same lane for the wave: the two sources `owner.py` reads a branch's owner from.
 
 The ledger has exactly two structured writers, this renderer (every wave, the planner's and a hand-planned one alike)
-and `plan_wave.py --release` (an aborted dispatch); it is never written from a scrape of a prompt (kb/Work PB3186: the
-retired guard-hook recorder took every note id a brief mentioned and recorded six entries of 303-910 files, which bound
-fix-lane worktrees to reference notes and stopped their landings). The planner's file-set partition and the landing
+and `plan_wave.py --release` (an aborted dispatch); it is never written from a scrape of a prompt, which would take
+every note id a brief mentions and bind fix-lane worktrees to reference notes. The planner's file-set partition and the landing
 check read it (inflight.inflight_file_sets, source 3).
 
-Every spec names TWO stop files (kb/Work PB2483): the owner's global stop (`coord.global_stop()`) and this fleet's own
+Every spec names TWO stop files: the owner's global stop (`coord.global_stop()`) and this fleet's own
 `stop_file` (`coord.fleet_stop(scratch, scope)`; plan_wave.py writes it). A fleet stopped by its own file never stops
 another session's agents.
 
-Every spec's `Turn cap` is the `maxTurns` of `.claude/agents/cobol-implementer.md` (`coord.agent_turn_cap`, kb/Work PB3701):
+Every spec's `Turn cap` is the `maxTurns` of `.claude/agents/cobol-implementer.md` (`coord.agent_turn_cap`):
 the number the harness enforces is the one the agent is told, and `check_practices.py` refuses a rendered spec that
 says another.
 
-Every spec's report path is in `coord.reports_dir()`, never under the wave's `scratch` (kb/Work PB2980): the enqueue unit
+Every spec's report path is in `coord.reports_dir()`, never under the wave's `scratch`: the enqueue unit
 and the branch survey read that one directory, and a report anywhere else is never landed.
 
-THE SPEC IS THE GROUP'S OWN (kb/Work PB6357 item 4): its notes, sites, report path, scratch, codes, stop files and an ORIENTATION the
+THE SPEC IS THE GROUP'S OWN: its notes, sites, report path, scratch, codes, stop files and an ORIENTATION the
 renderer computes (`orient.py` over the group's files, `orient_text`: each file's outline, the clauses it cites, its tests, what
-earlier implementers learned and its recent commits, so no implementer re-surveys the codebase: orientation was 46 % of every
-implementer's tokens). Every standing rule lives once in `.claude/agents/cobol-implementer.md`. `--no-orient` renders the placeholder
+earlier implementers learned and its recent commits, so no implementer re-surveys the codebase). Every standing rule lives once in `.claude/agents/cobol-implementer.md`. `--no-orient` renders the placeholder
 instead (the planner's self-tests, which have no checkout of the submodule); a failed `orient.py` is an exit 1, never an empty block.
 
-A HOST-I-O GROUP RUNS CI'S LINUX LEGS AT ITS OWN GATE (kb/Work PB3381, MANDATORY-PRACTICES I8). A group whose file set
+A HOST-I-O GROUP RUNS CI'S LINUX LEGS AT ITS OWN GATE (MANDATORY-PRACTICES I8). A group whose file set
 (`group_claim`: its `file_set`, or, when that is empty, the set its notes declare) holds a file under HOST_IO
 (`src/WiseOwl.Cobol.Runtime/IO/`: the connectors, the keyed-store engine, the host file medium) is `host_io`, and its spec's
 LINUX GATE paragraph tells the implementer to run CI's Linux unit and conformance legs from WSL after the Windows gate
-is GREEN; every other group's paragraph says the per-change gate runs nothing on Linux (kb/Work PB4327: CI's merge group does).
-Wave 1118 measured why a host-I-O group differs:
-PB3333 was DONE at 08:50, reviewed CLEAN at 11:07 and refused at its landing at 11:26 because 31 NIST RL programs
-differ on Linux, which no earlier gate had run.
+is GREEN; every other group's paragraph says the per-change gate runs nothing on Linux (CI's merge group does). A host-I-O group differs because
+host-I/O behavior differs between Windows and Linux.
 """
 import argparse, functools, json, pathlib, re, subprocess, sys
 
@@ -80,10 +76,10 @@ TEMPLATE = HERE / 'templates' / 'dispatch-spec-implementer.md'
 sys.path.insert(0, str(REPO / 'scripts' / 'orchestrator'))
 sys.path.insert(0, str(REPO / 'scripts' / 'spec'))
 import coord  # noqa: E402  (the one definition of the stop files and the reports directory)
-import dispatch_ledger  # noqa: E402  (record_dispatch: THE ledger writer, kb/Work PB3186)
+import dispatch_ledger  # noqa: E402  (record_dispatch: THE ledger writer)
 import inflight  # noqa: E402  (computed_file_set: THE computed file set; Claim, IndexPolicy)
 import mailbox  # noqa: E402
-import once_rule  # noqa: E402  (the sentence rule an embedded orientation is held to)  (account_lane: the lane that dispatches the wave, kb/Work PB4190)
+import once_rule  # noqa: E402  (the sentence rule an embedded orientation is held to)  (account_lane: the lane that dispatches the wave)
 import reports  # noqa: E402  (load_reports: the reports that answer a ledger entry)
 import work  # noqa: E402  (the register: which notes are terminal)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[3] / "scripts"))  # scripts/, for standard_streams
@@ -91,14 +87,13 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 PB = re.compile(r'\bPB\d+\b')
 
-#: The role a rendered spec is for: its `maxTurns` is the spec's `{turn_cap}` (coord.agent_turn_cap, kb/Work PB3701).
+#: The role a rendered spec is for: its `maxTurns` is the spec's `{turn_cap}` (coord.agent_turn_cap).
 IMPLEMENTER = 'cobol-implementer'
 
 #: The host file I/O layer (module docstring): a group that changes a file under it is a host-I-O group.
 HOST_IO = 'src/WiseOwl.Cobol.Runtime/IO/'
 #: The LINUX GATE paragraph of a spec ({linux_gate} in the template), by `host_io`. Every other group's: the per-change
-#: gate runs nothing on Linux, and linux-gate.sh is the tool that reproduces a Linux red (MANDATORY-PRACTICES I8, L10;
-#: kb/Work PB4327).
+#: gate runs nothing on Linux, and linux-gate.sh is the tool that reproduces a Linux red (MANDATORY-PRACTICES I8, L10).
 LINUX_GATE = {
     False: "LINUX GATE (I8, PB1732, PB4327): there is NO Linux step in your gate (owner 2026-10-31): `build-local` runs "
            "nothing on Linux, and CI's merge group runs the whole Linux population and every Linux self-test, so a "
@@ -126,10 +121,10 @@ LINUX_GATE = {
 ORIENT = REPO / 'tools' / 'claude-skills' / 'skills' / 'agent-fleet' / 'references' / 'orient.py'
 #: The longest orientation a spec embeds, in lines: the rest is one `orient.py` call away, named in the block's last line.
 ORIENT_LINES = 260
-#: The most files one orientation runs `orient.py` over (kb/Work PB6558). orient.py prints at least three lines per file (its
+#: The most files one orientation runs `orient.py` over. orient.py prints at least three lines per file (its
 #: header, `-- OUTLINE` and a line of it), so a file past ORIENT_LINES // 3 can never reach the block, and the bound keeps
-#: the command line far below Windows' 32,767 characters: a campaign group claiming 650 files whole (wave 20262222's A, a
-#: namespace move's callers) put 39,962 characters on one line and the render died with WinError 206.
+#: the command line far below Windows' 32,767 characters: a campaign group claiming 650 files whole (a
+#: namespace move's callers) would put 39,962 characters on one line and the render would die with WinError 206.
 ORIENT_FILES = ORIENT_LINES // 3
 NO_ORIENT = ('(no orientation computed for this render: run `python tools/claude-skills/skills/agent-fleet/references/orient.py '
              '<the group\'s files>` yourself, once, before reading any source file.)')
@@ -138,9 +133,9 @@ NO_ORIENT = ('(no orientation computed for this render: run `python tools/claude
 def orient_text(files, run=None, sites=()):
     """The orientation block of a spec: `orient.py` over the repository files of `files` that exist (those in `sites`, the
     files the group claims by member, first: its edits are there; then the rest in order), at most ORIENT_FILES of them,
-    with a closing line naming how many it left out (kb/Work PB6558); its output with every
-    later copy of a sentence dropped (the once rule, check_practices PB3777: the learned lines of two notes repeat), read
-    the way the check reads it, across line breaks (PB6405: two files' HISTORY lists share consecutive commits), capped
+    with a closing line naming how many it left out; its output with every
+    later copy of a sentence dropped (the once rule, check_practices: the learned lines of two notes repeat), read
+    the way the check reads it, across line breaks (two files' HISTORY lists share consecutive commits), capped
     at ORIENT_LINES. `run(argv)` -> (exit status, text) defaults to the real process. Raises RuntimeError when orient.py
     fails or is missing: a spec without its orientation sends the implementer to re-survey, so it is no silent default."""
     named = set(sites)
@@ -167,7 +162,7 @@ def orient_text(files, run=None, sites=()):
             continue
         # The check reads the whole spec, where a line with no closing stop runs on into the next (a HISTORY line cut
         # at 150 characters): two consecutive lines that two files both list form one repeated sentence that no
-        # single line holds (kb/Work PB6405). A line is kept only when the block it ends states every sentence once.
+        # single line holds. A line is kept only when the block it ends states every sentence once.
         if once_rule.repeated_sentences('\n'.join([*kept, line])):
             continue
         seen.update(counted)
@@ -231,7 +226,7 @@ def record(cfg, coord_dir, terminal=None, claim_of=None):
 
 def computed_claims(coord_dir):
     """`claim_of`: inflight.computed_file_set over this tree, on the planner's index policy (THE index of the tree,
-    cached in `coord_dir`, kb/Work PB3203), memoized per note list so the render and the record compute it once."""
+    cached in `coord_dir`), memoized per note list so the render and the record compute it once."""
     policy = inflight.IndexPolicy.of(coord_dir)
     once = functools.cache(lambda ids: inflight.computed_file_set(REPO, list(ids), policy))
     return lambda ids: once(tuple(ids))
@@ -259,7 +254,7 @@ def main(argv=None):
                     'ledger: the planner\'s first pass, on PEEKED codes, before it reserves any (plan_wave.py, kb/Work PB3114)')
     a = ap.parse_args(argv)
     cfg = json.loads(pathlib.Path(a.groups).read_text(encoding='utf-8'))
-    # THE FLEET PATHS FIRST (kb/Work PB3114): a drive-relative scratch or stop file is refused before anything is written
+    # THE FLEET PATHS FIRST: a drive-relative scratch or stop file is refused before anything is written
     if refused := [w for w in (coord.scratch_problem(cfg.get('scratch') or ''),
                                coord.fleet_stop_problem(cfg.get('stop_file') or '')) if w]:
         print('\n'.join(f'{a.groups}: {w}' for w in refused))
@@ -267,7 +262,7 @@ def main(argv=None):
     tpl = TEMPLATE.read_text(encoding='utf-8')
     scratch = pathlib.Path(cfg['scratch'])
     ledger = coord.coord_dir(a.coord)
-    # THE DISPATCHING ACCOUNT (kb/Work PB6759): the lane this process runs as, the one the ledger records and the spec
+    # THE DISPATCHING ACCOUNT: the lane this process runs as, the one the ledger records and the spec
     # tells the implementer to write into its report. A groups file planned under the other account is refused: its
     # branches would be one account's by their reports and the other's by the ledger.
     me = mailbox.account_lane(ledger)
@@ -302,7 +297,7 @@ def main(argv=None):
         out.append(str(p))
         print('wrote', p)
     rc = subprocess.call([sys.executable, str(HERE / 'check_practices.py'), a.groups, *out])
-    # ONLY A GREEN WAVE IS RECORDED (kb/Work PB3114): a ledger entry holds its notes from every later plan until its
+    # ONLY A GREEN WAVE IS RECORDED: a ledger entry holds its notes from every later plan until its
     # report or a `--release`, so a RED render that recorded left its notes "held by dispatch" with nothing in flight
     if rc == 0 and not a.no_record:
         for e in record(cfg, ledger, claim_of=claim_of):
