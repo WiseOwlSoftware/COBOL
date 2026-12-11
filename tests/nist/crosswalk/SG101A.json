@@ -9,9 +9,19 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-1 through SEG-WRITE-1; reaching PARA-00 SEG-TEST-1 SEG-DELETE-1 SEG-WRITE-1) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-2",
@@ -20,9 +30,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-2 through SEG-WRITE-2; reaching SEG-TEST-2 SEG-DELETE-2 SEG-WRITE-2 PARA-01) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-3",
@@ -31,9 +52,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-3 through SEG-WRITE-3; reaching SEG-TEST-3 SEG-DELETE-3 SEG-WRITE-3 PARA-02) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-4",
@@ -42,9 +74,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-4 through SEG-WRITE-4; reaching SEG-TEST-4 SEG-DELETE-4 SEG-WRITE-4 PARA-03) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-5",
@@ -53,9 +96,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-5 through SEG-WRITE-5; reaching SEG-TEST-5 SEG-DELETE-5 SEG-WRITE-5 PARA-04) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-6",
@@ -64,9 +118,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-6 through SEG-WRITE-6; reaching SEG-TEST-6 SEG-DELETE-6 SEG-WRITE-6 PARA-05) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-7",
@@ -75,9 +140,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-7 through SEG-WRITE-7; reaching SEG-TEST-7 SEG-DELETE-7 SEG-WRITE-7 PARA-06) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-8",
@@ -86,9 +162,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-8 through SEG-WRITE-8; reaching SEG-TEST-8 SEG-DELETE-8 SEG-WRITE-8 PARA-07) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-9",
@@ -97,9 +184,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-9 through SEG-WRITE-9; reaching SEG-TEST-9 SEG-DELETE-9 SEG-WRITE-9 PARA-08) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-10",
@@ -108,9 +206,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-10 through SEG-WRITE-10; reaching SEG-TEST-10 SEG-DELETE-10 SEG-WRITE-10 PARA-09) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-11",
@@ -119,9 +228,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-11 through SEG-WRITE-11; reaching SEG-TEST-11 SEG-DELETE-11 SEG-WRITE-11 PARA-10) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-12",
@@ -130,9 +250,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-12 through SEG-WRITE-12; reaching SEG-TEST-12 SEG-DELETE-12 SEG-WRITE-12 PARA-11) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-13",
@@ -141,9 +272,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-13 through SEG-WRITE-13; reaching SEG-TEST-13 SEG-DELETE-13 SEG-WRITE-13 PARA-12) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-14",
@@ -152,9 +294,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-14 through SEG-WRITE-14; reaching SEG-TEST-14 SEG-DELETE-14 SEG-WRITE-14 PARA-13) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-15",
@@ -163,9 +316,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-15 through SEG-WRITE-15; reaching SEG-TEST-15 SEG-DELETE-15 SEG-WRITE-15 PARA-14) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-16",
@@ -174,9 +338,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-16 through SEG-WRITE-16; reaching SEG-TEST-16 SEG-DELETE-16 SEG-WRITE-16 PARA-15) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-17",
@@ -185,9 +360,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-17 through SEG-WRITE-17; reaching SEG-TEST-17 SEG-DELETE-17 SEG-WRITE-17 PARA-16) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-18",
@@ -196,9 +382,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-18 through SEG-WRITE-18; reaching SEG-TEST-18 SEG-DELETE-18 SEG-WRITE-18 PARA-17) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-19",
@@ -207,9 +404,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-19 through SEG-WRITE-19; reaching SEG-TEST-19 SEG-DELETE-19 SEG-WRITE-19 PARA-18) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-20",
@@ -218,9 +426,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-20 through SEG-WRITE-20; reaching SEG-TEST-20 SEG-DELETE-20 SEG-WRITE-20 PARA-19) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-21",
@@ -229,9 +448,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-21 through SEG-WRITE-21; reaching SEG-TEST-21 SEG-DELETE-21 SEG-WRITE-21 PARA-20) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-22",
@@ -240,9 +470,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-22 through SEG-WRITE-22; reaching SEG-TEST-22 SEG-DELETE-22 SEG-WRITE-22 PARA-21) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-23",
@@ -251,9 +492,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-23 through SEG-WRITE-23; reaching SEG-TEST-23 SEG-DELETE-23 SEG-WRITE-23 PARA-22) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-24",
@@ -262,9 +514,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-24 through SEG-WRITE-24; reaching SEG-TEST-24 SEG-DELETE-24 SEG-WRITE-24 PARA-23) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-25",
@@ -273,9 +536,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-25 through SEG-WRITE-25; reaching SEG-TEST-25 SEG-DELETE-25 SEG-WRITE-25 PARA-24) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-26",
@@ -284,9 +558,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-26 through SEG-WRITE-26; reaching SEG-TEST-26 SEG-DELETE-26 SEG-WRITE-26 PARA-25) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-27",
@@ -295,9 +580,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-27 through SEG-WRITE-27; reaching SEG-TEST-27 SEG-DELETE-27 SEG-WRITE-27 PARA-26) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-28",
@@ -306,9 +602,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-28 through SEG-WRITE-28; reaching SEG-TEST-28 SEG-DELETE-28 SEG-WRITE-28 PARA-27) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-29",
@@ -317,9 +624,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-29 through SEG-WRITE-29; reaching SEG-TEST-29 SEG-DELETE-29 SEG-WRITE-29 PARA-28) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-30",
@@ -328,9 +646,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-30 through SEG-WRITE-30; reaching SEG-TEST-30 SEG-DELETE-30 SEG-WRITE-30 PARA-29) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-31",
@@ -339,9 +668,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-31 through SEG-WRITE-31; reaching SEG-TEST-31 SEG-DELETE-31 SEG-WRITE-31 PARA-30) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-32",
@@ -350,9 +690,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-32 through SEG-WRITE-32; reaching SEG-TEST-32 SEG-DELETE-32 SEG-WRITE-32 PARA-31) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-33",
@@ -361,9 +712,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-33 through SEG-WRITE-33; reaching SEG-TEST-33 SEG-DELETE-33 SEG-WRITE-33 PARA-32) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-34",
@@ -372,9 +734,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-34 through SEG-WRITE-34; reaching SEG-TEST-34 SEG-DELETE-34 SEG-WRITE-34 PARA-33) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-35",
@@ -383,9 +756,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-35 through SEG-WRITE-35; reaching SEG-TEST-35 SEG-DELETE-35 SEG-WRITE-35 PARA-34) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-36",
@@ -394,9 +778,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-36 through SEG-WRITE-36; reaching SEG-TEST-36 SEG-DELETE-36 SEG-WRITE-36 PARA-35) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-37",
@@ -405,9 +800,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-37 through SEG-WRITE-37; reaching SEG-TEST-37 SEG-DELETE-37 SEG-WRITE-37 PARA-36) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-38",
@@ -416,9 +822,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-38 through SEG-WRITE-38; reaching SEG-TEST-38 SEG-DELETE-38 SEG-WRITE-38 PARA-37) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-39",
@@ -427,9 +844,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-39 through SEG-WRITE-39; reaching SEG-TEST-39 SEG-DELETE-39 SEG-WRITE-39 PARA-38) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-40",
@@ -438,9 +866,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-40 through SEG-WRITE-40; reaching SEG-TEST-40 SEG-DELETE-40 SEG-WRITE-40 PARA-39) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-41",
@@ -449,9 +888,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-41 through SEG-WRITE-41; reaching SEG-TEST-41 SEG-DELETE-41 SEG-WRITE-41 PARA-40) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-42",
@@ -460,9 +910,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-42 through SEG-WRITE-42; reaching SEG-TEST-42 SEG-DELETE-42 SEG-WRITE-42 PARA-41) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-43",
@@ -471,9 +932,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-43 through SEG-WRITE-43; reaching SEG-TEST-43 SEG-DELETE-43 SEG-WRITE-43 PARA-42) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-44",
@@ -482,9 +954,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-44 through SEG-WRITE-44; reaching SEG-TEST-44 SEG-DELETE-44 SEG-WRITE-44 PARA-43) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-45",
@@ -493,9 +976,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-45 through SEG-WRITE-45; reaching SEG-TEST-45 SEG-DELETE-45 SEG-WRITE-45 PARA-44) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-46",
@@ -504,9 +998,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-46 through SEG-WRITE-46; reaching SEG-TEST-46 SEG-DELETE-46 SEG-WRITE-46 PARA-45) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-47",
@@ -515,9 +1020,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-47 through SEG-WRITE-47; reaching SEG-TEST-47 SEG-DELETE-47 SEG-WRITE-47 PARA-46) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-48",
@@ -526,9 +1042,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-48 through SEG-WRITE-48; reaching SEG-TEST-48 SEG-DELETE-48 SEG-WRITE-48 PARA-47) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-49",
@@ -537,9 +1064,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-49 through SEG-WRITE-49; reaching SEG-TEST-49 SEG-DELETE-49 SEG-WRITE-49 PARA-48) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-50",
@@ -548,9 +1086,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-50 through SEG-WRITE-50; reaching SEG-TEST-50 SEG-DELETE-50 SEG-WRITE-50 PARA-49) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-51",
@@ -559,9 +1108,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-51 through SEG-WRITE-51; reaching SEG-TEST-51 SEG-DELETE-51 SEG-WRITE-51 PARA-50) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-52",
@@ -570,9 +1130,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-52 through SEG-WRITE-52; reaching SEG-TEST-52 SEG-DELETE-52 SEG-WRITE-52 PARA-51) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-53",
@@ -581,9 +1152,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-53 through SEG-WRITE-53; reaching SEG-TEST-53 SEG-DELETE-53 SEG-WRITE-53 PARA-52) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-54",
@@ -592,9 +1174,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-54 through SEG-WRITE-54; reaching SEG-TEST-54 SEG-DELETE-54 SEG-WRITE-54 PARA-53) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-55",
@@ -603,9 +1196,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-55 through SEG-WRITE-55; reaching SEG-TEST-55 SEG-DELETE-55 SEG-WRITE-55 PARA-54) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-56",
@@ -614,9 +1218,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-56 through SEG-WRITE-56; reaching SEG-TEST-56 SEG-DELETE-56 SEG-WRITE-56 PARA-55) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-57",
@@ -625,9 +1240,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-57 through SEG-WRITE-57; reaching SEG-TEST-57 SEG-DELETE-57 SEG-WRITE-57 PARA-56) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-58",
@@ -636,9 +1262,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-58 through SEG-WRITE-58; reaching SEG-TEST-58 SEG-DELETE-58 SEG-WRITE-58 PARA-57) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-59",
@@ -647,9 +1284,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-59 through SEG-WRITE-59; reaching SEG-TEST-59 SEG-DELETE-59 SEG-WRITE-59 PARA-58) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-60",
@@ -658,9 +1306,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-60 through SEG-WRITE-60; reaching SEG-TEST-60 SEG-DELETE-60 SEG-WRITE-60 PARA-59) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-61",
@@ -669,9 +1328,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-61 through SEG-WRITE-61; reaching SEG-TEST-61 SEG-DELETE-61 SEG-WRITE-61 PARA-60) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-62",
@@ -680,9 +1350,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-62 through SEG-WRITE-62; reaching SEG-TEST-62 SEG-DELETE-62 SEG-WRITE-62 PARA-61) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-63",
@@ -691,9 +1372,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-63 through SEG-WRITE-63; reaching SEG-TEST-63 SEG-DELETE-63 SEG-WRITE-63 PARA-62) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-64",
@@ -702,9 +1394,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-64 through SEG-WRITE-64; reaching SEG-TEST-64 SEG-DELETE-64 SEG-WRITE-64 PARA-63) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-65",
@@ -713,9 +1416,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-65 through SEG-WRITE-65; reaching SEG-TEST-65 SEG-DELETE-65 SEG-WRITE-65 PARA-64) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-66",
@@ -724,9 +1438,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-66 through SEG-WRITE-66; reaching SEG-TEST-66 SEG-DELETE-66 SEG-WRITE-66 PARA-65) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-67",
@@ -735,9 +1460,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-67 through SEG-WRITE-67; reaching SEG-TEST-67 SEG-DELETE-67 SEG-WRITE-67 PARA-66) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-68",
@@ -746,9 +1482,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-68 through SEG-WRITE-68; reaching SEG-TEST-68 SEG-DELETE-68 SEG-WRITE-68 PARA-67) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-69",
@@ -757,9 +1504,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-69 through SEG-WRITE-69; reaching SEG-TEST-69 SEG-DELETE-69 SEG-WRITE-69 PARA-68) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-70",
@@ -768,9 +1526,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-70 through SEG-WRITE-70; reaching SEG-TEST-70 SEG-DELETE-70 SEG-WRITE-70 PARA-69) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-71",
@@ -779,9 +1548,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-71 through SEG-WRITE-71; reaching SEG-TEST-71 SEG-DELETE-71 SEG-WRITE-71 PARA-70) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-72",
@@ -790,9 +1570,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-72 through SEG-WRITE-72; reaching SEG-TEST-72 SEG-DELETE-72 SEG-WRITE-72 PARA-71) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-73",
@@ -801,9 +1592,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-73 through SEG-WRITE-73; reaching SEG-TEST-73 SEG-DELETE-73 SEG-WRITE-73 PARA-72) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-74",
@@ -812,9 +1614,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-74 through SEG-WRITE-74; reaching SEG-TEST-74 SEG-DELETE-74 SEG-WRITE-74 PARA-73) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-75",
@@ -823,9 +1636,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-75 through SEG-WRITE-75; reaching SEG-TEST-75 SEG-DELETE-75 SEG-WRITE-75 PARA-74) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-76",
@@ -834,9 +1658,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-76 through SEG-WRITE-76; reaching SEG-TEST-76 SEG-DELETE-76 SEG-WRITE-76 PARA-75) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-77",
@@ -845,9 +1680,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-77 through SEG-WRITE-77; reaching SEG-TEST-77 SEG-DELETE-77 SEG-WRITE-77 PARA-76) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-78",
@@ -856,9 +1702,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-78 through SEG-WRITE-78; reaching SEG-TEST-78 SEG-DELETE-78 SEG-WRITE-78 PARA-77) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-79",
@@ -867,9 +1724,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-79 through SEG-WRITE-79; reaching SEG-TEST-79 SEG-DELETE-79 SEG-WRITE-79 PARA-78) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-80",
@@ -878,9 +1746,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-80 through SEG-WRITE-80; reaching SEG-TEST-80 SEG-DELETE-80 SEG-WRITE-80 PARA-79) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-81",
@@ -889,9 +1768,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-81 through SEG-WRITE-81; reaching SEG-TEST-81 SEG-DELETE-81 SEG-WRITE-81 PARA-80) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-82",
@@ -900,9 +1790,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-82 through SEG-WRITE-82; reaching SEG-TEST-82 SEG-DELETE-82 SEG-WRITE-82 PARA-81) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-83",
@@ -911,9 +1812,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-83 through SEG-WRITE-83; reaching SEG-TEST-83 SEG-DELETE-83 SEG-WRITE-83 PARA-82) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-84",
@@ -922,9 +1834,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-84 through SEG-WRITE-84; reaching SEG-TEST-84 SEG-DELETE-84 SEG-WRITE-84 PARA-83) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-85",
@@ -933,9 +1856,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-85 through SEG-WRITE-85; reaching SEG-TEST-85 SEG-DELETE-85 SEG-WRITE-85 PARA-84) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-86",
@@ -944,9 +1878,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-86 through SEG-WRITE-86; reaching SEG-TEST-86 SEG-DELETE-86 SEG-WRITE-86 PARA-85) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-87",
@@ -955,9 +1900,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-87 through SEG-WRITE-87; reaching SEG-TEST-87 SEG-DELETE-87 SEG-WRITE-87 PARA-86) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-88",
@@ -966,9 +1922,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-88 through SEG-WRITE-88; reaching SEG-TEST-88 SEG-DELETE-88 SEG-WRITE-88 PARA-87) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-89",
@@ -977,9 +1944,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-89 through SEG-WRITE-89; reaching SEG-TEST-89 SEG-DELETE-89 SEG-WRITE-89 PARA-88) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-90",
@@ -988,9 +1966,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-90 through SEG-WRITE-90; reaching SEG-TEST-90 SEG-DELETE-90 SEG-WRITE-90 PARA-89) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-91",
@@ -999,9 +1988,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-91 through SEG-WRITE-91; reaching SEG-TEST-91 SEG-DELETE-91 SEG-WRITE-91 PARA-90) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-92",
@@ -1010,9 +2010,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-92 through SEG-WRITE-92; reaching SEG-TEST-92 SEG-DELETE-92 SEG-WRITE-92 PARA-91) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-93",
@@ -1021,9 +2032,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-93 through SEG-WRITE-93; reaching SEG-TEST-93 SEG-DELETE-93 SEG-WRITE-93 PARA-92) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-94",
@@ -1032,9 +2054,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-94 through SEG-WRITE-94; reaching SEG-TEST-94 SEG-DELETE-94 SEG-WRITE-94 PARA-93) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-95",
@@ -1043,9 +2076,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-95 through SEG-WRITE-95; reaching SEG-TEST-95 SEG-DELETE-95 SEG-WRITE-95 PARA-94) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-96",
@@ -1054,9 +2098,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-96 through SEG-WRITE-96; reaching SEG-TEST-96 SEG-DELETE-96 SEG-WRITE-96 PARA-95) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-97",
@@ -1065,9 +2120,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-97 through SEG-WRITE-97; reaching SEG-TEST-97 SEG-DELETE-97 SEG-WRITE-97 PARA-96) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-98",
@@ -1076,9 +2142,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-98 through SEG-WRITE-98; reaching SEG-TEST-98 SEG-DELETE-98 SEG-WRITE-98 PARA-97) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-99",
@@ -1087,9 +2164,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-99 through SEG-WRITE-99; reaching SEG-TEST-99 SEG-DELETE-99 SEG-WRITE-99 PARA-98) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-100",
@@ -1098,9 +2186,20 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.4.3-3",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p1",
+    "1985-SR-XVI.3.3.2-2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-100 through SEG-WRITE-100; reaching SEG-TEST-100 SEG-DELETE-100 SEG-WRITE-100 PARA-99) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); control transferred explicitly to an independent segment from another segment-number (§1985:XVI.1.4.3); a PERFORM from a non-independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-101",
@@ -1109,9 +2208,18 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-101 through SEG-WRITE-101; reaching SEG-TEST-101 SEG-DELETE-101 SEG-WRITE-101 PARA-50) exercises the section header and its segment-number (§1985:XVI.3.2.2); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-102",
@@ -1120,9 +2228,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-102 through SEG-WRITE-102; reaching PARA-49 SEG-TEST-102 SEG-DELETE-102 SEG-WRITE-102) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-103",
@@ -1131,9 +2252,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-103 through SEG-WRITE-103; reaching PARA-48 SEG-TEST-103 SEG-DELETE-103 SEG-WRITE-103) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-104",
@@ -1142,9 +2276,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-104 through SEG-WRITE-104; reaching PARA-47 SEG-TEST-104 SEG-DELETE-104 SEG-WRITE-104) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-105",
@@ -1153,9 +2300,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-105 through SEG-WRITE-105; reaching PARA-46 SEG-TEST-105 SEG-DELETE-105 SEG-WRITE-105) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-106",
@@ -1164,9 +2324,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-106 through SEG-WRITE-106; reaching PARA-45 SEG-TEST-106 SEG-DELETE-106 SEG-WRITE-106) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-107",
@@ -1175,9 +2348,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-107 through SEG-WRITE-107; reaching PARA-44 SEG-TEST-107 SEG-DELETE-107 SEG-WRITE-107) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-108",
@@ -1186,9 +2372,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-108 through SEG-WRITE-108; reaching PARA-43 SEG-TEST-108 SEG-DELETE-108 SEG-WRITE-108) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-109",
@@ -1197,9 +2396,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-109 through SEG-WRITE-109; reaching PARA-42 SEG-TEST-109 SEG-DELETE-109 SEG-WRITE-109) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-110",
@@ -1208,9 +2420,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-110 through SEG-WRITE-110; reaching PARA-41 SEG-TEST-110 SEG-DELETE-110 SEG-WRITE-110) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-111",
@@ -1219,9 +2444,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-111 through SEG-WRITE-111; reaching PARA-40 SEG-TEST-111 SEG-DELETE-111 SEG-WRITE-111) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-112",
@@ -1230,9 +2468,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-112 through SEG-WRITE-112; reaching PARA-39 SEG-TEST-112 SEG-DELETE-112 SEG-WRITE-112) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-113",
@@ -1241,9 +2492,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-113 through SEG-WRITE-113; reaching PARA-38 SEG-TEST-113 SEG-DELETE-113 SEG-WRITE-113) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-114",
@@ -1252,9 +2516,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-114 through SEG-WRITE-114; reaching PARA-37 SEG-TEST-114 SEG-DELETE-114 SEG-WRITE-114) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-115",
@@ -1263,9 +2540,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-115 through SEG-WRITE-115; reaching PARA-36 SEG-TEST-115 SEG-DELETE-115 SEG-WRITE-115) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-116",
@@ -1274,9 +2564,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-116 through SEG-WRITE-116; reaching PARA-35 SEG-TEST-116 SEG-DELETE-116 SEG-WRITE-116) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-117",
@@ -1285,9 +2588,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-117 through SEG-WRITE-117; reaching PARA-34 SEG-TEST-117 SEG-DELETE-117 SEG-WRITE-117) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-118",
@@ -1296,9 +2612,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-118 through SEG-WRITE-118; reaching PARA-33 SEG-TEST-118 SEG-DELETE-118 SEG-WRITE-118) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-119",
@@ -1307,9 +2636,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-119 through SEG-WRITE-119; reaching PARA-32 SEG-TEST-119 SEG-DELETE-119 SEG-WRITE-119) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-120",
@@ -1318,9 +2660,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-120 through SEG-WRITE-120; reaching PARA-31 SEG-TEST-120 SEG-DELETE-120 SEG-WRITE-120) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-121",
@@ -1329,9 +2684,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-121 through SEG-WRITE-121; reaching PARA-30 SEG-TEST-121 SEG-DELETE-121 SEG-WRITE-121) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-122",
@@ -1340,9 +2708,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-122 through SEG-WRITE-122; reaching PARA-29 SEG-TEST-122 SEG-DELETE-122 SEG-WRITE-122) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-123",
@@ -1351,9 +2732,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-123 through SEG-WRITE-123; reaching PARA-28 SEG-TEST-123 SEG-DELETE-123 SEG-WRITE-123) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-124",
@@ -1362,9 +2756,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-124 through SEG-WRITE-124; reaching PARA-27 SEG-TEST-124 SEG-DELETE-124 SEG-WRITE-124) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-125",
@@ -1373,9 +2780,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-125 through SEG-WRITE-125; reaching PARA-26 SEG-TEST-125 SEG-DELETE-125 SEG-WRITE-125) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-126",
@@ -1384,9 +2804,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-126 through SEG-WRITE-126; reaching PARA-25 SEG-TEST-126 SEG-DELETE-126 SEG-WRITE-126) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-127",
@@ -1395,9 +2828,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-127 through SEG-WRITE-127; reaching PARA-24 SEG-TEST-127 SEG-DELETE-127 SEG-WRITE-127) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-128",
@@ -1406,9 +2852,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-128 through SEG-WRITE-128; reaching PARA-23 SEG-TEST-128 SEG-DELETE-128 SEG-WRITE-128) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-129",
@@ -1417,9 +2876,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-129 through SEG-WRITE-129; reaching PARA-22 SEG-TEST-129 SEG-DELETE-129 SEG-WRITE-129) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-130",
@@ -1428,9 +2900,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-130 through SEG-WRITE-130; reaching PARA-21 SEG-TEST-130 SEG-DELETE-130 SEG-WRITE-130) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-131",
@@ -1439,9 +2924,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-131 through SEG-WRITE-131; reaching PARA-20 SEG-TEST-131 SEG-DELETE-131 SEG-WRITE-131) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-132",
@@ -1450,9 +2948,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-132 through SEG-WRITE-132; reaching PARA-19 SEG-TEST-132 SEG-DELETE-132 SEG-WRITE-132) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-133",
@@ -1461,9 +2972,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-133 through SEG-WRITE-133; reaching PARA-18 SEG-TEST-133 SEG-DELETE-133 SEG-WRITE-133) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-134",
@@ -1472,9 +2996,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-134 through SEG-WRITE-134; reaching PARA-17 SEG-TEST-134 SEG-DELETE-134 SEG-WRITE-134) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-135",
@@ -1483,9 +3020,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-135 through SEG-WRITE-135; reaching PARA-16 SEG-TEST-135 SEG-DELETE-135 SEG-WRITE-135) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-136",
@@ -1494,9 +3044,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-136 through SEG-WRITE-136; reaching PARA-15 SEG-TEST-136 SEG-DELETE-136 SEG-WRITE-136) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-137",
@@ -1505,9 +3068,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-137 through SEG-WRITE-137; reaching PARA-14 SEG-TEST-137 SEG-DELETE-137 SEG-WRITE-137) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-138",
@@ -1516,9 +3092,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-138 through SEG-WRITE-138; reaching PARA-13 SEG-TEST-138 SEG-DELETE-138 SEG-WRITE-138) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-139",
@@ -1527,9 +3116,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-139 through SEG-WRITE-139; reaching PARA-12 SEG-TEST-139 SEG-DELETE-139 SEG-WRITE-139) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-140",
@@ -1538,9 +3140,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-140 through SEG-WRITE-140; reaching PARA-11 SEG-TEST-140 SEG-DELETE-140 SEG-WRITE-140) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-141",
@@ -1549,9 +3164,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-141 through SEG-WRITE-141; reaching PARA-10 SEG-TEST-141 SEG-DELETE-141 SEG-WRITE-141) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-142",
@@ -1560,9 +3188,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-142 through SEG-WRITE-142; reaching PARA-09 SEG-TEST-142 SEG-DELETE-142 SEG-WRITE-142) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-143",
@@ -1571,9 +3212,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-143 through SEG-WRITE-143; reaching PARA-08 SEG-TEST-143 SEG-DELETE-143 SEG-WRITE-143) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-144",
@@ -1582,9 +3236,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-144 through SEG-WRITE-144; reaching PARA-07 SEG-TEST-144 SEG-DELETE-144 SEG-WRITE-144) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-145",
@@ -1593,9 +3260,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-145 through SEG-WRITE-145; reaching PARA-06 SEG-TEST-145 SEG-DELETE-145 SEG-WRITE-145) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-146",
@@ -1604,9 +3284,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-146 through SEG-WRITE-146; reaching PARA-05 SEG-TEST-146 SEG-DELETE-146 SEG-WRITE-146) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-147",
@@ -1615,9 +3308,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-147 through SEG-WRITE-147; reaching PARA-04 SEG-TEST-147 SEG-DELETE-147 SEG-WRITE-147) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-148",
@@ -1626,9 +3332,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-148 through SEG-WRITE-148; reaching PARA-03 SEG-TEST-148 SEG-DELETE-148 SEG-WRITE-148) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-149",
@@ -1637,9 +3356,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-149 through SEG-WRITE-149; reaching PARA-02 SEG-TEST-149 SEG-DELETE-149 SEG-WRITE-149) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-150",
@@ -1648,9 +3380,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-150 through SEG-WRITE-150; reaching PARA-01 SEG-TEST-150 SEG-DELETE-150 SEG-WRITE-150) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   },
   {
    "unit": "SEG-TEST-151",
@@ -1659,9 +3404,22 @@
    ],
    "feature": "SEGMENTATION",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XVI.3.2.2",
+    "1985-SR-XVI.3.2.3-1",
+    "1985-GR-XVI.3.2.4-1",
+    "1985-SR-XVI.1.4.1-p1",
+    "1985-GR-XVI.3.2.4-2",
+    "1985-GR-XVI.1.4.2-p1",
+    "1985-GR-XVI.2.3.4-3",
+    "1985-GR-XVI.3.2.4-3",
+    "1985-GR-XVI.1.4.3-p1",
+    "1985-GR-XVI.1.6-p1",
+    "1985-SR-XVI.3.3.2-p2",
+    "1985-SR-XVI.3.3.2-L2.1"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs from SEG-TEST-151 through SEG-WRITE-151; reaching PARA-00 SEG-TEST-151 SEG-DELETE-151 SEG-WRITE-151) exercises the section header and its segment-number (§1985:XVI.3.2.2); a fixed segment (0 to 49, §1985:XVI.3.2.4 GR2); no SEGMENT-LIMIT clause (§1985:XVI.2.3.4 GR3); an independent segment (50 to 99, §1985:XVI.3.2.4 GR3); a PERFORM from an independent segment (§1985:XVI.3.3.2); its rows are the rules those sections, statements and fields invoke (SEGMENTATION module) (PB4696)"
   }
  ]
 }

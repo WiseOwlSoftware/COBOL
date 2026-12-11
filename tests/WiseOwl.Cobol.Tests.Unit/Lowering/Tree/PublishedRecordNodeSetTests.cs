@@ -86,7 +86,7 @@ public sealed class PublishedRecordNodeSetTests
         var i = b.NewLocal("i", Int);
         var a = new ArrayType(Str);
         var fill = MethodOf(b, "Fill", isStatic: true, parameters: [ParamOf(b, "a", a), ParamOf(b, "s", Str)], body: b.Block(
-            b.For(b.LocalDecl(i, b.Constant(Int, 0)), b.Binary(BinaryOp.Less, b.Load(b.LocalAt(i)), b.ArrayLength(b.Load(b.ParamAt(0, "a", a)))),
+            b.For([b.LocalDecl(i, b.Constant(Int, 0))], b.Binary(BinaryOp.Less, b.Load(b.LocalAt(i)), b.ArrayLength(b.Load(b.ParamAt(0, "a", a)))),
                 b.Store(b.LocalAt(i), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(i)), b.Constant(Int, 1))),
                 b.Block(b.Do(b.Store(b.ElementAt(b.Load(b.ParamAt(0, "a", a)), b.Load(b.LocalAt(i))), b.Coalesce(b.Load(b.ParamAt(1, "s", Str)), b.Constant(Str, ""))))))));
         var pick = MethodOf(b, "Pick", Int, isStatic: true, parameters: [ParamOf(b, "bad", ExceptionT), ParamOf(b, "n", Int)], body: b.Block(
@@ -117,7 +117,7 @@ public sealed class PublishedRecordNodeSetTests
             "throw" => b.Block(b.Return(b.Binary(BinaryOp.Add, b.Constant(Int, 1), b.ThrowExpr(b.New(new CtorRef(ExceptionT, [])), Int)))),
             "coalesce" => b.Block(b.Return(b.Coalesce(b.Constant(Int, 1), b.Constant(Int, 2)))),
             "length" => b.Block(b.Return(b.ArrayLength(b.Constant(Int, 1)))),
-            _ => b.Block(b.For(b.LocalDecl(i, b.Constant(Int, 0)), b.Binary(BinaryOp.Less, b.Load(b.LocalAt(i)), b.Constant(Int, 3)),
+            _ => b.Block(b.For([b.LocalDecl(i, b.Constant(Int, 0))], b.Binary(BinaryOp.Less, b.Load(b.LocalAt(i)), b.Constant(Int, 3)),
                 b.Store(b.LocalAt(i), b.Binary(BinaryOp.Add, b.Load(b.LocalAt(i)), b.Constant(Int, 1))), b.Block()), b.Return(b.Load(b.LocalAt(i)))),
         };
         var module = new EmitModule([], b.Stamp(new ModuleDecl("M", [TypeOf(b, "C", methods: [MethodOf(b, "Run", Int, isStatic: true, body: body)])], [])));

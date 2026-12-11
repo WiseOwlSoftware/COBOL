@@ -290,6 +290,9 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         else
             item = ctx.Refs.ProbeDeclaration(operand) ?? SumCounterOf(operand)
                 ?? throw new InvalidOperationException($"USE FOR DEBUGGING {phrase}: NamesDataItem said the operand names a data item, and none resolves");
+        // identifier-1 is written in a Procedure Division statement — an explicit reference (§1985:IV.4.4.1) — so a LINKAGE item the header does
+        // not admit is refused as every written reference is (§1985:X.5.1 GR4).
+        if (item is not null) ctx.Refs.Names.ScreenLinkageReference(operand, item);
         if (operand.dataReferenceSuffix().Any(s => s.subscriptPart() is not null || s.refModPart() is not null
                 || s.qualification() is { } q && (q.subscriptPart().Length > 0 || q.refModPart().Length > 0)))
         {
