@@ -11,6 +11,10 @@ release's MSI (`gh release download v2.107.0 --repo cli/cli`, SHA-256 checked ag
 installed elevated) because winget's source had no 2.107.0 yet; semgrep by `uv tool install --force semgrep==1.189.0
 --python 3.14.10 --managed-python`; Python by the Python Install Manager (`py install --update 3.15`), which refuses
 (`FilesInUseError`) while any python.exe of the install runs, so it waits for a host with no gate or loop running.
-WSL by `scripts/wsl/setup-wsl.sh`.
+WSL by `scripts/wsl/setup-wsl.sh`: every tool but CPython moved; `uv python install 3.15.3` found no download
+(uv 0.13.14's built-in list predates python-build-standalone's 20261211 release, which carries 3.15.3), so WSL's
+interpreter follows the next uv release. The run showed the script reading DONE and exiting 0 over that failure, with
+the package step falling through to the system Python under `--python ""` (kb/Work PB7012, fixed here: it now stops
+before the Python steps and exits 1 naming every failed step).
 
 The paste of scripts/cloud/setup-env.sh into the cloud environment is the owner's.
