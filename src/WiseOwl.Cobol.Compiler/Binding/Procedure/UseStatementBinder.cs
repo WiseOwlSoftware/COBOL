@@ -214,7 +214,7 @@ internal sealed class UseStatementBinder(BinderContext ctx)
                     return;   // written twice in this one statement — legal, and bound once
                 case ConstructOperand.Duplicate:
                     ctx.Edition.Error(DiagnosticCatalog.UseExceptionFilePairRepeated, $"declarative section '{sectionName}': the exception-name/"
-                        + $"file pair '{ecName} FILE {file.CobolName}' is already specified in another USE statement "
+                        + $"file pair '{ecName} FILE {file.DisplayName}' is already specified in another USE statement "
                         + $"of this procedure division ({UseExceptionNameRule("SR14")})");
                     return;   // §2023:14.9.49.4 GR3 recovery — the FIRST declarative keeps the pair
             }

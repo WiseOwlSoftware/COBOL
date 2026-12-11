@@ -160,7 +160,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         {
             if (_strongGroups.Lower(lp, rp, op, out string? unbuilt) is { } elementOrder) return elementOrder;
             ctx.Edition.Error(DiagnosticCatalog.StrongGroupComparisonMember, $"the comparison of the strongly-typed "
-                + $"groups '{lp.Item.CobolName}' and '{rp.Item.CobolName}' reaches {unbuilt}, which this "
+                + $"groups '{lp.Item.DisplayName}' and '{rp.Item.DisplayName}' reaches {unbuilt}, which this "
                 + "implementation cannot yet compare element by element (ISO §2023:8.8.4.2.12)");
             return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"strongly-typed group comparison over {unbuilt}");
         }

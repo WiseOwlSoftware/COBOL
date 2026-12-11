@@ -207,7 +207,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
                is { } residue)
         {
             ctx.Edition.Error(site.Conformance,
-                $"{site.Callee} argument {position}: formal parameter '{formal.CobolName}' is a strongly-typed group with "
+                $"{site.Callee} argument {position}: formal parameter '{formal.DisplayName}' is a strongly-typed group with "
                 + $"an object-reference or pointer leaf; the argument conforms ({EditionInfo.Designated(Clauses.GroupItems)} — both of the same type), but {residue}");
             return;
         }
@@ -217,15 +217,15 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
             if (host.Ptr.AddressConformanceReason(formal, arg.DataAddress, arg.ProgramAddress, arg.Mode) is { } awhy)
                 ctx.Edition.Error(site.Conformance,
                     $"{site.Callee} argument {position} (an address-identifier) does not conform to formal "
-                    + $"parameter '{formal.CobolName}': {awhy}");
+                    + $"parameter '{formal.DisplayName}': {awhy}");
             return;
         }
         if (arg.Mode is CobolPassMode.Reference && arg.Place is { } ap)
         {
             if (ByReferenceViolation(ap, formal) is { } why)
                 ctx.Edition.Error(site.Conformance,
-                    $"{site.Callee} argument {position} ('{ap.Item.CobolName}') does not conform to formal "
-                    + $"parameter '{formal.CobolName}': {why} ({EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition))} via {site.ImportingRule})");
+                    $"{site.Callee} argument {position} ('{ap.Item.DisplayName}') does not conform to formal "
+                    + $"parameter '{formal.DisplayName}': {why} ({EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition))} via {site.ImportingRule})");
             return;
         }
         // §2023:14.8.2.3.3 (BY CONTENT / BY VALUE) + §2023:14.8.2.2 SR2 — the OTHER ARM OF THE SAME DISPATCH.
@@ -235,8 +235,8 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         if (arg.Mode is CobolPassMode.Content or CobolPassMode.Value && ContentConformanceReason(formal, arg) is { } cwhy)
             ctx.Edition.Error(site.Conformance,
                 $"{site.Callee} argument {position} "
-                + $"({(arg.Place is { } cp ? $"'{cp.Item.CobolName}'" : "the value operand")}) does not conform to "
-                + $"formal parameter '{formal.CobolName}' "
+                + $"({(arg.Place is { } cp ? $"'{cp.Item.DisplayName}'" : "the value operand")}) does not conform to "
+                + $"formal parameter '{formal.DisplayName}' "
                 + $"{(arg.Mode is CobolPassMode.Value ? "BY VALUE" : "BY CONTENT")}: {cwhy} "
                 // §2023:14.8.2 as a whole, as the BY REFERENCE arm says it: the reason names its own subclause —
                 // §2023:14.8.2.3.3 for an elementary formal, §2023:14.8.2.2 SR2 for a group one.
@@ -269,7 +269,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         if (formal.Pic is not { Category: PicCategory.NumericEdited }
             || FigurativeAssociation.Sr5ReceiverOf(formal) is not { } receiver) return;
         FigurativeAssociation.GateSr5(ctx.Edition.Edition, ctx.Edition.Sink, value, receiver.Category, receiver.Integer,
-            $"{subject}: {figText} BY CONTENT to formal parameter '{formal.CobolName}' "
+            $"{subject}: {figText} BY CONTENT to formal parameter '{formal.DisplayName}' "
             + $"(the MOVE {EditionInfo.Designated(Clauses.ByContent)} rule 2 d) requires to be valid)");
     }
 
@@ -343,7 +343,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// by INVOKE, whose boundary carries the leaf vector.</summary>
     internal static string? ReturningCarrierResidue(DataItem activated, Place receiver, EditionInfo edition) =>
         ActivationCrossing.LeafCarried(activated) && SlotCarrierResidue(receiver, edition) is { } residue
-            ? $"the returning item '{activated.CobolName}' is a strongly-typed group with an object-reference or pointer "
+            ? $"the returning item '{activated.DisplayName}' is a strongly-typed group with an object-reference or pointer "
               + $"leaf; {residue}"
             : null;
 
@@ -499,19 +499,19 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         {
             case BitStartFault.NonLiteralRefMod:
                 ctx.Edition.Error(code,
-                    $"{subject} '{p.Item.CobolName}': a bit item's reference-modification "
+                    $"{subject} '{p.Item.DisplayName}': a bit item's reference-modification "
                     + (rule.WholeRefMod ? "leftmost position and length" : "leftmost position")
                     + $" shall consist of only fixed-point numeric literals ({EditionInfo.Designated(rule.Clause)})");
                 return;
             case BitStartFault.NonLiteralSubscript:
                 ctx.Edition.Error(code,
-                    $"{subject} '{p.Item.CobolName}': a bit item's subscripts shall consist of only fixed-point numeric "
+                    $"{subject} '{p.Item.DisplayName}': a bit item's subscripts shall consist of only fixed-point numeric "
                     + $"literals or all-literal arithmetic expressions without exponentiation ({EditionInfo.Designated(rule.Clause)})");
                 return;
         }
         if (start.Bits is { } bits && bits % BitLayout.BitsPerCharacter != 0)
             ctx.Edition.Error(code,
-                $"{subject} '{p.Item.CobolName}' starts at bit {bits} of its record — a bit item passed by "
+                $"{subject} '{p.Item.DisplayName}' starts at bit {bits} of its record — a bit item passed by "
                 + $"reference shall be aligned on a byte boundary ({EditionInfo.Designated(rule.Clause)} / {rule.AlignmentClause})");
     }
 

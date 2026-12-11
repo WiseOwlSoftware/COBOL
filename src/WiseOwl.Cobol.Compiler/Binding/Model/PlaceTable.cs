@@ -43,7 +43,7 @@ internal sealed class PlaceTable
         _places.TryGetValue(item, out var place)
             ? place
             : throw new InvalidOperationException(
-                $"no Place was built for data item '{item.CobolName ?? item.ClrName}' when binding finished — the pass that "
+                $"no Place was built for data item '{item.DisplayNameOrClrName}' when binding finished — the pass that "
                 + "fills the PlaceTable did not see it (kb/Work PB2375)");
 
     /// <summary>⛔ THE PLACE OF A DATA-NAME-n CLAUSE OPERAND AS WRITTEN: <paramref name="item"/> with the

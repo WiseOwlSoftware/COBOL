@@ -115,7 +115,7 @@ public sealed partial class DataBinder
     {
         if (!Demand.TakePendingTableBounds(item, out var occ)) return;
         description.Item = item;
-        string where = $"data item '{item.CobolName ?? "FILLER"}'";
+        string where = $"data item '{item.DisplayName}'";
         int? occurs = occ.integerOperand() is { Length: > 0 } bounds && IntegerOperands.IntegerOperandValue(bounds[^1], where) is { } n
             ? n : null;
         item.BindTableBounds(occurs, OdoBindOccursSpec(occ, where, occurs));

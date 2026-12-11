@@ -912,7 +912,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // local-storage or working-storage sections. (The same-entry SR13/SR3/SR6 conflicts are checked in
             // BindEntry, where the flags are local — the IsBased discipline.)
             if (item.IsConstantRecord && section is not (EntrySection.WorkingStorage or EntrySection.LocalStorage))
-                Edition.Error(DiagnosticCatalog.ConstantRecordRule, $"'{item.CobolName ?? "FILLER"}': the "
+                Edition.Error(DiagnosticCatalog.ConstantRecordRule, $"'{item.DisplayName}': the "
                     + "CONSTANT RECORD clause may be specified only in the local-storage or working-storage "
                     + "sections (ISO §2023:13.18.15.3 SR1)");
             // (The subordinate halves — §2023:13.16.3 SR13's excluded clauses, §2023:13.18.40.3 SR32 and §2023:13.18.38.3 SR19/SR23/SR33
@@ -958,7 +958,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // too, which is the "77 is not subdivided" half of the same rule. Before this the arm rooted the item
                 // at whatever level it carried, silently: `05 A PIC X.` as a section's first entry compiled and ran.
                 if (item.Level is not (1 or 77))
-                    Edition.Error(DiagnosticCatalog.LevelNumberHierarchy, $"'{item.CobolName ?? "FILLER"}': level-number "
+                    Edition.Error(DiagnosticCatalog.LevelNumberHierarchy, $"'{item.DisplayName}': level-number "
                         + $"{item.Level} opens no record — the first entry of a record description shall have level-number 1 "
                         + $"({Edition.Edition.CiteRule("§1985:VI.5.7.4 GR1", "§2023:13.11.1, §2023:13.18.33.4 GR1")}), and a level-77 item is not itself subdivided "
                         + $"({Edition.Edition.CiteRule("§1985:IV.4.3.2.1", "§2023:8.5.1.3.2")}); a level-number 2 through 49 entry shall follow an entry it can be subordinate to");
@@ -990,7 +990,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             else
             {
                 if (item.IsTypedef)   // §2023:13.18.58 SR — a TYPEDEF is a level-01 entry only, never a subordinate.
-                    Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF on '{item.CobolName ?? "FILLER"}': the TYPEDEF clause "
+                    Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF on '{item.DisplayName}': the TYPEDEF clause "
                         + "shall be specified only in a level-01 record-description entry (ISO §2023:13.18.58)");
                 var parent = stack.Peek();
                 // ⛔ ONE LEVEL-NUMBER FOR ALL OF A GROUP'S IMMEDIATE MEMBERS. The pop loop above
@@ -998,14 +998,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // 03 B.` bound B under G beside A, two members of one group at two levels. The first member sets the
                 // group's level. The report arm asks the same rule (ScreenReportLevelNumbers).
                 ScreenImmediateMemberLevel(parent.Children.Count > 0 ? parent.Children[0].Level : null, item.Level,
-                    $"'{item.CobolName ?? "FILLER"}'", $"the group '{parent.CobolName ?? "FILLER"}'");
+                    $"'{item.DisplayName}'", $"the group '{parent.DisplayName}'");
                 if (renamesBegun) ScreenEntryAfterRenames(item.CobolName);   // §2023:13.18.45.3 SR2
                 // §2023:13.18.57.3 SR2 (review DEVLOG 664 fix #2): a TYPE-clause entry shall not be followed immediately by
                 // a subordinate entry — the entry IS the whole type (§2023:13.18.57.4 GR1). Without this the explicit
                 // subordinate merges ahead of the cloned members (a silent-wrong record image for a group type; a
                 // member-on-a-string CS1061 leak for an elementary type).
                 if (parent.TypeRefName is not null)
-                    Edition.Error(DiagnosticCatalog.TypeEntryFollowedBySubordinate, $"'{item.CobolName ?? "FILLER"}': a data description entry that "
+                    Edition.Error(DiagnosticCatalog.TypeEntryFollowedBySubordinate, $"'{item.DisplayName}': a data description entry that "
                         + "specifies a TYPE clause shall not be followed immediately by a subordinate entry "
                         + "(ISO §2023:13.18.57.3 SR2)");
                 // A member name need only be unique within its containing struct — AddMember allocates it there,
@@ -1037,7 +1037,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private void RegisterTypeDecl(DataItem item)
     {
         if (item.Level != 1)
-            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{item.CobolName ?? item.ClrName}': a type declaration shall be a "
+            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{item.DisplayNameOrClrName}': a type declaration shall be a "
                 + "level-01 record-description entry (ISO §2023:13.18.58 / §2023:13.16)");
         if (item.CobolName is null)
         {
@@ -1046,7 +1046,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             return;
         }
         if (item.RedefinesTargetName is not null)
-            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{item.CobolName}': the REDEFINES clause shall not be "
+            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{item.DisplayName}': the REDEFINES clause shall not be "
                 + "specified in the same data description entry as the TYPEDEF clause (ISO §2023:13.16.3 SR3)");
         // §2023:13.18.58.3 SR1 (an elementary subject shall not specify STRONG) is asked when the declaration is
         // COMPLETED (ExpandTemplate): a subject that is elementary through its own TYPE clause has no PICTURE yet
@@ -1055,7 +1055,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // The declaring element's own table: a method's type-name is local to the method (§2023:8.4.6.2.2),
         // so it neither collides with nor replaces its object's of the spelling.
         if (!Symbols.Types.DeclareType(item, item.CobolName, ScopeOf(item)))
-            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"duplicate type-name '{item.CobolName}' — a type-name shall be unique "
+            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"duplicate type-name '{item.DisplayName}' — a type-name shall be unique "
                 + "(ISO §2023:13.18.58)");
     }
 
@@ -1320,14 +1320,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (subscripts.Count > 0 && arity == 0)
         {
             edition.Error(DiagnosticCatalog.SubscriptOnNonTableItem,
-                $"{face} '{written}': '{item.CobolName}' is not a table element, so it takes no subscript "
+                $"{face} '{written}': '{item.DisplayName}' is not a table element, so it takes no subscript "
                 + $"({edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR1", "§2023:8.4.2.3.3 SR2", y2002: "§2002:8.4.1.2.2 SR2", y2014: "§2014:8.4.1.2.2 SR2")})");
             return false;
         }
         if (subscripts.Count != arity)
         {
             edition.Error(subscripts.Count == 0 ? DiagnosticCatalog.TableElementNotSubscripted : DiagnosticCatalog.SubscriptCountMismatch,
-                $"{face} '{written}': '{item.CobolName}' is a table element described under {arity} OCCURS "
+                $"{face} '{written}': '{item.DisplayName}' is a table element described under {arity} OCCURS "
                 + $"clause{(arity == 1 ? "" : "s")}, and the reference writes {subscripts.Count} subscript"
                 + $"{(subscripts.Count == 1 ? "" : "s")}; each table element reference shall be subscripted, one subscript "
                 + "for each OCCURS clause, outermost first ("
@@ -1341,7 +1341,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             int max = RecordLayout.DeclaredOccurrences(levels[i]);
             if (subscripts[i] >= 1 && subscripts[i] <= max) continue;
             edition.Error(DiagnosticCatalog.ClauseOperandSubscriptOutOfRange,
-                $"{face} '{written}': subscript {subscripts[i]} selects no occurrence of '{levels[i].CobolName ?? levels[i].ClrName}', "
+                $"{face} '{written}': subscript {subscripts[i]} selects no occurrence of '{levels[i].DisplayNameOrClrName}', "
                 + (max == 0
                     ? "a dynamic-capacity table, whose occurrences have no location fixed when the program is compiled"
                     : $"which has occurrences 1 through {max}")
@@ -2369,6 +2369,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
         string? cobolName = entry.Name();
         bool isFiller = cobolName is null || CobolNames.Same(cobolName, "FILLER");
+        // The name a diagnostic about this entry prints: the declaring token as written (the lexer's spelling is the comparison key).
+        string entryName = isFiller ? "FILLER" : CobolWordRule.WrittenSpelling(entry.dataName(), cobolName!);
         string csName = isFiller ? $"_filler{TakeFillerOrdinal()}" : DataItem.Sanitize(cobolName!);
 
         string? pictureText = null, usageText = null, rawValue = null, redefinesTargetName = null;
@@ -2426,8 +2428,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // asks what was SPECIFIED and several of the flags below are CLEARED by their own recovery paths.
         DataClauseKind written = entry.WrittenClauses();
         if ((written & (DataClauseKind.Redefines | DataClauseKind.Typedef)) != 0)
-            ScreenLeadingClausePosition(entry, cobolName);   // §2023:13.18.44.3 SR1 / §2023:13.16.3 SR4
-        string entryWhere = $"data item '{cobolName ?? "FILLER"}'";
+            ScreenLeadingClausePosition(entry, entryName);   // §2023:13.18.44.3 SR1 / §2023:13.16.3 SR4
+        string entryWhere = $"data item '{entryName}'";
         // ⛔ THE REFERENCE-COMPOSITION SCREEN (§2023:13.16.3 SR12 / SR14; ScreenReferenceComposition in DataBinder.ClausePlacement.cs)
         // runs BEFORE the decode loop, because its recovery is to DROP the refused clauses and keep the reference.
         DataClauseKind compositionRefused = ScreenReferenceComposition(written, entryWhere);
@@ -2442,8 +2444,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     pictureText = picText;
                     pictureToken = clause.pictureClause().PIC_STRING().Symbol;
                     editingSpecs = BuildEditingSpecs(clause.pictureClause(),   // PICTURE EDITING (§2023:13.18.40.2)
-                        $"data item '{cobolName ?? "FILLER"}'");
-                    pictureLocale = PictureLocaleOf(clause.pictureClause(), $"data item '{cobolName ?? "FILLER"}'");
+                        $"data item '{entryName}'");
+                    pictureLocale = PictureLocaleOf(clause.pictureClause(), $"data item '{entryName}'");
                 }
                 else if (clause.basedClause() is not null)
                     // BASED (§2023:13.18.5) validated below (§2023:13.16.3 SR16 placement; the 0881 declaration band). The
@@ -2477,7 +2479,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // is not also judged against an invented bound.
                     if (dl.integerOperand() is { } lim)
                     {
-                        string? limText = IntegerOperands.IntegerOperandText(lim, $"data item '{cobolName ?? "FILLER"}' DYNAMIC LENGTH LIMIT");
+                        string? limText = IntegerOperands.IntegerOperandText(lim, $"data item '{entryName}' DYNAMIC LENGTH LIMIT");
                         if (limText is not null)
                         {
                             dynLengthLimitText = limText;
@@ -2606,13 +2608,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // Capture the target name only; resolution waits until the forest is built (the target is a
                     // prior sibling, but a chain A REDEFINES B REDEFINES C resolves in the post-build pass).
                 {
-                    redefinesTargetName = RedefinesDataName2(redefTarget, cobolName);
+                    redefinesTargetName = RedefinesDataName2(redefTarget, entryName);
                     redefinesWritten = redefTarget;
                 }
                 else if (clause.valueClause() is { } value)
                 {
                     valueClauseWritten = true;
-                    string valueWhere = $"data item '{cobolName ?? "FILLER"}'";
+                    string valueWhere = $"data item '{entryName}'";
                     // ⛔ §2023:13.18.63.3 SR33 — "Formats 3 and 5 may be specified only when the level-number of the
                     // subject of the entry is 88." This arm binds only non-88 entries (BindEntry returns early
                     // for 66 and 88), so a format-3/5-only phrase HERE is nonconforming source, and it must not
@@ -2954,7 +2956,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // §2023:13.18.40.3 SR14 reaches category numeric and FIXED-POINT numeric-edited items; the floating-point form's
         // capacity is SR15's 1..36 significand digits, checked by the analyzer (DigitPositions is 0 there).
         if (pictureText is not null && pic is not null)
-            ValueLiterals.ScreenPictureDigitCapacity(pic, $"data item '{cobolName ?? "FILLER"}' (PICTURE {pictureText})");
+            ValueLiterals.ScreenPictureDigitCapacity(pic, $"data item '{entryName}' (PICTURE {pictureText})");
         // (§2023:13.18.52.3 SR1/SR2 — the SIGN clause's subject — is CheckSignClauses, post-forest: the float-edited
         // special case is its numeric-edited arm.)
         // §2023:13.16.3 SR19 — the SIGN clause shall not be specified with a format-2 (LOCALE) PICTURE: the sign
@@ -3036,7 +3038,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             Level = level,
             CobolName = isFiller ? null : cobolName,
-            WrittenName = isFiller ? null : CobolWordRule.WrittenSpelling(entry.dataName(), cobolName!),
+            WrittenName = isFiller ? null : entryName,
             ClrName = csName,
             Pic = pic,
             // The profile above came from the USAGE, not from a PICTURE character-string — §2023:13.18.60.4 GR1 gives
@@ -3054,6 +3056,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             RawValue = rawValue,
             TableValues = tableValues,
             RedefinesTargetName = redefinesTargetName,
+            RedefinesTargetWritten = redefinesTargetName is not null && redefinesWritten?.cobolWord() is { } targetWord
+                ? CobolWordRule.WrittenSpelling(targetWord, redefinesTargetName)
+                : null,
             GroupUsage = pic is null ? groupUsage : GroupUsage.None,   // §2023:13.18.29 (D20); never on an elementary item
             DeclaredAt = Edition.Cursor,   // the entry cursor — where post-build passes report
             Justified = justified,
@@ -3954,7 +3959,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // entry (RedefinesTargetName = null, COBOL1654), so no live child can carry it here.
             if (starts[i] < 0)
                 throw new InvalidOperationException(
-                    $"'{c.CobolName ?? c.ClrName}' REDEFINES '{c.RedefinesTargetName}', which is not a sibling in its group");
+                    $"'{c.DisplayNameOrClrName}' REDEFINES '{c.RedefinesTargetDisplayName}', which is not a sibling in its group");
             AssignClassBitOffsets(c, bitOff + starts[i], cls);
         }
     }
@@ -4002,7 +4007,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // A USAGE FUNCTION-POINTER entry is staged at declaration (the P13 band) and never gains a PicInfo;
         // an elementary item with no bound representation has no image to window.
         if (leaf.Pic is not { } p)
-            return $"a leaf with no bound representation ('{leaf.CobolName ?? "FILLER"}' — the staged "
+            return $"a leaf with no bound representation ('{leaf.DisplayName}' — the staged "
                 + "USAGE band; ISO §2023:13.18.60)";
         // ⛔ NATIONAL RIDES, IN BOTH ITS SPELLINGS — asked
         // through THE ONE national-window test rather than re-listing the population here. A national position

@@ -95,7 +95,7 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
         using var _ = binder.Edition.At(group);
         var pic = CheckGroupValueDeclarationsPass.GroupSubjectPic(group);
         var subject = ValueSubject.ForConditionName(pic, binder.Edition.DialectLevel);
-        string where = $"condition-name '{cond.Name}' (of the alphanumeric group item '{group.CobolName ?? group.ClrName}')";
+        string where = $"condition-name '{cond.Name}' (of the alphanumeric group item '{group.DisplayNameOrClrName}')";
         foreach (var (lo, hi) in cond.Values)
         {
             binder.ValueLiterals.ValidateValueCategory(pic, lo, where, subject);
@@ -131,7 +131,7 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
             if (item.Pic is { } pic && !pic.IsRecovery && item.ValueCopiedFrom is null)
             {
                 using var _ = binder.Edition.At(item);
-                string where = $"data item '{item.CobolName ?? "FILLER"}'";
+                string where = $"data item '{item.DisplayName}'";
                 var subject = ValueSubject.ForElementary(pic, item.IsDynamicLength, item.IsAnyLength, item.PicIsValueImplied);
                 if (item.RawValue is { } raw) ScreenNumericEditedLiteralClass(binder, pic, raw, where, subject);
                 // Each literal the clause WRITES, once — not once per table element it initializes,

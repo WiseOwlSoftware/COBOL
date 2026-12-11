@@ -52,7 +52,7 @@ internal sealed class CheckConstantRecordSubtreesPass : IBindPass
             if (!item.IsWithinConstantRecord) continue;
             bool subordinate = !item.IsConstantRecord;
             using var _ = binder.Edition.At(item);
-            string name = item.CobolName ?? "FILLER";
+            string name = item.DisplayName;
 
             // §2023:13.16.3 SR13 ¶1 (the subordinate half). The excluded clauses are the written-clause set
             // DataClauseKinds.ConstantRecordExcluded; the item carries a flag for each one it can hold — select-when and

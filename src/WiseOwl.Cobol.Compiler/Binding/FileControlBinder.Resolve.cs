@@ -181,7 +181,7 @@ public sealed partial class FileControlBinder
         if (!RecordLayout.IsSubjectToOccurs(item)) return true;
         using var _ = Edition.At(file.Varying!.DependingAt);
         Edition.Error(DiagnosticCatalog.TableElementNotSubscripted,
-            $"{file.EntryFace} '{file.CobolName}': the RECORD clause's DEPENDING ON '{name}' is subject to an OCCURS clause, so naming it "
+            $"{file.EntryFace} '{file.DisplayName}': the RECORD clause's DEPENDING ON '{name}' is subject to an OCCURS clause, so naming it "
             + "is a table element reference, which "
             + (Edition.Edition.Cite(
                 $"must be subscripted, and data-name-1 is written without a subscript ({ClauseOperandRules1985.TableElementSubscripted.Citation})",

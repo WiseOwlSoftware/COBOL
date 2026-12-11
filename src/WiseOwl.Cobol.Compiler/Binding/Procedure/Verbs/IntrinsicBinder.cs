@@ -1583,7 +1583,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 if (TypeNameArgument(a) is { } td)
                 {
                     ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, $"FUNCTION CONVERT: argument-1 names the type "
-                        + $"declaration '{td.CobolName}' — Table 21 lists a type-name here, but " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.19") + " "
+                        + $"declaration '{td.DisplayName}' — Table 21 lists a type-name here, but " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.19") + " "
                         + "defines no semantics for one (recorded as a standard-text inconsistency, "
                         + "CONFORMANCE.md); write a data item described with the type instead");
                     return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION CONVERT type argument");
@@ -2123,7 +2123,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             for (int i = 0; i < args.Count; i++)
                 if (args[i] is BoundFieldOperand { Place.DescribedItem: { IsGroup: true } g }
                     && IsVariableLengthGroup(g))
-                    Report($"FUNCTION {sig.Name} argument-{i + 1} ('{g.CobolName}') is a variable-length "
+                    Report($"FUNCTION {sig.Name} argument-{i + 1} ('{g.DisplayName}') is a variable-length "
                         + "group, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + " admits only where the function definition explicitly "
                         + "permits it — only LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV7") + ") and BYTE-LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV6") + ") do");
 
@@ -2590,7 +2590,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             if (IsVariableLengthGroup(typeArg))
             {
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, $"FUNCTION {sig.Name}: the type "
-                    + $"declaration '{typeArg.CobolName}' describes a variable-length group, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + " "
+                    + $"declaration '{typeArg.DisplayName}' describes a variable-length group, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + " "
                     + "does not admit as a type-declaration argument");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} type argument");
             }
@@ -2680,7 +2680,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         Place inner = op.Place.Undecorated;
         DataItem group = inner.Item;
         AccessPath? basePath = inner switch { MemberPlace m => m.Path, DynTablePlace d => d.Path, _ => null };
-        BoundExprError Stage(string what) => BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} of '{group.CobolName ?? group.ClrName}': {what} ({EditionInfo.Designated(rules)})");
+        BoundExprError Stage(string what) => BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} of '{group.DisplayNameOrClrName}': {what} ({EditionInfo.Designated(rules)})");
         // ⛔ A TABLE OF VARIABLE-LENGTH ELEMENTS — an OCCURS DEPENDING or dynamic-capacity table
         // whose occurrences each hold a runtime-length member — is a per-occurrence loop over run-time storage the
         // term-by-term sum below cannot write down. The group's own CurrentImage composes exactly that extent (A.1
@@ -2729,12 +2729,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 {
                     // r7c / r6c — the current capacity × the element width. ByteWidth counted ONE occurrence.
                     if (HasRuntimeLength(c) || (c.IsElementary && c.IsDynamicLength))
-                    { failure = ImageOrStage($"the dynamic-capacity table '{c.CobolName ?? c.ClrName}' has a runtime-length element — a per-occurrence sum"); return; }
+                    { failure = ImageOrStage($"the dynamic-capacity table '{c.DisplayNameOrClrName}' has a runtime-length element — a per-occurrence sum"); return; }
                     // A CELL-BACKED group's table is a component of the cell: its path is the one
                     // the group cursor gives it (ViewCursor.StoragePath: the scope's cell at the table's ordinal).
                     var tablePath = cPath ?? cView?.StoragePath;
                     if (tablePath is null || c.OccursSpec?.CapacityRegister is not { } reg)
-                    { failure = Stage($"the dynamic-capacity table '{c.CobolName ?? c.ClrName}' could not be addressed"); return; }
+                    { failure = Stage($"the dynamic-capacity table '{c.DisplayNameOrClrName}' could not be addressed"); return; }
                     fixedPart -= c.ByteWidth;
                     dynamicBytes = RecordLayout.ItemSize(RecordLayout.Plus(dynamicBytes, c.ByteWidth));
                     Add(new BoundBinary(new BoundNumRef(new CapacityRegisterPlace(tablePath, reg)), '*',
@@ -2747,9 +2747,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     // MAXIMUM. data-name-1's place is the one the resolver wrapped the operand with (SR22 makes
                     // the table the record's trailing part, so the operand IS the OdoGroupPlace).
                     if (HasRuntimeLength(c))
-                    { failure = ImageOrStage($"the OCCURS DEPENDING table '{c.CobolName ?? c.ClrName}' has a runtime-length element — a per-occurrence sum"); return; }
+                    { failure = ImageOrStage($"the OCCURS DEPENDING table '{c.DisplayNameOrClrName}' has a runtime-length element — a per-occurrence sum"); return; }
                     if (odo is null)   // the resolver wraps every ODO group operand — struct member or class-tier window; reaching here is a shape it could not resolve
-                    { failure = Stage($"the OCCURS DEPENDING table '{c.CobolName ?? c.ClrName}' has no resolvable data-name-1 place"); return; }
+                    { failure = Stage($"the OCCURS DEPENDING table '{c.DisplayNameOrClrName}' has no resolvable data-name-1 place"); return; }
                     int elem = c.ByteWidth, max = RecordLayout.Occurrences(c);
                     // r4a / r2a — a BASED entry not associated with actual data answers the maximum (GR8b): the
                     // entry's data-address field guards the ODO term.
@@ -2764,7 +2764,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         // takes the ceiling (§2023:15.50.4 RV9 / §2023:15.14.4 RV4); a bit group's LENGTH is the positions.
                         int prefixBits = BitLayout.StartBitOf(group, c), strideBits = BitLayout.StrideBits(c);
                         if (prefixBits < 0)
-                        { failure = Stage($"the OCCURS DEPENDING table '{c.CobolName ?? c.ClrName}' follows an overlay chain whose layout is not modelled"); return; }
+                        { failure = Stage($"the OCCURS DEPENDING table '{c.DisplayNameOrClrName}' follows an overlay chain whose layout is not modelled"); return; }
                         // A table whose occurrences stride whole bytes (an ALIGNED table or member, §2023:13.18.1.4 GR2) has
                         // its occurrences a stride apart and the LAST one's padding is not part of the extent
                         // (BitLayout.TableBits; §2023:8.5.1.6.3 generates filler "as needed to advance alignment to a required
@@ -2808,7 +2808,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                             Walk(c, cPath?.Add(new FixedTableSegment(new PositionConstant(i), c)), cView?.Indexed(new PositionConstant(i)) as ViewCursor);
                     }
                     else if (HasRuntimeLength(c) || c.IsDynamicLength)
-                    { failure = ImageOrStage($"the table '{c.CobolName ?? c.ClrName}' has a runtime-length element — a per-occurrence sum"); return; }
+                    { failure = ImageOrStage($"the table '{c.DisplayNameOrClrName}' has a runtime-length element — a per-occurrence sum"); return; }
                 }
                 else if (c.IsDynamicLength)
                 {
@@ -2819,7 +2819,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     // its place is the group cursor's (ViewCursor.ToPlace, through THE ONE window builder), at its
                     // ordinal relative to the group's own first component.
                     Place? cPlace = cPath is not null ? new MemberPlace(cPath, c) : cView?.ToPlace();
-                    if (cPlace is null) { failure = Stage($"the dynamic-length subordinate '{c.CobolName ?? c.ClrName}' could not be addressed"); return; }
+                    if (cPlace is null) { failure = Stage($"the dynamic-length subordinate '{c.DisplayNameOrClrName}' could not be addressed"); return; }
                     Add(new BoundIntrinsicCall(sig, [new BoundFieldOperand(cPlace)], PicCategory.Numeric)
                             { Arithmetic = ctx.Options.Arithmetic, LengthInBytes = !bytes && c.Pic is { Usage: Usage.National } });
                 }
@@ -3441,7 +3441,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         : ctx.Refs.Places.CurrentOccurrenceCount(level, outerExprs)) is not { } count)
                 {
                     args.Add(BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, level.OccursSpec is { Depending: { } dep }
-                        ? $"table(ALL) over OCCURS DEPENDING table '{name}': data-name-1 '{dep.CobolName}' could not be addressed"
+                        ? $"table(ALL) over OCCURS DEPENDING table '{name}': data-name-1 '{dep.DisplayName}' could not be addressed"
                         : $"table(ALL) over dynamic-capacity table '{name}': the table could not be addressed"));
                     return true;
                 }

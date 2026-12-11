@@ -77,11 +77,11 @@ internal sealed class ProcedureRangeRules
             _sink.Report(new EditionDiagnostic(DiagnosticCatalog.ReleaseReturnPlacement.Code, DiagnosticSeverity.Error,
                 DiagnosticCatalog.ReleaseReturnPlacement.Id,
                 release
-                    ? $"a RELEASE statement of the record of '{file.CobolName}' stands outside the range of every input procedure of a SORT "
-                        + $"statement for '{file.CobolName}' (§1985:XI.4.2.3 SR2: \"A RELEASE statement may be used only within the range of an input "
+                    ? $"a RELEASE statement of the record of '{file.DisplayName}' stands outside the range of every input procedure of a SORT "
+                        + $"statement for '{file.DisplayName}' (§1985:XI.4.2.3 SR2: \"A RELEASE statement may be used only within the range of an input "
                         + "procedure associated with a SORT statement for the file-name whose sort-merge file description entry contains record-name-1.\")"
-                    : $"a RETURN statement of '{file.CobolName}' stands outside the range of every output procedure of a SORT or MERGE "
-                        + $"statement for '{file.CobolName}' (§1985:XI.4.3.3 SR3: \"A RETURN statement may only be used within the range of an output "
+                    : $"a RETURN statement of '{file.DisplayName}' stands outside the range of every output procedure of a SORT or MERGE "
+                        + $"statement for '{file.DisplayName}' (§1985:XI.4.3.3 SR3: \"A RETURN statement may only be used within the range of an output "
                         + "procedure associated with a SORT or MERGE statement for file-name-1.\")",
                 verb, release ? "§1985:XI.4.2.3 SR2" : "§1985:XI.4.3.3 SR3"));
         }
@@ -329,9 +329,9 @@ internal sealed class ProcedureRangeRules
             {
                 _sink.Report(new EditionDiagnostic(DiagnosticCatalog.SortMergePlacement.Code, DiagnosticSeverity.Error,
                     "sort-merge-placement",
-                    $"a file SORT of '{so.File.CobolName}' shall not appear in an input or output procedure of a SORT "
+                    $"a file SORT of '{so.File.DisplayName}' shall not appear in an input or output procedure of a SORT "
                     + "or MERGE statement (ISO §2023:14.9.40.3 SR3)",
-                    $"SORT '{so.File.CobolName}'", "ISO §2023:14.9.40.3 SR3"));
+                    $"SORT '{so.File.DisplayName}'", "ISO §2023:14.9.40.3 SR3"));
             }
             // A removal the construct registry pins (its row's code, COBOL1572): the code, the severity and the edition flag are
             // the registry's one verdict (ConstructRegistry.VerdictAt), so the listing's table of flagged constructs lists it
@@ -340,9 +340,9 @@ internal sealed class ProcedureRangeRules
                 && ConstructRegistry.VerdictAt(_edition, Constructs.MergeInSortMergeProcRemoved2023) is { } removed)
             {
                 _sink.Report(new EditionDiagnostic(removed.Code, removed.Severity, Constructs.MergeInSortMergeProcRemoved2023,
-                    $"MERGE '{m.File.CobolName}' is prohibited in the output procedure of another MERGE or the input "
+                    $"MERGE '{m.File.DisplayName}' is prohibited in the output procedure of another MERGE or the input "
                     + "or output procedure of a file SORT (ISO §2023:14.9.24; COBOL-2023, Annex E.2 item 20)",
-                    $"MERGE '{m.File.CobolName}'", "ISO §2023:14.9.24; Annex E.2 item 20", removed.Flag));
+                    $"MERGE '{m.File.DisplayName}'", "ISO §2023:14.9.24; Annex E.2 item 20", removed.Flag));
             }
             // The SR2 ban is not MERGE-only:
             // COMMIT (§2023:14.9.7.3 SR2) and ROLLBACK (§2023:14.9.36.3 SR2) are its siblings,

@@ -2609,7 +2609,7 @@ public sealed record PropertyReceiverKey(DataItem Temp) : ReceiverBracketKey
     public override bool Names(Place receiver) => ReferenceEquals(Temp, receiver.Item);
 
     /// <inheritdoc/>
-    public override string Face => $"the object-property receiver '{Temp.CobolName}'";
+    public override string Face => $"the object-property receiver '{Temp.DisplayName}'";
 }
 
 /// <summary>A written receiving data reference: <paramref name="Reference"/> is the place the receiving chokepoint resolved,
@@ -2621,7 +2621,7 @@ public sealed record WrittenReceiverKey(Place Reference) : ReceiverBracketKey
     public override bool Names(Place receiver) => ReferenceEquals(Reference, receiver);
 
     /// <inheritdoc/>
-    public override string Face => $"the receiver '{Reference.Item.CobolName}'";
+    public override string Face => $"the receiver '{Reference.Item.DisplayName}'";
 }
 
 /// <summary>⛔ A STATEMENT WHOSE RECEIVING OBJECT PROPERTIES ARE ACCESSED ONE RECEIVER AT A TIME.

@@ -191,7 +191,7 @@ internal static class RecordClauseRules
             "No record description entry for the file may specify a number of bytes greater than integer-1",
             RecordClauseFormat.Fixed, RecordRuleSubject.RecordDescription, 85,
             (c, s) => c.Upper is { } n && s.MaxBytes > n,
-            (f, c, s, ed) => $"{f.EntryFace} '{f.CobolName}': {s.Face} describes {s.SizeFace}, but the RECORD "
+            (f, c, s, ed) => $"{f.EntryFace} '{f.DisplayName}': {s.Face} describes {s.SizeFace}, but the RECORD "
                 + $"clause states {c.UpperName} = {c.Upper}; no record description entry for the file may specify "
                 + ed.Edition.Cite("a number of character positions greater than integer-1", "a number of bytes greater than integer-1"),
             DiagnosticCatalog.RecordClauseDescriptionSize)
@@ -204,7 +204,7 @@ internal static class RecordClauseRules
             "Integer-3 shall be greater than integer-2",
             RecordClauseFormat.Varying, RecordRuleSubject.Clause, 85,
             (c, _) => c is { Lower: { } lo, Upper: { } hi } && hi <= lo,
-            (f, c, _, _) => $"{f.EntryFace} '{f.CobolName}': the RECORD IS VARYING IN SIZE clause states "
+            (f, c, _, _) => $"{f.EntryFace} '{f.DisplayName}': the RECORD IS VARYING IN SIZE clause states "
                 + $"FROM {c.Lower} TO {c.Upper}; {c.UpperName} shall be greater than {c.LowerName}",
             DiagnosticCatalog.FileClauseSizeRange)
             { Of1985 = new("VII.3.8.3", 3, "Integer-3 must be greater than integer-2") },
@@ -216,7 +216,7 @@ internal static class RecordClauseRules
             "shall describe neither records that contain a lesser number of bytes than that specified by integer-2",
             RecordClauseFormat.Varying, RecordRuleSubject.RecordDescription, 85,
             (c, s) => c.Lower is { } lo && s.MinBytes < lo,
-            (f, c, s, ed) => $"{f.EntryFace} '{f.CobolName}': {s.Face} describes {s.SizeFace}, which is fewer "
+            (f, c, s, ed) => $"{f.EntryFace} '{f.DisplayName}': {s.Face} describes {s.SizeFace}, which is fewer "
                 + $"than the {c.LowerName} = {c.Lower} its RECORD IS VARYING IN SIZE clause states; "
                 + Sr4Sentence(ed),
             DiagnosticCatalog.RecordClauseDescriptionSize)
@@ -228,7 +228,7 @@ internal static class RecordClauseRules
             "nor records that contain a greater number of bytes than that specified by integer-3",
             RecordClauseFormat.Varying, RecordRuleSubject.RecordDescription, 85,
             (c, s) => c.Upper is { } hi && s.MaxBytes > hi,
-            (f, c, s, ed) => $"{f.EntryFace} '{f.CobolName}': {s.Face} describes {s.SizeFace}, which is more "
+            (f, c, s, ed) => $"{f.EntryFace} '{f.DisplayName}': {s.Face} describes {s.SizeFace}, which is more "
                 + $"than the {c.UpperName} = {c.Upper} its RECORD IS VARYING IN SIZE clause states; "
                 + Sr4Sentence(ed),
             DiagnosticCatalog.RecordClauseDescriptionSize)
@@ -246,7 +246,7 @@ internal static class RecordClauseRules
             "Data-name-1 shall describe an elementary",
             RecordClauseFormat.Varying, RecordRuleSubject.DependingOperand, 85,
             (_, s) => s.Depending is { IsElementary: false },
-            (f, _, s, ed) => $"{f.EntryFace} '{f.CobolName}': the RECORD clause's DEPENDING ON '{s.Depending?.CobolName}' "
+            (f, _, s, ed) => $"{f.EntryFace} '{f.DisplayName}': the RECORD clause's DEPENDING ON '{s.Depending?.DisplayName}' "
                 + $"is a group item; {Sr6Sentence(ed)}",
             DiagnosticCatalog.RecordDependingOperand)
             { Of1985 = new("VII.3.8.3", 4, "Data-name-1 must describe an elementary") },
@@ -255,7 +255,7 @@ internal static class RecordClauseRules
             "elementary unsigned integer",
             RecordClauseFormat.Varying, RecordRuleSubject.DependingOperand, 85,
             (_, s) => s.Depending is { IsElementary: true } d && d.Pic is not { IsIntegerDescription: true, Signed: false },
-            (f, _, s, ed) => $"{f.EntryFace} '{f.CobolName}': the RECORD clause's DEPENDING ON '{s.Depending?.CobolName}' "
+            (f, _, s, ed) => $"{f.EntryFace} '{f.DisplayName}': the RECORD clause's DEPENDING ON '{s.Depending?.DisplayName}' "
                 + $"is not an unsigned integer; {Sr6Sentence(ed)}",
             DiagnosticCatalog.RecordDependingOperand)
             { Of1985 = new("VII.3.8.3", 4, "must describe an elementary unsigned integer") },
@@ -265,7 +265,7 @@ internal static class RecordClauseRules
             RecordClauseFormat.Varying, RecordRuleSubject.DependingOperand, 85,
             (_, s) => s.Depending?.Section is { } sec
                 && sec is not (EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage),
-            (f, _, s, ed) => $"{f.EntryFace} '{f.CobolName}': the RECORD clause's DEPENDING ON '{s.Depending?.CobolName}' "
+            (f, _, s, ed) => $"{f.EntryFace} '{f.DisplayName}': the RECORD clause's DEPENDING ON '{s.Depending?.DisplayName}' "
                 + $"is described in the {(s.Depending?.Section is { } sec ? sec.Words() : "file section")}; "
                 + Sr6Sentence(ed),
             DiagnosticCatalog.RecordDependingOperand)
@@ -282,7 +282,7 @@ internal static class RecordClauseRules
             "Integer-5 shall be greater than integer-4",
             RecordClauseFormat.FixedOrVariable, RecordRuleSubject.Clause, 2002,
             (c, _) => c is { Lower: { } lo, Upper: { } hi } && hi <= lo,
-            (f, c, _, _) => $"{f.EntryFace} '{f.CobolName}': the RECORD CONTAINS clause states "
+            (f, c, _, _) => $"{f.EntryFace} '{f.DisplayName}': the RECORD CONTAINS clause states "
                 + $"{c.Lower} TO {c.Upper}; {c.UpperName} shall be greater than {c.LowerName}",
             DiagnosticCatalog.FileClauseSizeRange),
     ];

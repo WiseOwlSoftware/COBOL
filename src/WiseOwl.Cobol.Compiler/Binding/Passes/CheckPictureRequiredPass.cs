@@ -97,7 +97,7 @@ internal sealed class CheckPictureRequiredPass : IBindPass
                 if (present == DataClauseKind.None) continue;
                 int n = item.Children.Count;
                 using var _ = binder.Edition.At(item);
-                binder.Edition.Error(rule.Code, $"data item '{item.CobolName ?? "FILLER"}': the {DataClauseKinds.Name(present)} "
+                binder.Edition.Error(rule.Code, $"data item '{item.DisplayName}': the {DataClauseKinds.Name(present)} "
                     + $"clause may be specified only at the elementary level ({EditionInfo.Designated(rule.RuleIn(binder.Edition.Edition))}) — this entry has {n} "
                     + $"subordinate {(n == 1 ? "entry" : "entries")}, so it is not an elementary item ("
                     + binder.Edition.Edition.Cite("§1985:III.2: an elementary item is a data item \"described as not being further logically subdivided\"",
@@ -153,7 +153,7 @@ internal sealed class CheckPictureRequiredPass : IBindPass
             // data-item format), and an entry with no VALUE clause at all.
             using var _ = binder.Edition.At(item);
             binder.Edition.Error(DiagnosticCatalog.UsageClauseCompatibility,
-                $"data item '{item.CobolName ?? "FILLER"}': a PICTURE clause shall be specified for an elementary "
+                $"data item '{item.DisplayName}': a PICTURE clause shall be specified for an elementary "
                 + "item (" + binder.Edition.Edition.CiteRule("§1985:VI.5.3.3 SR3", "§2023:13.16.3 SR8")
                 + ") — it may be omitted only for "
                 + binder.Edition.Edition.Cite("an index data item or the subject of the RENAMES clause",

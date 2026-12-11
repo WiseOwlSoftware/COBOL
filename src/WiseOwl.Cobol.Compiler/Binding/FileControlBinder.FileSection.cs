@@ -387,7 +387,7 @@ public sealed partial class FileControlBinder
         // because it is set HERE and not at the two call sites.
         using var _ = Edition.At(rc);
         file.RecordClauseAt = Edition.Cursor;
-        string recWhere = $"file '{file.CobolName}' RECORD clause";
+        string recWhere = $"file '{file.DisplayName}' RECORD clause";
         if (rc.VARYING() is null && rc.TO() is null)
         {
             // The fixed Format-1 RECORD CONTAINS integer-1 (ISO §2023:13.18.43.2). It SIZES THE FILE — §2023:13.18.43.4
@@ -555,7 +555,7 @@ public sealed partial class FileControlBinder
             (fmt.NUMERIC().Length, WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.Numeric, "NUMERIC"),
         })
         {
-            ChoiceIndicators.AtMostOnce(Edition, written, $"file '{file.CobolName}' FORMAT", $"the {word} alternative", EditionInfo.Designated("§2023:13.18.24.2"), ConstructRegistry.Row(Constructs.FormatClause2002));
+            ChoiceIndicators.AtMostOnce(Edition, written, $"file '{file.DisplayName}' FORMAT", $"the {word} alternative", EditionInfo.Designated("§2023:13.18.24.2"), ConstructRegistry.Row(Constructs.FormatClause2002));
             if (written > 0) kinds |= kind;
         }
         file.Format = kinds;
@@ -584,7 +584,7 @@ public sealed partial class FileControlBinder
         using var _ = Edition.At(cs);
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(Edition, cs.codeSetForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), cs.cobolWord(),
-            $"file '{file.CobolName}' CODE-SET", "13.18.13.2", ConstructRegistry.Row(Constructs.CodeSetNational2002));
+            $"file '{file.DisplayName}' CODE-SET", "13.18.13.2", ConstructRegistry.Row(Constructs.CodeSetNational2002));
         string? alnumName = alnumWord is null ? null : WrittenSource.Of(alnumWord);
         string? natName = natWord is null ? null : WrittenSource.Of(natWord);
         var alnumSet = alnumWord is null ? null : _host.SpecialNames.CodedCharacterSetOf(alnumWord, $"CODE-SET {alnumName}",
@@ -667,7 +667,7 @@ public sealed partial class FileControlBinder
         {
             if (record.CobolName is not null) continue;
             using var _ = Edition.At(record);
-            Edition.Error(rule.Code, $"a record description entry of file '{file.CobolName}' has no data-name, and "
+            Edition.Error(rule.Code, $"a record description entry of file '{file.DisplayName}' has no data-name, and "
                 + $"the file description entry contains the {clause} clause. \"{rule.SentenceIn(Edition.Edition)}\" ({EditionInfo.Designated(rule.RuleIn(Edition.Edition))})");
         }
     }

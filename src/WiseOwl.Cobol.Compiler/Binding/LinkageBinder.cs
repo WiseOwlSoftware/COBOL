@@ -495,7 +495,7 @@ internal sealed class LinkageBinder(DataBinder data)
             // unreachable: re-basing a redefinER re-homes its whole class — the anchor included — onto the cell.
             if (item.RedefinesTargetName is not null)
                 throw new InvalidOperationException(
-                    $"EXTERNAL record '{item.CobolName}' also redefines '{item.RedefinesTargetName}' — the §2023:13.16.3 SR5 "
+                    $"EXTERNAL record '{item.DisplayName}' also redefines '{item.RedefinesTargetDisplayName}' — the §2023:13.16.3 SR5 "
                     + "clause-placement screen should have refused its EXTERNAL clause (DataBinder.ClausePlacement.cs)");
             CallMakeExternal(item);
         }
@@ -607,11 +607,11 @@ internal sealed class LinkageBinder(DataBinder data)
     {
         foreach (var file in data.State.Files.Declared)
             if (file is { IsExternal: true, ExternalName: { } extName })
-                yield return new ExternalizedSubject(ExternalizedSubjectKind.File, extName, $"file '{file.CobolName}'", file.EntryAt);
+                yield return new ExternalizedSubject(ExternalizedSubjectKind.File, extName, $"file '{file.DisplayName}'", file.EntryAt);
         foreach (var backing in _externalBackings)
             if (!backing.ExternalName.StartsWith(FileModel.ExternalAreaPrefix, StringComparison.Ordinal))
                 yield return new ExternalizedSubject(ExternalizedSubjectKind.DataItem, backing.ExternalName,
-                    $"data item '{backing.Record.CobolName}'", backing.Record.DeclaredAt);
+                    $"data item '{backing.Record.DisplayName}'", backing.Record.DeclaredAt);
     }
 
     /// <summary>Re-base one EXTERNAL record onto the run-unit external cell (see
@@ -628,7 +628,7 @@ internal sealed class LinkageBinder(DataBinder data)
             // sharing semantics silently dropped (the W1-test finding, Phase 4a). Loud at bind: the
             // interpolated reason names the actual leaf (the RESIDUE-11 national layout, the bit-packing
             // residue, or a pointer-class leaf with no byte form).
-            data.Edition.Error(DiagnosticCatalog.ExternalRecordNotCellBacked, $"EXTERNAL record '{item.CobolName}' cannot be cell-backed — "
+            data.Edition.Error(DiagnosticCatalog.ExternalRecordNotCellBacked, $"EXTERNAL record '{item.DisplayName}' cannot be cell-backed — "
                 + $"{item.Class?.RejectReason ?? "unsupported leaf"} — recognized but not yet implemented");
             return;
         }

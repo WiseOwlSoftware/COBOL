@@ -76,7 +76,7 @@ internal sealed class CheckAlignedClausesPass : IBindPass
 
             using var _ = binder.Edition.At(item);
             binder.Edition.Error(DiagnosticCatalog.AlignedClauseSubject,
-                $"data item '{item.CobolName ?? "FILLER"}': the ALIGNED clause may be specified only for a bit "
+                $"data item '{item.DisplayName}': the ALIGNED clause may be specified only for a bit "
                 + "group item or an elementary bit data item (ISO §2023:13.18.1.3 SR1) — this entry is "
                 + $"{DescribeAlignedSubject(item)}");
             item.IsAligned = false;

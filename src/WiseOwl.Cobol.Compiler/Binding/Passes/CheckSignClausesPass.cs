@@ -52,7 +52,7 @@ internal sealed class CheckSignClausesPass : IBindPass
             {
                 using var _ = binder.Edition.At(item);
                 binder.Edition.Error(DiagnosticCatalog.SignClauseSubject,
-                    $"data item '{item.CobolName ?? "FILLER"}': {defect}");
+                    $"data item '{item.DisplayName}': {defect}");
                 item.OwnSign = null;
             }
             else if (item.IsGroup)
@@ -73,13 +73,13 @@ internal sealed class CheckSignClausesPass : IBindPass
     private static void GateGroupSignSubordinates(DataBinder binder, DataItem group)
     {
         if (binder.Edition.DialectLevel >= 2002) return;
-        string where = $"data item '{group.CobolName ?? "FILLER"}'";
+        string where = $"data item '{group.DisplayName}'";
         using var _ = binder.Edition.At(group);
         if (!DataItem.DescendantsOf(group).Any(IsSignedNumericEntry))
             ConstructRegistry.Check(binder.Edition.Edition, binder.Edition.Sink, Constructs.SignGroupUnsignedSubordinates2002, where);
         if (SignedSubordinatesTheClauseReaches(group).FirstOrDefault(d => d.Pic!.Usage is not Usage.Display) is { } other)
             ConstructRegistry.Check(binder.Edition.Edition, binder.Edition.Sink, Constructs.SignGroupNondisplaySubordinate2002,
-                $"{where} over '{other.CobolName ?? "FILLER"}' (USAGE {UsageFamilies.UsageWord(other.Pic!.Usage)})");
+                $"{where} over '{other.DisplayName}' (USAGE {UsageFamilies.UsageWord(other.Pic!.Usage)})");
     }
 
     /// <summary>A numeric data description entry whose WRITTEN picture character-string contains the symbol 'S' — the

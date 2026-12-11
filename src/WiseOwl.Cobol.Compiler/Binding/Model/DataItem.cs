@@ -98,6 +98,13 @@ public sealed class DataItem
         "the name travels with the clone exactly as CobolName does: both GR-1 exclusion lists exclude the NAME of a subject, a cloned SUBORDINATE keeps its own")]
     public string? WrittenName { get; init; }
 
+    /// <summary>The name a diagnostic prints for this item: the declaring token's spelling (<see cref="WrittenName"/>), else <see cref="CobolName"/>, else <c>FILLER</c>.
+    /// The one reader of an item's own name for message text; <see cref="CobolName"/> is the comparison spelling and, at 2002, may be a stand-in.</summary>
+    public string DisplayName => WrittenName ?? CobolName ?? "FILLER";
+
+    /// <summary><see cref="DisplayName"/> for a diagnostic that names a FILLER by its CLR member instead.</summary>
+    public string DisplayNameOrClrName => WrittenName ?? CobolName ?? ClrName;
+
     /// <summary>The CLR name of this item's member or field — the same for every backend (DESIGN-backend-abstraction §1.2): <see cref="CsNames.Allocate"/>d at bind time in the item's scope (its group's
     /// record struct, or the program class for a root), so it is unique there and never a C# keyword.
     /// <para>⛔ It is a NAME, never an access expression, for every item: a carrier-resident formal
@@ -428,7 +435,7 @@ public sealed class DataItem
     /// diagnostic is positioned at (<see cref="ReferenceSite"/>).</summary>
     public string ViaReference =>
         ReferenceSite is var site && !ReferenceEquals(site, this)
-            ? $" — part of the description '{site.CobolName ?? "FILLER"}' copies in through its TYPE or SAME AS clause"
+            ? $" — part of the description '{site.DisplayName}' copies in through its TYPE or SAME AS clause"
             : "";
 
     /// <summary>True when this TYPEDEF entry also carries the EXTERNAL clause (ISO §2023:13.18.22.3 SR1 — a level-1
@@ -892,6 +899,15 @@ public sealed class DataItem
     [DescriptionCopy(DescriptionCopyKind.MemberOnly,
         "ISO §2023:13.18.49.4 GR1 excludes REDEFINES from a subject; a cloned subordinate's REDEFINES is part of the type (§2023:13.18.58.4 GR1)")]
     public string? RedefinesTargetName { get; set; }
+
+    /// <summary><see cref="RedefinesTargetName"/> as the declaring token wrote it; null when the word is written as it is spelled
+    /// (<see cref="WrittenName"/>'s rule). Read through <see cref="RedefinesTargetDisplayName"/>.</summary>
+    [DescriptionCopy(DescriptionCopyKind.MemberOnly,
+        "it travels with RedefinesTargetName: a cloned subordinate's REDEFINES is part of the type (§2023:13.18.58.4 GR1)")]
+    public string? RedefinesTargetWritten { get; set; }
+
+    /// <summary>The REDEFINES target a diagnostic prints: <see cref="RedefinesTargetWritten"/>, else <see cref="RedefinesTargetName"/>.</summary>
+    public string? RedefinesTargetDisplayName => RedefinesTargetWritten ?? RedefinesTargetName;
 
     /// <summary>The resolved REDEFINES target item (the immediately-redefined entry, which may itself be a
     /// redefiner — SR11). Set by the post-build pass; null for a non-redefining entry.</summary>

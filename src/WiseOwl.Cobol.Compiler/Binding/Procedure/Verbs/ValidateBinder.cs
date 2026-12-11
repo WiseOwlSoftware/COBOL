@@ -64,7 +64,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private ClauseOperands? ScreenEntry(ValidationClauses clauses)
     {
         var item = clauses.Item;
-        string name = item.CobolName ?? "FILLER";
+        string name = item.DisplayName;
         // The subject as a sending or receiving operand: its first occurrence when it is a table element. The MOVE rules ask its class and
         // category, which every occurrence shares.
         if (SubjectPlace(item) is not { } subject) return null;
@@ -90,7 +90,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             {
                 using var at = ctx.Edition.At(dref);
                 if (host.Expr.ResolveReceiving(dref) is not { } receiver) continue;   // reported by the resolver
-                if (item.IsGlobalName && (receiver.Item is { IsGlobalName: false } ? receiver.Item.CobolName ?? "FILLER" : LocalNameInPositions(dref)) is { } local)
+                if (item.IsGlobalName && (receiver.Item is { IsGlobalName: false } ? receiver.Item.DisplayName : LocalNameInPositions(dref)) is { } local)
                     ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
                         $"'{name}' is a global name and its DESTINATION clause names '{local}', which is not; if the subject of the "
                         + "entry is a global name, every data-name appearing in identifier-1 shall be a global name ("
@@ -154,7 +154,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private ClauseOperands? OperandsOf(ValidationClauses clauses, ValidationClauseBindings? container, Operand operand)
     {
         var item = clauses.Item;
-        string name = item.CobolName ?? "FILLER";
+        string name = item.DisplayName;
         if (container is not null)
         {
             if (!container.TryBound(item, out var bound))
@@ -272,7 +272,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             {
                 // §2023:14.9.50.4 GR6 a: the check against the PICTURE of an edited item is not built (design section 6, S4); passing it
                 // as valid would report a record the standard calls invalid, so the operand is refused.
-                Unbuilt(written, $"the edited item '{item.CobolName ?? "FILLER"}' has a format check this stage does not build");
+                Unbuilt(written, $"the edited item '{item.DisplayName}' has a format check this stage does not build");
                 return false;
             }
             var place = cur.ToPlace();
@@ -285,7 +285,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         foreach (var child in item.Children)
         {
             if (!(child.IsGroup || child.IsElementary) || child.Renames is not null) continue;   // no storage of its own (a 66-level entry)
-            string name = child.CobolName ?? "FILLER";
+            string name = child.DisplayName;
             if (!child.IsTable)
             {
                 if (ChildCursor(cur, child, key) is not { } childCursor)
@@ -328,7 +328,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             if (format is not null) steps.Add(new ValidateElement(place, format));
             return true;   // no stage two, or a clause ScreenClauses refused under the failed compile
         }
-        string name = item.CobolName ?? "FILLER";
+        string name = item.DisplayName;
         if (item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
         {
             // The default temporary of a variable-length group would need the extent stage one fixes (GR7 c), which S4 holds.
@@ -374,11 +374,11 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     // GR10's exception, a DEFAULT clause that follows the description of the item it names inside identifier-1, reads that item's
                     // OWN default when one is established (§2002:13.16.16.3 GR1: "any subsequent reference ... uses the default value"): stage S4's.
                     if (Follows(item, from.Item, operand.Place.Item))
-                        Unbuilt(operand.Written, $"the DEFAULT clause of '{name}' names '{from.Item.CobolName ?? "FILLER"}', an element of the operand, "
+                        Unbuilt(operand.Written, $"the DEFAULT clause of '{name}' names '{from.Item.DisplayName}', an element of the operand, "
                             + "whose own default this stage does not read");
                     else
                         ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
-                            $"VALIDATE '{operand.Written}': the DEFAULT clause of '{name}' names '{from.Item.CobolName ?? "FILLER"}', which "
+                            $"VALIDATE '{operand.Written}': the DEFAULT clause of '{name}' names '{from.Item.DisplayName}', which "
                             + $"'{operand.Written}' contains or overlaps, and the clause does not follow that item's description within the subordinate "
                             + $"items of identifier-1 ({Rule("§2002:14.8.46.3 GR10", "§2014:14.9.46.3 GR10", "§2023:14.9.50.4 GR10")})");
                     return false;
