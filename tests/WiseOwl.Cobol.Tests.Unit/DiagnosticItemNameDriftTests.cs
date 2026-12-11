@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ A DIAGNOSTIC NAMES A DATA ITEM, FILE OR REDEFINES TARGET AS THE PROGRAM WROTE IT. <c>CobolName</c> is the lexer's edition
 /// spelling, the comparison key, which at 2002 holds a private-use stand-in for a letter Annex D does not fold; a message
-/// reads <c>DataItem.DisplayName</c> / <c>DisplayNameOrClrName</c>, <c>FileModel.DisplayName</c> and
+/// reads <c>DataItem.DisplayName</c> / <c>DisplayNameOrMember</c>, <c>FileModel.DisplayName</c> and
 /// <c>DataItem.RedefinesTargetDisplayName</c>. An interpolation of <c>CobolName</c> or <c>RedefinesTargetName</c> in an
 /// interpolated string of the binder is refused, but for the receivers that are not a data item or file (a paragraph, a
 /// compiler temporary).
@@ -53,6 +53,6 @@ public sealed class DiagnosticItemNameDriftTests
         }
         Assert.True(offenders.Count == 0,
             "a diagnostic interpolates CobolName / RedefinesTargetName, which at 2002 may print the stand-in; use DisplayName, "
-            + "DisplayNameOrClrName or RedefinesTargetDisplayName:\n" + string.Join("\n", offenders));
+            + "DisplayNameOrMember or RedefinesTargetDisplayName:\n" + string.Join("\n", offenders));
     }
 }

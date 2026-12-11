@@ -500,7 +500,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         string usage = ItemCategory.UsageOf(outside) is { } u ? UsageFamilies.UsageWord(u) : "(none)";
         string requirement = "which has no character image; " + UsageRequirement(edition);
         if (!ReferenceEquals(outside, operand))
-            return $"is a strongly-typed group item holding '{outside.DisplayNameOrClrName}' of USAGE {usage}, "
+            return $"is a strongly-typed group item holding '{outside.DisplayNameOrMember}' of USAGE {usage}, "
                 + requirement + ", and a strongly-typed group's usage is that of the elementary items it is made of "
                 + "(§2023:8.5.2.1 gives only an alphanumeric group the usage of display)";
         return outside.IsGroup

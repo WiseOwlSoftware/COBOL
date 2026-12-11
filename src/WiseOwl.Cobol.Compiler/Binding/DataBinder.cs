@@ -1037,7 +1037,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private void RegisterTypeDecl(DataItem item)
     {
         if (item.Level != 1)
-            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{item.DisplayNameOrClrName}': a type declaration shall be a "
+            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{item.DisplayNameOrMember}': a type declaration shall be a "
                 + "level-01 record-description entry (ISO §2023:13.18.58 / §2023:13.16)");
         if (item.CobolName is null)
         {
@@ -1341,7 +1341,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             int max = RecordLayout.DeclaredOccurrences(levels[i]);
             if (subscripts[i] >= 1 && subscripts[i] <= max) continue;
             edition.Error(DiagnosticCatalog.ClauseOperandSubscriptOutOfRange,
-                $"{face} '{written}': subscript {subscripts[i]} selects no occurrence of '{levels[i].DisplayNameOrClrName}', "
+                $"{face} '{written}': subscript {subscripts[i]} selects no occurrence of '{levels[i].DisplayNameOrMember}', "
                 + (max == 0
                     ? "a dynamic-capacity table, whose occurrences have no location fixed when the program is compiled"
                     : $"which has occurrences 1 through {max}")
@@ -3959,7 +3959,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // entry (RedefinesTargetName = null, COBOL1654), so no live child can carry it here.
             if (starts[i] < 0)
                 throw new InvalidOperationException(
-                    $"'{c.DisplayNameOrClrName}' REDEFINES '{c.RedefinesTargetDisplayName}', which is not a sibling in its group");
+                    $"'{c.DisplayNameOrMember}' REDEFINES '{c.RedefinesTargetDisplayName}', which is not a sibling in its group");
             AssignClassBitOffsets(c, bitOff + starts[i], cls);
         }
     }

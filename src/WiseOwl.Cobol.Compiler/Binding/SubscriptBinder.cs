@@ -185,7 +185,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         if (written == enclosing) return false;
         if (refs.Probing) return true;   // R30 purity: a probe never diagnoses
         if (!refs.ReportOnce(dref)) return true;
-        string subject = table.DisplayNameOrClrName;
+        string subject = table.DisplayNameOrMember;
         data.Edition.Error(DiagnosticCatalog.SubscriptCountMismatch,
             $"'{WrittenSource.Of(dref)}': the table '{subject}' sits inside {enclosing} enclosing OCCURS "
             + $"clause{(enclosing == 1 ? "" : "s")}, so the SORT subject writes {enclosing} subscript"
@@ -206,7 +206,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         if (refs.Probing) return true;   // R30 purity: a probe never diagnoses
         if (!refs.ReportOnce(dref)) return true;
         data.Edition.Error(DiagnosticCatalog.TableSortSubjectRightmostAll,
-            $"'{WrittenSource.Of(dref)}': the table '{table.DisplayNameOrClrName}' is subject to {table.SubscriptArity} "
+            $"'{WrittenSource.Of(dref)}': the table '{table.DisplayNameOrMember}' is subject to {table.SubscriptArity} "
             + "levels of OCCURS clauses, and at COBOL-2002 the SORT subject writes a subscript for every level with the word ALL "
             + "as the rightmost (ISO §2002:14.8.36.2 SR13); write ALL where the sorted level's subscript goes.");
         return true;
@@ -295,7 +295,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         if (refs.Probing) return true;
         if (!refs.ReportOnce(dref)) return true;
         string text = WrittenSource.Of(dref);
-        string subject = item.DisplayNameOrClrName;
+        string subject = item.DisplayNameOrMember;
         if (written == 0)
             data.Edition.Error(DiagnosticCatalog.TableElementNotSubscripted,
                 $"'{text}': '{subject}' is a table element — its description contains, or is subordinate to, "

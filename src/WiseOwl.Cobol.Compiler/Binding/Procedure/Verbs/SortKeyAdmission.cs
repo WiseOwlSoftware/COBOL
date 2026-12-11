@@ -68,7 +68,7 @@ internal static class SortKeyAdmission
     /// rules are printed (b/f, c, d); one is enough to refuse, and naming the others would only restate it.</summary>
     public static string? Violation(DataItem key, SortKeyRules rules, EditionInfo edition)
     {
-        string name = key.DisplayNameOrClrName;
+        string name = key.DisplayNameOrMember;
         string clause = Clause(rules, edition);
         string verb = rules == SortKeyRules.Merge ? "MERGE" : "SORT";
 
@@ -78,7 +78,7 @@ internal static class SortKeyAdmission
             // The level nearest the key — the table levels come from DataItem (the one arity walk).
             var n = key.SubscriptLevels()[^1];
             return $"{verb} key '{name}' is "
-                + (ReferenceEquals(n, key) ? "described with an OCCURS clause" : $"subordinate to '{n.DisplayNameOrClrName}', "
+                + (ReferenceEquals(n, key) ? "described with an OCCURS clause" : $"subordinate to '{n.DisplayNameOrMember}', "
                     + "which carries an OCCURS clause")
                 + edition.Cite(
                     // SORT's SR4 e words it with "which" (§1985:XI.4.4.3), MERGE's with "that" (§1985:XI.4.1.3).
