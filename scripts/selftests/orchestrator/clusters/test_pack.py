@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Cases of clusters.member_units and clusters.pack_by_cost (kb/Work PB6357 item 2, grouping by cost; kb/Work PB6985, the
-owner's rule that only a shared MEMBER makes two pieces of work one, kb/Work PB6517): the one hard rule (clusters whose
+"""Cases of clusters.member_units and clusters.pack_by_cost (grouping by cost; the owner's rule is that only a shared
+MEMBER makes two pieces of work one): the one hard rule (clusters whose
 claims share a member are one unit, transitively, never split), the packing PREFERENCE (a shared file first, then a shared
 area, within the notes and files caps), what an unknown claim does (a file claimed whole meets nothing), and, over claims
 generated at random, the properties: every note is packed once, no two groups share a member, and only a single member

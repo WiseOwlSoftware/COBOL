@@ -33,7 +33,7 @@ refuses that).
   implementer or refuter roles.
 - Keep your result short: counts, the output path, and anything you could not locate.
 
-Why these settings (owner decision 2026-09-27, "move mechanical roles to Sonnet"): the first code-site location pass
+Why these settings (owner decision, "move mechanical roles to Sonnet"): the first code-site location pass
 ran on the Opus adjudicator (about 165k tokens for 30 notes) although it judged nothing. Lookups need recall, not
 judgment. Any lookup whose accuracy drops on this tier (a wrong site sends an implementer to the wrong file) is moved
 back, and that is recorded.

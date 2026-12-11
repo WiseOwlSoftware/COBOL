@@ -60,7 +60,7 @@ It is GREEN only when every host is green and every population is exact.
     (the one launch that outlives its caller's tree kill) with its output in `<run>/gate.log` and its pid in
     `<run>/gate.pid`, and FOLLOWS it: the log is echoed as it grows and the caller exits with the gate's own exit code
     once `<run>/verdict.json` is written. Killing the caller (a workflow agent's return kills the process tree of every
-    background command it started: wave 1150 group A's finisher gate died mid-audit with no verdict) leaves the gate
+    background command it started, so a gate tied to it would die mid-audit with no verdict) leaves the gate
     running to its verdict, and `--await <run>` reads it: the verdict line and exit code once the verdict file is there,
     `NOT RUN [verdict]` (exit 2) when the gate's process DIED without one, `PENDING` (exit 4) when `--wait-s` passes
     first. The rolling wave awaits a gate an agent hands it this way (status GATE-PENDING), never the log's tail. To stop a gate,
@@ -856,7 +856,7 @@ def rederive_main(run: Path, dry_run: bool) -> int:
 
 
 def unthrottled() -> None:
-    """⛔ NO PROCESS OF A GATE RUNS POWER-THROTTLED (kb/Work PB6992; `process_job.unthrottle_tree`): Windows applies
+    """⛔ NO PROCESS OF A GATE RUNS POWER-THROTTLED (`process_job.unthrottle_tree`): Windows applies
     EcoQoS to a background session's processes, and an audit measured 0.18 CPU-s a second throttled against 0.99 opted out.
     The opt-out is per process, so the gate opts itself and everything it starts out before any audit or host starts. A
     refusal is said, and the gate runs on: it changes how fast the gate is, never what it finds."""

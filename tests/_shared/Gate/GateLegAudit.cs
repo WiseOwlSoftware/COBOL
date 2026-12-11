@@ -54,9 +54,11 @@ internal static class GateLegAudit
     }
 
     /// <summary>The most heaps a test host's Server GC may be configured with. Server GC defaults to one heap per logical
-    /// processor, and on a 32-processor host the GC threads of that many heaps spin between collections: the Unit leg used
-    /// 2,525 CPU seconds with the default and 1,656 with 8 heaps (4 and 16 measured the same), CPU every gate shares with the
-    /// others on the box.</summary>
+    /// processor, and on a 32-processor host the GC threads of that many heaps spin between collections when the processors
+    /// are contended: alone on a quiet box one Unit leg costs the same with any heap count, but two legs at once used 1,816 and
+    /// 1,840 CPU seconds with the default and 1,457 and 1,471 with 8 heaps, four legs 1,931 against 1,353 at the mean, CPU
+    /// every gate shares with the others on the box. An explicit heap count also turns DATAS (the runtime's dynamic adaptation
+    /// of the heap count) off.</summary>
     public const int MaxGcHeapCount = 16;
 
     /// <summary>The test host that runs <paramref name="assembly"/> is configured for SERVER garbage collection with a bounded

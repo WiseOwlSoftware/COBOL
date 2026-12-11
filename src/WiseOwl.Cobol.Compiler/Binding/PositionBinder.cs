@@ -17,13 +17,13 @@ using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>ONE written position — a subscript of a subscript list, or a reference modifier's leftmost position or
-/// length — as the PARSE gives it (kb/Work PB2151). <paramref name="Tokens"/> are its terminals, for the readers
+/// length — as the PARSE gives it. <paramref name="Tokens"/> are its terminals, for the readers
 /// whose syntax rules are about the written text (§2023:14.9.37.3 SR8/SR9's index-name subscript, §2023:13.10.3 SR3's
 /// literal subscripts). <paramref name="Operand"/> is the node the position binds from: the subscript item's or
 /// the modifier's <c>functionArgument</c>; null for <c>ALL</c> and for a piece of a written item the tree cannot
 /// give a subscript reading (<see cref="WrittenListReader.SegmentsOf"/>), which the binder refuses by name.
 /// <paramref name="FromCutList"/> marks the subscript a list the declarations gave to the NEXT subscript begins
-/// (kb/Work PB136, <see cref="WrittenListReader.GiveAwayClosingList"/>) — the list's single item, written in its own
+/// (<see cref="WrittenListReader.GiveAwayClosingList"/>) — the list's single item, written in its own
 /// parentheses.</summary>
 internal sealed record PositionSegment(
     List<IToken> Tokens, Core.FunctionArgumentContext? Operand, bool FromCutList = false);
@@ -31,7 +31,7 @@ internal sealed record PositionSegment(
 /// <summary>Which ORDINAL-POSITION rule a rendered segment is subject to. The two positions share one token
 /// renderer and one integrality rule, and differ only in the Table 13 condition a non-integer value sets:
 /// §2023:8.4.2.3.4 GR1b names EC-BOUND-SUBSCRIPT for a subscript, §2023:8.4.3.3.4 GR5)c) names EC-BOUND-REF-MOD for a
-/// leftmost-position/length (fix-queue PB41). Carried by parameter rather than a field — the renderer is
+/// leftmost-position/length. Carried by parameter rather than a field — the renderer is
 /// re-entrant through <see cref="RefModBinder.ReadRefMod(CobolParserCore.RefModPartContext)"/>, and ambient
 /// state goes stale across a re-entrant descent (the ExpressionBinder OperandContext discipline).</summary>
 internal enum SegmentPosition
@@ -44,34 +44,32 @@ internal enum SegmentPosition
 }
 
 /// <summary>
-/// ⛔ <b>THE ORDINAL-POSITION BINDER</b> (DESIGN-architecture-review §8.3 (4), kb/Work PB6290): one written position, a subscript
+/// ⛔ <b>THE ORDINAL-POSITION BINDER</b> (DESIGN-architecture-review §8.3 (4)): one written position, a subscript
 /// (§2023:8.4.2.3.2 <c>arithmetic-expression-1</c> or <c>index-name-1 [{+|-} integer-1]</c>) or a reference modifier's
 /// leftmost position or length (§2023:8.4.3.3.3 SR4: both "shall be arithmetic expressions"), bound to its typed
 /// <see cref="Position"/>. The two positions share one operand form and one integrality rule and differ only in the
 /// exception condition a non-integer value sets (<see cref="SegmentPosition"/>), so both binders call this one:
 /// <see cref="SubscriptBinder"/> for a subscript list, <see cref="RefModBinder"/> for a reference modifier.
 /// <para>A position the direct walk cannot read (a function activation, a division, a scaled operand inside a compound) is
-/// MATERIALIZED through the statement site (<see cref="IStatementSite.MaterializeSegment"/>, the D18 route of kb/Work PB17)
-/// into the one expression binder, so no position reaches code generation as C# text (kb/Work PB2151). Whether an item is
-/// read directly is decided from its COBOL description alone (<see cref="HasDirectRead"/>, kb/Work PB6301); the carrier
+/// MATERIALIZED through the statement site (<see cref="IStatementSite.MaterializeSegment"/>, the D18 route)
+/// into the one expression binder, so no position reaches code generation as C# text. Whether an item is
+/// read directly is decided from its COBOL description alone (<see cref="HasDirectRead"/>); the carrier
 /// the code generator then reads it through is the backend's own business.</para>
 /// </summary>
 internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
 {
-    /// <summary>Bind one subscript / ref-mod position to its typed <see cref="Position"/> (kb/Work PB2151), or
+    /// <summary>Bind one subscript / ref-mod position to its typed <see cref="Position"/>, or
     /// <see langword="null"/> if neither the direct walk nor the D18 materialization route can bind it (so the
     /// caller fails loud). The direct walk reads the PARSE NODE through the arithmetic grammar and keeps the shapes
-    /// that map to an ordinal term by term — integer literals, the figurative ZERO (the integer 0, kb/Work PB3960), data-name / index-name references, <c>+ - *</c>,
+    /// that map to an ordinal term by term — integer literals, the figurative ZERO (the integer 0), data-name / index-name references, <c>+ - *</c>,
     /// unary minus and written parentheses, i.e. the relative-subscript and simple-index forms. <b>EVERYTHING ELSE
     /// routes through <see cref="MaterializePosition"/></b>, which binds the same node through the ONE expression
-    /// binder; the walk is an optimization over that route, never the arbiter of what is legal in the position
-    /// (fix-queue PB42).
-    /// <para>⚠ THAT INVARIANT WAS A CLAIM, NOT A FACT, until kb/Work PB170. A name the walk CAN read never reached
-    /// the binder, so nothing ever applied §2023:8.8.1.1 to it and <c>T(XE)</c> with <c>XE PIC X(4)</c> compiled clean
-    /// under STRICT — the walk WAS deciding the position's legality, by omission. It holds now because
-    /// <see cref="ScreenPositionOperandClass"/> asks the same classifier the binder would have asked, so the direct
+    /// binder; the walk is an optimization over that route, never the arbiter of what is legal in the position.
+    /// <para>⚠ THE WALK MUST NOT DECIDE LEGALITY BY OMISSION. A name the walk reads directly never reaches the binder, so
+    /// nothing would apply §2023:8.8.1.1 to it and <c>T(XE)</c> with <c>XE PIC X(4)</c> would compile clean under STRICT.
+    /// <see cref="ScreenPositionOperandClass"/> therefore asks the same classifier the binder would have asked, so the direct
     /// walk and the D18 route reach the same verdict rather than two different ones.</para>
-    /// <para>⛔ THE WALK'S SCREENS ARE DEFERRED TO ITS COMMIT POINT (kb/Work PB220). Its exits to D18 are
+    /// <para>⛔ THE WALK'S SCREENS ARE DEFERRED TO ITS COMMIT POINT. Its exits to D18 are
     /// ORDER-DEPENDENT — a later operand with no direct form (<c>**</c>), an unresolvable name, or a scaled operand in
     /// a compound abandons the walk AFTER an earlier name was already screened, and the D18 route then screens the
     /// same operand again through the expression binder. Measured: <c>MOVE E(XE ** 2) TO R</c> with <c>XE PIC X(4)</c>
@@ -85,7 +83,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // A cut list's position is written in its OWN parentheses, the reference's: it is never a direct term.
         if (seg.FromCutList || seg.Operand?.arithmeticExpression() is not { } expr)
             return MaterializePosition(seg, position);
-        // kb/Work PB136: a QUOTIENT-bearing position routes to D18 UNCONDITIONALLY — the direct form would be C#
+        // A QUOTIENT-bearing position routes to D18 UNCONDITIONALLY — the direct form would be C#
         // integer division over long reads, truncating where §2023:8.4.2.3.4 GR1b evaluates the exact result of the whole
         // expression and requires EC-BOUND-SUBSCRIPT on a non-integer (`E((W-A + W-B) / 2)` with the sum 7 silently
         // selected occurrence 3).
@@ -101,14 +99,14 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         List<PendingScreen>? pending = null;
         bool functionChecked = false;
         if (Additive(expr.additiveExpression()) is not { } bound) return MaterializePosition(seg, position);
-        // ⛔ AN EXPRESSION THAT CAN PASS THE HOST'S long IS NOT A DIRECT SHAPE (kb/Work PB2616): §2023:8.4.2.3.4 GR1b takes the
+        // ⛔ AN EXPRESSION THAT CAN PASS THE HOST'S long IS NOT A DIRECT SHAPE: §2023:8.4.2.3.4 GR1b takes the
         // subscript from "the evaluation of arithmetic-expression-1", and the typed walk renders + - * as C# long
         // arithmetic, so `A * B - C * D` over PIC 9(21) operands wrapped and selected another element. Decided at
         // compile time from the operands' digit bounds (Position.ExceedsLongArithmetic); the narrow common case
         // keeps the fast path, the rest is bound through the ONE expression binder, like every other shape the walk
         // cannot render.
         if (bound.ExceedsLongArithmetic) return MaterializePosition(seg, position);
-        if (pending is not null && !refs.Probing)   // R30 purity: a probe never diagnoses (kb/Work PB157)
+        if (pending is not null && !refs.Probing)   // R30 purity: a probe never diagnoses
             foreach (var ps in pending)
                 if (ps.AllZero)
                     FigurativeAssociation.GateAllZeroAsArithmeticOperand(data.Edition.Edition, data.Edition.Sink, ps.Name, where: "");
@@ -142,7 +140,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             return acc;
         }
 
-        // `**` has no direct form (fix-queue PB42): the first operand is read, then the operator abandons the walk.
+        // `**` has no direct form: the first operand is read, then the operator abandons the walk.
         Position? Power(Core.PowerExpressionContext p) =>
             Unary(p.unaryExpression(0)) is { } first && p.POWER().Length == 0 ? first : null;
 
@@ -163,7 +161,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             if (p.numericLiteral() is { } lit) return IntegerLiteral(lit);
             // ⛔ The figurative ZERO beside a ref-mod colon, an operator or a lone grouping pair (ZeroTokenRewriter) is the
             // INTEGER 0 (§2023:8.8.1.1 "the figurative constant ZERO"; §2023:8.3.3.6.4 GR4 — the zero format is the value 0 in a
-            // numeric context), so it is a literal like `0` and meets every literal-only screen as one (kb/Work PB3960):
+            // numeric context), so it is a literal like `0` and meets every literal-only screen as one:
             // routed through D18 it became a §2023:15.4 temp read, and `T(ZERO:2)` over PIC X(4) escaped the §2023:8.4.3.3.4 GR5b
             // range screen that `T(0:2)` meets. ALL before it is §2023:8.3.3.6.2 Format 1's optional word, whose
             // §2023:8.3.3.6.3 SR1a edition edge is queued with the other screens (an abandoned walk must not report twice).
@@ -182,11 +180,11 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
                 if (IsFunctionBearing(tokens)) return null;
             }
             // A reference carrying its own subscripts, reference modifier or object qualifier is not a bare name (a list
-            // the declarations gave to the next subscript is none of its own: ReadWritten skips it, kb/Work PB136).
+            // the declarations gave to the next subscript is none of its own: ReadWritten skips it).
             var written = ReferenceResolver.ReadWritten(dref);
             if (written.SubscriptGroup is not null || written.IsReferenceModified) return null;
             if (written.PropertyObject is not null) return null;
-            // ⛔ AN UNRESOLVABLE NAME ROUTES TO D18 — IT IS NOT A VERDICT (fix-queue PB50): the expression binder
+            // ⛔ AN UNRESOLVABLE NAME ROUTES TO D18 — IT IS NOT A VERDICT: the expression binder
             // reports a genuinely undefined name at the operand itself.
             if (ResolveSubscriptName(dref, WrittenQualifiedName.OfRead(dref, written.Qualifiers), position,
                     ref pending, out bool scaled, (dref.Start, indexNames)) is not { } read)
@@ -198,7 +196,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>An integer literal (a sign before it is a unary operator of the expression, ISO §2023:8.3.3.3.2) as a
     /// <see cref="PositionConstant"/> — or, past the host's <c>long</c>, a <see cref="PositionWideConstant"/> that keeps
-    /// the value (kb/Work PB2938); null for any other numeric literal (a decimal or floating-point literal — the D18
+    /// the value; null for any other numeric literal (a decimal or floating-point literal — the D18
     /// route applies §2023:8.4.2.3.4 GR1b's integrality rule to it).</summary>
     private static Position? IntegerLiteral(Core.NumericLiteralContext lit)
     {
@@ -211,10 +209,10 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             : new PositionNegate(constant);
     }
 
-    /// <summary>⛔ THE ONE integer-literal reader of a position (kb/Work PB1058 / PB1579) at the position intakes' long
+    /// <summary>⛔ THE ONE integer-literal reader of a position at the position intakes' long
     /// width: a <see cref="PositionConstant"/>, or — for a literal past <c>long</c>, which saturates there and stays out
-    /// of every range — a <see cref="PositionWideConstant"/> holding the literal's own value so a diagnostic can name it
-    /// (kb/Work PB2938), saturated by sign at <see cref="Int128.MaxValue"/> past 38 digits (the standard's numeric literal
+    /// of every range — a <see cref="PositionWideConstant"/> holding the literal's own value so a diagnostic can name it,
+    /// saturated by sign at <see cref="Int128.MaxValue"/> past 38 digits (the standard's numeric literal
     /// maximum, and the 38-digit position temporary's capacity). Null when <paramref name="text"/> is not an integer.</summary>
     private static Position? HostPosition(string text) =>
         !WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostPosition(text, out long value, out bool saturated) ? null
@@ -228,9 +226,9 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// screen (<see cref="IndexNameInPositionError"/>, <c>Item</c> null). Queued rather than emitted so an exit
     /// to D18 later in the token loop cannot leave a diagnostic behind for the D18 route to duplicate — see
     /// <see cref="BindPosition"/>. The third kind (<paramref name="AllZero"/>, <c>Name</c> the operand as written) is the
-    /// §2023:8.3.3.6.3 SR1a edition edge of a position written <c>ALL ZERO</c> (kb/Work PB3960). The fourth
-    /// (<paramref name="LinkageRef"/>, the operand's own reference) is the §2023:13.7.3 SR4 linkage screen
-    /// (kb/Work PB5846), which keeps <c>Item</c> the resolved item.</summary>
+    /// §2023:8.3.3.6.3 SR1a edition edge of a position written <c>ALL ZERO</c>. The fourth
+    /// (<paramref name="LinkageRef"/>, the operand's own reference) is the §2023:13.7.3 SR4 linkage screen,
+    /// which keeps <c>Item</c> the resolved item.</summary>
     private readonly record struct PendingScreen(DataItem? Item, string Name, bool AllZero = false,
         Core.DataReferenceContext? LinkageRef = null);
 
@@ -249,12 +247,12 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             string w = tokens[i].Text;
             // This arm detects the KEYWORD-OMITTED form `name(args)`, which by definition has no FUNCTION token
             // before the name — so its '(' is never retyped FNARG_LPAREN (the lexer's mark keys on exactly that
-            // token): it is the reference paren REF_LPAREN the lexer gives every '(' after a name (kb/Work PB2113).
+            // token): it is the reference paren REF_LPAREN the lexer gives every '(' after a name.
             // The explicit-keyword form is caught by the FUNCTION test above and never reaches here.
             if (i + 1 >= tokens.Count || tokens[i + 1].Type != Core.REF_LPAREN) continue;
             if (data.Symbols.DeclaresDataName(w, data.ActiveScope)) continue;   // a declared item wins
             // The REPOSITORY half is the ONE membership the declaration screen and KeywordOmittedFunction ask
-            // (UserWordDeclarations.IsRepositoryIntrinsic — >>COBOL-WORDS and the edition window included; kb/Work PB1083).
+            // (UserWordDeclarations.IsRepositoryIntrinsic — >>COBOL-WORDS and the edition window included).
             // An IDENTIFIER keeps its WRITTEN word (the lexer retypes only keyword-token words), so the directive is
             // applied to it once, here.
             if (data.Symbols.Prototypes.DeclaresFunctionPrototype(w)
@@ -272,39 +270,39 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         }
     }
 
-    /// <summary>The D18 route (fix-queue PB17, widened by PB42): materialize ANY position the direct walk cannot
+    /// <summary>The D18 route: materialize ANY position the direct walk cannot
     /// read into the §2023:15.4 temporary, and read the position as that temp's ordinary position read. The position's
     /// PARSE NODE — its <c>arithmeticExpression</c> — is handed to the statement site (<see cref="IStatementSite.MaterializeSegment"/>), which
-    /// binds it through the ONE expression binder (kb/Work PB2151: the node is bound where the grammar parsed it; the
-    /// verbatim-text re-parse through an isolated fragment rule is gone).
+    /// binds it through the ONE expression binder (the node is bound where the grammar parsed it, with no
+    /// verbatim-text re-parse through an isolated fragment rule).
     /// <para>⛔ IT IS DELIBERATELY NOT GATED ON A TOKEN LIST. The ARITHMETIC-EXPRESSION GRAMMAR decides
     /// admissibility: a position that did not parse as an arithmetic expression — the word ALL outside §2023:8.4.2.3.3
     /// SR6's two contexts, a nonnumeric literal, a piece of an item the declarations cut that has no subscript
-    /// reading (<see cref="WrittenListReader.SegmentsOf"/>) — is refused here by name (COBOL2363, kb/Work PB1030) and never reaches
+    /// reading (<see cref="WrittenListReader.SegmentsOf"/>) — is refused here by name (COBOL2363) and never reaches
     /// the statement site. That is what lets a function-identifier, <c>**</c>, a decimal literal and every
     /// future arithmetic form share ONE route with no per-token edit.</para>
     /// <para>Null when there is no site (a data-division resolver, which no statement owns) or the site refuses or defers
     /// the position — in every such case the caller's loud posture stands; a deferral marks the resolution
-    /// (<see cref="ReferenceResolver.SegmentDeferred"/>), so its null is a deferral, not a refusal (kb/Work PB1030).</para></summary>
+    /// (<see cref="ReferenceResolver.SegmentDeferred"/>), so its null is a deferral, not a refusal.</para></summary>
     private Position? MaterializePosition(PositionSegment seg, SegmentPosition position)
     {
-        // R30 PURITY (kb/Work PB157): a probe must not BIND the position — the site registers a §2023:15.4 pre-op and a
+        // R30 PURITY: a probe must not BIND the position — the site registers a §2023:15.4 pre-op and a
         // function-bearing position would activate TWICE (once per probe+commit). The probe's Place is discarded
         // after its Item is read, so the dummy occurrence is never emitted.
         if (refs.Probing) return new PositionConstant(1);
         var tokens = seg.Tokens;
         if (refs.Site is not { } site || tokens.Count == 0) return null;
-        // A reference the declarations cut (kb/Work PB136) is read without its list by every reader (ReadWritten), so a
+        // A reference the declarations cut is read without its list by every reader (ReadWritten), so a
         // position the walk cannot read binds through the expression binder like any other.
         if (seg.Operand?.arithmeticExpression() is not { } expr)
         {
-            // ⛔ A POSITION THAT IS NOT AN ARITHMETIC EXPRESSION IS NOT A SUBSCRIPT (kb/Work PB1030). §2023:8.4.2.3.2 writes a
+            // ⛔ A POSITION THAT IS NOT AN ARITHMETIC EXPRESSION IS NOT A SUBSCRIPT. §2023:8.4.2.3.2 writes a
             // subscript as ALL, arithmetic-expression-1, or index-name-1 [{+|-} integer-1] (the last is read directly
             // and never arrives here), and §2023:8.4.3.3.3 SR4 makes both reference-modifier bounds arithmetic expressions.
             // What did not parse as one is the word ALL outside the two places §2023:8.4.2.3.3 SR6 admits it (an
             // intrinsic-function argument or a SORT table's rightmost subscript, neither of which resolves through
-            // here), or not a subscript at all (`E("A")`). It used to be returned unreported, and the caller bound a
-            // run-time NotImplemented that aborted the run unit.
+            // here), or not a subscript at all (`E("A")`). It is reported here as COBOL2363, so the caller never binds a
+            // run-time NotImplemented that would abort the run unit.
             string text = tokens[0].InputStream is { } stream
                 ? stream.GetText(new Antlr4.Runtime.Misc.Interval(tokens[0].StartIndex, tokens[^1].StopIndex))
                 : string.Join(" ", tokens.Select(t => t.Text));
@@ -316,7 +314,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         return value.Temp is { } temp ? PositionRead(temp, position) : null;
     }
 
-    /// <summary>The COBOL2363 text for a position that is not an arithmetic expression (kb/Work PB1030) — the
+    /// <summary>The COBOL2363 text for a position that is not an arithmetic expression — the
     /// word ALL in a subscript names §2023:8.4.2.3.3 SR6's two contexts; anything else names the position's own rule.</summary>
     private static string IllegalPositionMessage(string segment, SegmentPosition position, EditionInfo edition) =>
         position == SegmentPosition.RefMod
@@ -348,7 +346,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// index-name IN A SUBSCRIPT position: the caller is the only frame that knows WHICH table is being
     /// referenced, so §2023:8.4.2.3.3 SR4 is applied there (<see cref="ScreenIndexNameAssociation"/>). Threaded rather
     /// than kept on the resolver because the D18 materializer can re-enter this resolver for a nested
-    /// reference (kb/Work PB459).</param>
+    /// reference.</param>
     private Position? ResolveSubscriptName(Core.DataReferenceContext dref, WrittenQualifiedName written, SegmentPosition position,
         ref List<PendingScreen>? pending, out bool scaled, (IToken Token, List<IndexUse>? Into) nameToken)
     {
@@ -357,12 +355,12 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         var qualifiers = written.QualifierWords;
         // An index-name is an occurrence number by construction (§2023:13.18.38) and a constant-name substitutes an
         // INTEGER literal — neither can be scaled, so both keep the fast path.
-        // ⛔ BUT ONLY IN THE POSITION r7 LISTS (kb/Work PB170). §2023:13.18.38.3 SR7's five contexts include "as a
+        // ⛔ BUT ONLY IN THE POSITION r7 LISTS. §2023:13.18.38.3 SR7's five contexts include "as a
         // subscript" and do NOT include a reference-modification position, and this line returned the index
         // field regardless of `position` — so `W(IX:2)` compiled clean. The R16 screen for exactly this rule
         // already existed (ExpressionBinder.ScreenIndexNameOperand); it simply was not applied here.
         // The name may be QUALIFIED (§2023:8.4.2.2.2 Format 3 / §2023:8.4.2.2.3 SR6 — `E(IX OF T)`), and a duplicated one
-        // must be (SR1): the ONE resolution decides both (kb/Work PB919).
+        // must be (SR1): the ONE resolution decides both.
         if (refs.Names.ResolveIndexName(written, nameToken.Token) is { Outcome: not IndexRefOutcome.NotAnIndexName } ix)
         {
             if (position == SegmentPosition.Subscript)
@@ -376,10 +374,10 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         }
         // An INTEGER constant-name in a subscript position substitutes its integer literal (ISO §2023:13.10.3 SR2 /
         // §2023:13.10.4 GR1/GR3 — a subscript is a literal position, §2023:8.4.2.3.2) — its VALUE is the position, read by THE ONE
-        // integer-literal reader (kb/Work PB1579).
+        // integer-literal reader.
         var constant = qualifiers.Count == 0
             ? data.Symbols.Identify(dref.cobolWord(), NameClasses.Constant, report: true)?.Symbol : null;
-        // A constant-name written as a subscript, recorded for the post-bind reader (kb/Work PB6388: FLAG-85 b asks whether a
+        // A constant-name written as a subscript, recorded for the post-bind reader (FLAG-85 b asks whether a
         // subscript is "other than a constant").
         if (constant is not null && refs.Site is not null) data.State.ResolvedOperands.RecordConstant(dref);
         if (constant is { Category: PicCategory.Numeric, IntegerText: { } integer })
@@ -392,14 +390,14 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             return new PositionLocal(counter.Local, AsLong: true);
         DataItem? item = refs.Names.DataItemNamed(written);
         if (item is null) return null;
-        if (refs.Site is not null) data.State.ResolvedOperands.RecordItem(dref, item);   // as Identify records it (kb/Work PB6388)
-        // ⛔ §1985:X.5.1 GR4 / §2023:13.7.3 SR4 AT A SUBSCRIPT OR REFERENCE-MODIFICATION POSITION (kb/Work PB5846): the name written
+        if (refs.Site is not null) data.State.ResolvedOperands.RecordItem(dref, item);   // as Identify records it
+        // ⛔ §1985:X.5.1 GR4 / §2023:13.7.3 SR4 AT A SUBSCRIPT OR REFERENCE-MODIFICATION POSITION: the name written
         // here is a reference within the procedure division, so a LINKAGE item that is no header operand (and no subordinate,
         // redefinition, renaming or BASED item of one) is refused as `DISPLAY L-ITEM` is — the SAME screen
         // (NameResolution.ScreenLinkageReference) the identification step asks, queued with the class screen so an
         // abandoned walk (the D18 route screens the operand through Identify) reports once.
         if (refs.Names.IsUnreferenceableLinkage(item)) (pending ??= []).Add(new PendingScreen(item, name, LinkageRef: dref));
-        // ⛔ A NO-THROUGH level-66 ALIAS IS READ AS THE ITEM IT RENAMES (kb/Work PB5477). §1985:VI.5.11.4 GR2 and
+        // ⛔ A NO-THROUGH level-66 ALIAS IS READ AS THE ITEM IT RENAMES. §1985:VI.5.11.4 GR2 and
         // §2023:13.18.45.4 GR1: "all of the data attributes of data-name-2" become data-name-1's and its storage is data-name-2's,
         // so `66 RN RENAMES GA` (GA PIC 9) is a numeric integer item and a legal subscript. The alias owns no field: naming it
         // as a member of its record (GR.RN) was C# that does not compile. A THROUGH span has no field either; PositionRead
@@ -411,7 +409,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     }
 
     /// <summary>⛔ §2023:13.18.38.3 SR7 AT THE TOKEN RENDERER'S REF-MOD BOUND — <b>ONE RULE, ONE LANE POSTURE, DECIDED
-    /// BY THE SLOT KIND</b> (kb/Work PB219). r7 is enforced at four sites and they were not all on the same
+    /// BY THE SLOT KIND</b>. r7 is enforced at four sites and they do not all share one
     /// disposition; the axis that settles each one is what the slot IS, never which route reached it:
     /// <list type="bullet">
     ///   <item><b>An ARITHMETIC-expression position</b> — <c>ExpressionBinder.IndexNameExpr</c> (R29) and THIS
@@ -443,7 +441,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
                 $"{what}. SET a data item to the index first (SET data-item TO {name})");
     }
 
-    /// <summary>⛔ THE §2023:8.8.1.1 CLASS SCREEN FOR THE TOKEN RENDERER'S FAST PATH (kb/Work PB170) — the funnel entry
+    /// <summary>⛔ THE §2023:8.8.1.1 CLASS SCREEN FOR THE TOKEN RENDERER'S FAST PATH — the funnel entry
     /// that never reached the funnel.
     /// <para><b>The chain, every link cite.py-checked.</b> §2023:8.4.2.3.2's subscript general format is exactly three
     /// alternatives — <c>ALL | arithmetic-expression-1 | index-name-1 [{+|-} integer-1]</c> — so a bare data-name
@@ -472,14 +470,13 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// <para>⚠ PRECONDITION: the class question is asked in <see cref="ResolveSubscriptName"/>
     /// (<c>IntrinsicArgumentRules.IsArithmeticOperandClass</c>) and only a REJECTED item is queued, so this
     /// method composes the message and nothing else. The <c>Probing</c> purity guard lives at the queue's flush
-    /// in <see cref="BindPosition"/> — ONE place, since that is also where the ordering fix lives
-    /// (kb/Work PB220).</para></summary>
+    /// in <see cref="BindPosition"/> — ONE place, since that is also where the ordering fix lives.</para></summary>
     private void ScreenPositionOperandClass(DataItem item, string name, SegmentPosition position)
     {
-        // ⛔ NO GROUP / POINTER / OBJECT-REFERENCE ARM, AND THAT IS A REACHABILITY FACT, NOT AN OMISSION
-        // (kb/Work PB201). This method runs only when the fast path COMMITS to rendering the segment, and
+        // ⛔ NO GROUP / POINTER / OBJECT-REFERENCE ARM, AND THAT IS A REACHABILITY FACT, NOT AN OMISSION.
+        // This method runs only when the fast path COMMITS to rendering the segment, and
         // HasDirectRead lets it commit only for a non-float numeric item, a character-category item or a promoted
-        // image (kb/Work PB6301). A group, a pointer and an object reference route to D18 and are screened by
+        // image. A group, a pointer and an object reference route to D18 and are screened by
         // <c>ExpressionBinder.OperandRef</c> instead — the same COBOL0844 over the same §2023:8.8.1.1, minus this
         // method's position phrase.
         // ⚠ THE INTERSECTION IS NARROWER THAN THAT LIST, and it is the second precondition that narrows it: only
@@ -491,7 +488,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
                 ? $"item '{name}', an index data item ("
                   + edition.Cite("", "class index, ISO §2023:8.5.2.1 Table 2; ")
                   + edition.IndexDataItemRule().Replace("ISO §2023:13.18.60.3", "§2023:13.18.60.3") + ")"
-            // The class SPELLED by the one Table-2 spelling (kb/Work PB1400): `ToString().ToLowerInvariant()` of the
+            // The class SPELLED by the one Table-2 spelling: `ToString().ToLowerInvariant()` of the
             // enum printed a numeric-edited subscript as "class numericediteddeediting".
             : $"item '{name}' of class "
               + $"{IntrinsicArgumentRules.ClassNameOf(item)} "
@@ -513,7 +510,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
                 + $"{edition.Admits()}. --permissive accepts it as a digit-decoding extension");
     }
 
-    /// <summary>⛔ THE ONE ORDINAL-POSITION READ (fix-queue PB41): an already-resolved numeric item → the C#
+    /// <summary>⛔ THE ONE ORDINAL-POSITION READ: an already-resolved numeric item → the C#
     /// <c>long</c> expression for the POSITION it denotes, in either position kind.
     /// <para>A WiseOwl COBOL numeric item stores UNSCALED — <c>PIC 9V9 VALUE 2.0</c> is the field <c>20L</c> at scale
     /// 1 — so the item's VALUE and its STORAGE are different numbers whenever the PICTURE has a <c>V</c>. Both
@@ -525,19 +522,19 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read(path, _P_n)</c> / <c>CobolPosition&lt;PositionUse.RefMod&gt;.Read(path, _P_n)</c>. The profile carries the
     /// scale (GR1b's integrality, and a trailing-P item's multiplier), the sign, and the byte form §2023:14.6.13.2 rule
     /// 2's check needs when the post-bind whole-group analysis stores the item as its character image — a position
-    /// is ITEM IDENTIFICATION, which rule 1 names as checked even inside a class condition (kb/Work PB1117). The
+    /// is ITEM IDENTIFICATION, which rule 1 names as checked even inside a class condition. The
     /// profile-less form this replaced decoded that image through a tolerant digit scan: EC-DATA-INCOMPATIBLE was
     /// unreachable and a signed image's sign was dropped. Only a NON-numeric operand — the two <c>--permissive</c>
     /// carriers COBOL0844 admits — keeps the bare <c>CobolPosition.Digits(path)</c> digit decode.</para>
-    /// <para>The read is a typed <see cref="PositionItemRead"/> (kb/Work PB2151): the item, its structural path
+    /// <para>The read is a typed <see cref="PositionItemRead"/>: the item, its structural path
     /// and the overload form; <c>Lowering.Roslyn.PositionRenderer</c> renders it through <c>RuntimeApi</c>.</para></summary>
     private PositionItemRead? PositionRead(DataItem item, SegmentPosition position)
     {
         // A level-66 entry owns no field to name (a THROUGH span, or an alias the caller did not resolve): its place is composed
-        // by the one item-to-place builder, which the D18 route reads (kb/Work PB5477, PB1380).
+        // by the one item-to-place builder, which the D18 route reads.
         if (item.OwnsNoField) return null;
         bool numeric = item.Pic is { Category: PicCategory.Numeric };
-        // ⛔ A DIRECT READ ONLY FOR AN ITEM WHOSE DESCRIPTION ADMITS ONE (kb/Work PB201, PB6301).
+        // ⛔ A DIRECT READ ONLY FOR AN ITEM WHOSE DESCRIPTION ADMITS ONE.
         if (!HasDirectRead(item, numeric)) return null;
         // An unsubscripted read: an item inside a table has no path without its subscripts (§2023:8.4.2.3.3 SR3's count).
         if (PlaceBuilder.BuildAccessPath(item, []) is not { } path) return null;
@@ -552,7 +549,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     private static Position IndexCellOf(IndexRef ix) =>
         ix.Decl is { } decl ? new PositionIndexCell(decl.Cell) : new PositionConstant(1);
 
-    /// <summary>⛔ THE FAST PATH'S ADMISSION TEST (kb/Work PB201, PB6301): may <paramref name="item"/> be read DIRECTLY as an
+    /// <summary>⛔ THE FAST PATH'S ADMISSION TEST: may <paramref name="item"/> be read DIRECTLY as an
     /// ordinal position (<see cref="PositionItemRead"/>), or must its position be materialized into the §2023:15.4
     /// temporary (<see cref="MaterializePosition"/>)? Decided from the item's COBOL DESCRIPTION alone, never from a backend's
     /// carrier type or a runtime overload set: the bound tree, its temporary numbering and its pre-op list are the same
@@ -567,7 +564,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// </list>
     /// <para>Everything else is the D18 route's: a GROUP (§2023:8.5.2.1 gives it an alphanumeric image, read through its place),
     /// a pointer, an object reference, a message tag, and a Tier-B class member (an EXTERNAL or BASED item, an ADDRESS-OF-taken
-    /// record, a REDEFINES view: a window over the class backing that owns no field of its own name, kb/Work PB1250).
+    /// record, a REDEFINES view: a window over the class backing that owns no field of its own name).
     /// ⚠ The FLOAT exclusion is a RULE: a floating-point operand can be fractional and §2023:8.4.2.3.4 GR1b sets
     /// EC-BOUND-SUBSCRIPT when the expression "does not result in an integer", a test applied to an unscaled value and its
     /// scale that a float has no equivalent of, so a float belongs on the D18 route, where the §2023:15.4 temporary applies the

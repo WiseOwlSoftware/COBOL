@@ -5,7 +5,7 @@ using System.Text;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>⛔ THE PHYSICAL FORM OF A SEQUENTIAL FILE'S RECORDS ON THE READ CHANNEL, one implementation per record form
-/// (kb/Work PB2306; <c>docs/rearchitecture/DESIGN-architecture-review.md</c> §8.3, the <c>SequentialConnector</c> row): a
+/// (<c>docs/rearchitecture/DESIGN-architecture-review.md</c> §8.3, the <c>SequentialConnector</c> row): a
 /// delimited LINE (<see cref="LineRecordCodec"/>), a length-framed RECORD VARYING frame (<see cref="VaryingRecordCodec"/>)
 /// and a FIXED-width block (<see cref="FixedRecordCodec"/>). The form is chosen once, when the connector is made, because
 /// the organization and the RECORD VARYING clause that decide it are the file's and hold for every OPEN; each OPEN then
@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// facts, the host handles, and the coherence check at the head of the walk.</para>
 /// <para>⛔ A CODEC HOLDS NO READER. The connector hands its reader to <see cref="ReadPhysicalRecord"/> alone, from its one walk
 /// (<c>SequentialConnector.NextFrame</c>), whose first statement is the coherence check, so every character this file is
-/// ever read by passes that check (kb/Work PB753; <c>SharedReadCoherenceDriftTests</c> proves it of both files).</para>
-/// <para>⛔ AND <see cref="ReadPhysicalRecord"/> IS THE READ SIDE'S ONE CODE-SET CONVERSION (§2023:13.18.13.4 GR6 a; kb/Work PB793):
+/// ever read by passes that check (<c>SharedReadCoherenceDriftTests</c> proves it of both files).</para>
+/// <para>⛔ AND <see cref="ReadPhysicalRecord"/> IS THE READ SIDE'S ONE CODE-SET CONVERSION (§2023:13.18.13.4 GR6a):
 /// the frame comes off the medium in the file's coded character set and leaves the codec in the native one.</para></summary>
 internal abstract class RecordCodec
 {
@@ -60,7 +60,7 @@ internal abstract class RecordCodec
         : varying ? new VaryingRecordCodec(connector)
         : new FixedRecordCodec(connector);
 
-    /// <summary>The LOGICAL byte offset of the next physical record: where a reader whose buffer no longer agrees with the
+    /// <summary>The LOGICAL byte offset of the next physical record: where a reader whose buffer does not agree with the
     /// medium is put back (<c>SequentialConnector.EnsureReaderCoherent</c>), and the record a lock test asks about.</summary>
     internal abstract long ReadPosition { get; }
 
@@ -68,12 +68,12 @@ internal abstract class RecordCodec
     /// character set (neither padded nor truncated), reporting the record's byte anchor in <paramref name="frameStart"/>;
     /// <see langword="null"/> at end-of-data. No I-O status, no record-area fill, no remainder: those are §2023:14.9.30's
     /// rules and the connector's.</summary>
-    /// <param name="extents">The EXTENT TABLE a RECORD VARYING frame carried (D-FRA (v); kb/Work PB1053); null for every
+    /// <param name="extents">The EXTENT TABLE a RECORD VARYING frame carried (D-FRA (v)); null for every
     /// other frame.</param>
     internal abstract string? ReadPhysicalRecord(StreamReader reader, out long frameStart, out RecordExtents? extents);
 
     /// <summary>Stand at <paramref name="byteOffset"/>, which shall be the start of a record, with every derived read fact
-    /// reset: no record was just read, so §2023:14.9.35's "record being replaced" no longer exists.</summary>
+    /// reset: no record was just read, so §2023:14.9.35's "record being replaced" does not exist.</summary>
     internal abstract void Reposition(long byteOffset);
 
     /// <summary>An OPEN: the codec stands at the start of a physical file it knows nothing of yet.</summary>
@@ -85,7 +85,7 @@ internal abstract class RecordCodec
 
     /// <summary>Whether the form positions a record by its ordinal (<see cref="TryStartOf"/>), which a backward retrieval needs: a
     /// medium in a form that does not cannot deliver its records in reversed order, so COBOL-85's OPEN ... REVERSED is ignored
-    /// there (§1985:VII.4.3.4 GR10, kb/Work PB6965).</summary>
+    /// there (§1985:VII.4.3.4 GR10).</summary>
     internal virtual bool PositionsByOrdinal => true;
 
     /// <summary>The records that start in [<paramref name="from"/>, <paramref name="to"/>) of the physical file, under the
@@ -190,9 +190,9 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
         // An over-length read transfers only part (GR17a) — measured in the record area's units, as the READ's own
         // truncation is (§2023:14.9.30.4 GR15; a UTF-8 line's characters, not its bytes), and against the SAME bound: "the
         // maximum size specified by the record description entries" (RecordArea.MaxRecordSize), which is wider than the character
-        // window for a variable-length group, whose dynamic members lie outside it (D-FRA; kb/Work PB1563 — RecordArea.Width
-        // called a whole 9-character line of a 3-character fixed run "partial", and the REWRITE of a record the READ
-        // delivered in full was '44'). A record-plan record is translated whole (RecordFormat); its length on the medium
+        // window for a variable-length group, whose dynamic members lie outside it (D-FRA; RecordArea.Width
+        // would call a whole 9-character line of a 3-character fixed run "partial", and the REWRITE of a record the READ
+        // delivered in full would be '44'). A record-plan record is translated whole (RecordFormat); its length on the medium
         // is not the record area's.
         LastPartial = !Connector.TranslatesByRecordPlan && record.Length > Connector.Area.MaxRecordSize;
         return record;
@@ -221,8 +221,7 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
 
     /// <summary>Counted under the SAME delimiter rule <see cref="ReadPhysicalLine"/> applies (DOC-A.1-114): a record ends
     /// at an LF (a CR LF pair ends at its LF) and a lone CR is data, so the count is the LF bytes plus a final record with
-    /// no delimiter. StreamReader.ReadLine would also end a record at a lone CR — the rule kb/Work PB1540 removed from the
-    /// reader — and decode and allocate a string per line besides.</summary>
+    /// no delimiter. StreamReader.ReadLine would also end a record at a lone CR — a rule the reader does not apply — and decode and allocate a string per line besides.</summary>
     internal override long CountRecords(long from, long to, bool indexWholeFile) =>
         Connector.CountThrough(fs => CountLines(fs, from, to));
 
@@ -247,9 +246,9 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
     /// (§2023:14.9.35.4 GR17) can be tracked. Returns null only at end-of-file with no characters read.
     /// <para>⛔ THE DELIMITER READ IS DOC-A.1-114's (Annex A.1 item 114): an LF, or a CR LF pair, on EVERY host,
     /// so a file written on either platform reads back on the other — and NOTHING ELSE. A lone CR (one not
-    /// followed by LF) is record DATA, as GnuCOBOL reads it (CLAUDE.md rule 1's precedent, kb/Work PB1540); CR is
+    /// followed by LF) is record DATA, as GnuCOBOL reads it (CLAUDE.md rule 1's precedent); CR is
     /// outside the line sequential character set (item 115), so the READ that delivers it answers '09'
-    /// (§2023:14.9.30.4 GR16). Before PB1540 a lone CR ended the record, which is <see cref="StreamReader.ReadLine"/>'s
+    /// (§2023:14.9.30.4 GR16). Ending a record at a lone CR is <see cref="StreamReader.ReadLine"/>'s
     /// rule, not this determination's.</para>
     /// <para>Char-by-char rather than ReadLine because ReadLine hides the delimiter width, which the byte anchor
     /// needs (under Latin1 one char == one byte).</para></summary>
@@ -287,8 +286,8 @@ internal abstract class BlockRecordCodec(RecordCodec.IConnector connector) : Rec
     /// a §2023:14.9.35.4 GR16 REWRITE overwrites in place.</summary>
     internal long LastBlockStart { get; private protected set; } = -1;
 
-    /// <summary>The component count of the EXTENT TABLE the last-read frame carried (determination D-FRA (v); kb/Work
-    /// PB1053), -1 when it carried none. The table sits immediately before <see cref="LastBlockStart"/>, so an in-place
+    /// <summary>The component count of the EXTENT TABLE the last-read frame carried (determination D-FRA (v)),
+    /// -1 when it carried none. The table sits immediately before <see cref="LastBlockStart"/>, so an in-place
     /// REWRITE can replace it with the record's new table, or void it, without changing the frame's size.</summary>
     internal virtual int LastTableCount => -1;
 
@@ -326,7 +325,7 @@ internal sealed class FixedRecordCodec(RecordCodec.IConnector connector) : Block
         return width > 0;
     }
 
-    /// <summary>Arithmetic over the file's length: no handle at all, which is why this form never showed kb/Work PB713
+    /// <summary>Arithmetic over the file's length: no handle at all
     /// (a file's length is metadata).</summary>
     internal override long CountRecords(long from, long to, bool indexWholeFile)
     {
@@ -336,8 +335,7 @@ internal sealed class FixedRecordCodec(RecordCodec.IConnector connector) : Block
 }
 
 /// <summary>A RECORD VARYING record sequential file's record form: a length-framed record, read by the ONE frame decoder
-/// (<see cref="RecordFraming.ReadStreamFrame"/>; kb/Work PB2754), and the index of where its frames start (kb/Work
-/// PB3350, <c>DESIGN-runtime-library.md</c> 2.2.3).</summary>
+/// (<see cref="RecordFraming.ReadStreamFrame"/>), and the index of where its frames start (<c>DESIGN-runtime-library.md</c> 2.2.3).</summary>
 internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : BlockRecordCodec(connector)
 {
     // Where the frames start: a checkpoint per 4096 frames plus a window of the exact starts of the span being read

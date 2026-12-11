@@ -348,7 +348,7 @@ def record_group(cdir: pathlib.Path, group: str, notes: int, files: int, tokens:
 
 
 def conflicts_per_100(recs: list[dict], trains: list[dict], since: dt.datetime | None = None) -> str:
-    """CONFLICTS PER 100 LANDINGS, the line `summary` prints for kb/Work PB6985 (the tooling review of 2026-12-09, change 2):
+    """CONFLICTS PER 100 LANDINGS, the line `summary` prints for kb/Work PB6985 (change 2 of the tooling review):
     the partition holds work only on a shared MEMBER, so a conflict two branches make on one file is repaired when they
     meet, by a finisher. Counted: the train members dropped because their merge conflicted (a train record's
     `conflicted`) and the merge-queue bounces attributed to `conflict`, per 100 pull requests landed, over the records

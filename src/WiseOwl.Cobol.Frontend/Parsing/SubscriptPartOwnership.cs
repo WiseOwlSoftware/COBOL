@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
-/// <summary>⛔ THE DECLARATIONS GAVE THIS PARENTHESIS TO THE NEXT ITEM OF ITS LIST (kb/Work PB136, PB5781). Inside a list that
+/// <summary>⛔ THE DECLARATIONS GAVE THIS PARENTHESIS TO THE NEXT ITEM OF ITS LIST. Inside a list that
 /// separates its items by a space (a subscript list, an argument list: §2023:8.3.5 SR1), the lexer types the '(' after any
 /// word that could name a data item as that reference's own paren, and the parse hangs it on the name. Whether the name
 /// owns it is a question of its DESCRIPTION, which no parse can answer: a name on which no subscript may be written

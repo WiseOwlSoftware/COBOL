@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// A TOKEN THE MARGIN CUT IN TWO IS NAMED WHETHER OR NOT THE PARSE FAILS (kb/Work PB4999; ISO §2023:6.3.1 "Margin R is
+/// A TOKEN THE MARGIN CUT IN TWO IS NAMED WHETHER OR NOT THE PARSE FAILS (ISO §2023:6.3.1 "Margin R is
 /// immediately to the right of the rightmost character position of the program-text area", Annex A.1 item 158). Text past
 /// margin R is not program text and the reference format drops it, so a word, a literal or a number that runs across the
 /// margin is read SHORT. When the shortened token still parses, nothing is wrong to the grammar and the program means
@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// character stands at position 72 and the cut text begins at position 73 with no space between them), never a second scan.
 /// <para>What stays silent is what <c>ReferenceFormatMap</c> already decided is no cut (a blank tail, a comment line, an inline
 /// comment's rest, a tag that recurs: the locator answers null), a token the parse tree gives to a comment-entry (AUTHOR, REMARKS and the other
-/// identification paragraphs hold arbitrary commentary, <see cref="CommentEntryTokens"/>, kb/Work PB5024) and a line whose text past margin R begins after a space,
+/// identification paragraphs hold arbitrary commentary, <see cref="CommentEntryTokens"/>) and a line whose text past margin R begins after a space,
 /// the ordinary sequence number or identification tag. A token on a line the compiler never read (a false conditional-compilation
 /// branch, a debugging line without debugging mode) is no token of the stream's default channel, so it is not asked about.</para>
 /// </summary>

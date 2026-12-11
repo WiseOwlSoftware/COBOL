@@ -63,7 +63,7 @@ THE MECHANISM — every piece is an OS file lock, so nothing is ever cleaned up 
            and gave 24 false reds: the cap counts gates, the admission reads what the host can hold, so the cap stays
            safe whatever else (a probe fleet, the kernel's file caches) has committed. It is not a second cap: with room
            for every gate it never waits.
-  defaults THE OWNER'S DECISION, coded here and nowhere else: the cap is DEFAULT_SLOTS = 2. A setting
+  defaults A RECORDED DECISION (kb/Work PB7002), coded here and nowhere else: the cap is DEFAULT_SLOTS = 2. A setting
            exists only to depart from it. (The implementer scope `leg1|whole` and the LIGHT pool do not exist: every
            gate runs the whole population, and the inert lane's Linux half uses no light pool.)
 
@@ -112,16 +112,13 @@ SETTINGS_LOCK = "settings.lock"
 SETTINGS_SCHEMA = 1
 _SLOT_FILE = re.compile(r"(\d+)\.lock")
 
-# ⛔ THE OWNER'S DECISION, re-decided at 2 (see below): at most two implementer
-# gates build or test at once, repository-wide. The measurement it was decided against (DESIGN §3.14.6, kb/Work
-# evidence impact-map-pb1708/m13): the lander's whole-Conformance leg with N implementer gates running, builds
-# included, on the shared 32-core host, every gate cold, the lander at Normal and the implementers at BelowNormal,
-# quiet 143.1 / 135.8 / 133.6 s; N=1 1.24x and 1.30x; N=2 1.58x and 1.52x; N=3 1.56x. Only N=1 stayed
-# within 1.25x, but at cap 1 implementer gates waited 62 % of their wall time; the owner chose the
-# throughput. Measured for the whole-population gate (quiet box, compile cache off):
-# one gate's three populations 247 s; three whole gates started together 503 s each, 2.04x, so three gates finish
-# in 503 s where one-at-a-time takes 741 s. The cap is 2: a gate costs about 5,000 CPU seconds on the
-# 32 processors, so N gates testing at once take at least N x 156 s, 312 s at 2 and 470 s at 3, and the test phase has a 360 s limit.
+# ⛔ THE DECISION (kb/Work PB7002, DESIGN §3.14.6): at most two gates build or test at once, repository-wide. A gate's
+# test legs cost about 5,000 CPU seconds on the 32 processors, so N gates testing at once take at least N x 156 s:
+# 312 s at 2 and 470 s at 3, against the growth trigger's 360 s test-phase limit. What the lower cap costs (quiet box,
+# compile cache off): one gate's populations 247 s; three whole gates started together 503 s each, 2.04x, so three
+# gates finish in 503 s where one-at-a-time takes 741 s; at cap 1 implementer gates waited 62 % of their wall time
+# (evidence impact-map-pb1708/m13: a whole-Conformance leg at 1.24x and 1.30x of quiet with one other gate, 1.58x with
+# two, 1.56x with three).
 DEFAULT_SLOTS = 2
 DEFAULT_POLL_S = 1.0
 #: THE GATE'S HEARTBEAT: while a gate waits for a slot or runs its tests, its console log gets a line at
@@ -1523,7 +1520,7 @@ def self_test() -> int:
             assert a.finish() == 0 and b.finish() == 0
 
         def coded_defaults() -> None:
-            # The owner's decisions (kb/Work PB2515), with NO settings file: two gates hold a
+            # The coded default (kb/Work PB7002), with NO settings file: two gates hold a
             # slot at once and a third queues under cap 2; status names no scope and no light pool.
             repo = bare_repo
             d = slot_dir(repo)

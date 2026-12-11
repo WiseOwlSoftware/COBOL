@@ -31,8 +31,7 @@ cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
   1. The worktree must be clean (the paths coord.NEVER_WORK names aside: dirty_paths): a landing carries only commits.
      THE QUEUE GUARD, before anything is merged or gated: `ruleset.py check` must report the merge queue ACTIVE, or the
      exit is 8 with the branch unchanged. Main accepts only queued pull requests (the ruleset binds administrators too),
-     so there is no other path to land by, and a gate spent while the queue is not ACTIVE could land nothing (kb/Work
-     PB3023 the former direct-push landing arm merged and gated for half an hour with nothing holding main).
+     so there is no other path to land by, and a gate spent while the queue is not ACTIVE could land nothing.
      THE REVIEW (MANDATORY-PRACTICES I10, L9; kb/Work PB3027): the branch's newest fix-lane report must carry
      `**Review:** CLEAN <reviewer> <head>` naming a commit of the branch, and every later commit must be main's, a clean
      merge of main (its tree the auto-merge of its parents) or register-only (DEVLOG and kb/Work notes); anything else (a finisher's fix, a

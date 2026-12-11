@@ -1,4 +1,4 @@
-## One compile per carried program: the capture goes through the compiled-program store
+## Entry 4632 — 2026-12-10 11:44 PST — One compile per carried program: the capture goes through the compiled-program store
 
 Fable tooling review change 4 (the gate's own limit: the 7-day test-phase median was 981 s against 360 s). Measured first, on this
 host, with CPU seconds from the job's accounting (wall times on a box that three gates and the fleet share are no measure): a
@@ -27,3 +27,4 @@ an ambient compile is still never a digest; the drift test `AnObservation_IsTheS
 miss, the hit and a real cold compile agree on C#, diagnostics, program bytes and absent probes. Performance: the store write costs
 the capture 110 s of CPU on a cold store and saves the host 356 s. Duplication: none added. Sibling sweep: other consumers of a
 hit's `Inputs` (`grep "Inputs" tests/`): none read it as empty.
+
