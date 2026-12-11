@@ -67,10 +67,12 @@ def case_03_the_audit_reads_the_call_sites(expect):
         'k = CiteAt(recognizer, "§1985:VI.6.25.3 SR3", "§2023:14.9.43.3 SR4");', # 10 derived, through a helper: refused
         'l = e.Cite(Lead, "§2023:14.9.43.3 SR4");',                              # 11 a non-literal arm: not a hand pair
         'm = e.Cite("§1985:VI.6.25.3 SR3", "§2023:14.9.43.3 SR11");',            # 12 NEW by the lineage, cited at 85: listed
+        'n = e.CiteRuleByChain("§2023:14.9.43.3 SR4", y2002: "§2002:14.8.1.2 SR1", y2014: "§2014:14.9.1.2 SR1");',  # 13 2002 and 2014 arms: fine
+        'o = e.CiteByChain(rule, y2002: "§2002:14.8.1.2 SR1", y2014: "§2014:14.9.1.2 SR1");',  # 14 not a literal: refused
     ])
     found, differ = R.site_findings("X.cs", src, _planted())
     expect.equal("the audit refuses the derived pairs and the chain calls it cannot read or resolve",
-                 sorted(int(f.where.rsplit(":", 1)[1]) for f in found), [1, 4, 5, 6, 7, 10])
+                 sorted(int(f.where.rsplit(":", 1)[1]) for f in found), [1, 4, 5, 6, 7, 10, 14])
     expect.equal("the pairs that differ from their chain are listed, not refused", [f.where for f in differ],
                  ["X.cs:2", "X.cs:12"])
 

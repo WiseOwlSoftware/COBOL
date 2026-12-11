@@ -370,9 +370,10 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// order), one <c>public virtual</c> method per METHOD-ID whose body runs its exit-bounded pc range, and
     /// ONE <c>__Dispatch</c> over the class's whole method-paragraph space (the same dispatcher body a program
     /// class gets — the emit-into-a-type reuse). Runs on the SAME per-unit emitter-state switch as
-    /// <c>ProgramClassEmitter.EmitProgramClass</c>.
+    /// <c>ProgramClassEmitter.EmitProgramClass</c>. Returns the class unit's text, in order: each type half's and each class
+    /// interface's run of the module's top-level text, which the module's builder places as the unit's body (kb/Work PB6980).
     /// </summary>
-    public void EmitClassUnit(OoClassUnit cls, IReadOnlyList<OoClassUnit> group, CodeWriter w)
+    public ImmutableArray<UnconvertedStatements> EmitClassUnit(OoClassUnit cls, IReadOnlyList<OoClassUnit> group, CodeWriter w)
     {
         // The INSTANCE class (D1/D2 + slice 3a: `: BASE` when the class INHERITS, else the CobolObject runtime root; Roslyn
         // needs no declaration ordering). A class with several superclasses derives from its FIRST, through the copies it
@@ -414,12 +415,13 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         // method's SUPER target, which a SUPER in the importing module reaches (DESIGN-external-repository §6.2).
         bool publishes = record is not null && !cls.Symbol.IsFinal;
         _frame = new(cls.Symbol, 0, Factory: false, publishes);
-        EmitTypeHalf(cls.Name, cls.Symbol.ClrName, cls.Symbol.HalfKey(factory: false), instBase,
+        var text = ImmutableArray.CreateBuilder<UnconvertedStatements>();
+        text.Add(EmitTypeHalf(cls.Name, cls.Symbol.ClrName, cls.Symbol.HalfKey(factory: false), instBase,
             cls.Data, cls.Places, cls.Bound, cls.Symbol.Methods, w,
             headerExtras: instExtras.Count > 0 ? instExtras : null,
             sealedType: cls.Symbol.IsFinal,
             typeAttributes: instAttributes,
-            methodRecords: methodRecords?.Take(cls.Symbol.Methods.Count).ToList());
+            methodRecords: methodRecords?.Take(cls.Symbol.Methods.Count).ToList()));
 
         // The FACTORY class (brief D11 — a REAL sibling singleton, NEVER statics: §2023:8.6.4 per-class copies of
         // inherited factory data; SELF-in-factory polymorphism SR4f + GR2; §2023:9.3.6 chain resolution). Every
@@ -470,16 +472,17 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             extras.Add("protected override void __AdoptRunUnitStorage(RunUnit runUnit) { base.__AdoptRunUnitStorage(runUnit); "
                 + string.Join(" ", adopt) + " }   // method WORKING-STORAGE → this run unit (ISO §2023:14.6.2.3.2 / §2023:14.6.11)");
         _frame = new(cls.Symbol, 0, Factory: true, publishes);
-        EmitTypeHalf(cls.Name, cls.Symbol.FactoryClrName, cls.Symbol.HalfKey(factory: true), facBase,
+        text.Add(EmitTypeHalf(cls.Name, cls.Symbol.FactoryClrName, cls.Symbol.HalfKey(factory: true), facBase,
             cls.FactoryData, cls.FactoryPlaces, cls.FactoryBound, cls.Symbol.FactoryMethods, w, extras,
             sealedType: cls.Symbol.IsFinal,
             typeAttributes: record is null ? [] : [.. RepositoryAttributeRenderer.PropertyRecords(record.Class!, factory: true)],
-            methodRecords: methodRecords?.Skip(cls.Symbol.Methods.Count).ToList());
+            methodRecords: methodRecords?.Skip(cls.Symbol.Methods.Count).ToList()));
         _frame = null;
 
-        if (cls.Symbol.IsCarried) EmitClassInterfaces(cls.Symbol, w);
+        if (cls.Symbol.IsCarried) text.Add(EmitClassInterfaces(cls.Symbol, w));
         for (int k = 0; k < copyUnits.Count; k++)
-            EmitCopy(cls.Symbol, copies, k, copyUnits[k], publishes, w);
+            text.AddRange(EmitCopy(cls.Symbol, copies, k, copyUnits[k], publishes, w));
+        return text.ToImmutable();
     }
 
     /// <summary>The type of a class's emitted derivation being rendered: <see cref="Stack"/>'s own type
@@ -600,10 +603,11 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// gives, and a copy wins over the emitted base by C# dispatch), and each that a base call there reaches is an override. A copy
     /// implements its class's interfaces, so the object is an object of that class (§2023:9.3.9), and the interfaces of each copy
     /// stacked below it whose lineage holds it (<see cref="OoClassSymbol.CopiesImplementedAt"/>). No repository record: the copy is
-    /// no unit (§2023:6.2 "Anchoring").</summary>
-    private void EmitCopy(OoClassSymbol cls, IReadOnlyList<OoClassSymbol> copies, int k, OoClassUnit of, bool publishes, CodeWriter w)
+    /// no unit (§2023:6.2 "Anchoring"). Returns its two halves' runs of the module's top-level text, the instance half first.</summary>
+    private ImmutableArray<UnconvertedStatements> EmitCopy(OoClassSymbol cls, IReadOnlyList<OoClassSymbol> copies, int k, OoClassUnit of, bool publishes, CodeWriter w)
     {
         var copied = of.Symbol;
+        var halves = ImmutableArray.CreateBuilder<UnconvertedStatements>(2);
         var implementedHere = cls.CopiesImplementedAt(k + 1).ToList();
         foreach (bool factory in new[] { false, true })
         {
@@ -616,14 +620,15 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             _frame = new(cls, k + 1, factory, publishes);
             try
             {
-                EmitTypeHalf(copied.Name, factory ? NamingConvention.FactoryClassName(type) : type, copied.HalfKey(factory), baseList,
+                halves.Add(EmitTypeHalf(copied.Name, factory ? NamingConvention.FactoryClassName(type) : type, copied.HalfKey(factory), baseList,
                     factory ? of.FactoryData : of.Data, factory ? of.FactoryPlaces : of.Places, factory ? of.FactoryBound : of.Bound,
                     factory ? copied.FactoryMethods : copied.Methods, w,
                     headerExtras: adapterExtras.Count > 0 ? adapterExtras : null,
-                    sealedType: false, typeAttributes: [], methodRecords: null, emits: m => cls.CopyRenders(k + 1, m));
+                    sealedType: false, typeAttributes: [], methodRecords: null, emits: m => cls.CopyRenders(k + 1, m)));
             }
             finally { _frame = null; }
         }
+        return halves.MoveToImmutable();
     }
 
     /// <summary>Whether <paramref name="m"/>'s C# method overrides one below it in the type being rendered: in a copy, whenever a base
@@ -657,9 +662,10 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// copy whose slot is another superclass's override of the same root, with its own covariant return type, implements it
     /// too. Each extends the interfaces of the carried classes it inherits from, hiding a method they declare.
     /// The methods of the standard class BASE are among them (New and FactoryObject, §2023:16.2), typed as the runtime declares
-    /// them (<see cref="OoReturnClrType"/>).</summary>
-    private void EmitClassInterfaces(OoClassSymbol sym, CodeWriter w)
+    /// them (<see cref="OoReturnClrType"/>). Returns the two interfaces as one run of the module's top-level text.</summary>
+    private UnconvertedStatements EmitClassInterfaces(OoClassSymbol sym, CodeWriter w)
     {
+        var run = w.OpenUnit();
         var carriedAncestors = sym.Lineage().Skip(1).Where(c => c.IsCarried).ToList();
         foreach (bool factory in new[] { false, true })
         {
@@ -681,6 +687,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             }
             w.Line();
         }
+        return run.Close();
     }
 
     /// <summary>The method at the root of <paramref name="m"/>'s override chain: the one it overrides, through every
@@ -695,12 +702,14 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// fields + methods + dispatch into a named type — called for the instance class and the factory class
     /// of every CLASS-ID (identical machinery; only the type identity, base, data forest, roster, and header
     /// extras differ). <paramref name="typeAttributes"/> are the type's repository attributes and
-    /// <paramref name="methodRecords"/>, when the module carries signatures, the roster's method records in roster order.</summary>
-    private void EmitTypeHalf(string cobolName, string csName, string describerPath, string baseCsName,
+    /// <paramref name="methodRecords"/>, when the module carries signatures, the roster's method records in roster order. Returns the half as one run of the
+    /// module's top-level text.</summary>
+    private UnconvertedStatements EmitTypeHalf(string cobolName, string csName, string describerPath, string baseCsName,
         DataBindResult data, PlaceTable places, BoundProgram bound, IReadOnlyList<OoMethodSymbol> roster,
         CodeWriter w, IReadOnlyList<string>? headerExtras, bool sealedType,
         IReadOnlyList<string> typeAttributes, IReadOnlyList<MethodRecord>? methodRecords, Func<OoMethodSymbol, bool>? emits = null)
     {
+        var run = w.OpenUnit();
         if (methodRecords is not null && methodRecords.Count != roster.Count)
             throw new InvalidOperationException($"OoEmitter: {csName} has {roster.Count} methods and {methodRecords.Count} method records");
         // A class half is a source element of its own: its facts are built once, as the root of its unit's
@@ -773,6 +782,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                                                        // a universal reference can hold a factory object)
         }
         w.Line();
+        return run.Close();
     }
 
     /// <summary>The factory singleton class of the class an INVOKE names by class-name (the New and Factory forms): the
@@ -1771,19 +1781,25 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <summary>Emit a PARAMETERIZED definition's skeleton (ISO §2023:9.3.12, §2023:9.3.13; DESIGN-external-repository §7.2): a
     /// <c>public static class</c> that carries the definition's <c>[CobolUnit]</c> and, with <c>--repository-update on</c>
     /// (<paramref name="publishesSignatures"/>, <see cref="BoundCompilation.PublishesSignatures"/>), its <c>[CobolSkeleton]</c>.
-    /// The definition itself emits nothing else — its expansions are the classes.</summary>
-    public void EmitSkeletonUnit(PublishedSkeleton skeleton, bool publishesSignatures, CodeWriter w)
+    /// The definition itself emits nothing else — its expansions are the classes. A declaration of the module, as nodes (kb/Work PB6980): a type with no member,
+    /// its records the repository attributes <see cref="RepositoryAttributeNodes"/> lowers.</summary>
+    public static TypeDecl EmitSkeletonUnit(PublishedSkeleton skeleton, bool publishesSignatures)
     {
-        w.Line(RepositoryAttributeRenderer.SkeletonUnitRecord(skeleton, publishesSignatures));
-        if (publishesSignatures) w.Line(RepositoryAttributeRenderer.SkeletonRecord(skeleton.Skeleton));
-        using (w.Block($"public static class {skeleton.ClrName}")) { }
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.ObjectOrientedUnits);
+        var attributes = ImmutableArray.CreateBuilder<AttributeUse>();
+        attributes.Add(RepositoryAttributeNodes.Node(b, RepositoryAttributes.SkeletonUnitAttribute(skeleton, publishesSignatures)));
+        if (publishesSignatures) attributes.Add(RepositoryAttributeNodes.Node(b, RepositoryAttributes.SkeletonAttribute(skeleton.Skeleton)));
+        return b.Stamp(new TypeDecl(skeleton.ClrName, TypeDeclKind.StaticClass, Visibility.Public, [], [], attributes.ToImmutable()));
     }
 
     /// <summary>Emit one INTERFACE-ID as a C# interface (§2023:11.6; D-I1): members are the prototypes' signatures
     /// (the SAME builder class methods use); the prototypes' numeric profiles and group struct types emit as
-    /// interface STATICS (C# 8+) so cross-unit CONTENT conversions can qualify them.</summary>
-    public void EmitInterfaceUnit(OoInterfaceSymbol iface, CodeWriter w)
+    /// interface STATICS (C# 8+) so cross-unit CONTENT conversions can qualify them. Returns the interface as one run of the module's top-level text: the
+    /// node set declares no interface, no abstract member and no interface static, so the unit stays text (kb/Work PB6980).</summary>
+    public UnconvertedStatements EmitInterfaceUnit(OoInterfaceSymbol iface, CodeWriter w)
     {
+        var run = w.OpenUnit();
         var data = ifaceData[iface];
         // Interface units emit no statements, so the per-unit resolver is never consulted — and none can
         // exist: interfaces emit FIRST, before any program/class unit begins (the pre-9n code passed the
@@ -1824,6 +1840,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             }
         }
         w.Line();
+        return run.Close();
     }
 
     /// <summary>True when an OO boundary item crosses as the §2023:8.5.1.12 VARIABLE-LENGTH carrier — the THIRD

@@ -102,7 +102,11 @@ internal sealed class ProgramEmitter
         var classes = comp.ClassUnits;
         bool anyFiles = comp.AnyFiles;
 
-        var w = new CodeWriter();
+        // The module's writer: the text the emitters not converted yet still write, each run of it closed by its producer into a hatch node a unit below places. The
+        // module, its units and its declared types are this builder's values, never the writer's (kb/Work PB6980), and the writer refuses text outside every run.
+        var w = new CodeWriter(textInUnitsOnly: true);
+        var b = new EmitBuilder();
+        using var shell = b.Family(EmitFamily.ProgramShell);
         // The module's namespace, imports and record (DESIGN-external-repository §4.5, §6.2): a declaration of the program shell, which the C# printer
         // writes as the file's header (the generated-code banner, the nullable and warning pragmas, the line mapping DESIGN-listing.md section 6.9 needs, the assembly
         // attribute, the namespace and its using directives) and the IL printer as the assembly's attributes. Every emitted type lives in Cobol.<S>, and every name outside
@@ -110,38 +114,42 @@ internal sealed class ProgramEmitter
         // runtime's type before C# searches the enclosing Cobol namespace, and a qualified one is written global::System.… — an assembly named System, WiseOwl or CobolNum
         // (whose namespace Cobol.System … is a member of Cobol) captures neither (CS0234 / CS0118 on legal source otherwise).
         var ns = CsNames.ModuleNamespaceOf(assemblySimpleName);
-        var header = new EmitBuilder();
-        using (header.Family(EmitFamily.ProgramShell))
+        // ⛔ Every namespace imported here is listed in CsNames.ImportedNamespaces, whose types' simple names no C# name generated from a COBOL word may spell;
+        // ImportedTypeNameDriftTests reads this list.
+        var imports = ImmutableArray.CreateBuilder<ImportDecl>();
+        ImportDecl Import(string name) => b.Stamp(new ImportDecl(name));
+        imports.Add(Import(CsNames.SystemNamespace));            // Int128, the wide arithmetic carrier (numeric design D1)
+        imports.Add(Import(CsNames.RuntimeNamespace));           // CobolNum / CobolString substrates and the inter-program ABI (ManagedPointer / ICobolProgram / ProgramRegistry)
+        if (anyFiles) imports.Add(Import(CsNames.RuntimeIoNamespace));   // CobolFile, the sequential file-I/O facade (§8)
+        // The EC model, OR any class (D10): every class's generated __CobolInvoke switch raises CobolFatalException (EC-OO-UNIVERSAL, §2023:14.9.23.4 GR7c). A
+        // class-less EC-free program keeps the zero-scaffolding invariant (SSOT §18.16: the test greps the namespace).
+        if (_ecState.Active || classes.Count > 0) imports.Add(Import(CsNames.RuntimeExceptionsNamespace));
+        // A CHARACTER CLASSIFICATION clause anywhere in the compilation group (a program, or a CLASS-ID whose methods carry it as an activation local): the
+        // Globalization types (CharacterClassification / LocalePhraseKind, ISO §2023:12.3.6). Zero-scaffolding otherwise.
+        if (UnitsOf(comp).Any(u => u.Data.Configuration.Classification is not null)
+            || classes.Any(c => c.Data.Configuration.Classification is not null || c.FactoryData.Configuration.Classification is not null))
+            imports.Add(Import(CsNames.RuntimeGlobalizationNamespace));
+        // An expansion that lives in another assembly (imported, or written to one of its own; DESIGN-external-repository §10.5) is named by its simple name,
+        // as one of this module's classes is, so the code bound against it needs no second spelling.
+        foreach (var placement in comp.Expansions.All.Where(e => e.Where is not ExpansionWhere.InGroup))
         {
-            // ⛔ Every namespace imported here is listed in CsNames.ImportedNamespaces, whose types' simple names no C# name generated from a COBOL word may spell;
-            // ImportedTypeNameDriftTests reads this list.
-            var imports = ImmutableArray.CreateBuilder<ImportDecl>();
-            ImportDecl Import(string name) => header.Stamp(new ImportDecl(name));
-            imports.Add(Import(CsNames.SystemNamespace));            // Int128, the wide arithmetic carrier (numeric design D1)
-            imports.Add(Import(CsNames.RuntimeNamespace));           // CobolNum / CobolString substrates and the inter-program ABI (ManagedPointer / ICobolProgram / ProgramRegistry)
-            if (anyFiles) imports.Add(Import(CsNames.RuntimeIoNamespace));   // CobolFile, the sequential file-I/O facade (§8)
-            // The EC model, OR any class (D10): every class's generated __CobolInvoke switch raises CobolFatalException (EC-OO-UNIVERSAL, §2023:14.9.23.4 GR7c). A
-            // class-less EC-free program keeps the zero-scaffolding invariant (SSOT §18.16: the test greps the namespace).
-            if (_ecState.Active || classes.Count > 0) imports.Add(Import(CsNames.RuntimeExceptionsNamespace));
-            // A CHARACTER CLASSIFICATION clause anywhere in the compilation group (a program, or a CLASS-ID whose methods carry it as an activation local): the
-            // Globalization types (CharacterClassification / LocalePhraseKind, ISO §2023:12.3.6). Zero-scaffolding otherwise.
-            if (UnitsOf(comp).Any(u => u.Data.Configuration.Classification is not null)
-                || classes.Any(c => c.Data.Configuration.Classification is not null || c.FactoryData.Configuration.Classification is not null))
-                imports.Add(Import(CsNames.RuntimeGlobalizationNamespace));
-            // An expansion that lives in another assembly (imported, or written to one of its own; DESIGN-external-repository §10.5) is named by its simple name,
-            // as one of this module's classes is, so the code bound against it needs no second spelling.
-            foreach (var placement in comp.Expansions.All.Where(e => e.Where is not ExpansionWhere.InGroup))
-            {
-                imports.Add(header.Stamp(new ImportDecl(placement.ClrNamespace!, placement.LocalName, placement.TypeName)));
-                if (placement.LocalFactoryName is not null)
-                    imports.Add(header.Stamp(new ImportDecl(placement.ClrNamespace!, placement.LocalFactoryName, placement.FactoryTypeName)));
-            }
-            w.DeclareModule(header.Stamp(new ModuleDecl(assemblySimpleName, [], [RepositoryAttributeNodes.Node(header, RepositoryAttributes.ModuleAttribute(ns.RegistrarClrName,
-                RepositoryAttributes.IndexOf(comp.Interfaces, classes, comp.Expansions, comp.EntryUnits), comp.Edition, comp.PublishesSignatures))])
-            {
-                Namespace = ns.ClrName,
-                Imports = imports.ToImmutable(),
-            }));
+            imports.Add(b.Stamp(new ImportDecl(placement.ClrNamespace!, placement.LocalName, placement.TypeName)));
+            if (placement.LocalFactoryName is not null)
+                imports.Add(b.Stamp(new ImportDecl(placement.ClrNamespace!, placement.LocalFactoryName, placement.FactoryTypeName)));
+        }
+        var attribute = RepositoryAttributeNodes.Node(b, RepositoryAttributes.ModuleAttribute(ns.RegistrarClrName,
+            RepositoryAttributes.IndexOf(comp.Interfaces, classes, comp.Expansions, comp.EntryUnits), comp.Edition, comp.PublishesSignatures));
+
+        // ⛔ THE MODULE'S UNITS, IN THE ORDER THE PROGRAM IS WRITTEN (EmitModule.Units): each one the code that stands at the module's top level, as its producer closed it
+        // (the run of text of a unit an emitter not converted yet writes, or an empty block, which is all the IL printer prints), and the types it declares, which it prints
+        // after that code. The module's types are the units' declared types, in that order.
+        var emitted = new List<EmitUnit>();
+        var types = ImmutableArray.CreateBuilder<TypeDecl>();
+        void Unit(string name, ImmutableArray<UnconvertedStatements> text, string? selfType, params IEnumerable<TypeDecl?> declared)
+        {
+            ImmutableArray<TypeDecl> own = [.. declared.OfType<TypeDecl>()];
+            types.AddRange(own);
+            emitted.Add(new EmitUnit(name, text is [var one] ? one : b.Block([.. text]), selfType, own.IsEmpty ? default : [.. own.Select(t => t.Name)]));
         }
 
         // Interfaces first (readability only — Roslyn needs no ordering), then classes (source order), then
@@ -150,26 +158,18 @@ internal sealed class ProgramEmitter
         // empty Main.
         foreach (var iface in comp.Interfaces)
             if (comp.Expansions.EmittedHere(iface.ClrName))
-            {
-                w.StartUnit($"interface {iface.ClrName}");
-                _oo.EmitInterfaceUnit(iface, w);
-            }
+                Unit($"interface {iface.ClrName}", [_oo.EmitInterfaceUnit(iface, w)], null);
         foreach (var cls in classes)
             if (comp.Expansions.EmittedHere(cls.Symbol.ClrName))
-            {
-                w.StartUnit($"class {cls.Symbol.ClrName}");
-                _oo.EmitClassUnit(cls, classes, w);
-            }
+                Unit($"class {cls.Symbol.ClrName}", _oo.EmitClassUnit(cls, classes, w), null);
         foreach (var skeleton in comp.Expansions.Skeletons)
-        {
-            w.StartUnit($"skeleton {skeleton.ClrName}");
-            _oo.EmitSkeletonUnit(skeleton, comp.PublishesSignatures, w);
-        }
-        // the types the OO emitter declares as text, which a host entry's object-reference formal names (EmitModule.OoTypes, kb/Work PB6912)
+            Unit($"skeleton {skeleton.ClrName}", [], null, OoEmitter.EmitSkeletonUnit(skeleton, comp.PublishesSignatures));
+        // the types the OO emitter declares as text, which a host entry's object-reference formal names (EmitModule.OoTypes, kb/Work PB6912); a skeleton is a declared
+        // type, and its name is the module's like theirs
         var textTypes = classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames)
             .Concat(comp.Interfaces.Select(i => i.ClrName))
-            .Concat(comp.Expansions.Skeletons.Select(s => s.ClrName))
             .ToList();
+        var oneScopeTypes = textTypes.Concat(comp.Expansions.Skeletons.Select(s => s.ClrName)).ToList();
         // A record's object-reference field names them too, by every type a reference to the class may be typed by (OoClassSymbol.ReferenceClrNames:
         // a carried class's class and factory interfaces, which the OO emitter declares as text), and so do the imported classes and interfaces, which live in another
         // assembly and reserve no name here (an imported carried class by its library's interfaces). The standard class BASE is no entry: a reference to it is the
@@ -180,34 +180,29 @@ internal sealed class ProgramEmitter
             .Concat(comp.Imported.Classes.SelectMany(c => c.ReferenceClrNames))
             .Concat(comp.Imported.Interfaces.Select(i => i.ClrName));
         if (units.Count == 0)
+            Unit("module trailer", [], null, ModuleRegistrarEmitter.EmitEmptyEntry(ns));
+        else
         {
-            w.StartUnit("module trailer");
-            ModuleRegistrarEmitter.EmitEmptyEntry(w, ns);
-            w.StartUnit("group atoms");   // after the declared registrar and entry, where the atoms always stood
-            _atoms.Emit(w);
-            return w.ToModule(assemblySimpleName, ooTypes);
+            foreach (var unit in units)
+                if (unit.Parent is null && !unit.IsPrototype)   // a prototype has no body (§2023:10.6.2 SR4f) — no class
+                    Unit($"program {unit.ClassName}", [], unit.ClassName, _programClasses.EmitProgramClass(unit, w));
+            // The .NET host surface (DESIGN-external-repository §4.3): one public class per outermost unit, named
+            // in the module namespace's type scope beside every type the module already declares there. The over-punch convention
+            // is the compilation's one (kb/Work PB803): a group of prototypes alone — the library that publishes them to the
+            // external repository (DESIGN-external-repository §7.2) — emits no program class, so no unit emitter is current here.
+            Unit("host entries", [], null, new HostEntryEmitter(comp.SignEncoding, _atoms,
+                (data, entryClass) => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null), ElementEmissionScope.None, unitType: entryClass)),
+                comp.Edition).Emit(comp.EntryUnits,
+                units.Where(u => u.Parent is null).Select(u => u.ClassName).Concat(oneScopeTypes).Concat(ModuleNamespace.ReservedTypeNames)));
+            Unit("module trailer", [], null,
+                ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, w, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null));
         }
-
-        foreach (var unit in units)
-            if (unit.Parent is null && !unit.IsPrototype)   // a prototype has no body (§2023:10.6.2 SR4f) — no class
-            {
-                w.StartUnit($"program {unit.ClassName}", unit.ClassName);
-                w.Declare(_programClasses.EmitProgramClass(unit, w));
-            }
-        // The .NET host surface (DESIGN-external-repository §4.3): one public class per outermost unit, named
-        // in the module namespace's type scope beside every type the module already declares there. The over-punch convention
-        // is the compilation's one (kb/Work PB803): a group of prototypes alone — the library that publishes them to the
-        // external repository (DESIGN-external-repository §7.2) — emits no program class, so no unit emitter is current here.
-        w.StartUnit("host entries");
-        new HostEntryEmitter(comp.SignEncoding, _atoms,
-            (data, entryClass) => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null), ElementEmissionScope.None, unitType: entryClass)),
-            comp.Edition).Emit(comp.EntryUnits,
-            units.Where(u => u.Parent is null).Select(u => u.ClassName).Concat(textTypes).Concat(ModuleNamespace.ReservedTypeNames), w);
-        w.StartUnit("module trailer");
-        ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, w, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null);
-        w.StartUnit("group atoms");   // after the declared registrar and entry, where the atoms always stood
-        _atoms.Emit(w);   // every §2023:8.5.1.12 atom array a unit named, once
-        return w.ToModule(assemblySimpleName, ooTypes);
+        Unit("group atoms", [], null, _atoms.Emit());   // every §2023:8.5.1.12 atom array a unit named, once, after the declared registrar and entry, where the atoms always stood
+        return new EmitModule(emitted, b.Stamp(new ModuleDecl(assemblySimpleName, types.ToImmutable(), [attribute])
+        {
+            Namespace = ns.ClrName,
+            Imports = imports.ToImmutable(),
+        }), [.. ooTypes.Distinct(StringComparer.Ordinal)], w.TextRecords);
     }
 
     /// <summary>Every program unit of the compilation — the top-level units and, recursively, their contained
