@@ -1,4 +1,14 @@
-## A FORMATted record may hold an OCCURS DEPENDING ON table; the 2002 argument-class refusals get witnesses
+## Entry 4649 — 2026-12-10 20:06 PST — PB6998: the train lane's state is per account; A FORMATted record may hold an OCCURS DEPENDING ON table; the 2002 argument-class refusals get witnesses
+
+### PB6998: the train lane's state is per account
+
+A train carries only its own account's branches, and its bisection reads that account's READY list, but its cycle, hold and history were one shared state that both accounts' landing drivers stepped. On 2026-12-10 account 2's driver stepped account 1's RED train 20261210T172947Z: its bisection read the members as no longer READY and ended naming nobody, so the same failing tip rode train 20261210T185227Z and spent a second whole-population gate.
+
+`train_lane.lane_dir(cdir, account)` is now `<coord>/train-lane/<account lane>/`; `Effects.account` carries the stepping account (`owner.mine`, the same reading as the READY filter), and every state read and write goes through it; the landing driver's path list reads its own account's cycle. The self-test `case_059` steps the other account's driver over a RED train and finds it changes nothing, then the owner's driver bisects it to its red member.
+
+At landing the live shared state (`<coord>/train-lane/cycle.json`, `hold.json`, `history.jsonl`) moves by hand into the directory of the account that owns the train in flight.
+
+### A FORMATted record may hold an OCCURS DEPENDING ON table; the 2002 argument-class refusals get witnesses
 
 **PB5578 (row 2002-GR-13.16.22.3-3 closes; row -2, the record-less FORMAT file, stays open).** Re-probe: a FORMAT file whose
 record held an OCCURS DEPENDING ON table was refused COBOL7344. Now the table is planned at its maximum and each step carries a
@@ -18,3 +28,4 @@ COBOL0813). COBOL2143 at 2014 printed `§2023:13.18.54.4 GR4`; it now prints `§
 1627 and the EC-REPORT-INACTIVE run-time text still carry later-edition numbers; the addendum
 kb/Work/PB5922/2026-12-10-fourteen-survey.md names the mechanism (a per-edition descriptor title) and the owner notes (PB5581,
 PB6488).
+
