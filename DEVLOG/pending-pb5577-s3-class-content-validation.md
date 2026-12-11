@@ -1,0 +1,54 @@
+## PB5577 S3: the CLASS clause, the content-validation entries and VALIDATE stage three
+
+**Re-probe.** At `--std 2002` the build refused a program with `05 R-NAME PIC X(4) CLASS IS ALPHABETIC-UPPER` and a nameless
+`88 VALUES 1 THRU 50 VALID` with two COBOL1708 declines (EXIT 65). After the fix the same program runs and prints `done`.
+
+**Mechanism.** The data phase captures two things:
+- the CLASS clause with its entry (`ValidationClauses.Class`);
+- each format-5 entry, named or nameless, as a `ContentValidationEntry` of its conditional variable. `DataBinder.BindCondition` binds
+  its value set as it binds a format-3 entry.
+
+`DeclinedFacilityPass.IsBuilt` lets the CLASS clause and the VALID/INVALID phrase through. `ValidateBinder.ScreenEntry` does two
+things:
+- it asks CLASS SR1 and format-5 SR27, each COBOL9446 (new, `ContentValidationRule`);
+- it binds the CLASS operand once as a class condition through the class condition's own rules.
+
+Each VALIDATE element carries one `ContentValid` condition:
+- the CLASS tests: its own, plus a group's above it within the operand, retargeted to the element;
+- the 88 entries' sets. A false WHEN omits its entry (GR22), the VALID sets are united (GR23), and the INVALID sets are united and
+  negated (GR24);
+- the default temporary, read under the GR1 condition when stage three reads the default.
+
+`ValidateEmitter` makes the indicator bit flags, adds stage three (asked only when the format test holds, GR5) and raises
+EC-VALIDATE-CONTENT after EC-VALIDATE-FORMAT. `StatementRaiseDeclarations` declares it.
+
+**Found and fixed beside it.**
+- The format-5 connective rule (§2002:13.16.61.2 SR29) was unchecked. It is now `CheckContentEntryConnective`, COBOL2177.
+- A descending format-5 range cited format 3's literal names and rule. It now cites SR28/SR38.
+- The 2014 number of SR27 is SR30.
+
+**Decisions.**
+- The VARYING validation leg moves from S3 to S4: only the WHEN and INVALID WHEN conditions read its counters.
+- No per-occurrence indicator: the format test is asked again of unchanged content (GR5, GR9).
+
+**Staged refusals (COBOL7363):**
+- a WHEN condition that reads storage of the operand;
+- a container's WHEN entry in a contained program;
+- a group CLASS clause over a subordinate of another class.
+
+**Goldens.**
+- `cases/14.9.50-VALIDATE/pb5577-validate-content-stage` (2002/2014/2023, 12 cases computed from the spec). It runs identically at
+  2002 and 2023.
+- Refusals: `pb5577-class-numeric-subject`, `pb5577-valid-and-invalid`, `pb5577-content-entry-false`,
+  `pb5577-content-entry-connective`, `pb5577-content-entry-descending`.
+- `pb3831-validate-class-boolean` and `pb563-validate-value-format5-no-connective` are converted to accepted programs.
+- The declined CLASS and format-5 goldens are deleted.
+
+**Rows.** record_verdicts batch `w20262462a-pb5577-s3`: 29 rows re-witnessed. The GAP count is unchanged at 0. The verdicts stay
+DOCUMENTED-NON-SUPPORT until S5.
+
+**Tests.**
+- Conformance, filtered: Passed 121/121.
+- Unit, filtered: Passed 61/61.
+- RepoDrift, filtered: Passed 4/4.
+- `generate.py --check`: GREEN.

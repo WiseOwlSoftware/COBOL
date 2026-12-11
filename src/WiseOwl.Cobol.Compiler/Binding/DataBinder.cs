@@ -1988,7 +1988,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     }
                     // §2023:13.18.63.3 SR26 — every THROUGH pair ascends, in the sequence cond.Collation (just resolved)
                     // names. Before literal-4, whose SR27 screen reads the same ordering.
-                    CheckRangesAscending(cond, parent, subject);
+                    CheckRangesAscending(cond, parent, subject, contentEntry: validPhrase is not null);
                     // literal-4 LAST, because the phrase is written last (§2023:13.18.63.2 format 3 prints
                     // `[ WHEN SET TO FALSE IS literal-4 ]` on the line after the operand list), so the
                     // diagnostics a malformed entry produces come out in source order. It is bound AFTER the
@@ -2113,7 +2113,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <see cref="ConditionValueOf"/> gives it its character value — the sequence's fill character (HIGH-VALUE and
     /// LOW-VALUE the sequence's extremes), repeated to the common width of the pair (§2023:8.3.3.6.4 GR2) — so
     /// <c>HIGH-VALUE THRU LOW-VALUE</c> and <c>ALL "Z" THRU ALL "A"</c> are refused like <c>"Z" THRU "A"</c>.</para></summary>
-    private void CheckRangesAscending(Condition88 cond, DataItem parent, string subject)
+    private void CheckRangesAscending(Condition88 cond, DataItem parent, string subject, bool contentEntry)
     {
         ConditionValueOrder? ord = null;
         foreach (var (lo, hi) in cond.Values)
@@ -2132,8 +2132,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             if (order >= 0)
                 Edition.Error(DiagnosticCatalog.ValueThroughNotAscending, subject + ": the VALUE "
                     + $"range {lo} THRU {hi} does not ascend — {lo} is {(order == 0 ? "equal to" : "greater than")} "
-                    + $"{hi}{(cond.Collation is { } al ? $" in alphabet '{al.Name}'" : "")}, and the value of literal-2 shall be "
-                    + $"less than the value of literal-3 ({Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR26")})");
+                    + $"{hi}{(cond.Collation is { } al ? $" in alphabet '{al.Name}'" : "")}, and the value of {(contentEntry ? "literal-5" : "literal-2")} shall be "
+                    + $"less than the value of {(contentEntry ? "literal-6" : "literal-3")} ({(contentEntry
+                        ? Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR28", "§2023:13.18.63.3 SR38", y2014: "§2014:13.18.63.2 SR31")
+                        : Edition.Edition.CiteRuleByChain("§2023:13.18.63.3 SR26"))})");
         }
     }
 
