@@ -1241,7 +1241,7 @@ copy. R3, question (d): interface typing is needed for every published non-FINAL
 interface included. R4, questions (a) to (c): the `CompileState` exhaustiveness test extends to a class definition in slice 1, a copied
 class's EXTERNAL items describe under its own half key, and slice 3 tests SUPER into an imported superclass that is also the first lineage.
 
-**Slice 1, built (kb/Work PB6969).** `CarriedDefinition(Source, Resolutions, State)` (Binding/Model/SkeletonRecord.cs) is the one record of a
+**Slice 1, built.** `CarriedDefinition(Source, Resolutions, State)` (Binding/Model/SkeletonRecord.cs) is the one record of a
 definition another compilation binds again; `SkeletonRecord` holds it as `Definition` beside its formals, and the skeleton's writer, reader,
 expansion key and re-parse read it there. The `[CobolSkeleton]` attribute and the schema are unchanged, and so is every expansion key: the key's
 parts digest the same values. R4 (a): `CompileStateDriftTests` states each reason for every definition a module may carry, holds the COPY-name
