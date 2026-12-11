@@ -308,7 +308,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             foreach (var t in targets)
                 if (PointerAssignmentReason(t.Item, sp.Item) is { } why)
                     return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
-                        $"SET '{t.Item.CobolName}' TO '{sp.Item.CobolName}': {why}");
+                        $"SET '{t.Item.DisplayName}' TO '{sp.Item.DisplayName}': {why}");
         }
         return format.Bind(targets, source, toNull);
     }
@@ -401,8 +401,8 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
     /// otherwise the error is reported and false returned.</summary>
     internal bool ScreenImplicitSet(Place receiver, Place sender, string statement)
     {
-        string recvName = receiver.Item.CobolName ?? "FILLER";
-        string sendName = sender.Item.CobolName ?? "FILLER";
+        string recvName = receiver.Item.DisplayName;
+        string sendName = sender.Item.DisplayName;
         string implicitSet = $"{statement} — the implicit SET '{recvName}' TO '{sendName}' (ISO §2023:14.9.20.4 GR4)";
         if (receiver.Item.Pic?.Category is PicCategory.Pointer)
             return host.Ptr.ScreenPointerReceiverRestriction(receiver, recvName,

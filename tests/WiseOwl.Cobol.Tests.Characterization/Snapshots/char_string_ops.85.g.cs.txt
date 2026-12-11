@@ -4,7 +4,7 @@
 #nullable enable annotations
 #pragma warning disable CS0164   // unreferenced label — SEARCH/NEXT-SENTENCE emit per-boundary labels; not every one is jumped to
 #line hidden
-[assembly: global::WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute(4, "{RUNTIME-VERSION}", {CALL-ABI}, Registrar = "Cobol.p.__CobolModule", CompilerVersion = "{COMPILER-VERSION}", Edition = 85, HasSignatures = true, Units = new string[] { "0:CHAR-STRING-OPS:CHAR-STRING-OPS" })]
+[assembly: global::WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute(5, "{RUNTIME-VERSION}", {CALL-ABI}, Registrar = "Cobol.p.__CobolModule", CompilerVersion = "{COMPILER-VERSION}", Edition = 85, HasSignatures = true, Units = new string[] { "0:CHAR-STRING-OPS:CHAR-STRING-OPS" })]
 namespace Cobol.p;
 
 using global::System;

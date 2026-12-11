@@ -69,7 +69,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
             if (item.TableValues is not { Count: > 0 } specs) continue;
             if (IsInsideTypeDeclaration(item)) continue;
             using var _ = binder.Edition.At(item);
-            string where = $"data item '{item.CobolName ?? "FILLER"}'";
+            string where = $"data item '{item.DisplayName}'";
 
             // ── §2023:13.18.63.3 SR20/SR21's dimension list: "each OCCURS clause for the subject of the entry or
             //    superordinate to that entry, specified in the same order as a subscripted reference to the
@@ -235,7 +235,7 @@ internal sealed class ResolveTableValuesPass : IBindPass
         else if (dims.FirstOrDefault(d => d.DynamicWithoutTo) is { } unbounded)
             binder.Edition.Error(DiagnosticCatalog.TableValueWithoutToUnderDynamic, $"{phrase}: a Format 2 VALUE with no TO phrase is not permitted "
                 + $"{(ReferenceEquals(unbounded.Owner, item) ? "in the same entry as" : "in an entry subordinate to")}"
-                + $" the OCCURS DYNAMIC clause on '{unbounded.Owner.CobolName ?? "FILLER"}', which specifies no TO "
+                + $" the OCCURS DYNAMIC clause on '{unbounded.Owner.DisplayName}', which specifies no TO "
                 + "(expected) capacity (ISO §2023:13.18.63.3 SR22)");
     }
 
@@ -248,9 +248,9 @@ internal sealed class ResolveTableValuesPass : IBindPass
 
     private static string DimensionName(IReadOnlyList<TableValueDim> dims, int k) =>
         dims.Count == 1
-            ? $"the OCCURS clause on '{dims[k].Owner.CobolName ?? "FILLER"}'"
-            : $"dimension {k + 1} (the OCCURS clause on '{dims[k].Owner.CobolName ?? "FILLER"}')";
+            ? $"the OCCURS clause on '{dims[k].Owner.DisplayName}'"
+            : $"dimension {k + 1} (the OCCURS clause on '{dims[k].Owner.DisplayName}')";
 
     private static string DimensionList(IReadOnlyList<TableValueDim> dims) =>
-        string.Join(", ", dims.Select(d => d.Owner.CobolName ?? "FILLER"));
+        string.Join(", ", dims.Select(d => d.Owner.DisplayName));
 }

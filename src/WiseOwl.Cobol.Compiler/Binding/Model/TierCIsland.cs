@@ -50,7 +50,7 @@ internal static class TierCIsland
         string offender = leafKind is not null ? $"a {leafKind} leaf"
             : HasImagelessLeaf(item) ? "a pointer/object-class leaf (no character image)"
             : "a dynamic-length / dynamic-capacity member (a variable-length group has no fixed record window)";
-        return Reason($"{context} '{item.CobolName}' with {offender}");
+        return Reason($"{context} '{item.DisplayName}' with {offender}");
     }
 
     /// <summary>Any elementary descendant whose SHAPE is imageless — the leaf half of

@@ -49,7 +49,7 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
             }
             if (ConditionalVariableExclusion(variable) is not { } excluded) continue;
             binder.Edition.Error(DiagnosticCatalog.ConditionNameVariableExcluded, $"condition-name '{name}': the entry "
-                + $"it follows describes '{variable.CobolName ?? "FILLER"}', and a condition-name may not be "
+                + $"it follows describes '{variable.DisplayName}', and a condition-name may not be "
                 + $"associated with {excluded.Article} — {EditionInfo.Designated(excluded.Excludes(binder.Edition.Edition))}");
         }
     }

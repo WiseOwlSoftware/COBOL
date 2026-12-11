@@ -73,7 +73,8 @@ internal sealed record RepositoryRecord(
 /// <param name="Final">CLASS-ID … IS FINAL (ISO §2023:11.3.4 GR3).</param>
 /// <param name="Superclasses">The superclasses' externalized names (ISO §2023:11.3.4 GR2; the standard class BASE included), in the order
 /// the INHERITS clause writes them; empty for a root class and an interface.</param>
-/// <param name="Carried">The class is carried as a copy by a class of its compilation (<c>OoClassSymbol.IsCarried</c>).</param>
+/// <param name="Carried">The class is referenced through its class interfaces (<c>OoClassSymbol.IsCarried</c>): it is not FINAL, so a
+/// class may carry it as a copy.</param>
 /// <param name="SuperSearches">The method names an unqualified SUPER in the class's object methods searches for (ISO §2023:8.4.3.8.4 GR3;
 /// <c>OoClassSymbol.UnqualifiedSuperSearches</c>).</param>
 /// <param name="FactorySuperSearches">The same for the class's factory methods.</param>
@@ -88,10 +89,14 @@ internal sealed record RepositoryRecord(
 /// <param name="EmittedBase">The externalized name of the superclass whose emitted types the class's derive from, when that is not
 /// the first superclass (<c>OoClassSymbol.EmittedBase</c>): which classes of its lineage the class's module emitted
 /// as copies, and so which type of its derivation renders a method a SUPER in an importing module reaches.</param>
+/// <param name="Definition">The class's own definition, which a module compiled later binds again as a copy of the class (docs/OO_DESIGN.md,
+/// "A copy of an imported class"): carried by a class that is not FINAL when its module is compiled with <c>--repository-definitions on</c>
+/// (<c>CarriedDefinitions</c>), null otherwise. Not part of the class's surface (<c>ExpansionKey.Normalized</c>): what an expansion that
+/// names the class is generated against is its signatures, not its bodies.</param>
 internal sealed record ClassRecord(bool Final, RecordList<string> Superclasses, bool Carried, RecordList<string> SuperSearches,
     RecordList<string> FactorySuperSearches, RecordList<string> Implements, RecordList<string> FactoryImplements,
     string? FactoryType, RecordList<PropertyRecord> Properties, RecordList<MethodRecord> Methods, string ClrName,
-    string? EmittedBase = null);
+    string? EmittedBase = null, CarriedDefinition? Definition = null);
 
 /// <summary>One object property (ISO §2023:8.13 "the object properties of the source unit"; §2023:13.18.42): its name, the externalized
 /// name its accessors carry (ISO §2023:12.3.8.4 GR2), the half it belongs to and which accessors it has.</summary>

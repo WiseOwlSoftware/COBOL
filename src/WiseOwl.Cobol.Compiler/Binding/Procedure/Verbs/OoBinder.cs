@@ -814,7 +814,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (site.ReturningImplicit && ctx.Edition.Edition.Has(2014))
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InlineInvocationReturningShape,
                 $"the inline method invocation of \"{m.Name}\": the returning item of the standard class BASE's "
-                + $"{m.Name} ('{m.Binding!.Returning!.CobolName}') is described with the ACTIVE-CLASS phrase (ISO §2023:16.2; "
+                + $"{m.Name} ('{m.Binding!.Returning!.DisplayName}') is described with the ACTIVE-CLASS phrase (ISO §2023:16.2; "
                 + "§2023:8.4.3.4.3 SR4) — use the INVOKE statement with a RETURNING identifier");
         var result = classView with { Factory = m.Standard is StandardMethod.FactoryObject };
         Place ret;
@@ -1002,7 +1002,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (host.Params.CountViolated(formals, argCtxs.Count, f => f.Optional))
         {
             string why = argCtxs.Count > formals.Count ? ""
-                : $" — only trailing OPTIONAL formal parameters may be omitted, and '{formals.Skip(argCtxs.Count).First(f => !f.Optional).Item.CobolName}' is not OPTIONAL";
+                : $" — only trailing OPTIONAL formal parameters may be omitted, and '{formals.Skip(argCtxs.Count).First(f => !f.Optional).Item.DisplayName}' is not OPTIONAL";
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
                 $"{site.Verb} \"{m.Name}\": {argCtxs.Count} USING argument(s) for {formals.Count} formal "
                 + $"parameter(s) of the method ({EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount)}; "
@@ -1070,7 +1070,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (host.Params.ChecksConformance && retRef is null && m.Binding!.Returning is not null)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                $"INVOKE \"{m.Name}\": the method declares a RETURNING item ('{m.Binding!.Returning.CobolName}') — "
+                $"INVOKE \"{m.Name}\": the method declares a RETURNING item ('{m.Binding!.Returning.DisplayName}') — "
                 + "the INVOKE must specify RETURNING to receive it (the binder's signature check, deep-dive "
                 + $"D1; {InvokeReturningRule})");
         }
@@ -1139,7 +1139,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             is not { } leaf)
             return true;
         ctx.Edition.Error(DiagnosticCatalog.InvokeActiveClassSubordinate,
-            $"{subject} '{(p.DenotedItem ?? g).CobolName}' is a group item with the subordinate object reference '{leaf.CobolName}' "
+            $"{subject} '{(p.DenotedItem ?? g).DisplayName}' is a group item with the subordinate object reference '{leaf.DisplayName}' "
             + "described with the ACTIVE-CLASS phrase (ISO §2023:14.9.23.3 SR13: \"there shall not be an item subordinate "
             + "to that group item that is an object reference described with the ACTIVE-CLASS phrase\")");
         return false;
@@ -1177,7 +1177,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             {
                 ctx.Edition.Error(DiagnosticCatalog.InvokeOmittedNeedsOptional,
                     $"{verb} \"{methodName}\": the OMITTED argument corresponds to formal parameter "
-                    + $"'{formal.CobolName}', which the method's procedure division header does not describe with "
+                    + $"'{formal.DisplayName}', which the method's procedure division header does not describe with "
                     + "the OPTIONAL phrase (ISO §2023:14.9.23.3 SR18)");
                 return null;
             }
@@ -1205,13 +1205,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             if (arg.ByValueWritten && !byValue)
             {
-                Err($"BY VALUE argument for formal '{formal.CobolName}': the corresponding formal parameter is "
+                Err($"BY VALUE argument for formal '{formal.DisplayName}': the corresponding formal parameter is "
                     + "BY REFERENCE (ISO §2023:14.9.23.3 SR5b)");
                 return null;
             }
             if (byValue && (arg.ByReferenceWritten || arg.ByContentWritten))
             {
-                Err($"{(arg.ByReferenceWritten ? "BY REFERENCE" : "BY CONTENT")} argument for formal '{formal.CobolName}': "
+                Err($"{(arg.ByReferenceWritten ? "BY REFERENCE" : "BY CONTENT")} argument for formal '{formal.DisplayName}': "
                     + "the corresponding formal parameter is BY VALUE (ISO §2023:14.9.23.3 SR5a)");
                 return null;
             }
@@ -1234,7 +1234,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (host.Params.ChecksConformance && host.Ptr.AddressConformanceReason(formal, ao.Data, ao.Program, addressMode) is { } awhy)
             {
                 Err($"USING argument '{WrittenSource.Of(addrCtx)}' (an address-identifier) does not conform to "
-                    + $"formal parameter '{formal.CobolName}': {awhy}");
+                    + $"formal parameter '{formal.DisplayName}': {awhy}");
                 return null;
             }
             return new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true) { Address = ao };
@@ -1256,7 +1256,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             if (formal.Pic is not { Category: PicCategory.ObjectReference })
             {
-                Err($"SELF is an object reference and formal '{formal.CobolName}' is not one — an object-reference "
+                Err($"SELF is an object reference and formal '{formal.DisplayName}' is not one — an object-reference "
                     + "argument conforms by the SET rules (ISO §2023:14.8.2.3.3)");
                 return null;
             }
@@ -1267,7 +1267,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (formal.Pic.ObjectRef is { Kind: ObjectRefKind.ActiveClass }
                 && !OoConformance.InvokedThroughActiveClass(invokedWith))
             {
-                Err($"SELF for ACTIVE-CLASS formal '{formal.CobolName}': the method is invoked with "
+                Err($"SELF for ACTIVE-CLASS formal '{formal.DisplayName}': the method is invoked with "
                     + $"{invokedWith.Spelled}, not with SELF, SUPER or an ACTIVE-CLASS reference, and the other "
                     + "alternative's receiver is described ONLY, which admits no SELF sender (ISO §2023:14.8.2.3.3; "
                     + $"{OoConformance.SetRules(ctx.Edition.Edition)} SR12c.1)");
@@ -1275,7 +1275,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             foreach (string why in SelfSenderRefusals(formal.Pic.ObjectRef ?? ObjectRefDescriptor.Universal, selfClass))
             {
-                Err($"SELF for formal '{formal.CobolName}': {why} (the SET rules, ISO §2023:14.8.2.3.3)");
+                Err($"SELF for formal '{formal.DisplayName}': {why} (the SET rules, ISO §2023:14.8.2.3.3)");
                 selfConforms = false;
             }
             return selfConforms
@@ -1422,7 +1422,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             else
             {
                 Err($"BY CONTENT function-identifier argument '{WrittenSource.Of(soleFn)}' for formal "
-                    + $"'{formal.CobolName}': its returned value has no intermediate item to cross by");
+                    + $"'{formal.DisplayName}': its returned value has no intermediate item to cross by");
                 return null;
             }
         }
@@ -1490,7 +1490,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                         ConformanceChapter.Of(ctx.Edition.Edition)) is { } why)
                 {
                     Err($"USING argument '{argText}' does not match or conform to formal parameter "
-                        + $"'{formal.CobolName}' BY REFERENCE: {why}"
+                        + $"'{formal.DisplayName}' BY REFERENCE: {why}"
                         + (place is RefModPlace && !formal.IsGroup
                             ? " — a reference-modified argument has no PICTURE clause (ISO §2023:8.4.3.3.4 GR6), so BY "
                               + "REFERENCE it matches only an alphanumeric group formal of no more bytes; pass it BY "
@@ -1508,7 +1508,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     invokedWith) is { } cerr)
             {
                 Err($"BY CONTENT argument '{argText}' does not conform to formal "
-                    + $"'{formal.CobolName}': {cerr} (ISO §2023:14.8.2 via §2023:14.9.23.3 SR5c)");
+                    + $"'{formal.DisplayName}': {cerr} (ISO §2023:14.8.2 via §2023:14.9.23.3 SR5c)");
                 return null;
             }
             // §2023:14.8.2.3.3 rule 2a is "the same as for a COMPUTE statement", and a COMPUTE takes any numeric sender
@@ -1536,7 +1536,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (host.Params.ContentConformanceReason(formal, LiteralArg(null) with { ContentBool = bound }) is { } bErr)
             {
                 Err($"BY CONTENT boolean-expression argument '{WrittenSource.Of(bx)}' for formal "
-                    + $"'{formal.CobolName}': {bErr}");
+                    + $"'{formal.DisplayName}': {bErr}");
                 return null;
             }
             return new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
@@ -1555,7 +1555,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (host.Params.ContentConformanceReason(formal, LiteralArg(new BoundComputedOperand(expr) { FunctionValue = functionValue })) is { } aErr)
             {
                 Err($"BY CONTENT arithmetic-expression argument '{(arg.Bool is { } argBool ? WrittenSource.Of(argBool) : WrittenSource.Of(ax))}' for formal "
-                    + $"'{formal.CobolName}': {aErr}");
+                    + $"'{formal.DisplayName}': {aErr}");
                 return null;
             }
             return new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
@@ -1586,7 +1586,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         {
             case BoundStringLiteral { Value.Length: 0 } empty:
                 // §2023:14.9.23.3 SR17 — and, through §2023:8.4.3.4.3 SR3, the inline form's arguments too (this body is both).
-                _ = ZeroLengthLiteralAdmitted(empty, $"{literalText} for formal '{formal.CobolName}'",
+                _ = ZeroLengthLiteralAdmitted(empty, $"{literalText} for formal '{formal.DisplayName}'",
                     $"{verb} \"{methodName}\": the argument");
                 return null;
             case BoundStringLiteral { Category: PicCategory.Boolean } boolLit:
@@ -1597,7 +1597,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 if (host.Params.ContentConformanceReason(formal, LiteralArg(null) with { ContentBool = new BoundBoolLiteral(boolLit.Value) })
                     is { } blErr)
                 {
-                    Err($"boolean literal argument {literalText} for formal '{formal.CobolName}': {blErr}");
+                    Err($"boolean literal argument {literalText} for formal '{formal.DisplayName}': {blErr}");
                     return null;
                 }
                 return new BoundInvokeArg(formal, null, null, null, WriteBack: false, ByContent: true)
@@ -1609,7 +1609,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // literal's own category — a national literal does not move to an alphanumeric formal, Table 16).
                 if (host.Params.ContentConformanceReason(formal, LiteralArg(textLit)) is { } tErr)
                 {
-                    Err($"nonnumeric literal argument {literalText} for formal '{formal.CobolName}': {tErr}");
+                    Err($"nonnumeric literal argument {literalText} for formal '{formal.DisplayName}': {tErr}");
                     return null;
                 }
                 // The BOUND literal crosses, category and all: a national literal is usage NATIONAL, which the
@@ -1618,7 +1618,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             case BoundNumericLiteral numLit:
                 if (host.Params.ContentConformanceReason(formal, LiteralArg(numLit)) is { } nErr)
                 {
-                    Err($"numeric literal argument {numLit.Text} for formal '{formal.CobolName}' — {nErr}");
+                    Err($"numeric literal argument {numLit.Text} for formal '{formal.DisplayName}' — {nErr}");
                     return null;
                 }
                 // The numeric literal crosses as ITSELF into an elementary formal: rule 2a's COMPUTE for a numeric
@@ -1638,7 +1638,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // class pointer or object reference takes it by the SET rules, and every other formal refuses it.
                 if (host.Params.ContentConformanceReason(formal, LiteralArg(literal2)) is { } nullErr)
                 {
-                    Err($"argument NULL for formal '{formal.CobolName}': {nullErr}");
+                    Err($"argument NULL for formal '{formal.DisplayName}': {nullErr}");
                     return null;
                 }
                 // An ACTIVE-CLASS formal: a SET of NULL is valid into either alternative's receiver (§2023:14.9.39.3 SR14
@@ -1647,7 +1647,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     && !OoConformance.InvokedThroughActiveClass(invokedWith)
                     && !OoConformance.InvokedThroughOnlyClass(invokedWith))
                 {
-                    Err($"argument NULL for ACTIVE-CLASS formal '{formal.CobolName}': the method is invoked with "
+                    Err($"argument NULL for ACTIVE-CLASS formal '{formal.DisplayName}': the method is invoked with "
                         + $"{invokedWith.Spelled} — §2023:14.8.2.3.3 requires it to be invoked with SELF, SUPER or an "
                         + "ACTIVE-CLASS reference, or with an object-class-name or a reference described with one and ONLY");
                     return null;
@@ -1663,7 +1663,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // (CallEmitter.FigurativeArgumentImage).
                 if (host.Params.ContentConformanceReason(formal, LiteralArg(literal2)) is { } fErr)
                 {
-                    Err($"figurative-constant argument {literalText} for formal '{formal.CobolName}': {fErr}");
+                    Err($"figurative-constant argument {literalText} for formal '{formal.DisplayName}': {fErr}");
                     return null;
                 }
                 // §2023:14.8.2.3.3 rule 2 d)'s MOVE also carries §2023:14.9.25.3 SR5's edition rows — the CALL and function
@@ -1674,7 +1674,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             case BoundOperandError { IsUnbuilt: false }:
                 return null;   // refused, and the rule it breaks reported where the operand was bound
         }
-        Err($"argument form for formal '{formal.CobolName}' is not yet carried across a method activation");
+        Err($"argument form for formal '{formal.DisplayName}' is not yet carried across a method activation");
         return null;
     }
 
@@ -1769,7 +1769,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (ActivationDescriptions.OfPlace(p, host.OoClasses) is not { } d)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
-                    $"INVOKE: the argument '{p.Item.CobolName}' has no crossing form — "
+                    $"INVOKE: the argument '{p.Item.DisplayName}' has no crossing form — "
                     + (p.Item.IsGroup ? TierCIsland.Reason(p.Item, "argument group") : "it has no PICTURE description"));
             }
             args.Add(new BoundUniversalArg(p, d));
@@ -1790,7 +1790,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (retDesc is null)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeUniversalReferenceRule,
-                    $"INVOKE RETURNING '{rp.Item.CobolName}': no crossing form — "
+                    $"INVOKE RETURNING '{rp.Item.DisplayName}': no crossing form — "
                     + (rp.Item.IsGroup ? TierCIsland.Reason(rp.Item, "returning group") : "it has no PICTURE description"));
             }
             retPlace = rp;
@@ -1966,7 +1966,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // FACTORY presence shall equal host.OoInFactory.
             foreach (var tp in targets)
                 foreach (string why in SelfSenderRefusals(tp.Item.Pic!.ObjectRef ?? ObjectRefDescriptor.Universal, cur))
-                    ctx.Edition.Error(DiagnosticCatalog.ObjectReferenceAssignmentNotConforming, $"SET '{tp.Item.CobolName}' TO SELF: {why}");
+                    ctx.Edition.Error(DiagnosticCatalog.ObjectReferenceAssignmentNotConforming, $"SET '{tp.Item.DisplayName}' TO SELF: {why}");
         }
         else if (!senderNull)
         {
@@ -2059,7 +2059,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     if (OoConformance.ObjectRefAssignmentMismatch(host.OoClasses!, senderDesc, rdesc, OoConformance.SetRules(ctx.Edition.Edition)) is { } ferr)
                     {
                         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
-                            $"SET '{tp.Item.CobolName}' TO {sname}: object-class-name-1 sends the FACTORY "
+                            $"SET '{tp.Item.DisplayName}' TO {sname}: object-class-name-1 sends the FACTORY "
                             + $"OBJECT of class '{scls?.Name ?? sname}' (ISO §2023:14.9.39.4 GR10) and the receiver's "
                             + $"description puts the statement under {OoConformance.ClassNameSenderRule(rdesc.Kind, ctx.Edition.Edition)} "
                             + $"— {ferr}");
