@@ -1076,8 +1076,9 @@ identical. `PlaceRenderer`, `RuntimeApi.RefModStart` / `RefModLength`, `CallEmit
 `CorrespondingEmitter` and `InitializeEmitter` call it wherever they read a position field. A formal's *-ARG-OMITTED
 root guard renders in `PlaceRenderer.GuardedRoot`, beside the one path renderer that emits a root.
 
-`PlaceIdentification.Freeze` hoists NODES: `Hoist(p) => p.IsSelfEvaluating ? p : CSharpLocal.Position(hoist(Render(p)))`
-(a position over a local the backend declares itself),
+`ItemIdentification.Freeze` (the bound tree's walk; `PlaceIdentification.Freeze` is the emit-time hoist that still drives the
+verbs section 3.10 lists as unmoved) hoists NODES: `Hoist(p) => p.IsSelfEvaluating ? p : hoist.Hoist(p)` (a position over a local
+the hoist declares: a `StatementLocal` when the binder hoists, a `CSharpLocal` when the backend does),
 over every position of the place model's own walk (`FreezePath`, `FreezeView`, `FreezeCoding`, `FreezeRefMod`): the
 table indices, the cell ordinals, the view offset and ordinal, the ref-mod bounds. A `BitWindow`'s offset is not
 hoisted, because no verb that identifies its operands there can receive a USAGE BIT item with a run-time subscript: a
@@ -1114,6 +1115,54 @@ the bit-alignment proof and the string hoist deleted, and `PositionCarrierDriftT
 
 
 ---
+
+### 3.10 Identification points — a bound step that anchors an identified place on a `MethodLocal`
+
+**The rule.** "Unless otherwise specified, item identification is done for an identifier as the first step in the evaluation of that
+identifier and the identifiers within a statement are evaluated in left to right order as the first operation of the execution of that
+statement" (§2023:14.6.4 GR7). INSPECT states it for itself (§2023:14.9.22.4 GR6: "Item identification for any identifier is done only
+once as the first operation in the execution of the INSPECT statement"); STRING and UNSTRING state no other timing
+(§2023:14.9.43.4, §2023:14.9.48.4), and INVOKE and CALL fix the area a BY REFERENCE argument names when the statement begins
+(§2023:14.9.23.4 GR7a, §2023:14.9.4.4 GR3a). A CORRESPONDING phrase identifies "at the start of the execution of the statement
+containing the CORRESPONDING phrase, not at the start of the implied statement" (§2023:14.7.6). Two rules identify AGAIN, at a point of
+their own: MOVE in COBOL-85, where "any length evaluation or subscripting associated with identifier-2 … is evaluated immediately
+before the data is moved to the respective data item" (§1985:VI.6.19.4 GR2), and INITIALIZE's implicit statement per identifier-1
+(§2023:14.9.20.4 GR3).
+
+**One mechanism, in the bound tree.** An identification point is two bound facts and nothing rendered:
+
+- `IdentifiedFragment(MethodLocal Local, Position? Value, RootFieldSegment? Cell)`: one run-time address fragment (a subscript, a
+  reference-modification start or length, a window offset; or a class's storage cell, which the activation machinery re-seats) and the
+  statement local, by identity, that holds its value. This is `CorrespondingHoist` generalized: that record anchors a group operand
+  (`RefGroup` or `ViewOffset`) on a `StatementLocal`; a fragment anchors one position or cell on one.
+- `BoundIdentify(IReadOnlyList<IdentifiedFragment> Fragments)`: the bound step that evaluates the fragments, in SOURCE order, into their
+  locals. It is a pre-op of the statement it precedes (`ProcedureBindState.PendingPreOps`, after the operands' own pre-ops), so every
+  reader of the bound tree (`BoundStores`, `UsageCollectionPass`, the debug trigger planner) meets it where it runs. A step with no run-time
+  fragment is not queued.
+
+The statement's own `Place`s are rewritten by the binder (`OperandIdentification`, over the walk `ItemIdentification.Freeze` already
+drives) so each fragment reads `PositionLocal(local)` or a `LocalRootSegment` over the cell local: the statement node carries the
+IDENTIFIED places, and a store, a read or a debug fire built from them can no longer re-evaluate a subscript the statement changed.
+`UNSTRING S INTO I UE(I)` stores into `UE(1)`, the occurrence `I` named before the first store changed it. The implicit MOVEs of an
+UNSTRING receiver are retargeted onto the identified places in the binder (`BoundMove.Retargeted`), so each keeps the classification
+bound over the written place.
+
+**What a backend does.** It renders `BoundIdentify` (the Roslyn backend: `var <local> = <fragment>;` per fragment,
+`PlaceIdentification.Emit`, the local spelled by `LocalNames.Of`, stem `__idn` for `StatementLocalRole.IdentifiedOperand`) and renders the
+frozen places like any place. A second backend allocates a slot per local and stores the evaluated fragment. No verb emitter decides what
+to identify, in what order, or remembers to call a freeze.
+
+**Re-identification (COBOL-85, §1985:VI.6.19.4 GR2).** The same step, repeated: the bound node of a verb that identifies a receiver again
+before each store carries its own `BoundIdentify` per store, written to the SAME locals the statement-start step declared (the
+fragment names the local it assigns; a second step over the same local is an assignment, not a declaration). `BoundCorresponding.PairIdentification`
+is already that shape for MOVE CORRESPONDING; INITIALIZE's implicit statement and the debug triggers' `IdentifiedAtStore` follow it when
+they move. The 1985 rule is pinned by the existing goldens; the move changes no 1985 behavior.
+
+**Where it stands.** STRING and UNSTRING identify in the binder (`StringUnstringBinder`). INSPECT, INITIALIZE, INVOKE, CALL, the
+communication statements and the debug triggers still identify at emit time (`InspectEmitter.IdentifyOperands`,
+`OoEmitter.IdentifyOperands`, `CallEmitter`, `CommunicationEmitter`, `DebugTriggerEmitter.IdentifiedOnce` / `IdentifiedAtStore` /
+`IdentifyAgain`, `InitializeEmitter`) through `PlaceIdentification.Freeze`, `IdentifyInto` and `IdentifyAgain`; each moves in its own
+commit, proven neutral by `scripts/arch/compare_oracle.py`, and `kb/Work/PB6230` stays open until the last one has.
 
 ## 4. Current → target module changes
 
