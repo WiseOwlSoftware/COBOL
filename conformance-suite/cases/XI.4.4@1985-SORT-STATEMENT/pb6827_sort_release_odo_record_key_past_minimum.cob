@@ -16,9 +16,16 @@
       *> ZZZZZ), each 57 characters in G1, positions 13 to 19 spaces.
       *> Fails if: the program is refused with COBOL0874, or the records come
       *> out in release order (sorted on spaces) or without their keys.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6827SR.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SW ASSIGN TO "PB6827SR.TMP".

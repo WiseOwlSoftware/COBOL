@@ -14,9 +14,16 @@
       *>   the paragraphs are written. Expected output: the sorted
       *>   records AAA BBB CCC. Fails if the rule is asked of the
       *>   text of the procedure only (a refusal of REL-IT or RET-IT).
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5104PF.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SORT-A ASSIGN TO P5104WC.
