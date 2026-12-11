@@ -399,6 +399,48 @@ def read_handoff(path: str | None) -> dict | None:
         return None
 
 
+#: The queued landing attempts an enqueue unit was chosen for (land_lane.snapshot), in the coordination directory,
+#: with the identity of the handoff the choice was made after (`handoff_identity`).
+ENQUEUE_SNAPSHOT = "enqueue-queued.json"
+
+
+def handoff_identity(path: str | None) -> str:
+    """The last handoff FILE as one value: its modification time and a hash of its bytes ("none" when there is none).
+    The time tells two units apart whose handoffs say the same words; the hash, a file rewritten in the same tick."""
+    import hashlib  # noqa: PLC0415  (only the enqueue snapshot needs it)
+    p = pathlib.Path(path) if path else None
+    if p is None or not p.is_file():
+        return "none"
+    return f"{p.stat().st_mtime_ns}:{hashlib.sha256(p.read_bytes()).hexdigest()}"
+
+
+def settle_enqueue_snapshot(handoff: dict | None, identity: str, cdir: pathlib.Path) -> bool:
+    """Before the next choice: the enqueue unit chosen with a snapshot read each queued attempt it names for leads.
+    While the last handoff is still the one that choice was made after (`identity` equals the snapshot's), that unit
+    has not ended: the snapshot stays and nothing is collected, whoever runs this (the supervisor, a dry run, a hand
+    diagnosis). Once the handoff has moved on, a `done` enqueue handoff collects the attempts (land_lane.collect_snapshot)
+    and any other end leaves them as agent work; the snapshot goes either way. Returns whether a snapshot is still
+    pending. Said on stderr: stdout is the choice's JSON."""
+    import land_lane  # noqa: PLC0415  (as in enqueue_work)
+    snap = cdir / ENQUEUE_SNAPSHOT
+    if not snap.exists():
+        return False
+    if coord.read_json(snap, {}).get("chosen_after") == identity:
+        return True
+    if handoff and handoff.get("unit") == "enqueue" and handoff.get("outcome") == "done":
+        land_lane.collect_snapshot(cdir, snap, say=lambda s: print(s, file=sys.stderr))
+    snap.unlink()
+    return False
+
+
+def snapshot_enqueue(cdir: pathlib.Path, identity: str) -> None:
+    """As the enqueue unit is chosen: the queued attempts it is chosen for, and the handoff the choice follows."""
+    import land_lane  # noqa: PLC0415  (as in enqueue_work)
+    snap = cdir / ENQUEUE_SNAPSHOT
+    land_lane.snapshot(cdir, snap)
+    coord.write_json(snap, {**coord.read_json(snap, {}), "chosen_after": identity})
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--operator-handoff", help="the operator's steer, handoff.operator.json, already validated by the "
@@ -416,8 +458,14 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(enqueue_chains(unit_history(coord.coord_dir(a.coord)))))
         return 0
     handoff, operator = read_handoff(a.handoff), read_handoff(a.operator_handoff)
+    cdir = coord.coord_dir(a.coord)
+    identity = handoff_identity(a.handoff)
+    pending = settle_enqueue_snapshot(handoff, identity, cdir)
     now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(dt.timezone.utc)
-    print(json.dumps(choose(handoff, coord.coord_dir(a.coord), now, a.cluster, pathlib.Path(a.work), operator)))
+    choice = choose(handoff, cdir, now, a.cluster, pathlib.Path(a.work), operator)
+    if choice.get("unit") == "enqueue" and not pending:
+        snapshot_enqueue(cdir, identity)
+    print(json.dumps(choice))
     return 0
 
 
