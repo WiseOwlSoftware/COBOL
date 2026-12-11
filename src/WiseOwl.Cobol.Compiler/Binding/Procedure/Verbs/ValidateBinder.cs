@@ -159,7 +159,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.ContentValidationRule,
                 $"'{clauses.Item.DisplayName}' is followed by content-validation entries with the VALID phrase and with the INVALID phrase; the VALID "
                 + "phrase and the INVALID phrase shall not both be specified for the same conditional variable "
-                + $"({Rule("§2002:13.16.61.2 SR27", "§2014:13.18.63.2 SR37", "§2023:13.18.63.3 SR37")})");
+                + $"({Rule("§2002:13.16.61.2 SR27", "§2014:13.18.63.2 SR30", "§2023:13.18.63.3 SR37")})");
         }
         foreach (var entry in entries)
             if (entry.When is { } when)

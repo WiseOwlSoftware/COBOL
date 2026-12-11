@@ -135,13 +135,10 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
         _ => false,
     };
 
-    /// <summary>The §2023:13.16.2 "validation-clauses" group of the DECLINED A.4.14 VALIDATE facility: CLASS
-    /// (§2023:13.18.11), DEFAULT (§2023:13.18.17), DESTINATION (§2023:13.18.18), INVALID (§2023:13.18.31), PRESENT WHEN format 2
-    /// (§2023:13.18.41), VARYING's validation leg (§2023:13.18.64) and VALIDATE-STATUS / VAL-STATUS (§2023:13.18.62).
-    /// <para>⚠ CLASS is the one the annex does not list. It joins the group by owner decision
-    /// on §2023:13.16.2's own ground — the printed Format-1 validation-clauses block opens with
-    /// <c>[ class-clause ]</c> and maps it to "13.18.11, CLASS clause" — and because §2023:13.18.11.1 gives the
-    /// clause no content outside the module. It needed no arm here, which is the derived namer working.</para>
+    /// <summary>The §2023:13.16.2 "validation-clauses" group of the A.4.14 VALIDATE facility, built in stages: CLASS
+    /// (§2023:13.18.11), DEFAULT (§2023:13.18.17) and DESTINATION (§2023:13.18.18) bind (<see cref="IsBuilt"/>); INVALID
+    /// (§2023:13.18.31), PRESENT WHEN format 2 (§2023:13.18.41), VARYING's validation leg (§2023:13.18.64) and VALIDATE-STATUS /
+    /// VAL-STATUS (§2023:13.18.62) are declined here until their stages land.
     /// <para>⚠ PRESENT WHEN and VARYING are SHARED with report writer, which IS supported (Annex A.4.11 items 14
     /// and 20; <c>docs/CONFORMANCE.md</c> §5 records report writer as Partial with both implemented). The two
     /// legs are told apart by WHERE the clause is written, not by how — so the report-writer forms have their
