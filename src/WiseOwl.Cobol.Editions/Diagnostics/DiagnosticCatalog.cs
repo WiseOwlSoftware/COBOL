@@ -8586,6 +8586,23 @@ public static class DiagnosticCatalog
         + "in the order the subclass's lineage inspects them.",
         "§2002:9.3.9 / §2023:11.3.2", No1985Rule: No1985Oo);
 
+    /// <summary>COBOL9437 — under <c>--repository-definitions on</c>, a class that is not FINAL is published WITHOUT its definition, because a
+    /// compiler directive written inside the definition changes the state part of it is compiled under (<c>&gt;&gt;TURN</c>,
+    /// <c>&gt;&gt;PROPAGATE</c>, <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c>, <c>&gt;&gt;DEFINE</c>, or a <c>&gt;&gt;POP</c> of one of
+    /// them). A carried definition states ONE compile state, taken at its first line (DESIGN-external-repository §6.1), and its text holds no
+    /// directive line, so a module compiled later that copies the class would compile the part after the directive under the wrong state;
+    /// the class is published as one compiled with <c>--repository-definitions off</c> is (docs/OO_DESIGN.md, "A copy of an imported class").</summary>
+    public static readonly DiagnosticDescriptor RepositoryDefinitionWithheld = new(
+        "COBOL9437", "repository-definition-withheld", DiagnosticSeverity.Warning,
+        "The compilation was asked to publish the definition of each class that is not FINAL (--repository-definitions on), so that a "
+        + "later compilation can copy the class into a subclass of several superclasses (§2002:9.3.9: \"Each instance object has its own copy "
+        + "of inherited data\"). A carried definition states one compile state for the whole definition, taken at its first line, and a "
+        + "compiler directive written inside this definition (>>TURN, >>PROPAGATE, >>REF-MOD-ZERO-LENGTH, >>DEFINE, or a "
+        + ">>POP of one) changes that state for the part after it, so the definition is not published. The class is published with its "
+        + "signatures only, as without the option; a later compilation that needs a copy of it is refused. Move the directive before the "
+        + "class definition to publish it.",
+        "§2002:9.3.9 / §2023:8.13", No1985Rule: No1985Oo);
+
     // ⛔ COBOL8991 ("super-through-copy-unsupported") is RETIRED — NEVER REALLOCATE IT. It refused a SUPER of a class with several
     //    superclasses whose selected method the derivation did not reach and whose body this compilation did not render (the
     //    standard class BASE, an imported class), and an unqualified SUPER whose answer the runtime class changed. The SUPER
@@ -11006,6 +11023,19 @@ public static class DiagnosticCatalog
         + "class index, object, or pointer; or §2002:13.16.17.2 SR3 — if the subject of the entry is a global name, every data-name appearing in "
         + "identifier-1 shall be a global name.",
         "§2002:13.16.16.2 SR1 / §2002:13.16.17.2 SR3",
+        No1985Rule: No1985Validate);
+
+    /// <summary>COBOL9446 — a syntax rule of the content validation stage's data description (stage three of the VALIDATE statement,
+    /// §2002:14.8.46.3 GR6c): the CLASS clause written for a subject that is not of class alphabetic, alphanumeric or national (§2002:13.16.11.2
+    /// SR1); the VALID phrase and the INVALID phrase both specified for one conditional variable (§2002:13.16.61.2 SR27); or a content-validation
+    /// entry that also writes the condition-name format's WHEN SET TO FALSE phrase, which its general format does not print (§2002:13.16.61.1
+    /// format 5).</summary>
+    public static readonly DiagnosticDescriptor ContentValidationRule = new(
+        "COBOL9446", "content-validation-rule", DiagnosticSeverity.Error,
+        "A CLASS clause or a content-validation entry breaks a rule of its own: §2002:13.16.11.2 SR1 — the subject of the entry shall be of "
+        + "class alphabetic, alphanumeric, or national; §2002:13.16.61.2 SR27 — the VALID phrase and the INVALID phrase shall not both be "
+        + "specified for the same conditional variable; or §2002:13.16.61.1 — the content-validation-entry format has no WHEN SET TO FALSE phrase.",
+        "§2002:13.16.11.2 SR1 / §2002:13.16.61.2 SR27",
         No1985Rule: No1985Validate);
 
     /// <summary>COBOL9098 — a VALIDATE operand that contains or overlaps a data item a DESTINATION or DEFAULT clause of its elements names

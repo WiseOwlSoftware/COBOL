@@ -263,7 +263,8 @@ public sealed class OoClassSymbol
 
     /// <summary>True when an object of a class that does NOT derive from this class's emitted type can still be an object
     /// of this class — because some class of the compilation group carries this class as a copy
-    /// (<see cref="CopiedSuperclasses"/>). A reference to such a class is typed by its class INTERFACE
+    /// (<see cref="CopiedSuperclasses"/>), or because the class is not FINAL and so a class of a module compiled later may
+    /// (docs/OO_DESIGN.md, "A copy of an imported class", R3). A reference to such a class is typed by its class INTERFACE
     /// (<see cref="NamingConvention.ClassInterfaceName"/>), which this class and every copy of it implement.
     /// Set once by <c>OoClassTableBuilder.Build</c> (or from an imported class's record), before any data binds.</summary>
     public bool IsCarried { get; internal set; }

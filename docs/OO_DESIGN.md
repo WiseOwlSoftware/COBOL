@@ -1188,7 +1188,7 @@ definitions"):
   two lineages; BASE alone always serves, so only an imported class reaches it), COBOL8989: a copy is made from bound source. Every SUPER is built (the retired COBOL8991 refused a SUPER
   into BASE or an imported class, and an unqualified SUPER whose answer the runtime class changes). Its design is the next paragraph.
 
-#### A copy of an imported class (reviewed: accepted with amendments; slice 1 built, slices 2 and 3 not built)
+#### A copy of an imported class (reviewed: accepted with amendments; slices 1 and 2 built, slice 3 not built)
 
 §2002:11.2.3 GR2 makes the INHERITS clause name classes "inherited by class-name-1 according to 9.3.9", and §2002:9.3.9 says "Each
 instance object has its own copy of inherited data", the NOTE reading that as if "their source code had a copy of the superclass
@@ -1209,15 +1209,14 @@ row 2002-GR-11.2.3-2 PARTIAL). Building it owes two things, and the design answe
    imported class would give the subclass a separate object's data and is rejected for that reason.
 2. **The conformance: a published class is referenced through its class interface.** An object of the subclass derives from the C# type
    of its emitted base, not from the second lineage's imported class, so it is not an instance of that class's C# type, and every module
-   compiled against that class (its own module included) types a reference to it by that C# type. Today only a CARRIED class (one a subclass
-   of its own group copies) emits `__CLASSIF_<CLASS>`/`__FACTORYIF_<CLASS>` and is referenced through them (`ObjectRefDescriptor.Carried`).
-   Since any published class may be carried by a module compiled later, the design makes every published class that is not FINAL a carried
-   class in this sense: it emits its class and factory interfaces, and every object reference of it that is not ONLY is typed by them in
+   compiled against that class (its own module included) types a reference to it by that C# type. A CARRIED class emits
+   `__CLASSIF_<CLASS>`/`__FACTORYIF_<CLASS>` and is referenced through them (`ObjectRefDescriptor.Carried`). Since any published class may be
+   carried by a module compiled later, every published class that is not FINAL is a carried class in this sense: it emits its class and factory interfaces, and every object reference of it that is not ONLY is typed by them in
    every module. An ONLY reference keeps the class type: it references "an instance object of the specified class" (§2023:13.18.60.4 GR22d.2.b).
 
-**What changes, and its cost.** The repository schema goes from 4 to 5 (`CobolRepositoryAttribute.CurrentSchemaVersion`; one reader, so a
+**What changes, and its cost.** The repository schema is 5 (`CobolRepositoryAttribute.CurrentSchemaVersion`; one reader, so a
 module compiled at 4 is refused as another version and recompiled). Every module that publishes a non-FINAL class emits its two interfaces and
-its definition string (the size of the class source), and an invocation through a reference to such a class is an interface call instead
+under `--repository-definitions on` its definition string (the size of the class source), and an invocation through a reference to such a class is an interface call instead
 of a virtual one. The generated C# of every OO program with such a class changes; its behaviour does not, which the behavior-neutrality oracle proves
 for every program that does not use the new shape.
 
@@ -1248,6 +1247,33 @@ parts digest the same values. R4 (a): `CompileStateDriftTests` states each reaso
 reason at every edition a class definition is written in (`ACarriedDefinitionsEdition_HasNoCopyNameWords`), and re-parses a class
 definition that is not parameterized, with its own SPECIAL-NAMES (DECIMAL-POINT IS COMMA, a CURRENCY SIGN with a PICTURE SYMBOL) and
 REPOSITORY, from its carried text to the tree its group read (`AClassDefinitionsOwnEnvironmentDivision_TravelsInItsCarriedText`).
+
+**Slice 2, built.** The schema is 5. `[CobolSkeleton]` holds a skeleton's formals and `[CobolDefinition(source, …)]` its carried definition
+(`RepositoryAttributes.SkeletonAttribute` / `DefinitionAttribute`, read by `RepositoryReader.Definition`); a class's type carries a
+`[CobolDefinition]` too, read as `ClassRecord.Definition`, when its module is compiled with `--repository-definitions on` (R1). The producer
+is `CarriedDefinitions.OfClass` (Binding/Repository), called by `RepositoryPublication.Publish` for every class written in the group that is
+not FINAL and not an expansion; `CarriedDefinitions.Resolution` is the one resolution of a carried definition's specifier, the skeleton's
+included. `ExpansionKey.Normalized` drops a class's definition: an expansion generated against a class reads its signatures, never its bodies.
+- **Every class that is not FINAL is carried** (R3): `OoClassTableBuilder.Build` sets `IsCarried` on every such class written in the group, so
+  it emits `__CLASSIF_<CLASS>`/`__FACTORYIF_<CLASS>` and every reference to it that is not ONLY is typed by them. A class's interface extends
+  the interfaces its half implements, its own and those of every class of its lineage that is not carried (§2023:11.8.4 GR2), with their
+  inherited interfaces' methods (`OoEmitter.EmitClassInterfaces`, `InterfaceClosure`). An item typed by a C# interface reaches the universal
+  type only by an explicit conversion, so the three places that hand an object reference to a universal crossing (the ACTIVE-CLASS formal
+  carrier, an INVOKE argument temporary, a RETURNING delivered through `CobolArgAdapt.StoreReturn`) convert through
+  `CallEmitter.ObjectReferenceAs`; an interface-name reference needed it before and has it now.
+- **An expansion keeps its class type.** A class of an expansion assembly (`BinderDriver.CollectUnits(…, expansionAssembly)`) and an
+  expansion placed in its group are not carried: an expansion is referenced across assemblies by its placement, which names its class type,
+  and a later module copies a class from its definition, which an expansion is not published with.
+- **A directive inside the definition withholds it (COBOL9437).** A carried definition states ONE `CompileState`, taken at its first line,
+  and its text holds no directive line, so a definition with a token on a line compiled under another state (a `>>TURN`, `>>PROPAGATE`,
+  `>>REF-MOD-ZERO-LENGTH` or `>>DEFINE` written inside it, or a `>>POP` of one) is published without it, with warning COBOL9437 naming the
+  class; slice 3 refuses the copy that would need it, as R1's refusal does. `>>LEAP-SECOND` cannot occur there: §2023:7.3.17.3 SR1 "The
+  LEAP-SECOND directive shall not be specified within a compilation unit" refuses it (COBOL2652).
+- **Tests.** `RepositoryReaderTests.AClassThatIsNotFinal_CarriesItsDefinition_OnlyUnderRepositoryDefinitionsOn`,
+  `ADirectiveInsideTheDefinition_WithholdsIt_WithCOBOL9437`, `ALeapSecondDirectiveInsideAClass_IsRefused_NotWithheld`,
+  `CliParserTests.RepositoryDefinitions_DefaultsToOff_SelectsOn_AndRejectsAnythingElse`, and the golden
+  `11.3-CLASS-ID/pb6969_class_reference_holds_subclass_object` (a subclass object through class-, interface- and universal-typed references,
+  ACTIVE-CLASS, ONLY and FACTORY OF).
 
 ### GOBACK vs STOP RUN inside a method (the only correctness blocker). A method-context GOBACK must return from the method (with the RETURNING value), never unwind past the INVOKE caller.
 

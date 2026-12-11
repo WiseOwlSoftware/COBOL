@@ -79,7 +79,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         else if (!item.IsGroup && StrongTypeModel.StrongRoot(item) is { } strong && !ReferenceEquals(strong, item))
         {
             Report(DiagnosticCatalog.AddressOfOperandKind, text,
-                $"is an elementary item subordinate to the strongly-typed group item '{strong.CobolName}', so it shall "
+                $"is an elementary item subordinate to the strongly-typed group item '{strong.DisplayName}', so it shall "
                 + "not be the identifier-1 of ADDRESS OF — the address of the group is the restricted data-pointer "
                 + "§2023:8.4.3.11.4 GR2 defines (ISO §2023:8.4.3.11.3 SR2)");
             ok = false;
@@ -93,7 +93,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
             && StrongTypeModel.StrongRoot(item) is { } owner)
         {
             Report(DiagnosticCatalog.AddressOfOperandKind, text,
-                $"is a strongly-typed group item subordinate to '{owner.CobolName}' and defined without a TYPE clause of its "
+                $"is a strongly-typed group item subordinate to '{owner.DisplayName}' and defined without a TYPE clause of its "
                 + "own, so it shall not be the identifier-1 of ADDRESS OF; identifier-1 shall be defined with a TYPE clause "
                 + "referencing a type declaration described with the STRONG phrase "
                 + ctx.Edition.Edition.Cite("(ISO §2002:8.4.2.11.2 SR4)", "(ISO §2002:8.4.2.11.2 SR4)", "(ISO §2002:8.4.2.11.2 SR4)", "(ISO §2014:8.4.2.11.2 SR5)"));
@@ -166,7 +166,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         {
             if (up.IsDynamicTable) return "an item subordinate to a dynamic-capacity table";
             if (ContainsDynamicLengthElementary(up))
-                return $"an item subordinate to the group '{up.CobolName}', which contains a dynamic-length elementary item";
+                return $"an item subordinate to the group '{up.DisplayName}', which contains a dynamic-length elementary item";
         }
         return null;
     }

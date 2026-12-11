@@ -2840,8 +2840,9 @@ lowercase with Annex C. Three pieces, each in one place:
   (`ProcedureNameShape.AsWritten`), and each declaration the symbol table enters carries the written spelling of its declaring token
   (`NameEntry.Written`, from `DataItem.WrittenName`, `Condition88.WrittenName`, `IndexDeclaration.WrittenName`, `FileModel.WrittenName`,
   `ReportModel.WrittenName`, `CommunicationDescription.WrittenName`, a paragraph's or section's header and a constant's name token):
-  the listing's data map and cross-reference print it (`SymbolEntry.Name`) and sort by the comparison spelling (`SymbolEntry.Fold`). The data
-  item's own name inside a diagnostic about that item (`DataItem.CobolName` in a message) and a REDEFINES target still show the stand-in.
+  the listing's data map and cross-reference print it (`SymbolEntry.Name`) and sort by the comparison spelling (`SymbolEntry.Fold`). A data
+  item's own name inside a diagnostic about it is `DataItem.DisplayName` (`DisplayNameOrMember` where a FILLER is named by its CLR member), a file's is `FileModel.DisplayName`, and a REDEFINES target is
+  `DataItem.RedefinesTargetDisplayName` (from `RedefinesTargetWritten`); a message never interpolates `CobolName` (`DiagnosticItemNameDriftTests`).
   A LITERAL that names a word (an AS literal, a CALL / CANCEL / `ADDRESS OF` target, an INVOKE method name)
   is source text too, so it is written in the same spelling when it is formed (`ExternalizedNames.FormInEdition`,
   `OoBinder.OoMethodNameOf`); a name held in a data item is formed by the same function, which the

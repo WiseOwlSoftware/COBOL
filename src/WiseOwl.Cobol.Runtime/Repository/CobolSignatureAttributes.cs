@@ -395,32 +395,47 @@ public sealed class CobolPropertyAttribute(string name, string externalizedName)
 
 /// <summary>
 /// A PARAMETERIZED class or interface, published as a skeleton (ISO §2023:9.3.12, §2023:9.3.13, §2023:11.3.3 SR8; DESIGN-external-repository
-/// §2023:6.2, §2023:10.5): the definition's own source and everything the expanding compilation needs to give an expansion the meaning it
-/// has in the defining one. It sits on the <c>public static class</c> that carries the definition's <see cref="CobolUnitAttribute"/>
-/// (kind <see cref="RepositoryUnitKind.ParameterizedClass"/> or <see cref="RepositoryUnitKind.ParameterizedInterface"/>); the
-/// definition itself emits nothing else (OoExpansion).
-/// <para>The <see cref="Source"/> is the definition's on-channel token text after text manipulation, from <c>CLASS-ID</c> or
-/// <c>INTERFACE-ID</c> to the end marker, with the spacing the tokens had; the importer lexes it again under the recorded
-/// <see cref="Edition"/>, <see cref="Permissive"/> and <see cref="CobolWordsMap"/> and replaces each formal by its actual (ISO
-/// §2023:12.3.8.4 GR5 / GR8). The remaining named arguments are the <c>CompileState</c> (every compile-time input that changes what
-/// the source means) and the specifier resolutions: both are part of the expansion's <see cref="CobolUnitAttribute.ExpansionKey"/>.
-/// A structured value is flattened into parallel arrays of one length (§2023:6.2 rule 3).</para>
+/// §6.2, §10.5): its formal parameters. It sits on the <c>public static class</c> that carries the definition's <see cref="CobolUnitAttribute"/>
+/// (kind <see cref="RepositoryUnitKind.ParameterizedClass"/> or <see cref="RepositoryUnitKind.ParameterizedInterface"/>) beside its
+/// <see cref="CobolDefinitionAttribute"/>, which every skeleton carries; the definition itself emits nothing else (OoExpansion). The
+/// importer replaces each formal by its actual (ISO §2023:12.3.8.4 GR5 / GR8).
 /// </summary>
-/// <param name="source">The definition's source text.</param>
-[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 [EditorBrowsable(EditorBrowsableState.Never)]
 [AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-public sealed class CobolSkeletonAttribute(string source) : Attribute
+public sealed class CobolSkeletonAttribute : Attribute
 {
-    /// <summary>The definition's source text after text manipulation.</summary>
-    public string Source { get; } = source;
+    /// <summary>A skeleton's formals, given as named arguments.</summary>
+    [GeneratedCodeCallable]
+    public CobolSkeletonAttribute() { }
 
     /// <summary>The formal parameter-names, in USING order (ISO §2023:11.3.3 SR9); parallel to <see cref="FormalIsInterface"/>.</summary>
     public string[]? Formals { get; set; }
 
     /// <summary>For each formal, whether its REPOSITORY specifier declares an interface (true) or a class (false).</summary>
     public bool[]? FormalIsInterface { get; set; }
+}
+
+/// <summary>
+/// A definition the module CARRIES so that another compilation can bind it again (DESIGN-external-repository §6.2, §10.5; docs/OO_DESIGN.md,
+/// "A copy of an imported class"): a skeleton's, on its <c>public static class</c> beside its <see cref="CobolSkeletonAttribute"/>, and that
+/// of a published class that is not FINAL, on the class's type, when its module is compiled with <c>--repository-definitions on</c>.
+/// <para>The <see cref="Source"/> is the definition's on-channel token text after text manipulation, from <c>CLASS-ID</c> or
+/// <c>INTERFACE-ID</c> to the end marker, with the spacing the tokens had; the importer lexes it again under the recorded
+/// <see cref="Edition"/>, <see cref="Permissive"/> and <see cref="CobolWordsMap"/>. The remaining named arguments are the
+/// <c>CompileState</c> (every compile-time input that changes what the source means) and the specifier resolutions: for a skeleton both are
+/// part of the expansion's <see cref="CobolUnitAttribute.ExpansionKey"/>. A structured value is flattened into parallel arrays of one
+/// length (DESIGN-external-repository §6.2 rule 3).</para>
+/// </summary>
+/// <param name="source">The definition's source text.</param>
+[method: GeneratedCodeCallable]
+[GeneratedCodeCallable]
+[EditorBrowsable(EditorBrowsableState.Never)]
+[AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+public sealed class CobolDefinitionAttribute(string source) : Attribute
+{
+    /// <summary>The definition's source text after text manipulation.</summary>
+    public string Source { get; } = source;
 
     /// <summary>The word of each class-specifier or interface-specifier of the definition's own REPOSITORY paragraph that is not
     /// a formal; parallel to <see cref="ResolutionIsInterface"/> and <see cref="ResolutionIdentity"/>.</summary>

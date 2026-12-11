@@ -12,29 +12,36 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// Each stage's TEST is a bound condition the one condition renderer renders; the emitter owns only the internal indicator (GR5) and the order.
 /// <para>Stage two (input distribution) moves each DESTINATION clause's sending value, the item or the default stage one
 /// established in its temporary, and runs whether or not any exception checking is enabled: it changes the receivers.</para>
-/// <para>Stage one (format validation) and stage five (error indication, EC-VALIDATE-FORMAT) are built. The internal indicator of an element is one C#
-/// local assigned the initial valid value at the start of the statement and set to <see cref="InvalidOnFormat"/> only from valid (GR5: "An indicator is
-/// set to indicate an error only if it is in its initial valid state"); an element inside a table's loop keeps ONE indicator for its occurrences, which
-/// is all stage five needs ("If any of these internal indicators is set to invalid on format…"). Stages three and four read a PER-OCCURRENCE indicator
-/// ("An elementary item that is invalid on format does not undergo a content check"), which they will introduce with their tests. The statement
-/// changes no content of the operand (GR5: "the content of the invalid data item does not change"), so with the condition's checking off and no
-/// DESTINATION clause among its elements it has no effect and emits nothing.</para></summary>
+/// <para>Stages one (format validation), three (content validation) and five (error indication, EC-VALIDATE-FORMAT and EC-VALIDATE-CONTENT) are
+/// built. The internal indicator of an element is one C# local assigned the initial valid value at the start of the statement; each stage that finds
+/// the element invalid adds its kind as a bit, so an element inside a table's loop keeps, in one local, which kinds any of its occurrences took, which
+/// is all stage five asks ("If any of these internal indicators is set to invalid on format…"). An occurrence takes one kind at most (GR5: "An
+/// indicator is set to indicate an error only if it is in its initial valid state"): stage three checks an elementary occurrence only when its
+/// stage-one test holds ("An elementary item that is invalid on format does not undergo a content check"), asked again of the same content, which no
+/// stage changes (GR5, GR9). The statement changes no content of the operand (GR5: "the content of the invalid data item does not change"), so with
+/// the conditions' checking off and no DESTINATION clause among its elements it has no effect and emits nothing.</para></summary>
 internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, EcEmitter ec, MoveEmitter move, InitializeEmitter initialize)
 {
     /// <summary>The initial valid value of an element's internal indicator (§2023:14.9.50.4 GR5).</summary>
     private const int Valid = 0;
 
-    /// <summary>"invalid on format" (§2023:14.9.50.4 GR5).</summary>
+    /// <summary>"invalid on format" (§2023:14.9.50.4 GR5), the indicator's format bit.</summary>
     private const int InvalidOnFormat = 1;
 
+    /// <summary>"invalid on content" (§2023:14.9.50.4 GR5), the indicator's content bit.</summary>
+    private const int InvalidOnContent = 2;
+
     private const string FormatEc = "EC-VALIDATE-FORMAT";
+
+    private const string ContentEc = "EC-VALIDATE-CONTENT";
 
     public void Emit(BoundValidate v)
     {
         var w = ctx.Writer;
-        bool raises = ec.EnabledHere(FormatEc);
+        bool raisesFormat = ec.EnabledHere(FormatEc);
+        bool raisesContent = ec.EnabledHere(ContentEc) && v.Elements().Any(e => e.ContentValid is not null);
         bool distributes = v.Elements().Any(e => e.Distributes);
-        if (!raises && !distributes)
+        if (!raisesFormat && !raisesContent && !distributes)
         {
             w.Line("// VALIDATE: no exception-name of the facility is enabled at this statement and no element has a DESTINATION clause, so no stage has an effect (ISO §2023:14.9.50.4 GR5, GR6 e)");
             return;
@@ -42,27 +49,25 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
 
         if (!v.Elements().Any())
         {
-            w.Line("// VALIDATE: no element of the operand has a stage-one check, so no stage applies and none is raised (ISO §2023:14.9.50.4 GR4)");
+            w.Line("// VALIDATE: no element of the operand has a check, so no stage applies and none is raised (ISO §2023:14.9.50.4 GR4)");
             return;
         }
 
         int id = ctx.Names.NextEc();
         var indicators = new Dictionary<ValidateElement, string>(ReferenceEqualityComparer.Instance);
-        if (raises)
-            foreach (var element in v.Elements().Where(e => e.FormatValid is not null))
-            {
-                string indicator = $"__vi{id}_{indicators.Count}";
-                indicators[element] = indicator;
-                w.Line($"int {indicator} = {Valid};   // internal indicator, initially valid (ISO §2023:14.9.50.4 GR5)");
-            }
+        foreach (var element in v.Elements().Where(e => raisesFormat && e.FormatValid is not null || raisesContent && e.ContentValid is not null))
+        {
+            string indicator = $"__vi{id}_{indicators.Count}";
+            indicators[element] = indicator;
+            w.Line($"int {indicator} = {Valid};   // internal indicator, initially valid (ISO §2023:14.9.50.4 GR5)");
+        }
 
         // §2002:14.8.46.3 GR7 c: a table's occurrence count is fixed at stage one "for this and all subsequent stages", so a stage-two move into
-        // the DEPENDING item cannot change it. A loop at the operand's top level is counted once here; a nested one at each entry to it.
+        // the DEPENDING item cannot change it. A loop at the operand's top level (under no other loop) is counted once here; a nested one at each entry to it.
         var counts = new Dictionary<ValidateLoop, string>(ReferenceEqualityComparer.Instance);
         if (distributes)
-            foreach (var step in v.Steps)
+            foreach (var loop in v.Steps.SelectMany(step => step.Accept(TopLevelLoops.Instance)))
             {
-                if (step.Accept(TopLevelLoop.Instance) is not { } loop) continue;
                 string count = $"__vn{id}_{counts.Count}";
                 counts[loop] = count;
                 w.Line($"long {count} = {PlaceRenderer.OccurrenceCount(loop.Count)};   // the occurrences every stage processes (§2002:14.8.46.3 GR7c)");
@@ -80,12 +85,49 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
             Walk(v.Steps, new DistributionStage(ctx, cond, move), counts);
         }
 
+        if (raisesContent)
+        {
+            // Stage three — content validation (GR6 c): each element's CLASS tests and content-validation entries, in definition order except that
+            // a subordinate is checked before its group (§2002:14.8.46.3 GR6c: "content validation on the subordinate data item is applied before
+            // content validation on the group item"). An elementary occurrence invalid on format is not checked (GR5).
+            w.Line("// VALIDATE — stage three, content validation (ISO §2023:14.9.50.4 GR6 c; §2002:14.8.46.3 GR6c)");
+            Walk(v.Steps, new ElementStage(GroupOrder.AfterSubordinates, e =>
+            {
+                if (e.ContentValid is not { } content || !indicators.TryGetValue(e, out var indicator)) return;
+                string invalid = e.FormatValid is { } format ? $"({cond.Render(format)}) && !({cond.Render(content)})" : $"!({cond.Render(content)})";
+                w.Line($"if ({invalid}) {indicator} |= {InvalidOnContent};   // invalid on content; the content is unchanged (GR5)");
+            }), counts);
+        }
+
         if (indicators.Count == 0) return;
         // Stage five — error indication (GR6 e): "If any of these internal indicators is set to invalid on format, an EC-VALIDATE-FORMAT exception
-        // condition is set to exist". EC-VALIDATE-FORMAT is nonfatal, so execution continues as if it had not been set (GR6).
+        // condition is set to exist, if any of these internal indicators is set to invalid on content, an EC-VALIDATE-CONTENT exception condition is
+        // set to exist". Both are nonfatal, so execution continues as if each had not been set (GR6), and each is raised in that order.
         w.Line("// VALIDATE — stage five, error indication (ISO §2023:14.9.50.4 GR6e)");
-        using (w.Block($"if ({string.Join(" || ", indicators.Values.Select(i => $"{i} == {InvalidOnFormat}"))})"))
-            ec.EmitConditionRaise(FormatEc, "VALIDATE: an element is invalid on format (ISO §2023:14.9.50.4 GR6e)");
+        string any = string.Join(" | ", indicators.Values);
+        if (raisesFormat)
+            using (w.Block($"if ((({any}) & {InvalidOnFormat}) != 0)"))
+                ec.EmitConditionRaise(FormatEc, "VALIDATE: an element is invalid on format (ISO §2023:14.9.50.4 GR6e)");
+        if (raisesContent)
+            using (w.Block($"if ((({any}) & {InvalidOnContent}) != 0)"))
+                ec.EmitConditionRaise(ContentEc, "VALIDATE: an element is invalid on content (ISO §2023:14.9.50.4 GR6e)");
+    }
+
+    /// <summary>A stage whose rendering of one element is the given action, taking a group where <paramref name="order"/> says.</summary>
+    private sealed class ElementStage(GroupOrder order, Action<ValidateElement> render) : IValidateElementStage
+    {
+        public GroupOrder Order => order;
+        public void Element(ValidateElement e) => render(e);
+    }
+
+    /// <summary>Where a stage takes a group that is an element of its own (<see cref="ValidateGroup"/>) against its subordinates.</summary>
+    private enum GroupOrder
+    {
+        /// <summary>Definition order: the group, then its subordinates (stages one and two).</summary>
+        BeforeSubordinates,
+
+        /// <summary>Every subordinate before the group (stage three, §2002:14.8.46.3 GR6c; stage four, GR6d).</summary>
+        AfterSubordinates,
     }
 
     /// <summary>One stage over the steps, through the generated exhaustive step visitor: a new kind of step is a compile error here,
@@ -96,18 +138,20 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
         foreach (var step in steps) step.Accept(walker);
     }
 
-    /// <summary>The step itself when it is a loop, else null: the generated exhaustive visitor makes a new kind of step a compile error here,
-    /// where a type filter over the steps would pass it in silence.</summary>
-    private sealed class TopLevelLoop : IValidateStepVisitor<ValidateLoop?>
+    /// <summary>The loops of a step that no other loop encloses: the step itself when it is a loop, a group's members' own, else none. The generated
+    /// exhaustive visitor makes a new kind of step a compile error here, where a type filter over the steps would pass it in silence.</summary>
+    private sealed class TopLevelLoops : IValidateStepVisitor<IEnumerable<ValidateLoop>>
     {
-        public static readonly TopLevelLoop Instance = new();
-        public ValidateLoop? Visit(ValidateElement e) => null;
-        public ValidateLoop? Visit(ValidateLoop l) => l;
+        public static readonly TopLevelLoops Instance = new();
+        public IEnumerable<ValidateLoop> Visit(ValidateElement e) => [];
+        public IEnumerable<ValidateLoop> Visit(ValidateLoop l) => [l];
+        public IEnumerable<ValidateLoop> Visit(ValidateGroup g) => g.Members.SelectMany(step => step.Accept(this));
     }
 
-    /// <summary>What one stage renders for one element.</summary>
+    /// <summary>What one stage renders for one element, and where it takes a group against its subordinates.</summary>
     private interface IValidateElementStage
     {
+        GroupOrder Order { get; }
         void Element(ValidateElement e);
     }
 
@@ -128,18 +172,29 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
                 foreach (var step in l.Body) step.Accept(this);
             return false;
         }
+
+        public bool Visit(ValidateGroup g)
+        {
+            if (stage.Order is GroupOrder.BeforeSubordinates) stage.Element(g.Group);
+            foreach (var step in g.Members) step.Accept(this);
+            if (stage.Order is GroupOrder.AfterSubordinates) stage.Element(g.Group);
+            return false;
+        }
     }
 
-    /// <summary>Stage one for one element: its format test, setting its indicator only from valid (GR5 NOTE: "An indicator is set to indicate an
-    /// error only if it is in its initial valid state"), and the default value stage two may move (§2002:14.8.46.3 GR6 a, last paragraph: "A default
-    /// value is established for each data item to which the circumstances defined under 13.16.16, DEFAULT clause apply").</summary>
+    /// <summary>Stage one for one element: its format test, the first stage, so an occurrence that fails it was valid until now (GR5 NOTE: "An
+    /// indicator is set to indicate an error only if it is in its initial valid state"), and the default value stages two and three may read
+    /// (§2002:14.8.46.3 GR6 a, last paragraph: "A default value is established for each data item to which the circumstances defined under
+    /// 13.16.16, DEFAULT clause apply").</summary>
     private sealed class FormatStage(EmitContext ctx, ConditionRenderer cond, Dictionary<ValidateElement, string> indicators,
         InitializeEmitter initialize, MoveEmitter move) : IValidateElementStage
     {
+        public GroupOrder Order => GroupOrder.BeforeSubordinates;
+
         public void Element(ValidateElement e)
         {
-            if (indicators.TryGetValue(e, out var indicator))
-                ctx.Writer.Line($"if (!({cond.Render(e.FormatValid!)}) && {indicator} == {Valid}) {indicator} = {InvalidOnFormat};   // invalid on format; the content is unchanged (GR5)");
+            if (e.FormatValid is { } format && indicators.TryGetValue(e, out var indicator))
+                ctx.Writer.Line($"if (!({cond.Render(format)})) {indicator} |= {InvalidOnFormat};   // invalid on format; the content is unchanged (GR5)");
             if (e.DefaultFromClause is { } fromClause) move.Emit(fromClause);
             if (e.DefaultInitialize is { } init) initialize.Emit(init);
         }
@@ -149,6 +204,8 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
     /// (GR3), nothing when it is (GR4), and otherwise the item's content (GR2), moved to each identifier-1 in the order written (GR6).</summary>
     private sealed class DistributionStage(EmitContext ctx, ConditionRenderer cond, MoveEmitter move) : IValidateElementStage
     {
+        public GroupOrder Order => GroupOrder.BeforeSubordinates;
+
         public void Element(ValidateElement e)
         {
             if (e.FromActual is not { } fromActual) return;

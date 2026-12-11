@@ -59,7 +59,7 @@ internal static class RecordPlans
 
     private static string? OdoRefusal(DataItem record, DataItem table, FileModel file)
     {
-        string name = table.CobolName ?? "FILLER";
+        string name = table.DisplayName;
         if (table.Parent is { } parent && InTable(parent))
             return $"holds the OCCURS DEPENDING ON table '{name}' within another table, so its occurrences have no one place in the record";
         if (DataItem.DescendantsOf(table).Any(d => d.OccursSpec is { DependingOperand: not null }))
@@ -68,7 +68,7 @@ internal static class RecordPlans
             return $"holds the OCCURS DEPENDING ON table '{name}', which holds items of usage bit";
         if (table.OccursSpec!.Depending is not { } count)
             return $"holds the OCCURS DEPENDING ON table '{name}', whose DEPENDING ON data item is not a data item the table can depend on";
-        string countName = count.CobolName ?? "FILLER";
+        string countName = count.DisplayName;
         if (InTable(count))
             return $"holds the OCCURS DEPENDING ON table '{name}', whose DEPENDING ON data item '{countName}' is in a table";
         if (!ReferenceEquals(Root(count), record))
@@ -88,7 +88,7 @@ internal static class RecordPlans
     {
         var root = Root(count);
         if (root.Section is not EntrySection.WorkingStorage || file.Records.Any(r => ReferenceEquals(r, root)))
-            return $"holds the OCCURS DEPENDING ON table '{table.CobolName ?? "FILLER"}', whose DEPENDING ON data item '{count.CobolName ?? "FILLER"}' is outside the record "
+            return $"holds the OCCURS DEPENDING ON table '{table.DisplayName}', whose DEPENDING ON data item '{count.DisplayName}' is outside the record "
                 + "description entry and not in the working-storage section, so a record translated at the file's registration has no way to read it";
         return null;
     }

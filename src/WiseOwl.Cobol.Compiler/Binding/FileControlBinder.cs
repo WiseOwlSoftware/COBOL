@@ -385,7 +385,7 @@ public sealed partial class FileControlBinder
               + "; docs/CONFORMANCE.md §7, Annex A.1 item 147)";
         using var at = Edition.At(file.RecordDelimiterAt);
         Edition.Error(DiagnosticCatalog.RecordDelimiterOnFixedLengthRecords,
-            $"file '{file.CobolName}': RECORD DELIMITER IS {word} is specified for fixed-length records — {why}; the clause "
+            $"file '{file.DisplayName}': RECORD DELIMITER IS {word} is specified for fixed-length records — {why}; the clause "
             + "\"may be specified only for variable-length records\" ("
             + Edition.Edition.Cite("§1985:VII.2.8.3 SR1", "§2023:12.4.5.11.3 SR1", y2002: "§2002:12.3.4.11.2 SR1", y2014: "§2014:12.4.4.10.2 SR1")
             + "). A RECORD IS VARYING or a RECORD CONTAINS integer TO integer clause specifies variable-length records.");
@@ -440,7 +440,7 @@ public sealed partial class FileControlBinder
         if (file.FileLevelCollatingCount++ == 0) file.FileLevelCollatingAt = Edition.Cursor;   // §2023:12.4.5.7.3 SR3 — at most one file-level clause
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(Edition, ctx.collatingForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), ctx.cobolWord(),
-            $"file '{file.CobolName}' COLLATING SEQUENCE", "12.4.5.7.2 Format 1", ConstructRegistry.Row(Constructs.FileCollatingClause2002));
+            $"file '{file.DisplayName}' COLLATING SEQUENCE", "12.4.5.7.2 Format 1", ConstructRegistry.Row(Constructs.FileCollatingClause2002));
         file.FileLevelCollating = (alnumWord?.GetText(), natWord?.GetText());
         // Each written name is read where it stands (SpecialNamesBinder.WrittenAlphabet); SR1/SR2 screen them post-build.
         _fileLevelAlphabets[file] = (alnumWord is null ? null : _host.SpecialNames.WrittenAlphabet(alnumWord),
@@ -464,7 +464,7 @@ public sealed partial class FileControlBinder
     {
         using var fileLevelAt = Edition.At(file.ClauseOrEntryAt(file.FileLevelCollatingAt));   // the file-level clause
         if (file.FileLevelCollatingCount > 1)
-            Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.CobolName}': at most one file-level "
+            Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.DisplayName}': at most one file-level "
                 + "COLLATING SEQUENCE clause may be specified in one file control entry (ISO §2023:12.4.5.7.3 SR3)");
         if (file.FileLevelCollating is null && file.KeyLevelCollating.Count == 0) return;   // no clause → native
 
@@ -478,7 +478,7 @@ public sealed partial class FileControlBinder
         // a guard from its report would leave the resolution running on an entry it has already refused.
         if (file.Organization != FileOrganization.Indexed)
         {
-            Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.CobolName}': a file-control COLLATING "
+            Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.DisplayName}': a file-control COLLATING "
                 + "SEQUENCE clause is a Format-1 clause and shall be specified only for an indexed file — this "
                 + $"file is {file.OrganizationFace(Edition.Edition)} (ISO §2023:12.4.5.2 SR8)");
             return;
@@ -514,7 +514,7 @@ public sealed partial class FileControlBinder
                 k.Key = CollatingKeyNamed(file, k, fileKeys, written);
                 if (k.Key is null) continue;
                 if (namedIn.Register(k.Key) is ConstructOperand.Duplicate)   // an EARLIER clause named it
-                    Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.CobolName}': key '{written}' is "
+                    Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.DisplayName}': key '{written}' is "
                         + "named in more than one COLLATING SEQUENCE clause (ISO §2023:12.4.5.7.3 SR8)");
             }
             namedIn.EndConstruct();   // the clause is complete — a repeat from here on is across clauses
@@ -524,7 +524,7 @@ public sealed partial class FileControlBinder
             // alphanumeric collating sequence." An undeclared alphabet breaks both halves and is said once.
             if (!alphabet3.IsAlphabetName)
             {
-                Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.CobolName}': COLLATING SEQUENCE "
+                Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING SEQUENCE "
                     + $"OF {string.Join(' ', keys.Select(k => k.Operand.Written))} IS '{alphabet3.Name}' — alphabet-name-3 names no alphabet declared in SPECIAL-NAMES "
                     + "(ISO §2023:12.4.5.7.3 SR7)");
                 continue;
@@ -532,7 +532,7 @@ public sealed partial class FileControlBinder
             foreach (var k in keys.Where(k => k.Key is not null).DistinctBy(k => k.Key!, ReferenceEqualityComparer.Instance))
                 if (k.Key is { } key && ItemCategory.IsAlphanumericOrNational(key.CategorySource, Edition.Edition)
                     && SpecialNamesBinder.CollatingAlphabetFault(alphabet3, IsNationalKey(key)) is { } fault)
-                    Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.CobolName}': COLLATING "
+                    Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING "
                         + $"SEQUENCE OF '{k.Operand.Written}' IS '{alphabet3.Name}' — "
                         + $"'{k.Operand.Written}' is of class "
                         + $"{(IsNationalKey(key) ? "national" : "alphanumeric")}, so alphabet-name-3 shall reference an "
@@ -545,11 +545,11 @@ public sealed partial class FileControlBinder
         {
             using var _ = Edition.At(file.FileLevelCollatingAt);
             if (alnum is not null && SpecialNamesBinder.CollatingAlphabetFault(alnum, national: false) is { } f1)
-                Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.CobolName}': COLLATING SEQUENCE "
+                Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING SEQUENCE "
                     + $"'{alnum.Name}' — alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating "
                     + $"sequence; {f1} (ISO §2023:12.4.5.7.3 SR1)");
             if (nat is not null && SpecialNamesBinder.CollatingAlphabetFault(nat, national: true) is { } f2)
-                Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.CobolName}': COLLATING SEQUENCE "
+                Edition.Error(DiagnosticCatalog.FileCollatingAlphabet, $"file '{file.DisplayName}': COLLATING SEQUENCE "
                     + $"'{nat.Name}' — alphabet-name-2 shall reference an alphabet that defines a national collating "
                     + $"sequence; {f2} (ISO §2023:12.4.5.7.3 SR2)");
         }
@@ -586,14 +586,14 @@ public sealed partial class FileControlBinder
                 .Where(i => keys.Any(key => key.Names(i, k.Subscripts)))
                 .Select(KeyNameReading (i) => new KeyNameReading.DataName(i)));
         if (readings.Count > 0)
-            return _host.UniqueOrReportAmbiguous(readings, $"file '{file.CobolName}': COLLATING SEQUENCE OF", written, out _) switch
+            return _host.UniqueOrReportAmbiguous(readings, $"file '{file.DisplayName}': COLLATING SEQUENCE OF", written, out _) switch
             {
                 KeyNameReading.RecordKeyName rk => file.KeyAt(rk.KeyIndex),
                 KeyNameReading.DataName dn => keys.Single(key => key.Names(dn.Item, k.Subscripts)),
                 _ => null,
             };
         if (!_host.Symbols.Files.DeclaresUnresolvedKeyNamed(file, k.Operand))
-            Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.CobolName}': COLLATING SEQUENCE OF "
+            Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.DisplayName}': COLLATING SEQUENCE OF "
                 + $"'{written}' — '{written}' is not a RECORD KEY or ALTERNATE RECORD KEY of this file "
                 + "(ISO §2023:12.4.5.7.3 SR4/SR5)");
         return null;
@@ -631,7 +631,7 @@ public sealed partial class FileControlBinder
             return alphabet.Alphanumeric?.NonIdentity;   // used at capture
         using var _ = Edition.At(where);
         if (alphabet.National is { HasCollatingSequence: true, IsIdentity: false } nd)
-            Edition.Declined(DiagnosticCatalog.FileCollatingNationalUnsupported, $"file '{file.CobolName}': national "
+            Edition.Declined(DiagnosticCatalog.FileCollatingNationalUnsupported, $"file '{file.DisplayName}': national "
                 + $"record key '{key.Face}' under COLLATING SEQUENCE '{alphabet.Name}' ({nd.Phrase})");
         return null;
     }

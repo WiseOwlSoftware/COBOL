@@ -32,6 +32,9 @@ internal static class RepositoryAttributeRenderer
     /// (<see cref="RepositoryAttributes.MethodAttribute"/>).</summary>
     internal static string MethodRecord(MethodRecord m) => $"[{CSharp(RepositoryAttributes.MethodAttribute(m))}]";
 
+    /// <summary>A class's carried definition, <c>[CobolDefinition]</c>, written on its type (<see cref="RepositoryAttributes.DefinitionAttribute"/>).</summary>
+    internal static string DefinitionRecord(CarriedDefinition definition) => $"[{CSharp(RepositoryAttributes.DefinitionAttribute(definition))}]";
+
     /// <summary>The <c>[CobolProperty]</c> of each property of one half (<see cref="RepositoryAttributes.PropertyAttributes"/>).</summary>
     internal static IEnumerable<string> PropertyRecords(ClassRecord c, bool factory) =>
         RepositoryAttributes.PropertyAttributes(c, factory).Select(a => $"[{CSharp(a)}]");

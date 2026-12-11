@@ -171,19 +171,6 @@ internal static class LevelNumberRules
             : EntryBodyForm.DataDescription;
     }
 
-    /// <summary>Does this entry's VALUE clause carry §2023:13.18.63.2 format 5's <c>{ INVALID | VALID }</c> phrase —
-    /// the phrase that makes the entry a §2023:13.16.2 FORMAT 4 (validation) entry rather than a format 3?
-    /// <para>It is what decides whether the condition-name may be omitted, because format 4 is the only one of
-    /// the two that brackets the name, and format 4's value-clause is format 5 (a required choice per the
-    /// printed figure). The A.4.14 validation facility itself is DECLINED and refused by name at bind
-    /// (COBOL1708) — that is a separate verdict about a construct this compiler does not claim, and it must
-    /// not be pre-empted by an entry-FORMAT message that would be simply wrong about it.</para></summary>
-    internal static bool HasContentValidationPhrase(CobolParserCore.DataDescriptionEntryContext entry)
-    {
-        var clauses = entry.dataDescriptionBody()?.dataDescriptionClauses()?.dataDescriptionClause();
-        return clauses is not null
-            && Array.Exists(clauses, c => c.valueClause()?.validateValidPhrase() is not null);
-    }
 
     /// <summary>The NAME obligation of the §2023:13.16.2 format this entry is written in — the requirement text when
     /// the entry's name slot breaks it, <see langword="null"/> when it does not. The ONE place the rule lives:
@@ -226,7 +213,7 @@ internal static class LevelNumberRules
                 + "`88 [condition-name-2] value-clause .` — and carries no entry-name clause, so FILLER, the "
                 + "entry-name clause's filler format, is not a name either format admits "
                 + $"({edition.CiteRule("§1985:VI.5.3.2", "§2023:13.16.2 formats 3 and 4, §2023:13.18.20.2 format 3, §2023:13.16.3 SR24")})",
-            88 when name is null && !HasContentValidationPhrase(entry) =>
+            88 when name is null && ContentValidationEntry.PhraseOf(entry) is null =>   // format 4 brackets the name only with format 5's VALID or INVALID phrase
                 "the condition-name format of the data description entry is written `88 condition-name-1 "
                 + "value-clause .` and names condition-name-1 unconditionally; only the validation format, "
                 + "`88 [condition-name-2] value-clause .`, may omit it, and its value clause requires the "

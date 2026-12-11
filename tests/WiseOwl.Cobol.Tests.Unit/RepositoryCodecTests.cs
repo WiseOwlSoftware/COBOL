@@ -255,7 +255,7 @@ public sealed class RepositoryCodecTests
         Assert.True(cls.DecimalPointIsComma);
         var c = cls.Class!;
         Assert.Equal(["BASE"], c.Superclasses);
-        Assert.False(c.Carried);
+        Assert.True(c.Carried);   // not FINAL, so referenced through its class interfaces (docs/OO_DESIGN.md, R3)
         Assert.Equal(["ROI"], c.Implements);
         Assert.Empty(c.FactoryImplements);
         Assert.Equal(comp.ClassUnits.Single().Symbol.FactoryClrName, c.FactoryType);

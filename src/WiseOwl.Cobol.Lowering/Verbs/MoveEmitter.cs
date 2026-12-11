@@ -268,7 +268,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// <see cref="OverlapStore.Positions"/> positions set to spaces before its store reads the sender (D-OVL2), <c>CobolString.WindowInto</c> of the receiver's own
     /// characters. Null for every other kind and for a receiver whose characters have no tree (a REDEFINES view's window, kb/Work PB6878): the text then writes the
     /// whole store. The four in-place kinds stay text, each for a place the tree does not state: the overlapping operands are a REDEFINES view's windows or a
-    /// reference-modified slice (PB6878), and a receiver is an image-held numeric item (PB6890) or a native one its image decodes into (<c>NumericRenderer.CarrierOfImage</c>).</summary>
+    /// reference-modified slice (PB6878), and a receiver is an image-held numeric item or a native one its image decodes into (<c>NumericRenderer.CarrierOfImage</c>).</summary>
     private Tree.EmitStmt? TryOverlapPrefill(Place target, OverlapStore overlap)
     {
         if (overlap.Kind != OverlapStoreKind.LeadingSpaces || ctx.Tree is not { } tree) return null;

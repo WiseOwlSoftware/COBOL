@@ -84,7 +84,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // SR4 is a SYNTAX RULE, so it is decided here and not by a run-time loud.
         if (!file.IsSortMerge)
         {
-            ctx.Validation.RejectStatementOperand($"SORT file '{file.CobolName}' is not described in a sort-merge "
+            ctx.Validation.RejectStatementOperand($"SORT file '{file.DisplayName}' is not described in a sort-merge "
                 + $"description entry ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.40.3 SR4")} — file-name-1 shall be described in an SD)");
             return BoundRejected.Reported(ctx.Edition);
         }
@@ -102,7 +102,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // arity is screened here, where the operand's format is known.
         if (s.sortKeyPhrase().Length == 0)
         {
-            ctx.Validation.RejectStatementOperand($"SORT of file '{file.CobolName}' requires at least one "
+            ctx.Validation.RejectStatementOperand($"SORT of file '{file.DisplayName}' requires at least one "
                 + "ASCENDING/DESCENDING KEY phrase ("
                 + ctx.Edition.Edition.CiteRule("§1985:XI.4.4.2 general format — the KEY phrase is braced with an ellipsis",
                     "§2023:14.9.40.2 Format 1 general format — the KEY phrase is braced with an ellipsis; only the Format-2 table "
@@ -363,7 +363,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             } is { } windowOuter)
             foreach (var k in keys)
                 if (ctx.Refs.Places.ResolveItemAt(k.Key, [.. windowOuter, new PositionConstant(1)]) is null)
-                    return new BoundUnsupported($"SORT table key '{k.Key.CobolName}': "
+                    return new BoundUnsupported($"SORT table key '{k.Key.DisplayName}': "
                         + DeferredShapes.Describe(DeferredShape.UnbuiltAccessPath));
 
         var (collating, collErr) = _phrases.SortBindCollating(s.sortCollatingPhrase(), merge: false);
@@ -399,7 +399,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         if (!ctx.Validation.ResolveFile(operand, "MERGE", out var file)) return BoundRejected.Reported(ctx.Edition);
         if (!file.IsSortMerge)
         {
-            ctx.Validation.RejectStatementOperand($"MERGE file '{file.CobolName}' is not described in a sort-merge "
+            ctx.Validation.RejectStatementOperand($"MERGE file '{file.DisplayName}' is not described in a sort-merge "
                 + $"description entry ({ctx.Edition.Edition.CiteRule("§1985:XI.4.1.3 SR2", "§2023:14.9.24.3")} — file-name-1 shall be described in an SD)");
             return BoundRejected.Reported(ctx.Edition);
         }
@@ -415,7 +415,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
             if (!_phrases.SortAddFileKeys(phrase.DESCENDING() is not null, phrase.dataReferenceList(), file, keys, SortKeyRules.Merge))
                 return BoundRejected.Reported(ctx.Edition);   // reported by SortAddFileKeys
         if (SortMergePhraseBinder.SortRecordOf(file) is null)   // after the keys, for the reason BindSort gives
-            return new BoundUnsupported($"MERGE '{file.CobolName}' without a usable SD record (Tier-C byte island, deferred)");
+            return new BoundUnsupported($"MERGE '{file.DisplayName}' without a usable SD record (Tier-C byte island, deferred)");
 
         var (collating, collErr) = _phrases.SortBindCollating(m.sortCollatingPhrase(), merge: true);
         if (collErr is { } ce) return ce;
@@ -454,7 +454,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         foreach (var f in usingFiles.Concat(givingFiles))
             if (!written.Add(f))
             {
-                ctx.Validation.RejectStatementOperand($"MERGE file '{f.CobolName}' is repeated: "
+                ctx.Validation.RejectStatementOperand($"MERGE file '{f.DisplayName}' is repeated: "
                     + ctx.Edition.Edition.Cite("\"File-names must not be repeated within the MERGE statement\" (§1985:XI.4.1.3 SR7)",
                         "\"File-names shall not be repeated within the MERGE statement\" (ISO §2023:14.9.24.3 SR7)"));
                 return BoundRejected.Reported(ctx.Edition);

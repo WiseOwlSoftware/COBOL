@@ -30,8 +30,11 @@ public sealed class CobolRepositoryAttribute(int schemaVersion, string runtimeVe
     /// carried (<see cref="CobolUnitAttribute.Carried"/>); no layer reads version 2 either. Version 4 is the SUPER
     /// contract: a published class's types render every method under its non-virtual SUPER target name and declare a virtual SUPER
     /// entry per unqualified SUPER search, which an importing module calls and overrides, and a class records the superclass its
-    /// type derives from (<see cref="CobolUnitAttribute.EmittedBase"/>); a version-3 module has neither, and no layer reads it.</summary>
-    public const int CurrentSchemaVersion = 4;
+    /// type derives from (<see cref="CobolUnitAttribute.EmittedBase"/>); a version-3 module has neither, and no layer reads it. Version 5 carries
+    /// definitions: a skeleton's source and compile state move to <see cref="CobolDefinitionAttribute"/>, which a published class that is not
+    /// FINAL also carries under <c>--repository-definitions on</c>, and every such class is <see cref="CobolUnitAttribute.Carried"/>
+    /// (referenced through its class interfaces); no layer reads version 4.</summary>
+    public const int CurrentSchemaVersion = 5;
 
     /// <summary>The repository schema this record follows.</summary>
     public int SchemaVersion { get; } = schemaVersion;

@@ -57,8 +57,9 @@ internal static class RepositoryCodec
     /// DIVISION (which applies to its methods, ISO §2023:11.3), its superclass and the interfaces its object and its factory
     /// implement as externalized identities (§2023:6.4), its object properties, and every object and factory method the class
     /// itself declares. An expansion of a parameterized class (<paramref name="expansion"/>: the placement pass's identity for it,
-    /// with its key) is the same record under kind <see cref="RepositoryUnitKind.Expansion"/> (§2023:5.2).</summary>
-    public static RepositoryRecord Of(OoClassUnit cls, DataBinder data, ExpansionIdentity? expansion = null)
+    /// with its key) is the same record under kind <see cref="RepositoryUnitKind.Expansion"/> (§2023:5.2). <paramref name="definition"/> is the
+    /// class's carried definition (<see cref="ClassRecord.Definition"/>), when it carries one.</summary>
+    public static RepositoryRecord Of(OoClassUnit cls, DataBinder data, ExpansionIdentity? expansion = null, CarriedDefinition? definition = null)
     {
         var symbol = cls.Symbol;
         var encoder = new Encoder(data.OoClasses);
@@ -68,7 +69,7 @@ internal static class RepositoryCodec
             List(symbol.UnqualifiedSuperSearches.Where(s => s.Factory).Select(s => s.Key.ToString())),
             List(symbol.Implements.Select(i => i.ExternalizedName)),
             List(symbol.FactoryImplements.Select(i => i.ExternalizedName)), symbol.FactoryClrName, PropertiesOf(methods), methods, symbol.ClrName,
-            symbol.EmittedBase is { } b && !ReferenceEquals(b, symbol.Base) ? b.ExternalizedName : null);
+            symbol.EmittedBase is { } b && !ReferenceEquals(b, symbol.Base) ? b.ExternalizedName : null, definition);
         return new RepositoryRecord(expansion is null ? RepositoryUnitKind.Class : RepositoryUnitKind.Expansion, symbol.Name, symbol.ExternalizedName,
             RepositoryRecord.CobolEntryConvention, data.State.Configuration.DecimalPointIsComma, Currencies(data), RecordList<RaisingRecord>.Empty, RecordList<FormalRecord>.Empty, null,
             encoder.TypeDeclarations, encoder.Structures, encoder.Prototypes, facts, Expansion: expansion);
@@ -407,11 +408,11 @@ internal static class RepositoryCodec
                 // a non-unique one), and its word is that entry's name. The binder records the link only when §2023:13.18.38.3
                 // SR17 / SR2 / SR20 admit it: a record naming any other object is malformed, never a cycle
                 // for a consumer to follow.
-                var dep = At(entries, entry, $"'{table.CobolName}' DEPENDING ON entry");
+                var dep = At(entries, entry, $"'{table.DisplayName}' DEPENDING ON entry");
                 if (dep.CobolName is not { } word || !CobolNames.Same(word, spec.DependingOperand!.Value.Name))
-                    throw Malformed($"'{table.CobolName}' DEPENDING ON '{spec.DependingOperand?.Name}', which entry {entry} ('{dep.CobolName}') is not");
+                    throw Malformed($"'{table.DisplayName}' DEPENDING ON '{spec.DependingOperand?.Name}', which entry {entry} ('{dep.DisplayName}') is not");
                 spec.Depending = DependingAdmission.Of(table, dep, spec.DependingSubscripts).Admitted ? dep
-                    : throw Malformed($"'{table.CobolName}' DEPENDING ON '{spec.DependingOperand?.Name}', which ISO §2023:13.18.38.3 SR17 / SR2 / SR20 refuse");
+                    : throw Malformed($"'{table.DisplayName}' DEPENDING ON '{spec.DependingOperand?.Name}', which ISO §2023:13.18.38.3 SR17 / SR2 / SR20 refuse");
             }
             return root;
         }
@@ -462,7 +463,7 @@ internal static class RepositoryCodec
                 // preceding same-named sibling that is not itself a redefinition, else (a --permissive SR7 chain) the nearest.
                 if (child.RedefinesTargetName is { } target)
                     child.SetRedefinition(DataItem.RedefinedEntry([.. item.Children.Where(c => c.CobolName is { } w && CobolNames.Same(w, target))])
-                        ?? throw Malformed($"'{child.CobolName}' REDEFINES '{target}', which names no preceding sibling"), RedefinitionKind.Clause);
+                        ?? throw Malformed($"'{child.DisplayName}' REDEFINES '{target}', which names no preceding sibling"), RedefinitionKind.Clause);
                 item.AddMember(child);
             }
             return item;

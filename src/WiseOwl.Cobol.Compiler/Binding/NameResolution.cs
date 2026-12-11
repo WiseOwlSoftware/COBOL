@@ -260,8 +260,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         {
             if (data.Linkage.UnreferenceableLinkageRecord(depending.Item) is not { } record || !refs.ReportOnce(dref)) continue;
             data.Edition.Error(DiagnosticCatalog.LinkageItemNotReferenceable,
-                $"'{WrittenSource.Of(dref)}' implicitly references '{depending.Item.CobolName}', its OCCURS DEPENDING ON "
-                + $"object (which fixes its length or its number of occurrences), and '{depending.Item.CobolName}' belongs to LINKAGE SECTION record '{record.CobolName}': the "
+                $"'{WrittenSource.Of(dref)}' implicitly references '{depending.Item.DisplayName}', its OCCURS DEPENDING ON "
+                + $"object (which fixes its length or its number of occurrences), and '{depending.Item.DisplayName}' belongs to LINKAGE SECTION record '{record.DisplayName}': the "
                 + $"procedure division may not reference it ({ImplicitLinkageRuleText(data.Edition.Edition)}). {HeaderAdvice(record, data.Edition.Edition)}");
             return;
         }
@@ -282,7 +282,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
 
     /// <summary>The repair every refusal of a linkage reference names: put the record in the header (and from 2002 describe it BASED).</summary>
     internal static string HeaderAdvice(DataItem record, EditionInfo edition) =>
-        $"Name '{record.CobolName}' in the procedure division header" + edition.Cite(".", ", or describe it BASED.");
+        $"Name '{record.DisplayName}' in the procedure division header" + edition.Cite(".", ", or describe it BASED.");
 
     /// <summary>Whether <see cref="ScreenLinkageReference"/> would refuse a reference to <paramref name="item"/>: a caller that QUEUES the screen
     /// (the subscript walk, which reports only once it commits to a position) asks this before it allocates the entry.</summary>
@@ -292,7 +292,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// written reference is; it cites the rule of the edition compiled at (1985 has no BASED clause).</summary>
     internal void ReportUnreferenceableLinkage(string written, DataItem record) =>
         data.Edition.Error(DiagnosticCatalog.LinkageItemNotReferenceable,
-            $"'{written}' belongs to LINKAGE SECTION record '{record.CobolName}', which the procedure division may not "
+            $"'{written}' belongs to LINKAGE SECTION record '{record.DisplayName}', which the procedure division may not "
             + (data.Edition.Edition.Cite(
                 "reference (§1985:X.5.1 GR4): the record is not an operand of the USING phrase of the Procedure "
                     + "Division header, nor a redefinition or renaming of one. Name it in the header.",

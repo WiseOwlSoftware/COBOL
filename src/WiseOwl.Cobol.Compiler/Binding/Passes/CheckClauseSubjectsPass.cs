@@ -57,7 +57,7 @@ internal sealed class CheckClauseSubjectsPass : IBindPass
         foreach (var item in binder.ConformanceForest())
         {
             if (item.HasSubordinates || item.Pic is not { } pic) continue;
-            string name = item.CobolName ?? "FILLER";
+            string name = item.DisplayName;
             // A PICTURE refused by its own rule leaves a recovery profile whose category is a storage placeholder, so the
             // clause's subject question has no answer there and its error would name a category the item does not have
             // (`PIC S999 BLANK WHEN ZERO` at 2002+ drew COBOL1934 and then "this item is of category

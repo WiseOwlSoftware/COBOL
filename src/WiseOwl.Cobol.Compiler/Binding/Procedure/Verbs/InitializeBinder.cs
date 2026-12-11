@@ -176,7 +176,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         if (PlaceCursor.Over(target) is { } cursor)
             ExpandInitialize(cursor, spec, actions, target.Item, SeedOccurrenceKey(target), identifier1: true);
         else
-            actions.Add(new InitializeErrorAction($"the VALIDATE default of '{target.Item.CobolName ?? "FILLER"}' (unsupported place kind)"));
+            actions.Add(new InitializeErrorAction($"the VALIDATE default of '{target.Item.DisplayName}' (unsupported place kind)"));
         return new BoundInitialize(actions) { Written = target };
     }
 
@@ -376,7 +376,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             if (cur.Child(child) is not { } childCur)
             {
                 actions.Add(new InitializeErrorAction(
-                    $"INITIALIZE receiver '{child.CobolName ?? "FILLER"}' (unwired REDEFINES storage tier)"));
+                    $"INITIALIZE receiver '{child.DisplayName}' (unwired REDEFINES storage tier)"));
                 continue;
             }
             // ⛔ A DYNAMIC-CAPACITY CHILD IS SPECIFIED, NOT DEFERRED. §2023:14.9.20.4 GR10: "When a
@@ -398,11 +398,11 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
                         actions.Add(new InitializeLoop(dv, dcount, dbody));
                     else if (dbody.Count > 0)
                         actions.Add(new InitializeErrorAction($"INITIALIZE of the group member "
-                            + $"'{child.CobolName ?? "FILLER"}' (dynamic-capacity table with no capacity register)"));
+                            + $"'{child.DisplayName}' (dynamic-capacity table with no capacity register)"));
                 }
                 else
                     actions.Add(new InitializeErrorAction($"INITIALIZE of the group member "
-                        + $"'{child.CobolName ?? "FILLER"}' (a dynamic-capacity table in a storage form with no "
+                        + $"'{child.DisplayName}' (a dynamic-capacity table in a storage form with no "
                         + "table path — ISO §2023:14.9.20.4 GR10)"));
                 continue;
             }
@@ -416,7 +416,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
                 if (body.Count > 0 && TableCount(child, identifier1Item, childCur.StoragePath) is { } count)
                     actions.Add(new InitializeLoop(v, count, body));
                 else if (body.Count > 0)
-                    actions.Add(new InitializeErrorAction($"INITIALIZE of the table '{child.CobolName ?? "FILLER"}' "
+                    actions.Add(new InitializeErrorAction($"INITIALIZE of the table '{child.DisplayName}' "
                         + "(its OCCURS DEPENDING ON object is not resolvable — ISO §2023:14.9.20.4 GR8)"));
             }
             else
@@ -459,7 +459,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             if (gapCur is null)
             {
                 actions.Add(new InitializeErrorAction("INITIALIZE WITH FILLER of the implicit filler bits of "
-                    + $"'{group.CobolName ?? "FILLER"}' (unwired storage tier; ISO §2023:8.5.1.6.3)"));
+                    + $"'{group.DisplayName}' (unwired storage tier; ISO §2023:8.5.1.6.3)"));
                 continue;
             }
             if (ElementaryAction(gapCur, gap, InitializeCategory.Boolean, spec, effectiveValue: null) is not { } gapAction) continue;
@@ -471,7 +471,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             if (cur.Child(item) is not { } fillerCur)
             {
                 actions.Add(new InitializeErrorAction("INITIALIZE WITH FILLER of the implicit filler bits of "
-                    + $"'{group.CobolName ?? "FILLER"}' (unwired storage tier; ISO §2023:8.5.1.6.3)"));
+                    + $"'{group.DisplayName}' (unwired storage tier; ISO §2023:8.5.1.6.3)"));
                 continue;
             }
             if (filler.Kind is BitFillerKind.TablePad && qualification is InitializeQualification.ViaReplacing)
@@ -635,13 +635,13 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
                     // reference's class (SetPointerBinder.ScreenImplicitSet).
                     BoundFieldOperand { Place: var sp } =>
                         host.Set.Pointer.ScreenImplicitSet(cur.ToPlace(), sp,
-                            $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY '{sp.Item.CobolName}'")
+                            $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY '{sp.Item.DisplayName}'")
                             ? new InitializeSetFrom(cur.ToPlace(), sp) : null,
                     // `REPLACING … BY NULL`: GR4's SET receiving-operand TO NULL — the same
                     // action the GR6c default gives, written this time rather than implied.
                     BoundPredefinedNull => new InitializeSetNull(cur.ToPlace()),
                     _ => new InitializeErrorAction($"INITIALIZE REPLACING {cat} BY a function-identifier into "
-                        + $"'{item.CobolName ?? "FILLER"}' (ISO §2023:14.9.20.4 GR4 makes the implicit statement a SET, "
+                        + $"'{item.DisplayName}' (ISO §2023:14.9.20.4 GR4 makes the implicit statement a SET, "
                         + "and §2023:14.9.39 admits no function-identifier as a SET sending operand)"),
                 }
                 : new InitializeSetNull(cur.ToPlace());                                        // GR4 SET … TO the predefined NULL
@@ -717,7 +717,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
                 if (d.Var is null && d.Fixed is null) { keyed = false; break; }
         if (!keyed)
         {
-            actions.Add(new InitializeErrorAction($"INITIALIZE TO VALUE of '{item.CobolName ?? "FILLER"}', whose "
+            actions.Add(new InitializeErrorAction($"INITIALIZE TO VALUE of '{item.DisplayName}', whose "
                 + "table-format VALUE clause is keyed to occurrences identifier-1 does not pin at compile time "
                 + "(ISO §2023:14.9.20.4 GR5c.1.c/GR6a3)"));
             return;

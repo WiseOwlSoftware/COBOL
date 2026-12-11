@@ -200,7 +200,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
                 {
                     ctx.Edition.Error(DiagnosticCatalog.FunctionOmittedNeedsOptional,
                         $"FUNCTION {name.ToUpperInvariant()} argument {i + 1}: OMITTED corresponds to formal "
-                        + $"parameter '{fn.Formals[i].Item.CobolName}', which the function's procedure division "
+                        + $"parameter '{fn.Formals[i].Item.DisplayName}', which the function's procedure division "
                         + "header does not describe with the OPTIONAL phrase (ISO §2023:8.4.3.2.3 SR9)");
                     return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} argument {i + 1} OMITTED");
                 }

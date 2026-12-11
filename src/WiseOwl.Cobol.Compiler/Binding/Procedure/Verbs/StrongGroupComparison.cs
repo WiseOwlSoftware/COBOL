@@ -46,7 +46,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
         unbuilt = null;
         if (PlaceCursor.Over(left) is not { } lc || PlaceCursor.Over(right) is not { } rc)
         {
-            unbuilt = $"the storage form of '{left.Item.CobolName ?? left.Item.ClrName}'";
+            unbuilt = $"the storage form of '{left.Item.DisplayNameOrMember}'";
             return null;
         }
         var ll = new List<(Place Leaf, BoundCondition? Present)>();
@@ -60,7 +60,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
         // are set aside, so the two leaf lists pair by index.
         if (ll.Count != rl.Count)
         {
-            unbuilt = $"the elementary items of '{left.Item.CobolName ?? left.Item.ClrName}' (the operands' leaf counts differ)";
+            unbuilt = $"the elementary items of '{left.Item.DisplayNameOrMember}' (the operands' leaf counts differ)";
             return null;
         }
         var pairs = new List<ElementPair>(ll.Count);
@@ -84,14 +84,14 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
         {
             if (cur.Child(child) is not { } ccur)
             {
-                unbuilt = $"the member '{child.CobolName ?? "FILLER"}' (a REDEFINES storage tier)";
+                unbuilt = $"the member '{child.DisplayName}' (a REDEFINES storage tier)";
                 return false;
             }
             if (child.IsDynamicTable)
             {
                 // A dynamic-capacity table has a per-operand RUN-TIME capacity (§2023:8.5.1.9), so its occurrences cannot
                 // be enumerated at bind, and what corresponds past the smaller capacity is §2023:14.6.9.3's table rule.
-                unbuilt = $"the dynamic-capacity table '{child.CobolName ?? "FILLER"}'";
+                unbuilt = $"the dynamic-capacity table '{child.DisplayName}'";
                 return false;
             }
             bool ok = child.IsTable ? WalkTable(child, ccur, root, present, leaves, ref unbuilt)
@@ -132,7 +132,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
             count = CountPlace(odo, dep, root);
             if (count is null)
             {
-                unbuilt = $"the OCCURS DEPENDING ON object of '{table.CobolName ?? "FILLER"}'";
+                unbuilt = $"the OCCURS DEPENDING ON object of '{table.DisplayName}'";
                 return false;
             }
         }

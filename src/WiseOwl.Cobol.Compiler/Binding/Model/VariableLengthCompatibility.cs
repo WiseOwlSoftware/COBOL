@@ -266,7 +266,7 @@ internal static class VariableLengthCompatibility
         // no subordinates (§2023:13.18.45.4 GR2), and its atoms are its span (AliasAtoms).
         bool oneGroup = ItemCategory.IsGroupItem(one), otherGroup = ItemCategory.IsGroupItem(other);
         if (!oneGroup || !otherGroup)
-            return $"'{(oneGroup ? other : one).CobolName}' is not a group: a variable-length group is "
+            return $"'{(oneGroup ? other : one).DisplayName}' is not a group: a variable-length group is "
                 + "compatible only with a group (ISO §2023:8.5.1.12.1)";
         Laid a = AtomsOf(one), b = AtomsOf(other);
         return GroupCompatibility.Walk(a.Atoms, b.Atoms) is { } why ? Reason(why, a, b, one, other) : null;
@@ -345,16 +345,16 @@ internal static class VariableLengthCompatibility
         }
         DataItem x = a.Items[m.Atom], y = b.Items[m.OtherAtom];
         if (m.Kind is GroupMismatchKind.ElementBytesDiffer)
-            return $"corresponding tables '{x.CobolName}' and '{y.CobolName}' do not match: "
+            return $"corresponding tables '{x.DisplayName}' and '{y.DisplayName}' do not match: "
                 + $"their elements are {m.FirstLength} and {m.SecondLength} bytes "
                 + "(ISO §2023:8.5.1.12.3 — the byte length of their elements shall be equal)";
         // §2023:8.5.1.12.3 sentence 2's second conjunct — "their elements are compatible": a group element recursed into
         // the same walk (over the tables' own atoms); an elementary element opposite a group one does not.
         var inner = m.Inner!;
         string innerText = inner.Kind is GroupMismatchKind.ElementShapeDiffers
-            ? $"'{(inner.OnFirst ? x : y).CobolName}' is elementary and '{(inner.OnFirst ? y : x).CobolName}' is a group"
+            ? $"'{(inner.OnFirst ? x : y).DisplayName}' is elementary and '{(inner.OnFirst ? y : x).DisplayName}' is a group"
             : Reason(inner, AtomsOf(x), AtomsOf(y), x, y);
-        return $"corresponding tables '{x.CobolName}' and '{y.CobolName}' do not match: "
+        return $"corresponding tables '{x.DisplayName}' and '{y.DisplayName}' do not match: "
             + $"their elements are not compatible — {innerText} (ISO §2023:8.5.1.12.3)";
     }
 }
