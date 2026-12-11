@@ -1096,7 +1096,9 @@ unheld 1985 text.
   F.1 item 1 elements). The unit is the obligation; its entry names the 85 test reproducing it, which names
   `construct:<id>` and derives its output from the unit's own expectation. Reported as unit-level coverage.
 - `excluded`, with a reason: `fips-pub-21-1` (decision 11), `ccvs-scaffolding` (CCVS's own machinery, such as the
-  X-card parameters) or `nist-deleted` (a test NIST ships deleted: its golden reports it TEST DELETED, or control never
+  X-card parameters, and a test number the program reserves and never writes: the map itself excludes a unit every one of
+  whose `PAR-NAME` moves is a NOT USED line, `MOVE "NOT USED" TO RE-MARK`, the move and `PERFORM PRINT-DETAIL` with nothing
+  between, whatever its reference says, and `--check` refuses an entry disposing of one otherwise) or `nist-deleted` (a test NIST ships deleted: its golden reports it TEST DELETED, or control never
   reaches it, so it checks no statement; the rules it was written for stay owed through their own rows). A CCVS check a later edition's text contradicts is not excluded: RL118A's REL-TEST-2 holds at
   85 (a key of 0 is the invalid key condition '24', §1985:VIII.1.3.4) and fails from 2014 (§2014:14.9.47.3 GR26b
   answers '34', a permanent error), so it maps as `rows`, its 2014 report a per-edition golden.
@@ -1375,7 +1377,38 @@ adjudicated entries verbatim, 0 conflicts; `--check` GREEN.
 
 **Stage 4, eleventh step: the Indexed I-O module**. The 517 open units of IX101A to IX302M (512 under no ANSI-REFERENCE, one under `IX-2, FILE STATUS`, which names a page and no section, and 4 OBSOLETE flags of IX302M) are adjudicated, all 517 to `rows`; none is excluded (no open unit's golden reports it TEST DELETED, and the 9 whose golden never reports them (IX105A READ-TEST-F2-10, IX106A READ-INIT-RL, READ-INIT-IX., REWRITE-TEST-005-01-1 and REWRITE-TEST-GF-02I, IX202A RWRT-TEST-GF-01, IX204A WRITE-TEST-001, IX208A START-TEST-GF-07, IX211A READ-TEST-F1-004) each hold an IF or a PASS, FAIL or PRINT-DETAIL in their region). The indexed module is chapter IX of the held text, not chapter VIII (the relative module). The reading is the tenth step's, with the chapter taken from the file's own organization: an indexed file (ORGANIZATION IS INDEXED, or the word INDEXED alone as IX103A's SELECT has it) takes §1985:IX.4.2 to IX.4.9 (CLOSE, DELETE, OPEN, READ, REWRITE, START, USE, WRITE), a relative file §1985:VIII.4 and a sequential file §1985:VII.4, so IX106A, which runs one file of each, maps each statement to its own file's module, and its bases name the modules its rows are in. IX106A's REWRITE-TEST-GF-01 names the REWRITE of the relative file whose INVALID KEY branch moves it (line 1130): its region is test REWRITE 1 from the paragraph REWRITE-TEST-GF-01 on, with the relative and indexed READs that feed it, not the paragraphs after the statement alone. The region is the tenth step's run of paragraphs of the unit's first word and test key, the key now being the file token (F1, F2) and the test numbers (READ-TEST-F1-01 and READ-TEST-F2-01 are different tests). It maps to each statement's format and every general rule of its section; the invalid key condition (§1985:IX.1.3.5) for a statement with an INVALID KEY phrase and the at end condition (§1985:IX.1.3.6) for a READ with AT END; the RECORD clause (§1985:VII.3.8.4, through §1985:IX.3.2.4 GR5) for a file whose records vary; the ALTERNATE RECORD KEY clause (§1985:IX.2.5) for a statement on a file that has one; the I-O status (§1985:IX.1.3.4) for a FILE STATUS item the region reads; the USE statement (§1985:IX.4.8) as the ninth step, and the rows NIST's reference names in chapter IX. The files CCVS owns are not the test's: the report file (the FD of PRINT-REC and DUMMY-RECORD) and RAW-DATA, the X-card file the terminating routines read and rewrite, including the declarative's copy of them. IX302M's four OBSOLETE flags describe TFIL, an indexed file: each takes its element's chapter IX candidates and the chapter VII rows of the clause chapter IX defers to (§1985:IX.2.8.3 GR1, the RERUN clause; §1985:IX.3.2.4 GR3, GR4, GR6). The refuter is a second extraction sharing no code with the adjudicator: 517 checked, 0 refuted; given every proposal's rows swapped for another's, one row dropped, or each disposition flipped, it refuted 517 of 517 each time. Mapped 3,039 to 3,556, ambiguous 2,210 to 2,205, unmapped 1,414 to 902, excluded 233 unchanged; the NIST term 5,358 of 6,669 to 5,357 of 6,669. `--build` keeps 2,683 adjudicated entries verbatim, 0 conflicts; `--check` GREEN.
 
-**Stage 4, twelfth step: the Segmentation module**. The 345 open units of SG101A to SG303M, 5 of them OBSOLETE flags (SG302M's
+**Stage 4, twelfth step: the Nucleus module, part 2**. The 916 open units of the Nucleus programs NC2xx, NC3xx and NC4xx (906
+paragraph units and the 10 OBSOLETE flags of NC302M and NC303M, in 39 of their 49 programs) are dispositioned: 903 to `rows`, 13
+`excluded` (`ccvs-scaffolding`), 11 of the exclusions by the map's NOT USED rule. A unit's region is the words-agree window (from the last other unit's `PAR-NAME` move before the
+unit's first to the first after its last, cut at CCVS-EXIT), widened to the test group for a sub-unit named `STEM-n-m` and to the
+run of units sharing a name prefix and the first eight characters of FEATURE, since one statement a run's first unit executes
+is checked by the units after it (NC202A's ADD CORRESPONDING); literals are blanked per physical line. Its rows are: for a
+statement the unit's words or program prefix name and the region applies, the rules NIST's reference names when it names rules,
+the statement's format when the unit is format-keyed, else every row of the statement's section (a page-only cite takes the whole
+section, as NC240A's TH1-TEST-GF-2); for a concept or clause the unit's feature or reference names (qualification
+§1985:IV.4.3.8.1, subscripting §1985:IV.4.3.8.2, reference modification, continuation §1985:IV.7.2.2, the relation, class,
+condition-name, switch-status, sign, complex and abbreviated conditions of §1985:VI.6.3, CORRESPONDING §1985:VI.6.4.3, OCCURS,
+REDEFINES, RENAMES, SEARCH's and SET's sections), the rows of the reference else of the concept's section, each gated on the
+concept's application in the region, and a unit whose gate fails is held, never guessed. A reference naming a section whose concept
+the test does not apply (NC238A SCH-TEST-F2-10's §1985:VI.6.2) is dropped only beside a statement claim. Two numbering facts
+were found and handled in the adjudicator, not in `crosswalk.py`: NIST's 4.3.8.3 (reference modification) is the held text's
+§1985:IV.4.3.8.4, the 1989 amendment having inserted 4.3.8.3 Function-Identifier (§1985:IV.4.3.8.3.1), as chapter VI's ENTER
+shift, and the references `VI-16 4.5.4 GR5/7` (GR5 and GR7), `IV-21 & II-15 4.4.2` (chapter II is not in the catalog; its page
+IV-21 is subscripting), `VI-121 6.21.6` (no such held SEARCH subsection) and `VI-943` (an unresolvable page, read as INSPECT)
+are read by hand. A reported unit is a test even when its golden omits it, if the program checks it. The 13 exclusions are NC235A
+INIT-TBL-TH309 and NC246A INIT-TABLE (they only print the table the program built, a remark with no PASS, FAIL or INSPT, adjudicated)
+and the 11 reserved test numbers NC250A and NC252A write as NOT USED (NC250A IF--TEST-44, 45, 57, 58, 62, 70 and 119, NC252A
+COMP-TEST-39 to 42), which the map excludes itself. The words-agree region is the wrong reading for a reserved number: the window of
+the last number of a NOT USED run runs on into the next test's code and finds its statement there, so the adjudication first
+mapped six of them to that statement's rows; the map's rule (above) decides them from the NOT USED line alone, and `--check`
+refuses any other disposition of one. The refuter is a second extraction sharing no code with the adjudicator (its own reader,
+windows, statement scan, hand-written reference table, rows from the inventory): 916 checked, 0 refuted; given every proposal's
+rows swapped for another's (916), one row dropped (909) or each disposition flipped (916), it refuted all of them; it shared the
+window reading, and so passed the six. Mapped 3,556 to 4,459, ambiguous 2,205 to 1,450, unmapped 902 to 741, excluded 233
+to 246; the NIST term 5,357 of 6,669 to 5,202 of 6,656. `--build` keeps 3,588 adjudicated entries verbatim, 0 conflicts;
+`--check` GREEN.
+
+**Stage 4, thirteenth step: the Segmentation module**. The 345 open units of SG101A to SG303M, 5 of them OBSOLETE flags (SG302M's
 and SG303M's), are adjudicated: 339 to `rows`, 6 `excluded` (`ccvs-scaffolding`). The reading is the sequential step's with chapter
 XVI. A unit's region is the paragraphs from the one named for it (the nearest at or before its `PAR-NAME` move; where a test's move
 sits inside CCVS's report routines, the SG104A to SG106A shape, the routine names mark the scaffolding) through the first paragraph
@@ -1398,10 +1431,10 @@ RETURN-ERROR paragraphs of SG104A, SG105A and SG106A, and SG204A's TERMINAL-1 to
 their element's chapter XVI candidates for the entry they describe (a section header with a segment-number, or SEGMENT-LIMIT) and none of
 the other modules'. The refuter is a second extraction sharing no code with the adjudicator (its own fixed-form reader, token stream,
 paragraph table, statement scan and reach, rows by locator): 345 checked, 0 refuted; given every proposal's rows swapped for another's,
-one row dropped, or each disposition flipped, it refuted 345 of 345 each time. Mapped 3,556 to 3,895, ambiguous 2,205 to 2,200, unmapped
-902 to 562, excluded 233 to 239; the NIST term's units 6,669 to 6,663.
+one row dropped, or each disposition flipped, it refuted 345 of 345 each time. Mapped 4,459 to 4,798, ambiguous 1,450 to 1,445, unmapped
+741 to 401, excluded 246 to 252; the NIST term's units 6,656 to 6,650.
 
-**Stage 4, thirteenth step: the Debug module**. The 219 open units of DB101A to DB305M, 5 of them OBSOLETE flags (DB302M to DB305M), are
+**Stage 4, fourteenth step: the Debug module**. The 219 open units of DB101A to DB305M, 5 of them OBSOLETE flags (DB302M to DB305M), are
 adjudicated: 211 to `rows`, 8 `excluded` (4 `ccvs-scaffolding`, 4 `nist-deleted`). The region is the paragraphs after the previous unit's
 report paragraph through the unit's own report (DB105A, whose tests are numbered by procedure, uses this reading throughout; the other
 programs name a paragraph per test). The debugging sections that matter to a unit are those whose operand the region's text (including
@@ -1420,13 +1453,13 @@ are paragraphs that PERFORM DE-LETE and that the paragraph before falls into, so
 (DB104A's SORT-IN and SORT-OUT, DB202A's CLOSE-TEST-1C, DB205A's ACCEPT-TEST-1-1A) are the delete paragraphs the paragraph before ends in
 a GO TO past, which nothing reaches and which report nothing. The five flags take the USE FOR DEBUGGING rows for the operand their
 section names. The refuter (its own reader, token stream, section parse and reach): 219 checked, 0 refuted; swapped 219 of 219, dropped
-219 of 219, flipped 219 of 219. Mapped 3,895 to 4,106, ambiguous 2,200 to 2,195, unmapped 562 to 348, excluded 239 to 247; the NIST
-term 5,376 of 6,655. `--build` keeps 3,247 adjudicated entries verbatim, 0 conflicts; `--check` GREEN.
+219 of 219, flipped 219 of 219. Mapped 4,798 to 5,009, ambiguous 1,445 to 1,440, unmapped 401 to 187, excluded 252 to 260; the NIST
+term 5,221 of 6,642. `--build` keeps 4,152 adjudicated entries verbatim, 0 conflicts; `--check` GREEN.
 
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden
-without `differs`; an exclusion without a known reason; a unit with no disposition.
+without `differs`; an exclusion without a known reason; a test number written NOT USED that is not excluded; a unit with no disposition.
 
 **"Subsumes and replaces NIST-85"** holds when no unit is `open`, every `rows` and `unit` unit is subsumed, every
 divergent unit has its `differs`, and the report reads 100% of the units not excluded, rule-level and unit-level apart,
