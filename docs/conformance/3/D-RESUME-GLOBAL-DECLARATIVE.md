@@ -8,4 +8,4 @@
   inside a global declarative's on-behalf-of invocation is not. Witnesses `conformance:cases/14.9.33-RESUME/pb1160_resume_in_global_scope`
   (a RESUME in a PERFORMed local declarative, `NEXT STATEMENT` and `procedure-name` arms, and the contained-program arm
   through `__RunGlobalUse`); `conformance:cases/14.9.33-RESUME/pb1160-resume-in-when-in-global-declarative` (SR2 asked before the
-  WHEN-phrase question). (kb/Work PB1160.)
+  WHEN-phrase question).

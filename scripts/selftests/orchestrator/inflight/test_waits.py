@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cases of inflight.waits, the ONE producer of a collision wait (the owner's rule: a shared FILE never holds work, only a
-shared MEMBER does; kb/Work PB4452, PB6517, PB6971), and of the population cut that asks it before any grouping
+shared MEMBER does), and of the population cut that asks it before any grouping
 (clusters.without_held): what an active owner holds, what an idle one does not, what an unknown claim never does, and, over
 claims generated at random, the two properties of the rule: every parked note's OWN claim meets its holder at a member, and
 no free note is parked, by the cut or by a group packed from the free notes.

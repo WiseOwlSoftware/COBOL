@@ -1,6 +1,6 @@
 # Architecture Evaluation — ANTLR4 Leverage & Tree Traversal: are we reinventing the wheel?
 
-- **Type:** EVALUATION / RECOMMENDATION (owner-requested, 2026-07-10)
+- **Type:** EVALUATION / RECOMMENDATION (owner-requested)
 - **Question (owner):** "We use ANTLR4 to parse. Are we leveraging all ANTLR4 functionality efficiently and effectively?
   Why can't ANTLR AST tree walker(s) and similar features collect all the necessary information we later use in
   subsequent phases? Do we reinvent the wheel too much?"

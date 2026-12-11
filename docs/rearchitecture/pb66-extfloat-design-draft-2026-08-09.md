@@ -1,11 +1,9 @@
-> # ADOPTED — data-model design D21 (`docs/DATA_MODEL_DESIGN.md`) is the SSOT since 2026-08-18 (DEVLOG 1322).
-> This file is the historical draft D21 re-derived from (every clause re-checked with `cite.py --check`; two
-> decisions changed at adoption — no per-item `FloatEditSpec` projection / static mask field, `IsFloatEdited` alone
-> discriminates and `CobolEdit.FloatMask.Parse` is the one parser). Where this draft and D21 differ, D21 governs.
->
-> # UNREVIEWED AGENT DRAFT — NOT A DESIGN SSOT (frozen 2026-08-09)
-> Produced by the wf_fdd1492c probe-sweep fleet's PB66 design agent, unreviewed by the main line and
-> NOT adopted. kb/Work/PB66.md owns the item; docs/DESIGN.md §0.5 does NOT list this file.
+> # NOT A DESIGN SSOT — data-model design D21 (`docs/DATA_MODEL_DESIGN.md`) governs
+> This file is the source draft D21 was derived from. D21 differs from it in two decisions: there is no per-item
+> `FloatEditSpec` projection or static mask field; `IsFloatEdited` alone discriminates and
+> `CobolEdit.FloatMask.Parse` is the one parser. Where this draft and D21 differ, D21 governs, and the draft's
+> statements about the code ("today", "live defect", the landing checklist) are not current.
+> docs/DESIGN.md §0.5 does NOT list this file.
 > The draft's terminology finding stands on its own citations (the 2023 standard calls the category a
 > FLOATING-POINT NUMERIC-EDITED item, §2023:13.18.40.4 GR13 b — "external floating-point" appears nowhere
 > in the spec) but every claim must be re-derived at adoption (cite.py --check).
@@ -14,8 +12,7 @@
 
 Status: **DESIGN — DRAFT, nothing implemented.** The construct is recognized and staged loud today
 (`COBOL0899` at ≥2002, `COBOL0900` below) — see §2 for the literal probe evidence. This document is the
-decision-complete target for the whole feature; it is the design-doc-first prerequisite `kb/Work/PB66.md`
-demands ("implementing external float PICTURE … is its own feature wave with a design-doc section first").
+decision-complete target for the whole feature, written design-doc-first.
 
 Scope: the `E`-symbol PICTURE character-string of §2023:13.18.40 — **PICTURE analysis · storage model · editing (store)
 · de-editing (read) · MOVE and arithmetic-store semantics · SIGN / DECIMAL-POINT IS COMMA / CURRENCY SIGN /
@@ -26,7 +23,7 @@ BLANK WHEN ZERO / VALUE / INITIALIZE interactions · `FUNCTION HIGHEST-ALGEBRAIC
 String}Emitter.cs`, `Backend.CSharp/DataDivision/ValueInitializer.cs`, `src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs`.
 
 Companion docs (this doc defers to them and must be merged into them on landing):
-`docs/DATA_MODEL_DESIGN.md` (the category/storage register — PB66 names it as the owning doc),
+`docs/DATA_MODEL_DESIGN.md` (the category/storage register, the owning doc),
 `docs/NUMERIC_DESIGN.md` (D1 the Int128 engine, D3 the arithmetic modes, D7/D16/D18 the float lane),
 `docs/rearchitecture/DESIGN-version-conformance-pipeline.md` (the one edition gate),
 `docs/rearchitecture/DESIGN-edition-framework.md` (`constructs/` rows).
@@ -35,7 +32,7 @@ Companion docs (this doc defers to them and must be merged into them on landing)
 > numeric-edited item** (§2023:13.18.40.4 GR13b and never uses "external floating-point" anywhere in the 2023 text
 > (`grep` over `specs/ISO_COBOL_2023.md`: 0 occurrences). Every diagnostic, comment, doc line and `constructs/`
 > field this wave touches adopts the standard's term; "external floating-point" survives only as a
-> parenthetical in the `PB66` note and in the legacy diagnostic string that §12 replaces.
+> parenthetical in the legacy diagnostic string that §12 replaces.
 
 ---
 
@@ -150,8 +147,7 @@ the exponent. The analyzer therefore validates SR24/SR25 on each half, never on 
 
 **This is a live defect the wave must fix:** `DataBinder.cs:2147` today routes every
 `Category: Numeric or NumericEdited` item through `EditionContext.CheckDigitCapacity`, which emits
-`COBOL0801` citing "31 digits (ISO §2023:8.3.3.3.2)" (the message cited the phantom §8.3.1.2 until
-kb/Work PB159/PB290 repaired it). A 36-digit significand is legal; the SR14 path must be
+`COBOL0801` citing "31 digits (ISO §2023:8.3.3.3.2)". A 36-digit significand is legal; the SR14 path must be
 skipped for the float form and replaced with the SR15 + GR13 b pair (§4.3).
 
 ### 1.4 Editing (the store direction)
@@ -274,7 +270,7 @@ specified as floating-point" has a working literal channel to build the VALUE ru
 
 **Inventory fan-out this wave unblocks** (`tests/version-matrix/traceability-inventory.json`): §2023:13.18.40.3 — 37
 rows, all GAP; §2023:13.18.40.4 — 19 rows, all GAP; §2023:13.18.40.5 — 15 rows, all GAP; §2023:14.6.8.4 — 2 rows, both GAP with
-a blank verdict; §2023:15.43.4 RV1 and §2023:15.58.4 RV1 — the two `NOT-IMPLEMENTED` rows PB66 owns.
+a blank verdict; §2023:15.43.4 RV1 and §2023:15.58.4 RV1 — the two `NOT-IMPLEMENTED` rows this feature owns.
 
 **Metadata defect found while writing this design.** `tests/version-matrix/constructs/`, row
 `pic-external-float-2002`, carries `"source": "… 01 W-E PIC +9V99E+99. …"`. **That picture is illegal**: Table 10
@@ -386,8 +382,8 @@ changes no behaviour and no diagnostic.
 
 Given a sending value already in the engine's exact form `(Int128 unscaled, int scale)` — every fixed-point
 sender — the store is pure integer arithmetic (§6.2). Given a `double` sender (`COMP-1`/`COMP-2`/`FLOAT-*`), the
-value enters through `CobolDec.FromBinary64ToOdd` (the binary64's exact value as a 38-digit round-to-odd significand, kb/Work PB1606) — the
-manner every float-to-fixed landing uses (CONFORMANCE.md, kb/Work PB623).
+value enters through `CobolDec.FromBinary64ToOdd` (the binary64's exact value as a 38-digit round-to-odd significand) — the
+manner every float-to-fixed landing uses (CONFORMANCE.md).
 
 ### D-EF8. The §2023:14.9.25.4 GR6 4a "undefined" content is PINNED to the saturated extreme image.
 
@@ -733,7 +729,7 @@ confusing secondary error.
 
 ---
 
-## 10. `FUNCTION HIGHEST-ALGEBRAIC` / `LOWEST-ALGEBRAIC` — the two inventory rows PB66 owns
+## 10. `FUNCTION HIGHEST-ALGEBRAIC` / `LOWEST-ALGEBRAIC` — the two inventory rows this feature owns
 
 ### 10.1 What the rules say
 
@@ -758,8 +754,8 @@ class condition to a **category numeric** operand ✔ OK — a numeric-edited it
 rules say the entry shall be such that the test *would* return true; that makes them a **compile-time
 well-formedness condition on the data description entry**, evaluated at the function reference. This is exactly
 the distinction the `validate_the_premise_not_only_the_rule` feedback exists for, and it is why the *class
-condition* `IN-ARITHMETIC-RANGE` is NOT a prerequisite of this wave: PB66's inventory note observes that
-`IN-ARITHMETIC-RANGE` exists in WiseOwl COBOL only as a `ReservedWords.Table` row, and the note is right — but the
+condition* `IN-ARITHMETIC-RANGE` is NOT a prerequisite of this wave: even where
+`IN-ARITHMETIC-RANGE` exists only as a `ReservedWords.Table` row, the
 rule can be honoured in full without it. (Implementing the class condition itself remains its own item; it is
 2014+ and belongs with the FLOAT-INFINITY / FARTHEST-FROM-ZERO / NEAREST-TO-ZERO package.)
 
@@ -986,7 +982,6 @@ decides and the divergence is recorded, not adopted.
 | `tests/version-matrix/constructs/` | `pic-external-float-2002` → active; **fix the illegal `source` picture** |
 | `tests/version-matrix/traceability-inventory.json` | `RV-15.43.4-1`, `RV-15.58.4-1` → CONFORMS + `test-ref`; the §2023:13.18.40.3/.4/.5 and §2023:14.6.8.4 rows become adjudicable |
 | `docs/DATA_MODEL_DESIGN.md` · `docs/NUMERIC_DESIGN.md` · `docs/CONFORMANCE.md` · `docs/DIAGNOSTICS.md` · `docs/DOC_INDEX.md` | merge this design; record D-EF8's pinned undefined-behaviour choice |
-| `kb/Work/PB66.md` | `status: open → closed` in the landing commit |
 
 ---
 

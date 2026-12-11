@@ -1,4 +1,4 @@
-- **D-RW1 — reserved words added for nonstandard extensions (§2023:4.2.10; kb/Work PB655).** §2023:4.2.10: "An
+- **D-RW1 — reserved words added for nonstandard extensions (§2023:4.2.10).** §2023:4.2.10: "An
   implementation that introduces additional reserved words as nonstandard extensions conforms to this Working
   Draft International Standard, even though the additional reserved words may prevent translation of some
   conforming compilation groups", and "Documentation associated with an implementation … shall specify any
@@ -11,21 +11,20 @@
   **COMP-1, COMP-2, COMP-3, COMP-4, COMP-5, COMPUTATIONAL-1, COMPUTATIONAL-2, COMPUTATIONAL-3,
   COMPUTATIONAL-4, COMPUTATIONAL-5, END-JSON, END-XML, ENTRY, JSON, XML**. Each is a reserved word of GnuCOBOL 3.2
   (`cobc/reserved.c`, no context test). CHANNEL, END-INVOKE, END-MERGE, END-METHOD, END-SORT, GENERIC, PACKED and
-  REMARKS were on this list until 2026-09-29 and are NOT reserved: ISO §2023:8.9 does not reserve them, GnuCOBOL 3.2
+  REMARKS are NOT reserved: ISO §2023:8.9 does not reserve them, GnuCOBOL 3.2
   has no entry (REMARKS: a context test normal code never meets), so they are user-defined words and the vendor
-  constructs they spell are recognized by position (owner: follow ISO) — except CHANNEL, whose vendor SPECIAL-NAMES entry `CHANNEL integer IS mnemonic-name` (and its `RESERVE integer [CHANNELS]` twin) no ISO format prints and nothing implements, so it is refused as a syntax error and CHANNEL is a user word everywhere (kb/Work PB2727), and END-INVOKE, END-SORT and
+  constructs they spell are recognized by position (owner: follow ISO) — except CHANNEL, whose vendor SPECIAL-NAMES entry `CHANNEL integer IS mnemonic-name` (and its `RESERVE integer [CHANNELS]` twin) no ISO format prints and nothing implements, so it is refused as a syntax error and CHANNEL is a user word everywhere, and END-INVOKE, END-SORT and
   END-MERGE, which spell NO construct at all: Table 12 (§2023:14.5.1) gives INVOKE, SORT and MERGE no explicit scope
   terminator (`cite.py --check 14.5.1 "Statement names are identified in Table 12"` → OK; §2023:14.9.23.2's INVOKE format
   ends at `[ RETURNING identifier-4 ]`), so `INVOKE … END-INVOKE`, `SORT … END-SORT` and `MERGE … END-MERGE` are
   not recognized — the word is an ordinary user word in the position after the statement (a syntax error after
-  INVOKE, an undefined GIVING file after SORT/MERGE) — and none of the three has a lexer token (kb/Work PB758,
-  decision R58 for END-INVOKE and the same ISO text for the other two; negatives
+  INVOKE, an undefined GIVING file after SORT/MERGE) — and none of the three has a lexer token (decision R58 for END-INVOKE and the same ISO text for the other two; negatives
   `pb758-invoke-end-invoke-after-returning`, `pb758-invoke-end-invoke-after-using-returning`,
   `pb758-sort-end-sort-is-not-a-terminator` and `pb758-merge-end-merge-is-not-a-terminator`). The single source is
   `tests/version-matrix/cobol-words.json` `extensionReserved`; `CobolWordsDriftTests` fails when this list, that array and the lexer disagree,
   and `NonstandardExtensionRegisterDriftTests` fails when it and the `ReservedWords` of the §3.2 register's rows disagree
   (each word is reserved on the account of one extension row).
-  **The `>>COBOL-WORDS` directive treats these words as reserved words (owner decision 2026-10-31, kb/Work PB4239).**
+  **The `>>COBOL-WORDS` directive treats these words as reserved words (owner decision).**
   §2023:8.3.2.1 SR1 makes a §2023:4.2.10 addition a reserved word of this implementation, §2023:7.3.10.1 and D.12.1 give the directive so a
   program may change which words are reserved (D.12.1: "to conform to previously existing implementor extensions"), and D.12.3
   names this collision ("a change of compiler that includes new reserved words that conflict with existing code")
