@@ -55,6 +55,26 @@ def case_cd_second_option_names_follow_the_implicit_order(expect):
                  _issues(cd, "MD", "MT", "ST", "TL", "EK", "SK"), ["MD", "MT", "TL"])
 
 
+def case_class_clause_range_of_characters_is_the_native_sets(expect):
+    # §1985:VI.4.5.4 GR10: a THRU range of a CLASS clause is "the contiguous characters in the native character set", which no
+    # PROGRAM COLLATING SEQUENCE changes; a range inside one run every native set keeps side by side holds the same ones.
+    def found(*clause):
+        got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                    "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.", *clause, "       DATA DIVISION.",
+                    "       PROCEDURE DIVISION.", "           STOP RUN.")
+        return [i.operand for i in T.ordering_issues(got)]
+
+    expect.equal("digits and a run of letters are the same characters in every native set", found(
+        "           CLASS HEX IS '0' THRU '9' 'A' THRU 'F'."), [])
+    expect.equal("A THRU Z spans the EBCDIC gaps, and so does a range across runs or a multi-character bound", found(
+        "           CLASS UP IS 'A' THRU 'Z' CLASS MIX IS 'A' THRU 'K'",
+        "           CLASS WIDE IS 'AB' THRU 'CD'",
+        "           CURRENCY SIGN IS '$'."),
+        ["a CLASS clause's THRU range of alphanumeric literals"] * 3)
+    expect.equal("an alphabet's THRU range is no CLASS clause's", found(
+        "           ALPHABET AL IS 'A' THRU 'Z'."), [])
+
+
 def case_collating_constants_exclude_items_the_input_output_statements_write(expect):
     # PB6853 R4-1: a FILE STATUS item is written by OPEN, READ, WRITE and CLOSE without being named, so a tie with it is no tie.
     def found(status):
@@ -131,12 +151,17 @@ def case_collating_functions_pass_results_no_sequence_changes(expect):
                     "       PROCEDURE DIVISION.", *("           " + x for x in shown), "           STOP RUN.")
         return [i.operand for i in T.collating_issues(got)]
 
-    expect.equal("the round trips ORD (CHAR (n)) and CHAR (ORD (c)) read no place", found(
-        "COMPUTE R = FUNCTION ORD (FUNCTION CHAR (34))", "COMPUTE R = FUNCTION ORD (FUNCTION CHAR (66 / 2 + 1))",
-        "MOVE FUNCTION CHAR (FUNCTION ORD ('A')) TO C", "DISPLAY FUNCTION CHAR (FUNCTION ORD (C))"), [])
+    expect.equal("under the native sequence ORD (CHAR (1)) reads no place: a sequence holds a position one",
+                 found("COMPUTE R = FUNCTION ORD (FUNCTION CHAR (1))"), [])
+    expect.equal("R4-2: under the native sequence the number of positions and CHAR's value are the implementor's "
+                 "(§1989:A.2.9.3 AR2, §1989:A.2.9.4 RV2), so a larger n, an n that is no literal and CHAR (ORD (c)) read it",
+                 found("COMPUTE R = FUNCTION ORD (FUNCTION CHAR (34))",
+                       "COMPUTE R = FUNCTION ORD (FUNCTION CHAR (66 / 2 + 1))",
+                       "MOVE FUNCTION CHAR (FUNCTION ORD ('A')) TO C"),
+                 ["FUNCTION ORD", "FUNCTION CHAR", "FUNCTION ORD", "FUNCTION CHAR", "FUNCTION CHAR", "FUNCTION ORD"])
     expect.equal("one argument: a literal, an identifier, a function", found(
         "COMPUTE R = FUNCTION ORD-MAX ('Q')", "MOVE FUNCTION MAX ('Q') TO C", "MOVE FUNCTION MIN (Z) TO C",
-        "COMPUTE R = FUNCTION ORD-MIN (TE (2))", "MOVE FUNCTION MAX (FUNCTION CHAR (FUNCTION ORD (C))) TO C"), [])
+        "COMPUTE R = FUNCTION ORD-MIN (TE (2))"), [])
     expect.equal("arguments equal once space extended, literals or items only their VALUE clause sets (a tie is the "
                  "leftmost)", found("COMPUTE R = FUNCTION ORD-MAX (X 'AB')", "COMPUTE R = FUNCTION ORD-MIN (X Y 'AB ')",
                                     "MOVE FUNCTION MAX ('AB ' 'AB') TO C"), [])
@@ -150,7 +175,28 @@ def case_collating_functions_pass_results_no_sequence_changes(expect):
         "COMPUTE R = FUNCTION ORD (FUNCTION CHAR (FUNCTION ORD ('A')))", "COMPUTE R = FUNCTION ORD-MAX (TE (ALL))",
         "MOVE 'CD' TO Y", "COMPUTE R = FUNCTION ORD-MAX (Y 'AB')", "MOVE FUNCTION MAX ('A' FUNCTION CHAR (66)) TO C"),
         ["FUNCTION ORD", "FUNCTION CHAR", "FUNCTION MAX", "FUNCTION ORD-MAX", "FUNCTION ORD", "FUNCTION CHAR",
-         "FUNCTION ORD", "FUNCTION ORD-MAX", "FUNCTION ORD-MAX", "FUNCTION MAX", "FUNCTION CHAR"])
+         "FUNCTION ORD", "FUNCTION CHAR", "FUNCTION ORD", "FUNCTION ORD-MAX", "FUNCTION ORD-MAX", "FUNCTION MAX",
+         "FUNCTION CHAR"])
+
+
+def case_collating_round_trips_hold_under_a_sequence_that_fixes_their_places(expect):
+    # R4-2: ORD (CHAR (n)) is n for n within the positions of the sequence (§1989:A.2.9.3 AR2), CHAR (ORD (c)) is c where
+    # no two characters share a position (§1989:A.2.9.4 RV1) and the sequence is not the native one (§1989:A.2.9.4 RV2).
+    data = ["       WORKING-STORAGE SECTION.", "       01 C PIC X.", "       01 R PIC 999."]
+
+    def found(alphabet, *shown):
+        got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                    "       CONFIGURATION SECTION.", "       OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS AL.",
+                    "       SPECIAL-NAMES. ALPHABET AL IS " + alphabet + ".", "       DATA DIVISION.", *data,
+                    "       PROCEDURE DIVISION.", *("           " + x for x in shown), "           STOP RUN.")
+        return [i.operand for i in T.collating_issues(got)]
+
+    expect.equal("an alphabet of three literals: n up to 3 and CHAR (ORD ('A')) cancel", found(
+        "'C' 'B' 'A'", "COMPUTE R = FUNCTION ORD (FUNCTION CHAR (3))", "MOVE FUNCTION CHAR (FUNCTION ORD ('A')) TO C"), [])
+    expect.equal("n beyond the three places is outside the sequence", found(
+        "'C' 'B' 'A'", "COMPUTE R = FUNCTION ORD (FUNCTION CHAR (4))"), ["FUNCTION ORD", "FUNCTION CHAR"])
+    expect.equal("an ALSO phrase gives two characters one position: CHAR returns the first literal", found(
+        "'C' 'B' ALSO 'A'", "MOVE FUNCTION CHAR (FUNCTION ORD ('A')) TO C"), ["FUNCTION CHAR"])
 
 
 def case_contained_program_reads_its_containers_special_names(expect):
@@ -222,6 +268,30 @@ def case_index_name_spelled_object_is_no_object_reference(expect):
     ws = ["       WORKING-STORAGE SECTION.", "       01 T.", "           05 S PIC X OCCURS 3 INDEXED BY OBJECT.",
           "       01 U PIC X USAGE OBJECT REFERENCE."]
     expect.equal("the item is alphanumeric; USAGE OBJECT REFERENCE still is not", _issues(ws, "S (1)", "U"), ["U"])
+
+
+def case_initialization_reads_of_an_item_nothing_sets_are_refused(expect):
+    # §1985:VI.5.2.4: "The initial value of any index data item or any data item not associated with a VALUE clause is
+    # undefined", so a read of an item no VALUE clause and no statement sets shows the implementor's initial content.
+    def found(data, *shown):
+        got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                    "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.", "           SELECT F ASSIGN TO 'F'",
+                    "               FILE STATUS IS FS.", "       DATA DIVISION.", "       FILE SECTION.", "       FD F.",
+                    "       01 R PIC X.", "       WORKING-STORAGE SECTION.", "       01 FS PIC XX.", *data,
+                    "       PROCEDURE DIVISION.", *("           " + x for x in shown), "           STOP RUN.")
+        return [i.operand for i in T.initialization_issues(got)]
+
+    expect.equal("a DISPLAY and a MOVE sender read the item", found(
+        ["       01 W PIC X(3).", "       01 V PIC X(3)."], "DISPLAY W", "MOVE V TO FS"), ["W", "V"])
+    expect.equal("a VALUE clause, a writing statement, a SET of a condition-name, a FILE STATUS item, a function argument"
+                 " and a renamed span are not judged", found(
+        ["       01 A PIC X VALUE 'A'.", "       01 B PIC X.", "       01 C PIC X.", "           88 C-ON VALUE 'Y'.",
+         "       01 D PIC X(2).", "       01 E1 PIC X.", "       01 E2 PIC X.", "       66 E-ALL RENAMES E1 THRU E2."],
+        "DISPLAY A", "MOVE 'X' TO B", "DISPLAY B", "SET C-ON TO TRUE", "DISPLAY C", "DISPLAY FS",
+        "MOVE FUNCTION LENGTH (D) TO FS", "MOVE 'Z' TO E-ALL", "DISPLAY E1"), [])
+    expect.equal("a group's VALUE covers the items below it, a group's write too", found(
+        ["       01 G VALUE 'AB'.", "          05 G1 PIC X.", "          05 G2 PIC X.", "       01 H.",
+         "          05 H1 PIC X."], "DISPLAY G1", "MOVE SPACE TO H", "DISPLAY H1"), [])
 
 
 def case_name_declared_in_an_edited_and_in_another_form_is_never_guessed(expect):
@@ -561,6 +631,31 @@ def case_symbolic_characters_are_the_implementors(expect):
         T.symbolic_characters([t for u in T.source_units(got) for t in u.environment])), ["S1", "S2", "S3"])
     expect.equal("a DISPLAY of one is refused as a symbolic-character, not as unclassifiable",
                  [i.why for i in T.display_issues(got)][:2], ["a data item of class " + T.SYMBOLIC_CLASS] * 2 + [])
+
+def case_symbolic_holders_show_the_native_characters_too(expect):
+    # §1985:VI.4.5.4 GR8: without an IN phrase the character is the native set's; the item a MOVE, a STRING, an INSPECT or an
+    # INITIALIZE puts it in shows the same character. An IN phrase naming an alphabet of literals that lists the place fixes it.
+    def found(clause, *shown):
+        got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                    "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.", *clause, "       DATA DIVISION.",
+                    "       WORKING-STORAGE SECTION.", "       01 X PIC X(2).", "       01 Y PIC X(2).",
+                    "       01 Z PIC X(2).", "       01 W PIC X(2).", "       PROCEDURE DIVISION.", *shown, "           STOP RUN.")
+        return [i.operand for i in T.display_issues(got)]
+
+    native = ["           SYMBOLIC CHARACTERS BANG IS 34."]
+    expect.equal("a MOVE, and a MOVE of what it filled", found(
+        native, "           MOVE BANG TO X", "           MOVE X TO Y", "           DISPLAY X Y"), ["X", "Y"])
+    expect.equal("a STRING, an INSPECT and an INITIALIZE", found(
+        native, "           STRING BANG DELIMITED BY SIZE INTO X", "           INSPECT Y REPLACING ALL ' ' BY BANG",
+        "           INITIALIZE Z REPLACING ALPHANUMERIC DATA BY BANG", "           DISPLAY X Y Z W"), ["X", "Y", "Z"])
+    expect.equal("a literal item beside them is shown", found(native, "           MOVE 'A' TO X", "           DISPLAY X"), [])
+    expect.equal("the IN phrase of an alphabet of literals that lists the place fixes the character", found(
+        ["           ALPHABET PUNCT IS '*' '-'", "           SYMBOLIC CHARACTERS STAR IS 1 IN PUNCT."],
+        "           MOVE STAR TO X", "           DISPLAY X"), [])
+    expect.equal("a place the alphabet does not list is the native set's", found(
+        ["           ALPHABET PUNCT IS '*' '-'", "           SYMBOLIC CHARACTERS STAR IS 3 IN PUNCT."],
+        "           MOVE STAR TO X", "           DISPLAY X"), ["X"])
+
 
 EVERY_EDITION = ("85", "2002", "2014", "2023")
 

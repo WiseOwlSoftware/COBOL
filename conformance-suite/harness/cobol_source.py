@@ -1984,10 +1984,14 @@ def _unit_lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] 
         for name, found in classes.items():
             every.setdefault(name, set()).update(found)
     found: list[tuple[Callable[..., set[str] | None], list[Token]]] = []
-    for classes, by_name, environment in zip(own, entries, configuration):
+    for unit, classes, by_name, environment in zip(units, own, entries, configuration):
         symbolic = symbolic_characters(environment)
+        holding = _symbolic_holders(unit.procedure, symbolic)
 
-        def lookup(name: str, qualifiers: tuple[str, ...] = (), c=classes, y=symbolic, held=by_name) -> set[str] | None:
+        def lookup(name: str, qualifiers: tuple[str, ...] = (), c=classes, y=symbolic, held=by_name,
+                   h=holding) -> set[str] | None:
+            if name in h:
+                return {SYMBOLIC_CLASS}
             settled = [found for groups, found in held.get(name, ()) if set(qualifiers) <= groups] if qualifiers else []
             if settled:
                 return set().union(*settled)
@@ -1995,6 +1999,132 @@ def _unit_lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] 
 
         found.append((lookup, environment))
     return found
+
+
+def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
+    """Every elementary WORKING-STORAGE item of the compilation group `tokens` (COPY already expanded) that the program
+    reads and never writes, though no VALUE clause gives it, or a group above it, an initial value: its content is the
+    implementor's, since "the initial value of the data item is undefined" where no VALUE clause sets it
+    (§1985:VI.5.2.4). A read is an operand of a DISPLAY or the sending operand of a MOVE; any other mention of the item,
+    or of a group that holds it, may write it (a receiver, an argument, an INITIALIZE, a READ INTO) and is not judged. An
+    item an entry redefines, or that redefines, or that an EXTERNAL or an OCCURS clause describes, is another description's
+    storage and is not judged. The statements are read in text order only for the reads and writes they hold, not their
+    run order: an item written only in a paragraph that runs after the read is not caught."""
+    issues: list[PortabilityIssue] = []
+    for unit in source_units(tokens):
+        proc = unit.procedure
+        reads: set[int] = set()
+        for j, t in enumerate(proc):
+            if not (t.kind == WORD and t.upper in ("DISPLAY", "MOVE")):
+                continue
+            end = _statement_after(proc, j)
+            stop = next((k for k in range(j + 1, end) if proc[k].kind == WORD and proc[k].upper == (
+                "UPON" if t.upper == "DISPLAY" else "TO")), end)
+            if t.upper == "MOVE" and any(w.kind == WORD and w.upper in ("CORRESPONDING", "CORR") for w in proc[j + 1:stop]):
+                continue
+            reads.update(k for k in range(j + 1, stop) if proc[k].kind == WORD)
+        for j, t in enumerate(proc):  # an argument of a function is no read of the item's content (FUNCTION LENGTH)
+            if t.kind == WORD and t.upper == "FUNCTION" and j + 2 < len(proc) and proc[j + 2].text == "(":
+                reads.difference_update(range(j + 3, _function_span(proc, j)[0]))
+        mentions: dict[str, list[int]] = {}
+        for k, t in enumerate(proc):
+            if t.kind == WORD:
+                mentions.setdefault(t.upper, []).append(k)
+        redefined = {s[s.index(next(w for w in s if w.upper == "REDEFINES")) + 1].upper
+                     for s in _sentences(unit.data) if any(w.upper == "REDEFINES" for w in s)
+                     and s.index(next(w for w in s if w.upper == "REDEFINES")) + 1 < len(s)}
+        for sentence in _sentences(unit.data):  # a renamed span is written through its 66-level name
+            names = [t.upper for t in sentence]
+            if len(names) > 2 and _level(sentence) == 66:
+                redefined.update(w for w in names[2:] if w not in ("RENAMES", "THRU", "THROUGH"))
+        for i, w in enumerate(unit.environment[:-2]):
+            # an item the input-output statements write without naming it (`_constant_values`)
+            if w.kind == WORD and w.upper in ("STATUS", "KEY") and unit.environment[i - 1].upper in ("FILE", "RELATIVE"):
+                at = i + 1 + (unit.environment[i + 1].upper == "IS")
+                if at < len(unit.environment):
+                    redefined.add(unit.environment[at].upper)
+        for i, w in enumerate(unit.data[:-2]):
+            if w.kind == WORD and w.upper == "DEPENDING":  # the object of an OCCURS or RECORD ... DEPENDING ON is set by I/O
+                redefined.add(unit.data[i + 2].upper if unit.data[i + 1].upper == "ON" else unit.data[i + 1].upper)
+        section = ""
+        stack: list[tuple[int, str | None, bool]] = []  # level, name, whether it or its ancestors is described otherwise
+        sentences = _sentences(unit.data)
+        for n, sentence in enumerate(sentences):
+            words = [t.upper for t in sentence]
+            if len(words) == 2 and words[1] == "SECTION":
+                section, stack = words[0], []
+                continue
+            level = _level(sentence)
+            if level is None or section != "WORKING-STORAGE" or level in (66, 88):
+                continue
+            while stack and stack[-1][0] >= level:
+                stack.pop()
+            name = words[1] if len(sentence) > 1 and sentence[1].kind == WORD and words[1] != "FILLER" else None
+            other = (bool({"VALUE", "REDEFINES", "EXTERNAL", "OCCURS", "GLOBAL"} & set(words))
+                     or (name is not None and name in redefined) or any(o for _, _, o in stack))
+            stack.append((level, name, other))
+            following = next((x for x in sentences[n + 1:] if _level(x) is not None), None)
+            if name is None or other or (following is not None and _level(following) not in (66, 88)
+                                         and _level(following) > level):
+                continue  # unnamed, described another way, or a group
+            conditions = []  # SET condition-name TO TRUE writes the item its level-88 entries follow
+            for x in sentences[n + 1:]:
+                if _level(x) != 88:
+                    break
+                conditions.append(x[1].upper)
+            family = {name, *conditions} | {a for _, a, _ in stack[:-1] if a}
+            own = mentions.get(name, [])
+            if own and all(k in reads for m in family for k in mentions.get(m, [])):
+                first = proc[own[0]]
+                issues.append(PortabilityIssue(first.line, first.source, name,
+                                               "an item the program reads and never writes, with no VALUE clause: its "
+                                               "initial value is undefined (§1985:VI.5.2.4)"))
+    return issues
+
+
+def _symbolic_holders(proc: list[Token], symbolic: set[str]) -> set[str]:
+    """The data-names that receive a symbolic-character, or what holds one, in `proc`: the receiver of a MOVE whose sender
+    is one, of a STRING with one among its senders, of an INSPECT ... REPLACING or CONVERTING that puts one in, of an
+    INITIALIZE ... REPLACING that does. A symbolic-character is a character "in the native character set" by its ordinal
+    position (§1985:VI.4.5.4 GR8), so the item holding it shows the implementor's character wherever it is DISPLAYed,
+    and is judged as the symbolic-character itself (`SYMBOLIC_CLASS`). Where a name is received more than once the
+    statements are read to a fixed point, one that overwrites the item later is not followed."""
+    holders: set[str] = set()
+    if not symbolic:
+        return holders
+
+    def holds(words: list[Token]) -> bool:
+        return any(w.kind == WORD and (w.upper in symbolic or w.upper in holders) for w in words)
+
+    changed = True
+    while changed:
+        changed = False
+        for j, t in enumerate(proc):
+            if not (t.kind == WORD and t.upper in ("MOVE", "STRING", "INSPECT", "INITIALIZE")):
+                continue
+            statement = proc[j:_statement_after(proc, j)]
+            words = [w.upper if w.kind == WORD else None for w in statement]
+            receivers: list[_Operand] = []
+            if t.upper == "MOVE" and "TO" in words:
+                to = words.index("TO")
+                if holds(statement[1:to]):
+                    receivers = _operand_list(statement, to + 1)
+            elif t.upper == "STRING" and "INTO" in words:
+                into = words.index("INTO")
+                if holds(statement[1:into]):
+                    receivers = _operand_list(statement, into + 1)[:1]
+            elif t.upper == "INSPECT":
+                put = [k for k, w in enumerate(words) if w in ("BY", "TO") and k > 1]
+                if put and holds(statement[put[0]:]):
+                    receivers = _operand_list(statement, 1)[:1]
+            elif t.upper == "INITIALIZE" and "BY" in words:
+                if holds(statement[words.index("BY"):]):
+                    receivers = _operand_list(statement, 1)
+            for r in receivers:
+                if r.name not in holders and r.name not in symbolic:
+                    holders.add(r.name)
+                    changed = True
+    return holders
 
 
 #: The functions whose result reads the program collating sequence: ORD, "the ordinal position of argument-1 in the
@@ -2007,8 +2137,12 @@ def _unit_lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] 
 _ORDINAL_FUNCTIONS = frozenset({"ORD", "CHAR"})
 _COMPARING_ARGUMENT_FUNCTIONS = frozenset({"ORD-MAX", "ORD-MIN", "MAX", "MIN"})
 _NUMERIC_ARGUMENTS = frozenset({NUMERIC_DISPLAY_CLASS, NUMERIC_SIGNED_CLASS, NUMERIC_COMPUTATIONAL_CLASS})
-#: ORD and CHAR are inverses in any collating sequence: CHAR (ORD (c)) is c and ORD (CHAR (n)) is n (§1989:A.2.9.1 p1,
-#: §1989:A.2.31.4 RV1), so a pair, the inner the outer's whole argument, reads no place.
+#: ORD and CHAR are inverses where the sequence fixes the places they name: ORD (CHAR (n)) is n for an integer n "greater
+#: than zero and less than or equal to the number of positions in the collating sequence" (§1989:A.2.9.3 AR2), and CHAR
+#: (ORD (c)) is c where no two characters share a position and the sequence is not the native one, whose CHAR value "the
+#: implementor determines" (§1989:A.2.9.4 RV2); where characters share a position CHAR returns "the first literal
+#: specified for that character position in the ALPHABET clause" (§1989:A.2.9.4 RV1), so an ALSO phrase breaks the
+#: round trip. A pair, the inner the outer's whole argument, reads no place only when `_round_trip_holds` says so.
 _INVERSE = {"ORD": "CHAR", "CHAR": "ORD"}
 _QUOTES = "\"'"
 
@@ -2034,6 +2168,19 @@ def usage_issues(tokens: list[Token], editions: Iterable[str]) -> list[Portabili
                         t.line, t.source, f"USAGE {t.upper}",
                         f"{t.upper} is no usage of the {year} USAGE format ({cite}), an edition this test is accepted at"))
     return issues
+
+
+def _round_trip_holds(outer: str, inner_args: list[Token], fixed: frozenset[str], places: int,
+                      environment: list[Token]) -> bool:
+    """Whether `outer (FUNCTION inner (inner_args))` of ORD and CHAR returns what its inner argument names, whatever the
+    native sequence is (`_INVERSE`). ORD (CHAR (n)) does for a literal integer n from 1 to the places the program fixes
+    (at least one, a sequence holds a character); CHAR (ORD (c)) only where the program's alphabet of literals gives no
+    two characters one position (no ALSO phrase) and so is not the native sequence, whose CHAR value the implementor
+    determines (§1989:A.2.9.3 AR2, §1989:A.2.9.4 RV1, RV2)."""
+    if outer == "ORD":
+        n = inner_args[0] if len(inner_args) == 1 else None
+        return n is not None and n.kind == NUMBER and n.text.isdecimal() and 1 <= int(n.text) <= max(places, 1)
+    return bool(fixed) and not any(t.upper == "ALSO" for t in environment)
 
 
 def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
@@ -2062,7 +2209,8 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
                 continue
             name = proc[j + 1].upper
             args = _function_arguments(proc, j)
-            if name in _INVERSE and _sole_function(args) == _INVERSE[name]:
+            if (name in _INVERSE and _sole_function(args) == _INVERSE[name]
+                    and _round_trip_holds(name, _function_arguments(proc, j + 3), fixed, places, environment)):
                 cancelled.add(j + 3)  # the inner FUNCTION, past this one's FUNCTION, name and "("
                 continue
             if name in _COMPARING_ARGUMENT_FUNCTIONS:
@@ -2317,6 +2465,34 @@ def _thru_ranges_of_characters(tokens: list[Token]) -> list[Token]:
             and tokens[j - 1].text != tokens[j + 1].text]
 
 
+#: The runs of characters that sit side by side in the ASCII and in the EBCDIC native character set, so a CLASS clause's
+#: THRU range inside one holds the same characters in each: the digits and each case's three runs of letters.
+_CONTIGUOUS_IN_EVERY_SET = ("0123456789", "ABCDEFGHI", "JKLMNOPQR", "STUVWXYZ", "abcdefghi", "jklmnopqr", "stuvwxyz")
+
+
+def _class_ranges_of_characters(environment: list[Token]) -> list[Token]:
+    """The THRU and THROUGH words of the CLASS clauses of a SPECIAL-NAMES paragraph (`environment`) between two different
+    alphanumeric literals that do not lie in one run of characters every native character set keeps side by side
+    (`_CONTIGUOUS_IN_EVERY_SET`). "The contiguous characters in the native character set beginning with the character
+    specified by the value of literal-4, and ending with the character specified by the value of literal-5, are included"
+    (§1985:VI.4.5.4 GR10), so the characters of a range are the native character set's, and no PROGRAM COLLATING SEQUENCE
+    changes them. A CLASS clause ends at the next clause of the paragraph or at its period."""
+    found: list[Token] = []
+    in_class = False
+    for j, t in enumerate(environment):
+        if t.kind == PERIOD:
+            in_class = False
+        elif t.kind == WORD and t.upper in _SPECIAL_NAMES_CLAUSES:
+            in_class = t.upper == "CLASS"
+        elif in_class and t.kind == WORD and t.upper in _THRU and 0 < j < len(environment) - 1:
+            before, after = environment[j - 1], environment[j + 1]
+            if before.kind == ALPHANUMERIC and after.kind == ALPHANUMERIC and before.text != after.text:
+                low, high = before.text[1:-1], after.text[1:-1]
+                if not any(len(low) == len(high) == 1 and low in run and high in run for run in _CONTIGUOUS_IN_EVERY_SET):
+                    found.append(t)
+    return found
+
+
 def _search_all_reads(unit: SourceUnit, lookup: Callable[..., set[str] | None]) -> list[Token]:
     """The SEARCH words of the SEARCH ALL statements of `unit` that name a table's nonnumeric key. Its results are
     predictable only when "The data in the table is ordered in the same manner as described in the KEY IS phrase"
@@ -2344,8 +2520,7 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     alphanumeric literals in a condition-name's VALUE clause or an EVALUATE's WHEN (`_thru_ranges_of_characters`). "If the
     PROGRAM COLLATING SEQUENCE clause is not specified, the program collating sequence is the native collating sequence"
     (§1985:VI.4.4.4 GR6), "the implementor-defined collating sequence associated with the computer" (§1985:III.2 p180).
-    A CLASS clause's THRU phrase is not read here: a portable test reads only its two end characters (the convention,
-    DESIGN-conformance-suite.md §3.3)."""
+    A CLASS clause's THRU range of alphanumeric literals is read too (`_class_ranges_of_characters`)."""
     why = ("it reads the program collating sequence, which the program does not fix, the native sequence's "
            "(§1985:VI.4.4.4 GR6, GR8; §1985:VI.6.3.1.1.2 p1; §1985:C.2 item 83)")
     issues: list[PortabilityIssue] = []
@@ -2365,6 +2540,10 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
             if t.kind == WORD and t.upper in ("SORT", "MERGE") and j + 1 < len(proc) and proc[j + 1].kind == WORD:
                 if _sort_reads_the_sequence(proc[j:_statement_after(proc, j)], lookup, environment, every):
                     reads.append((t, f"a {t.upper} on a nonnumeric key"))
+        class_why = ("its THRU range holds the characters between two literals in the native character set, which the "
+                     "program does not fix (§1985:VI.4.5.4 GR10)")
+        issues += [PortabilityIssue(t.line, t.source, "a CLASS clause's THRU range of alphanumeric literals", class_why)
+                   for t in _class_ranges_of_characters(environment)]
         issues += [PortabilityIssue(t.line, t.source, what, why) for t, what in reads]
     return issues
 
@@ -2535,8 +2714,13 @@ SYMBOLIC_CLASS = "symbolic-character (the native character set is the implemento
 
 
 def symbolic_characters(environment: list[Token]) -> set[str]:
-    """The symbolic-characters a unit's SPECIAL-NAMES paragraph defines: in each `SYMBOLIC CHARACTERS` clause the names
-    before IS or ARE (§1985:VI.4.5.2 format), each group followed by its integers and an optional IN phrase."""
+    """The symbolic-characters a unit's SPECIAL-NAMES paragraph defines whose character is the native set's: in each
+    `SYMBOLIC CHARACTERS` clause the names before IS or ARE (§1985:VI.4.5.2 format), each group followed by its integers
+    and an optional IN phrase. Without the IN phrase "symbolic-character-1 represents the character whose ordinal
+    position in the native character set is specified by integer-1"; with it "integer-1 specifies the ordinal position of
+    the character that is represented in the character set named by alphabet-name-2" (§1985:VI.4.5.4 GR8), so a group
+    whose alphabet is STANDARD-1 or STANDARD-2, or one of literals that lists every one of its integers' places, names
+    characters the program fixes and is left out."""
     names: set[str] = set()
     n = len(environment)
     for start in range(n - 1):
@@ -2550,12 +2734,18 @@ def symbolic_characters(environment: list[Token]) -> set[str]:
                 i += 1
             if not (i < n and environment[i].upper in ("IS", "ARE")) or _SPECIAL_NAMES_CLAUSES & set(group):
                 break
-            names.update(group)
             i += 1
+            integers: list[int] = []
             while i < n and environment[i].kind == NUMBER:
+                integers.append(int(float(environment[i].text)) if environment[i].text.replace(".", "", 1).isdecimal() else 0)
                 i += 1
+            fixed_by_alphabet = False
             if i + 1 < n and environment[i].upper == "IN":
+                chars, places = alphabet_characters(environment, environment[i + 1].upper)
+                fixed_by_alphabet = chars is EVERY_CHARACTER or (bool(chars) and all(1 <= k <= places for k in integers))
                 i += 2
+            if not fixed_by_alphabet:
+                names.update(group)
     return names
 
 
