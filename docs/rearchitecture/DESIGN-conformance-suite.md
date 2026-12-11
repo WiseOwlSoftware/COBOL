@@ -213,7 +213,7 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 | `main` | `yes`: the test runs as the run unit's main program, alone; the only test that may write a STOP statement |
 | `build` | WiseOwl tests only: ordered compile steps of a multi-unit test, `"<file>"` or `"<file> > <output>"`, `"{self}"` for the test; it runs solo. Refused in `cases/`: how separate units find each other is implementor-defined |
 | `servers` | WiseOwl tests only (DESIGN-message-control.md §0 Q9): a map from a message server name to a declared file, `{BALANCE: balsrv.cbl}`. The in-process runner compiles each file as a `build` unit is (its options `wiseowl/options/<id>.<file>.json`) and starts its main program, before the test, as a concurrent run unit serving the name in the test's own MCS directory; it ends them with the test. A name is compared as a server name is (trailing spaces removed, without regard to case); a file's assembly is neither the test's nor a build step's nor another server's. It runs solo. Refused in `cases/`: how a second run unit is started and found is implementor-defined |
-| `portable` | `unverified` on every migrated test until its clause pass clears it; the suites carry only cleared tests |
+| `portable` | `unverified` on every migrated test until its clause pass clears it; the suites carry only cleared tests. A test a decision withdrew from the portable suites carries a comment line `*> kb/Work PB<n>: NOT PORTABLE.` with the reason, and the generator refuses it without `portable: unverified`, so no clearing (`harness/clear.py`, an edit) puts it back while the note stands |
 
 A flagged test has no block of its own: it is one line of its file's `<file>.flagged.jsonl` (§3.2).
 
