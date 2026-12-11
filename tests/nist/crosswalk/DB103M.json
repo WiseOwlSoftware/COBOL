@@ -9,9 +9,13 @@
    ],
    "feature": "DEBUG ON PROC-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-XV.2.1.3-2",
+    "1985-GR-XV.1.3.4-p2",
+    "1985-FMT-XV.3.2.2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through START-PROGRAM-WRITE; reaching CCVS1 OPEN-FILES CLOSE-FILES TERMINATE-CCVS TERMINATE-CALL INSPT PASS FAIL DE-LETE PRINT-DETAIL ...) exercises no WITH DEBUGGING MODE clause, so the debugging sections and lines are comments (§1985:XV.2.1.3 GR2); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "FALL-THROUGH-TEST",
@@ -20,9 +24,13 @@
    ],
    "feature": "DEBUG ON PROC-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-XV.2.1.3-2",
+    "1985-GR-XV.1.3.4-p2",
+    "1985-FMT-XV.3.2.2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through FALL-THROUGH-WRITE; reaching FALL-THROUGH-TEST FALL-THROUGH-DELETE FALL-THROUGH-WRITE) exercises no WITH DEBUGGING MODE clause, so the debugging sections and lines are comments (§1985:XV.2.1.3 GR2); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "PROC-SERIES-TEST",
@@ -31,9 +39,13 @@
    ],
    "feature": "DEBUG ON PROC-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-XV.2.1.3-2",
+    "1985-GR-XV.1.3.4-p2",
+    "1985-FMT-XV.3.2.2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through PROC-SERIES-WRITE; reaching PROC-SERIES-TEST PROC-SERIES-DELETE PROC-SERIES-WRITE) exercises no WITH DEBUGGING MODE clause, so the debugging sections and lines are comments (§1985:XV.2.1.3 GR2); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "GO-TO-TEST",
@@ -42,9 +54,13 @@
    ],
    "feature": "DEBUG ON PROC-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-XV.2.1.3-2",
+    "1985-GR-XV.1.3.4-p2",
+    "1985-FMT-XV.3.2.2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through GO-TO-WRITE; reaching ALTERABLE-PARAGRAPH FILLER-PARAGRAPH GO-TO-TEST GO-TO-DELETE GO-TO-WRITE) exercises no WITH DEBUGGING MODE clause, so the debugging sections and lines are comments (§1985:XV.2.1.3 GR2); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "ALTER-TEST",
@@ -53,9 +69,13 @@
    ],
    "feature": "DEBUG ON PROC-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-XV.2.1.3-2",
+    "1985-GR-XV.1.3.4-p2",
+    "1985-FMT-XV.3.2.2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through ALTER-WRITE; reaching ALTER-TEST-INIT ALTER-TEST ALTER-DELETE ALTER-WRITE) exercises no WITH DEBUGGING MODE clause, so the debugging sections and lines are comments (§1985:XV.2.1.3 GR2); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "ALTERED-GO-TO-TEST",
@@ -64,9 +84,13 @@
    ],
    "feature": "DEBUG ON PROC-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-XV.2.1.3-2",
+    "1985-GR-XV.1.3.4-p2",
+    "1985-FMT-XV.3.2.2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through ALTERED-GO-TO-WRITE; reaching ALTER-WRITE-END ALTERED-GO-TO-TEST ALTERED-GO-TO-DELETE ALTERED-GO-TO-WRITE) exercises no WITH DEBUGGING MODE clause, so the debugging sections and lines are comments (§1985:XV.2.1.3 GR2); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "PERF-ITERATION-TEST",
@@ -75,9 +99,13 @@
    ],
    "feature": "DEBUG ON PROC-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-XV.2.1.3-2",
+    "1985-GR-XV.1.3.4-p2",
+    "1985-FMT-XV.3.2.2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through PERF-ITERATION-WRITE; reaching PERF-ITERATION-TEST PERF-ITERATION-DELETE PERF-ITERATION-WRITE LOOP-ROUTINE DO-NOTHING) exercises no WITH DEBUGGING MODE clause, so the debugging sections and lines are comments (§1985:XV.2.1.3 GR2); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "PERFORM-THRU-TEST",
@@ -86,9 +114,13 @@
    ],
    "feature": "DEBUG ON PROC-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-XV.2.1.3-2",
+    "1985-GR-XV.1.3.4-p2",
+    "1985-FMT-XV.3.2.2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through PERFORM-THRU-WRITE; reaching PERF-ITERATION-END LOOP-ROUTINE DO-NOTHING DO-NOTHING-1 PERFORM-THRU-TEST PERFORM-THRU-DELETE PERFORM-THRU-WRITE) exercises no WITH DEBUGGING MODE clause, so the debugging sections and lines are comments (§1985:XV.2.1.3 GR2); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SIMPLE-PERFORM-TEST",
@@ -97,9 +129,13 @@
    ],
    "feature": "DEBUG ON PROC-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-XV.2.1.3-2",
+    "1985-GR-XV.1.3.4-p2",
+    "1985-FMT-XV.3.2.2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SIMPLE-PERFORM-WRITE; reaching LOOP-ROUTINE DO-NOTHING SIMPLE-PERFORM-TEST SIMPLE-PERFORM-DELETE SIMPLE-PERFORM-WRITE) exercises no WITH DEBUGGING MODE clause, so the debugging sections and lines are comments (§1985:XV.2.1.3 GR2); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "DEBUG-LINE-TEST-01",
@@ -108,9 +144,16 @@
    ],
    "feature": "DEBUG LINE TESTS",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-XV.2.1.3-2",
+    "1985-GR-XV.1.3.4-p2",
+    "1985-GR-VI.7.3-p1",
+    "1985-SR-VI.7.3-p2",
+    "1985-SR-VI.7.3-p5",
+    "1985-FMT-XV.3.2.2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through DEBUG-LINE-WRITE-01; reaching DEBUG-LINE-TESTS-INIT DEBUG-LINE-TEST-01 DEBUG-LINE-DELETE-01 DEBUG-LINE-WRITE-01) exercises no WITH DEBUGGING MODE clause, so the debugging sections and lines are comments (§1985:XV.2.1.3 GR2); debugging lines (§1985:VI.7.3); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "DEBUG-LINE-TEST-02",
@@ -119,9 +162,17 @@
    ],
    "feature": "DEBUG LINE TESTS",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-XV.2.1.3-2",
+    "1985-GR-XV.1.3.4-p2",
+    "1985-GR-VI.7.3-p1",
+    "1985-SR-VI.7.3-p2",
+    "1985-SR-VI.7.3-p5",
+    "1985-SR-VI.7.3-p4",
+    "1985-FMT-XV.3.2.2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through DEBUG-LINE-WRITE-02; reaching DEBUG-LINE-TEST-02 DEBUG-LINE-DELETE-02 DEBUG-LINE-WRITE-02) exercises no WITH DEBUGGING MODE clause, so the debugging sections and lines are comments (§1985:XV.2.1.3 GR2); debugging lines (§1985:VI.7.3); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "DEBUG-LINE-TEST-03",
@@ -130,9 +181,17 @@
    ],
    "feature": "DEBUG LINE TESTS",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-XV.2.1.3-2",
+    "1985-GR-XV.1.3.4-p2",
+    "1985-GR-VI.7.3-p1",
+    "1985-SR-VI.7.3-p2",
+    "1985-SR-VI.7.3-p5",
+    "1985-SR-VI.7.3-p4",
+    "1985-FMT-XV.3.2.2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through DEBUG-LINE-WRITE-03; reaching DEBUG-LINE-TEST-03 DEBUG-LINE-TEST-03A DEBUG-LINE-DELETE-03 DEBUG-LINE-WRITE-03) exercises no WITH DEBUGGING MODE clause, so the debugging sections and lines are comments (§1985:XV.2.1.3 GR2); debugging lines (§1985:VI.7.3); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "DEBUG-LINE-TEST-04",
@@ -141,9 +200,16 @@
    ],
    "feature": "DEBUG LINE TESTS",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-XV.2.1.3-2",
+    "1985-GR-XV.1.3.4-p2",
+    "1985-GR-VI.7.3-p1",
+    "1985-SR-VI.7.3-p2",
+    "1985-SR-VI.7.3-p5",
+    "1985-FMT-XV.3.2.2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through DEBUG-LINE-WRITE-04; reaching DEBUG-LINE-TEST-04 DEBUG-LINE-TEST-04-B DEBUG-LINE-DELETE-04 DEBUG-LINE-WRITE-04) exercises no WITH DEBUGGING MODE clause, so the debugging sections and lines are comments (§1985:XV.2.1.3 GR2); debugging lines (§1985:VI.7.3); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "DEBUG-LINE-TEST-05",
@@ -152,9 +218,17 @@
    ],
    "feature": "DEBUG LINE TESTS",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-GR-XV.2.1.3-2",
+    "1985-GR-XV.1.3.4-p2",
+    "1985-GR-VI.7.3-p1",
+    "1985-SR-VI.7.3-p2",
+    "1985-SR-VI.7.3-p5",
+    "1985-SR-VI.7.3-p4",
+    "1985-FMT-XV.3.2.2"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through DEBUG-LINE-WRITE-05; reaching DEBUG-LINE-TEST-05 DEBUG-LINE-TEST-05-A DEBUG-LINE-TEST-05-C DEBUG-LINE-DELETE-05 DEBUG-LINE-WRITE-05) exercises no WITH DEBUGGING MODE clause, so the debugging sections and lines are comments (§1985:XV.2.1.3 GR2); debugging lines (§1985:VI.7.3); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   }
  ]
 }
