@@ -4145,6 +4145,14 @@
    "inputs": "e85ba9dc8fae",
    "verdict": "none"
   },
+  "pb6842_report_default_operational_sign_85": {
+   "inputs": "c3cbb0c5f8d5",
+   "verdict": "none"
+  },
+  "pb6842_synchronized_items_keep_their_values_85": {
+   "inputs": "6aa3223112a3",
+   "verdict": "none"
+  },
   "pb6854-idx-key-in-non-global-record-85": {
    "inputs": "a43594627710",
    "verdict": "none"
