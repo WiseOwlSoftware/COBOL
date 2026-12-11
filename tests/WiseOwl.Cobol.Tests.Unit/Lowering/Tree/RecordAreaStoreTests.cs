@@ -156,7 +156,7 @@ public sealed class RecordAreaStoreTests
     private static bool IsVoid(Microsoft.CodeAnalysis.CSharp.Syntax.TypeSyntax type) =>
         type is Microsoft.CodeAnalysis.CSharp.Syntax.PredefinedTypeSyntax p && p.Keyword.Text == "void";
 
-    /// <summary>The scan sees both shapes the lowering once used (kb/Work PB6999 review R1-1): <c>if (…) io.EmitImageInto(…);</c> and a void <c>=&gt; seqIo.EmitImageInto(…);</c>,
+    /// <summary>The scan sees each discarding shape: <c>if (…) io.EmitImageInto(…);</c> and a void <c>=&gt; seqIo.EmitImageInto(…);</c>,
     /// and passes a call whose statement is kept.</summary>
     [Theory]
     [InlineData("void M(bool c) { if (c) io.EmitImageInto(a, b); }", true)]
