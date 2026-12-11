@@ -10,6 +10,8 @@
       *> from written and run by the PB5453 reader of
       *> lineage-reads-1985/s-07.json by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P07DS.
       * 1985 IV.6.4.2.4 / IV.4.4.4: a delimited scope statement is
@@ -18,6 +20,11 @@
       * in an imperative-statement position: the ON SIZE ERROR of
       * an ADD that overflows (N=9).
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT RLF ASSIGN TO "P07DSR.TMP"

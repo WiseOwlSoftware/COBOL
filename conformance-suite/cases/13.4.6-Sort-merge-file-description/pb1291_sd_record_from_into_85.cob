@@ -10,9 +10,16 @@
       *> binds and runs. The forbidden arm is the negative pb1291-sd-record-advancing. Expected values follow
       *> from the SORT (records are returned in ascending key order) and the implicit MOVEs of the FROM and
       *> INTO phrases.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W1031GPB1291POS.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT OUT1 ASSIGN TO "w1031gpb1291.dat".

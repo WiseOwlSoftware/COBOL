@@ -10,12 +10,20 @@
       *> from written and run by the PB5453 reader of
       *> lineage-reads-1985/s-10.json by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S10SZ.
       * 1985 VI.6.3.1.1.2 p2: the size of an operand is its number of
       * standard data format characters; a numeric integer DISPLAY
       * item compared with a nonnumeric one is compared as an
       * alphanumeric item of that size (shorter extended by spaces).
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  ND       PIC 999 VALUE 12.
