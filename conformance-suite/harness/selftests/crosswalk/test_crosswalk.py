@@ -473,6 +473,31 @@ def case_25_a_test_number_the_program_writes_not_used_is_excluded_as_ccvs_scaffo
     expect.equal("a number written NOT USED once and reported by a test later is the test's", once.reserved, set())
 
 
+def case_26_a_unit_in_the_conditional_phrase_of_a_file_statement_holds_a_row_of_that_statement(expect):
+    catalog = T.Catalog([_row("VIII.4.5.2", "FMT", None, "THE READ STATEMENT", rid="1985-FMT-VIII.4.5.2"),
+                         _row("VIII.4.6.2", "FMT", None, "THE REWRITE STATEMENT", rid="1985-FMT-VIII.4.6.2"),
+                         _row("VIII.1.3.5", "GR", 1, "LANGUAGE CONCEPTS.")])
+    text = _program('REWRITE-TEST-GF-01.', 'READ RL-FR1', '    INVALID KEY', '    MOVE "READ-INIT" TO PAR-NAME',
+                    '    GO TO X.', 'MOVE R TO S.', 'REWRITE RL-REC', '    INVALID KEY', '    MOVE "REWRITE RECORD" TO FEATURE',
+                    '    MOVE "REWRITE-TEST-GF-01" TO PAR-NAME', '    GO TO X.', 'REWRITE-TEST-01.',
+                    '    MOVE "REWRITE-TEST-GF-01" TO PAR-NAME.', 'WRITE RL-REC.', '    MOVE "W-1" TO PAR-NAME.')
+    lines = T.source_lines(text)
+    expect.equal("the statement whose INVALID KEY phrase holds the move", T.enclosing_statement(lines, 10), ("REWRITE", "RL-REC", 7))
+    expect.equal("a READ's phrase", T.enclosing_statement(lines, 4), ("READ", "RL-FR1", 2))
+    expect.equal("a move after a paragraph header is in no statement", T.enclosing_statement(lines, 13), None)
+    expect.equal("a move after a sentence that ends is in no statement", T.enclosing_statement(lines, 15), None)
+    read_only = {"unit": "REWRITE-TEST-GF-01", "lines": [10, 13], "disposition": "rows",
+                 "rows": ["1985-FMT-VIII.4.5.2", "1985-GR-VIII.1.3.5-1"]}
+    expect.equal("rows that miss the statement the test exists for are refused",
+                 T.statement_problems(catalog, "A:REWRITE-TEST-GF-01", lines, read_only),
+                 ["A:REWRITE-TEST-GF-01: line 10 is in the conditional phrase of REWRITE RL-REC (line 7), "
+                  "and no row names the REWRITE statement"])
+    expect.equal("rows that hold it pass", T.statement_problems(
+        catalog, "A:X", lines, dict(read_only, rows=read_only["rows"] + ["1985-FMT-VIII.4.6.2"])), [])
+    expect.equal("an open or excluded unit is not held to it", T.statement_problems(
+        catalog, "A:X", lines, dict(read_only, disposition="open")), [])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
