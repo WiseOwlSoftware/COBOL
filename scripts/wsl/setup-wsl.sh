@@ -6,7 +6,7 @@
 # naming every step that failed, and stops before the Python steps when the manifest's CPython is not installed.
 set -u
 log() { echo "[wsl-tooling] $*"; }
-# Every step that fails is named here, and the script exits 1 naming them all (kb/Work PB7012): a refresh that reads
+# Every step that fails is named here, and the script exits 1 naming them all: a refresh that reads
 # DONE and exits 0 over a failed step leaves the host off the manifest with nothing red.
 FAILED=()
 fail() { log "$1 FAILED"; [ -z "${2:-}" ] || tail -5 "$2"; FAILED+=("$1"); }
