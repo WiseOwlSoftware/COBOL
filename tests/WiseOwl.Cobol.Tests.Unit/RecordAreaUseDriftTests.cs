@@ -29,14 +29,14 @@ public sealed class RecordAreaUseDriftTests
         string source = Code("WiseOwl.Cobol.Lowering", "Emit", "RecordAreaImage.cs");
         // The area arm (:) is the description-wide record area, read WHOLE; the other arm is the connector's current record
         // where the RECORD clause sizes the record larger than every description.
-        Assert.Matches(@"CurrentRecord\s*\(\s*BoundCurrentRecord\s+n\s*\)\s*=>\s*RuntimeApi\.StrWindow\(\s*n\.File\.RecordClauseExceedsDescriptions[^;]*:\s*Of\(\s*n\.Area\s*,\s*use:\s*AreaUse\.Whole\s*\)", source);
+        Assert.Matches(@"CurrentRecord\s*\(\s*BoundCurrentRecord\s+n\s*\)\s*=>\s*RuntimeApi\.StrWindow\(\s*n\.File\.RecordClauseExceedsDescriptions[^;]*:\s*Of\(\s*null\s*,\s*n\.Area\s*,\s*use:\s*AreaUse\.Whole\s*\)", source);
     }
 
     [Fact]
     public void ReceiveInto_FillsTheAreaItReceivesInto()
     {
         string source = Code("WiseOwl.Cobol.Lowering", "Verbs", "CommunicationEmitter.cs");
-        Assert.Matches(@"McsReceive\([^;]*RecordAreaImage\.Of\(\s*into\s*,\s*use:\s*AreaUse\.Receiving\s*\)", source);
+        Assert.Matches(@"McsReceive\([^;]*RecordAreaImage\.Of\(\s*ctx\.Tree\s*,\s*into\s*,\s*use:\s*AreaUse\.Receiving\s*\)", source);
     }
 
     [Fact]
