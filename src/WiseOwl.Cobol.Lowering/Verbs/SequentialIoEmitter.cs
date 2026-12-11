@@ -613,7 +613,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         return run.Close();
     }
 
-    /// <summary>After an I/O verb, the statement that stores the file's two-character I-O status into its FILE STATUS item (ISO §2023:9.1.13), or null when the
+    /// <summary>After an I/O verb, the statement that stores the file's two-character I-O status into its FILE STATUS item (ISO §2023:9.1.13.1), or null when the
     /// SELECT declared none.
     /// <para>⛔ IT RETURNS THE STATEMENT, AND WRITES NOTHING (kb/Work PB6999): the caller places it (<c>CodeWriter.Node</c>, or a converted member's statement list). The
     /// store is <see cref="RecordAreaStore.TryFileStatus"/>'s nodes wherever <see cref="PlaceTree"/> builds the item's place; for any other place the text below is recorded as
