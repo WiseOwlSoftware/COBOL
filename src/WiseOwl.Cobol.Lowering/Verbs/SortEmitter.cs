@@ -346,7 +346,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         // OPEN failed, reaches the declarative exactly as it would from an explicit READ. The one hook that used
         // to sit after the CLOSE read the CLOSE's status for both, so a failed retrieval followed by a successful
         // CLOSE ('00') ran no declarative at all.
-        seqIo.EmitStoreFileStatus(input);
+        if (seqIo.EmitStoreFileStatus(input) is { } statusStore) w.Node(statusStore);
         EmitTransferHook(input, RuntimeApi.FileStatus(f), TransferIo.UsingRead, tx, atEndHandled: true);
     }
 
@@ -436,7 +436,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             // carries it into the FILE STATUS item whether or not the write succeeded, as the explicit WRITE's store
             // does (a file with no FILE STATUS clause emits nothing). A single hook after the CLOSE read the CLOSE's
             // status for every failed write; a successful write with a status that is not '00' is EC-I-O-WARNING.
-            seqIo.EmitStoreFileStatus(output);
+            if (seqIo.EmitStoreFileStatus(output) is { } statusStore) w.Node(statusStore);
             // GR15 b): "After execution of the SORT statement, the content of the relative key data item indicates the last
             // record returned to the file" — so the record number the connector assigned (or accepted) lands in the item
             // after every successful write (§2023:14.9.51.4 GR29a).
@@ -514,7 +514,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             {
                 w.Line($"{RuntimeApi.FileOpen(f, mode, Binding.Bound.BoundOpenTapePhrase.None, elementArgs)};   // {ruleComment}");
             }
-            seqIo.EmitStoreFileStatus(file);   // §2023:9.1.13.1 / §2023:12.4.5.8.4 GR1 — before the declarative, not after it
+            if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);   // §2023:9.1.13.1 / §2023:12.4.5.8.4 GR1 — before the declarative, not after it
             // A failed implicit OPEN reaches a USE declarative (GR12a / GR15a); one that does not complete normally
             // terminates the SORT/MERGE (§2023:14.9.40.4 GR17). A FATAL status nothing covers then ends the run unit exactly
             // as the explicit OPEN's does (DOC-A.1-103 — a missing non-OPTIONAL USING file), and
@@ -670,7 +670,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
     /// cannot disagree), behind one status test, so a clean transfer of a file with neither pays nothing.</summary>
     private void EmitSuccessfulTransfer(FileModel file, string status, TransferIo io, Transfer tx)
     {
-        seqIo.EmitStoreFileStatus(file);
+        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) ctx.Writer.Node(statusStore);
         EmitSuccessfulTransferHook(file, status, io, tx, otherwise: false);
     }
 

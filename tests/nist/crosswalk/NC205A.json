@@ -9,16 +9,14 @@
    ],
    "feature": "NUMERIC INTEGER",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies IV.7.2.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CON-TEST-GF-2",
@@ -27,16 +25,14 @@
    ],
    "feature": "NUM NON-INTEGER",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies IV.7.2.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CON-TEST-GF-3",
@@ -45,16 +41,14 @@
    ],
    "feature": "COMP CONDITIONAL",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies IV.7.2.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CON-TEST-GF-4",
@@ -63,16 +57,14 @@
    ],
    "feature": "RESERVED WORDS",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies IV.7.2.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CON-TEST-GF-5",
@@ -81,24 +73,14 @@
    ],
    "feature": "DATA-NAMES",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-SR-IV.6.3.2.1-p2",
-    "1985-GR-IV.6.3.2.1-p3",
-    "1985-GR-IV.6.3.2.1-p4",
-    "1985-GR-IV.6.3.2.1-p5",
-    "1985-GR-IV.6.3.2.1-p6",
-    "1985-FMT-IV.6.3.2.2.1"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies IV.7.2.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CON-TEST-GF-6",
@@ -107,16 +89,14 @@
    ],
    "feature": "PARAGRAPH-NAMES",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies IV.7.2.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CON-TEST-GF-7",
@@ -125,16 +105,14 @@
    ],
    "feature": "RECORD, ITEM DESCR",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies IV.7.2.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CON-TEST-GF-10",
@@ -144,16 +122,14 @@
    ],
    "feature": "SPACES BETWEEN WORDS",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies IV.7.2.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CON-WRITE-GF-9",
@@ -162,16 +138,14 @@
    ],
    "feature": "SPACES BETWEEN WORDS",
    "ansi": "IV-44 7.2.2",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-SR-IV.7.2.2-p1",
     "1985-SR-IV.7.2.2-p2",
     "1985-GR-IV.7.2.2-p3",
     "1985-SR-IV.7.2.2-p4"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies IV.7.2.2, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   }
  ]
 }
