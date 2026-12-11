@@ -36,7 +36,9 @@ order: 3
      a contained program, and a group's CLASS clause over a subordinate of a class other than alphabetic, alphanumeric or national. Pinned by
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage` and its refusals. Stage three checks a subordinate before its group
      (§2002:14.8.46.3 GR6c) and activates a function in a WHEN condition at the check, after stage two's moves (§2023:8.4.3.2.4 GR1):
-     `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-order`.
+     `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-order`. Each entry's WHEN condition activates its functions once per
+     check, in entry order, however many entries the check asks (§2002:13.16.61.3 GR22):
+     `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-when-once`.
    * the other **validation clauses** of the §2023:13.16.2 *validation-clauses* group — `INVALID`
      (§2023:13.18.31), `PRESENT WHEN` **format 2** (§2023:13.18.41),
      `VARYING`'s validation leg (§2023:13.18.64), `VALIDATE-STATUS` / `VAL-STATUS` (§2023:13.18.62): refused by name,

@@ -53,11 +53,19 @@ step holding its subordinates' steps, and each stage of the emitter states its `
 stage three takes it last (stage four will take the same order, GR6d). The reviewer's probe also showed a second fault: a function in
 a WHEN condition was activated before stage one, in definition order, because the statement hoisted it. `ValidateBinder.BindWhen` now
 attaches those activations to the condition as a per-evaluation window, so they run at the check, after stage two's moves
-(§2023:8.4.3.2.4 GR1). A single VALID entry with a WHEN phrase now asks its condition once.
+(§2023:8.4.3.2.4 GR1).
+
+**Review round 2 (R2-1), fixed.** Attaching the activations to each WHEN condition activated a function once per place the check
+rendered that condition, and a check whose VALID entries all carry a WHEN phrase renders each one twice (whether any entry applies,
+then whether the value is in an applying entry's set): a function written once ran twice per check. `BindWhen` now drains each
+condition's activations onto the element's `ContentChecks`, and `ContentChecks.On` runs them once, in entry order, ahead of the
+composed check (`BoundUdfEvaluated` around it), so each entry's condition-1 is decided once per check (§2002:13.16.61.3 GR22).
 
 **Goldens.**
 - `cases/14.9.50-VALIDATE/pb5577-validate-content-order` (2002/2014/2023): nested groups and a table of groups print the check order
   A B H C X T X T G, and a WHEN function reads a DESTINATION receiver after stage two.
+- `cases/14.9.50-VALIDATE/pb5577-validate-content-when-once` (2002/2014/2023): two VALID entries with WHEN, two INVALID entries with
+  WHEN, and a VALID entry beside one with WHEN each activate every WHEN function once per check.
 - `cases/14.9.50-VALIDATE/pb5577-validate-content-stage` (2002/2014/2023, 12 cases computed from the spec). It runs identically at
   2002 and 2023.
 - Refusals: `pb5577-class-numeric-subject`, `pb5577-valid-and-invalid`, `pb5577-content-entry-false`,
