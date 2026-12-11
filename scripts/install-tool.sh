@@ -147,7 +147,9 @@ tool_install() {
     fi
     if ! mkdir -p "$dir"; then echo "$tool: cannot create $dir" >&2; return 1; fi
     case "$TOOL_ASSET" in
-      *.zip) unzip -q -o "$work/$TOOL_ASSET" -d "$dir" ;;
+      # Only the Windows assets are zips, and the Windows runner image carries no unzip: Windows' own tar (bsdtar,
+      # in System32 since Windows Server 2019) reads a zip.
+      *.zip) "$(cygpath -S)/tar.exe" -xf "$work/$TOOL_ASSET" -C "$dir" ;;
       *.tar.gz) tar -xzf "$work/$TOOL_ASSET" -C "$dir" ;;
       *) cp "$work/$TOOL_ASSET" "$dir/$TOOL_EXE" ;;
     esac || { echo "$tool: unpacking $TOOL_ASSET into $dir failed" >&2; return 1; }
