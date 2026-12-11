@@ -27,7 +27,7 @@ GroupMoveSender, ExtractBoundary, ImplicitMoveConstruction): 530 passed, 0 faile
 
 **PB5577 S4, in part: the INVALID clause and VALIDATE's relation stage.** Re-probe on the base: `05 A PIC X VALUE "A" INVALID WHEN ...` drew COBOL2167
 (SR33), because the VALUE clause's format-5 tail took the words; without the VALUE clause the INVALID clause was declined (COBOL1708). Spec (§2023:13.18.31,
-§2023:14.9.50.4 GR5, GR6 d): the condition is evaluated in stage four, subordinate before group, only while the indicator is valid, several clauses joined by OR;
+§2023:14.9.50.4 GR5, GR6d): the condition is evaluated in stage four, subordinate before group, only while the indicator is valid, several clauses joined by OR;
 invalid sets the relation bit and stage five raises EC-VALIDATE-RELATION. The fix: the data binder keeps every INVALID clause (`ValidationClauses.Invalid`, built
 by `IsBuilt`); `ValidateBinder.ScreenEntry` asks SR1 through `SubjectClassAdmits` (shared with DEFAULT SR1, COBOL9097); `TryRelationOf` binds the conditions per
 statement into `ValidateElement.RelationInvalid`; `ValidateEmitter` runs stage four (bit 4) and raises the exception. The parser's `contentValidationPhraseHere` gives

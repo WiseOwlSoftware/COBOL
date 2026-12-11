@@ -11,15 +11,16 @@
       *> displays its argument and returns 1, so each "TRACE4(x) = 0"
       *> condition is false and the output records which relation
       *> checks ran, and in what order.
-      *>   - a subordinate is checked before its group (§2023:14.9.50.4
-      *>     GR6 d): A, B, then G;
+      *>   - a subordinate is checked before its group
+      *>     (§2023:14.9.50.4 GR6d): A, B, then G;
       *>   - several INVALID clauses act as one condition joined by OR
-      *>     (GR6 d): C is invalid on relation when LIMIT-FLAG is "X"
+      *>     (GR6d): C is invalid on relation when LIMIT-FLAG is "X"
       *>     or "Y";
       *>   - the clause takes effect only while the indicator is still
-      *>     valid (§2023:13.18.31.4 GR2; GR5: "a data item that is
-      *>     invalid on content does not undergo a relation check"): B,
-      *>     invalid on format in run 3, is not checked;
+      *>     valid (§2023:13.18.31.4 GR2; §2023:14.9.50.4 GR5: "a
+      *>     data item that is invalid on content does not undergo a
+      *>     relation check"): B, invalid on format in run 3, is not
+      *>     checked;
       *>   - G's own indicator stays valid when C is invalid, so G is
       *>     still checked (§2023:13.18.31.4 GR2).
       *> Run 1: all valid, no exception. Run 2: C invalid on relation,
