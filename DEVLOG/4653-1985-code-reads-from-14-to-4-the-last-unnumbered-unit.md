@@ -1,4 +1,4 @@
-## 1985 code reads from 14 to 4, the last unnumbered unit numbered, PB6213 PB6745 PB6784 closed
+## Entry 4653 — 2026-12-10 22:10 PST — 1985 code reads from 14 to 4, the last unnumbered unit numbered, PB6213 PB6745 PB6784 closed
 
 `python scripts/spec/edition_status.py --edition 1985` before: inventory GAP 1 (0 rows + 1 unit of unnumbered text pending), code reads 14
 (6 owed a read, 2 owed a re-read, 6 undecided; 9 stale). After: inventory GAP 0 of 3110 rows, code reads 4
@@ -29,3 +29,4 @@ still on main.
 
 The nine stale records belong to rows that are no longer KEPT (their rows carry their own verdicts), so no read is owed for them and the
 importer refuses a read of such a row; they stay as stored.
+
