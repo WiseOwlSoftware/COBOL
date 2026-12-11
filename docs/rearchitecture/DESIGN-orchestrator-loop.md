@@ -225,7 +225,7 @@ lost agent work exceeds that cost. Open decision D3.
    ENQUEUED attempts an enqueue unit starts with are collected by the SUPERVISOR when that unit ends `done`
    (`land_lane.py snapshot` before the unit, `collect --snapshot` after it, by attempt id, so one queued while the
    unit ran stays): the unit reads each one for leads, and one that found none to file collected none, which left
-   them agent work and chose the same unit again (kb/Work PB7014). The
+   them agent work and chose the same unit again. The
    lane lands every WAITING TO LAND branch itself (section 4.9), so a handoff's `DONE` branches alone start no enqueue
    unit, unless the lane has no current survey (it is not ticking; the enqueue unit's step 3 ticks it)
    (`test_orchestrate_campaign.ps1` 8f). No landing waits for another: GitHub's merge queue orders main (section 4.7).
