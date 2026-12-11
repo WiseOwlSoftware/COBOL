@@ -1373,6 +1373,54 @@ another's, one row dropped, or each disposition flipped, it refuted 484 of 484 e
 to 2,210, unmapped 1,823 to 1,414, excluded 217 to 233; the NIST term 5,376 of 6,685 to 5,358 of 6,669. `--build` keeps 2,166
 adjudicated entries verbatim, 0 conflicts; `--check` GREEN.
 
+**Stage 4, eleventh step: the Segmentation module**. The 345 open units of SG101A to SG303M, 5 of them OBSOLETE flags (SG302M's
+and SG303M's), are adjudicated: 339 to `rows`, 6 `excluded` (`ccvs-scaffolding`). The reading is the sequential step's with chapter
+XVI. A unit's region is the paragraphs from the one named for it (the nearest at or before its `PAR-NAME` move; where a test's move
+sits inside CCVS's report routines, the SG104A to SG106A shape, the routine names mark the scaffolding) through the first paragraph
+at or after the move that PERFORMs PRINT-DETAIL, and its reach is the region plus, transitively, every paragraph or section a PERFORM,
+GO TO or ALTER in it names (a PERFORM THRU whose last name comes first in the source, SG202A's `P4501 THRU P0003`, names only its two
+ends), less CCVS's routines and the other units' own paragraphs and report paragraphs. The rows are those the reach could invoke
+(the overclaim side: a row is cleared only when a cleared test witnesses it). Always the section header format (§1985:XVI.3.2.2), the
+segment-number range (§1985:XVI.3.2.3 SR1), the rule that sections of one segment constitute it (§1985:XVI.3.2.4 GR1) and the
+segmentation-module level rule (§1985:XVI.1.4.1); a section reached with no segment-number adds §1985:XVI.3.2.3 SR2; a section of the
+reach other than the unnumbered section the tests run in adds the fixed classes (§1985:XVI.3.2.4 GR2, §1985:XVI.1.4.2, and
+§1985:XVI.2.3.4 GR3 when the program has no SEGMENT-LIMIT clause) or the independent class (§1985:XVI.3.2.4 GR3, §1985:XVI.1.4.3); with a
+SEGMENT-LIMIT clause, its format and rules (§1985:XVI.2.3.2) and the permanent or overlayable fixed rules for the numbers below or from
+the limit up to 49; a transfer, explicit or by falling into the next section, between sections of different effective segment-numbers
+(an omitted number is 0) adds the segment-change rule and, into an independent segment, the initial-state rows of §1985:XVI.1.4.3; an
+ALTER adds the ALTER restriction (§1985:XVI.3.3.1), a PERFORM the range restriction for its performer's class (§1985:XVI.3.3.2: p1, -1
+and -2 for a non-independent performer, p2 and L2.1 and L2.2 for an independent one), and a SORT whose input or output procedure
+contains the reach the SORT restriction (§1985:XVI.3.3.4) with the sort step's rows (§1985:XI.4.4.2 and the SORT general rules, the
+RELEASE and RETURN formats). The 6 exclusions are error exits that hold no IF and no PERFORM of PASS and that the golden never lists: the
+RETURN-ERROR paragraphs of SG104A, SG105A and SG106A, and SG204A's TERMINAL-1 to TERMINAL-3 (premature end of file). The five flags take
+their element's chapter XVI candidates for the entry they describe (a section header with a segment-number, or SEGMENT-LIMIT) and none of
+the other modules'. The refuter is a second extraction sharing no code with the adjudicator (its own fixed-form reader, token stream,
+paragraph table, statement scan and reach, rows by locator): 345 checked, 0 refuted; given every proposal's rows swapped for another's,
+one row dropped, or each disposition flipped, it refuted 345 of 345 each time. Mapped 3,039 to 3,378, ambiguous 2,210 to 2,205, unmapped
+1,414 to 1,074, excluded 233 to 239; the NIST term 5,358 of 6,669 to 5,352 of 6,663.
+
+**Stage 4, twelfth step: the Debug module**. The 219 open units of DB101A to DB305M, 5 of them OBSOLETE flags (DB302M to DB305M), are
+adjudicated: 211 to `rows`, 8 `excluded` (4 `ccvs-scaffolding`, 4 `nist-deleted`). The region is the paragraphs after the previous unit's
+report paragraph through the unit's own report (DB105A, whose tests are numbered by procedure, uses this reading throughout; the other
+programs name a paragraph per test). The debugging sections that matter to a unit are those whose operand the region's text (including
+the literals it moves and the REDEFINES aliases of its items) names, or ALL PROCEDURES; when the program has no WITH DEBUGGING MODE clause
+(DB103M) or says its object time switch is off (DB102A) every section matters, as the test is that none runs; and a region that names no
+operand matters to the sections that store an item it reads. Rows: the WITH DEBUGGING MODE clause (§1985:XV.2.1.2, and
+§1985:XV.2.1.3 GR1 or, with no clause, GR2), the object time switch (§1985:XV.1.3.4), the USE FOR DEBUGGING statement
+(§1985:XV.3.2.2, §1985:XV.3.2.3 SR1 and SR6), the rule of each operand kind that section names (§1985:XV.3.2.4 GR2 file, GR3 procedure,
+GR4 ALL PROCEDURES with SR7 and SR8, GR5 ALL REFERENCES, GR6 identifier, GR8 cd-name; SR9 and SR10 for an identifier, the latter for a
+table), the loop rule (§1985:XV.3.2.4 GR7) for a PERFORM that iterates, and, for the DEBUG-ITEM fields the region consumes (read directly,
+copied by a declarative's MOVE, or supplied by an ALL PROCEDURES section), SR11, §1985:XV.1.3.2 and §1985:XV.3.2.4 GR10 to GR15
+(by field); and the statement GRs, GR16 to GR22, by the statement the monitored operand meets in the program (an ALTER or GO TO naming it, a PERFORM,
+a SORT or MERGE procedure, a USE procedure, fall-through into it), with GR23 and GR24 for a file, cd or identifier whose fields are consumed;
+a debugging line (a D in column 7) adds §1985:VI.7.3. The 4 `nist-deleted` units (DB201A's SUBSC-TEST-1E and 1F, QUAL-TEST-5D and 5E)
+are paragraphs that PERFORM DE-LETE and that the paragraph before falls into, so NIST ships them deleted; the 4 `ccvs-scaffolding`
+(DB104A's SORT-IN and SORT-OUT, DB202A's CLOSE-TEST-1C, DB205A's ACCEPT-TEST-1-1A) are the delete paragraphs the paragraph before ends in
+a GO TO past, which nothing reaches and which report nothing. The five flags take the USE FOR DEBUGGING rows for the operand their
+section names. The refuter (its own reader, token stream, section parse and reach): 219 checked, 0 refuted; swapped 219 of 219, dropped
+219 of 219, flipped 219 of 219. Mapped 3,378 to 3,589, ambiguous 2,205 to 2,200, unmapped 1,074 to 860, excluded 239 to 247; the NIST
+term 5,352 of 6,663 to 5,325 of 6,655. `--build` keeps 2,730 adjudicated entries verbatim, 0 conflicts; `--check` GREEN.
+
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden
