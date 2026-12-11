@@ -120,6 +120,8 @@ UNASSIGNED = "_unassigned"
 CLAUSE_FOLDER = re.compile(r"^(?P<clause>(?:[0-9]+|[A-Z]+)(?:\.[0-9]+)*)(?:@(?P<year>[0-9]{4}))?"
                            r"-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$")
 TEST_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+#: A recorded withdrawal from the portable suites (§3.1): a comment line `*> kb/Work PB<n>: NOT PORTABLE.` naming the decision.
+WITHDRAWN = re.compile(r"^[ ]*\*>[ ]*kb/Work (PB[0-9]+): NOT PORTABLE\.", re.M)
 OPEN_MARK, CLOSE_MARK = "*>--- conformance-case", "*>---"
 #: A metadata line whose text after `*>` opens with this many spaces continues the field before it (§3).
 CONTINUATION = "    "
@@ -508,6 +510,11 @@ class Reader:
         portable_value = self._shaped(rel, h, "portable", "scalar")
         if portable_value is not None and portable_value != "unverified":
             self.refuse(rel, h.lines["portable"], f"portable is `unverified` or absent, not {portable_value!r} (§3.1)")
+        withdrawn = WITHDRAWN.search(text)
+        if withdrawn and portable_value is None:
+            self.refuse(rel, text.count("\n", 0, withdrawn.start()) + 1,
+                        f"kb/Work {withdrawn.group(1)} withdrew this test from the portable suites (NOT PORTABLE), so it "
+                        f"stays `portable: unverified` until a decision lifts the withdrawal and deletes the note (§3.1)")
         items = []
         for v in self._shaped(rel, h, "implementor-defined", "list") or []:
             if not v.isdigit():
@@ -1400,12 +1407,17 @@ def suite_ids(cases: list[Case], editions: list[str]) -> dict[str, set[str]]:
 
 def repository_inputs() -> tuple[Inputs, list[Problem]]:
     schema = inventory_schema.load_schema()
-    rows = {r["rule-id"]: r for r in inventory_view.inventory()}
+    newest_rows = inventory_view.inventory()
+    rows = {r["rule-id"]: r for r in newest_rows}
     older = {}
+    #: each held edition's rows by id, per year: the next held edition's rows are the targets a chained (KEPT) row's derivation is judged against
+    by_year: dict[int, dict[str, dict[str, Any]]] = {schema.newest.year: dict(rows)}
     for ed in schema.all_editions:
         if ed.held and not ed.newest:
+            by_year[ed.year] = {}
             for r in inventory_view.inventory(ed.year, schema):
                 rows[r["rule-id"]] = r
+                by_year[ed.year][r["rule-id"]] = r
                 older[r["rule-id"]] = ed
     constructs = {c["id"]: (int(c["introducedIn"]), int(c["removedIn"]) if c.get("removedIn") else None)
                   for c in construct_store.read_rows(REPO)}
@@ -1440,11 +1452,20 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
         text = catalog_text[catalog].get(rule_id, "").lower()
         return bool(re.search(r"\bdevice\b", text)) and "screen" not in text
 
+    def derived(row: dict[str, Any]) -> bool:
+        """Does the row's derivation stand? A row of an older held edition is judged by the one predicate of its lineage
+        (`lineage.own_derivation_stands`): a chained (KEPT) row has no verdict of its own, so its derivation stands when its
+        chain is closed at the next held edition (kb/Work PB5822); the newest edition's rows are judged on their own verdict."""
+        ed = older.get(row["rule-id"])
+        if ed is None:
+            return schema.derivation_stands(row)
+        return lineage.own_derivation_stands(row, ed, schema, by_year[ed.next_held])
+
     spec = SPEC_PATH.read_text(encoding="utf-8")
     inputs = Inputs(
         schema=schema, rows=rows, constructs=constructs, requirable=annex_names(spec),
         implementor_defined=a1, diagnostics=diagnostics,
-        determined=determined, derived=schema.derivation_stands, reserved=reserved_words(), keywords=standard_keywords(spec),
+        determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured)
     return inputs, problems
 
@@ -1652,7 +1673,8 @@ def self_test() -> int:
         "cases/1.1.1-Rule/copying.out": "OK ABC  0\n",
         "cases/1.1.1-Rule/unverified.cob": _fixed(["id: unverified", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                    "portable: unverified", "source-format: fixed"],
-                                                  _PROGRAM[:9] + ["           DISPLAY W-N"] + _PROGRAM[9:]),
+                                                  ["      *> kb/Work PB1: NOT PORTABLE. The medium decides the order."]
+                                                  + _PROGRAM[:9] + ["           DISPLAY W-N"] + _PROGRAM[9:]),
         "cases/1.1.1-Rule/unverified.out": "000\n",
         "cases/_unassigned/loose.cob": _fixed(["id: loose", "rules: []", "accept: [2023]", "source-format: fixed"],
                                               _PROGRAM),
@@ -1968,6 +1990,10 @@ def self_test() -> int:
                         _fixed(["id: lint-margin", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
                                _PROGRAM[:-1] + ["           STOP RUN." + " " * 52 + "SEQ00001"]),
                         "program text past column 72"),
+        "withdrawn": ("cases/1.1.1-Rule/withdrawn.cob",
+                      _fixed(["id: withdrawn", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
+                             ["      *> kb/Work PB1: NOT PORTABLE. The medium decides the order."] + _PROGRAM),
+                      "kb/Work PB1 withdrew this test from the portable suites"),
         "no output": ("cases/1.1.1-Rule/no-output.cob",
                       _fixed(["id: no-output", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
                              _PROGRAM), "accepted at 85 with no expected output"),
