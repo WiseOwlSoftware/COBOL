@@ -80,7 +80,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
             if (RecordLayout.IsOutOfLineRecord(n.Into.Item) && !SlotWindow.CarriedBySlot(n.Into.Item))
                 seqIo.Read.EmitOutOfLineInto(n.Into, image, $"{m}.Extents", fixedForm: false);
             else if (!SlotWindow.CarriedBySlot(n.Into.Item))
-                seqIo.EmitImageInto(n.Into, image, storesIntoOwnItem: false);
+                w.Node(seqIo.EmitImageInto(n.Into, image, storesIntoOwnItem: false));
             else
                 w.Line(PlaceRenderer.Write(n.Into, RuntimeApi.AsyncTagOf(image, $"{m}.Slots")));
             // "The slots follow" (design section 4.4): a token names a tag of the SENDING run unit, so each tag the store decoded is resolved against the

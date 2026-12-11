@@ -246,8 +246,8 @@ internal sealed class ProgramLowering
             || item.IsConstantRecord || item.Property is not null || item.IsAnyLength || item.IsDynamicLength || item.DynStructure is not null)
             return (EmitFamily.ExternalAndGlobalData, "an EXTERNAL, GLOBAL, BASED, CONSTANT RECORD, PROPERTY, ANY LENGTH or DYNAMIC LENGTH item");
         if (item.IsTypedef || item.TypeName is not null || item.TypeRefName is not null || item.WrittenTypeName is not null
-            || item.TypeDeclaration is not null || item.SameAs is not null || item.StrongType || item.ClonedFrom is not null
-            || item.ValueCopiedFrom is not null || item.ReferencedByTypeClause)
+            || item.TypeDeclaration is not null || item.SameAs is not null || item.SameAsSubscripts.Count > 0
+            || item.StrongType || item.ClonedFrom is not null || item.ValueCopiedFrom is not null || item.ReferencedByTypeClause)
             return (EmitFamily.GroupRecords, "a TYPEDEF, TYPE or SAME AS item");
         if (item.BlankWhenZero || item.Justified || item.Synchronized is not null || item.IsAligned || item.AlignedAsLevelOne
             || item.SelectWhen is not null || item.GroupUsage != default)

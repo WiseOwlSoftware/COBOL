@@ -120,11 +120,11 @@
       "WiseOwl.Cobol.Compiler.Binding.Bound.StatementBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ClauseDataName": [
-      "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
-      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
+      "WiseOwl.Cobol.Compiler.Binding.FileControlBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ClauseDataNameSubscripted": [
-      "WiseOwl.Cobol.Compiler.Binding.FileControlBinder"
+      "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ClauseResolutionForest": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckStrongTypeDeclarationsPass",
@@ -422,6 +422,7 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::OperandSubscriptRule": [
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SortBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SortMergePhraseBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
@@ -543,6 +544,12 @@
       "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass",
       "WiseOwl.Cobol.Compiler.Binding.TypeExpansion"
     ],
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::ScreenClauseOperandOccurrence": [
+      "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass",
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
+      "WiseOwl.Cobol.Compiler.Binding.TypeExpansion"
+    ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ScreenDataNameShape": [
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.KeyedIoBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.MessagingBinder",
@@ -556,7 +563,6 @@
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ScreenOperandOccurrence": [
-      "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ScreenReferenceModifier": [
@@ -649,6 +655,7 @@
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryCodec",
       "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
+      "WiseOwl.Cobol.Compiler.Binding.TypeExpansion",
       "WiseOwl.Cobol.Compiler.Binding.PositionBinder",
       "WiseOwl.Cobol.Compiler.Binding.UserWordDeclarations",
       "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation",

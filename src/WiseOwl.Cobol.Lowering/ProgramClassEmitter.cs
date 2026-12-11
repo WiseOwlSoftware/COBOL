@@ -91,11 +91,11 @@ internal sealed class ProgramClassEmitter
         if (unit.Parent is { } container)
         {
             var outer = new ModuleType(QualifiedClassName(container));
-            w.Member(Field("__outer", outer, isReadOnly: true));
+            w.Member(Field(RuntimeApi.OuterField, outer, isReadOnly: true));
             // its constructor, which stores the instance (the registrar's factory passes it)
             var instance = b.Stamp(new ParameterDecl("__o", outer, Nullability.NotNull, null));
             w.Member(b.Stamp(new ConstructorDecl([instance], Visibility.Public, b.Block(
-                b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, "__outer", outer, false)), b.Load(b.ParamAt(0, "__o", outer))))))));
+                b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, RuntimeApi.OuterField, outer, false)), b.Load(b.ParamAt(0, "__o", outer))))))));
         }
         // true during a CALL activation: EXIT PROGRAM is CONTINUE otherwise (ISO §2023:14.9.14.4 GR2)
         w.Member(Field("__asCalled", flag));
@@ -377,7 +377,7 @@ internal sealed class ProgramClassEmitter
         {
             at = at.Parent ?? throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored {depth} levels out of '{unit.Name}'");
             var outer = new ModuleType(QualifiedClassName(at));
-            if (b is not null) receiver = b.Load(b.FieldAt(receiver, new FieldRef(type, "__outer", outer, false)));
+            if (b is not null) receiver = b.Load(b.FieldAt(receiver, new FieldRef(type, RuntimeApi.OuterField, outer, false)));
             type = outer;
         }
         return (at, type, receiver);
@@ -437,7 +437,7 @@ internal sealed class ProgramClassEmitter
         if (unit.Parent is { } p && ChainHasGlobalUse(p))
         {
             var outer = new ModuleType(QualifiedClassName(p));
-            var walk = b.Call(new MethodRef(outer, "__RunGlobalUse", [str], flag, false, 0), b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, "__outer", outer, false))), File());
+            var walk = b.Call(new MethodRef(outer, "__RunGlobalUse", [str], flag, false, 0), b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, RuntimeApi.OuterField, outer, false))), File());
             body.Add(b.Commented(b.Return(walk), "continue outward (§2023:14.9.49.4 GR4b)"));
         }
         else body.Add(b.Commented(b.Return(b.Constant(flag, false)), "outermost source element reached — no qualifying GLOBAL declarative (GR4b)"));

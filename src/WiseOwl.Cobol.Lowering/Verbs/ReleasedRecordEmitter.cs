@@ -98,7 +98,7 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     /// expression or null — never re-read from the record area after the statement.</summary>
     internal void EmitReleasedRecordAlsoAvailable(FileModel file, Place released, string releasedRecord, string? extents)
     {
-        if (io.AreaCharacterViewFor(file, released.Item) is { } chars) io.EmitImageInto(chars, releasedRecord, storesIntoOwnItem: false);
+        if (io.AreaCharacterViewFor(file, released.Item) is { } chars) ctx.Writer.Node(io.EmitImageInto(chars, releasedRecord, storesIntoOwnItem: false));
         foreach (var record in file.OutOfLineRecordsOfArea(released.Item))
             if (places.Of(record) is { } place)
                 io.Read.EmitOutOfLineInto(place, releasedRecord, extents ?? "null");

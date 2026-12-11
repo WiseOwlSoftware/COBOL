@@ -367,7 +367,7 @@ class IndexedReport:
     head: str | None = None         # the header's HEAD: the branch tip the report describes (HEAD)
     finished: bool = False          # Report.finished: DONE, or DISCHARGED with a HEAD past its base
     unfinished: bool = False        # unfinished(Report): its work stopped short, so the planner continues the branch
-    wave: int = 0                   # Report.wave: the wave its name carries (owner.py reads the ledger's lane of it)
+    wave: int = 0                   # Report.wave: the wave its name carries
     account: str | None = None      # Report.account: the header's ACCOUNT field
     members: tuple[str, ...] = ()   # Report.members: a train report's member branches
 
