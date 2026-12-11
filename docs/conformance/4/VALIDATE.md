@@ -40,7 +40,7 @@ order: 3
      check, in entry order, however many entries the check asks (§2002:13.16.61.3 GR22):
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-when-once`.
    * the **`INVALID` clause** (§2023:13.18.31), built with the statement's stage four: every one an entry writes is kept and the
-     conditions act as one joined by OR (§2023:14.9.50.4 GR6 d); SR1 (a subject of class index, message-tag, object or pointer) is
+     conditions act as one joined by OR (§2023:14.9.50.4 GR6d); SR1 (a subject of class index, message-tag, object or pointer) is
      **COBOL9097**; the clause takes effect only while the element's indicator is still valid (§2023:13.18.31.4 GR2), and a subordinate is
      checked before its group. After the VALUE clause of an entry that is not level 88, `INVALID WHEN` is this clause, its one conforming
      reading (format 5 of the VALUE clause is level 88's alone, §2023:13.18.63.3 SR33, which still names `IS INVALID` there, **COBOL2167**).
