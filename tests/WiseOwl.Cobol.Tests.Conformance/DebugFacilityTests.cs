@@ -1113,8 +1113,8 @@ public sealed class DebugFacilityTests
         Assert.Equal(["TE +0001 AXX", "TE +0001 AXX", "TE +0002 XYZ", "TE +0002 XYZ", "2 XYZ"], stdout.Replace("\r", "").TrimEnd('\n').Split('\n'));
     }
 
-    /// <summary>A CALL BY REFERENCE identifies its subscripted argument in the binder too, and the section after the CALL (§1985:XV.3.2.4 GR5 d) reads
-    /// the binder's locals: DEBUG-CONTENTS is what the called program stored into TE (2) (GR24 c). Hand-derived stdout.</summary>
+    /// <summary>A CALL BY REFERENCE identifies its subscripted argument in the binder too, and the section after the CALL (§1985:XV.3.2.4 GR5d) reads
+    /// the binder's locals: DEBUG-CONTENTS is what the called program stored into TE (2) (§1985:XV.3.2.4 GR24c). Hand-derived stdout.</summary>
     [Fact]
     public void CallByReferenceIdentifiedArgument_At85_RunsTheSectionAfterTheCall()
     {
