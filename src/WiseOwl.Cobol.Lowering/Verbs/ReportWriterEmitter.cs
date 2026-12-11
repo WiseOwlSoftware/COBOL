@@ -355,7 +355,7 @@ internal sealed class ReportWriterEmitter(
     /// first LINE clause of the report group" — and every placement of the group sees that one value.</summary>
     private string RepetitionTest(ReportRepetitionGuard g)
     {
-        if (g.Spec.DependingItem is not { } dn || places.Of(dn) is not { } place) return "true";
+        if (g.Spec.DependingItem is not { } dn || places.OccurrenceOf(dn, g.Spec.DependingSubscripts) is not { } place) return "true";
         // The GR13 count through the ONE occurrence-count renderer (AllCount.ReportDepending), which a table(ALL)
         // argument over a repeating sum counter reads too.
         return $"{g.Ordinal} < {PlaceRenderer.OccurrenceCount(new AllCount.ReportDepending(place, g.Spec.Min, g.Spec.Max))}";
@@ -1114,7 +1114,7 @@ internal sealed class ReportWriterEmitter(
         EmitSelectors(unit.Bound.Declaratives ?? [], unit.Data.Reports.Visible,
             r => ChainSelects(unit, r, globalOnly: false),
             r => unit.Data.Reports.Depth(r) > 0 && ChainSelects(unit.Parent, r, globalOnly: true)
-                ? $"return __outer.{SelectorName(r)}(__gi, true);   // GR4 b) — the next directly containing source element"
+                ? $"return {RuntimeApi.OuterChain(1)}{SelectorName(r)}(__gi, true);   // GR4 b) — the next directly containing source element"
                 : "return false;   // no qualifying declarative — the group is produced with none (GR4 b) exhausted)",
             asLocal: false, w);
     }

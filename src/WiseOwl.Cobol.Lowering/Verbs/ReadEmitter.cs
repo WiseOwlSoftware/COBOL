@@ -29,9 +29,9 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// <see cref="BoundRead.Kind"/> §2023:14.9.30.4 GR19 carries.</summary>
     private string EmitReadSharedCall(BoundRead rd, string name, string tmp)
     {
-        var (retryKind, retryAmount) = io.RenderRetry(rd.Retry);
-        return RuntimeApi.FileReadSharedOk(name, rd.Kind == ReadKind.Previous ? "true" : "false", SequentialIoEmitter.RuntimeRecordLock(rd.Lock),
-            rd.AdvancingOnLock ? "true" : "false", rd.IgnoringLock ? "true" : "false",
+        var (retryKind, retryAmount) = io.RenderRetry(rd.Locks.Retry);
+        return RuntimeApi.FileReadSharedOk(name, rd.Kind == ReadKind.Previous ? "true" : "false", SequentialIoEmitter.RuntimeRecordLock(rd.Locks.Lock),
+            rd.Locks.AdvancingOnLock ? "true" : "false", rd.Locks.IgnoringLock ? "true" : "false",
             retryKind, retryAmount, tmp);
     }
 
@@ -102,7 +102,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         {
             if (!stored) io.EmitRecordAreaStore(rd.File, area, tmp, RuntimeApi.FileCurrentRecord(name), RuntimeApi.FileCurrentRecordExtents(name));
             EmitReadLengthStore(rd.File);   // §2023:13.18.43.4 GR15 — the just-read length into DEPENDING
-            io.EmitStoreFileStatus(rd.File);
+            if (io.EmitStoreFileStatus(rd.File) is { } statusStore) w.Node(statusStore);
             // ⛔ A SUCCESSFUL READ RUNS THE EC HOOK TOO: a '0x' status (04, 06, 09 …) is
             // EC-I-O-WARNING (§2023:9.1.13.1) and, with it enabled (§2023:7.3.25.4 GR4), a WHEN / USE handles it and the NOT
             // phrase below is not executed (§2023:14.6.13.1.4 2)/3). OPEN and the keyed verbs already did.
@@ -128,7 +128,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         }
         using (w.Block("else"))
         {
-            io.EmitStoreFileStatus(rd.File);
+            if (io.EmitStoreFileStatus(rd.File) is { } statusStore) w.Node(statusStore);
             io.EmitUseHook(rd.File, "READ", atEndHandled: rd.AtEnd is not null);
             // The AT END imperative runs ONLY for the at end status class (§2023:14.9.30.4 GR24c) — "If, during the
             // execution of the READ statement, the at end condition exists"); every other unsuccessful status,
@@ -229,7 +229,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         if (file.Records.Count != 1) return null;
         var record = file.Records[0];
         if (DataItem.OdoTableBeneath(record) is not { OccursSpec: { } spec } table || spec.Depending is not { } depItem
-            || places.Of(depItem) is not { } dep)
+            || places.OccurrenceOf(depItem, spec.DependingSubscripts) is not { } dep)
             return null;
         int max = table.Occurs ?? spec.Max;
         bool bits = record.HasBitDescendant && BitLayout.StartBitOf(record, table) >= 0;

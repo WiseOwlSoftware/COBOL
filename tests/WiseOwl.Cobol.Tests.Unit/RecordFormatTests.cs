@@ -201,4 +201,57 @@ public sealed class RecordFormatTests
         Assert.Equal(RecordFormat.Failure.NotRepresentable, format.ToInternal("+1X3", out _));
         Assert.Equal(RecordFormat.Failure.NotRepresentable, format.ToInternal("1234", out _));   // no sign
     }
+
+    /// <summary>A count in the record, then a table of 1 TO 3 occurrences of one two-digit item, each occurrence guarded by the count.</summary>
+    private static RecordPlan TableDependingOnItsCount(int min = 1)
+    {
+        var count = Zoned(1);
+        var item = Zoned(2);
+        RecordStep Occurrence(int k) => new(RecordStepKind.Zoned, 1 + 2 * (k - 1), 2, item) { Guard = new RecordGuard(0, 1, count, min, 3, k) };
+        return new RecordPlan(7, new RecordStep(RecordStepKind.Zoned, 0, 1, count), Occurrence(1), Occurrence(2), Occurrence(3));
+    }
+
+    [Fact]
+    public void OccursDependingOn_FormatsTheOccurrencesTheCountReaches_AndRestoresThem()
+    {
+        // §2002:13.16.36.3 GR7: the count's value is the number of occurrences; §2002:13.16.22.3 GR3, GR9, GR11.
+        var format = new RecordFormat(RecordFormatKinds.Character, [TableDependingOnItsCount()], -1);
+        string image = Image(2, Zoned(1)) + Image(11, Zoned(2)) + Image(22, Zoned(2)) + new string((char)0, 2);
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));
+        Assert.Equal(1 + 2 + 2, external.Length);   // the third occurrence is not on the medium
+
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
+        Assert.Equal(image[..5], restored);   // the record area's record ends with the last occurrence it has
+    }
+
+    [Fact]
+    public void OccursDependingOn_HoldsTheCountWithinTheTablesBounds()
+    {
+        var format = new RecordFormat(RecordFormatKinds.Character, [TableDependingOnItsCount(min: 2)], -1);
+        string image = Image(0, Zoned(1)) + Image(11, Zoned(2)) + Image(22, Zoned(2)) + Image(33, Zoned(2));
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string below));
+        Assert.Equal(1 + 2 + 2, below.Length);   // 0 occurrences is below the minimum of 2
+        image = Image(9, Zoned(1)) + image[1..];
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string above));
+        Assert.Equal(1 + 2 + 2 + 2, above.Length);   // 9 occurrences is above the maximum of 3
+    }
+
+    [Fact]
+    public void OccursDependingOn_ACountOutsideTheRecord_IsReadByTheWriteAndDerivedFromTheLengthOnARead()
+    {
+        // No count in the record: the plan has the table's occurrences only, guarded by a count the WRITE reads from OutsideCount.
+        var item = Zoned(2);
+        RecordStep Occurrence(int k) => new(RecordStepKind.Zoned, 2 * (k - 1), 2, item) { Guard = new RecordGuard(-1, 0, default, 0, 3, k) };
+        int count = 2;
+        var plan = new RecordPlan(6, Occurrence(1), Occurrence(2), Occurrence(3)) { OutsideCount = () => count };
+        var format = new RecordFormat(RecordFormatKinds.Character, [plan], -1);
+        string image = Image(11, item) + Image(22, item) + Image(33, item);
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));
+        Assert.Equal(4, external.Length);
+
+        count = 0;   // a READ does not consult the item
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
+        Assert.Equal(image[..4], restored);
+        Assert.Equal(RecordFormat.Failure.NotRepresentable, format.ToInternal("1122334455", out _));   // more occurrences than the table's maximum
+    }
 }

@@ -62,7 +62,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
                 {
                     w.Line($"{RuntimeApi.FileOpen(FileKeyExpr(file), mode, tape, io.Registration.ExecutingElementArgs(file))};");
                 }
-                io.EmitStoreFileStatus(file);
+                if (io.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);
                 io.EmitUseHook(file, "OPEN");   // a failed OPEN reaches a mode-scoped USE via the being-opened mode (GR6b)
             }
         }
@@ -94,7 +94,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
         using (EmitStatementScope(file, RuntimeApi.FileBeginClose(FileKeyExpr(file))))
         {
             ctx.Writer.Line($"{RuntimeApi.FileClose(FileKeyExpr(file), kind)};");
-            io.EmitStoreFileStatus(file);
+            if (io.EmitStoreFileStatus(file) is { } statusStore) ctx.Writer.Node(statusStore);
             useProcedures?.Invoke();
         }
     }
@@ -196,7 +196,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
     {
         var w = ctx.Writer;
         w.Line($"{RuntimeApi.FileUnlock(FileKeyExpr(ul.File), ul.Records ? "true" : "false")};");
-        io.EmitStoreFileStatus(ul.File);
+        if (io.EmitStoreFileStatus(ul.File) is { } statusStore) w.Node(statusStore);
         io.EmitUseHook(ul.File, "UNLOCK");
     }
 }

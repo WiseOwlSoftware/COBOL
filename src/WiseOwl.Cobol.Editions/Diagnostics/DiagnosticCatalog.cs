@@ -10968,15 +10968,15 @@ public static class DiagnosticCatalog
         No1985Rule: No1985RecordFormat);
 
     /// <summary>COBOL7344 — a FORMAT clause or the SELECT WHEN clauses of a CODE-SET file over a record description this implementation
-    /// has no layout for: a record description entry holding a table whose occurrences depend on a data item or are
-    /// dynamic (§2023:13.18.38 OCCURS DEPENDING ON), or a file description entry with no record description entry, whose formatting
+    /// has no layout for: a record description entry holding a dynamic-length item or a dynamic-capacity table, or an OCCURS DEPENDING ON table
+    /// (§2023:13.18.38) whose data item the translation cannot read, or a file description entry with no record description entry, whose formatting
     /// would be that of the READ INTO or WRITE FROM operand (§2023:13.18.24.4 GR2c).</summary>
     public static readonly DiagnosticDescriptor RecordFormatLayoutUnsupported = new(
         "COBOL7344", "record-format-layout-unsupported", DiagnosticSeverity.Error,
         "A FORMAT clause (or the SELECT WHEN clauses of a CODE-SET file) is written over a record this implementation does not translate: "
-        + "a record description entry holding a table whose size depends on a data item (OCCURS DEPENDING ON) or is dynamic, whose items "
-        + "have no fixed place in the record, or a file description entry with no record description entry, whose items would be those "
-        + "of the READ INTO or WRITE FROM operand (§2023:13.18.24.4 GR2c). The record must be described with a fixed layout.",
+        + "a record description entry holding a dynamic-length item or a dynamic-capacity table, whose items have no fixed place in the record, "
+        + "or a table whose size depends on a data item (OCCURS DEPENDING ON) that the translation cannot read, or a file description entry with no record description entry, whose items would be those "
+        + "of the READ INTO or WRITE FROM operand (§2023:13.18.24.4 GR2c). The message names which part of the record has no layout.",
         "ISO §2023:13.18.24.4 GR3, GR2 c; ISO/IEC 1989:2002 §13.16.22.3",
         No1985Rule: No1985RecordFormat);
 
