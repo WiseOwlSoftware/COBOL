@@ -7,7 +7,7 @@
       *> portable: unverified
       *>---
       *> ISO §2023:14.9.50 VALIDATE (§2002:14.8.46), the ORDER of its
-      *> content validation stage. §2002:14.8.46.3 GR6 c): "If both a
+      *> content validation stage. §2002:14.8.46.3 GR6c: "If both a
       *> group item and a subordinate data item are subject to content
       *> validation, content validation on the subordinate data item is
       *> applied before content validation on the group item." Each
