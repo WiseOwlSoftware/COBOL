@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Cases of land_lane.py: the supervisor's snapshot of the queued attempts an enqueue unit starts with, and its collect
-when that unit ends done. The cases run in name order over ONE world (`fixtures.world()`, bound by case_000).
+"""Cases of land_lane.py and next_unit.py: the snapshot of the queued attempts an enqueue unit is chosen for, and their
+collect at the next choice when that unit ended done. The cases run in name order over ONE world (`fixtures.world()`, bound by case_000).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/land_lane/test_collect_snapshot.py"""
 from __future__ import annotations
 
+import importlib.util
 import sys
 import selftest_cases
 from standard_streams import ensure_utf8
@@ -64,6 +65,29 @@ def case_002_a_second_collect_of_the_same_snapshot_changes(expect):
     expect("collecting the same snapshot again changes nothing",
            rc == 0 and said == ["land lane: 0 of the 2 attempt(s) the enqueue unit started with collected"]
            and _queued(agent_work(cdir).reasons) == "q3", f"{said} {agent_work(cdir).reasons}")
+
+
+def _next_unit():
+    """next_unit.py, loaded from beside the subject (scripts/orchestrator/)."""
+    path = __import__("pathlib").Path(ll.__file__).with_name("next_unit.py")
+    spec = importlib.util.spec_from_file_location("next_unit_under_test", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def case_003_next_unit_collects_only_after_an_enqueue_unit_that(expect):
+    nu = _next_unit()
+    snap_at = cdir / nu.ENQUEUE_SNAPSHOT
+    snapshot(cdir, snap_at)   # q3 is queued and uncollected
+    nu.settle_enqueue_snapshot({"unit": "enqueue", "outcome": "split"}, cdir)
+    kept = _queued(agent_work(cdir).reasons) == "q3" and not snap_at.exists()
+    snapshot(cdir, snap_at)
+    nu.settle_enqueue_snapshot({"unit": "enqueue", "outcome": "done"}, cdir)
+    expect("an enqueue unit that split leaves its attempts as agent work; one that ended done has them collected; "
+           "the snapshot is gone after either",
+           kept and _queued(agent_work(cdir).reasons) == "" and not snap_at.exists(),
+           f"{kept} {agent_work(cdir).reasons} {snap_at.exists()}")
 
 
 if __name__ == "__main__":
