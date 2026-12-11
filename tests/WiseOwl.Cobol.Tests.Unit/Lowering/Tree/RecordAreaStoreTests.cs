@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
@@ -111,5 +112,28 @@ public sealed class RecordAreaStoreTests
         var runs = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node is UnconvertedStatements).Select(o => (UnconvertedStatements)o.Node!).ToList();
         Assert.Contains(runs, r => r.Recording.Any(op => op.Kind == RecordedKind.Line && op.Text!.StartsWith("RC = ", StringComparison.Ordinal)));
         Assert.Contains("RC = ", printed, StringComparison.Ordinal);
+    }
+
+    /// <summary>The two primitives write nothing, so a call whose statement no one places stores nothing, silently: no line of the lowering calls one as a bare statement
+    /// (its result discarded). The scan is able to fail: it finds the primitives' callers.</summary>
+    [Fact]
+    public void NoCallerDiscardsTheStatementAPrimitiveReturns()
+    {
+        var discarded = new System.Text.RegularExpressions.Regex(@"^\s*(else\s+)?([A-Za-z_][A-Za-z0-9_.]*\.)?(EmitImageInto|EmitStoreFileStatus)\(");
+        var called = new System.Text.RegularExpressions.Regex(@"\b(EmitImageInto|EmitStoreFileStatus)\(");
+        int calls = 0;
+        var offenders = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Lowering"), "*.cs", SearchOption.AllDirectories))
+        {
+            string[] lines = File.ReadAllLines(file);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].TrimStart().StartsWith("//", StringComparison.Ordinal)) continue;
+                if (called.IsMatch(lines[i])) calls++;
+                if (discarded.IsMatch(lines[i])) offenders.Add($"{Path.GetFileName(file)}:{i + 1}: {lines[i].Trim()}");
+            }
+        }
+        Assert.True(calls >= 29, $"only {calls} calls of the primitives found: the scan no longer reads the lowering");
+        Assert.True(offenders.Count == 0, "a call of an input-output store primitive discards the statement it returns (kb/Work PB6999):\n" + string.Join("\n", offenders));
     }
 }
