@@ -660,7 +660,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// declares, except its return type, which is the C# return type of the method it overrides at the root of its override
     /// chain (<see cref="OverriddenRoot"/>): C# implements an interface member through an override's overridden member, so a
     /// copy whose slot is another superclass's override of the same root, with its own covariant return type, implements it
-    /// too. Each extends the interfaces of the carried classes it inherits from, hiding a method they declare.
+    /// too. Each extends the interfaces of the carried classes it inherits from and the interfaces the class's half implements
+    /// (its IMPLEMENTS, and those of every class of its lineage that is not carried: §2023:11.8.4 GR2, the conformance closure), so a
+    /// reference to the class converts to each as the class itself does, hiding a method they declare.
     /// The methods of the standard class BASE are among them (New and FactoryObject, §2023:16.2), typed as the runtime declares
     /// them (<see cref="OoReturnClrType"/>). Returns the two interfaces as one run of the module's top-level text.</summary>
     private UnconvertedStatements EmitClassInterfaces(OoClassSymbol sym, CodeWriter w)
@@ -670,10 +672,14 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         foreach (bool factory in new[] { false, true })
         {
             string name = factory ? NamingConvention.FactoryInterfaceName(sym.ClrName) : NamingConvention.ClassInterfaceName(sym.ClrName);
-            string bases = carriedAncestors.Count == 0 ? ""
-                : " : " + string.Join(", ", carriedAncestors.Select(c => factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName)));
+            var implemented = sym.Lineage().Where(c => ReferenceEquals(c, sym) || !c.IsCarried)
+                .SelectMany(c => factory ? c.FactoryImplements : c.Implements).DistinctBy(i => i.ClrName).ToList();
+            var baseNames = carriedAncestors.Select(c => factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName))
+                .Concat(implemented.Select(i => i.ClrName)).ToList();
+            string bases = baseNames.Count == 0 ? "" : " : " + string.Join(", ", baseNames);
             var hidden = new HashSet<ExternalizedMethodName>(carriedAncestors
-                .SelectMany(c => c.Lineage()).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.RosterKey));
+                .SelectMany(c => c.Lineage()).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.RosterKey)
+                .Concat(implemented.SelectMany(InterfaceClosure).SelectMany(i => i.Prototypes).Select(m => m.RosterKey)));
             using (w.Block($"public interface {name}{bases}"))
             {
                 var seen = new HashSet<ExternalizedMethodName>();
@@ -689,6 +695,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         }
         return run.Close();
     }
+
+    /// <summary><paramref name="iface"/> and every interface it inherits, directly or indirectly (§2023:11.6.4 GR2).</summary>
+    private static IEnumerable<OoInterfaceSymbol> InterfaceClosure(OoInterfaceSymbol iface) => iface.Inherits.SelectMany(InterfaceClosure).Prepend(iface);
 
     /// <summary>The method at the root of <paramref name="m"/>'s override chain: the one it overrides, through every
     /// <see cref="OoMethodSymbol.OverrideOf"/>, that overrides nothing (<paramref name="m"/> itself when it overrides nothing).</summary>
@@ -1450,7 +1459,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                         // containing class — GR22 e) guarantees the invoker's class is that class or a subclass.
                         var (rType, rInit) = fields.RootDecl(root);
                         string adopt = OoIsActiveClassFormal(root)
-                            ? $"ManagedPointer<{rType}>.OverField(() => ({rType}){bf.ParamName}.Value, __v => {bf.ParamName}.Value = __v)"
+                            ? $"ManagedPointer<{rType}>.OverField(() => ({rType}){bf.ParamName}.Value, __v => {bf.ParamName}.Value = {CallEmitter.ObjectReferenceAs(root, OoFormalCrossingType(root), "__v")})"
                             : bf.ParamName;
                         // An OMITTED formal (§2023:14.9.23.4 GR9) has no argument: its storage starts at its initial state,
                         // which an unchecked reference reads (GR10 leaves it undefined — the documented leniency).
@@ -2176,7 +2185,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 Decl(OoFormalCrossingType(a.Formal), "this");
             else if (a.Formal.Pic is { Category: PicCategory.ObjectReference or PicCategory.Pointer
                                                  or PicCategory.ProgramPointer or PicCategory.FunctionPointer })
-                Decl(OoFormalCrossingType(a.Formal), PlaceRenderer.Read(a.Source!));
+                Decl(crossing, CallEmitter.ObjectReferenceAs(a.Source!.Item, crossing, PlaceRenderer.Read(a.Source!)));
             else if (a.Formal.Pic is { IsFloat: true })
                 // Same-usage float — a BY REFERENCE pairing (§2023:14.8.2.3.2, bind-enforced), or a BY CONTENT identifier
                 // of the formal's own usage (every other BY CONTENT shape took IsFloatLanding above): read the float

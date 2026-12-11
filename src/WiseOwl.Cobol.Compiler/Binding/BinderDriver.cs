@@ -136,7 +136,7 @@ internal sealed class BinderDriver
         // The compile-time inputs a skeleton is published under and an expansion of one is made under (CompileState, DESIGN-external-repository §6.1).
         var compileInputs = new CompileInputs(edition, words, turn, Propagate: propagate, RefModZeroLength: refModZl,
             LeapSecond: leapSecond, Variables: directives.CompilationVariables);
-        var (units, classes, table, elements, texts, sources) = CollectUnits(tree, edition, compileInputs, external);
+        var (units, classes, table, elements, texts, sources) = CollectUnits(tree, edition, compileInputs, external, expansionAssembly: publishAs is not null);
         external.UseClassTable(table);
         var session = new BindSession
         {
@@ -411,7 +411,7 @@ internal sealed class BinderDriver
     /// into a synthetic <c>programUnit</c> context (identical child shape) so the per-unit binders consume one
     /// context type.</summary>
     private static (List<BoundUnit> Programs, List<OoClassUnit> Classes, OoClassTable Table, SourceElementScopes Elements, IReadOnlyList<ParserRuleContext> Texts, SourceMap Sources) CollectUnits(
-        Core.CompilationUnitContext tree, EditionContext edition, CompileInputs inputs, IOoImporter importer)
+        Core.CompilationUnitContext tree, EditionContext edition, CompileInputs inputs, IOoImporter importer, bool expansionAssembly)
     {
         var variables = inputs.Variables;
         var all = new List<BoundUnit>();
@@ -433,7 +433,7 @@ internal sealed class BinderDriver
         var expanded = OoExpansion.Expand(tree, classDefs, ifaceDefs, edition, inputs.Words, importer, inputs);
         // The group's per-source-element tier first, so a program-only group has it without the class table.
         var elements = new SourceElementScopes(edition, variables);
-        var table = OoClassTableBuilder.Build(expanded, elements, sources, edition, variables, importer);
+        var table = OoClassTableBuilder.Build(expanded, elements, sources, edition, variables, importer, expansionAssembly);
         var classes = table.Classes.Select(sym => new OoClassUnit { Symbol = sym }).ToList();
         // The texts this compilation screens (GroupBindContext.Texts): the written tree, then each expansion of a skeleton
         // read from the repository whose recorded state binds as this group's at the entry. Under another state the group's screens of the

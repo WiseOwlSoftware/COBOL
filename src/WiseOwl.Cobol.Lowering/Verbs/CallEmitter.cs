@@ -1437,6 +1437,13 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// same category and the same object class, so the same <c>T</c> arrives on both ends by construction.</summary>
     internal static string CallCellCarrier(Place p) => p.Item.EmitElementType();
 
+    /// <summary>The object reference <paramref name="value"/> of <paramref name="source"/> as a value of the crossing type
+    /// <paramref name="crossing"/>: an item typed by a C# interface (an interface-name, or a class referenced through its class
+    /// interface, <see cref="ObjectRefDescriptor.IsClrInterface"/>) converts to the universal type only explicitly (CS0266), though
+    /// every object it references is one (§2023:3.175: a universal object reference "is not restricted to a specific class or interface").</summary>
+    internal static string ObjectReferenceAs(DataItem source, string crossing, string value) =>
+        crossing == ObjectRefDescriptor.UniversalClrName + "?" && source.Pic?.ObjectRef is { IsClrInterface: true } ? $"({crossing}){value}" : value;
+
     /// <summary>The string image a place contributes ACROSS THE CALL BOUNDARY. An occurs-depending group reads
     /// its FULL maximum-allocation image here, never the ODO window: BY REFERENCE "operates as if the [formal]
     /// occupies the same storage area as the argument" (ISO §2023:14.2.3 GR8 — the STORAGE is the maximum allocation)
