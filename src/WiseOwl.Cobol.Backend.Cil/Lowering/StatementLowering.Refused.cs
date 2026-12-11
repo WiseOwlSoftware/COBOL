@@ -65,6 +65,7 @@ internal sealed partial class StatementLowering
     public bool Visit(BoundObjectView n) => Refuse(n);
     public bool Visit(BoundOpen n) => Refuse(n);
     public bool Visit(BoundOutOfLinePerform n) => Refuse(n);
+    public bool Visit(BoundIdentify n) => Refuse(n);
     public bool Visit(BoundPositionValue n) => Refuse(n);
     public bool Visit(BoundRaise n) => Refuse(n);
     public bool Visit(BoundRaiseObject n) => Refuse(n);

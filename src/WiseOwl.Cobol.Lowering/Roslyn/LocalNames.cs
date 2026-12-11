@@ -49,6 +49,7 @@ internal static class LocalNames
         StatementLocalRole.ReportVaryingCounter => "__kv",
         // Not the program arm's `__lnk` member stem: that carrier is a class member the binder names.
         StatementLocalRole.MethodFormalCarrier => "__mlnk",
+        StatementLocalRole.IdentifiedOperand => "__idn",
         _ => throw new System.InvalidOperationException($"LocalNames has no stem for {role}"),
     };
 

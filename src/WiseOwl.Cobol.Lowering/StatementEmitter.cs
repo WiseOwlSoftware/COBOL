@@ -326,6 +326,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>, IStatemen
     public bool Visit(BoundCompute n) { _arith.EmitCompute(n); return false; }
     public bool Visit(BoundComputeBoolean n) { _arith.EmitComputeBoolean(n); return false; }
     public bool Visit(BoundPositionValue n) { _arith.EmitPositionValue(n); return false; }
+    public bool Visit(BoundIdentify n) { PlaceIdentification.Emit(_ctx, n); return false; }
 
     // ── Conditionals / loops / SEARCH / EVALUATE ─────────────────────────────────────────────────────────────
     public bool Visit(BoundIf n) { _controlFlow.EmitIf(n); return false; }

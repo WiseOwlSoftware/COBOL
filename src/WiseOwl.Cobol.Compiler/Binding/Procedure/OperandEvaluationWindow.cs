@@ -110,6 +110,10 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
         EcCheckingProfile? profile = null;
         for (int i = 0; i < taken.Count; i++)
         {
+            // An identification point (BoundIdentify) is no operand EVALUATION in §2023:14.9.33.4 GR2a's sense: it activates nothing and raises
+            // no condition outside the statement's own checking scope, where the emitter always ran it as the statement's first operation.
+            // Stamping it would give the statement an activation landing it never had.
+            if (taken[i] is BoundIdentify) continue;
             var step = taken[i] with { OperandEvaluation = true };
             if (step is IProfiledStatement a)
             {

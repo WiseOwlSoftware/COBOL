@@ -89,6 +89,23 @@ internal static class PlaceIdentification
     /// block, and no store nests another, so one name serves every statement.</summary>
     internal const string SendingValueLocal = "__sending";
 
+    /// <summary>⛔ AN IDENTIFICATION POINT RENDERED (<see cref="BoundIdentify"/>; ISO §2023:14.6.4 GR7): each fragment the binder identified is
+    /// evaluated into its statement local, in the step's (source) order, before the statement it precedes reads or stores anything. The binder decided
+    /// what is identified and which local reads it; this only spells the declaration.</summary>
+    public static void Emit(EmitContext ctx, BoundIdentify step)
+    {
+        foreach (var fragment in step.Fragments)
+        {
+            string value = fragment switch
+            {
+                { Value: { } position } => PositionRenderer.Render(position),
+                { Cell: { } root } => PlaceRenderer.RootStorage(root),
+                _ => throw new InvalidOperationException($"the identified fragment '{LocalNames.Of(fragment.Local)}' sets neither a position nor a cell — exactly one is set by construction"),
+            };
+            ctx.Writer.Line($"var {LocalNames.Of(fragment.Local)} = {value};");
+        }
+    }
+
     /// <summary>The operand with its data reference frozen — a field operand's <see cref="Place"/>; a literal, a
     /// figurative or a function result has no run-time address of its own and is returned unchanged. ⛔ A FUNCTION
     /// RESULT IS NOT THEREBY IDENTIFIED: only a function-bearing subscript of its argument was hoisted at bind time
