@@ -18,7 +18,7 @@ call: 0). 38 were `Cite` calls (message fragments), 17 `CiteRule`, 7 `CiteRuleBy
   the alphanumeric literal's own §2002:8.3.1.2.1.2 SR1.
 - The REVERSED row of `OpenTapePhraseRule` is reached at --std 85 only (COBOL2210 and COBOL2211 refuse the phrase from 2002 on); its later arms
   name the removal, §2002:F.1 item 1. `RecordAreaRule.Describe` is reached below 2014 only; its 2014 arm is the 2002 clause.
-- Fixed in the same files: the citation `§2023:8.8.4.2.1 item 6` is the numbered rule GR6 (its entry leaves `cite-resolve-baseline.json`).
+- Fixed in the same files: a citation that named the wrong designator for the relation rule now names GR6 (its entry leaves `cite-resolve-baseline.json`).
 
 **Each locator** was checked with `scripts/spec/cite.py --check` in its own edition (the 2002 clause numbers differ from 2014's and from 2023's:
 INSPECT 14.8.21 against 14.9.21 against 14.9.22, SEARCH 14.8.34 / 14.9.34 / 14.9.37, SR numbers shift by one or two from 2002 to 2023).

@@ -69,7 +69,7 @@ public sealed class ProcedureRangeDeclarativesDriftTests
 
     // ── The rule: both halves, every edition, plus the controls ──────────────────────────────────────────────
 
-    /// <summary>The syntax rule each edition's own text states (kb/Work PB6488): COBOL-85's SR11 of PERFORM, §2002:14.8.27.2 SR9,
+    /// <summary>The syntax rule each edition's own text states: COBOL-85's SR11 of PERFORM, §2002:14.8.27.2 SR9,
     /// §2014:14.9.27.2 SR9 and §2023:14.9.28.3 SR11.</summary>
     private static string RuleAt(int level) => level switch
     {
