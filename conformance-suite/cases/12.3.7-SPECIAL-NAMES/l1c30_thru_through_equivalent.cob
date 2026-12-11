@@ -3,6 +3,7 @@
       *> rules: [SR-12.3.7.3-12, 1985-SR-VI.4.5.3-6]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO §2023:12.3.7.3 SR12 — THROUGH and THRU are equivalent
       *>   "12) The words THROUGH and THRU are equivalent."

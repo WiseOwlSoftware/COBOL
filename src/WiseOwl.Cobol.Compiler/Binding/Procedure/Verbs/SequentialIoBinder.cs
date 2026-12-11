@@ -21,6 +21,8 @@ using Core = CobolParserCore;
 internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host, KeyedIoBinder keyedIo,
     FileLockBinder fileLock)
 {
+    private ReadPhraseBinder readPhrases => keyedIo.ReadPhrases;
+
     public BoundStatement BindOpen(Core.OpenStatementContext o)
     {
         var opens = new List<BoundOpenFile>();
@@ -283,23 +285,15 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         // and the relative arm is under it too (feedback_two_arm_dispatch).
         ctx.Validation.CheckReadIntoOnRecordLessFile(file, r.readInto() is not null);   // SR3 c) — pure check
         if (!file.IsSequential) return keyedIo.BindRead(r, file);   // relative/indexed READ F1/F2 (ISO 14.9.30; KeyedIo partial)
-        // READ … INTO is an IMPLICIT MOVE and is bound as one (ISO §2023:14.9.30.4 GR4b): the
-        // sender is the record area sliced to its §2023:13.18.43.4 GR16 byte count, resolved through the LARGEST
-        // record's view (PlaceTable.RecordArea, §2023:13.18.33.4 GR3) exactly as the emitter's splice is.
-        // A file with no usable record area leaves the move null and the phrase inert — the same reach the emitter's own
-        // `area is not null` guard had, now decided once, at bind time.
-        // identifier-1 is identified after the record has been read (§2023:14.9.30.4 GR4b): ResolveReceivingAtStore.
-        BoundMove? intoMove = r.readInto()?.receivingIdentifier() is { } d && host.Expr.ResolveReceivingAtStore(d) is { } recv
-            && ctx.Refs.Places.RecordArea(file) is { } readArea
-            ? host.Move.BindIntoPhrase(file, readArea, recv, IntoPhraseRules.Read)
-            : null;
-        var (atEnd, notAtEnd) = PhraseBlocks.Bind(r.conditionalPhrases(), ConditionalPhraseFamily.AtEnd, b => host.BindBlocks([b]));
+        // READ … INTO (§2023:14.9.30.4 GR4b) and the AT END imperatives bind once for every organization (ReadPhraseBinder).
+        BoundMove? intoMove = readPhrases.BindInto(r, file);
+        var (atEnd, notAtEnd) = readPhrases.BindAtEnd(r);
         // The READ lock phrases bind on the sequential organization too — §2023:14.9.30's GR7–GR12 lock rules are
         // ALL-FORMATS rules, and the sequential record's lock identity is its ordinal position (§2023:9.1.16).
         // The two INDEPENDENT lock brackets of §2023:14.9.30.2, bound in the order the rules read them: bracket 2
         // (retention) first, because SR3 tests bracket 1's IGNORING LOCK against it.
         var contention = r.readLockContentionPhrase();
-        BoundRecordLock retention = fileLock.CheckRecordLockPhrase(file, r.recordLockPhrase(), "READ");   // §2023:14.9.30 SR4 → COBOL1512
+        BoundRecordLock retention = readPhrases.BindRetention(r, file);   // §2023:14.9.30 SR4 → COBOL1512
 
         // ── The three phrases this arm MUST NOT PARSE AND DROP ──────────────────────────────
         // §2023:14.9.30.4 GR19 is the rule that decides a READ's format: "An implicit or explicit NEXT phrase or a
@@ -325,32 +319,18 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         // which is why the diagnostic LOOKED present (the two-arm dispatch — feedback_two_arm_dispatch).
         if (r.readKey() is not null) ctx.Validation.CheckReadKeyOrganization(file);
         // The INVALID KEY bracket is a FORMAT-2 phrase (§2023:14.9.30.2) and every READ on this arm is Format 1 by
-        // GR19, so writing it is never conforming source. The screen routes through EditionContext.Removed, so
-        // under --permissive it WARNS and the bind stands — which is why the phrase is bound rather than
-        // dropped: §2023:14.9.30.4 GR13c gives it its only possible meaning, "control is transferred … if the NOT AT
-        // END phrase or NOT INVALID KEY phrase is specified, to imperative-statement-2", i.e. the NOT INVALID
-        // KEY imperative runs on a successful read. The INVALID arm is never rendered — a sequential READ
-        // raises no '2x' status (§2023:9.1.13.5), so the invalid key condition cannot exist for it. Dropping the
-        // whole bracket, as this arm did, compiled a NOT INVALID KEY block away in silence.
-        KeyedInvalidKey? invalid = null;
-        if (ConditionalPhrases.FirstOf(r.conditionalPhrases(), ConditionalPhraseFamily.InvalidKey) is { } ik)
-        {
-            ctx.Validation.ScreenForbiddenPhrase(true,
-                ConditionalPhrases.KindOf(ik).Words, "READ",
-                "a file with sequential organization, whose READ is a Format-1 sequential read",
-                ctx.Edition.Edition.CiteRule("§1985:VII.4.4.2", "§2023:14.9.30.2 Format 1 · §2023:14.9.30.4 GR19"));
-            invalid = keyedIo.KeyedInvalidPhrase(r.conditionalPhrases());
-        }
+        // GR19, so writing it is never conforming source; the screen WARNS under --permissive and the bind stands, so the phrase is
+        // bound rather than dropped (§2023:14.9.30.4 GR13c: the NOT INVALID KEY imperative runs on a successful read).
+        readPhrases.ScreenInvalidKeyOnFormat1(file, r.conditionalPhrases(),
+            "a file with sequential organization, whose READ is a Format-1 sequential read");
+        KeyedInvalidKey? invalid = keyedIo.KeyedInvalidPhrase(r.conditionalPhrases());
         // COBOL-85: AT END is mandatory where no applicable USE procedure takes the exception.
         ctx.ExceptionPhrases.Require(file, InvalidKeyVerb.Read, r.conditionalPhrases());
         return new BoundRead(file, intoMove, atEnd, notAtEnd, UnsupportedOrg(file, "READ"))
         {
             Kind = previous ? ReadKind.Previous : ReadKind.Next,                          // §2023:14.9.30.4 GR19; SR8
             InvalidKey = invalid,                                                         // §2023:14.9.30.4 GR13c (permissive only)
-            Lock = retention,
-            Retry = fileLock.BindVerbRetry(contention?.retryPhrase()),                    // §2023:14.7.9 / §2023:14.9.30.4 GR9
-            AdvancingOnLock = contention?.readAdvancingOnLock() is not null,              // §2023:14.9.30.4 GR22
-            IgnoringLock = fileLock.CheckIgnoringLock(file, contention, retention),       // §2023:14.9.30.4 GR12; SR3 → COBOL1818
+            Locks = readPhrases.BindBrackets(r, file, retention),   // §2023:14.9.30.4 GR9, GR12 (SR3 → COBOL1818), GR22
         };
     }
 

@@ -33,9 +33,16 @@
       *> trimmed away by the corpus runner's per-line trailing-space normalisation.
       *> The 85 leg: TYPEDEF/TYPE and USAGE NATIONAL are COBOL-2002 introductions, so cases C and D
       *> are absent here -- 14.9.30.3 SR2 is unreachable at 1985 by construction.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB337P1.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "pb337p1f1.dat"

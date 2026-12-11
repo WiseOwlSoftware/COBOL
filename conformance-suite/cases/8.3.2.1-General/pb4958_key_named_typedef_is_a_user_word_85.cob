@@ -13,8 +13,16 @@
       *> only where its user-word reading fails, which it does not here. SEARCH ALL finds
       *> the entry whose keys are "B" and "2", the second, and DISPLAY shows its
       *> occurrence number: 2. Fails if TYPEDEF is read as the clause (COBOL0900).
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4958K.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 TBL.

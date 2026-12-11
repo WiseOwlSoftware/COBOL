@@ -3,6 +3,7 @@
       *> rules: [FMT-12.3.5.2, SR-12.3.5.3-1, FMT-12.3.6.2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB3370 - ISO 12.3.5.3 SR1: "If computer-name-1 is not specified, the second period in
       *> the General format may be omitted."  The grammar now superset-parses that second period in

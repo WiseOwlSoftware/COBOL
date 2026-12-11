@@ -56,7 +56,9 @@ public sealed partial class FileControlBinder
                 ReportPaddingLiteral(dref.GetText(), "");
                 return new PaddingCharacterSpec { Literal = dref.GetText(), At = Edition.Cursor };
             }
-            return new PaddingCharacterSpec { DataName = _host.ClauseDataName(dref, "PADDING CHARACTER", _host.OperandSubscriptRule("", "\"Data-name-1 may be qualified.\" (ISO §2002:12.3.4.10.2 SR2) — the clause's own rule refuses no subscript, and WiseOwl COBOL does not yet read one on this operand", "", "")), At = Edition.Cursor };
+            var (dataName, subscripts) = _host.ClauseDataNameSubscripted(dref, "PADDING CHARACTER", SubscriptedClauseOperand.PaddingCharacter,
+                _host.OperandSubscriptRule("", "", "", ""));
+            return new PaddingCharacterSpec { DataName = dataName, Subscripts = subscripts, At = Edition.Cursor };
         }
         var lit = clause.literal();
         using var at = Edition.At(lit);
@@ -114,10 +116,19 @@ public sealed partial class FileControlBinder
     private void ScreenPaddingDataName(PaddingCharacterSpec pad)
     {
         if (pad.Item is not { } item) return;
-        // A table element is not nameable here: "Data-name-1 may be qualified" is the clause's only reference form
+        // COBOL-2002's data-name-1 is a user-defined word "including qualification and subscription if needed" (§2002:5.1.3) and
+        // SR2 refuses no subscript (SubscriptedClauseOperand.PaddingCharacter), so the clause names the occurrence its subscripts
+        // select, screened by the one occurrence screen; a refusal leaves no item, and the rules below stay silent.
+        if (!_host.ScreenClauseOperandOccurrence(item, SubscriptedClauseOperand.PaddingCharacter, pad.Subscripts, "PADDING CHARACTER",
+                pad.DataName!.Value, pad.At))
+        {
+            pad.Item = null;
+            return;
+        }
+        // At COBOL-85 a table element is not nameable here: "Data-name-1 may be qualified" is the clause's only reference form
         // (§1985:VII.2.7.3 SR2), no subscript is written (CapturePadding refuses one, DataBinder.ScreenDataNameShape), and a table element
-        // reference "must be subscripted" (§1985:IV.4.3.8.2.3 SR4; §2002:8.4.1.2.2 SR5): an item under an OCCURS clause has no reading.
-        bool table = RecordLayout.IsSubjectToOccurs(item);
+        // reference "must be subscripted" (§1985:IV.4.3.8.2.3 SR4): an item under an OCCURS clause has no reading.
+        bool table = RecordLayout.IsSubjectToOccurs(item) && !SubscriptedClauseOperand.PaddingCharacter.AdmitsAt(Edition.Edition);
         string? fault = table
             ? "is subject to an OCCURS clause, so every reference to it is a table element reference that shall be subscripted, "
               + "yet the clause's data-name-1 may be qualified and takes no subscript "

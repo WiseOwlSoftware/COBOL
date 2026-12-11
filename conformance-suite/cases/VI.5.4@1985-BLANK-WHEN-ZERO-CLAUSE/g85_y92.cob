@@ -24,8 +24,16 @@
       *>   WN > 5  : algebraic                               -> WN-GT
       *>   WP = WN : WN moved to 3 characters "012"         -> WP-WN-EQ
       *> A compiler that kept WP numeric prints WP-EQ and WP-GT.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85Y92.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WP  PIC 9(3) BLANK WHEN ZERO.

@@ -8,9 +8,16 @@
       *> written identically in ANSI X3.23-1985, so there is no edition gate: a qualified record-name-1
       *> binds at --std 85 exactly as at 2023, and the SD returns exactly the records RELEASE named
       *> (§2023:14.9.32.4 GR2). This is the acceptance twin of the pb347-* negative corpus (kb/Work PB347).
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB347R8.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SRTF ASSIGN TO "pb347r8.tmp".
