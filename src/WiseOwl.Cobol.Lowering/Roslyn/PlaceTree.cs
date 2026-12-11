@@ -46,7 +46,6 @@ internal sealed class PlaceTree
     private static readonly MethodRef SubscriptOdo = RuntimeRefs.CobolTable.Subscript_Occurrence_Int64_Occurrence_Int32_Int32;
     private static readonly PrimitiveType Char = new(Primitive.Char);
     private static readonly MethodRef RefMod = RuntimeRefs.CobolString.RefMod;
-    private static readonly MethodRef SpliceInto = RuntimeRefs.CobolString.SpliceInto;
     private static readonly MethodRef SpecifiedRefModLength = RuntimeRefs.CobolString.SpecifiedRefModLength;
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly EmitType OccurrenceType = RuntimeRefs.Types.Occurrence;
