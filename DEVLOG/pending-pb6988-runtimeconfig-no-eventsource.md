@@ -10,3 +10,5 @@ shows no managed counters of a run unit; the native EventPipe provider is unaffe
 Not done, with the numbers in kb/Work PB6988's addendum of this date: Unit classes through the store (the store is the Conformance project's; at most 3 % of a gate), and the harness's 60 ms per judged program, which needs a sampling profile.
 
 Self-review. Architecture: one place writes the runtimeconfig. Full code: the JSON stays valid (raw interpolated string, `false` literal). Performance: this is it. Duplication: none. Sweep: the other runtimeconfig writers (`grep runtimeconfig src`): only AssemblyPackager.
+
+Admission: the gate cap (`gate_slot.DEFAULT_SLOTS`) is 2, the coordinator's decision of 2026-12-10 (a gate costs about 5,000 CPU seconds on 32 processors, so N gates testing at once take at least N x 156 s: 312 s at 2, 470 s at 3, against the 360 s limit). The self-test arms read the constant; the DESIGN-test-build-ci.md section 3.14.6 and MANDATORY-PRACTICES I1 state it.

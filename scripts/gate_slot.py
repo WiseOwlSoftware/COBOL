@@ -63,7 +63,7 @@ THE MECHANISM — every piece is an OS file lock, so nothing is ever cleaned up 
            and gave 24 false reds: the cap counts gates, the admission reads what the host can hold, so the cap stays
            safe whatever else (a probe fleet, the kernel's file caches) has committed. It is not a second cap: with room
            for every gate it never waits.
-  defaults THE OWNER'S DECISION, coded here and nowhere else: the cap is DEFAULT_SLOTS = 3. A setting
+  defaults THE OWNER'S DECISION, coded here and nowhere else: the cap is DEFAULT_SLOTS = 2. A setting
            exists only to depart from it. (The implementer scope `leg1|whole` and the LIGHT pool do not exist: every
            gate runs the whole population, and the inert lane's Linux half uses no light pool.)
 
@@ -112,7 +112,7 @@ SETTINGS_LOCK = "settings.lock"
 SETTINGS_SCHEMA = 1
 _SLOT_FILE = re.compile(r"(\d+)\.lock")
 
-# ⛔ THE OWNER'S DECISION: "Cap 3 permanently" — at most three implementer
+# ⛔ THE OWNER'S DECISION, re-decided at 2 (see below): at most two implementer
 # gates build or test at once, repository-wide. The measurement it was decided against (DESIGN §3.14.6, kb/Work
 # evidence impact-map-pb1708/m13): the lander's whole-Conformance leg with N implementer gates running, builds
 # included, on the shared 32-core host, every gate cold, the lander at Normal and the implementers at BelowNormal,
@@ -120,8 +120,9 @@ _SLOT_FILE = re.compile(r"(\d+)\.lock")
 # within 1.25x, but at cap 1 implementer gates waited 62 % of their wall time; the owner chose the
 # throughput. Measured for the whole-population gate (quiet box, compile cache off):
 # one gate's three populations 247 s; three whole gates started together 503 s each, 2.04x, so three gates finish
-# in 503 s where one-at-a-time takes 741 s, and cap 3 stays.
-DEFAULT_SLOTS = 3
+# in 503 s where one-at-a-time takes 741 s. The cap is 2 since 2026-12-10 (the coordinator, kb/Work PB6988): a gate costs about 5,000 CPU seconds on the
+# 32 processors, so N gates testing at once take at least N x 156 s, 312 s at 2 and 470 s at 3, and the test phase has a 360 s limit.
+DEFAULT_SLOTS = 2
 DEFAULT_POLL_S = 1.0
 #: THE GATE'S HEARTBEAT: while a gate waits for a slot or runs its tests, its console log gets a line at
 #: least this often, so a gate with nothing else to say is not silent. The loop's progress report reads that log (the
@@ -1522,22 +1523,22 @@ def self_test() -> int:
             assert a.finish() == 0 and b.finish() == 0
 
         def coded_defaults() -> None:
-            # The owner's decisions (kb/Work PB2515), with NO settings file: three gates hold a
-            # slot at once and a fourth queues under cap 3; status names no scope and no light pool.
+            # The owner's decisions (kb/Work PB2515), with NO settings file: two gates hold a
+            # slot at once and a third queues under cap 2; status names no scope and no light pool.
             repo = bare_repo
             d = slot_dir(repo)
             assert not (d / SETTINGS_FILE).exists(), "the defaults arm must start with no settings file"
             s = GateSettings.read(d)
-            assert s.effective_cap() == 3, f"the coded default is not cap 3: cap {s.effective_cap()}"
+            assert s.effective_cap() == 2, f"the coded default is not cap 2: cap {s.effective_cap()}"
             r = inproc(repo, "status")
-            assert r.returncode == 0 and "cap 3 (the default; no cap set)" in r.stdout \
+            assert r.returncode == 0 and "cap 2 (the default; no cap set)" in r.stdout \
                 and "scope" not in r.stdout and "light" not in r.stdout, f"status:\n{r.stdout}{r.stderr}"
             go = root / "defaults.go"
-            holders = [gate(repo, f"H{k}", hold(go)) for k in (1, 2, 3)]
+            holders = [gate(repo, f"H{k}", hold(go)) for k in (1, 2)]
             for h in holders:
                 h.expect(r"^held pid=")
             w = gate(repo, "W", [py, "-c", "print('ran', flush=True)"])
-            w.expect(r"gate-slot: waiting, 0 ahead \(ticket \d+, cap 3,")
+            w.expect(r"gate-slot: waiting, 0 ahead \(ticket \d+, cap 2,")
             go.touch()
             w.expect(r"^ran$")
             assert all(h.finish() == 0 for h in holders) and w.finish() == 0
@@ -1550,12 +1551,12 @@ def self_test() -> int:
             s = GateSettings.read(d)
             assert r.returncode == 0 and s.cap is None \
                 and json.loads((d / SETTINGS_FILE).read_text(encoding="utf-8")) == {"schema": SETTINGS_SCHEMA} \
-                and "cap 3 (the default; no cap set)" in r.stdout, f"clear: {r.stdout}{r.stderr}"
+                and "cap 2 (the default; no cap set)" in r.stdout, f"clear: {r.stdout}{r.stderr}"
             GateSettings.write(d, "cap", 1, None, "departed", "self-test")
             r = inproc(repo, "clear", "cap")
             assert r.returncode == 0 and GateSettings.read(d).cap is None, f"clear cap: {r.stdout}{r.stderr}"
             plant_settings(repo, "{not json")
-            assert GateSettings.clear(d, GateSettings.KEYS).effective_cap() == 3, "clear did not repair a malformed file"
+            assert GateSettings.clear(d, GateSettings.KEYS).effective_cap() == DEFAULT_SLOTS, "clear did not repair a malformed file"
             r = inproc(repo, "clear", "slots")
             assert r.returncode == 2 and "unknown setting" in r.stderr, f"clear slots: {r.stdout}{r.stderr}"
 
@@ -1799,7 +1800,7 @@ def self_test() -> int:
         arm("an expired setting is the default again; a malformed file stops the gate; bad values are refused",
             expiry_and_refusals)
         arm("status shows every held slot, one above the cap in force included", status_every_slot)
-        arm("the coded default, with no setting: cap 3 (three gates at once, a fourth queues), and no scope or light pool",
+        arm("the coded default, with no setting: cap 2 (two gates at once, a third queues), and no scope or light pool",
             coded_defaults)
         arm("clear returns the cap to its coded default, and repairs a malformed file", clear_settings)
         arm("gate classes in service order: landing, then fix, then implementer tickets, FIFO within each class",

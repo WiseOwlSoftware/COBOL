@@ -22,7 +22,7 @@ Every later section describes one mechanism of it in detail.
    no slot). A TOOLING-LANE change (every non-inert path in `scripts/`, `.github/`, `tools/` or `.claude/` and none the
    build or a compiler test reads, `CODE_READS`; kb/Work PB4395) runs the audits with the script self-tests whose
    recorded inputs it touches, no slot and no build. Any other change builds the solution once and runs the WHOLE population
-   of every test target (`scripts/build_targets.json`) not up to date at its key on Windows, one host each at once under a gate slot (cap 3), the classes red last time first and then
+   of every test target (`scripts/build_targets.json`) not up to date at its key on Windows, one host each at once under a gate slot (cap 2), the classes red last time first and then
    longest first by `tests/_shared/test-weights.json` (`GateOrderer`), each population checked by name against its
    listing (`scripts/test_population.py check`); the audits run beside the build and the hosts, and a change that touches
    a SCRIPT (`scripts/`, `.github/`, `tools/`, `.claude/`, any `.py`/`.ps1`/`.sh`) adds the script self-tests whose
@@ -1260,9 +1260,9 @@ the cap bounds the concurrent solution builds as well as the test legs (an inert
   while slot 3 stood free, blocking every cap-3 gate behind it). An expiry (an ISO time with its UTC offset) returns the
   CODED DEFAULT with no one acting; `clear [cap]` removes the setting (the one repair of a malformed file); malformed settings
   stop the gate with the reason. ⛔ THE CODED DEFAULT IS THE OWNER'S DECISION (2026-10-10, kb/Work PB2514), in `gate_slot.py`
-  and nowhere else: `DEFAULT_SLOTS = 3`. A setting lives in the slot directory's OWN file, never as a new key of another
+  and nowhere else: `DEFAULT_SLOTS = 2`. A setting lives in the slot directory's OWN file, never as a new key of another
   tool's settings (every worktree reads it with its own copy of `gate_slot.py` and refuses an unknown key).
-- **Why 3.** At cap 1 implementer gates waited 62 % of their wall time (the w1033 survey), and a whole-Conformance
+- **Why 2 (3 until 2026-12-10).** At cap 1 implementer gates waited 62 % of their wall time (the w1033 survey), and a whole-Conformance
   leg stayed within 1.25× of its quiet time only with no other gate beside it (1.24× and 1.30× with one implementer gate,
   1.58× with two, 1.56× with three: kb/Work PB1720, evidence `m13`). Re-measured for the whole-population gate (§3.13): three gates together take
   503 s each, 2.04 times one gate alone, so they finish 238 s sooner than three run one after another. **The host's
