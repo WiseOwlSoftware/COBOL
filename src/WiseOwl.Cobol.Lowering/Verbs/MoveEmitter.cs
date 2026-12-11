@@ -143,15 +143,54 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             if (e.Target != target) continue;
             if (e is not { Move: { } move, SendingCount: { } sc, ReceivingCount: { } rc })
             {
-                w.Line(LoudStmt(e.Unsupported ?? "the element moves of a variable-length group MOVE (ISO §2023:14.6.9.2)"));
+                string reason = e.Unsupported ?? "the element moves of a variable-length group MOVE (ISO §2023:14.6.9.2)";
+                if (ctx.Tree is { } tree)
+                {
+                    using var family = tree.Builder.Family(Tree.EmitFamily.Move);
+                    w.Node(LoudStmt(tree.Builder, reason));
+                }
+                else w.Line(LoudStmt(reason));
                 continue;
             }
+            if (TryElementLoop(e.Var, sc, rc, move)) continue;
             string v = LocalNames.Of(e.Var);
             using (w.Block($"for (long {v} = 1, {v}n = global::System.Math.Min((long)({PlaceRenderer.OccurrenceCount(sc)}), "
                     + $"(long)({PlaceRenderer.OccurrenceCount(rc)})); {v} <= {v}n; {v}++)"))
                 Emit(move);
         }
     }
+
+    /// <summary><see cref="EmitElementMoves"/>'s loop over one pair of tables as a <see cref="Tree.For"/> node of family Move, or false when the unit lowers no tree or a count has
+    /// none (a report writer DEPENDING level): the loop variable <paramref name="var"/> from 1 to its bound, a second variable of the one declaration holding the smaller of the
+    /// two current counts (<c>Math.Min</c>), each pass the bound element MOVE <paramref name="move"/>, whose places name the variable (declared to <see cref="PlaceTree"/>). The
+    /// body is the MOVE's nodes when every store of it is one, else the one hatch of its text (<c>CodeWriter.StatementRun.CloseAsNodes</c>).</summary>
+    private bool TryElementLoop(MethodLocal var, AllCount sending, AllCount receiving, BoundMove move)
+    {
+        if (ctx.Tree is not { } tree) return false;
+        var b = tree.Builder;
+        Tree.EmitExpr? bound;
+        using (b.Family(Tree.EmitFamily.Move))
+            if (!PlaceTree.TryBuild(() => b.Call(Tree.RuntimeRefs.Math.Min, null, tree.Places.OccurrenceCount(sending), tree.Places.OccurrenceCount(receiving)), out var min))
+                return false;
+            else bound = min;
+        string v = LocalNames.Of(var);
+        var index = b.NewLocal(v, ElementIndex);
+        var last = b.NewLocal(v + "n", ElementIndex);
+        tree.Places.Declare(var, index);
+        var run = ctx.Writer.OpenStatements();
+        Emit(move);
+        var body = run.CloseAsNodes(b);
+        using (b.Family(Tree.EmitFamily.Move))
+        {
+            var current = b.Load(b.LocalAt(index));
+            ctx.Writer.Node(b.For([b.LocalDecl(index, b.Constant(ElementIndex, 1L)), b.LocalDecl(last, bound)],
+                b.Binary(Tree.BinaryOp.LessOrEqual, current, b.Load(b.LocalAt(last))),
+                b.Store(b.LocalAt(index), b.Binary(Tree.BinaryOp.Add, b.Load(b.LocalAt(index)), b.Constant(ElementIndex, 1L))), b.Block(body)));
+        }
+        return true;
+    }
+
+    private static readonly Tree.PrimitiveType ElementIndex = new(Tree.Primitive.Int64);
 
     /// <summary>The store of ONE receiving operand, by its bound <see cref="MoveKind"/> — factored out of
     /// <see cref="Emit"/> so §2023:14.9.25.4 GR1's zero-length-item test can place the statement's REAL store in its
