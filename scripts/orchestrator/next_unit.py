@@ -399,6 +399,54 @@ def read_handoff(path: str | None) -> dict | None:
         return None
 
 
+#: A STALL: the last STALL_WINDOW units all ended `done`, each in under STALL_MAX_S seconds, and they were at most
+#: STALL_DISTINCT distinct unit types, so the loop keeps choosing the same one or two units and none of them runs long
+#: enough to launch and await a fleet. Unit types, not reasons: a reason carries the note ids of the moment, which vary
+#: from one unit to the next of the same stall. Each threshold is the smallest that names both stalls of record (an
+#: enqueue unit chosen over and over for attempts it never collected; a wave and a campaign alternating, each planning
+#: 0 groups) and no unit that ran a Workflow (those run past 15 minutes).
+STALL_WINDOW = 6
+STALL_MAX_S = 300
+STALL_DISTINCT = 2
+
+
+def stall(history: list[dict]) -> str | None:
+    """What the loop is stalled on (one line), or None: the last STALL_WINDOW units of units.jsonl, as STALL says."""
+    last = history[-STALL_WINDOW:]
+    if len(last) < STALL_WINDOW or any(r.get("handoff_outcome") != "done" or float(r.get("duration_s") or 0) >= STALL_MAX_S
+                                       for r in last):
+        return None
+    units = sorted({str(r.get("unit")) for r in last})
+    if len(units) > STALL_DISTINCT:
+        return None
+    since = str(last[0].get("started_at", ""))[:16]
+    latest = {str(r.get("unit")): str(r.get("reason")) for r in last}
+    return (f"the last {STALL_WINDOW} units since {since} each ended done in under {STALL_MAX_S} s, choosing only "
+            + "; ".join(f"{u} (latest reason: {latest[u]})" for u in units))
+
+
+def raise_stall(cdir: pathlib.Path, history: list[dict]) -> None:
+    """Name a stall in the running account's inbox, once while its message stays open (the attended session acts: an
+    EXAMINE line, a hold, a defect in the choice; closed while the stall lasts, the next choice names it again). The
+    choice itself is unchanged, and a message that cannot be written is said on stderr, never a failed choice."""
+    what = stall(history)
+    if not what:
+        return
+    import mailbox  # noqa: PLC0415  (only a stall writes a message)
+    tail = " — read their handoffs (logs/*.handoff.json) and act on what holds the work."
+    body = (what if len(what) + len(tail) <= mailbox.BODY_MAX else what[:mailbox.BODY_MAX - len(tail) - 1] + "…") + tail
+    try:
+        to = mailbox.account_lane(cdir)
+        path = mailbox.send(cdir, to=to, sender="loop", kind="question", unless_pending=True,
+                            subject="loop stall: the same units, none of them launching work", body=body,
+                            refs=["scripts/orchestrator/next_unit.py"])
+    except (mailbox.Malformed, OSError) as e:
+        print(f"next_unit: ⛔ a loop stall could not be written to the inbox ({e}): {what}", file=sys.stderr)
+        return
+    if path:
+        print(f"next_unit: loop stall named in the {to} inbox ({path.name})", file=sys.stderr)
+
+
 #: The queued landing attempts an enqueue unit was chosen for (land_lane.snapshot), in the coordination directory,
 #: with the identity of the handoff the choice was made after (`handoff_identity`).
 ENQUEUE_SNAPSHOT = "enqueue-queued.json"
@@ -461,6 +509,7 @@ def main(argv: list[str] | None = None) -> int:
     cdir = coord.coord_dir(a.coord)
     identity = handoff_identity(a.handoff)
     pending = settle_enqueue_snapshot(handoff, identity, cdir)
+    raise_stall(cdir, unit_history(cdir))
     now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(dt.timezone.utc)
     choice = choose(handoff, cdir, now, a.cluster, pathlib.Path(a.work), operator)
     if choice.get("unit") == "enqueue" and not pending:
