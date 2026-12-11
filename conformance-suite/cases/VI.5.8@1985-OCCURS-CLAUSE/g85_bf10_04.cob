@@ -14,8 +14,16 @@
       *>                    long; CNT OF GRP-B (5) would give 10.
       *>   FOUND C=3      : SEARCH ALL on KY OF ENT finds "C" at occurrence 3.
       *>   NOT FOUND      : "D" is occurrence 4, beyond CNT OF GRP-A.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF1004.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  GRP-A.

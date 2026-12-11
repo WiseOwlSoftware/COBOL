@@ -24,8 +24,16 @@
       *> form is the explicit conditional  subject < left-part OR
       *> subject > right-part  (and its operands are numeric anyway).
       *> Selection / WHEN OTHER per §2023:14.9.13.4 GR4 b)-d), GR5 a)-b).
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1EVT01.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W-N PIC 9 VALUE 0.

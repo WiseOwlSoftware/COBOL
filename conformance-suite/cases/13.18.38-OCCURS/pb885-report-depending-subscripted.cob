@@ -10,6 +10,10 @@
       *> name and DROP the subscript in silence — this entry printed three repetitions where WS-TE (2) = 2
       *> asked for two. The capture is now the ONE data-name-n screen (COBOL2024). The report-writer
       *> OCCURS clause is COBOL-2002, so 1985 rejects it earlier, under the edition gate.
+      *> COBOL-2002 admits the subscript (§2002:13.16.36.2 SR2, §2002:5.1.3; the witness is
+      *> cases/13.16.36@2002-OCCURS-CLAUSE/pb5658_report_odo_subscripted), so this case is refused at 2014 and 2023 only.
+      *> At 2002 RPT has no PAGE clause and LINE 1 is absolute: "If the report is not divided into pages, all its LINE
+      *> clauses shall be relative" (§2002:13.16.33.2 SR5) refuses it with COBOL2199, a rule this case does not test.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB885RDS.
        ENVIRONMENT DIVISION.

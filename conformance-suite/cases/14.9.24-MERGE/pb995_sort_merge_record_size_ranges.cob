@@ -40,9 +40,16 @@
       *>   3  MERGE USING two fixed 5-byte files, SD fixed 5, GIVING a variable file of 4 TO 6 (the range holds the SD's
       *>      record). USING files of EQUAL size to the SD are legal (MERGE SR3 forbids only a LARGER record), and the
       *>      GIVING range 4..6 contains 5 (SR12). The merged order is AA111, BB222, CC333, DD444.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB995OK.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SW1 ASSIGN TO "pb995a.tmp".

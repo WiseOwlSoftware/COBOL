@@ -96,7 +96,7 @@ internal static class FileDescriptionIdentity
     private static string LinageValue(LinageInfo l) => string.Join("|",
         new[] { l.Body, l.Footing, l.Top, l.Bottom }.Select(o => o is null ? ""
             : o.Literal is { } n ? n.ToString(System.Globalization.CultureInfo.InvariantCulture)
-            : o.Item?.ExternalItemIdentity() is { } id ? "@" + id.Key.Replace("\\", "\\\\").Replace("|", "\\/")
+            : o.Item?.ExternalItemIdentity(o.Subscripts) is { } id ? "@" + id.Key.Replace("\\", "\\\\").Replace("|", "\\/")
             : Undecided));
 
     /// <summary>The LINAGE clause as a diagnostic shows it: its operands in the format's order, each the integer, or the data-name as written and, when it names an
@@ -108,7 +108,7 @@ internal static class FileDescriptionIdentity
 
     private static string Shown(LinageOperand o) =>
         o.Literal is { } n ? n.ToString(System.Globalization.CultureInfo.InvariantCulture)
-        : o.Item?.ExternalItemIdentity() is { } id ? $"{o.DataName?.Name} (external record {id.Record}, offset {id.Offset?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "?"})"
+        : o.Item?.ExternalItemIdentity(o.Subscripts) is { } id ? $"{o.DataName?.Name} (external record {id.Record}, offset {id.Offset?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "?"})"
         : o.DataName?.Name ?? "";
 
     /// <summary>"All record description entries associated with this file connector must be the same length": both values are one size (a Format 1 shape, no lower

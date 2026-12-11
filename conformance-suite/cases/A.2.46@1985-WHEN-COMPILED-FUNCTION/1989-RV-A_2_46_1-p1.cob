@@ -11,8 +11,16 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       * PB5453 rows pass: the s-21 WHEN-COMPILED probe made deterministic
       * (its WC= line and its compile-day = run-day check dropped).
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S21WC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R PIC S9(6)V9(6) VALUE 0.

@@ -57,12 +57,13 @@ internal static class AlphanumericMove
         && item.OperandPic is { Category: PicCategory.Alphanumeric or PicCategory.National, IsCharacterEdited: false };
 
     /// <summary>A literal, an <c>ALL literal</c>, a figurative constant, or an elementary alphanumeric or national item held in its own string field (its characters are its
-    /// read, <c>OperandText.FieldAsString</c>'s arm for both categories).</summary>
+    /// read, <c>OperandText.FieldAsString</c>'s arm for both categories). A dynamic-length item "used as a sending operand … is treated as a fixed-length data item whose
+    /// length is the dynamic-length elementary item's current length" (§2023:8.5.1.10.4), the length of its string field, so it is fitted as a fixed one is.</summary>
     private static bool IsSender(BoundOperand sender) => sender switch
     {
         BoundStringLiteral or BoundAllLiteral or BoundFigurative => true,
         BoundFieldOperand { Place: MemberPlace or DynTablePlace } f =>
-            f.Place.Item is { IsGroup: false, IsDynamicLength: false, IsAnyLength: false, StoreAsImage: false, FunctionValueSeparator: null }
+            f.Place.Item is { IsGroup: false, IsAnyLength: false, StoreAsImage: false, FunctionValueSeparator: null }
             && f.Place.Item.Pic is { Category: PicCategory.Alphanumeric or PicCategory.National },
         _ => false,
     };
