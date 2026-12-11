@@ -106,7 +106,11 @@ internal static class GroupMove
 
     /// <summary>An elementary receiver of a group MOVE that is the Tier-C island: an operand with no character image (<see cref="Place.ImageCapable"/>, the operand's
     /// capability), neither a reference-modified slice nor a dynamic-length item, which <c>MoveEmitter.EmitGroupToElementaryMove</c> stores before it asks.</summary>
-    internal static bool IsElementaryIsland(Place target) => target is not RefModPlace && !target.Item.IsDynamicLength && !target.ImageCapable;
+    internal static bool IsElementaryIsland(Place target) => target switch
+    {
+        RefModPlace => false,   // EmitGroupToElementaryMove's first arm, the slice's storage area
+        _ => !target.Item.IsDynamicLength && !target.ImageCapable,
+    };
 
     /// <summary>The statement that moves the group <paramref name="sender"/> into the elementary <paramref name="target"/> (§2023:14.9.25.4 GR4), or false when the move is
     /// not this class or a place has no tree.</summary>
