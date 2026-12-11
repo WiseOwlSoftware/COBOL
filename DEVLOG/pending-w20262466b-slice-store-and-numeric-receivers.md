@@ -1,4 +1,4 @@
-## PB6878 slice store and PB6894 numeric receivers as emit-tree nodes (wave 20262466 B)
+## PB6878 slice store and PB6894 numeric receivers as emit-tree nodes; PB5577 VALIDATE's INVALID clause (wave 20262466 B)
 
 **PB6878, the reference-modified slice's store.** Re-probe on the base (5c76f17892): `PlaceTree.Write` refused a `RefModPlace` by name, because the storing
 families (the group MOVE, and READ INTO through it) fitted the value to identifier-1's width before they called it, where the text's splice fits it to the slice's
@@ -24,3 +24,22 @@ Proof: `compare_oracle.py --conversion --families Move,FileInputOutput,Set,Debug
 alone), IL and diagnostics identical, exit 0. The targeted unit set (Lowering.Tree, ReceivingStore, MoveOverlap, Gr4Group, RuntimeApiGuard, FillNumberKind,
 GroupMoveSender, ExtractBoundary, ImplicitMoveConstruction): 530 passed, 0 failed. Three pinned "stays text" tests were rewritten to the node they now are
 (`GroupMoveTests.AGroupMoveIntoANumericItem_IsItsImageStore`, `RecordAreaStoreTests.ANativeNumericRecord_DecodesItsCarrier_AsANode`, the node counts).
+
+**PB5577 S4, in part: the INVALID clause and VALIDATE's relation stage.** Re-probe on the base: `05 A PIC X VALUE "A" INVALID WHEN ...` drew COBOL2167
+(SR33), because the VALUE clause's format-5 tail took the words; without the VALUE clause the INVALID clause was declined (COBOL1708). Spec (§2023:13.18.31,
+§2023:14.9.50.4 GR5, GR6 d): the condition is evaluated in stage four, subordinate before group, only while the indicator is valid, several clauses joined by OR;
+invalid sets the relation bit and stage five raises EC-VALIDATE-RELATION. The fix: the data binder keeps every INVALID clause (`ValidationClauses.Invalid`, built
+by `IsBuilt`); `ValidateBinder.ScreenEntry` asks SR1 through `SubjectClassAdmits` (shared with DEFAULT SR1, COBOL9097); `TryRelationOf` binds the conditions per
+statement into `ValidateElement.RelationInvalid`; `ValidateEmitter` runs stage four (bit 4) and raises the exception. The parser's `contentValidationPhraseHere` gives
+`INVALID WHEN` after a VALUE clause on an entry that is not level 88 its one conforming reading. Refused by name (COBOL7363), the rest of S4 recorded in
+kb/Work/PB5577/2026-12-11-s4-invalid-clause.md: a condition that reads storage of the operand (the §2023:13.18.17.4 GR1 default substitution), a container's
+entry, and an element whose content check activates a function.
+
+Goldens: pb5577-validate-relation-stage (accepted 2002, 2014, 2023; its output computed from the rules: run 1 checks A, B, G; run 2 the same and
+EC-VALIDATE-RELATION; run 3 skips B, invalid on format, and raises EC-VALIDATE-FORMAT), pb5577-invalid-clause-below-2002 (COBOL0900 at 85, the moved declined
+case), pb5577-invalid-pointer-subject (COBOL9097), pb5577-validate-relation-reads-operand (COBOL7363), pb5577-value-is-invalid-at-non-88 (COBOL2167). Seven
+rows re-pointed through record_verdicts (verdicts unchanged, GAP 0 to 0, ten witnesses retired). The version-matrix row validation-clauses-2002 now writes
+PRESENT WHEN, the permissive decline test too; EC-VALIDATE-RELATION left the declined raise sites. Targeted runs: Conformance (DeclinedFacility, the pb5577,
+validate, pb556, pb5007 and pb983 cases) 448 of 451, the three reds the matrix row fixed after (VersionMatrixTests 3025 passed); Unit (Validate, Grammar,
+Parser, ValueClause, StatementRaise, EcRaise, Declined) 620 of 621, the red the raise-site list fixed after (10 passed); RepoDrift
+(SpecTraceabilityInventory, BackendContract) 35 passed.
