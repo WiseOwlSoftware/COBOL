@@ -100,12 +100,13 @@ public sealed class ExternalRepositoryClassImportTests
         """;
 
     private static CompilerDriver.Result Compile(string dir, string name, string source, IReadOnlyList<string>? repositories = null,
-        IReadOnlyList<string>? references = null)
+        IReadOnlyList<string>? references = null, bool definitions = false, int edition = 2014)
     {
         Directory.CreateDirectory(dir);
         string src = CompiledProgramCache.StageSource(Path.Combine(dir, name + ".cob"), source);
-        return CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2014), Path.Combine(dir, name + ".dll"),
-            SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: repositories, ReferencePaths: references));
+        return CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), Path.Combine(dir, name + ".dll"),
+            SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: repositories, ReferencePaths: references,
+            RepositoryDefinitions: definitions));
     }
 
     private static void WithDirectory(string tag, Action<string> body)
@@ -502,34 +503,246 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
-    [Fact]   // kb/Work decision copy-of-no-source-class: the shape the copy model does not build. P5583C
-             // INHERITS FROM two imported classes on two lineages; no class of its lineage holds both, so one would have to be copied,
-             // and an imported class's record carries no method bodies: refused COBOL8989 at the INHERITS clause (line 1, the class
-             // pass's position; no single compilation reaches this code, BASE alone always serving as the base).
-    public void TwoImportedClassesOnTwoLineages_AreRefusedAsAnInheritedCopyUnavailable()
+    /// <summary>Two classes on two lineages for P6969C (§2002:11.2.3 GR2, §2002:9.3.9): each holds its own data and a method that changes
+    /// it; P6969B's invokes SELF "WHO", which the subclass overrides.</summary>
+    private const string TwoLineagesLibrary = """
+        CLASS-ID. P6969A.
+        OBJECT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 NA PIC 9(2) VALUE 10.
+        PROCEDURE DIVISION.
+        METHOD-ID. BUMPA.
+        PROCEDURE DIVISION.
+            ADD 1 TO NA
+            DISPLAY "A " NA.
+        END METHOD BUMPA.
+        END OBJECT.
+        END CLASS P6969A.
+        CLASS-ID. P6969B INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        OBJECT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 NB PIC 9(2) VALUE 20.
+        PROCEDURE DIVISION.
+        METHOD-ID. BUMPB.
+        PROCEDURE DIVISION.
+            ADD 1 TO NB
+            DISPLAY "B " NB
+            INVOKE SELF "WHO".
+        END METHOD BUMPB.
+        METHOD-ID. WHO.
+        PROCEDURE DIVISION.
+            DISPLAY "WHO B".
+        END METHOD WHO.
+        END OBJECT.
+        END CLASS P6969B.
+        """;
+
+    /// <summary>The subclass of <see cref="TwoLineagesLibrary"/>'s two classes, and a program that runs two objects of it and one of P6969B,
+    /// one of them through a reference typed by P6969B.</summary>
+    private const string TwoLineagesClient = """
+        CLASS-ID. P6969C INHERITS FROM P6969A P6969B.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS P6969A
+            CLASS P6969B.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. WHO OVERRIDE.
+        PROCEDURE DIVISION.
+            DISPLAY "WHO C".
+        END METHOD WHO.
+        END OBJECT.
+        END CLASS P6969C.
+        PROGRAM-ID. P6969M.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS P6969B
+            CLASS P6969C.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 C1 USAGE OBJECT REFERENCE P6969C.
+        01 C2 USAGE OBJECT REFERENCE P6969C.
+        01 B1 USAGE OBJECT REFERENCE P6969B.
+        PROCEDURE DIVISION.
+            INVOKE P6969C "NEW" RETURNING C1.
+            INVOKE P6969C "NEW" RETURNING C2.
+            INVOKE C1 "BUMPA".
+            INVOKE C1 "BUMPB".
+            INVOKE C1 "BUMPB".
+            INVOKE C2 "BUMPB".
+            SET B1 TO C1.
+            INVOKE B1 "BUMPB".
+            INVOKE P6969B "NEW" RETURNING B1.
+            INVOKE B1 "BUMPB".
+            STOP RUN.
+        END PROGRAM P6969M.
+        """;
+
+    [Fact]   // §2002:11.2.3 GR2 by §2002:9.3.9: P6969C INHERITS FROM two imported classes on two lineages; it derives from P6969B (the lineage
+             // that holds BASE) and carries a copy of P6969A, made from the definition P6969A's module carries (--repository-definitions on). "Each
+             // instance object has its own copy of inherited data": C1 and C2 each count from their own NA and NB, and P6969B's own object too;
+             // SELF in BUMPB is the P6969C object, whose WHO is P6969C's (§2023:9.3.6). A P6969C object is a P6969B object (SET B1 TO C1).
+    public void TwoImportedClassesOnTwoLineages_AreCopiedFromTheDefinitionTheirModuleCarries()
+    {
+        WithDirectory("class-two-imports-copied", dir =>
+        {
+            var lib = Compile(dir, "P6969LIB", TwoLineagesLibrary, definitions: true);
+            Assert.True(lib.Success, Codes(lib));
+            var r = Compile(dir, "P6969M", TwoLineagesClient);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P6969M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal(string.Join(Environment.NewLine, "A 11", "B 21", "WHO C", "B 22", "WHO C", "B 21", "WHO C", "B 23", "WHO C",
+                "B 21", "WHO B"), stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
+        });
+    }
+
+    [Fact]   // kb/Work/PB6969/2026-12-10-decision-r1-carried-source.md: a module compiled without --repository-definitions on carries no
+             // definition, so the copy P6969C needs cannot be made: refused COBOL9467 at the INHERITS clause, naming the class, its module and
+             // the option.
+    public void TwoImportedClassesOnTwoLineages_PublishedWithoutTheirDefinitions_AreRefused()
     {
         WithDirectory("class-two-imports", dir =>
         {
-            var lib = Compile(dir, "P5583LIB", """
-                CLASS-ID. P5583A.
-                END CLASS P5583A.
-                CLASS-ID. P5583B.
-                END CLASS P5583B.
-                """);
+            var lib = Compile(dir, "P6969LIB", TwoLineagesLibrary);
             Assert.True(lib.Success, Codes(lib));
-            var r = Compile(dir, "P5583M", """
-                CLASS-ID. P5583C INHERITS FROM P5583A P5583B.
+            var r = Compile(dir, "P6969M", TwoLineagesClient);
+            Assert.False(r.Success);
+            string refusal = Assert.Single(r.Errors, e => e.Contains(DiagnosticCatalog.InheritedCopyWithoutDefinition.Code, StringComparison.Ordinal));
+            Assert.Contains("(1,", refusal, StringComparison.Ordinal);
+            Assert.True(refusal.Contains("inherits 'class \"P6969A\"' (P6969LIB.dll), whose", StringComparison.Ordinal)
+                || refusal.Contains("(P6969LIB.dll)", StringComparison.Ordinal), refusal);
+            Assert.Contains("--repository-definitions on", refusal, StringComparison.Ordinal);
+        });
+    }
+
+    [Fact]   // docs/OO_DESIGN.md, "A copy of an imported class": a copy binds its carried definition only as it was compiled. Compiled at COBOL-2014,
+             // P6969A's definition is not bound by a COBOL-2023 compilation (another edition: CompileState.BindsAs), refused COBOL9468.
+    public void ACopyOfAnImportedClass_UnderAnotherEdition_IsRefused()
+    {
+        WithDirectory("class-two-imports-edition", dir =>
+        {
+            var lib = Compile(dir, "P6969LIB", TwoLineagesLibrary, definitions: true);
+            Assert.True(lib.Success, Codes(lib));
+            var r = Compile(dir, "P6969M", TwoLineagesClient, edition: 2023);
+            Assert.False(r.Success);
+            string refusal = Assert.Single(r.Errors, e => e.Contains(DiagnosticCatalog.InheritedCopyUnbound.Code, StringComparison.Ordinal));
+            Assert.Contains("under another state", refusal, StringComparison.Ordinal);
+        });
+    }
+
+    [Fact]   // docs/OO_DESIGN.md, "A copy of an imported class", R2: a copy is made at compile time, so when the imported class's module is
+             // replaced by one whose definition differs, the copy's factory type refuses to initialize: the class's methods are not available as
+             // the run unit holds them (§2023:14.9.23.4 GR7b; RunUnit.FactoryObject), and the run unit stops before the stale copy runs.
+    public void ACopyOfAnImportedClass_WhoseModuleIsReplaced_StopsTheRunUnit()
+    {
+        WithDirectory("class-two-imports-stale", dir =>
+        {
+            Assert.True(Compile(dir, "P6969LIB", TwoLineagesLibrary, definitions: true).Success);
+            var r = Compile(dir, "P6969M", TwoLineagesClient);
+            Assert.True(r.Success, Codes(r));
+            var lib = Compile(dir, "P6969LIB", TwoLineagesLibrary.Replace("DISPLAY \"A \" NA", "DISPLAY \"A2 \" NA", StringComparison.Ordinal),
+                definitions: true);
+            Assert.True(lib.Success, Codes(lib));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P6969M.dll"), dir);
+            Assert.NotEqual(0, exit);
+            Assert.DoesNotContain("A2", stdout, StringComparison.Ordinal);
+            Assert.Contains("could not be initialized", stdout + stderr, StringComparison.Ordinal);
+        });
+    }
+
+    [Fact]   // Review amendment R4 (c): SUPER inside a copied method. P6970B (its own module, compiled with --repository-definitions on) INHERITS
+             // FROM P6970A and its N invokes SUPER "M". P6970C INHERITS FROM P6970X P6970B, both imported, so it derives from P6970X (whose lineage
+             // holds P6970A and BASE) and copies P6970B. An unqualified SUPER searches the methods of the RUNTIME class, ignoring the containing
+             // class and its subclasses (§2023:8.4.3.8.4 GR3): in a P6970C object P6970X's M is found first; in a P6970B object P6970A's.
+    public void ASuperInACopiedMethod_SearchesTheRuntimeClassAcrossTwoLibraries()
+    {
+        WithDirectory("class-copy-super", dir =>
+        {
+            var lib1 = Compile(dir, "P6970L1", """
+                CLASS-ID. P6970A INHERITS FROM BASE.
                 ENVIRONMENT DIVISION.
                 CONFIGURATION SECTION.
                 REPOSITORY.
-                    CLASS P5583A
-                    CLASS P5583B.
-                END CLASS P5583C.
+                    CLASS BASE.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M.
+                PROCEDURE DIVISION.
+                    DISPLAY "A-M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P6970A.
+                CLASS-ID. P6970X INHERITS FROM P6970A.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P6970A.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. M OVERRIDE.
+                PROCEDURE DIVISION.
+                    DISPLAY "X-M".
+                END METHOD M.
+                END OBJECT.
+                END CLASS P6970X.
                 """);
-            Assert.False(r.Success);
-            string refusal = Assert.Single(r.Errors, e => e.Contains(DiagnosticCatalog.InheritedCopyUnavailable.Code, StringComparison.Ordinal));
-            Assert.Contains("(1,", refusal, StringComparison.Ordinal);
-            Assert.True(refusal.Contains("inherits 'class \"P5583A\"', 'class \"P5583B\"', whose", StringComparison.Ordinal), refusal);   // an imported class's key, OoClassTable.ImportedKey
+            Assert.True(lib1.Success, Codes(lib1));
+            var lib2 = Compile(dir, "P6970L2", """
+                CLASS-ID. P6970B INHERITS FROM P6970A.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P6970A.
+                OBJECT.
+                PROCEDURE DIVISION.
+                METHOD-ID. N.
+                PROCEDURE DIVISION.
+                    DISPLAY "B-N"
+                    INVOKE SUPER "M".
+                END METHOD N.
+                END OBJECT.
+                END CLASS P6970B.
+                """, definitions: true);
+            Assert.True(lib2.Success, Codes(lib2));
+            var r = Compile(dir, "P6970M", """
+                CLASS-ID. P6970C INHERITS FROM P6970X P6970B.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P6970X
+                    CLASS P6970B.
+                END CLASS P6970C.
+                PROGRAM-ID. P6970M.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS P6970B
+                    CLASS P6970C.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 C USAGE OBJECT REFERENCE P6970C.
+                01 B USAGE OBJECT REFERENCE P6970B.
+                PROCEDURE DIVISION.
+                    INVOKE P6970C "NEW" RETURNING C.
+                    INVOKE C "N".
+                    INVOKE P6970B "NEW" RETURNING B.
+                    INVOKE B "N".
+                    STOP RUN.
+                END PROGRAM P6970M.
+                """);
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P6970M.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal(string.Join(Environment.NewLine, "B-N", "X-M", "B-N", "A-M"), stdout.ReplaceLineEndings(Environment.NewLine).TrimEnd());
         });
     }
 

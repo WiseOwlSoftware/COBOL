@@ -8571,19 +8571,37 @@ public static class DiagnosticCatalog
     //    optional element is the Communications facility) and multiple class inheritance is implemented at every edition
     //    (the copy model, docs/OO_DESIGN.md "multiple inheritance").
 
-    /// <summary>COBOL8989 — a shape of multiple class inheritance this implementation does not build (decision
-    /// and its addendum): a class of several superclasses derives from one class of its lineage and carries
-    /// every other class of its lineage as a COPY made from that class's bound source (§2002:9.3.9 NOTE: "as if their source code
-    /// had a copy of the superclass definitions"), so the class it derives from must hold every class the compilation has no
-    /// source for (the standard class BASE, implemented by the runtime, ISO §2023:16.1; a class imported from the external
-    /// repository) in the order the subclass's lineage inspects them. Refused when no class of the lineage does, which takes an
-    /// imported class (BASE alone always serves as the class derived from): chiefly two imported classes on two lineages.</summary>
-    public static readonly DiagnosticDescriptor InheritedCopyUnavailable = new(
-        "COBOL8989", "inherited-copy-unavailable", DiagnosticSeverity.Error,
+    // ⛔ COBOL8989 ("inherited-copy-unavailable") is RETIRED — NEVER REALLOCATE IT. It refused a class of several superclasses
+    //    whose lineage no one class could serve as the emitted base of, because a class the compilation had no source for (an
+    //    imported class) would have had to be copied. An imported class is copied from the definition its module carries
+    //    (docs/OO_DESIGN.md, "A copy of an imported class"); what remains is refused as COBOL9467 (published without its
+    //    definition) and COBOL9468 (the definition does not bind in the importing compilation as it was compiled).
+
+    /// <summary>COBOL9467 — a class of several superclasses needs a copy of a class imported from the external repository whose module
+    /// was compiled without <c>--repository-definitions on</c> (or withheld it, COBOL9437): a copy is made from the class's definition
+    /// (§2002:9.3.9 NOTE: "as if their source code had a copy of the superclass definitions"), and the importer has only its signatures.
+    /// Raised only when no class of the lineage serves as the emitted base without that copy (the standard class BASE alone always
+    /// serves), chiefly two imported classes on two lineages (kb/Work/PB6969/2026-12-10-decision-r1-carried-source.md).</summary>
+    public static readonly DiagnosticDescriptor InheritedCopyWithoutDefinition = new(
+        "COBOL9467", "inherited-copy-without-definition", DiagnosticSeverity.Error,
         "A class that inherits from more than one class derives from one class of its lineage and carries every other class of "
-        + "its lineage as a copy made from that class's source; the standard class BASE and a class imported from the external "
-        + "repository have no source in the compilation, so the lineage of one class of the lineage must hold every such class, "
-        + "in the order the subclass's lineage inspects them.",
+        + "its lineage as a copy made from that class's definition (§2002:9.3.9). A class imported from the external repository is "
+        + "copied from the definition its module carries, which a module carries only when it is compiled with "
+        + "--repository-definitions on; this lineage needs a copy of an imported class whose module carries none. Recompile that "
+        + "module with --repository-definitions on.",
+        "§2002:9.3.9 / §2023:11.3.2", No1985Rule: No1985Oo);
+
+    /// <summary>COBOL9468 — the carried definition of an imported class that a class of several superclasses copies does not bind in the
+    /// importing compilation as it was compiled: it does not parse from its recorded text, a line of it would be compiled under another
+    /// state than the one it was compiled under (an edition, an option or a directive of the importing compilation in force there:
+    /// <c>CompileState.BindsAs</c>), or a specifier of its REPOSITORY paragraph names another class or interface here. A copy that bound
+    /// otherwise would not run the class its module published (docs/OO_DESIGN.md, "A copy of an imported class").</summary>
+    public static readonly DiagnosticDescriptor InheritedCopyUnbound = new(
+        "COBOL9468", "inherited-copy-unbound", DiagnosticSeverity.Error,
+        "A class imported from the external repository is copied into a subclass of several superclasses from the definition its "
+        + "module carries (§2002:9.3.9), which binds in this compilation under the state it was compiled under and with each class "
+        + "and interface its REPOSITORY paragraph named. This definition does not: compile the subclass under the same edition, "
+        + "options and directives as the imported class's module, with no class of the same name standing for a different one.",
         "§2002:9.3.9 / §2023:11.3.2", No1985Rule: No1985Oo);
 
     /// <summary>COBOL9437 — under <c>--repository-definitions on</c>, a class that is not FINAL is published WITHOUT its definition, because a
