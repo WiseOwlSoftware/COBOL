@@ -753,7 +753,7 @@ class Reader:
                                                              f"{issue.why} (§3.3; ISO 14.9.11.4 GR 1 makes its device "
                                                              f"form the implementor's)")
             for issue in (cobol.usage_issues(expanded, case.accept) + cobol.storage_issues(expanded)
-                          + cobol.collating_issues(expanded)):
+                          + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded)):
                 self.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
 
     def _library_text(self, case: Case, name: str) -> tuple[Path, str] | None:

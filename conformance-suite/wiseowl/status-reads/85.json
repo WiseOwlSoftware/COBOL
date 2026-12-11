@@ -202,19 +202,19 @@
    "verdict": "none"
   },
   "1985-FMT-XI_2_3_2": {
-   "inputs": "49afd94d50f5",
+   "inputs": "86f2f0650ab3",
    "verdict": "none"
   },
   "1985-FMT-XI_3_2_2": {
-   "inputs": "36a385ff7070",
+   "inputs": "102d0f036534",
    "verdict": "none"
   },
   "1985-FMT-XI_4_2_2": {
-   "inputs": "3cbb83b78137",
+   "inputs": "061e16b7793b",
    "verdict": "none"
   },
   "1985-FMT-XI_4_3_2": {
-   "inputs": "adb7c004f706",
+   "inputs": "cc3c9259033d",
    "verdict": "none"
   },
   "1985-FMT-XI_4_4_2": {
@@ -339,10 +339,6 @@
   },
   "1985-GR-IV_4_4_2-L2_2": {
    "inputs": "753fdcdd8a50",
-   "verdict": "none"
-  },
-  "1985-GR-IV_4_4_4-T1_1": {
-   "inputs": "f7c22f2d297a",
    "verdict": "none"
   },
   "1985-GR-IV_6_2_1-p1": {
@@ -1101,10 +1097,6 @@
    "inputs": "b5778ee4977c",
    "verdict": "none"
   },
-  "1985-GR-VI_4_4_4-8": {
-   "inputs": "58f85567d06e",
-   "verdict": "none"
-  },
   "1985-GR-XIII_1_1-p1": {
    "inputs": "4a2a90b8c480",
    "verdict": "none"
@@ -1190,11 +1182,11 @@
    "verdict": "none"
   },
   "1985-GR-XIII_3_13_4-1": {
-   "inputs": "2478dcc8e55f",
+   "inputs": "0d1a64c51bdd",
    "verdict": "none"
   },
   "1985-GR-XIII_3_13_4-2": {
-   "inputs": "c645242df4fc",
+   "inputs": "3ce7d1215397",
    "verdict": "none"
   },
   "1985-GR-XIII_3_16_4-4": {
@@ -1210,7 +1202,7 @@
    "verdict": "none"
   },
   "1985-GR-XIII_3_19_4-4": {
-   "inputs": "43d7e0fc1441",
+   "inputs": "0f31133ce9cf",
    "verdict": "none"
   },
   "1985-GR-XIII_3_19_4-7": {
@@ -1222,7 +1214,7 @@
    "verdict": "none"
   },
   "1985-GR-XIII_3_20_4-10": {
-   "inputs": "336391941d33",
+   "inputs": "ce6478f1d6e8",
    "verdict": "none"
   },
   "1985-GR-XIII_3_20_4-11": {
@@ -1274,7 +1266,7 @@
    "verdict": "none"
   },
   "1985-GR-XIII_4_3_4-6": {
-   "inputs": "1c278b4c9382",
+   "inputs": "c79c800c7834",
    "verdict": "none"
   },
   "1985-GR-XIII_4_3_4-7": {
@@ -1594,15 +1586,15 @@
    "verdict": "none"
   },
   "1985-GR-XI_1_1-p1": {
-   "inputs": "cee116cb0ef0",
+   "inputs": "610b815ea5aa",
    "verdict": "none"
   },
   "1985-GR-XI_2_3_4-1": {
-   "inputs": "b95f2f5a7adc",
+   "inputs": "84e9fe2c31e9",
    "verdict": "none"
   },
   "1985-GR-XI_2_5_4-1": {
-   "inputs": "ab18430cab99",
+   "inputs": "07f124d9f9d9",
    "verdict": "none"
   },
   "1985-GR-XI_3_2_1-p1": {
@@ -1610,43 +1602,39 @@
    "verdict": "none"
   },
   "1985-GR-XI_3_2_4-1": {
-   "inputs": "984a7fd66d5c",
+   "inputs": "17fc2a349a1e",
    "verdict": "none"
   },
   "1985-GR-XI_4_1_4-11": {
-   "inputs": "166d06416045",
+   "inputs": "86fc7a1b2610",
    "verdict": "none"
   },
   "1985-GR-XI_4_1_4-13": {
-   "inputs": "8af7b943e23b",
-   "verdict": "none"
-  },
-  "1985-GR-XI_4_1_4-5": {
-   "inputs": "32c19cd169ea",
+   "inputs": "1eb3dc0fb8fa",
    "verdict": "none"
   },
   "1985-GR-XI_4_1_4-6": {
-   "inputs": "1ca85703caa1",
+   "inputs": "84000a8fd4e6",
    "verdict": "none"
   },
   "1985-GR-XI_4_1_4-7": {
-   "inputs": "2f0469ec1a29",
+   "inputs": "f162657cf512",
    "verdict": "none"
   },
   "1985-GR-XI_4_1_4-8": {
-   "inputs": "429854484998",
+   "inputs": "6254d92e5a08",
    "verdict": "none"
   },
   "1985-GR-XI_4_2_4-3": {
-   "inputs": "cc350e585159",
+   "inputs": "b7f3a0003961",
    "verdict": "none"
   },
   "1985-GR-XI_4_3_4-2": {
-   "inputs": "8c1ab7af3efa",
+   "inputs": "bf4659349265",
    "verdict": "none"
   },
   "1985-GR-XI_4_3_4-5": {
-   "inputs": "16390bc53128",
+   "inputs": "605566a3904a",
    "verdict": "none"
   },
   "1985-GR-XI_4_3_4-6": {
@@ -1654,11 +1642,11 @@
    "verdict": "none"
   },
   "1985-GR-XI_4_4_4-10": {
-   "inputs": "9103c7e4c63e",
+   "inputs": "a20d182784bf",
    "verdict": "none"
   },
   "1985-GR-XI_4_4_4-12": {
-   "inputs": "cf4de9575cbb",
+   "inputs": "c906ea9f8956",
    "verdict": "none"
   },
   "1985-GR-XI_4_4_4-14": {
@@ -1666,7 +1654,7 @@
    "verdict": "none"
   },
   "1985-GR-XI_4_4_4-6": {
-   "inputs": "51cc6d672c3f",
+   "inputs": "7808f516eeb3",
    "verdict": "none"
   },
   "1985-GR-XI_4_4_4-7": {
@@ -1674,11 +1662,11 @@
    "verdict": "none"
   },
   "1985-GR-XI_4_4_4-9": {
-   "inputs": "2548ecb47cce",
+   "inputs": "07ce18c786cf",
    "verdict": "none"
   },
   "1985-GR-XVI_1_4_3-2": {
-   "inputs": "c7cb5a07e79d",
+   "inputs": "9a0b5093dcb5",
    "verdict": "none"
   },
   "1985-GR-XV_3_2_4-1": {
@@ -1690,7 +1678,7 @@
    "verdict": "none"
   },
   "1985-GR-XV_3_2_4-19": {
-   "inputs": "fedd8d3956ed",
+   "inputs": "e929de7ff4fd",
    "verdict": "none"
   },
   "1985-GR-XV_3_2_4-2-use-85": {
@@ -1770,7 +1758,7 @@
    "verdict": "none"
   },
   "1985-SR-IV_6_4_2_4-p1": {
-   "inputs": "5a76f12f65af",
+   "inputs": "bdca5c7ffcd2",
    "verdict": "none"
   },
   "1985-SR-IV_7_3_2-p2": {
@@ -1850,15 +1838,15 @@
    "verdict": "none"
   },
   "1985-SR-XI_2_4_3-1": {
-   "inputs": "f93e444f76fb",
+   "inputs": "1e331443991f",
    "verdict": "none"
   },
   "1985-SR-XI_3_2_3-4": {
-   "inputs": "bd8a54dd7c0b",
+   "inputs": "067b0c428401",
    "verdict": "none"
   },
   "1985-SR-XI_4_4_3-7": {
-   "inputs": "7eb87b016a79",
+   "inputs": "217a7d0d2e3f",
    "verdict": "none"
   },
   "1985-SR-XVI_3_3_2-p1-use-85": {
@@ -1870,11 +1858,11 @@
    "verdict": "use-ends-run"
   },
   "1985-SR-XVI_3_3_3-p1": {
-   "inputs": "4c8abf157195",
+   "inputs": "cba19be076ee",
    "verdict": "none"
   },
   "1985-SR-XVI_3_3_3-p2": {
-   "inputs": "6148d2ccb251",
+   "inputs": "c4769e51b9e4",
    "verdict": "none"
   },
   "1985-SR-X_1_3_8_2-p5": {
@@ -1909,18 +1897,6 @@
    "inputs": "b9e563ee5a00",
    "verdict": "none"
   },
-  "g85_bf07_01": {
-   "inputs": "00fbbddb5bd1",
-   "verdict": "none"
-  },
-  "g85_bf07_02": {
-   "inputs": "ac9472416317",
-   "verdict": "none"
-  },
-  "g85_bf07_03": {
-   "inputs": "5e20e3c31e33",
-   "verdict": "none"
-  },
   "g85_bf07_05": {
    "inputs": "4a2aea04b37a",
    "verdict": "none"
@@ -1942,11 +1918,11 @@
    "verdict": "none"
   },
   "g85_bf07_10": {
-   "inputs": "329c0bd33b79",
+   "inputs": "62f012cbbb0d",
    "verdict": "none"
   },
   "g85_bf07_11": {
-   "inputs": "2a93f3d0a60c",
+   "inputs": "d991729fccf5",
    "verdict": "none"
   },
   "g85_bf09_04": {
@@ -1974,7 +1950,7 @@
    "verdict": "none"
   },
   "g85_bf10_02": {
-   "inputs": "c33c62719ab4",
+   "inputs": "cccaae403a14",
    "verdict": "none"
   },
   "g85_bf10_06": {
@@ -2007,10 +1983,6 @@
   },
   "g85_bf10_13": {
    "inputs": "a7caaab98914",
-   "verdict": "none"
-  },
-  "g85_bf10_14": {
-   "inputs": "6a24b34cad59",
    "verdict": "none"
   },
   "g85_bf12_02": {
@@ -2206,11 +2178,11 @@
    "verdict": "none"
   },
   "g85_bf24_06-use-85": {
-   "inputs": "9f3883dea068",
+   "inputs": "78a133c389d7",
    "verdict": "use-ends-run"
   },
   "g85_bf24_07-use-85": {
-   "inputs": "ae7655de274e",
+   "inputs": "2f74a9626de8",
    "verdict": "use-ends-run"
   },
   "g85_bf24_09": {
@@ -2386,15 +2358,15 @@
    "verdict": "none"
   },
   "g85_bf33_01": {
-   "inputs": "fdf43986e964",
+   "inputs": "999343d6dac3",
    "verdict": "none"
   },
   "g85_bf33_02": {
-   "inputs": "17ebf4fb0a34",
+   "inputs": "9166a07cf101",
    "verdict": "none"
   },
   "g85_bf33_03": {
-   "inputs": "f50a85a3e60d",
+   "inputs": "8d34c42d9dd5",
    "verdict": "none"
   },
   "g85_bf35_01": {
@@ -2517,10 +2489,6 @@
    "inputs": "524d64757083",
    "verdict": "none"
   },
-  "g85_f06_01": {
-   "inputs": "dde004815fcf",
-   "verdict": "none"
-  },
   "g85_f06_07": {
    "inputs": "305bb13d42c7",
    "verdict": "none"
@@ -2530,7 +2498,7 @@
    "verdict": "none"
   },
   "g85_f07_07": {
-   "inputs": "1cd1afd19a5d",
+   "inputs": "3e2761dcee37",
    "verdict": "none"
   },
   "g85_f08_09": {
@@ -2622,7 +2590,7 @@
    "verdict": "use-ends-run"
   },
   "g85_f18_03-use-85": {
-   "inputs": "df4740df8d80",
+   "inputs": "cc468e9f597f",
    "verdict": "use-ends-run"
   },
   "g85_f19_01": {
@@ -2782,27 +2750,27 @@
    "verdict": "none"
   },
   "g85_f26_03": {
-   "inputs": "c5f5b6bf44c7",
+   "inputs": "345e9ce9562f",
    "verdict": "none"
   },
   "g85_f26_04": {
-   "inputs": "87aa55076d20",
+   "inputs": "6e730d142c91",
    "verdict": "none"
   },
   "g85_f27_01": {
-   "inputs": "ee33e197d094",
+   "inputs": "caefb888b1f6",
    "verdict": "none"
   },
   "g85_f27_02": {
-   "inputs": "6e082cdd26b1",
+   "inputs": "7390343b8334",
    "verdict": "none"
   },
   "g85_f27_03": {
-   "inputs": "4b753360ea80",
+   "inputs": "319d1cc72ebf",
    "verdict": "none"
   },
   "g85_f27_04": {
-   "inputs": "8e20af0cc458",
+   "inputs": "1b26b7b5c97d",
    "verdict": "none"
   },
   "g85_f28_04": {
@@ -2882,7 +2850,7 @@
    "verdict": "none"
   },
   "g85_x36": {
-   "inputs": "4b8a208d953e",
+   "inputs": "da3a665ab0a8",
    "verdict": "none"
   },
   "g85_x37": {
@@ -2926,11 +2894,11 @@
    "verdict": "none"
   },
   "l1_release_from_sender_available": {
-   "inputs": "80c13f88f383",
+   "inputs": "7b6b6da2bae5",
    "verdict": "none"
   },
   "l1_release_same_record_area": {
-   "inputs": "5d65ead87f85",
+   "inputs": "7d1b56dcf51d",
    "verdict": "none"
   },
   "l1_use_sr8_file_named_twice": {
@@ -2950,15 +2918,11 @@
    "verdict": "none"
   },
   "l1c09_sort_merge_procedure_transfer": {
-   "inputs": "17a5bac6fd6f",
+   "inputs": "5b6743d371a2",
    "verdict": "none"
   },
   "l1c11_global_file_common_connector": {
    "inputs": "0552aa5c534d",
-   "verdict": "none"
-  },
-  "l1c11_key_native_collating_default": {
-   "inputs": "63bd77c1e78b",
    "verdict": "none"
   },
   "l1c11_linage_counter_external_global": {
@@ -2986,7 +2950,7 @@
    "verdict": "none"
   },
   "l1c18_merge_key_order_ties": {
-   "inputs": "d7006835225b",
+   "inputs": "cf1589a56a29",
    "verdict": "none"
   },
   "l1c20_page_clause_defaults": {
@@ -3046,11 +3010,11 @@
    "verdict": "none"
   },
   "l1c28_same_sort_merge_area": {
-   "inputs": "6555fb81d774",
+   "inputs": "8d08007edfcc",
    "verdict": "none"
   },
   "l1c29_sort_through_thru_equivalent": {
-   "inputs": "554a707b3f4b",
+   "inputs": "5dbcc70133c1",
    "verdict": "none"
   },
   "l1c31_suppress_inhibits_advance_nextgroup_lc": {
@@ -3146,7 +3110,7 @@
    "verdict": "none"
   },
   "pb1173_sort_key_second_record": {
-   "inputs": "17315e791fee",
+   "inputs": "e302704d9f45",
    "verdict": "none"
   },
   "pb1186_suppress_named_group_85": {
@@ -3194,7 +3158,7 @@
    "verdict": "none"
   },
   "pb1276_record_contains_sizes_file": {
-   "inputs": "7ecebd7e521c",
+   "inputs": "b5bee0384abf",
    "verdict": "none"
   },
   "pb1288_report_entry_placement": {
@@ -3202,7 +3166,7 @@
    "verdict": "none"
   },
   "pb1291_sd_record_from_into_85": {
-   "inputs": "c6924cbd1e1d",
+   "inputs": "9fdb7002aeda",
    "verdict": "none"
   },
   "pb1292_source_forms_85": {
@@ -3290,7 +3254,7 @@
    "verdict": "none"
   },
   "pb322_release_short_record_fixed_sd": {
-   "inputs": "2e6efc7d116d",
+   "inputs": "ca3c0b457d8e",
    "verdict": "none"
   },
   "pb333_start_general_relation_operators": {
@@ -3306,7 +3270,7 @@
    "verdict": "use-ends-run"
   },
   "pb337_into_receiver_admissible_85": {
-   "inputs": "414a48ddd20b",
+   "inputs": "63fd2549abc6",
    "verdict": "none"
   },
   "pb3390_integer_lists_beside_the_residue": {
@@ -3314,11 +3278,11 @@
    "verdict": "none"
   },
   "pb339_into_current_record_2023": {
-   "inputs": "eb8b16c6006b",
+   "inputs": "c14c23417200",
    "verdict": "none"
   },
   "pb339_into_current_record_85": {
-   "inputs": "5da52e1b02cd",
+   "inputs": "823243d53a35",
    "verdict": "none"
   },
   "pb344_use_mode_invalid_key_2023": {
@@ -3334,19 +3298,19 @@
    "verdict": "use-ends-run"
   },
   "pb347_record_name_identity": {
-   "inputs": "9a0c1ea99f2b",
+   "inputs": "52d4c3ede119",
    "verdict": "none"
   },
   "pb347_record_name_identity_85": {
-   "inputs": "9908eaff3068",
+   "inputs": "5eabe08cd5d0",
    "verdict": "none"
   },
   "pb348_from_into_move_rules_2023": {
-   "inputs": "f756673ceeb3",
+   "inputs": "f8d4255d7caf",
    "verdict": "none"
   },
   "pb348_from_into_move_rules_85": {
-   "inputs": "d23056c78553",
+   "inputs": "74df6f088a36",
    "verdict": "none"
   },
   "pb350_return_at_end_required_85": {
@@ -3354,15 +3318,15 @@
    "verdict": "none"
   },
   "pb3511_implicit_goback_sort_input_procedure": {
-   "inputs": "077cf1267ef1",
+   "inputs": "29967ebda087",
    "verdict": "none"
   },
   "pb3511_implicit_goback_sort_output_procedure": {
-   "inputs": "dcf9a80598d1",
+   "inputs": "73385c87efb0",
    "verdict": "none"
   },
   "pb3511_sort_merge_procedure_ends_at_last_paragraph": {
-   "inputs": "df838f287387",
+   "inputs": "921938b13b25",
    "verdict": "none"
   },
   "pb358_start_no_key_phrase": {
@@ -3426,7 +3390,7 @@
    "verdict": "none"
   },
   "pb4236_assign_clause_forms": {
-   "inputs": "c7b3eb0c5f81",
+   "inputs": "dd7c64c88786",
    "verdict": "none"
   },
   "pb429_page_counter_receiving": {
@@ -3438,7 +3402,7 @@
    "verdict": "none"
   },
   "pb440_sort_procedure_range": {
-   "inputs": "3801dd443524",
+   "inputs": "35e798372da7",
    "verdict": "none"
   },
   "pb483_control_final_first": {
@@ -3482,7 +3446,7 @@
    "verdict": "none"
   },
   "pb5077_from_into_outside_the_record_area": {
-   "inputs": "935a703d2f1d",
+   "inputs": "d86e3bb91133",
    "verdict": "none"
   },
   "pb5079-reset-higher-control": {
@@ -3506,15 +3470,15 @@
    "verdict": "none"
   },
   "pb5084_independent_segment_initial_state_85": {
-   "inputs": "90746ece7890",
+   "inputs": "7af036819717",
    "verdict": "none"
   },
   "pb5104_release_return_in_performed_range_85": {
-   "inputs": "8360d50bda37",
+   "inputs": "3f49fa41a0e9",
    "verdict": "none"
   },
   "pb5104_release_return_through_goto_85": {
-   "inputs": "e719ab94feaf",
+   "inputs": "fb44f62c0f66",
    "verdict": "none"
   },
   "pb5117_random_read_dup_status_1985": {
@@ -3522,7 +3486,7 @@
    "verdict": "none"
   },
   "pb5124_release_outside_record_range_85": {
-   "inputs": "4d97e98b876c",
+   "inputs": "44b30fbf5247",
    "verdict": "none"
   },
   "pb5127_use_before_reporting_sees_crossfoot": {
@@ -3570,7 +3534,7 @@
    "verdict": "none"
   },
   "pb5217_release_beside_odo_record": {
-   "inputs": "26e0ecea9199",
+   "inputs": "bd5f45cb8df4",
    "verdict": "none"
   },
   "pb5217_write_beside_odo_record": {
@@ -3634,7 +3598,7 @@
    "verdict": "none"
   },
   "pb5274_sort_written_in_sort_merge_procedures": {
-   "inputs": "1aac65df254f",
+   "inputs": "f22b7d70a988",
    "verdict": "none"
   },
   "pb5278_receive_send_any_category_85": {
@@ -3742,7 +3706,7 @@
    "verdict": "none"
   },
   "pb5386_return_into_subscript_after_return": {
-   "inputs": "5d6c1ce8f434",
+   "inputs": "82a2b702c96c",
    "verdict": "none"
   },
   "pb5387-external-record-varying-agree": {
@@ -3802,11 +3766,7 @@
    "verdict": "none"
   },
   "pb5587-sort-merge-assign-figurative-and-list": {
-   "inputs": "c10971eae64e",
-   "verdict": "none"
-  },
-  "pb5628_release_in_called_contained_program_85": {
-   "inputs": "4ae98c0f31b9",
+   "inputs": "7194b20f4b37",
    "verdict": "none"
   },
   "pb5638-external-linage-agree": {
@@ -3838,7 +3798,7 @@
    "verdict": "none"
   },
   "pb5731_sort_sd_format3_odo_sized_at_maximum": {
-   "inputs": "31926b2de7a6",
+   "inputs": "a53a967b29a9",
    "verdict": "none"
   },
   "pb5733_external_alternate_keys_agree": {
@@ -3846,7 +3806,7 @@
    "verdict": "none"
   },
   "pb5768_release_in_debugging_declarative_85": {
-   "inputs": "13f94ef70ecb",
+   "inputs": "86bbfb3faaf4",
    "verdict": "none"
   },
   "pb5774_control_index_data_item_85": {
@@ -3866,7 +3826,7 @@
    "verdict": "none"
   },
   "pb5785_relative_read_return_into_larger": {
-   "inputs": "3ae3a19a5a9e",
+   "inputs": "e754cb2a82bf",
    "verdict": "none"
   },
   "pb5786_own_data_item_beside_container_global_file_record": {
@@ -4106,7 +4066,7 @@
    "verdict": "none"
   },
   "pb6008_return_through_fall_through_85": {
-   "inputs": "e7ccd88bc52d",
+   "inputs": "2526113b810f",
    "verdict": "none"
   },
   "pb6024_column_past_999_accepted_85": {
@@ -4154,7 +4114,7 @@
    "verdict": "use-ends-run"
   },
   "pb6755-merge-giving-failed-write-use-85": {
-   "inputs": "9a5fb6d7f249",
+   "inputs": "6b1bff567daa",
    "verdict": "none"
   },
   "pb6770_prime_key_at_smallest_record_under_record_contains": {
@@ -4182,7 +4142,15 @@
    "verdict": "none"
   },
   "pb6827_sort_release_odo_record_key_past_minimum": {
-   "inputs": "4e88e45e6325",
+   "inputs": "e85ba9dc8fae",
+   "verdict": "none"
+  },
+  "pb6842_report_default_operational_sign_85": {
+   "inputs": "c3cbb0c5f8d5",
+   "verdict": "none"
+  },
+  "pb6842_synchronized_items_keep_their_values_85": {
+   "inputs": "6aa3223112a3",
    "verdict": "none"
   },
   "pb6854-idx-key-in-non-global-record-85": {
@@ -4234,7 +4202,7 @@
    "verdict": "none"
   },
   "pb704_sort_duplicates_in_order_85": {
-   "inputs": "cd8f3bd27075",
+   "inputs": "9ab8dc02f17a",
    "verdict": "none"
   },
   "pb756_alternate_record_key_spellings": {
@@ -4278,11 +4246,11 @@
    "verdict": "none"
   },
   "pb994_sort_merge_keyed_using_giving": {
-   "inputs": "b544d7a709b9",
+   "inputs": "bee3de4aeeae",
    "verdict": "none"
   },
   "pb995_sort_merge_record_size_ranges": {
-   "inputs": "3692dd23a008",
+   "inputs": "fa34e7158cb6",
    "verdict": "none"
   },
   "w73b_pb1077_select_scope_per_program": {

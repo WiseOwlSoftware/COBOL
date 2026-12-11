@@ -3,6 +3,7 @@
       *> rules: [FMT-12.3.5.2, FMT-12.3.6.2]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB830 - the X3.23-1985 SOURCE-COMPUTER and OBJECT-COMPUTER paragraphs, written in the
       *> '85 format's own printed order:

@@ -4,6 +4,7 @@
       *>     1985-GR-XVI.2.2.4-3]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       * X3.23-1985 XVI 2.2.2 prints [ PROGRAM COLLATING SEQUENCE IS
       * alphabet-name-1 ] [ SEGMENT-LIMIT IS segment-number ] in that

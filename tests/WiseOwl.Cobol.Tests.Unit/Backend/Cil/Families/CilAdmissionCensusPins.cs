@@ -215,6 +215,7 @@ internal static class CilAdmissionCensusPins
             "Root: DataItem",
             "RootSection: Nullable<EntrySection>",
             "SameAs: Nullable<WrittenDataName>",
+            "SameAsSubscripts: IReadOnlyList<Int32>",
             "Section: Nullable<EntrySection>",
             "SelectWhen: SelectWhenSpec",
             "SlotMaxSize: Int32",

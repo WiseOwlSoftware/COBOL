@@ -25,9 +25,16 @@
       *> SORT 2 - INPUT PROCEDURE IS EMPTY-IN, a section with zero paragraphs (14.4.2). There is no first
       *>   statement to transfer to, so nothing is released and the output procedure returns no record:
       *>       EMPTYIN CNT=0.
+      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
+      *> comparison, sort key and range below reads a place the program names, not the native one's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB440SORTRANGE.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT S-FILE ASSIGN TO "pb440sortrange.tmp".

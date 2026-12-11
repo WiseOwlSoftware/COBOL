@@ -4,6 +4,7 @@
       *>    DOC-A.1-184, 1985-SR-VI.4.5.3-4]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> ISO 12.3.7.3 SR15 / 12.3.7.4 GR7 i AT COBOL-85. The ALPHABET clause's code-name operand is not a
       *> post-85 feature - it is the "implementor-name" alternative the 1985 standard already spelled - so
