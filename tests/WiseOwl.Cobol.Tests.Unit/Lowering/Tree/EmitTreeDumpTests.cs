@@ -68,14 +68,13 @@ public sealed class EmitTreeDumpTests
     [Fact]
     public void TheHatch_DumpsItsRecordingAndItsSite()
     {
-        var w = new CodeWriter();
-        w.StartUnit("program X");
+        var w = new CodeWriter(textInUnitsOnly: true);
+        var run = w.OpenUnit();
         w.Line("a;");
         w.Indent();
         using (w.MapStatement(RootedSpan)) w.Line("b;");
         w.HideUnmappedLines(Root);
-        var unit = Assert.Single(w.ToModule("M").Units);
-        string text = EmitTreeDump.Dump(unit.Body, Root);
+        string text = EmitTreeDump.Dump(run.Close(), Root);
         Assert.Contains("Recording[6]\n", text, StringComparison.Ordinal);
         foreach (string line in new[] { "- Line \"a;\"", "- Indent", "- BeginStatement \"prog.cob\":12:8-12:30/15", "- Line \"b;\"", "- EndStatement", "- HideUnmappedLines <document root>" })
             Assert.Contains("\n    " + line + "\n", text, StringComparison.Ordinal);
@@ -85,10 +84,10 @@ public sealed class EmitTreeDumpTests
     [Fact]
     public void TheModuleDump_HoldsTheDeclarationAndEachUnit()
     {
-        var w = new CodeWriter();
-        w.StartUnit("module header");
+        var w = new CodeWriter(textInUnitsOnly: true);
+        var run = w.OpenUnit();
         w.Line("x");
-        string text = EmitTreeDump.Dump(w.ToModule("M"));
+        string text = EmitTreeDump.Dump(new EmitModule([new EmitUnit("module header", run.Close())], new ModuleDecl("M", [], []) { Origin = EmitFamily.Unconverted }));
         Assert.StartsWith("EmitModule\n  Declaration: ModuleDecl\n    Origin = Unconverted\n    Name = \"M\"\n    Types[0]\n    AssemblyAttributes[0]\n    Namespace = null\n    Imports[0]\n  Units[1]\n    - unit \"module header\"\n      Body: UnconvertedStatements\n", text, StringComparison.Ordinal);
     }
 
