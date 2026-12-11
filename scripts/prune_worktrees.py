@@ -132,7 +132,7 @@ who acts next:
   OTHER ACCOUNT    (owner.py) the survey is read FOR one account (live_survey's `account`, the lane this
                    process runs as), and each account runs its own branches start to finish. A row whose
                    report names another account's lane as its owner (its `**account:**` field, else a train's members, else
-                   the dispatch ledger's lane of its wave), in a state someone of this account would act on (READY, WAITING
+                   the lane of its own dispatch-ledger group), in a state someone of this account would act on (READY, WAITING
                    FOR REVIEW, WAITING TO LAND, STOPPED, BOUNCED, DECISION: FOREIGN_OVER), reads OTHER ACCOUNT, its own state
                    in `own_state` and its evidence (assign_owners, the survey's last pass). No lane of this account
                    reviews, trains or lands it, and the planner holds it as in flight (no finisher over it).
