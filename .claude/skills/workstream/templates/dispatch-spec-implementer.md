@@ -7,13 +7,13 @@ Base: your worktree is cut from current main ({base}). Where the standard leaves
 precedence decides it (ISO → GnuCOBOL → IBM/Micro Focus), and the owner's decision named below is the answer.
 
 Codes allocated: {codes}, in order; list the ones you use and RETURN the ones you do not.
-Report: {reports}\{slug}-{lead}-report.md   (the ONE reports directory the enqueue unit reads, whatever this wave's scratch: kb/Work PB2980; wave-prefixed, so a later agent never overwrites an earlier report)
-⛔ WRITE THE REPORT WITH THE Write TOOL, never a shell redirect or heredoc (kb/Work PB4900): the report lies outside your
+Report: {reports}\{slug}-{lead}-report.md   (the ONE reports directory the enqueue unit reads, whatever this wave's scratch; wave-prefixed, so a later agent never overwrites an earlier report)
+⛔ WRITE THE REPORT WITH THE Write TOOL, never a shell redirect or heredoc: the report lies outside your
 worktree, and the worktree-isolation guard REFUSES a shell command that writes there. A refused command did not run. Then
 `test -f` the report path, and return only once it exists.
-Scratch:  {S}\{slug}\   (YOURS ALONE, MANDATORY-PRACTICES P16, kb/Work PB4466: create it, and write every helper script, probe, batch, log and commit-message file you keep outside
+Scratch:  {S}\{slug}\   (YOURS ALONE, MANDATORY-PRACTICES P16: create it, and write every helper script, probe, batch, log and commit-message file you keep outside
 your worktree ONLY there, never in the session scratchpad your environment notes name, which every agent of the session shares)
-Report your ACTUAL branch (`git branch --show-current`), and write `**account:** `{account}`` in your Status line: the account that dispatched you runs your branch start to finish, and a report with no owner is refused by every lane (kb/Work PB6759).
+Report your ACTUAL branch (`git branch --show-current`), and write `**account:** `{account}`` in your Status line: the account that dispatched you runs your branch start to finish, and a report with no owner is refused by every lane.
 {pred}
 THE GROUP IS ONE ROOT: {root}. Your contract is each note's `kb/Work/<id>.md` on your tree — {files} — read whole, each with
 its addenda `kb/Work/<id>/*.md` when that directory exists, with the notes they link: they carry the forensic detail, the
@@ -27,8 +27,8 @@ line ranges it points you to, and use `python scripts/spec/where.py <clause>` fo
 {body}
 
 THE GATE IS A TRAIN'S, NOT YOURS (kb/Work PB6357): you do NOT run the whole-population gate. Run the targeted tests that cover
-what you changed and the cheap audits your agent definition lists, then, LAST, on your committed head with nothing uncommitted, `python scripts/preflight.py` (the gate's preflight classes, PB6889, every drift class that governs your diff, PB6922, and on a diff the Conformance target reads beyond a suite case's own files the Conformance classes outside the suite's judgement, PB6936) and `python scripts/gate.py --audits-only`
-(the gate's own audit set, kb/Work PB6401): only when it prints `=== GATE AUDITS: GREEN` do you report `READY` (your report's first
+what you changed and the cheap audits your agent definition lists, then, LAST, on your committed head with nothing uncommitted, `python scripts/preflight.py` (the gate's preflight classes, every drift class that governs your diff, and on a diff the Conformance target reads beyond a suite case's own files the Conformance classes outside the suite's judgement) and `python scripts/gate.py --audits-only`
+(the gate's own audit set): only when it prints `=== GATE AUDITS: GREEN` do you report `READY` (your report's first
 line and Status), quoting that line in its Gate section; a member an audit red names is dropped from its train. The
 train step merges the READY branches of this wave into one train, gates it once, has it reviewed once and lands it once. A group
 whose pred above tells you to re-gate a branch (a review finding on a train) gates exactly as that pred says.

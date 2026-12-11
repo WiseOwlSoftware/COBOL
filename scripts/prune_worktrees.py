@@ -141,10 +141,10 @@ who acts next:
                    account acts on it until its report names its owner; the verdict line and every lane tick say so.
 
 The CONTENT class (why this exists): `git merge-base --is-ancestor` clears only branches whose commits are
-literally in main. A train re-applies, rebases and conflict-resolves each cluster's commits, so a LANDED cluster's branch
-is never an ancestor and 40+ branches and 19 worktrees piled up from earlier waves. The test that does decide it is
-content, and it is derived on each run (a merge-queue landing is a merge commit, so from PB3023 on a branch's
-commits are ancestors of main and MERGED decides; the rest stays for the branches trains landed before it):
+literally in main. A re-applied, rebased or conflict-resolved commit is no ancestor, so such a landed branch is never
+cleared by ancestry. The test that decides it is content, and it is derived on each run (a merge-queue landing is a
+merge commit, so a branch's commits are ancestors of main and MERGED decides; the rest covers branches landed by
+re-applying their commits):
 
   MERGED   the branch tip is an ancestor of origin/main.
   LANDED   not an ancestor, but MERGING it into origin/main would change nothing: `git merge-tree --write-tree
@@ -796,7 +796,7 @@ def unreviewed_since(reviewed: str, tip: str, *, repo=REPO, base: str = git_batc
 def review_holds(rv: Review, tip: str | None, *, repo=REPO, graph: Ancestry | None = None) -> bool:
     """A review stamp at an OLDER head still holds at `tip`: every commit since its head is mechanical
     (unreviewed_since == []: main merged in cleanly, the DEVLOG stamp, a notes-only commit after a CLEAN stamp; after a
-    FINDINGS stamp a notes-only commit answers the findings, kb/Work PB6976). False when it names the tip itself."""
+    FINDINGS stamp a notes-only commit answers the findings). False when it names the tip itself."""
     return bool(tip) and not rv.covers(tip) and unreviewed_since(rv.sha, tip, repo=repo, graph=graph,
                                                                  findings=rv.verdict == 'FINDINGS') == []
 
@@ -2084,7 +2084,7 @@ def self_test() -> int:
         fstamped_at = scratch.git('rev-parse', 'findings-stamped')
         scratch.git('switch', '-q', 'findings-stamped')
         commit('DEVLOG/0043-the-findings.md', '## Entry 43 — 2026-10-11 21:00 PDT — findings\n\nWhy.\n', 'DEVLOG 43: stamp')
-        # kb/Work PB6976: a FINDINGS stamp, then a notes-only commit answering it (a branch whose fix is a note): the
+        # A FINDINGS stamp, then a notes-only commit answering it (a branch whose fix is a note): the
         # answer is unreviewed work, WAITING FOR REVIEW, never the same findings handed to another finisher
         fnoted_at = scratch.git('rev-parse', 'findings-noted')
         scratch.git('switch', '-q', 'findings-noted')

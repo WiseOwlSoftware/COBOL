@@ -56,7 +56,7 @@ const REF_OUT = {
   required: ['slug', 'verdicts', 'what_i_tried'],
 }
 
-// A stop is SCOPED (MANDATORY-PRACTICES P3, kb/Work PB2483): args.stopFile is THIS fleet's own STOP-<scope> file and
+// A stop is SCOPED (MANDATORY-PRACTICES P3): args.stopFile is THIS fleet's own STOP-<scope> file and
 // args.globalStopFile the owner's global stop (<coord>\\scratch\\STOP); an agent obeys either, and no other session's.
 const STOPS = [args.stopFile, args.globalStopFile].filter(Boolean)
 const COMMON = `

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ HOW A DIAGNOSTIC ABOUT AN INTRINSIC FUNCTION'S ARGUMENT CITES THE RULE OF THE EDITION IN FORCE (kb/Work PB4950: "a diagnostic
-/// cite the rule of the edition the program was compiled under"; PB5922 for 2002 and 2014). The argument rules are written once, as
+/// cite the rule of the edition the program was compiled under"; likewise for 2002 and 2014). The argument rules are written once, as
 /// §2023:15.n.3 clauses on the schema rows of <see cref="IntrinsicArgumentRules"/>; a program compiled at <c>--std 85</c> has the functions
 /// only through the 1989 amendment's Intrinsic Function module (ANSI X3.23a-1989 Section A), whose paragraph for a function states the
 /// function's argument rules under <c>A.2.n.3</c> ("Arguments") and whose paragraph A.2.2 states the argument types; a program compiled at
@@ -28,7 +28,7 @@ internal static partial class IntrinsicCitations
         edition.Cite(Clause1985(edition, function, clause2023), clause2023,
             OfEdition(edition, 2002, function, clause2023), OfEdition(edition, 2014, function, clause2023));
 
-    /// <summary>The clause of an argument rule the 1989 module lacks (kb/Work PB5922; a zero-length-literal rule, NUMVAL-C's currency-string content
+    /// <summary>The clause of an argument rule the 1989 module lacks (a zero-length-literal rule, NUMVAL-C's currency-string content
     /// rule): <see cref="Clause"/> at COBOL-2002 and later, and at COBOL-85, which has no such rule to cite, the 2023 clause unchanged.</summary>
     public static string ClauseSince2002(EditionInfo edition, string function, string clause2023) =>
         edition.Cite(clause2023, clause2023, OfEdition(edition, 2002, function, clause2023), OfEdition(edition, 2014, function, clause2023));
@@ -68,7 +68,7 @@ internal static partial class IntrinsicCitations
     private static partial Regex RuleOrdinal();
 
     /// <summary>The clause <paramref name="clause2023"/> names, as ISO/IEC 1989:<paramref name="year"/> (2002 or 2014) numbers it when the program
-    /// compiles at that edition, else null (⛔ kb/Work PB5922). Every §2023:15.n.2 / §2023:15.n.3 citation in the text is read: n names the function
+    /// compiles at that edition, else null. Every §2023:15.n.2 / §2023:15.n.3 citation in the text is read: n names the function
     /// (<see cref="IntrinsicCatalog.FunctionAt"/>), the edition prints its general format as <c>15.m.1</c> and its arguments as <c>15.m.2</c>
     /// (<see cref="IntrinsicCatalog.Paragraph"/> numbers m), and an argument rule is the same rule under another ordinal where
     /// <see cref="Edition2002"/> or <see cref="Edition2014"/> say so; where the edition has no such rule the citation is the whole arguments

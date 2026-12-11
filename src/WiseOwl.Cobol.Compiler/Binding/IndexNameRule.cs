@@ -25,9 +25,12 @@ internal static class IndexNameRule
         edition.Cite("the formats of the 1985 standard", "§2023:13.18.38.3 SR7", "§2002:13.16.36.2 SR7", "§2014:13.18.38.2 SR7");
 
     /// <summary>The subject-and-verb that opens "... an index-name only as a subscript, ...": the rule that admits it from
-    /// COBOL-2002 on, the formats that show it at 85.</summary>
-    public static string AdmitsIndexNameOnly(this EditionInfo edition) =>
-        edition.Cite("the formats of the 1985 standard show an index-name only", $"{edition.Contexts()} admits an index-name only");
+    /// COBOL-2002 on, the formats that show it at 85. Each later edition's arm names its own rule through <see cref="Contexts"/>.</summary>
+    public static string AdmitsIndexNameOnly(this EditionInfo edition)
+    {
+        string admits = $"{edition.Contexts()} admits an index-name only";
+        return edition.Cite("the formats of the 1985 standard show an index-name only", admits, y2002: admits, y2014: admits);
+    }
 
     /// <summary>The rule that makes a reference-modification leftmost-position and length arithmetic expressions (without the
     /// "ISO " lead-in): §1985:IV.4.3.8.4.3 SR2 at 85, §2023:8.4.3.3.3 SR4 later. It is not the OCCURS rule
