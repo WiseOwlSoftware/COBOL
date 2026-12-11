@@ -1,9 +1,9 @@
-## Stage 4, twelfth step: the obsolete elements (2026-12-11, account operator)
+## Stage 4, thirteenth step: the obsolete elements (2026-12-11, account operator)
 
 The 51 open units of OBNC1M, OBNC2M (27) and OBSQ1A, OBSQ3A, OBSQ4A, OBSQ5A (24) are adjudicated, all to `rows`. Design §6.3
-carries the paragraph "Stage 4, twelfth step: the obsolete elements".
+carries the paragraph "Stage 4, thirteenth step: the obsolete elements".
 
-**Re-probe** (after the eleventh step): `=== CROSSWALK 85: 5356 of 6669 ISO-language units owed (6896 units in 459 programs: mapped 3131,
+**Re-probe** (after the Inter-Program Communication step): `=== CROSSWALK 85: 5356 of 6669 ISO-language units owed (6896 units in 459 programs: mapped 3131,
 ambiguous 2204, unmapped 1328, excluded 233; 6 unenumerated sites) ===`.
 
 **The reading.** The tenth step's for OBSQ (sequential files) with each unit's element's Appendix C.1 rows beside the statements'
