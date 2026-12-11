@@ -58,6 +58,7 @@ internal sealed class ReadPhraseBinder(BinderContext ctx, StatementBinder host, 
         if (ConditionalPhrases.FirstOf(phrases, ConditionalPhraseFamily.InvalidKey) is not { } phrase) return;
         ctx.Validation.ScreenForbiddenPhrase(true, ConditionalPhrases.KindOf(phrase).Words, "READ", why,
             ctx.Validation.IoRule(file, "§1985:VII.4.4.2", "§1985:VIII.4.5.2 Format 1 · §1985:VIII.4.5.3 SR2",
-                "§1985:IX.4.5.2 Format 1 · §1985:IX.4.5.3 SR4", "§2023:14.9.30.2 Format 1 · §2023:14.9.30.4 GR19"));
+                "§1985:IX.4.5.2 Format 1 · §1985:IX.4.5.3 SR4", "§2023:14.9.30.2 Format 1 · §2023:14.9.30.4 GR19",
+            "§2002:14.8.29.1 Format 1 · §2002:14.8.29.3 GR16", "§2014:14.9.29.1 Format 1 · §2014:14.9.29.3 GR17"));
     }
 }
