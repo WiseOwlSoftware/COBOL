@@ -425,6 +425,7 @@ internal sealed class PlaceTree
             { Category: PicCategory.Numeric } when p.Item.StoreAsImage => Read(p) is { Type: PrimitiveType { Kind: Primitive.String } } image ? image
                 : throw Unbuilt("the storage image of a numeric item held as its image whose path the model types as a number"),
             { HasImageByteForm: true } => throw Unbuilt("the storage image of a native numeric item (NumericRenderer.ImageOfCarrier)"),
+            // a partial function over the PICTURE, StorageImage.Of's: a pointer or an object reference has no storage image
             _ => throw Unbuilt("the storage image of an item that has none (the Tier-C island)"),
         };
         return p.Item.Pic is { Usage: Usage.National } ? _b.Call(RuntimeRefs.NationalImage.Bytes, null, characters) : characters;
