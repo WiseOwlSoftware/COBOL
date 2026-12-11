@@ -217,9 +217,11 @@ lost agent work exceeds that cost. Open decision D3.
    declined and the choice falls through to rules 4 and 5, its reason saying so. `next_unit.py --enqueue-chains` is
    the drift measure: it prints every run of two or more consecutive `enqueue` units in `units.jsonl`,
    so a chain is a regression. As it chooses, `next_unit.py` also names a STALL (`stall`): the last
-   `STALL_WINDOW` (6) units of `units.jsonl` all ended `done`, each in under `STALL_MAX_S` (300 s), choosing at most
-   `STALL_DISTINCT` (2) distinct unit-and-reason pairs. `raise_stall` writes it to the running account's inbox as one
-   `loop` question, not repeated while it stays open, for the attended session to act on. The choice itself is unchanged.
+   `STALL_WINDOW` (6) units of `units.jsonl` all ended `done`, each in under `STALL_MAX_S` (300 s), and were at most
+   `STALL_DISTINCT` (2) distinct unit types (types, not reasons: a reason names the note ids of the moment).
+   `raise_stall` writes it to the running account's inbox as one `loop` question, cut to the mailbox's body limit and
+   not repeated while it stays open; closed while the stall lasts, the next choice names it again. A message that
+   cannot be written is said on stderr. The choice itself is unchanged.
 4. AGENT WORK for the enqueue unit → `enqueue` (`land_lane.agent_work`): the landing lane's survey
    (younger than `land_lane.SURVEY_MAX_AGE_MIN`, 30 min) lists a branch WAITING FOR REVIEW, or BOUNCED while the lane
    is neither landing it nor re-armed to (its finisher resolved it with no commit), or a lane attempt STOPPED or
@@ -489,7 +491,7 @@ makes a duplicate start harmless. No such task is registered (open decision D2).
 |---|---|---|
 | two supervisors run at once | double dispatch, id collisions, two landing lanes landing one branch | `orchestrate.lock` with a live-PID and start-time check |
 | a unit crashes at start (auth, a bad flag, a hook refusing everything) | the loop spins and burns quota | the circuit breaker: three fast or failed units stop the loop and write an owner note |
-| the loop keeps choosing units that end done in minutes and launch nothing (an `enqueue` unit for attempts it never collects; a wave and a campaign each planning 0 groups) | hours of units and their tokens with nothing landed or dispatched, unseen while every handoff reads `done` | `next_unit.stall`: six quick done units choosing at most two unit-and-reason pairs put one `loop` question in the account's inbox (section 3.2 rule 3) |
+| the loop keeps choosing units that end done in minutes and launch nothing (an `enqueue` unit for attempts it never collects; a wave and a campaign each planning 0 groups) | hours of units and their tokens with nothing landed or dispatched, unseen while every handoff reads `done` | `next_unit.stall`: six quick done units of at most two unit types put one `loop` question in the account's inbox (section 3.2 rule 3) |
 | a unit ends without a handoff | the next unit starts blind | schema validation; an invalid handoff is a failure, the supervisor synthesizes one from the checkpoint, and the next choice reads the branch survey, which classifies what the unit left |
 | a unit's context grows without bound | each call costs more than a fresh start | `STOP-UNIT` at the soft cap `-MaxContextTokens` of the unit's own messages (not its subagents'); the fleet stop and, after the grace period, a kill only at the hard cap `-HardContextTokens` (section 4.3) |
 | a wind-down throws away a fleet the unit just launched | a whole fleet's launch cost for nothing | the soft cap sends no fleet stop; `dispatch_guard.py` refuses a fleet launch from a loop unit after `STOP-UNIT`; the wave unit launches before any side work (section 4.3) |
