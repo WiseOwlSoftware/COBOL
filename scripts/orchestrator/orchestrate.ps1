@@ -832,6 +832,14 @@ try {
             Copy-Item $OperatorHandoff "$logBase.handoff.operator.json" -Force
             Move-Item $OperatorHandoff $LastHandoff -Force
         }
+        # An enqueue unit's queued attempts are collected by the supervisor when the unit ends done: the unit reads each
+        # one, and a unit that finds nothing to file collects nothing, which would leave them as agent work and choose
+        # the same unit again. The snapshot names only those queued before the unit starts.
+        $snapshot = "$logBase.queued.json"
+        if ($choice.unit -eq 'enqueue') {
+            try { [void](Invoke-Py @((Join-Path $Here 'land_lane.py'), 'snapshot', $snapshot)) }
+            catch { Say "queued attempts not snapshotted: $_"; Remove-Item $snapshot -Force -ErrorAction SilentlyContinue }
+        }
         Say "unit '$($choice.unit)' ($($choice.reason)) on $model, session $sessionId"
         $started = Get-Date
         $r = Invoke-Unit $choice.unit $model $sessionId $logBase
@@ -866,6 +874,10 @@ try {
         # Moved, not copied: a checkpoint.json that is still here at the next supervisor start means the supervisor itself died mid-unit.
         if (Test-Path (Join-Path $CoordDir 'checkpoint.json')) { Move-Item (Join-Path $CoordDir 'checkpoint.json') "$logBase.checkpoint.json" -Force }
         if (Test-Path (Join-Path $CoordDir 'milestones.jsonl')) { Move-Item (Join-Path $CoordDir 'milestones.jsonl') "$logBase.milestones.jsonl" -Force }
+        if ($choice.unit -eq 'enqueue' -and $outcome -eq 'done' -and (Test-Path $snapshot)) {
+            try { Say ((Invoke-Py @((Join-Path $Here 'land_lane.py'), 'collect', '--snapshot', $snapshot)) -join ' ') }
+            catch { Say "queued attempts not collected: $_" }
+        }
         $failed = ($r.exit -ne 0) -or (-not $valid) -or (($duration -lt $FastFailSeconds) -and ($outcome -ne 'done'))
         $failures = if ($failed) { $failures + 1 } else { 0 }
         $line = [ordered]@{ unit = $choice.unit; reason = $choice.reason; model = $model; account = $Account.name; session_id = $sessionId

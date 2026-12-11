@@ -1814,6 +1814,36 @@ def collect(cdir: pathlib.Path, branches: list[str], say: Say = print) -> int:
     return 1 if missing else 0
 
 
+def queued_ids(cdir: pathlib.Path) -> list[str]:
+    """The attempts `agent_work` reports as "landed by the lane, leads and records to complete": each branch's latest
+    attempt that queued its pull request (DONE) and that no enqueue unit has collected, by attempt id."""
+    return [a["id"] for a, c in view(cdir).latest if c == DONE and not a.get("collected")]
+
+
+def snapshot(cdir: pathlib.Path, out: pathlib.Path) -> int:
+    """Write `queued_ids` to `out`: the supervisor takes it as an enqueue unit starts."""
+    ids = queued_ids(cdir)
+    coord.write_json(out, {"queued": ids})
+    print(f"land lane: {len(ids)} queued attempt(s) not collected, written to {out}")
+    return 0
+
+
+def collect_snapshot(cdir: pathlib.Path, snap: pathlib.Path, say: Say = print) -> int:
+    """Collect the attempts a snapshot names: the supervisor runs it when the enqueue unit that started with that
+    snapshot ends `done`, because that unit read every one of them (its step 5 files their leads). An attempt the
+    snapshot does not name (one queued while the unit ran) stays for the next unit, and one already collected is left
+    as it is. Without it a unit that finds nothing to file and so collects nothing leaves the same attempts as agent
+    work, and the next choice of unit is that unit again, with nothing for it to do."""
+    ids = set(json.loads(snap.read_text(encoding="utf-8")).get("queued", []))
+    n = 0
+    for a in attempts(cdir):
+        if a["id"] in ids and not a.get("collected"):
+            update(a, {"collected": True})
+            n += 1
+    say(f"land lane: {n} of the {len(ids)} attempt(s) the enqueue unit started with collected")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split(chr(10))[0])
     ap.add_argument("--coord", help=f"the coordination directory (default ${coord.ENV} or {coord.DEFAULT})")
@@ -1823,7 +1853,12 @@ def main(argv: list[str] | None = None) -> int:
     st = sub.add_parser("status", help="each branch's latest attempt, one line each")
     st.add_argument("--json", action="store_true")
     co = sub.add_parser("collect", help="the enqueue unit handled these branches' finished attempts")
-    co.add_argument("branches", nargs="+")
+    co.add_argument("branches", nargs="*")
+    co.add_argument("--snapshot", type=pathlib.Path,
+                    help="the supervisor: collect the queued attempts this `snapshot` file names")
+    sn = sub.add_parser("snapshot", help="the supervisor: write the queued, uncollected attempts an enqueue unit starts "
+                                         "with")
+    sn.add_argument("out", type=pathlib.Path)
     rr = sub.add_parser("rearm", help="the enqueue unit: land the branch again at its current tip (a stop resolved "
                                       "with no new commit)")
     rr.add_argument("branch")
@@ -1857,7 +1892,13 @@ def main(argv: list[str] | None = None) -> int:
             print("\n".join(status_lines(cdir)))
         return 0
     if a.verb == "collect":
+        if a.snapshot:
+            return collect_snapshot(cdir, a.snapshot)
+        if not a.branches:
+            ap.error("collect: name the branches, or --snapshot")
         return collect(cdir, a.branches)
+    if a.verb == "snapshot":
+        return snapshot(cdir, a.out)
     if a.verb == "rearm":
         return rearm(cdir, a.branch, a.why)
     if a.verb == "clear-halt":
