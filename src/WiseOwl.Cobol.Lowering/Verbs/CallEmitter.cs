@@ -34,13 +34,9 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     public bool EmitCall(BoundCallProgram c)
     {
         var w = ctx.Writer;
-        // §2023:14.9.4.4 GR3a: "item identification is done for identifier-3 at the
-        // beginning of the execution of the CALL statement" — and 14.2.3 GR8 fixes each BY REFERENCE
-        // argument's STORAGE AREA at the same point. The aliasing carriers re-render their subscript and
-        // ref-mod expressions on every access, so a callee that reaches the caller's index item through
-        // another BY REFERENCE argument could re-aim them mid-call; each variable index is hoisted into a
-        // statement-local evaluated here, once.
-        c = HoistOnceOnlyIdentification(c);
+        // §2023:14.9.4.4 GR3a: "item identification is done for identifier-3 at the beginning of the execution of the CALL statement"
+        // and 14.2.3 GR8 fixes each BY REFERENCE argument's STORAGE AREA at the same point: the binder identified the aliasing operands
+        // (CallBinder.IdentifyAliasing; BoundIdentify precedes the statement), so the places here read the statement's locals.
         // §2023:14.9.4.4 GR12 + GR3a: RETURNING identifier-3 is an ordinary reference, not an argument, so when it is
         // (part of) a formal parameter whose argument was omitted the reference raises EC-PROGRAM-ARG-OMITTED right here, in this
         // CALL's own checking scope; the activated program's delivery of the result is outside it.
@@ -139,22 +135,6 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         new(callErr is null ? null : $"!{callErr}", ComplementsPhrase: true, propagated is null ? null : $"!{propagated}",
             "§2023:14.9.4.4 GR3i — a successful call that propagated nothing");
 
-    /// <summary>§2023:14.9.4.4 GR3a's once-only identification: "item identification is done
-    /// for identifier-3 at the beginning of the execution of the CALL statement" and §2023:14.2.3 GR8 fixes each BY
-    /// REFERENCE argument's storage area at the same point, so the ALIASING operands' places — each BY REFERENCE
-    /// argument and the RETURNING identifier — have every run-time address fragment (subscript, reference-modifier
-    /// position, ODO extent window) frozen into a statement-local by THE one mechanism,
-    /// <see cref="PlaceIdentification"/>, shared with INSPECT, STRING, UNSTRING and INVOKE. The value operands
-    /// (BY CONTENT / BY VALUE snapshots) already read once when the args array is built.</summary>
-    private BoundCallProgram HoistOnceOnlyIdentification(BoundCallProgram c)
-    {
-        var hoist = PlaceIdentification.Hoister(ctx);
-        var args = c.Args
-            .Select(a => a.Mode == CobolPassMode.Reference && a.Place is { } p ? a with { Place = PlaceIdentification.Freeze(p, hoist) } : a)
-            .ToList();
-        var ret = c.Returning is { } rp ? PlaceIdentification.Freeze(rp, hoist) : c.Returning;
-        return c with { Args = args, Returning = ret };
-    }
     /// <summary>⛔ WHETHER THIS SITE DESCRIBES ITS OPERANDS FOR §2023:14.9.4.4 GR3d)'s RUN-TIME CONFORMANCE CHECK:
     /// it checks EC-PROGRAM-ARG-MISMATCH, and the element it activates is not a definition this compilation group
     /// compiles (<see cref="BoundCallProgram.CalleeCompiledHere"/> false — a dynamic Format-1 CALL, a program-prototype whose
