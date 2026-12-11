@@ -220,11 +220,12 @@ public sealed class ExceptionPerformDirectiveScopeTests
         {
             var diags = new DiagnosticBag();
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
-            var tree = frontend.Parse(path, diags);
+            var parsed = frontend.Parse(path, diags);
+            var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             _lines = File.ReadAllLines(path);
-            return frontend.Directives;
+            return parsed.Directives;
         }
         finally { FileHarness.TryDelete(path); }
     }

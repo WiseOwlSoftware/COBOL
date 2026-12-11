@@ -50,9 +50,10 @@ public sealed class ListingOffDoesNoWorkDriftTests : WiseOwlCobolTestBase
         var inputs = new CompilationInputs();
         var frontend = CompilerDriver.NewFrontend(options, inputs, recordsListing: options.Listing is not null);
         Assert.False(frontend.RecordsListing);
-        Assert.NotNull(frontend.Parse(src, new DiagnosticBag()));
-        Assert.Same(TextStageTrace.None, frontend.ListingTrace);
-        Assert.Null(frontend.UnitFacts);
+        var parsed = frontend.Parse(src, new DiagnosticBag());
+        Assert.NotNull(parsed.Tree);
+        Assert.Same(TextStageTrace.None, parsed.Listed.Trace);
+        Assert.Null(parsed.Listed.UnitFacts);
         Assert.Empty(inputs.FileDigests);
         Assert.False(inputs.ReadsCompilationTime);
     }
@@ -64,10 +65,11 @@ public sealed class ListingOffDoesNoWorkDriftTests : WiseOwlCobolTestBase
         var (options, src) = Write(new WiseOwl.Cobol.Listing.ListingRequest());
         var inputs = new CompilationInputs { DigestsFiles = true };
         var frontend = CompilerDriver.NewFrontend(options, inputs, recordsListing: options.Listing is not null);
-        Assert.NotNull(frontend.Parse(src, new DiagnosticBag()));
-        Assert.NotSame(TextStageTrace.None, frontend.ListingTrace);
-        Assert.Single(frontend.ListingTrace.Inclusions);
-        Assert.Equal("NOWORK", Assert.Single(frontend.UnitFacts!.Units).Name);
+        var parsed = frontend.Parse(src, new DiagnosticBag());
+        Assert.NotNull(parsed.Tree);
+        Assert.NotSame(TextStageTrace.None, parsed.Listed.Trace);
+        Assert.Single(parsed.Listed.Trace.Inclusions);
+        Assert.Equal("NOWORK", Assert.Single(parsed.Listed.UnitFacts!.Units).Name);
         Assert.Equal(2, inputs.FileDigests.Count);
     }
 
@@ -118,9 +120,10 @@ public sealed class ListingOffDoesNoWorkDriftTests : WiseOwlCobolTestBase
         var (options, src) = WriteHooks(listing: null);
         var frontend = CompilerDriver.NewFrontend(options, new CompilationInputs(), recordsListing: false);
         var bag = new DiagnosticBag();
-        Assert.NotNull(frontend.Parse(src, bag));
+        var parsed = frontend.Parse(src, bag);
+        Assert.NotNull(parsed.Tree);
         Assert.DoesNotContain(bag.Diagnostics, d => d.IsError);
-        Assert.Same(TextStageTrace.None, frontend.ListingTrace);
+        Assert.Same(TextStageTrace.None, parsed.Listed.Trace);
         Assert.Equal([new CompileOutputLine(CompileOutputStream.Listing, "HOOKS")], bag.CompileOutput);
     }
 
@@ -131,8 +134,9 @@ public sealed class ListingOffDoesNoWorkDriftTests : WiseOwlCobolTestBase
         var (options, src) = WriteHooks(new WiseOwl.Cobol.Listing.ListingRequest());
         var frontend = CompilerDriver.NewFrontend(options, new CompilationInputs { DigestsFiles = true }, recordsListing: true);
         var bag = new DiagnosticBag();
-        Assert.NotNull(frontend.Parse(src, bag));
-        var trace = frontend.ListingTrace;
+        var parsed = frontend.Parse(src, bag);
+        Assert.NotNull(parsed.Tree);
+        var trace = parsed.Listed.Trace;
         Assert.Equal([TextListingSwitchCause.Directive, TextListingSwitchCause.Pop, TextListingSwitchCause.Directive,
             TextListingSwitchCause.InclusionEnd], trace.ListingSwitches.Select(s => s.Cause));
         Assert.Single(trace.PageDirectives);
@@ -148,12 +152,13 @@ public sealed class ListingOffDoesNoWorkDriftTests : WiseOwlCobolTestBase
     {
         var (options, src) = Write(listing: null);
         var frontend = CompilerDriver.NewFrontend(options, new CompilationInputs(), recordsListing: false);
-        var tree = frontend.Parse(src, new DiagnosticBag());
+        var parsed = frontend.Parse(src, new DiagnosticBag());
+        var tree = parsed.Tree;
         Assert.NotNull(tree);
         var binder = new WiseOwl.Cobol.Compiler.Binding.BinderDriver();
-        var edition = new WiseOwl.Cobol.Compiler.Binding.EditionContext(85, false) { LineMap = frontend.LineMap, RecordsSymbols = recordsSymbols, RecordsNames = recordsNames,
+        var edition = new WiseOwl.Cobol.Compiler.Binding.EditionContext(85, false) { LineMap = parsed.LineMap, RecordsSymbols = recordsSymbols, RecordsNames = recordsNames,
             RecordsReferences = recordsReferences };
-        binder.Bind(tree, edition, frontend.Directives);
+        binder.Bind(tree, edition, parsed.Directives);
         Assert.False(edition.HasErrors, string.Join("\n", edition.Diagnostics));
         return binder;
     }

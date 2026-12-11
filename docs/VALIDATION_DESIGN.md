@@ -79,7 +79,7 @@ semantics).
   MAP**: the cursor is in RESULTANT-text space (the ANTLR token line and column after the reference-format
   conversion, COPY / REPLACE / continuation joins); `EditionContext.LocationOf` maps it to the source file, physical
   line AND physical column (the fixed-form program text keeps the columns it was written in) through
-  `Frontend.LineMap`, the table the
+  `FrontendResult.LineMap`, the table the
   preprocessing chain builds (`MappedText`/`OriginWriter` through the normalizer, the CC+COPY driver, REPLACE) —
   the same map the parser listener, the directive stages' diagnostics, `EXCEPTION-LOCATION`'s line identifier and
   the bound tree's DEBUG-LINE `SourceLine` fields (`BinderContext.SourceLine`) consume. The `>>TURN` / `>>FLAG` /

@@ -73,7 +73,8 @@ public sealed class SequencePointCoverageDriftTests : WiseOwlCobolTestBase
     internal static (List<string> Missing, List<string> Stray) Coverage(CompilerDriver.Options options)
     {
         var frontend = CompilerDriver.NewFrontend(options, new CompilationInputs(), recordsListing: true);
-        var tree = frontend.Parse(options.SourcePath, new DiagnosticBag());
+        var parsed = frontend.Parse(options.SourcePath, new DiagnosticBag());
+        var tree = parsed.Tree;
         Assert.NotNull(tree);
 
         var result = CompilerDriver.Compile(options, new RoslynBackend());
@@ -90,7 +91,7 @@ public sealed class SequencePointCoverageDriftTests : WiseOwlCobolTestBase
             foreach (var statement in paragraph)
             {
                 string verb = statement.Start.Text.ToUpperInvariant();
-                var at = frontend.LineMap.Locate(statement.Start.Line, statement.Start.Column, options.SourcePath);
+                var at = parsed.LineMap.Locate(statement.Start.Line, statement.Start.Column, options.SourcePath);
                 var position = (Path.GetFullPath(at.FileName), at.Line + 1, at.Column + 1);
                 expected.Add(position);
                 bool constant = folded.Contains((position.Item2, position.Item3));
@@ -183,7 +184,8 @@ public sealed class SequencePointCoverageDriftTests : WiseOwlCobolTestBase
             "           STOP RUN."));
         var options = new CompilerDriver.Options(source, EditionInfo.Latest, Path.Combine(TempDir, "corrprobe.dll"));
         var frontend = CompilerDriver.NewFrontend(options, new CompilationInputs(), recordsListing: false);
-        var tree = frontend.Parse(source, new DiagnosticBag());
+        var parsed = frontend.Parse(source, new DiagnosticBag());
+        var tree = parsed.Tree;
         Assert.NotNull(tree);
         var statements = Paragraphs(tree!).SelectMany(p => p).ToList();
         Assert.Equal([false, true, false, true, true, false, false],

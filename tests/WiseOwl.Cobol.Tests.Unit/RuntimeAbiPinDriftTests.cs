@@ -262,9 +262,10 @@ public sealed class RuntimeAbiPinDriftTests
         {
             var diags = new DiagnosticBag();
             var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
-            var tree = frontend.Parse(path, diags);
+            var parsed = frontend.Parse(path, diags);
+            var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var bound = new BinderDriver().Bind(tree!, new EditionContext(2023), frontend.Directives);
+            var bound = new BinderDriver().Bind(tree!, new EditionContext(2023), parsed.Directives);
             return RoslynBackend.Render(bound, "ABIFIXTURE");
         }
         finally { FileHarness.TryDelete(path); }

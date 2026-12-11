@@ -180,7 +180,7 @@ public sealed class ArithmeticOperandRoleDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags).Tree;
             Assert.NotNull(tree);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics.Select(d => d.ToString())));
             var found = new List<ParserRuleContext>();

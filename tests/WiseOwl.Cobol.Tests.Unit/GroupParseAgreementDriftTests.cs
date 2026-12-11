@@ -88,7 +88,7 @@ public sealed class GroupParseAgreementDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontEnd = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = Level }.Parse(path, diags);
+            var frontEnd = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = Level }.Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(frontEnd);
             var reParse = FragmentParse.ParseUnit(source, EditionInfo.Of(Level), CobolWordsMap.Empty);

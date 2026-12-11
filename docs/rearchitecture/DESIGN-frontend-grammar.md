@@ -1409,7 +1409,7 @@ reference formats, and the only place source comments are recognized. Its model:
   it too), `ReferenceFormatMap` answers, per fixed-form physical column (tabs expanded), its area
   (`AreaAt`: area A, area B, or no area — free form), `FixedFormAreas` composes the converged pass's `SourceLineMap` with
   every text's map so a TOKEN's area is that of the place it was LAID OUT at (through COPY, REPLACE and tabs alike;
-  `Frontend.Areas` → `EditionContext.Areas`), while WHETHER it begins its line is a fact of the RESULTANT program, read by
+  `FrontendResult.Areas` → `EditionContext.Areas`), while WHETHER it begins its line is a fact of the RESULTANT program, read by
   the pass from the token stream (no token before it on its resultant line), because the program is judged only after
   all COPY and REPLACE processing (§1985:XII.2.4 GR8). The laid-out place is the token's origin except for
   the words of a pseudo-text-2 a replacement places: they stand at the text they replace (the origin diagnostics name)
@@ -1583,7 +1583,7 @@ code:
   ask) and delivers them to BOTH places pushable state lives:
   - **the post-COPY line-scoped timelines** — `DirectiveResults.WithStackOps` replays them with the written ops into
     EVERY event timeline, so a TURN, REF-MOD-ZERO-LENGTH or FLAG-02/14 written in a WHEN or FINALLY phrase is
-    revoked at END-PERFORM, and one written in imperative-statement-1 (before the PUSH) survives. `Frontend.Directives`
+    revoked at END-PERFORM, and one written in imperative-statement-1 (before the PUSH) survives. `FrontendResult.Directives`
     carries the replayed timelines; the binder folds them as given. `ExceptionPerformDirectiveScopeTests` holds the
     drift test that every `DirectiveTimeline<T>` member is replayed.
   - **the conditional-compilation driver's state** — the compilation-variable table (§2023:7.3.22.4 GR3: "all instances
