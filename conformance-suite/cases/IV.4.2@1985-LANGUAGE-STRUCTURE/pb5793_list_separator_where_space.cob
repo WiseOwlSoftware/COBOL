@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.1-2, 1985-SR-IV.2.1.6-p1, SR-8.3.5-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5793 - §1985:IV.4.2.1 SR2: "the punctuation
       *> characters comma and semicolon, immediately followed by a
@@ -46,6 +45,8 @@
        01 J PIC 9 VALUE 2.
        01 A PIC 9 VALUE 4.
        01 R PIC 99.
+       01 R-A PIC XX.
+       01 E-A PIC X.
        PROCEDURE DIVISION.
        P1.
            MOVE 7 TO E (2).
@@ -54,23 +55,31 @@
            DISPLAY "S3=" W-E (J, ).
            DISPLAY "S4=" W-E (I; ).
            COMPUTE R = FUNCTION MAX (, A I).
-           DISPLAY "F1=" R.
+           MOVE R TO R-A
+           DISPLAY "F1=" R-A.
            COMPUTE R = FUNCTION MAX (A, ).
-           DISPLAY "F2=" R.
+           MOVE R TO R-A
+           DISPLAY "F2=" R-A.
            COMPUTE R = FUNCTION MAX (A +, 1; I).
-           DISPLAY "F3=" R.
+           MOVE R TO R-A
+           DISPLAY "F3=" R-A.
            COMPUTE R = FUNCTION MAX (A, , J).
-           DISPLAY "F4=" R.
+           MOVE R TO R-A
+           DISPLAY "F4=" R-A.
            COMPUTE R = FUNCTION MAX (A, -1).
-           DISPLAY "F5=" R.
+           MOVE R TO R-A
+           DISPLAY "F5=" R-A.
            COMPUTE R = FUNCTION MAX (A, (J)).
-           DISPLAY "F6=" R.
+           MOVE R TO R-A
+           DISPLAY "F6=" R-A.
            DISPLAY "R1=" W-T (2:, 2).
            DISPLAY "R2=" W-T (, 1 :2).
-           DISPLAY "Q1=" E OF, G (J).
+           MOVE E OF, G (J) TO E-A.
+           DISPLAY "Q1=" E-A.
            DISPLAY "Q2=" W-E (K OF, H).
            DISPLAY "Q3=" W-E (K, OF H).
            DISPLAY "Q4=" W-E (K; IN H).
            COMPUTE R = FUNCTION MIN (A, K, IN H).
-           DISPLAY "Q5=" R.
+           MOVE R TO R-A
+           DISPLAY "Q5=" R-A.
            STOP RUN.

@@ -15,6 +15,12 @@
       * zero, and is usable where an integer argument is required.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P143.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. WISEOWL-PORTABLE
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  X PIC 9V99.

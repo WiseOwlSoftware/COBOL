@@ -5,6 +5,11 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. The test DISPLAYs a numeric item holding the characters a character channel stored
+      *> in it, and the item's own printed form is what it observes: "Any conversion of data required between literal-1
+      *> or the data item referenced by identifier-1 and the device is defined by the implementor" (§2023:14.9.11.4 GR1).
+      *> An edited view re-edits the value and removes the characters the test pins.
+      *>
       *> kb/Work PB992 - a numeric USAGE DISPLAY item that a CHARACTER CHANNEL writes holds the characters it is
       *> given, whatever they are. Three channels, each derived from the standard before measuring:
       *>

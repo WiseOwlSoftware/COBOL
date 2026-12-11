@@ -5,6 +5,12 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. The item is S9(4) with BLANK WHEN ZERO, which the test reads as numeric edited
+      *> holding no sign; the lint reads an S picture as a signed item whose operational sign is the implementor's
+      *> (§1985:VI.5.12.4 GR4), and the test DISPLAYs it as it is ("Any conversion of data required between literal-1 or
+      *> the data item referenced by identifier-1 and the device is defined by the implementor" (§2023:14.9.11.4 GR1)).
+      *> The 2002 text refuses the entry.
+      *>
       *> kb/Work PB5191 - §1985:VI.5.4.3 SR1: "The BLANK WHEN ZERO clause
       *> can be specified only for an elementary item whose PICTURE is
       *> specified as numeric or numeric edited" (cite.py: OK). S9(4) is
