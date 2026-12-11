@@ -295,6 +295,8 @@ internal static class RepositoryAttributes
             a.Always(nameof(CobolDescriptionFieldsAttribute.OccursMax), t.Max);
             a.Text(nameof(CobolDescriptionFieldsAttribute.OccursDepending), t.Depending);
             a.Present(nameof(CobolDescriptionFieldsAttribute.OccursDependingEntry), t.DependingEntry);
+            a.Text(nameof(CobolDescriptionFieldsAttribute.OccursDependingSubscripts),
+                t.DependingSubscripts.Count == 0 ? null : string.Join(",", t.DependingSubscripts.Select(n => n.ToString(System.Globalization.CultureInfo.InvariantCulture))));
             a.Flag(nameof(CobolDescriptionFieldsAttribute.OccursDynamic), t.Dynamic);
             a.Text(nameof(CobolDescriptionFieldsAttribute.OccursCapacity), t.Capacity);
             a.Present(nameof(CobolDescriptionFieldsAttribute.OccursInitialCapacity), t.InitialCapacity);

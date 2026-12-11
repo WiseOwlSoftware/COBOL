@@ -188,10 +188,11 @@ internal sealed record DescriptionRecord(
 /// <see cref="OutsideTheRecord"/>), and <see cref="DependingEntry"/>, the preorder index of its entry in the
 /// description's tree (the root 0), present exactly when the object is in the record: the word alone is not an identity,
 /// because a DEPENDING ON object whose name is not unique is written qualified (ISO §2023:8.4.2.2.3 SR1) and the record keeps no
-/// qualifiers (§2023:6.2 "Anchoring"). The KEY and INDEXED BY phrases are not recorded: no comparator or host type
-/// reads them (§2023:6.3).</summary>
+/// qualifiers (§2023:6.2 "Anchoring"). <see cref="DependingSubscripts"/> are the integer-literal subscripts a COBOL-2002 object
+/// is written with (<c>OccursSpec.DependingSubscripts</c>), empty otherwise: the occurrence is part of the object's identity.
+/// The KEY and INDEXED BY phrases are not recorded: no comparator or host type reads them (§2023:6.3).</summary>
 internal sealed record OccursRecord(int Min, int Max, string? Depending, int? DependingEntry, bool Dynamic, string? Capacity,
-    int? InitialCapacity, int? ExpectedMax, bool Initialized)
+    int? InitialCapacity, int? ExpectedMax, bool Initialized, RecordList<int> DependingSubscripts)
 {
     /// <summary>The <see cref="Depending"/> word of an OCCURS DEPENDING ON object outside the record (a formal's table whose
     /// object is another formal or a data item of the publishing element): the record cannot name it, and only its existence

@@ -309,6 +309,10 @@ internal static class EmitText
     /// <summary>A C# statement that fails loud at run time for an unsupported construct (DESIGN §1.4).</summary>
     public static string LoudStmt(string feature) => $"{RuntimeApi.Access.NotImplementedRun}({CsLiteral(feature)});";
 
+    /// <summary><see cref="LoudStmt(string)"/> as an emit-tree node, its one node form: the statement <c>NotImplemented.Run(feature)</c>.</summary>
+    public static Tree.ExprStmt LoudStmt(Tree.EmitBuilder b, string feature) =>
+        b.Do(b.Call(Tree.RuntimeRefs.NotImplemented.Run, null, b.Constant(new Tree.PrimitiveType(Tree.Primitive.String), feature)));
+
     /// <summary>A C# expression (typed <paramref name="csType"/>) that fails loud at run time when reached.</summary>
     public static string LoudValue(string csType, string feature) =>
         $"{RuntimeApi.Access.NotImplementedValue}<{csType}>({CsLiteral(feature)})";

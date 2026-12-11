@@ -521,12 +521,14 @@ typedefClause
 // entry, subordinates included (GR1/GR2 — coded in place, minus data-name-1's level/name/CONSTANT RECORD/
 // EXTERNAL/GLOBAL/REDEFINES/SELECT WHEN; subordinate levels renumber). §2023:13.16.3 SR12 composes it only with
 // CONSTANT RECORD / entry-name / EXTERNAL / GLOBAL / level-number / OCCURS — enforced at bind (COBOL1555).
-// The target may be QUALIFIED (OF/IN — data-name-1 is an ordinary data-name reference) but never subscripted
-// (§2023:13.18.49.3 SR1 — data-name-1 shall not be subject to any OCCURS clause). LL-disjoint from every other
-// dataDescriptionClause (unique leading token SAME; the I-O-CONTROL sameArea rule is a different context).
+// data-name-1 is a data-name-n operand, so it is the shared dataReference: QUALIFIED (OF/IN) always, and SUBSCRIPTED where
+// the edition's clause admits it (§2002:13.16.47.2 SR1 says only "may be qualified"; §2014:13.18.49.2 SR1 "shall not be
+// subscripted"), screened by the binder's one data-name-n capture (DataBinder.ClauseDataNameSubscripted,
+// SubscriptedClauseOperand.SameAs). LL-disjoint from every other dataDescriptionClause (unique leading token
+// SAME; the I-O-CONTROL sameArea rule is a different context).
 // Expansion rides the ONE TYPEDEF clone machinery (TypeExpansion.ExpandSameAs → CloneItem; data-model D17).
 sameAsClause
-    : SAME AS refCobolWord1=cobolWord ((OF | IN) qualCobolWord1=cobolWord)*   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitSameAsClause (recognition; the typedefClause pattern)
+    : SAME AS refDataReference1=dataReference   // introduction-gated post-bind by VersionConformancePass ParseArm.VisitSameAsClause (recognition; the typedefClause pattern)
     ;
 
 // PIC Clause — PIC/PICTURE triggers PICMODE in the lexer, which emits a single PIC_STRING token after the one

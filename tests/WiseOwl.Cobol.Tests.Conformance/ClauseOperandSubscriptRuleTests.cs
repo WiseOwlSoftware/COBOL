@@ -77,9 +77,6 @@ public sealed class ClauseOperandSubscriptRuleTests
         "\"Data-name-1 shall not be subscripted\" (ISO §2014:12.4.4.7.2 SR1)")]
     [InlineData(2014, "", "\n    LINAGE IS TN(1) LINES", "", "LINAGE clause operand 'TN(1)'",
         "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subscripted\" (ISO §2014:13.18.34.2 SR1)")]
-    // COBOL-2002 admits the LINAGE subscript (its rule says only "may be qualified"); until it is read the refusal says so.
-    [InlineData(2002, "", "\n    LINAGE IS TN(1) LINES", "", "LINAGE clause operand 'TN(1)'",
-        "(ISO §2002:13.16.32.2 SR1) — the clause's own rule refuses no subscript")]
     public void SubscriptedOperand_IsRefusedByItsClausesOwnRule(int std, string fc, string fd, string ws, string face, string rule)
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Program(fc, fd, ws), std);
