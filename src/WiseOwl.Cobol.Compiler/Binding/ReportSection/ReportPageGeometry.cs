@@ -286,7 +286,12 @@ internal static class ReportPageGeometry
                     && first.PresentWhenCtxs.Count == 0;
                 return (model.Heading, absoluteFirst ? pageHeading!.Lines[0].Value - 1 : model.FirstDetail - 1);
             }
-            case ReportGroupKindModel.PageHeading: return (model.Heading, model.FirstDetail - 1);
+            // ⚖ EDITION: at COBOL-85 a page heading "presented on the page on which" a report heading was presented begins "one greater than the
+            // final LINE-COUNTER setting established by the report heading" (§1985:XIII.3.10.7 GR1), and the description fixes that report
+            // heading (Cobol85FinalLineCounter: 1985 has no PRESENT WHEN), the report footing's twin below (§1985:XIII.3.10.10 GR1 a.). From
+            // COBOL-2002 the report heading is conditional and the HEADING integer is the widest upper limit (§2023:13.18.57.4 GR7).
+            case ReportGroupKindModel.PageHeading:
+                return (Cobol85FinalLineCounter(g, model, year) is { } reportHeadingFinal ? reportHeadingFinal + 1 : model.Heading, model.FirstDetail - 1);
             case ReportGroupKindModel.ControlHeading: return (BodyUpper(), model.LastControlHeading);
             case ReportGroupKindModel.Detail: return (BodyUpper(), model.LastDetail);
             case ReportGroupKindModel.ControlFooting: return (BodyUpper(), model.Footing);

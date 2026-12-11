@@ -266,9 +266,9 @@ public static class ArgumentConformance
         ConformanceClauses c)
     {
         string? why = IsFigurative(argument)
-            ? FigurativeCategories.Select(c => ActivationClauses.MoveViolation(argument with { Table16 = c }, formal))
+            ? FigurativeCategories.Select(category => ActivationClauses.MoveViolation(argument with { Table16 = category }, formal, c))
                 .Aggregate((first, next) => first is null || next is null ? null : first)
-            : ActivationClauses.MoveViolation(argument, formal);
+            : ActivationClauses.MoveViolation(argument, formal, c);
         return why is null ? null
             : $"the argument ({argument}) is not a valid sending operand of a MOVE to the formal parameter ({formal}): {why} "
               + $"(ISO {c.ByContent} rule 2 d) / {c.GroupItems} rule 2)";
