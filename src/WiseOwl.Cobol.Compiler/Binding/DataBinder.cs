@@ -1853,10 +1853,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         continue;
                     }
                     // Format 3 prints `{ VALUE IS | VALUES ARE }`; Format 5 detaches the connective entirely
-                    // (its [IS/ARE] bracket sits before INVALID/VALID), and it is refused BY NAME at bind
-                    // (COBOL1708), so screening its head here would be a second diagnostic on one entry.
-                    if (value.validateValidPhrase() is null)
+                    // (its [IS/ARE] bracket sits before INVALID/VALID), with its own pairing rule.
+                    if (validPhrase is null)
                         CheckValueConnective(value, pairedConnective: true, subject);
+                    else
+                        CheckContentEntryConnective(value, validPhrase, subject);
                     // `[ IN alphabet-name-1 ]`, IN optional — decided BEFORE the operand loop,
                     // because with IN omitted the parser has handed the word in AS the last operand.
                     var (alphaWord, alphaOperand) = RangeAlphabetPhraseOf(value);
@@ -2363,6 +2364,25 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 : "format 1 (data-item) prints 'VALUE IS literal-1', and "
                   + Edition.Edition.Cite("the VALUE/VALUES choice is a format 2 matter (§1985:VI.5.15.2)",
                       "§2023:13.18.63.3 SR17's VALUE/VALUES equivalence is a format 2 rule that format 1 does not apply (ISO §2023:13.18.63.2 format 1)")));
+    }
+
+    /// <summary>The connectives of a content-validation entry, the VALUE clause's format 5. It prints <c>{ VALUE | VALUES }</c>
+    /// with no connective after the word, and <c>[ IS | ARE ]</c> before <c>{ INVALID | VALID }</c>, with the rule "If the word
+    /// VALUE is specified, the word IS may be specified. If the word VALUES is specified, the word ARE may be specified".</summary>
+    private void CheckContentEntryConnective(Core.ValueClauseContext value, Core.ValidateValidPhraseContext phrase, string where)
+    {
+        bool values = value.VALUES() is not null;
+        string word = values ? "VALUES" : "VALUE";
+        string? written = value.IS() is not null ? $"{word} IS"
+            : value.ARE() is not null ? $"{word} ARE"
+            : values && phrase.IS() is not null ? "VALUES ... IS"
+            : !values && phrase.ARE() is not null ? "VALUE ... ARE"
+            : null;
+        if (written is null) return;
+        Edition.Error(DiagnosticCatalog.ValueConnectiveNotPrinted, $"{where}: the VALUE clause is written '{written}', which the "
+            + "content-validation format does not print: it writes no connective after VALUE or VALUES, and before VALID or INVALID "
+            + "the word IS may follow VALUE and the word ARE may follow VALUES ("
+            + Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR29", "§2023:13.18.63.3 SR39", y2014: "§2014:13.18.63.2 SR32") + ")");
     }
 
     /// <summary>The compile-time CHARACTER value of a VALUE-clause operand, or null when the operand is not a
@@ -3405,10 +3425,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// appear in formats 3 and 5 and in no other (§2023:13.18.63.2); <c>WHEN SET TO FALSE IS literal-4</c> is
     /// format 3's alone (§2023:13.18.63.4 GR20 is its only general rule); <c>{IS INVALID | ARE VALID}</c> is format
     /// 5's alone.</para>
-    /// <para>⚠ The VALID / INVALID arm cannot be observed today — <c>DeclinedFacilityPass</c> refuses every
-    /// A.4.14 content-validation surface by name (COBOL1708) in a pass that runs BEFORE the binder, at any
-    /// level. It is listed anyway: SR33 governs formats 3 AND 5, and writing only the reachable half is how a
-    /// rule's other arm goes missing. It will be the one that answers on the day A.4.14 is claimed.</para></summary>
+    /// <para>The VALID / INVALID arm answers for a content-validation phrase written on an entry of another level: SR33
+    /// governs formats 3 AND 5.</para></summary>
     private static string? ConditionOnlyPhraseOf(Core.ValueClauseContext value) =>
         value.valueItem().Any(vi => vi.valueClauseRange() is not null) ? "the THROUGH phrase"
         : value.IN() is not null ? "the IN alphabet-name phrase"
