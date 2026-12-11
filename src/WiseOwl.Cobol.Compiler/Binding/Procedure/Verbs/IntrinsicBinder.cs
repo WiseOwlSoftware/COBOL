@@ -1853,7 +1853,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 // every integer function but the integer form of ABS, from a position that requires an unsigned integer. FIRST, so a
                 // folded LENGTH is judged as the function it is, never as the plain literal its text looks like.
                 _ when IntrinsicArgumentRules.NumericFunctionResult(args[0]) is not null =>
-                    IntrinsicArgumentRules.UnsignedIntegerViolation(args[0]) is not null,
+                    IntrinsicArgumentRules.UnsignedIntegerViolation(args[0], ctx.Edition.Edition) is not null,
                 BoundFieldOperand f0 => f0.Place.Item.Pic is { } p0
                     && (p0.Category is PicCategory.NumericEdited || p0.Signed || p0.IsFloat
                         || !NumericLanes.IsIntegerByValue(NumericLane.Scaled, p0.Scale)),   // an integer by value
@@ -1866,7 +1866,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             if (bad)
                 ctx.Edition.Error(DiagnosticCatalog.BaseConvertArgumentRule, "FUNCTION BASECONVERT: when the base in argument-2 is below "
                     + "11, argument-1 shall be an unsigned integer data item or literal (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.12.3 AR1")
-                    + (IntrinsicArgumentRules.UnsignedIntegerViolation(args[0]) is { } fnWhy
+                    + (IntrinsicArgumentRules.UnsignedIntegerViolation(args[0], ctx.Edition.Edition) is { } fnWhy
                         ? $"; argument-1 {fnWhy}" : "") + ")");
         }
     }
@@ -2215,7 +2215,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // renders as its digits (IntrinsicRenderer.StrArgVisitor's numeric-function arm).
             if (IntrinsicArgumentRules.NumericFunctionResult(a) is not null)
             {
-                if (IntrinsicArgumentRules.UnsignedIntegerViolation(a) is { } fnWhy)
+                if (IntrinsicArgumentRules.UnsignedIntegerViolation(a, ctx.Edition.Edition) is { } fnWhy)
                     report($"FUNCTION CONCAT argument-{i + 1} {fnWhy}; " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.18.3 AR3") + " requires a numeric argument "
                         + "to be an unsigned integer", a);
                 continue;

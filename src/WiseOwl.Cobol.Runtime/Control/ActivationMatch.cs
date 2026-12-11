@@ -112,5 +112,5 @@ public static class ActivationMatch
     public static bool ReturningMatches(ActivationDescription receiving, ActivationDescription sending) =>
         ActivationClauses.SetClass(receiving) is { } setClass
             ? ActivationClauses.MaySet(setClass, receiving, sending)
-            : ActivationClauses.MoveViolation(sending, receiving) is null;
+            : ActivationClauses.MoveViolation(sending, receiving, ConformanceClauses.Iso2023) is null;
 }

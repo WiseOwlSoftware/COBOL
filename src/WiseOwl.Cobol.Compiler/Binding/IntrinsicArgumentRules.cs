@@ -1478,15 +1478,15 @@ internal static partial class IntrinsicArgumentRules
     /// "unsigned integer data item" (§2023:14.9.1.3 SR5, §2023:14.9.11.3 SR3 — ACCEPT / DISPLAY LINE and COLUMN) describe a
     /// data item and sit in the screen facility (A.4.2), which docs/CONFORMANCE.md marks not claimed.</para>
     /// </summary>
-    public static string? UnsignedIntegerViolation(BoundOperand op) =>
+    public static string? UnsignedIntegerViolation(BoundOperand op, EditionInfo edition) =>
         NumericFunctionResult(op) is not var (name, type) ? null
         : type switch
         {
             IntrinsicType.Numeric =>
-                $"is FUNCTION {name}, a numeric function, which ISO §2023:8.4.3.2.3 SR11 bars from an integer "
+                $"is FUNCTION {name}, a numeric function, which {EditionInfo.Designated(IntrinsicCitations.NumericFunctionAsInteger(edition))} bars from an integer "
                 + "operand position and so from one that requires an unsigned integer",
             IntrinsicType.Integer when !CobolNames.Same(name, "ABS") =>
-                $"is FUNCTION {name}, an integer function, which ISO §2023:8.4.3.2.3 SR12 bars (all but the "
+                $"is FUNCTION {name}, an integer function, which {EditionInfo.Designated(IntrinsicCitations.IntegerFunctionAsUnsigned(edition))} bars (all but the "
                 + "integer form of FUNCTION ABS) from a position that requires an unsigned integer",
             _ => null,
         };

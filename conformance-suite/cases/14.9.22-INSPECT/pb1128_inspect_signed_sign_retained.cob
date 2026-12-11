@@ -5,6 +5,11 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. The test observes a negative zero, the sign INSPECT retains. A signed item's
+      *> operational sign is the implementor's ("the implementor will define the position and representation of the
+      *> operational sign", §1985:VI.5.12.4 GR4), and an edited view of a zero shows the value, not the retained sign, so
+      *> no portable program observes the expected lines.
+      *>
       *> kb/Work PB1128 - ISO 14.9.22.4 GR4 d): "If identifier-1 is a signed numeric item, the original value of the
       *>   sign is retained upon completion of the INSPECT statement."  (cite.py --check 14.9.22.4 -> OK 4) d))
       *> A signed numeric identifier-1 whose digits are all replaced by zeros keeps its NEGATIVE sign: the item

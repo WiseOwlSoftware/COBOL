@@ -6,6 +6,10 @@
       *> portable: unverified
       *> stdin: g85_pb5856.in
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. The test ACCEPTs characters into COMP, COMP-3 and signed items and reads their values: the
+      *> conversion of the transferred data is the implementor's (§1985:VI.6.5.4 GR1) and a computational item's representation is
+      *> the implementor's (§1985:VI.5.14.4 GR4). COMP-3 is also no usage of the 1985 USAGE format (§1985:VI.5.14.2).
+      *>
       *> §1985:VI.6.5.4 GR4b - when the device transfers more than the
       *> receiving item holds, only the leftmost characters of the
       *> transferred data are stored and the rest are ignored. The

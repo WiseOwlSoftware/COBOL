@@ -9,18 +9,21 @@
    ],
    "feature": "COMPOUND CONDITIONS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-2",
@@ -29,18 +32,21 @@
    ],
    "feature": "NOT ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-3",
@@ -49,18 +55,21 @@
    ],
    "feature": "NOT ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-4",
@@ -69,18 +78,21 @@
    ],
    "feature": "NOT ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-5",
@@ -89,18 +101,21 @@
    ],
    "feature": "NOT ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-6",
@@ -109,18 +124,21 @@
    ],
    "feature": "NOT ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-7",
@@ -129,18 +147,21 @@
    ],
    "feature": "NOT ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-8",
@@ -149,18 +170,21 @@
    ],
    "feature": "NOT ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-9",
@@ -169,18 +193,21 @@
    ],
    "feature": "NOT ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-10",
@@ -189,18 +216,21 @@
    ],
    "feature": "NOT ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-11",
@@ -209,18 +239,24 @@
    ],
    "feature": "ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.3-L2.1",
+    "1985-SR-VI.6.3.3-1",
+    "1985-SR-VI.6.3.3-p1",
+    "1985-GR-VI.6.3.3-L2.2",
+    "1985-SR-VI.6.3.3-2",
+    "1985-GR-VI.6.3.3-p3",
+    "1985-GR-VI.6.3.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); abbreviated combined relation conditions (VI.6.3.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-12",
@@ -229,18 +265,24 @@
    ],
    "feature": "ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.3-L2.1",
+    "1985-SR-VI.6.3.3-1",
+    "1985-SR-VI.6.3.3-p1",
+    "1985-GR-VI.6.3.3-L2.2",
+    "1985-SR-VI.6.3.3-2",
+    "1985-GR-VI.6.3.3-p3",
+    "1985-GR-VI.6.3.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); abbreviated combined relation conditions (VI.6.3.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-13",
@@ -249,18 +291,24 @@
    ],
    "feature": "ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.3-L2.1",
+    "1985-SR-VI.6.3.3-1",
+    "1985-SR-VI.6.3.3-p1",
+    "1985-GR-VI.6.3.3-L2.2",
+    "1985-SR-VI.6.3.3-2",
+    "1985-GR-VI.6.3.3-p3",
+    "1985-GR-VI.6.3.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); abbreviated combined relation conditions (VI.6.3.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-14",
@@ -269,18 +317,24 @@
    ],
    "feature": "ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.3-L2.1",
+    "1985-SR-VI.6.3.3-1",
+    "1985-SR-VI.6.3.3-p1",
+    "1985-GR-VI.6.3.3-L2.2",
+    "1985-SR-VI.6.3.3-2",
+    "1985-GR-VI.6.3.3-p3",
+    "1985-GR-VI.6.3.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); abbreviated combined relation conditions (VI.6.3.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-15",
@@ -289,18 +343,24 @@
    ],
    "feature": "ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.3-L2.1",
+    "1985-SR-VI.6.3.3-1",
+    "1985-SR-VI.6.3.3-p1",
+    "1985-GR-VI.6.3.3-L2.2",
+    "1985-SR-VI.6.3.3-2",
+    "1985-GR-VI.6.3.3-p3",
+    "1985-GR-VI.6.3.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); abbreviated combined relation conditions (VI.6.3.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-16",
@@ -309,18 +369,24 @@
    ],
    "feature": "ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.3-L2.1",
+    "1985-SR-VI.6.3.3-1",
+    "1985-SR-VI.6.3.3-p1",
+    "1985-GR-VI.6.3.3-L2.2",
+    "1985-SR-VI.6.3.3-2",
+    "1985-GR-VI.6.3.3-p3",
+    "1985-GR-VI.6.3.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); abbreviated combined relation conditions (VI.6.3.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-17",
@@ -329,18 +395,24 @@
    ],
    "feature": "ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.3-L2.1",
+    "1985-SR-VI.6.3.3-1",
+    "1985-SR-VI.6.3.3-p1",
+    "1985-GR-VI.6.3.3-L2.2",
+    "1985-SR-VI.6.3.3-2",
+    "1985-GR-VI.6.3.3-p3",
+    "1985-GR-VI.6.3.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); abbreviated combined relation conditions (VI.6.3.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-18",
@@ -349,18 +421,24 @@
    ],
    "feature": "ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.3-L2.1",
+    "1985-SR-VI.6.3.3-1",
+    "1985-SR-VI.6.3.3-p1",
+    "1985-GR-VI.6.3.3-L2.2",
+    "1985-SR-VI.6.3.3-2",
+    "1985-GR-VI.6.3.3-p3",
+    "1985-GR-VI.6.3.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); abbreviated combined relation conditions (VI.6.3.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-19",
@@ -369,18 +447,24 @@
    ],
    "feature": "ABBREV. W/PARENS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.3-L2.1",
+    "1985-SR-VI.6.3.3-1",
+    "1985-SR-VI.6.3.3-p1",
+    "1985-GR-VI.6.3.3-L2.2",
+    "1985-SR-VI.6.3.3-2",
+    "1985-GR-VI.6.3.3-p3",
+    "1985-GR-VI.6.3.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); abbreviated combined relation conditions (VI.6.3.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-20",
@@ -389,18 +473,24 @@
    ],
    "feature": "ABBREV. W/PARENS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.3-L2.1",
+    "1985-SR-VI.6.3.3-1",
+    "1985-SR-VI.6.3.3-p1",
+    "1985-GR-VI.6.3.3-L2.2",
+    "1985-SR-VI.6.3.3-2",
+    "1985-GR-VI.6.3.3-p3",
+    "1985-GR-VI.6.3.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); abbreviated combined relation conditions (VI.6.3.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-21",
@@ -409,9 +499,9 @@
    ],
    "feature": "NESTED IF",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
@@ -419,8 +509,7 @@
     "1985-GR-VI.6.16.4-2",
     "1985-GR-VI.6.16.4-3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-22",
@@ -429,9 +518,9 @@
    ],
    "feature": "NESTED IF",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
@@ -439,8 +528,7 @@
     "1985-GR-VI.6.16.4-2",
     "1985-GR-VI.6.16.4-3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-23",
@@ -449,9 +537,9 @@
    ],
    "feature": "NESTED IF",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
@@ -459,8 +547,7 @@
     "1985-GR-VI.6.16.4-2",
     "1985-GR-VI.6.16.4-3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-24",
@@ -469,18 +556,21 @@
    ],
    "feature": "NOT ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-25",
@@ -489,18 +579,21 @@
    ],
    "feature": "NOT ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-26",
@@ -509,18 +602,21 @@
    ],
    "feature": "NOT ABBR, W/PARENS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-27",
@@ -529,18 +625,21 @@
    ],
    "feature": "NOT ABBR, W/PARENS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-28",
@@ -549,18 +648,24 @@
    ],
    "feature": "ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.3-L2.1",
+    "1985-SR-VI.6.3.3-1",
+    "1985-SR-VI.6.3.3-p1",
+    "1985-GR-VI.6.3.3-L2.2",
+    "1985-SR-VI.6.3.3-2",
+    "1985-GR-VI.6.3.3-p3",
+    "1985-GR-VI.6.3.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); abbreviated combined relation conditions (VI.6.3.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-29",
@@ -569,18 +674,24 @@
    ],
    "feature": "ABBREVIATED",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.3-L2.1",
+    "1985-SR-VI.6.3.3-1",
+    "1985-SR-VI.6.3.3-p1",
+    "1985-GR-VI.6.3.3-L2.2",
+    "1985-SR-VI.6.3.3-2",
+    "1985-GR-VI.6.3.3-p3",
+    "1985-GR-VI.6.3.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); abbreviated combined relation conditions (VI.6.3.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-30",
@@ -589,18 +700,21 @@
    ],
    "feature": "LOGICAL *NOT*",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-31",
@@ -609,18 +723,21 @@
    ],
    "feature": "LOGICAL *NOT*",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-32",
@@ -629,18 +746,21 @@
    ],
    "feature": "LOGICAL *NOT*",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-33",
@@ -649,18 +769,21 @@
    ],
    "feature": "LOGICAL *NOT*",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-34",
@@ -669,18 +792,21 @@
    ],
    "feature": "LOGICAL *NOT*",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-35",
@@ -689,18 +815,21 @@
    ],
    "feature": "LOGICAL *NOT*",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-36",
@@ -709,18 +838,21 @@
    ],
    "feature": "LOGICAL *NOT*",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-37",
@@ -729,18 +861,21 @@
    ],
    "feature": "LOGICAL *NOT*",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-38",
@@ -749,18 +884,21 @@
    ],
    "feature": "LOGICAL *NOT*",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-39",
@@ -769,30 +907,19 @@
    ],
    "feature": "SIGN CONDITIONS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1.5-p1",
+    "1985-GR-VI.6.3.1.5-p2"
    ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-SR-VI.5.12.3-1",
-    "1985-SR-VI.5.12.3-2",
-    "1985-SR-VI.5.12.3-3",
-    "1985-GR-VI.5.12.4-1",
-    "1985-GR-VI.5.12.4-2",
-    "1985-GR-VI.5.12.4-3",
-    "1985-GR-VI.5.12.4-4",
-    "1985-GR-VI.5.12.4-5",
-    "1985-GR-VI.5.12.4-6",
-    "1985-GR-VI.5.12.4-7"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); the sign condition (VI.6.3.1.5), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-40",
@@ -801,30 +928,19 @@
    ],
    "feature": "SIGN CONDITIONS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1.5-p1",
+    "1985-GR-VI.6.3.1.5-p2"
    ],
-   "literal-agrees": false,
-   "by-name": [
-    "1985-SR-VI.5.12.3-1",
-    "1985-SR-VI.5.12.3-2",
-    "1985-SR-VI.5.12.3-3",
-    "1985-GR-VI.5.12.4-1",
-    "1985-GR-VI.5.12.4-2",
-    "1985-GR-VI.5.12.4-3",
-    "1985-GR-VI.5.12.4-4",
-    "1985-GR-VI.5.12.4-5",
-    "1985-GR-VI.5.12.4-6",
-    "1985-GR-VI.5.12.4-7"
-   ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); the sign condition (VI.6.3.1.5), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-41",
@@ -833,18 +949,30 @@
    ],
    "feature": "CLASS CONDITIONS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1.2-1",
+    "1985-GR-VI.6.3.1.2-p1",
+    "1985-GR-VI.6.3.1.2-2",
+    "1985-GR-VI.6.3.1.2-3",
+    "1985-SR-VI.6.3.1.2-p3",
+    "1985-GR-VI.6.3.1.2-4",
+    "1985-GR-VI.6.3.1.2-p4",
+    "1985-GR-VI.6.3.1.2-5",
+    "1985-GR-VI.6.3.1.2-p5",
+    "1985-GR-VI.6.3.1.2-p6",
+    "1985-GR-VI.6.3.1.2-p7",
+    "1985-GR-VI.6.3.1.2-p8",
+    "1985-SR-VI.6.3.1.2-p9"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); the class condition (VI.6.3.1.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-42",
@@ -853,18 +981,30 @@
    ],
    "feature": "CLASS CONDITIONS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1.2-1",
+    "1985-GR-VI.6.3.1.2-p1",
+    "1985-GR-VI.6.3.1.2-2",
+    "1985-GR-VI.6.3.1.2-3",
+    "1985-SR-VI.6.3.1.2-p3",
+    "1985-GR-VI.6.3.1.2-4",
+    "1985-GR-VI.6.3.1.2-p4",
+    "1985-GR-VI.6.3.1.2-5",
+    "1985-GR-VI.6.3.1.2-p5",
+    "1985-GR-VI.6.3.1.2-p6",
+    "1985-GR-VI.6.3.1.2-p7",
+    "1985-GR-VI.6.3.1.2-p8",
+    "1985-SR-VI.6.3.1.2-p9"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); the class condition (VI.6.3.1.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-43",
@@ -873,18 +1013,19 @@
    ],
    "feature": "SWITCH CONDITIONS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-SR-VI.6.3.1.4-p1",
+    "1985-GR-VI.6.3.1.4-p2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); the switch-status condition (VI.6.3.1.4), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-44",
@@ -893,18 +1034,19 @@
    ],
    "feature": "SWITCH CONDITIONS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-SR-VI.6.3.1.4-p1",
+    "1985-GR-VI.6.3.1.4-p2"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); the switch-status condition (VI.6.3.1.4), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-45",
@@ -913,18 +1055,20 @@
    ],
    "feature": "CONDITION-NAMES",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1.3-p1",
+    "1985-GR-VI.6.3.1.3-p2",
+    "1985-GR-VI.6.3.1.3-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); the condition-name condition (VI.6.3.1.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-46",
@@ -933,18 +1077,20 @@
    ],
    "feature": "CONDITION-NAMES",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1.3-p1",
+    "1985-GR-VI.6.3.1.3-p2",
+    "1985-GR-VI.6.3.1.3-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); the condition-name condition (VI.6.3.1.3), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-47",
@@ -953,18 +1099,21 @@
    ],
    "feature": "MIXED CONDITIONS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "CC--TEST-GF-48",
@@ -973,18 +1122,21 @@
    ],
    "feature": "MIXED CONDITIONS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.2-T1.1",
+    "1985-GR-VI.6.3.2-p1",
+    "1985-GR-VI.6.3.2-T1.2",
+    "1985-SR-VI.6.3.2-p3"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); complex conditions (VI.6.3.2), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "FIG-TEST-1",
@@ -993,18 +1145,25 @@
    ],
    "feature": "FIGURATIVE CONSTANTS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1.1-T1.1",
+    "1985-SR-VI.6.3.1.1-p1",
+    "1985-GR-VI.6.3.1.1-T1.2",
+    "1985-GR-VI.6.3.1.1-T1.3",
+    "1985-SR-VI.6.3.1.1-p3",
+    "1985-GR-VI.6.3.1.1-T1.4",
+    "1985-SR-VI.6.3.1.1-p4",
+    "1985-GR-VI.6.3.1.1-T1.5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); figurative constants (IV.4.2.2.1.3.3.2), every row of its section; the relation condition (VI.6.3.1.1), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "FIG-TEST-2",
@@ -1013,18 +1172,25 @@
    ],
    "feature": "FIGURATIVE CONSTANTS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1.1-T1.1",
+    "1985-SR-VI.6.3.1.1-p1",
+    "1985-GR-VI.6.3.1.1-T1.2",
+    "1985-GR-VI.6.3.1.1-T1.3",
+    "1985-SR-VI.6.3.1.1-p3",
+    "1985-GR-VI.6.3.1.1-T1.4",
+    "1985-SR-VI.6.3.1.1-p4",
+    "1985-GR-VI.6.3.1.1-T1.5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); figurative constants (IV.4.2.2.1.3.3.2), every row of its section; the relation condition (VI.6.3.1.1), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "FIG-TEST-3",
@@ -1033,18 +1199,25 @@
    ],
    "feature": "FIGURATIVE CONSTANTS",
    "ansi": "VI-89 6.15.3/4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.16.2",
     "1985-SR-VI.6.16.3-1",
     "1985-SR-VI.6.16.3-2",
     "1985-SR-VI.6.16.3-3",
     "1985-GR-VI.6.16.4-1",
     "1985-GR-VI.6.16.4-2",
-    "1985-GR-VI.6.16.4-3"
+    "1985-GR-VI.6.16.4-3",
+    "1985-GR-VI.6.3.1.1-T1.1",
+    "1985-SR-VI.6.3.1.1-p1",
+    "1985-GR-VI.6.3.1.1-T1.2",
+    "1985-GR-VI.6.3.1.1-T1.3",
+    "1985-SR-VI.6.3.1.1-p3",
+    "1985-GR-VI.6.3.1.1-T1.4",
+    "1985-SR-VI.6.3.1.1-p4",
+    "1985-GR-VI.6.3.1.1-T1.5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the if statement, held to every row of its section (VI.6.16); figurative constants (IV.4.2.2.1.3.3.2), every row of its section; the relation condition (VI.6.3.1.1), every row of its section. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   }
  ]
 }

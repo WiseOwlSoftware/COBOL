@@ -32,7 +32,10 @@ begin or continue a word of the cited section's subject. A unit is
                  (a format-keyed name `MPY-TEST-F1-n` adds the statement's FMT row)
     open         anything else, `resolution` `ambiguous` (candidate rows from the literal reference or from the one section
                  whose subject names the unit) or `unmapped` (none); Stage 4 (PB4696) adjudicates it with a refuter
-    excluded     with a reason (`EXCLUSIONS`): a FIPS flag, CCVS's own machinery, a test NIST ships deleted
+    excluded     with a reason (`EXCLUSIONS`): a FIPS flag, CCVS's own machinery, a test NIST ships deleted; a test number
+                 the program reserves and never writes (`MOVE "NOT USED" TO RE-MARK`, its `PAR-NAME` move and the
+                 PRINT-DETAIL that lists it, nothing between) is CCVS's own machinery whatever its reference says, and
+                 `--check` refuses an entry that disposes of it otherwise
 
 A flag unit maps through Appendix C.1: the catalog marks each obsolete row `obsolete: C.1(n)`, and the flagged statement
 names the element n. An element with one row maps to it; one with several is `ambiguous`.
@@ -90,6 +93,10 @@ _FEATURE = re.compile(r'MOVE\s+"(?P<text>[^"]*)"\s+TO\s+FEATURE\b', re.I)
 _REFERENCE = re.compile(r'MOVE\s+"(?P<text>[^"]*)"\s+TO\s+ANSI-REFERENCE\b', re.I)
 #: CCVS's own reset of the name (`IF REC-CT EQUAL TO ZERO MOVE SPACE TO PAR-NAME`): no unit
 _RESETS = frozenset({"SPACE", "SPACES"})
+#: a test number the program reserves and never writes: the report line CCVS prints NOT USED, with no statement of the test
+#: between (NC250A's IF--TEST-44 and 45). Its `move` group starts where `_PAR_LITERAL`'s match of the same move does
+_NOT_USED = re.compile(r'MOVE\s+"NOT USED"\s+TO\s+RE-MARK\s*\.?\s*(?P<move>MOVE\s+"[^"]+"\s+TO\s+(?:FEATURE\s*,\s*)?PAR-NAME\b)'
+                       r'\s*\.?\s*PERFORM\s+PRINT-DETAIL\b', re.I)
 #: a paragraph header (columns 8-72, the name alone on its line): the unit's own test paragraph ends the init paragraph
 _PARAGRAPH = re.compile(r"^[A-Z0-9][A-Z0-9-]*\.[ ]*$", re.I | re.M)
 _FORMAT_KEYED = re.compile(r"-F(?P<format>\d+)(?:-|$)")
@@ -120,6 +127,8 @@ class Program:
     flags: list[tuple[int, str, str]] = field(default_factory=list)
     #: (line, text) of a PAR-NAME move that names no literal
     unenumerated: list[tuple[int, str]] = field(default_factory=list)
+    #: the units every one of whose PAR-NAME moves is a reserved number's NOT USED line (`_NOT_USED`)
+    reserved: set[str] = field(default_factory=set)
 
 
 _PROGRAM_ID = re.compile(r"\bPROGRAM-ID\s*\.\s*(?P<name>[A-Z0-9][A-Z0-9-]*)", re.I)
@@ -177,6 +186,8 @@ def parse_program(name: str, text: str, corpus: frozenset[str]) -> Program:
                           ("paragraph", _PARAGRAPH)):
         events += [(m.start(), kind, m) for m in pattern.finditer(body)]
     events.sort(key=lambda e: e[0])
+    placeholders = {m.start("move") for m in _NOT_USED.finditer(body)}
+    written: set[str] = set()      # a unit one of whose PAR-NAME moves is not a NOT USED line
     prog = Program(name)
     feature, reference = "", None
     #: the unit named in the init paragraph now being read: a CCVS init paragraph moves PAR-NAME, ANSI-REFERENCE and
@@ -206,6 +217,8 @@ def parse_program(name: str, text: str, corpus: frozenset[str]) -> Program:
                 moved[kind] = True
         elif kind == "unit":
             unit = m.group("name").strip()
+            if offset not in placeholders:
+                written.add(unit)
             if unit in prog.units:
                 prog.units[unit][0].append(line_at(offset))
             else:
@@ -215,6 +228,7 @@ def parse_program(name: str, text: str, corpus: frozenset[str]) -> Program:
             moved = dict.fromkeys(moved, False)
         elif kind == "other" and m.group("src").upper() not in _RESETS:
             prog.unenumerated.append((line_at(offset), re.sub(r"\s+", " ", m.group(0))))
+    prog.reserved = set(prog.units) - written
     statement: list[str] = []
     for ln in lines:
         if not ln.comment:
@@ -458,8 +472,11 @@ def unit_words_of(name: str, feature: str) -> set[str]:
     return words(feature) | words(re.sub(r"[-\d]+", " ", name))
 
 
-def map_unit(catalog: Catalog, name: str, lines: list[int], feature: str, reference: str | None) -> dict[str, Any]:
+def map_unit(catalog: Catalog, name: str, lines: list[int], feature: str, reference: str | None,
+             reserved: bool = False) -> dict[str, Any]:
     unit: dict[str, Any] = {"unit": name, "lines": lines, "feature": feature, "ansi": reference}
+    if reserved:
+        return unit | {"disposition": "excluded", "reason": "ccvs-scaffolding", "basis": BASIS}
     uw = unit_words_of(name, feature)
     got = resolve(catalog, reference, uw)
     if got["exact"] and got["agrees"]:
@@ -510,7 +527,7 @@ def build_program(catalog: Catalog, name: str, text: str, corpus: frozenset[str]
     prog = parse_program(name, text, corpus)
     fips = any(kind == "NON-CONFORMING" for _, kind, _ in prog.flags)
     out: dict[str, Any] = {"program": name, "edition": EDITION}
-    units = [map_unit(catalog, n, *rest) for n, rest in prog.units.items()]
+    units = [map_unit(catalog, n, *rest, reserved=n in prog.reserved) for n, rest in prog.units.items()]
     units += [map_flag(catalog, *f, fips) for f in prog.flags]
     out["units"] = units
     if prog.unenumerated:
@@ -677,6 +694,9 @@ def audit_unit(catalog: Catalog, program: str, want: dict[str, Any], have: dict[
         return problems + [f"{where}: disposition {disposition!r} is none of {', '.join(DISPOSITIONS)}"]
     if have.get("basis") == BASIS and have != want:
         problems.append(f"{where}: a mechanical entry differs from what the tool now maps (rerun --build)")
+    if want.get("disposition") == "excluded" and want.get("reason") == "ccvs-scaffolding" and disposition != "excluded":
+        problems.append(f"{where}: the program writes this test number NOT USED, so it is excluded (ccvs-scaffolding), "
+                        f"never {disposition!r}")
     if disposition == "excluded" and have.get("reason") not in EXCLUSIONS:
         problems.append(f"{where}: exclusion reason {have.get('reason')!r} is unknown")
     if disposition == "open" and have.get("resolution") not in RESOLUTIONS:

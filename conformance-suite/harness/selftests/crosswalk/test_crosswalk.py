@@ -440,7 +440,40 @@ def case_24_a_chain_file_holds_its_first_programs_units_and_flags_and_the_progra
                  list(whole.units), ["A-TEST-1", "B-TEST-1"])
 
 
-def case_25_a_unit_in_the_conditional_phrase_of_a_file_statement_holds_a_row_of_that_statement(expect):
+#: NC250A's IF--TEST-44-45 shape: two reserved numbers printed NOT USED, the second followed at once by the next test's
+#: code under the same reference, so a window running past the second's NOT USED line finds a statement it never runs
+_RESERVED = ('MOVE "SIGN" TO FEATURE.', 'MOVE "VI-42 5.12.4 GR1" TO ANSI-REFERENCE.', 'SIGN-TEST-44-45.',
+             'MOVE SPACES TO TEST-RESULTS.', 'MOVE "NOT USED" TO RE-MARK.', 'MOVE "SIGN-TEST-44" TO PAR-NAME.',
+             'PERFORM PRINT-DETAIL.', 'MOVE "NOT USED" TO RE-MARK.', 'MOVE "SIGN-TEST-45" TO PAR-NAME.',
+             'PERFORM PRINT-DETAIL.', 'SIGN-TEST-46.', 'MOVE "NOT USED" TO RE-MARK.', 'IF A IS POSITIVE PERFORM PASS',
+             'ELSE PERFORM FAIL.', 'MOVE "SIGN-TEST-46" TO PAR-NAME.', 'PERFORM PRINT-DETAIL.')
+
+
+def case_25_a_test_number_the_program_writes_not_used_is_excluded_as_ccvs_scaffolding_and_never_disposed_otherwise(expect):
+    prog = _parse(_program(*_RESERVED))
+    expect.equal("each NOT USED line's number is reserved, the first and the last of the run alike; a remark that a test's "
+                 "own statement follows is no NOT USED line", sorted(prog.reserved), ["SIGN-TEST-44", "SIGN-TEST-45"])
+    programs = {"A": _program(*_RESERVED)}
+    catalog, directory = _world(programs)
+    got = {u["unit"]: (u["disposition"], u.get("reason"), u["basis"]) for u in json.loads((directory / "A.json").read_text("utf-8"))["units"]}
+    expect.equal("the map excludes a reserved number, though its reference resolves and agrees, and maps the written test",
+                 got, {"SIGN-TEST-44": ("excluded", "ccvs-scaffolding", "mechanical"),
+                       "SIGN-TEST-45": ("excluded", "ccvs-scaffolding", "mechanical"),
+                       "SIGN-TEST-46": ("rows", None, "mechanical")})
+    expect.equal("the audit is silent on what the tool writes", T.audit(catalog, programs, directory), [])
+    _edit(directory, "A", lambda o: o["units"][1].update(disposition="rows", rows=["1985-GR-VI.5.12.4-1"],
+                                                         basis="adjudicated: planted (selftest)"))
+    expect.equal("an adjudication disposing of a reserved number as rows is refused",
+                 T.audit(catalog, programs, directory),
+                 ["A:SIGN-TEST-45: the program writes this test number NOT USED, so it is excluded (ccvs-scaffolding), never 'rows'"])
+    _edit(directory, "A", lambda o: o["units"][1].update(disposition="excluded", reason="nist-deleted"))
+    expect.equal("an adjudicated exclusion of it with another known reason stands", T.audit(catalog, programs, directory), [])
+    once = T.parse_program("X", _program('MOVE "NOT USED" TO RE-MARK.', 'MOVE "T-1" TO PAR-NAME.', 'PERFORM PRINT-DETAIL.',
+                                         'IF A = 1 PERFORM PASS.', 'MOVE "T-1" TO PAR-NAME.', 'PERFORM PRINT-DETAIL.'), _ALONE)
+    expect.equal("a number written NOT USED once and reported by a test later is the test's", once.reserved, set())
+
+
+def case_26_a_unit_in_the_conditional_phrase_of_a_file_statement_holds_a_row_of_that_statement(expect):
     catalog = T.Catalog([_row("VIII.4.5.2", "FMT", None, "THE READ STATEMENT", rid="1985-FMT-VIII.4.5.2"),
                          _row("VIII.4.6.2", "FMT", None, "THE REWRITE STATEMENT", rid="1985-FMT-VIII.4.6.2"),
                          _row("VIII.1.3.5", "GR", 1, "LANGUAGE CONCEPTS.")])

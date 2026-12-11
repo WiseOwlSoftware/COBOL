@@ -9,9 +9,18 @@
    ],
    "feature": "DISABLE CD-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-8",
+    "1985-GR-XV.3.2.4-7"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through DISABLE-TEST-1; reaching CCVS1 OPEN-FILES CLOSE-FILES TERMINATE-CCVS TERMINATE-CALL INSPT PASS FAIL DE-LETE PRINT-DETAIL ...) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a cd-name monitored (§1985:XV.3.2.4 GR8); a PERFORM that iterates (§1985:XV.3.2.4 GR7); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "DISABLE-TEST-1A",
@@ -22,9 +31,23 @@
    ],
    "feature": "DISABLE CD-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-8",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-23"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through DISABLE-TEST-1A; reaching DISABLE-TEST-1 DISABLE-TEST-1-DELETE DELETE-DISABLE-TEST-1-SUBTEST DISABLE-TEST-1A) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a cd-name monitored (§1985:XV.3.2.4 GR8); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a file-name or cd-name monitored (§1985:XV.3.2.4 GR23); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "ENABLE-TEST-1",
@@ -33,9 +56,17 @@
    ],
    "feature": "ENABLE CD-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-8"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through ENABLE-TEST-1; reaching ENABLE-TEST-1-INIT ENABLE-TEST-1 DELETE-ENABLE-TEST-1-SUBTEST) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a cd-name monitored (§1985:XV.3.2.4 GR8); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "ENABLE-TEST-1A",
@@ -45,9 +76,23 @@
    ],
    "feature": "ENABLE CD-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-8",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-23"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through ENABLE-TEST-1A; reaching ENABLE-TEST-1 ENABLE-TEST-1-DELETE DELETE-ENABLE-TEST-1-SUBTEST ENABLE-TEST-1A) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a cd-name monitored (§1985:XV.3.2.4 GR8); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a file-name or cd-name monitored (§1985:XV.3.2.4 GR23); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "ACCEPT-TEST-1",
@@ -56,9 +101,17 @@
    ],
    "feature": "ACCEPT CD-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-8"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through ACCEPT-TEST-1; reaching ACCEPT-TEST-1-INIT ACCEPT-TEST-1) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a cd-name monitored (§1985:XV.3.2.4 GR8); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "ACCEPT-TEST-1-1A",
@@ -67,9 +120,9 @@
    ],
    "feature": "ACCEPT CD-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "excluded",
+   "reason": "ccvs-scaffolding",
+   "basis": "adjudicated: CCVS names this test only in a delete paragraph (DELETE-ACCEPT-TEST-1-SUBTEST) that PERFORMs DE-LETE and that no statement reaches (the paragraph before it ends in a GO TO), so no run reports it and it checks nothing (DEBUG module) (PB4696)"
   },
   {
    "unit": "ACCEPT-TEST-1A",
@@ -78,9 +131,23 @@
    ],
    "feature": "ACCEPT CD-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-8",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-23"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through ACCEPT-TEST-1A; reaching ACCEPT-TEST-1A) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a cd-name monitored (§1985:XV.3.2.4 GR8); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a file-name or cd-name monitored (§1985:XV.3.2.4 GR23); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "RECEIVE-TEST-1",
@@ -89,9 +156,17 @@
    ],
    "feature": "RECEIVE W/ NO DATA",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-8"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through RECEIVE-TEST-1; reaching RECEIVE-TEST-1-INIT RECEIVE-TEST-1) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a cd-name monitored (§1985:XV.3.2.4 GR8); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SEND-TEST-1",
@@ -100,9 +175,17 @@
    ],
    "feature": "SEND CD-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-8"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SEND-TEST-1; reaching RECEIVE-TEST-1 RECEIVE-TEST-1-DELETE RECEIVE-TEST-1-CONT SEND-TEST-1-INIT SEND-TEST-1 DELETE-SEND-TEST-1-SUBTESTS) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a cd-name monitored (§1985:XV.3.2.4 GR8); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SEND-TEST-1A",
@@ -112,9 +195,23 @@
    ],
    "feature": "SEND CD-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-8",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-12",
+    "1985-GR-XV.3.2.4-23"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SEND-TEST-1A; reaching SEND-TEST-1 SEND-TEST-1-DELETE DELETE-SEND-TEST-1-SUBTESTS SEND-TEST-1A) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a cd-name monitored (§1985:XV.3.2.4 GR8); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a file-name or cd-name monitored (§1985:XV.3.2.4 GR23); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SEND-TEST-1B",
@@ -124,9 +221,23 @@
    ],
    "feature": "SEND CD-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-8",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-23"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SEND-TEST-1B; reaching SEND-TEST-1B) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a cd-name monitored (§1985:XV.3.2.4 GR8); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a file-name or cd-name monitored (§1985:XV.3.2.4 GR23); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "SEND-TEST-1C",
@@ -136,9 +247,23 @@
    ],
    "feature": "SEND CD-NAME",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-8",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-23"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through SEND-TEST-1C; reaching SEND-TEST-1C) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a cd-name monitored (§1985:XV.3.2.4 GR8); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a file-name or cd-name monitored (§1985:XV.3.2.4 GR23); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "RECEIVE-TEST-2",
@@ -147,9 +272,17 @@
    ],
    "feature": "RECEIVE W/O NO DATA",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-8"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through RECEIVE-TEST-2; reaching RECEIVE-TEST-2-INIT RECEIVE-TEST-2 DELETE-RECEIVE-TEST-2-SUBTESTS) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a cd-name monitored (§1985:XV.3.2.4 GR8); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "RECEIVE-TEST-2A",
@@ -159,9 +292,23 @@
    ],
    "feature": "RECEIVE W/O NO DATA",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-8",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-12",
+    "1985-GR-XV.3.2.4-23"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through RECEIVE-TEST-2A; reaching RECEIVE-TEST-2 DELETE-RECEIVE-TEST-2 DELETE-RECEIVE-TEST-2-SUBTESTS RECEIVE-TEST-2A) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a cd-name monitored (§1985:XV.3.2.4 GR8); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a file-name or cd-name monitored (§1985:XV.3.2.4 GR23); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "RECEIVE-TEST-2B",
@@ -171,9 +318,23 @@
    ],
    "feature": "RECEIVE W/O NO DATA",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-8",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-13",
+    "1985-GR-XV.3.2.4-23"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through RECEIVE-TEST-2B; reaching RECEIVE-TEST-2B) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a cd-name monitored (§1985:XV.3.2.4 GR8); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a file-name or cd-name monitored (§1985:XV.3.2.4 GR23); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   },
   {
    "unit": "RECEIVE-TEST-2C",
@@ -183,9 +344,23 @@
    ],
    "feature": "RECEIVE W/O NO DATA",
    "ansi": null,
-   "disposition": "open",
-   "resolution": "unmapped",
-   "basis": "mechanical"
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-XV.2.1.2",
+    "1985-GR-XV.2.1.3-1",
+    "1985-GR-XV.1.3.4-p1",
+    "1985-FMT-XV.3.2.2",
+    "1985-SR-XV.3.2.3-1",
+    "1985-SR-XV.3.2.3-6",
+    "1985-GR-XV.3.2.4-8",
+    "1985-SR-XV.3.2.3-11",
+    "1985-GR-XV.1.3.2-p1",
+    "1985-GR-XV.3.2.4-10",
+    "1985-GR-XV.3.2.4-11",
+    "1985-GR-XV.3.2.4-15",
+    "1985-GR-XV.3.2.4-23"
+   ],
+   "basis": "adjudicated: the unit's test (the paragraphs after the previous unit's report through RECEIVE-TEST-2C; reaching RECEIVE-TEST-2C) exercises the WITH DEBUGGING MODE clause (§1985:XV.2.1.2); the object time switch (§1985:XV.1.3.4); the USE FOR DEBUGGING statement (§1985:XV.3.2.2); a cd-name monitored (§1985:XV.3.2.4 GR8); the DEBUG-ITEM fields it reads (§1985:XV.3.2.4 GR10); a file-name or cd-name monitored (§1985:XV.3.2.4 GR23); its rows are the rules those sections, statements and fields invoke (DEBUG module) (PB4696)"
   }
  ]
 }

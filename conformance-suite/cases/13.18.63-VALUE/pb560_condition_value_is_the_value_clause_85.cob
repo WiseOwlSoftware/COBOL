@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. One leg declares COMP-3, which is no usage of the 1985 USAGE format
+      *> (§1985:VI.5.14.2), and COMPUTATIONAL items are laid out as the implementor specifies (§1985:VI.5.14.4 GR4).
+      *>
       *> kb/Work PB560 - ONE recipe places a level-88 literal, and the ROUND TRIP proves it. ISO 14.9.39.4 GR6:
       *> "the literal in the VALUE clause associated with condition-name-1 is placed in the conditional variable
       *> according to the rules for the VALUE clause"; 13.18.63.4 GR19: "The characteristics of a condition-name

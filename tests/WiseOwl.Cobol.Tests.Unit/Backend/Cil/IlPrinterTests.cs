@@ -50,7 +50,17 @@ public sealed class IlPrinterTests
         var round = new MethodDecl("Round", [new ParameterDecl("f", Single, Nullability.Oblivious, null)], Single, Nullability.Oblivious, true, Visibility.Public, new Block([
             new Return(new Conversion(new Binary(BinaryOp.Multiply, new Load(f), new Load(f), false), Single, ConversionKind.Identity, false, null)),
         ]), []);
-        var type = new TypeDecl("Probe", TypeDeclKind.StaticClass, Visibility.Public, [], [run, round], []);
+        // for (int k = 1, last = n; k <= last; k = k + 1) total = total + k;  (a for of two declarators, kb/Work PB6894)
+        var total = new Local(0, "total", Int);
+        var k = new Local(1, "k", Int);
+        var last = new Local(2, "last", Int);
+        var sum = new MethodDecl("Sum", [new ParameterDecl("n", Int, Nullability.Oblivious, null)], Int, Nullability.Oblivious, true, Visibility.Public, new Block([
+            new LocalDecl(total, K(0)),
+            new For([new LocalDecl(k, K(1)), new LocalDecl(last, new Load(n))], new Binary(BinaryOp.LessOrEqual, L(k), L(last), false), new WiseOwl.Cobol.Lowering.Tree.Store(new LocalPlace(k), Add(L(k), K(1))),
+                new Block([Set(total, Add(L(total), L(k)))])),
+            new Return(L(total)),
+        ]), []);
+        var type = new TypeDecl("Probe", TypeDeclKind.StaticClass, Visibility.Public, [], [run, round, sum], []);
         return new EmitModule([], new ModuleDecl("IlPrinterProbe", [type], []));
     }
 
@@ -70,6 +80,8 @@ public sealed class IlPrinterTests
             Assert.Equal(1, Run(0));       // (0 * 2) + 1
             Assert.Equal(225, Run(4));     // (10 + 1 + 1 + 100) * 2 + 1
             Assert.Equal(0.25f, (float)probe.GetMethod("Round")!.Invoke(null, [0.5f])!);
+            Assert.Equal(10, (int)probe.GetMethod("Sum")!.Invoke(null, [4])!);   // 1 + 2 + 3 + 4: both declarators initialized before the first test
+            Assert.Equal(0, (int)probe.GetMethod("Sum")!.Invoke(null, [0])!);
         });
     }
 

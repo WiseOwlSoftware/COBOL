@@ -9,13 +9,14 @@
    ],
    "feature": "SEARCH VARYING LEV 1",
    "ansi": "VI-2 1.3.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-VI.1.3.4-p1"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
     "1985-GR-VI.6.22.4-1",
     "1985-GR-VI.6.22.4-2",
     "1985-GR-VI.6.22.4-3",
@@ -25,9 +26,10 @@
     "1985-GR-VI.6.22.4-7",
     "1985-GR-VI.6.22.4-8",
     "1985-GR-VI.6.22.4-9",
-    "1985-GR-VI.6.22.4-10"
+    "1985-GR-VI.6.22.4-10",
+    "1985-SR-VI.1.3.4-p1"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); VI.1.3.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "LEVEL-1-TEST-2",
@@ -36,13 +38,14 @@
    ],
    "feature": "SEARCH VARYING LEV 1",
    "ansi": "VI-2 1.3.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-VI.1.3.4-p1"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
     "1985-GR-VI.6.22.4-1",
     "1985-GR-VI.6.22.4-2",
     "1985-GR-VI.6.22.4-3",
@@ -52,9 +55,10 @@
     "1985-GR-VI.6.22.4-7",
     "1985-GR-VI.6.22.4-8",
     "1985-GR-VI.6.22.4-9",
-    "1985-GR-VI.6.22.4-10"
+    "1985-GR-VI.6.22.4-10",
+    "1985-SR-VI.1.3.4-p1"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); VI.1.3.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "LEVEL-1-TEST-3",
@@ -63,13 +67,14 @@
    ],
    "feature": "SEARCH VARYING LEV 1",
    "ansi": "VI-2 1.3.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-VI.1.3.4-p1"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
     "1985-GR-VI.6.22.4-1",
     "1985-GR-VI.6.22.4-2",
     "1985-GR-VI.6.22.4-3",
@@ -79,9 +84,10 @@
     "1985-GR-VI.6.22.4-7",
     "1985-GR-VI.6.22.4-8",
     "1985-GR-VI.6.22.4-9",
-    "1985-GR-VI.6.22.4-10"
+    "1985-GR-VI.6.22.4-10",
+    "1985-SR-VI.1.3.4-p1"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); VI.1.3.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "LEVEL-1-TEST-4",
@@ -90,13 +96,14 @@
    ],
    "feature": "SEARCH VARYING LEV 1",
    "ansi": "VI-2 1.3.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-VI.1.3.4-p1"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
     "1985-GR-VI.6.22.4-1",
     "1985-GR-VI.6.22.4-2",
     "1985-GR-VI.6.22.4-3",
@@ -106,9 +113,10 @@
     "1985-GR-VI.6.22.4-7",
     "1985-GR-VI.6.22.4-8",
     "1985-GR-VI.6.22.4-9",
-    "1985-GR-VI.6.22.4-10"
+    "1985-GR-VI.6.22.4-10",
+    "1985-SR-VI.1.3.4-p1"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); VI.1.3.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "LEVEL-2-TEST-1",
@@ -117,13 +125,14 @@
    ],
    "feature": "SEARCH VARYING LEV 2",
    "ansi": "VI-2 1.3.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-VI.1.3.4-p1"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
     "1985-GR-VI.6.22.4-1",
     "1985-GR-VI.6.22.4-2",
     "1985-GR-VI.6.22.4-3",
@@ -133,9 +142,10 @@
     "1985-GR-VI.6.22.4-7",
     "1985-GR-VI.6.22.4-8",
     "1985-GR-VI.6.22.4-9",
-    "1985-GR-VI.6.22.4-10"
+    "1985-GR-VI.6.22.4-10",
+    "1985-SR-VI.1.3.4-p1"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); VI.1.3.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "LEVEL-2-TEST-2",
@@ -144,13 +154,14 @@
    ],
    "feature": "SEARCH VARYING LEV 2",
    "ansi": "VI-2 1.3.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-VI.1.3.4-p1"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
     "1985-GR-VI.6.22.4-1",
     "1985-GR-VI.6.22.4-2",
     "1985-GR-VI.6.22.4-3",
@@ -160,9 +171,10 @@
     "1985-GR-VI.6.22.4-7",
     "1985-GR-VI.6.22.4-8",
     "1985-GR-VI.6.22.4-9",
-    "1985-GR-VI.6.22.4-10"
+    "1985-GR-VI.6.22.4-10",
+    "1985-SR-VI.1.3.4-p1"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); VI.1.3.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "LEVEL-2-TEST-3",
@@ -171,13 +183,14 @@
    ],
    "feature": "SEARCH VARYING LEV 2",
    "ansi": "VI-2 1.3.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-VI.1.3.4-p1"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
     "1985-GR-VI.6.22.4-1",
     "1985-GR-VI.6.22.4-2",
     "1985-GR-VI.6.22.4-3",
@@ -187,9 +200,10 @@
     "1985-GR-VI.6.22.4-7",
     "1985-GR-VI.6.22.4-8",
     "1985-GR-VI.6.22.4-9",
-    "1985-GR-VI.6.22.4-10"
+    "1985-GR-VI.6.22.4-10",
+    "1985-SR-VI.1.3.4-p1"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); VI.1.3.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "LEVEL-2-TEST-4",
@@ -198,13 +212,14 @@
    ],
    "feature": "SEARCH VARYING LEV 2",
    "ansi": "VI-2 1.3.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-VI.1.3.4-p1"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
     "1985-GR-VI.6.22.4-1",
     "1985-GR-VI.6.22.4-2",
     "1985-GR-VI.6.22.4-3",
@@ -214,9 +229,10 @@
     "1985-GR-VI.6.22.4-7",
     "1985-GR-VI.6.22.4-8",
     "1985-GR-VI.6.22.4-9",
-    "1985-GR-VI.6.22.4-10"
+    "1985-GR-VI.6.22.4-10",
+    "1985-SR-VI.1.3.4-p1"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); VI.1.3.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "LEVEL-3-TEST-1",
@@ -225,13 +241,14 @@
    ],
    "feature": "SEARCH VARYING LEV 3",
    "ansi": "VI-2 1.3.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-VI.1.3.4-p1"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
     "1985-GR-VI.6.22.4-1",
     "1985-GR-VI.6.22.4-2",
     "1985-GR-VI.6.22.4-3",
@@ -241,9 +258,10 @@
     "1985-GR-VI.6.22.4-7",
     "1985-GR-VI.6.22.4-8",
     "1985-GR-VI.6.22.4-9",
-    "1985-GR-VI.6.22.4-10"
+    "1985-GR-VI.6.22.4-10",
+    "1985-SR-VI.1.3.4-p1"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); VI.1.3.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "LEVEL-3-TEST-2",
@@ -252,13 +270,14 @@
    ],
    "feature": "SEARCH VARYING LEV 3",
    "ansi": "VI-2 1.3.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-VI.1.3.4-p1"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
     "1985-GR-VI.6.22.4-1",
     "1985-GR-VI.6.22.4-2",
     "1985-GR-VI.6.22.4-3",
@@ -268,9 +287,10 @@
     "1985-GR-VI.6.22.4-7",
     "1985-GR-VI.6.22.4-8",
     "1985-GR-VI.6.22.4-9",
-    "1985-GR-VI.6.22.4-10"
+    "1985-GR-VI.6.22.4-10",
+    "1985-SR-VI.1.3.4-p1"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); VI.1.3.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "LEVEL-3-TEST-3",
@@ -279,13 +299,14 @@
    ],
    "feature": "SEARCH VARYING LEV 3",
    "ansi": "VI-2 1.3.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-VI.1.3.4-p1"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
     "1985-GR-VI.6.22.4-1",
     "1985-GR-VI.6.22.4-2",
     "1985-GR-VI.6.22.4-3",
@@ -295,9 +316,10 @@
     "1985-GR-VI.6.22.4-7",
     "1985-GR-VI.6.22.4-8",
     "1985-GR-VI.6.22.4-9",
-    "1985-GR-VI.6.22.4-10"
+    "1985-GR-VI.6.22.4-10",
+    "1985-SR-VI.1.3.4-p1"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); VI.1.3.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "LEVEL-3-TEST-4",
@@ -306,13 +328,14 @@
    ],
    "feature": "SEARCH VARYING LEV 3",
    "ansi": "VI-2 1.3.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
-    "1985-SR-VI.1.3.4-p1"
-   ],
-   "literal-agrees": false,
-   "by-name": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
     "1985-GR-VI.6.22.4-1",
     "1985-GR-VI.6.22.4-2",
     "1985-GR-VI.6.22.4-3",
@@ -322,9 +345,10 @@
     "1985-GR-VI.6.22.4-7",
     "1985-GR-VI.6.22.4-8",
     "1985-GR-VI.6.22.4-9",
-    "1985-GR-VI.6.22.4-10"
+    "1985-GR-VI.6.22.4-10",
+    "1985-SR-VI.1.3.4-p1"
    ],
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); VI.1.3.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MULT-SEARCH-TEST-1",
@@ -333,13 +357,27 @@
    ],
    "feature": "MULTIPLE SEARCH STMT",
    "ansi": "VI-2 1.3.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10",
     "1985-SR-VI.1.3.4-p1"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); VI.1.3.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MULT-SEARCH-TEST-2",
@@ -348,13 +386,27 @@
    ],
    "feature": "MULTIPLE SEARCH STMT",
    "ansi": "VI-2 1.3.4",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10",
     "1985-SR-VI.1.3.4-p1"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); VI.1.3.4, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "MULT-SEARCH-7-TEST-3",
@@ -391,9 +443,8 @@
    ],
    "feature": "IDX SET HI TO ENTRY",
    "ansi": "VI-122 6.21",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
     "1985-FMT-VI.6.22.2",
     "1985-SR-VI.6.22.3-1",
     "1985-SR-VI.6.22.3-2",
@@ -411,8 +462,7 @@
     "1985-GR-VI.6.22.4-9",
     "1985-GR-VI.6.22.4-10"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22). Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SPECIAL-2-LEVEL-SEAR",
@@ -477,14 +527,28 @@
    ],
    "feature": "EXP.SCOPE TERMINATOR",
    "ansi": "IV-41 6.4.3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10",
     "1985-GR-IV.6.4.3-p4",
     "1985-GR-IV.6.4.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); IV.6.4.3, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SEARCH-TEST-1-1",
@@ -493,14 +557,28 @@
    ],
    "feature": "EXP.SCOPE TERMINATOR",
    "ansi": "IV-41 6.4.3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10",
     "1985-GR-IV.6.4.3-p4",
     "1985-GR-IV.6.4.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); IV.6.4.3, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SEARCH-TEST-1-2",
@@ -509,14 +587,28 @@
    ],
    "feature": "EXP.SCOPE TERMINATOR",
    "ansi": "IV-41 6.4.3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10",
     "1985-GR-IV.6.4.3-p4",
     "1985-GR-IV.6.4.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); IV.6.4.3, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SEARCH-TEST-1-3",
@@ -525,14 +617,28 @@
    ],
    "feature": "EXP.SCOPE TERMINATOR",
    "ansi": "IV-41 6.4.3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10",
     "1985-GR-IV.6.4.3-p4",
     "1985-GR-IV.6.4.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); IV.6.4.3, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SEARCH-TEST-2",
@@ -541,14 +647,28 @@
    ],
    "feature": "EXP.SCOPE TERMINATOR",
    "ansi": "IV-41 6.4.3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10",
     "1985-GR-IV.6.4.3-p4",
     "1985-GR-IV.6.4.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); IV.6.4.3, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SEARCH-TEST-2-1",
@@ -557,14 +677,28 @@
    ],
    "feature": "EXP.SCOPE TERMINATOR",
    "ansi": "IV-41 6.4.3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10",
     "1985-GR-IV.6.4.3-p4",
     "1985-GR-IV.6.4.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); IV.6.4.3, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SEARCH-TEST-2-2",
@@ -573,14 +707,28 @@
    ],
    "feature": "EXP.SCOPE TERMINATOR",
    "ansi": "IV-41 6.4.3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10",
     "1985-GR-IV.6.4.3-p4",
     "1985-GR-IV.6.4.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); IV.6.4.3, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   },
   {
    "unit": "SEARCH-TEST-2-3",
@@ -589,14 +737,28 @@
    ],
    "feature": "EXP.SCOPE TERMINATOR",
    "ansi": "IV-41 6.4.3",
-   "disposition": "open",
-   "resolution": "ambiguous",
-   "literal": [
+   "disposition": "rows",
+   "rows": [
+    "1985-FMT-VI.6.22.2",
+    "1985-SR-VI.6.22.3-1",
+    "1985-SR-VI.6.22.3-2",
+    "1985-SR-VI.6.22.3-3",
+    "1985-SR-VI.6.22.3-4",
+    "1985-SR-VI.6.22.3-5",
+    "1985-GR-VI.6.22.4-1",
+    "1985-GR-VI.6.22.4-2",
+    "1985-GR-VI.6.22.4-3",
+    "1985-GR-VI.6.22.4-4",
+    "1985-GR-VI.6.22.4-5",
+    "1985-GR-VI.6.22.4-6",
+    "1985-GR-VI.6.22.4-7",
+    "1985-GR-VI.6.22.4-8",
+    "1985-GR-VI.6.22.4-9",
+    "1985-GR-VI.6.22.4-10",
     "1985-GR-IV.6.4.3-p4",
     "1985-GR-IV.6.4.3-p5"
    ],
-   "literal-agrees": false,
-   "basis": "mechanical"
+   "basis": "adjudicated: the unit's own test applies the search statement, held to every row of its section (VI.6.22); IV.6.4.3, the rows NIST's reference names, in the held numbering. Decided on the program source around the unit's PAR-NAME moves, its window and test group (PB4696)"
   }
  ]
 }

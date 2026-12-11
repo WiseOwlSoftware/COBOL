@@ -5,6 +5,11 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> kb/Work PB6842: NOT PORTABLE. The test observes the sign of a negative zero ("the sign of the sending operand is
+      *> placed in the receiving item", §1985:VI.6.19.4 GR4b.1). The sign position and representation of a signed item
+      *> are the implementor's (§1985:VI.5.12.4 GR4), and an edited view of a zero shows the value alone, so no portable
+      *> program observes the expected lines.
+      *>
       *> kb/Work PB5852 - the sign of a MOVE whose result truncates to
       *> zero. §1985:VI.6.19.4 GR4b.1 (cite.py: OK): "When a signed
       *> numeric item is the receiving item, the sign of the sending

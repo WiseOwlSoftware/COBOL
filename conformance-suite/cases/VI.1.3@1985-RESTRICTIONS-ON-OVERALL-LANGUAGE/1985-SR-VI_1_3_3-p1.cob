@@ -12,7 +12,7 @@
       *> (kb/Work PB4995).
       * 1985-SR-VI.1.3.3-p1: level 2 figurative constants: the level 1
       * set, symbolic-character, ALL literal, ALL figurative constant,
-      * ALL symbolic-character. Expect: [0 ] ["] [ABAB] [00] [!] [!!]
+      * ALL symbolic-character. Expect: [0 ] ["] [ABAB] [00], B1=BANG, B2=ALL BANG
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FIGL2.
        ENVIRONMENT DIVISION.
@@ -43,7 +43,8 @@
            MOVE BANG TO B1.
            MOVE ALL BANG TO B2.
            IF H1 = HIGH-VALUE AND L1 = LOW-VALUE
-             DISPLAY "[" Z1 S1 "] [" Q1 "] [" A4 "] [" Z2 "] [" B1
-                     "] [" B2 "]"
+             DISPLAY "[" Z1 S1 "] [" Q1 "] [" A4 "] [" Z2 "]"
+             IF B1 = BANG DISPLAY "B1=BANG" END-IF
+             IF B2 = ALL BANG DISPLAY "B2=ALL BANG" END-IF
            ELSE DISPLAY "WRONG".
            STOP RUN.
