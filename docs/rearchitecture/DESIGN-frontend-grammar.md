@@ -1340,7 +1340,11 @@ reference formats, and the only place source comments are recognized. Its model:
   unit containing it (§2023:12.3.5.4 GR1), declares SOURCE-COMPUTER … WITH DEBUGGING MODE and moves them to the
   `ABSENT_DEBUG_LINE` channel otherwise, so the parser, `SeparatorRule` and `PictureSeparatorPeriodRule` never read an
   absent line. It reads the unit nesting (PROGRAM-ID … END PROGRAM) and the clause off the TOKENS, so a change to the
-  `sourceComputerParagraph` / `debuggingModeClause` rules is a change to its `DeclaresMode`. A debugging line inside an open
+  `sourceComputerParagraph` / `debuggingModeClause` rules is a change to its `DeclaresMode`. It is the ONE decider of the mode
+  (kb/Work PB6242): it returns the header offsets of the units whose mode is on (`DebuggingModeUnits`), `FrontendDriver.LexAndParseOnce` stores
+  them on the tree beside `TokenRetypes`, and the binder (`ConfigurationStep.Produce`, which seeds each unit's slice for
+  `ProcedureTableBuilder.DeclCollectSection`'s §1985:XV.2.1.3 GR2 skip) and the version pass's parse arm read that fact; neither reads the clause
+  to decide the mode, and neither inherits it. A debugging line inside an open
   PICTURE clause or subscript region is the one shape it cannot settle on tokens: which of "source" and
   "comment" the line's text is decides whether the text moves the LEXER's own mode (a `)` that closes the subscript,
   the picture string that ends PICMODE). PICMODE and SUBSCRIPT therefore skip the line's text and leave a
