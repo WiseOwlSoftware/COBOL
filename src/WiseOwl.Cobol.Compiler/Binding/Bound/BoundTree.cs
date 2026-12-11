@@ -2440,17 +2440,9 @@ public sealed record BoundRead(
     /// control to the NOT INVALID KEY imperative. The INVALID arm stays unrendered: a sequential-organization
     /// READ raises no '2x' status (§2023:9.1.13.5), so the invalid key condition cannot exist for it.</summary>
     public KeyedInvalidKey? InvalidKey { get; init; }
-    /// <summary>The lock-RETENTION phrase — bracket 2 of §2023:14.9.30.2 (WITH LOCK / WITH NO LOCK); the GR7–GR12
-    /// lock rules are ALL-FORMATS rules, so they bind on the sequential organization too. None = LOCK MODE
-    /// governs.</summary>
-    public BoundRecordLock Lock { get; init; } = BoundRecordLock.None;
-    /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.30.4 GR9) — bracket 1 of §2023:14.9.30.2, or null.</summary>
-    public RetrySpec? Retry { get; init; }
-    /// <summary>ADVANCING ON LOCK (§2023:14.9.30.4 GR22) — bracket 1: skip-scan records locked by another connector.</summary>
-    public bool AdvancingOnLock { get; init; }
-    /// <summary>IGNORING LOCK (§2023:14.9.30.4 GR12) — bracket 1: "the requested record is made available, even if it
-    /// is locked". INDEPENDENT of <see cref="Lock"/> (§2023:5.2.6.1), so `IGNORING LOCK WITH NO LOCK` sets both.</summary>
-    public bool IgnoringLock { get; init; }
+    /// <summary>The two lock brackets of §2023:14.9.30.2, bound once for both READ arms (<c>ReadPhraseBinder</c>); the GR7–GR12
+    /// lock rules are ALL-FORMATS rules, so they bind on the sequential organization too.</summary>
+    public ReadLockBrackets Locks { get; init; } = ReadLockBrackets.None;
 }
 
 /// <summary><c>REWRITE record [FROM x]</c> (ISO §2023:14.9.35): replace the last-read record with the record area's

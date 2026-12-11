@@ -2,15 +2,15 @@
  "rule-id": "1985-SR-VI.6.17.3-2",
  "rule-digest": "32631728d173",
  "read": {
-  "pin": "8c46aa7c8f6382f8332db1227687bf386056688f",
-  "slice": "1985-fin-pb2338",
+  "pin": "67c74d628c9aa77fccc76af036e6b8a8a1ff319e",
+  "slice": "1985-pb6213",
   "sources": {
-   "reader": "b2c39fa705c170441fdc1cdc1b6c21a67fd75d5e38ad7a879446af685731dd5f",
-   "refuter": "28fa6114e1ee2cde79509228600dd4c1c2a9f2d8e8a21247d6f4d3e2d88bc52b"
+   "reader": "9b1fec9e5392f092dd0cf7b202ea86206028704bf73696209cc1a24ed0d0d077",
+   "refuter": "b74d4b3cecc66357f0cdabf09bea5838a95240726449fa443d79d4aac9a0175b"
   },
   "imported": {
-   "reader": "c8f3f56f770852365832ce96fff1b43bebe8293a43a1ac47a468de59064fd65b",
-   "refuter": "f7e923ad02a9764e71c8fd0f7b1438d480d98b7f9af52b1847970f4d43cfa345"
+   "reader": "affa0eacab2f718e087852de34da8b628b3a03f1e65d52a6e119561dbb1a2ea1",
+   "refuter": "b87c18955e24ed01f2eb88c54f24e99cbd3609961aff5447696748a32a6288c2"
   }
  },
  "reader": {
@@ -21,12 +21,12 @@
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateInitialize",
-    "switches": "FigurativeAssociation.GateSr5: a figurative constant to a numeric receiver is permitted through 2014 and refused at 2023",
+    "switches": "FigurativeAssociation.GateSr5 (asked by GateInitialize for the hypothetical MOVE) asks GateSr3 first: a multi-character ALL literal to a numeric or numeric-edited receiver, refused from 2002 and accepted at 85 with the obsolete-feature warning COBOL0903 (§1985:IV.4.2.2.2.3 SRL3.2). Then its own three rows: a one-character digit-only ALL literal to an integer receiver stays valid and is only obsolete at 2023 (COBOL0903); QUOTE to a numeric receiver is obsolete at 2014 and removed at 2023; HIGH-VALUE, LOW-VALUE and any other ALL literal (a digit ALL literal to a numeric-edited receiver included) are removed at 2023 (COBOL0902). At 85 all of them are accepted",
     "same-arm-as-latest": false
    }
   ],
   "edition-search": "grep Edition|Year in ReplacingPhraseBinder.cs, MoveTable16.cs and VersionConformancePass.cs#GateInitialize",
-  "behaviour-differs-by-edition": "yes: at 85 HIGH-VALUE or QUOTE to NUMERIC is accepted, at 2023 refused",
+  "behaviour-differs-by-edition": "yes: at 85 HIGH-VALUE, LOW-VALUE or QUOTE to NUMERIC is accepted, at 2023 refused (COBOL0902); a multi-character ALL literal is refused from 2002",
   "witnesses-cover": "part: pb416_initialize_operand_screens_85 covers the operand screens; each GR3 cell is covered by the probes",
   "probes": [
    {
@@ -65,9 +65,11 @@
  "refuter": {
   "rule-id": "1985-SR-VI.6.17.3-2",
   "refutation": "UPHELD",
-  "classes": "c,d",
-  "evidence": "rfini-001 (exit 0): REPLACING NUMERIC DATA BY HIGH-VALUE and NUMERIC-EDITED DATA BY QUOTE are accepted at 85 (H1, H2: those figuratives are alphanumeric in a move, and alphanumeric to numeric is legal), ALPHABETIC DATA BY \"12\" is accepted (H3), NUMERIC DATA BY a ZZ9 item is accepted and de-edited to 042 (H4: the numeric-edited prohibition is level 1 only, 'OK  §1985:VI.6.19.4 GR3  (6.19.4 General Rules)  the text is in GR3'). rfinineg-001: ALPHABETIC DATA BY a ZZ9 item is refused (COBOL2031, GR3b), ALPHABETIC DATA BY ALL \"1\" is accepted (a nonnumeric literal).",
-  "edition-sites-missed": [],
+  "classes": "b,c,d",
+  "evidence": "THE EDITION-CONSULTED STATEMENT, checked against src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs: GateSr5 asks GateSr3 first (a multi-character ALL literal to a numeric or numeric-edited category: row all-literal-multichar-numeric-removed-2002), then three rows: a digit-only ALL literal to an integer receiver (move-all-digit-integer-obsolete-2023, COBOL0903), QUOTE (move-quote-numeric-obsolete-2014: obsolete 2014, removed 2023), and every other shape (move-alphanumeric-figurative-removed-2023, COBOL0902); docs/VERSION_CHANGE_REFERENCE.md rows 98/148/149/150 agree. VersionConformancePass.GateInitialize asks it per named NUMERIC / NUMERIC-EDITED category, NUMERIC as an integer receiver. The statement is right in substance; three imprecisions, none affecting 85: (1) SR3 is a precheck, not one of GateSr5's three rows; (2) the digit-only row reaches only a ONE-character digit ALL literal (ALL \"57\" is decided by SR3, removed 2002); (3) the removal row also takes a one-character non-digit ALL literal (ALL \"A\") and a digit ALL literal to NUMERIC-EDITED. Probe r5d.cob (compile at each edition): --std 85 exit 0, only COBOL0903 warning for NUMERIC BY ALL \"57\" ('obsolete as of COBOL-85', §1985:IV.4.2.2.2.3 SRL3.2), output D [AAA...]; --std 2002 COBOL0902 on ALL \"57\" only; --std 2014 adds COBOL0903 on QUOTE; --std 2023 COBOL0903 on NUMERIC BY ALL \"5\" and COBOL0902 on ALL \"57\", NUMERIC-EDITED BY ALL \"5\", QUOTE, HIGH-VALUE, LOW-VALUE, ALL \"A\". RE-ATTACK OF CONFORMS at --std 85 (probe-RF3): r5a.cob accepted and ran: ALPHABETIC BY SRC-N(1:2) (a reference-modified numeric item is alphanumeric, IV.4.3.8.4.4 GR5) [12 ]; ALPHANUMERIC BY PIC 99PP (an integer) [120]; NUMERIC and ALPHABETIC BY a group (VI.6.19.4 GR5) [456]; ALPHABETIC BY ALL \"0\" (an ALL literal is alphanumeric, not ZERO) [000]; NUMERIC BY ALL symbolic-character, NUMERIC-EDITED BY QUOTE; ALPHANUMERIC and ALPHANUMERIC-EDITED BY a numeric-edited item [ 78][  7]. r5c.cob: NUMERIC BY SRC-AE(1:3) (alphanumeric-edited made alphanumeric by reference modification) and BY FUNCTION REVERSE(...) accepted, ALL \"5\"/ALL \"7\" give 555/777. r5b.cob refused COBOL2031, each citing the right GR3 letter: ALPHANUMERIC BY PIC PP99 (noninteger, GR3c), ALPHANUMERIC-EDITED BY SV99 COMP (GR3c), ALPHABETIC BY ALL ZERO (GR3b), NUMERIC-EDITED BY ALL SPACES (GR3a), NUMERIC BY SRC-A(1:2) (reference modification keeps alphabetic, GR3a), ALPHABETIC BY 0 (GR3b); NUMERIC-EDITED BY SRC-AE(1:2) correctly not refused. r5a first run: ALPHABETIC BY a numeric-edited item refused (GR3b). No 85 pair the 1985 MOVE rules admit is refused, and none they refuse is admitted. cite.py: 'OK  §1985:VI.6.17.3 SR2 (6.17.3 Syntax Rules) the text is in SR2'; 'OK  §1985:VI.6.19.4 GR3 (6.19.4 General Rules) the text is in GR3'; 'OK  §1985:VI.6.19.4 GR5 ... the text is in GR5'; 'OK  §1985:IV.4.3.8.4.4 GR5 ... the text is in GR5'; 'OK  §1985:IV.4.2.2.2.3 SRL3.2 ... the text is in SRL3.2'.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#GateSr3: at 85 the multi-character ALL literal to NUMERIC or NUMERIC-EDITED is accepted with obsolete warning COBOL0903 (§1985:IV.4.2.2.2.3 SRL3.2), which the reader's 'at 85 all of them are accepted' leaves out"
+  ],
   "corrected": ""
  }
 }
