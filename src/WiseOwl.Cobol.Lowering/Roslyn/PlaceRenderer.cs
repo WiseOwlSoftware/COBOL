@@ -297,10 +297,15 @@ internal static class PlaceRenderer
     /// bare statements would leave the record outside the loop, naming the loop's variable out of its scope (CS0103 on
     /// legal source: the 2002 table-SORT goldens over a BASED table).</summary>
     private static string Received(RedefViewPlace v, string store) =>
-        v is { Cell.Segments: [RootSegment area, ..] cell, ViewItem.Root: { Class.BasedPointerField: not null } root }
-        && DataItem.DescendantsOf(root).Any(static d => d.Occurs is not null && !d.IsDynamicTable)
+        RecordsReceipt(v) && v is { Cell.Segments: [RootSegment area, ..] cell }
             ? $"{{ {store} {RenderPath(new AccessPath([area]), AccessDir.Sending)}.{nameof(StorageCell.Received)}({ReceivedScope(cell)}{PositionRenderer.Render(v.Offset)}, {v.Width}); }}"
             : store;
+
+    /// <summary>Whether a store through the view <paramref name="v"/> is recorded on its cell (<see cref="Received"/>): a view of a class located by a data-address
+    /// pointer whose description holds a table of a fixed or DEPENDING occurrence count. The one rule; <c>PlaceTree</c>'s window store asks it too.</summary>
+    internal static bool RecordsReceipt(RedefViewPlace v) =>
+        v is { Cell.Segments: [RootSegment, ..], ViewItem.Root: { Class.BasedPointerField: not null } root }
+        && DataItem.DescendantsOf(root).Any(static d => d.Occurs is not null && !d.IsDynamicTable);
 
     /// <summary>The scope argument of <see cref="Received"/>: empty for a store into the area's own cell, else the
     /// collection of (component ordinal, one-based occurrence number) pairs, outermost first, that the window's cell path
