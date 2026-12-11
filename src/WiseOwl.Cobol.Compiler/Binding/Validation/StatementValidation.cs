@@ -482,7 +482,7 @@ internal sealed class StatementValidation(DataBinder data)
     private static string PerformRangeDeclarativesRule(string clause) =>
         "\"When procedure-name-1 and procedure-name-2 are both specified and either is the name of a procedure in the "
         + "declaratives portion of the procedure division, both shall be procedure-names in the same declarative section\" "
-        + $"(ISO {clause})";
+        + $"({EditionInfo.Designated(clause)})";
 
     /// <summary>The PERFORM range's sequence rule: <paramref name="clause"/> is its designator in the edition
     /// (§2023:14.9.28.4 GR4, §2014:14.9.27.3 GR2, §2002:14.8.27.3 GR2, which word it alike).</summary>
