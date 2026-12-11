@@ -350,6 +350,7 @@ WiseOwl.Cobol.Runtime.DialectBehavior.EntryClauseImplicitQualifiers = 56 -> Wise
 WiseOwl.Cobol.Runtime.DialectBehavior.EvaluateObjectsInWhenPhraseOrder = 18 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.EvaluateRefusesLiteralSubjectLiteralObject = 21 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ExceptionStatementIs63Characters = 61 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.FigurativeAssociatesWithLiteral = 88 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FileSharingFacility = 2 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FillNumberSpansReceiverDigits = 82 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FixedFileRewriteCountsFileRecordSize = 87 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -371,6 +372,7 @@ WiseOwl.Cobol.Runtime.DialectBehavior.IntegerDateFormBounded = 11 -> WiseOwl.Cob
 WiseOwl.Cobol.Runtime.DialectBehavior.IoStatusValuesOutside1985Lists = 30 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.IoStatusValuesOutside2002List = 81 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.LinageViolatingOpenLeavesFileOpen = 28 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.LinageViolationLatchesUntilClose = 89 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.LineSequentialFileRules = 32 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.MergeTerminatesOnUnhandledNonfatalTransfer = 83 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch = 78 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -1891,5 +1893,3 @@ virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.PrintMembers(System.Text.String
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.VarComponent.ToString() -> string
-WiseOwl.Cobol.Runtime.DialectBehavior.FigurativeAssociatesWithLiteral = 88 -> WiseOwl.Cobol.Runtime.DialectBehavior
-WiseOwl.Cobol.Runtime.DialectBehavior.LinageViolationLatchesUntilClose = 89 -> WiseOwl.Cobol.Runtime.DialectBehavior

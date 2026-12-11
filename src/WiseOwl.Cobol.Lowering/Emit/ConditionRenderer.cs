@@ -571,8 +571,8 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx, IS
                 return $"{RuntimeApi.StrCompare(FigSeed(r.Left, leftCat), FigSeed(r.Right, rightCat), pad + collate)} {CSharpOperators.Spell(r.Op)} 0";
             // ⛔ A LITERAL IS NOT A DATA ITEM BEFORE 2002. §1985:IV.4.2.2.2.3 GRL2.1 repeats a figurative constant only to "the
             // number of character positions in the associated data item" and GRL2.2 and GRL2.3 give one that "is not associated with
-            // another data item" its own length: one character, or the length of the literal for ALL literal. §2002:8.3.3.6.4
-            // (the VCR row 7.144 edge) extends the association to "a data item, literal, or intermediate result", so only from
+            // another data item" its own length: one character, or the length of the literal for ALL literal. §2002:8.3.1.2.5.3 GR2b
+            // (VCR row 7.144) extends the association to "a data item, literal, or intermediate result", so only from
             // 2002 is a figurative constant opposite a literal repeated to the literal's size; at --std 85 `ALL "AB"` against
             // "ABAB" is the two characters "AB", compared by the shorter-operand-padded rule.
             if (!DialectBehaviors.IsActive(DialectBehavior.FigurativeAssociatesWithLiteral, ctx.Data.DialectLevel)
