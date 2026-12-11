@@ -44,25 +44,32 @@ public closed record AccessSegment
     /// <summary>The source of this step's type, for a step that stands for the same storage (<see cref="LocalRootSegment.HoistedFrom"/>).</summary>
     internal TypeSource Source => _source;
 
-    /// <summary>Where a step's <see cref="Type"/> comes from: a type the step states itself (a backing, a cell), or one storage of a data item, read when asked.</summary>
-    internal readonly record struct TypeSource(StorageType? Fixed, DataItem? Item, ItemStorage Storage)
+    /// <summary>Where a step's <see cref="Type"/> comes from: a type the step states itself (a backing, a cell), or one storage of a data item, read when asked: its whole
+    /// field (<see cref="StorageType.OfField"/>), one occurrence of it (<see cref="StorageType.OfElement"/>), or a formal's carrier of one occurrence
+    /// (<see cref="StorageType.CarrierPointer"/>). Closed, so <see cref="Resolve"/> names every kind.</summary>
+    internal closed record TypeSource
     {
-        public static TypeSource Of(StorageType type) => new(type, null, default);
+        /// <summary>A type the step states itself.</summary>
+        public sealed record Fixed(StorageType Type) : TypeSource;
 
-        public static TypeSource Of(DataItem item, ItemStorage storage) => new(null, item, storage);
+        /// <summary>The whole field of <paramref name="Item"/>.</summary>
+        public sealed record FieldOf(DataItem Item) : TypeSource;
 
-        public StorageType Resolve() => Fixed ?? Storage switch
+        /// <summary>One occurrence of <paramref name="Item"/>.</summary>
+        public sealed record ElementOf(DataItem Item) : TypeSource;
+
+        /// <summary>A formal's carrier of one occurrence of <paramref name="Item"/>.</summary>
+        public sealed record CarrierPointerTo(DataItem Item) : TypeSource;
+
+        /// <summary>The type the source states now.</summary>
+        public StorageType Resolve() => this switch
         {
-            ItemStorage.Field => StorageType.OfField(Item!),
-            ItemStorage.Element => StorageType.OfElement(Item!),
-            ItemStorage.CarrierPointer => new StorageType.CarrierPointer(StorageType.OfElement(Item!)),
-            _ => throw new InvalidOperationException($"no storage type for {Storage}"),
+            Fixed f => f.Type,
+            FieldOf f => StorageType.OfField(f.Item),
+            ElementOf e => StorageType.OfElement(e.Item),
+            CarrierPointerTo c => new StorageType.CarrierPointer(StorageType.OfElement(c.Item)),
         };
     }
-
-    /// <summary>The storage of a data item a step reaches: its whole field (<see cref="StorageType.OfField"/>), one occurrence of it (<see cref="StorageType.OfElement"/>),
-    /// or a formal's carrier of one occurrence (<see cref="StorageType.CarrierPointer"/>).</summary>
-    internal enum ItemStorage { Field, Element, CarrierPointer }
 }
 
 /// <summary>⛔ THE ROOT OF AN ACCESS PATH, its first segment: storage named by an allocated CLR name
@@ -96,17 +103,17 @@ public sealed record RootFieldSegment : RootSegment
     private RootFieldSegment(string memberClrName, TypeSource type, OmittedFormalGuard? guard) : base(type, guard) => MemberClrName = memberClrName;
 
     /// <summary>The member that holds <paramref name="item"/>'s whole field (<see cref="StorageType.OfField"/>).</summary>
-    public static RootFieldSegment ForField(DataItem item, OmittedFormalGuard? guard) => new(item.ClrName, TypeSource.Of(item, ItemStorage.Field), guard);
+    public static RootFieldSegment ForField(DataItem item, OmittedFormalGuard? guard) => new(item.ClrName, new TypeSource.FieldOf(item), guard);
 
     /// <summary>The program's carrier member of a carrier-resident formal <paramref name="item"/>: the pointer to one occurrence of it.</summary>
     public static RootFieldSegment CarrierPointerTo(FormalCarrier.Member carrier, DataItem item, OmittedFormalGuard? guard) =>
-        new(carrier.MemberClrName, TypeSource.Of(item, ItemStorage.CarrierPointer), guard);
+        new(carrier.MemberClrName, new TypeSource.CarrierPointerTo(item), guard);
 
     /// <summary>The member that holds a Tier-B class's character backing.</summary>
-    public static RootFieldSegment ForCharacters(RedefinesClass cls, OmittedFormalGuard? guard) => new(cls.BackingClrName, TypeSource.Of(StorageType.Characters), guard);
+    public static RootFieldSegment ForCharacters(RedefinesClass cls, OmittedFormalGuard? guard) => new(cls.BackingClrName, new TypeSource.Fixed(StorageType.Characters), guard);
 
     /// <summary>The member that holds a cell-backed area's <c>StorageCell</c>.</summary>
-    public static RootFieldSegment ForCell(RedefinesClass cls, OmittedFormalGuard? guard) => new(cls.BackingCellClrName, TypeSource.Of(new StorageType.Cell()), guard);
+    public static RootFieldSegment ForCell(RedefinesClass cls, OmittedFormalGuard? guard) => new(cls.BackingCellClrName, new TypeSource.Fixed(new StorageType.Cell()), guard);
 }
 
 /// <summary>The storage a reference-type CARRIER designates: the step from a carrier-resident formal parameter's
@@ -117,7 +124,7 @@ public sealed record RootFieldSegment : RootSegment
 public sealed record CarrierValueSegment : AccessSegment
 {
     /// <summary>The storage a carrier-resident formal <paramref name="item"/> designates: one occurrence of it (<see cref="StorageType.OfElement"/>).</summary>
-    public CarrierValueSegment(DataItem item) : this(TypeSource.Of(item, ItemStorage.Element)) { }
+    public CarrierValueSegment(DataItem item) : this(new TypeSource.ElementOf(item)) { }
 
     private CarrierValueSegment(TypeSource type) : base(type) { }
 }
@@ -130,7 +137,7 @@ public sealed record CellBackingSegment : AccessSegment
 {
     /// <summary>The one instance: the step carries no data, and its storage is always the character string (<see cref="StorageType.Characters"/>).</summary>
     public static readonly CellBackingSegment Instance = new();
-    private CellBackingSegment() : base(TypeSource.Of(StorageType.Characters)) { }
+    private CellBackingSegment() : base(new TypeSource.Fixed(StorageType.Characters)) { }
 }
 
 /// <summary>⛔ HOW A CONTAINED PROGRAM REACHES A MEMBER OF A CONTAINING PROGRAM. ISO §2023:13.18.27.4 GR2: "A statement in a
@@ -167,20 +174,20 @@ public sealed record LocalRootSegment : RootSegment
     private LocalRootSegment(MethodLocal local, TypeSource type, OmittedFormalGuard? guard) : base(type, guard) => Local = local;
 
     /// <summary>A local that holds one occurrence of <paramref name="item"/> (its <see cref="StorageType.OfElement"/>).</summary>
-    public static LocalRootSegment ForElement(MethodLocal local, DataItem item) => new(local, TypeSource.Of(item, ItemStorage.Element), null);
+    public static LocalRootSegment ForElement(MethodLocal local, DataItem item) => new(local, new TypeSource.ElementOf(item), null);
 
     /// <summary>A local that holds <paramref name="item"/>'s whole field (its <see cref="StorageType.OfField"/>: a table is an array).</summary>
-    public static LocalRootSegment ForField(MethodLocal local, DataItem item, OmittedFormalGuard? guard = null) => new(local, TypeSource.Of(item, ItemStorage.Field), guard);
+    public static LocalRootSegment ForField(MethodLocal local, DataItem item, OmittedFormalGuard? guard = null) => new(local, new TypeSource.FieldOf(item), guard);
 
     /// <summary>A method's carrier local of a carrier-resident formal <paramref name="item"/>: the pointer to one occurrence of it.</summary>
     public static LocalRootSegment CarrierPointerTo(MethodLocal local, DataItem item, OmittedFormalGuard? guard) =>
-        new(local, TypeSource.Of(item, ItemStorage.CarrierPointer), guard);
+        new(local, new TypeSource.CarrierPointerTo(item), guard);
 
     /// <summary>A local that holds a Tier-B class's character backing.</summary>
-    public static LocalRootSegment ForCharacters(MethodLocal local, OmittedFormalGuard? guard) => new(local, TypeSource.Of(StorageType.Characters), guard);
+    public static LocalRootSegment ForCharacters(MethodLocal local, OmittedFormalGuard? guard) => new(local, new TypeSource.Fixed(StorageType.Characters), guard);
 
     /// <summary>A backend-owned local that holds a <c>StorageCell</c>.</summary>
-    public static LocalRootSegment ForCell(MethodLocal local) => new(local, TypeSource.Of(new StorageType.Cell()), null);
+    public static LocalRootSegment ForCell(MethodLocal local) => new(local, new TypeSource.Fixed(new StorageType.Cell()), null);
 
     /// <summary>The same storage as <paramref name="root"/>, held in <paramref name="local"/> (a hoisted copy of the root): its type is the root's own, read from the same
     /// source, so no type is chosen.</summary>
@@ -198,10 +205,10 @@ public sealed record MemberSegment : AccessSegment
     private MemberSegment(string memberClrName, TypeSource type) : base(type) => MemberClrName = memberClrName;
 
     /// <summary>The member <paramref name="item"/> is, typed as its declared field: the ONE way a producer that has the item builds this step, so no producer states the item's type itself.</summary>
-    public MemberSegment(DataItem item) : this(item.ClrName, TypeSource.Of(item, ItemStorage.Field)) { }
+    public MemberSegment(DataItem item) : this(item.ClrName, new TypeSource.FieldOf(item)) { }
 
     /// <summary>A Tier-B class's character backing member.</summary>
-    public static MemberSegment Backing(RedefinesClass cls) => new(cls.BackingClrName, TypeSource.Of(StorageType.Characters));
+    public static MemberSegment Backing(RedefinesClass cls) => new(cls.BackingClrName, new TypeSource.Fixed(StorageType.Characters));
 }
 
 /// <summary>A FIXED OCCURS subscript — the accumulated path is wrapped in <c>CobolTable.At(path, index)</c>
@@ -219,7 +226,7 @@ public sealed record FixedTableSegment : AccessSegment
     private FixedTableSegment(Position oneBasedIndex, TypeSource type, OdoReferenceCheck? odo) : base(type) => (OneBasedIndex, Odo) = (oneBasedIndex, odo);
 
     /// <summary>One occurrence of the table <paramref name="item"/>, typed as its element: the ONE way a producer that has the item builds this step.</summary>
-    public FixedTableSegment(Position oneBasedIndex, DataItem item, OdoReferenceCheck? odo = null) : this(oneBasedIndex, TypeSource.Of(item, ItemStorage.Element), odo) { }
+    public FixedTableSegment(Position oneBasedIndex, DataItem item, OdoReferenceCheck? odo = null) : this(oneBasedIndex, new TypeSource.ElementOf(item), odo) { }
 }
 
 /// <summary>⛔ §2023:13.18.38.4 GR7 AT AN ELEMENT REFERENCE: "At the time the subject of entry is
@@ -245,10 +252,10 @@ public sealed record DynTableSegment : AccessSegment
     private DynTableSegment(Position oneBasedIndex, TypeSource type) : base(type) => OneBasedIndex = oneBasedIndex;
 
     /// <summary>One occurrence of the dynamic table <paramref name="item"/>, typed as its element: the ONE way a producer that has the item builds this step.</summary>
-    public DynTableSegment(Position oneBasedIndex, DataItem item) : this(oneBasedIndex, TypeSource.Of(item, ItemStorage.Element)) { }
+    public DynTableSegment(Position oneBasedIndex, DataItem item) : this(oneBasedIndex, new TypeSource.ElementOf(item)) { }
 
     /// <summary>One element cell of a cell-backed area's dynamic table.</summary>
-    public static DynTableSegment OfCell(Position oneBasedIndex) => new(oneBasedIndex, TypeSource.Of(new StorageType.Cell()));
+    public static DynTableSegment OfCell(Position oneBasedIndex) => new(oneBasedIndex, new TypeSource.Fixed(new StorageType.Cell()));
 }
 
 /// <summary>A CELL-BACKED area's dynamic-capacity table (<see cref="CellComponents"/>): the
@@ -259,7 +266,7 @@ public sealed record DynTableSegment : AccessSegment
 /// are the REFERENCING description's OCCURS facts — its FROM minimum and its element's storage width — which the
 /// runtime asks the shared table to agree with (ISO §2023:14.6.13.2 GR6).</summary>
 public sealed record CellTableSegment(Position Ordinal, int Min, int ElementWidth)
-    : AccessSegment(TypeSource.Of(new StorageType.DynTable(new StorageType.Cell())))
+    : AccessSegment(new TypeSource.Fixed(new StorageType.DynTable(new StorageType.Cell())))
 {
     /// <summary>The step to <paramref name="table"/>'s component at <paramref name="ordinal"/>, carrying the table's
     /// own description.</summary>

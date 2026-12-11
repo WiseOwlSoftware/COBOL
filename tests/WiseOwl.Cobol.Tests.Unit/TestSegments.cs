@@ -30,15 +30,15 @@ internal static class TestSegments
     [UnsafeAccessor(UnsafeAccessorKind.Constructor)]
     private static extern CarrierValueSegment NewCarrierValue(AccessSegment.TypeSource type);
 
-    public static CarrierValueSegment CarrierValue(StorageType type) => NewCarrierValue(AccessSegment.TypeSource.Of(type));
+    public static CarrierValueSegment CarrierValue(StorageType type) => NewCarrierValue(new AccessSegment.TypeSource.Fixed(type));
 
-    public static RootFieldSegment RootField(string memberClrName, StorageType type, OmittedFormalGuard? guard = null) => NewRootField(memberClrName, AccessSegment.TypeSource.Of(type), guard);
+    public static RootFieldSegment RootField(string memberClrName, StorageType type, OmittedFormalGuard? guard = null) => NewRootField(memberClrName, new AccessSegment.TypeSource.Fixed(type), guard);
 
-    public static LocalRootSegment LocalRoot(MethodLocal local, StorageType type, OmittedFormalGuard? guard = null) => NewLocalRoot(local, AccessSegment.TypeSource.Of(type), guard);
+    public static LocalRootSegment LocalRoot(MethodLocal local, StorageType type, OmittedFormalGuard? guard = null) => NewLocalRoot(local, new AccessSegment.TypeSource.Fixed(type), guard);
 
-    public static MemberSegment Member(string memberClrName, StorageType type) => NewMember(memberClrName, AccessSegment.TypeSource.Of(type));
+    public static MemberSegment Member(string memberClrName, StorageType type) => NewMember(memberClrName, new AccessSegment.TypeSource.Fixed(type));
 
-    public static FixedTableSegment FixedTable(Position oneBasedIndex, StorageType type, OdoReferenceCheck? odo = null) => NewFixedTable(oneBasedIndex, AccessSegment.TypeSource.Of(type), odo);
+    public static FixedTableSegment FixedTable(Position oneBasedIndex, StorageType type, OdoReferenceCheck? odo = null) => NewFixedTable(oneBasedIndex, new AccessSegment.TypeSource.Fixed(type), odo);
 
-    public static DynTableSegment DynTable(Position oneBasedIndex, StorageType type) => NewDynTable(oneBasedIndex, AccessSegment.TypeSource.Of(type));
+    public static DynTableSegment DynTable(Position oneBasedIndex, StorageType type) => NewDynTable(oneBasedIndex, new AccessSegment.TypeSource.Fixed(type));
 }
