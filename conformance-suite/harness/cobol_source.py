@@ -2408,6 +2408,102 @@ def _ordering_relations(proc: list[Token], lookup: Callable[..., set[str] | None
     return found
 
 
+def _character_class(c: str) -> str:
+    """The class of a character by how the ASCII and the EBCDIC native sets order it against the others: a digit sorts
+    before every letter in ASCII and after every one in EBCDIC, an upper case letter before every lower case one in ASCII
+    and after in EBCDIC, the space below all of them in both; any other character has no order the two share."""
+    if c == " ":
+        return "space"
+    if c.isascii() and c.isdigit():
+        return "digit"
+    if c.isascii() and c.isalpha():
+        return "upper" if c.isupper() else "lower"
+    return "other:" + c
+
+
+def _orders_alike_everywhere(literals: list[str]) -> bool:
+    """Whether the alphanumeric `literals`, space extended to one length, sort in one order in every native character set
+    the standard allows: at the first character two of them differ in, both are of one class (`_character_class`), or one
+    is a space. Digits, upper case letters and lower case letters each ascend in ASCII and in EBCDIC, the space is lowest
+    in both, and a digit against a letter, or a letter of one case against the other, is where the sets part."""
+    width = max((len(x) for x in literals), default=0)
+    padded = [x.ljust(width) for x in literals]
+    for i, a in enumerate(padded):
+        for b in padded[i + 1:]:
+            at = next((k for k in range(width) if a[k] != b[k]), None)
+            if at is None:
+                continue
+            x, y = _character_class(a[at]), _character_class(b[at])
+            if x != y and "space" not in (x, y):
+                return False
+    return True
+
+
+def _data_literals(unit: SourceUnit) -> dict[str, list[str]]:
+    """The alphanumeric literals that give an item its content in `unit`, by the item: a VALUE clause's, a MOVE's sending
+    literal (to each receiver it names). A key is a field of one item, so the values of one item are what its order is
+    about."""
+    found: dict[str, list[str]] = {}
+    for sentence in _sentences(unit.data):
+        if _level(sentence) is not None and len(sentence) > 1 and sentence[1].kind == WORD:
+            for k, w in enumerate(sentence):
+                if w.kind == WORD and w.upper in ("VALUE", "VALUES"):
+                    found.setdefault(sentence[1].upper, []).extend(
+                        _literal_value(x) for x in sentence[k + 1:] if x.kind == ALPHANUMERIC and x.text[:1] in _QUOTES)
+    proc = unit.procedure
+    for j, t in enumerate(proc[:-2]):
+        sender, to = proc[j + 1], proc[j + 2]
+        if (t.kind == WORD and t.upper == "MOVE" and sender.kind == ALPHANUMERIC and sender.text[:1] in _QUOTES
+                and to.kind == WORD and to.upper == "TO"):
+            for receiver in _operand_list(proc, j + 3):
+                found.setdefault(receiver.name, []).append(_literal_value(sender))
+    return found
+
+
+def _start_reads(unit: SourceUnit, lookup: Callable[..., set[str] | None]) -> list[Token]:
+    """The START words of `unit` that position an indexed file by an ordering relation (anything but EQUAL) on a nonnumeric
+    key. "The comparison is made on the ascending key of reference according to the collating sequence of the file"
+    (§1985:IX.4.7.4 GR4), a fixed file attribute the implementor defines (§1985:III.2 p130), so which record the statement
+    finds depends on how that sequence orders the key's characters, and a PROGRAM COLLATING SEQUENCE does not change it. A
+    START with no KEY phrase, or an EQUAL one, compares for equality; a key of a numeric class and a relative file's key
+    are numbers. A program whose literals for each item (`_data_literals`) the sets order alike
+    (`_orders_alike_everywhere`) finds the same record in each: the only evidence a program gives of what its keys hold."""
+    if all(_orders_alike_everywhere(values) for values in _data_literals(unit).values()):
+        return []
+    env = unit.environment
+    indexed: set[str] = set()
+    for i, t in enumerate(env):
+        if t.kind == WORD and t.upper == "SELECT":
+            end = next((k for k in range(i, len(env)) if env[k].kind == PERIOD), len(env))
+            if any(w.kind == WORD and w.upper == "INDEXED" for w in env[i:end]):
+                name = env[i + 1] if env[i + 1].upper != "OPTIONAL" and i + 1 < len(env) else env[i + 2]
+                indexed.add(name.upper)
+    proc = unit.procedure
+    found: list[Token] = []
+    for j, t in enumerate(proc):
+        if not (t.kind == WORD and t.upper == "START" and j + 1 < len(proc) and proc[j + 1].upper in indexed):
+            continue
+        statement = proc[j:_statement_after(proc, j)]
+        key = next((k for k, w in enumerate(statement) if w.kind == WORD and w.upper == "KEY"), None)
+        if key is None:
+            continue
+        k = key + 1
+        words: list[str] = []
+        while k < len(statement) and (statement[k].kind == PUNCT or (
+                statement[k].kind == WORD and statement[k].upper in ("IS", "NOT", "EQUAL", "TO", "GREATER", "LESS", "THAN",
+                                                                      "OR"))):
+            words.append(statement[k].text.upper())
+            k += 1
+        if words and words[-1] == "IS":
+            words = words[:-1]
+        if all(w in ("IS", "=", "EQUAL", "TO") for w in words) and "NOT" not in words:
+            continue
+        operand = _operand(statement, k)
+        if operand is not None and _is_nonnumeric_class(lookup(operand.name, operand.qualifiers)):
+            found.append(t)
+    return found
+
+
 def _statement_after(proc: list[Token], j: int) -> int:
     """The index past the statement that begins at `proc[j]`: at the next period or the next statement's verb."""
     k = j + 1
@@ -2536,6 +2632,8 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
             reads += [(t, "a THRU range of alphanumeric literals") for s in _sentences(unit.data)
                       if _level(s) == 88 for t in _thru_ranges_of_characters(s)]
             reads += [(t, "a SEARCH ALL of a nonnumeric key") for t in _search_all_reads(unit, lookup)]
+        reads += [(t, "a START on an indexed file by an ordering relation on a nonnumeric key")
+                  for t in _start_reads(unit, lookup)]  # the file's own collating sequence, whatever the program's
         for j, t in enumerate(proc):
             if t.kind == WORD and t.upper in ("SORT", "MERGE") and j + 1 < len(proc) and proc[j + 1].kind == WORD:
                 if _sort_reads_the_sequence(proc[j:_statement_after(proc, j)], lookup, environment, every):

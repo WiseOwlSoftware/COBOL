@@ -475,6 +475,32 @@ OVERLAP = "its operands share storage and are not one entry"
 HOLDS = "an item holding bytes whose representation is the implementor's"
 
 
+def case_start_by_ordering_relation_reads_the_files_collating_sequence(expect):
+    # §1985:IX.4.7.4 GR4: "The comparison is made on the ascending key of reference according to the collating sequence of the
+    # file", the implementor's; literals the sets order alike (a digit against a digit, a capital against a capital) find
+    # the same record in each.
+    def found(*statements, values=("'A1'", "'B2'")):
+        got = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.",
+                    "       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.", "           SELECT F ASSIGN TO 'F'",
+                    "               ORGANIZATION IS INDEXED RECORD KEY IS K.", "           SELECT S ASSIGN TO 'S'",
+                    "               ORGANIZATION IS RELATIVE RELATIVE KEY IS RK.", "       DATA DIVISION.",
+                    "       FILE SECTION.", "       FD F.", "       01 R.", "           05 K PIC X(2).", "       FD S.",
+                    "       01 SR PIC X.", "       WORKING-STORAGE SECTION.", "       01 RK PIC 9.", "       01 N PIC 99.",
+                    "       PROCEDURE DIVISION.", *("           MOVE " + v + " TO K" for v in values),
+                    *("           " + x for x in statements), "           STOP RUN.")
+        return [i.operand for i in T.ordering_issues(got)]
+
+    start = "a START on an indexed file by an ordering relation on a nonnumeric key"
+    expect.equal("capitals then digits at one position, the same order in ASCII and EBCDIC", found(
+        "START F KEY IS > K"), [])
+    expect.equal("a digit against a letter at the first position they differ in", found(
+        "START F KEY IS NOT LESS THAN K", values=("'A1'", "'1A'")), [start])
+    expect.equal("a capital against a small letter", found("START F KEY IS >= K", values=("'AB'", "'Ab'")), [start])
+    expect.equal("an equal START, and a START with no KEY phrase, find the key whatever the order", found(
+        "START F KEY IS = K", "START F KEY IS EQUAL TO K", "START F", values=("'A1'", "'1A'")), [])
+    expect.equal("a relative file's START is by number", found("START S KEY IS > RK", values=("'A1'", "'1A'")), [])
+
+
 def case_storage_a_computational_item_written_only_by_its_own_description(expect):
     # The must-accept arm: §1985:VI.5.14.4 GR3 makes the representation the implementor's, not the value a program
     # gives the item through its own description; INITIALIZE writes each elementary item by its own description
