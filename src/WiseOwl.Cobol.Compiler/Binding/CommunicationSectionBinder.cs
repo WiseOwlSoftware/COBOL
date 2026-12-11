@@ -393,7 +393,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
                 foreach (var record in cd.Records)
                     if ((is1985 ? ItemLength.StandardDataFormatCharacters(record) : record.ByteWidth) is var size && size != required)
                         using (Edition.At(record))
-                            Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"record '{record.CobolName ?? "FILLER"}' of CD '{cd.Name}' describes {size} character "
+                            Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"record '{record.DisplayName}' of CD '{cd.Name}' describes {size} character "
                                 + Edition.Edition.Cite(
                                     $"positions in standard data format; §1985:XIV.2.2.3 {rule}: it \"must describe a record of exactly {required} standard data format characters\" (§1985:IV.4.3.4).",
                                     $"positions; ISO/IEC 1989:2002 A.1.2.2 {rule}: it \"shall describe a record of exactly {required} alphanumeric character positions\"."));
@@ -401,7 +401,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
             foreach (var record in cd.Records.Skip(1))
                 if (FirstWithValue(record) is { } valued)
                     using (Edition.At(valued))
-                        Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"'{valued.CobolName ?? "FILLER"}' has {(valued.Own88s.Count > 0 && valued.RawValue is null && valued.TableValues is null ? $"the condition-name '{valued.Own88s[0].Name}', whose entry is a VALUE clause," : "a VALUE clause")} in a record of CD '{cd.Name}' that is not its first; "
+                        Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"'{valued.DisplayName}' has {(valued.Own88s.Count > 0 && valued.RawValue is null && valued.TableValues is null ? $"the condition-name '{valued.Own88s[0].Name}', whose entry is a VALUE clause," : "a VALUE clause")} in a record of CD '{cd.Name}' that is not its first; "
                             + Edition.Edition.Cite("§1985:XIV.2.2.3 (SR5, SR9 and SR14): ", "ISO/IEC 1989:2002 A.1.2.2: ") + "\"only the first redefinition may contain VALUE clauses\".");
         }
     }

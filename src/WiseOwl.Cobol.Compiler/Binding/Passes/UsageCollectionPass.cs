@@ -220,6 +220,7 @@ internal static class UsageCollectionPass
             {
                 if (e.FormatValid is { } format) Cond(format);
                 if (e.DefaultApplies is { } applies) Cond(applies);
+                if (e.ContentValid is { } content) Cond(content);   // stage three's CLASS tests, value sets and WHEN conditions
                 if (e.DefaultFromClause is { } fromClause) Visit(fromClause);   // stage one's default value into the default temporary
                 if (e.DefaultInitialize is { } init) Visit(init);
                 foreach (var m in e.FromActual ?? []) Visit(m);

@@ -64,7 +64,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private ClauseOperands? ScreenEntry(ValidationClauses clauses)
     {
         var item = clauses.Item;
-        string name = item.CobolName ?? "FILLER";
+        string name = item.DisplayName;
         // The subject as a sending or receiving operand: its first occurrence when it is a table element. The MOVE rules ask its class and
         // category, which every occurrence shares.
         if (SubjectPlace(item) is not { } subject) return null;
@@ -90,7 +90,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             {
                 using var at = ctx.Edition.At(dref);
                 if (host.Expr.ResolveReceiving(dref) is not { } receiver) continue;   // reported by the resolver
-                if (item.IsGlobalName && (receiver.Item is { IsGlobalName: false } ? receiver.Item.CobolName ?? "FILLER" : LocalNameInPositions(dref)) is { } local)
+                if (item.IsGlobalName && (receiver.Item is { IsGlobalName: false } ? receiver.Item.DisplayName : LocalNameInPositions(dref)) is { } local)
                     ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
                         $"'{name}' is a global name and its DESTINATION clause names '{local}', which is not; if the subject of the "
                         + "entry is a global name, every data-name appearing in identifier-1 shall be a global name ("
@@ -98,7 +98,84 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 host.Move.ScreenImplicitMove(new BoundFieldOperand(subject), [receiver], ImplicitMovePhrase.ValidateDestination);
                 receivers.Add(new ClauseReceiver(receiver, WrittenSource.Of(dref)));
             }
+        if (clauses.Class is { } classClause)
+        {
+            using var at = ctx.Edition.At(classClause);
+            if (!IsCharacterClass(subject))
+                ctx.Edition.Error(DiagnosticCatalog.ContentValidationRule,
+                    $"'{name}' has a CLASS clause and is of class "
+                    + $"{(StrongTypeModel.IsStrongGroup(item) ? "its type-name" : IntrinsicArgumentRules.ClassOfPlace(subject) is { } c ? IntrinsicArgumentRules.Name(c) : "none of the classes")}; "
+                    + "the subject of the entry shall be of class alphabetic, alphanumeric, or national "
+                    + $"({Rule("§2002:13.16.11.2 SR1", "§2014:13.18.11.2 SR1", "§2023:13.18.11.3 SR1")})");
+            else if (ClassTest(classClause.validateClassOperand(), new BoundFieldOperand(subject)) is { } test)
+                ctx.Data.State.ValidationBindings.RecordClassTest(item, test);
+        }
+        ScreenContentEntries(clauses);
         return new ClauseOperands(defaultSender, receivers);
+    }
+
+    /// <summary>Whether the item at <paramref name="p"/> is "of class alphabetic, alphanumeric, or national", the classes a CLASS clause may be
+    /// written for (§2002:13.16.11.2 SR1) and so the classes this stage checks: the class lattice's own question, but a strongly-typed group's
+    /// class is its type-name ("Both the class and the category of a strongly-typed group item are the type-name", §2023:8.5.2.1), where the
+    /// lattice answers alphanumeric for a function argument alone.</summary>
+    private static bool IsCharacterClass(Place p) => !StrongTypeModel.IsStrongGroup(p.Item)
+        && IntrinsicArgumentRules.ClassOfPlace(p) is CobolClass.Alphabetic or CobolClass.Alphanumeric or CobolClass.National;
+
+    /// <summary>The class test the CLASS clause's operand names (§2002:13.16.11.3 GR3: each character is checked "as described in 8.8.4.1.3,
+    /// Class condition"), over <paramref name="subject"/>: the class condition's own binder, so its operand rules (§2023:8.8.4.4.3) and the
+    /// class-name and alphabet-name resolution are the class condition's. Null when the binder refused it (reported).</summary>
+    private BoundCondition? ClassTest(Core.ValidateClassOperandContext operand, BoundOperand subject)
+    {
+        var classes = host.Cond.Class;
+        char? kind = operand.NUMERIC() is not null ? ClassConditionModel.Numeric
+            : operand.ALPHABETIC() is not null ? ClassConditionModel.Alphabetic
+            : operand.ALPHABETIC_LOWER() is not null ? ClassConditionModel.AlphabeticLower
+            : operand.ALPHABETIC_UPPER() is not null ? ClassConditionModel.AlphabeticUpper
+            : operand.BOOLEAN() is not null ? ClassConditionModel.Boolean
+            : null;
+        int errors = ctx.Edition.ErrorsRecorded;
+        BoundCondition test;
+        if (kind is { } k)
+        {
+            classes.CheckClassConditionOperand(subject, k);
+            test = new BoundClassCondition(subject, k, Negated: false);
+        }
+        else test = classes.BindUserWordClassCondition(operand.cobolWord(), not: false, () => subject);   // alphabet-name-1 or class-name-1
+        return ctx.Edition.ErrorsRecorded == errors ? test : null;
+    }
+
+    /// <summary>A class test bound over one subject, asked of another: the CLASS clause's test (<see cref="ValidationClauseBindings.ClassTestOf"/>)
+    /// over an element of the operand, or over the default value stage one holds for it. A partial function over the open condition root: its
+    /// arms are the three nodes <see cref="ClassTest"/> binds, the only conditions <see cref="ValidationClauseBindings.RecordClassTest"/> holds.</summary>
+    private static BoundCondition ClassTestOn(BoundCondition test, Place at) => test switch
+    {
+        BoundClassCondition c => c with { Operand = new BoundFieldOperand(at) },
+        BoundUserClassCondition c => c with { Operand = new BoundFieldOperand(at) },
+        BoundCodedSetClassCondition c => c with { Operand = new BoundFieldOperand(at) },
+        _ => throw new InvalidOperationException($"a CLASS clause bound to {test.GetType().Name}, which is no class test"),
+    };
+
+    /// <summary>The syntax rules of the content-validation entries that follow one entry (§2002:13.16.61.2 format 5): SR27, the VALID phrase and
+    /// the INVALID phrase not both for one conditional variable, and the WHEN phrase's condition-1, bound once here in the scope of the element
+    /// that declares the entry so its faults are reported once (each statement binds it again, <see cref="ContentChecksOf"/>).</summary>
+    private void ScreenContentEntries(ValidationClauses clauses)
+    {
+        var entries = clauses.ContentEntries;
+        if (entries.Count == 0) return;
+        if (entries.FirstOrDefault(e => e.Valid != entries[0].Valid) is { } other)
+        {
+            using var at = ctx.Edition.At(other.Values.DeclaredAt);
+            ctx.Edition.Error(DiagnosticCatalog.ContentValidationRule,
+                $"'{clauses.Item.DisplayName}' is followed by content-validation entries with the VALID phrase and with the INVALID phrase; the VALID "
+                + "phrase and the INVALID phrase shall not both be specified for the same conditional variable "
+                + $"({Rule("§2002:13.16.61.2 SR27", "§2014:13.18.63.2 SR30", "§2023:13.18.63.3 SR37")})");
+        }
+        foreach (var entry in entries)
+            if (entry.When is { } when)
+            {
+                using var at = ctx.Edition.At(when);
+                host.Cond.BindCondition(when);   // reported by the condition binder
+            }
     }
 
     /// <summary>The first data-name or index-name written in a subscript or a reference modifier of <paramref name="dref"/> that is not a
@@ -154,7 +231,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private ClauseOperands? OperandsOf(ValidationClauses clauses, ValidationClauseBindings? container, Operand operand)
     {
         var item = clauses.Item;
-        string name = item.CobolName ?? "FILLER";
+        string name = item.DisplayName;
         if (container is not null)
         {
             if (!container.TryBound(item, out var bound))
@@ -225,7 +302,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             return null;
         }
         var steps = new List<ValidateStep>();
-        return Expand(cursor, steps, new Operand(place, written), OccurrenceKey(place)) ? new BoundValidate(place, steps) : null;
+        return Expand(cursor, steps, new Operand(place, written), OccurrenceKey(place), []) ? new BoundValidate(place, steps) : null;
     }
 
     /// <summary>identifier-1 as resolved and as written: what the expansion reports against and what GR9 and GR10 compare storage with.</summary>
@@ -262,7 +339,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// like any other: §2002:13.16.42.3 GR3 "each definition is used by the VALIDATE statement independently of the others, subjecting the same
     /// data locations to more than one set of checks" (the PRESENT WHEN clause, stage S4, selects among them). A table is a loop over its
     /// occurrences (GR7 b). False when part of the operand is one this stage does not build (reported as COBOL7363).</summary>
-    private bool Expand(PlaceCursor cur, List<ValidateStep> steps, Operand operand, IReadOnlyList<Position>? key)
+    private bool Expand(PlaceCursor cur, List<ValidateStep> steps, Operand operand, IReadOnlyList<Position>? key, IReadOnlyList<BoundCondition> classes)
     {
         var item = cur.Item;
         string written = operand.Written;
@@ -272,20 +349,23 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             {
                 // §2023:14.9.50.4 GR6 a: the check against the PICTURE of an edited item is not built (design section 6, S4); passing it
                 // as valid would report a record the standard calls invalid, so the operand is refused.
-                Unbuilt(written, $"the edited item '{item.CobolName ?? "FILLER"}' has a format check this stage does not build");
+                Unbuilt(written, $"the edited item '{item.DisplayName}' has a format check this stage does not build");
                 return false;
             }
             var place = cur.ToPlace();
             if (!OperandClassScreen.IsIn(place, ElementClasses)) return true;
-            return AddElement(steps, place, FormatTest(place, item), operand);
+            return AddElement(steps, place, FormatTest(place, item), operand, classes);
         }
         if (!item.IsGroup) return true;
-        // A group is an element of its own when its entry wrote a DESTINATION clause (stage two); it precedes its subordinates, in definition order.
-        if (!AddElement(steps, cur.ToPlace(), format: null, operand)) return false;
+        // A group is an element of its own when its entry wrote a DESTINATION clause (stage two) or content-validation entries follow it (stage three);
+        // it precedes its subordinates, in definition order. Its CLASS clause checks each subordinate elementary item (§2002:13.16.11.3 GR4), so it
+        // travels down with the walk, never tested on the group itself.
+        if (!AddElement(steps, cur.ToPlace(), format: null, operand, classes: [])) return false;
+        IReadOnlyList<BoundCondition> below = ClassTestOf(item) is { } own ? [.. classes, own] : classes;
         foreach (var child in item.Children)
         {
             if (!(child.IsGroup || child.IsElementary) || child.Renames is not null) continue;   // no storage of its own (a 66-level entry)
-            string name = child.CobolName ?? "FILLER";
+            string name = child.DisplayName;
             if (!child.IsTable)
             {
                 if (ChildCursor(cur, child, key) is not { } childCursor)
@@ -293,7 +373,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     Unbuilt(written, $"the storage of '{name}' is one this stage cannot reach");
                     return false;
                 }
-                if (!Expand(childCursor, steps, operand, key)) return false;
+                if (!Expand(childCursor, steps, operand, key, below)) return false;
                 continue;
             }
             // GR7 b: each occurrence is processed independently - one loop over the table's current occurrences (GR7 c: the DEPENDING item's value).
@@ -310,34 +390,47 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 return false;
             }
             var body = new List<ValidateStep>();
-            if (!Expand(element, body, operand, inner)) return false;
+            if (!Expand(element, body, operand, inner, below)) return false;
             if (body.Count > 0) steps.Add(new ValidateLoop(v, count, body));
         }
         return true;
     }
 
-    /// <summary>Add the element at <paramref name="place"/> with its stage-one test <paramref name="format"/> (null when every content suits it) and,
-    /// when its entry wrote a DESTINATION clause, its stage two (§2002:14.8.46.3 GR6b). An element with neither takes no stage and is
-    /// left out. False when the element is one this stage does not build or breaks GR9 or GR10 (reported).</summary>
-    private bool AddElement(List<ValidateStep> steps, Place place, BoundCondition? format, Operand operand)
+    /// <summary>Add the element at <paramref name="place"/> with its stage-one test <paramref name="format"/> (null when every content suits it), its
+    /// stage two when its entry wrote a DESTINATION clause (§2002:14.8.46.3 GR6b), and its stage three when its entry wrote a CLASS clause, a group
+    /// above it within the operand wrote one (<paramref name="classes"/>, §2002:13.16.11.3 GR4), or content-validation entries follow its entry
+    /// (GR6c). An element with no stage is left out. False when the element is one this stage does not build or breaks GR9 or GR10 (reported).</summary>
+    private bool AddElement(List<ValidateStep> steps, Place place, BoundCondition? format, Operand operand, IReadOnlyList<BoundCondition> classes)
     {
         var item = place.Item;
         var (declared, container) = ClausesOf(item);
-        if (declared is not { Destination: not null } clauses || _refusedClauses.Contains(item))
+        if (declared is not null && _refusedClauses.Contains(item)) declared = null;   // a clause ScreenClauses refused, under the failed compile
+        if (ContentChecksOf(place, declared, container, classes, operand) is not { } content) return false;
+        bool distributes = declared is { Destination: not null };
+        if (!distributes && content.IsEmpty)
         {
             if (format is not null) steps.Add(new ValidateElement(place, format));
-            return true;   // no stage two, or a clause ScreenClauses refused under the failed compile
+            return true;
         }
-        string name = item.CobolName ?? "FILLER";
-        if (item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
+        string name = item.DisplayName;
+        bool none = declared?.Default is { } defaultClause && IsNone(defaultClause);
+        // §2002:13.16.16.3 GR1: "any subsequent reference to that data item during the execution of the current VALIDATE statement uses the default
+        // value rather than the actual content of the item". Stage three reads it where it can differ from the content the check would read: a
+        // DEFAULT clause's own value (an elementary item invalid on format takes no content check, GR5), or a national group's INITIALIZE default
+        // (GR1 c, GR3: its numeric items initialize to zero). An alphanumeric item or group that contains all spaces initializes to spaces.
+        bool contentReadsDefault = !content.IsEmpty
+            && (declared?.Default is not null && !none || item.IsGroup && item.GroupUsage is GroupUsage.National);
+        bool holdsDefault = distributes && !none || contentReadsDefault;
+        if (holdsDefault && item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
         {
             // The default temporary of a variable-length group would need the extent stage one fixes (GR7 c), which S4 holds.
-            Unbuilt(operand.Written, $"the variable-length group '{name}' has a DESTINATION clause, whose default this stage does not build");
+            Unbuilt(operand.Written, $"the default value of the variable-length group '{name}' is one this stage does not build");
             return false;
         }
         // A refused operand fails the compile here; one its resolution reported fails it already, and a contained program's refusal is reported.
-        if (OperandsOf(clauses, container, operand) is not { } operands) return container is null;
-        foreach (var (receiver, written) in operands.Receivers)
+        ClauseOperands? operands = null;
+        if (declared is { Default: not null } or { Destination: not null } && (operands = OperandsOf(declared, container, operand)) is null) return container is null;
+        foreach (var (receiver, written) in operands?.Receivers ?? [])
         {
             // GR9: stage two never changes the operand it distributes. "The data item referenced by identifier-1", as subscripted, against the
             // data item the clause specifies, as subscripted: refused only where the overlap is certain at compile time (two occurrences of
@@ -351,14 +444,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 return false;
             }
         }
-        var receivers = operands.Receivers.Select(r => r.Place).ToList();
 
         // Stage one's default value (§2002:13.16.16.3 GR2, GR3), held in a temporary of the item's description: "The data item itself remains
         // unchanged", and the receivers take it by the MOVE rules as they would take the item. DEFAULT NONE moves nothing (GR4).
         BoundMove? fromClause = null;
         BoundInitialize? initialize = null;
         Place? held = null;
-        if (clauses.Default is not { } d || !IsNone(d))
+        if (holdsDefault)
         {
             var temp = ctx.Data.Temps.Create(item, "__VALDEF-", "__valdef", name);
             if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
@@ -367,18 +459,18 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 return false;
             }
             held = tempPlace;
-            if (operands.DefaultSender is { } sender)
+            if (operands?.DefaultSender is { } sender)
             {
                 if (sender is BoundFieldOperand { Place: var from } && StorageExtent.CertainlyOverlap(from, operand.Place))
                 {
                     // GR10's exception, a DEFAULT clause that follows the description of the item it names inside identifier-1, reads that item's
                     // OWN default when one is established (§2002:13.16.16.3 GR1: "any subsequent reference ... uses the default value"): stage S4's.
                     if (Follows(item, from.Item, operand.Place.Item))
-                        Unbuilt(operand.Written, $"the DEFAULT clause of '{name}' names '{from.Item.CobolName ?? "FILLER"}', an element of the operand, "
+                        Unbuilt(operand.Written, $"the DEFAULT clause of '{name}' names '{from.Item.DisplayName}', an element of the operand, "
                             + "whose own default this stage does not read");
                     else
                         ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
-                            $"VALIDATE '{operand.Written}': the DEFAULT clause of '{name}' names '{from.Item.CobolName ?? "FILLER"}', which "
+                            $"VALIDATE '{operand.Written}': the DEFAULT clause of '{name}' names '{from.Item.DisplayName}', which "
                             + $"'{operand.Written}' contains or overlaps, and the clause does not follow that item's description within the subordinate "
                             + $"items of identifier-1 ({Rule("§2002:14.8.46.3 GR10", "§2014:14.9.46.3 GR10", "§2023:14.9.50.4 GR10")})");
                     return false;
@@ -389,14 +481,123 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 initialize = host.Init.BindImplicitDefault(tempPlace);
         }
 
+        // Stage three's test (§2002:14.8.46.3 GR6c), over the default value where GR1's circumstance holds and stage three reads it.
+        BoundCondition? contentValid = content.On(place);
+        if (contentReadsDefault && held is not null && contentValid is not null && DefaultApplies(place, item, format, none: false) is { } established)
+            contentValid = new BoundLogical(LogicalOperator.Or,
+                [new BoundLogical(LogicalOperator.And, [established, content.On(held)!]), new BoundLogical(LogicalOperator.And, [new BoundNot(established), contentValid])]);
+
+        if (!distributes)
+        {
+            steps.Add(new ValidateElement(place, format, fromClause, initialize, ContentValid: contentValid));
+            return true;
+        }
         // GR6: "moved to the data item referenced by each identifier-1 in the order specified, according to the rules for the MOVE statement" - one
         // move per receiver, so each is identified immediately before its store (§2023:14.9.25.4 GR1) and no sending value is frozen ahead of the
-        // statement's loops.
+        // statement's loops. With DEFAULT NONE the receivers never take a default (GR4), though stage three may read one.
+        var receivers = operands!.Receivers.Select(r => r.Place).ToList();
         var phrase = ImplicitMovePhrase.ValidateDestination with { ValidityAskedByStatement = true };
         var fromActual = receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(place), [r], phrase)).ToList();
-        var fromDefault = held is null ? null : receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(held), [r], phrase)).ToList();
-        steps.Add(new ValidateElement(place, format, fromClause, initialize, DefaultApplies(place, item, format, none: held is null), fromActual, fromDefault));
+        var fromDefault = held is null || none ? null : receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(held), [r], phrase)).ToList();
+        steps.Add(new ValidateElement(place, format, fromClause, initialize, DefaultApplies(place, item, format, none), fromActual, fromDefault, contentValid));
         return true;
+    }
+
+    /// <summary>The CLASS test of <paramref name="item"/>'s own entry (<see cref="ValidationClauseBindings.ClassTestOf"/>), bound by the screen of the
+    /// element that declares the entry: this program's, or a container's for a GLOBAL record. Null when the entry wrote no CLASS clause.</summary>
+    private BoundCondition? ClassTestOf(DataItem item)
+    {
+        var (declared, container) = ClausesOf(item);
+        if (declared?.Class is null || _refusedClauses.Contains(item)) return null;
+        return (container ?? ctx.Data.State.ValidationBindings).ClassTestOf(item);
+    }
+
+    /// <summary>Stage three's checks of one element (§2002:14.8.46.3 GR6c): the CLASS tests that apply to it and the value sets of the
+    /// content-validation entries that follow its entry, each with its WHEN condition bound for this statement. Null when one of them is refused
+    /// (reported).</summary>
+    private ContentChecks? ContentChecksOf(Place place, ValidationClauses? declared, ValidationClauseBindings? container,
+        IReadOnlyList<BoundCondition> classes, Operand operand)
+    {
+        var item = place.Item;
+        var tests = new List<BoundCondition>(classes);
+        if (tests.Count > 0 && !IsCharacterClass(place))
+        {
+            // §2002:13.16.11.3 GR4 checks a group's subordinate elementary items "as described in 8.8.4.1.3", and the class condition's
+            // own rules refuse some class words over a numeric or boolean item (§2023:8.8.4.4.3 SR4): this stage checks the subordinates of
+            // the classes a CLASS clause may itself be written for (SR1).
+            Unbuilt(operand.Written, $"the CLASS clause of a group above '{item.DisplayName}' checks an item of a class this stage does not check");
+            return null;
+        }
+        if (item.IsElementary && ClassTestOf(item) is { } own) tests.Add(own);
+        var entries = new List<(Condition88 Values, BoundCondition? When)>();
+        foreach (var entry in declared?.ContentEntries ?? [])
+        {
+            if (entry.When is not { } when) { entries.Add((entry.Values, null)); continue; }
+            if (container is not null)
+            {
+                Unbuilt(operand.Written, $"the content-validation entry of '{item.DisplayName}' is written in a containing program with a WHEN phrase, "
+                    + "whose condition this stage does not carry into a contained program");
+                return null;
+            }
+            if (BindWhen(when, item, operand) is not { } bound) return null;
+            entries.Add((entry.Values, bound));
+        }
+        return new ContentChecks(tests, entries, declared?.ContentEntries is [{ Valid: true }, ..]);
+    }
+
+    /// <summary>The WHEN phrase's condition-1 of a content-validation entry for one statement (§2002:13.16.61.3 GR22), bound in the scope of the
+    /// element that declares the entry, as its screen bound it. Null when the condition reads storage of the operand: §2002:13.16.16.3 GR1 makes
+    /// such a reference read the default value stage one established for that element, which this stage does not substitute (S4, with the
+    /// INVALID clause's conditions); or when its binding was refused (reported by the screen).</summary>
+    private BoundCondition? BindWhen(Core.ConditionContext when, DataItem item, Operand operand)
+    {
+        int errors = ctx.Edition.ErrorsRecorded;
+        BoundCondition bound;
+        using (ctx.Data.EnterScopeOf(item)) bound = host.Cond.BindCondition(when);
+        if (ctx.Edition.ErrorsRecorded != errors) return null;
+        if (BoundReferences.OfOperand(bound).Places.FirstOrDefault(p => StorageExtent.SameStorageLine(p, operand.Place.Item)) is { } read)
+        {
+            Unbuilt(operand.Written, $"the WHEN phrase of the content-validation entry of '{item.DisplayName}' reads '{read.Item.DisplayName}', storage of "
+                + "the operand whose default value this stage does not substitute");
+            return null;
+        }
+        return bound;
+    }
+
+    /// <summary>Stage three's checks of one element, built over a place: the element itself, or the default value stage one holds for it.
+    /// <paramref name="Entries"/> are one kind, VALID or INVALID (<paramref name="Valid"/>; §2002:13.16.61.2 SR27).</summary>
+    private sealed record ContentChecks(IReadOnlyList<BoundCondition> Classes, IReadOnlyList<(Condition88 Values, BoundCondition? When)> Entries, bool Valid)
+    {
+        public bool IsEmpty => Classes.Count == 0 && Entries.Count == 0;
+
+        /// <summary>True when the content at <paramref name="at"/> is valid on content, or null when there is no check. Each CLASS test holds
+        /// (§2002:13.16.11.3 GR3). An entry whose WHEN condition is false is "as though ... omitted" (§2002:13.16.61.3 GR22); the value is in the
+        /// union of the VALID entries' sets when any VALID entry applies (GR23), and in none of the INVALID entries' sets (GR24).</summary>
+        public BoundCondition? On(Place at)
+        {
+            if (IsEmpty) return null;
+            var all = new List<BoundCondition>(Classes.Select(c => ClassTestOn(c, at)));
+            if (Entries.Count > 0)
+            {
+                var members = new List<BoundCondition>();
+                foreach (var (values, when) in Entries)
+                {
+                    BoundCondition member = new BoundCondition88(at, values);
+                    members.Add(when is null ? member : new BoundLogical(LogicalOperator.And, [when, member]));
+                }
+                BoundCondition inSet = members.Count == 1 ? members[0] : new BoundLogical(LogicalOperator.Or, members);
+                if (!Valid) all.Add(new BoundNot(inSet));
+                else if (Entries.Any(e => e.When is null)) all.Add(inSet);
+                else
+                {
+                    // Every VALID entry has a WHEN phrase: when none applies, no set of allowable values is defined.
+                    var whens = Entries.Select(e => e.When!).ToList();
+                    BoundCondition anyApplies = whens.Count == 1 ? whens[0] : new BoundLogical(LogicalOperator.Or, whens);
+                    all.Add(new BoundLogical(LogicalOperator.Or, [new BoundNot(anyApplies), inSet]));
+                }
+            }
+            return all.Count == 1 ? all[0] : new BoundLogical(LogicalOperator.And, all);
+        }
     }
 
     /// <summary>Whether <paramref name="subject"/>'s entry follows <paramref name="named"/>'s within the subordinate items of

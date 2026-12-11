@@ -149,7 +149,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
             if (od.IsUniversal)
             {
                 ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule,
-                    $"{site.Context} '{op.Item.CobolName}': identifier-1 shall not be a UNIVERSAL object "
+                    $"{site.Context} '{op.Item.DisplayName}': identifier-1 shall not be a UNIVERSAL object "
                     + $"reference ({site.Citation(ctx.Edition.Edition, EcRaiseRule.Object, "d")})");
                 return null;
             }
@@ -157,7 +157,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
             // PD-header RAISING phrase (the RaisingTarget tuples), FACTORY flag to FACTORY flag.
             if (RaisingObjectMismatch(host.OoClasses, od, ctx.EcState.PdRaisingObjects, ctx.Edition.Edition,
                     out bool factoryDisagrees) is { } bad)
-                ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule, $"{site.Context} '{op.Item.CobolName}': {bad.Message} "
+                ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule, $"{site.Context} '{op.Item.DisplayName}': {bad.Message} "
                     + $"({site.Citation(ctx.Edition.Edition, EcRaiseRule.Object, bad.Sub)})");
             // §2002:14.5.12.1.4 (EXIT / GOBACK item 1): an object that is not "an object whose class is specified … and the presence or
             // absence of the FACTORY phrase is the same", nor one that implements a specified interface, is not raised — the statement is

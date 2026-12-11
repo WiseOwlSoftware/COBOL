@@ -1,0 +1,27 @@
+1 valid
+2 R-NAME lower case
+  EC-VALIDATE-CONTENT
+3 R-QTY out of range
+  EC-VALIDATE-CONTENT
+4 R-QTY not numeric
+  EC-VALIDATE-FORMAT
+5 R-CODE forbidden
+  EC-VALIDATE-CONTENT
+6 R-G2 not HEXDIG
+  EC-VALIDATE-CONTENT
+7 R-TAB (3) out of range
+  EC-VALIDATE-CONTENT
+8 R-FLAG strict
+  EC-VALIDATE-CONTENT
+8 R-FLAG not strict
+9 R-DEF spaces
+9 R-DEF NO
+  EC-VALIDATE-CONTENT
+10 format and content
+  EC-VALIDATE-FORMAT
+  EC-VALIDATE-CONTENT
+10 unchanged: ABCD7xX01ABCYOK
+11 condition-name
+R-BAD true
+12 checking off
+done

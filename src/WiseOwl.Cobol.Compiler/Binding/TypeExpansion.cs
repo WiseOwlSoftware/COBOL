@@ -59,7 +59,7 @@ internal sealed class TypeExpansion(DataBinder data)
         if (template.TypedefStrong && template.IsElementary && !template.HasSubordinates)
         {
             using var _ = data.Edition.At(template);
-            data.Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{template.CobolName}': an ELEMENTARY "
+            data.Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{template.DisplayName}': an ELEMENTARY "
                 + "type definition shall not be specified with the STRONG phrase (ISO §2023:13.18.58.3 SR1; §2023:8.5.3.1) — "
                 + "§2023:8.5.3.3 makes group items the only kind of item that may be strongly typed");
         }
@@ -89,7 +89,7 @@ internal sealed class TypeExpansion(DataBinder data)
         using var _ = data.Edition.At(item);
         string typeName = item.TypeRefName!;
         item.TypeRefName = null;   // mark expanded (idempotent)
-        string subject = item.CobolName ?? item.ClrName;
+        string subject = item.DisplayNameOrMember;
         // The clause as written names the declaration, in the element whose entry writes it (§2023:11.7.4 GR5): a
         // pending TypeRefName is the written one (a copy is made only of an expanded entry, CloneItem).
         if (data.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause) is not { } template
@@ -247,7 +247,7 @@ internal sealed class TypeExpansion(DataBinder data)
     {
         if (SuperordinateWithRepresentationClause(item) is { } group)
             data.Edition.Error(clause.SuperordinateCode, $"'{subject}': a group item to which a {clause.Keyword} entry is subordinate "
-                + $"shall not contain a GROUP-USAGE, SIGN, or USAGE clause — '{group.CobolName ?? "FILLER"}' does ({EditionInfo.Designated(clause.SuperordinateRule)})");
+                + $"shall not contain a GROUP-USAGE, SIGN, or USAGE clause — '{group.DisplayName}' does ({EditionInfo.Designated(clause.SuperordinateRule)})");
     }
 
     /// <summary>§2023:13.18.57.3 SR7 / §2023:13.18.49.3 SR8: a level-77 subject requires an ELEMENTARY source — a level-77 item is
@@ -313,7 +313,7 @@ internal sealed class TypeExpansion(DataBinder data)
                 || data.Symbols.Types.TypeDeclarationOf(typed, TypeNameCarried.Typed) is not { } decl || !decl.DeclaresStrongType || decl.IsExternalTypedef)
                 continue;
             using var _ = data.Edition.At(typed);
-            data.Edition.Error(DiagnosticCatalog.ExternalTypeRule, $"'{typed.CobolName ?? typed.ClrName}': a record that is "
+            data.Edition.Error(DiagnosticCatalog.ExternalTypeRule, $"'{typed.DisplayNameOrMember}': a record that is "
                 + "an external item (its own EXTERNAL clause, or the record of an EXTERNAL file) is described with "
                 + $"STRONG type '{tn}', which requires that type declaration to be external too "
                 + "(ISO §2023:13.18.22.3 SR5, §2023:13.18.22.4 GR4b)");
@@ -374,7 +374,7 @@ internal sealed class TypeExpansion(DataBinder data)
                   + "RECORD clause (ISO §2023:13.16.3 SR13)"
             : null;
         if (rule is null) return;
-        data.Edition.Error(DiagnosticCatalog.ComposedBasedPlacement, $"'{subject.CobolName ?? "FILLER"}': {via} brings "
+        data.Edition.Error(DiagnosticCatalog.ComposedBasedPlacement, $"'{subject.DisplayName}': {via} brings "
             + "a BASED clause into this entry — the effect is as though the referenced description had been coded "
             + $"in place (ISO §2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1) — but {rule}");
         subject.IsBased = false;
@@ -406,7 +406,7 @@ internal sealed class TypeExpansion(DataBinder data)
     private DataItem CloneItem(DataItem src, DataItem newParent, int levelDelta = 0)
     {
         System.Diagnostics.Debug.Assert(src.TypeRefName is null && src.SameAs is null,
-            $"CloneItem: '{src.CobolName}' still carries a pending TYPE / SAME AS reference — its description was copied before it was complete");
+            $"CloneItem: '{src.DisplayName}' still carries a pending TYPE / SAME AS reference — its description was copied before it was complete");
         var clone = new DataItem
         {
             Level = src.Level + levelDelta,
@@ -500,7 +500,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // was reported there; one fault, one verdict.
         if (data.State.Clauses.RefusedClauseOperands.Contains(operand.Name)) return false;
         string targetName = operand.Name;
-        string subject = item.CobolName ?? item.ClrName;
+        string subject = item.DisplayNameOrMember;
 
         // §2023:13.18.49.3 SR2: the entry shall not be immediately followed by a subordinate data description entry
         // or level-88 entry — the copied description IS the subject's whole shape.

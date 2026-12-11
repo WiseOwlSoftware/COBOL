@@ -293,9 +293,9 @@ internal sealed class StatementValidation(DataBinder data)
             if (!_fileOperandScreened.Add(written)) return false;
             using var _ = data.Edition.At(written);
             data.Edition.Error(DiagnosticCatalog.LinkageItemNotReferenceable,
-                $"{verb} '{file.CobolName}' implicitly references '{item.CobolName}', a data item named by a clause of the file's entry "
-                + $"(its status, key, length or assigned name is read or updated by the statement), and '{item.CobolName}' belongs to LINKAGE SECTION "
-                + $"record '{record.CobolName}': the procedure division may not reference it ({NameResolution.ImplicitLinkageRuleText(data.Edition.Edition)}). "
+                $"{verb} '{file.DisplayName}' implicitly references '{item.DisplayName}', a data item named by a clause of the file's entry "
+                + $"(its status, key, length or assigned name is read or updated by the statement), and '{item.DisplayName}' belongs to LINKAGE SECTION "
+                + $"record '{record.DisplayName}': the procedure division may not reference it ({NameResolution.ImplicitLinkageRuleText(data.Edition.Edition)}). "
                 + NameResolution.HeaderAdvice(record, data.Edition.Edition));
             return false;
         }
@@ -318,7 +318,7 @@ internal sealed class StatementValidation(DataBinder data)
     {
         if (!file.IsReportFile) return true;
         data.Edition.Error(DiagnosticCatalog.ReportFileReference,
-            $"{verb} '{file.CobolName}' — '{file.CobolName}' is a report file (its file description entry specifies "
+            $"{verb} '{file.DisplayName}' — '{file.DisplayName}' is a report file (its file description entry specifies "
             + "a REPORT clause), and "
             + data.Edition.Edition.CiteRule(
                 "§1985:XIII.3.3.3 SR3: \"The subject of a file description entry that specifies a REPORT clause may be "
@@ -916,10 +916,10 @@ internal sealed class StatementValidation(DataBinder data)
             // resolves to the containing program's file and its one connector.
             if (data.Edition.DialectLevel < 2002) { file = Recorded(hiddenFile); return true; }
             data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
-                $"{verb} '{refText}' — '{refText}' is a logical record of '{hiddenFile.CobolName}', which a containing "
+                $"{verb} '{refText}' — '{refText}' is a logical record of '{hiddenFile.DisplayName}', which a containing "
                 + "program describes without the GLOBAL clause; the record's own GLOBAL clause (ISO §2023:13.18.27.3 SR1b) "
                 + $"makes the record-name visible here, not the file. {containedRule}. Specify GLOBAL in the file "
-                + $"description entry of '{hiddenFile.CobolName}', or write the {verb} in the program that describes it.");
+                + $"description entry of '{hiddenFile.DisplayName}', or write the {verb} in the program that describes it.");
             return false;
         }
         // §1985:X.1.3.8.2 GR3a: this program's own data item of the spelling hides a container's GLOBAL record-name, so the operand
@@ -937,8 +937,8 @@ internal sealed class StatementValidation(DataBinder data)
         data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
             $"{verb} '{refText}' — {rule}"
             + (!ReferenceEquals(root, record.Item) && data.Symbols.Files.FileWhoseRecordIs(root) is { } containing
-                ? $"; '{refText}' is subordinate to '{root.CobolName}', which is the logical record of "
-                  + $"'{containing.CobolName}' — name that record, not one of its items"
+                ? $"; '{refText}' is subordinate to '{root.DisplayName}', which is the logical record of "
+                  + $"'{containing.DisplayName}' — name that record, not one of its items"
                 : $"; '{refText}' is not a logical record of any file description entry"));
         return false;
 
@@ -962,7 +962,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (file.IsSortMerge) return true;
         data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
             $"RELEASE '{refText}' — record-name-1 shall be the name of a logical record in a sort-merge (SD) "
-            + $"file description entry ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.32.3 SR1")}); '{refText}' is a record of '{file.CobolName}', "
+            + $"file description entry ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.32.3 SR1")}); '{refText}' is a record of '{file.DisplayName}', "
             + "which is described by an FD");
         return false;
     }
@@ -976,7 +976,7 @@ internal sealed class StatementValidation(DataBinder data)
     {
         if (file.IsSortMerge) return true;
         data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
-            $"RETURN '{file.CobolName}' — file-name-1 shall be described by a sort-merge (SD) file description "
+            $"RETURN '{file.DisplayName}' — file-name-1 shall be described by a sort-merge (SD) file description "
             + $"entry in the data division ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.34.3 SR1")}); this file is described by an FD");
         return false;
     }
@@ -1051,13 +1051,13 @@ internal sealed class StatementValidation(DataBinder data)
         // not got, so screening them against one would name a level that does not exist.
         if (!table.IsTable)
         {
-            Identifier1(verb, written, $"'{table.CobolName}' is not a table — {SearchOccursQuote} "
+            Identifier1(verb, written, $"'{table.DisplayName}' is not a table — {SearchOccursQuote} "
                 + $"({SearchIdentifier1Rule("SR2")})");
             return null;
         }
         if (table.IndexNames.Count == 0)
         {
-            Identifier1(verb, written, $"the OCCURS clause of '{table.CobolName}' has no INDEXED phrase — {SearchOccursQuote} "
+            Identifier1(verb, written, $"the OCCURS clause of '{table.DisplayName}' has no INDEXED phrase — {SearchOccursQuote} "
                 + $"({SearchIdentifier1Rule("SR2")}). The search varies the first index associated with identifier-1 "
                 + $"({SearchVariesIndexRule}), so a table with no index cannot be searched; add INDEXED BY to the OCCURS clause.");
             return null;
@@ -1099,7 +1099,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (operand.SubscriptCount > superordinate)
         {
             Identifier1(verb, written, $"identifier-1 carries {operand.SubscriptCount} subscript"
-                + $"{(operand.SubscriptCount == 1 ? "" : "s")} and '{table.CobolName}' has "
+                + $"{(operand.SubscriptCount == 1 ? "" : "s")} and '{table.DisplayName}' has "
                 + (superordinate == 0 ? "no enclosing table"
                     : superordinate == 1 ? "1 enclosing table" : $"{superordinate} enclosing tables")
                 + " — " + data.Edition.Edition.Cite("\"identifier-1 must not be subscripted or reference modified\"",
@@ -1127,7 +1127,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// as GR1 says, "in the WHEN phrases". Reported when neither names one: no WHEN condition references an element of
     /// the table, so the search can neither bound itself nor test anything about the table it varies.</summary>
     public void SearchNestedDynamicWithoutOccurrence(string verb, string written, DataItem table) =>
-        Identifier1(verb, written, $"'{table.CobolName}' is a dynamic-capacity table inside "
+        Identifier1(verb, written, $"'{table.DisplayName}' is a dynamic-capacity table inside "
             + $"{table.SubscriptArity - 1} enclosing table{(table.SubscriptArity == 2 ? "" : "s")}, so the search is "
             + "bounded by the current capacity of ONE occurrence's table (§2023:8.5.1.9.1: \"The number of occurrences "
             + "allocated at a particular time is referred to as the current capacity of the table\"), and neither "
@@ -1135,7 +1135,7 @@ internal sealed class StatementValidation(DataBinder data)
             + "occurrence of each superordinate table to search is specified by the user in the WHEN phrases\" "
             + "(ISO §2023:14.9.37.4 GR1). "
             + (IdentifierOneMayWriteEnclosingSubscripts ? "Write the enclosing subscripts on identifier-1, or reference" : "Reference")
-            + $" an element of '{table.CobolName}' in a WHEN phrase"
+            + $" an element of '{table.DisplayName}' in a WHEN phrase"
             + (IdentifierOneMayWriteEnclosingSubscripts ? "." : " (COBOL-2023 first lets identifier-1 write the enclosing subscripts)."));
 
     /// <summary>Whether the edition under compile lets identifier-1 of SEARCH carry its enclosing tables' subscripts
@@ -1200,7 +1200,7 @@ internal sealed class StatementValidation(DataBinder data)
             ? ": a reference-modified item is class and category alphanumeric ("
               + data.Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6") + ")"
             : "";
-        data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT TALLYING counter '{counter.Item.CobolName}' shall "
+        data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT TALLYING counter '{counter.Item.DisplayName}' shall "
             + $"be an elementary numeric data item ({InspectRuleCitation("SR5", "SR6")}){why}");
         return false;
     }
@@ -1304,7 +1304,7 @@ internal sealed class StatementValidation(DataBinder data)
         operand switch
         {
             BoundStringLiteral literal => $"{literalSlot} '{literal.Value}' ({size} character{(size == 1 ? "" : "s")})",
-            BoundFieldOperand field => $"{identifierSlot} (the data item '{field.Place.Item.CobolName}', {size} character{(size == 1 ? "" : "s")})",
+            BoundFieldOperand field => $"{identifierSlot} (the data item '{field.Place.Item.DisplayName}', {size} character{(size == 1 ? "" : "s")})",
             BoundComputedOperand { Expr: BoundIntrinsicCall call } => $"{identifierSlot} (FUNCTION {call.Sig.Name}, {size} character{(size == 1 ? "" : "s")})",
             _ => $"{literalSlot} (a figurative constant, an implicit one-character item by SR3)",
         };
@@ -1456,7 +1456,7 @@ internal sealed class StatementValidation(DataBinder data)
 
         string why = badReceiver
             ? $"identifier-1 '{ReceiverFace(receiver)}' is {ItemCategory.Face(receiver.Item)}"
-            : $"the record '{badRecord!.CobolName ?? "FILLER"}' is {ItemCategory.Face(badRecord)}";
+            : $"the record '{badRecord!.DisplayName}' is {ItemCategory.Face(badRecord)}";
         // The rule as the edition being compiled numbers and words it: a general rule of the file's I-O module at
         // COBOL-85, the 2023 syntax rule from 2002.
         int level = data.Edition.DialectLevel;
@@ -1489,13 +1489,13 @@ internal sealed class StatementValidation(DataBinder data)
     private static bool AdmitsIntoRecord(DataItem item, EditionInfo edition) => ItemCategory.IsAlphanumericOrNational(item, edition);
 
     /// <summary>How identifier-1 names itself in these two diagnostics.</summary>
-    private static string ReceiverFace(Place p) => p.Item.CobolName ?? p.Item.ClrName;
+    private static string ReceiverFace(Place p) => p.Item.DisplayNameOrMember;
 
     /// <summary>How the description entry names itself in these two diagnostics. A method rather than a local,
     /// so the string is built on the DIAGNOSTIC path only — <see cref="CheckIntoReceiver"/> runs on every INTO
     /// phrase in the source element and almost all of them conform.</summary>
     private static string EntryFace(FileModel file, IntoPhraseRules rules, int count) =>
-        $"this {rules.EntryFace} for '{file.CobolName}' has {count}";
+        $"this {rules.EntryFace} for '{file.DisplayName}' has {count}";
 
     // ── Arithmetic composite of operands (ISO §2023:14.7.7 SR2) — lifted at 10e ──────────────────────────────────
 
@@ -1673,7 +1673,7 @@ internal sealed class StatementValidation(DataBinder data)
     public string? ScreenSortMergeFile(FileModel file, string verb, string? verbRule = null)
     {
         if (!file.IsSortMerge) return null;
-        string msg = $"{verb} may not name the sort-merge file '{file.CobolName}' — an SD file-name may "
+        string msg = $"{verb} may not name the sort-merge file '{file.DisplayName}' — an SD file-name may "
             + "appear only in SORT/MERGE/RELEASE/RETURN ("
             + data.Edition.Edition.CiteRule("§1985:XI.3.2.3 SR3", "§2023:13.4.6.3 SR3/SR4")
             + (verbRule is null ? ")" : $"; {verbRule})");
@@ -1736,8 +1736,8 @@ internal sealed class StatementValidation(DataBinder data)
             using var _ = data.Edition.At(dref);
             data.Edition.Error(DiagnosticCatalog.SortMergeRecordInIoStatement,
                 $"{verb} '{WrittenSource.Of(dref)}' — "
-                + (ReferenceEquals(root, probe.Item) ? "" : $"'{probe.Item.CobolName}' belongs to ")
-                + $"'{root.CobolName}', a record description entry of the sort-merge file '{sd.CobolName}', and {SortMergeRecordRuleCite}: \"A record description entry associated "
+                + (ReferenceEquals(root, probe.Item) ? "" : $"'{probe.Item.DisplayName}' belongs to ")
+                + $"'{root.DisplayName}', a record description entry of the sort-merge file '{sd.DisplayName}', and {SortMergeRecordRuleCite}: \"A record description entry associated "
                 + "with file-name-1 shall not be specified in an input-output statement other than following the word "
                 + "FROM or the word INTO.\" Move the value to a working-storage item first, or name it in the FROM / "
                 + "INTO phrase.");
@@ -1842,7 +1842,7 @@ internal sealed class StatementValidation(DataBinder data)
             : "§1985:VIII.4.5.3 SR3: \"The NEXT phrase must be specified for files in dynamic access mode when records are to be "
               + "retrieved sequentially\"";
         data.Edition.Error(DiagnosticCatalog.ReadDynamicNextRequired,
-            $"READ of {file.Organization.ToString().ToLowerInvariant()} file '{file.CobolName}' (ACCESS MODE IS DYNAMIC) retrieves "
+            $"READ of {file.Organization.ToString().ToLowerInvariant()} file '{file.DisplayName}' (ACCESS MODE IS DYNAMIC) retrieves "
             + $"sequentially but specifies no NEXT phrase ({rule})");
         return false;
     }
@@ -1862,7 +1862,7 @@ internal sealed class StatementValidation(DataBinder data)
         data.Edition.Error(DiagnosticCatalog.IoPhraseOperandIsRecordArea,
             // The operand's own item names it: a reference modification or a table element of the record names no item of its own
             // (DenotedItem is null for the slice), and the message names the item its storage is taken from.
-            $"{statement} {operand.Item.CobolName ?? "FILLER"}: the operand names the record area of file '{file.CobolName}' "
+            $"{statement} {operand.Item.DisplayName}: the operand names the record area of file '{file.DisplayName}' "
             + $"({cite}: \"{words}\")");
         return false;
     }
@@ -1931,7 +1931,7 @@ internal sealed class StatementValidation(DataBinder data)
                     + $"ACCESS MODE IS RANDOM, or DYNAMIC to read both ways ({ed.CiteRule("§1985:IX.2.4.4 GR3, GR4", "§2023:12.4.5.5.3 GR3, GR4")})"
                 : null;
         if (refusal is null) return true;
-        data.Edition.Error(DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY on '{file.CobolName}': {refusal}");
+        data.Edition.Error(DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY on '{file.DisplayName}': {refusal}");
         return false;
     }
 
@@ -1951,7 +1951,7 @@ internal sealed class StatementValidation(DataBinder data)
     public bool CheckReadIntoOnRecordLessFile(FileModel file, bool intoWritten)
     {
         if (intoWritten || !file.HasNoRecordDescriptionEntries) return true;
-        data.Edition.Error(DiagnosticCatalog.RecordLessFdReadWithoutInto, $"READ {file.CobolName}: the file "
+        data.Edition.Error(DiagnosticCatalog.RecordLessFdReadWithoutInto, $"READ {file.DisplayName}: the file "
             + "description entry specifies no record description entries, so an INTO phrase shall be specified on "
             + "all READ statements associated with the file ("
             + data.Edition.Edition.Cite("§1985:VII.3.1: \"Each file is defined by a file description entry and one or more record description entries\"",
@@ -1959,7 +1959,7 @@ internal sealed class StatementValidation(DataBinder data)
             + ") — its record area is the implied record of "
             + data.Edition.Edition.Cite("a file without record description entries, which has no name", "§2023:14.9.30.4 GR6, which has no name")
             + ", and only READ … INTO can deliver the record. Write "
-            + $"READ {file.CobolName} INTO identifier, or describe the record under the FD.");
+            + $"READ {file.DisplayName} INTO identifier, or describe the record under the FD.");
         return false;
     }
 
@@ -1973,7 +1973,7 @@ internal sealed class StatementValidation(DataBinder data)
     public bool CheckReadKeyOrganization(FileModel file)
     {
         if (file.Organization == FileOrganization.Indexed) return true;
-        data.Edition.Error(DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY on '{file.CobolName}': the KEY phrase may be "
+        data.Edition.Error(DiagnosticCatalog.ReadKeyOnNonIndexedFile, $"READ KEY on '{file.DisplayName}': the KEY phrase may be "
             + $"specified only when ORGANIZATION IS INDEXED ({data.Edition.Edition.CiteRule("§1985:IX.4.5.2", "§2023:14.9.30.3 SR10")})");
         return false;
     }
@@ -2041,7 +2041,7 @@ internal sealed class StatementValidation(DataBinder data)
     {
         if (file.SubjectToApplyCommit) return true;   // SR8's leading conjunct — cf. §2023:12.4.5.9.3 SR1
         if (!(effectiveSharing is SharingMode.AllOther && file.LockMode is null)) return true;
-        data.Edition.Error(DiagnosticCatalog.OpenSharingAllRequiresLockMode, $"OPEN of file '{file.CobolName}' with SHARING WITH ALL OTHER "
+        data.Edition.Error(DiagnosticCatalog.OpenSharingAllRequiresLockMode, $"OPEN of file '{file.DisplayName}' with SHARING WITH ALL OTHER "
             + "requires the file to have a LOCK MODE clause (ISO §2023:14.9.27.3 SR8)");
         return false;
     }
@@ -2076,14 +2076,14 @@ internal sealed class StatementValidation(DataBinder data)
         if (!rule.AdmitsOrganization(file))
         {
             data.Edition.Error(rule.OrganizationCode,
-                $"OPEN '{file.CobolName}' {rule.Phrase} — the phrase may be specified only for "
+                $"OPEN '{file.DisplayName}' {rule.Phrase} — the phrase may be specified only for "
                 + $"{rule.OrganizationFace} files ({rule.OrganizationClauseIn(data.Edition.Edition)})");
             return false;
         }
         if (!rule.Modes.Contains(mode))
         {
             data.Edition.Error(rule.OpenModeCode,
-                $"OPEN {OpenModeFace(mode)} '{file.CobolName}' {rule.Phrase} — the phrase may be specified only "
+                $"OPEN {OpenModeFace(mode)} '{file.DisplayName}' {rule.Phrase} — the phrase may be specified only "
                 + $"when the {string.Join(" or ", rule.Modes.Select(OpenModeFace))} phrase is specified "
                 + $"({rule.OpenModeClauseIn(data.Edition.Edition)})");
             return false;
@@ -2114,14 +2114,14 @@ internal sealed class StatementValidation(DataBinder data)
         if (file.IsReportFile && mode is BoundOpenMode.Input or BoundOpenMode.IO)
         {
             data.Edition.Error(DiagnosticCatalog.OpenReportFileMode,
-                $"OPEN {OpenModeFace(mode)} '{file.CobolName}' — a report file shall not be opened INPUT or I-O "
+                $"OPEN {OpenModeFace(mode)} '{file.DisplayName}' — a report file shall not be opened INPUT or I-O "
                 + $"({data.Edition.Edition.CiteRule("§1985:XIII.4.5.3 SR1", "§2023:14.9.27.3 SR1; §2023:13.18.46.3 SR3")})");
             ok = false;
         }
         if (file.Format is not null && mode is BoundOpenMode.IO)
         {
             data.Edition.Error(DiagnosticCatalog.FormatClauseViolation,
-                $"OPEN I-O '{file.CobolName}' — the file description entry specifies a FORMAT clause, and the I-O phrase shall not be specified for such a file "
+                $"OPEN I-O '{file.DisplayName}' — the file description entry specifies a FORMAT clause, and the I-O phrase shall not be specified for such a file "
                 + $"({FormatOpenIoRule})");
             ok = false;
         }
@@ -2129,7 +2129,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (extendRefusals.HasFlag(ExtendRefusal.AccessMode))
         {
             data.Edition.Error(DiagnosticCatalog.OpenExtendAccessLinage,
-                $"OPEN EXTEND '{file.CobolName}' — the file's access mode is "
+                $"OPEN EXTEND '{file.DisplayName}' — the file's access mode is "
                 + $"{file.AccessMode.ToString().ToUpperInvariant()}; EXTEND requires sequential access "
                 + $"({data.Edition.Edition.CiteRule(file.Organization is FileOrganization.Indexed ? "§1985:IX.4.4.3 SR1" : "§1985:VIII.4.4.3 SR1", "§2023:14.9.27.3 SR2")})");
             ok = false;
@@ -2137,7 +2137,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (extendRefusals.HasFlag(ExtendRefusal.Linage))
         {
             data.Edition.Error(DiagnosticCatalog.OpenExtendAccessLinage,
-                $"OPEN EXTEND '{file.CobolName}' — the file description entry specifies a LINAGE clause, which "
+                $"OPEN EXTEND '{file.DisplayName}' — the file description entry specifies a LINAGE clause, which "
                 + $"EXTEND does not admit ({data.Edition.Edition.CiteRule("§1985:VII.4.3.3 SR3", "§2023:14.9.27.3 SR2")})");
             ok = false;
         }
@@ -2150,15 +2150,15 @@ internal sealed class StatementValidation(DataBinder data)
             if (extendRefusals.HasFlag(ExtendRefusal.MultipleFileReel))
             {
                 data.Edition.Error(DiagnosticCatalog.OpenExtendMultipleFileReel,
-                    $"OPEN EXTEND '{file.CobolName}' — the file is named in a MULTIPLE FILE TAPE clause, so it resides on a "
+                    $"OPEN EXTEND '{file.DisplayName}' — the file is named in a MULTIPLE FILE TAPE clause, so it resides on a "
                     + "multiple file reel, for which the EXTEND phrase must not be specified (§1985:VII.4.3.3 SR2)");
                 ok = false;
             }
             foreach (var member in file.MultipleFileReels.SelectMany(r => r.Members).Distinct().Where(f => !f.IsSequential))
             {
                 data.Edition.Error(DiagnosticCatalog.OpenMultipleFileReelNotSequential,
-                    $"OPEN {OpenModeFace(mode)} '{file.CobolName}' — the file resides on a multiple file reel with "
-                    + $"'{member.CobolName}', whose organization is {member.OrganizationFace(data.Edition.Edition)}; each of the files of a multiple "
+                    $"OPEN {OpenModeFace(mode)} '{file.DisplayName}' — the file resides on a multiple file reel with "
+                    + $"'{member.DisplayName}', whose organization is {member.OrganizationFace(data.Edition.Edition)}; each of the files of a multiple "
                     + "file reel must be a sequential file (§1985:VII.4.3.4 GR20d)");
                 ok = false;
             }
@@ -2181,7 +2181,7 @@ internal sealed class StatementValidation(DataBinder data)
     public bool CheckWriteEopLinage(FileModel file)
     {
         if (file.Linage is not null) return true;
-        data.Edition.Error(DiagnosticCatalog.WriteEndOfPageWithoutLinage, $"WRITE END-OF-PAGE on file '{file.CobolName}', whose file "
+        data.Edition.Error(DiagnosticCatalog.WriteEndOfPageWithoutLinage, $"WRITE END-OF-PAGE on file '{file.DisplayName}', whose file "
             + $"description entry has no LINAGE clause ({data.Edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR19")})");
         return false;
     }
@@ -2217,7 +2217,7 @@ internal sealed class StatementValidation(DataBinder data)
     public bool CheckWriteAdvancingMnemonic(FileModel file, bool advancingNamesMnemonic)
     {
         if (!(file.Linage is not null && advancingNamesMnemonic)) return true;
-        data.Edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"WRITE ADVANCING mnemonic-name on file '{file.CobolName}', whose "
+        data.Edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"WRITE ADVANCING mnemonic-name on file '{file.DisplayName}', whose "
             + "file description entry contains a LINAGE clause ("
             + data.Edition.Edition.CiteRuleByChain("§2023:14.9.51.3 SR13") + ")");
         return false;
@@ -2477,7 +2477,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (!FigurativeAssociation.IsMultiCharacterAll(figurative)
             || other is not BoundFieldOperand { Place: var place } || place is RefModPlace || place.Item.IsGroup) return;
         FigurativeAssociation.GateSr3(data.Edition.Edition, data.Edition.Sink, figurative, place.Item.Pic?.Category,
-            $"a comparison of ALL \"{((BoundAllLiteral)figurative).Literal}\" with {place.Item.CobolName}");
+            $"a comparison of ALL \"{((BoundAllLiteral)figurative).Literal}\" with {place.Item.DisplayName}");
     }
 
     /// <summary>⛔ THE ONE §2023:8.8.4.2.2 FORMAT 3 SCREEN — the "message-tag-object-or-pointer-reference relation

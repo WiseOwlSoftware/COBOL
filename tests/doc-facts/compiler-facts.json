@@ -1339,7 +1339,9 @@
     "COBOL8989",
     "COBOL8990",
     "COBOL9097",
-    "COBOL9098"
+    "COBOL9098",
+    "COBOL9437",
+    "COBOL9446"
   ],
   "cliOptions": [
     "--backend",
@@ -1364,6 +1366,7 @@
     "--reference",
     "--repository",
     "--repository-check",
+    "--repository-definitions",
     "--repository-update",
     "--run",
     "--sign-encoding",

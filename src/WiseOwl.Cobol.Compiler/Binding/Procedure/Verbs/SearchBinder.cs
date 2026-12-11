@@ -96,7 +96,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
         path = PlaceBuilder.BuildTablePath(table, enclosing);
         if (path is null)
         {
-            bail = new BoundUnsupported($"{verb} of the dynamic-capacity table '{table.CobolName}': "
+            bail = new BoundUnsupported($"{verb} of the dynamic-capacity table '{table.DisplayName}': "
                 + DeferredShapes.Describe(DeferredShape.UnbuiltAccessPath));
             return false;
         }
@@ -113,7 +113,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     {
         bail = null!;
         if (ctx.Refs.WholeTable(table, written ?? fromWhens?.Subscripts ?? [], head) is { } whole) return whole;
-        bail = new BoundUnsupported($"{verb} of the table '{table.CobolName}': " + DeferredShapes.Describe(DeferredShape.UnbuiltAccessPath));
+        bail = new BoundUnsupported($"{verb} of the table '{table.DisplayName}': " + DeferredShapes.Describe(DeferredShape.UnbuiltAccessPath));
         return null;
     }
 
@@ -218,7 +218,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
                 {
                     ctx.Edition.Error(DiagnosticCatalog.SearchVaryingOperand,
                         $"SEARCH VARYING identifier-2 '{text}' is subscripted by '{table.IndexNames[0]}', the first "
-                        + $"index-name in the INDEXED phrase of '{table.CobolName}'s OCCURS clause, which "
+                        + $"index-name in the INDEXED phrase of '{table.DisplayName}'s OCCURS clause, which "
                         + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.37.3 SR5") + " prohibits");
                     admitted = false;
                 }

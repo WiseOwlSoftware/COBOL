@@ -16,8 +16,8 @@
       *> asked the edition. INVALID is reserved at every edition, so it
       *> has no other reading here; a COBOL-85 symbolic-character named
       *> VALID keeps its VALUE-operand reading (the reservation gate).
-      *> The refusal at 2002 and later is
-      *> wiseowl/cases/13.18.63-VALUE/declined-validate-value-format5.
+      *> From 2002 the entry is built: cases/14.9.50-VALIDATE/
+      *> pb5577-validate-content-stage.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P5007VL.
        DATA DIVISION.
