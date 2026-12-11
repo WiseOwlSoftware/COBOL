@@ -105,10 +105,7 @@ internal static class ReceivingStore
     /// through <c>NumericRenderer.CarrierOfImage</c>, every other shape stores them as they are.</summary>
     private static string WriteDecoded(Place target, string chars)
     {
-        var item = target.Item;
-        bool nativeNumeric = item.Pic is { Category: PicCategory.Numeric } && !item.StoreAsImage
-            && target is not RedefViewPlace and not NumericImagePlace;
-        return PlaceRenderer.Write(target, nativeNumeric ? Emit.NumericRenderer.CarrierOfImage(chars, item) : chars);
+        return PlaceRenderer.Write(target, IsNativeNumeric(target) ? Emit.NumericRenderer.CarrierOfImage(chars, target.Item) : chars);
     }
 
     /// <summary>The STORAGE-AREA store into a REFERENCE-MODIFIED receiver — <see cref="StorageArea"/> for §2023:8.4.3.3.4
@@ -207,6 +204,31 @@ internal static class ReceivingStore
         target.ImageCapable
         && target.Item is { IsGroup: false, IsDynamicLength: false, IsAnyLength: false, StoreAsImage: false } item
         && item.OperandPic is { Category: PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National or PicCategory.Boolean };
+
+    /// <summary>An elementary receiver of fixed width whose storage area <see cref="StorageArea(EmitBuilder, PlaceTree, Place, EmitExpr, bool)"/> stores as nodes: every
+    /// <see cref="IsCharacterArea"/> receiver, and a numeric one (§2023:14.9.25.4 GR4 and §2023:14.9.30.4 GR13c take its storage unconverted), held as its image or decoded into
+    /// its native carrier. Not dynamic-length or ANY LENGTH (kb/Work PB6894).</summary>
+    internal static bool IsStorageArea(Place target) =>
+        IsCharacterArea(target)
+        || target.ImageCapable && target.Item is { IsGroup: false, IsDynamicLength: false, IsAnyLength: false, Pic.Category: PicCategory.Numeric };
+
+    /// <summary><see cref="StorageArea(Place, string, string)"/> (<paramref name="booleanPositions"/> true) and <see cref="VerbatimStorageArea"/> (false) as nodes, for a receiver
+    /// <see cref="IsStorageArea"/> admits: the characters the item holds once its storage holds <paramref name="area"/>
+    /// (<see cref="StorageCharacters(EmitBuilder, DataItem, EmitExpr, bool)"/>), stored as they are, or for a native numeric carrier decoded from them through
+    /// <see cref="Emit.NumValue.CarrierOfImage"/>, the one crossing decode (<see cref="WriteDecoded"/>'s two arms). Null when a place, a profile or a carrier has no tree.</summary>
+    internal static EmitStmt? StorageArea(EmitBuilder b, PlaceTree places, Place target, EmitExpr area, bool booleanPositions)
+    {
+        var item = target.Item;
+        var chars = StorageCharacters(b, item, area, booleanPositions);
+        if (IsNativeNumeric(target))
+            return Emit.NumValue.CarrierOfImage(b, places, chars, item) is { } carrier && places.TryWrite(target, carrier, out var decoded) ? decoded : null;
+        return places.TryWrite(target, chars, out var store) ? store : null;
+    }
+
+    /// <summary>Whether <paramref name="target"/>'s value is a native numeric carrier its storage image decodes into: <see cref="WriteDecoded"/>'s test, asked by both of its
+    /// forms.</summary>
+    private static bool IsNativeNumeric(Place target) =>
+        target.Item is { Pic.Category: PicCategory.Numeric, StoreAsImage: false } && target is not RedefViewPlace and not NumericImagePlace;
 
     /// <summary><see cref="StorageCharacters(DataItem, string, string)"/> (<paramref name="booleanPositions"/> true) and <see cref="DecodedStorage"/> (false) as nodes: the
     /// characters an item of <paramref name="item"/>'s usage holds once its storage holds <paramref name="area"/> (§2023:14.9.25.4 GR4: the area takes the bytes unconverted, the

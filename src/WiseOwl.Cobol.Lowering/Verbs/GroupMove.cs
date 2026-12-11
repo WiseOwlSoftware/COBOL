@@ -62,6 +62,7 @@ internal static class GroupMove
     private static readonly CtorRef StringOfFill = new(StringType, [CharType, IntType]);
     private static readonly MethodRef NationalBytes = RuntimeRefs.NationalImage.Bytes;
     private static readonly MethodRef BitsPack = RuntimeRefs.CobolBits.Pack_String_Int32;
+    private static readonly MethodRef BitsPackAll = RuntimeRefs.CobolBits.Pack_String;
     private static readonly MethodRef FormatImageWide = RuntimeRefs.CobolNum.FormatImage_Int128_RefNumProfile;
     private static readonly MethodRef FormatImageULong = RuntimeRefs.CobolNum.FormatImage_UInt64_RefNumProfile;
 
@@ -130,11 +131,11 @@ internal static class GroupMove
             statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, slice, sliced, StringType, value => ReceivingStore.SliceStorageArea(tree.Places, slice, value));
             return statement is not null;
         }
-        if (!ReceivingStore.IsCharacterArea(target)) return false;
+        if (!ReceivingStore.IsStorageArea(target)) return false;
         if (SenderImage(tree, sender) is not { } image) return false;
         var item = target.Item;
         statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, image, StringType,
-            value => tree.Places.TryWrite(target, ReceivingStore.StorageCharacters(b, item, AlphanumericMove.Fit(b, value, item.ByteWidth, item.Justified), booleanPositions: true), out var store) ? store : null);
+            value => ReceivingStore.StorageArea(b, tree.Places, target, AlphanumericMove.Fit(b, value, item.ByteWidth, item.Justified), booleanPositions: true));
         return statement is not null;
     }
 
@@ -225,6 +226,19 @@ internal static class GroupMove
     private static EmitExpr? FieldImage(TreeEmission tree, Place place)
     {
         var item = place.Item;
+        // A reference-modified slice is §2023:8.4.3.3.4 GR6's elementary item over identifier-1's positions, of a run-time length: its storage is the slice's characters,
+        // serialized by identifier-1's usage (StorageImage.Of's slice arm): two bytes a position for a national usage, every position it holds packed for usage bit.
+        if (place is RefModPlace slice)
+        {
+            if (Read(tree, slice) is not { } read) return null;
+            var b0 = tree.Builder;
+            return slice.Inner.Item.OperandPic switch
+            {
+                { BytesPerPosition: > 1 } => b0.Call(NationalBytes, null, read),
+                { Category: PicCategory.Boolean, Usage: Usage.Bit } => b0.Call(BitsPackAll, null, read),
+                _ => read,
+            };
+        }
         if (item.IsGroup)
         {
             // StorageImage.Of reads a variable-length group's current extent (PlaceRenderer.VarGroupOperandImage); every other group is its one-way sending image
@@ -232,7 +246,6 @@ internal static class GroupMove
             return PlaceTree.TryBuild(() => PlaceRenderer.IsVarGroupOperand(place) ? tree.Places.CurrentImage(place, transfer: true) : tree.Places.SendingGroupImage(place, transfer: true),
                 out var image) ? image : null;
         }
-        if (item.StoreAsImage) return null;   // a numeric item stored as its image: a shape this class does not convert yet (its access path states the image, kb/Work PB6890)
         var b = tree.Builder;
         EmitExpr? characters = item.Pic switch
         {
@@ -242,11 +255,18 @@ internal static class GroupMove
             // §2023:8.5.1.6.3: a usage-bit item is its positions packed eight to a byte (an elementary operand is a run of one)
             { Category: PicCategory.Boolean, Usage: Usage.Bit } pic => Read(tree, place) is { } bits ? b.Call(BitsPack, null, bits, b.Constant(IntType, pic.Length)) : null,
             { Category: PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.Boolean } => Read(tree, place),
+            // a numeric item stored as its image: its string already holds the storage bytes, whatever their byte form (its access path states the image, kb/Work PB6890)
+            { Category: PicCategory.Numeric } when item.StoreAsImage => Read(tree, place),
             { HasImageByteForm: true, IsFloat: false } => NativeImage(tree, place),
             _ => null,   // a floating-point item's IEEE lane (kb/Work PB6886); a pointer or object item has no image (the Tier-C island)
         };
         return characters is not null && item.Pic is { Usage: Usage.National } ? b.Call(NationalBytes, null, characters) : characters;
     }
+
+    /// <summary>The storage image of an elementary operand an overlapping MOVE lays over another (<c>MoveEmitter.StorageImageOf</c> as nodes): a REDEFINES view's byte window is
+    /// its storage as it stands, every other elementary place <see cref="FieldImage"/>'s image. Null for a group and for a place with no tree.</summary>
+    internal static EmitExpr? StorageImageOf(TreeEmission tree, Place place) =>
+        place is RedefViewPlace { Coding: null } ? Read(tree, place) : place.Item.IsGroup ? null : FieldImage(tree, place);
 
     private static EmitExpr? Read(TreeEmission tree, Place place) => tree.Places.TryRead(place, out var value) ? value : null;
 
