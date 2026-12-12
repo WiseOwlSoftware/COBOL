@@ -219,7 +219,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
         bool byStatement = file.FormatsByStatementOperand;
         var records = byStatement ? file.StatementFormatEntries.DistinctBy(OperandEntryKey).ToList() : file.WrittenRecords.ToList();
         if (byStatement && records.Count == 0) return;
-        string plans = string.Join(", ", records.Select(r => RenderPlan(RecordPlans.Of(r), FileModel.IsNationalRecord(r))));
+        string plans = string.Join(", ", records.Select(r => RenderPlan(RecordPlans.Of(r), FileModel.IsNationalRecord(r), byStatement)));
         var kinds = file.Format ?? RecordFormatKinds.None;
         string kindsExpr = kinds is RecordFormatKinds.None ? $"{RuntimeApi.Access.RecordFormatKindsNone}"
             : string.Join(" | ", new[] { (RecordFormatKinds.Bit, "Bit"), (RecordFormatKinds.Character, "Character"), (RecordFormatKinds.Numeric, "Numeric") }
@@ -270,28 +270,32 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
         return index < 0 ? null : index.ToString();
     }
 
-    /// <summary>The call a READ, WRITE or REWRITE of a file with a FORMAT clause and no record description entry makes just before it executes, naming the entry
+    /// <summary>The statements a READ, WRITE or REWRITE of a file with a FORMAT clause and no record description entry makes just before it executes, naming the entry
     /// of its INTO or FROM operand (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c1, c2): the index the binder gave the operand among
-    /// <see cref="FileModel.StatementFormatEntries"/>, told to the runtime as the key of its plan (<see cref="OperandEntryKey"/>). Null for every other statement.</summary>
-    internal string? NameOperandEntryCall(FileModel file, int? statementEntry)
+    /// <see cref="FileModel.StatementFormatEntries"/>, told to the runtime as the key of its plan (<see cref="OperandEntryKey"/>); a WRITE or REWRITE whose operand holds an
+    /// OCCURS DEPENDING ON table of a data item outside the entry also tells it the value, which the statement reads in the program it executes in. Null for every other statement.</summary>
+    /// <param name="writes">Whether the statement puts the record on the medium: a READ reads the occurrences from the length of the record.</param>
+    internal string? NameOperandEntryStatements(FileModel file, int? statementEntry, bool writes)
     {
         if (statementEntry is not { } index) return null;
         var entry = file.StatementFormatEntries[index];
-        return RuntimeApi.FileNameOperandEntry(FileKeyExpr(file), CsLiteral(OperandEntryKey(entry)));
+        string name = FileKeyExpr(file);
+        string named = $"{RuntimeApi.FileNameOperandEntry(name, CsLiteral(OperandEntryKey(entry)))};";
+        if (!writes || RecordPlans.Of(entry).OutsideCount is not { } count || places.Of(count) is not { } place) return named;
+        return named + $" {RuntimeApi.FileNameOperandOutsideCount(name, RuntimeApi.HostInt32(PlaceRenderer.CountRead(place)))};";
     }
 
     /// <summary>⛔ THE KEY OF AN OPERAND ENTRY'S PLAN, the one name a statement and the registration both give it (<c>RecordFormat.ByStatementOperand</c>). It is
     /// a digest of what the plan translates (<see cref="RecordPlanModel"/>: the width, each step's kind, place and numeric profile, its bits and its OCCURS
     /// DEPENDING ON guard, and whether the entry is national), never the entry's place in this program's list: the connector of an EXTERNAL file is one object
     /// for the run unit (§2023:13.18.22.4 GR4a), and each program that describes the file registers its own operands' plans on it, so a place in one program's
-    /// list names another program's plan. Two operand entries formatted alike have one key and one plan. A plan that reads an OCCURS DEPENDING ON data item
-    /// outside the entry reads it in the program that registers it, so its key also names that program's type: a GLOBAL file's such operand is refused
-    /// (<c>SequentialIoBinder.NameFormatEntry</c>), so the program that registers the plan is the one that executes the statement.</summary>
+    /// list names another program's plan. Two operand entries formatted alike have one key and one plan. A plan whose entry has an OCCURS DEPENDING ON data item
+    /// outside it takes the count from the statement (<see cref="NameOperandEntryStatements"/>), never from the program that registered the plan.</summary>
     private string OperandEntryKey(DataItem entry)
     {
         var plan = RecordPlans.Of(entry);
         var identity = new System.Text.StringBuilder();
-        identity.Append(FileModel.IsNationalRecord(entry) ? 'N' : 'A').Append(plan.Width);
+        identity.Append(FileModel.IsNationalRecord(entry) ? 'N' : 'A').Append(plan.WholeItem ? "W" : "").Append(plan.Width);
         foreach (var step in plan.Steps)
         {
             identity.Append('|').Append(step.Kind).Append(' ').Append(step.Offset).Append(' ').Append(step.Length);
@@ -303,8 +307,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
                 if (g.CountPic is { } countPic) AppendProfile(countPic);
             }
         }
-        if (plan.OutsideCount is not null)
-            identity.Append("|outside ").Append(ctx.UnitType ?? throw new InvalidOperationException($"the plan of '{entry.CobolName}' reads a data item of its program, and no program is open"));
+        if (plan.OutsideCount is not null) identity.Append("|outside");
         return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity.ToString())), 0, 8);
 
         void AppendProfile(PicInfo pic)
@@ -325,12 +328,14 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     }
 
     /// <summary>One record description entry's plan as the runtime's <c>RecordPlan</c> constructor call.</summary>
-    private string RenderPlan(RecordPlanModel plan, bool national)
+    /// <param name="byStatement">The plan is an operand entry's, whose OCCURS DEPENDING ON data item outside the entry is read by the statement that names it, not by the plan.</param>
+    private string RenderPlan(RecordPlanModel plan, bool national, bool byStatement)
     {
         var initializers = new List<string>();
         if (national) initializers.Add("National = true");
+        if (plan.WholeItem) initializers.Add($"{nameof(RecordPlan.WholeItem)} = true");
         // The data item an OCCURS DEPENDING ON table depends on, outside the record: a WRITE reads its value (§2002:13.16.36.3 GR7, GR9).
-        if (plan.OutsideCount is { } count && places.Of(count) is { } place)
+        if (!byStatement && plan.OutsideCount is { } count && places.Of(count) is { } place)
             initializers.Add($"{nameof(RecordPlan.OutsideCount)} = () => {RuntimeApi.HostInt32(PlaceRenderer.CountRead(place))}");
         return $"new {nameof(RecordPlan)}({plan.Width}, " + string.Join(", ", plan.Steps.Select(RenderStep)) + ")"
             + (initializers.Count > 0 ? " { " + string.Join(", ", initializers) + " }" : "");

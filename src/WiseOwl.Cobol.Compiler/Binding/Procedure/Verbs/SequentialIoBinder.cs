@@ -446,9 +446,10 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         if (!file.FormatsByStatementOperand) return null;
         var edition = ctx.Edition;
         string phrase = verb == "READ" ? "INTO" : "FROM";
-        string why = operand.DenotedItem is null
-            ? $"a reference-modified item has no data description entry of its own, only a part of the description of '{operand.Item.DisplayName}'"
-            : RecordPlans.UnplannableReason(operand.Item, file) is { } reason ? $"'{operand.Item.DisplayName}' {reason}" : "";
+        var entry = FormatEntryOf(operand);
+        string why = entry is null
+            ? $"a reference-modified item of usage bit has no data description entry of its own, only a part of the description of '{operand.Item.DisplayName}', and its positions are bits"
+            : RecordPlans.UnplannableReason(entry, file) is { } reason ? $"'{entry.DisplayName}' {reason}" : "";
         if (why.Length > 0)
         {
             edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
@@ -456,16 +457,23 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
                 + $"so the items are those of the {phrase} operand's entry ({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2c")}): {why}");
             return null;
         }
-        // The registration is the declaring program's alone: it cannot read the working-storage item of another program that a count outside the entry names.
-        if (file.IsGlobal && RecordPlans.Of(operand.Item).OutsideCount is { } outside)
+        return file.StatementFormatEntryIndex(entry!);
+    }
+
+    /// <summary>The data description entry GR2c selects for a statement's INTO or FROM operand: the item the operand denotes, or, for a reference-modified operand, the
+    /// unique data item reference modification creates (§2023:8.4.3.3.4 GR5, GR6: "the same class, category, and usage as that defined for identifier-1", with the numeric and
+    /// edited categories alphanumeric, or national under usage national), held as an elementary item of run-time length, which is what the operand's slice is. Null for the
+    /// slice of a usage bit item, whose positions are bits and whose class a FORMAT clause formats.</summary>
+    private static DataItem? FormatEntryOf(Place operand)
+    {
+        if (operand is not RefModPlace rm) return operand.DenotedItem;
+        var usage = ItemCategory.UsageOf(rm.Inner.Item) ?? Usage.Display;
+        if (usage is Usage.Bit) return null;
+        return new DataItem
         {
-            edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
-                $"this {verb} names a {phrase} operand '{operand.Item.DisplayName}' holding an OCCURS DEPENDING ON table whose data item '{outside.DisplayName}' is outside the entry, and file "
-                + $"'{file.DisplayName}' is GLOBAL with a FORMAT clause and no record description entry: the file's one registration cannot read the item of another program "
-                + $"({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2c")})");
-            return null;
-        }
-        return file.StatementFormatEntryIndex(operand.Item);
+            Level = 1, CobolName = "__REFMOD-ENTRY", ClrName = "__refModEntry", IsDynamicLength = true,
+            Pic = new PicInfo(rm.Category, usage is Usage.National ? Usage.National : Usage.Display, Length: 0, Digits: 0, Scale: 0, Signed: false),
+        };
     }
 
     /// <summary>The §2023:14.9.51.3 SR18 test — does this WRITE's print-control phrase name the PAGE operand?

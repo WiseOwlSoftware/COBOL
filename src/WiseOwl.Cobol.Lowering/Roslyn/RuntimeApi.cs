@@ -1871,6 +1871,11 @@ internal static class RuntimeApi
     public static string FileNameOperandEntry(string name, string entryKey) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.NameOperandEntry)}({name}, {entryKey})";
 
+    /// <summary>The call that tells the connector the count of occurrences of the named operand entry's OCCURS DEPENDING ON table whose data item is outside the
+    /// entry: <c>CobolFile.NameOperandOutsideCount</c> over the C# expression <paramref name="count"/>.</summary>
+    public static string FileNameOperandOutsideCount(string name, string count) =>
+        $"{nameof(CobolFile)}.{nameof(CobolFile.NameOperandOutsideCount)}({name}, {count})";
+
     /// <summary>The OPENING of the SELECT WHEN selector registration, <c>CobolFile.RegisterRecordSelector(name, lambdaHeader</c>: the lambda's
     /// body and closing <c>});</c> are written by the caller, which compiles the clauses' conditions into it.</summary>
     public static string FileRegisterRecordSelector(string name, string lambdaHeader) =>

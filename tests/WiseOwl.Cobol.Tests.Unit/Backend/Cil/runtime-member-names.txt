@@ -353,6 +353,7 @@ CobolFile.LastReadLength	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.
 CobolFile.LinageCounter	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::LinageCounter(string)i8
 CobolFile.MintInstanceKey	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::MintInstanceKey(string)string
 CobolFile.NameOperandEntry	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::NameOperandEntry(string,string)void
+CobolFile.NameOperandOutsideCount	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::NameOperandOutsideCount(string,i4)void
 CobolFile.OpenExtend	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::OpenExtend(string,string,bool,~[System.Runtime]System.Nullable`1<~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.LinagePage>)void
 CobolFile.OpenIO	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::OpenIO(string,string,bool,~[System.Runtime]System.Nullable`1<~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.LinagePage>)void
 CobolFile.OpenInput	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.CobolFile::OpenInput(string,string,bool,~[System.Runtime]System.Nullable`1<~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.LinagePage>)void
@@ -1423,8 +1424,10 @@ RecordGuard.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordG
 RecordPlan.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordPlan::.ctor(i4,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordStep[])void
 RecordPlan.get_National	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordPlan::get_National()bool
 RecordPlan.get_OutsideCount	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordPlan::get_OutsideCount()[System.Runtime]System.Func`1<i4>
+RecordPlan.get_WholeItem	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordPlan::get_WholeItem()bool
 RecordPlan.set_National	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordPlan::set_National(bool)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 RecordPlan.set_OutsideCount	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordPlan::set_OutsideCount([System.Runtime]System.Func`1<i4>)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
+RecordPlan.set_WholeItem	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordPlan::set_WholeItem(bool)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)
 RecordStep.New	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordStep::.ctor(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordStepKind,i4,i4,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.NumProfile,i4[])void
 RecordStep.get_Guard	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordStep::get_Guard()[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordGuard
 RecordStep.set_Guard	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordStep::set_Guard([WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.RecordGuard)void modreq([System.Runtime]System.Runtime.CompilerServices.IsExternalInit)

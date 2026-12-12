@@ -21,8 +21,9 @@ internal sealed record PlanStep(RecordStepKind Kind, int Offset, int Length, Pic
 internal sealed record PlanGuard(int CountOffset, int CountLength, PicInfo? CountPic, int Min, int Max, int Occurrence);
 
 /// <summary>A record description entry as the steps of its byte image (<see cref="RecordPlans.Of"/>); <paramref name="OutsideCount"/> is the data item
-/// outside the entry that an OCCURS DEPENDING ON table of it depends on, or null.</summary>
-internal sealed record RecordPlanModel(int Width, IReadOnlyList<PlanStep> Steps, DataItem? OutsideCount = null);
+/// outside the entry that an OCCURS DEPENDING ON table of it depends on, or null. <paramref name="WholeItem"/> is true for the entry that is one elementary
+/// character item of run-time length (<see cref="RecordPlans.IsWholeItem"/>): its one step stretches over the whole image of the record, whatever its length.</summary>
+internal sealed record RecordPlanModel(int Width, IReadOnlyList<PlanStep> Steps, DataItem? OutsideCount = null, bool WholeItem = false);
 
 /// <summary>
 /// ⛔ THE ONE LAYOUT OF A RECORD DESCRIPTION ENTRY AS FORMATTABLE ITEMS — the elementary data description entries of the entry
@@ -49,6 +50,7 @@ internal static class RecordPlans
     /// usage the runtime reads a value from; the table lies outside every other table, holds no other OCCURS DEPENDING ON table and no usage bit item.</summary>
     public static string? UnplannableReason(DataItem record, FileModel file)
     {
+        if (IsWholeItem(record)) return null;
         if (RecordLayout.IsVariableLengthRecord(record)
             || DataItem.SelfAndDescendantsOf(record).Any(d => d.OccursSpec is { IsDynamic: true } || d.IsDynamicTable))
             return "holds a dynamic-length item or a dynamic-capacity table, whose items have no fixed place in the record";
@@ -56,6 +58,13 @@ internal static class RecordPlans
             if (OdoRefusal(record, table, file) is { } why) return why;
         return null;
     }
+
+    /// <summary>Whether the entry is one elementary item of usage display or national whose length is decided at run time: a dynamic-length item (§2023:13.18.19), or
+    /// the unique data item reference modification creates (§2023:8.4.3.3.4 GR5, GR6, held as one: <c>SequentialIoBinder.FormatEntryOf</c>). It has no items but itself,
+    /// of no class a FORMAT kind formats (§2023:13.18.24.4 GR4 - GR6: class alphabetic, alphanumeric, national and boolean of usage display cross the medium as they
+    /// are), so its plan is one step over the record's whole image, the length of the record. A usage bit item is no such item: its bits are formatted.</summary>
+    public static bool IsWholeItem(DataItem entry) =>
+        entry is { IsElementary: true, IsDynamicLength: true, Pic.Usage: not Usage.Bit } && KindOf(entry) is RecordStepKind.Display or RecordStepKind.Raw;
 
     private static string? OdoRefusal(DataItem record, DataItem table, FileModel file)
     {
@@ -117,6 +126,7 @@ internal static class RecordPlans
     /// of its record: the offsets are the entry's own.</summary>
     public static RecordPlanModel Of(DataItem record)
     {
+        if (IsWholeItem(record)) return new RecordPlanModel(0, [new PlanStep(KindOf(record), 0, 0, record.Pic)], WholeItem: true);
         var windows = new List<(long StartBit, long Bits, DataItem Leaf, PlanGuard? Guard)>();
         var occurrences = new List<(int Start, int End, PlanGuard Guard)>();
         CollectOne(record, record, 0, null, windows, occurrences, new RecordOffsets(record));
