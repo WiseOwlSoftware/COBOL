@@ -1,0 +1,29 @@
+## The train lane's state machine: one journal per train, ensures, typed errors, a guard and a replay harness
+
+**PB7066.** Train 20261212T074209Z wedged the mythos train lane for 9 h 16 min: its bisection's subset was released,
+the step died before `write_cycle`, the next tick read GREEN again, the release refused, the lane re-gated a released
+subset, and `pending_report` then raised SystemExit on every tick, which `land_lane.step_trains` (catching `Exception`)
+let end each tick's landings. The lane history (lines 745 to 750 of `train-lane/mythos/history.jsonl`) shows each step.
+
+The lane's state is now one append-only journal per train (`scripts/orchestrator/train_state.py`,
+`<coord>/train-lane/<account>/trains/<id>.jsonl`), and the open train's phase is its fold. `train_lane.py` is the
+phases of DESIGN-landing-pipeline.md 7.2, each step an ensure that reads the world before it acts and appends the event
+that enters the next phase. `train.build` adopts a train it already built and removes a half-built one;
+`release_train`, `shelve_train` and `turn_split` return the work already done; `train.py` raises `TrainError` below
+`main`. Membership is decided by the merge before a train exists: `train.select` merges each READY branch in memory
+(`git merge-tree`) onto main and the chosen members, so a stale branch turns SPLIT, a branch that conflicts only with a
+member waits READY (`waits-on`), and nobody chosen plans no train. The guard journals anything but KeyboardInterrupt as
+a `fault`; three in a row in one phase park the train, and a park never holds the lane. The cycle file of the train in
+flight is adopted as its journal on the first tick.
+
+`scripts/orchestrator/lane_replay.py` replays three recorded incidents (`scripts/orchestrator/testdata/lane_replay/`:
+the 12-12 subset released then killed, a train released then killed, an effect raising SystemExit every tick) and sweeps
+SystemExit, OSError and a kill before and after every effect of every phase across ten scenarios, comparing each world
+with its uncrashed run. The sweep found a gap in the design itself: a park whose shelve failed left a pending report
+carrying its members for ever. The planner now finishes that shelve (`reshelve_parked`).
+
+Self-review: the phase table and `PHASE_EFFECTS` are held to the step sources by a case; `no_exit_in_library` lists the
+eleven other orchestrator functions still raising SystemExit off the lane's path; no rule is written twice (the bisection
+stays `train.bisect_next`).
+
+Targeted tests: `=== SELF-TESTS: GREEN — 6 ran` over lane_replay, train_lane, train, landing_driver, owner and gate/test_hang.
