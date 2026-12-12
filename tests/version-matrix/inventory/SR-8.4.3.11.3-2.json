@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1407. AddressOfOperandScreen refuses an object reference and an elementary item subordinate to a strongly-typed group COBOL2785 (SET sender and relation operand pinned); the address of the strong GROUP (8.4.3.11.4 GR2) and of a leaf of a weakly typed record stay legal (positive control in both goldens). StrongTypeModel.AddressOfRestriction's contradicting doc comment is corrected.",
  "restricts": "yes",
  "restricts-by": "shall not",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:address-identifier-2002"
 }

@@ -8,5 +8,6 @@
  "notes": "Verdict unchanged; supplies the missing spec-derived test. Exact case: 15.15.4 r1 makes the argument an ORDINAL POSITION (1-based) in the alphanumeric program collating sequence, so CHAR(66) is the character with native code 65.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:CHAR"
 }

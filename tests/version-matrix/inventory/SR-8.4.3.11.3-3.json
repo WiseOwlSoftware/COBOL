@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1407. A CONSTANT RECORD item and an item subordinate to one (DataBinder.IsConstantRecordItem) are refused COBOL2785 in every ADDRESS OF surface; an ordinary record is addressed in the same statements.",
  "restricts": "yes",
  "restricts-by": "shall not",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:address-identifier-2002"
 }
