@@ -528,17 +528,6 @@ def file_findings(rel: str, lines: list[str], universe: set[str]) -> list[tuple[
 #: reason), with no count beside them: two landings that touch different sources touch different files, and a count two
 #: branches both lower is a value plain git merges wrongly. A source with no entry has no file.
 RESOLVE_BASELINE = REPO / "scripts" / "spec" / "data" / "cite-resolve-baseline"
-#: What the baseline is, for the reader of its directory (written beside the entries; it holds none).
-BASELINE_README = "README.md"
-BASELINE_README_TEXT = (
-    "# The CITATIONS audit's debt baseline\n\n"
-    "DEBT: every citation the one checker (`scripts/spec/cite.py resolve`) refuses, or whose\n"
-    "designator is in no form the parser reads (designator-not-canonical), that the repository held when its arm landed.\n"
-    "One file per source file, `<the source's repository path>.json`, lists that source's entries by line, citation,\n"
-    "failure kind and reason (no count beside the entries, DESIGN-landing-pipeline.md section 5.4). The CITATIONS audit allows exactly these and\n"
-    "the baseline may only SHRINK: a new failure is RED, and so is an entry that now passes. Repair a citation, then\n"
-    "rewrite the baseline with `python scripts/spec/audit_code_citations.py --write-baseline` (it refuses to add an\n"
-    "entry); `scripts/settle.py` runs that rewrite after every clean merge.\n")
 #: The DEVLOG entries the sweep reads besides the gate's population (history, never gated: an entry is a record).
 SWEEP_DEVLOG_DAYS = 31
 
@@ -740,9 +729,6 @@ def write_baseline(found: list[Resolved], path: pathlib.Path = RESOLVE_BASELINE,
     for d in sorted((d for d in path.rglob("*") if d.is_dir()), key=lambda d: len(d.parts), reverse=True):
         if not any(d.iterdir()):
             d.rmdir()
-    readme = path / BASELINE_README
-    if not readme.is_file() or readme.read_text(encoding="utf-8") != BASELINE_README_TEXT:
-        readme.write_text(BASELINE_README_TEXT, encoding="utf-8", newline="\n")
     total = sum(map(len, by_source.values()))
     print(f"wrote {path.relative_to(REPO).as_posix() if path.is_relative_to(REPO) else path}: {total} "
           f"entr{'y' if total == 1 else 'ies'} in {len(by_source)} source file(s); {written} file(s) rewritten, "
