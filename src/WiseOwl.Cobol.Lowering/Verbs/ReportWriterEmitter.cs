@@ -26,7 +26,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 /// pattern.
 /// </summary>
 internal sealed class ReportWriterEmitter(
-    EmitContext ctx, NumericRenderer num, PlaceTable places, MoveEmitter move, ConditionRenderer cond,
+    EmitContext ctx, NumericRenderer num, PlaceTable places, ElementaryMoveConverter converter, ConditionRenderer cond,
     DispatchState dispatch, EcState ecState, EcEmitter ec)
 {
     /// <summary>The DATA DIVISION emitter of THIS unit, built once on first use — the report lane reaches it for
@@ -586,7 +586,7 @@ internal sealed class ReportWriterEmitter(
 
     /// <summary>The image expression of <see cref="FieldImage"/>, the ROUNDING MODE of its transfer (§2023:14.7.4) and whether
     /// the transfer is an implicit COMPUTE — the one transfer that has a RAISING form (<paramref name="raiseOnSizeError"/>,
-    /// <c>MoveEmitter.ConvertSource</c>'s; a MOVE and a VALUE ignore it).</summary>
+    /// <c>ElementaryMoveConverter.ConvertSource</c>'s; a MOVE and a VALUE ignore it).</summary>
     private (string Image, CobolRounding Rounding, bool Compute) TransferImage(ReportModel r, ReportFieldModel f, int rep,
         bool raiseOnSizeError)
     {
@@ -623,7 +623,7 @@ internal sealed class ReportWriterEmitter(
                 var counter = new BoundFieldOperand(new ReportSumCounterPlace(r.CsIndex, s.CounterId, sum.Family.Register));
                 // Only the ROUNDED face is a COMPUTE; without the phrase GR4's transfer is a MOVE, which cannot raise.
                 bool sumCompute = sum.Rounding != CobolRounding.Truncation;
-                string moved = move.ConvertSource(counter, f.PrintItem, rounding: sum.Rounding,
+                string moved = converter.ConvertSource(counter, f.PrintItem, rounding: sum.Rounding,
                     raiseOnSizeError: raiseOnSizeError && sumCompute);
                 // ⛔ …but only while the counter's SIZE ERROR INDICATOR is unset (GR4: "If the associated size error
                 // indicator is set, an EC-REPORT-SUM-SIZE exception condition is set to exist and the printable item
@@ -637,7 +637,7 @@ internal sealed class ReportWriterEmitter(
                 // phrase is specified, the implicit COMPUTE statement has the corresponding ROUNDED phrase."
                 // The COMPUTE's receiving operand is the printable item, so the transfer IS the one conversion
                 // every other operand takes — with the clause's rounding mode.
-                return (move.ConvertSource(new BoundComputedOperand(expr), f.PrintItem, rounding: cs.Rounding,
+                return (converter.ConvertSource(new BoundComputedOperand(expr), f.PrintItem, rounding: cs.Rounding,
                     raiseOnSizeError: raiseOnSizeError), cs.Rounding, true);
             case FieldComputeSource bad:
                 return (LoudValue("string",
@@ -648,13 +648,13 @@ internal sealed class ReportWriterEmitter(
         }
         // §1985:VI.6.19.4 GR5 / §2023:14.9.25.4 GR4: a GROUP sender's implicit MOVE converts nothing.
         return (MoveClassifier.IsGroupSender(source)
-            ? move.GroupSenderImage(source, f.PrintItem)
-            : move.ConvertSource(source, f.PrintItem, rounding: rounding), rounding, false);
+            ? converter.GroupSenderImage(source, f.PrintItem)
+            : converter.ConvertSource(source, f.PrintItem, rounding: rounding), rounding, false);
     }
 
     // ⛔ A format-4 VALUE operand's raw text is never recognized into a BoundOperand (a quoted literal, an ALL
     // literal, a figurative, else a numeric literal) to push it through
-    // `move.ConvertSource`, i.e. through §2023:13.18.53.4 GR1's implicit MOVE: §2023:13.18.63.4 GR21/GR7/GR8 and
+    // `converter.ConvertSource`, i.e. through §2023:13.18.53.4 GR1's implicit MOVE: §2023:13.18.63.4 GR21/GR7/GR8 and
     // §2023:13.18.63.3 SR34/SR11 say a VALUE is an INITIALIZATION and exclude exactly the transforms a MOVE applies,
     // so a raw-text→BoundOperand recognition chain would be a SECOND, DIVERGENT copy of the decode
     // `ValueInitializer` already owns (its figurative/ALL/edited arms, the CCVS alphanumeric-on-numeric
