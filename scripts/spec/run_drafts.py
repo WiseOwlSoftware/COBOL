@@ -83,7 +83,7 @@ def tests_of(root: pathlib.Path, rule_id: str, draft: dict[str, Any]) -> list[di
     def test(test_id: str, program: str, **shape: Any) -> dict[str, Any]:
         source = f"{folder}/{test_id}.cob"
         (root / source).write_text(program.rstrip("\n") + "\n", encoding="utf-8", newline="\n")
-        return {"id": test_id, "clause": "drafts", "source": source, "source-format": "fixed", "rules": [rule_id],
+        return {"id": test_id, "clause": "drafts", "source": source, "folder": folder, "source-format": "fixed", "rules": [rule_id],
                 "files": declared, "requires": [], "words": [], **shape}
 
     if expected["outcome"] == "output":

@@ -80,7 +80,7 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 SUITE = REPO / "conformance-suite"
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.path.insert(0, str(SUITE / "harness"))
-import generate  # noqa: E402  (the suite's ONE reader of a test's header: the files a placed test declares)
+import casefile  # noqa: E402  (the suite's ONE reader and writer of a case file: the files a placed test declares)
 import inventory_schema  # noqa: E402
 import inventory_view  # noqa: E402  (THE view of an edition's rules)
 import run as harness  # noqa: E402
@@ -217,8 +217,9 @@ def render(w: Witness, row: dict[str, Any], spelling: str, code: str | None, als
     accepted = w.draft["expected"]["outcome"] == "output"
     files = sorted(w.draft.get("files", {}))
     rules = ", ".join([w.rule_id, *(r["rule-id"] for r in also)])
-    header = [f"id: {test_id(w.rule_id)}", f"rules: [{rules}]", *([f"accept: [{spelling}]"] if accepted else []),
-              *([f"files: [{', '.join(files)}]"] if files else []), "source-format: fixed", "portable: unverified"]
+    test = {"id": test_id(w.rule_id), "rules": [w.rule_id, *(r["rule-id"] for r in also)],
+            **({"accept": [spelling], "main": "yes"} if accepted else {}), **({"files": files} if files else {}),
+            "portable": "unverified"}
     if accepted:
         why = (f"An output test: the program must translate and run at {spelling} and DISPLAY exactly the lines its .out "
                f"holds, the outcome the rule requires.")
@@ -235,7 +236,7 @@ def render(w: Witness, row: dict[str, Any], spelling: str, code: str | None, als
     cited = "; ".join(dict.fromkeys([row["citation"], *(r["citation"] for r in also)]))
     comment = wrapped(f"{cited} ({row.get('subject') or row['section']}). {why} Placed from {w.source} by "
                       f"scripts/spec/place_witnesses.py (kb/Work PB4995).")
-    lines = ["      *>--- conformance-case", *(COMMENT + h for h in header), "      *>---", *comment]
+    lines = [*casefile.file_block_lines("fixed"), *casefile.test_block_lines(test, "fixed"), *comment]
     return "\n".join(lines + [w.draft["program"].rstrip("\n")]) + "\n"
 
 
@@ -271,8 +272,8 @@ class Placement:
 
 def declared(program: pathlib.Path) -> list[pathlib.Path]:
     """The files a placed test's header declares (`files`, read by the generator's own header reader), beside it."""
-    header, _ = generate.read_header(program.read_text(encoding="utf-8"))
-    return [program.parent / f for f in ((header.fields.get("files") or []) if header else [])]
+    parsed, _ = casefile.read_file(program.read_text(encoding="utf-8"))
+    return [program.parent / f for test in (parsed.tests if parsed else []) for f in (test.block.fields.get("files") or [])]
 
 
 def case_files(suite: pathlib.Path, tid: str) -> list[pathlib.Path]:
@@ -382,7 +383,7 @@ def place(witnesses: list[Witness], rows: dict[str, dict[str, Any]], names: dict
                 case[suite / "wiseowl" / "diagnostics" / f"{tid}.json"] = json.dumps(
                     {"refuse-at": [ed.spelling], "expect": code}) + "\n"
             else:
-                case[where / f"{tid}.out"] = "\n".join(w.draft["expected"]["output"]) + "\n"
+                case[where / f"{tid}.out"] = casefile.render_out([(tid, "\n".join(w.draft["expected"]["output"]))])
             libraries = {where / name: text for name, text in w.draft.get("files", {}).items()}
             case.update(libraries)
             cases[w.rule_id] = case
@@ -506,6 +507,17 @@ def run_placement(confirm: pathlib.Path, state: pathlib.Path, year: int, adapter
 
 # -- self-test ------------------------------------------------------------------------------------------------------------
 
+def _out(rule_id: str, text: str) -> str:
+    """The `.out` the placement writes for a rule's test whose expected lines are `text`: one section, then `*DONE`."""
+    return casefile.render_out([(test_id(rule_id), text.rstrip("\n"))])
+
+
+def _first_test(path: pathlib.Path) -> Any:
+    """The first test block of the case file `path` (None when it is no file or no case file)."""
+    parsed, _ = casefile.read_file(path.read_text(encoding="utf-8")) if path.is_file() else (None, [])
+    return parsed.tests[0].block if parsed and parsed.tests else None
+
+
 def self_test() -> int:
     """Three planted records through the harness's stub compiler (run.py `_STUB`): a CONFIRMED output draft of a CHANGED
     rule, a WEAK record's MATCH redraft refusing at its line (a KEPT rule), and an UNDECIDED record; then a redraft that
@@ -593,7 +605,7 @@ def self_test() -> int:
         batch, summary = run_placement(confirm, state, 1985, root / "adapters" / "stub.json", {}, 2, suite, rows, schema)
         folder = suite / "cases" / "VI.6.18@1985-INSPECT-STATEMENT"
         out_test = folder / f"{test_id(changed)}.cob"
-        ok(out_test.is_file() and (folder / f"{test_id(changed)}.out").read_text(encoding="utf-8") == "HELLO\n",
+        ok(out_test.is_file() and (folder / f"{test_id(changed)}.out").read_text(encoding="utf-8") == _out(changed, "HELLO\n"),
            "a CONFIRMED output draft is a test in its rule's own clause of 1985, its .out the draft's lines")
         text = out_test.read_text(encoding="utf-8") if out_test.is_file() else ""
         ok(f"rules: [{changed}]" in text and "accept: [85]" in text and "portable: unverified" in text
@@ -614,13 +626,13 @@ def self_test() -> int:
            "the CHANGED and REMOVED rules' witnesses are witness-only records; the KEPT rule's is its chain's, placed and "
            "not recorded")
         copied = folder / f"{test_id(copying)}.cob"
-        header, _ = generate.read_header(copied.read_text(encoding="utf-8")) if copied.is_file() else (None, [])
+        header = _first_test(copied)
         ok(header is not None and header.fields.get("files") == ["LIB1.cpy"]
            and (folder / "LIB1.cpy").read_text(encoding="utf-8") == library
-           and (folder / f"{test_id(copying)}.out").read_text(encoding="utf-8") == "X\n",
+           and (folder / f"{test_id(copying)}.out").read_text(encoding="utf-8") == _out(copying, "X\n"),
            "a draft that COPYs is placed with its library text beside it, its header declaring it (kb/Work PB5067)")
         in_lib = wiseowl / f"{test_id(in_library)}.cob"
-        lib_header, _ = generate.read_header(in_lib.read_text(encoding="utf-8")) if in_lib.is_file() else (None, [])
+        lib_header = _first_test(in_lib)
         ok(in_library not in summary["skipped"] and not (folder / "LIBA").exists() and lib_header is not None
            and lib_header.fields.get("files") == ["LIBA/LIB2.cpy"]
            and (wiseowl / "LIBA" / "LIB2.cpy").read_text(encoding="utf-8") == library
@@ -628,7 +640,7 @@ def self_test() -> int:
            "a draft whose library text lies in a library folder is placed as a WiseOwl test of its clause folder, "
            "its library folder beside it, its header declaring it, its comment naming the implementor's choice "
            "(kb/Work PB5453); never as a portable case")
-        ok((folder / f"{test_id(drafted)}.out").read_text(encoding="utf-8") == "W\n"
+        ok((folder / f"{test_id(drafted)}.out").read_text(encoding="utf-8") == _out(drafted, "W\n")
            and "written and run by the drafting pass" in (drafted_text := (folder / f"{test_id(drafted)}.cob").read_text(
                encoding="utf-8").replace("\n" + COMMENT, " "))
            and "rests on the implementor's determination DOC-A.1-8 (a native ordinal is the code unit plus one), not on "
@@ -710,7 +722,7 @@ def self_test() -> int:
                and "written and run by the triage pass" in str(e) and snapshot() == before,
                "a rule placed again from another pass in a different case is refused, naming both sources, and the "
                "run writes nothing")
-        (folder / f"{test_id(changed)}.85.out").write_text("HELLO\n", encoding="utf-8", newline="\n")
+        (folder / f"{test_id(changed)}.85.out").write_text(_out(changed, "HELLO\n"), encoding="utf-8", newline="\n")
         _, replaced = run_placement(confirm2, state, 1985, root / "adapters" / "stub.json", {}, 2, suite, rows, schema,
                                     replace=True)
         diagnostics = suite / "wiseowl" / "diagnostics"
@@ -718,7 +730,7 @@ def self_test() -> int:
            and "written and run by the triage pass" in out_test.read_text(encoding="utf-8")
            and (diagnostics / f"{test_id(changed)}.json").is_file()
            and not list(folder.glob(f"{test_id(changed)}.*out"))
-           and (folder / f"{test_id(kept)}.out").read_text(encoding="utf-8") == "K\n"
+           and (folder / f"{test_id(kept)}.out").read_text(encoding="utf-8") == _out(kept, "K\n")
            and not (diagnostics / f"{test_id(kept)}.json").exists(),
            "--replace writes the new case and removes every file of the old shape (the .out files, the refusal)")
         # kb/Work PB5453: a rule the store holds NO adjudication of is recorded with the adjudication the record that

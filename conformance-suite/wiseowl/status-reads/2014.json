@@ -10,15 +10,15 @@
    "verdict": "none"
   },
   "pb3212-external-fd-item-relative-key": {
-   "inputs": "d31eba07bbe2",
+   "inputs": "e507c704b858",
    "verdict": "none"
   },
   "pb3212-external-fd-key-invalid-key": {
-   "inputs": "2ba3988c4aff",
+   "inputs": "c68bfd31a596",
    "verdict": "none"
   },
   "pb344_use_mode_invalid_key_2023": {
-   "inputs": "cf32152c6db8",
+   "inputs": "84ad936d8a8b",
    "verdict": "none"
   },
   "pb3511_sort_merge_procedure_ends_at_last_paragraph": {
@@ -46,7 +46,7 @@
    "verdict": "none"
   },
   "pb5069_external_entries_agree": {
-   "inputs": "205beefbb54b",
+   "inputs": "b4a907fc9d74",
    "verdict": "none"
   },
   "pb5071_sort_merge_entry_organization": {
