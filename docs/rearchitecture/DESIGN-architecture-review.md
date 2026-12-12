@@ -2824,6 +2824,15 @@ statement record gains an operand property, a hand switch misses it and `FUNCTIO
 a rule corrected in one arm again. So (b) is never hand-written: it stays generated from the type structure for every root,
 and `[BoundNode]` stays as the marker of the walk's roots (the partition `EcArgumentFunctionGateDriftTests:96-115`
 pins, `BoundNodeRootPartition_IsExplicit`), whatever mechanism dispatches over that root.
+**The layers of one written statement are a fact of the node types.** The wrappers the binder puts around, or splits, the
+statement the program wrote (`BoundSequence`, `BoundImplicitSeries`, `BoundReceiverBrackets`, `BoundActivationSite`,
+`BoundEcChecked`, `BoundDebugTriggered`) declare `IStatementLayer`: the statements each carries, in evaluation order, and
+the node with a map applied to them, its own facts kept. Every walk that asks what one written statement is made of opens a
+layer through it (`BoundReferences`, `DebugTriggerPlanner.Leaves`, `EcNameSetBinder.StampActivators` and `EcWrap`,
+`StatementRaiseDeclarations.DeclaredRaisableNames`) and keeps only its own policy for one (a phrase's repeated operands, the
+names an activation site adds, a statement already through its own funnel), so a new wrapper is opened by every walk by
+declaring the interface. `StatementLayerDriftTests` holds every statement node that carries a statement to being a layer or
+a listed owner of nested statements.
 
 **The answer of a name identification is typed by its request, not by a hierarchy (§8.3 (10)).** The symbols a
 written name can denote (`ConstantDef`, `FileModel`, `ReportModel`, `ProgramPrototype`, a configuration-section definition, a

@@ -460,7 +460,7 @@ owns "what is legal at which edition" and reports to the `IDiagnosticSink`.
 **Shared helpers deduplicated (one canonical mechanism per job):** `PhraseBlocks.BuildPair(blocks, notFirst)`
 (the ON/NOT-ON extractor, ~8 clones → 1), `RecordLayout` (offset/width/key-index, replacing Sort vs KeyedIo vs
 FieldEmitter vs OdoModel copies), `CobolLiteral.Decode` (the tripled `DecodeCobolString` → one Common/ codec),
-`DataItem.Root` (the 4× RootOf walk → one accessor), `FigurativeConstants` (the 4-site figurative-fill → one
+`DataItem.Root` (every climb to the record root → one accessor; `DataItemRootClimbDriftTests` refuses the climb anywhere else), `FigurativeConstants` (the 4-site figurative-fill → one
 service). These are cross-cutting with the emitter-renderer sibling design; the binder owns the bind-side callers.
 
 ### 3.6 The §2023:8.8.1.1 operand funnel — every entry declares its rule
