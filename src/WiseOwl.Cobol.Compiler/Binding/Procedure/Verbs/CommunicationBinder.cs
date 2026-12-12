@@ -91,7 +91,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
 
     /// <summary>The place of the CD's implicit description, which <see cref="CommunicationSectionBinder"/> always builds.</summary>
     private Place CommunicationAreaOf(CommunicationDescription cd) =>
-        ctx.Refs.Places.ResolveItem(cd.Area) ?? throw new InvalidOperationException($"CD '{cd.Name}' has no place for its record area");
+        ctx.Refs.Places.ResolveItem(cd.Area) ?? throw new InvalidOperationException($"CD '{cd.DisplayName}' has no place for its record area");
 
     /// <summary>A.2.1: <c>ACCEPT cd-name-1 MESSAGE COUNT</c>.</summary>
     internal BoundStatement BindAcceptMessageCount(Core.AcceptMessageCountStatementContext s) =>

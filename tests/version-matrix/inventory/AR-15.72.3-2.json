@@ -6,5 +6,6 @@
  "test-ref": "conformance:cases/15.72.3-Argument-rules/stat-ord-min-zero-length-literal-argument",
  "editions": "85,2002,2014,2023",
  "notes": "New negative: zero-length literal at argument-1 of 2, the ordinal 15.72.3 r2 names literally; the .err pins the r2 ordinal, not MIN's r3. Fixture rejects at 2002 2014 2023; no 85 leg is asserted because the repo holds no 1985 text from which the construct's availability at that edition could be derived.",
- "sets-exception": "no"
+ "sets-exception": "no",
+ "facility": "function:ORD-MIN"
 }

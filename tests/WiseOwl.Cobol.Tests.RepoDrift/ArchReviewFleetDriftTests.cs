@@ -28,15 +28,18 @@ public sealed class ArchReviewFleetDriftTests
     // gate audit ARCH SUBSYSTEMS, `r2_subsystems.py --check`: it reads the design doc, and no compiler test opens a Markdown
     // file.)
 
+    // `children` is the number of git processes the self-test starts, one at a time (ObservationBudget's rule: one unit
+    // for the script plus one per serial child). file_census_notes.py stages its scratch trees through
+    // ScratchRepo (an init, adds and ls-files); r2_subsystems.py commits a scratch tree and reads it back (ls-tree, cat-file).
     [Theory]
-    [InlineData("r2_subsystems.py", "=== R2 SUBSYSTEMS SELF-TEST: PASS ===")]
-    [InlineData("r2_inputs.py", "=== R2 INPUTS SELF-TEST: PASS ===")]
-    [InlineData("r2_collect.py", "=== R2 COLLECT SELF-TEST: PASS ===")]
-    [InlineData("r2_cost.py", "=== R2 COST SELF-TEST: PASS ===")]
-    [InlineData("file_census_notes.py", "self-test R2 OK")]
-    public void EachFleetInstrument_PassesItsSelfTest(string script, string verdict)
+    [InlineData("r2_subsystems.py", "=== R2 SUBSYSTEMS SELF-TEST: PASS ===", 7)]
+    [InlineData("r2_inputs.py", "=== R2 INPUTS SELF-TEST: PASS ===", 0)]
+    [InlineData("r2_collect.py", "=== R2 COLLECT SELF-TEST: PASS ===", 0)]
+    [InlineData("r2_cost.py", "=== R2 COST SELF-TEST: PASS ===", 0)]
+    [InlineData("file_census_notes.py", "self-test R2 OK", 22)]
+    public void EachFleetInstrument_PassesItsSelfTest(string script, string verdict, int children)
     {
-        var r = Python(script, "--self-test");
+        var r = Python(script, "--self-test", children);
         Assert.True(r.ExitCode == 0 && r.Stdout.Contains(verdict, StringComparison.Ordinal),
             $"`{script} --self-test` failed (exit {r.ExitCode}):\n{r.Stdout}{r.Stderr}");
         Assert.DoesNotContain("FAIL  ", r.Stdout, StringComparison.Ordinal);
@@ -76,10 +79,12 @@ public sealed class ArchReviewFleetDriftTests
         }
     }
 
-    private static ProcessObservation Python(string script, string arg)
+    private static ProcessObservation Python(string script, string arg, int children)
     {
         string path = TestRepo.Scripts("arch", script);
         Assert.True(File.Exists(path), $"the R2 fleet instrument is missing: {path}");
-        return PythonInstrument.Run(ObservationBudget.OneProcess, path, arg);
+        var budget = children == 0 ? ObservationBudget.OneProcess
+            : ObservationBudget.ForChildren(children, parallel: 1, $"{script} --self-test and its {children} serial git processes");
+        return PythonInstrument.Run(budget, path, arg);
     }
 }

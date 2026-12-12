@@ -8,5 +8,6 @@
  "notes": "Only one file-level (Format 1) COLLATING SEQUENCE clause per file control entry. CaptureFileCollating counts the Format-1 clauses on the FileModel (FileLevelCollatingCount) and ResolveFileCollating rejects a count above one with COBOL1582. The clause is a COBOL-2002 addition (constructs.json file-collating-clause-2002), so 85 is the gate lane, not a behaviour lane. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ResolveFileCollating (kb/Work PB2296 M7 moved the member from DataBinder to FileControlBinder (the file binder); the same rule is asked by the same code)",
  "restricts": "yes",
  "restricts-by": "only",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:file-collating-clause-2002"
 }

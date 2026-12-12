@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1377. cite.py --check 7.3.22.3 'Directive-name shall be the name of a compiler directive other than an EVALUATE, IF, PAGE, POP, or PUSH directive.' OK 1); the edition-filtered name set rejects FLAG-85 at 2023.",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:push-directive-2023"
 }

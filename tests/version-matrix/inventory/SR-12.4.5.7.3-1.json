@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1074 landed (w61c). cite.py --check 12.4.5.7.3 'Alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating sequence' -> OK SR1. Screened EAGERLY on the clause as written (ResolveFileCollating through the one class test CollatingAlphabetFault), so an undeclared alphabet-name-1 shadowed by key-level clauses for every key (probe p9) and a FOR NATIONAL alphabet as alphabet-name-1 (p4, formerly mis-reported as the COBOL1584 decline) both draw COBOL1583 citing SR1. Negative pb1074-file-collating-alphabet-class (NOSUCH shadowed by OF IX-KEY). retired-witness: src/Cobol.Net.Compiler/Binding/DataBinder.cs#ResolveKeyCollating (SR1 is no longer checked lazily in the per-key resolution; ResolveFileCollating screens the clause as written (kb/Work PB1074)) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#CollatingAlphabetFault (kb/Work PB2356 extracted the FILE-CONTROL entry binding and the I-O-CONTROL paragraph out of DataBinder.cs and DataBinder.IoControl.cs into the FileControlBinder class (and the COLLATING SEQUENCE alphabet test into SpecialNamesBinder); each member is the same rule, moved with its body unchanged) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ResolveFileCollating (kb/Work PB2296 M7 moved the member from DataBinder to FileControlBinder (the file binder); the same rule is asked by the same code)",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:file-collating-clause-2002"
 }

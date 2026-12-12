@@ -8,5 +8,6 @@
  "notes": "kb/Work/PB759.md landed w46i3. Each CLASS-ID USING parameter-name is looked up among the class-/interface-specifiers of the definition's OWN REPOSITORY paragraph; absent -> COBOL2239 (reported on the skeleton whether or not it is expanded). The golden declares every formal (CLASS ELEM / CLASS B).",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:class-definition-2002"
 }

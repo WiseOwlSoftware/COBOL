@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1378. cite.py --check 7.3.17.3 'The LEAP-SECOND directive shall not be specified within a compilation unit.' OK 1). Judged on the parse tree's unit spans; a directive BETWEEN sibling units is outside both and takes effect for the units that follow (7.3.4 GR5), pinned by pb1378_leap_second_between_units. retired-witness: src/Cobol.Net.Editions/Diagnostics/DiagnosticCatalog.cs#LeapSecondDirectiveSyntax (kb/Work PB1378: the COBOL1650 descriptor is retired; the within-a-unit rule is data on the row, judged by DirectivePlacementPass (COBOL2652))",
  "restricts": "yes",
  "restricts-by": "shall not",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:leap-second-directive-2002"
 }
