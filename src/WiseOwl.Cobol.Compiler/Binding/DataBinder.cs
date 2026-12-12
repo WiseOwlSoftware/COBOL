@@ -1732,7 +1732,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             Min = s.Min, Max = s.Max, DependingOperand = s.DependingOperand, DependingSubscripts = s.DependingSubscripts,
             IsDynamic = s.IsDynamic,
-            CapacityName = s.CapacityName, InitialCap = s.InitialCap, ExpectedMax = s.ExpectedMax,
+            CapacityName = s.CapacityName, CapacityNameWritten = s.CapacityNameWritten, InitialCap = s.InitialCap, ExpectedMax = s.ExpectedMax,
             Initialized = s.Initialized,
         };
         c.Keys.AddRange(s.Keys);

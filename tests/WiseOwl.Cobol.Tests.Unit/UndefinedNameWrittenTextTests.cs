@@ -194,4 +194,94 @@ public sealed class UndefinedNameWrittenTextTests
         }
         finally { ScratchDirectory.Remove(dir); }
     }
+
+    private const string ProgramNames = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. PႠG COMMON RECURSIVE.
+               PROCEDURE DIVISION.
+                   STOP RUN.
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NႠ INITIAL.
+               PROCEDURE DIVISION.
+                   GOBACK.
+               END PROGRAM NႠ.
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NႠ.
+               PROCEDURE DIVISION.
+                   GOBACK.
+               END PROGRAM NႠ.
+               END PROGRAM QႠG.
+        """;
+
+    /// <summary>A diagnostic about a program names it, its container and a mismatched end marker as the program wrote them
+    /// (<c>BoundUnit.WrittenName</c>; <c>EndMarkerPass</c> quotes the written source), never as the 2002 stand-in.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void DiagnosticsAboutAProgram_PrintItsNameAsWritten(int edition)
+    {
+        string dir = ScratchDirectory.Create("pb6176prog");
+        try
+        {
+            string src = Path.Combine(dir, "p.cob");
+            File.WriteAllText(src, ProgramNames);
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(
+                src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+            Assert.False(r.Success);
+            string all = string.Join("\n", r.Errors);
+            Assert.Contains("program 'PႠG': COMMON may be specified only in a CONTAINED program", all);
+            Assert.Contains("program 'NႠ' is INITIAL but is contained in the recursive program 'PႠG'", all);
+            Assert.Contains("program 'NႠ' contained in 'PႠG' repeats the name", all);
+            Assert.Contains("the end marker names 'QႠG', but the program-name declared in the PROGRAM-ID paragraph it ends is 'PႠG'", all);
+            Assert.False(CobolNames.HasReservedSpelling(all), "a stand-in character reached a diagnostic: " + all);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    private const string ListedPrograms = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. PႠG.
+               PROCEDURE DIVISION.
+                   CALL "NႠ"
+                   STOP RUN.
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NႠ.
+               PROCEDURE DIVISION.
+                   GOBACK.
+               END PROGRAM NႠ.
+               END PROGRAM PႠG.
+        """;
+
+    /// <summary>The listing's page heading, its program map and its cross-reference print a program-name as written
+    /// (<c>SourceUnitFacts</c>' unit names; the program entry's <c>NameEntry.Written</c>). The map's <c>AS</c> line names the
+    /// externalized name the run time compares and the generated C# class, which keep the edition spelling.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void ListingProgramNames_PrintAsWritten(int edition)
+    {
+        string dir = ScratchDirectory.Create("pb6176proglst");
+        try
+        {
+            string src = Path.Combine(dir, "p.cob");
+            File.WriteAllText(src, ListedPrograms);
+            string listingBase = Path.Combine(dir, "p");
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(
+                src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline,
+                Listing: new WiseOwl.Cobol.Listing.ListingRequest(OutputBase: listingBase) { Sections = WiseOwl.Cobol.Listing.ListingSectionSet.All }),
+                new RoslynBackend());
+            Assert.True(r.Success, string.Join("\n", r.Errors));
+            string[] lines = File.ReadAllText(listingBase + ".lst").Split('\n');
+            Assert.Contains(lines, l => l.Contains("PAGE 1", StringComparison.Ordinal) && l.Contains(" PႠG ", StringComparison.Ordinal));
+            string[] printed = [.. lines.Where(l => !l.TrimStart().StartsWith("AS ", StringComparison.Ordinal)
+                && !l.TrimStart().StartsWith(".NET", StringComparison.Ordinal) && !l.TrimStart().StartsWith("CONNECTOR", StringComparison.Ordinal))];
+            Assert.False(CobolNames.HasReservedSpelling(string.Concat(printed)), "a stand-in character reached the listing");
+            int xref = Array.FindIndex(lines, l => l.StartsWith("CROSS-REFERENCE", StringComparison.Ordinal));
+            Assert.True(xref >= 0, "the listing has no cross-reference");
+            foreach (string word in new[] { "PႠG", "NႠ" })
+                Assert.Contains(lines[xref..], line => line.Contains(" " + word + " ", StringComparison.Ordinal));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
 }

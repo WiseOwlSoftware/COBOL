@@ -477,9 +477,11 @@ internal sealed class BinderDriver
         var idBody = ctx.identificationDivision()?.identificationBody();
         var pid = idBody?.programIdParagraph();
         var fid = idBody?.functionIdParagraph();
-        string name = pid?.programName()?.GetText()
-            ?? fid?.programName()?.GetText()
-            ?? $"PROGRAM{index}";
+        var nameWord = pid?.programName() ?? fid?.programName();
+        string name = nameWord?.GetText() ?? $"PROGRAM{index}";
+        // The spelling every message below and the symbol table's program entry print (the lexer's edition spelling may hold a
+        // stand-in for a character the edition does not fold).
+        string written = CobolWordRule.WrittenSpelling(nameWord, name);
         bool isFunction = pid is null && fid is not null;
         // A signature-only prototype unit — a FUNCTION-ID prototype (M2-UDF-3) or a §2023:11.10.2 Format-2 PROGRAM-ID
         // prototype (§2023:11.10.4 GR6 — program-prototype-name-1 identifies the prototype, literal-1
@@ -487,7 +489,7 @@ internal sealed class BinderDriver
         // `prototypePhrase`, answers for both kinds. The COBOL-2002 introduction gates are
         // VersionConformancePass.Run (bound-arm over group.Units — BoundUnit.IsPrototype is drop-proof).
         bool isPrototype = (pid?.prototypePhrase() ?? fid?.prototypePhrase()) is not null;
-        string what = $"{(isFunction ? "FUNCTION-ID" : "PROGRAM-ID")} '{name}'{(isPrototype ? " IS PROTOTYPE" : "")}";
+        string what = $"{(isFunction ? "FUNCTION-ID" : "PROGRAM-ID")} '{written}'{(isPrototype ? " IS PROTOTYPE" : "")}";
         var unitKind = SourceUnitShape.KindOf(isFunction, isPrototype);
         // A unit kind the edition's gate already refuses (COBOL0900 at --std 85) is asked nothing more.
         if (!SourceUnitShape.GateRefuses(unitKind, edition))
@@ -505,7 +507,7 @@ internal sealed class BinderDriver
         // §2023:11.10.2 Format 1's attribute group is a §2023:5.2.6.4 choice-indicator group — any order, each alternative at
         // most ONCE — and the grammar's `programIdAttribute+` is the superset the only-once half is read from.
         var attributes = pid?.programIdAttributes()?.programIdAttribute() ?? [];
-        string group = $"PROGRAM-ID '{name}'";
+        string group = $"PROGRAM-ID '{written}'";
         using var attributePosition = edition.At(pid);   // the PROGRAM-ID paragraph, for the repeat / 0886 / 0887 messages
         var initialAttr = ChoiceIndicators.AtMostOnce(edition,
             attributes.Where(a => a.commonProgramAttribute().INITIAL_() is not null).ToArray(),
@@ -527,7 +529,7 @@ internal sealed class BinderDriver
                 {
                     using var _ = edition.At(initialAttr);
                     edition.Error(DiagnosticCatalog.ProgramAttributeContainment,
-                        $"program '{name}' is INITIAL but is contained in the recursive program '{anc.Name}': the "
+                        $"program '{written}' is INITIAL but is contained in the recursive program '{anc.WrittenName}': the "
                         + "INITIAL clause shall not be specified if any program that directly or indirectly "
                         + "contains this program is a recursive program (ISO §2023:11.10.3 SR5)");
                     break;
@@ -538,7 +540,7 @@ internal sealed class BinderDriver
                 {
                     using var _ = edition.At(recursiveAttr);
                     edition.Error(DiagnosticCatalog.ProgramAttributeContainment,
-                        $"program '{name}' is RECURSIVE but is contained in the initial program '{anc.Name}': the "
+                        $"program '{written}' is RECURSIVE but is contained in the initial program '{anc.WrittenName}': the "
                         + "RECURSIVE clause shall not be specified if any program that directly or indirectly "
                         + "contains this program is an initial program (ISO §2023:11.10.3 SR6)");
                     break;
@@ -558,13 +560,13 @@ internal sealed class BinderDriver
             // function definition is never contained), so the gate keys on the containment, not the kind.
             if (parent is not null)
                 edition.Error(DiagnosticCatalog.ExternalizedNameContained,
-                    $"{kind} '{name}' AS {ExternalizedName.Written(asPhrase)}: literal-1 shall not be specified in a "
+                    $"{kind} '{written}' AS {ExternalizedName.Written(asPhrase)}: literal-1 shall not be specified in a "
                     + "program that is contained within another program (ISO §2023:11.10.3 SR2)");
             // The unit's DATA DIVISION is not bound yet, so a constant-name operand (§2023:13.10.3 SR2) is read off the
             // parse tree.
             else if (ExternalizedName.Screen(asPhrase, k => PreBindConstants.Identify(k, variables), edition,
                          DiagnosticCatalog.ExternalizedNameLiteral,
-                         $"{kind} '{name}' AS {ExternalizedName.Written(asPhrase)}", "literal-1", rule,
+                         $"{kind} '{written}' AS {ExternalizedName.Written(asPhrase)}", "literal-1", rule,
                          LiteralEnvironment.Unscoped) is { } lit1)
                 externalized = lit1;
         }
@@ -572,12 +574,12 @@ internal sealed class BinderDriver
         // program-id-recursive-2002: the pass owns the edition gate (Exec Step E).
         if (initial && recursive)
             edition.Error(DiagnosticCatalog.ProgramInitialRecursiveExclusive,
-                $"program '{name}': INITIAL and RECURSIVE are mutually exclusive — §2023:11.10.2 Format 1 prints them as "
+                $"program '{written}': INITIAL and RECURSIVE are mutually exclusive — §2023:11.10.2 Format 1 prints them as "
                 + "the alternatives of ONE brace (ISO §2023:11.10.2); the containment conflicts of the two attributes are "
                 + "§2023:11.10.3 SR5–6, checked above against the container chain");
         if (common && parent is null)
             edition.Error(DiagnosticCatalog.CommonProgramNotContained,
-                $"program '{name}': COMMON may be specified only in a CONTAINED program ("
+                $"program '{written}': COMMON may be specified only in a CONTAINED program ("
                 + edition.Edition.CiteRuleByChain("§2023:11.10.3 SR4") + ")");
 
         // §2023:8.6.6 (:8821) "Functions and methods are always recursive" / §2023:9.4 (:12529) "a user defined
@@ -601,7 +603,7 @@ internal sealed class BinderDriver
         for (int n = 2; !usedClassNames.Add(className); n++) className = $"{baseName}_{n}";
         return new BoundUnit
         {
-            Name = name, ExternalizedName = externalized, ClassName = className,
+            Name = name, WrittenName = written, ExternalizedName = externalized, ClassName = className,
             SourcePosition = FirstToken(ctx)?.StartIndex ?? 0,
             DeclaredAt = FirstToken(ctx) is { } first ? new(first.Line, first.Column) : default,
             Parent = parent, Initial = initial, Common = common, Recursive = recursive,
@@ -1024,8 +1026,8 @@ internal sealed class BinderDriver
                 {
                     using var _ = edition.At(sources.NameOf(c));
                     edition.Error(DiagnosticCatalog.DuplicateContainedProgramName,
-                        $"program '{c.Name}' contained in '{root.Name}' repeats the name of another program "
-                        + $"contained in '{root.Name}' — "
+                        $"program '{c.WrittenName}' contained in '{root.WrittenName}' repeats the name of another program "
+                        + $"contained in '{root.WrittenName}' — "
                         + edition.Edition.Cite(
                             "when two programs in a run unit are identically named, at least one of them must be directly or indirectly "
                             + "contained within another separately compiled program which does not contain the other (§1985:X.1.3.8.1)",
@@ -1058,14 +1060,14 @@ internal sealed class BinderDriver
             {
                 if (u.IsPrototype || u.Parent is not null) continue;
                 string kind = u.IsFunction ? "FUNCTION-ID" : "PROGRAM-ID";
-                yield return (kind, Spell(kind, u.Name, u.ExternalizedName), u.ExternalizedName,
+                yield return (kind, Spell(kind, u.WrittenName, u.Name, u.ExternalizedName), u.ExternalizedName,
                               CursorOf(sources.NameOf(u)), false);
             }
             foreach (var c in oo.Classes)
-                yield return ("CLASS-ID", Spell("CLASS-ID", c.Name, c.ExternalizedName),
+                yield return ("CLASS-ID", Spell("CLASS-ID", c.Name, c.Name, c.ExternalizedName),
                               c.ExternalizedName, CursorOf(sources.Of(c)), false);
             foreach (var i in oo.Interfaces)
-                yield return ("INTERFACE-ID", Spell("INTERFACE-ID", i.Name, i.ExternalizedName),
+                yield return ("INTERFACE-ID", Spell("INTERFACE-ID", i.Name, i.Name, i.ExternalizedName),
                               i.ExternalizedName, CursorOf(sources.Of(i)), false);
             // §2023:8.3.2.2 list item 2 — the EXTERNAL data items, records and files of EVERY source element: a
             // contained program's and a class's (object and factory halves) included, since the clause names the
@@ -1087,11 +1089,12 @@ internal sealed class BinderDriver
         // How a definition is named back to the user: the DECLARED word, plus the AS literal whenever one gave
         // the externalized name a different spelling (§2023:11.10.4 GR1 / §2023:11.5.4 GR1 / §2023:11.3.4 GR1 /
         // §2023:11.6.4 GR1) — without it a clash between two different words reads as a message about one word
-        // written twice.
-        static string Spell(string kind, string name, string externalized) =>
+        // written twice. The word prints as written (<paramref name="written"/>); whether the AS literal differs is asked of its
+        // edition spelling (<paramref name="name"/>), which an externalized name without the phrase is.
+        static string Spell(string kind, string written, string name, string externalized) =>
             string.Equals(name, externalized, StringComparison.Ordinal)
-                ? $"{kind} '{name}'"
-                : $"{kind} '{name}' AS \"{externalized}\"";
+                ? $"{kind} '{written}'"
+                : $"{kind} '{written}' AS \"{externalized}\"";
     }
 
     /// <summary>§2023:10.6.2 SR2 and SR3 — the SAME sentence written once per kind: "If a compilation group contains
@@ -1172,7 +1175,7 @@ internal sealed class BinderDriver
             using var functionAt = edition.At(sources.NameOf(u));   // the FUNCTION-ID word: a group-level pass has no walker cursor
             if (binders.Of(u).Data.Linkage.Returning is null)
                 edition.Error(DiagnosticCatalog.FunctionIdReturningRequired,
-                    $"FUNCTION-ID '{u.Name}': the RETURNING phrase shall be specified in a function {(u.IsPrototype ? "prototype" : "definition")} "
+                    $"FUNCTION-ID '{u.WrittenName}': the RETURNING phrase shall be specified in a function {(u.IsPrototype ? "prototype" : "definition")} "
                     + "(ISO §2023:14.2, procedure division header) — the function cannot deliver a result without it");
             // No duplicate report keys on the WORD or cites §2023:8.4.6.6,
             // which is the scope of function-prototype-NAMES and says nothing about uniqueness — a real
@@ -1187,7 +1190,7 @@ internal sealed class BinderDriver
             {
                 if (u.IsPrototype || !WiseOwl.Cobol.Runtime.ExternalizedNames.Same(u.ExternalizedName, firstSameWord.ExternalizedName))
                     edition.Error(DiagnosticCatalog.FunctionIdDuplicated,
-                        $"duplicate FUNCTION-ID '{u.Name}' in the compilation group — two function "
+                        $"duplicate FUNCTION-ID '{u.WrittenName}' in the compilation group — two function "
                         + $"{(u.IsPrototype ? "prototypes" : "definitions")} share one user-function-name, which "
                         + "a REPOSITORY paragraph entry can no longer name unambiguously (ISO §2023:8.4.6.7: \"A "
                         + "user-function-name may be referenced in the REPOSITORY paragraph of any source element "
