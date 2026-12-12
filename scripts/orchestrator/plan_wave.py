@@ -843,12 +843,14 @@ def plan_partition(s: PlanState) -> None:
         # and otherwise runs BESIDE them as a group of its own, never as overflow that waits a wave: different members of
         # one file merge (git's three-way merge; a finisher repairs a real conflict).
         if not family:
-            # a group with room in ANOTHER dependency chain is no home: joining it would make
-            # the group wait a wave on the chain check below, where running beside costs nothing
+            # A GROUP THAT WAITS ON A BLOCKER PLANNED IN THIS WAVE JOINS NO GROUP BY A SHARED FILE: it runs AFTER the
+            # blocker (the successor below) unless their claims share a member (the family above, the one case where the
+            # combination is one change), so a chain of steps over one file is one wave per step. A group with
+            # no blocker joins by file only where that costs nothing.
             needs = {id(resolve(group_of[b])) for i in g.notes for b in (deps or {}).get(i, []) if b in group_of}
             family = [t for t in placed if g.claim.files & t.claim.files and not t.overflow
                       and len(t.notes) + len(g.notes) <= s.join_cap
-                      and (needs == {id(t)} if needs else id(t) not in pred_of)][:1]
+                      and not needs and id(t) not in pred_of][:1]
         if family:
             # the work it shares with the family is one group, sized by turns (kb/Work PB4396)
             head = family[0]

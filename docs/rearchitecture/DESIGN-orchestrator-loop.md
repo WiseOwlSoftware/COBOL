@@ -1454,7 +1454,8 @@ itself), ordered by the owner's `tier:` and by `blocked_by:`.
   routing, budget, trains, allocation and outputs.
 - **Dependencies become successors, or one group.** A group whose notes wait on notes planned in this wave is
   absorbed into the blocker's group when their claims share a member (`inflight.hold`, kb/Work PB4396: the combination
-  answers the blocked_by), and so is one whose blocker rides on a finished branch it continues. Otherwise it joins
+  answers the blocked_by), and so is one whose blocker rides on a finished branch it continues. A shared FILE never joins a
+  step to its blocker's group (a chain of steps over one file is one wave per step). Otherwise it joins
   the TAIL of the blocker group's successor chain (`after:`), so it starts once that chain's tail has returned
   (no review loop to wait for: the landing driver reviews it), merges that tail's branch and builds on it. Nothing in a
   dependency chain is held: its links are other files' steps, and each link reviewed CLEAN lands as it comes, its
