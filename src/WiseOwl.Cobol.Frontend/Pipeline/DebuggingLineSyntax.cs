@@ -1,0 +1,103 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Diagnostics;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Preprocessor;
+
+namespace WiseOwl.Cobol.Frontend.Pipeline;
+
+/// <summary>
+/// ⛔ THE COBOL-85 DEBUGGING-LINE SYNTAX RULES (§1985:VI.7.3; docs/CONFORMANCE.md D-DEBUG), the one home of the two rules of the
+/// debugging-line presentation that are about a PROGRAM'S SYNTAX: a debugging line is only permitted after the OBJECT-COMPUTER paragraph
+/// (COBOL7060), and "a syntactically correct program is formed with or without the debugging lines being considered as comment lines"
+/// (COBOL7061, decided by parsing the other reading of the stream). A COBOL-85 rule: the later editions carry the facility as obsolete or not
+/// at all, so <c>FrontendDriver</c> asks it only below COBOL-2002. Stateless: each reporter is handed the stream and the parse it judges.
+/// </summary>
+internal static class DebuggingLineSyntax
+{
+    /// <summary>§1985:VI.7.3: "A debugging line is only permitted in the separately compiled program after the OBJECT-COMPUTER
+    /// paragraph." Each line <see cref="DebuggingLineRewriter.Rewrite"/> found before it is COBOL7060, at the line.</summary>
+    internal static void ReportMisplaced(IReadOnlyList<IToken> misplaced, DiagnosticBag diagnostics, string sourcePath,
+        SourceLineMap lineMap)
+    {
+        var descriptor = Editions.Diagnostics.DiagnosticCatalog.DebuggingLineBeforeObjectComputer;
+        foreach (var marker in misplaced)
+            diagnostics.ReportError(descriptor.Code, descriptor.Title, lineMap.Locate(marker.Line, marker.Column, sourcePath), default);
+    }
+
+    /// <summary>§1985:VI.7.3: "The content of a debugging line must be such that a syntactically correct program is formed with or
+    /// without the debugging lines being considered as comment lines." The stream parsed clean as it stands, so ONE direction holds;
+    /// the other is parsed here (this method: the lines <paramref name="sourceLines"/> are source, their unit declares WITH
+    /// DEBUGGING MODE, and the program is parsed again with them HIDDEN as comment lines; <see cref="ReportBreakingTheProgramAsSource"/>:
+    /// the lines of a unit without the mode, read as source). A program that then fails to parse is COBOL7061 at the last debugging line
+    /// before the first syntax error (the one whose change left what the error found), or at the first when none precedes it.</summary>
+    internal static void ReportBreakingTheProgram(CobolParserCore.CompilationUnitContext tree, IList<IToken> tokens,
+        List<IToken> sourceLines, TokenRetypes retypes,
+        EditionInfo edition, CobolWordsMap cobolWordsMap, string sourcePath, FixedFormAreas areas, DiagnosticBag diagnostics)
+    {
+        if (sourceLines.Count > 0)
+        {
+            var lineNumbers = sourceLines.Select(t => t.Line).ToHashSet();
+            var hidden = tokens.Select(t => lineNumbers.Contains(t.Line) && t.Type != TokenConstants.EOF
+                && t.Channel == TokenConstants.DefaultChannel
+                ? new CommonToken(t) { Channel = CobolLexer.ABSENT_DEBUG_LINE }
+                : t).ToList();
+            // Only the units that hold one of the lines can read differently (DebuggingLineUnits).
+            var verdict = FrontendDriver.ParseCopyOf(DebuggingLineUnits.Slice(tree, lineNumbers, hidden) ?? hidden, retypes, edition, cobolWordsMap,
+                sourcePath, areas);
+            ReportIfBreak(verdict.Clean, verdict.Offender?.Line ?? int.MaxValue, sourceLines, sourcePath, diagnostics, areas.LineMap);
+        }
+    }
+
+    /// <summary>COBOL7061 for a debugging-line direction whose parse failed: at the last of <paramref name="lines"/> at or before the
+    /// first syntax error, else at the first line.</summary>
+    private static void ReportIfBreak(bool clean, int errorLine, List<IToken> lines, string sourcePath,
+        DiagnosticBag diagnostics, SourceLineMap lineMap)
+    {
+        if (clean) return;
+        var at = lines.Where(t => t.Line <= errorLine).MaxBy(t => t.Line) ?? lines.MinBy(t => t.Line)!;
+        var descriptor = Editions.Diagnostics.DiagnosticCatalog.DebuggingLineSyntaxBothWays;
+        diagnostics.ReportError(descriptor.Code, descriptor.Title, lineMap.Locate(at.Line, at.Column, sourcePath), default);
+    }
+
+    /// <summary>§1985:VI.7.3, the other direction of "with or without": the stream parsed clean with the
+    /// <paramref name="hiddenLines"/> (the debugging lines of a unit without WITH DEBUGGING MODE, which are comment lines) as
+    /// they stand; here <paramref name="text"/> is lexed again with every debugging line SOURCE
+    /// (<see cref="DebuggingLineRewriter.WithCarriersBlanked"/>), and a program that then fails to parse is COBOL7061 at the last
+    /// hidden line before the first syntax error, or at the first when none precedes it. A source that holds an embedded
+    /// precompiler block is not asked: its parse is not the program's.</summary>
+    internal static void ReportBreakingTheProgramAsSource(CobolParserCore.CompilationUnitContext tree, string text,
+        List<IToken> sourceLines, List<IToken> hiddenLines, TokenRetypes retypes, EditionInfo edition, CobolWordsMap cobolWordsMap, string sourcePath, FixedFormAreas areas,
+        DiagnosticBag diagnostics)
+    {
+        if (hiddenLines.Count == 0) return;   // every hidden line was a misplaced one, which COBOL7060 reports already
+        var asSourceText = DebuggingLineRewriter.WithCarriersBlanked(text, sourceLines.Concat(hiddenLines));
+        var lexErrors = new LexerErrorListener();
+        // Every carrier is blanked, so the step has no region line left to send back: the stream stands as the rewriter leaves it.
+        var (asSource, _) = CobolTokenStream.Prepare(asSourceText, edition, retypes, () => lexErrors,
+            (lexed, _) =>
+            {
+                DebuggingLineRewriter.Rewrite(lexed, ConstructRegistry.IsAvailable(edition, Constructs.UseForDebuggingRemoved2002));
+                return null;
+            },
+            rewriteZero: true, CobolTokenStream.Retype.WholeText);
+        if (EmbeddedBlockReading.Read(asSource, () => FrontendDriver.ParseCopyOf(asSource.GetTokens(), retypes, edition, cobolWordsMap, sourcePath, areas).Clean).Any)
+            return;
+        var hiddenOn = hiddenLines.Select(t => t.Line).ToHashSet();
+        // The screens source text gets, into a bag nothing reads: any error is a source-level refusal the line's being source causes.
+        // Only an error ON a hidden line is that line's doing: one on a plain line is the program's own, reported by the main
+        // pass, and must not blame a valid debugging line.
+        int screenLine = lexErrors.FirstLineWhere(hiddenOn.Contains) ?? int.MaxValue;
+        void Note(ScreenViolation v) { if (hiddenOn.Contains(v.Token.Line)) screenLine = Math.Min(screenLine, v.Token.Line); }
+        FrontendDriver.ReportTokenScreens(asSourceText, asSource.GetTokens(), edition, Note);
+        // Only the units that hold one of the hidden lines can read differently (DebuggingLineUnits).
+        var verdict = FrontendDriver.ParseCopyOf(DebuggingLineUnits.Slice(tree, hiddenOn, asSource.GetTokens()) ?? asSource.GetTokens(), retypes,
+            edition, cobolWordsMap, sourcePath, areas);
+        FrontendDriver.ReportArithmeticOperatorScreen(asSourceText, verdict.Tree, edition, Note);
+        ReportIfBreak(verdict.Clean && screenLine == int.MaxValue,
+            Math.Min(screenLine, verdict.Offender?.Line ?? int.MaxValue), hiddenLines, sourcePath, diagnostics, areas.LineMap);
+    }
+}
