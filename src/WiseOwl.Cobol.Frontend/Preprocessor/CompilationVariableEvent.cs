@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Runtime;
 
@@ -57,4 +59,23 @@ public static class CompilationVariableTimeline
         timeline.DefinitionAt(name, siteLine)
         ?? (timeline.TryLastInEffectBefore(siteLine, ev => ev.Line, out var last, ev => CobolNames.Same(ev.Name, name))
             && last.Refused ? last : null);
+
+    /// <summary>The table the <c>&gt;&gt;DEFINE</c> directive lines <paramref name="directiveLines"/> state, read at the edition
+    /// <paramref name="dialectLevel"/> by the one directive driver that wrote them, each event placed at <paramref name="siteOfLine"/> of
+    /// its directive's 1-based line in <paramref name="directiveLines"/>. This is the compilation-variable table of a definition another
+    /// compilation recorded (<c>RecordedVariables</c>; ISO §2023:7.3.11.4 GR1: the definition is in force in "text that follows" its DEFINE,
+    /// and that text is the recorded definition's, never the reading group's).</summary>
+    public static DirectiveTimeline<CompilationVariableEvent> FromDirectiveLines(string directiveLines, int dialectLevel, bool permissive,
+        Func<int, int> siteOfLine)
+    {
+        if (directiveLines.Length == 0) return DirectiveTimeline<CompilationVariableEvent>.Empty;
+        var bag = new DiagnosticBag();
+        var copy = new CopyProcessor([], bag, dialectLevel, permissive);
+        var stated = ConditionalCompilationProcessor.Manipulate(MappedText.Identity(directiveLines, "<recorded compilation variables>"), copy,
+            leaveDirectives: null, diagnostics: bag, sourcePath: null, dialectLevel, permissive, inputs: null, implicitOps: []);
+        if (bag.HasErrors)
+            throw new InvalidOperationException("the recorded compilation-variable lines do not read back: "
+                + string.Join("; ", bag.Diagnostics.Where(d => d.IsError).Select(d => d.Message)));
+        return DirectiveTimeline<CompilationVariableEvent>.Of([.. stated.CompilationVariables.Select(e => e with { Line = siteOfLine(e.Line) })]);
+    }
 }

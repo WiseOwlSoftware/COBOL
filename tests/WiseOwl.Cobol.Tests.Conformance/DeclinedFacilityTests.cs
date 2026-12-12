@@ -109,7 +109,7 @@ public sealed class DeclinedFacilityTests
     /// <summary>The <c>--permissive</c> arm of the declined-optional-element band. All three codes route
     /// through the ONE <c>EditionContext.Removed</c> severity seam, so the migration mode downgrades them to
     /// warnings and the program compiles with the declined element simply absent — the same seam every removed
-    /// construct uses. Asserted on a §2023:13.16.2 validation clause no stage builds yet (INVALID WHEN; DEFAULT is built).</summary>
+    /// construct uses. Asserted on a §2023:13.16.2 validation clause no stage builds yet (PRESENT WHEN; DEFAULT and INVALID are built).</summary>
     [Fact]
     public void DeclinedBand_IsAWarningUnderPermissive()
     {
@@ -119,7 +119,7 @@ public sealed class DeclinedFacilityTests
                    DATA DIVISION.
                    WORKING-STORAGE SECTION.
                    01 WS-REC.
-                      05 WS-A PIC X(4) INVALID WHEN WS-A = "X".
+                      05 WS-A PIC X(4) PRESENT WHEN WS-A = "X".
                    PROCEDURE DIVISION.
                        DISPLAY WS-A.
                        STOP RUN.

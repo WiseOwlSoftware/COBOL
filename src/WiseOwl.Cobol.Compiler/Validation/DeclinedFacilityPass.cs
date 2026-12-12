@@ -124,8 +124,8 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
 
 
     /// <summary>The §2023:13.16.2 "validation-clauses" group of the A.4.14 VALIDATE facility, built in stages: CLASS
-    /// (§2023:13.18.11), DEFAULT (§2023:13.18.17) and DESTINATION (§2023:13.18.18) bind (<see cref="ValidationClauses.IsBuilt"/>); INVALID
-    /// (§2023:13.18.31), PRESENT WHEN format 2 (§2023:13.18.41), VARYING's validation leg (§2023:13.18.64) and VALIDATE-STATUS /
+    /// (§2023:13.18.11), DEFAULT (§2023:13.18.17), DESTINATION (§2023:13.18.18) and INVALID (§2023:13.18.31) bind
+    /// (<see cref="ValidationClauses.IsBuilt"/>); PRESENT WHEN format 2 (§2023:13.18.41), VARYING's validation leg (§2023:13.18.64) and VALIDATE-STATUS /
     /// VAL-STATUS (§2023:13.18.62) are declined here until their stages land.
     /// <para>⚠ PRESENT WHEN and VARYING are SHARED with report writer, which IS supported (Annex A.4.11 items 14
     /// and 20; <c>docs/CONFORMANCE.md</c> §5 records report writer as Partial with both implemented). The two
@@ -136,7 +136,7 @@ internal sealed class DeclinedFacilityPass(EditionContext edition) : IRuleWalkPa
     /// not.</para></summary>
     private bool OnValidationClause(CobolParserCore.ValidationClauseContext ctx)
     {
-        if (ValidationClauses.IsBuilt(ctx)) return false;   // DEFAULT, DESTINATION and CLASS bind (ValidateBinder)
+        if (ValidationClauses.IsBuilt(ctx)) return false;   // DEFAULT, DESTINATION, CLASS and INVALID bind (ValidateBinder)
         _edition.Declined(DiagnosticCatalog.ValidateDataDivisionClauseUnsupported,
             $"the {ClauseName(ctx)} clause of the §2023:13.16.2 validation-clauses group");
         return false;   // nothing below a declined A.4 clause is diagnosed (§2023:4.2.7 / A.4.1: the element's

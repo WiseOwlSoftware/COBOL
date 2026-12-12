@@ -60,4 +60,13 @@ internal sealed record SkeletonSource(string Name, string Identity, bool IsInter
 /// compilation of the expansion's own assembly lexes the text again, so its tokens carry no flag, and is handed these instead so it does not
 /// report a fault of the client's a second time, at the EXPANDS entry (<c>ClientWrittenTokens</c>).</param>
 internal sealed record ExpansionOrigin(SkeletonSource Skeleton, Core.RepositoryEntryContext Entry, IReadOnlyList<string> ActualWords, string Text,
-    DiagnosticRegion Region, IReadOnlySet<string> ClientWritten);
+    DiagnosticRegion Region, IReadOnlySet<string> ClientWritten)
+{
+    /// <summary>The compilation-variable table the expansion's constant entries read (ISO §2023:7.3.11.4 GR1: a variable is usable "in a
+    /// constant entry where the FROM phrase is specified" in the text that follows its DEFINE): the table recorded at the definition, read
+    /// at each token's place in the recorded text, when a group read the skeleton from the repository, since the text is the defining group's
+    /// and the reading group's directives do not reach it; null for a skeleton written in the group, whose entries read the group's own
+    /// table at their line.</summary>
+    public Binding.CompilationVariableScope? Variables => Skeleton.From is null ? null
+        : Binding.CompilationVariableScope.OfRecorded(Skeleton.State.CompilationVariables, Skeleton.State.Edition, Skeleton.State.Permissive);
+}

@@ -186,6 +186,49 @@ public sealed class RecordFormat
         _codeSet = codeSetToNative is null ? null : new CodeSetConversion(codeSetToNative);
     }
 
+    /// <summary>The record format of a file with a FORMAT clause and no record description entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c; §2023:13.18.24.4 GR2c): the
+    /// entry a record is translated by is the data description entry of the READ INTO or WRITE FROM operand of the statement, so each statement names its entry
+    /// (<see cref="FileRegistry.NameOperandEntry"/>) and the file has no SELECT WHEN selector. A statement names its entry by the key of the entry's plan, never by
+    /// its place in one program's list: an EXTERNAL file's connector is one object for the run unit (§2023:13.18.22.4 GR4a), every program that describes the file
+    /// registers the plans of its own statements' operands (§2002:13.16.22.3 GR12 lets each of those descriptions have no record description entry), and the
+    /// connector holds them all (<see cref="AdoptOperandPlans"/>).</summary>
+    /// <param name="entryKeys">The key of each plan: the same for two operand entries whose items are formatted alike, so one key names one plan whichever
+    /// program registered it.</param>
+    /// <param name="plans">One plan for each distinct operand entry of the program's statements that reference the file, in the order of <paramref name="entryKeys"/>.</param>
+    [GeneratedCodeCallable]
+    public static RecordFormat ByStatementOperand(RecordFormatKinds kinds, string[] entryKeys, RecordPlan[] plans, char[]? codeSetToNative = null)
+    {
+        ArgumentNullException.ThrowIfNull(entryKeys);
+        ArgumentNullException.ThrowIfNull(plans);
+        if (entryKeys.Length != plans.Length) throw new ArgumentException("each operand plan has one key", nameof(entryKeys));
+        var format = new RecordFormat(kinds, plans, 0, codeSetToNative) { _operandPlans = new(StringComparer.Ordinal) };
+        for (int i = 0; i < plans.Length; i++) format._operandPlans[entryKeys[i]] = plans[i];
+        return format;
+    }
+
+    /// <summary>The plans of a file with no record description entry by their keys (<see cref="ByStatementOperand"/>), or null for a file whose
+    /// records are translated by its own record description entries.</summary>
+    private Dictionary<string, RecordPlan>? _operandPlans;
+
+    /// <summary>Whether each statement names the entry it translates by (<see cref="ByStatementOperand"/>).</summary>
+    internal bool ByStatement => _operandPlans is not null;
+
+    /// <summary>Take the operand plans another program registered for the same connector (<see cref="FileRegistry.RegisterRecordFormat"/>): a plan of a key
+    /// already held is replaced by the registered one, which describes the same items.</summary>
+    internal void AdoptOperandPlans(RecordFormat registered)
+    {
+        if (_operandPlans is null || registered._operandPlans is null)
+            throw new InvalidOperationException("only a file with no record description entry takes another program's operand plans");
+        foreach (var (key, plan) in registered._operandPlans) _operandPlans[key] = plan;
+    }
+
+    /// <summary>The plan of the operand entry <paramref name="operandEntry"/> names. A key no registration declared is a compiler defect: the program that
+    /// executes the statement registered the plans of all its statements' operands when it began.</summary>
+    private RecordPlan OperandPlan(string? operandEntry) =>
+        operandEntry is null ? throw StatementEntryRequired()
+        : _operandPlans!.TryGetValue(operandEntry, out var plan) ? plan
+        : throw new InvalidOperationException($"no program registered the operand entry '{operandEntry}' of this file with no record description entry");
+
     /// <summary>Why an image could not be translated.</summary>
     public enum Failure
     {
@@ -209,7 +252,7 @@ public sealed class RecordFormat
     /// that writes it, with I-O status 45.</summary>
     public bool SelectedIsNational(string internalImage)
     {
-        int index = _plans.Length == 1 ? 0 : Select!(internalImage);
+        int index = _plans.Length == 1 ? 0 : ByStatement ? throw StatementEntryRequired() : Select!(internalImage);
         return index >= 0 && index < _plans.Length && _plans[index].National;
     }
 
@@ -231,18 +274,22 @@ public sealed class RecordFormat
     /// convert its display items (ISO §2023:13.18.24.4 GR2, GR8; §2023:13.18.13.4 GR4, GR5 — formatting first on output).</summary>
     /// <param name="namedEntry">The index of the record description entry the statement names (a record-name-1 WRITE or REWRITE of 2014 and after,
     /// whose SELECT WHEN clauses "have no effect", §2023:13.18.51.4 GR2), or <see cref="BySelectWhen"/>.</param>
+    /// <param name="operandEntry">The key of the FROM operand's entry the statement names, for a file with no record description entry
+    /// (<see cref="ByStatementOperand"/>).</param>
     /// <returns><see cref="Failure.None"/> and the external image, or the reason there is none.</returns>
-    public Failure ToExternal(string internalImage, out string external, int namedEntry = BySelectWhen)
+    public Failure ToExternal(string internalImage, out string external, int namedEntry = BySelectWhen, string? operandEntry = null)
     {
         external = "";
-        int index = 0;
-        if (namedEntry != BySelectWhen) index = namedEntry;
+        RecordPlan plan;
+        if (ByStatement) plan = OperandPlan(operandEntry);
+        else if (namedEntry != BySelectWhen) plan = _plans[namedEntry];
         else if (_plans.Length > 1)
         {
-            index = Select!(internalImage);
+            int index = Select!(internalImage);
             if (index < 0 || index >= _plans.Length) return Failure.NoRecordSelected;
+            plan = _plans[index];
         }
-        var plan = _plans[index];
+        else plan = _plans[0];
         if (internalImage.Length < plan.Width) internalImage = internalImage.PadRight(plan.Width);
         int outside = plan.OutsideCount?.Invoke() ?? 0;
         var text = new StringBuilder(plan.Width + 16);
@@ -355,18 +402,23 @@ public sealed class RecordFormat
     /// clauses, restore its selected items and convert its display items (§2023:13.18.24.4 GR9; §2023:13.18.13.4 GR4, GR5 —
     /// code-set conversion first on input).</summary>
     /// <returns><see cref="Failure.None"/> and the internal image, or the reason there is none.</returns>
-    public Failure ToInternal(string external, out string internalImage)
+    /// <param name="operandEntry">The key of the INTO operand's entry the READ names, for a file with no record description entry
+    /// (<see cref="ByStatementOperand"/>).</param>
+    public Failure ToInternal(string external, out string internalImage, string? operandEntry = null)
     {
         internalImage = "";
-        int index = 0;
         try
         {
-            if (_plans.Length > 1)
+            RecordPlan plan;
+            if (ByStatement) plan = OperandPlan(operandEntry);
+            else if (_plans.Length > 1)
             {
-                index = Select!(SelectorImage(external));
+                int index = Select!(SelectorImage(external));
                 if (index < 0 || index >= _plans.Length) return Failure.NoRecordSelected;
+                plan = _plans[index];
             }
-            return Decode(_plans[index], external, stopAfterOffset: -1, out internalImage);
+            else plan = _plans[0];
+            return Decode(plan, external, stopAfterOffset: -1, out internalImage);
         }
         catch (FormatException)
         {
@@ -384,6 +436,9 @@ public sealed class RecordFormat
         Decode(plan, external, stopAfterOffset: _selectorOffset, out string prefix);
         return prefix;
     }
+
+    private static InvalidOperationException StatementEntryRequired() =>
+        new("a file with no record description entry formats a record by the entry of its statement's operand: the statement named none");
 
     private Failure Decode(RecordPlan plan, string external, int stopAfterOffset, out string internalImage)
     {

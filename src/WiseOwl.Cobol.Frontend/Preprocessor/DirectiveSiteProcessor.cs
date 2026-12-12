@@ -39,7 +39,7 @@ public readonly record struct DirectiveSite(int Line, string Word, bool AllForm 
 /// <para>It also CONSUMES the two lines no other stage owns. <c>&gt;&gt;PUSH</c> and <c>&gt;&gt;POP</c> were
 /// blanked by the conditional-compilation driver, which runs BEFORE COPY expansion has settled the line frame and
 /// therefore cannot say which resultant line a directive ended on; they are now left in the text by that driver
-/// (<c>Frontend.LeftDirectives</c>) and blanked here instead, at the point where their position is knowable. Before
+/// (<c>TextStages.LeftDirectives</c>) and blanked here instead, at the point where their position is knowable. Before
 /// blanking a PUSH/POP it records the line as a <see cref="DirectiveStackOp"/>: the §2023:7.3.20 / §2023:7.3.22 directive
 /// state SEMANTICS are the <see cref="DirectiveStateStack"/>, which every later stage holding directive state
 /// replays over these ops, and the one unsuccessful-POP warning of §2023:7.3.20.4 GR2 is issued here.
