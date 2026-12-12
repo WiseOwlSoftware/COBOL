@@ -949,7 +949,7 @@
       "constraint on class, category, usage or kind of operand, a keyword, a SPECIAL-NAMES association, a literal, or a",
       "rule that only describes or supplies a default. `sets-exception-by` is the words of the constraint, cited from the",
       "rule's text, non-empty exactly when `sets-exception` is `yes`.",
-      "`facility` (every kind, DESIGN-conformance-suite.md section 3.5, kb/Work PB4689): the facility whose arrival is the",
+      "`facility` (every kind, DESIGN-conformance-suite.md section 3.5): the facility whose arrival is the",
       "reason the rule exists from the edition its band starts at, `construct:<id>` (tests/version-matrix/constructs/),",
       "`function:<NAME>` (intrinsic-introductions.json) or `word:<WORD>` (reserved-words.json), resolved by",
       "scripts/spec/facility.py, which holds the one reading of a facility's window. `optional`: a row that starts at the oldest",

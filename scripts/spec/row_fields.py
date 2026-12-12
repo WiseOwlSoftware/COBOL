@@ -20,7 +20,7 @@ and `obligations.py` derives each row's obligations from them. The schema's `row
   sets-exception  AR       a lexical pass for a constraint a run-time value can violate (EXCEPTION, in order; the first that
                            matches is the words cited in `sets-exception-by`): evaluating the function with such a value sets
                            EC-ARGUMENT-FUNCTION (§2023:15.3), so the row owes a test observing it from 2002.
-  facility        every    the facility a row that starts after the oldest edition exists for (facility.py: its decisions
+  facility        every    the facility a row that starts after the oldest edition exists for (facility_seed.py: its decisions
                   kind     file, the function a clause 15 rule is of, the construct a rule's subject names), held to its
                            window: a facility whose window lacks an edition of the row's band is not proposed.
 
@@ -43,7 +43,8 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.append(str(HERE.parent))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
-import facility  # noqa: E402  (the one resolver of a facility's window, and the proposal of a row's facility)
+import facility  # noqa: E402  (the one resolver of a facility's window)
+import facility_seed  # noqa: E402  (the proposal of a row's facility)
 import inventory_schema  # noqa: E402
 import spec_headings  # noqa: E402  (the one general-format heading pattern)
 import spec_pdf  # noqa: E402  (the one locator of a transcription)
@@ -156,7 +157,7 @@ def seed(rules: list[dict], decisions: dict[str, dict[str, str]], heads: dict[st
          values: dict[str, str] | None = None, facilities: Callable[[dict], str | None] | None = None) -> list[dict[str, str]]:
     """One record per rule that has a row field: the lexical seed, then the reviewers' decisions over it. `heads` and
     `values` are the spec's headings and implementor-defined.json's enumerated values, read when not given;
-    `facilities` answers a rule's facility (`facility.Seeder.propose` over its band), None for a pass that proposes none.
+    `facilities` answers a rule's facility (`facility_seed.Seeder.propose` over its band), None for a pass that proposes none.
     An SR outside a Syntax rules heading that no decision places is refused: there is no default for it."""
     heads = headings() if heads is None else heads
     values = enumerated() if values is None else values
@@ -221,7 +222,7 @@ def main(argv: list[str]) -> int:
     rules = catalog_rules()
     schema = inventory_schema.load_schema()
     store = read_store(inventory_dir(inventory_schema.NEWEST))
-    seeder = facility.Seeder(facility.Registry.from_repository(schema.editions))
+    seeder = facility_seed.Seeder(facility.Registry.from_repository(schema.editions))
 
     def facility_of(rule: dict) -> str | None:
         band = schema.split(store.get(rule["id"], {}).get("editions", ""), schema.editions_sep)
