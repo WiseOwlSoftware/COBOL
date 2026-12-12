@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1273: a PROPERTY subject whose object-reference descriptor is ACTIVE-CLASS (ObjectRefKind.ActiveClass) is refused COBOL2563. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Oo.cs#OoBindPropertyClauses (kb/Work PB2360 dissolved DataBinder.Oo.cs: the rule is asked by the same code, moved unchanged into the OO binder, the compiler temps or the method name scope)",
  "restricts": "yes",
  "restricts-by": "shall not",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:property-clause-2002"
 }

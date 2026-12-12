@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1363. cite.py --check 7.3.16.3 'The phrases of a given IF directive shall be specified all in the same library text or all in source-text.' OK 7). Each rendered text (source or copybook) has an id, every frame records the id it opened in, and a phrase or the end of the text is judged against it (COBOL2649).",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:if-directive-2002"
 }

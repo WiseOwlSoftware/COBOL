@@ -5,5 +5,6 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Validate; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#SubstitutedTokens",
  "test-ref": "conformance:cases/11.3-CLASS-ID/pb759_parameterized_class",
  "editions": "2002,2014,2023",
- "notes": "kb/Work/PB759.md landed w46i3. The interface-specifier twin: PB759BOX replaces T in PB759IPUT-BOX."
+ "notes": "kb/Work/PB759.md landed w46i3. The interface-specifier twin: PB759BOX replaces T in PB759IPUT-BOX.",
+ "facility": "construct:repository-paragraph-2002"
 }

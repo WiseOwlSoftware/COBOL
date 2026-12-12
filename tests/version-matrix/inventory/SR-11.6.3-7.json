@@ -8,5 +8,6 @@
  "notes": "kb/Work/PB759.md landed w46i3. INTERFACE-ID USING T T -> COBOL2239 (the test is the interface arm).",
  "restricts": "yes",
  "restricts-by": "shall not",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:interface-definition-2002"
 }

@@ -8,5 +8,6 @@
  "notes": "kb/Work/PB759.md landed w46i3. Every phrase of the printed format parses: AS literal-1 (PB303), INHERITS [FROM] {interface-name-2}..., and USING {parameter-name-1}... (PB759).",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "construct:interface-definition-2002"
 }

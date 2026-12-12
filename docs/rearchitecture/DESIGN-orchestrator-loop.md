@@ -1254,7 +1254,10 @@ The plannable notes are exactly those `fix_clusters.py --json` lists over `clust
    planned twice), the frontier-model hold (item 9) and (c) below all read the planner's leads, never the open notes
    alone. (b) The half
    clusters, one finisher group each. (c) An `UNLANDED` branch whose commit subjects name an open note or a live
-   `FINDINGS` lead that no report covers; a branch that names one only a report already covers (a `FINDINGS`
+   `FINDINGS` lead that no report DECIDES. A newest report decides a note only when an arm above takes it (awaiting
+   landing, a finisher, a wait); a newest report on a landed or gone branch decides nothing (`plan_held` drops such a note from
+   `newest`), so a live branch whose commit subjects name the note owns it, whoever wrote the report and whether or not it has an
+   `account` field, and is never planned over as a fresh cluster; a branch that names one only a report already covers (a `FINDINGS`
    branch its review finisher's newer report superseded) is skipped, not listed for judgment. Each finisher's `pred` is a fixed paragraph naming the predecessor report, branch, worktree, head and the
    branch's class (cherry-pick if unlanded, orient from the report if landed). **A carried branch** is the exception:
    when another `DONE` report's branch, not on main, contains it (`branch_carrier`, `git merge-base --is-ancestor`: a
@@ -1451,7 +1454,8 @@ itself), ordered by the owner's `tier:` and by `blocked_by:`.
   routing, budget, trains, allocation and outputs.
 - **Dependencies become successors, or one group.** A group whose notes wait on notes planned in this wave is
   absorbed into the blocker's group when their claims share a member (`inflight.hold`, kb/Work PB4396: the combination
-  answers the blocked_by), and so is one whose blocker rides on a finished branch it continues. Otherwise it joins
+  answers the blocked_by), and so is one whose blocker rides on a finished branch it continues. A shared FILE never joins a
+  step to its blocker's group (a chain of steps over one file is one wave per step). Otherwise it joins
   the TAIL of the blocker group's successor chain (`after:`), so it starts once that chain's tail has returned
   (no review loop to wait for: the landing driver reviews it), merges that tail's branch and builds on it. Nothing in a
   dependency chain is held: its links are other files' steps, and each link reviewed CLEAN lands as it comes, its
@@ -2727,9 +2731,9 @@ HEAD (the build's head stays as `built`) and lists the commits made on the train
 build's while fixes sit on the train describes no commit of the tip, and the survey would hold such trains IN FLIGHT, unseen by the
 review lane.
 
-## 18. The four flow numbers and the id ratchet (`flow_numbers.py`, `id_ratchet.py`)
+## 18. The flow numbers and the id ratchet (`flow_numbers.py`, `id_ratchet.py`)
 
-A change to the orchestrator, the planner, the gate's lanes or the loop is judged against four numbers, printed by one
+A change to the orchestrator, the planner, the gate's lanes or the loop is judged against these numbers, printed by one
 command: `python scripts/orchestrator/flow_numbers.py [--days N] [--json]` (7 days by default). A tooling note states its
 loss in them, or is retired.
 
@@ -2739,10 +2743,12 @@ loss in them, or is retired.
 | Hours, actionable to merged (median, p90) | the same commits and the notes' `filed` | merge time minus the start of the `filed` date; no actionable moment is recorded, so this is an upper bound and says so |
 | Share of actionable notes waiting, and why | `plan_wave.py --dry-run --from-budget` | the plan record `plan_wave.py --json-out` writes (`plan_record`): waiting notes plus the notes of its skipped groups (the group cap, the budget, a missing predecessor), over those plus the notes of its planned groups; notes awaiting landing are not actionable; the reasons are grouped by their leading words |
 | Dollars and gate minutes per landed note | `scripts/telemetry/usage_report.py` (`total_cost`), `landing_measure.py` records | the telemetry `cost_usd` of the events whose `event.timestamp` is inside the window, and the `local_gate_s` of landings merged in it, each over the compiler notes landed: tooling landings spend too, so they are in the numerator only |
+| Duplicate work: notes on two live branches, per 100 notes landed | the fix-lane reports in `<coord>/scratch/reports` (both accounts), the dispatch ledger's `at` and `continues`, `landing-measurements.jsonl`, the train lane's history (`built` and `bisect` members), `git merge-base --is-ancestor` on `origin/main` | a note is carried by a report's branch when it is the report's lead or the report writes a `## PB<id>` section for it that does not say not started, made or done (a dispatch group's listed notes are only dispatched). A branch is a DUPLICATE when an earlier branch of the note was still live when it began (the dispatch time of its group, else its report's write time) and it does not continue that one. An earlier branch is not live when its newest report written before then says SPLIT, when it had merged before (the recorded merge of the branch, or of the train that carried it, else an ancestor of `origin/main`), or when the new branch's ledger group names it in `continues`; a BLOCKED, DONE or READY earlier branch is live. Per 100 is over all notes landed in the window. Reports written in the window count; the full reading (about half a minute of git) is kept in `<coord>/flow-numbers-duplicates.json` for `--brief`, with its age |
+| Trains with no outcome, per 100 built | `<coord>/train-lane/<lane>/history.jsonl` of every lane, `cycle.json` | a train (its `-b<n>` bisection subsets included) with a `built` event, or a `build-failed` event and no `built`, whose first event is inside the window; it has an outcome when a `finished` event says `green` or `red`, otherwise none: build-failed "nothing to build", stopped, hung with no verdict, never finished. The train a lane's `cycle.json` names, younger than `IN_FLIGHT_MAX_H`, is in flight and counted in neither figure; an older one is a wedge and counts as no outcome |
 
 An input that cannot be read prints `UNMEASURED` and the reason (git failing, the planner refusing or printing no plan, no
 telemetry file for the window, no landing carrying a gate figure, no compiler note landed); no figure falls back to a
-default. The planner takes about a minute, so a full run keeps its waiting figure in `<coord>/flow-numbers.json`, and
+default; the per-100 figure of number 5 alone is UNMEASURED when no landed note gives its denominator. A planner change or a hold deletion is judged against numbers 5 and 6 as well as the first four. The planner takes about a minute, so a full run keeps its waiting figure in `<coord>/flow-numbers.json`, and
 `--brief`, the one line the session probe prints (`flow : ...`), reads that file and prints its age. Cases:
 `scripts/selftests/orchestrator/flow_numbers/`.
 
