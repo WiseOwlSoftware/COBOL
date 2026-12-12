@@ -215,6 +215,9 @@ public static class HostFile
         /// <summary>No handle holds the lock: the probe opened the file freely, so its holder was killed (or never
         /// finished publishing it). The caller may delete it.</summary>
         Dead,
+        /// <summary>A TOGGLING holder (<see cref="ToggleLockFile"/>) is alive and holds nothing at this moment: it keeps
+        /// its file and takes its hold again without a rename. It conflicts with no request, and its file is not swept.</summary>
+        Idle,
         /// <summary>The file is gone — its holder closed, or another tester swept it, since the caller listed it.</summary>
         Gone,
         /// <summary>This process cannot tell: the file belongs to a user who gave it no read access to this one, it is
@@ -263,6 +266,25 @@ public static class HostFile
         return stream;
     }
 
+    /// <summary>Create the lock file of ONE toggling holder (<see cref="ToggleLockFile"/>) at <paramref name="lockFilePath"/>, Windows
+    /// only: opened with every share mode, because its liveness and its hold are byte ranges of the open file that a prober reads, and not
+    /// the share mode <see cref="OpenLockHolder"/> refuses probers with. Throws what a <see cref="FileStream"/> throws.</summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    internal static FileStream OpenToggleLockHolder(string lockFilePath)
+    {
+        var stream = new FileStream(lockFilePath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1, FileOptions.None);
+        try
+        {
+            ToggleLockFile.Establish(stream);
+            return stream;
+        }
+        catch
+        {
+            stream.Dispose();
+            throw;
+        }
+    }
+
     /// <summary>Is the holder of the lock file at <paramref name="lockFilePath"/> alive? Asked by requesting the file
     /// for READ under a share mode that admits every other reader and writer, which only a holder's
     /// <see cref="OpenLockHolder"/>'s exclusive share mode refuses — so the question never excludes another asker, and a file nobody holds
@@ -277,8 +299,11 @@ public static class HostFile
     {
         try
         {
-            using var _ = new FileStream(lockFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            return LockFileState.Dead;
+            // Unbuffered: a toggling holder's two bytes are read one at a time (ToggleLockFile.Read).
+            using var stream = new FileStream(lockFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, bufferSize: 0);
+            // A plain holder's share mode refused the open above. A file that opened freely is dead, unless it is a toggling
+            // holder's, whose liveness and hold are byte ranges the open does not meet (ToggleLockFile).
+            return OperatingSystem.IsWindows() ? ToggleLockFile.Read(stream) : LockFileState.Dead;
         }
         catch (FileNotFoundException) { return LockFileState.Gone; }
         catch (DirectoryNotFoundException) { return LockFileState.Gone; }

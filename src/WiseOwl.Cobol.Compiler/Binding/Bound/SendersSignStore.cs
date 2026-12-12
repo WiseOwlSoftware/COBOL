@@ -35,7 +35,7 @@ public readonly record struct NumericStore(BoundOperand Sender, DataItem Receive
 /// negative zero; from 2014 it is "the sign of the numeric value" (§2014:14.9.24.3 GR6d.2.a), and nothing here applies.
 /// <para>Two consumers ask these predicates and neither restates them: <c>StorageFormPass</c> promotes the native sign holders
 /// that can be handed a negative zero to their image (<see cref="MayHandNegativeZero"/>, the computed set), and
-/// <c>MoveEmitter.ConvertSource</c> writes the sender's sign into an image-carried sign holder
+/// <c>ElementaryMoveConverter.ConvertSource</c> writes the sender's sign into an image-carried sign holder
 /// (<see cref="KeepsSendersSign"/>).</para></summary>
 internal static class SendersSignStore
 {
