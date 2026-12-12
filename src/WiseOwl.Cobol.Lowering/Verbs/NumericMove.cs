@@ -165,7 +165,7 @@ internal static class NumericMove
     /// 18 digits (the text renders it on the wide lane, <c>NumericRenderer.LiteralNum</c>).</summary>
     private static EmitExpr? FloatOf(EmitBuilder b, NumValue value, BoundOperand sender, PrimitiveType carrier)
     {
-        if (sender is BoundNumericLiteral && value.Unscaled.Type is not PrimitiveType { Kind: Primitive.Int64 }) return null;
+        if (LiteralText(sender) is not null && value.Unscaled.Type is not PrimitiveType { Kind: Primitive.Int64 }) return null;
         if (carrier.Kind == Primitive.Single)
             return ScaledArgument(b, value.Unscaled) is { } wide
                 ? b.Call(RuntimeRefs.CobolFloat.StoreScaledSingleChecked, null, b.Call(RuntimeRefs.CobolFloat.ScaledToSingle, null, wide, b.Constant(Int, value.Scale)))
@@ -199,13 +199,13 @@ internal static class NumericMove
         && pic.EditingRules is null or { Count: 0 };
 
     /// <summary>The sending value a mask-edited receiver edits (§2023:14.9.25.4 GR6) and a floating-point receiver converts (GR6d.4), the scaled value
-    /// <c>NumericRenderer.AsNum</c> gives <c>ElementaryMoveConverter.ConvertSource</c>'s numeric-edited and floating-point arms: <see cref="Sent"/>'s value of a fixed-point numeric literal,
-    /// the figurative constant ZERO, a fixed-point numeric item held in its native carrier or stored as its image, or a numeric-edited item de-edited (<see cref="DeEdited"/>). Null for every other
+    /// <c>NumericRenderer.AsNum</c> gives <c>ElementaryMoveConverter.ConvertSource</c>'s numeric-edited and floating-point arms: <see cref="Sent"/>'s value of a fixed-point numeric literal
+    /// (<see cref="LiteralText"/>), the figurative constant ZERO, a fixed-point numeric item held in its native carrier or stored as its image, or a numeric-edited item de-edited (<see cref="DeEdited"/>). Null for every other
     /// sender: a fill that sends a number (the text's <c>ElementaryMoveConverter.AllLiteralNumber</c> digits), an alphanumeric sender (the text's character move or <c>AlnumNum</c>), a
     /// computed or floating-point value (<see cref="Landed"/> and <see cref="FloatSent"/> take a floating-point item), and a place with no tree.</summary>
     private static NumValue? FixedPointSender(EmitContext ctx, EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target) =>
-        sender is BoundNumericLiteral or BoundFigurative { Kind: 'Z' }
-            or BoundFieldOperand { Place: MemberPlace or DynTablePlace, Place.Item.Pic.Category: PicCategory.Numeric or PicCategory.NumericEdited }
+        (LiteralText(sender) is not null || sender is BoundFigurative { Kind: 'Z' }
+            or BoundFieldOperand { Place: MemberPlace or DynTablePlace, Place.Item.Pic.Category: PicCategory.Numeric or PicCategory.NumericEdited })
         && ElementaryMoveConverter.FillNumber(ctx, sender, target) is null
             ? Sent(ctx, b, places, sender, target)
             : null;
@@ -265,10 +265,9 @@ internal static class NumericMove
         if (ElementaryMoveConverter.FillNumber(ctx, sender, target) is var (digits, scale))
             return new NumValue(digits.Length <= ArithmeticEmitter.LongDigits ? b.Constant(Long, long.Parse(digits, System.Globalization.CultureInfo.InvariantCulture))
                 : b.Call(DigitMagnitude, null, b.Constant(Text, digits)), scale);
+        if (LiteralText(sender) is { } literal) return Literal(b, literal);
         switch (sender)
         {
-            case BoundNumericLiteral literal:
-                return Literal(b, literal.Text);
             case BoundFigurative { Kind: 'Z' }:   // ZERO in a numeric context is the value zero (NumericRenderer's figurative arm)
                 return new NumValue(b.Constant(Long, 0L), 0);
             case BoundFieldOperand { Place: MemberPlace or DynTablePlace } field when NativeCarrier(field.Place.Item) is not null:
@@ -350,6 +349,17 @@ internal static class NumericMove
     /// value under <c>SendingRef.MoveToNumeric</c>, as nodes.</summary>
     private static NumValue AsUnsignedInteger(EmitBuilder b, EmitExpr characters) =>
         new(b.Call(FromAlphanumericSending, null, characters), 0);
+
+    /// <summary>The text of a sender that is a numeric literal: one the source wrote, or a value the binder computed and holds as a literal, an operand wrapping a
+    /// <see cref="BoundNumLiteral"/> with no floating-point carrier (the extreme a SET CONTENT stores, §2023:14.9.39.4 GR32 and GR36, which <c>SetContentBinder</c> binds as
+    /// the MOVE's sender). <c>NumericRenderer</c> renders both through its one literal rendering, <c>LiteralNum</c>; a literal that denotes a binary float carrier's value
+    /// (<see cref="BoundNumLiteral.Carrier"/>) renders on the binary64 lane for a floating-point resultant and is not one. Null for every other sender.</summary>
+    private static string? LiteralText(BoundOperand sender) => sender switch
+    {
+        BoundNumericLiteral literal => literal.Text,
+        BoundComputedOperand { Expr: BoundNumLiteral { Carrier: null } computed } => computed.Text,
+        _ => null,
+    };
 
     /// <summary>A fixed-point literal's unscaled value and scale, <c>EmitText.UnscaledLit</c>'s pair, carried as <c>EmitText.IntLiteralCore</c> decides: a <c>long</c>
     /// constant, or <c>Int128.Parse</c> of its digits past 18; null for a floating-point literal (its exact value is the SDIDI's, <c>NumericRenderer.LiteralNum</c>) and
