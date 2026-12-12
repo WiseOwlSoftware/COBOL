@@ -2562,7 +2562,8 @@ types that grew, or were made, after it. Their steps are `designed` records of a
 `docs/rearchitecture/evidence/arch-census/targets/ea506a02d2dedbc580a3fab85b1a6eee211ac680.json`, rendered by the same tool with
 the R0 findings file (a later record numbers its findings anew, and a note's `census_ids` are the R0 record's; that file's
 `source` states the command). Each entry below was read from the members at the tree its records name. A verdict of *not a god
-class* files no note: the census lists candidates by size, and this section is where a candidate is judged.
+class* files no note: the census lists candidates by size, and this section is where a candidate is judged. The decision
+record kb/Work PB7051 lists each entry's step notes.
 
 **(14) `WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder`** (its partial: `PerformVarying`).
 *Responsibilities, from the members.* Six statements behind one constructor (`BinderContext`, `StatementBinder`), in three
@@ -2589,13 +2590,13 @@ STOP, CONTINUE, GO TO, EXIT and IF.
 *Order:* the VARYING phrase, then the termination status, then the statement. The first two are composed by
 `ControlFlowBinder` (the `ConditionBinder` shape: a part is reached through the binder that composes it), because the statement
 dispatch is `StatementBinder`'s, in `compiler.bound`, and a new collaborator there would add a pair to a tolerated row
-(§8.1). The third waits for `StatementBinder`'s move out of `Binding/Bound/` (PB2347), as `MergeBinder` does: then
+(§8.1). The third waits for `StatementBinder`'s move out of `Binding/Bound/`, as `MergeBinder` does: then
 `StatementBinder` composes `PerformBinder` and `TerminationStatusBinder`, its PERFORM arm calls the first, and `CallBinder` asks
 the second directly. Every moved member keeps its name. *The stored code reads:* a stored 1985 read that names a moved
 member is re-pointed without a re-read (`code_reads.py resite`) only where the member's text equals the text at the read's pin;
 the PERFORM members were edited after their pins and step 1 changes `BindPerformControl`'s call, so steps 1 and 3 owe the
 re-read of the rows that name them, on the wave's branch, and the inventory code-locations that name a moved member are
-re-pointed with it. The termination-status members read only `ctx`, `host` and each other. Step notes: PB7052, PB7053, PB7054.
+re-pointed with it. The termination-status members read only `ctx`, `host` and each other.
 
 **(15) `WiseOwl.Cobol.Listing.Html.HtmlListingRenderer`** (one file, a static class with two nested types).
 *Responsibilities, from the members* (`DESIGN-listing.md` section 7.2 describes the page). Five: the page frame (`Write`,
@@ -2615,7 +2616,7 @@ and `HtmlMarkup.<Writer>(TextWriter, …)`, static; `new HtmlSourceSection(docum
 nested writer's constructor unchanged, which takes what it reads at construction and holds no reference to the renderer.
 *Order:* the vocabulary and the primitives first (leaves: every other part calls them), then the source section and the
 object-code block. *Proof:* the §4.1 oracle captures no listing, so each wave compares the page itself: the HTML of every
-document the Unit and Conformance listing tests render, byte-identical at the wave's base and head. Step notes: PB7055, PB7056.
+document the Unit and Conformance listing tests render, byte-identical at the wave's base and head.
 
 **(16) `WiseOwl.Cobol.Runtime.DialectBehavior`** (`Control/DialectBehavior.cs`, with `DialectBehaviors`). **Not a god class.**
 The candidate is an `enum`: one member per behaviour change between editions, and its length is the members' documentation,
@@ -2624,8 +2625,7 @@ each stating the rule of both editions it is written against. `DialectBehaviors`
 generators read) and one predicate, `IsActive(behavior, editionYear)`. It has one responsibility and nothing to extract: a
 split would cut a table by size. Two
 things about it are work, and neither is an Extract of this section: the hand-allocated member values and
-`VERSION_CHANGE_REFERENCE.md` rows that collide between branches are kb/Work PB6182's (a Data-ize, whose shape that note
-holds), and the file's second public type is a §8.2 rule-2 finding the census reports for the Move wave of its folder.
+`VERSION_CHANGE_REFERENCE.md` rows that collide between branches are a Data-ize the work register holds, and the file's second public type is a §8.2 rule-2 finding the census reports for the Move wave of its folder.
 
 **(17) `WiseOwl.Cobol.Lowering.PublishedRecordEmitter`** (one file; `DESIGN-external-repository` §4.3 describes the record it
 emits). *Responsibilities, from the members.* The emitter of ONE emitted type, the record struct a host entry publishes for a
@@ -2644,7 +2644,7 @@ family, and the two new files join that row.
 *Not cut further.* The record crosses in three forms (its image, the variable-length carrier, the cell area), and the members
 that emit them (`LandMethod`, `TryGetMethod`, `PutMember`, `GetMember`; `EmitVar`, `PutDyn`, `GetDyn`; `EmitArea`, `PutSlots`)
 are methods of the one declaration over one member walk (`Member`, `Position`, `PutLeaf`, `GetLeaf`, `Loop`, `Each`): a type
-per form would hand each the other's leaf codec. A new crossing form would be the reason to revisit that. One wave: PB7057.
+per form would hand each the other's leaf codec. A new crossing form would be the reason to revisit that. One wave.
 *In flight:* the emit-tree conversion adds members to the emitted record; a new one is a row of `PublishedRecordMethods` and a
 method of the emitter.
 
@@ -2655,7 +2655,7 @@ a program class or an OO method (`EmitDispatcher` with `Dispatcher`, `EmitDispat
 `RunDebugMethod` and the field names). The door records (`ProgramDoors`, `BodyDoors`, `UseDoors`, `LocalUseText`) are no
 fourth: each is how a member takes what a producer still writes as text, and it goes when that producer is nodes.
 *Target types:* the USE machinery is already designed out: `DeclarativeDispatchEmitter` (the `CodeGen.EcEmitter` row below,
-PB2334, as its R2 finding amended it) takes it with the EC selectors, and this entry files it no second note.
+as its R2 finding amended it) takes it with the EC selectors, and this entry files it no second note.
 `ProgramClassRefs` (`Lowering/`, `lowering`; over `DispatchState`) takes what the three concerns all build nodes with: the one
 statement of the `__Dispatch` signature (`DispatchMethod`) and of its bounded call (`BoundedDispatch`), and the node shorthand
 for a member of the program class (`This`, `Field`, `Param`, `Set`). `DebugRunnerEmitter` (`Lowering/`) takes the debugging
@@ -2668,8 +2668,8 @@ dispatch.
 `DispatchEmitter` over both (the codegen seam below): the runner calls the dispatcher through `ProgramClassRefs`, never through
 `DispatchEmitter`. `EmitFamilies` names the moved members by file and changes with them.
 *Order:* `ProgramClassRefs` first, because the debug runner and the USE machinery both call `BoundedDispatch`; then the debug
-members, and PB2334's wave, in either order. A stored 1985 read that names a moved member is re-sited only where the member's
-text equals its pin, and is otherwise owed its re-read in the wave. Step notes: PB7072, PB7058.
+members, and the `CodeGen.EcEmitter` row's wave, in either order. A stored 1985 read that names a moved member is re-sited only where the member's
+text equals its pin, and is otherwise owed its re-read in the wave.
 *In flight:* the emit-tree conversion of the dispatcher (kb/Work PB6906, PB6907). It closes doors and moves no responsibility
 named here; if it lands the debug members' statement-level half (`DebugTriggerEmitter`) and this half in one family, the
 target is that family's type and the wave's brief says so.
@@ -2697,7 +2697,7 @@ flow is fields of the visitor no cut by root can share it. Once it is `BodyFlow`
 it is judged on the type as it then is.
 *Order:* the predicates (a move of static members), then the member checks (a move with one constructor), then the flow, the
 one step that rewrites arms. *Proof:* the checker's findings, by text and origin, on its rule tests, and no finding on any
-oracle compile. Step notes: PB7059, PB7060, PB7061.
+oracle compile.
 *In flight:* the conversion adds a node kind or a rule to this file most days. A new rule lands by its subject (a predicate
 over a type, a member reference, a flow fact, or an arm), and the file-set partition holds each step while a conversion
 branch edits the checker.
@@ -2720,8 +2720,7 @@ owns the place printer); `IlBodyPrinter` keeps the statement visitor.
 places; a place's operands (an array, an index, an instance) are expressions, so the place printer is constructed by the
 expression printer over it, the one back edge, inside one owner.
 *Order:* the frame and the places, then the expressions. *Proof:* the printed IL: `IlDecodedView` of every module the CIL
-printer tests print, identical at the wave's base and head, beside the ILVerify and run comparisons those tests make. Step
-notes: PB7062, PB7063.
+printer tests print, identical at the wave's base and head, beside the ILVerify and run comparisons those tests make.
 *In flight:* the printer does not yet print every node (`SpanInit`, `CloneWith`, the patterns, the closure environment); each
 arm lands in the type its root names, and a lowering that is more than an arm (a pattern's decision tree) is a type of its own
 from the start.
@@ -2747,8 +2746,7 @@ and a type per arm family would split the order the table exists to state.
 *Order:* the file move (11) left, then the report, the two readers and the shared helpers. Neither is free of the stored 1985
 code reads: `code_reads.py resite` re-points a read only where the member's text equals the text at its pin, and
 `UnownedScopeTerminator`, `GuessCobolIntent`, `FigurativeSpellingMessage` and `ClosedFormatResidue` were edited after theirs, so
-step 1 owes the re-read of the rows that name them and step 2 of the rows whose members' calls it changes. *Proof:* §4 item 2, the diagnostic stream of every negative fixture, and `ErrorStrategyDecompositionDriftTests`. Step
-notes: PB7064, PB7065.
+step 1 owes the re-read of the rows that name them and step 2 of the rows whose members' calls it changes. *Proof:* §4 item 2, the diagnostic stream of every negative fixture, and `ErrorStrategyDecompositionDriftTests`.
 
 **The codegen seam, as wired.** A renderer or emitter row below that names its seam as `Render(leaf, EmitContext)` or
 `Emit(leaf, EmitContext)` means `Render(leaf, EmitContext, the declared collaborators)`: each collaborator is a primary-constructor
