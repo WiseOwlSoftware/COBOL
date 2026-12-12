@@ -10,13 +10,13 @@ public sealed class FileKeyOwner
 {
     /// <summary>A program or function's DATA DIVISION: the key is the program's own, a file connector being internal to its
     /// program (§2023:8.6.3).</summary>
-    public static readonly FileKeyOwner Program = new(FileKeyBands.Separator, FileKeyBands.Separator, mintsObjectKey: false);
+    public static readonly FileKeyOwner Program = new(FileRegistryKey.Separator, FileRegistryKey.Separator, mintsObjectKey: false);
 
     /// <summary>A class's OBJECT half: one connector per object (§2023:9.3.1).</summary>
-    public static readonly FileKeyOwner ObjectHalf = new(FileKeyBands.Instance, FileKeyBands.Sort, mintsObjectKey: true);
+    public static readonly FileKeyOwner ObjectHalf = new(FileRegistryKey.InstanceFileBand, FileRegistryKey.SortFileBand, mintsObjectKey: true);
 
     /// <summary>A class's FACTORY half: the factory object is an object too (§2023:9.3.14.2).</summary>
-    public static readonly FileKeyOwner FactoryHalf = new(FileKeyBands.Factory, FileKeyBands.Factory, mintsObjectKey: true);
+    public static readonly FileKeyOwner FactoryHalf = new(FileRegistryKey.FactoryFileBand, FileRegistryKey.FactoryFileBand, mintsObjectKey: true);
 
     private FileKeyOwner(string hostBand, string sortBand, bool mintsObjectKey) =>
         (HostBand, SortBand, MintsObjectKey) = (hostBand, sortBand, mintsObjectKey);

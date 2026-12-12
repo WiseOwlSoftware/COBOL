@@ -458,7 +458,7 @@ public sealed class FileModel
     public string? ExternalAreaName(DataItem record)
     {
         if (!IsExternal || ExternalName is not { } file) return null;
-        if (!RecordLayout.IsOutOfLineRecord(record)) return FileKeyBands.ExternalRecordArea + file;
+        if (!RecordLayout.IsOutOfLineRecord(record)) return FileRegistryKey.ExternalRecordAreaPrefix + file;
         int k = 0;
         foreach (var r in _records)
             if (RecordLayout.IsOutOfLineRecord(r))
@@ -466,7 +466,7 @@ public sealed class FileModel
                 k++;
                 if (ReferenceEquals(r, record)) break;
             }
-        return $"{FileKeyBands.ExternalRecordArea}{file}#{k}";
+        return $"{FileRegistryKey.ExternalRecordAreaPrefix}{file}#{k}";
     }
 
     /// <summary>The record <c>FileControlBinder.MaterializeImpliedRecord</c> synthesized for an FD with NO record description
@@ -677,7 +677,7 @@ public sealed class FileModel
     /// <summary>True for an <c>FD … IS EXTERNAL</c> file (ISO §2023:13.18.22.4 GR4a/GR4b): the file connector is an
     /// EXTERNAL file connector — ONE per run unit, shared by every program describing it — and the record data
     /// is external (one record area per run unit). The connector keys the run-unit registry by
-    /// <see cref="FileKeyBands.External"/> + <see cref="ExternalName"/> instead of the per-program qualification (<see cref="FileConnectorKey"/>), and the record
+    /// <see cref="FileRegistryKey.ExternalFileBand"/> + <see cref="ExternalName"/> instead of the per-program qualification (<see cref="FileConnectorKey"/>), and the record
     /// area re-bases onto a run-unit <c>ExternalStore</c> cell (the WS-EXTERNAL Tier-B machinery). FILE STATUS
     /// items stay per-program (§2023:13.18.22 is about the connector and record data, not the status item).</summary>
     public bool IsExternal { get; set; }

@@ -282,7 +282,7 @@ internal static class BackendContract
             "Model.ExternalClauseName.Of()",
             "Model.ExternalDataItemIdentity.Key",
             // the run-unit storage an external record lies in, the Record part of that identity: an FD IS EXTERNAL file's
-            // record-area cell, keyed FileKeyBands.ExternalRecordArea + <file> for every describer of the file
+            // record-area cell, keyed FileRegistryKey.ExternalRecordAreaPrefix + <file> for every describer of the file
             "Model.DataItem.ExternalStorageName()", "Model.FileModel.ExternalAreaName()",
             // an expansion's key and the labeled digests it is made of: compared for identity, written as attribute strings
             "Model.ExpansionIdentity.Key", "Model.ExpansionIdentity.Parts",
