@@ -26,7 +26,9 @@ from typing import Callable, Sequence
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(1, str(HERE.parent))
 import reports  # noqa: E402  (the one reader of a report: its header, HEAD, worktree and stamp)
+from standard_streams import ensure_utf8  # noqa: E402
 
 #: A check's command, from the worktree: (the verdict line's prefix, argv after the interpreter).
 CHECKS = (("=== GATE AUDITS:", ("scripts/gate.py", "--audits-only")),
@@ -129,4 +131,5 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main(sys.argv[1:]))

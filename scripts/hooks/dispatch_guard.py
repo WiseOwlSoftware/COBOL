@@ -31,8 +31,6 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, f
 from standard_streams import ensure_utf8  # noqa: E402
 import worktree_lease  # noqa: E402  (THE worktree lease: its reader and its liveness)
 
-ensure_utf8()
-
 #: The roles that start write-capable work: with a Workflow, the calls a winding-down unit may not make.
 FLEET_ROLES = {"cobol-implementer", "cobol-finisher"}
 #: The roles that cannot write in a worktree (their agent definitions deny it): a leased worktree does not refuse them.
@@ -85,4 +83,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main())
