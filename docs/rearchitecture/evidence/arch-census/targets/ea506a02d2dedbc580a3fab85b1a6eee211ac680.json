@@ -1,0 +1,442 @@
+{
+ "schema": 2,
+ "census": "ea506a02d2dedbc580a3fab85b1a6eee211ac680",
+ "source": "DESIGN-architecture-review.md §8.3 (14)-(21): the god-class candidates the R0 record 79a4b6c58 does not hold, designed at origin/main d491e69e3f. Every record is a `designed` record (a later record's finding ids are not the R0 record's, and the notes' census_ids are), so the file is rendered with the R0 findings file, whose findings are all filed: python scripts/arch/file_census_notes.py docs/rearchitecture/evidence/arch-census/79a4b6c58bcae74f5b22964457b2c890a0b85ed4.findings.json --ids <ids> --targets <this file> [--rerender]",
+ "targets": {},
+ "designed": [
+  {
+   "key": "E-controlflow-varying",
+   "wave": "extract",
+   "what": "ControlFlowBinder step 1 of 3 (DESIGN-architecture-review §8.3 (14)): the VARYING phrase of PERFORM leaves the partial ControlFlowBinder.PerformVarying.cs for PerformVaryingBinder",
+   "sites": [
+    "`src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.PerformVarying.cs` (whole: the partial file is emptied and removed)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs` (`BindPerformControl`)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs` (new)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/NumericFunctionIdentifierDoorTests.cs` (whole: the test's table of files and members names what the wave moves)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/ReceiverBracketDriftTests.cs` (whole: the test's table of files and members names what the wave moves)"
+   ],
+   "moves": [
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.BindVarying",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.VaryingSlot",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.IsPerEvaluationWindow",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.Admits",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.VaryingOperand",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.OmittedBy",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.BindVaryingLevel",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.BindVaryingOperand",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.Classify",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.ParseLiteral",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.CheckVaryingOperandRules",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.Unsupported",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.CheckInlineHeadCardinality",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.PhraseName"
+   ],
+   "targets": [
+    "PerformVaryingBinder (Binding/Procedure/Verbs, compiler.binding): the induction levels, the operand positions (VaryingSlot) with their brace groups and evaluation windows, the §2023:14.9.28.3 operand rules and the refusal node of a level that does not bind (Unsupported, whose only asker is BindVarying)",
+    "CheckInlineHeadCardinality and PhraseName, the inline head's rule, join ControlFlowBinder.cs with the PERFORM statement, so the partial file is gone"
+   ],
+   "seam": "PerformVaryingBinder.BindVarying(Core.PerformVaryingContext) -> BoundPerformControl (the member keeps its name), constructed over (BinderContext, StatementBinder) and composed lazily by ControlFlowBinder, whose BindPerformControl is its one asker",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417"
+   ],
+   "note": "no pair is added to the tolerated row WiseOwl.Cobol.Compiler.Binding.Bound -> ...Binding.Procedure.Verbs: StatementBinder names no new type; most of the moved members were edited after their 1985 reads' pins (BindVaryingLevel, BindVaryingOperand, CheckVaryingOperandRules, BindVarying, CheckInlineHeadCardinality) and BindPerformControl's call changes, so the wave owes the re-read of the PERFORM rows of the 1985 inventory that name them: a stored older-edition code read that names a moved member is kept only by `code_reads.py resite`, which accepts a member whose text equals the text at the read's pin; a member edited since its pin, or edited by the wave, owes that row's re-read on the wave's branch (`code_reads.py plan`, a reader and a refuter, `import --replace`), which a plain implementer cannot do (kb/Work PB6510) and without which `code_read_landing.py` refuses the landing; the inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change; the two drift tests that name ControlFlowBinder.PerformVarying.cs name the new file"
+  },
+  {
+   "key": "E-controlflow-status",
+   "wave": "extract",
+   "what": "ControlFlowBinder step 2 of 3 (DESIGN-architecture-review §8.3 (14)): the termination status of STOP RUN and GOBACK leaves for TerminationStatusBinder",
+   "sites": [
+    "`src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs` (`BindTerminationStatus`, `ReturningAsStatus`, `StatusOperand`, `ScreenStatusOperand`, `AdmittedStatusItem`, `IsIntegerLiteralText`, `StatusError`)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs` (`BindGoback`, `DecodeGobackPhrases`)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs` (`RefExpr`)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TerminationStatusBinder.cs` (new)"
+   ],
+   "moves": [
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.BindTerminationStatus",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.ReturningAsStatus",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.StatusOperand",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.ScreenStatusOperand",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.AdmittedStatusItem",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.IsIntegerLiteralText",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.StatusError"
+   ],
+   "targets": [
+    "TerminationStatusBinder (Binding/Procedure/Verbs, compiler.binding): the WITH ... STATUS phrase's operand and its screens (§2023:14.9.42.3 and §2023:14.9.18.3) and the GOBACK RETURNING extension's implicit status"
+   ],
+   "seam": "TerminationStatusBinder.BindTerminationStatus(Core.StatusPhraseContext?) -> TerminationStatus? and ReturningAsStatus(Place) -> TerminationStatus, the members' names and texts unchanged; composed lazily by ControlFlowBinder (Status), which STOP asks directly and CallBinder's GOBACK reaches as host.ControlFlow.Status until step 3 hands the composition to StatementBinder",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417",
+    "E-controlflow-varying"
+   ],
+   "note": "CallBinder's two calls change in the same change (no forwarder stays on ControlFlowBinder), and the comments of CallBinder and ExpressionBinder that name the members name their new owner; the members read only ctx, host and each other; a stored older-edition code read that names a moved member is kept only by `code_reads.py resite`, which accepts a member whose text equals the text at the read's pin; a member edited since its pin, or edited by the wave, owes that row's re-read on the wave's branch (`code_reads.py plan`, a reader and a refuter, `import --replace`), which a plain implementer cannot do (kb/Work PB6510) and without which `code_read_landing.py` refuses the landing; the inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change"
+  },
+  {
+   "key": "E-controlflow-perform",
+   "wave": "extract",
+   "what": "ControlFlowBinder step 3 of 3 (DESIGN-architecture-review §8.3 (14)): the PERFORM statement leaves for PerformBinder, and StatementBinder composes it and TerminationStatusBinder",
+   "sites": [
+    "`src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs` (`BindPerform`, `PerformNameRule`, `CheckUntilExitPlacement`, `BindPerformControl`, `CountOperand`)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs` (`BindGoback`, `DecodeGobackPhrases`)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Bound/StatementBinder.cs` (`ControlFlow`, `BindStatementCore`)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs` (new)"
+   ],
+   "moves": [
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.BindPerform",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.PerformNameRule",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.CheckUntilExitPlacement",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.BindPerformControl",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.CountOperand",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.CheckInlineHeadCardinality",
+    "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder.PhraseName"
+   ],
+   "targets": [
+    "PerformBinder (Binding/Procedure/Verbs, compiler.binding): the statement's three formats, the one control-phrase resolver, the TIMES count, the inline head's cardinality and the UNTIL EXIT placement; it composes PerformVaryingBinder",
+    "ControlFlowBinder keeps STOP, CONTINUE, GO TO, EXIT and IF, one entry each"
+   ],
+   "seam": "PerformBinder.BindPerform(Core.PerformStatementContext) -> BoundStatement, called by StatementBinder's dispatch arm; StatementBinder.Perform and StatementBinder.TerminationStatus are the composition root's collaborators, so CallBinder asks host.TerminationStatus and no caller reaches a binder through ControlFlowBinder",
+   "order": "C",
+   "order_text": "C: after the named prerequisite note(s) land; then between fix-lane trains (the file-set partition, §8.7)",
+   "blocked_by": [
+    "PB2417",
+    "E-controlflow-status",
+    "PB2347"
+   ],
+   "note": "waits for PB2347 (StatementBinder leaves compiler.bound): a new collaborator of the composition root is a new pair on the tolerated row WiseOwl.Cobol.Compiler.Binding.Bound -> ...Binding.Procedure.Verbs while StatementBinder is in Binding/Bound, and a tolerated row's uses never grow (§8.1); a ControlFlowBinder.BindPerform that only called PerformBinder would be a forwarder (CLAUDE.md rule 4), so the statement moves when its dispatcher may name it; BindPerform, BindPerformControl, CountOperand and PerformNameRule were edited after their 1985 reads' pins, so this step owes those rows' re-read too: a stored older-edition code read that names a moved member is kept only by `code_reads.py resite`, which accepts a member whose text equals the text at the read's pin; a member edited since its pin, or edited by the wave, owes that row's re-read on the wave's branch (`code_reads.py plan`, a reader and a refuter, `import --replace`), which a plain implementer cannot do (kb/Work PB6510) and without which `code_read_landing.py` refuses the landing; the inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change"
+  },
+  {
+   "key": "E-html-anchors-markup",
+   "wave": "extract",
+   "what": "HtmlListingRenderer step 1 of 2 (DESIGN-architecture-review §8.3 (15)): the page's link vocabulary and its markup primitives leave for HtmlAnchors and HtmlMarkup",
+   "sites": [
+    "`src/WiseOwl.Cobol.Listing/Html/HtmlListingRenderer.cs` (`SectionId`, `LineId`, `RangeId`, `DiagnosticId`, `InclusionId`, `DataItemId`, `FileEntryId`, `ProgramId`, `MethodId`, `SymbolId`, `NameHref`, `Escape`, `Head`, `Term`, `Cell`, `Indented`, `Note`, `Link`, `Number`, `NumberLink`, `Formatted`, `Indent`, `SpanClass`, `KindClass`, `SeverityClass`, `LinePrefix`, `RangePrefix`, `SymbolPrefix`, `s_spanClasses`, `s_kindClasses`, `Markup`)",
+    "`src/WiseOwl.Cobol.Listing/Html/HtmlAnchors.cs` (new)",
+    "`src/WiseOwl.Cobol.Listing/Html/HtmlMarkup.cs` (new)"
+   ],
+   "moves": [
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.SectionId",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.LineId",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.RangeId",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.DiagnosticId",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.InclusionId",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.DataItemId",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.FileEntryId",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.ProgramId",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.MethodId",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.SymbolId",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.NameHref",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.Escape",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.Head",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.Term",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.Cell",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.Indented",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.Note",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.Link",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.Number",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.NumberLink",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.Formatted",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.Indent",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.SpanClass",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.KindClass",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.SeverityClass",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.LinePrefix",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.RangePrefix",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.SymbolPrefix",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.s_spanClasses",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.s_kindClasses",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.Markup"
+   ],
+   "targets": [
+    "HtmlAnchors (Listing/Html, listing; public static): the id of every record the page anchors (section, line, object range, diagnostic, inclusion, data item, file entry, program, method, symbol), their prefixes (internal: the section visitor and the source section write LinePrefix, RangePrefix and SymbolPrefix themselves), and NameHref, the one rule of where a name's link leads",
+    "HtmlMarkup (Listing/Html, listing; static over a TextWriter): Escape with its character set, the table, definition, cell, note and link writers, the number writers, and the three class-name tables (SpanClass, KindClass, SeverityClass)"
+   ],
+   "seam": "HtmlAnchors.<Record>Id(int) -> string and HtmlAnchors.NameHref(...); HtmlMarkup.<Writer>(TextWriter, ...) and HtmlMarkup.SpanClass(ListingSpanClass); every caller (the renderer, the Unit and Conformance listing tests) names the new owner in the same change",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417"
+   ],
+   "note": "the §4.1 oracle captures no listing, so the wave's proof is the page: the HTML page of every document the Unit and Conformance listing tests render, byte-identical at the wave's base and its head (the wave records the comparison), beside HtmlListingRendererTests.EveryWordThePageSharesWithTheText_IsTheTextListings"
+  },
+  {
+   "key": "E-html-source-section",
+   "wave": "extract",
+   "what": "HtmlListingRenderer step 2 of 2 (DESIGN-architecture-review §8.3 (15)): the source section's writer and the object-code block two sections print leave the renderer",
+   "sites": [
+    "`src/WiseOwl.Cobol.Listing/Html/HtmlListingRenderer.cs` (`SourceWriter`, `HiddenReason`, `Instructions`, `StretchHeading`, `s_noColumns`)",
+    "`src/WiseOwl.Cobol.Listing/Html/HtmlSourceSection.cs` (new)",
+    "`src/WiseOwl.Cobol.Listing/Html/HtmlObjectCodeBlock.cs` (new)"
+   ],
+   "moves": [
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.SourceWriter",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.HiddenReason",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.Instructions",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.StretchHeading",
+    "WiseOwl.Cobol.Listing.Html.HtmlListingRenderer.s_noColumns"
+   ],
+   "targets": [
+    "HtmlSourceSection (Listing/Html, listing; the nested SourceWriter as a type of its own): the source lines, the inclusion blocks and their open set, the hidden-line blocks (HiddenReason), the marked text with its name links and their memo, the diagnostics, DISPLAY rows and object code under a line",
+    "HtmlObjectCodeBlock (static): Instructions and StretchHeading, which the object-code section and the source section both print",
+    "HtmlListingRenderer keeps Write, the identification, the navigation, the section visitor and the page's inline style and script"
+   ],
+   "seam": "new HtmlSourceSection(document, page, items, methods, lines).Write() (the nested writer's five constructor arguments, unchanged), called by the section visitor's Source(); HtmlObjectCodeBlock.Instructions(TextWriter, ListingObjectRange, ListingMethod) and StretchHeading(range, methods)",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417",
+    "E-html-anchors-markup"
+   ],
+   "note": "the same page differential as step 1 proves it; HtmlSourceSection takes what it reads at construction and holds no reference to the renderer"
+  },
+  {
+   "key": "E-published-record-shape",
+   "wave": "extract",
+   "what": "PublishedRecordEmitter (DESIGN-architecture-review §8.3 (17)): the shape facts of a published group and the record's method surface, which HostEntryEmitter reads, leave the emitter",
+   "sites": [
+    "`src/WiseOwl.Cobol.Lowering/PublishedRecordEmitter.cs` (`Renders`, `HoldsComponents`, `HoldsSlots`, `ComponentsOf`, `OrdinalWithin`, `MinimumCapacity`, `DependingInRecord`, `RelativeBits`, `Occupies`, `MembersOf`, `Width`, `HostTreeType`, `RecordMethods`)",
+    "`src/WiseOwl.Cobol.Lowering/HostEntryEmitter.cs` (whole: its formal table and every crossing arm read the moved facts)",
+    "`src/WiseOwl.Cobol.Lowering/Tree/EmitFamilies.cs` (`All`)",
+    "`src/WiseOwl.Cobol.Lowering/PublishedRecordShape.cs` (new)",
+    "`src/WiseOwl.Cobol.Lowering/PublishedRecordMethods.cs` (new)"
+   ],
+   "targets": [
+    "PublishedRecordShape (Lowering, lowering; static over DataItem and HostType): whether a group publishes a record, which crossing form carries it (image, variable-length carrier, cell area), its members, their order and bit positions, the DEPENDING ON item a table counts by, and a member's host tree type",
+    "PublishedRecordMethods (the nested RecordMethods as a type of its own): the member references of the emitted record (__Land, __Put, __PutSlots, __TryGet, __TryGetDyn, __PutDyn, __Var, __Area, __TryGetArea, the accessors, __image, __var), the one statement of the surface the record emitter declares and the host entry emitter calls; the emit-type constants the surface is built from (Str, Int, Bool, CharArray, Cell, VarGroup, Components, FormatErrorRef, CellFactory, VoidT) are declared there, and the emitter's bodies read them from it; the ones HostTreeType spells are PublishedRecordShape's",
+    "PublishedRecordEmitter keeps the record's declaration and its three crossing forms, one emitter of one emitted type"
+   ],
+   "seam": "PublishedRecordShape.Renders / HoldsComponents / HoldsSlots / HostTreeType(...) (the answers unchanged) and new PublishedRecordMethods(ModuleType self); HostEntryEmitter and the emitter both read them; the dependency runs from each emitter to the two new types, never back",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417"
+   ],
+   "note": "EmitFamilies.cs assigns PublishedRecordEmitter.cs to the Repository family by file: the two new files join that row in the same change, or the family's conversion would not cover them; designed for the file as it is at origin/main d491e69e3f; the emit-tree conversion in flight (kb/Work PB6912 and its siblings) adds members to the emitted record: a new emitted member is a new row of PublishedRecordMethods and a new method of the emitter, and a new crossing form would be the one reason to cut the emitter by form"
+  },
+  {
+   "key": "E-dispatch-debug-members",
+   "wave": "extract",
+   "what": "DispatchEmitter step 2 of 2 (DESIGN-architecture-review §8.3 (18)): the debugging members of a program class (the DEBUG-ITEM fields and the __RunDebug runner) leave the pc dispatcher for DebugRunnerEmitter",
+   "sites": [
+    "`src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs` (`DebugFields`, `EmitDebugRunner`, `RunDebugMethod`, `DebugItemField`, `DebugStartedField`, `DebugRaisedInSectionField`)",
+    "`src/WiseOwl.Cobol.Lowering/UnitEmitters.cs` (`UnitEmitters`)",
+    "`src/WiseOwl.Cobol.Lowering/Tree/EmitFamilies.cs` (`All`)",
+    "`src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs` (`DebugRead`)",
+    "`src/WiseOwl.Cobol.Lowering/DebugRunnerEmitter.cs` (new)"
+   ],
+   "targets": [
+    "DebugRunnerEmitter (Lowering, lowering): the X3.23-1985 debugging state a debug-active program class declares (the DEBUG-ITEM register, the DEBUG-SUB profiles and the trigger state; the names the statement emitters also write stay DispatchState's constants, and the three this type declares are its own, which PlaceRenderer reads where it spells __dbgItem as a literal), the __RunDebug runner, and its method reference",
+    "DispatchEmitter keeps the pc dispatch: the dispatcher's declarations and the dispatch body, which fires the triggers through DebugRunnerEmitter's references"
+   ],
+   "seam": "DebugRunnerEmitter.Fields(BoundProgram, EmitBuilder) and Runner(EmitBuilder, ModuleType) -> the members; DebugRunnerEmitter.RunDebug(ModuleType) -> MethodRef and the field names, read by Dispatcher and DispatchBody; a primary-constructor collaborator built by UnitEmitters before DispatchEmitter over (EmitContext, ProgramClassRefs): the runner's two calls of the dispatcher go through ProgramClassRefs.BoundedDispatch, so it holds no reference to DispatchEmitter (§8.3's codegen seam)",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417",
+    "E-dispatch-class-refs"
+   ],
+   "note": "the USE machinery's move to DeclarativeDispatchEmitter is PB2334's (the EcEmitter extract, amended by its R2 finding) and is not filed again; that machinery calls BoundedDispatch too, so the wave of PB2334 also follows step 1 (its dated note says so), and the two then name disjoint members of DispatchEmitter.cs; designed for the file as it is at origin/main d491e69e3f: the door records (ProgramDoors, BodyDoors) are the emit-tree conversion's (kb/Work PB6906, PB6907) and shrink as producers become nodes, which moves no responsibility named here; EmitFamilies.cs names the moved members by file and changes with them; a stored older-edition code read that names a moved member is kept only by `code_reads.py resite`, which accepts a member whose text equals the text at the read's pin; a member edited since its pin, or edited by the wave, owes that row's re-read on the wave's branch (`code_reads.py plan`, a reader and a refuter, `import --replace`), which a plain implementer cannot do (kb/Work PB6510) and without which `code_read_landing.py` refuses the landing; the inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change"
+  },
+  {
+   "key": "E-emitcheck-type-rules",
+   "wave": "extract",
+   "what": "EmitBodyChecker step 1 of 3 (DESIGN-architecture-review §8.3 (19)): the static type and constant predicates leave the visitor for EmitTypeRules",
+   "sites": [
+    "`src/WiseOwl.Cobol.Lowering/Tree/EmitBodyChecker.cs` (`ConstantProblem`, `IsEnumUnderlying`, `PrimitiveHolds`, `ParamsElement`, `FoldsToConstant`, `IsIntegral`, `IsNumeric`, `IsOperand`, `IsRuntimeEnum`)",
+    "`src/WiseOwl.Cobol.Lowering/Tree/EmitTreeChecker.cs` (`DeclaredConstant`)",
+    "`src/WiseOwl.Cobol.Lowering/Tree/EmitTypeRules.cs` (new)"
+   ],
+   "targets": [
+    "EmitTypeRules (Lowering/Tree, lowering; static and pure): what a constant of a type may hold (ConstantProblem, PrimitiveHolds, IsEnumUnderlying), which primitives are integral, numeric or operator operands, a params parameter's element, a runtime enum, and whether an expression folds to a constant"
+   ],
+   "seam": "EmitTypeRules.ConstantProblem(Constant, types) -> string? (EmitTreeChecker's call names it) and the predicates over EmitType / Primitive / EmitExpr; ConstantProblem spells a type through EmitTypeText.Format where it called the visitor's one-line alias T",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417"
+   ],
+   "note": "a move of static members that read no instance state; its proof is the checker's own rule tests (tests/WiseOwl.Cobol.Tests.Unit/Lowering/Tree) and every oracle compile still reporting no finding; designed for the file as it is at origin/main d491e69e3f, and a rule the conversion adds meanwhile lands by its subject: a predicate over a type here, a walk rule in the visitor"
+  },
+  {
+   "key": "E-emitcheck-member-refs",
+   "wave": "extract",
+   "what": "EmitBodyChecker step 2 of 3 (DESIGN-architecture-review §8.3 (19)): the checks of a reference to a member the module declares leave the visitor for ModuleMemberChecks",
+   "sites": [
+    "`src/WiseOwl.Cobol.Lowering/Tree/EmitBodyChecker.cs` (`Instance`, `ModuleDeclOf`, `OwnConstructorStore`, `ModuleField`, `ModuleMethod`, `ModuleProperty`, `ModuleCtor`, `ReadOnlyThisWrite`, `ThroughThis`, `ReadOnlyThisCall`, `Static`)",
+    "`src/WiseOwl.Cobol.Lowering/Tree/ModuleMemberChecks.cs` (new)"
+   ],
+   "targets": [
+    "ModuleMemberChecks (Lowering/Tree, lowering): a FieldRef, MethodRef, PropertyRef or CtorRef that names a type the module declares resolves to a declared member of that shape (static or instance, the signature, a readonly field written only in its own constructor), an instance is of its declaring type, and a readonly member writes nothing and calls no mutating member through this"
+   ],
+   "seam": "new ModuleMemberChecks(types, selfType, method, isLambda, report) (a lambda's checker hands it the enclosing method and isLambda true, the facts OwnConstructorStore and the two readonly-this checks read today) with Field(at, FieldRef, writes, inOwnConstructor), Method(at, MethodRef), Property(at, PropertyRef), Ctor(at, CtorRef), Instance(at, actual, declaring, what) and the two readonly-this checks; it reports through the delegate the visitor hands it and holds no flow state",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417",
+    "E-emitcheck-type-rules"
+   ],
+   "note": "the same proof as step 1: each finding's text and origin are unchanged, which the rule tests assert by message"
+  },
+  {
+   "key": "E-emitcheck-flow",
+   "wave": "extract",
+   "what": "EmitBodyChecker step 3 of 3 (DESIGN-architecture-review §8.3 (19)): definite assignment, local scopes and branch targets leave the visitor's fields for BodyFlow",
+   "sites": [
+    "`src/WiseOwl.Cobol.Lowering/Tree/EmitBodyChecker.cs` (whole: every statement arm that edits the flow fields is rewritten to ask BodyFlow)",
+    "`src/WiseOwl.Cobol.Lowering/Tree/BodyFlow.cs` (new)"
+   ],
+   "targets": [
+    "BodyFlow (Lowering/Tree, lowering): the state of one body's walk and its operations, where the visitor's arms now edit ten fields in place (the assigned set and its dead state, the declared locals, the open blocks' locals, the labels seen, declared and named, the forward flow into each label, the enclosing blocks' labels, the finally depth marks and the enclosing handlers): fork and join at a branch, enter and leave a block, declare and assign a local, pass a label, take a goto, enter and leave a handler; it is constructed over what AssignedId reads (the body's parameters, whether the body is an open fragment, whether it is a lambda's)",
+    "EmitBodyChecker keeps the four visitors: each arm states its node's rule and asks BodyFlow, EmitTypeRules and ModuleMemberChecks"
+   ],
+   "seam": "BodyFlow's operations, each returning the problem it finds (or none) for the arm to report at its node; a lambda's body gets a BodyFlow of its own, as it gets a checker of its own today",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417",
+    "E-emitcheck-member-refs"
+   ],
+   "note": "the one step of the three that rewrites arms and does not only move members, so it is last and its proof is strict: every finding the rule tests expect, by text and origin, and no finding on any oracle compile; the visitor stays one type through these steps because definite assignment threads statements and expressions alike; once the flow is BodyFlow, a cut by root as §8.3 (20) makes is possible and is judged on the type as it then is; held by the file-set partition while a conversion branch edits the checker"
+  },
+  {
+   "key": "E-il-place-printer",
+   "wave": "extract",
+   "what": "IlBodyPrinter step 1 of 2 (DESIGN-architecture-review §8.3 (20)): the body's frame and the place operations leave the printer for IlBodyFrame and IlPlacePrinter, the places exhaustive by visitor",
+   "sites": [
+    "`src/WiseOwl.Cobol.Backend.Cil/Printing/IlBodyPrinter.cs` (`LoadFrom`, `AddressOfPlace`, `StoreTo`, `LoadIndirect`, `StoreIndirect`, `LoadElement`, `StoreElement`, `Typed`, `IndirectOp`, `ElementOp`, `Argument`, `IsByRef`, `IsValueType`, `LocalOf`)",
+    "`src/WiseOwl.Cobol.Backend.Cil/Printing/IlBodyFrame.cs` (new)",
+    "`src/WiseOwl.Cobol.Backend.Cil/Printing/IlPlacePrinter.cs` (new)"
+   ],
+   "targets": [
+    "IlBodyFrame (Backend.Cil/Printing, backend.cil): what one body's printers share and none owns: the references, the instruction builder, whether the method is static, its parameters, and the local of each tree local (Argument, IsByRef, IsValueType, LocalOf)",
+    "IlPlacePrinter: the three operations on a place (load its value, push its address, store to it) and the typed indirect and element instructions they choose, each operation an IEmitPlaceVisitor, so a place kind added to the tree fails to compile here where the three hand switches end in a default arm that throws at run time"
+   ],
+   "seam": "IlPlacePrinter.Load(EmitPlace), AddressOf(EmitPlace) and Store(EmitPlace, EmitExpr value, bool keep), constructed over the frame and the expression printer that pushes a place's operands (the array, the index, the instance); a kind an operation does not print keeps its refusal, an explicit arm throwing the IlModelException it throws today",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417"
+   ],
+   "note": "its proof is the printed IL: IlDecodedView of every module the CIL printer tests print (IlPrinterProgramTests, both writers), identical at the wave's base and head, with ILVerify and the run comparison those tests already make; designed for the file as it is at origin/main d491e69e3f: kb/Work PB6939's work on the printer adds arms (SpanInit, CloneWith, the patterns, the closure environment), each landing in the type its root names"
+  },
+  {
+   "key": "E-il-expr-printer",
+   "wave": "extract",
+   "what": "IlBodyPrinter step 2 of 2 (DESIGN-architecture-review §8.3 (20)): the expression visitor leaves for IlExprPrinter, as the C# back end's printer is two types at the same roots",
+   "sites": [
+    "`src/WiseOwl.Cobol.Backend.Cil/Printing/IlBodyPrinter.cs` (whole: every expression arm leaves it)",
+    "`src/WiseOwl.Cobol.Backend.Cil/Printing/IlPrinter.cs` (`InstancePrologue`)",
+    "`src/WiseOwl.Cobol.Backend.Cil/Printing/IlExprPrinter.cs` (new)"
+   ],
+   "targets": [
+    "IlExprPrinter (Backend.Cil/Printing, backend.cil; IEmitExprVisitor): every expression arm (constants, loads and stores through IlPlacePrinter, calls and their arguments, object and array creation, the conversions with the numeric conversion table, the operators, the type tests, string concatenation, lambdas through IlLambdaHost, method groups); it owns the IlPlacePrinter",
+    "IlBodyPrinter keeps the statement visitor: structured control as branches, the labels and their regions, leave and the one return block, the unreachable-statement rule and the sequence points"
+   ],
+   "seam": "IlExprPrinter.Push(EmitExpr) (the value on the stack) and PushDiscarded(EmitExpr), over the IlBodyFrame; IlBodyPrinter calls them and IlPrinter's constructor prologue calls Push through the body printer's Expressions; an expression holds no statement, so the dependency runs one way, statements to expressions to places",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417",
+    "E-il-place-printer"
+   ],
+   "note": "the same IL differential as step 1 proves it; CSharpStmtPrinter and CSharpExprPrinter are the shape it mirrors"
+  },
+  {
+   "key": "E-parse-diagnoses-file",
+   "wave": "extract",
+   "what": "ParseErrorDiagnoses step 1 of 2 (DESIGN-architecture-review §8.3 (21), the file move §8.3 (11) left): ParseErrorDiagnoses, ErrorKind and HintRank leave CobolErrorStrategy.cs for files of their own",
+   "sites": [
+    "`src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs` (`ParseErrorDiagnoses`, `ErrorKind`, `HintRank`)",
+    "`src/WiseOwl.Cobol.Frontend/Parsing/ParseErrorDiagnoses.cs` (new)",
+    "`src/WiseOwl.Cobol.Frontend/Parsing/ErrorKind.cs` (new)",
+    "`src/WiseOwl.Cobol.Frontend/Parsing/HintRank.cs` (new)"
+   ],
+   "moves": [
+    "WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses",
+    "WiseOwl.Cobol.Frontend.Parsing.ErrorKind",
+    "WiseOwl.Cobol.Frontend.Parsing.HintRank"
+   ],
+   "targets": [
+    "the three types, each in the file its name states (§8.2 rules 2 and 3), moved whole"
+   ],
+   "seam": "none new: every member keeps its name, its text and its callers",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417"
+   ],
+   "note": "a move of whole types, but not a free one: UnownedScopeTerminator, GuessCobolIntent, FigurativeSpellingMessage and ClosedFormatResidue were edited after their 1985 reads' pins, so the rows that name them at CobolErrorStrategy.cs owe the re-read (ResidueRefusal, EmptyBlockMessage and EmptyImperativeBlock match their pins and are re-sited): a stored older-edition code read that names a moved member is kept only by `code_reads.py resite`, which accepts a member whose text equals the text at the read's pin; a member edited since its pin, or edited by the wave, owes that row's re-read on the wave's branch (`code_reads.py plan`, a reader and a refuter, `import --replace`), which a plain implementer cannot do (kb/Work PB6510) and without which `code_read_landing.py` refuses the landing; the inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change; the paragraph of the type's summary that says why it sits in the strategy's file goes with the move"
+  },
+  {
+   "key": "E-parse-diagnoses-readers",
+   "wave": "extract",
+   "what": "ParseErrorDiagnoses step 2 of 2 (DESIGN-architecture-review §8.3 (21)): the report and the two structural readers the recovery also asks leave the hint catalogue",
+   "sites": [
+    "`src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs` (whole: the strategy's report path and the catalogue both name the moved members)",
+    "`src/WiseOwl.Cobol.Frontend/Parsing/MissingPeriodStream.cs` (`MissingPeriodStream`)",
+    "`src/WiseOwl.Cobol.Frontend/Parsing/RecoveryLedger.cs` (`RecoveryLedger`)",
+    "`src/WiseOwl.Cobol.Frontend/Parsing/ResimulationWalk.cs` (`ResimulationWalk`)",
+    "`src/WiseOwl.Cobol.Frontend/Parsing/DiagnosticHint.cs` (new)",
+    "`src/WiseOwl.Cobol.Frontend/Parsing/ParseErrorReport.cs` (new)",
+    "`src/WiseOwl.Cobol.Frontend/Parsing/ClosedFormatResidues.cs` (new)",
+    "`src/WiseOwl.Cobol.Frontend/Parsing/ScopeTerminatorOwnership.cs` (new)",
+    "`src/WiseOwl.Cobol.Frontend/Parsing/FaultTokenFacts.cs` (new)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/EditionReadDriftTests.cs` (whole: the test's table of files and members names what the wave moves)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/ResimulationWalkNestingTests.cs` (whole: the test's table of files and members names what the wave moves)"
+   ],
+   "moves": [
+    "WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses.DiagnosticHint",
+    "WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses.HasStructuralHint",
+    "WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses.BuildMessage",
+    "WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses.ClosedFormatResidue",
+    "WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses.ResidueRefusal",
+    "WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses.Residue",
+    "WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses.WrittenResidueItem",
+    "WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses.UnownedScopeTerminator",
+    "WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses.EditionOf",
+    "WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses.IsLiteral",
+    "WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses.Truncate"
+   ],
+   "targets": [
+    "DiagnosticHint (Frontend/Parsing, frontend.parse): the hint record, top-level, which the strategy and MissingPeriodStream also make",
+    "ParseErrorReport: BuildMessage and HasStructuralHint, the one composition of a report from its hints",
+    "ClosedFormatResidues: ClosedFormatResidue, ResidueRefusal, the Residue record and WrittenResidueItem, the closed-format question the strategy's recovery, ResimulationWalk and one arm ask",
+    "ScopeTerminatorOwnership: UnownedScopeTerminator, the question hint 13, the strategy's reserved-word decision (CobolErrorStrategy.ReservedWordUse) and RecoveryLedger ask",
+    "FaultTokenFacts (static): EditionOf(Parser), IsLiteral(IToken) and Truncate, the three helpers the catalogue, the report and the residue reader all call, so none of the new types calls back into the catalogue",
+    "ParseErrorDiagnoses keeps the catalogue: Fault, the ordered Arms table and its runner GuessCobolIntent, and the arms with their sentence builders"
+   ],
+   "seam": "ParseErrorReport.BuildMessage(IToken, ErrorKind, List<DiagnosticHint>) -> ParseError; ClosedFormatResidues.ClosedFormatResidue(Parser, OffendingPosition, bool) -> Residue? and ResidueRefusal(...); ScopeTerminatorOwnership.UnownedScopeTerminator(int tokenType, string[]? openRules); FaultTokenFacts.EditionOf(Parser); each member keeps its name, a call of a helper that left names its owner, and every caller names the new owner in the same change",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417",
+    "E-parse-diagnoses-file"
+   ],
+   "note": "its proof is the §4 diagnostic stream (item 2: every negative fixture's codes, positions and messages) and ErrorStrategyDecompositionDriftTests; the members whose calls change (ResidueRefusal, ClosedFormatResidue, BuildMessage and the arms that call a helper that left) owe their rows' re-read: a stored older-edition code read that names a moved member is kept only by `code_reads.py resite`, which accepts a member whose text equals the text at the read's pin; a member edited since its pin, or edited by the wave, owes that row's re-read on the wave's branch (`code_reads.py plan`, a reader and a refuter, `import --replace`), which a plain implementer cannot do (kb/Work PB6510) and without which `code_read_landing.py` refuses the landing; the inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change; the catalogue stays one type: its arms are rows of one ordered table, and a type per arm family would split the order the table exists to state"
+  },
+  {
+   "key": "E-dispatch-class-refs",
+   "wave": "extract",
+   "what": "DispatchEmitter step 1 of 2 (DESIGN-architecture-review §8.3 (18)): the references into the program class that the dispatcher, the debug runner and the USE machinery all build nodes with leave for ProgramClassRefs",
+   "sites": [
+    "`src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs` (`DispatchMethod`, `BoundedDispatch`, `This`, `Field`, `Param`, `Set`)",
+    "`src/WiseOwl.Cobol.Lowering/UnitEmitters.cs` (`UnitEmitters`)",
+    "`src/WiseOwl.Cobol.Lowering/Tree/EmitFamilies.cs` (`All`)",
+    "`src/WiseOwl.Cobol.Lowering/ProgramClassRefs.cs` (new)"
+   ],
+   "targets": [
+    "ProgramClassRefs (Lowering, lowering; constructed over DispatchState): the one statement of the __Dispatch signature (DispatchMethod, with the segment-entry parameter DispatchState decides) and of its bounded call (BoundedDispatch), and the node shorthand for a member of the program class (This, Field, Param, Set) with the primitive emit types they use",
+    "DispatchEmitter declares __Dispatch by that signature and keeps everything else"
+   ],
+   "seam": "ProgramClassRefs.DispatchMethod(ModuleType) -> MethodRef and BoundedDispatch(EmitBuilder, ModuleType, start, end) -> EmitStmt; built by UnitEmitters over the DispatchState it already holds and handed to DispatchEmitter at construction, as it will be to DebugRunnerEmitter (step 2) and to PB2334's DeclarativeDispatchEmitter",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417"
+   ],
+   "note": "without it neither later extraction compiles without a reference back into DispatchEmitter: EmitDebugRunner and UseMachinery both call BoundedDispatch, which reads DispatchState; EmitFamilies.cs names the moved members by file; a stored older-edition code read that names a moved member is kept only by `code_reads.py resite`, which accepts a member whose text equals the text at the read's pin; a member edited since its pin, or edited by the wave, owes that row's re-read on the wave's branch (`code_reads.py plan`, a reader and a refuter, `import --replace`), which a plain implementer cannot do (kb/Work PB6510) and without which `code_read_landing.py` refuses the landing; the inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change"
+  }
+ ]
+}

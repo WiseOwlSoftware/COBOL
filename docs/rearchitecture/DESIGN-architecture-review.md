@@ -575,7 +575,8 @@ targets file, kept in the repository beside the record it refines
 steps of the seven designed extraction orders of §8.3 and the designed waves no census finding names (the removals of
 §8.1's tolerated rows and the report models' parse-context extract they need, `BoundTree.cs`'s steps, the grammar regroup
 of §8.4, the NumX re-model of §8.5, the four namespace-root flips of §8.2 and the drift test's landing, §8.1). The notes
-are rendered from that file and never hand-edited (`--rerender` keeps them equal to it). The 67 test-only findings are judged by the rule of §8.7.
+are rendered from that file and never hand-edited (`--rerender` keeps them equal to it). The candidates of later census records
+have a targets file of their own, of `designed` records only (§8.3 (14)–(21)). The 67 test-only findings are judged by the rule of §8.7.
 
 ### 8.1 Layers and allowed edges
 
@@ -2287,7 +2288,7 @@ parsed back.
 *Target types, built:* `CobolErrorStrategy` keeps the overrides, the one report path (`Report`) and the per-fault verdict
 the recovery reads (`ReportedFault`, one record); `RecoveryLedger` (the statements the recovery left, what is due to each);
 `UnitTailDiscard`; `ResimulationWalk` (with `Admitted`, `ResidueProbe`); `OffendingPosition`; `ParseErrorDiagnoses` (still in
-`CobolErrorStrategy.cs`: eight stored 1985 code reads name its members at that file, so its file move waits for their re-read; the
+`CobolErrorStrategy.cs`: stored 1985 code reads name its members at that file, so its file move carries their re-read, (21) step 1; the
 `DiagnosticHint` record ranked by `HintRank`, the ordered `Arms` table whose runner applies the structural-hint rule once,
 the sentence builders, `BuildMessage`); `StatementNames` and `ParseTreeTail` (the statement naming and tree-tail walks the
 others share); `ParseError` and `IParseErrorSink` (the typed report, `CobolParserCoreBase.NotifyParseError`), and
@@ -2296,7 +2297,7 @@ others share); `ParseError` and `IParseErrorSink` (the typed report, `CobolParse
 `NoteLeft`/`TakesTheTerminatorAhead`/`EndsAStatementTheRecoveryLeft`; `ResimulationWalk.To`/`After`/`AdmittedAt`;
 `IParseErrorSink.ParseError`. `ErrorStrategyDecompositionDriftTests` pins them: the strategy nests no concern but its
 verdict, every arm is one row of the table, no arm asks the structural rule itself, and every rank is a `HintRank`. (one wave); the file move of `ParseErrorDiagnoses` (and `UnownedScopeTerminator`
-with it), blocked by the 1985 re-read of its eight stored reads, is the wave report's lead.
+with it), which owes the 1985 re-read of the stored reads whose members changed since their pins, is step 1 of (21).
 
 **(12) `WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder`** — the binder step 7 of (1) carved whole out of
 `DataBinder`'s `Reports` partial; the R2 review found it. Its notes are R2
@@ -2555,6 +2556,199 @@ move, `SourceElementScopes`; `RepositorySpecifierAnswers`; `OoClassTableBuilder`
 name tier, the importer, the BASE symbol, `MethodDefinedBy` and the §2023:11.6.3 SR5 inherited-prototype choice
 (`ResolveInheritedPrototypes`, `InheritedPrototypeConflicts`), and the builder appends through `AddClass`, `AddInterface` and
 `AddParameterized`.
+
+**(14)–(21): candidates of later census records.** The census re-run lists god-class candidates the R0 record does not hold:
+types that grew, or were made, after it. Their steps are `designed` records of a second targets file,
+`docs/rearchitecture/evidence/arch-census/targets/ea506a02d2dedbc580a3fab85b1a6eee211ac680.json`, rendered by the same tool with
+the R0 findings file (a later record numbers its findings anew, and a note's `census_ids` are the R0 record's; that file's
+`source` states the command). Each entry below was read from the members at the tree its records name. A verdict of *not a god
+class* files no note: the census lists candidates by size, and this section is where a candidate is judged.
+
+**(14) `WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ControlFlowBinder`** (its partial: `PerformVarying`).
+*Responsibilities, from the members.* Six statements behind one constructor (`BinderContext`, `StatementBinder`), in three
+concerns that share no member: the statements that end or transfer control, one short entry each (`BindStop` with
+`BindStopWord` and `ScreenStopLiteral`, `BindContinue`, `BindGoTo`, `BindExit` with `BindExitFunction` and `ElementNoun`,
+`BindIf`); the termination status of STOP RUN and GOBACK (`BindTerminationStatus`, `StatusOperand`, `ScreenStatusOperand`,
+`AdmittedStatusItem`, `IsIntegerLiteralText`, `StatusError`, and `ReturningAsStatus`, the GOBACK RETURNING extension's implicit
+status), whose rules are two statements' ("If literal-1 is numeric, it shall be an integer", §2023:14.9.42.3 SR3; "Identifier-2
+shall reference an integer data item or a data item with usage display or usage national", §2023:14.9.18.3 SR6) and whose second
+asker is `CallBinder`, which binds GOBACK; and the PERFORM statement (`BindPerform`, `PerformNameRule`,
+`CheckUntilExitPlacement`, `BindPerformControl`, `CountOperand`, and `CheckInlineHeadCardinality` with `PhraseName`), with the
+VARYING phrase as the partial: the induction levels, the operand positions (`VaryingSlot`) with the brace group and the
+evaluation window of each ("Item identification for identifier-3, identifier-4, identifier-6, identifier-7, index-name-2, and
+index-name-4 is done each time", §2023:14.9.28.4 GR12) and the operand rules ("If an index-name is specified in the VARYING or
+AFTER phrase", §2023:14.9.28.3 SR4, and the two rules after it).
+*Target types,* all in `Binding/Procedure/Verbs/` (`compiler.binding`): `PerformVaryingBinder` (the partial's VARYING half;
+rule 4 of §8.2: a concern that deserves a partial deserves a type); `TerminationStatusBinder`; `PerformBinder` (the statement,
+its control-phrase resolver, the TIMES count, the inline head; it composes `PerformVaryingBinder`); `ControlFlowBinder` keeps
+STOP, CONTINUE, GO TO, EXIT and IF.
+*Seams:* `PerformVaryingBinder.BindVarying(Core.PerformVaryingContext)` → `BoundPerformControl`;
+`TerminationStatusBinder.BindTerminationStatus(Core.StatusPhraseContext?)` and `ReturningAsStatus(Place)`;
+`PerformBinder.BindPerform(Core.PerformStatementContext)` → `BoundStatement`. Each is constructed over (`BinderContext`,
+`StatementBinder`) as every verb binder is, and no member of `ControlFlowBinder` forwards to one.
+*Order:* the VARYING phrase, then the termination status, then the statement. The first two are composed by
+`ControlFlowBinder` (the `ConditionBinder` shape: a part is reached through the binder that composes it), because the statement
+dispatch is `StatementBinder`'s, in `compiler.bound`, and a new collaborator there would add a pair to a tolerated row
+(§8.1). The third waits for `StatementBinder`'s move out of `Binding/Bound/` (PB2347), as `MergeBinder` does: then
+`StatementBinder` composes `PerformBinder` and `TerminationStatusBinder`, its PERFORM arm calls the first, and `CallBinder` asks
+the second directly. Every moved member keeps its name. *The stored code reads:* a stored 1985 read that names a moved
+member is re-pointed without a re-read (`code_reads.py resite`) only where the member's text equals the text at the read's pin;
+the PERFORM members were edited after their pins and step 1 changes `BindPerformControl`'s call, so steps 1 and 3 owe the
+re-read of the rows that name them, on the wave's branch, and the inventory code-locations that name a moved member are
+re-pointed with it. The termination-status members read only `ctx`, `host` and each other. Step notes: PB7052, PB7053, PB7054.
+
+**(15) `WiseOwl.Cobol.Listing.Html.HtmlListingRenderer`** (one file, a static class with two nested types).
+*Responsibilities, from the members* (`DESIGN-listing.md` section 7.2 describes the page). Five: the page frame (`Write`,
+`Identification`, `Navigation`, and the inline `Style` and `Script`); the link vocabulary, public because the tests address
+the page by it (`SectionId`, `LineId`, `RangeId`, `DiagnosticId`, `InclusionId`, `DataItemId`, `FileEntryId`, `ProgramId`,
+`MethodId`, `SymbolId`, and `NameHref`, where a name's link leads); the markup primitives (`Escape`, `Head`, `Term`, `Cell`,
+`Indented`, `Note`, `Link`, the number writers, and the class-name tables `SpanClass`, `KindClass`, `SeverityClass`); the
+sections, one method per `ListingSection` on the nested visitor `Sections`; and the source section, the nested `SourceWriter`,
+which has state no other section has (the open inclusion blocks, the link memo) and is as long as the other sections together.
+The text listing already has this shape: `TextListingRenderer` beside one type per section (`Listing/Text/`).
+*Target types,* all in `Listing/Html/` (`listing`, which reads no other layer): `HtmlAnchors` (the ids and `NameHref`);
+`HtmlMarkup` (the primitives and the class tables); `HtmlSourceSection` (the nested `SourceWriter`, with `HiddenReason`);
+`HtmlObjectCodeBlock` (`Instructions` and `StretchHeading`, which the object-code section and the source section both print);
+`HtmlListingRenderer` keeps the frame and the section visitor.
+*Seams:* `HtmlAnchors.<Record>Id(int)`, its three prefixes (internal: the section visitor and the source section write them)
+and `HtmlMarkup.<Writer>(TextWriter, …)`, static; `new HtmlSourceSection(document, page, items, methods, lines).Write()`, the
+nested writer's constructor unchanged, which takes what it reads at construction and holds no reference to the renderer.
+*Order:* the vocabulary and the primitives first (leaves: every other part calls them), then the source section and the
+object-code block. *Proof:* the §4.1 oracle captures no listing, so each wave compares the page itself: the HTML of every
+document the Unit and Conformance listing tests render, byte-identical at the wave's base and head. Step notes: PB7055, PB7056.
+
+**(16) `WiseOwl.Cobol.Runtime.DialectBehavior`** (`Control/DialectBehavior.cs`, with `DialectBehaviors`). **Not a god class.**
+The candidate is an `enum`: one member per behaviour change between editions, and its length is the members' documentation,
+each stating the rule of both editions it is written against. `DialectBehaviors` beside it is the table the enum indexes (one
+`Row` per member, checked at type initialization), its enumeration (`All`, `Of`, which the drift tests and the documentation
+generators read) and one predicate, `IsActive(behavior, editionYear)`. It has one responsibility and nothing to extract: a
+split would cut a table by size. Two
+things about it are work, and neither is an Extract of this section: the hand-allocated member values and
+`VERSION_CHANGE_REFERENCE.md` rows that collide between branches are kb/Work PB6182's (a Data-ize, whose shape that note
+holds), and the file's second public type is a §8.2 rule-2 finding the census reports for the Move wave of its folder.
+
+**(17) `WiseOwl.Cobol.Lowering.PublishedRecordEmitter`** (one file; `DESIGN-external-repository` §4.3 describes the record it
+emits). *Responsibilities, from the members.* The emitter of ONE emitted type, the record struct a host entry publishes for a
+group, and three things that are not emission: the shape facts of a published group (`Renders`, `HoldsComponents`,
+`HoldsSlots`, `ComponentsOf`, `OrdinalWithin`, `MinimumCapacity`, `DependingInRecord`, `RelativeBits`, `Occupies`, `MembersOf`,
+`Width`, `HostTreeType`), static over the description, which `HostEntryEmitter` reads as often as the emitter does; the
+emitted record's method surface (`RecordMethods`: `__Land`, `__Put`, `__PutSlots`, `__TryGet`, `__TryGetDyn`, `__PutDyn`,
+`__Var`, `__Area`, `__TryGetArea`, the accessors and the two fields), which `HostEntryEmitter` constructs to call what this
+emitter declares; and the tree shorthand of its bodies.
+*Target types,* in `Lowering/` (`lowering`): `PublishedRecordShape` (the facts); `PublishedRecordMethods` (the surface, one
+statement of it for the declarer and the caller); `PublishedRecordEmitter` keeps the declaration and its bodies.
+*Seam:* `PublishedRecordShape.Renders` / `HoldsComponents` / `HoldsSlots` / `HostTreeType(…)` and `new
+PublishedRecordMethods(ModuleType self)`, which also declares the emit-type constants the surface is built from; the two
+emitters read both types, and neither new type reads an emitter. `EmitFamilies` assigns the emitter's file to the Repository
+family, and the two new files join that row.
+*Not cut further.* The record crosses in three forms (its image, the variable-length carrier, the cell area), and the members
+that emit them (`LandMethod`, `TryGetMethod`, `PutMember`, `GetMember`; `EmitVar`, `PutDyn`, `GetDyn`; `EmitArea`, `PutSlots`)
+are methods of the one declaration over one member walk (`Member`, `Position`, `PutLeaf`, `GetLeaf`, `Loop`, `Each`): a type
+per form would hand each the other's leaf codec. A new crossing form would be the reason to revisit that. One wave: PB7057.
+*In flight:* the emit-tree conversion adds members to the emitted record; a new one is a row of `PublishedRecordMethods` and a
+method of the emitter.
+
+**(18) `WiseOwl.Cobol.Lowering.DispatchEmitter`** (one file). *Responsibilities, from the members.* Three: the pc dispatcher of
+a program class or an OO method (`EmitDispatcher` with `Dispatcher`, `EmitDispatchMethod` with `DispatchBody`, and the helpers
+`DispatchMethod`, `BoundedDispatch`, `SegmentOf`, `LastElementPc`); the USE machinery (`EmitUseMachinery` with `UseMachinery`,
+`UseProcedureExitFilter`); and the debugging members of a debug-active program class (`DebugFields`, `EmitDebugRunner`,
+`RunDebugMethod` and the field names). The door records (`ProgramDoors`, `BodyDoors`, `UseDoors`, `LocalUseText`) are no
+fourth: each is how a member takes what a producer still writes as text, and it goes when that producer is nodes.
+*Target types:* the USE machinery is already designed out: `DeclarativeDispatchEmitter` (the `CodeGen.EcEmitter` row below,
+PB2334, as its R2 finding amended it) takes it with the EC selectors, and this entry files it no second note.
+`ProgramClassRefs` (`Lowering/`, `lowering`; over `DispatchState`) takes what the three concerns all build nodes with: the one
+statement of the `__Dispatch` signature (`DispatchMethod`) and of its bounded call (`BoundedDispatch`), and the node shorthand
+for a member of the program class (`This`, `Field`, `Param`, `Set`). `DebugRunnerEmitter` (`Lowering/`) takes the debugging
+members: the DEBUG-ITEM register, the DEBUG-SUB profiles and the trigger state as fields, the `__RunDebug` runner and its
+method reference; the field names the statement emitters also write stay `DispatchState`'s. `DispatchEmitter` keeps the pc
+dispatch.
+*Seams:* `ProgramClassRefs.DispatchMethod(ModuleType)` → `MethodRef` and `BoundedDispatch(EmitBuilder, ModuleType, start, end)`;
+`DebugRunnerEmitter.Fields(BoundProgram, EmitBuilder)`, `Runner(EmitBuilder, ModuleType)` and `RunDebug(ModuleType)` →
+`MethodRef`. `UnitEmitters` builds `ProgramClassRefs` over the `DispatchState` it holds, then `DebugRunnerEmitter` over it, then
+`DispatchEmitter` over both (the codegen seam below): the runner calls the dispatcher through `ProgramClassRefs`, never through
+`DispatchEmitter`. `EmitFamilies` names the moved members by file and changes with them.
+*Order:* `ProgramClassRefs` first, because the debug runner and the USE machinery both call `BoundedDispatch`; then the debug
+members, and PB2334's wave, in either order. A stored 1985 read that names a moved member is re-sited only where the member's
+text equals its pin, and is otherwise owed its re-read in the wave. Step notes: PB7072, PB7058.
+*In flight:* the emit-tree conversion of the dispatcher (kb/Work PB6906, PB6907). It closes doors and moves no responsibility
+named here; if it lands the debug members' statement-level half (`DebugTriggerEmitter`) and this half in one family, the
+target is that family's type and the wave's brief says so.
+
+**(19) `WiseOwl.Cobol.Lowering.Tree.EmitBodyChecker`** (one file; the per-body half of `EmitTreeChecker`).
+*Responsibilities, from the members.* The four visitors of one body (statements, expressions, places, member initializers),
+exhaustive by construction, and three things the arms use that are not a walk: static predicates over types and constants
+(`ConstantProblem`, `PrimitiveHolds`, `IsEnumUnderlying`, `ParamsElement`, `FoldsToConstant`, `IsIntegral`, `IsNumeric`,
+`IsOperand`, `IsRuntimeEnum`); the checks of a reference to a member the module declares (`ModuleField`, `ModuleMethod`,
+`ModuleProperty`, `ModuleCtor`, `ModuleDeclOf`, `Instance`, `OwnConstructorStore`, and the readonly-`this` rules
+`ReadOnlyThisWrite`, `ThroughThis`, `ReadOnlyThisCall`); and the flow state, ten fields the statement arms edit in place (the
+assigned set with its dead state, the declared locals and the open blocks' locals, the labels seen, declared and named, the
+forward flow into a label, the enclosing blocks' labels, the finally depth marks, the enclosing handlers).
+*Target types,* in `Lowering/Tree/` (`lowering`): `EmitTypeRules` (static, pure); `ModuleMemberChecks` (constructed over the
+module's declarations, the body's own type and method, whether the body is a lambda's, and the report); `BodyFlow` (constructed
+over the body's parameters and whether it is a lambda's or an open fragment; the state and its operations: fork and
+join at a branch, enter and leave a block, declare and assign a local, pass a label, take a goto, enter and leave a handler);
+`EmitBodyChecker` keeps the visitors, each arm stating its node's rule and asking the three.
+*Seams:* `EmitTypeRules.ConstantProblem(Constant, types)` and its predicates; `ModuleMemberChecks.Field` / `Method` /
+`Property` / `Ctor` / `Instance(at, …)`, reporting through the delegate the visitor hands it; `BodyFlow`'s operations, each
+returning the problem it finds for the arm to report at its node. A lambda's body gets a `BodyFlow` of its own, as it gets a
+checker of its own.
+*The visitor stays one type through these steps:* definite assignment threads statements and expressions alike, and while the
+flow is fields of the visitor no cut by root can share it. Once it is `BodyFlow`, the cut (20) makes is possible here too, and
+it is judged on the type as it then is.
+*Order:* the predicates (a move of static members), then the member checks (a move with one constructor), then the flow, the
+one step that rewrites arms. *Proof:* the checker's findings, by text and origin, on its rule tests, and no finding on any
+oracle compile. Step notes: PB7059, PB7060, PB7061.
+*In flight:* the conversion adds a node kind or a rule to this file most days. A new rule lands by its subject (a predicate
+over a type, a member reference, a flow fact, or an arm), and the file-set partition holds each step while a conversion
+branch edits the checker.
+
+**(20) `WiseOwl.Cobol.Backend.Cil.Printing.IlBodyPrinter`** (one file; `DESIGN-emit-tree.md` section 2). *Responsibilities, from
+the members.* One body of the emit tree printed as IL through `IlBodyBuilder`, which already owns the instruction-level
+choices (short forms, branch sizes, the stack). Inside the printer: the statement visitor (structured control as branches,
+labels and their regions, `leave` and the one return block, the unreachable-statement rule, the sequence points); the
+expression visitor (constants, calls, creation, the conversions and their numeric table, the operators, the tests, string
+concatenation, lambdas, method groups); the place operations (`LoadFrom`, `AddressOfPlace`, `StoreTo`, and the typed indirect
+and element instructions), three hand switches over `EmitPlace` that each end in a `default` arm throwing at run time; and the
+frame the three share (the references, the builder, the parameters, the locals). The C# back end prints the same tree with
+two types at the same roots, `CSharpStmtPrinter` and `CSharpExprPrinter`, the second implementing `IEmitPlaceVisitor`.
+*Target types,* in `Backend.Cil/Printing/` (`backend.cil`): `IlBodyFrame` (what one body's printers share and none owns);
+`IlPlacePrinter` (load, address and store, each an `IEmitPlaceVisitor`, so a place kind added to the tree fails to compile
+here; a kind an operation does not print keeps its refusal as an explicit arm); `IlExprPrinter` (the expression visitor; it
+owns the place printer); `IlBodyPrinter` keeps the statement visitor.
+*Seams:* `IlPlacePrinter.Load(EmitPlace)`, `AddressOf(EmitPlace)`, `Store(EmitPlace, EmitExpr, bool keep)`;
+`IlExprPrinter.Push(EmitExpr)` and `PushDiscarded(EmitExpr)`. The dependency runs one way, statements to expressions to
+places; a place's operands (an array, an index, an instance) are expressions, so the place printer is constructed by the
+expression printer over it, the one back edge, inside one owner.
+*Order:* the frame and the places, then the expressions. *Proof:* the printed IL: `IlDecodedView` of every module the CIL
+printer tests print, identical at the wave's base and head, beside the ILVerify and run comparisons those tests make. Step
+notes: PB7062, PB7063.
+*In flight:* the printer does not yet print every node (`SpanInit`, `CloneWith`, the patterns, the closure environment); each
+arm lands in the type its root names, and a lowering that is more than an arm (a pattern's decision tree) is a type of its own
+from the start.
+
+**(21) `WiseOwl.Cobol.Frontend.Parsing.ParseErrorDiagnoses`** (in `CobolErrorStrategy.cs`; a target type of (11), grown past the
+line). *Responsibilities, from the members.* The hint catalogue (`Fault`, the ordered `Arms` table, its runner
+`GuessCobolIntent`, the arms and their sentence builders); the report (`DiagnosticHint`, `HasStructuralHint`, `BuildMessage`),
+which `CobolErrorStrategy` and `MissingPeriodStream` also make hints for; the closed-format residue (`ClosedFormatResidue`,
+`ResidueRefusal`, `Residue`, `WrittenResidueItem`), a structural question the strategy's recovery and `ResimulationWalk` ask
+as well as one arm; and `UnownedScopeTerminator`, which one arm, the strategy's reserved-word decision and `RecoveryLedger`
+ask.
+*Target types,* in `Frontend/Parsing/` (`frontend.parse`): `DiagnosticHint`, top-level; `ParseErrorReport` (`BuildMessage`,
+`HasStructuralHint`); `ClosedFormatResidues`; `ScopeTerminatorOwnership`; `FaultTokenFacts` (`EditionOf`, `IsLiteral`,
+`Truncate`, the helpers the catalogue, the report and the residue reader all call, so no new type calls back into the
+catalogue); `ParseErrorDiagnoses` keeps the catalogue, with
+`ErrorKind` and `HintRank` in files of their own.
+*Seams:* `ParseErrorReport.BuildMessage(IToken, ErrorKind, List<DiagnosticHint>)` → `ParseError`;
+`ClosedFormatResidues.ClosedFormatResidue(Parser, OffendingPosition, bool)` and `ResidueRefusal(…)`;
+`ScopeTerminatorOwnership.UnownedScopeTerminator(int, string[]?)`; `ParseErrorDiagnoses.GuessCobolIntent(Parser,
+OffendingPosition)`, unchanged.
+*The catalogue stays one type:* its arms are rows of one ordered table whose runner applies the structural-hint rule once,
+and a type per arm family would split the order the table exists to state.
+*Order:* the file move (11) left, then the report, the two readers and the shared helpers. Neither is free of the stored 1985
+code reads: `code_reads.py resite` re-points a read only where the member's text equals the text at its pin, and
+`UnownedScopeTerminator`, `GuessCobolIntent`, `FigurativeSpellingMessage` and `ClosedFormatResidue` were edited after theirs, so
+step 1 owes the re-read of the rows that name them and step 2 of the rows whose members' calls it changes. *Proof:* §4 item 2, the diagnostic stream of every negative fixture, and `ErrorStrategyDecompositionDriftTests`. Step
+notes: PB7064, PB7065.
 
 **The codegen seam, as wired.** A renderer or emitter row below that names its seam as `Render(leaf, EmitContext)` or
 `Emit(leaf, EmitContext)` means `Render(leaf, EmitContext, the declared collaborators)`: each collaborator is a primary-constructor
