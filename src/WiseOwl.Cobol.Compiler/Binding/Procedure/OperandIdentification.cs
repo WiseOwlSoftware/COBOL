@@ -26,6 +26,15 @@ internal sealed class OperandIdentification(DataBinder data) : IIdentificationHo
         return _fragments.Count == before ? place : data.Symbols.Entries.Group.Relink(place, identified);
     }
 
+    /// <summary>The place with its run-time fragments identified, and the fragments it identified, in its freeze's order: the locals a rule that
+    /// identifies the same place again at a point of its own (a store, an implicit statement) assigns into.</summary>
+    public (Place Place, IReadOnlyList<IdentifiedFragment> Fragments) IdentifyWithFragments(Place place)
+    {
+        int before = _fragments.Count;
+        var identified = Identify(place);
+        return (identified, _fragments.GetRange(before, _fragments.Count - before));
+    }
+
     /// <summary>The optional place with its run-time fragments identified; null stays null.</summary>
     public Place? IdentifyOptional(Place? place) => place is null ? null : Identify(place);
 

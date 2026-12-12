@@ -1076,9 +1076,8 @@ identical. `PlaceRenderer`, `RuntimeApi.RefModStart` / `RefModLength`, `CallEmit
 `CorrespondingEmitter` and `InitializeEmitter` call it wherever they read a position field. A formal's *-ARG-OMITTED
 root guard renders in `PlaceRenderer.GuardedRoot`, beside the one path renderer that emits a root.
 
-`ItemIdentification.Freeze` (the bound tree's walk; `PlaceIdentification.Freeze` is the emit-time hoist that still drives the
-verbs section 3.10 lists as unmoved) hoists NODES: `Hoist(p) => p.IsSelfEvaluating ? p : hoist.Hoist(p)` (a position over a local
-the hoist declares: a `StatementLocal` when the binder hoists, a `CSharpLocal` when the backend does),
+`ItemIdentification.Freeze` (the bound tree's walk, driven by the binder's `OperandIdentification`, section 3.10) hoists NODES: `Hoist(p) => p.IsSelfEvaluating ? p : hoist.Hoist(p)` (a position over a local
+the hoist declares: a `StatementLocal`, or an `IdentifyingLocal` over one where a store identifies the position again),
 over every position of the place model's own walk (`FreezePath`, `FreezeView`, `FreezeCoding`, `FreezeRefMod`): the
 table indices, the cell ordinals, the view offset and ordinal, the ref-mod bounds. A `BitWindow`'s offset is not
 hoisted, because no verb that identifies its operands there can receive a USAGE BIT item with a run-time subscript: a
@@ -1152,19 +1151,30 @@ bound over the written place.
 frozen places like any place. A second backend allocates a slot per local and stores the evaluated fragment. No verb emitter decides what
 to identify, in what order, or remembers to call a freeze.
 
-**Re-identification (COBOL-85, §1985:VI.6.19.4 GR2).** The same step, repeated: the bound node of a verb that identifies a receiver again
-before each store carries its own `BoundIdentify` per store, written to the SAME locals the statement-start step declared (the
-fragment names the local it assigns; a second step over the same local is an assignment, not a declaration). `BoundCorresponding.PairIdentification`
-is already that shape for MOVE CORRESPONDING; INITIALIZE's implicit statement and the debug triggers' `IdentifiedAtStore` follow it when
-they move. The 1985 rule is pinned by the existing goldens; the move changes no 1985 behavior.
+**Re-identification (COBOL-85, §1985:VI.6.19.4 GR2).** The same step, repeated, into the SAME locals. Two shapes carry it, both bound facts:
 
-**Where it stands.** STRING, UNSTRING, INSPECT (`StringUnstringBinder`, `InspectBinder`), CALL and a user-defined function's activation
-(`CallBinder.IdentifyAliasing`, called by `UdfBinder` too), RECEIVE (`CommunicationBinder`) and INVOKE (`OoBinder.Identified` at the statement forms and the
-inline invocation, `OoBinder.IdentifiedSteps` at an object-property accessor's GET and SET, whose step sits where the accessor runs and is no operand evaluation)
-identify in the binder. The debug triggers (`DebugTriggerEmitter.IdentifiedOnce` / `IdentifiedAtStore` / `IdentifyAgain`) and INITIALIZE (which asks the debug
-triggers for its re-identification) still identify at emit time, through `PlaceIdentification.Freeze`, `IdentifyInto` and `IdentifyAgain`; each moves in its own commit,
-proven neutral by `scripts/arch/compare_oracle.py`. A hoisted local's name is the backend's: the Roslyn backend
-spells `__idn<serial>` (`LocalNames`), so a family's move renames the locals its statements hoist and nothing else.
+- `BoundIdentify(Fragments, Again: true)` is the step run a second time as an ASSIGNMENT into the locals the statement-start step declared (the fragment
+  names the local it assigns; `Again` says the backend does not declare it). INITIALIZE's implicit statement per identifier-1 (§2023:14.9.20.4 GR3) runs it.
+- `IdentifyingLocal(Into, Fragment)` / `IdentifyingCell(Into, Root)` are the position and cell that, read, evaluate the fragment, assign it to the statement local and
+  are its value: the place a verb stores a receiver through where its rules identify the receiver "immediately before the data is moved" (MOVE, §1985:VI.6.19.4 GR2; the
+  arithmetic statements, §1985:VI.6.4.6 GR2; DIVIDE's REMAINDER, §1985:VI.6.11.4 GR4; SET, §1985:VI.6.23.4 GR3d) is the identified place with each fragment so assigned.
+
+`BoundCorresponding.PairIdentification` is the older neighbour: the pre-op steps a pair's group operands registered (a function-bearing subscript's temporary),
+run again before each pair's MOVE. It re-runs the operands' own steps and identifies no fragment into a statement local, so it stays.
+
+**The debug triggers.** `BoundDebugTriggered` carries the identification of the references its fires describe (§1985:IV.4.3.8; §1985:XV.3.2.4 GR14 and GR24):
+`Identify` is the one `BoundIdentify` that runs before anything of the statement does, each `DebugFire.Referenced` reads its locals, and `Identifications` holds,
+per reference the statement itself holds (`DebugIdentification.Written`, by identity), the place its store identifies it through (`AtStore`) and the `Again` step.
+`DebugTriggerIdentification` (the binder, called from the one funnel `StatementBinder.BindStatement`) decides which references are identified: not a place a verb's own
+`BoundIdentify` already identified, a loop phase, a fire guarded by a phrase or a fire with no data place. `DebugTriggerEmitter` renders the step and hands the
+verbs' emitters the bound place (`IdentifiedAtStore`) and step (`IdentifyAgain`); it decides nothing.
+
+**Where it stands.** Every statement that identifies identifies in the binder: STRING, UNSTRING, INSPECT (`StringUnstringBinder`, `InspectBinder`), CALL and a
+user-defined function's activation (`CallBinder.IdentifyAliasing`, called by `UdfBinder` too), RECEIVE (`CommunicationBinder`), INVOKE (`OoBinder.Identified` at the
+statement forms and the inline invocation, `OoBinder.IdentifiedSteps` at an object-property accessor's GET and SET, whose step sits where the accessor runs and is no
+operand evaluation) and the debug triggers with INITIALIZE (`DebugTriggerIdentification`). `PlaceIdentification` (Lowering) holds the rendering only
+(`Declarations`, `Declare`) and the sender-before-receiver order of a store (`SenderFirst`, which is ordering, not identification). A hoisted local's name is the backend's:
+the Roslyn backend spells `__idn<serial>` (`LocalNames`), so a family's move renamed the locals its statements hoist and nothing else.
 
 ## 4. Current → target module changes
 
