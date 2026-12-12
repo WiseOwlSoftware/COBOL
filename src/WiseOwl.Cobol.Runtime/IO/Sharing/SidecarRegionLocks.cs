@@ -39,7 +39,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// holder's file is renamed to <c>i&lt;offset as 16 hex digits&gt;-&lt;guid&gt;</c> with its lock still held, a name no
 /// <see cref="Look"/> reads, so it holds against no one, and the next hold of the byte renames it back and then looks, which is the
 /// publish-then-test protocol over a file already published. For the one holder that takes and gives back one byte per statement
-/// for the life of a connector. Its first publication sweeps the dead idle files of the byte (a killed holder leaves one), and
+/// for the life of a connector. Where share modes are mandatory (Windows) the holder is not renamed at all: it toggles its hold byte in
+/// place (<see cref="ToggleLockFile"/>), and a parked holder keeps its held name, read by a prober as <see cref="HostFile.LockFileState.Idle"/>. Its first publication sweeps the dead idle files of the byte (a killed holder leaves one), and
 /// its disposal retires the parked file and, with the last file, the lock directory.</para>
 /// </summary>
 internal sealed class SidecarRegionLocks : RegionLocks
@@ -80,15 +81,24 @@ internal sealed class SidecarRegionLocks : RegionLocks
 
     private bool _disposed;
 
+    /// <summary>Whether the last <see cref="Look"/> listed the file it was asked to exclude (<c>ownName</c>): a toggling holder's
+    /// proof that its name is still visible to the other holders.</summary>
+    private bool _lastLookSawOwn;
+
     private readonly record struct Held(SidecarLockFiles.LockFileHolder Holder, bool Exclusive, Guid Id);
 
     private readonly record struct Parked(SidecarLockFiles.LockFileHolder Holder, Guid Id);
 
     private enum Conflict { None, Live, Unobservable }
 
+    /// <summary>Whether a parked holder is held and given back in place (<see cref="ToggleLockFile"/>) and not renamed: where share
+    /// modes are mandatory, a rename costs a journaled metadata operation per statement.</summary>
+    private readonly bool _toggles;
+
     private SidecarRegionLocks(string hostPath, bool writable, bool parkReleased) : base(writable)
     {
         _parkReleased = parkReleased;
+        _toggles = parkReleased && HostFile.ShareModesAreMandatory;
         try { _directory = SidecarLockFiles.LockDirectoryOf(hostPath); }
         catch (ArgumentException) { }
         catch (NotSupportedException) { }
@@ -117,7 +127,7 @@ internal sealed class SidecarRegionLocks : RegionLocks
     /// name when this endpoint parks and the host renames it, else closed and retired.</summary>
     private void GiveBack(long offset, SidecarLockFiles.LockFileHolder holder, Guid id)
     {
-        if (_parkReleased && !_disposed && holder.Rename(IdleName(offset, id))) _parked[offset] = new Parked(holder, id);
+        if (_parkReleased && !_disposed && (holder.Toggles ? holder.Idle() : holder.Rename(IdleName(offset, id)))) _parked[offset] = new Parked(holder, id);
         else holder.Dispose();
     }
 
@@ -126,7 +136,11 @@ internal sealed class SidecarRegionLocks : RegionLocks
     private Held? TakeParked(long offset, bool exclusive)
     {
         if (!_parked.Remove(offset, out var parked)) return null;
-        if (parked.Holder.Rename(HeldName(offset, exclusive, parked.Id))) return new Held(parked.Holder, exclusive, parked.Id);
+        // A toggling holder keeps its published name: it is taken again in place when the mode is the one it was published in.
+        bool taken = parked.Holder.Toggles
+            ? parked.Holder.Name == HeldName(offset, exclusive, parked.Id) && parked.Holder.Reclaim()
+            : parked.Holder.Rename(HeldName(offset, exclusive, parked.Id));
+        if (taken) return new Held(parked.Holder, exclusive, parked.Id);
         parked.Holder.Dispose();
         return null;
     }
@@ -173,16 +187,18 @@ internal sealed class SidecarRegionLocks : RegionLocks
                 // ⛔ A PARKED HOLDER IS NAMED A HOLDER AGAIN, NOT PUBLISHED AGAIN: one rename, after which the
                 // look below is the publish-then-test protocol exactly as for a fresh file.
                 SidecarLockFiles.LockFileHolder? holder;
+                bool reusedInPlace = false;
                 Guid published = default;
                 RegionLockResult publication;
                 if (TakeParked(offset, exclusive) is { } reused)
                 {
                     (holder, published, publication) = (reused.Holder, reused.Id, RegionLockResult.Ok);
+                    reusedInPlace = reused.Holder.Toggles;
                 }
                 else
                 {
                     if (_parkReleased && pause == 0) SweepIdle(offset);
-                    publication = SidecarLockFiles.Publish(_directory, id => HeldName(offset, exclusive, published = id), out holder);
+                    publication = SidecarLockFiles.Publish(_directory, id => HeldName(offset, exclusive, published = id), out holder, toggling: _toggles);
                 }
                 if (publication == RegionLockResult.Unavailable) return RegionLockResult.Unavailable;   // a host that takes no lock here sees no holder
                 if (publication == RegionLockResult.Held)
@@ -218,6 +234,13 @@ internal sealed class SidecarRegionLocks : RegionLocks
                 {
                     GiveBack(offset, holder!, published);
                     throw;
+                }
+                if (reusedInPlace && !_lastLookSawOwn)
+                {
+                    // A toggling holder was taken again in place, but its file is not listed under its name (an operator moved
+                    // or removed it): its hold is invisible to every other holder, so it is no hold. Publish a fresh one.
+                    holder!.Dispose();
+                    continue;
                 }
                 switch (seen)
                 {
@@ -274,11 +297,13 @@ internal sealed class SidecarRegionLocks : RegionLocks
     {
         ListingObserver.Value?.Invoke(ownName);
         string prefix = Prefix(offset);
+        _lastLookSawOwn = false;
         IEnumerable<string> entries;
         try { entries = Directory.EnumerateFileSystemEntries(_directory!, prefix + "*").ToList(); }
         catch (DirectoryNotFoundException) { return Conflict.None; }   // no holder has ever published here, or the last one closed
         catch (UnauthorizedAccessException) { return Conflict.Unobservable; }   // a directory this user may enter but not list hides every holder
         Conflict found = Conflict.None;
+        _lastLookSawOwn = ownName is not null && entries.Any(path => string.Equals(Path.GetFileName(path), ownName, StringComparison.Ordinal));
         foreach (string path in entries)
         {
             string name = Path.GetFileName(path);
