@@ -52,3 +52,23 @@ gate's loaded minutes, and one hang of it failed every test that reads the tree 
     and unhanded (14/14 each, with TrackedTreeScope and NulByte).
 - The observer's process tree (job at the child's birth, the holder of a held file named) stays open. The addendum
   `kb/Work/PB7076/2026-12-12-tracked-list-landed-tree-open.md` records the shape it needs.
+
+**PB7074 (part): a non-observation is UNOBSERVED, and RED only the second time.** The gate read a harness
+non-observation at 52 to 64 % busy as a test red, because only the `starved-child` row (both attempts 90 % busy or more)
+took one. The train lane then bisected it and split a member: 31 RED gates, 26.7 h.
+
+- `Gate._unobserved` handles a failed case whose text carries `HarnessNonObservationException` when no host-resource
+  signature took it. A host whose every failed case is one, with a trx that explains its red, is no test red.
+- Alone, such cases end the gate `NOT RUN [unobserved]`, a new ENVIRONMENT cause. Beside a test red the gate is RED
+  and the record keeps them apart.
+- The train lane's `no_verdict` gates the same tree again, and the pass carry runs only those cases. It also hands the
+  first run's map forward (`Carry.unobserved`).
+- A case unobserved in both runs, on a host with no resource signature, is `RED — UNJUDGED TWICE`.
+- A GREEN that observed such a case records it in `observed_again`. `train_lane.gate_outcome` then holds the release
+  until an open defect names the case in `flaky_cases` (`work.open_flaky_cases`, shape-checked by `work.py check`).
+- Tests:
+  - Gate self-test `case_12` covers five arms: alone, mixed, twice, observed again, and a host-exhausted second run.
+  - Train lane `case_106` and work `case_26` cover the release rule and the field.
+- Still open, in the addendum `kb/Work/PB7074/2026-12-12-unobserved-built-hung-twice-open.md`: hung-again and
+  died-again as UNJUDGED TWICE, a hold-and-regate on a host-exhausted second run (group A's state machine), the
+  `lane_health` notice, and the journal check.

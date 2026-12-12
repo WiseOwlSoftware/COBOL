@@ -902,6 +902,21 @@ def case_25_a_hold_written_in_prose_needs_a_holding_status(expect):
                  [pb for pb, *_, refused in cases if refused])
 
 
+def case_26_flaky_cases_name_cases_on_a_defect(expect):
+    # kb/Work PB7074: the cases a defect owes a root fix, read by the train lane's release rule (`open_flaky_cases`).
+    expect.equal("a defect's list of case names is accepted, and a note with none is not refused",
+                 W.flaky_cases_shape({"_file": "PB1.md", "kind": "defect", "flaky_cases": ["N.T.M"]})
+                 + W.flaky_cases_shape({"_file": "PB1.md", "kind": "defect"}), [])
+    expect.equal("a value that is no list of names, or the list on another kind, is refused",
+                 [len(W.flaky_cases_shape({"_file": "PB1.md", "kind": k, "flaky_cases": v}))
+                  for k, v in (("defect", "N.T.M"), ("defect", [""]), ("decision", ["N.T.M"]))], [1, 1, 1])
+    root = scratch_dir("work-flaky-")
+    for pb, status in (("PB1", "open"), ("PB2", "landed")):
+        (root / f"{pb}.md").write_text(f'---\nid: {pb}\nkind: defect\nstatus: {status}\nflaky_cases: ["N.{pb}"]\n---\n# {pb}\n',
+                                       encoding="utf-8", newline="\n")
+    expect.equal("only an OPEN defect stands for its cases", W.open_flaky_cases(root), {"N.PB1": "PB1"})
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

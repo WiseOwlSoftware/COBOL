@@ -42,6 +42,8 @@ class Carry:
     runs: list[str]
     passed: dict[str, Counter]
     red_hosts: set[str] = field(default_factory=set)   # assemblies whose host was RED in a run whose passes are carried
+    #: per assembly the cases a carried run left UNOBSERVED (its record's `unobserved`, kb/Work PB7074)
+    unobserved: dict[str, set[str]] = field(default_factory=dict)
 
 
 class PassCarry:
@@ -93,6 +95,7 @@ class PassCarry:
             return None
         runs: list[str] = []
         red_hosts: set[str] = set()
+        unobserved: dict[str, set[str]] = {}
         passed = {asm: Counter() for asm in GATED_ASSEMBLIES}
         for p in reversed(run_dirs(self.run_root)):
             rec = read_record(p) if p != current else None
@@ -126,7 +129,12 @@ class PassCarry:
                 red_hosts |= {r["asm"] for r in hosts
                               if r.get("red") and r.get("asm") in found
                               and not self.red_explained(p, str(r.get("name") or r["asm"]))}
-        return Carry(runs, passed, red_hosts=red_hosts) if runs else None
+                # the cases it left UNOBSERVED at this key (kb/Work PB7074): a case unobserved here and again is RED
+                left = rec.get("unobserved") if isinstance(rec.get("unobserved"), dict) else {}
+                for asm in found:
+                    if isinstance(left.get(asm), list):
+                        unobserved.setdefault(asm, set()).update(str(c) for c in left[asm])
+        return Carry(runs, passed, red_hosts=red_hosts, unobserved=unobserved) if runs else None
 
     def end_keys(self, out: Outcome) -> dict[str, str]:
         """EACH TARGET'S KEY AT THE END TREE: `out.keys` itself when the tree did not move; else the keys
