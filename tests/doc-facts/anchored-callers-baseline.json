@@ -1,0 +1,15 @@
+{
+ "note": "Inventory anchors that name a file which only CALLS the member (it is declared in a sibling file of the same directory) and whose right target is not a pure move: each needs a reader to decide what the row witnesses (kb/Work PB7020). May only shrink: re-site or retire an anchor and delete its entry.",
+ "anchors": [
+  "2002-FMT-15.56.1|src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#Bind",
+  "2002-GR-14.8.33.3-23|src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Fill",
+  "2002-SR-12.2.7.2-1|src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#RepositoryIntrinsics",
+  "FMT-15.69.2|src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#Bind",
+  "GR-14.9.15.4-1|src/WiseOwl.Cobol.Runtime/Control/StorageCell.cs#Freed",
+  "GR-14.9.30.4-26|src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Fill",
+  "GR-14.9.35.4-24|src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Fill",
+  "RV-15.14.4-5|src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#Render",
+  "RV-15.50.4-6|src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#Render",
+  "SR-12.3.8.3-1|src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#RepositoryIntrinsics"
+ ]
+}
