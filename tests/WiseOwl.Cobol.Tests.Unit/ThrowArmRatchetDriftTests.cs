@@ -128,7 +128,8 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/Verbs/CommunicationEmitter.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs"] = 1,
-        ["WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs"] = 2,
+        ["WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs"] = 1,
+        ["WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs"] = 1,   // CharacterStore, a switch over the PicCategory enum whose unnamed values its default section refuses
         // OpenCloseEmitter.EmitCloseStatement: the runtime CLOSE entry of a BoundCloseKind, a switch over an enum whose unnamed values its discard arm refuses
         ["WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs"] = 1,
         // the C# spelling of a TypeDeclKind and of a Visibility: a switch expression over an open enum, a partial function over its named members (kb/Work PB6879)

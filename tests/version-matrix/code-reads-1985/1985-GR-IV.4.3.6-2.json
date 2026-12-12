@@ -2,51 +2,53 @@
  "rule-id": "1985-GR-IV.4.3.6-2",
  "rule-digest": "f1f1b738c910",
  "read": {
-  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
-  "slice": "1985-pb6849-c",
+  "pin": "52352165cad92cb804bfd8029035ca01c4396362",
+  "slice": "1985-reread-c",
   "sources": {
-   "reader": "5c6ec838b420b9ffe7a4737af2eeb06d87d77be9fced566ce63dc94dc15b6ab6",
-   "refuter": "aeb0d1d120a515884c2e7f9ee1efa3e47779c2ebb3380a82554703e8cdcfe371"
+   "reader": "79c2e27c429c7c404e5677d3ad1e032aa0cb505d5128e7dcc6c7750ff0faf55a",
+   "refuter": "17094d53929e96674e783ff1c5038825923fb846bc0ffb0330487dbb4fe4d8e9"
   },
   "imported": {
-   "reader": "73284ba4560eda76e94113f0ba2838db5e1ba0745caa203c51d3ecaf28121cad",
-   "refuter": "2c23df6007a727fcf5ab333a788001defd70cc5126abd8ab7536ced13b25fb87"
+   "reader": "57903dcea172b2b0f0d550ea3f5c5d6ef2808bea6482f1a003452e8201fe30fd",
+   "refuter": "fc2cebb1cc6a7b3a18f9920a098caa4ff515c216d7c6865263b85eebfde4fa40"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IV.4.3.6-2",
   "verdict": "CONFORMS",
-  "requirement": "At 85, data moved to a numeric-edited receiver is aligned by decimal point (actual or implied V, P scaling included) with zero fill or truncation at either end within the receiver's character positions, except where editing (zero suppression, floating insertion, check protection, BLANK WHEN ZERO) replaces the leading zeros.",
-  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#ConvertSource; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#AllLiteralNumber; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#EditedLanding; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#TransferWide; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format",
+  "requirement": "At 85 data moved to a numeric-edited receiver must be aligned by decimal point with zero fill or truncation at either end within the receiver's character positions, except where the editing symbols replace leading zeros (Z, *, floating insertion).",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#ConvertSource; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#CharacterStore; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#TransferWide; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#EditedLanding; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#AllLiteralNumber",
-    "switches": "DialectBehavior.FillNumberSpansReceiverDigits (from 2002): at 85 a digit fill into an edited receiver is repeated to the picture's character positions (insertion characters counted) and sent as an unsigned integer; from 2002 it spans the digit positions at the mask's scale",
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#FillNumber",
+    "switches": "DialectBehavior.FillNumberSpansReceiverDigits (active from 2002): at 85 a figurative/ALL-literal digit fill into a numeric item is repeated to the receiver's CHARACTER positions and sent as an unsigned integer; from 2002 to its digit count at its scale",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep IsCobol85|Edition|CobolVersion|DialectBehavior|Year in NumericRenderer.cs, MoveEmitter.cs, CobolEdit.cs: only the ALL-literal fill width switches; the edit mask alignment in CobolEdit.Format is one arm.",
-  "behaviour-differs-by-edition": "yes: only the value an ALL-literal fill sends (85 integer of the picture's character positions, so ALL \"12\" into ZZ9.99 is 212.00; removed from 2002 for a multi-character ALL literal); the alignment and editing do not differ",
-  "witnesses-cover": "part: g85_f04_01 covers numeric-edited MOVEs; not exercised by it here: P in an edited picture, an implied V in an edited picture, floating $ and +, CR, check protection, B and 0 insertion, BLANK WHEN ZERO, a de-edited numeric-edited sender, an alphanumeric sender, an ALL-literal fill",
+  "edition-search": "grep -nE 'DialectLevel|DialectBehavior|Edition' over ElementaryMoveConverter, NumericRenderer, CobolEdit: none on the edit path except the figurative fill width",
+  "behaviour-differs-by-edition": "no: the edited alignment is the same arm at every edition; only an ALL-literal digit fill's width differs (85: every picture position, ALL \"12\" into ZZ9.99 = 212.00)",
+  "witnesses-cover": "part: no witnesses supplied; probes cover high/low truncation, zero suppression, check protection, floating currency, trailing sign, P-scaled senders, alphanumeric sender, ZERO",
   "probes": [
    {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/op1985/c/reread/probes/src/aln.cob",
+    "printed": "l E1[345.67] m E2[   .05] n E3[*123.4-] o E4[45] p E5[  $7] r AE[12,345.00] s E2[   .00] t E1[  0.00] y E1[  0.00] z E1[  0.00]",
+    "expected": "decimal alignment with truncation at both ends; leading zeros replaced only by Z/*/$ editing"
+   },
+   {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/edit1.cob",
-    "printed": "A [345.67] B [2345.6] C [$345.67] D [-345] E [45.67CR] F [34567] G [30] H [.0012] I [  0.00] J [      ] K [000 07] L [  -12.340] M [456.00] N [212.00] O [      ] P [      ] Q [***3.0] R [  0.00] S [  0.00]",
-    "expected": "-12345.678 truncated at both ends into each mask (345.67, 2345.6, $345.67, -345, 45.67CR, 34567 for ZZ9V99); 123000 into ZZPP is 30; .0012 into .9999 is .0012 and into ZZ9.99 is 0.00; zero into BLANK WHEN ZERO and all-Z masks is spaces; 7.25 into 990B99 is 000 07; de-edited -12.34 into ----9.999; alphanumeric 123456 as integer gives 456.00; ALL \"12\" at 85 is 121212 giving 212.00"
+    "file": "E:/COBOL-coord/scratch/op1985/c/reread/probes/src/grl.cob",
+    "printed": "NE[212.00] (MOVE ALL \"12\" TO ZZ9.99, with the COBOL0903 obsolete warning)",
+    "expected": "121212 as unsigned integer aligned by decimal point gives 212.00"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IV.4.3.6 GR2",
-    "check": "OK  §1985:IV.4.3.6 GR2  (4.3.6 Standard Alignment Rules)  the text is in GR2"
-   },
-   {
-    "cite": "§1985:IV.4.2.2.2.3 GRL2.1",
-    "check": "OK  §1985:IV.4.2.2.2.3 GRL2.1  (4.2.2.2.3 Figurative Constant Values)  the text is in GRL2.1"
+    "check": "OK  §1985:IV.4.3.6 GR2  the text is in GR2"
    }
   ],
-  "notes": "All nineteen numeric-edited stores aligned by decimal point, truncated or zero-filled at both ends, with editing replacing leading zeros exactly as the masks require. The ALL-literal fill takes the 85 arm, whose integer-of-character-positions reading matches the 85 figurative-constant rule.",
+  "notes": "The numeric-edited arm of ConvertSource transfers the value to the mask scale (TransferWide/EditedLanding) and CobolEdit.Format edits it; an alphanumeric sender goes through CharacterStore as an unsigned integer. All probes matched.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -60,7 +62,7 @@
   "rule-id": "1985-GR-IV.4.3.6-2",
   "refutation": "UPHELD",
   "classes": "c,d,f",
-  "evidence": "Read §1985:IV.4.3.6 GR2. src/al.cob (runs/al-001), with DECIMAL-POINT IS COMMA: ZZZ.ZZ9,99 gets ' 12.345,67', Z9,9 gets 45,6, and -.--9,999 gets ' -345,678'. src/ed2.cob (runs/ed2-001): .ZZ gets .05, and spaces for .001 (zero after truncation); .99 gets .45; $**,**9.99 gets $34,567.89; ++++9 gets -3456; 9.99DB gets 2.34DB; ZZ.99 BLANK WHEN ZERO with 100.001 is spaces; 0099 gets 0056; $$$$ gets $345; .** with .001 gets .**. src/al3.cob: ZZPP holds 45 for 1234567 and spaces for 99. In every case the value was aligned by decimal point within the receiving character positions, and editing replaced the leading zeros. cite.py: OK §1985:IV.4.3.6 GR2 (the text is in GR2).",
+  "evidence": "al2-002: f [00 12] (de-edited ZZ9.99 into 99B99); m [34 56] (123456 into 99B99, cut on the left before insertion); n [-45] (-12345 into ++9: the value after truncation is edited); o [234.56CR]; p [12] (1234 into Z9PP, aligned at the P scaling positions); q [$4,567] (floating $ with comma, cut on the left); r [3/4/5]; s [  0.00] (99PPP sender); t [  .50] and u [23.45] (ZZ.ZZ, both ends). fz1-002 h (ZERO into a BLANK WHEN ZERO edited item blanks it). Refusal: rf1-001 numeric VALUE 1.5 on ZZ9.99 gives COBOL0900 (§1985:VI.5.15.4 GR1b requires a nonnumeric literal). cite.py: OK §1985:IV.4.3.6 'except where editing requirements cause replacement of the leading zeros'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

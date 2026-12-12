@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <para><b>Why this exists.</b> The rule was enforced only for the two usages that had a
 /// dedicated <see cref="PicPending"/> mark, NATIONAL and BIT. Every other picture-less elementary entry escaped
 /// with <c>Pic == null</c> and CRASHED the compiler — an unhandled <c>System.NullReferenceException</c> in
-/// <c>MoveEmitter.ConvertSource</c>, or a raw Roslyn <c>CS0103</c> the user cannot act on. Measured on plain
+/// <c>ElementaryMoveConverter.ConvertSource</c>, or a raw Roslyn <c>CS0103</c> the user cannot act on. Measured on plain
 /// COBOL with no exotic clause in it at all:
 /// <code>
 ///   01 M.

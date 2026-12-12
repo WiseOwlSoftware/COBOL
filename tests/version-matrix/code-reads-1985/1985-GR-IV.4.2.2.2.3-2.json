@@ -2,63 +2,74 @@
  "rule-id": "1985-GR-IV.4.2.2.2.3-2",
  "rule-digest": "bbc9afa11d3f",
  "read": {
-  "pin": "3154f4ef6caf8ea49b3b1948a6e51c4e423cb193",
-  "slice": "1985-pb6882-r1",
+  "pin": "52352165cad92cb804bfd8029035ca01c4396362",
+  "slice": "1985-reread-c",
   "sources": {
-   "reader": "eb38519ab69a9c97fdf17ea187f8df534889ce9f1ac071aac950428fb7003a71",
-   "refuter": "4827ca16c214e170172fa1ae2473f8c45847f317d7e0669d4e4ecbcb23e71a0c"
+   "reader": "79c2e27c429c7c404e5677d3ad1e032aa0cb505d5128e7dcc6c7750ff0faf55a",
+   "refuter": "17094d53929e96674e783ff1c5038825923fb846bc0ffb0330487dbb4fe4d8e9"
   },
   "imported": {
-   "reader": "ac8eccb14cc94cbe4ecfadcff269bdf4d6b994cc50ce978574deade5905785cf",
-   "refuter": "0ae3302ca42cb158ac8b15ea888d23c4bbcc03d59600fd42d4d3c2b86e2fbd6a"
+   "reader": "bdc2ef40cf2cdd0f8ac8f2f24ca8ada179316abb2ee2d40a67d70590e3426641",
+   "refuter": "973153dc50c5fcd4412dce4bc0e6d1d3b6eaccccf6ad4ff9c832fdf3b9b97244"
   }
  },
  "reader": {
   "rule-id": "1985-GR-IV.4.2.2.2.3-2",
   "verdict": "CONFORMS",
-  "requirement": "SPACE/SPACES (with or without the redundant ALL) must act as one or more space characters, repeated to the size of the associated item (alphanumeric, group, reference-modified, ODO group; VALUE, MOVE, comparison, INSPECT) and one character where unassociated; it is not a numeric value.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#figurativeConstant; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#KindOf; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#Classify; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ConstantFill; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#FillFor; src/WiseOwl.Cobol.Lowering/Roslyn/FigurativeLiterals.cs#Literal; src/WiseOwl.Cobol.Lowering/Roslyn/FigurativeLiterals.cs#TextLiteral; src/WiseOwl.Cobol.Lowering/Roslyn/FigurativeLiterals.cs#FillText; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#FigurativeInitializer; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#FigurativeFill; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#ConvertSource; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#SliceStore; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#StringMembershipOperand; src/WiseOwl.Cobol.Lowering/Emit/OperandText.cs#AsString",
-  "edition-consulted": [],
-  "edition-search": "grep -n -i 'edition|CobolVersion|Construct' over FigurativeConstants.cs, FigurativeLiterals.cs, IntrinsicArgumentRules.cs#ConstantFill, MoveClassifier.cs#FillFor, ValueInitializer.cs FigurativeFill/FigurativeInitializer, OperandText.cs, ExpressionBinder.cs#FigurativeOperand: no edition switch on the SPACE value; ConstantFill's only switch is the boolean context (no boolean category at 85). The refusals of SPACE in numeric positions (COBOL1657/0819/0844) are flat at every edition; the edition chooses only the cited text",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: l1c10_figurative_space_quote_zero_chars covers the character value in simple moves/display; not exercised there: group, ODO, reference-modified receivers, comparisons with ALL SPACES, INSPECT, the numeric refusal half (probed here)",
+  "requirement": "At 85 SPACE/SPACES (with or without the redundant ALL) must denote one or more space characters: repeated to the associated item's character positions in a VALUE, MOVE or comparison (alphanumeric, alphabetic, edited, JUSTIFIED and group items), and one space where not associated (DISPLAY, STRING); SPACE is never a numeric value.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#KindOf; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FigurativeOperand; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#ConvertSource; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderFigurativeRelational; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#FigToWidth",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderFigurativeRelational",
+    "switches": "DialectBehavior.FigurativeAssociatesWithLiteral (active from 2002): at 85 a figurative opposite a LITERAL keeps its own length (not associated with a data item); from 2002 it is repeated to the literal's size",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ComparisonText",
+    "switches": "DialectLevel < 2002: a numeric operand of a character comparison is the 1985 same-size alphanumeric temporary (OperandText.AsComparisonTemporary1985) rather than the 2002+ digit-count image",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep -nE 'Edition|CobolVersion|DialectLevel|DialectBehavior|ConstructRegistry' over the seed files; the SPACE fill itself (ConstantFill ' ') consults no edition",
+  "behaviour-differs-by-edition": "no: SPACE's value and its sizing against a data item are the same at 85 and 2023; only the opposite-a-literal sizing arm differs",
+  "witnesses-cover": "part: no witnesses supplied; probes cover alphanumeric, alphabetic, alphanumeric-edited, JUSTIFIED and group receivers, VALUE, relations in both orders, DISPLAY, STRING and the numeric refusals",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/finish-pb6882-reread-r1/out/work-1985-pb6882-r1/runs/fz1-002",
-    "printed": "V1 X5S [     ] (VALUE ALL SPACES); V4 GSV [     ] (group VALUE SPACES); M5 [    ] (MOVE SPACES to group with numeric subordinates); M7 [******* ] (ref-mod 8:1); C3 EQ / C4 EQ (RX = SPACE / ALL SPACES); I2 03 (INSPECT FOR ALL SPACES); I3 [A000B000] (REPLACING ALL SPACE); Z3 EQ (group = SPACES)",
-    "expected": "one or more space characters sized by the associated item"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/finish-pb6882-reread-r1/out/work-1985-pb6882-r1/runs/fz3-001",
-    "printed": "O1 [        ******] (MOVE SPACES to ODO group at ODN=2 fills 8 positions); O2 [00000000000***] (MOVE ZEROS at ODN=3 fills 11); O3 [  000]",
-    "expected": "fill repeated to the associated item's current size (IV.4.2.2.2.3 length rule 1)"
+    "file": "E:/COBOL-coord/scratch/op1985/c/reread/probes/src/fig1.cob",
+    "printed": "A1[     ] G1[    ] B1[   ] AE[   ] AJ[    ] / A1=SP OK G1=SP OK SP=A1 OK A1<>SP OK / S[ ] AS[ ] / OUT[A B] P=04",
+    "expected": "spaces repeated to each receiver's size; one space in DISPLAY and STRING"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/finish-pb6882-reread-r1/out/work-1985-pb6882-r1/runs/fz2-002",
-    "printed": "COBOL1657 VALUE SPACE on PIC 9(3) (§1985:VI.5.15.4 GR1a); COBOL0819 MOVE SPACE to numeric and to numeric-edited (§1985:VI.6.19.4 GR3a); COBOL0844 ADD SPACE (§1985:VI.6.2.1); COMPUTE N4 = N4 + SPACES refused COBOL0001 (fz2-001)",
-    "expected": "SPACE is not a numeric literal; only ZERO is a numeric figurative"
+    "file": "E:/COBOL-coord/scratch/op1985/c/reread/probes/src/r1.cob",
+    "printed": "COBOL0819 MOVE TO N1: the figurative constant SPACE shall not be moved to a numeric or numeric-edited item (§1985:VI.6.19.4 GR3a)",
+    "expected": "refused"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/finish-pb6882-reread-r1/out/work-1985-pb6882-r1/runs/st2-002",
-    "printed": "L1 [A B0C\"DHELF*] (SPACE in STRING is one character, GRL2.2)",
-    "expected": "unassociated SPACE is one character"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/op1985/c/reread/probes/src/r4.cob",
+    "printed": "COBOL0819 (numeric-edited receiver)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/op1985/c/reread/probes/src/r6.cob",
+    "printed": "COBOL0001 cannot parse construct near 'SPACES' (COMPUTE N1 = N1 + SPACES)",
+    "expected": "refused: SPACE is not a numeric operand"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IV.4.2.2.2.3 GR2",
-    "check": "OK  §1985:IV.4.2.2.2.3 GR2  (4.2.2.2.3 Figurative Constant Values)  the text is in GR2"
+    "check": "OK  §1985:IV.4.2.2.2.3 GR2  the text is in GR2"
    },
    {
-    "cite": "§1985:IV.4.2.2.2.3 GRL2.2",
-    "check": "OK  §1985:IV.4.2.2.2.3 GRL2.2  (4.2.2.2.3 Figurative Constant Values)  the text is in GRL2.2"
+    "cite": "§1985:VI.6.19.4 GR3",
+    "check": "OK  §1985:VI.6.19.4 GR3  the text is in GR3"
    }
   ],
-  "notes": "The seed FigurativeLiterals.Fill (deleted) is replaced by FigurativeLiterals.Literal/TextLiteral/FillText, all rendering FigurativeConstants.FillChar / MoveClassifier.FillFor over IntrinsicArgumentRules.ConstantFill ('S' -> ' '). Every probe at --std 85 produced spaces over the item's full current size, and the numeric uses are refused.",
+  "notes": "The fill comes from the one figurative table and the one sizing helper (CobolString.FigToWidth via EmitText.RepeatToWidth, CompareFig at runtime); the edited arm sends the repeated spaces through the editor, so insertion characters survive. All probed forms gave the 1985 result.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -71,18 +82,9 @@
  "refuter": {
   "rule-id": "1985-GR-IV.4.2.2.2.3-2",
   "refutation": "UPHELD",
-  "classes": "b,c,d",
-  "evidence": "E:/COBOL-coord/scratch/finish-pb6882-reread-r1/out/refute-1985-pb6882-r1/runs/rz1-001: PIC ZZ9 VALUE SPACES holds three spaces (§1985:VI.5.15.4 GR1b admits a nonnumeric literal for numeric-edited); 88 VALUE SPACES under X(3) is true on spaces; PIC A(3) = SPACES is EQUAL; 9(3) holding 0 = SPACES is NOT EQUAL (the 1985 nonnumeric comparison through the comparison temporary); DISPLAY SPACE / ALL SPACES print one space. E:/COBOL-coord/scratch/finish-pb6882-reread-r1/out/refute-1985-pb6882-r1/runs/rz3-001: MOVE SPACES to alphanumeric-edited X0XB gives ' 0  ' (repeated to the receiver's size, then edited); MOVE SPACE to alphabetic A(3) gives spaces (SPACE is alphabetic category, §1985:VI.6.19.4 GR3); SPACES = alphabetic item (figurative first) is EQUAL. E:/COBOL-coord/scratch/finish-pb6882-reread-r1/out/refute-1985-pb6882-r1/runs/rs1-001 R6: SPACE as a STRING sender delimited by SPACE transfers nothing, POINTER unchanged. Every refusal and value matches the 1985 text. cite.py: 'OK  §1985:IV.4.2.2.2.3 GR2  (4.2.2.2.3 Figurative Constant Values)  the text is in GR2'; 'OK  §1985:VI.6.19.4 GR3  (6.19.4 General Rules)  the text is in GR3'.",
-  "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ComparisonText: below 2002, a numeric item compared with SPACE(S) is read through OperandText.AsComparisonTemporary1985 (probed with 9(3) = SPACES, correct)"
-  ],
+  "classes": "a,b,c,d",
+  "evidence": "fz1-002: c [     ] (SET of 88 VALUE SPACES); j [ 0 / ] (MOVE SPACE to X0X/X: spaces through the editor, insertion characters kept); o [00 00Y] (INSPECT REPLACING ALL \"X\" BY SPACE); r (an integer numeric item in a group of spaces = SPACES is true); v and w (SPACE is one character in DISPLAY and STRING, P=07). js2-003 i/j (SPACE into A(5) JUST RIGHT gives five spaces). od1-001 c/d (an ODO group compared with and moved SPACES at current length 2; elements 3-5 untouched). Refusals: rf1-001 VALUE SPACE on PIC 9(3) gives COBOL1657 (§1985:VI.5.15.4 GR1a); rf3-001 MOVE ALL SPACES TO PIC 9(3) gives COBOL0819 (GR3a). The SPACE fill consults no edition apart from the reader's ConditionRenderer sites. cite.py: OK §1985:IV.4.2.2.2.3 GR2 'Represents one or more of the character space'.",
+  "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#StringMembershipOperand",
-   "to": "src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#StringMembershipOperand",
-   "digest": "1e1bcfbecc37c9877970dc721895b6e400f92ae6de5150bb8eda905b59a496f1"
-  }
- ]
+ }
 }

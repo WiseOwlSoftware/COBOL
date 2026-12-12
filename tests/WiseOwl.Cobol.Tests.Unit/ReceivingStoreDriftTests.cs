@@ -146,7 +146,7 @@ public sealed class ReceivingStoreDriftTests
         // file's run-unit area, which another runtime element describes too (§2023:13.18.22.4 GR4b).
         string fileModel = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Model", "FileModel.cs"));
         Assert.Contains("public bool AreaHasOneDescription => Records.Count == 1 && !IsExternal && !SameRecordAreaPeers.Any();", fileModel);
-        Assert.Contains("RuntimeApi.StrStoreBoolean(", verbs("MoveEmitter.cs"));         // the elementary MOVE
+        Assert.Contains("RuntimeApi.StrStoreBoolean(", verbs("ElementaryMoveConverter.cs"));         // the elementary MOVE
         Assert.Contains("RuntimeApi.BoolFromCharacters(", verbs("StringEmitter.cs"));    // STRING into a USAGE DISPLAY boolean item
         Assert.Contains("RuntimeApi.BoolFromCharacters(",
             File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Roslyn", "PlaceRenderer.cs")));   // a reference-modified boolean slice
