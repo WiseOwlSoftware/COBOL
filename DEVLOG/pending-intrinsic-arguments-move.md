@@ -37,3 +37,7 @@ hashes differ in the same 72 only because the emitted call names the moved type:
 none of them), the four catalogue lines of `runtime-member-names.txt` state the span signature and `PublicAPI.Unshipped.txt` follows. Removing
 `CobolTable.AllArgs/ArgConcat/With/RequireOccurrences` from the public surface is an incompatible change, so the runtime major bumps 44 to 45
 (`abi_pin.py bump --runtime-major`, the measuring test wrote the hash).
+
+Review answers: `ValuesNamesNoIntrinsicsTypeDriftTests` derives the top-level type list from `Intrinsics/` and scans every Values/ code line for it
+(with a planted-reference test proving it bites), so "Values/ names no type of Intrinsics/" is enforced; the `RequireArguments` remarks restate the
+current behavior without history.
