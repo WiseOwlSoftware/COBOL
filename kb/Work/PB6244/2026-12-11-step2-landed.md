@@ -13,6 +13,6 @@ Branch of operator group B. One commit each, the §4 oracle (`python scripts/arc
 
 `FrontendDriver` is now the composition (`Parse` reads the source and runs `ImplicitOpFixedPoint` over a `TextStages` and a `GroupParse`);
 nothing in it forwards to an extracted type. The DESIGN-architecture-review §8.3 row records it; the older docs and the source comments that
-named the moved members now name their new homes. The nine source-reading drift tests that opened `FrontendDriver.cs` read the file that holds
+named the moved members now name their new homes. The eight source-reading drift tests that opened `FrontendDriver.cs` read the file that holds
 the rule now; the 12 inventory rows whose `code-location` named a moved member were repointed through `record_verdicts` (retire and re-cite;
 `audit_witness_loss.py --check`: 0 unexcused, 16 retired).
