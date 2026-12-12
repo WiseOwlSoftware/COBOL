@@ -1,4 +1,4 @@
-## The session probe names each host restart, its cause, and the sessions it killed (PB7036)
+## Entry 4707 — 2026-12-12 10:45 PST — The session probe names each host restart, its cause, and the sessions it killed (PB7036)
 
 Windows Update restarted the host three times on 2026-12-12 (01:59, 02:02, 09:17). The 01:59 restart killed the loop and
 two agents, and the next session's probe said nothing about it: the dead agents' stale locks read as ordinary idle
@@ -13,3 +13,4 @@ delivered structured output, was finished or waiting for input, and is not count
 per restart after `stops`, with ⛔ on one that killed a session or was unexpected. On the live log it reads 01:59 as
 having killed 1 session nobody resumed (the window held 7 files: two workflow journals and four finished sessions), and
 02:02 and 09:17 as quiet. Off Windows it prints the boot time and says the causes were not read.
+
