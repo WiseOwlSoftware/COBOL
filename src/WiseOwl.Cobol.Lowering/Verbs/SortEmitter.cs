@@ -224,7 +224,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
                     w.Line($"{RuntimeApi.SortMerge(sd)};   // the keys and the GR5 sequences are Init's; GR6's sequence test");
                 using (w.Block("catch (CobolFatalException __seqEx) when (__seqEx.EcName == \"EC-SORT-MERGE-SEQUENCE\")   // GR6 - all files associated with the MERGE statement are closed"))
                 {
-                    foreach (var input in mg.Using) seqIo.OpenClose.EmitImplicitClose(input);
+                    foreach (var input in mg.Using) w.Node(seqIo.OpenClose.EmitImplicitClose(input));
                     w.Line("throw;");
                 }
             }
@@ -367,8 +367,9 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         string f = FileKeyExpr(input);
         // The as-if CLOSE is THE ONE CLOSE an explicit CLOSE is (OpenCloseEmitter.EmitCloseStatement), offered to the
         // transfer's own hook: no AT END phrase exists on a CLOSE, so nothing takes precedence over its declarative.
-        seqIo.OpenClose.EmitCloseStatement(input, BoundCloseKind.Normal,
-            useProcedures: () => EmitTransferHook(input, RuntimeApi.FileStatus(f), TransferIo.UsingClose, tx));
+        foreach (var statement in seqIo.OpenClose.EmitCloseStatement(input, BoundCloseKind.Normal,
+            useProcedures: () => EmitTransferHook(input, RuntimeApi.FileStatus(f), TransferIo.UsingClose, tx)))
+            ctx.Writer.Node(statement);
     }
 
     /// <summary>The implicit GIVING transfer for one output file (SORT GR15 / MERGE GR12): REWIND the return
@@ -459,8 +460,9 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             EmitSuccessfulTransferHook(output, ws, TransferIo.GivingWrite, tx, otherwise: true);
         }
         // The as-if CLOSE (GR15 c) / MERGE GR12 c)): THE ONE CLOSE (OpenCloseEmitter.EmitCloseStatement), with the transfer's hook.
-        seqIo.OpenClose.EmitCloseStatement(output, BoundCloseKind.Normal,
-            useProcedures: () => EmitTransferHook(output, RuntimeApi.FileStatus(f), TransferIo.GivingClose, tx));
+        foreach (var statement in seqIo.OpenClose.EmitCloseStatement(output, BoundCloseKind.Normal,
+            useProcedures: () => EmitTransferHook(output, RuntimeApi.FileStatus(f), TransferIo.GivingClose, tx)))
+            w.Node(statement);
         if (tx.Bypassed) w.Line($"{tx.BypassLabel}: ;   // MERGE GR12 a) — the bypassed file's processing ends here");
         tx.BypassLabel = null;
     }
@@ -500,28 +502,27 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         // §2023:12.4.5.3 GR3 names SORT and MERGE beside OPEN, so the implicit open associates with the file the
         // ELEMENT EXECUTING THE SORT/MERGE names — its own ASSIGN specification and LINAGE operands.
         string elementArgs = seqIo.Registration.ExecutingElementArgs(file);
-        // "In the process of being opened" for the whole as-if OPEN, its USE procedure included.
-        using (seqIo.OpenClose.EmitOpenScope(file, mode))
+        // "In the process of being opened" for the whole as-if OPEN, its USE procedure included: the run below stands inside EmitOpenScope's scope.
+        var run = w.OpenStatements();
+        if (sharing is { } sm)
         {
-            if (sharing is { } sm)
-            {
-                var (retryKind, retryAmount) = seqIo.RenderRetry(null);
-                w.Line($"{RuntimeApi.FileOpenShared(f, $"{RuntimeApi.FileOpenModeExpr(mode)}, true, "
-                    + $"{SequentialIoEmitter.RuntimeSharing(sm)}, {retryKind}, {retryAmount}, {RuntimeApi.Access.OpenTapePhraseNone}, {elementArgs}")};"
-                    + $"   // {ruleComment}");
-            }
-            else
-            {
-                w.Line($"{RuntimeApi.FileOpen(f, mode, Binding.Bound.BoundOpenTapePhrase.None, elementArgs)};   // {ruleComment}");
-            }
-            if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);   // §2023:9.1.13.1 / §2023:12.4.5.8.4 GR1 — before the declarative, not after it
-            // A failed implicit OPEN reaches a USE declarative (GR12a / GR15a); one that does not complete normally
-            // terminates the SORT/MERGE (§2023:14.9.40.4 GR17). A FATAL status nothing covers then ends the run unit exactly
-            // as the explicit OPEN's does (DOC-A.1-103 — a missing non-OPTIONAL USING file), and
-            // otherwise the verb's own rule disposes of the status — GR15's "If a fatal exception condition exists for
-            // file-name-3 as a result of the implicit OPEN during file initiation, the SORT is terminated" among them.
-            EmitTransferHook(file, RuntimeApi.FileStatus(f), io, tx);
+            var (retryKind, retryAmount) = seqIo.RenderRetry(null);
+            w.Line($"{RuntimeApi.FileOpenShared(f, $"{RuntimeApi.FileOpenModeExpr(mode)}, true, "
+                + $"{SequentialIoEmitter.RuntimeSharing(sm)}, {retryKind}, {retryAmount}, {RuntimeApi.Access.OpenTapePhraseNone}, {elementArgs}")};"
+                + $"   // {ruleComment}");
         }
+        else
+        {
+            w.Line($"{RuntimeApi.FileOpen(f, mode, Binding.Bound.BoundOpenTapePhrase.None, elementArgs)};   // {ruleComment}");
+        }
+        if (seqIo.EmitStoreFileStatus(file) is { } statusStore) w.Node(statusStore);   // §2023:9.1.13.1 / §2023:12.4.5.8.4 GR1 — before the declarative, not after it
+        // A failed implicit OPEN reaches a USE declarative (GR12a / GR15a); one that does not complete normally
+        // terminates the SORT/MERGE (§2023:14.9.40.4 GR17). A FATAL status nothing covers then ends the run unit exactly
+        // as the explicit OPEN's does (DOC-A.1-103 — a missing non-OPTIONAL USING file), and
+        // otherwise the verb's own rule disposes of the status — GR15's "If a fatal exception condition exists for
+        // file-name-3 as a result of the implicit OPEN during file initiation, the SORT is terminated" among them.
+        EmitTransferHook(file, RuntimeApi.FileStatus(f), io, tx);
+        foreach (var statement in seqIo.OpenClose.EmitOpenScope(file, mode, run.Close())) w.Node(statement);
     }
 
     /// <summary>One SORT/MERGE statement's implicit-transfer emission state: the statement's end label (the
