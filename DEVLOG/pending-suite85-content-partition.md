@@ -43,4 +43,5 @@ and `2026-12-12-waits-on-the-85-content.md` under PB4683, PB4685 and PB4689.
 **Self-review.** Looked for: a share counted twice or not at all (the CHECK line above); a note citing a file that does not exist
 (the derivation, the medium entry and the addenda it names were listed); a claim not measured this session (one found and
 removed: that the 57 awaiting units were all SQ programs); a `blocked_by` that is not a real prerequisite (the twelve new notes
-carry none).
+carry none). The first gate was RED on COMMENT HISTORY ADDED: design sections 8 and 13 named the twelve analysis notes by id,
+and a doc may point only at a decision or adjudication note; the design now describes the slices by family and points at PB7023.
