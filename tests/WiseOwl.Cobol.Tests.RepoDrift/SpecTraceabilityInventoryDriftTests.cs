@@ -1500,7 +1500,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     }
 
     /// <summary>
-    /// Every facility a row names resolves, and its window holds the row's whole band (§3.5): the one
+    /// Every facility a row names resolves, and its window holds the row's whole band (DESIGN-conformance-suite.md section 3.5): the one
     /// statement of "a rule starts no earlier than the facility it arrived with", for the functions of clause 15, the
     /// constructs and the reserved words alike, read from the compiler's own registers (<see cref="IntrinsicCatalog"/>,
     /// <see cref="ReservedWords"/>, the construct catalogue) so it checks <c>scripts/spec/facility.py</c> against them rather
