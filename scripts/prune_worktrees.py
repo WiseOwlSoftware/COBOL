@@ -212,6 +212,7 @@ import gate_slot  # noqa: E402  (scripts/: THE reader of the git common dir)
 import git_batch  # noqa: E402  (scripts/: THE batched git reads, one process for many objects)
 import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of main)
 from devlog import ENTRY_NAME, PENDING_NAME  # noqa: E402  (scripts/: THE names of a DEVLOG entry, stamped and pending)
+from worktree_lease import HOLD, LOCK_KINDS, LOCK_PID, Lease, live_lock, lock_kind  # noqa: E402,F401  (scripts/: THE classification of a worktree lock)
 from git_batch import Ancestry  # noqa: E402
 import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
 import queue_facts  # noqa: E402  (THE reader of GitHub's facts about the open pull requests and the merge queue)
@@ -241,22 +242,17 @@ STATES = ('IN FLIGHT', 'READY', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPE
 FOREIGN_OVER = ('READY', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPED', 'BOUNCED', 'DECISION')
 #: live_survey's default `account`: the lane this process runs as (owner.mine).
 MINE = object()
-LOCK_PID = re.compile(r'\(pid (\d+)\)')
-#: AN OPERATOR'S HOLD: a worktree lock whose reason begins `HELD` (`HELD by <setter> <YYYY-MM-DD>: <why>`, or
+#: AN OPERATOR'S HOLD (worktree_lease.HOLD): a worktree lock whose reason begins `HELD` (`HELD by <setter> <YYYY-MM-DD>: <why>`, or
 #: the older `HELD: <why>, <setter> <YYYY-MM-DD>`). It freezes the branch on someone's order, so the branch stays IN FLIGHT
 #: and no finisher is planned over it, but it is no agent at work: the survey and the planner name it as a hold, with its
 #: reason, its setter and its age, and session_probe.py asks the owner about every hold past its re-ask date
 #: (`re-ask <YYYY-MM-DD>` in the reason; else HOLD_REASK_DAYS after the date it was set; a hold with no date is due at once).
 #: Without it an owner-frozen branch reads "locked by a live agent ... started by hand" and holds its notes
 #: with no end and no owner.
-HOLD = re.compile(r'^HELD\b')
 HOLD_DATE = re.compile(r'\b(\d{4}-\d{2}-\d{2})\b')
 HOLD_REASK = re.compile(r'\bre-ask (\d{4}-\d{2}-\d{2})\b', re.I)
 HOLD_SETTER = re.compile(r'^HELD by (.+?) \d{4}-\d{2}-\d{2}|,\s*([^,:]+?) \d{4}-\d{2}-\d{2}')
 HOLD_REASK_DAYS = 7
-#: The kinds of worktree lock (lock_kind): a hold, a live agent's (its pid alive), a dead agent's (its pid gone: stale, no
-#: owner), and one placed by hand with no pid and no HELD prefix (honoured as live, as it always was).
-LOCK_KINDS = ('hold', 'agent', 'dead agent', 'hand')
 #: live_survey's default `prs`: read the pull requests here (a caller that already read them passes its read, None
 #: included: an unobserved read is not re-read into a different answer on the same pass).
 UNREAD = object()
@@ -626,33 +622,14 @@ def hold_of(reason: str | None) -> Hold | None:
     return Hold(reason, setter, set_on, reask)
 
 
-def lock_kind(reason: str | None, alive: Callable[[int], str | None] = coord.process_name) -> str | None:
-    """THE classification of a worktree lock (LOCK_KINDS; None: not locked). A HELD reason is a hold whatever else it
-    names; a harness lock names its agent's pid, which must be a live claude process (a reused pid is some other image:
-    verify-pid-before-kill), else the lock is a dead agent's; a lock with no pid was placed by hand."""
-    if reason is None:
-        return None
-    if hold_of(reason):
-        return 'hold'
-    m = LOCK_PID.search(reason)
-    if not m:
-        return 'hand'
-    name = alive(int(m.group(1)))
-    return 'agent' if name and 'claude' in name.lower() else 'dead agent'
-
-
-def live_lock(reason: str | None, alive: Callable[[int], str | None] = coord.process_name) -> bool:
-    """Does this lock keep its branch IN FLIGHT? Every kind but a dead agent's (lock_kind): a hold freezes the branch,
-    a live agent works in it, and a lock placed by hand is honoured."""
-    return lock_kind(reason, alive) not in (None, 'dead agent')
-
-
 def lock_owner(reason: str, today: dt.date | None = None) -> str:
     """Who holds a LIVE lock (live_lock true), in words for the survey and the planner: a hold with its
     setter, age and reason; a live agent with its lock; a hand lock as one."""
     h = hold_of(reason)
     if h:
         return f"an operator's hold, not an agent ({h.describe(today or dt.date.today())})"
+    if (lease := Lease.parse(reason)) is not None:
+        return lease.describe()
     if LOCK_PID.search(reason):
         return f'a live agent ({reason})'
     return f'a lock placed by hand with no pid and no HELD reason ({reason or "no reason"})'
@@ -2480,7 +2457,7 @@ def self_test() -> int:
             os.utime(d / 'logs' / 'HEAD', (hours(10), hours(10)))
         os.utime(common / 'logs' / 'refs' / 'heads' / 'stale-done', (hours(40), hours(40)))  # idle since before its report
         alive = {101: 'claude.exe', 102: None}
-        live = lambda reason: live_lock(reason, alive=lambda pid: alive.get(pid))  # noqa: E731
+        live = lambda reason: live_lock(reason, alive_pid=lambda pid: alive.get(pid))  # noqa: E731
         terminal = lambda n: n == 'PB4'  # noqa: E731
         rows = {r.name: r for r in survey(repo, reports=report_index(rdir, terminal), slugs={'w9999a'}, min_age=180,
                                           stale_hours=24, live=live, coord_dir=landed_coord, prs=None, account=None)}

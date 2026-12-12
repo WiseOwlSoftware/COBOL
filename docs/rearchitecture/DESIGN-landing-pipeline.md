@@ -21,7 +21,7 @@ neither can own it; the decision and the measurement behind it are kb/Work PB707
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | PB7066 | designed |
 | Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | PB7083 | designed |
 | Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | PB7080 | designed |
-| The worktree lease | 9.1 | PB7079 | designed |
+| The worktree lease | 9.1 | PB7079 | built but the train lane's and the jobs' takes (PB7066, PB7080) |
 | The driver observes while the loop is stopped; a bounce is journaled | 9.2 | PB7081 | designed |
 
 ## 1. The measured basis
@@ -479,9 +479,12 @@ all end the same way: reviewed at the new tip. BOUNCED after a finished finisher
 ### 9.1 The worktree lease (PB7079)
 
 `scripts/worktree_lease.py` is the one lock on a linked worktree. Its storage is git's own worktree lock
-(`<git dir>/worktrees/<name>/locked`), with one line of JSON as the reason: the holder's kind (`job`, `implementer`,
-`train`, `gate`, `land`, `hand`), its id (the job id, the dispatch ledger's entry, the train), the host's boot time,
-the time taken, why, and where its heartbeat is read. The survey's IN FLIGHT rule, `git worktree remove` and the
+(`<git dir>/worktrees/<name>/locked`), with one line as the reason: `lease ` and percent-encoded `key=value` fields (a
+reason holding a double quote or a backslash is C-quoted by `git worktree list --porcelain`, which every porcelain reader
+would then have to undo): the lease's id, the holder's kind (`job`, `implementer`, `train`, `gate`, `land`, `hand`), its
+id (the job id, the implementer's branch, the train), the host's boot time, the time taken, why, its heartbeat, and the
+reason it nests over (`under`). `worktree_lease.lock_kind` is the one classification of every reason the file holds
+(a live or stale lease, a hold, a live or dead agent harness's lock, a hand lock); `prune_worktrees` reads it. The survey's IN FLIGHT rule, `git worktree remove` and the
 operator's `HELD` holds already read that file; the lease gives it one writer and one shape. The lease lives in the
 worktree, never in a process's environment: the implementers of one wave are subagents of one session and share its
 environment and its pid.
@@ -497,10 +500,17 @@ environment and its pid.
   free, and run under a `job` or `implementer` lease only when handed its id (`--lease`); the `pre-commit` and
   `pre-merge-commit` hooks under `.githooks/` refuse a commit in a worktree whose lease is a `gate`'s or a `land`'s.
   A commit made mid-gate by another agent, the TreeMoved red, is refused at the commit.
-- **Alive.** A lease is alive while its heartbeat is fresh: a job's runner writes it each poll (8.1), an implementer's
-  is its dispatch ledger entry's own heartbeat, a gate's and a landing's are their locks. A lease with a stale heartbeat
-  or another boot's time is stale; the next taker takes it over and journals `lease-stolen`. A host restart therefore
-  frees every lease and leaves every job dead with no outcome, which section 8.2 recovers.
+- **Nesting.** A gate or a landing handed a lease's id, and one that finds a lock that is no lease (an agent harness's
+  `(pid N)` lock, an operator's hold), nests: its lease records the old reason in `under`, and its release writes it
+  back. A starter of work (`job`, `implementer`, `train`, `hand`) never nests over a live lock that is not a lease.
+- **Alive.** A lease is alive while its heartbeat is fresh: a job's runner (the review lane's, section 8.1's) touches
+  its file each poll; an implementer's is its worktree's own writes (its index and HEAD's log, quiet at most 90 minutes:
+  an implementer dispatched by hand has no ledger entry); a gate's and a landing's is their own process, read with its
+  start time so a reused pid is not its writer; a hand lease has none and lives until released. A lease with a stale
+  heartbeat or another boot's time is stale; the next taker takes it over and journals `lease-stolen`. A host restart
+  therefore frees every lease and leaves every job dead with no outcome, which section 8.2 recovers.
+- **Events.** A take-over appends `lease-stolen` to `<coord>/landing/leases.jsonl`; a hand take appends `hand` there and
+  to `<coord>/landing/hand.jsonl` (section 10), which `lane_health` counts.
 
 The gate lock and the land lock stay: they order gates and landings inside a lease.
 

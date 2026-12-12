@@ -857,6 +857,13 @@ failed-checks bounce, a DEVLOG refusal) stay its step 4.
 **Measure.** DONE -> review stamp latency per branch (`review_findings.py summary`, `landing_measure.py`);
 `review_lane.py status` lists every run with its log and verdict.
 
+**The worktree lease.** A conflict or findings finisher writes in the branch's worktree, so `launch` takes the worktree's
+lease first (`scripts/worktree_lease.py`, DESIGN-landing-pipeline.md section 9.1, kb/Work PB7079): a `job` lease named by
+the run's id, whose heartbeat file the runner touches each poll. Another holder's live lease (an operator's agent, an
+implementer, a gate, a landing) starts no finisher and writes no record; the tick says `not started` with the holder. The
+run record carries the lease's id, the runner presents it to the agent (WISEOWL_COBOL_LEASE: the finisher's gate and
+commits run under it) and releases it when the agent ends. A reviewer is read-only and takes none.
+
 **Tests.** `review_lane.py --self-test` (discovered and run by `scripts/self_tests.py` in every gate and in CI) drives
 the tick over planted surveys and stubbed spawn/liveness/budget collaborators, and the runner over a stub agent;
 `test_orchestrate_lane.ps1` proves the supervisor hands the driver the review lane's arguments, `--max-agents 0` at

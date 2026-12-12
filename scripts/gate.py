@@ -131,6 +131,7 @@ from gate_generated import Generations  # noqa: E402
 from gate_legs import Legs  # noqa: E402
 import gate_watchdog  # noqa: E402  — THE hang watchdog's record
 import gate_differential  # noqa: E402  — THE program differential: Conformance cases byte-identical to a passed case
+import worktree_lease  # noqa: E402  — THE worktree lease (kb/Work PB7079)
 import process_job  # noqa: E402  — THE opt-out of power throttling for the gate's whole tree
 import toolchain  # noqa: E402  — THE reader of toolchain.env; its bump_advice is what a toolchain refusal says
 
@@ -143,13 +144,16 @@ class Gate:
     def __init__(self, host: Host, run_root: Path, base: str | None = None,
                  say: Callable[[str], None] = lambda s: print(s, flush=True), run_dir: Path | None = None,
                  now: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.timezone.utc),
-                 heartbeat: Callable[[], Heartbeat] = Heartbeat, heartbeat_poll_s: float = 1.0):
-        """`run_dir`: the run directory a detached gate's launcher made (`--run`); None makes a fresh one. `now`: the
+                 heartbeat: Callable[[], Heartbeat] = Heartbeat, heartbeat_poll_s: float = 1.0, lease: str | None = None):
+        """`lease`: the id of the worktree lease this gate runs under (`--lease`; else WISEOWL_COBOL_LEASE): a job's or an
+        implementer's, which the gate nests its own lease over (worktree_lease.hold). `run_dir`: the run directory a
+        detached gate's launcher made (`--run`); None makes a fresh one. `now`: the
         UTC clock a new run's name shows, never its order (`new_run`); the self-test stops it and turns it back.
         `heartbeat`: makes the clock of the line the test phase writes while the hosts run (`Legs.run_hosts`), polled every
         `heartbeat_poll_s`; the self-test steps it."""
         self.host, self.run_root, self.base, self.say, self.run_dir = host, run_root, base, say, run_dir
         self.now = now
+        self.lease = lease
         self._pool: concurrent.futures.ThreadPoolExecutor | None = None  # `run` owns it for the work `_beside` starts
         self._base_sha: str | None = None
         # The three collaborators: each returns what it found and never calls back into this class.
@@ -225,32 +229,48 @@ class Gate:
                                 "re-run once it ends, or `python scripts/gate.py --await <its run>` reads "
                                 "its verdict", EXIT_BUSY)
         with lock:
-            if run is not None:  # a detached gate's pid goes UNDER its lock: a pid file then proves the lock was taken,
-                write_pid(run, os.getpid())   # and the lock (`gate_running`), never the reusable pid, proves it still runs
-            # The pool the work BESIDE the critical path runs in (`_beside`); leaving it waits for that work, so no
-            # gate returns while a thread it started still runs.
-            with concurrent.futures.ThreadPoolExecutor(max_workers=len(BESIDE), thread_name_prefix="beside") as pool:
-                self._pool = pool
+            # THE WORKTREE LEASE (kb/Work PB7079): the gate holds it for its run, so no other agent's commit moves the tree
+            # it measures (the commit guard refuses one) and no starter takes the worktree under it. Another holder's live
+            # lease the gate was not handed is BUSY, like the gate lock: nothing ran and nothing is red.
+            try:
+                held = worktree_lease.hold(self.host.repo, "gate", label, "a gate run", present=self.lease)
+            except worktree_lease.LeaseHeld as e:
+                return self._finish(out, run, BUSY, f"the worktree is leased to another holder ({e}): nothing ran, "
+                                    "nothing is red: re-run once it ends", EXIT_BUSY)
+            try:
+                return self._run_leased(out, run, label, started)
+            finally:
+                if held is not None:
+                    held.release()
+
+    def _run_leased(self, out: Outcome, run: Path | None, label: str, started: float) -> Outcome:
+        """The gate's run under its gate lock and its lease (`run`)."""
+        if run is not None:  # a detached gate's pid goes UNDER its lock: a pid file then proves the lock was taken,
+            write_pid(run, os.getpid())   # and the lock (`gate_running`), never the reusable pid, proves it still runs
+        # The pool the work BESIDE the critical path runs in (`_beside`); leaving it waits for that work, so no
+        # gate returns while a thread it started still runs.
+        with concurrent.futures.ThreadPoolExecutor(max_workers=len(BESIDE), thread_name_prefix="beside") as pool:
+            self._pool = pool
+            try:
+                if run is None:
+                    run = self.new_run()
+                    write_pid(run, os.getpid())
+                self.say(f"build-local: gate, run directory {run}")
+                out.head, out.tree = self.host.head(), self.host.measured_tree()
+                out.head_tree = self.host.head_tree()
                 try:
-                    if run is None:
-                        run = self.new_run()
-                        write_pid(run, os.getpid())
-                    self.say(f"build-local: gate, run directory {run}")
-                    out.head, out.tree = self.host.head(), self.host.measured_tree()
-                    out.head_tree = self.host.head_tree()
-                    try:
-                        out.base = self._base()
-                    except Exception:  # noqa: BLE001 — no base: the code lane (`Host.lane`), and nothing is reused
-                        out.base = None
-                    if (prior := self.passes.reusable(run, out)) is not None:
-                        return self._reused(out, run, started, *prior)
-                    return self._gate(out, label, started, run)
-                except Exception as e:  # noqa: BLE001 — a defect in the driver still ends in a verdict line, never
-                    # silence: every caller BLOCKS on that line (MANDATORY-PRACTICES P2), so a traceback alone would
-                    # hang it.
-                    self.say(traceback.format_exc().rstrip())
-                    return self._finish(out, run, NOT_RUN_CAUSES["driver"].verdict,
-                                        f"the gate driver failed: {type(e).__name__}: {e}", 2)
+                    out.base = self._base()
+                except Exception:  # noqa: BLE001 — no base: the code lane (`Host.lane`), and nothing is reused
+                    out.base = None
+                if (prior := self.passes.reusable(run, out)) is not None:
+                    return self._reused(out, run, started, *prior)
+                return self._gate(out, label, started, run)
+            except Exception as e:  # noqa: BLE001 — a defect in the driver still ends in a verdict line, never
+                # silence: every caller BLOCKS on that line (MANDATORY-PRACTICES P2), so a traceback alone would
+                # hang it.
+                self.say(traceback.format_exc().rstrip())
+                return self._finish(out, run, NOT_RUN_CAUSES["driver"].verdict,
+                                    f"the gate driver failed: {type(e).__name__}: {e}", 2)
 
     def _reused(self, out: Outcome, run: Path, started: float, prior: Path, rec: dict) -> Outcome:
         """Answer from a recorded GREEN (`PassCarry.reusable`): no audit, slot, build or leg runs, and the line says so. Along a
@@ -878,6 +898,8 @@ def main() -> int:
     ap.add_argument("--wait-s", type=float, default=AWAIT_WAIT_S, help=f"--await: how long to wait for the verdict "
                     f"(default {AWAIT_WAIT_S}, under a tool call's 10-minute limit)")
     ap.add_argument("--run", metavar="RUN", help="(the detached gate itself, started by build-local; not by hand)")
+    ap.add_argument("--lease", metavar="ID", help="the worktree lease this gate runs under (a job's or an implementer's; "
+                    f"default ${worktree_lease.PRESENT_ENV}): without it a live lease of another holder makes the gate BUSY")
     ap.add_argument("--rederive", metavar="RUN", help="re-derive a run's population evidence from its own trx, host logs "
                     "and HEAD's reflog, and rewrite its record (the original kept beside it) when it is proved (kb/Work "
                     "PB5205); a relative RUN is --worktree's")
@@ -902,10 +924,12 @@ def main() -> int:
         return code
     if args.run:
         unthrottled()
-        return Gate(Host(), REPO / RUN_ROOT, base=args.base, run_dir=Path(args.run)).run().exit_code
+        return Gate(Host(), REPO / RUN_ROOT, base=args.base, run_dir=Path(args.run), lease=args.lease).run().exit_code
     gate = Gate(Host(), REPO / RUN_ROOT, base=args.base)
+    lease = worktree_lease.presented(args.lease)
     return launch_and_follow(gate.new_run, lambda run: [sys.executable, str(Path(__file__).resolve()), "--run",
-                                                        str(run), *(["--base", args.base] if args.base else [])],
+                                                        str(run), *(["--base", args.base] if args.base else []),
+                                                        *(["--lease", lease] if lease else [])],
                              print_flush)
 
 
