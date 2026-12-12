@@ -108,6 +108,10 @@ internal sealed class PlaceTree
         RedefViewPlace { Coding: null } v => _b.Call(Window, null, Value(Walk(v.Backing, AccessDir.Sending)), WindowStart(v), _b.Constant(Int, v.Width)),
         RedefViewPlace v => throw Unbuilt($"a read through a {v.Coding!.GetType().Name} of a REDEFINES view"),
         RefModPlace r => _b.Call(RefMod, null, SliceBase(r), SliceStart(r), SliceLength(r), _b.Constant(Bool, r.AllowZeroLength)),
+        // a group read as the unique data item a reference modification forms over it (§2023:8.4.3.3.3 SR1): an alphanumeric group's storage image, a bit or national group's
+        // positions (§2023:8.4.3.3.4 GR5a), each sent to its current extent when it is an occurs-depending group (§2023:13.18.38.4 GR8): PlaceRenderer.Read's three arms
+        GroupImagePlace g => SendingGroupImage(g.Inner, transfer: false),
+        BitImagePlace or NatImagePlace => SendingGroupValue(((PlaceDecorator)p).Inner),
         PlaceDecorator d => throw Unbuilt($"a read of a {d.GetType().Name} over a place (a slice, an image or a depending-count view)"),
         _ => throw Unbuilt($"a read of a {p.GetType().Name}"),
     };
@@ -118,6 +122,10 @@ internal sealed class PlaceTree
     public EmitStmt Write(Place p, EmitExpr rhs)
     {
         if (p is RefModPlace slice) return SliceWrite(slice, rhs, repeat: false);
+        // the spliced image or positions of a group a reference modification formed its unique data item over, distributed back (PlaceRenderer.Write's three arms); an
+        // occurs-depending group's store of its current extent (§2023:13.18.38.4 GR8a) is a splice of its own and refuses
+        if (p is GroupImagePlace { Inner: not PlaceDecorator } image) return WriteGroupImage(image.Inner, rhs);
+        if (p is BitImagePlace { Inner: not PlaceDecorator } or NatImagePlace { Inner: not PlaceDecorator }) return WriteGroupValue(((PlaceDecorator)p).Inner, rhs);
         if (p.Item.IsAsIfElementary) return WriteGroupValue(p, rhs);
         return p switch
         {
