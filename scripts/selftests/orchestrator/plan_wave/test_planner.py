@@ -4500,9 +4500,9 @@ def case_240_pb6983_a_never_started_dispatch_is_no_failed_attempt(expect):
                  (True, False))
 
 def case_241_pb7069_a_dead_report_names_no_note_a_live_branch_carries(expect):
-    # THE 00:34 SHAPE OF WAVE 20262473: PB4696's dispatch group named PB4683 and PB4689, its report is the newest naming
-    # each and sits on a branch that is gone, while each note's work is carried by its own unlanded branch (its commit
-    # subjects name it) with no report yet. The dead report decides nothing, so the carrying branch is the note's owner.
+    # A dispatch group listed two notes; its report is the newest naming each and sits on a branch that is gone, while each
+    # note's work is carried by its own unlanded branch (its commit subjects name it) with no report yet. The dead report
+    # decides nothing, so the carrying branch is the note's owner.
     nt = {n: Note(n, "open", "tooling", f"{n} - a defect in tooling", [], "", 8) for n in ("PB4683", "PB4689", "PB4696")}
     carried = {"worktree-agent-aa": ["PB4683"], "worktree-agent-bb": ["PB4689"]}
     cluster = [cl("docs/design.md", "PB4683", "PB4689")]
