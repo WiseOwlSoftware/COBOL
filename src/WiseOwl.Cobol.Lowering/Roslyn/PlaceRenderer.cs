@@ -1383,7 +1383,7 @@ internal static class PlaceRenderer
 
     /// <summary>The ranges of a <see cref="TableAllPlace"/>'s enumerated levels, outermost first, each a C# lambda over the index vector
     /// (<c>v =&gt; (long)(count)</c>), so a nested dynamic-capacity table's capacity reads the OUTER occurrence's: the one spelling the
-    /// two enumerations of the place share — a table(ALL) argument list (<c>CobolTable.AllArgs</c>) and a whole table's storage image
+    /// two enumerations of the place share — a table(ALL) argument list (<c>IntrinsicArguments.AllArgs</c>) and a whole table's storage image
     /// (<c>CobolTable.AllImage</c>).</summary>
     public static IEnumerable<string> AllCountLambdas(TableAllPlace all)
     {
