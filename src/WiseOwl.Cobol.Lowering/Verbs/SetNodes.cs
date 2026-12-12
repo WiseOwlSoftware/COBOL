@@ -20,13 +20,14 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// integer literal, an index-name, an index data item or a fixed-point numeric data item, held in its native carrier or stored as its image; Format 3 (external switches); Format 4 (condition-names TO TRUE or FALSE, the VALUE recipe's node stored into the
 /// conditional variable); Format 10 (a pointer moved by the same amounts); Format 13 (<c>SET LAST EXCEPTION TO OFF</c>); Format 14 (a
 /// dynamic table's capacity) with the same amounts; Formats 7 (identifier receivers, no <c>ADDRESS OF</c> sender), 8, 9 and 17 (a handle copy); Formats 11 and 12 (the run unit's locale state);
-/// and the canonical floating-point values of Format 15. The amount is evaluated ONCE through the landing <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1, GR3, GR29: a value that "does not
+/// the canonical floating-point values of Format 15; and Formats 9 and 8 with the address-identifiers <c>ENTRY</c> and <c>ADDRESS OF FUNCTION</c> whose not-found condition is not
+/// checked (the numeric-content arm of Format 15 is the MOVE the binder built, <c>NumericMove</c>'s). The amount is evaluated ONCE through the landing <c>CobolIndex.TryAmount</c> (§2023:14.9.39.4 GR2a.1, GR3, GR29: a value that "does not
 /// result in an integer", or lies outside the implementor range, is the unsuccessful statement with every receiver unchanged), and every receiver is stored inside the landing's success leg.</para>
 /// <para><b>What it refuses, and keeps as text.</b> An amount that is a floating-point numeric data item or an arithmetic expression (their value is <c>NumericRenderer</c>'s text, the arithmetic family's
 /// to convert), a numeric receiver the MOVE's store refuses (<c>ArithmeticEmitter.StoreArith</c>: an image-stored or floating-point item), an index data item or a float stored through an image window, a receiver with object-property accessors
 /// around its store, a place <see cref="PlaceTree"/> has no tree for (among them a receiver identified again at its store into a local its statement declared as text). A refusal builds nothing and allocates nothing, and the
-/// statement keeps the text <see cref="SetEmitter"/> writes. Not built here, each with its owner in DESIGN-emit-tree.md: a conditional variable that is a REDEFINES view, an occurs-depending group or a group with no image, Format 5, ENTRY and ADDRESS OF FUNCTION,
-/// the numeric-content arm of Format 15, and SIZE (Format 16) beyond <see cref="TrySize"/>'s scaled amounts.</para>
+/// statement keeps the text <see cref="SetEmitter"/> writes. Not built here, each with its owner in DESIGN-emit-tree.md: a conditional variable that is a REDEFINES view, an occurs-depending group or a group with no image, Format 5, ENTRY and ADDRESS OF FUNCTION with a checked
+/// not-found condition (its raise is <c>EcEmitter</c>'s text), and SIZE (Format 16) beyond <see cref="TrySize"/>'s scaled amounts.</para>
 /// </summary>
 internal static class SetNodes
 {
