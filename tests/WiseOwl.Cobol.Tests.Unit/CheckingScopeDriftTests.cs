@@ -77,9 +77,11 @@ public sealed class CheckingScopeDriftTests
         Assert.Contains("var savedChecking = exc.PushAllCheckingOff();", table);
         Assert.Contains("exc.RestoreChecking(savedChecking);", table);
 
+        // an OO method's activation, emit-tree nodes (kb/Work PB7003): the baseline local, its push, and its restore in the dispatch's finally
         string oo = CodeGenFile("Verbs", "OoEmitter.cs");
-        Assert.Contains("var __ckM = {RuntimeApi.Access.ExceptionStatePushAllCheckingOff}();", oo);   // through the anchors
-        Assert.Contains("{RuntimeApi.Access.ExceptionStateRestoreChecking}(__ckM);", oo);
+        Assert.Contains("var baseline = b.NewLocal(\"__ckM\", RuntimeRefs.Types.CheckingFlags);", oo);
+        Assert.Contains("b.LocalDecl(baseline, b.Call(RuntimeRefs.ExceptionState.PushAllCheckingOff, null))", oo);
+        Assert.Contains("b.Call(RuntimeRefs.ExceptionState.RestoreChecking, null, b.Load(b.LocalAt(baseline)))", oo);
 
         // a USE procedure's __RunUse, emit-tree nodes (kb/Work PB6906): the baseline local, its push, and its restore in the finally
         string dispatch = CodeGenFile("DispatchEmitter.cs");
