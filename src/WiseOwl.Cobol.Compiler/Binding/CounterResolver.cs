@@ -203,7 +203,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // LINAGE-COUNTER > 1` bound and read the live counter.
         if (refs.EnclosingReport is { } report)
         {
-            DataBinder.ReportLinageCounterOutsideProcedure(data.Edition, dref, $"RD '{report.Name}': clause operand", WrittenSource.Of(dref));
+            DataBinder.ReportLinageCounterOutsideProcedure(data.Edition, dref, $"RD '{report.DisplayName}': clause operand", WrittenSource.Of(dref));
             return null;
         }
         if (dref.cobolWord() is { } q)   // qualified: LINAGE-COUNTER OF/IN file-name
