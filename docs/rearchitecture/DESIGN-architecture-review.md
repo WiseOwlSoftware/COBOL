@@ -1570,8 +1570,8 @@ holds every member another binder reads to its listed readers).
 model types) is three files and two classes. `ReportModel.cs` holds the model types, unchanged. `ReportSectionBinder`
 (`Binding/ReportSectionBinder.cs`, `DataBinder.ReportSection`) is the binder: it binds the RD entries
 (`BindReportSection`), resolves them after the data division is built (`ResolveReports`, the `FilesResolved` pass of that
-name), makes a container's GLOBAL reports visible (`InheritContainerReports`) and answers the report-item refusal
-(`ReportEntryReferenceRefused`, §2023:13.8.6.2.3); it reaches the data binder's shared helpers (the clause-operand resolvers,
+name) and makes a container's GLOBAL reports visible (`InheritContainerReports`); the report-item refusal
+(`ReportItemReferences.ReportEntryReferenceRefused`, §2023:13.8.6.2.3, `DataBinder.ReportReferences`) is its part; it reaches the data binder's shared helpers (the clause-operand resolvers,
 the picture screens, the unique-id counter) through the `DataBinder` it is built with, which the later steps that extract
 those helpers replace one by one. `ReportScope` (`Binding/ReportScope.cs`, `DataBindState.Reports`) is the read side the binder
 writes: `Declared`, `Visible`, `Depth`, `NearestInScope` and the refused PRESENT WHEN conditions; it holds no binder, so it is
@@ -2168,7 +2168,7 @@ found or reported, and the oracle's diagnostic stream, in order, is the proof th
    repeat differs, the first as written (a text, so the fact gives no binder symbol to a string-taking member, rule (3)); its one
    reporter is the private `DataBinder.RepeatedRepositorySpecification`. `ObjectClassNames.WhyUnresolved` answers the closed
    `OoNameUnresolved` (`Oo/OoNameResult.cs`), which `OoNameResolution.Resolve` words. `ReportNames.SumCounterOperand85` answers
-   the counters the reference names, the candidate set `ReportSectionBinder.SumCounterOperand85` (which `OdoResolvePass` asks)
+   the counters the reference names, the candidate set `ReportItemReferences.SumCounterOperand85` (which `OdoResolvePass` asks)
    hands to the one §2023:8.4.2.2.3 SR1 verdict, `DataBinder.UniqueOrReportAmbiguous`. `SymbolTable.ReenteredConstant` answers the re-entered
    constant, and `ConstantEntryBinder`'s private `ClosesConstantCycle` reports it. *Two reporters the design did not list left too*,
    found by the pin: `SymbolTable.IsRefusedProgramReference` and `IsRefusedFunctionReference` called
@@ -2483,11 +2483,11 @@ stored 1985 code reads that name one with `code_reads.py resite` (a pure move, b
    an explicit list, `DataBinder`, `QualifiedNameClasses` (its `ScreenRolledAddend` row, until step 12) and `ResolveReportsPass`
    (until step 13), and each later step deletes its entry;  `BinderMemberReadersDriftTests` (its owners gain the new types), `ReportItemReferenceTests` (the one reporter is
    `ReportItemReferences.cs`) and `NameTableOwnershipDriftTests` (the classification keys follow the members).
-   *Built in two halves.* `ReportGroupRules` and `SymbolTable.ReportEntriesInTier` came first. Three stored
-   1985 reads name `ReportItemOperandRefused`, `SumCounterOperand85` and `ReportEntryReferenceRefused` at pins whose text main
-   has changed since (1985-GR-XIII.3.12.4-1, 1985-GR-XIII.3.19.4-5, 1985-SR-VII.2.5.3-2), so those reporters cannot be re-sited
-   and stay in the driver until the reads are redone. Until then the decomposition test's list also carries their four askers:
-   `NameResolution`, `ConditionBinder`, `OdoResolvePass` and `FileControlBinder`.
+   *built.* `ReportItemReferences` is held by `DataBinder.ReportReferences`, beside `DataBinder.ReportSection`, and its askers
+   (`NameResolution`, `ConditionBinder`, `OdoResolvePass`, `FileControlBinder`, `DataBinder.ResolveClauseOperand` and the RD's
+   CODE clause in the driver) call it there. Three stored 1985 reads (1985-GR-XIII.3.12.4-1, 1985-GR-XIII.3.19.4-5 and
+   1985-SR-XIII.3.9.3-7) name `ReportEntryReferenceRefused` at a pin whose member text main changed after the read (the 2002
+   and 2014 citations of the section rule), so `code_reads.py` owes each a re-read; the rest were re-sited.
 3. *built.* It added `SoleOperand.Unary`, the descent stopped at the unary tier, which the SET amount
    and the 1985 subscript's one-term arm ask. — the sole-operand descent: `BareReferenceOf` and `IsParenthesized` become `SoleOperand.DataRef` and
    `SoleOperand.Primary(…)?.LPAREN()`, with the two tier-by-tier copies in `SetIndexBinder` and `SearchAllFormat2Rules`. Pinned by

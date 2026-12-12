@@ -2084,7 +2084,7 @@ few nanoseconds. The clause's source position is captured at bind time on `FileM
 citation `CitationAt(edition)` names, the 1985 rule below COBOL-2002 and the 2023 one above. A row 1985 does not print
 (`Since` above 85) has no `Of1985`, and `RecordClauseRuleDriftTests` re-derives every designation from `specs/ANSI_COBOL_1985.md`
 and refuses a row in force at 85 with none. A sum counter named by one of these clauses at COBOL-85 is the clause's data-name
-(§1985:XIII.3.9.3 SR10d), reaches the clause's own rules through `ReportSectionBinder.ReportItemOperandRefused` (the one ask the
+(§1985:XIII.3.9.3 SR10d), reaches the clause's own rules through `ReportItemReferences.ReportItemOperandRefused` (the one ask the
 clause arms make, in place of the 2023 section rule §2023:13.8.6.2.3), and is refused under the 1985 rule it breaks;
 `ReportItemOperandDriftTests` pins the callers of the raw refusal.
 
