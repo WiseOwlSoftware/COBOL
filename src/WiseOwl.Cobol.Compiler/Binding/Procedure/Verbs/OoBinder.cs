@@ -475,7 +475,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     return NewWithoutBase($"INVOKE {(isSuper ? "SUPER" : "SELF")} \"{methodName}\"", searchRoot,
                         selfRule);
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNotDefined,
-                    $"INVOKE {(isSuper ? "SUPER" : "SELF")} \"{methodName}\": class '{searchRoot.Name}' (and "
+                    $"INVOKE {(isSuper ? "SUPER" : "SELF")} \"{methodName}\": class '{searchRoot.DisplayName}' (and "
                     + $"its inheritance chain) does not define a{(host.OoInFactory ? " factory" : "n instance")} "
                     + "method named '" + methodName + $"' ({EditionInfo.Designated(selfRule)})");
             }
@@ -735,8 +735,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     ctx.Edition.Error(DiagnosticCatalog.SuperQualifierNotInherited,
                     $"{position} {written}: '{WrittenSource.Of(qualifier)}' is "
                     + (named is null ? "not a class this source element may reference"
-                        : cur.Base is null ? $"not inherited — class '{cur.Name}' has no INHERITS clause"
-                        : $"not a class the INHERITS clause of '{cur.Name}' names ({string.Join(", ", cur.Superclasses.Select(s => $"'{s.Name}'"))})")
+                        : cur.Base is null ? $"not inherited — class '{cur.DisplayName}' has no INHERITS clause"
+                        : $"not a class the INHERITS clause of '{cur.DisplayName}' names ({string.Join(", ", cur.Superclasses.Select(s => $"'{s.DisplayName}'"))})")
                     + " (ISO §2023:8.4.3.8.3 SR4 — object-class-name-1 shall be the name of a class specified in the "
                     + "INHERITS clause of the containing class definition)");
                 return null;
@@ -749,7 +749,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // the qualifier names it.
             if (report)
                 ctx.Edition.Error(DiagnosticCatalog.SuperQualifierRequired,
-                    $"{position} SUPER in class '{cur.Name}', which INHERITS FROM {string.Join(", ", cur.Superclasses.Select(s => s.Name))}: "
+                    $"{position} SUPER in class '{cur.DisplayName}', which INHERITS FROM {string.Join(", ", cur.Superclasses.Select(s => s.DisplayName))}: "
                     + "if the INHERITS clause of the containing class definition specifies more than one object-class-name, "
                     + "object-class-name-1 shall be specified ("
                     + EditionInfo.Designated(ctx.Edition.Edition.CiteFrom2002("§2002:8.4.2.8.2 SR5", "§2023:8.4.3.8.3 SR5", y2014: "§2014:8.4.2.8.2 SR5"))
@@ -761,7 +761,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // Trap #7 — SUPER in a root class is a clean compile diagnostic, never an internal error (applies identically
         // to the FACTORY flavor).
         if (report)
-            ctx.Edition.Error(DiagnosticCatalog.PredefinedObjectReferencePlacement, $"{position} SUPER in class '{cur.Name}', which INHERITS from no class "
+            ctx.Edition.Error(DiagnosticCatalog.PredefinedObjectReferencePlacement, $"{position} SUPER in class '{cur.DisplayName}', which INHERITS from no class "
             + "(ISO §2023:8.4.3.8 — SUPER references the inherited class's methods)");
         return null;
     }
@@ -822,10 +822,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             return bound is BoundInvoke bi ? bi with { ClassClrName = cls.ClrName } : bound;
         }
         if (IsStandardNew(method))
-            return NewWithoutBase($"INVOKE {cls.Name} \"{method}\"", cls,
+            return NewWithoutBase($"INVOKE {cls.DisplayName} \"{method}\"", cls,
                 "§2023:14.9.23.3 SR3 — literal-1 shall be the name of a method defined in the factory interface of object-class-name-1");
         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNotDefined,
-            $"INVOKE {cls.Name} \"{method}\": class '{cls.Name}' (and its inheritance chain) does not "
+            $"INVOKE {cls.DisplayName} \"{method}\": class '{cls.DisplayName}' (and its inheritance chain) does not "
             + "define a FACTORY method named '" + method + "' (ISO §2023:14.9.23.3 SR3 — literal-1 shall name "
             + "a method of the factory interface; the runtime analog is EC-OO-METHOD, §2023:14.9.23.4 GR7b)");
     }
@@ -840,7 +840,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// BASE. <paramref name="rule"/> is the §2023:14.9.23.3 rule the receiver form is governed by (SR3, SR4 a/c/f/h).</summary>
     private BoundStatement NewWithoutBase(string where, OoClassSymbol cls, string rule) =>
         BoundRejected.Report(ctx.Edition, DiagnosticCatalog.NewWithoutBase,
-            $"{where}: class '{cls.Name}' does not inherit from the standard class BASE, so its factory interface "
+            $"{where}: class '{cls.DisplayName}' does not inherit from the standard class BASE, so its factory interface "
             + "has no method New — New belongs to BASE's factory interface, BaseFactoryInterface (ISO §2023:16.2), and a "
             + "class has it only through INHERITS (§2023:9.3.9); write `INHERITS FROM BASE` in its CLASS-ID paragraph "
             + $"(or in a superclass's) with `CLASS BASE` in that class's REPOSITORY paragraph ({EditionInfo.Designated(rule)})");
@@ -1880,7 +1880,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     && !ObjectReferenceFacts.ImplementsClosure(cur, host.OoInFactory).Contains(tiface))
                     yield return
                         $"the {(host.OoInFactory ? "factory" : "instance")} "
-                        + $"definition of class '{cur.Name}' does not IMPLEMENT interface '{tiface.Name}' "
+                        + $"definition of class '{cur.DisplayName}' does not IMPLEMENT interface '{tiface.DisplayName}' "
                         + $"({EditionInfo.Designated(OoConformance.SetRules(ctx.Edition.Edition))} SR10d{(host.OoInFactory ? 1 : 2)})";
                 yield break;
 
@@ -1895,7 +1895,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // subclass of it.
                 else if (!relationTurnsOnFormal && host.OoClasses?.Names.ClassOf(rd) is { } tcls && !cur.ConformsTo(tcls))
                     yield return
-                        $"class '{cur.Name}' is not '{tcls.Name}' or a "
+                        $"class '{cur.DisplayName}' is not '{tcls.DisplayName}' or a "
                         + $"subclass of it ({EditionInfo.Designated(OoConformance.SetRules(ctx.Edition.Edition))} SR12c.2)";
                 // c)3./c)4. — the FACTORY axis of the receiver picks WHICH definition the method shall
                 // be defined in, and SELF is the object of that definition.
@@ -2115,7 +2115,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     {
                         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
                             $"SET '{tp.Item.DisplayName}' TO {sname}: object-class-name-1 sends the FACTORY "
-                            + $"OBJECT of class '{scls?.Name ?? sname}' (ISO §2023:14.9.39.4 GR10) and the receiver's "
+                            + $"OBJECT of class '{scls?.DisplayName ?? sname}' (ISO §2023:14.9.39.4 GR10) and the receiver's "
                             + $"description puts the statement under {OoConformance.ClassNameSenderRule(rdesc.Kind, ctx.Edition.Edition)} "
                             + $"— {ferr}");
                     }
