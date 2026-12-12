@@ -67,26 +67,26 @@ public sealed class SortMergeRecordSizeTests
     // Sizes are in bytes; the key (two bytes) always lies inside the SD's smallest record (§2023:14.9.40.3 SR6g).
     [Theory]
     // SORT, USING bounded by the SD (SR5)
-    [InlineData(false, null, 6, new[] { 7 }, null, 8, "§2023:14.9.40.3 SR5")]      // fixed SD 6, USING 7 > 6
+    [InlineData(false, null, 6, new[] { 7 }, null, 8, "§2002:14.8.36.2 SR5")]      // fixed SD 6, USING 7 > 6
     [InlineData(false, null, 6, new[] { 6 }, null, 8, null)]                    // equal is legal
     [InlineData(false, null, 6, new[] { 3 }, null, 8, null)]                    // a smaller USING record is legal
-    [InlineData(false, 3, 6, new[] { 2 }, null, 8, "§2023:14.9.40.3 SR5")]          // variable SD 3..6: USING 2 < smallest
-    [InlineData(false, 3, 6, new[] { 7 }, null, 8, "§2023:14.9.40.3 SR5")]          // variable SD 3..6: USING 7 > largest
+    [InlineData(false, 3, 6, new[] { 2 }, null, 8, "§2002:14.8.36.2 SR5")]          // variable SD 3..6: USING 2 < smallest
+    [InlineData(false, 3, 6, new[] { 7 }, null, 8, "§2002:14.8.36.2 SR5")]          // variable SD 3..6: USING 7 > largest
     [InlineData(false, 3, 6, new[] { 3 }, null, 8, null)]                       // the smallest edge is legal
     [InlineData(false, 3, 6, new[] { 6 }, null, 8, null)]                       // the largest edge is legal
     // SORT, SD bounded by GIVING (SR11)
-    [InlineData(false, null, 6, new[] { 6 }, null, 5, "§2023:14.9.40.3 SR11")]      // fixed GIVING 5 < SD 6
+    [InlineData(false, null, 6, new[] { 6 }, null, 5, "§2002:14.8.36.2 SR11")]      // fixed GIVING 5 < SD 6
     [InlineData(false, null, 6, new[] { 6 }, null, 6, null)]                    // equal is legal
-    [InlineData(false, 3, 6, new[] { 4 }, 4, 8, "§2023:14.9.40.3 SR11")]            // variable GIVING 4..8: SD smallest 3 < 4
-    [InlineData(false, 3, 6, new[] { 4 }, 2, 5, "§2023:14.9.40.3 SR11")]            // variable GIVING 2..5: SD largest 6 > 5
+    [InlineData(false, 3, 6, new[] { 4 }, 4, 8, "§2002:14.8.36.2 SR11")]            // variable GIVING 4..8: SD smallest 3 < 4
+    [InlineData(false, 3, 6, new[] { 4 }, 2, 5, "§2002:14.8.36.2 SR11")]            // variable GIVING 2..5: SD largest 6 > 5
     [InlineData(false, 3, 6, new[] { 4 }, 3, 6, null)]                          // equal ranges are legal
     [InlineData(false, 3, 6, new[] { 4 }, 2, 9, null)]                          // a containing range is legal
     // MERGE, every USING file (SR3) and GIVING (SR12)
-    [InlineData(true, null, 6, new[] { 6, 7 }, null, 8, "§2023:14.9.24.3 SR3")]    // the SECOND USING file is larger
+    [InlineData(true, null, 6, new[] { 6, 7 }, null, 8, "§2002:14.8.23.2 SR3")]    // the SECOND USING file is larger
     [InlineData(true, null, 6, new[] { 6, 6 }, null, 8, null)]
-    [InlineData(true, 3, 6, new[] { 6, 2 }, null, 8, "§2023:14.9.24.3 SR3")]
-    [InlineData(true, null, 6, new[] { 6, 6 }, null, 5, "§2023:14.9.24.3 SR12")]
-    [InlineData(true, 3, 6, new[] { 6, 4 }, 4, 8, "§2023:14.9.24.3 SR12")]
+    [InlineData(true, 3, 6, new[] { 6, 2 }, null, 8, "§2002:14.8.23.2 SR3")]
+    [InlineData(true, null, 6, new[] { 6, 6 }, null, 5, "§2002:14.8.23.2 SR12")]
+    [InlineData(true, 3, 6, new[] { 6, 4 }, 4, 8, "§2002:14.8.23.2 SR12")]
     [InlineData(true, 3, 6, new[] { 6, 4 }, 3, 6, null)]
     public void RecordSizeRules_RefuseExactlyTheirViolations(
         bool merge, int? sdMin, int sdMax, int[] usingMax, int? giveMin, int giveMax, string? rule)
