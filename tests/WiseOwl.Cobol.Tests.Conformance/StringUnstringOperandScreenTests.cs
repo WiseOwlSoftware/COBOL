@@ -79,7 +79,8 @@ public sealed class StringUnstringOperandScreenTests
     [InlineData("S3A", "STRING \"AB,CD\" DELIMITED BY \"\" INTO OUT1.")]
     [InlineData("S3B", "STRING \"AB,CD\" DELIMITED BY X\"\" INTO OUT1.")]
     public void String_ZeroLengthLiteral2_IsSR3(string pid, string statement) =>
-        Refuses("PB1181" + pid, "", statement, "COBOL1651", "ISO §2023:14.9.43.3 SR3", fromEdition: 85, rule1985: "§1985:VI.6.25.3 SR2");
+        Refuses("PB1181" + pid, "", statement, "COBOL1651", "ISO §2023:14.9.43.3 SR3", fromEdition: 85, rule1985: "§1985:VI.6.25.3 SR2",
+            rule2002: "§2002:8.3.1.2.1.2 SR1", rule2014: "§2014:14.9.39.2 SR3");
 
     /// <summary>§2023:14.9.43.3 SR8 — "Where identifier-1 or identifier-2 is an elementary numeric data item, it shall be
     /// described as an integer without the symbol 'P' in its picture character-string." Only SR7's identifier-4 had
@@ -123,7 +124,9 @@ public sealed class StringUnstringOperandScreenTests
     [InlineData("U1G", "UNSTRING S DELIMITED BY \",\" OR X\"\" INTO A B C.", "zero-length literal")]
     public void Unstring_DelimiterLiteral_IsSR1(string pid, string statement, string wording)
     {
-        Refuses("PB1181" + pid, "", statement, "COBOL1651", "ISO §2023:14.9.48.3 SR1", fromEdition: 85, rule1985: "§1985:VI.6.27.3 SR1");
+        // A zero-length literal is no literal at 2002 (§2002:8.3.1.2.1.2 SR1: "greater than zero"), so that edition's rule is the literal's.
+        Refuses("PB1181" + pid, "", statement, "COBOL1651", "ISO §2023:14.9.48.3 SR1", fromEdition: 85, rule1985: "§1985:VI.6.27.3 SR1",
+            rule2002: wording == "zero-length literal" ? "§2002:8.3.1.2.1.2 SR1" : "ISO §2002:14.8.44.2 SR1", rule2014: "ISO §2014:14.9.44.2 SR1");
         Refuses("PB1181" + pid + "W", "", statement, "COBOL1651", wording, fromEdition: 85);
     }
 
@@ -134,7 +137,8 @@ public sealed class StringUnstringOperandScreenTests
     [InlineData("U1I", Constants, "UNSTRING S DELIMITED BY KN INTO A B C.", "is a numeric literal")]
     public void Unstring_BooleanOrNumericConstantDelimiter_IsSR1(string pid, string extraData, string statement, string wording)
     {
-        Refuses("PB1181" + pid, extraData, statement, "COBOL1651", "ISO §2023:14.9.48.3 SR1", fromEdition: 2002);
+        Refuses("PB1181" + pid, extraData, statement, "COBOL1651", "ISO §2023:14.9.48.3 SR1", fromEdition: 2002,
+            rule2002: "ISO §2002:14.8.44.2 SR1", rule2014: "ISO §2014:14.9.44.2 SR1");
         Refuses("PB1181" + pid + "W", extraData, statement, "COBOL1651", wording, fromEdition: 2002);
     }
 
@@ -154,7 +158,8 @@ public sealed class StringUnstringOperandScreenTests
     [InlineData("U4C", BitGroup, "UNSTRING S DELIMITED BY \",\" INTO BG M.")]
     [InlineData("U4D", StrongGroup, "UNSTRING S DELIMITED BY \",\" INTO SG M.")]
     public void Unstring_BitOrStronglyTypedGroupReceiver_IsSR4(string pid, string extraData, string statement) =>
-        Refuses("PB1182" + pid, extraData, statement, "COBOL1626", "ISO §2023:14.9.48.3 SR4", fromEdition: 2002);
+        Refuses("PB1182" + pid, extraData, statement, "COBOL1626", "ISO §2023:14.9.48.3 SR4", fromEdition: 2002,
+            rule2002: "ISO §2002:14.8.44.2 SR4", rule2014: "ISO §2014:14.9.44.2 SR4");
 
     /// <summary>§2023:14.9.48.3 SR8 with §2023:13.10.3 SR2 — identifier-1 is "the data item", and a constant-name stands only
     /// where a format specifies a LITERAL. The receiving side refused it already (COBOL1548); the sending side ran
@@ -162,5 +167,5 @@ public sealed class StringUnstringOperandScreenTests
     [Fact]
     public void Unstring_ConstantNameSender_IsSR8() =>
         Refuses("PB1182U8", Constants, "UNSTRING K DELIMITED BY \",\" INTO A B.", "COBOL1651", "ISO §2023:14.9.48.3 SR8",
-            fromEdition: 2002);
+            fromEdition: 2002, rule2002: "ISO §2002:14.8.44.2 SR8", rule2014: "ISO §2014:14.9.44.2 SR8");
 }

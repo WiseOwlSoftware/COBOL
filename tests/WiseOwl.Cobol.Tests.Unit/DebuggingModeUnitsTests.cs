@@ -27,7 +27,7 @@ public sealed class DebuggingModeUnitsTests
         try
         {
             var diags = new DiagnosticBag();
-            var result = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = level }.Parse(path, diags);
+            var result = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = level }).Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             return result.Tree ?? throw new InvalidOperationException("no tree");
         }

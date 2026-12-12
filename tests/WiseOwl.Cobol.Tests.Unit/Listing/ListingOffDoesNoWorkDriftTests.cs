@@ -49,7 +49,7 @@ public sealed class ListingOffDoesNoWorkDriftTests : WiseOwlCobolTestBase
         var (options, src) = Write(listing: null);
         var inputs = new CompilationInputs();
         var frontend = CompilerDriver.NewFrontend(options, inputs, recordsListing: options.Listing is not null);
-        Assert.False(frontend.RecordsListing);
+        Assert.False(frontend.Options.RecordsListing);
         var parsed = frontend.Parse(src, new DiagnosticBag());
         Assert.NotNull(parsed.Tree);
         Assert.Same(TextStageTrace.None, parsed.Listed.Trace);

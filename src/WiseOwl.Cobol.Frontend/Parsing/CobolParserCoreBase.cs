@@ -509,6 +509,21 @@ public closed class CobolParserCoreBase : Parser
 
     private (int Index, int Rule, bool Parses)? _entryClauseProbe;
 
+    /// <summary>⛔ <c>INVALID WHEN</c> AFTER A VALUE CLAUSE IS THE CONTENT-VALIDATION PHRASE ONLY ON A LEVEL-88 ENTRY — the predicate on
+    /// <c>valueClause</c>'s format-5 tail. ISO §2023:13.18.63.3 SR33: "Formats 3 and 5 may be specified only when the level-number of the
+    /// subject of the entry is 88", and §2023:13.18.31.2 prints the INVALID clause as <c>INVALID WHEN condition-1</c>, a clause of the
+    /// validation-clauses group any other entry may write after its VALUE clause. So on an entry that is not level 88 the words are the
+    /// INVALID clause, its one conforming reading; any other spelling of the phrase (<c>IS INVALID</c>, <c>VALID</c>) stays the phrase,
+    /// which the data binder refuses by SR33 (COBOL2167). Read-only, so safe in prediction.</summary>
+    protected bool contentValidationPhraseHere()
+    {
+        if (TokenStream.LA(1) != CobolLexer.INVALID || TokenStream.LA(2) != CobolLexer.WHEN) return true;
+        for (Antlr4.Runtime.RuleContext? c = Context; c is not null; c = c.Parent)
+            if (c is CobolParserCore.DataDescriptionEntryContext entry)
+                return entry.levelNumber().Value() == 88;
+        return true;
+    }
+
     /// <summary>⛔ A GATED WORD IS A DATA-NAME ONLY WHERE IT WRITES NO HEADER — the predicate on
     /// <c>dataName</c>'s <c>reservedGatedWord</c> alternative, the one way a keyword token reaches the name. <c>01</c> with its
     /// period forgotten and then <c>LOCAL-STORAGE SECTION.</c> holds a word the name slot admits, and read as the name it left

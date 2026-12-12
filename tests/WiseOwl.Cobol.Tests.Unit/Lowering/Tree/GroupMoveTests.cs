@@ -78,15 +78,15 @@ public sealed class GroupMoveTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The seventeen group MOVEs of the class (an occurs-depending sender among them) (national, usage-bit and boolean operands among them), the two anchors of the MOVE CORRESPONDING and its alphanumeric pair are statement nodes of the MOVE family, none holding
-    /// a hole or text; the CORRESPONDING pair of a numeric sender (an alphanumeric receiver of a numeric item is PB6886's text) and the group MOVE into a numeric item
-    /// stay lines of text.</summary>
+    /// <summary>The eighteen group MOVEs of the class (an occurs-depending sender, national, usage-bit and boolean operands and a numeric receiver among them), the two anchors
+    /// of the MOVE CORRESPONDING and its alphanumeric pair are statement nodes of the MOVE family, none holding a hole or text; the CORRESPONDING pair of a numeric sender
+    /// (an alphanumeric receiver of a numeric item is PB6886's text) stays a line of text.</summary>
     [Fact]
     public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
-        Assert.Equal(20, nodes.Count);
+        Assert.Equal(21, nodes.Count);
         Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
@@ -133,13 +133,14 @@ public sealed class GroupMoveTests
         Assert.True(local >= 0 && store > local, "the receiver is stored after the sending value is evaluated");
     }
 
-    /// <summary>A group MOVE into a numeric item keeps the text its emitter writes (kb/Work PB6873 states why): a native carrier decodes the area through its own byte
-    /// form (<c>NumericRenderer.CarrierOfImage</c>), and an item stored as its image (as this receiver of a group is) has an access path that states the numeric carrier.</summary>
+    /// <summary>A group MOVE into a numeric item is its storage-area store as a node (kb/Work PB6894; §2023:14.9.25.4 GR4: "there is no conversion of data from one form of
+    /// internal representation to another"): this receiver of a group is stored as its image, so it takes the image fitted to its bytes as it is.</summary>
     [Fact]
-    public void TheOtherMoves_KeepTheirText()
+    public void AGroupMoveIntoANumericItem_IsItsImageStore()
     {
-        var (recorded, _) = Lower();
-        Assert.Contains(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("N = ", StringComparison.Ordinal) && t.Contains("G1.AsImage()", StringComparison.Ordinal));
+        var (recorded, printed) = Lower();
+        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.StartsWith("N = ", StringComparison.Ordinal));
+        Assert.Contains("N = CobolString.Store(G1.AsImage(), 2);", printed, StringComparison.Ordinal);
     }
 
     private const string DeferredSource = """

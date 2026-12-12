@@ -53,7 +53,14 @@ internal sealed record ResolutionRecord(string Word, bool IsInterface, string Id
 /// <param name="Resolutions">The class-specifiers and interface-specifiers of the definition's own REPOSITORY paragraph that are not
 /// formals, each with the identity it stood for.</param>
 /// <param name="State">The compile-time inputs that change what <paramref name="Source"/> means.</param>
-internal sealed record CarriedDefinition(string Source, RecordList<ResolutionRecord> Resolutions, CompileState State);
+internal sealed record CarriedDefinition(string Source, RecordList<ResolutionRecord> Resolutions, CompileState State)
+{
+    /// <summary>The digest a copy of the class is made from (<see cref="CopiedDefinition.Digest"/>), which the copy verifies the deployed class
+    /// still carries (docs/OO_DESIGN.md, "A copy of an imported class", R2).</summary>
+    public string Digest => CopiedDefinition.Digest(Source, State.Edition, State.Permissive, State.SignEncoding, State.NumericDisplay,
+        State.CobolWordsMap, State.DirectiveFolds, State.CompilationVariables, [.. Resolutions.Select(r => r.Word)],
+        [.. Resolutions.Select(r => r.IsInterface)], [.. Resolutions.Select(r => r.Identity)]);
+}
 
 /// <summary>What a parameterized class or interface publishes (§2023:5.2 "ParameterizedClass / ParameterizedInterface"; §2023:6.1): its
 /// formals with the kind each is declared as, and its <see cref="CarriedDefinition"/>.</summary>

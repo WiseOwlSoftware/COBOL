@@ -61,7 +61,7 @@ class World:
 def _world(expect, **kw):
     w = World(**kw)
     w.tool("coverage", "def unmet(edition):\n    return 0\n")
-    w.tool("crosswalk", "def unmet(edition):\n    return 0\n")
+    w.tool("crosswalk", "def unmet(edition):\n    return 0\n\ndef awaiting(edition):\n    return 0\n")
     return w
 
 
@@ -114,10 +114,13 @@ def case_05_the_points_and_nist_terms_planted_red(expect):
     w = _world(expect)
     try:
         w.tool("coverage", "def unmet(edition):\n    return 5\n")
-        w.tool("crosswalk", "def unmet(edition):\n    return 2\n")
+        w.tool("crosswalk", "def unmet(edition):\n    return 2\n\ndef awaiting(edition):\n    return 3\n")
         t = w.terms()
         expect.equal("points red", t["points"], 5)
         expect.equal("NIST red", t["NIST"], 2)
+        expect.equal("awaiting is its own term", t["awaiting"], 3)
+        expect("a status with only awaiting units left is NOT complete",
+               T.verdict_line("85", {k: 0 for k in T.TERMS} | {"awaiting": 3}).startswith("=== SUITE 85: INCOMPLETE"))
         w.tool("crosswalk", "x = 1\n")
         try:
             w.terms()
@@ -133,8 +136,8 @@ def case_06_a_term_whose_tool_does_not_exist_is_unmeasured_never_zero(expect):
     try:
         t = w.terms(transcription=False)
         expect("points, NIST and the transcription print UNMEASURED",
-               (t["points"], t["NIST"], t["transcription"]) == (T.UNMEASURED,) * 3, str(t))
-        line = T.verdict_line("85", {"rows": 0, "points": T.UNMEASURED, "NIST": 0, "second compiler": 0, "transcription": 0})
+               (t["points"], t["NIST"], t["transcription"]) == (T.UNMEASURED,) * 3 and t["awaiting"] == T.UNMEASURED, str(t))
+        line = T.verdict_line("85", {"rows": 0, "points": T.UNMEASURED, "NIST": 0, "awaiting": 0, "second compiler": 0, "transcription": 0})
         expect("an unmeasured term keeps the line INCOMPLETE even when every number is zero",
                line.startswith("=== SUITE 85: INCOMPLETE"), line)
     finally:

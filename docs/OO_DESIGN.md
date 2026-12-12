@@ -1183,18 +1183,17 @@ definitions"):
   `ClassRecord.FactorySuperSearches`; schema version 4, the SUPER contract of DESIGN-external-repository §6.2), so an
   importing compilation sees an imported class's whole lineage and where its module emitted each copy, types a reference to
   an imported carried class by its class interfaces, and overrides the imported class's SUPER entries.
-- **One narrow shape not built:**
-  a lineage no one class's lineage holds every no-source class of, in the subclass's order (two imported classes on
-  two lineages; BASE alone always serves, so only an imported class reaches it), COBOL8989: a copy is made from bound source. Every SUPER is built (the retired COBOL8991 refused a SUPER
-  into BASE or an imported class, and an unqualified SUPER whose answer the runtime class changes). Its design is the next paragraph.
+- **An imported class is copied from its carried definition.** A lineage no one class's lineage holds every imported class of, in the
+  subclass's order (two imported classes on two lineages; BASE alone always serves), copies an imported class from the definition its module
+  carries: the next paragraph. Every SUPER is built, into BASE, into an imported class and from a copied one.
 
-#### A copy of an imported class (reviewed: accepted with amendments; slices 1 and 2 built, slice 3 not built)
+#### A copy of an imported class (reviewed: accepted with amendments; built)
 
 §2002:11.2.3 GR2 makes the INHERITS clause name classes "inherited by class-name-1 according to 9.3.9", and §2002:9.3.9 says "Each
 instance object has its own copy of inherited data", the NOTE reading that as if "their source code had a copy of the superclass
-definitions". COBOL8989 refuses the one lineage the copy model cannot build today: a class no single superclass lineage can derive from,
-because two imported classes sit on two lineages (`ExternalRepositoryClassImportTests.TwoImportedClassesOnTwoLineages_AreRefusedAsAnInheritedCopyUnavailable`,
-row 2002-GR-11.2.3-2 PARTIAL). Building it owes two things, and the design answers each with a mechanism the compiler already has.
+definitions". A class no single superclass lineage can derive from without copying an imported class (two imported classes on two
+lineages, `ExternalRepositoryClassImportTests.TwoImportedClassesOnTwoLineages_AreCopiedFromTheDefinitionTheirModuleCarries`, row
+2002-GR-11.2.3-2) owes two things, and the design answers each with a mechanism the compiler already has.
 
 1. **The bodies: a carried definition, re-bound as a copy.** A copy is re-emitted from a bound unit (`OoEmitter.EmitCopy`), and an importer
    holds only signatures. The repository already carries a definition the importer re-binds: a parameterized class's skeleton publishes its
@@ -1230,7 +1229,7 @@ ENVIRONMENT DIVISION; when drafted, the DESIGN-external-repository §6.1 drift t
 class, which re-bind by name in the importer's run unit. (c) A copied class's own SUPER entries and targets (`SuperEntries`,
 `SuperTargets`), re-derived from the copy unit, against the names the imported module already published. (d) Whether the interface typing
 of every published class is needed at schema 5 or only for a class a module marks copyable. The build follows the review, as slices: the
-`CarriedDefinition` extract (behaviour-neutral), schema 5 with the definition and the interfaces, then the copy unit and COBOL8989's retirement.
+`CarriedDefinition` extract (behaviour-neutral), schema 5 with the definition and the interfaces, then the copy unit.
 
 **The review's amendments.** R1: the carried source is the publisher's source, so a class carries its definition
 only when its module is compiled with `--repository-definitions on` (default `off`; decision kb/Work/PB6969/2026-12-10-decision-r1-carried-source.md),
@@ -1267,13 +1266,43 @@ included. `ExpansionKey.Normalized` drops a class's definition: an expansion gen
 - **A directive inside the definition withholds it (COBOL9437).** A carried definition states ONE `CompileState`, taken at its first line,
   and its text holds no directive line, so a definition with a token on a line compiled under another state (a `>>TURN`, `>>PROPAGATE`,
   `>>REF-MOD-ZERO-LENGTH` or `>>DEFINE` written inside it, or a `>>POP` of one) is published without it, with warning COBOL9437 naming the
-  class; slice 3 refuses the copy that would need it, as R1's refusal does. `>>LEAP-SECOND` cannot occur there: §2023:7.3.17.3 SR1 "The
+  class; a copy that would need it is refused COBOL9467, as R1's refusal is. `>>LEAP-SECOND` cannot occur there: §2023:7.3.17.3 SR1 "The
   LEAP-SECOND directive shall not be specified within a compilation unit" refuses it (COBOL2652).
 - **Tests.** `RepositoryReaderTests.AClassThatIsNotFinal_CarriesItsDefinition_OnlyUnderRepositoryDefinitionsOn`,
   `ADirectiveInsideTheDefinition_WithholdsIt_WithCOBOL9437`, `ALeapSecondDirectiveInsideAClass_IsRefused_NotWithheld`,
   `CliParserTests.RepositoryDefinitions_DefaultsToOff_SelectsOn_AndRejectsAnythingElse`, and the golden
   `11.3-CLASS-ID/pb6969_class_reference_holds_subclass_object` (a subclass object through class-, interface- and universal-typed references,
   ACTIVE-CLASS, ONLY and FACTORY OF).
+
+**Slice 3, built: the copy source.** `OoClassTableBuilder.Build` chooses a class's emitted base first among the classes that need no copy
+of an imported class (`ChooseEmittedBase` over the classes of the group), and only when none serves, among those whose imported classes carry
+their definitions (`CarriesItsDefinition`), so a lineage the group's own sources serve keeps its derivation. When even that fails an imported
+class of the lineage is published without its definition, refused COBOL9467 naming the class, its module and `--repository-definitions on`
+(BASE alone always serves, so nothing else reaches it; COBOL8989 is retired). Each imported class a class of the group copies has a COPY SOURCE
+(`OoClassSymbol.CopySource`, `OoClassTable.CopySources`): its carried text lexed again under its recorded edition and words map, its tokens
+re-lined to the INHERITS clause that asks for the copy in a `DiagnosticRegion` reported there (as an expansion of a skeleton read from the
+repository is, `OoExpansion`), and made a class symbol by the steps a written class takes (`NewClassSymbol`, `AddMethods`, `LinkSuperclasses`),
+named by the imported class's C# type (`CopyOf`) and declared in no name table, so every word of its text, its own class-name included, resolves
+as the repository answers it. It binds only as it was compiled (COBOL9468 otherwise): its recorded `CompileState` binds as the group's at the
+INHERITS clause (`BindsAs`), and every specifier of its REPOSITORY paragraph names the identity it recorded (`CarriedDefinitions.Resolution`).
+- **It binds as a class and renders only as copies.** The copy sources' units follow the group's classes (`BinderDriver.CollectUnits`), so they
+  bind data, signatures and bodies through every pass and their uid bands follow every other; `OverrideResolver` marks their rosters and joins
+  each method's slot to its imported twin, whose C# name the imported module fixed. `BoundCompilation.CopyUnits` holds them apart from
+  `ClassUnits`: they are never emitted, placed, listed or published, and `OoEmitter.EmitCopy` renders the copy from the copy source's unit
+  (`ResolveSuperCalls` reads its SUPER selections there). Their warnings are their module's, withdrawn (`WithdrawWarningsOf`); an error stops
+  the compilation.
+- **R2, a stale copy.** The copy's factory type has a type initializer that verifies the deployed imported class still carries the definition
+  the copy was made from (`CopiedDefinition.Verify` over `CarriedDefinition.Digest`, the runtime's one digest of the source, the state but
+  `FlagExtensions`, and the resolutions). A replaced module fails it, and a class whose type initialization fails is one whose methods are not
+  available, EC-OO-METHOD (§2023:14.9.23.4 GR7b; `RunUnit.FactoryObject`).
+- **R4 (b), (c).** A copied class's data and its EXTERNAL items describe under the copy source's own half key (`EmitCopy` passes
+  `copied.HalfKey`), so a copied EXTERNAL item is the run unit's one item of its name (§2023:13.18.22.4 GR1; the copy test's SHARED), and an unqualified SUPER in a copied method dispatches on the runtime class through the imported class's published SUPER
+  entries: `ASuperInACopiedMethod_SearchesTheRuntimeClassAcrossTwoLibraries` (P6970C's copy of P6970B reaches P6970X's M, P6970B's own object
+  P6970A's).
+- **Tests.** `ExternalRepositoryClassImportTests`: `TwoImportedClassesOnTwoLineages_AreCopiedFromTheDefinitionTheirModuleCarries` (each object's
+  own copy of the inherited data, SELF the subclass object), `…_PublishedWithoutTheirDefinitions_AreRefused` (COBOL9467),
+  `ACopyOfAnImportedClass_UnderAnotherEdition_IsRefused` (COBOL9468), `ACopyOfAnImportedClass_WhoseModuleIsReplaced_StopsTheRunUnit` (R2) and the
+  SUPER test above.
 
 ### GOBACK vs STOP RUN inside a method (the only correctness blocker). A method-context GOBACK must return from the method (with the RETURNING value), never unwind past the INVOKE caller.
 

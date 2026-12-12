@@ -463,6 +463,13 @@ internal static class RuntimeApi
     public static string FactoryObject(string factoryCs) =>
         $"{nameof(RunUnit)}.{nameof(RunUnit.Current)}.{nameof(RunUnit.FactoryObject)}<{factoryCs}>()";
 
+    /// <summary>The type initializer of a copy of an imported class (docs/OO_DESIGN.md, "A copy of an imported class", R2): it verifies the
+    /// deployed class <paramref name="copiedCs"/> still carries the definition whose digest is <paramref name="digest"/>
+    /// (<see cref="Runtime.Repository.CopiedDefinition.Verify"/>).</summary>
+    public static string CopiedDefinitionCheck(string typeCs, string copiedCs, string digest) =>
+        $"static {typeCs}() => global::{typeof(Runtime.Repository.CopiedDefinition).FullName}.{nameof(Runtime.Repository.CopiedDefinition.Verify)}"
+        + $"(typeof({copiedCs}), \"{digest}\");   // a stale copy's methods are unavailable (ISO §2023:14.9.23.4 GR7b)";
+
     // ── Editing (CobolEdit) ──
 
     /// <summary>Edit a numeric value into a PICTURE mask — <c>CobolEdit.Format</c>. <paramref name="cfgArgs"/> is
@@ -1858,6 +1865,11 @@ internal static class RuntimeApi
     /// <c>CobolFile.RegisterRecordFormat</c> over the <c>RecordFormat</c> construction expression <paramref name="format"/>.</summary>
     public static string FileRegisterRecordFormat(string name, string format) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.RegisterRecordFormat)}({name}, {format})";
+
+    /// <summary>The call that names the operand entry the next READ, WRITE or REWRITE translates its record by: <c>CobolFile.NameOperandEntry</c> over the
+    /// string literal <paramref name="entryKey"/>.</summary>
+    public static string FileNameOperandEntry(string name, string entryKey) =>
+        $"{nameof(CobolFile)}.{nameof(CobolFile.NameOperandEntry)}({name}, {entryKey})";
 
     /// <summary>The OPENING of the SELECT WHEN selector registration, <c>CobolFile.RegisterRecordSelector(name, lambdaHeader</c>: the lambda's
     /// body and closing <c>});</c> are written by the caller, which compiles the clauses' conditions into it.</summary>
