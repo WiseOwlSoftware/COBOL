@@ -88,7 +88,7 @@ public sealed class NegativeGoldenHeaderCodeDriftTests
             if (pinned.Count == 0)
                 continue;
             asked++;
-            foreach (string code in StaleStatedCodes(File.ReadLines(Path.Combine(SuiteManifest.Root, refusal.Source)), pinned))
+            foreach (string code in StaleStatedCodes(File.ReadLines(SuiteManifest.Resolve(refusal.Source)), pinned))
                 stale.Add($"{refusal.Source}: the header states {code}; its refusal pins "
                     + string.Join(", ", pinned.Order(System.StringComparer.Ordinal)));
         }

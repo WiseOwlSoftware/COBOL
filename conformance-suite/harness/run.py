@@ -74,6 +74,7 @@ HARNESS = Path(__file__).resolve().parent
 SUITE = HARNESS.parent
 sys.path.insert(0, str(HARNESS))
 
+import casefile  # noqa: E402  (this directory's: the driver's section form, §3)
 import config  # noqa: E402  (this directory's: the adapter, profile and baseline formats)
 from config import FAIL, NO_VERDICT, NOT_APPLICABLE, PASS, VERDICTS, Step, StepContext  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
@@ -340,6 +341,8 @@ class Run:
     work: Path
     timeout: float
     keep: bool
+    #: the directory the manifests lie in: a manifest path under `~/` is a file the generator wrote there (§4), any other is the suite's.
+    generated: Path | None = None
     environment: dict[str, str] = field(default_factory=lambda: dict(os.environ))
     #: the warm compile workers (kb/Work PB6808), or None: every compile is its own process.
     workers: WorkerPool | None = None
@@ -348,6 +351,12 @@ class Run:
     control_locks: dict[tuple[str, str], threading.Lock] = field(default_factory=dict)
     control_guard: threading.Lock = field(default_factory=threading.Lock)
 
+    def resolve(self, path: str) -> Path:
+        """The file a manifest path names: under `~/`, the generator's output beside the manifests (§4), else the suite's own."""
+        if path.startswith("~/"):
+            return (self.generated if self.generated is not None else self.root / "suites") / path[2:]
+        return self.root / path
+
     # ── the working directory ──
 
     def stage(self, entry: dict[str, Any], work: Path) -> tuple[str, str]:
@@ -355,13 +364,13 @@ class Run:
         name = entry["id"] if self.adapter.name_limit is None else entry["id"][:self.adapter.name_limit]
         source = name + self.adapter.source_extension
         work.mkdir(parents=True)
-        shutil.copyfile(self.root / entry["source"], work / source)
+        shutil.copyfile(self.resolve(entry["source"]), work / source)
         for declared in entry["files"]:
             staged = self.staged(entry, declared)
             if staged == source:
                 raise HarnessError(f"its declared file {declared} has the name the harness gives its source")
             (work / staged).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(self.root / declared, work / staged)
+            shutil.copyfile(self.resolve(declared), work / staged)
         return source, name
 
     @staticmethod
@@ -369,10 +378,10 @@ class Run:
         """Where a declared file lies in the working directory: at its place beside the test's source, so a library
         text in a library folder (`<library>/<file>`, a WiseOwl test's or a draft's) keeps its library, as the in-process
         runner stages it (ConformanceSuiteRunner.Stage). A file outside the source's folder is refused."""
-        relative = PurePosixPath(declared).relative_to(PurePosixPath(entry["source"]).parent) \
-            if PurePosixPath(declared).is_relative_to(PurePosixPath(entry["source"]).parent) else None
+        folder = PurePosixPath(entry["folder"])
+        relative = PurePosixPath(declared).relative_to(folder) if PurePosixPath(declared).is_relative_to(folder) else None
         if relative is None or ".." in relative.parts:
-            raise HarnessError(f"its declared file {declared} does not lie beside its source {entry['source']}")
+            raise HarnessError(f"its declared file {declared} does not lie in its folder {entry['folder']}")
         return relative.as_posix()
 
     def placeholders(self, edition: str, entry: dict[str, Any], work: Path, source: str,
@@ -395,7 +404,7 @@ class Run:
         template = self.adapter.commands[op]
         argv = tuple(fill(a, values) for a in template) if template is not None else None
         # Only the program's run reads the test's declared input (§3.1 `stdin`); a compile always sees it closed.
-        stdin = (self.root / entry["stdin"]).read_bytes() if op == "run" and "stdin" in entry else None
+        stdin = self.resolve(entry["stdin"]).read_bytes() if op == "run" and "stdin" in entry else None
         ctx = StepContext(op, argv, work, self.environment_for(entry, work, values), self.timeout, values, stdin)
         hook = getattr(self.adapter.hook, op, None) if self.adapter.hook is not None else None
         if callable(hook):
@@ -497,8 +506,18 @@ class Run:
         if expected_path is None:
             raise HarnessError(f"the manifest has no expected output for {key or 'no A.1 value'}")
         # read_bytes, not read_text: text mode turns a lone CR into a line end before normalize sees it.
-        expected = normalize((self.root / expected_path).read_bytes().decode("utf-8"))
-        actual = normalize(ran.stdout.decode("utf-8", errors="replace"))
+        expected = normalize(self.resolve(expected_path).read_bytes().decode("utf-8"))
+        actual = ran.stdout.decode("utf-8", errors="replace")
+        if entry.get("driven"):
+            # A test under the driver prints its section between its header and the next (§3, §5): judged on that section alone.
+            lf = actual.replace("\r\n", "\n")
+            sections, done = casefile.split_sections(lf)
+            if entry["id"] not in sections:
+                return FAIL, f"the driver printed no section for the test ({casefile.TEST_HEADER}{entry['id']}): its run never reached it"
+            if not casefile.closed(lf, entry["id"]):
+                return FAIL, f"the run ended inside the test: its section is not closed by another header or {casefile.DONE}"
+            actual = sections[entry["id"]]
+        actual = normalize(actual)
         if actual != expected:
             return FAIL, difference(expected, actual, expected_path)
         if "output-file" in entry:
@@ -511,7 +530,7 @@ class Run:
         standard output. Three failures, each naming the file: the expected content is absent, the program left no file,
         the file differs."""
         name, expected_path = declared["name"], declared["expected"]
-        expected_file, written = self.root / expected_path, work / name
+        expected_file, written = self.resolve(expected_path), work / name
         if not expected_file.is_file():
             return FAIL, f"the declared output file {name} cannot be judged: its expected content {expected_path} is absent"
         if not written.is_file():
@@ -791,7 +810,7 @@ def _run(args: argparse.Namespace, root: Path) -> int:
         raise UsageError("; ".join(problems))
     with tempfile.TemporaryDirectory(prefix="conformance-") as scratch:
         run = Run(root=root, adapter=adapter, profile=profile, variables=variables, tests=tests, work=Path(scratch),
-                  timeout=args.hang_guard, keep=args.keep)
+                  timeout=args.hang_guard, keep=args.keep, generated=args.suites or root / "suites")
         if args.keep:
             run.work = Path(tempfile.mkdtemp(prefix="conformance-kept-"))
         jobs = [(e, t) for e in tests for i, t in sorted(tests[e].items()) if only is None or i in only]
@@ -978,7 +997,7 @@ def _entry(test_id: str, clause: str, expect: str = "accept", files: tuple[str, 
            line: int = 0, control: str = "", stdin: str | None = None,
            output_file: tuple[str, str] | None = None) -> dict[str, Any]:
     entry: dict[str, Any] = {"id": test_id, "clause": clause, "source": f"cases/{clause}/{test_id}.cob",
-                             "source-format": "fixed", "rules": ["GR-1.1.1-1"],
+                             "source-format": "fixed", "rules": ["GR-1.1.1-1"], "folder": f"cases/{clause}",
                              "files": [f"cases/{clause}/{f}" for f in files], "requires": list(requires),
                              "words": list(words)}
     if expect == "accept":

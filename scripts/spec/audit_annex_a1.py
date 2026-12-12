@@ -655,6 +655,10 @@ def check_pin_resolution(pinned: dict[int, list[str]], schema, root: pathlib.Pat
                 if not (root / rel).is_file():
                     findings.append(f'§7 item {n} `Pinned by` names "{ref}", but {rel} does not exist')
                 continue
+            if form.get('case-template') is not None:
+                if not schema.case_ref_resolves(root, ref):
+                    findings.append(f'§7 item {n} `Pinned by` names "{ref}", but no case file of its folder holds that test')
+                continue
             # A bare <Class> pins the whole class (a determination whose evidence is a family of tests); it
             # resolves when the class file exists. <Class>.<Method> additionally needs the method declared.
             cls, dot, method = body.rpartition('.') if '.' in body else (body, '', '')

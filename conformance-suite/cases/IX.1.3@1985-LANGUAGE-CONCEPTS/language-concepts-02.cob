@@ -5,6 +5,7 @@
       *> id: 1985-GR-IX_1_3_4-L2_5
       *> rules: [1985-GR-IX.1.3.4-L2.5]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.1.3.4 GRL2.5 (LANGUAGE CONCEPTS). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -50,19 +51,18 @@
            OPEN OUTPUT B-FILE.
            OPEN OUTPUT B-FILE.
            DISPLAY "NO ERROR ON SECOND OPEN".
-           EXIT PROGRAM.
+           STOP RUN.
        B-ERR SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON B-FILE.
        B-ERR-PARA.
            DISPLAY "OPEN WHEN OPEN " B-STAT.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SECT SECTION.
        MAIN-PARA.
            CLOSE A-FILE.
            DISPLAY "NO ERROR ON CLOSE".
-           EXIT PROGRAM.
-       END PROGRAM LOGIC4X.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-IX_1_3_4-L2_6
       *> rules: [1985-GR-IX.1.3.4-L2.6]

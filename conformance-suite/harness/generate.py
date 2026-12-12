@@ -7,20 +7,25 @@
     python conformance-suite/harness/generate.py --check    # the refusals only, writing nothing (a gate audit)
     python conformance-suite/harness/generate.py --self-test
 
-A test is one COBOL program under `cases/<clause>/` (or `wiseowl/cases/<clause>/`, WiseOwl's own regression tests)
-whose metadata block opens the file (§3):
+A CASE FILE is a COBOL source file under `cases/<clause>/` (or `wiseowl/cases/<clause>/`, WiseOwl's own regression
+tests) that holds the programs of up to 25 tests (about 12), each opened by a metadata block (§3). One block names the
+file's reference format; each test's block names its id, its rules and what it expects:
 
-          *>--- conformance-case
+          *>--- conformance-file
+          *> source-format: fixed
+          *>---
+          *>--- test
           *> id: compute-multi-receiver-size-error
           *> rules: [GR-14.9.8.4-2]
           *> accept: [85, 2002, 2014, 2023]
-          *> source-format: fixed
           *>---
 
 In fixed form each block line has `*` in column 7, so every compiler at every edition reads it as a comment line; in
-free form it starts with `*>`. The fields, their meaning and every refusal are the design's §3.1 and §4; this module is
-their one implementation, and the manifests it writes are the only input the runners read (§5, §10: never two parsers
-of the headers).
+free form it starts with `*>`. A test's text is the lines from its block to the next block (casefile.py reads the
+file). The expected output of a file is `<file>.out`, the sections of its tests in order, each after its `*TEST <id>`
+line, ending in `*DONE`; `<file>.<edition>.out` and `<file>.<item>=<value>.out` hold only the sections that differ.
+The fields, their meaning and every refusal are the design's §3 and §4; this module is their one implementation, and
+the manifests it writes are the only input the runners read (§5, §10: never two parsers of the headers).
 
 WHAT IT WRITES (build output, never committed; `.gitignore` names `conformance-suite/suites/`):
   suites/<edition>/manifest.json  the suite of that edition: every portable test of `cases/` (not `_unassigned/`, not
@@ -28,6 +33,10 @@ WHAT IT WRITES (build output, never committed; `.gitignore` names `conformance-s
   suites/wiseowl/manifest.json    everything WiseOwl COBOL runs: every test of both trees at every edition it names,
                                   portable or not, and `wiseowl/diagnostics/`'s refusals (§4).
   suites/completeness.json        the completeness report (below), which it also prints.
+  suites/programs/<id>.cob        each test's solo program: the driver and the test for a test under the driver (§3,
+                                  `driven`), the test's text alone for a `main` test and for one never run (a manifest
+                                  path under `~/` names a file here, never the suite's own).
+  suites/expected/<id>[...].out   each expected section of an accepted test, the section alone.
 `--out DIR` writes the manifests to DIR instead, and the report only with `--report`: WiseOwl's in-process runner (S1c)
 generates into a directory of its own, so a test run never rewrites the repository's `suites/` under a concurrent
 `run.py`, and the report is the one output that reads docs/CONFORMANCE.md's registers, which no compiler test may
@@ -851,19 +860,18 @@ def _check_case_files(reader: Reader) -> None:
         names: dict[str, str] = {casefile.DRIVER_NAME: "the driver"}
         shared: dict[str, str] = {}
         for case in tests:
-            if not case.accept:
-                continue
-            if not case.main:
-                if case.entry is None:
-                    reader.refuse(path, case.line, f"{case.test_id}: no program definition that is not a prototype, so the "
-                                                   f"driver has nothing to CALL (§3)")
-                if case.stop_at is not None:
-                    reader.refuse(path, case.stop_at, f"{case.test_id}: a STOP statement in a test that is not marked "
-                                                      f"`main: yes` and returns to the driver (§3 \"A test returns to the "
-                                                      f"driver\")")
-                if case.unended:
-                    reader.refuse(path, case.line, f"{case.test_id}: {case.unended} source unit(s) with no END marker: "
-                                                   f"another unit follows in the group, so each ends (§3)")
+            if not case.accept or case.main:
+                continue   # a test that is never run or runs alone (`main: yes`) shares no run unit with the rest of the file
+            if case.entry is None:
+                reader.refuse(path, case.line, f"{case.test_id}: no program definition that is not a prototype, so the "
+                                               f"driver has nothing to CALL (§3)")
+            if case.stop_at is not None:
+                reader.refuse(path, case.stop_at, f"{case.test_id}: a STOP statement in a test that is not marked "
+                                                  f"`main: yes` and returns to the driver (§3 \"A test returns to the "
+                                                  f"driver\")")
+            if case.unended:
+                reader.refuse(path, case.line, f"{case.test_id}: {case.unended} source unit(s) with no END marker: "
+                                               f"another unit follows in the group, so each ends (§3)")
             for unit in dict.fromkeys(case.units):
                 if unit in names:
                     reader.refuse(path, case.line, f"{case.test_id} and {names[unit]} both define the source unit {unit}: "
@@ -1257,6 +1265,14 @@ def artifacts_of(cases: list[Case], inputs: Inputs) -> dict[str, str]:
     return out
 
 
+def write_artifacts(out: Path, artifacts: dict[str, str]) -> None:
+    """Write `artifacts_of`'s files under `out`, the bytes of the text (a CR in a program stays)."""
+    for rel, text in artifacts.items():
+        target = out / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8", newline="")
+
+
 def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
     """A test's manifest entry at one edition: what a runner needs, and nothing it would have to re-derive."""
     reserved = inputs.reserved.get(edition, frozenset())
@@ -1561,10 +1577,7 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
             (out / name).mkdir(parents=True, exist_ok=True)
             (out / name / "manifest.json").write_text(json.dumps(content, indent=2) + "\n", encoding="utf-8",
                                                        newline="\n")
-        for rel, text in generated.items():
-            target = out / rel
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(text, encoding="utf-8", newline="\n")
+        write_artifacts(out, generated)
         if report:
             counts = completeness.build(reader.cases, inputs)
             (out / COMPLETENESS_NAME).write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -1657,8 +1670,40 @@ _PROGRAM = ["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       
 _ACCEPTING = _PROGRAM[:9] + ["           ACCEPT W-A"] + _PROGRAM[9:]
 
 
-def _plant(root: Path, files: dict[str, str]) -> None:
+_LEGACY_OPEN = re.compile(r"^( *)\*>--- conformance-case\n")
+
+
+def _as_case_files(files: dict[str, str]) -> dict[str, str]:
+    """The planted files of the self-test, written one test to a program (a header, then the program), as the files the
+    generator reads: each such program is a case file of its own named for its test, whose file block holds the
+    reference format, and each `<id>[.<edition>][.<item>=<value>].out` is the section of that test. An accepted test is
+    `main: yes` (it keeps its STOP RUN: the cases that plant a driven test write the case file themselves)."""
+    out: dict[str, str] = {}
     for rel, text in files.items():
+        folder, _, name = rel.rpartition("/")
+        m = _LEGACY_OPEN.match(text)
+        if m:
+            indent = m.group(1)
+            head, _, body = text[m.end():].partition(f"{indent}*>---\n")
+            fields = [line[len(indent) + 3:].strip() for line in head.split("\n") if line.strip()]
+            fmt = next((f.split(":", 1)[1].strip() for f in fields if f.startswith("source-format:")), "fixed")
+            kept = [f for f in fields if not f.startswith("source-format:")]
+            if any(f.startswith("accept:") for f in kept):
+                kept.append("main: yes")
+            prefix = "      *>" if indent else "*>"
+            file_fields = [f"{prefix} {f}" for f in fields if f.startswith("source-format:")]
+            out[rel] = "\n".join([f"{prefix}--- conformance-file", *file_fields, f"{prefix}---",
+                                  f"{prefix}--- test", *(f"{prefix} {f}" for f in kept), f"{prefix}---"]) + "\n" + body
+        elif name.endswith(".out") and not text.startswith("*TEST "):
+            test_id = name.split(".")[0]
+            out[rel] = f"*TEST {test_id}\n{text}*DONE\n"
+        else:
+            out[rel] = text
+    return out
+
+
+def _plant(root: Path, files: dict[str, str]) -> None:
+    for rel, text in _as_case_files(files).items():
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding="utf-8", newline="\n")
@@ -1786,21 +1831,21 @@ def self_test() -> int:
                   "older" not in {t["id"] for t in m2023["tests"]}, m2023["tests"])
             pe = {t["id"]: t for t in m2023["tests"]}
             check("arm: a per-edition output is the edition's own file at that edition",
-                  pe["per-edition"]["expected-output"] == {"": "cases/1.1.1-Rule/per-edition.2023.out"}, pe)
+                  pe["per-edition"]["expected-output"] == {"": "~/expected/per-edition.2023.out"}, pe)
             m2014 = {t["id"]: t for t in json.loads((root / "suites/2014/manifest.json").read_text(
                 encoding="utf-8"))["tests"]}
             check("arm: ... and the shared .out at an edition without one",
-                  m2014["per-edition"]["expected-output"] == {"": "cases/1.1.1-Rule/per-edition.out"}, m2014)
+                  m2014["per-edition"]["expected-output"] == {"": "~/expected/per-edition.out"}, m2014)
             check("arm: an A.1-valued test carries one expected output per enumerated value",
-                  pe["valued"]["expected-output"] == {"9=one": "cases/1.1.1-Rule/valued.9=one.out",
-                                                      "9=two": "cases/1.1.1-Rule/valued.9=two.out"}, pe["valued"])
+                  pe["valued"]["expected-output"] == {"9=one": "~/expected/valued.9=one.out",
+                                                      "9=two": "~/expected/valued.9=two.out"}, pe["valued"])
             check("arm: a flagged test carries its kind, its marked line and its control",
                   {k: pe["flagged"][k] for k in ("expect", "flag", "line", "control")}
-                  == {"expect": "flag", "flag": "syntax", "line": 17, "control": "accepted"}, pe["flagged"])
+                  == {"expect": "flag", "flag": "syntax", "line": 10, "control": "accepted"}, pe["flagged"])
             m2002 = {t["id"]: t for t in json.loads((root / "suites/2002/manifest.json").read_text(
                 encoding="utf-8"))["tests"]}
             check("arm: a free-form test marks its line with a closing `*> <<`",
-                  m2002["free-flag"]["line"] == 11 and m2002["free-flag"]["control"] == "free-test", m2002)
+                  m2002["free-flag"]["line"] == 4 and m2002["free-flag"]["control"] == "free-test", m2002)
             check("arm: a test's declared files reach its entry",
                   m85["tests"][1]["files"] == ["cases/1.1.1-Rule/CPY1.cpy"], m85["tests"][1])
             check("arm: an entry names its clause folder, and its words without the edition's reserved ones (a "
@@ -1846,8 +1891,8 @@ def self_test() -> int:
             check("arm: the wiseowl manifest carries wiseowl/diagnostics/'s refusals",
                   mw["diagnostics"]["flagged"]["expect"] == "X1", mw["diagnostics"])
             check("arm: ... each with what compiles the refused program: its source, reference format and files",
-                  {k: mw["diagnostics"]["free-flag"][k] for k in ("source", "source-format", "files", "refuse-at")}
-                  == {"source": "cases/2.2.2-Free/free-flag.cob", "source-format": "free", "files": [],
+                  {k: mw["diagnostics"]["free-flag"][k] for k in ("source", "folder", "source-format", "files", "refuse-at")}
+                  == {"source": "~/programs/free-flag.cob", "folder": "cases/2.2.2-Free", "source-format": "free", "files": [],
                       "refuse-at": ["2002"]}, mw["diagnostics"]["free-flag"])
             check("arm: a test WiseOwl compiles with a warning carries it as `warns` on its own entry, at the edition named "
                   "(and no other test or edition has the key), and is no refusal",
@@ -1958,7 +2003,7 @@ def self_test() -> int:
         "no-header.cob": ("cases/1.1.1-Rule/no-header.cob", "      * nothing\n", "does not open with"),
         "id": ("cases/1.1.1-Rule/wrong-name.cob",
                _fixed(["id: other-name", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"], _PROGRAM),
-               "is not the file's base name"),
+               "accepted at 85 with no expected section of other-name"),
         "rule": ("cases/1.1.1-Rule/unknown-rule.cob",
                  _fixed(["id: unknown-rule", "rules: [GR-9.9.9-9]", "accept: [85]", "source-format: fixed"], _PROGRAM),
                  "the traceability inventory does not have"),
@@ -2036,8 +2081,8 @@ def self_test() -> int:
                       "kb/Work PB1 withdrew this test from the portable suites"),
         "no output": ("cases/1.1.1-Rule/no-output.cob",
                       _fixed(["id: no-output", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
-                             _PROGRAM), "accepted at 85 with no expected output"),
-        "orphan output": ("cases/1.1.1-Rule/orphan.2014.out", "x\n", "an expected output no accepted edition"),
+                             _PROGRAM), "accepted at 85 with no expected section of no-output"),
+        "orphan output": ("cases/1.1.1-Rule/orphan.2014.out", "x\n", "no accepted edition (or A.1 value) of the test uses it"),
         "orphan file": ("cases/1.1.1-Rule/stray.txt", "x\n", "a file no test of this folder declares"),
         "a1 unknown": ("cases/1.1.1-Rule/a1-unknown.cob",
                        _fixed(["id: a1-unknown", "rules: [GR-1.1.1-1]", "accept: [85]", "implementor-defined: [56]",
@@ -2074,7 +2119,7 @@ def self_test() -> int:
                        "*> source-format: free\n*>---\nSTOP RUN.\n", "free form at 85"),
         "format mismatch": ("cases/1.1.1-Rule/mismatch.cob",
                             _fixed(["id: mismatch", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: free"],
-                                   _PROGRAM), "the metadata block is written in fixed form"),
+                                   _PROGRAM), "source-format is free but the blocks are written in fixed form"),
         "unknown field": ("cases/1.1.1-Rule/field.cob",
                           _fixed(["id: field", "rules: [GR-1.1.1-1]", "accept: [85]", "reject: [85]",
                                   "source-format: fixed"], _PROGRAM), "unknown field 'reject'"),
@@ -2548,6 +2593,99 @@ def self_test() -> int:
         check("arm: a band widened IN MEMORY to 85 (lineage_reads.Witnesses.entries) is refused for free form there, "
               "as the tree's would be: the edition-dependent refusals are check_cases' (kb/Work PB5730)",
               read_ok and any("free form at 85" in str(r) for r in widened.refusals), [str(r) for r in widened.refusals])
+    # ── case files (§3): a driven test, the driver, the sections, and the refusals that relate a file's tests ──
+    def unit(name: str, stop: str = "           GOBACK.", end: bool = True) -> list[str]:
+        body = [line.replace("PROGRAM-ID. P.", f"PROGRAM-ID. {name}.") for line in _PROGRAM[:-1]] + [stop]
+        return body + ([f"       END PROGRAM {name}."] if end else [])
+
+    def block(test_id: str, extra: list[str] | None = None, accept: str = "[85, 2002, 2014, 2023]") -> list[str]:
+        return ["      *>--- test", f"      *> id: {test_id}", "      *> rules: [GR-1.1.1-1]", f"      *> accept: {accept}",
+                *("      *> " + e for e in extra or []), "      *>---"]
+
+    def case_file(*tests: list[str]) -> str:
+        head = ["      *>--- conformance-file", "      *> source-format: fixed", "      *>---"]
+        return "\n".join(head + [line for t in tests for line in t]) + "\n"
+
+    def out_file(*sections: tuple[str, str]) -> str:
+        return "".join(f"*TEST {i}\n{t}" for i, t in sections) + "*DONE\n"
+
+    def one(files: dict[str, str]) -> tuple[int, Reader, Path]:
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            _plant(root, files)
+            rc_one, one_reader = generate(root, _planted_inputs({}), [], None, echo=False)
+            return rc_one, one_reader, root
+
+    drv = {"cases/1.1.1-Rule/drv.cob": case_file(block("drv-a") + unit("DA"), block("drv-b") + unit("DB")),
+           "cases/1.1.1-Rule/drv.out": out_file(("drv-a", "OK ABC  0\n"), ("drv-b", "OK ABC  0\n")),
+           "cases/1.1.1-Rule/drv.2023.out": out_file(("drv-b", "late\n"))}
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        _plant(root, drv)
+        rc_drv, drv_reader = generate(root, _planted_inputs({}), [], root / "suites", echo=False)
+        check("arm: a case file of two driven tests is GREEN", rc_drv == 0, [str(r) for r in drv_reader.refusals])
+        if rc_drv == 0:
+            m23 = {t["id"]: t for t in json.loads((root / "suites/2023/manifest.json").read_text(encoding="utf-8"))["tests"]}
+            m85 = {t["id"]: t for t in json.loads((root / "suites/85/manifest.json").read_text(encoding="utf-8"))["tests"]}
+            check("arm: a driven test's entry names its case file, its solo program and its section, and is driven",
+                  {k: m23["drv-b"][k] for k in ("file", "source", "driven", "folder")}
+                  == {"file": "cases/1.1.1-Rule/drv.cob", "source": "~/programs/drv-b.cob", "driven": True,
+                      "folder": "cases/1.1.1-Rule"}
+                  and m23["drv-b"]["expected-output"] == {"": "~/expected/drv-b.2023.out"}
+                  and m85["drv-b"]["expected-output"] == {"": "~/expected/drv-b.out"}, m23["drv-b"])
+            program = (root / "suites/programs/drv-b.cob").read_text(encoding="utf-8")
+            check("arm: the solo program is the driver, which prints the test's header, CALLs its first program and prints the "
+                  "end, then the test's text alone (not the other test of the file)",
+                  'DISPLAY "*TEST drv-b"' in program and 'CALL "DB"' in program and 'DISPLAY "*DONE"' in program
+                  and "PROGRAM-ID. DB." in program and "DA" not in program.replace("DATA", "").replace("WODRIVER", ""), program)
+            check("arm: an expected section is the test's section alone, one file for each edition that has its own",
+                  (root / "suites/expected/drv-a.out").read_text(encoding="utf-8") == "OK ABC  0\n"
+                  and (root / "suites/expected/drv-b.2023.out").read_text(encoding="utf-8") == "late\n"
+                  and (root / "suites/expected/drv-b.out").read_text(encoding="utf-8") == "OK ABC  0\n", None)
+    for what, files, message in (
+        ("two tests that define one source unit",
+         {"cases/1.1.1-Rule/dup.cob": case_file(block("dup-a") + unit("SAME"), block("dup-b") + unit("SAME")),
+          "cases/1.1.1-Rule/dup.out": out_file(("dup-a", "OK ABC  0\n"), ("dup-b", "OK ABC  0\n"))},
+         "both define the source unit SAME"),
+        ("a test that defines the driver's name",
+         {"cases/1.1.1-Rule/dr.cob": case_file(block("dr-a") + unit("WODRIVER")),
+          "cases/1.1.1-Rule/dr.out": out_file(("dr-a", "OK ABC  0\n"))}, "both define the source unit WODRIVER"),
+        ("a STOP RUN in a test under the driver",
+         {"cases/1.1.1-Rule/st.cob": case_file(block("st-a") + unit("SA", stop="           STOP RUN.")),
+          "cases/1.1.1-Rule/st.out": out_file(("st-a", "OK ABC  0\n"))}, "a STOP statement in a test that is not marked"),
+        ("a unit with no END marker",
+         {"cases/1.1.1-Rule/un.cob": case_file(block("un-a") + unit("UA", end=False)),
+          "cases/1.1.1-Rule/un.out": out_file(("un-a", "OK ABC  0\n"))}, "source unit(s) with no END marker"),
+        ("a test of a case file with a missing section",
+         {"cases/1.1.1-Rule/ms.cob": case_file(block("ms-a") + unit("MA"), block("ms-b") + unit("MB")),
+          "cases/1.1.1-Rule/ms.out": out_file(("ms-a", "OK ABC  0\n"))}, "no expected section of ms-b"),
+        ("a section for a test the file does not hold",
+         {"cases/1.1.1-Rule/ex.cob": case_file(block("ex-a") + unit("EA")),
+          "cases/1.1.1-Rule/ex.out": out_file(("ex-a", "OK ABC  0\n"), ("ex-z", "x\n"))}, "ex-z"),
+        ("a section that is empty for a test that ran alone",
+         {"cases/1.1.1-Rule/em.cob": case_file(block("em-a", ["main: yes"]) + _PROGRAM),
+          "cases/1.1.1-Rule/em.out": out_file(("em-a", ""))}, "is empty"),
+        ("a narrower section equal to the one it narrows",
+         {"cases/1.1.1-Rule/nr.cob": case_file(block("nr-a") + unit("NA")),
+          "cases/1.1.1-Rule/nr.out": out_file(("nr-a", "same\n")),
+          "cases/1.1.1-Rule/nr.2023.out": out_file(("nr-a", "same\n"))}, "equals the section it narrows"),
+        ("a case file name that two files share",
+         {"cases/1.1.1-Rule/twin.cob": case_file(block("twin-a") + unit("TA")),
+          "cases/1.1.1-Rule/twin.out": out_file(("twin-a", "OK ABC  0\n")),
+          "wiseowl/cases/1.1.1-Rule/twin.cob": case_file(block("twin-b") + unit("TB")),
+          "wiseowl/cases/1.1.1-Rule/twin.out": out_file(("twin-b", "OK ABC  0\n"))}, "is also"),
+        ("a header literal in a program",
+         {"cases/1.1.1-Rule/lt.cob": case_file(block("lt-a") + [line.replace('"OK "', '"*TEST x"') for line in unit("LA")]),
+          "cases/1.1.1-Rule/lt.out": out_file(("lt-a", "OK ABC  0\n"))}, "*TEST"),
+    ):
+        _, bad_reader, _ = one(files)
+        refused_text = [str(r) for r in bad_reader.refusals]
+        check(f"arm: {what} is refused ({message})", any(message in r for r in refused_text), refused_text)
+    many = {"cases/1.1.1-Rule/many.cob": case_file(*(block(f"many-{n:02d}") + unit(f"M{n:02d}") for n in range(26))),
+            "cases/1.1.1-Rule/many.out": out_file(*((f"many-{n:02d}", "OK ABC  0\n") for n in range(26)))}
+    _, many_reader, _ = one(many)
+    check("arm: a case file holds at most 25 tests", any("at most 25" in str(r) for r in many_reader.refusals),
+          [str(r) for r in many_reader.refusals][:3])
     print("=== generate.py --self-test: " + ("ALL GREEN" if not rc else "FAILED") + " ===")
     return rc
 

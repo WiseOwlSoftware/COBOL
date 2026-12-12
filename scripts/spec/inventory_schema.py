@@ -1487,6 +1487,28 @@ class Schema:
         template = self.test_ref_forms.get(scheme, {}).get("path-template")
         return template.format(body.strip()) if colon and body.strip() and template else None
 
+    def case_ref(self, ref: str) -> tuple[str, str] | None:
+        """For a case-file form (`case-template`, a conformance-suite test): the folder the test's case file lies in and the
+        test's id, from the ref `<form>:<tree>/<clause folder>/<id>`; None for any other ref."""
+        scheme, colon, body = ref.partition(":")
+        template = self.test_ref_forms.get(scheme, {}).get("case-template")
+        if not (colon and body.strip() and template):
+            return None
+        folder, _, test_id = template.format(body.strip()).rpartition("/")
+        return (folder, test_id) if folder and test_id else None
+
+    def case_ref_resolves(self, repo: pathlib.Path, ref: str) -> bool:
+        """Does the case-file ref `ref` (`case_ref`) name a test: a `*.cob` of its folder holds a test block whose `id` field
+        is the ref's id (the same line `tests/WiseOwl.Cobol.Tests.RepoDrift` reads)."""
+        found = self.case_ref(ref)
+        if found is None:
+            return False
+        folder, test_id = found
+        line = re.compile(r"^ *\*> id: " + re.escape(test_id) + r" *$", re.MULTILINE)
+        directory = repo / folder
+        return directory.is_dir() and any(line.search(p.read_text(encoding="utf-8", errors="replace"))
+                                          for p in sorted(directory.glob("*.cob")))
+
     def ref_for_path(self, path: str) -> str | None:
         """The test-ref that names the repository file `path`, `ref_path`'s inverse; None when no form names it."""
         for scheme, form in self.test_ref_forms.items():
@@ -1514,8 +1536,9 @@ class Schema:
     @property
     def ref_roots(self) -> list[str]:
         """The directories the file-backed test-ref forms name: a git pathspec for their files (`ref_path`)."""
-        return sorted({(form.get("path-template") or "").partition("{0}")[0].rpartition("/")[0]
-                       for form in self.test_ref_forms.values() if form.get("path-template")} - {""})
+        return sorted({(form.get("path-template") or form.get("case-template") or "").partition("{0}")[0].rpartition("/")[0]
+                       for form in self.test_ref_forms.values()
+                       if form.get("path-template") or form.get("case-template")} - {""})
 
     def row_field_errors(self, kind: str, fields: Mapping[str, Any], held: Iterable[str]) -> list[str]:
         """What is wrong with the row fields of a `kind` rule, among the `held` adjudicated fields of its edition:

@@ -206,6 +206,7 @@
       *> id: g85_f20_08-use-85
       *> rules: [1985-GR-IX.4.7.4-1, 1985-GR-IX.4.7.4-3, 1985-GR-IX.4.7.4-5, 1985-GR-IX.4.7.4-6]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.4.7.4 GR1: "The file referenced by file-name-1 must
       *> be open in the input or I-O mode at the time that the START
@@ -262,7 +263,7 @@
            USE AFTER STANDARD ERROR PROCEDURE ON X.
        X-ERR-P.
            DISPLAY "USE " ST.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-PARA SECTION.
        M-1.
@@ -299,8 +300,7 @@
            DISPLAY "R1=" ST " " X-REC " " XL-E.
            CLOSE X.
            START X KEY IS EQUAL TO X-KEY.
-           EXIT PROGRAM.
-       END PROGRAM PB688823.
+           STOP RUN.
       *>--- test
       *> id: g85_f15_04
       *> rules: [1985-GR-IX.4.7.4-7]

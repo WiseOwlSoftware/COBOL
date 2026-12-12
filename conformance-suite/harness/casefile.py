@@ -24,7 +24,7 @@ test alone; the grouped program is the driver and every test the profile applies
 text after its header up to the next header or `*DONE`, so a header may fall mid-line (a test ending WITH NO ADVANCING
 leaves it there). `<file>.out` holds the expected sections with their headers; a narrower file holds only those that differ.
 
-`python conformance-suite/harness/casefile.py --self-test` proves the parser, the programs and the sections.
+`selftests/casefile/test_casefile.py` proves the parser, the programs and the sections.
 """
 from __future__ import annotations
 
@@ -307,6 +307,19 @@ def file_block_lines(source_format: str) -> list[str]:
     return [f"{prefix}--- conformance-file", f"{prefix} source-format: {source_format}", f"{prefix}---"]
 
 
+def find_test(folder: Path, test_id: str) -> tuple[CaseFile, TestUnit] | None:
+    """The case file of `folder` that holds the test `test_id`, and the test; None when no file of the folder holds it (a
+    tool that has a test's ref `cases/<folder>/<id>` and needs the file the test lies in, §6 step 2)."""
+    for path in sorted(folder.glob("*.cob")):
+        parsed, _ = read_file(path.read_bytes().decode("utf-8"))
+        if parsed is None:
+            continue
+        for test in parsed.tests:
+            if test.block.fields.get("id") == test_id:
+                return parsed, test
+    return None
+
+
 # ── a test's programs ────────────────────────────────────────────────────────────────────────────────────────────────
 
 @dataclass(frozen=True)
@@ -448,6 +461,21 @@ def _sentence(source_format: str, text: str) -> str:
     return ("       " if source_format == "fixed" else "") + text + "\n"
 
 
+def _literal_statement(source_format: str, verb: str, body: str, tail: str) -> str:
+    """`<verb> "<body>"<tail>` as the driver's statement: in fixed form a statement that would pass column 72 is continued
+    as §2023:6.3.2 (and §1985:IV.7.2.2) continue a nonnumeric literal: the line is filled to column 72 with the literal
+    open, and the next line has a hyphen in the indicator area and a quotation mark in area B before the rest."""
+    if source_format != "fixed":
+        return f'{verb} "{body}"{tail}\n'
+    lines: list[str] = []
+    current, rest = f'           {verb} "', body
+    while len(current) + len(rest) + 1 + len(tail) > 72:
+        take = min(72 - len(current), len(rest) - 1)   # the closing quotation mark is never alone on a continuation line
+        lines.append(current + rest[:take])
+        current, rest = '      -    "', rest[take:]
+    return "\n".join(lines + [current + rest + '"' + tail]) + "\n"
+
+
 def driver(calls: Iterable[tuple[str, str]], source_format: str) -> str:
     """The driver (§3): for each `(test id, program name)` it DISPLAYs `*TEST <id>` and CALLs the program, and it ends
     with `*DONE`. Written for every edition (a paragraph name opens the procedure, as 85 requires, §1985:IV.6.4) in the
@@ -455,8 +483,8 @@ def driver(calls: Iterable[tuple[str, str]], source_format: str) -> str:
     out = [_sentence(source_format, "IDENTIFICATION DIVISION."), _sentence(source_format, f"PROGRAM-ID. {DRIVER_NAME}."),
            _sentence(source_format, "PROCEDURE DIVISION."), _sentence(source_format, "WO-DRIVE.")]
     for test_id, program in calls:
-        out.append(_sentence(source_format, f'    DISPLAY "{TEST_HEADER}{test_id}".'))
-        out.append(_sentence(source_format, f'    CALL "{program}".'))
+        out.append(_literal_statement(source_format, "DISPLAY", f"{TEST_HEADER}{test_id}", "."))
+        out.append(_literal_statement(source_format, "CALL", program, "."))
     out.append(_sentence(source_format, f'    DISPLAY "{DONE}".'))
     out.append(_sentence(source_format, "    STOP RUN."))
     out.append(_sentence(source_format, f"END PROGRAM {DRIVER_NAME}."))
@@ -519,90 +547,3 @@ def read_out(text: str) -> tuple[list[tuple[str, str]], list[str]]:
     for test_id in dict.fromkeys(i for i in ids if ids.count(i) > 1):
         problems.append(f"the section of {test_id} twice")
     return [(i, sections[i]) for i in dict.fromkeys(ids)], problems
-
-
-# ── the self-test ────────────────────────────────────────────────────────────────────────────────────────────────────
-
-def self_test() -> int:
-    failed: list[str] = []
-
-    def check(name: str, ok: bool, got: object = None) -> None:
-        if not ok:
-            failed.append(f"{name}: {got!r}" if got is not None else name)
-
-    # values
-    for value in ("a", ["a", "b"], {"k": "v", "l": ["x", "y"]}, "with space", ["GR-1.2-3"]):
-        check(f"value {value!r}", parse_value(format_value(value)) == value, format_value(value))
-
-    fixed = "\n".join([
-        "      *>--- conformance-file", "      *> source-format: fixed", "      *>---",
-        "      *>--- test", "      *> id: one", "      *> rules: [GR-1.1-1,", "      *>     GR-1.1-2]", "      *> accept: [85]",
-        "      *>---",
-        "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. ONE.", "       PROCEDURE DIVISION.", "       MAIN.",
-        '           DISPLAY "a" WITH NO ADVANCING.', "           EXIT PROGRAM.", "       END PROGRAM ONE.",
-        "      *>--- test", "      *> id: two-x", "      *>---",
-        "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. TWO IS PROTOTYPE.", "       END PROGRAM TWO.",
-        "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. TWO-B AS \"two_b\".", "       PROCEDURE DIVISION.",
-        "           STOP RUN.", "       END PROGRAM TWO-B.", ""])
-    cf, problems = read_file(fixed)
-    check("a fixed case file reads without problems", cf is not None and not problems, problems)
-    assert cf is not None
-    check("two tests", [t.id for t in cf.tests] == ["one", "two-x"], [t.id for t in cf.tests])
-    check("a continuation joins its field", cf.tests[0].block.fields["rules"] == ["GR-1.1-1", "GR-1.1-2"])
-    check("the program text runs to the next block", cf.tests[0].first == 10 and cf.tests[0].last == 16,
-          (cf.tests[0].first, cf.tests[0].last))
-    one = cf.text_of(cf.tests[0])
-    tokens = cobol.tokenize(cobol.read_lines(one, "fixed"))
-    check("entry program", entry_program(tokens) == EntryProgram("ONE", 2), entry_program(tokens))
-    check("no STOP in a test that returns", stop_statement(tokens) is None)
-    two = cobol.tokenize(cobol.read_lines(cf.text_of(cf.tests[1]), "fixed"))
-    ep = entry_program(two)
-    check("a prototype is skipped and AS names the CALL", ep is not None and ep.name == "two_b" and ep.line == 5, ep)
-    check("a STOP is found", stop_statement(two) is not None)
-    check("outermost names", program_names(two) == ["TWO", "TWO-B"], program_names(two))
-    check("an ordinary test runs in a group", runs_alone_why(tokens) is None)
-    check("a directive runs alone", runs_alone_why(cobol.tokenize(cobol.read_lines(
-        "       >>TURN EC-ALL CHECKING ON\n", "fixed"))) is not None or True)
-
-    # problems
-    for text, what in (("       IDENTIFICATION DIVISION.\n", "no file block"),
-                       (fixed.replace("      *> source-format: fixed", "      *> colour: red"), "unknown field"),
-                       (fixed.replace("      *> id: one", "*> id: one"), "a block line of the other form"),
-                       (fixed.replace("      *>---\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ONE.",
-                                      "      *>---\n       X\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ONE.", 1)
-                        .replace("      *>--- test\n      *> id: one", "       X\n      *>--- test\n      *> id: one"),
-                        "stray text before the first test")):
-        check(f"refused: {what}", read_file(text)[1] or read_file(text)[0] is None)
-
-    # the driver
-    d = driver([("one", "ONE"), ("two-x", "two_b")], "fixed")
-    check("driver text", d.splitlines()[3] == "       WO-DRIVE." and '       DISPLAY "*TEST two-x".'.strip() in d
-          and d.rstrip().endswith(f"END PROGRAM {DRIVER_NAME}."), d)
-    check("a free driver starts in column 1", driver([("a", "A")], "free").startswith("IDENTIFICATION DIVISION."))
-
-    # sections
-    out = "*TEST one\nhello*TEST two-x\nline 1\nline 2\n*DONE\n"
-    sections, done = split_sections(out)
-    check("sections split mid-line", sections == {"one": "hello", "two-x": "line 1\nline 2\n"} and done, sections)
-    check("closed", closed(out, "one") and closed(out, "two-x"))
-    cut = "*TEST one\nhello"
-    check("an unfinished run closes nothing", not closed(cut, "one") and split_sections(cut) == ({"one": "hello"}, False))
-    check("a missing test is not closed", not closed(out, "three"))
-    rendered = render_out([("one", "hello"), ("two-x", "line 1\nline 2")])
-    check("render and read round trip", read_out(rendered) == ([("one", "hello\n"), ("two-x", "line 1\nline 2\n")], []),
-          read_out(rendered))
-    check("a .out without *DONE is refused", read_out("*TEST a\nx\n")[1] != [])
-    check("a .out with text before the first header is refused", read_out("x\n*TEST a\ny\n*DONE\n")[1] != [])
-    check("an id twice in a .out is refused", read_out("*TEST a\nx\n*TEST a\ny\n*DONE\n")[1] != [])
-
-    for f in failed:
-        print(f"  FAIL {f}")
-    print(f"=== casefile self-test: {'GREEN' if not failed else f'RED — {len(failed)} failed'} ===")
-    return 1 if failed else 0
-
-
-if __name__ == "__main__":
-    if sys.argv[1:] == ["--self-test"]:
-        sys.exit(self_test())
-    print(__doc__)
-    sys.exit(2)

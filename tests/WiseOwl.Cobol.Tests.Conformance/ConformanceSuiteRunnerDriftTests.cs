@@ -115,6 +115,48 @@ public sealed class ConformanceSuiteRunnerDriftTests
             $"the output normalizations differ from the shared fixture {fixture} (each line: the normalization, the "
             + $"case, what it produced):\n{string.Join("\n", wrong)}");
     }
+
+    /// <summary>The driver's output sections (design §3, §5): <see cref="DriverSections"/> and <c>casefile.py</c>'s
+    /// <c>split_sections</c>/<c>closed</c>, which <c>run.py</c> reads a driven test's section with, both map every case of
+    /// the one shared fixture to its stated section and its stated closed flag.</summary>
+    [Fact]
+    public void BothSectionSplitters_MapTheSharedFixtureToItsStatedSections()
+    {
+        string fixture = TestRepo.At("conformance-suite", "harness", "sections-fixture.json");
+        using var doc = JsonDocument.Parse(File.ReadAllText(fixture));
+        var cases = doc.RootElement.GetProperty("cases").EnumerateArray()
+            .Select(c => (Name: c.GetProperty("name").GetString()!, Stdout: c.GetProperty("stdout").GetString()!,
+                Id: c.GetProperty("id").GetString()!, Section: c.GetProperty("section").GetString(),
+                Closed: c.GetProperty("closed").GetBoolean()))
+            .ToList();
+        Assert.NotEmpty(cases);
+
+        const string Code = "import json, sys; sys.path.insert(0, sys.argv[2]); import casefile; "
+            + "cases = json.load(open(sys.argv[1], encoding='utf-8'))['cases']; out = []\n"
+            + "for c in cases:\n"
+            + "    lf = c['stdout'].replace('\\r\\n', '\\n'); sections, _ = casefile.split_sections(lf)\n"
+            + "    out.append([sections.get(c['id']), casefile.closed(lf, c['id'])])\n"
+            + "print(json.dumps(out))";
+        ProcessObservation python = PythonInstrument.Run(ObservationBudget.OneProcess, "-c", Code, fixture, Path.GetDirectoryName(ConformanceSuite.Harness)!);
+        Assert.True(python.ExitCode == 0, $"casefile.py's section splitter could not be run on the fixture:\n{python.Stdout}\n{python.Stderr}");
+        JsonElement[] pythonResults = [.. JsonDocument.Parse(python.Stdout.Trim()).RootElement.EnumerateArray()];
+        Assert.Equal(cases.Count, pythonResults.Length);
+
+        var wrong = new List<string>();
+        for (int i = 0; i < cases.Count; i++)
+        {
+            var (name, stdout, id, section, closed) = cases[i];
+            var (csharpSection, csharpClosed) = DriverSections.Of(stdout, id);
+            if (csharpSection != section || csharpClosed != closed)
+                wrong.Add($"  DriverSections, '{name}': {JsonSerializer.Serialize(csharpSection)}, closed {csharpClosed}");
+            string? pythonSection = pythonResults[i][0].ValueKind == JsonValueKind.Null ? null : pythonResults[i][0].GetString();
+            if (pythonSection != section || pythonResults[i][1].GetBoolean() != closed)
+                wrong.Add($"  casefile.py, '{name}': {JsonSerializer.Serialize(pythonSection)}, closed {pythonResults[i][1].GetBoolean()}");
+        }
+        Assert.True(wrong.Count == 0,
+            $"the section splitters differ from the shared fixture {fixture} (each line: the splitter, the case, what it "
+            + $"produced):\n{string.Join("\n", wrong)}");
+    }
 }
 
 /// <summary>

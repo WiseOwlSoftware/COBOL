@@ -515,7 +515,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
         {
             SuiteTest test = SuiteManifest.Manifest.Editions[(string)row[0]][(string)row[1]];
             if (test.Expect != "accept") continue;
-            string text = File.ReadAllText(Path.Combine(SuiteManifest.Root, test.Source));
+            string text = File.ReadAllText(SuiteManifest.Resolve(test.Source));
             if (!Regex.IsMatch(text, "EXCEPTION-LOCATION|DEBUG-ITEM|DEBUG-LINE", RegexOptions.IgnoreCase)) continue;
             CompilerDriver.Options staged = ConformanceSuiteRunner.AcceptOptions(test, (string)row[0], Path.Combine(_dir, "suite", test.Id));
             sources.Add(staged with { OutputPath = "x.dll" });

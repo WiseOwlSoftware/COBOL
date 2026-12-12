@@ -1062,8 +1062,8 @@
     "disqualifying-method-patterns": ["MatchesLegacy$", "MatchesGnuCobol$", "MatchesOracle$"],
     "forms": {
       "conformance": {
-        "syntax": "conformance:<tree>/<clause folder>/<id>   a conformance-suite test, where tree is cases | wiseowl/cases (docs/rearchitecture/DESIGN-conformance-suite.md §4)",
-        "path-template": "conformance-suite/{0}.cob",
+        "syntax": "conformance:<tree>/<clause folder>/<id>   a conformance-suite test, where tree is cases | wiseowl/cases (docs/rearchitecture/DESIGN-conformance-suite.md §4); the test lies in a case file of that folder",
+        "case-template": "conformance-suite/{0}",
         "spec-derived": true
       },
       "characterization": {

@@ -1,9 +1,0 @@
-*TEST 1985-GR-VII_3_6_3-3
-LABEL OK
-*TEST 1985-GR-VII_3_6_3-4
-HELLO
-DONE
-*TEST pb5300-external-fd-clauses-agree
-READ ABCD
-DONE
-*DONE

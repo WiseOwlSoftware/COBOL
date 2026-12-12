@@ -40,6 +40,7 @@
       *> id: 1985-GR-VIII_4_9_4-1
       *> rules: [1985-GR-VIII.4.9.4-1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.9.4 GR1 (THE WRITE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -78,7 +79,7 @@
            USE AFTER STANDARD ERROR PROCEDURE ON RFILE.
        ERR-PARA.
            DISPLAY "USE " FSTAT.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SECT SECTION.
        MAIN-PARA.
@@ -108,8 +109,7 @@
            MOVE "RECORD-3RD" TO RREC.
            WRITE RREC INVALID KEY DISPLAY "INVALID KEY".
            DISPLAY "NOT REACHED".
-           EXIT PROGRAM.
-       END PROGRAM RELWRT.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VIII_4_9_4-10
       *> rules: [1985-GR-VIII.4.9.4-10]

@@ -29,4 +29,57 @@ CHECK=00 BBBB
 AT-END
 CHECK=10
 USE 48
+*TEST g85_f20_03-io-use-85
+OUTPUT-WRITE=00
+EXTEND-WRITE=00
+CHECK=00 AAAA
+CHECK=00 BBBB
+AT-END
+CHECK=10
+USE 48
+*TEST g85_f20_03-notopen-use-85
+OUTPUT-WRITE=00
+EXTEND-WRITE=00
+CHECK=00 AAAA
+CHECK=00 BBBB
+AT-END
+CHECK=10
+USE 48
+*TEST 1985-GR-VII_4_7_4-10
+WRITE 1 00
+OPEN INPUT 00
+USE PROCEDURE 48
+*TEST g85_bf21_02
+A 1 [DELTA   ]
+A 2 [ALPHA-RW]
+A 3 [CHARLIE ]
+A 4 [BRAVO   ]
+A 5 [ECHO    ]
+A END AFTER 5
+B 1 [ONLY    ]
+B END AFTER 1
+*TEST pb5984_line_delimited_advancing_one_record_per_write_85
+W 00
+W 00
+W 00
+00  5 [ALPHA               ]
+00  5 [BRAVO               ]
+00  7 [CHARLIE             ]
+N 3
+W 00
+W 00
+W 00
+00  5 [DELTA               ]
+00  4 [ECHO                ]
+00  7 [FOXTROT             ]
+N 3
+W 00
+W 00
+W 00
+W 00
+00  4 [GOLF                ]
+00  5 [HOTEL               ]
+00  5 [INDIA               ]
+00  6 [JULIET              ]
+N 4
 *DONE

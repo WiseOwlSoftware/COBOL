@@ -122,6 +122,7 @@
       *> id: 1985-GR-VII_4_4_4-12-use-85
       *> rules: [1985-GR-VII.4.4.4-12]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -159,7 +160,7 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON SQ-FILE.
        SQ-ERR-1.
            DISPLAY "USE PROCEDURE STATUS " SQ-STATUS.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-1 SECTION.
        P-CREATE.
@@ -191,8 +192,7 @@
                NOT AT END DISPLAY "READ 4 NOT AT END"
            END-READ.
            DISPLAY "UNREACHED".
-           EXIT PROGRAM.
-       END PROGRAM W85C2U.
+           STOP RUN.
       *>--- test
       *> id: g85_bf18_03
       *> rules: [1985-GR-VII.4.4.4-13]

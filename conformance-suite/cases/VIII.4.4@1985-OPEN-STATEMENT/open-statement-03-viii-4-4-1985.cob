@@ -2,227 +2,188 @@
       *> source-format: fixed
       *>---
       *>--- test
-      *> id: 1985-GR-VIII_4_4_4-19-use-85
-      *> rules: [1985-GR-VIII.4.4.4-19]
+      *> id: 1985-GR-VIII_4_4_4-5
+      *> rules: [1985-GR-VIII.4.4.4-5]
       *> accept: [85]
       *>---
-      *> kb/Work PB6888. The portable form of 1985-GR-VIII_4_4_4-19. §1985:VIII.4.4.4 GR19: "If the execution of the OPEN statement
-      *> is unsuccessful, the physical file is not affected and the following actions take place in the following order: a. A value
-      *> is placed in the I-O status associated with file-name to indicate the condition that caused the OPEN statement to be
-      *> unsuccessful. b. Any applicable USE AFTER EXCEPTION procedure is executed." The OPEN INPUT of the absent RA-FILE is
-      *> unsuccessful (35, the one critical status of the run); the status is still ?? before the OPEN and 35 in the USE procedure
-      *> (a before b), which ends the run unit with STOP RUN (§1985:VIII.1.3.4 p3 leaves what follows it to the implementor).
-      *> §1985:VIII.4.4.4 GR19 (THE OPEN STATEMENT). An output test: the
+      *> §1985:VIII.4.4.4 GR5 (THE OPEN STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the witness-drafting pass (a rule the
-      *> audit never drafted) by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> from the confirmation pass's redraft (WRONG original) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. W85C8U.
+       PROGRAM-ID. RELOPEN.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RA-FILE ASSIGN TO "w85c8-a.dat"
+           SELECT REL-FILE ASSIGN TO RELDISK
                ORGANIZATION IS RELATIVE
-               ACCESS MODE IS SEQUENTIAL
-               FILE STATUS IS A-STATUS.
-           SELECT RB-FILE ASSIGN TO "w85c8-b.dat"
-               ORGANIZATION IS RELATIVE
-               ACCESS MODE IS RANDOM
-               RELATIVE KEY IS B-KEY
-               FILE STATUS IS B-STATUS.
+               ACCESS MODE IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
-       FD  RA-FILE.
-       01  RA-REC PIC X(8).
-       FD  RB-FILE.
-       01  RB-REC PIC X(8).
+       FD  REL-FILE
+           LABEL RECORDS ARE STANDARD.
+       01  REL-REC PIC X(5).
        WORKING-STORAGE SECTION.
-       01  A-STATUS PIC XX VALUE "??".
-       01  B-STATUS PIC XX VALUE "??".
-       01  B-KEY PIC 9(4) VALUE 1.
-       01  USE-COUNT PIC 9 VALUE ZERO.
-       01  USE-COUNT-E PIC X.
-       PROCEDURE DIVISION.
-       DECLARATIVES.
-       A-ERR SECTION.
-           USE AFTER STANDARD EXCEPTION PROCEDURE ON RA-FILE.
-       A-ERR-1.
-           ADD 1 TO USE-COUNT.
-           DISPLAY "USE ON RA-FILE STATUS " A-STATUS.
-           EXIT PROGRAM.
-       END DECLARATIVES.
-       MAIN-1 SECTION.
-       P-ABSENT.
-           DISPLAY "STATUS BEFORE " A-STATUS.
-           OPEN INPUT RA-FILE.
-           DISPLAY "NOT REACHED".
-           EXIT PROGRAM.
-       END PROGRAM W85C8U.
-      *>--- test
-      *> id: g85_bf24_02
-      *> rules: [1985-GR-VIII.4.4.4-2]
-      *> accept: [85]
-      *>---
-      *> §1985:VIII.4.4.4 GR2 - "If the file connector associated with
-      *> file-name is an external file connector, there is only one
-      *> record area associated with the file connector for the run
-      *> unit." A relative EXTERNAL file in random access, described in
-      *> G85BF2402 and its contained G85BF2402S; the RELATIVE KEY is
-      *> one external data item in both (§1985:VIII.2.3.4 GR1f).
-      *> The caller OPENs it and MOVEs MAINMOVE01 into its record
-      *> area; the contained program sees it (SUB-SEES=MAINMOVE01),
-      *> WRITEs SUBWRITE02 as record 2 and leaves SUBMOVE-03 in the
-      *> area; the caller sees that (MAIN-SEES=SUBMOVE-03) and WRITEs
-      *> it as record 1. Read back: R1=SUBMOVE-03, R2=SUBWRITE02. A
-      *> program-private record area fails SUB-SEES, MAIN-SEES and R1.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. G85BF2402.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT RLF ASSIGN TO "g85bf2402.dat"
-               ORGANIZATION IS RELATIVE
-               ACCESS MODE IS RANDOM
-               RELATIVE KEY IS RK.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  RLF IS EXTERNAL.
-       01  RLF-REC PIC X(10).
-       WORKING-STORAGE SECTION.
-       01  RK EXTERNAL PIC 9(4).
+       01  WS-FLAG PIC X VALUE "N".
        PROCEDURE DIVISION.
        MAIN-PARA.
-           OPEN OUTPUT RLF.
-           MOVE "MAINMOVE01" TO RLF-REC.
-           CALL "G85BF2402S".
-           DISPLAY "MAIN-SEES=" RLF-REC.
-           MOVE 1 TO RK.
-           WRITE RLF-REC INVALID KEY DISPLAY "W1-INVALID".
-           CLOSE RLF.
-           OPEN INPUT RLF.
-           MOVE 1 TO RK.
-           READ RLF INVALID KEY DISPLAY "R1-INVALID".
-           DISPLAY "R1=" RLF-REC.
-           MOVE 2 TO RK.
-           READ RLF INVALID KEY DISPLAY "R2-INVALID".
-           DISPLAY "R2=" RLF-REC.
-           CLOSE RLF.
+           OPEN OUTPUT REL-FILE.
+           MOVE "ALPHA" TO REL-REC.
+           WRITE REL-REC
+               INVALID KEY DISPLAY "WRITE FAILED".
+           CLOSE REL-FILE.
+           OPEN INPUT REL-FILE.
+           READ REL-FILE AT END MOVE "Y" TO WS-FLAG.
+           DISPLAY REL-REC.
+           CLOSE REL-FILE.
+           OPEN I-O REL-FILE.
+           READ REL-FILE AT END MOVE "Y" TO WS-FLAG.
+           MOVE "BRAVO" TO REL-REC.
+           REWRITE REL-REC.
+           CLOSE REL-FILE.
+           OPEN EXTEND REL-FILE.
+           MOVE "DELTA" TO REL-REC.
+           WRITE REL-REC
+               INVALID KEY DISPLAY "WRITE FAILED".
+           CLOSE REL-FILE.
+           OPEN INPUT REL-FILE.
+           READ REL-FILE AT END MOVE "Y" TO WS-FLAG.
+           DISPLAY REL-REC.
+           READ REL-FILE AT END MOVE "Y" TO WS-FLAG.
+           DISPLAY REL-REC.
+           CLOSE REL-FILE.
+           DISPLAY "AT END " WS-FLAG.
            EXIT PROGRAM.
+       END PROGRAM RELOPEN.
+      *>--- test
+      *> id: 1985-GR-VIII_4_4_4-7
+      *> rules: [1985-GR-VIII.4.4.4-7]
+      *> accept: [85]
+      *>---
+      *> §1985:VIII.4.4.4 GR7 (THE OPEN STATEMENT). An output test: the
+      *> program must translate and run at 85 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the confirmation pass's redraft (WRONG original) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. G85BF2402S.
+       PROGRAM-ID. RELLBL.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RLF ASSIGN TO "g85bf2402.dat"
+           SELECT REL-FILE ASSIGN TO RELFILE
                ORGANIZATION IS RELATIVE
-               ACCESS MODE IS RANDOM
-               RELATIVE KEY IS RK.
+               ACCESS MODE IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
-       FD  RLF IS EXTERNAL.
-       01  RLF-REC PIC X(10).
-       WORKING-STORAGE SECTION.
-       01  RK EXTERNAL PIC 9(4).
+       FD  REL-FILE
+           LABEL RECORDS ARE STANDARD.
+       01  REL-REC PIC X(10).
        PROCEDURE DIVISION.
-       SUB-PARA.
-           DISPLAY "SUB-SEES=" RLF-REC.
-           MOVE 2 TO RK.
-           MOVE "SUBWRITE02" TO RLF-REC.
-           WRITE RLF-REC INVALID KEY DISPLAY "W2-INVALID".
-           MOVE "SUBMOVE-03" TO RLF-REC.
+       MAIN-PARA.
+           OPEN OUTPUT REL-FILE.
+           MOVE "LABEL TEST" TO REL-REC.
+           WRITE REL-REC
+               INVALID KEY DISPLAY "WRITE FAILED".
+           CLOSE REL-FILE.
+           OPEN INPUT REL-FILE.
+           READ REL-FILE
+               AT END DISPLAY "NO RECORD"
+                      CLOSE REL-FILE
+                      EXIT PROGRAM.
+           DISPLAY REL-REC.
+           CLOSE REL-FILE.
            EXIT PROGRAM.
-       END PROGRAM G85BF2402S.
-       END PROGRAM G85BF2402.
+       END PROGRAM RELLBL.
       *>--- test
-      *> id: g85_bf24_07
-      *> rules: [1985-GR-VIII.4.4.4-3]
+      *> id: g85_bf23_03
+      *> rules: [1985-SR-VIII.4.4.3-2]
       *> accept: [85]
-      *> portable: unverified
       *>---
-      *> §1985:VIII.4.4.4 GR3 - "When a file is not in an open mode, no
-      *> statement may be executed which references the file ...
-      *> except for a MERGE statement with the USING or GIVING phrase,
-      *> an OPEN statement, or a SORT statement with the USING or
-      *> GIVING phrase." The relative file RLF, dynamic access:
-      *>   OPEN OUTPUT RLF on a not-open file -> 00; records 1 CCC3,
-      *>   2 AAA1, 3 BBB2 are written, RLF is closed.
-      *>   SORT ... DESCENDING ... USING RLF GIVING SQ with both not
-      *>   open; it leaves both not open (§1985:XI.4.4.4 GR6), so
-      *>   OPEN I-O RLF and OPEN INPUT SQ each give 00 (an open file
-      *>   gives 41); record 2 is still AAA1; SQ holds CCC3 BBB2 AAA1.
-      *> Last, the forbidden form: a START on RLF after it is closed.
-      *> §1985:VIII.1.3.4 4f sets I-O status 47 for a READ or START on
-      *> a file not open in the input or I-O mode, shown by the USE
-      *> procedure (USE-RLF=47). A 4x status is critical, so what
-      *> follows the USE procedure is the implementor's; nothing after
-      *> it is displayed.
+      *> §1985:VIII.4.4.3 SR2 - "The files referenced in the OPEN statement need not
+      *> all have the same organization or access." (Relative I-O module)
+      * A PERMISSIVE rule: the compiler must accept, and run, ONE OPEN
+      * statement naming files of three organizations and three access
+      * modes: FQ SEQUENTIAL/ACCESS SEQUENTIAL, FR RELATIVE/ACCESS
+      * RANDOM, FX INDEXED/ACCESS DYNAMIC. It is written once with
+      * OUTPUT and once with INPUT.
+      * DERIVATION (each citation run through scripts/spec/cite.py):
+      *  - The rule makes the mixed list legal, so the program compiles
+      *    at 85 (a refusal is the failure of this leg).
+      *  - §1985:VIII.4.4.4 GR17: the result "is the same as if a separate OPEN
+      *    statement had been written for each file-name", so each file
+      *    gets its own I-O status; OUTPUT creates each file, INPUT
+      *    opens it, and every OPEN and CLOSE succeeds: 00 on every
+      *    status line (§1985:VIII.1.3.4 "The input-output statement is
+      *    successfully executed and no further information is
+      *    available").
+      *  - The record read back from each file is the one written to
+      *    that file, so each file connector was associated with its
+      *    own file: QREC=QQQQQQ, RREC=RRRRRR, XREC=X01XXX.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. G85BF2407.
+       PROGRAM-ID. G85BF2303.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RLF ASSIGN TO "g85bf2407r.dat"
+           SELECT FQ ASSIGN TO "g85bf2303q.dat"
+               ORGANIZATION IS SEQUENTIAL
+               ACCESS MODE IS SEQUENTIAL
+               FILE STATUS IS ST-Q.
+           SELECT FR ASSIGN TO "g85bf2303r.dat"
                ORGANIZATION IS RELATIVE
-               ACCESS MODE IS DYNAMIC
+               ACCESS MODE IS RANDOM
                RELATIVE KEY IS RK
                FILE STATUS IS ST-R.
-           SELECT SQ ASSIGN TO "g85bf2407s.dat"
-               FILE STATUS IS ST-S.
-           SELECT SW ASSIGN TO "g85bf2407w.tmp".
+           SELECT FX ASSIGN TO "g85bf2303x.dat"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS X-KEY
+               FILE STATUS IS ST-X.
        DATA DIVISION.
        FILE SECTION.
-       FD  RLF.
-       01  RLF-REC PIC X(4).
-       FD  SQ.
-       01  SQ-REC PIC X(4).
-       SD  SW.
-       01  SW-REC.
-           05 SW-KEY PIC X(4).
+       FD  FQ.
+       01  Q-REC PIC X(6).
+       FD  FR.
+       01  R-REC PIC X(6).
+       FD  FX.
+       01  X-REC.
+           05 X-KEY PIC X(3).
+           05 X-VAL PIC X(3).
        WORKING-STORAGE SECTION.
        01  RK   PIC 9(4).
+       01  ST-Q PIC XX.
        01  ST-R PIC XX.
-       01  ST-S PIC XX.
+       01  ST-X PIC XX.
        PROCEDURE DIVISION.
-       DECLARATIVES.
-       R-ERR SECTION.
-           USE AFTER STANDARD ERROR PROCEDURE ON RLF.
-       R-ERR-PARA.
-           DISPLAY "USE-RLF=" ST-R.
-       END DECLARATIVES.
-       MAIN-SEC SECTION.
        MAIN-PARA.
-           OPEN OUTPUT RLF.
-           DISPLAY "OPEN-RLF=" ST-R.
+           OPEN OUTPUT FQ FR FX.
+           DISPLAY "OUTQ=" ST-Q.
+           DISPLAY "OUTR=" ST-R.
+           DISPLAY "OUTX=" ST-X.
+           MOVE "QQQQQQ" TO Q-REC.
+           WRITE Q-REC.
            MOVE 1 TO RK.
-           MOVE "CCC3" TO RLF-REC.
-           WRITE RLF-REC INVALID KEY DISPLAY "W1-INVALID".
-           MOVE 2 TO RK.
-           MOVE "AAA1" TO RLF-REC.
-           WRITE RLF-REC INVALID KEY DISPLAY "W2-INVALID".
-           MOVE 3 TO RK.
-           MOVE "BBB2" TO RLF-REC.
-           WRITE RLF-REC INVALID KEY DISPLAY "W3-INVALID".
-           CLOSE RLF.
-           SORT SW ON DESCENDING KEY SW-KEY USING RLF GIVING SQ.
-           OPEN I-O RLF.
-           DISPLAY "OPEN-RLF2=" ST-R.
-           MOVE 2 TO RK.
-           READ RLF INVALID KEY DISPLAY "R2-INVALID".
-           DISPLAY "RLF2=" RLF-REC.
-           CLOSE RLF.
-           OPEN INPUT SQ.
-           DISPLAY "OPEN-SQ=" ST-S.
-           READ SQ AT END DISPLAY "SQ-EOF-EARLY".
-           DISPLAY "SQ1=" SQ-REC.
-           READ SQ AT END DISPLAY "SQ-EOF-EARLY".
-           DISPLAY "SQ2=" SQ-REC.
-           READ SQ AT END DISPLAY "SQ-EOF-EARLY".
-           DISPLAY "SQ3=" SQ-REC.
-           READ SQ AT END DISPLAY "SQ-EOF".
-           CLOSE SQ.
+           MOVE "RRRRRR" TO R-REC.
+           WRITE R-REC INVALID KEY DISPLAY "RWINV".
+           MOVE "X01" TO X-KEY.
+           MOVE "XXX" TO X-VAL.
+           WRITE X-REC INVALID KEY DISPLAY "XWINV".
+           CLOSE FQ FR FX.
+           DISPLAY "CLSQ=" ST-Q.
+           DISPLAY "CLSR=" ST-R.
+           DISPLAY "CLSX=" ST-X.
+           MOVE SPACES TO Q-REC R-REC X-REC.
+           OPEN INPUT FQ FR FX.
+           DISPLAY "INQ=" ST-Q.
+           DISPLAY "INR=" ST-R.
+           DISPLAY "INX=" ST-X.
+           READ FQ AT END DISPLAY "QEOF".
+           DISPLAY "QREC=" Q-REC.
            MOVE 1 TO RK.
-           START RLF KEY IS EQUAL TO RK.
+           READ FR INVALID KEY DISPLAY "RINV".
+           DISPLAY "RREC=" R-REC.
+           READ FX NEXT RECORD AT END DISPLAY "XEOF".
+           DISPLAY "XREC=" X-REC.
+           CLOSE FQ FR FX.
            EXIT PROGRAM.
-       END PROGRAM G85BF2407.
+       END PROGRAM G85BF2303.

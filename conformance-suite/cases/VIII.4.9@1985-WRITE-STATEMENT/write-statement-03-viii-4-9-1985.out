@@ -10,4 +10,7 @@ SEQ    3 THREE
 *TEST pb6888-rel-write-size-large-85
 VL5=00
 USE FS=44 REC=XXXXXXXX
+*TEST pb6888-rel-write-size-small-85
+VL5=00
+USE FS=44 REC=XXXXXXXX
 *DONE

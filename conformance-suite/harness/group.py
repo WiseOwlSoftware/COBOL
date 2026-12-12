@@ -2,7 +2,6 @@
 """group.py — the one migration of DESIGN-conformance-suite.md §6 step 2: one program per test becomes case files.
 
     python conformance-suite/harness/group.py [--suite DIR] [--main FILE] [--dry-run]
-    python conformance-suite/harness/group.py --self-test
 
 Run at the repository's suite root over the old format (a `*.cob` per test whose `*>--- conformance-case` block opens it,
 its expected output `<id>[.<edition>][.<item>=<value>].out`), it rewrites every clause folder of both trees in place:
@@ -26,7 +25,6 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -323,76 +321,12 @@ def migrate(suite: Path, main_ids: set[str], dry_run: bool = False) -> dict[str,
     return stats
 
 
-def self_test() -> int:
-    failed: list[str] = []
-
-    def check(name: str, ok: bool, got: object = None) -> None:
-        if not ok:
-            failed.append(f"{name}: {got!r}" if got is not None else name)
-
-    fixed = ("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ONE.\n       PROCEDURE DIVISION.\n       MAIN.\n"
-             '           DISPLAY "STOP RUN" WITH NO ADVANCING\n           STOP RUN.\n')
-    new, why = returns_to_driver(fixed, "fixed", True)
-    check("STOP RUN becomes EXIT PROGRAM outside a literal; the END marker is added",
-          new is not None and 'DISPLAY "STOP RUN"' in new and "           EXIT PROGRAM." in new
-          and new.rstrip().endswith("END PROGRAM ONE."), (new, why))
-    new, _ = returns_to_driver(fixed, "fixed", False)
-    check("at 2002 and later it is GOBACK", new is not None and "           GOBACK." in new, new)
-    two = ("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. A.\n       PROCEDURE DIVISION.\n           CALL \"B\".\n"
-           "           STOP RUN.\n       END PROGRAM A.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. B.\n"
-           "       PROCEDURE DIVISION.\n           STOP RUN.\n")
-    new, _ = returns_to_driver(two, "fixed", False)
-    check("a callee's STOP RUN returns too, and only the unit that lacks it gets an END marker",
-          new is not None and new.count("GOBACK") == 2 and new.count("END PROGRAM") == 2
-          and new.rstrip().endswith("END PROGRAM B."), new)
-    split = "       PROGRAM-ID. X.\n       PROCEDURE DIVISION.\n           STOP\n               RUN.\n"
-    check("a STOP RUN over two lines is not rewritten", returns_to_driver(split, "fixed", True)[0] is None)
-    check("a literal-named unit is not rewritten", returns_to_driver(
-        '       PROGRAM-ID. "lit".\n       PROCEDURE DIVISION.\n           STOP RUN.\n', "fixed", True)[0] is None)
-    check("slug", slug("14.9.8-COMPUTE") == "compute" and slug("VI.6.18@1985-INSPECT-STATEMENT") == "inspect-statement")
-
-    with tempfile.TemporaryDirectory() as d:
-        suite = Path(d)
-        folder = suite / "cases" / "14.9.8-COMPUTE"
-        folder.mkdir(parents=True)
-        for n in ("a", "b"):
-            (folder / f"{n}.cob").write_text(
-                "      *>--- conformance-case\n      *> id: " + n + "\n      *> rules: [GR-1.1-1]\n      *> accept: [85, 2002]\n"
-                "      *> source-format: fixed\n      *>---\n"
-                + fixed.replace("ONE", "P" + n.upper()), encoding="utf-8", newline="")
-            (folder / f"{n}.out").write_text("STOP RUN\n", encoding="utf-8", newline="")
-        (folder / "a.2002.out").write_text("x \n", encoding="utf-8", newline="")
-        stats = migrate(suite, set())
-        check("one case file holds both tests", stats == {"tests": 2, "files": 1, "main": 0}, stats)
-        cf, problems = casefile.read_file((folder / "compute-01.cob").read_text(encoding="utf-8"))
-        check("the case file reads", cf is not None and not problems and [t.id for t in cf.tests] == ["a", "b"], problems)
-        sections, problems = casefile.read_out((folder / "compute-01.out").read_text(encoding="utf-8"))
-        check("the file's .out holds each test's section", sections == [("a", "STOP RUN\n"), ("b", "STOP RUN\n")]
-              and not problems, sections)
-        narrow, _ = casefile.read_out((folder / "compute-01.2002.out").read_text(encoding="utf-8"))
-        check("a narrower file holds only the sections that differ", narrow == [("a", "x\n")], narrow)
-        check("the old files are gone", not (folder / "a.cob").exists() and not (folder / "a.out").exists())
-        try:
-            migrate(suite, set())
-            check("a tree already in the new form is refused", False)
-        except ValueError:
-            pass
-
-    for f in failed:
-        print(f"  FAIL {f}")
-    print(f"=== group self-test: {'GREEN' if not failed else f'RED — {len(failed)} failed'} ===")
-    return 1 if failed else 0
-
-
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--suite", type=Path, default=SUITE, help="the suite root (default: this repository's)")
     ap.add_argument("--main", type=Path, help="a file of test ids, one per line, that run as main programs")
     ap.add_argument("--dry-run", action="store_true", help="count the files and tests, write nothing")
-    ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args(argv)
-    if args.self_test:
-        return self_test()
     ids = set(args.main.read_text(encoding="utf-8").split()) if args.main else set()
     stats = migrate(args.suite, ids, args.dry_run)
     print(f"group: {stats['tests']} test(s) into {stats['files']} case file(s), {stats['main']} marked main"

@@ -119,6 +119,7 @@
       *> id: pb5924-seq-update-in-place-use-85
       *> rules: [1985-GR-VII.1.3.1-p2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -161,7 +162,7 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON SFILE.
        ERR-PARA.
            DISPLAY "USE " WS-STAT.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -195,8 +196,7 @@
            MOVE "DDDDD" TO SREC-B.
            REWRITE SREC-B.
            DISPLAY "UNREACHED".
-           EXIT PROGRAM.
-       END PROGRAM SEQINPLU.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VII_1_3_4-p1
       *> rules: [1985-GR-VII.1.3.4-p1]
@@ -344,6 +344,7 @@
       *> id: 1985-GR-VII_1_3_5-3
       *> rules: [1985-GR-VII.1.3.5-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5 GR3 (LANGUAGE CONCEPTS). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -371,7 +372,7 @@
            USE AFTER STANDARD ERROR PROCEDURE ON F1.
        ERR-PARA.
            DISPLAY "USE ENTERED " WS-STAT.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -381,8 +382,7 @@
            CLOSE F1 WITH LOCK.
            DISPLAY "CLOSED " WS-STAT.
            OPEN INPUT F1.
-           EXIT PROGRAM.
-       END PROGRAM PERMERR.
+           STOP RUN.
       *>--- test
       *> id: g85_f15_01
       *> rules: [1985-GR-VII.1.3.5-3]
@@ -478,6 +478,7 @@
       *> id: 1985-GR-VII_1_3_5-4
       *> rules: [1985-GR-VII.1.3.5-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5 GR4 (LANGUAGE CONCEPTS). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -506,13 +507,12 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON SEQ-FILE.
        ERR-PARA.
            DISPLAY "IN DECLARATIVE " WS-STAT-1.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SECT SECTION.
        MAIN-PARA.
            CLOSE SEQ-FILE.
-           EXIT PROGRAM.
-       END PROGRAM LOGERR.
+           STOP RUN.
       *>--- test
       *> id: g85_f16_01
       *> rules: [1985-GR-VII.1.3.5-4]

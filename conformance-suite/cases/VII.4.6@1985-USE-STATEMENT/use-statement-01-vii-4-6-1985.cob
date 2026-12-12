@@ -370,6 +370,7 @@
       *> id: pb344_use_mode_read_exception-use-85
       *> rules: [1985-GR-VII.4.6.4-5]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -410,7 +411,7 @@
            USE AFTER STANDARD ERROR PROCEDURE ON OUTPUT.
        D-OUT-P.
            DISPLAY "DECL-OUT".
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.
        M-1.
@@ -427,8 +428,7 @@
            OPEN OUTPUT S.
            READ S.
            DISPLAY "UNREACHED".
-           EXIT PROGRAM.
-       END PROGRAM PB344U.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VII_4_6_4-6
       *> rules: [1985-GR-VII.4.6.4-6]

@@ -71,7 +71,7 @@ public sealed class ConformanceSuiteDeclaredFilesTests
             if (declaredFile is not null) File.WriteAllText(Path.Combine(dir, declaredFile), declaredContent!, new UTF8Encoding(false));
             var test = new SuiteTest(id, "planted", Path.Combine(dir, id + ".cob"), "free", [], [], [], "accept", [],
                 new Dictionary<string, string> { [""] = Path.Combine(dir, id + ".out") }, 0, null, false,
-                new Dictionary<string, string>(), null, null,
+                new Dictionary<string, string>(), null, null, dir, false,
                 stdin is null ? null : Path.Combine(dir, stdin),
                 outputFile is null ? null : new SuiteOutputFile(outputFile.Name, Path.Combine(dir, outputFile.Expected)));
             return ConformanceSuiteRunner.Judge(Edition, test);

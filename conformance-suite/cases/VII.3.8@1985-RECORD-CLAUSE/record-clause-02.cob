@@ -309,6 +309,7 @@
       *> id: g85_f18_02-fa05-use-85
       *> rules: [1985-GR-VII.3.8.4-5]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -355,7 +356,7 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON FA.
        D1-P.
            DISPLAY "USE " FS.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        P0 SECTION.
        P0-A.
@@ -390,12 +391,12 @@
            MOVE 05 TO LA.
            WRITE RA.
            DISPLAY "UNREACHED".
-           EXIT PROGRAM.
-       END PROGRAM G85F180205.
+           STOP RUN.
       *>--- test
       *> id: g85_f18_02-fa13-use-85
       *> rules: [1985-GR-VII.3.8.4-5]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -442,7 +443,7 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON FA.
        D1-P.
            DISPLAY "USE " FS.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        P0 SECTION.
        P0-A.
@@ -477,8 +478,7 @@
            MOVE 13 TO LA.
            WRITE RA.
            DISPLAY "UNREACHED".
-           EXIT PROGRAM.
-       END PROGRAM G85F180213.
+           STOP RUN.
       *>--- test
       *> id: g85_f18_02
       *> rules: [1985-GR-VII.3.8.4-5, 1985-GR-VII.3.8.4-6, 1985-GR-VII.3.8.4-7, 1985-GR-VII.3.8.4-10]
@@ -606,6 +606,7 @@
       *> id: g85_f18_02-fb-use-85
       *> rules: [1985-GR-VII.3.8.4-6]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -649,7 +650,7 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON FB.
        D1-P.
            DISPLAY "USE " FS.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        P0 SECTION.
        P0-A.
@@ -676,8 +677,7 @@
            MOVE 6 TO LB.
            WRITE RB1.
            DISPLAY "UNREACHED".
-           EXIT PROGRAM.
-       END PROGRAM G85F1802B.
+           STOP RUN.
       *>--- test
       *> id: g85_bf23_01
       *> rules: [1985-GR-VII.3.8.4-7]
@@ -790,6 +790,7 @@
       *> id: g85_bf23_01-use-85
       *> rules: [1985-GR-VII.3.8.4-7]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -833,7 +834,7 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON FV.
        D1-P.
            DISPLAY "USE " ST-V.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-PARA.
@@ -864,7 +865,7 @@
            MOVE 13 TO LEN.
            WRITE V-SECOND.
            DISPLAY "UNREACHED".
-           EXIT PROGRAM.
+           STOP RUN.
        READ-ONE.
            IF EOF-SW = "N"
                READ FV
@@ -876,4 +877,3 @@
                    DISPLAY "R" LEN-E "=" V-SECOND (1:LEN)
                END-IF
            END-IF.
-       END PROGRAM G85BF2301U.

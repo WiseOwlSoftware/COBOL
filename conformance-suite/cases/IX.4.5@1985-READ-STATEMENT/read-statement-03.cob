@@ -2,525 +2,646 @@
       *> source-format: fixed
       *>---
       *>--- test
-      *> id: 1985-GR-IX_4_5_4-12-use-85
-      *> rules: [1985-GR-IX.4.5.4-12, 1985-GR-IX.4.5.4-3]
+      *> id: 1985-GR-IX_4_5_4-7
+      *> rules: [1985-GR-IX.4.5.4-7]
       *> accept: [85]
       *>---
-      *> §1985:IX.4.5.4 GR12: "the file position indicator is set to
-      *> indicate that no valid next record has been established"
-      *> §1985:IX.4.5.4 GR3: "The execution of the READ statement
-      *> causes the value of the I-O status associated with file-name-1
-      *> to be updated." Each READ sets the I-O status (00, then 23 for
-      *> the missing key). After that unsuccessful READ no valid next
-      *> record is established, so a sequential READ ends with status
-      *> 46 (§1985:IX.1.3.4 GRL2.5e). A use-ends-run test (kb/Work
-      *> PB6888): the one critical status is shown inside the USE
-      *> procedure, which ends the run unit with STOP RUN, so what the
-      *> implementor does after a critical status (§1985:IX.1.3.4)
-      *> decides nothing.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB688816.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT IX-FILE ASSIGN TO "IXREAD.DAT"
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS DYNAMIC
-               RECORD KEY IS IX-KEY
-               FILE STATUS IS WS-FS.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  IX-FILE.
-       01  IX-REC.
-           05 IX-KEY   PIC X(4).
-           05 IX-DATA  PIC X(6).
-       WORKING-STORAGE SECTION.
-       01  WS-FS       PIC XX VALUE "ZZ".
-       PROCEDURE DIVISION.
-       DECLARATIVES.
-       IX-ERR SECTION.
-           USE AFTER STANDARD EXCEPTION PROCEDURE ON IX-FILE.
-       IX-ERR-PARA.
-           DISPLAY "USE PROCEDURE, STATUS " WS-FS.
-           EXIT PROGRAM.
-       END DECLARATIVES.
-       MAIN-LINE SECTION.
-       MAIN-PARA.
-           OPEN OUTPUT IX-FILE.
-           MOVE "0001FIRST" TO IX-REC.
-           WRITE IX-REC INVALID KEY DISPLAY "W1 INVALID KEY".
-           MOVE "0003THIRD" TO IX-REC.
-           WRITE IX-REC INVALID KEY DISPLAY "W3 INVALID KEY".
-           CLOSE IX-FILE.
-           OPEN INPUT IX-FILE.
-           READ IX-FILE NEXT AT END DISPLAY "N1 AT END".
-           DISPLAY "READ NEXT " IX-KEY " " WS-FS.
-           MOVE "0002" TO IX-KEY.
-           READ IX-FILE
-               INVALID KEY DISPLAY "READ 0002 INVALID KEY " WS-FS.
-           READ IX-FILE NEXT
-               AT END DISPLAY "N2 AT END " WS-FS
-               NOT AT END DISPLAY "N2 READ " IX-KEY " " WS-FS.
-           EXIT PROGRAM.
-       END PROGRAM PB688816.
-      *>--- test
-      *> id: g85_bf29_05
-      *> rules: [1985-GR-IX.4.5.4-13, 1985-GR-IX.4.5.4-15, 1985-GR-IX.4.5.4-16]
-      *> accept: [85]
-      *>---
-      * §1985:IX.4.5.4 GR13 - READ ... NEXT on a DYNAMIC indexed file
-      * retrieves the next logical record: after OPEN (prime key of
-      * reference, §1985:IX.4.4.4 GR10) N1 and N2 give 01 then 02.
-      * §1985:IX.4.5.4 GR15 - a format 2 READ with KEY IS R-ALT makes the
-      * alternate key the key of reference for that retrieval (A1 finds 02
-      * by "CC") and, in dynamic mode, for the format 1 READs after it: A2
-      * is the record after CC in ALTERNATE order, DD = 01 (prime order
-      * would give 03), and A3 is the at end 10 (DD is the last alternate).
-      * §1985:IX.4.5.4 GR16 - a format 2 READ with no KEY phrase makes the
-      * PRIME key the key of reference, and in dynamic mode for the READs
-      * after it: B1 re-establishes the alternate, B2 reads 01 with no KEY
-      * phrase, so B3 must give 02 (prime order); had the alternate stood,
-      * B3 would be the at end 10 (nothing follows DD).
-      * Prime 01..04 against alternate AA=04 .. DD=01 are exact opposites,
-      * so each of A2 and B3 is the answer only one key of reference gives.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. G85BF2905.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT F ASSIGN TO "g85bf2905.dat"
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS DYNAMIC
-               RECORD KEY IS R-KEY
-               ALTERNATE RECORD KEY IS R-ALT
-               FILE STATUS IS FS.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  F.
-       01  R.
-           05 R-KEY PIC X(2).
-           05 R-ALT PIC X(2).
-       WORKING-STORAGE SECTION.
-       01  FS PIC XX.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT F.
-           MOVE "01DD" TO R.
-           WRITE R INVALID KEY DISPLAY "W01 INVALID " FS.
-           MOVE "02CC" TO R.
-           WRITE R INVALID KEY DISPLAY "W02 INVALID " FS.
-           MOVE "03BB" TO R.
-           WRITE R INVALID KEY DISPLAY "W03 INVALID " FS.
-           MOVE "04AA" TO R.
-           WRITE R INVALID KEY DISPLAY "W04 INVALID " FS.
-           CLOSE F.
-           OPEN INPUT F.
-           READ F NEXT AT END DISPLAY "N1 AT END " FS.
-           DISPLAY "N1=" FS " " R-KEY "/" R-ALT.
-           READ F NEXT AT END DISPLAY "N2 AT END " FS.
-           DISPLAY "N2=" FS " " R-KEY "/" R-ALT.
-           CLOSE F.
-           OPEN INPUT F.
-           MOVE "CC" TO R-ALT.
-           READ F KEY IS R-ALT INVALID KEY DISPLAY "A1 INVALID".
-           DISPLAY "A1=" FS " " R-KEY "/" R-ALT.
-           READ F NEXT AT END DISPLAY "A2 AT END".
-           DISPLAY "A2=" FS " " R-KEY "/" R-ALT.
-           READ F NEXT AT END DISPLAY "A3 AT END " FS.
-           CLOSE F.
-           OPEN INPUT F.
-           MOVE "CC" TO R-ALT.
-           READ F KEY IS R-ALT INVALID KEY DISPLAY "B1 INVALID".
-           DISPLAY "B1=" FS " " R-KEY "/" R-ALT.
-           MOVE "01" TO R-KEY.
-           READ F INVALID KEY DISPLAY "B2 INVALID".
-           DISPLAY "B2=" FS " " R-KEY "/" R-ALT.
-           READ F NEXT AT END DISPLAY "B3 AT END " FS.
-           DISPLAY "B3=" FS " " R-KEY "/" R-ALT.
-           CLOSE F.
-           EXIT PROGRAM.
-       END PROGRAM G85BF2905.
-      *>--- test
-      *> id: g85_bf18_08
-      *> rules: [1985-GR-IX.4.5.4-17]
-      *> accept: [85]
-      *>---
-      *> §1985:IX.4.5.4 GR17 - a format 2 (random) READ of an indexed
-      *> file compares the key of reference with the stored records
-      *> "until the first record having an equal value is found. In the
-      *> case of an alternate key with duplicate values, the first
-      *> record found is the first record of a sequence of duplicates
-      *> which was released to the mass storage control system (MSCS)."
-      *> "If no record can be so identified, the invalid key condition
-      *> exists". The records are released (WRITE, random access) in
-      *> the prime key order 30, 10, 20 under alternate value XX and 25,
-      *> 05 under YY, so a release-order answer and a prime-key-order
-      *> answer differ: READ KEY IS IX-ALT finds 30 for XX (not 10) and
-      *> 25 for YY (not 05). The prime key leg (KEY phrase absent, the
-      *> prime key is the key of reference, §1985:IX.4.5.4 GR16) finds
-      *> the one record 20; ZZ and prime key 99 match nothing, so the
-      *> INVALID KEY phrase runs. After the XX read, the dynamic access
-      *> mode keeps IX-ALT as the key of reference for READ NEXT
-      *> (§1985:IX.4.5.4 GR15), which walks the rest of the XX set in
-      *> release order (§1985:IX.4.5.4 GR4 e, GR14): 10, 20, then the YY
-      *> set 25, 05. Each leg fails if the format 2 READ returns the
-      *> lowest prime key of the set, the last one released, or any
-      *> record for a value no record holds.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. G85BF1808.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT IX ASSIGN TO "G85BF1808.DAT"
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS DYNAMIC
-               RECORD KEY IS IX-KEY
-               ALTERNATE RECORD KEY IS IX-ALT WITH DUPLICATES
-               FILE STATUS IS IX-ST.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  IX.
-       01  IX-REC.
-           05  IX-KEY PIC XX.
-           05  IX-ALT PIC XX.
-           05  IX-VAL PIC X(4).
-       WORKING-STORAGE SECTION.
-       01  IX-ST PIC XX.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT IX.
-           MOVE "30XXREL1" TO IX-REC.
-           WRITE IX-REC INVALID KEY DISPLAY "W30 INVALID".
-           MOVE "10XXREL2" TO IX-REC.
-           WRITE IX-REC INVALID KEY DISPLAY "W10 INVALID".
-           MOVE "20XXREL3" TO IX-REC.
-           WRITE IX-REC INVALID KEY DISPLAY "W20 INVALID".
-           MOVE "25YYREL4" TO IX-REC.
-           WRITE IX-REC INVALID KEY DISPLAY "W25 INVALID".
-           MOVE "05YYREL5" TO IX-REC.
-           WRITE IX-REC INVALID KEY DISPLAY "W05 INVALID".
-           CLOSE IX.
-           OPEN INPUT IX.
-           MOVE SPACES TO IX-REC.
-           MOVE "YY" TO IX-ALT.
-           READ IX KEY IS IX-ALT
-               INVALID KEY DISPLAY "YY INVALID".
-           DISPLAY "ALT-YY " IX-REC.
-           MOVE SPACES TO IX-REC.
-           MOVE "20" TO IX-KEY.
-           READ IX
-               INVALID KEY DISPLAY "P20 INVALID".
-           DISPLAY "PRIME-20 " IX-REC.
-           MOVE "99" TO IX-KEY.
-           READ IX
-               INVALID KEY DISPLAY "PRIME-99 INVALID KEY".
-           MOVE "ZZ" TO IX-ALT.
-           READ IX KEY IS IX-ALT
-               INVALID KEY DISPLAY "ALT-ZZ INVALID KEY".
-           MOVE SPACES TO IX-REC.
-           MOVE "XX" TO IX-ALT.
-           READ IX KEY IS IX-ALT
-               INVALID KEY DISPLAY "XX INVALID".
-           DISPLAY "ALT-XX " IX-REC.
-           READ IX NEXT RECORD AT END DISPLAY "NEXT-1 AT END".
-           DISPLAY "NEXT-1 " IX-REC.
-           READ IX NEXT RECORD AT END DISPLAY "NEXT-2 AT END".
-           DISPLAY "NEXT-2 " IX-REC.
-           READ IX NEXT RECORD AT END DISPLAY "NEXT-3 AT END".
-           DISPLAY "NEXT-3 " IX-REC.
-           READ IX NEXT RECORD AT END DISPLAY "NEXT-4 AT END".
-           DISPLAY "NEXT-4 " IX-REC.
-           READ IX NEXT RECORD AT END DISPLAY "NEXT-5 AT END".
-           CLOSE IX.
-           EXIT PROGRAM.
-       END PROGRAM G85BF1808.
-      *>--- test
-      *> id: 1985-GR-IX_4_5_4-18
-      *> rules: [1985-GR-IX.4.5.4-18]
-      *> accept: [85]
-      *>---
-      *> Each WRITE carries INVALID KEY: the file has no USE AFTER
-      *> STANDARD EXCEPTION procedure, so §1985:IX.4.9.3 SR3
-      *> requires the phrase (kb/Work PB5076).
-      *> §1985:IX.4.5.4 GR18 (THE READ STATEMENT). An output test: the
-      *> program must translate and run at 85 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the triage of the drafts that did not
-      *> match (a suspect draft corrected) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. RDLEN.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT FILE-A ASSIGN TO IDXFILE
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS SEQUENTIAL
-               RECORD KEY IS KEY-A
-               FILE STATUS IS STAT-A.
-           SELECT FILE-B ASSIGN TO IDXFILE
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS SEQUENTIAL
-               RECORD KEY IS KEY-B
-               FILE STATUS IS STAT-B.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  FILE-A
-           RECORD IS VARYING IN SIZE FROM 6 TO 20 CHARACTERS.
-       01  REC-A.
-           05 KEY-A        PIC X(5).
-           05 DATA-A       PIC X(15).
-       01  REC-A-SHORT.
-           05 KEY-A-SHORT  PIC X(5).
-           05 DATA-A-SHORT PIC X(3).
-       FD  FILE-B
-           RECORD IS VARYING IN SIZE FROM 6 TO 20 CHARACTERS.
-       01  REC-B.
-           05 KEY-B        PIC X(5).
-           05 DATA-B       PIC X(15).
-       01  REC-B-SHORT.
-           05 KEY-B-SHORT  PIC X(5).
-           05 DATA-B-SHORT PIC X(3).
-       WORKING-STORAGE SECTION.
-       01  STAT-A          PIC XX.
-       01  STAT-B          PIC XX.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT FILE-A.
-           MOVE "AAAAABBBBBCCCCCDDDDD" TO REC-A.
-           WRITE REC-A
-               INVALID KEY DISPLAY "INVALID KEY".
-           MOVE "ZZZZZYYY" TO REC-A-SHORT.
-           WRITE REC-A-SHORT
-               INVALID KEY DISPLAY "INVALID KEY".
-           CLOSE FILE-A.
-           OPEN INPUT FILE-B.
-           READ FILE-B AT END DISPLAY "EOF".
-           DISPLAY STAT-B.
-           DISPLAY REC-B.
-           READ FILE-B AT END DISPLAY "EOF".
-           DISPLAY STAT-B.
-           DISPLAY REC-B-SHORT.
-           CLOSE FILE-B.
-           EXIT PROGRAM.
-       END PROGRAM RDLEN.
-      *>--- test
-      *> id: g85_f25_02
-      *> rules: [1985-GR-IX.4.5.4-2]
-      *> accept: [85]
-      *>---
-      *> §1985:IX.4.5.4 GR2 - for a file in sequential access mode the
-      *> NEXT phrase is optional and has no effect: READ with and
-      *> without NEXT, interleaved, walk the file exactly as GR4c/GR4d
-      *> select (K001, K002, K003, then the at end condition, status
-      *> 10) and NEXT changes neither the record selected nor the at
-      *> end outcome. Fails if a NEXT READ skips, repeats or reports at
-      *> end early.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. G85F2502.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT IX-FILE ASSIGN TO F2502IX
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS SEQUENTIAL
-               RECORD KEY IS IX-KEY
-               FILE STATUS IS WS-STAT.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  IX-FILE
-           LABEL RECORDS ARE STANDARD.
-       01  IX-REC.
-           05 IX-KEY   PIC X(4).
-           05 IX-DATA  PIC X(6).
-       WORKING-STORAGE SECTION.
-       01  WS-STAT PIC XX.
-       01  WS-EOF  PIC X VALUE "N".
-       PROCEDURE DIVISION.
-       P1.
-           OPEN OUTPUT IX-FILE.
-           MOVE "K001" TO IX-KEY. MOVE "ALPHA1" TO IX-DATA.
-           WRITE IX-REC INVALID KEY DISPLAY "W-FAIL".
-           MOVE "K002" TO IX-KEY. MOVE "BRAVO2" TO IX-DATA.
-           WRITE IX-REC INVALID KEY DISPLAY "W-FAIL".
-           MOVE "K003" TO IX-KEY. MOVE "CHARL3" TO IX-DATA.
-           WRITE IX-REC INVALID KEY DISPLAY "W-FAIL".
-           CLOSE IX-FILE.
-           OPEN INPUT IX-FILE.
-           READ IX-FILE NEXT RECORD AT END DISPLAY "EOF".
-           DISPLAY "N1 " IX-REC.
-           READ IX-FILE RECORD AT END DISPLAY "EOF".
-           DISPLAY "P2 " IX-REC.
-           READ IX-FILE NEXT AT END DISPLAY "EOF".
-           DISPLAY "N3 " IX-REC.
-           READ IX-FILE NEXT RECORD
-               AT END DISPLAY "N4 EOF " WS-STAT
-               NOT AT END DISPLAY "N4 " IX-REC
-           END-READ.
-           CLOSE IX-FILE.
-           EXIT PROGRAM.
-       END PROGRAM G85F2502.
-      *>--- test
-      *> id: pb810_read_46_takes_no_at_end-indexed-use-85
-      *> rules: [1985-GR-IX.4.5.4-4]
-      *> accept: [85]
-      *>---
-      *> §1985:IX.4.5.4 GR4: "If the file position indicator indicates
-      *> that no valid next record has been established, execution of
-      *> the READ statement is unsuccessful." Sequential READs make
-      *> K001 and then K003 available (the first greater key each
-      *> time), the third is at end (its AT END phrase runs), and a
-      *> fourth finds no valid next record established: status 46
-      *> (§1985:IX.1.3.4 GRL2.5e.3). A use-ends-run test (kb/Work
-      *> PB6888): the one critical status is shown inside the USE
-      *> procedure, which ends the run unit with STOP RUN, so what the
-      *> implementor does after a critical status (§1985:IX.1.3.4)
-      *> decides nothing.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB688817.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT IXF ASSIGN TO "PB688817.DAT"
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS SEQUENTIAL
-               RECORD KEY IS XK
-               FILE STATUS IS XFS.
-       DATA DIVISION.
-       FILE SECTION.
-       FD IXF.
-       01 IXR.
-          02 XK PIC X(4).
-          02 XD PIC X(2).
-       WORKING-STORAGE SECTION.
-       01 XFS PIC XX.
-       PROCEDURE DIVISION.
-       DECLARATIVES.
-       D1 SECTION.
-           USE AFTER STANDARD ERROR PROCEDURE ON IXF.
-       D1P.
-           DISPLAY "USE " XFS.
-           EXIT PROGRAM.
-       END DECLARATIVES.
-       MAIN SECTION.
-       M1.
-           OPEN OUTPUT IXF.
-           MOVE "K001V1" TO IXR.
-           WRITE IXR INVALID KEY DISPLAY "W1 INVALID".
-           MOVE "K003V3" TO IXR.
-           WRITE IXR INVALID KEY DISPLAY "W3 INVALID".
-           CLOSE IXF.
-           OPEN INPUT IXF.
-           READ IXF AT END DISPLAY "R1 AT-END " XFS.
-           DISPLAY "R1 " XFS " " IXR.
-           READ IXF AT END DISPLAY "R2 AT-END " XFS.
-           DISPLAY "R2 " XFS " " IXR.
-           READ IXF AT END DISPLAY "R3 AT-END " XFS.
-           READ IXF.
-           EXIT PROGRAM.
-       END PROGRAM PB688817.
-      *>--- test
-      *> id: g85_f25_03
-      *> rules: [1985-GR-IX.4.5.4-5]
-      *> accept: [85]
-      *>---
-      *> §1985:IX.4.5.4 GR5 - the record read is available before
-      *> imperative-statement-2 (NOT AT END, leg A) and imperative-
-      *> statement-4 (NOT INVALID KEY, leg C) execute, and, where
-      *> neither is written, before the statement after the READ (legs
-      *> B and D). The data is overwritten with XXXXXX before each
-      *> random READ, so a leg fails if the imperative or the next
-      *> statement sees the old content instead of the record read.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. G85F2503.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT IX-FILE ASSIGN TO F2503IX
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS DYNAMIC
-               RECORD KEY IS IX-KEY
-               FILE STATUS IS WS-STAT.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  IX-FILE
-           LABEL RECORDS ARE STANDARD.
-       01  IX-REC.
-           05 IX-KEY   PIC X(4).
-           05 IX-DATA  PIC X(6).
-       WORKING-STORAGE SECTION.
-       01  WS-STAT PIC XX.
-       01  WS-EOF  PIC X VALUE "N".
-       PROCEDURE DIVISION.
-       P1.
-           OPEN OUTPUT IX-FILE.
-           MOVE "K001" TO IX-KEY. MOVE "ALPHA1" TO IX-DATA.
-           WRITE IX-REC INVALID KEY DISPLAY "W-FAIL".
-           MOVE "K002" TO IX-KEY. MOVE "BRAVO2" TO IX-DATA.
-           WRITE IX-REC INVALID KEY DISPLAY "W-FAIL".
-           MOVE "K003" TO IX-KEY. MOVE "CHARL3" TO IX-DATA.
-           WRITE IX-REC INVALID KEY DISPLAY "W-FAIL".
-           CLOSE IX-FILE.
-           OPEN INPUT IX-FILE.
-           READ IX-FILE NEXT RECORD
-               AT END DISPLAY "A EOF"
-               NOT AT END DISPLAY "A " IX-REC
-           END-READ.
-           READ IX-FILE NEXT RECORD AT END DISPLAY "B EOF" END-READ.
-           DISPLAY "B " IX-REC.
-           MOVE "K003" TO IX-KEY.
-           MOVE "XXXXXX" TO IX-DATA.
-           READ IX-FILE RECORD
-               INVALID KEY DISPLAY "C IK"
-               NOT INVALID KEY DISPLAY "C " IX-REC
-           END-READ.
-           MOVE "K001" TO IX-KEY.
-           MOVE "XXXXXX" TO IX-DATA.
-           READ IX-FILE RECORD INVALID KEY DISPLAY "D IK" END-READ.
-           DISPLAY "D " IX-REC.
-           CLOSE IX-FILE.
-           EXIT PROGRAM.
-       END PROGRAM G85F2503.
-      *>--- test
-      *> id: 1985-GR-IX_4_5_4-6
-      *> rules: [1985-GR-IX.4.5.4-6]
-      *> accept: [85]
-      *>---
-      *> §1985:IX.4.5.4 GR6 (THE READ STATEMENT). An output test: the
+      *> §1985:IX.4.5.4 GR7 (THE READ STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. RDSHARE.
+       PROGRAM-ID. RDINTO.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT IX-FILE ASSIGN TO IXDATA
+           SELECT IDX-FILE ASSIGN TO IDXFILE
                ORGANIZATION IS INDEXED
                ACCESS MODE IS SEQUENTIAL
-               RECORD KEY IS A-KEY.
+               RECORD KEY IS KEY-A.
        DATA DIVISION.
        FILE SECTION.
-       FD  IX-FILE
+       FD  IDX-FILE
            LABEL RECORDS ARE STANDARD.
        01  REC-A.
-           05  A-KEY      PIC X(4).
-           05  A-DATA     PIC X(6).
+           05 KEY-A  PIC X(4).
+           05 DATA-A PIC X(6).
        01  REC-B.
-           05  B-KEY      PIC X(4).
-           05  B-DATA     PIC X(6).
+           05 KEY-B  PIC X(4).
+           05 DATA-B PIC 9(6).
+       WORKING-STORAGE SECTION.
+       01  WS-REC.
+           05 WS-KEY  PIC X(4).
+           05 WS-DATA PIC X(6).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           OPEN OUTPUT IX-FILE.
-           MOVE "K001" TO A-KEY.
-           MOVE "ALPHA1" TO A-DATA.
-           WRITE REC-A INVALID KEY DISPLAY "BADWRITE".
-           CLOSE IX-FILE.
-           OPEN INPUT IX-FILE.
-           READ IX-FILE AT END DISPLAY "EOF".
-           DISPLAY B-KEY.
-           DISPLAY B-DATA.
-           CLOSE IX-FILE.
+           OPEN OUTPUT IDX-FILE.
+           MOVE "0001" TO KEY-A.
+           MOVE "ALPHA1" TO DATA-A.
+           WRITE REC-A INVALID KEY DISPLAY "BAD WRITE".
+           MOVE "0002" TO KEY-A.
+           MOVE "BRAVO2" TO DATA-A.
+           WRITE REC-A INVALID KEY DISPLAY "BAD WRITE".
+           CLOSE IDX-FILE.
+           OPEN INPUT IDX-FILE.
+           READ IDX-FILE RECORD INTO WS-REC
+               AT END DISPLAY "EOF".
+           DISPLAY WS-REC.
+           READ IDX-FILE RECORD INTO WS-REC
+               AT END DISPLAY "EOF".
+           DISPLAY WS-REC.
+           CLOSE IDX-FILE.
            EXIT PROGRAM.
-       END PROGRAM RDSHARE.
+       END PROGRAM RDINTO.
+      *>--- test
+      *> id: pb5352-read-into-indexed-cites-1985
+      *> rules: [1985-GR-IX.4.5.4-7]
+      *> portable: unverified
+      *>---
+      *> kb/Work PB5352: the refusal names the rule of the indexed
+      *> module, §1985:IX.4.5.4 GR7, which words the INTO rule as the
+      *> sequential module does: "describe a group item or an
+      *> elementary alphanumeric item". F has two records and F-NUM
+      *> is numeric: COBOL1994, citing GR7 of the indexed module.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5352I.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F ASSIGN TO "PB5352I.DAT"
+               ORGANIZATION IS INDEXED ACCESS IS RANDOM
+               RECORD KEY IS F-K.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  F.
+       01  F-REC.
+           05 F-K PIC X(6).
+       01  F-NUM PIC 9(6).
+       WORKING-STORAGE SECTION.
+       01  WS-RECV PIC X(6).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN INPUT F.
+           READ F INTO WS-RECV INVALID KEY CONTINUE END-READ.
+           CLOSE F.
+           STOP RUN.
+      *>--- test
+      *> id: g85_f16_06
+      *> rules: [1985-GR-IX.4.5.4-8]
+      *> accept: [85]
+      *>---
+      *> §1985:IX.4.5.4 GR8 - READ ... INTO on an indexed file is the
+      *> READ without INTO followed by a MOVE of the current record
+      *> to identifier-1. Legs:
+      *>  L1  the subscript of WE (IX-SEQ) lies in the record, and is
+      *>      evaluated after the record is read: A0013LONGDAT (SEQ 3)
+      *>      goes to WE (3), not WE (1) set before the READ. The
+      *>      record is in both the record area and WE (3).
+      *>  L2  RECORD IS VARYING: the sender is the current record, its
+      *>      size from the RECORD clause (6, §1985:VII.3.8.4 GR12a),
+      *>      and the implied move is a group move, filled without
+      *>      regard to the receiver's items (§1985:VI.6.19.4 GR5):
+      *>      the edited
+      *>      receiver XXBXXBXX gets B0021X and two spaces, unedited
+      *>      (an elementary move would insert the B positions).
+      *>  L3  the READ is at end (10): the implied MOVE does not occur
+      *>      and WN keeps UNCHANGED.
+      *>  L4  a random READ of an absent key is an invalid key (23):
+      *>      again no implied MOVE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. G85F1606.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IXF ASSIGN TO "g85f1606.dat"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS IX-KEY
+               FILE STATUS IS FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IXF
+           LABEL RECORDS ARE STANDARD
+           RECORD IS VARYING IN SIZE FROM 6 TO 12 CHARACTERS
+               DEPENDING ON RLEN.
+       01  IXREC.
+           05 IX-KEY           PIC X(4).
+           05 IX-SEQ           PIC 9.
+           05 IX-REST          PIC X(7).
+       WORKING-STORAGE SECTION.
+       01  FS                  PIC XX.
+       01  RLEN                PIC 99.
+       01  WT.
+           05 WE               PIC X(12) OCCURS 3 TIMES.
+       01  WED                 PIC XXBXXBXX.
+       01  WN                  PIC X(10).
+       01  RLEN-E PIC Z9.
+       PROCEDURE DIVISION.
+       MAIN-LOGIC SECTION.
+       M-LOAD.
+           OPEN OUTPUT IXF.
+           MOVE "A0013LONGDAT" TO IXREC.
+           MOVE 12 TO RLEN.
+           WRITE IXREC INVALID KEY DISPLAY "W1 IK " FS.
+           MOVE "B0021X" TO IXREC.
+           MOVE 6 TO RLEN.
+           WRITE IXREC INVALID KEY DISPLAY "W2 IK " FS.
+           CLOSE IXF.
+       M-L1.
+           OPEN INPUT IXF.
+           MOVE ALL "." TO WT.
+           MOVE 1 TO IX-SEQ.
+           READ IXF NEXT RECORD INTO WE (IX-SEQ)
+               AT END DISPLAY "L1 AT END"
+           END-READ.
+           MOVE RLEN TO RLEN-E
+           DISPLAY "L1 " FS " " RLEN-E " " IXREC.
+           DISPLAY "L1 WT " WT.
+       M-L2.
+           MOVE ALL "." TO WED.
+           READ IXF NEXT RECORD INTO WED
+               AT END DISPLAY "L2 AT END"
+           END-READ.
+           MOVE RLEN TO RLEN-E
+           DISPLAY "L2 " FS " " RLEN-E " [" WED "]".
+       M-L3.
+           MOVE "UNCHANGED" TO WN.
+           READ IXF NEXT RECORD INTO WN
+               AT END DISPLAY "L3 AT END " FS
+           END-READ.
+           DISPLAY "L3 [" WN "]".
+       M-L4.
+           MOVE "Z999" TO IX-KEY.
+           READ IXF RECORD INTO WN
+               INVALID KEY DISPLAY "L4 INVALID KEY " FS
+           END-READ.
+           DISPLAY "L4 [" WN "]".
+           CLOSE IXF.
+           EXIT PROGRAM.
+       END PROGRAM G85F1606.
+      *>--- test
+      *> id: 1985-SR-IX_4_5_3-1
+      *> rules: [1985-SR-IX.4.5.3-1]
+      *> portable: unverified
+      *>---
+      *> §1985:IX.4.5.3 SR1 (THE READ STATEMENT). A refusal: the rule
+      *> forbids line 22 of the program below, and WiseOwl refuses it at
+      *> 85 with COBOL6827 there; a compiler that accepts it fails.
+      *> Placed from written and run by the 1985 audit's drafts pass (a
+      *> draft that mismatched on an older build, re-run to MATCH with
+      *> its expectation unchanged, witnesses-85g) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RDINTO.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IFILE ASSIGN TO DISK
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS SEQUENTIAL
+               RECORD KEY IS IKEY.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IFILE
+           LABEL RECORDS ARE STANDARD.
+       01  IREC.
+           05  IKEY  PIC X(4).
+           05  IDATA PIC X(6).
+       WORKING-STORAGE SECTION.
+       01  WREC PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN INPUT IFILE.
+           READ IFILE RECORD INTO IREC
+               AT END DISPLAY "EOF".
+           CLOSE IFILE.
+           STOP RUN.
+      *>--- test
+      *> id: pb5979-read-key-qualified-operand-printed-as-written-85
+      *> rules: [1985-SR-IX.4.5.3-2]
+      *> portable: unverified
+      *>---
+      *> kb/Work PB5979. A refusal at 85. §1985:IX.4.5.3 SR2 (cite.py:
+      *> OK): "Data-name-1 must be the name of a data item specified as
+      *> a record key associated with file-name-1" (the READ KEY IS
+      *> phrase). KA OF IREC1 is the record key of IF1, not of IF2, so
+      *> READ IF2 KEY IS KA OF IREC1 is refused. The refusal names the
+      *> operand as the programmer wrote it, 'KA OF IREC1' with its
+      *> words apart, never the run-together 'KAOFIREC1' that a parse
+      *> node's token text prints. A compiler whose refusal prints
+      *> the glued text, or that accepts the READ, fails.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P5979D.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IF1 ASSIGN TO "p5979d1.dat"
+               ORGANIZATION IS INDEXED ACCESS MODE IS DYNAMIC
+               RECORD KEY IS KA OF IREC1.
+           SELECT IF2 ASSIGN TO "p5979d2.dat"
+               ORGANIZATION IS INDEXED ACCESS MODE IS DYNAMIC
+               RECORD KEY IS KB OF IREC2.
+       DATA DIVISION.
+       FILE SECTION.
+       FD IF1.
+       01 IREC1.
+          05 KA PIC X(4).
+       FD IF2.
+       01 IREC2.
+          05 KB PIC X(4).
+       WORKING-STORAGE SECTION.
+       PROCEDURE DIVISION.
+       P-1.
+           OPEN INPUT IF2
+           READ IF2 KEY IS KA OF IREC1 INVALID KEY CONTINUE
+           END-READ
+           STOP RUN.
+      *>--- test
+      *> id: pb5883-read-key-qualified-85
+      *> rules: [1985-SR-IX.4.5.3-2, 1985-SR-IX.4.5.3-3]
+      *> accept: [85]
+      *>---
+      *> kb/Work PB5883, the control. "Data-name-1 may be qualified"
+      *> (§1985:IX.4.5.3 SR3), and IX-KEY OF IX-REC is the data item
+      *> specified as the record key (SR2), so the READ is accepted.
+      *> Records AAAA/ONE and BBBB/TWO are written; the READ by the
+      *> key BBBB makes that record available (§1985:IX.4.5.4 GR17),
+      *> so the program prints R1 TWO. The leg fails if the qualified
+      *> operand is refused or the read finds another record.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5883Q.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IXF ASSIGN TO "pb5883q.dat"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS IX-KEY.
+       DATA DIVISION.
+       FILE SECTION.
+       FD IXF.
+       01 IX-REC.
+          05 IX-KEY  PIC X(4).
+          05 IX-DATA PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT IXF.
+           MOVE "AAAA" TO IX-KEY. MOVE "ONE" TO IX-DATA.
+           WRITE IX-REC INVALID KEY DISPLAY "W1".
+           MOVE "BBBB" TO IX-KEY. MOVE "TWO" TO IX-DATA.
+           WRITE IX-REC INVALID KEY DISPLAY "W2".
+           CLOSE IXF.
+           OPEN INPUT IXF.
+           MOVE "BBBB" TO IX-KEY.
+           READ IXF KEY IS IX-KEY OF IX-REC
+               INVALID KEY DISPLAY "INV-1"
+               NOT INVALID KEY DISPLAY "R1 " IX-DATA
+           END-READ.
+           CLOSE IXF.
+           EXIT PROGRAM.
+       END PROGRAM PB5883Q.
+      *>--- test
+      *> id: pb5883-read-key-subscripted-85
+      *> rules: [1985-SR-IX.4.5.3-2, 1985-SR-IX.4.5.3-3]
+      *> portable: unverified
+      *>---
+      *> kb/Work PB5883. "Data-name-1 may be qualified" (§1985:IX.4.5.3
+      *> SR3) and nothing more, and "Each table element reference must
+      *> be subscripted" (§1985:IV.4.3.8.2.3 SR4), so a table element is
+      *> never data-name-1 and never "a data item specified as a record
+      *> key" (SR2), though IX-T lies at the prime key's positions in a
+      *> second record of the file. WiseOwl refuses the READ with
+      *> COBOL2024; a compiler that accepts it fails.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5883S.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IXF ASSIGN TO "pb5883s.dat"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS IX-KEY.
+       DATA DIVISION.
+       FILE SECTION.
+       FD IXF.
+       01 IX-REC.
+          05 IX-KEY  PIC X(4).
+          05 IX-DATA PIC X(5).
+       01 IX-REC2.
+          05 IX-T PIC X(4) OCCURS 2 TIMES.
+          05 FILLER  PIC X(1).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN INPUT IXF.
+           MOVE "BBBB" TO IX-T (1).
+           READ IXF KEY IS IX-T (1)
+               INVALID KEY DISPLAY "INV-1"
+               NOT INVALID KEY DISPLAY "R1 " IX-DATA
+           END-READ.
+           CLOSE IXF.
+           STOP RUN.
+      *>--- test
+      *> id: g85_f21_05
+      *> rules: [1985-SR-IX.4.5.3-3, 1985-SR-IX.4.5.3-4, 1985-SR-IX.4.5.3-6, 1985-GR-IX.4.5.4-19]
+      *> accept: [85]
+      *>---
+      *> One indexed file, G85F2105.DAT (prime key cols 1-2, alternate
+      *> key cols 3-5), under three file-names, one per access mode,
+      *> opened one at a time. WS-DUP repeats the key names of IXR-REC,
+      *> so those names must be qualified to be unique.
+      *> §1985:IX.4.5.3 SR4 - "Format 1 must be used for all files in
+      *> sequential access mode": IXS is read only with format 1 (AT
+      *> END), S1..S4, in prime key order, then the at end condition.
+      *> §1985:IX.4.5.3 SR6 - "Format 2 is used for files in random
+      *> access mode or for files in dynamic access mode when records
+      *> are to be retrieved randomly": IXR (random) and IXD (dynamic)
+      *> are read with format 2 (RA, RP, RQ, D1).
+      *> §1985:IX.4.5.3 SR3 - "Data-name-1 may be qualified": RA and RQ
+      *> name the alternate key as KEY IS IXR-ALT OF IXR-REC; GR15
+      *> makes it the key of reference, so RA finds the record whose
+      *> alternate key is YYY (K2 BBB) and RQ finds none (status 23).
+      *> §1985:IX.4.5.4 GR19 - "The END-READ phrase delimits the scope
+      *> of the READ statement": the DISPLAY after END-READ in each IF
+      *> is outside the READ. RA succeeds; without the delimiting its
+      *> DISPLAY would belong to INVALID KEY and not run. RQ fails;
+      *> without the delimiting its DISPLAY would belong to NOT INVALID
+      *> KEY and not run.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. G85F2105.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IXS ASSIGN TO "G85F2105.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS SEQUENTIAL
+               RECORD KEY IS IXS-KEY
+               ALTERNATE RECORD KEY IS IXS-ALT
+               FILE STATUS IS WS-STAT.
+           SELECT IXR ASSIGN TO "G85F2105.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS RANDOM
+               RECORD KEY IS IXR-KEY OF IXR-REC
+               ALTERNATE RECORD KEY IS IXR-ALT OF IXR-REC
+               FILE STATUS IS WS-STAT.
+           SELECT IXD ASSIGN TO "G85F2105.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS IXD-KEY
+               ALTERNATE RECORD KEY IS IXD-ALT
+               FILE STATUS IS WS-STAT.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IXS
+           LABEL RECORDS ARE STANDARD.
+       01  IXS-REC.
+           05  IXS-KEY  PIC X(2).
+           05  IXS-ALT  PIC X(3).
+           05  IXS-DATA PIC X(3).
+       FD  IXR
+           LABEL RECORDS ARE STANDARD.
+       01  IXR-REC.
+           05  IXR-KEY  PIC X(2).
+           05  IXR-ALT  PIC X(3).
+           05  IXR-DATA PIC X(3).
+       FD  IXD
+           LABEL RECORDS ARE STANDARD.
+       01  IXD-REC.
+           05  IXD-KEY  PIC X(2).
+           05  IXD-ALT  PIC X(3).
+           05  IXD-DATA PIC X(3).
+       WORKING-STORAGE SECTION.
+       01  WS-STAT PIC XX.
+       01  WS-FLAG PIC 9 VALUE 1.
+       01  WS-DUP.
+           05  IXR-KEY  PIC X(2) VALUE "ZZ".
+           05  IXR-ALT  PIC X(3) VALUE "ZZZ".
+       PROCEDURE DIVISION.
+       MAIN-P.
+           OPEN OUTPUT IXS.
+           MOVE "K1ZZZAAA" TO IXS-REC.
+           WRITE IXS-REC INVALID KEY DISPLAY "W1 INVALID".
+           MOVE "K2YYYBBB" TO IXS-REC.
+           WRITE IXS-REC INVALID KEY DISPLAY "W2 INVALID".
+           MOVE "K3XXXCCC" TO IXS-REC.
+           WRITE IXS-REC INVALID KEY DISPLAY "W3 INVALID".
+           CLOSE IXS.
+           OPEN INPUT IXS.
+           READ IXS NEXT RECORD AT END DISPLAY "S1 AT END".
+           DISPLAY "S1 " IXS-KEY " " IXS-DATA " " WS-STAT.
+           READ IXS RECORD AT END DISPLAY "S2 AT END".
+           DISPLAY "S2 " IXS-KEY " " IXS-DATA " " WS-STAT.
+           READ IXS AT END DISPLAY "S3 AT END".
+           DISPLAY "S3 " IXS-KEY " " IXS-DATA " " WS-STAT.
+           READ IXS AT END DISPLAY "S4 AT END " WS-STAT.
+           CLOSE IXS.
+           OPEN INPUT IXR.
+           MOVE "YYY" TO IXR-ALT OF IXR-REC.
+           IF WS-FLAG = 1
+               READ IXR RECORD KEY IS IXR-ALT OF IXR-REC
+                   INVALID KEY DISPLAY "RA INVALID " WS-STAT
+               END-READ
+               DISPLAY "RA " IXR-KEY OF IXR-REC " " IXR-DATA " "
+                   WS-STAT
+           END-IF.
+           MOVE "K3" TO IXR-KEY OF IXR-REC.
+           READ IXR
+               INVALID KEY DISPLAY "RP INVALID " WS-STAT
+               NOT INVALID KEY DISPLAY "RP " IXR-ALT OF IXR-REC " "
+                   IXR-DATA
+           END-READ.
+           MOVE "QQQ" TO IXR-ALT OF IXR-REC.
+           IF WS-FLAG = 1
+               READ IXR KEY IS IXR-ALT OF IXR-REC
+                   INVALID KEY DISPLAY "RQ INVALID " WS-STAT
+                   NOT INVALID KEY DISPLAY "RQ FOUND"
+               END-READ
+               DISPLAY "AFTER END-READ RQ"
+           END-IF.
+           CLOSE IXR.
+           OPEN INPUT IXD.
+           MOVE "K1" TO IXD-KEY.
+           READ IXD RECORD
+               INVALID KEY DISPLAY "D1 INVALID " WS-STAT
+               NOT INVALID KEY DISPLAY "D1 " IXD-ALT " " IXD-DATA
+           END-READ.
+           CLOSE IXD.
+           DISPLAY "WS-DUP " WS-DUP.
+           EXIT PROGRAM.
+       END PROGRAM G85F2105.
+      *>--- test
+      *> id: 1985-SR-IX_4_5_3-4
+      *> rules: [1985-SR-IX.4.5.3-4]
+      *> portable: unverified
+      *>---
+      *> §1985:IX.4.5.3 SR4 (THE READ STATEMENT). A refusal: the rule
+      *> forbids line 25 of the program below, and WiseOwl refuses it at
+      *> 85 with COBOL1720 there; a compiler that accepts it fails.
+      *> Placed from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RDSEQ.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IDX-FILE ASSIGN TO IDXF
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS SEQUENTIAL
+               RECORD KEY IS IDX-KEY.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IDX-FILE
+           LABEL RECORDS ARE STANDARD.
+       01  IDX-REC.
+           05  IDX-KEY  PIC X(4).
+           05  IDX-DATA PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT IDX-FILE.
+           MOVE "0001" TO IDX-KEY.
+           MOVE "HELLO" TO IDX-DATA.
+           WRITE IDX-REC INVALID KEY DISPLAY "WRITE FAILED".
+           CLOSE IDX-FILE.
+           OPEN INPUT IDX-FILE.
+           READ IDX-FILE INVALID KEY
+               DISPLAY "NO RECORD".
+           CLOSE IDX-FILE.
+           STOP RUN.
+      *>--- test
+      *> id: 1985-SR-IX_4_5_3-5
+      *> rules: [1985-SR-IX.4.5.3-5]
+      *> portable: unverified
+      *>---
+      *> §1985:IX.4.5.3 SR5 (THE READ STATEMENT). A refusal: "The NEXT
+      *> phrase must be specified for files in dynamic access mode, when
+      *> records are to be retrieved sequentially." The AT END phrase is
+      *> printed in format 1 of the 1985 READ only (the sequential
+      *> retrieval), so the READ of IFILE on line 46 writes AT END for a
+      *> dynamic-access file and omits NEXT: WiseOwl refuses it at 85 with
+      *> COBOL7144 there. A compiler that reads the later editions' implied
+      *> NEXT (§2023:14.9.30.3 SR9) and accepts it fails.
+      *> (kb/Work PB5102)
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SR1985IX453N.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IFILE ASSIGN TO "IFILE"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS IKEY.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IFILE
+           LABEL RECORDS ARE STANDARD.
+       01  IREC.
+           05  IKEY  PIC X(3).
+           05  IDATA PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT IFILE.
+           MOVE "001" TO IKEY.
+           MOVE "ALPHA" TO IDATA.
+           WRITE IREC INVALID KEY DISPLAY "BADW1".
+           MOVE "002" TO IKEY.
+           MOVE "BRAVO" TO IDATA.
+           WRITE IREC INVALID KEY DISPLAY "BADW2".
+           CLOSE IFILE.
+           OPEN INPUT IFILE.
+           MOVE "001" TO IKEY.
+           READ IFILE INVALID KEY DISPLAY "NOKEY".
+           DISPLAY IDATA.
+           READ IFILE RECORD AT END DISPLAY "EOF".
+           DISPLAY IDATA.
+           CLOSE IFILE.
+           STOP RUN.
+      *>--- test
+      *> id: pb5525-indexed-not-at-end-85
+      *> rules: [1985-SR-IX.4.5.3-5]
+      *> portable: unverified
+      *>---
+      *> §1985:IX.4.5.3 SR5 (THE READ STATEMENT). A refusal: "The NEXT
+      *> phrase must be specified for files in dynamic access mode, when
+      *> records are to be retrieved sequentially." The 1985 READ prints
+      *> NOT AT END, like AT END, in format 1 only (the sequential
+      *> retrieval; format 2 carries INVALID KEY), so the READ of IFILE
+      *> on line 50 writes NOT AT END alone for a dynamic-access file and
+      *> omits NEXT: WiseOwl refuses it at 85 with COBOL7144 there. Its AT
+      *> END twin is 1985-SR-IX_4_5_3-5; a compiler that tested only AT
+      *> END (or read the later editions' implied NEXT, §2023:14.9.30.3
+      *> SR9) accepts this one and fails. The USE procedure keeps the READ
+      *> clear of the rule that it write AT END or INVALID KEY without one,
+      *> so COBOL7144 is its one refusal. (kb/Work PB5525)
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5525IDXNAE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IFILE ASSIGN TO "PB5525IN"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS IKEY.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IFILE
+           LABEL RECORDS ARE STANDARD.
+       01  IREC.
+           05  IKEY  PIC X(3).
+           05  IDATA PIC X(5).
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       FILE-ERR SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON IFILE.
+       FILE-ERR-PARA.
+           DISPLAY "FILE ERROR".
+       END DECLARATIVES.
+       MAIN-SECT SECTION.
+       MAIN-PARA.
+           OPEN OUTPUT IFILE.
+           MOVE "001" TO IKEY.
+           MOVE "ALPHA" TO IDATA.
+           WRITE IREC INVALID KEY DISPLAY "BADW1".
+           CLOSE IFILE.
+           OPEN INPUT IFILE.
+           READ IFILE RECORD
+               NOT AT END DISPLAY IDATA.
+           CLOSE IFILE.
+           STOP RUN.
+      *>--- test
+      *> id: g85_f21_10
+      *> rules: [1985-SR-IX.4.5.3-6]
+      *> portable: unverified
+      *>---
+      *> §1985:IX.4.5.3 SR6 - "Format 2 is used for files in random
+      *> access mode". A refusal: FX is an indexed file in random access
+      *> mode and the READ at line 35 is format 1 (NEXT, AT END), which
+      *> the rule excludes; WiseOwl refuses it at 85 with COBOL1720
+      *> there, and a compiler that accepts it fails.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. G85F2110.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT FX ASSIGN TO "G85F2110.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS RANDOM
+               RECORD KEY IS FX-KEY
+               FILE STATUS IS WS-STAT.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  FX
+           LABEL RECORDS ARE STANDARD.
+       01  FX-REC.
+           05  FX-KEY  PIC X(2).
+           05  FX-DATA PIC X(3).
+       WORKING-STORAGE SECTION.
+       01  WS-STAT PIC XX.
+       01  WS-RK PIC 9(4) VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           OPEN INPUT FX.
+           READ FX NEXT RECORD
+               AT END DISPLAY "AT END"
+           END-READ.
+           CLOSE FX.
+           STOP RUN.

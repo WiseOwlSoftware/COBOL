@@ -5,6 +5,7 @@
       *> id: 1985-GR-VIII_1_3_1-p1-use-85
       *> rules: [1985-GR-VIII.1.2-p1, 1985-GR-VIII.1.2-p2, 1985-GR-VIII.1.3.1-p1, 1985-GR-VIII.1.3.1-p2, 1985-GR-VIII.1.3.3-p1, 1985-GR-VIII.1.3.4-p1, 1985-GR-VIII.1.3.4-p2, 1985-GR-VIII.1.3.4-p5, 1985-GR-VIII.1.3.5-p1, 1985-GR-VIII.1.3.5-p3, 1985-GR-VIII.1.3.6-p1, 1985-GR-VIII.2.4.1-p1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB6888. The portable form of 1985-GR-VIII_1_3_1-p1: every observation is made before the
       *> one critical status of the run, a READ NEXT after the at end condition (status 46), whose USE
@@ -54,7 +55,7 @@
        R-PARA.
            ADD 1 TO WS-USE.
            DISPLAY "USE RFILE STATUS " WS-STAT.
-           IF WS-STAT = "46" EXIT PROGRAM.
+           IF WS-STAT = "46" STOP RUN.
        O-SEC SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON OFILE.
        O-PARA.
@@ -115,8 +116,7 @@
            CLOSE OFILE.
            READ RFILE NEXT AT END DISPLAY "NEXT4 AT END " WS-STAT.
            DISPLAY "NOT REACHED".
-           EXIT PROGRAM.
-       END PROGRAM RELCONU.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VIII_1_3_1-p1
       *> rules: [1985-GR-VIII.1.3.1-p1, 1985-GR-VIII.1.3.1-p2, 1985-GR-VIII.1.3.3-p1, 1985-GR-VIII.1.3.4-p1, 1985-GR-VIII.1.3.4-p2, 1985-GR-VIII.1.3.4-p5, 1985-GR-VIII.1.3.5-3, 1985-GR-VIII.1.3.5-p1, 1985-GR-VIII.1.3.5-p3, 1985-GR-VIII.1.3.6-p1, 1985-GR-VIII.2.4.1-p1, 1985-GR-VIII.1.2-p1, 1985-GR-VIII.1.2-p2]
@@ -597,6 +597,7 @@
       *> id: 1985-GR-VIII_1_3_4-4
       *> rules: [1985-GR-VIII.1.3.4-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.1.3.4 GR4 (LANGUAGE CONCEPTS.). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -625,14 +626,13 @@
            USE AFTER STANDARD ERROR PROCEDURE ON RFILE.
        ERR-PARA.
            DISPLAY "DECL " WS-STAT.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
            OPEN INPUT RFILE.
            DISPLAY "EXCEPTION PROCEDURE NOT EXECUTED".
-           EXIT PROGRAM.
-       END PROGRAM PERMERR.
+           STOP RUN.
       *>--- test
       *> id: g85_f15_02
       *> rules: [1985-GR-VIII.1.3.4-4]
@@ -734,6 +734,7 @@
       *> id: 1985-GR-VIII_1_3_4-5
       *> rules: [1985-GR-VIII.1.3.4-5]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.1.3.4 GR5 (LANGUAGE CONCEPTS.). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -776,12 +777,12 @@
            MOVE "X" TO RB.
            WRITE RB.
            DISPLAY "USE PROCEDURE OF FB NOT EXECUTED".
-           EXIT PROGRAM.
+           STOP RUN.
        DB SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON FB.
        DB-P.
            DISPLAY "LIMIT " ST-B.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        M1.
@@ -791,8 +792,7 @@
            DISPLAY "IN LIMIT " ST-B.
            CLOSE FA.
            DISPLAY "USE PROCEDURE OF FA NOT EXECUTED".
-           EXIT PROGRAM.
-       END PROGRAM RELLOG.
+           STOP RUN.
       *>--- test
       *> id: g85_f16_02
       *> rules: [1985-GR-VIII.1.3.4-5, 1985-GR-VIII.1.3.5-L2.1]

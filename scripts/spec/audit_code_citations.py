@@ -178,12 +178,12 @@ HEADER = re.compile(r"^\W*(?:ISO\s+)?(?:COBOL-\d{2,4}\s+)?"
                     r"((?:[A-Z][A-Z0-9-]{2,})(?:\s+[A-Z][A-Z0-9-]+)?)"
                     r"[^§\n]{0,60}?" + citation.MARK_2023 + r"\d")
 
-#: A suite test's METADATA BLOCK, from `*>--- conformance-case` to `*>---` (conformance-suite/README.md, "A test";
+#: A suite file's or test's METADATA BLOCK, from `*>--- conformance-file` or `*>--- test` to `*>---` (conformance-suite/README.md, "A test";
 #: read by conformance-suite/harness/generate.py): machine metadata, not prose. A `.cob` comment's HEAD and SUBJECT
-#: are read after it; left in place, its `--- conformance-case` line is the head every suite test opens with, and
+#: are read after it; left in place, its `--- test` line is the head every suite test opens with, and
 #: the HEADER check was silently disabled on all of them (the corpus's `*> reject-at:` line had
 #: the same effect on every negative fixture), while its `rules:` line, a list of rule ids, would read as SUBJECT.
-METADATA_OPEN = re.compile(r"^\s*---\s*conformance-case\s*$")
+METADATA_OPEN = re.compile(r"^\s*---\s*(?:conformance-file|test)\s*$")
 METADATA_CLOSE = re.compile(r"^\s*---\s*$")
 
 
@@ -1357,15 +1357,15 @@ SELF_TEST = [
     # the narrowed check is still SEEN to fire on the defect it exists for: a golden whose OPENING
     # citation names the wrong construct (feedback_measure_the_selectors_complement — a selector is
     # evidence about what it returned, never about what it dropped).
-    ("SUBJECT", "      *>--- conformance-case\n      *> id: x\n      *> rules: [GR-13.18.34.4-1]\n"
+    ("SUBJECT", "      *>--- test\n      *> id: x\n      *> rules: [GR-13.18.34.4-1]\n"
      "      *>    accept: [2023]\n      *>---\n"
                 "      *> ISO §2023:14.9.4 — the ROUNDED MODE phrase on this ADD.",
      "       ADD 1 TO WS-A ROUNDED MODE IS TRUNCATION.", ".cob"),
     # ⛔ AND THE HEADER LEG BEHIND THE METADATA BLOCK. Skipping the suite metadata when looking for
-    # the comment's head is a WIDENING — without it, HEADER matches `--- conformance-case`, finds no
+    # the comment's head is a WIDENING — without it, HEADER matches `--- test`, finds no
     # capitalised construct name, and is silently disabled on every suite test (as the corpus's
     # `reject-at:` line was). A widening that has never been seen to fire is not a widening.
-    ("HEADER", "      *>--- conformance-case\n      *> id: x\n      *> rules: [GR-13.18.34.4-1]\n"
+    ("HEADER", "      *>--- test\n      *> id: x\n      *> rules: [GR-13.18.34.4-1]\n"
      "      *>    accept: [2023]\n      *>---\n"
                "      *> LINAGE clause (ISO §2023:13.16) — page-based printing for sequential files",
      "       DISPLAY \"X\".", ".cob"),
@@ -1378,12 +1378,12 @@ SELF_TEST_CLEAN = [
     ("// A figurative constant operand (ISO §2023:8.3.3.6).", "figurative", ".g4"),
     # the repaired twin of the golden leg — AND the false positive the narrowing exists to stop: the
     # label is right and a LATER line cites a DIFFERENT construct's clause on purpose, to contrast.
-    ("      *>--- conformance-case\n      *> id: x\n      *> rules: [GR-13.18.34.4-1]\n"
+    ("      *>--- test\n      *> id: x\n      *> rules: [GR-13.18.34.4-1]\n"
      "      *>    accept: [2023]\n      *>---\n"
      "      *> ISO §2023:14.7.4 — the ROUNDED MODE phrase on this ADD.\n"
      "      *> Unlike §2023:13.18.34, the LINAGE clause, which has no rounding of any kind.",
      "       ADD 1 TO WS-A ROUNDED MODE IS TRUNCATION.", ".cob"),
-    ("      *>--- conformance-case\n      *> id: x\n      *> rules: [GR-13.18.34.4-1]\n"
+    ("      *>--- test\n      *> id: x\n      *> rules: [GR-13.18.34.4-1]\n"
      "      *>    accept: [2023]\n      *>---\n"
      "      *> LINAGE clause (ISO §2023:13.18.34) — page-based printing for sequential files",
      "       DISPLAY \"X\".", ".cob"),

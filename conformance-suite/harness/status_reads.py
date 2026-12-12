@@ -69,7 +69,7 @@ def observe(run: Any, edition: str, entry: dict[str, Any], keep: bool = False) -
             shutil.rmtree(work, ignore_errors=True)
 
 
-def traced_run(root: Path, cobol: str, work: Path, timeout: float) -> Any:
+def traced_run(root: Path, cobol: str, work: Path, timeout: float, generated: Path) -> Any:
     """The suite runner (run.py) over WiseOwl's adapter, with the trace file in each test's directory."""
     adapter, problems = config.load_adapter(root / "adapters" / "wiseowl.json")
     profile, more = config.load_profile(root / "profiles" / f"{adapter.profile}.json") if adapter else (None, [])
@@ -83,17 +83,19 @@ def traced_run(root: Path, cobol: str, work: Path, timeout: float) -> Any:
             return env
 
     traced = Traced(root=root, adapter=adapter, profile=profile, variables={**adapter.variables, "cobol": cobol}, tests={},
-                    work=work, timeout=timeout, keep=False)
+                    work=work, timeout=timeout, keep=False, generated=generated)
     if adapter.compile_server is not None:
         command = tuple(runner.fill(a, {**traced.variables, "python": sys.executable}) for a in adapter.compile_server.command)
         traced.workers = runner.WorkerPool(adapter.compile_server, command, 2)
     return traced
 
 
-def measure(root: Path, cases: list[Any], edition: str, cobol: str, jobs: int, entries_of: Any) -> dict[str, dict[str, str]]:
-    """`{test id -> {inputs, verdict, why}}` for `cases` at `edition`, each run under the trace."""
+def measure(root: Path, cases: list[Any], edition: str, cobol: str, jobs: int, entries_of: Any,
+            generated: Path) -> dict[str, dict[str, str]]:
+    """`{test id -> {inputs, verdict, why}}` for `cases` at `edition`, each run under the trace; `generated` holds the
+    programs and expected sections the entries name (`generate.write_artifacts`)."""
     with tempfile.TemporaryDirectory(prefix="status-reads-") as scratch:
-        traced = traced_run(root, cobol, Path(scratch), 600.0)
+        traced = traced_run(root, cobol, Path(scratch), 600.0, generated)
         try:
             def one(case: Any) -> tuple[str, dict[str, str]]:
                 verdict, why = observe(traced, edition, entries_of(case))
@@ -132,7 +134,10 @@ def main(argv: list[str]) -> int:
         chosen = sorted((c for c in cases if c.tree == "cases" and args.edition in c.accept and reads.FILE_WORD in c.words), key=lambda c: c.test_id)
     else:
         chosen = reads.population(cases, args.edition)
-    tests = measure(SUITE, chosen, args.edition, cobol, args.jobs, lambda c: generate.entry_for(c, args.edition, inputs))
+    with tempfile.TemporaryDirectory(prefix="status-reads-generated-") as generated:
+        generate.write_artifacts(Path(generated), generate.artifacts_of(cases, inputs))
+        tests = measure(SUITE, chosen, args.edition, cobol, args.jobs, lambda c: generate.entry_for(c, args.edition, inputs),
+                        Path(generated))
     counts = {v: sum(1 for t in tests.values() if t["verdict"] == v) for v in reads.VERDICTS}
     if args.survey:
         args.survey.write_text(json.dumps({"edition": args.edition, "tests": {t: {**e, "portable": next(c.portable for c in chosen if c.test_id == t),

@@ -84,6 +84,7 @@
       *> id: 1985-GR-III_2-p136-use-85
       *> rules: [1985-GR-III.2-p136]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -126,7 +127,7 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON F.
        D1P.
            DISPLAY "USE " FS.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-P SECTION.
        MAIN-P1.
@@ -143,8 +144,7 @@
            DISPLAY "CLOSE " FS.
            READ F AT END DISPLAY "EOF3".
            DISPLAY "UNREACHED".
-           EXIT PROGRAM.
-       END PROGRAM P136U.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-III_2-p141
       *> rules: [1985-GR-III.2-p141]

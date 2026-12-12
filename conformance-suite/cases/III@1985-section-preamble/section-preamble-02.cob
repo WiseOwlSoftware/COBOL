@@ -535,6 +535,7 @@
       *> id: 1985-GR-III_2-p108-use-85
       *> rules: [1985-GR-III.2-p108]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -581,7 +582,7 @@
        D1P.
            IF ST1 = "46"
                DISPLAY "USE " ST1 " AFTER " S4 " " S1 " " S2
-               EXIT PROGRAM
+               STOP RUN
            END-IF.
        END DECLARATIVES.
        M SECTION.
@@ -602,8 +603,7 @@
            MOVE ST1 TO S2.
            READ F1.
            DISPLAY "UNREACHED".
-           EXIT PROGRAM.
-       END PROGRAM FPIATU.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-III_2-p11
       *> rules: [1985-GR-III.2-p11]
@@ -772,6 +772,7 @@
       *> id: 1985-GR-III_2-p122-use-47-85
       *> rules: [1985-GR-III.2-p122, 1985-GR-III.2-p92]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -809,7 +810,7 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON F1.
        D1P.
            DISPLAY "USE " ST1.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        M SECTION.
        P1.
@@ -839,12 +840,12 @@
            OPEN EXTEND F1.
            READ F1.
            DISPLAY "UNREACHED".
-           EXIT PROGRAM.
-       END PROGRAM MODES47.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-III_2-p122-use-48-85
       *> rules: [1985-GR-III.2-p122, 1985-GR-III.2-p92]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -882,7 +883,7 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON F1.
        D1P.
            DISPLAY "USE " ST1.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        M SECTION.
        P1.
@@ -914,8 +915,7 @@
            MOVE "DDDD" TO R1.
            WRITE R1.
            DISPLAY "UNREACHED".
-           EXIT PROGRAM.
-       END PROGRAM MODES48.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-III_2-p124
       *> rules: [1985-GR-III.2-p124, 1985-SR-III.2-p115]

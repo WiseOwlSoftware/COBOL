@@ -243,6 +243,7 @@
       *> id: g85_f19_05
       *> rules: [1985-GR-XIII.4.5.4-4, 1985-GR-XIII.4.5.4-14, 1985-GR-XIII.4.5.4-17]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XIII.4.5.4 GR4 - the report file RQ is opened OUTPUT,
       *> then EXTEND, then OUTPUT again in one run unit, each re-OPEN
@@ -309,12 +310,12 @@
            USE AFTER STANDARD ERROR PROCEDURE ON RX.
        RX-ERR-P.
            DISPLAY "USE RX " RX-S.
-           EXIT PROGRAM.
+           STOP RUN.
        RY-ERR SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON RY.
        RY-ERR-P.
            DISPLAY "USE RY " RY-S.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-P.
@@ -339,5 +340,4 @@
            CLOSE RQ.
            OPEN EXTEND RX RY.
            DISPLAY "NOT REACHED".
-           EXIT PROGRAM.
-       END PROGRAM G85F1905.
+           STOP RUN.

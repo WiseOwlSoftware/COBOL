@@ -54,7 +54,7 @@ public sealed class ConformanceSuiteWarnsTests
             File.WriteAllText(Path.Combine(dir, id + ".out"), "ok\n", new UTF8Encoding(false));
             var test = new SuiteTest(id, "planted", Path.Combine(dir, id + ".cob"), "fixed", [], [], [], "accept", [],
                 new Dictionary<string, string> { [""] = Path.Combine(dir, id + ".out") }, 0, null, false,
-                new Dictionary<string, string>(), null, null, Warns: warns);
+                new Dictionary<string, string>(), null, null, dir, false, Warns: warns);
             return ConformanceSuiteRunner.Judge(Edition, test);
         }
         finally { ScratchDirectory.Remove(dir); }

@@ -231,7 +231,7 @@ internal static class RunnerReplay
 
     private static IEnumerable<string> RunDifferences(string at, LoggedOperation op, SuiteTest test)
     {
-        string? expected = test.Stdin is null ? null : Hash(File.ReadAllBytes(Path.Combine(SuiteManifest.Root, test.Stdin)));
+        string? expected = test.Stdin is null ? null : Hash(File.ReadAllBytes(SuiteManifest.Resolve(test.Stdin)));
         if (op.Stdin != expected)
             yield return $"  {at}: run.py feeds the program {(op.Stdin is null ? "no standard input" : "input " + op.Stdin)}, "
                 + $"the in-process run {(expected is null ? "none" : "the declared input " + expected)}";
@@ -299,9 +299,9 @@ internal static class RunnerReplay
             }
         }
         // The files the compile finds: the source, and the test's declared files at their places beside it, byte for byte.
-        string folder = Path.GetDirectoryName(test.Source)!;
+        string folder = test.Folder;
         var expected = test.Files.ToDictionary(f => Path.GetRelativePath(folder, f).Replace('\\', '/'),
-            f => Hash(File.ReadAllBytes(Path.Combine(SuiteManifest.Root, f))), StringComparer.Ordinal);
+            f => Hash(File.ReadAllBytes(SuiteManifest.Resolve(f))), StringComparer.Ordinal);
         foreach (var (name, hash) in expected)
             if (!op.Files.TryGetValue(name, out string? got) || got != hash)
                 yield return $"  {at}: the declared file {name} is {(got is null ? "absent from" : "different in")} run.py's working directory";

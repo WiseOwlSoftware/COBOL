@@ -67,6 +67,7 @@
       *> id: 1985-GR-VIII_4_4_4-1
       *> rules: [1985-GR-VIII.4.4.4-1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.4.4 GR1 (THE OPEN STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -145,19 +146,19 @@
            DISPLAY "INPUT UNAVAILABLE " S5.
            OPEN I-O F6.
            DISPLAY "USE PROCEDURE OF F6 NOT EXECUTED".
-           EXIT PROGRAM.
+           STOP RUN.
        USE6 SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F6.
        USE6-P.
            DISPLAY "I-O UNAVAILABLE " S6.
            OPEN EXTEND F7.
            DISPLAY "USE PROCEDURE OF F7 NOT EXECUTED".
-           EXIT PROGRAM.
+           STOP RUN.
        USE7 SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F7.
        USE7-P.
            DISPLAY "EXTEND UNAVAILABLE " S7.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -217,8 +218,7 @@
            CLOSE F4.
            OPEN INPUT F5.
            DISPLAY "USE PROCEDURE OF F5 NOT EXECUTED".
-           EXIT PROGRAM.
-       END PROGRAM OPENTBL.
+           STOP RUN.
       *>--- test
       *> id: g85_bf24_11
       *> rules: [1985-GR-VIII.4.4.4-10]
@@ -418,6 +418,7 @@
       *> id: g85_f19_03
       *> rules: [1985-GR-VIII.4.4.4-13, 1985-GR-VIII.4.4.4-15, 1985-GR-VIII.4.4.4-17]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.4.4 GR13 - OPEN I-O places the relative file RI
       *> in the open mode for both input and output: in dynamic access
@@ -492,12 +493,12 @@
            USE AFTER STANDARD ERROR PROCEDURE ON RX.
        RX-ERR-P.
            DISPLAY "USE RX " RX-S.
-           EXIT PROGRAM.
+           STOP RUN.
        RY-ERR SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON RY.
        RY-ERR-P.
            DISPLAY "USE RY " RY-S.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-P.
@@ -545,8 +546,7 @@
            CLOSE RO.
            OPEN INPUT RX RY.
            DISPLAY "NOT REACHED".
-           EXIT PROGRAM.
-       END PROGRAM G85F1903.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VIII_4_4_4-14
       *> rules: [1985-GR-VIII.4.4.4-14]

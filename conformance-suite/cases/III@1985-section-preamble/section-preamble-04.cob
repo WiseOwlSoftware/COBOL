@@ -234,6 +234,7 @@
       *> id: 1985-GR-III_2-p205-use-85
       *> rules: [1985-GR-III.2-p205]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -272,7 +273,7 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON F.
        D1P.
            DISPLAY "USE " FS.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        P-MAIN SECTION.
        P-MAIN-1.
@@ -296,8 +297,7 @@
            DISPLAY "P205 " RES.
            WRITE R.
            DISPLAY "UNREACHED".
-           EXIT PROGRAM.
-       END PROGRAM P205OUTU.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-III_2-p219
       *> rules: [1985-GR-III.2-p219]

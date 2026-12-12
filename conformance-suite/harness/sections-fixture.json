@@ -1,0 +1,25 @@
+{
+  "$comment": [
+    "The ONE fixture of the driver's output sections (DESIGN-conformance-suite.md section 3, section 5): a driver prints",
+    "`*TEST <id>` before it CALLs a test and `*DONE` after the last, and a test's run is the text between its header and",
+    "the next header (or `*DONE`). `section` is that text (null: the driver never printed the header) and `closed` says",
+    "whether another header or `*DONE` follows it, so a run that ended inside the test is not closed. A CR LF is read as a",
+    "line end first. A header that falls mid-line splits the line there; an id twice keeps its first section.",
+    "casefile.py split_sections/closed and tests/_shared/DriverSections.cs both map every case to its stated result",
+    "(ConformanceSuiteRunnerDriftTests)."
+  ],
+  "cases": [
+    {"name": "two tests and the end", "stdout": "*TEST a\nx\n*TEST b\ny\n*DONE\n", "id": "a", "section": "x\n", "closed": true},
+    {"name": "the second of two", "stdout": "*TEST a\nx\n*TEST b\ny\n*DONE\n", "id": "b", "section": "y\n", "closed": true},
+    {"name": "a test that prints nothing", "stdout": "*TEST a\n*TEST b\ny\n*DONE\n", "id": "a", "section": "", "closed": true},
+    {"name": "the run ended inside the last test", "stdout": "*TEST a\nx\n*TEST b\ny\n", "id": "b", "section": "y\n", "closed": false},
+    {"name": "an earlier test is closed by the next header", "stdout": "*TEST a\nx\n*TEST b\ny\n", "id": "a", "section": "x\n", "closed": true},
+    {"name": "a test the driver never reached", "stdout": "*TEST a\nx\n", "id": "b", "section": null, "closed": false},
+    {"name": "no driver output at all", "stdout": "", "id": "a", "section": null, "closed": false},
+    {"name": "a header after text without a line end splits the line", "stdout": "*TEST a\nabc*TEST b\ny\n*DONE", "id": "a", "section": "abc", "closed": true},
+    {"name": "the end after text without a line end", "stdout": "*TEST a\nabc*DONE", "id": "a", "section": "abc", "closed": true},
+    {"name": "CR LF line ends", "stdout": "*TEST a\r\nx\r\n*DONE\r\n", "id": "a", "section": "x\n", "closed": true},
+    {"name": "an id twice keeps the first", "stdout": "*TEST a\nx\n*TEST a\nz\n*DONE\n", "id": "a", "section": "x\n", "closed": true},
+    {"name": "an id that is the prefix of another", "stdout": "*TEST ab\nx\n*DONE\n", "id": "a", "section": null, "closed": false}
+  ]
+}

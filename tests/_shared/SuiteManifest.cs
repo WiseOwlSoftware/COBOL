@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// (<c>conformance-suite/harness/generate.py#entry_for</c>; DESIGN-conformance-suite.md §4, §5).</summary>
 /// <param name="Id">The test's id: its file's base name.</param>
 /// <param name="Clause">The clause folder it is filed under.</param>
-/// <param name="Source">Its program, relative to the suite root.</param>
+/// <param name="Source">Its program: a path under <c>~/</c> is a file the generator wrote beside the manifests (the solo program, the driver and the test for a test under the driver, §3, §4), any other is relative to the suite root.</param>
 /// <param name="SourceFormat"><c>fixed</c> or <c>free</c>.</param>
 /// <param name="Files">The files it declares (copybooks, data files), relative to the suite root.</param>
 /// <param name="Requires">The Annex A.4 modules and A.3 elements it needs.</param>
@@ -24,6 +24,8 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// option: <c>sign-encoding</c>, <c>numeric-display</c>, <c>flag-extensions</c>, <c>repository-update</c>, <c>listing</c>; empty for every other test.</param>
 /// <param name="Build">A multi-unit WiseOwl test's compilation steps in order (the test's own source among them, where its
 /// header's <c>build</c> puts it); null for a test that is one compilation (DESIGN-external-repository §17.1).</param>
+/// <param name="Folder">The folder its case file lies in, relative to the suite root: where its declared files lie.</param>
+/// <param name="Driven">Whether the test runs under the driver (§3): its output is the section between its header and the next, not the whole of the program's standard output.</param>
 /// <param name="Servers">A WiseOwl test's message servers in the header's order: the run units the runner starts, each serving its name, before
 /// the test runs (DESIGN-message-control.md §0 Q9); null for a test that starts none.</param>
 /// <param name="Stdin">An accepted test's declared standard input (the header's <c>stdin</c>, design §3.1): the file the program's run is
@@ -37,7 +39,7 @@ internal sealed record SuiteTest(
     IReadOnlyList<string> Requires, IReadOnlyList<string> Words, string Expect, IReadOnlyList<int> ImplementorDefined,
     IReadOnlyDictionary<string, string> ExpectedOutput, int Line, string? Control, bool InSuite,
     IReadOnlyDictionary<string, string> Options, IReadOnlyList<SuiteBuildStep>? Build, IReadOnlyList<SuiteServer>? Servers,
-    string? Stdin = null, SuiteOutputFile? OutputFile = null, string? Warns = null);
+    string Folder, bool Driven, string? Stdin = null, SuiteOutputFile? OutputFile = null, string? Warns = null);
 
 /// <summary>A test's declared output file (<c>conformance-suite/harness/generate.py#entry_for</c>, the manifest's
 /// <c>output-file</c>).</summary>
@@ -67,7 +69,7 @@ internal sealed record SuiteServer(string Name, string File, string Output, IRea
 /// reports. An entry that only warns is no refusal: the generator carries it as <see cref="SuiteTest.Warns"/> on the
 /// test's own entry.</summary>
 internal sealed record SuiteRefusal(
-    string Id, string Source, string SourceFormat, IReadOnlyList<string> Files, IReadOnlyList<string> RefuseAt,
+    string Id, string Source, string Folder, string SourceFormat, IReadOnlyList<string> Files, IReadOnlyList<string> RefuseAt,
     string Expect, IReadOnlyDictionary<string, string> Options);
 
 /// <summary>
@@ -88,6 +90,10 @@ internal static class SuiteManifest
 {
     /// <summary><c>conformance-suite/</c>: the suite root every manifest path is relative to.</summary>
     internal static string Root { get; } = TestRepo.Suite();
+
+    /// <summary>The file a manifest path names: under <c>~/</c>, a file the generator wrote beside the manifests (<see cref="Generated"/>); any other path, a file of the suite (<see cref="Root"/>).</summary>
+    internal static string Resolve(string path) =>
+        path.StartsWith("~/", StringComparison.Ordinal) ? Path.Combine(Generated, path[2..]) : Path.Combine(Root, path);
 
     /// <summary>The generator, the one reader of the test headers: the program of the <c>conformance-suite</c> target.</summary>
     internal static string Generator { get; } = TestRepo.Suite("harness", "generate.py");
@@ -186,7 +192,7 @@ internal sealed record WiseOwlManifest(
         foreach (JsonProperty r in doc.RootElement.GetProperty("diagnostics").EnumerateObject())
         {
             refusals[r.Name] = new SuiteRefusal(r.Name, r.Value.GetProperty("source").GetString()!,
-                r.Value.GetProperty("source-format").GetString()!, Strings(r.Value.GetProperty("files")),
+                r.Value.GetProperty("folder").GetString()!, r.Value.GetProperty("source-format").GetString()!, Strings(r.Value.GetProperty("files")),
                 Strings(r.Value.GetProperty("refuse-at")), r.Value.GetProperty("expect").GetString()!,
                 Map(r.Value.GetProperty("options")));
         }
@@ -215,6 +221,7 @@ internal sealed record WiseOwlManifest(
             t.GetProperty("in-suite").GetBoolean(), Map(t.GetProperty("options")),
             t.TryGetProperty("build", out JsonElement build) ? [.. build.EnumerateArray().Select(Step)] : null,
             t.TryGetProperty("servers", out JsonElement servers) ? [.. servers.EnumerateArray().Select(Server)] : null,
+            t.GetProperty("folder").GetString()!, accepted && t.GetProperty("driven").GetBoolean(),
             t.TryGetProperty("stdin", out JsonElement stdin) ? stdin.GetString()! : null,
             t.TryGetProperty("output-file", out JsonElement outputFile)
                 ? new SuiteOutputFile(outputFile.GetProperty("name").GetString()!, outputFile.GetProperty("expected").GetString()!)

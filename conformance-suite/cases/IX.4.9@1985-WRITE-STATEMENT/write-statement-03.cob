@@ -153,6 +153,7 @@
       *> id: pb1190_varying_advancing_bounds-max-indexed-use-85
       *> rules: [1985-GR-IX.4.9.4-8]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB6888. The larger-than-the-largest half of
       *> §1985:IX.4.9.4 GR8 for an indexed file; its sibling
@@ -198,7 +199,7 @@
            USE AFTER STANDARD ERROR PROCEDURE ON VF.
        VF-ERR-P.
            DISPLAY "USE " ST " " V-REC.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-S SECTION.
        M-1.
@@ -210,12 +211,12 @@
            MOVE "K002DDDDDDDD" TO V-REC.
            MOVE 13 TO VL.
            WRITE V-REC.
-           EXIT PROGRAM.
-       END PROGRAM PB688821.
+           STOP RUN.
       *>--- test
       *> id: pb1190_varying_advancing_bounds-use-85
       *> rules: [1985-GR-IX.4.9.4-8]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.4.9.4 GR8: "the I-O status of the file associated
       *> with record-name-1 is set to a value indicating the cause of
@@ -258,7 +259,7 @@
            USE AFTER STANDARD ERROR PROCEDURE ON VF.
        VF-ERR-P.
            DISPLAY "USE " ST " " V-REC.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-S SECTION.
        M-1.
@@ -274,5 +275,4 @@
            MOVE "K003CCCCCCCC" TO V-REC.
            MOVE 4 TO VL.
            WRITE V-REC.
-           EXIT PROGRAM.
-       END PROGRAM PB688820.
+           STOP RUN.

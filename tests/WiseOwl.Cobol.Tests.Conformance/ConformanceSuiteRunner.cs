@@ -120,13 +120,13 @@ internal static class ConformanceSuiteRunner
     /// <summary>The ordinary compile of an accepted test at <paramref name="edition"/>, its source and declared files
     /// staged in <paramref name="work"/> (the one compile <see cref="Judge"/> and <see cref="ArchOracle"/> make).</summary>
     internal static CompilerDriver.Options AcceptOptions(SuiteTest test, string edition, string work) =>
-        Options(Stage(test.Id, test.Source, test.Files, work), Path.Combine(work, test.Id + ".dll"), edition,
+        Options(Stage(test.Id, test.Source, test.Folder, test.Files, work), Path.Combine(work, test.Id + ".dll"), edition,
             test.SourceFormat, flag: false, test.Options);
 
     /// <summary>A flagged test's compile at <paramref name="edition"/> with the warning mechanism invoked, staged in
     /// <paramref name="work"/> (its control compiles as an accepted test, in a directory inside it).</summary>
     internal static CompilerDriver.Options FlagOptions(SuiteTest test, string edition, string work) =>
-        Options(Stage(test.Id, test.Source, test.Files, work), Path.Combine(work, test.Id + ".dll"), edition,
+        Options(Stage(test.Id, test.Source, test.Folder, test.Files, work), Path.Combine(work, test.Id + ".dll"), edition,
             test.SourceFormat, flag: true, test.Options);
 
     /// <summary>The compile of one declared unit of a multi-unit test (<paramref name="step"/>, a step with a file): the unit
@@ -137,19 +137,19 @@ internal static class ConformanceSuiteRunner
     {
         string compileDir = Path.Combine(work, "compile");
         string unit = Path.Combine(compileDir, Path.GetFileName(file));
-        string folder = Path.GetDirectoryName(test.Source)!;
+        string folder = test.Folder;
         var companions = test.Files.ToDictionary(
             declared => Path.GetRelativePath(folder, declared).Replace('\\', '/'),
-            declared => File.ReadAllBytes(Path.Combine(SuiteManifest.Root, declared)), StringComparer.Ordinal);
+            declared => File.ReadAllBytes(SuiteManifest.Resolve(declared)), StringComparer.Ordinal);
         Directory.CreateDirectory(compileDir);
-        string source = CompiledProgramCache.StageSource(unit, File.ReadAllText(Path.Combine(SuiteManifest.Root, file)), companions);
+        string source = CompiledProgramCache.StageSource(unit, File.ReadAllText(SuiteManifest.Resolve(file)), companions);
         return Options(source, Path.Combine(work, output + ".dll"), edition, test.SourceFormat, flag: false, unitOptions);
     }
 
     /// <summary>The ordinary compile of a refused program at <paramref name="edition"/>, staged in
     /// <paramref name="work"/> (the one compile <see cref="CompileRefusal"/> and <see cref="ArchOracle"/> make).</summary>
     internal static CompilerDriver.Options RefusalOptions(SuiteRefusal refusal, string edition, string work) =>
-        Options(Stage(refusal.Id, refusal.Source, refusal.Files, work), Path.Combine(work, refusal.Id + ".dll"), edition,
+        Options(Stage(refusal.Id, refusal.Source, refusal.Folder, refusal.Files, work), Path.Combine(work, refusal.Id + ".dll"), edition,
             refusal.SourceFormat, flag: false, refusal.Options);
 
     private static SuiteResult Accept(string edition, SuiteTest test, string work, SuiteObservation seen)
@@ -179,7 +179,7 @@ internal static class ConformanceSuiteRunner
         string stdout;
         try
         {
-            (_, stdout, _) = CutRunner.RunExit(dll, work, test.Stdin is null ? null : Path.Combine(SuiteManifest.Root, test.Stdin));
+            (_, stdout, _) = CutRunner.RunExit(dll, work, test.Stdin is null ? null : SuiteManifest.Resolve(test.Stdin));
         }
         catch (HarnessNonObservationException)
         {
@@ -194,7 +194,17 @@ internal static class ConformanceSuiteRunner
                 : throw new SuiteHarnessException($"the profile states no value of Annex A.1 item {item}")));
         if (!test.ExpectedOutput.TryGetValue(key, out string? expectedPath))
             throw new SuiteHarnessException($"the manifest has no expected output for {(key.Length == 0 ? "no A.1 value" : key)}");
-        string expected = CutRunner.Normalize(File.ReadAllText(Path.Combine(SuiteManifest.Root, expectedPath)));
+        string expected = CutRunner.Normalize(File.ReadAllText(SuiteManifest.Resolve(expectedPath)));
+        if (test.Driven)
+        {
+            // A test under the driver prints its section between its header and the next (design §3, §5): judged on that section alone.
+            (string? section, bool closed) = DriverSections.Of(stdout, test.Id);
+            if (section is null)
+                return new(Fail, $"the driver printed no section for the test (*TEST {test.Id}): its run never reached it");
+            if (!closed)
+                return new(Fail, "the run ended inside the test: its section is not closed by another header or *DONE");
+            stdout = CutRunner.Normalize(section);
+        }
         if (stdout != expected) return new(Fail, Difference(expected, stdout, expectedPath));
         return test.OutputFile is null ? new(Pass, "") : OutputFileVerdict(test.OutputFile, work);
     }
@@ -206,7 +216,7 @@ internal static class ConformanceSuiteRunner
     /// as UTF-8 without a byte-order-mark rule, as <c>run.py</c> reads them.</summary>
     internal static SuiteResult OutputFileVerdict(SuiteOutputFile declared, string work)
     {
-        string expectedFile = Path.Combine(SuiteManifest.Root, declared.Expected);
+        string expectedFile = SuiteManifest.Resolve(declared.Expected);
         string written = Path.Combine(work, declared.Name);
         if (!File.Exists(expectedFile))
             return new(Fail, $"the declared output file {declared.Name} cannot be judged: its expected content {declared.Expected} is absent");
@@ -261,18 +271,17 @@ internal static class ConformanceSuiteRunner
     /// program's copy library. A declared file keeps its place beside the test: a WiseOwl test's library folder
     /// (<c>&lt;library&gt;/&lt;file&gt;</c>) is staged as that folder, and every file as its bytes (a library text in
     /// UTF-16 is what a test of reading one witnesses).</summary>
-    private static string Stage(string id, string source, IReadOnlyList<string> files, string work)
+    private static string Stage(string id, string source, string folder, IReadOnlyList<string> files, string work)
     {
         Directory.CreateDirectory(work);
         string sourceName = id + ".cob";
-        string folder = Path.GetDirectoryName(source)!;
         var companions = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         foreach (string declared in files)
         {
             string name = Path.GetRelativePath(folder, declared).Replace('\\', '/');
             if (name == sourceName)
                 throw new SuiteHarnessException($"its declared file {declared} has the name the harness gives its source");
-            byte[] bytes = File.ReadAllBytes(Path.Combine(SuiteManifest.Root, declared));
+            byte[] bytes = File.ReadAllBytes(SuiteManifest.Resolve(declared));
             string to = Path.Combine(work, name);
             Directory.CreateDirectory(Path.GetDirectoryName(to)!);
             File.WriteAllBytes(to, bytes);
@@ -281,7 +290,7 @@ internal static class ConformanceSuiteRunner
         string compileDir = Path.Combine(work, "compile");
         Directory.CreateDirectory(compileDir);
         return CompiledProgramCache.StageSource(Path.Combine(compileDir, sourceName),
-            File.ReadAllText(Path.Combine(SuiteManifest.Root, source)), companions);
+            File.ReadAllText(SuiteManifest.Resolve(source)), companions);
     }
 
     /// <summary>The compile of <paramref name="source"/> the adapter's <c>compile</c> (or, with <paramref name="flag"/>,

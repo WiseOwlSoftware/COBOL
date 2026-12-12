@@ -5,6 +5,7 @@
       *> id: 1985-GR-VIII_1_3_4-L2_4
       *> rules: [1985-GR-VIII.1.3.4-L2.4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.1.3.4 GRL2.4 (LANGUAGE CONCEPTS.). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -55,26 +56,26 @@
            DISPLAY "INPUT ABSENT " ST-A.
            OPEN I-O FB.
            DISPLAY "USE PROCEDURE OF FB NOT EXECUTED".
-           EXIT PROGRAM.
+           STOP RUN.
        DB SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON FB.
        DB-P.
            DISPLAY "I-O ABSENT " ST-B.
            OPEN EXTEND FC.
            DISPLAY "USE PROCEDURE OF FC NOT EXECUTED".
-           EXIT PROGRAM.
+           STOP RUN.
        DC SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON FC.
        DC-P.
            DISPLAY "EXTEND ABSENT " ST-C.
            OPEN INPUT FL.
            DISPLAY "USE PROCEDURE OF FL NOT EXECUTED".
-           EXIT PROGRAM.
+           STOP RUN.
        DL SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON FL.
        DL-P.
            DISPLAY "CLOSED WITH LOCK " ST-L.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -83,12 +84,12 @@
            DISPLAY "LOCK " ST-L.
            OPEN INPUT FA.
            DISPLAY "USE PROCEDURE OF FA NOT EXECUTED".
-           EXIT PROGRAM.
-       END PROGRAM RELST3X.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VIII_1_3_4-L2_5
       *> rules: [1985-GR-VIII.1.3.4-L2.5]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.1.3.4 GRL2.5 (LANGUAGE CONCEPTS.). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -170,7 +171,7 @@
            DISPLAY "OPEN OF AN OPEN FILE " ST-A.
            CLOSE FB.
            DISPLAY "USE PROCEDURE OF FB NOT EXECUTED".
-           EXIT PROGRAM.
+           STOP RUN.
        DCL-B SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON FB.
        DCL-B-P.
@@ -178,7 +179,7 @@
            MOVE "CHANGE" TO REC-C.
            REWRITE REC-C.
            DISPLAY "USE PROCEDURE OF FC NOT EXECUTED".
-           EXIT PROGRAM.
+           STOP RUN.
        DCL-C SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON FC.
        DCL-C-P.
@@ -187,21 +188,21 @@
            MOVE "X" TO REC-D.
            WRITE REC-D.
            DISPLAY "USE PROCEDURE OF FD-V NOT EXECUTED".
-           EXIT PROGRAM.
+           STOP RUN.
        DCL-D SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON FD-V.
        DCL-D-P.
            DISPLAY "RECORD TOO SMALL " ST-D.
            READ FE.
            DISPLAY "USE PROCEDURE OF FE NOT EXECUTED".
-           EXIT PROGRAM.
+           STOP RUN.
        DCL-E SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON FE.
        DCL-E-P.
            DISPLAY "READ AFTER AT END " ST-E.
            READ FF.
            DISPLAY "USE PROCEDURE OF FF NOT EXECUTED".
-           EXIT PROGRAM.
+           STOP RUN.
        DCL-F SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON FF.
        DCL-F-P.
@@ -209,19 +210,19 @@
            MOVE "RECORD" TO REC-G.
            WRITE REC-G.
            DISPLAY "USE PROCEDURE OF FG NOT EXECUTED".
-           EXIT PROGRAM.
+           STOP RUN.
        DCL-G SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON FG.
        DCL-G-P.
            DISPLAY "WRITE TO AN INPUT FILE " ST-G.
            DELETE FH RECORD.
            DISPLAY "USE PROCEDURE OF FH NOT EXECUTED".
-           EXIT PROGRAM.
+           STOP RUN.
        DCL-H SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON FH.
        DCL-H-P.
            DISPLAY "DELETE FROM AN INPUT FILE " ST-H.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SECTION SECTION.
        MAIN-PARA.
@@ -248,12 +249,12 @@
            OPEN OUTPUT FA.
            OPEN INPUT FA.
            DISPLAY "USE PROCEDURE OF FA NOT EXECUTED".
-           EXIT PROGRAM.
-       END PROGRAM RELST4X.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VIII_1_3_4-L2_6
       *> rules: [1985-GR-VIII.1.3.4-L2.6]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.1.3.4 GRL2.6 (LANGUAGE CONCEPTS.). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -282,14 +283,13 @@
            USE AFTER STANDARD ERROR PROCEDURE ON REL-FILE.
        ERR-PARA.
            DISPLAY "ERROR PROC " WS-STAT.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SECT SECTION.
        MAIN-PARA.
            OPEN INPUT REL-FILE.
            DISPLAY "USE PROCEDURE NOT EXECUTED".
-           EXIT PROGRAM.
-       END PROGRAM RELST9.
+           STOP RUN.
       *>--- test
       *> id: pb5924-rel-critical-after-use-85
       *> rules: [1985-GR-VIII.1.3.4-p3]

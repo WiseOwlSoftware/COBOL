@@ -40,6 +40,7 @@
       *> id: pb6888-rel-critical-use-85
       *> rules: [1985-GR-VIII.1.3.4-p3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB6888. The portable form of pb5924-rel-critical-after-use-85. §1985:VIII.1.3.4 p3:
       *> "any that begin with the digit 3 or 4": the OPEN INPUT of a relative file that is not
@@ -69,14 +70,13 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON RFILE.
        ERR-PARA.
            DISPLAY "USE " WS-STAT.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
            OPEN INPUT RFILE.
            DISPLAY "NOT REACHED".
-           EXIT PROGRAM.
-       END PROGRAM PB6888RC.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VIII_1_3_5-3
       *> rules: [1985-GR-VIII.1.3.5-3]
@@ -131,6 +131,7 @@
       *> id: pb6888-rel-exception-not-invalid-key-85
       *> rules: [1985-GR-VIII.1.3.5-L2.1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB6888. The portable form of the DYNF leg of g85_f16_02. §1985:VIII.1.3.5 GRL2.1:
       *> "If an exception condition which is not an invalid key condition exists, control is
@@ -164,7 +165,7 @@
            USE AFTER STANDARD ERROR PROCEDURE ON DYNF.
        D-DYNF-P.
            DISPLAY "USE2 " FS2.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        M-DYNF.
@@ -183,5 +184,4 @@
                NOT INVALID KEY DISPLAY "NIK-W"
            END-WRITE.
            DISPLAY "NOT REACHED".
-           EXIT PROGRAM.
-       END PROGRAM PB6888EX.
+           STOP RUN.

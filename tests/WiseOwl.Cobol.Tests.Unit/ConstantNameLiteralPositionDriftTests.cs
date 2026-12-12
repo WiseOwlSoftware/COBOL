@@ -163,7 +163,7 @@ public sealed class ConstantNameLiteralPositionDriftTests
             if (year < 2002) continue;
             foreach (SuiteTest test in tests.Values.Where(t => t.Expect == "accept"))
             {
-                string path = Path.Combine(SuiteManifest.Root, test.Source);
+                string path = SuiteManifest.Resolve(test.Source);
                 if (File.ReadAllText(path).Contains("CONSTANT", StringComparison.OrdinalIgnoreCase))
                     programs.Add((path, year));
             }

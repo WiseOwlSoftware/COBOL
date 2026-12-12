@@ -95,7 +95,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
 
     private sealed record Verdict(string Name, bool Resolves, string[] Requires);
 
-    private sealed record TestRefForm(string Scheme, string? PathTemplate, string? TestDir, bool SpecDerived);
+    private sealed record TestRefForm(string Scheme, string? PathTemplate, string? CaseTemplate, string? TestDir, bool SpecDerived);
 
     /// <summary>
     /// The per-KIND evidence rules (<c>kinds</c> in the schema): what a row of this kind costs, as opposed to
@@ -208,8 +208,10 @@ public sealed class SpecTraceabilityInventoryDriftTests
         foreach (var p in testRef.GetProperty("forms").EnumerateObject())
         {
             string tpl = Str(p.Value, "path-template");
+            string caseTpl = Str(p.Value, "case-template");
             string dir = Str(p.Value, "test-dir");
-            forms[p.Name] = new TestRefForm(p.Name, tpl.Length > 0 ? tpl : null, dir.Length > 0 ? dir : null,
+            forms[p.Name] = new TestRefForm(p.Name, tpl.Length > 0 ? tpl : null, caseTpl.Length > 0 ? caseTpl : null,
+                dir.Length > 0 ? dir : null,
                 p.Value.GetProperty("spec-derived").GetBoolean());
         }
 
@@ -1327,6 +1329,17 @@ public sealed class SpecTraceabilityInventoryDriftTests
                     continue;
                 }
 
+                if (form.CaseTemplate is { } caseTemplate)
+                {
+                    // A conformance-suite test lies in a case file of its folder, whatever the file is named: the test block's `id` line.
+                    string caseRel = caseTemplate.Replace("{0}", body);
+                    int slash = caseRel.LastIndexOf('/');
+                    string caseDir = Path.Combine(root, caseRel[..slash].Replace('/', Path.DirectorySeparatorChar));
+                    var idLine = new Regex("^ *\\*> id: " + Regex.Escape(caseRel[(slash + 1)..]) + " *$", RegexOptions.Multiline | RegexOptions.CultureInvariant);
+                    if (!Directory.Exists(caseDir) || !Directory.EnumerateFiles(caseDir, "*.cob").Any(f => idLine.IsMatch(File.ReadAllText(f))))
+                        bad.Add($"{r.RuleId}: test-ref '{reference}' — no such case, no case file of {caseRel[..slash]} holds a test with that id");
+                    continue;
+                }
                 if (form.PathTemplate is { } template)
                 {
                     string rel = template.Replace("{0}", body);

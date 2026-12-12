@@ -46,6 +46,7 @@
       *> id: pb336_optional_absent_read_46-use-85
       *> rules: [1985-GR-VII.1.3.5-2, 1985-GR-VII.4.4.4-3, 1985-GR-VII.4.4.4-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -86,7 +87,7 @@
        D1P.
            IF FS = "46"
                DISPLAY "USE " FS
-               EXIT PROGRAM
+               STOP RUN
            END-IF.
        END DECLARATIVES.
        MAIN-PARA SECTION.
@@ -96,12 +97,12 @@
            READ SQA AT END DISPLAY "AT END " FS END-READ
            READ SQA AT END DISPLAY "UNREACHED AT END" END-READ
            DISPLAY "UNREACHED"
-           EXIT PROGRAM.
-       END PROGRAM PB336U.
+           STOP RUN.
       *>--- test
       *> id: pb810_read_46_takes_no_at_end-use-85
       *> rules: [1985-GR-VII.1.3.5-2, 1985-GR-VII.4.4.4-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -139,7 +140,7 @@
            USE AFTER STANDARD ERROR PROCEDURE ON SQF.
        D1P.
            DISPLAY "DECL " SFS.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.
        M1.
@@ -150,8 +151,7 @@
            READ SQF AT END DISPLAY "SQF-2 AT-END " SFS
                NOT AT END DISPLAY "SQF-2 NAE " SFS END-READ
            DISPLAY "UNREACHED"
-           EXIT PROGRAM.
-       END PROGRAM PB810R46U.
+           STOP RUN.
       *>--- test
       *> id: pb3256_fd_record_size_redefiners_add_nothing_85
       *> rules: [1985-GR-VII.3.8.4-1, 1985-GR-VI.5.10.4-1, 1985-GR-VII.4.4.4-13]
@@ -303,6 +303,7 @@
       *> id: g85_f20_01-extend-use-85
       *> rules: [1985-GR-VII.4.4.4-1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -339,7 +340,7 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON F.
        D1-P.
            DISPLAY "USE " ST.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-PARA.
@@ -364,12 +365,12 @@
            OPEN EXTEND F
            READ F AT END DISPLAY "EXTEND-AT-END" END-READ
            DISPLAY "UNREACHED"
-           EXIT PROGRAM.
-       END PROGRAM G85F2001E.
+           STOP RUN.
       *>--- test
       *> id: g85_f20_01-notopen-use-85
       *> rules: [1985-GR-VII.4.4.4-1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -405,7 +406,7 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON F.
        D1-P.
            DISPLAY "USE " ST.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-PARA.
@@ -429,12 +430,12 @@
            CLOSE F
            READ F AT END DISPLAY "NOTOPEN-AT-END" END-READ
            DISPLAY "UNREACHED"
-           EXIT PROGRAM.
-       END PROGRAM G85F2001N.
+           STOP RUN.
       *>--- test
       *> id: g85_f20_01-output-use-85
       *> rules: [1985-GR-VII.4.4.4-1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is
       *> taken"
@@ -471,7 +472,7 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON F.
        D1-P.
            DISPLAY "USE " ST.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-PARA.
@@ -496,8 +497,7 @@
            OPEN OUTPUT F
            READ F AT END DISPLAY "OUTPUT-AT-END" END-READ
            DISPLAY "UNREACHED"
-           EXIT PROGRAM.
-       END PROGRAM G85F2001O.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VII_4_4_4-10
       *> rules: [1985-GR-VII.4.4.4-10]

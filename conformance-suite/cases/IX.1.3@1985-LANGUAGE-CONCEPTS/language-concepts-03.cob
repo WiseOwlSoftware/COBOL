@@ -48,6 +48,7 @@
       *> id: pb5924-io-critical-use-continues-85-use-85
       *> rules: [1985-GR-IX.1.3.4-p3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.1.3.4 p3: "the implementor determines what action is
       *> taken after the execution of any applicable USE AFTER STANDARD
@@ -83,13 +84,12 @@
            USE AFTER STANDARD EXCEPTION PROCEDURE ON IXF.
        ERR-PARA.
            DISPLAY "USE " WS-STAT.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SECT SECTION.
        MAIN-PARA.
            OPEN INPUT IXF.
-           EXIT PROGRAM.
-       END PROGRAM PB688801.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-IX_1_3_5-1
       *> rules: [1985-GR-IX.1.3.5-1]

@@ -647,8 +647,7 @@ def format_problem(source_format: str, spelling: str) -> str | None:
 def ref_format_problem(ref: str, ed: Edition, suite: pathlib.Path | None = None) -> str | None:
     """THE WRITER'S QUESTION (record_verdicts.validate, before a record of an older edition is written): why the
     test-ref `ref` is no witness at `ed` for its text's reference format (`format_problem`), or None. Only a
-    conformance-suite case has a reference format; its header is read as the generator reads it (`generate.read_header`,
-    `generate.source_format_of`). A case whose header does not read fails the record: its format cannot be told. A
+    conformance-suite case has a reference format; its file block is read as the generator reads it (`casefile.find_test`). A case whose header does not read fails the record: its format cannot be told. A
     reference that names no case on disk is not judged here: that it names a real test is the battery gate's check
     (`SpecTraceabilityInventoryDriftTests`, the division of labour record_verdicts.py's docstring states), which fails
     it loudly at every build."""
@@ -656,13 +655,16 @@ def ref_format_problem(ref: str, ed: Edition, suite: pathlib.Path | None = None)
     g = _generator()
     if form.strip() != lineage.SUITE_FORM or all(format_problem(f, ed.spelling) is None for f in g.SOURCE_FORMATS):
         return None
-    path = (suite or SUITE) / f"{key.strip()}.cob"
-    if not path.is_file():
+    folder, _, test_id = key.strip().rpartition("/")
+    if not ((suite or SUITE) / folder).is_dir():
         return None
-    header, _ = g.read_header(path.read_bytes().decode("utf-8"))
-    if header is None:
-        return f"{ref}: its metadata block does not read, so the reference format of its text cannot be told"
-    why = format_problem(g.source_format_of(header), ed.spelling)
+    found = g.casefile.find_test((suite or SUITE) / folder, test_id)
+    if found is None:
+        return None
+    case_file, _ = found
+    if case_file.source_format is None:
+        return f"{ref}: its file block does not read, so the reference format of its text cannot be told"
+    why = format_problem(case_file.source_format, ed.spelling)
     return f"{ref}: {why}" if why else None
 
 
@@ -815,7 +817,7 @@ class Suite:
         dirty = uncommitted()
         cases = {}
         for c in reader.cases:
-            key = pathlib.PurePath(c.path).with_suffix("").as_posix()
+            key = c.key   # the test-ref key `cases/<folder>/<id>`: the folder of its case file and the test's id
             at = tuple(c.flag.at) if c.flag is not None else ()
             refusal = inputs.diagnostics.get(c.test_id)
             refuse_at = tuple(str(e) for e in refusal.get("refuse-at", ())) if refusal else ()   # a warn-at entry has none

@@ -374,6 +374,7 @@
       *> id: 1985-GR-IX_1_3_4-4
       *> rules: [1985-GR-IX.1.3.4-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.1.3.4 GR4 (LANGUAGE CONCEPTS). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -408,14 +409,13 @@
        IX-ERR-PARA.
            DISPLAY "USE PROCEDURE EXECUTED".
            DISPLAY "STATUS KEY 1 = " WS-S1.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-PARA.
            OPEN INPUT IX-FILE.
            DISPLAY "NO PERMANENT ERROR".
-           EXIT PROGRAM.
-       END PROGRAM PERMERR.
+           STOP RUN.
       *>--- test
       *> id: g85_f15_03
       *> rules: [1985-GR-IX.1.3.4-4]
@@ -519,6 +519,7 @@
       *> id: 1985-GR-IX_1_3_4-5
       *> rules: [1985-GR-IX.1.3.4-5]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.1.3.4 GR5 (LANGUAGE CONCEPTS). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -552,7 +553,7 @@
            USE AFTER STANDARD ERROR PROCEDURE ON IX-FILE.
        IX-ERR-PARA.
            DISPLAY "STATUS KEY 1 = " FS-1.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-PARA.
@@ -560,8 +561,7 @@
            DISPLAY "FIRST OPEN " FS-1.
            OPEN OUTPUT IX-FILE.
            DISPLAY "NO LOGIC ERROR".
-           EXIT PROGRAM.
-       END PROGRAM LOGERR.
+           STOP RUN.
       *>--- test
       *> id: g85_f16_03
       *> rules: [1985-GR-IX.1.3.4-5, 1985-GR-IX.1.3.5-L2.1]
@@ -869,6 +869,7 @@
       *> id: 1985-GR-IX_1_3_4-L2_4
       *> rules: [1985-GR-IX.1.3.4-L2.4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.1.3.4 GRL2.4 (LANGUAGE CONCEPTS). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -913,12 +914,12 @@
            DISPLAY "LOCKED " LK-STAT.
            OPEN INPUT NP-FILE.
            DISPLAY "NO ERROR ON ABSENT FILE".
-           EXIT PROGRAM.
+           STOP RUN.
        NP-ERR SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON NP-FILE.
        NP-ERR-PARA.
            DISPLAY "ABSENT " NP-STAT.
-           EXIT PROGRAM.
+           STOP RUN.
        END DECLARATIVES.
        MAIN-LINE SECTION.
        MAIN-PARA.
@@ -926,8 +927,7 @@
            CLOSE LK-FILE WITH LOCK.
            OPEN INPUT LK-FILE.
            DISPLAY "NO ERROR ON LOCKED FILE".
-           EXIT PROGRAM.
-       END PROGRAM PERM3X.
+           STOP RUN.
       *>--- test
       *> id: pb5210_close_lock_locks_physical_file_85
       *> rules: [1985-GR-IX.1.3.4-L2.4, 1985-GR-VIII.1.3.4-L2.4, 1985-GR-VII.1.3.5-L2.3, 1985-GR-VIII.4.2.4-2, 1985-GR-IX.4.2.4-2, 1985-GR-VII.4.2.4-3]
