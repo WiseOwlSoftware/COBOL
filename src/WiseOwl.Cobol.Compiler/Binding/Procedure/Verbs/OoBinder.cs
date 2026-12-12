@@ -856,10 +856,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     private BoundStatement OoBindStandardInvoke(InvocationSite site, OoMethodSymbol m, InvokeForm form,
         Place? receiver, OoClassSymbol? receiverClass, ObjectRefDescriptor classView)
     {
-        string verb = $"{site.Verb} \"{m.Name}\"";
+        string verb = $"{site.Verb} \"{m.DisplayName}\"";
         if (site.ArgsWritten)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeBaseClassMethodRule,
-                $"{verb}: the method {m.Name} of the standard class BASE takes no arguments (ISO §2023:16.2 — its "
+                $"{verb}: the method {m.DisplayName} of the standard class BASE takes no arguments (ISO §2023:16.2 — its "
                 + "procedure division header has no USING phrase; §2023:14.8.2.1)");
         // §2023:8.4.3.4.3 SR4: "The data item referenced in the RETURNING phrase of the invoked method's procedure division
         // header shall not be described with the ANY LENGTH clause or with the ACTIVE-CLASS phrase" — and §2023:16.2
@@ -868,15 +868,15 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // delivers into a temporary described as the result (below).
         if (site.ReturningImplicit && ctx.Edition.Edition.Has(2014))
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InlineInvocationReturningShape,
-                $"the inline method invocation of \"{m.Name}\": the returning item of the standard class BASE's "
-                + $"{m.Name} ('{m.Binding!.Returning!.DisplayName}') is described with the ACTIVE-CLASS phrase (ISO §2023:16.2; "
+                $"the inline method invocation of \"{m.DisplayName}\": the returning item of the standard class BASE's "
+                + $"{m.DisplayName} ('{m.Binding!.Returning!.DisplayName}') is described with the ACTIVE-CLASS phrase (ISO §2023:16.2; "
                 + "§2023:8.4.3.4.3 SR4) — use the INVOKE statement with a RETURNING identifier");
         var result = classView with { Factory = m.Standard is StandardMethod.FactoryObject };
         Place ret;
         if (site.ReturningImplicit)
         {
             if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForInvocationObject(result)) is not { } tempPlace)
-                return new BoundUnsupported($"the inline method invocation of \"{m.Name}\" (result temporary)");
+                return new BoundUnsupported($"the inline method invocation of \"{m.DisplayName}\" (result temporary)");
             site.ImplicitReturningPlace = tempPlace;
             ret = tempPlace;
         }
@@ -884,7 +884,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         {
             if (site.ReturningRef is not { } retRef)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeBaseClassMethodRule,
-                    $"{verb} without RETURNING — the method {m.Name} of the standard class BASE returns an object "
+                    $"{verb} without RETURNING — the method {m.DisplayName} of the standard class BASE returns an object "
                     + "reference, and the INVOKE shall specify RETURNING to receive it (ISO §2023:16.2; §2023:14.9.23.4 GR8)");
             if (host.Expr.ResolveReceiving(retRef) is not { } rp)
                 return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
@@ -959,7 +959,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (proto is null)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNotDefined,
-                    $"INVOKE '{recvName}' \"{method}\": interface '{recvIface.Name}' (and "
+                    $"INVOKE '{recvName}' \"{method}\": interface '{recvIface.DisplayName}' (and "
                     + "its INHERITS closure) does not declare a method named '" + method + "' "
                     + "(ISO §2023:14.9.23.3 SR4 e))");
             }
@@ -997,12 +997,12 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         {
             string other = rdesc.Factory ? "an INSTANCE" : "a FACTORY";
             string hint = MethodRoster.Of(cls, !rdesc.Factory).Find(new ExternalizedMethodName(method)) is not null
-                ? $" ('{method}' IS {other} method of class '{cls.Name}' — the two interfaces are separate, "
+                ? $" ('{method}' IS {other} method of class '{cls.DisplayName}' — the two interfaces are separate, "
                   + "§2023:9.3.6, and this receiver's description selects the "
                   + (rdesc.Factory ? "factory" : "instance") + " one)"
                 : "";
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeMethodNotDefined,
-                $"INVOKE '{recvName}' \"{method}\": class '{cls.Name}' (and its inheritance "
+                $"INVOKE '{recvName}' \"{method}\": class '{cls.DisplayName}' (and its inheritance "
                 + $"chain) does not define {(rdesc.Factory ? "a factory" : "an instance")} method named '"
                 + method + $"' ({EditionInfo.Designated(typedRule)}; compile-time for a typed receiver — the runtime analog is "
                 + $"EC-OO-METHOD, §2023:14.9.23.4 GR7b){hint}");
@@ -1059,7 +1059,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             string why = argCtxs.Count > formals.Count ? ""
                 : $" — only trailing OPTIONAL formal parameters may be omitted, and '{formals.Skip(argCtxs.Count).First(f => !f.Optional).Item.DisplayName}' is not OPTIONAL";
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                $"{site.Verb} \"{m.Name}\": {argCtxs.Count} USING argument(s) for {formals.Count} formal "
+                $"{site.Verb} \"{m.DisplayName}\": {argCtxs.Count} USING argument(s) for {formals.Count} formal "
                 + $"parameter(s) of the method ({EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount)}; "
                 + $"{ctx.Edition.Edition.CiteFrom2002("§2002:14.8.22.3 GR3", "§2023:14.9.23.4 GR3", "§2014:14.9.22.3 GR3")} — "
                 + $"correspondence is positional){why}");
@@ -1067,7 +1067,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         var args = new List<BoundInvokeArg>(formals.Count);
         for (int i = 0; i < argCtxs.Count; i++)
         {
-            if (OoBindInvocationArg(argCtxs[i], formals[i], m.Name, site.Verb, invokedWith) is not { } a)
+            if (OoBindInvocationArg(argCtxs[i], formals[i], m.DisplayName, site.Verb, invokedWith) is not { } a)
                 return BoundRejected.Reported(ctx.Edition);
             args.Add(a);
         }
@@ -1091,7 +1091,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (m.Binding!.Returning is not { } retModel)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InlineInvocationNoReturning,
-                    $"the inline method invocation of \"{m.Name}\": the method's procedure division header "
+                    $"the inline method invocation of \"{m.DisplayName}\": the method's procedure division header "
                     + "declares no RETURNING item, so there is no temporary data item for the invocation to "
                     + "reference (ISO §2023:8.4.3.4.1; §2023:8.4.3.4.4 GR1 b))");
             }
@@ -1099,19 +1099,19 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             {
                 // §2002:8.4.2.4.2 SR4 bans ANY LENGTH alone; the ACTIVE-CLASS half is the 2014 addition.
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InlineInvocationReturningShape,
-                    $"the inline method invocation of \"{m.Name}\": the data item referenced in the "
+                    $"the inline method invocation of \"{m.DisplayName}\": the data item referenced in the "
                     + "RETURNING phrase of the invoked method's procedure division header shall not be "
                     + InlineReturningShapeRule(ctx.Edition.Edition));
             }
             if (ctx.Edition.Edition.Has(2014) && retModel.Pic is { Category: PicCategory.ObjectReference, ObjectRef: { Kind: ObjectRefKind.ActiveClass } })
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InlineInvocationReturningShape,
-                    $"the inline method invocation of \"{m.Name}\": the invoked method's RETURNING item is "
+                    $"the inline method invocation of \"{m.DisplayName}\": the invoked method's RETURNING item is "
                     + "described with the ACTIVE-CLASS phrase (ISO §2023:8.4.3.4.3 SR4)");
             }
             var temp = ctx.Data.Temps.ForInvocation(retModel, m.Name);
             if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
-                return new BoundUnsupported($"the inline method invocation of \"{m.Name}\" (result temporary)");
+                return new BoundUnsupported($"the inline method invocation of \"{m.DisplayName}\" (result temporary)");
             site.ImplicitReturningPlace = tempPlace;
             return Identified(new BoundInvoke(form, null, receiver, m.ClrName, tempPlace, args, m.Binding!.Returning,
                 m.ProfileOwnerClrName, m));
@@ -1119,13 +1119,13 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (retRef is not null && m.Binding!.Returning is null)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                $"{site.Verb} \"{m.Name}\" RETURNING: the method declares no RETURNING item ({InvokeReturningRule} / "
+                $"{site.Verb} \"{m.DisplayName}\" RETURNING: the method declares no RETURNING item ({InvokeReturningRule} / "
                 + $"{ConformanceChapter.Of(ctx.Edition.Edition).Returning} — nothing to deliver)");
         }
         if (host.Params.ChecksConformance && retRef is null && m.Binding!.Returning is not null)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                $"INVOKE \"{m.Name}\": the method declares a RETURNING item ('{m.Binding!.Returning.DisplayName}') — "
+                $"INVOKE \"{m.DisplayName}\": the method declares a RETURNING item ('{m.Binding!.Returning.DisplayName}') — "
                 + "the INVOKE must specify RETURNING to receive it (the binder's signature check, deep-dive "
                 + $"D1; {InvokeReturningRule})");
         }
@@ -1134,10 +1134,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (host.Expr.ResolveReceiving(retRef) is not { } rp)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                    $"INVOKE \"{m.Name}\" RETURNING '{WrittenSource.Of(retRef)}': the receiving identifier is not "
+                    $"INVOKE \"{m.DisplayName}\" RETURNING '{WrittenSource.Of(retRef)}': the receiving identifier is not "
                     + "resolvable to storage");
             }
-            if (!OoScreenReturning(rp, retRef, m.Name)) return BoundRejected.Reported(ctx.Edition);
+            if (!OoScreenReturning(rp, retRef, m.DisplayName)) return BoundRejected.Reported(ctx.Edition);
             // §2023:14.8.3.3 — the ONE returning-item half of §2023:14.8.3, shared with the Format-2 CALL
             // (ParameterConformance.ReturningConformanceReason): an object reference conforms "as if
             // a SET statement were performed" (rule 1; rule 2's ACTIVE-CLASS sender is described by the INVOCATION),
@@ -1146,7 +1146,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (rerr is not null)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
-                    $"INVOKE \"{m.Name}\" RETURNING '{WrittenSource.Of(retRef)}': {rerr} "
+                    $"INVOKE \"{m.DisplayName}\" RETURNING '{WrittenSource.Of(retRef)}': {rerr} "
                     + $"({EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ReturningElementary)} returning-item conformance)");
             }
             retPlace = rp;
