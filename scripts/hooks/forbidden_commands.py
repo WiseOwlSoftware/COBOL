@@ -798,11 +798,14 @@ if _BY_NAME is not None or (_ENUMERATION is not None and _KILL is not None):
 # for a worktree lands in the main checkout, where it blocks every planner that reads a clean tree. The calls judged
 # (`_dotnet_path_calls`): a static call on a path-taking .NET type (`[IO.File]`, `[IO.Directory]`, `[IO.FileInfo]`,
 # `[IO.StreamWriter]`, `[IO.Path]::GetFullPath`, `[Xml.Linq.XDocument]::Load`, `[Xml.XmlWriter]::Create`,
-# `[IO.Compression.ZipFile]`, `[Reflection.Assembly]::LoadFrom` and kin), the same file types built by `New-Object`, and
-# the instance methods `.Save(…)`, `.Load(…)` (an `[xml]` document) and `.MoveTo(…)` (a FileInfo). EVERY path argument
+# `[IO.Compression.ZipFile]`, `[Reflection.Assembly]::LoadFrom` and kin), the same file types built by `New-Object` or
+# by a cast (`[IO.FileInfo]'x'`, `'x' -as [IO.FileInfo]`), and the instance methods `.Save(…)`, `.Load(…)` (an `[xml]`
+# document), `.MoveTo(…)`, `.CopyTo(…)` (a FileInfo) and `.Replace(dest, backup)` on a receiver that is visibly a file
+# item (a string's `.Replace` is spelled the same). EVERY path argument
 # is judged, each of a two-path method (`Copy`, `Move`, `Replace`, `ExtractToDirectory`): an absolute literal (`'E:/…'`,
 # `"C:\…"`, `\\server`, `/…`), a path built from the location (`$PWD`, `"$PWD/x"`, `(Get-Location)`, `(Resolve-Path …)`,
-# `(Convert-Path …)`, `(Join-Path …)`, `$ExecutionContext…`) or an item's `.FullName` passes; a relative literal or another
+# `(Convert-Path …)`, `(Join-Path …)`, `$ExecutionContext…`) or an item's `.FullName` passes (an item built from a
+# relative path, by `::new`, `New-Object` or a cast, is itself judged where it is built); a relative literal or another
 # variable is refused, because the hook cannot know what the variable holds. A step that sets the process directory itself
 # (`[Environment]::CurrentDirectory = …`, `[IO.Directory]::SetCurrentDirectory(…)`) clears the calls after it until the
 # next location change, and a call in a step whose location did not move passes.
@@ -813,7 +816,17 @@ _STATIC_PATH_CALL = re.compile(
     r"(?:System\.)?Reflection\.Assembly)\s*\]\s*::\s*(\w+)\s*\(", re.I)
 _NEW_OBJECT_PATH = re.compile(r"\bNew-Object\s+(?:-TypeName\s+)?" + _IO_TYPES + r"\b\s*(?:-ArgumentList\s+|-Args\s+)?",
                               re.I)
-_INSTANCE_PATH_CALL = re.compile(r"(?<!:)\.(?:Save|Load|MoveTo)\s*\(", re.I)
+_INSTANCE_PATH_CALL = re.compile(r"(?<!:)\.(?:Save|Load|MoveTo|CopyTo)\s*\(", re.I)
+#: `.Replace(` after a variable or a closing parenthesis: judged only when that receiver is visibly a file item.
+_REPLACE_CALL = re.compile(r"(\$[\w:]+|\))\s*\.Replace\s*\(", re.I)
+_FILE_ITEM = (r"(?:\b(?:Get-Item|gi|Get-ChildItem|gci|ls|dir)\b|\[\s*(?:System\.)?IO\.(?:File|Directory)Info\s*\]|"
+              r"\bNew-Object\s+(?:-TypeName\s+)?(?:System\.)?IO\.(?:File|Directory)Info\b)")
+_FILE_ITEM_RE = re.compile(_FILE_ITEM, re.I)
+_INFO_TYPE = r"\[\s*(?:System\.)?IO\.(?:File|Directory)Info\s*\]"
+#: A cast that builds a file item from its operand: `[IO.FileInfo]'x'`, `[IO.FileInfo]$p`, `[IO.FileInfo](…)`.
+_CAST_PATH = re.compile(_INFO_TYPE + r"(?!\s*::)\s*(?=['\"$(])", re.I)
+#: The same by `-as`: `'x' -as [IO.FileInfo]`.
+_AS_PATH = re.compile(r"""('[^']*'|"[^"]*"|\$[\w:]+)\s+-as\s+""" + _INFO_TYPE, re.I)
 #: The path arguments (by position) of the methods whose paths are not just the first argument.
 _PATH_ARGS = {"copy": (0, 1), "move": (0, 1), "replace": (0, 1, 2), "extracttodirectory": (0, 1),
               "createfromdirectory": (0, 1), "getcurrentdirectory": (), "getlogicaldrives": ()}
@@ -885,6 +898,44 @@ def _arguments(text: str, k: int, closer: str | None) -> list[str]:
     return [a.strip() for a in args]
 
 
+def _operand(text: str, k: int) -> str:
+    """The operand that starts at `text[k]`: a quoted string, a parenthesized expression, or a variable with its members."""
+    spans = dict(_quoted_spans(text))
+    if k in spans:
+        return text[k:spans[k] + 1]
+    if text[k] == "(":
+        depth, j = 0, k
+        while j < len(text):
+            if j in spans:
+                j = spans[j] + 1
+                continue
+            depth += {"(": 1, ")": -1}.get(text[j], 0)
+            if depth == 0:
+                return text[k:j + 1]
+            j += 1
+        return text[k:]
+    return re.match(r"\$[\w:{}]*(?:\.\w+)*", text[k:]).group(0)
+
+
+def _file_item_receiver(text: str, m: re.Match) -> bool:
+    """Whether the receiver of the `.Replace(` at `m` is visibly a file item: a parenthesized expression that builds one
+    (`(Get-Item …)`), `$_`/`$PSItem` in a command that lists files, or a variable the command assigns one to."""
+    receiver = m.group(1)
+    if receiver == ")":
+        spans = _quoted_spans(text)
+        depth, j = 0, m.start(1)
+        while j >= 0:
+            if not any(a <= j <= b for a, b in spans):
+                depth += {")": 1, "(": -1}.get(text[j], 0)
+                if depth == 0:
+                    return bool(_FILE_ITEM_RE.search(text[j:m.start(1) + 1]))
+            j -= 1
+        return False
+    if receiver.lower() in ("$_", "$psitem"):
+        return bool(_FILE_ITEM_RE.search(cmd))
+    return bool(re.search(re.escape(receiver) + r"\s*=\s*\(?\s*" + _FILE_ITEM, cmd, re.I))
+
+
 def _dotnet_path_calls(text: str):
     """Each .NET call in `text` that takes a path, as (the call as written, its path arguments). A call written inside a
     string literal is text, not a call."""
@@ -903,9 +954,18 @@ def _dotnet_path_calls(text: str):
         args = _arguments(text, m.end(), None)
         found.append((m, [re.sub(r"^@?\(\s*", "", args[0])]))
     for m in _INSTANCE_PATH_CALL.finditer(text):
-        found.append((m, _arguments(text, m.end(), ")")[:1]))
+        args = _arguments(text, m.end(), ")")
+        if not re.fullmatch(r"\d+", args[0]):               # `String.CopyTo(0, chars, 0, n)` copies characters
+            found.append((m, args[:1]))
+    for m in _REPLACE_CALL.finditer(text):
+        if _file_item_receiver(text, m):
+            found.append((m, _arguments(text, m.end(), ")")[:2]))
+    for m in _CAST_PATH.finditer(text):
+        found.append((m, [_operand(text, m.end())]))
+    for m in _AS_PATH.finditer(text):
+        found.append((m, [m.group(1)]))
     for m, paths in sorted(found, key=lambda f: f[0].start()):
-        if not any(a <= m.start() <= b for a, b in quoted):
+        if not any(a <= m.end() - 1 <= b for a, b in quoted):     # the call's own end: an `-as` starts at its operand
             yield m.group(0), paths
 
 
