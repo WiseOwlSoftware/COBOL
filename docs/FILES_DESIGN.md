@@ -3376,8 +3376,8 @@ Annex A.4.8 is CLAIMED. ISO/IEC 1989:2002 requires both clauses (§2002:3.1 make
 **Binding.** `FileModel.Format` (`RecordFormatKinds`: BIT, CHARACTER, NUMERIC, any combination, each once — `ChoiceIndicators`) is the FD clause; `DataItem.SelectWhen` (`SelectWhenSpec`) is the
 01-level clause, SR1 screened where the entry binds (`DataBinder.BindSelectWhen`). `ResolveRecordFormatPass` (after `ResolveFilesPass`) resolves each condition-name to its
 `Condition88` and screens FORMAT SR1 - SR3 and the RECORD clause rule (`COBOL7342`), SELECT WHEN SR2 - SR6 (`COBOL7343`), and the layouts it cannot plan (`COBOL7344`:
-a dynamic-length item or a dynamic table in a translated record, an OCCURS DEPENDING ON table `RecordPlans.UnplannableReason` names no plan for, and a FORMAT file with no record
-description entry, whose items would be the READ INTO or WRITE FROM operand's, GR2 c). OPEN I-O of a FORMAT file (§2023:14.9.27.3 SR9) and the FROM identifier of a WRITE or REWRITE (SR2, SR3) are screened by the statement binders;
+a dynamic-length item or a dynamic table in a translated record, an OCCURS DEPENDING ON table `RecordPlans.UnplannableReason` names no plan for). A FORMAT file with no record
+description entry formats the entry of each statement's operand (GR2 c, below). OPEN I-O of a FORMAT file (§2023:14.9.27.3 SR9) and the FROM identifier of a WRITE or REWRITE (SR2, SR3) are screened by the statement binders;
 the external file connector's agreement of FORMAT clauses (GR12) by `ExternalFileConnectorRules`. A file is **translated by record plan** (`FileModel.TranslatesByRecord`) when
 it has a FORMAT clause, or SELECT WHEN clauses over a CODE-SET clause (§2023:13.18.13.3 SR3 lifts its all-DISPLAY rule for such a file, and GR4 converts item by item).
 
@@ -3388,6 +3388,13 @@ record it has restored, so that a table's data item lies in the entry in front o
 and a READ takes the occurrences the length of the record on the medium holds. The record area's record is as long as the occurrences it has. The emitter registers one `RecordPlan` per entry, in the order written, with the FORMAT kinds, the CODE-SET
 alphabet and the selector's offset (`RecordFormat`, `FileRegistrationEmitter.EmitRecordFormatRegistration`); a file with several entries also registers the SELECT WHEN selector, the clauses' level-88
 conditions compiled in order over the internal image the runtime hands it (stored into the file's record area, which every record of the file overlays).
+
+**A FORMAT file with no record description entry (GR2 c).** The items to format are those of the data description entry of the READ INTO identifier (GR2 c1) or the WRITE FROM identifier or literal
+(GR2 c2, c3: the held operand of `MoveBinder.BindFilePhraseRecord`, whose description is the literal's implicit entry). `SequentialIoBinder.NameFormatEntry` records each distinct operand item on
+`FileModel.StatementFormatEntries` (refused COBOL7344 when `RecordPlans.UnplannableReason` has no plan for it) and the statement carries its index (`BoundRead.FormatEntry`, `BoundWrite.FormatEntry`,
+`BoundRewrite.FormatEntry`). The registration is `RecordFormat.ByStatementOperand` over one plan per entry, no selector. An entry is any item, so `RecordPlans.Of` measures its offsets from the
+entry's own first byte (`RecordOffsets.OffsetInEntry`). A WRITE or REWRITE passes its index as `namedEntry`; a READ names its entry first (`CobolFile.NameReadEntry`), because `ReadShared`'s signature is
+pinned. A SORT or MERGE transfer of such a file reads and writes no operand, so it is refused COBOL7344 (`SortMergePhraseBinder.ScreenTransferRecordSizes`), as is a reference-modified operand.
 
 **The engine.** `RecordFormat` (runtime) is the one translation between the internal image and the medium form, item by item over the SELECTED entry: `ToExternal` on a WRITE (selection by the
 selector, FORMAT then the alphabet — §2023:13.18.13.4 GR5), `ToInternal` on a READ (the selector sees the conditional variable restored from the medium, then the alphabet, then FORMAT).

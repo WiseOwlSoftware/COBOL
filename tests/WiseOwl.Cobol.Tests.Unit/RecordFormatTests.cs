@@ -178,6 +178,30 @@ public sealed class RecordFormatTests
     }
 
     [Fact]
+    public void ByStatementOperand_TranslatesByTheEntryEachStatementNames_AndAStatementNamingNoneIsAnError()
+    {
+        // §2002:13.16.22.3 GR2 c: a file with no record description entry formats the entry of the READ INTO or WRITE FROM operand, so the same file translates two
+        // descriptions by the entry each statement names, and a record is no one entry's by its tag.
+        var signed = Zoned(4, true);
+        var counted = new RecordPlan(5, new RecordStep(RecordStepKind.Zoned, 0, 4, signed), new RecordStep(RecordStepKind.Display, 4, 1));
+        var text = new RecordPlan(3, new RecordStep(RecordStepKind.Display, 0, 3));
+        var format = RecordFormat.ByStatementOperand(RecordFormatKinds.Character, [counted, text]);
+
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(Image(-7, signed) + "Z", out string first, namedEntry: 0));
+        Assert.Equal("-0007Z", first);
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("ABC", out string second, namedEntry: 1));
+        Assert.Equal("ABC", second);
+
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(first, out string restoredFirst, namedEntry: 0));
+        Assert.Equal(Image(-7, signed) + "Z", restoredFirst);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal("ABC", out string restoredSecond, namedEntry: 1));
+        Assert.Equal("ABC", restoredSecond);
+
+        Assert.Throws<InvalidOperationException>(() => format.ToExternal("ABC", out _));
+        Assert.Throws<InvalidOperationException>(() => format.ToInternal("ABC", out _));
+    }
+
+    [Fact]
     public void SelectedIsNational_AsksTheEntryTheClausesSelect()
     {
         // §2023:14.9.40.4 GR7 b: with several entries and SELECT WHEN clauses, the short-record fill is the SELECTED entry's.

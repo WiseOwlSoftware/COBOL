@@ -433,6 +433,15 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         string verb = merge ? "MERGE" : "SORT";
         foreach (var (other, giving) in usingFiles.Select(f => (f, false)).Concat(givingFiles.Select(f => (f, true))))
         {
+            // A file with a FORMAT clause and no record description entry formats the entry of a READ INTO or WRITE FROM operand (§2002:13.16.22.3 GR2c): a
+            // transfer reads and writes no such operand, so it has no items to format.
+            if (other.FormatsByStatementOperand)
+            {
+                ctx.Edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
+                    $"{verb} {(giving ? "GIVING" : "USING")} file '{other.DisplayName}' has a FORMAT clause and no record description entry, so the items to format are those of "
+                    + $"a READ INTO or WRITE FROM operand ({RecordFormatCitations.FormatGeneral(ctx.Edition.DialectLevel, "GR2c")}), which this transfer has none of: describe the records of the file");
+                return false;
+            }
             if (sd.Records.Count == 0 || other.Records.Count == 0) continue;
             // The file whose description BOUNDS the other: the sort-merge file for USING, the GIVING file for GIVING.
             var (bound, measured) = giving ? (other, sd) : (sd, other);
