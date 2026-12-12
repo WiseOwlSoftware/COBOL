@@ -48,7 +48,7 @@ internal sealed record CompileInputs(EditionContext Edition, CobolWordsMap Words
             int ordinal = tokens.FindIndex(t => t.Line > line);   // the first token of the text that follows the directive
             var after = TableAt(line + 1);
             foreach (var (name, now) in after)
-                if (!Equals(before.FirstOrDefault(e => CobolNames.Same(e.Key, name)).Value, now))
+                if (!Equals(before.GetValueOrDefault(name), now))
                     changes.Add((ordinal, now is { Value: { } value } ? DefineLine(name, now, value) : $">>DEFINE {name} OFF"));
             before = after;
         }
@@ -77,9 +77,12 @@ internal sealed record CompileInputs(EditionContext Edition, CobolWordsMap Words
 
     /// <summary>Every name a <c>&gt;&gt;DEFINE</c> before <paramref name="line"/> wrote, in the order the names were first defined, with
     /// the definition in force at the line, or null where the name is not defined there (OFF, a PARAMETER with no value, a POP).</summary>
-    private List<KeyValuePair<string, CompilationVariableEvent?>> TableAt(int line) =>
-        [.. Variables.Where(e => e.Line < line).Select(e => e.Name).Distinct(CobolNames.Comparer)
-            .Select(name => KeyValuePair.Create(name, Variables.DefinitionAt(name, line)))];
+    private OrderedDictionary<string, CompilationVariableEvent?> TableAt(int line)
+    {
+        var table = new OrderedDictionary<string, CompilationVariableEvent?>(CobolNames.Comparer);
+        foreach (var e in Variables.Where(e => e.Line < line)) table.TryAdd(e.Name, Variables.DefinitionAt(e.Name, line));
+        return table;
+    }
 
     private static string DefineLine(string name, CompilationVariableEvent definition, CtValue value) =>
         $">>DEFINE {name} AS {Operand(definition, value)} OVERRIDE";
