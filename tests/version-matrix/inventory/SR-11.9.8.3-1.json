@@ -8,5 +8,6 @@
  "notes": "No FLOAT-BINARY clause: the implementor-specified implied phrase is HIGH-ORDER-LEFT (big-endian) - the REQUIRED documented determination (Annex A.1 item 48; docs/CONFORMANCE.md row 48). Matches the big-endian pin of every other byte representation so records interchange.",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:options-float-binary-2014"
 }

@@ -8,5 +8,6 @@
  "notes": "kb/Work PB65 (2026-08-18): the format's keyword-omitted spelling under a REPOSITORY entry is the FUNCTION reference (+999 for a S999 argument) — the reference no longer yields to a same-named data item, because 8.3.2.1 rule 5 forbids that declaration (COBOL1649 at the declaration). The counter-argument legs (LINAGE-COUNTER / LINE-COUNTER / PAGE-COUNTER) were fixed earlier (BindAlgebraicFold admits the counter refs). retired-witness: src/Cobol.Net.Compiler/Binding/DataBinder.cs#ScreenRepositoryIntrinsicName (kb/Work PB1083 renamed the screen to the one declaration funnel DataBinder.DeclareUserWord) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DeclareUserWord (kb/Work PB6468: the user-defined word declaration funnel moved, text unchanged, from DataBinder.cs to its own type UserWordDeclarations.cs; the new witness names the same member there)",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:HIGHEST-ALGEBRAIC"
 }

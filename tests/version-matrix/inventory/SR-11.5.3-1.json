@@ -8,5 +8,6 @@
  "notes": "The FUNCTION-ID arm of the shared AS-literal screen; the FUNCTION-ID paragraph is itself a 2002 introduction. kb/Work PB303.",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:function-definition-2002"
 }

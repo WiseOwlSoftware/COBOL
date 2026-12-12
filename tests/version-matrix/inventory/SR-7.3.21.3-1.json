@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1378. cite.py --check 7.3.21.3 'A PROPAGATE directive shall not be specified within a compilation unit.' OK 1). Same row data and pass as LEAP-SECOND.",
  "restricts": "yes",
  "restricts-by": "shall not",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:propagate-directive-2002"
 }
