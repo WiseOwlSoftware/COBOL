@@ -400,6 +400,9 @@ DRIFT_STAGE_EXCLUDED = {
     "WiseOwl.Cobol.Tests.RepoDrift.AnalyzerBuildsOnceDriftTests":
         "a Release build of the runtime in a copy of the tree: minutes, and it hangs under host load (kb/Work PB6641; "
         "kb/Work PB7075 gives build-spawning tests a target of their own)",
+    "WiseOwl.Cobol.Tests.Conformance.BothRunnersVerdictDriftTests":
+        "the suite's in-process judgement (JudgedSuite: a compile and a run of every suite test, in partitions), a "
+        "behaviour class pinning no file: 1,107 of the stage's 2,786 s of measured class time and its longest host",
 }
 
 
