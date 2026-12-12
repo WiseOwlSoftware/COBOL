@@ -95,7 +95,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 open.Add(new BoundSetObjectRef([identified], written, SourceIsNull: false, SourceIsSelf: false));
                 receiver = identified;
             }
-            if (needGet && PropertyGet(op, receiver) is { } get) open.Add(get);
+            if (needGet && PropertyGet(op, receiver) is { } get) open.AddRange(get);
             // D-PROP1 (docs/CONFORMANCE.md): with no get method the positions a part-store does not reach
             // are the temporary's INITIAL value at EVERY execution, never what the previous execution left in it (the
             // temporary is program storage, so a second pass of `STRING ... INTO NM OF D` stored "QBCDEF" for "Q     ").
@@ -111,9 +111,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                         $"the object-property reference {where} is a RECEIVING operand but the class has no "
                         + "SET property method (ISO §2023:8.4.3.9.3 SR4 — WITH NO SET, or no accessor defined)");
                 else
-                    close.Add(new BoundInvoke(op.Form, op.ClassClrName, receiver, op.Set.ClrName, null,
+                    close.AddRange(IdentifiedSteps(new BoundInvoke(op.Form, op.ClassClrName, receiver, op.Set.ClrName, null,
                         [new BoundInvokeArg(op.Set.Binding!.Formals[0].Item, tempPlace, null, null, WriteBack: false)],
-                        null, op.OwnerClrNameOf(op.Set), op.Set));
+                        null, op.OwnerClrNameOf(op.Set), op.Set)));
             }
             if (op.Interleaved) brackets.Add(new ReceiverBracket(new PropertyReceiverKey(op.Temp),[.. open.Select(Operand)], [.. close.Select(Operand)]));
             else
@@ -129,19 +129,22 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // profile is EcNameSetBinder.EcWrap's sequence stamp, which reaches these steps (and the brackets' through
         // BoundReceiverBrackets).
         var evaluations = ctx.Data.Procedure.OperandEvaluations;
-        evaluations.Advance(evaluations.Current + pre.Count + post.Count + brackets.Sum(b => b.Open.Count + b.Close.Count));
+        evaluations.Advance(evaluations.Current + Evaluations(pre) + Evaluations(post) + brackets.Sum(b => Evaluations(b.Open) + Evaluations(b.Close)));
         BoundStatement inner = brackets.Count == 0 ? core : new BoundReceiverBrackets(core, brackets);
         return pre.Count + post.Count == 0
             ? inner
             : new BoundSequence([.. pre.Select(Operand), inner, .. post.Select(Operand)]);
-        static BoundStatement Operand(BoundStatement s) => s with { OperandEvaluation = true };
+        // An identification point is no operand EVALUATION (it activates nothing and raises nothing outside the statement's own checking scope:
+        // OperandEvaluationWindow.OperandSteps), so it is neither stamped nor counted.
+        static BoundStatement Operand(BoundStatement s) => s is BoundIdentify ? s : s with { OperandEvaluation = true };
+        static int Evaluations(IEnumerable<BoundStatement> steps) => steps.Count(s => s is not BoundIdentify);
     }
 
     /// <summary>The §2023:8.4.3.9.4 GR1 GET of one SENDING property reference — "as though" an INVOKE of the GET
     /// property method RETURNING the reference's temp — or null after SR3's diagnostic when the class has no GET.
     /// ONE builder for both places a GET is placed: the statement-level wrap (<see cref="OoWrapPropertyOps"/>) and
     /// a per-evaluation window (<see cref="OoDrainPropertyGets"/>).</summary>
-    private BoundInvoke? PropertyGet(OoPendingPropertyOp op, Place? receiver)
+    private IReadOnlyList<BoundStatement>? PropertyGet(OoPendingPropertyOp op, Place? receiver)
     {
         if (op.Get is null)
         {
@@ -153,8 +156,60 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         return GetInvoke(op, op.Get, receiver);
     }
 
-    private BoundInvoke GetInvoke(OoPendingPropertyOp op, OoMethodSymbol get, Place? receiver) =>
-        new(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, op.OwnerClrNameOf(get), get);
+    private IReadOnlyList<BoundStatement> GetInvoke(OoPendingPropertyOp op, OoMethodSymbol get, Place? receiver) =>
+        IdentifiedSteps(new BoundInvoke(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, op.OwnerClrNameOf(get), get));
+
+    /// <summary>⛔ AN INVOKE'S ITEM IDENTIFICATION, ONCE, AT THE BEGINNING (ISO §2023:14.9.23.4 GR7 a: "Arithmetic-expression-1,
+    /// boolean-expression-1, identifier-1, identifier-2, identifier-3, and identifier-5 are evaluated and item
+    /// identification is done for identifier-4 at the beginning of the execution of the INVOKE statement"; §2023:14.6.4 GR7): the receiver, every
+    /// identifier argument and the RETURNING identifier are identified through <paramref name="identification"/> in SOURCE order — the one
+    /// identification point of the statement (<see cref="BoundIdentify"/>, shared with CALL, INSPECT, STRING and UNSTRING), so a method that changes the
+    /// subscript of identifier-4 through a BY REFERENCE argument (<c>INVOKE O "M" USING I RETURNING T(I)</c>) still delivers into the occurrence the
+    /// statement identified.</summary>
+    private static BoundInvoke Identify(OperandIdentification identification, BoundInvoke inv)
+    {
+        var receiver = identification.IdentifyOptional(inv.Receiver);
+        var args = inv.Args?.Select(a => a.Source is { } src ? a with { Source = identification.Identify(src) } : a).ToList();
+        var returning = identification.IdentifyOptional(inv.Returning);
+        return inv with { Receiver = receiver, Args = args, Returning = returning };
+    }
+
+    /// <summary>The universal-receiver INVOKE's item identification: the same GR7 a) rule through the same point.</summary>
+    private static BoundInvokeUniversal Identify(OperandIdentification identification, BoundInvokeUniversal u)
+    {
+        var receiver = identification.Identify(u.Receiver);
+        var methodSource = identification.IdentifyOptional(u.MethodSource);
+        var args = u.Args.Select(a => a.Source is { } src ? a with { Source = identification.Identify(src) } : a).ToList();
+        var returning = identification.IdentifyOptional(u.Returning);
+        return u with { Receiver = receiver, MethodSource = methodSource, Args = args, Returning = returning };
+    }
+
+    /// <summary>The INVOKE identified, its step queued as a pre-op of the statement being bound (<c>OperandIdentification.Queue</c>).</summary>
+    private BoundInvoke Identified(BoundInvoke inv)
+    {
+        var identification = new OperandIdentification(ctx.Data);
+        var identified = Identify(identification, inv);
+        identification.Queue();
+        return identified;
+    }
+
+    /// <summary>The universal INVOKE identified, its step queued as a pre-op of the statement being bound.</summary>
+    private BoundInvokeUniversal Identified(BoundInvokeUniversal u)
+    {
+        var identification = new OperandIdentification(ctx.Data);
+        var identified = Identify(identification, u);
+        identification.Queue();
+        return identified;
+    }
+
+    /// <summary>An accessor's invocation with its identification step ahead of it, for the places that put an invocation where its own evaluation runs
+    /// (the GET before or within a per-evaluation window, the SET after the statement, §2023:8.4.3.9.4 GR1/GR2) rather than at the head of the statement.</summary>
+    private IReadOnlyList<BoundStatement> IdentifiedSteps(BoundInvoke inv)
+    {
+        var identification = new OperandIdentification(ctx.Data);
+        var identified = Identify(identification, inv);
+        return identification.Step() is { } step ? [step, identified] : [identified];
+    }
 
     /// <summary>Drain the property references registered since <paramref name="mark"/> for a PER-EVALUATION
     /// window (<c>OperandEvaluationWindow.AttachPerEvaluation</c> — a PERFORM UNTIL / VARYING condition, a SEARCH WHEN, an
@@ -172,7 +227,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         foreach (var op in taken)
         {
             gets.AddRange(op.Prelude);   // identifier-3's evaluation precedes its accessor (see OoPendingPropertyOp)
-            if (PropertyGet(op, op.Receiver) is { } get) gets.Add(get);
+            if (PropertyGet(op, op.Receiver) is { } get) gets.AddRange(get);
         }
         return gets;
     }
@@ -187,7 +242,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         foreach (var op in ops)
         {
             gets.AddRange(op.Prelude);
-            if (op.Get is { } get) gets.Add(GetInvoke(op, get, op.Receiver));
+            if (op.Get is { } get) gets.AddRange(GetInvoke(op, get, op.Receiver));
         }
         return gets;
     }
@@ -850,7 +905,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         {
             // Every New form renders through the ONE runtime body (OoEmitter.EmitNew): the class-name form names
             // the factory by class, a FACTORY OF reference is the receiver, SELF/SUPER is `this`.
-            StandardMethod.New => new BoundInvoke(
+            StandardMethod.New => Identified(new BoundInvoke(
                 form switch
                 {
                     InvokeForm.Self => InvokeForm.NewSelf,
@@ -858,10 +913,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     InvokeForm.SuperOf => InvokeForm.NewSuperOf,
                     _ => InvokeForm.New,
                 },
-                receiverClass?.ClrName, receiver, null, ret, Method: m),
+                receiverClass?.ClrName, receiver, null, ret, Method: m)),
             // FactoryObject is an ordinary instance call on the runtime BASE's virtual member (a COBOL override
             // adopts its ClrName), so the Instance/Self/Super rendering and its GR5 null guard apply unchanged.
-            _ => new BoundInvoke(form, null, receiver, m.ClrName, ret, [], m.Binding!.Returning, m.Owner.ClrName, m),
+            _ => Identified(new BoundInvoke(form, null, receiver, m.ClrName, ret, [], m.Binding!.Returning, m.Owner.ClrName, m)),
         };
     }
     /// <summary><c>INVOKE identifier-1 "method" …</c>: virtual dispatch through a TYPED object reference; the
@@ -1058,8 +1113,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
                 return new BoundUnsupported($"the inline method invocation of \"{m.Name}\" (result temporary)");
             site.ImplicitReturningPlace = tempPlace;
-            return new BoundInvoke(form, null, receiver, m.ClrName, tempPlace, args, m.Binding!.Returning,
-                m.ProfileOwnerClrName, m);
+            return Identified(new BoundInvoke(form, null, receiver, m.ClrName, tempPlace, args, m.Binding!.Returning,
+                m.ProfileOwnerClrName, m));
         }
         if (retRef is not null && m.Binding!.Returning is null)
         {
@@ -1096,7 +1151,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             retPlace = rp;
         }
-        return new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName, m);
+        return Identified(new BoundInvoke(form, null, receiver, m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName, m));
     }
 
     /// <summary>The INVOKE general rule that places the method's result into identifier-4 (§2023:14.9.23.4 GR8), as the edition in
@@ -1797,8 +1852,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         }
         // GR2a/§2023:8.3.2.2: the selector is a user-defined word — normalize the LITERAL at bind time through the SAME
         // mapping the identifier-2 value takes at run time and every case label is built from (OoMethodSymbol.DispatchKey).
-        return new BoundInvokeUniversal(receiver, methodLiteral is null ? null : WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName(methodLiteral), methodSource,
-            args, retPlace, retDesc);
+        return Identified(new BoundInvokeUniversal(receiver, methodLiteral is null ? null : WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName(methodLiteral), methodSource,
+            args, retPlace, retDesc));
     }
 
     /// <summary>What refuses SELF as the SENDING operand of an object-reference assignment into a receiver of

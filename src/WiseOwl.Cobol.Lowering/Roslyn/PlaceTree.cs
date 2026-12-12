@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// renderer. <c>PlaceTreeDriftTests</c> holds it to the text over a fixed witness set meanwhile, so the two cannot disagree.</para>
 /// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition whose presence is a method's parameter (no program class's code names it), a
 /// REDEFINES view whose window is coded (a bit, national, pointer-slot, dynamic-slot or variable-length-group window), a store through a view of a pointer-located class
-/// that records its receipt, a store into a reference-modified slice and any other decorator (but an occurs-depending group's sending image or value, <see cref="SendingGroupImage"/> and <see cref="SendingGroupValue"/>), a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement) throw
+/// that records its receipt, a decorator other than a reference-modified slice over an item read as characters (but an occurs-depending group's sending image or value, <see cref="SendingGroupImage"/> and <see cref="SendingGroupValue"/>), a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement) throw
 /// <see cref="NotSupportedException"/> naming what is missing: the family package that needs one adds the fact and the arm, and a place it cannot build never prints as another.</para>
 /// </summary>
 internal sealed class PlaceTree
@@ -46,6 +46,8 @@ internal sealed class PlaceTree
     private static readonly MethodRef SubscriptOdo = RuntimeRefs.CobolTable.Subscript_Occurrence_Int64_Occurrence_Int32_Int32;
     private static readonly PrimitiveType Char = new(Primitive.Char);
     private static readonly MethodRef RefMod = RuntimeRefs.CobolString.RefMod;
+    private static readonly MethodRef SpliceInto = RuntimeRefs.CobolString.SpliceInto;
+    private static readonly MethodRef BoolFromCharacters = RuntimeRefs.CobolBool.FromCharacters;
     private static readonly MethodRef SpecifiedRefModLength = RuntimeRefs.CobolString.SpecifiedRefModLength;
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly EmitType OccurrenceType = RuntimeRefs.Types.Occurrence;
@@ -110,6 +112,7 @@ internal sealed class PlaceTree
     /// (<see cref="WindowWrite"/>). A bit or national group receiving as an elementary item takes its value through <see cref="WriteGroupValue"/>.</summary>
     public EmitStmt Write(Place p, EmitExpr rhs)
     {
+        if (p is RefModPlace slice) return SliceWrite(slice, rhs, repeat: false);
         if (p.Item.IsAsIfElementary) return WriteGroupValue(p, rhs);
         return p switch
         {
@@ -117,9 +120,6 @@ internal sealed class PlaceTree
             DynTablePlace d => Store(Walk(d.Path, AccessDir.Receiving), rhs),
             RedefViewPlace { Coding: null } v => WindowWrite(v, rhs),
             RedefViewPlace v => throw Unbuilt($"a store through a {v.Coding!.GetType().Name} of a REDEFINES view"),
-            // A store into a slice splices it into its inner item (§2023:8.4.3.3.4 GR5), but the families that store fit the value to the receiver's width, and a
-            // slice's width is its run-time length (PlaceRenderer.SliceLength), which no caller's fit asks yet: until one does, the store keeps its text (kb/Work PB6878).
-            RefModPlace => throw Unbuilt("a store into a reference-modified slice (the storing families fit the value to the item, not to the slice's run-time length)"),
             PlaceDecorator d => throw Unbuilt($"a store into a {d.GetType().Name} over a place (a splice, an image or a depending-count view)"),
             _ => throw Unbuilt($"a store into a {p.GetType().Name}"),
         };
@@ -144,6 +144,24 @@ internal sealed class PlaceTree
         if (PlaceRenderer.RecordsReceipt(v)) throw Unbuilt("a store through a view of a pointer-located class, which records its receipt on the cell (PlaceRenderer.RecordsReceipt)");
         var spliced = _b.Call(WindowInto, null, Value(Walk(v.Backing, AccessDir.Receiving)), WindowStart(v), _b.Constant(Int, v.Width), image, _b.Constant(Char, ' '));
         return Store(Walk(v.Backing, AccessDir.Receiving), spliced);
+    }
+
+    /// <summary>The store of a figurative constant's fill character or an <c>ALL literal</c>'s literal, <paramref name="seed"/>, into the slice <paramref name="p"/>: the seed
+    /// repeated character by character over every position of the slice (§2023:8.3.3.6.4 GR2, sized against the data item §2023:8.4.3.3.4 GR5 makes the slice), whose length
+    /// is a run-time value, so the repetition is the runtime's: <c>PlaceRenderer.WriteFill</c>.</summary>
+    public EmitStmt WriteFill(RefModPlace p, EmitExpr seed) => SliceWrite(p, seed, repeat: true);
+
+    /// <summary>The store of <paramref name="characters"/> into the slice <paramref name="r"/>: <c>CobolString.SpliceInto</c> of its inner item's characters at the slice's
+    /// leftmost position and length, written back into the inner item (§2023:8.4.3.3.4 GR5: the slice is a subset of identifier-1's storage), <c>PlaceRenderer.Write</c>'s
+    /// <see cref="RefModPlace"/> arm. The splice is the §2023:14.6.8 alignment of the slice's own run-time length, so a storing family passes its characters unfitted. A
+    /// boolean slice takes them as boolean positions (determination D-B5) and is padded with boolean zero (§2023:14.6.8.6); a <paramref name="repeat"/> store is the fill.</summary>
+    private EmitStmt SliceWrite(RefModPlace r, EmitExpr characters, bool repeat)
+    {
+        bool boolean = !repeat && r.Inner.Item.OperandPic is { Category: PicCategory.Boolean };
+        var value = boolean ? _b.Call(BoolFromCharacters, null, characters) : characters;
+        var spliced = _b.Call(SpliceInto, null, SliceBase(r), SliceStart(r), SliceLength(r), value, _b.Constant(Char, boolean ? '0' : ' '),
+            _b.Constant(Bool, r.AllowZeroLength), _b.Constant(Bool, repeat));
+        return Write(r.Inner, spliced);
     }
 
     /// <summary>The characters of a reference-modified slice's inner item: its read, which must be a string.</summary>
@@ -187,7 +205,7 @@ internal sealed class PlaceTree
     {
         RootSegment { Guard: { } guard } root => Guarded(root, guard),
         RootFieldSegment root => RootField(root),
-        // A cell identified again at a store (PlaceIdentification.IdentifyInto): the cell read through its root, assigned into the local its freeze declared, is the value walked on.
+        // A cell identified again at a store (DebugTriggerIdentification): the cell read through its root, assigned into the local its freeze declared, is the value walked on.
         LocalRootSegment { Local: IdentifyingCell cell } => new Access(null, _b.Store(_b.LocalAt(Local(cell.Into)), RootStorage(cell.Root)), null, segment.Type),
         LocalRootSegment local => Placed(StorageOf(Local(local.Local)), segment),
         // A struct's field is reached through the struct's address, so the IL printer takes its field by address (ldflda) and the C# printer prints the chain.
@@ -265,7 +283,7 @@ internal sealed class PlaceTree
     private Access RootField(RootFieldSegment root) => Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type), _staticRootFields), root);
 
     /// <summary>The value of the root <paramref name="root"/> names, read through its storage and never through a guard: <c>PlaceRenderer.RootStorage</c>, the cell a statement
-    /// holds while it identifies a class's storage once (<see cref="PlaceIdentification.FreezeIntoLocals"/>).</summary>
+    /// holds while it identifies a class's storage once (<see cref="PlaceIdentification.Declare"/>).</summary>
     public EmitExpr RootStorage(RootFieldSegment root) => Value(RootField(root));
 
     /// <summary>A member of the program class that holds storage: its field, static when <paramref name="statics"/> names it, or, for a contained program's GLOBAL bridge, the

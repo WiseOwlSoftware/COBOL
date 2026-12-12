@@ -100,7 +100,7 @@ The design names the structures each part reads. Every claim is from the tree at
 
 | Fact | Where it lives today |
 |---|---|
-| The physical text of every file read, tabs expanded | `ReferenceFormatMap.PhysicalText` (src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatMap.cs), one map per file in `CopyProcessor.ReferenceFormats`, each pass's maps returned by `Frontend.RunTextStages` |
+| The physical text of every file read, tabs expanded | `ReferenceFormatMap.PhysicalText` (src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatMap.cs), one map per file in `CopyProcessor.ReferenceFormats`, each pass's maps returned by `TextStages.Run` |
 | Fixed or free form of each physical line | `ReferenceFormatMap.AreaAt`, `ReferenceFormatMap.Create` (format changes by line) |
 | The indicator area of a fixed-form line | `FixedFormLine.Indicator` (src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs): `internal`, THE one reader of fixed-form columns, and the front end grants `InternalsVisibleTo` to two test assemblies only (`WiseOwl.Cobol.Tests.Unit`, and `WiseOwl.Cobol.Tests.Conformance` for the parse oracle's observer), so the Compiler cannot read it |
 | The kind of each fixed-form line | `FixedFormConverter.KindOf` classifies each line it converts into a PRIVATE enum `FixedFormConverter.LineKind` (`Source`, `Comment` for both '*' and '/', `Continuation`, `Debugging`, `CcvsExcluded`, `NotAnIndicator`) and keeps no record of the answer; `FixedFormConverter._inCommentEntry` knows a comment-entry line; `FreeFormConverter.Convert` classifies free-form lines the same way, unrecorded |
@@ -352,8 +352,8 @@ most when the compile fails, which is when a listing is most read.
 ### 4.4 Provenance through COPY, REPLACE and conditional compilation: `TextStageTrace`
 
 The text stages run several times per compilation (the §2023:14.9.28.4 GR14 fixed point and the comment-entry fixed point
-in `Frontend.Parse` and `Frontend.RunTextStages`). The trace follows the discipline the per-pass `DiagnosticBag` already
-follows: one `TextStageTrace` per pass, created in `Frontend.RunTextStages` beside `passDiagnostics`, handed to
+in `Frontend.Parse` and `TextStages.Run`). The trace follows the discipline the per-pass `DiagnosticBag` already
+follows: one `TextStageTrace` per pass, created in `TextStages.Run` beside `passDiagnostics`, handed to
 `CopyProcessor` and to `ConditionalCompilationProcessor`. When no listing is requested the front end passes
 `TextStageTrace.None`, whose methods do nothing.
 

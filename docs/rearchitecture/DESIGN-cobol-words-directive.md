@@ -199,7 +199,7 @@ like `FlagState`/`OnOffDirectiveState`.
 
 **Greenfield/legacy split:** `COBOL-WORDS` is a recognized directive of the ONE roster
 (`CompilerDirectiveCatalog`, from the `cobol-words-directive-2023` row's `directiveWords`, the registry-derived catalog), so
-legacy callers still blank it; `Frontend.LeftDirectives` lets the greenfield pipeline's emitting-branch directive
+legacy callers still blank it; `TextStages.LeftDirectives` lets the greenfield pipeline's emitting-branch directive
 survive to the stage below. Legacy oracle stays byte-identical. ⛔ The 2023 introduction gate is NOT emitted by
 that stage any more: it fires once, at the directive-recognition point, like every other directive's.
 

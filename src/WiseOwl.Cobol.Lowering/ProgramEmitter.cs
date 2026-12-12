@@ -159,9 +159,11 @@ internal sealed class ProgramEmitter
         foreach (var iface in comp.Interfaces)
             if (comp.Expansions.EmittedHere(iface.ClrName))
                 Unit($"interface {iface.ClrName}", [_oo.EmitInterfaceUnit(iface, w)], null);
+        // A class's copies render from the units of the group's classes and from the copy sources of the imported classes it carries.
+        IReadOnlyList<OoClassUnit> rendered = comp.CopyUnits.Count == 0 ? classes : [.. classes, .. comp.CopyUnits];
         foreach (var cls in classes)
             if (comp.Expansions.EmittedHere(cls.Symbol.ClrName))
-                Unit($"class {cls.Symbol.ClrName}", _oo.EmitClassUnit(cls, classes, w), null);
+                Unit($"class {cls.Symbol.ClrName}", _oo.EmitClassUnit(cls, rendered, w), null);
         foreach (var skeleton in comp.Expansions.Skeletons)
             Unit($"skeleton {skeleton.ClrName}", [], null, OoEmitter.EmitSkeletonUnit(skeleton, comp.PublishesSignatures));
         // the types the OO emitter declares as text, which a host entry's object-reference formal names (EmitModule.OoTypes, kb/Work PB6912); a skeleton is a declared

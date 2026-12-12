@@ -52,8 +52,8 @@ public sealed class PlaceTreeTests
         var maker = b.Load(b.LocalAt(b.NewLocal("make", new GenericInstance(RuntimeRefs.Types.Func_2, [new PrimitiveType(Primitive.Int32), dec]))));
         var fill = b.Call(new MethodInstance(RuntimeRefs.CobolTable.Fill, [dec]), null, b.Constant(new PrimitiveType(Primitive.Int32), 3), maker);
         Assert.Equal("CobolTable.Fill<decimal>(3, make)", CSharpExprPrinter.OutsideAnyType.Print(fill));
-        Assert.True(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.CobolTable.AllArgs, [dec])));
-        Assert.True(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.CobolTable.ArgConcat, [dec])));
+        Assert.True(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.IntrinsicArguments.AllArgs, [dec])));
+        Assert.True(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.IntrinsicArguments.ArgConcat, [dec])));
         Assert.False(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.CobolTable.At_TArray_Occurrence, [dec])));
         Assert.False(CallStyle.PrintsTypeArguments(new MethodInstance(RuntimeRefs.CobolTable.At_TArray_Occurrence_Occurrence_Int32_Int32, [dec])));
     }
@@ -147,9 +147,10 @@ public sealed class PlaceTreeTests
 
     /// <summary>A reference-modified slice of an alphanumeric item reads as <c>CobolString.RefMod</c> of the item's characters at the leftmost position and length its
     /// modifier evaluates (§2023:8.4.3.3.4 GR5b, GR5c), an omitted length the runtime's "to the end" sentinel, and the REF-MOD-ZERO-LENGTH directive passed as written; a
-    /// store into one is refused by name (its storing families fit to the item, not to the slice's run-time length).</summary>
+    /// store into one splices the characters into the item (<c>CobolString.SpliceInto</c>, <c>PlaceRenderer.Write</c>'s arm; <c>compare_oracle.py --conversion</c> holds the IL to the text's): a boolean slice converts them to boolean positions and
+    /// pads with boolean zero (§2023:14.6.8.6), and a fill repeats its seed over the slice (§2023:8.3.3.6.4 GR2).</summary>
     [Fact]
-    public void ASliceReadsAsRefModOfItsItem_AndAStoreIntoOneIsRefused()
+    public void ASliceReadsAsRefModOfItsItem_AndAStoreIntoOneIsTheTextsSplice()
     {
         var (tree, b, printer, scope) = Make();
         using var family = scope;
@@ -159,7 +160,13 @@ public sealed class PlaceTreeTests
         var toTheEnd = new RefModPlace(inner, new PositionConstant(5), null) { AllowZeroLength = true };
         Assert.Equal("CobolString.RefMod(A, (Occurrence)((long)(2)), (Occurrence)((long)(3)))", printer.Print(tree.Read(fixedSlice)));
         Assert.Equal($"CobolString.RefMod(A, (Occurrence)((long)(5)), (Occurrence)((long)({CobolString.OmittedRefModLength})), true)", printer.Print(tree.Read(toTheEnd)));
-        Assert.False(tree.TryWrite(fixedSlice, b.Constant(new PrimitiveType(Primitive.String), "XYZ"), out _));
+        var stringType = new PrimitiveType(Primitive.String);
+        Assert.Equal("A = CobolString.SpliceInto(A, (Occurrence)((long)(2)), (Occurrence)((long)(3)), \"XYZ\");", CSharpStmtPrinter.OneLine(tree.Write(fixedSlice, b.Constant(stringType, "XYZ")), printer));
+        Assert.Equal($"A = CobolString.SpliceInto(A, (Occurrence)((long)(5)), (Occurrence)((long)({CobolString.OmittedRefModLength})), \"XYZ\", ' ', true);", CSharpStmtPrinter.OneLine(tree.Write(toTheEnd, b.Constant(stringType, "XYZ")), printer));
+        Assert.Equal("A = CobolString.SpliceInto(A, (Occurrence)((long)(2)), (Occurrence)((long)(3)), \"*\", ' ', false, true);", CSharpStmtPrinter.OneLine(tree.WriteFill(fixedSlice, b.Constant(stringType, "*")), printer));
+        var flags = new DataItem { Level = 1, CobolName = "B", ClrName = "B", Pic = new PicInfo(PicCategory.Boolean, Usage.Display, Length: 8, Digits: 0, Scale: 0, Signed: false) };
+        var booleanSlice = new RefModPlace(new MemberPlace(new AccessPath([TestSegments.RootField("B", StorageType.Characters)]), flags), new PositionConstant(2), new PositionConstant(3));
+        Assert.Equal("B = CobolString.SpliceInto(B, (Occurrence)((long)(2)), (Occurrence)((long)(3)), CobolBool.FromCharacters(\"101\"), '0');", CSharpStmtPrinter.OneLine(tree.Write(booleanSlice, b.Constant(stringType, "101")), printer));
     }
 
     /// <summary>A profile is a static field of the class that declares it (kb/Work PB6872): the unit's own class, or for a GLOBAL item of a containing program

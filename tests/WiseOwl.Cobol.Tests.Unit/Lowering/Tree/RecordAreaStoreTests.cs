@@ -67,18 +67,20 @@ public sealed class RecordAreaStoreTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    private static List<EmitStmt> FileStores(IReadOnlyList<RecordedOperation> recorded) =>
-        [.. recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.FileInputOutput).Select(o => o.Node!)];
+    /// <summary>The file input-output statements of <paramref name="module"/> that store into a place: an assignment, or a call of a member of the receiving item (a group's
+    /// <c>FromImage</c>). The OPEN and CLOSE scope's statements call static runtime members and store nothing.</summary>
+    private static List<EmitStmt> FileStores(EmitModule module) =>
+        [.. EmitTreeSamples.StatementsIn(module).Where(s => s.Origin == EmitFamily.FileInputOutput && s is ExprStmt { Expr: WiseOwl.Cobol.Lowering.Tree.Store or Call { Receiver: not null } })];
 
     /// <summary>Every FILE STATUS store and the record-area store of each character record is one statement node of the file input-output family, with no run of text (the
     /// image a READ passes as text is the expression door's operand): for each of the two files that declare a FILE STATUS item, the program's implicit CLOSE (§2023:14.9.5.4 GR9), the OPEN, the READ's two arms and the CLOSE (ten);
-    /// and the group, the alphanumeric, the national and the boolean record (four).</summary>
+    /// and the group, the alphanumeric, the national, the boolean and the native numeric record (five). A store is found wherever it stands: a run of text records the READ's, the OPEN's and
+    /// CLOSE's mode scope holds theirs (kb/Work PB6975), and the program class's <c>CloseFiles</c> member holds the implicit CLOSE's.</summary>
     [Fact]
     public void EveryStoreWhosePlaceBuilds_IsOneFileInputOutputStatementNode()
     {
-        var (recorded, _) = Lower();
-        var stores = FileStores(recorded);
-        Assert.True(stores.Count == 14, string.Join("\n---\n", stores.Select(s => EmitTreeDump.Dump(s))));
+        var stores = FileStores(EmitTreeLoweringTests.Lowered(Source, 2023));
+        Assert.True(stores.Count == 15, string.Join("\n---\n", stores.Select(s => EmitTreeDump.Dump(s))));
         string dump = string.Join("\n", stores.Select(s => EmitTreeDump.Dump(s)));
         Assert.DoesNotContain("UnconvertedStatements", dump, StringComparison.Ordinal);
     }
@@ -104,15 +106,15 @@ public sealed class RecordAreaStoreTests
             Assert.Contains(line, printed, StringComparison.Ordinal);
     }
 
-    /// <summary>A native numeric record has no tree yet (its decode is <c>NumericRenderer.CarrierOfImage</c>'s text): the primitive returns its text as one recorded run, which
-    /// the caller places where the store stands, so the READ still stores into it.</summary>
+    /// <summary>A native numeric record decodes its carrier from the record's bytes fitted to its own (§2023:14.9.30.4 GR13c) through the one crossing decode, a node
+    /// (<c>NumValue.CarrierOfImage</c>, kb/Work PB6894): no run of text stores into it.</summary>
     [Fact]
-    public void ANativeNumericRecord_IsTheTextItAlwaysWrote_AsOneRun()
+    public void ANativeNumericRecord_DecodesItsCarrier_AsANode()
     {
         var (recorded, printed) = Lower();
         var runs = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node is UnconvertedStatements).Select(o => (UnconvertedStatements)o.Node!).ToList();
-        Assert.Contains(runs, r => r.Recording.Any(op => op.Kind == RecordedKind.Line && op.Text!.StartsWith("RC = ", StringComparison.Ordinal)));
-        Assert.Contains("RC = ", printed, StringComparison.Ordinal);
+        Assert.DoesNotContain(runs, r => r.Recording.Any(op => op.Kind == RecordedKind.Line && op.Text!.StartsWith("RC = ", StringComparison.Ordinal)));
+        Assert.Contains("RC = CobolNum.StoreImage(CobolString.Store(", printed, StringComparison.Ordinal);
     }
 
     private const string WriteSource = """
