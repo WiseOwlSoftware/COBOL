@@ -4499,6 +4499,33 @@ def case_240_pb6983_a_never_started_dispatch_is_no_failed_attempt(expect):
                  ("PB6" in {i for g in pe["groups"] for i in g.notes}, pe["waiting"].get("PB6", "").startswith(pw.EXAMINE_WAIT)),
                  (True, False))
 
+def case_241_pb7069_a_dead_report_names_no_note_a_live_branch_carries(expect):
+    # THE 00:34 SHAPE OF WAVE 20262473: PB4696's dispatch group named PB4683 and PB4689, its report is the newest naming
+    # each and sits on a branch that is gone, while each note's work is carried by its own unlanded branch (its commit
+    # subjects name it) with no report yet. The dead report decides nothing, so the carrying branch is the note's owner.
+    nt = {n: Note(n, "open", "tooling", f"{n} - a defect in tooling", [], "", 8) for n in ("PB4683", "PB4689", "PB4696")}
+    carried = {"worktree-agent-aa": ["PB4683"], "worktree-agent-bb": ["PB4689"]}
+    cluster = [cl("docs/design.md", "PB4683", "PB4689")]
+    dead = Report(pathlib.Path("w20262431a-PB4696-report.md"), 20262431, "w20262431a", "PB4696", "READY",
+                  ["PB4696", "PB4683", "PB4689"], "worktree-wf_gone-1", None, "9" * 12)
+    live = {"worktree-agent-aa": "agent aa (pid 4242)", "worktree-agent-bb": "agent bb (pid 4243)"}
+
+    def planned(rep, locked=None):
+        p = pw.plan(nt, cluster, [], [rep], lambda b: "UNLANDED" if b in carried else "ABSENT", carried, RULES,
+                    budget_points=100, locked=locked)
+        return p, sorted((g.kind, tuple(g.notes), tuple(g.continues)) for g in p["groups"])
+    # an account field present or absent changes nothing: the rule reads the branches and the notes, never the owner
+    for acct in (None, "operator"):
+        rep = dataclasses.replace(dead, account=acct)
+        _, groups = planned(rep)
+        expect.equal(f"PB7069 (account {acct}): the carried notes are finishers over their own branches, never a fresh cluster",
+                     ([(k, sorted(ids)) for k, ids, _ in groups], sorted(b for _, _, bs in groups for b in bs)),
+                     ([("finisher", ["PB4683", "PB4689"])], ["worktree-agent-aa", "worktree-agent-bb"]))
+        p, groups = planned(rep, locked=live)
+        expect.equal(f"PB7069 (account {acct}): a carried note whose worktree is locked by a live agent is planned by no one",
+                     (groups, sorted(p["waiting"])), ([], ["PB4683", "PB4689"]))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

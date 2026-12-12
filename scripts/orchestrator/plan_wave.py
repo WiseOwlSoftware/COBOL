@@ -366,6 +366,7 @@ def plan_held(s: PlanState) -> None:
             if i in s.leads:
                 s.newest[i] = r
 
+    undecided: list[str] = []   # leads whose newest report's branch is landed or gone and took no arm below
     replayed_to: dict[str, tuple[Report, str]] = {}   # note -> (its newest report, the branch that replays its branch)
     waiting = s.waiting
     for nid, r in s.newest.items():
@@ -442,6 +443,16 @@ def plan_held(s: PlanState) -> None:
                 s.finisher_by_rep.setdefault(r.path, []).append(nid)
         elif cls not in LANDED_CLASSES:
             s.awaiting.setdefault(r.branch or str(r.path), []).append(nid)
+        else:
+            undecided.append(nid)
+    # A NEWEST REPORT ON A LANDED OR GONE BRANCH DECIDES NOTHING ABOUT A LIVE BRANCH THAT CARRIES THE NOTE (kb/Work PB7069).
+    # The report names the note (its lead, or one of its dispatch group's), but the work it answered is on main or
+    # nowhere, so no arm above took the note. Left in `newest`, it would exempt the note from the unlanded-branch arms
+    # below, which key on "no report decides this note", and a live branch whose commit subjects name it would be
+    # planned over as a fresh cluster (wave 20262473: PB4683 and PB4689, both named by the landed PB4696 dispatch's
+    # report, each carried by its own in-flight branch).
+    for nid in undecided:
+        del s.newest[nid]
 
     s.rep_by_path = rep_by_path = {r.path: r for r in s.reports}
     finisher_by_rep = s.finisher_by_rep
