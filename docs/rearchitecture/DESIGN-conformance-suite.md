@@ -630,7 +630,7 @@ The drift test is `band ⊆ window`, not equality: 80 clause-15 rows start later
 edge, the only edge that lives on a row. 1,873 rows need a facility, 381 of them clause-15 rows
 (`review-feasibility/facility_size.py`).
 
-**As built (S10, kb/Work PB4689).** `scripts/spec/facility.py` is the one resolver: `Registry.window(facility)` reads the three
+**As built (S10).** `scripts/spec/facility.py` is the one resolver: `Registry.window(facility)` reads the three
 registers (`constructs/`, `intrinsic-introductions.json`, `reserved-words.json`) and answers the SET of editions the facility
 exists at (a reserved word can be released and reserved again), with the year it was introduced. `facility` is a row field of
 the 2023 store (schema `row-fields`, `optional`: every kind may carry one, the pattern is the three forms, and the name must
@@ -651,7 +651,7 @@ A.1 items), and each is either a construct row S13 adds or a row that records it
 counted, not refused. 17 rows are findings (stored band 85, construct from 2002: SR/GR-13.18.57 TYPE, GR-7.3.17.4-3,
 GR-8.4.3.4.4-2, GR-13.18.29.4-3, FMT-13.18.57.2, FMT-14.9.33.2) and 3 are `none` decisions (FMT-8.4.3.11.2, FMT-8.8.4.8.2,
 GR-11.9.10.4-3): the band or the window is wrong, and the stored 85 token the lineage has not yet reached is the cause
-(kb/Work PB4996).
+(the lineage's band drift).
 
 **Default evidence is derived from the change items.** Each of the 2002 working document's 189 Annex F items and the
 FCD's E.2 items is mapped once, with a refuter, to the facilities and rows it touches. A script then classes the rows:
