@@ -61,17 +61,21 @@ public static class CompilationVariableTimeline
             && last.Refused ? last : null);
 
     /// <summary>The table the <c>&gt;&gt;DEFINE</c> directive lines <paramref name="directiveLines"/> state, read at the edition
-    /// <paramref name="dialectLevel"/> by the one directive driver that wrote them (<c>CompileInputs.VariablesAt</c> is their producer): every
-    /// definition stands before any line of the text that is read under it, so a use at any line reads the table as stated. This is the
-    /// compilation-variable table of a definition another compilation recorded (ISO §2023:7.3.11.4 GR1: the definition is in force in "text that
-    /// follows" its DEFINE, and that text is the recorded definition's, never the reading group's).</summary>
-    public static DirectiveTimeline<CompilationVariableEvent> FromDirectiveLines(string directiveLines, int dialectLevel, bool permissive)
+    /// <paramref name="dialectLevel"/> by the one directive driver that wrote them, each event placed at <paramref name="siteOfLine"/> of
+    /// its directive's 1-based line in <paramref name="directiveLines"/>. This is the compilation-variable table of a definition another
+    /// compilation recorded (<c>RecordedVariables</c>; ISO §2023:7.3.11.4 GR1: the definition is in force in "text that follows" its DEFINE,
+    /// and that text is the recorded definition's, never the reading group's).</summary>
+    public static DirectiveTimeline<CompilationVariableEvent> FromDirectiveLines(string directiveLines, int dialectLevel, bool permissive,
+        Func<int, int> siteOfLine)
     {
         if (directiveLines.Length == 0) return DirectiveTimeline<CompilationVariableEvent>.Empty;
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([], bag, dialectLevel, permissive);
         var stated = ConditionalCompilationProcessor.Manipulate(MappedText.Identity(directiveLines, "<recorded compilation variables>"), copy,
             leaveDirectives: null, diagnostics: bag, sourcePath: null, dialectLevel, permissive, inputs: null, implicitOps: []);
-        return DirectiveTimeline<CompilationVariableEvent>.Of([.. stated.CompilationVariables.Select(e => e with { Line = 0 })]);
+        if (bag.HasErrors)
+            throw new InvalidOperationException("the recorded compilation-variable lines do not read back: "
+                + string.Join("; ", bag.Diagnostics.Where(d => d.IsError).Select(d => d.Message)));
+        return DirectiveTimeline<CompilationVariableEvent>.Of([.. stated.CompilationVariables.Select(e => e with { Line = siteOfLine(e.Line) })]);
     }
 }
