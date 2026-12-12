@@ -365,8 +365,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
     /// overlay chain below it cannot be resolved — the callers must not reject on -1.</summary>
     private static int TargetStartBit(DataItem target)
     {
-        var root = target;
-        while (root.Parent is { } p) root = p;
+        var root = target.Root;
         return ReferenceEquals(root, target) ? 0 : BitLayout.StartBitOf(root, target);
     }
 

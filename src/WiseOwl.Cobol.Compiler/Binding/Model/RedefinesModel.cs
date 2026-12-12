@@ -107,8 +107,7 @@ public sealed class RenamesInfo
     private IReadOnlyList<DataItem> ComputeIncluded()
     {
         if (From is not { } from || Thru is not { } thru) return [];
-        DataItem root = from;
-        while (root.Parent is { } up) root = up;
+        DataItem root = from.Root;
         DataItem first = from, last = thru;
         while (!first.IsElementary && first.Children.Count > 0) first = first.Children[0];
         while (!last.IsElementary && last.Children.Count > 0) last = last.Children[^1];

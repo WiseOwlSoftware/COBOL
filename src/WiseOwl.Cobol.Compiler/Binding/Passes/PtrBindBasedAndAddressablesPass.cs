@@ -105,8 +105,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             DataItem? hit = ResolveStorageClaimHead(binder, written, method, contained, firstOfSeveral: true);
             if (hit is null)
                 continue;   // unresolved or ambiguous (the SET bind reports 0869 with the source text), or a container's GLOBAL item (declined, the container claims it; no 0869 follows)
-            DataItem root = hit;
-            while (root.Parent is { } p) root = p;
+            DataItem root = hit.Root;
             if (contained && !binder.Linkage.GlobalRoots.Contains(root)) continue;   // not a global name — not this unit's to force
             if (binder.AlreadyInACell(root)) continue;
             if (binder.ForceStringCanonical(root, "ADDRESS OF target record") is not { } cls) continue;   // rejected → loud

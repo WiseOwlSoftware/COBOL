@@ -60,8 +60,7 @@ internal static class FileKeyMatching
     public static KeyWindow? KeyWindowInFile(FileModel file, DataItem? key, IReadOnlyList<int> occurrence)
     {
         if (key is null || !IsInRecordOfFile(file, key)) return null;
-        var root = key;
-        while (root.Parent is { } p) root = p;
+        var root = key.Root;
         return KeyWindowOf(root, key, key.ByteWidth, occurrence);
     }
 
@@ -146,16 +145,11 @@ internal static class FileKeyMatching
         // ⛔ GR4 reaches "all OTHER record description entries" only (§1985:IX.2.7.4 GR3, §2023:12.4.5.12.4 GR4): an item
         // in the key's OWN record description entry that is not the key itself (a REDEFINES of it) is not specified as a
         // record key, so it is no implicit key. Names() above already answered the key itself.
-        DataItem operandRecord = RootOf(operand);
+        DataItem operandRecord = operand.Root;
         return KeyIndexAtOffset(file, off,
-            key => !ReferenceEquals(RootOf(key), operandRecord) && key.ByteWidth == operand.ByteWidth && SameClassCategoryUsage(operand, key));
+            key => !ReferenceEquals(key.Root, operandRecord) && key.ByteWidth == operand.ByteWidth && SameClassCategoryUsage(operand, key));
     }
 
-    private static DataItem RootOf(DataItem item)
-    {
-        while (item.Parent is { } p) item = p;
-        return item;
-    }
 
     /// <summary>ISO §2023:14.9.41.3 SR6b — START's GENERIC key: a data item that is not itself a record key but
     /// <b>b) 1.</b> whose leftmost character position <i>within a record of the file</i> corresponds to a record
@@ -184,7 +178,7 @@ internal static class FileKeyMatching
     /// violation of the two SR2s, and answering "false" is what lets one row state that rule.</para></summary>
     public static bool IsInRecordOfFile(FileModel file, DataItem? item)
     {
-        return item is not null && ReferenceEquals(RootOf(item).RecordOfFile, file);
+        return item is not null && ReferenceEquals(item.Root.RecordOfFile, file);
     }
 
     /// <summary>The index of the record key whose leftmost byte position is <paramref name="off"/> and which

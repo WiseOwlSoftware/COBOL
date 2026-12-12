@@ -28,8 +28,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
     public string AddressOfText(BoundAddressOf a)
     {
         var item = a.Item;
-        DataItem root = item;
-        while (root.Parent is { } p) root = p;
+        DataItem root = item.Root;
         if (root.Class is not { } cls)
             return LoudValue("ManagedPointer", $"ADDRESS OF '{item.CobolName}' without cell storage");
         // A SUBSCRIPTED operand addresses the OCCURRENCE (§2023:8.4.3.11.4 GR1): the class offset plus the binder's

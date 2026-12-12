@@ -1603,12 +1603,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>Whether <paramref name="item"/> belongs to a TYPE DECLARATION's own subtree (a template member,
     /// or a member a template's expansion copied in) — storage-less, and off the name index (§2023:13.18.58.4 GR1/GR2).</summary>
-    internal static bool InTypeDeclaration(DataItem item)
-    {
-        var root = item;
-        while (root.Parent is { } p) root = p;
-        return root.IsTypedef;
-    }
+    internal static bool InTypeDeclaration(DataItem item) => item.Root.IsTypedef;
 
     /// <summary>⛔ THE ONE DATA-DESCRIPTION COPY — every clause one entry's description hands to another, for
     /// all five carriers: <see cref="TypeExpansion.ExpandType"/> (ISO §2023:13.18.58.4 GR3 / §2023:13.18.57.4 GR1),

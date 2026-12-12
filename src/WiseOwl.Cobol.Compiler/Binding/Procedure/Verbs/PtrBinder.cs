@@ -389,8 +389,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         }
         if (!_addressScreen.Admit(addrRef, r)) return null;
         var item = r.Item;
-        DataItem root = item;
-        while (root.Parent is { } p) root = p;
+        DataItem root = item.Root;
         // The CLASS says whether it is cell-backed (RedefinesClass.IsCellBacked — set by the one forcer for all three
         // surfaces), never this unit's own tables: a contained program's ADDRESS OF a GLOBAL name addresses the
         // CONTAINER's cell, which the container's tables list and this unit's do not.

@@ -169,14 +169,8 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps, O
     }
 
     private static bool IsStable(BoundOperand operand) => operand is BoundFieldOperand { Place: var place }
-        && RootOf(place.Item).IsCompilerTemp;
+        && place.Item.Root.IsCompilerTemp;
 
-    private static DataItem RootOf(DataItem item)
-    {
-        var root = item;
-        while (root.Parent is { } p) root = p;
-        return root;
-    }
 
     /// <summary>⛔ DOES THIS CALL'S RETURNED VALUE DEPEND ON THE DESCRIPTIONS OF ITS ARGUMENTS, NOT ONLY ON THEIR VALUES? ABS, MAX, MIN, MEDIAN and MEAN return a COPY of an argument's item (<see cref="FunctionDeviceForm.Argument"/>): what a
     /// function that reads the result sees (its value, <c>FUNCTION LENGTH</c>, DISPLAY) is that item, which a numeric

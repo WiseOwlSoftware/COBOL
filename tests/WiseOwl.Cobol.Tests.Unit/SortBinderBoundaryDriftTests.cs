@@ -22,7 +22,7 @@ public sealed class SortBinderBoundaryDriftTests
     [
         "ScreenDeclarativePlacement", "MarkRefusedSortMerge", "RecordLessSd", "SortRecordOf", "SortAddFileKeys",
         "SortBindCollating", "SortMapIoFiles", "ScreenIndexedGivingKey", "ScreenTransferRecordSizes", "ScreenSameClauses",
-        "ScreenMultipleFileReels", "CheckSegmentation", "SortRange", "SortVaryingOf", "SortRootOf",
+        "ScreenMultipleFileReels", "CheckSegmentation", "SortRange", "SortVaryingOf",
     ];
 
     /// <summary>The verb binders: a statement binder is where a shared phrase rule would grow back. (A member of the same name
