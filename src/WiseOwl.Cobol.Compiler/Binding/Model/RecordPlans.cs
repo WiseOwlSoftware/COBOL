@@ -113,7 +113,7 @@ internal static class RecordPlans
     }
 
     /// <summary>The plan of one description entry, whose image is <see cref="RecordLayout.PhysicalWidth"/> bytes: a record description entry, or, for a file with no
-    /// record description entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c), the data description entry of a READ INTO or WRITE FROM identifier, which may be any item
+    /// record description entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2c), the data description entry of a READ INTO or WRITE FROM identifier, which may be any item
     /// of its record: the offsets are the entry's own.</summary>
     public static RecordPlanModel Of(DataItem record)
     {

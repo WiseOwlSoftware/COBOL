@@ -34,7 +34,7 @@ public sealed class FileClauseOperandDriftTests
          nameof(FileModel.Records), nameof(FileModel.WrittenRecords), nameof(FileModel.OutOfLineRecords)];
 
     /// <summary>The properties that name data items for their DESCRIPTION alone: the entries of the READ INTO and WRITE FROM operands a record-less FORMAT file formats
-    /// (§2002:13.16.22.3 GR2 c), whose plans read each item's layout and never its storage (a count outside the entry is the one storage read, and
+    /// (§2002:13.16.22.3 GR2c), whose plans read each item's layout and never its storage (a count outside the entry is the one storage read, and
     /// <c>SequentialIoBinder.NameFormatEntry</c> refuses it for a GLOBAL file, whose one registration cannot reach another program's item).</summary>
     private static readonly string[] DescriptionOnly = [nameof(FileModel.StatementFormatEntries)];
 

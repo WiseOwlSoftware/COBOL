@@ -630,8 +630,8 @@ public sealed class FileModel
     public bool TranslatesByRecord => HasFd && !IsSortMerge && Format is not null || CodeSetRecordClass is not null && HasSelectWhen;
 
     /// <summary>The data description entries of the READ INTO, WRITE FROM and REWRITE FROM operands of the statements that reference this file, when it has a
-    /// FORMAT clause and no record description entry: the items to format are those of the operand's entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c; §2023:13.18.24.4
-    /// GR2 c). One for each distinct data item, in the order the statements bind; a statement names its entry by its index.</summary>
+    /// FORMAT clause and no record description entry: the items to format are those of the operand's entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2c; §2023:13.18.24.4
+    /// GR2c). One for each distinct data item, in the order the statements bind; a statement names its entry by its index.</summary>
     public IReadOnlyList<DataItem> StatementFormatEntries => _statementFormatEntries;
     private readonly List<DataItem> _statementFormatEntries = [];
 
