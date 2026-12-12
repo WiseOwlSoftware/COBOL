@@ -410,7 +410,7 @@ PS_CASES = [
     ("$t = [IO.File]::ReadAllText('tests/x.cs')", False),                                   # no location change
     ("Set-Location E:/w; Set-Content tests/x.cs 'y'", False),                                # a cmdlet resolves against $PWD
     ("Set-Location E:/w; Write-Output '[IO.File]::ReadAllText(x)'", False),                  # quoted text is text
-    # every path argument of a two-path method is judged (review R1-1): an absolute source with a relative destination
+    # every path argument of a two-path method is judged: an absolute source with a relative destination
     ('Set-Location E:/w; [IO.File]::Copy("E:/w/a","b")', True),
     ('Set-Location E:/w; [IO.File]::Move("E:/w/a", "b")', True),
     ("cd E:/w; [IO.File]::Copy('E:/x/gen.cs','tests/X.cs',$true)", True),
@@ -419,7 +419,7 @@ PS_CASES = [
     ("Set-Location E:/w; [IO.File]::Copy('E:/w/a', (Join-Path $PWD 'b'), $true)", False),
     ("Set-Location E:/w; [IO.File]::WriteAllText('E:/w/x.cs', $text, $enc)", False),       # only the path is a path
     ("Set-Location E:/w; [IO.File]::CreateSymbolicLink('E:/w/l', 'rel/target')", False),  # a link target is stored as written
-    # the sibling spellings that resolve against the same process directory (review R1-2)
+    # the sibling spellings that resolve against the same process directory
     ('Set-Location E:/w; $x=[xml](Get-Content a.csproj); $x.Save("a.csproj")', True),
     ("Set-Location E:/w; $x = [xml]::new(); $x.Load('a.props')", True),
     ('Set-Location E:/w; New-Object System.IO.StreamWriter "out.txt"', True),
@@ -436,11 +436,11 @@ PS_CASES = [
     ("Set-Location E:/w; [IO.Path]::GetFullPath('x.cs', $PWD.Path)", False),                # the base anchors it
     ("Set-Location E:/w; [IO.Path]::Combine('a', 'b')", False),                             # string work, no file
     ("Set-Location E:/w; $t.Replace('a', 'b')", False),                                     # a string method
-    # a process directory set before a later location change no longer follows it (review R1-3)
+    # a process directory set before a later location change is not that location
     ("[Environment]::CurrentDirectory = $PWD.Path; Set-Location E:/w; [IO.File]::WriteAllText('x.cs','y')", True),
     ("Set-Location E:/w; [Environment]::CurrentDirectory = $PWD.Path; Set-Location sub; [IO.File]::ReadAllText('x')",
      True),
-    # the anchored spellings an agent writes (review R1-4)
+    # the anchored spellings an agent writes
     ('Set-Location E:/w; [IO.File]::ReadAllText("$PWD/x.cs")', False),
     ('Set-Location E:/w; [IO.File]::ReadAllText("${PWD}/x.cs")', False),
     ("Set-Location E:/w; [IO.File]::ReadAllText((Get-Location).Path + '/x.cs')", False),
