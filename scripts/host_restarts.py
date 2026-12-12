@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""host_restarts.py — WHEN THIS HOST RESTARTED, WHY, AND WHAT EACH RESTART KILLED (kb/Work PB7036).
+"""host_restarts.py — WHEN THIS HOST RESTARTED, WHY, AND WHAT EACH RESTART KILLED.
 
     python scripts/host_restarts.py              # the session probe's `restart:` lines
     python scripts/host_restarts.py --json       # the same restarts as records

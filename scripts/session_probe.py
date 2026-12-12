@@ -154,7 +154,7 @@ def stops() -> list[str]:
 
 def restarts() -> list[str]:
     """Each host restart of the last three days, its cause, and the sessions it killed that nobody resumed: a restart ends
-    every agent at once and leaves no report, so the first session after it must read it here (kb/Work PB7036). The rule
+    every agent at once and leaves no report, so the first session after it must read it here. The rule
     and the ⛔ live in host_restarts.py."""
     return py("scripts/host_restarts.py").lines
 
