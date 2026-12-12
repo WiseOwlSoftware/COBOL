@@ -71,7 +71,7 @@ internal static class CilLowering
     private static BoundUnit? Admit(BoundCompilation program, BackendOptions options, RefusalLog refusals)
     {
         if (program.ClassUnits.Count > 0 || program.Interfaces.Count > 0 || program.OoAdapters.Count > 0
-            || program.InterfaceData.Count > 0 || program.InterfaceRecords.Count > 0)
+            || program.InterfaceData.Count > 0 || program.InterfaceRecords.Count > 0 || program.CopyUnits.Count > 0)
             refusals.Refuse(EmitFamily.ObjectOrientedUnits);
         if (program.Expansions.All.Any() || program.Expansions.Skeletons.Count > 0 || program.Expansions.ToWrite.Count > 0
             || program.Imported.Assemblies.Count > 0 || options.RepositoryReferences is { Count: > 0 })

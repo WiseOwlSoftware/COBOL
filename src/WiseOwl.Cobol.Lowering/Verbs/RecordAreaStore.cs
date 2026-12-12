@@ -28,13 +28,14 @@ internal static class RecordAreaStore
     {
         statement = null;
         var item = record.Item;
-        if (!item.IsGroup && !ReceivingStore.IsCharacterArea(record)) return false;
+        if (!item.IsGroup && !ReceivingStore.IsStorageArea(record)) return false;
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         if (item.IsGroup)
             return PlaceTree.TryBuild(() => tree.Places.WriteRecordAreaImage(record, AlphanumericMove.Fit(b, image, item.ByteWidth, justified: false)), out statement);
         var area = item.Pic is { Usage: Usage.National } ? image : AlphanumericMove.Fit(b, image, item.ByteWidth, justified: false);
-        return tree.Places.TryWrite(record, ReceivingStore.StorageCharacters(b, item, area, booleanPositions: storesIntoOwnItem), out statement);
+        statement = ReceivingStore.StorageArea(b, tree.Places, record, area, booleanPositions: storesIntoOwnItem);
+        return statement is not null;
     }
 
     /// <summary>The statement that stores <paramref name="file"/>'s two-character I-O status into its FILE STATUS item <paramref name="place"/> (ISO §2023:12.4.5.8.4 GR1;

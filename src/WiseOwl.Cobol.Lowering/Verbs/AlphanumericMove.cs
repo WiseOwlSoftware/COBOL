@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <para><b>What it converts.</b> An elementary receiver of category alphanumeric or national that is not edited, not DYNAMIC LENGTH and not ANY LENGTH (those take
 /// <see cref="ReceivingStore.Characters"/>'s other arms), a national group receiving as its as-if elementary item (§2023:13.18.29.4 GR2b), and a sender that is an elementary
 /// alphanumeric or national data item, a literal, an <c>ALL literal</c> or a figurative constant, each with the character image <see cref="OperandText.AsString"/> gives it.
-/// Every other MOVE (an ordinary group, a reference-modified place, a numeric or edited or boolean receiver, a decorated place, an overlapping store, a frozen identification, a place <see cref="PlaceTree"/> has no tree for) is refused here and keeps
+/// A reference-modified receiver takes the slice's own store (<see cref="TryBuildSlice"/>). Every other MOVE (an ordinary group, a numeric or edited or boolean receiver, a decorated place, an overlapping store, a frozen identification, a place <see cref="PlaceTree"/> has no tree for) is refused here and keeps
 /// <see cref="MoveEmitter"/>'s text, so a refusal is the unconverted path and never another meaning.</para>
 /// <para><b>Order.</b> §2023:14.9.25.4 GR1 identifies the sending operand before the receiving one; when both identify at run time the sending value is evaluated
 /// into a local first (<see cref="PlaceIdentification.SenderFirst"/>'s rule, stated here as a block of a local and a store), and otherwise the order is unobservable.</para>
@@ -37,7 +37,9 @@ internal static class AlphanumericMove
     public static bool TryBuild(EmitContext ctx, Place target, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
     {
         statement = null;
-        if (ctx.Tree is not { } tree || !IsReceiver(target) || !IsSender(sender)) return false;
+        if (ctx.Tree is not { } tree || !IsSender(sender)) return false;
+        if (target is RefModPlace slice) return TryBuildSlice(tree, slice, sender, senderFirst, out statement);
+        if (!IsReceiver(target)) return false;
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Move);
         var value = Sent(ctx, b, tree.Places, sender, target.Item);
@@ -45,6 +47,33 @@ internal static class AlphanumericMove
         statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, value, StringType,
             v => tree.Places.TryWrite(target, v, out var store) ? store : null);
         return statement is not null;
+    }
+
+    /// <summary>The store of <paramref name="sender"/> into the reference-modified receiver <paramref name="slice"/>, §2023:8.4.3.3.4 GR6's unique data item of a run-time length
+    /// (<c>MoveEmitter.SliceStore</c>): a figurative constant's fill character and an <c>ALL literal</c>'s literal fill every position of the slice (§2023:8.3.3.6.4 GR2), the
+    /// fill character read from the slice's class (§2023:14.9.25.4 GR7); every other sender's characters are stored unfitted, because the slice's own store is the
+    /// §2023:14.6.8 alignment of its run-time length (<see cref="PlaceTree.Write"/>'s splice). False when a place has no tree.</summary>
+    private static bool TryBuildSlice(TreeEmission tree, RefModPlace slice, BoundOperand sender, bool senderFirst, [NotNullWhen(true)] out EmitStmt? statement)
+    {
+        statement = null;
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.Move);
+        switch (sender)
+        {
+            case BoundFigurative f:
+                return PlaceTree.TryBuild(() => tree.Places.WriteFill(slice, b.Constant(StringType, MoveClassifier.FillFor(f, slice).ToString())), out statement);
+            case BoundAllLiteral all:
+                return PlaceTree.TryBuild(() => tree.Places.WriteFill(slice, b.Constant(StringType, all.Literal)), out statement);
+            case BoundStringLiteral s:
+                statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, slice, b.Constant(StringType, s.Value), StringType,
+                    v => tree.Places.TryWrite(slice, v, out var store) ? store : null);
+                return statement is not null;
+            case BoundFieldOperand field when tree.Places.TryRead(field.Place, out var read) && read.Type is PrimitiveType { Kind: Primitive.String }:
+                statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, slice, read, StringType, v => tree.Places.TryWrite(slice, v, out var store) ? store : null);
+                return statement is not null;
+            default:
+                return false;
+        }
     }
 
     /// <summary>An elementary alphanumeric or national receiving item of a fixed width whose store is the plain fit (<c>ReceivingStore.Characters</c>' fixed-width arm, the one

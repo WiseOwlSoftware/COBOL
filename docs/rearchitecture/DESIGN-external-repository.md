@@ -108,7 +108,10 @@ pointer leaf across the boundary; no leaf vector is on the program ABI (§21).
     search space), `--repository-definitions on|off` (default `off`: whether a published class that is not FINAL
     carries its definition, so a later module may copy it, kb/Work PB6969), `--repository DIR`, `--reference FILE.dll` (§9).
     A skeleton always carries its source (an expansion cannot be built without it); a class carries its own only
-    when its publisher asks, because the carried definition is the publisher's source text.
+    when its publisher asks, because the carried definition is the publisher's source text. A module that copies an
+    imported class into a subclass of several superclasses binds that definition again as the copy's source and records
+    its digest; the copy's type initializer refuses a deployed class whose definition differs (docs/OO_DESIGN.md, "A copy
+    of an imported class"; `CopiedDefinition`).
 11. **One locator, one namespace per assembly, one version guard.** `RepositoryLocator` serves the binder and the
     run-time probe (§7.4, §11.2); every emitted type lives in the ONE-SEGMENT namespace `Cobol.<sanitized assembly
     simple name>` and generated code spells every foreign name `global::`-qualified (§4.5); every entry records the

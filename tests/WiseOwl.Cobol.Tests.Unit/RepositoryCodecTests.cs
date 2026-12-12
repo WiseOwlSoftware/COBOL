@@ -649,8 +649,8 @@ public sealed class RepositoryCodecTests
         bool repositoryUpdate = true, bool conformanceChecking = true)
     {
         var diags = new DiagnosticBag();
-        var frontend = new FrontendDriver { InitialFormat = format, DialectLevel = edition };
-        frontend.AddCopySearchPath(Path.GetDirectoryName(path)!);   // the suite's library: the case's own directory
+        var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = format, DialectLevel = edition,
+            CopySearchPaths = [Path.GetDirectoryName(path)!] });   // the suite's library: the case's own directory
         var parsed = frontend.Parse(path, diags);
         var tree = parsed.Tree;
         Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
