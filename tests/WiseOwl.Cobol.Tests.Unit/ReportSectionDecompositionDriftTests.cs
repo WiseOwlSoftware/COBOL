@@ -26,8 +26,8 @@ public sealed class ReportSectionDecompositionDriftTests
     private const string Namespace = "WiseOwl.Cobol.Compiler.Binding.ReportSection";
 
     /// <summary>The names <c>ReportSectionBinder</c> declares (methods, properties, fields, constants and nested types, an
-    /// overload once, compiler-generated members aside), as steps 1 to 3 left them. Each later step lowers it.</summary>
-    private const int DriverMembers = 101;
+    /// overload once, compiler-generated members aside). Each step that moves members out lowers it.</summary>
+    private const int DriverMembers = 97;
 
     /// <summary>The types outside the folder whose code names <c>ReportSectionBinder</c> or a member of it (through
     /// <c>DataBinder.ReportSection</c>), each with the step that ends it. A comment is no code: a
@@ -35,13 +35,8 @@ public sealed class ReportSectionDecompositionDriftTests
     private static readonly Dictionary<string, string> OutsideCallers = new(StringComparer.Ordinal)
     {
         ["DataBinder"] = "the owner: it holds the driver and calls its phases (stays)",
-        ["QualifiedNameClasses"] = "the ScreenRolledAddend row, which follows its member in step 12 (PB6702); the SumCounterOperand85 "
-            + "row follows the report-item reporters (PB6672's second half)",
+        ["QualifiedNameClasses"] = "the ScreenRolledAddend row, which follows its member in step 12 (PB6702)",
         ["ResolveReportsPass"] = "the resolve phase's pass, which step 13 (PB6703) re-homes",
-        ["NameResolution"] = "the report-item refusal, until PB6672's second half moves the reporters out of the driver",
-        ["ConditionBinder"] = "the report-item refusal, until PB6672's second half",
-        ["OdoResolvePass"] = "the COBOL-85 sum-counter operand and the report-item refusal, until PB6672's second half",
-        ["FileControlBinder"] = "APPLY COMMIT's report-item ask, until PB6672's second half",
     };
 
     private static List<Type> PartTypes() =>
@@ -113,8 +108,8 @@ public sealed class ReportSectionDecompositionDriftTests
 
     /// <summary>The procedure division and the name tables do not call up into the declaration binder: outside the folder, only
     /// <see cref="OutsideCallers"/> name the driver's type or a member of it (the report rule facts are
-    /// <c>ReportGroupRules</c>, and the report entries in a tier are <c>SymbolTable.ReportEntriesInTier</c>; the report-item
-    /// reporters leave the driver in the note's second half, and their four askers leave this list with them).</summary>
+    /// <c>ReportGroupRules</c>, the report entries in a tier are <c>SymbolTable.ReportEntriesInTier</c>, and the report-item
+    /// reporters are the part <c>ReportItemReferences</c>, which every asker reaches through <c>DataBinder.ReportReferences</c>).</summary>
     [Fact]
     public void OnlyTheListedTypes_OutsideTheFolder_NameTheDriver()
     {

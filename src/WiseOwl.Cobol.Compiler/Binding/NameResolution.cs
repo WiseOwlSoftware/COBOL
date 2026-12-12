@@ -113,7 +113,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // NameSet.NearestInNameSet), so the refusal still stands when the data items are ambiguous GLOBAL ones of
         // a farther element and when there is only one.
         var dataItems = written is { } named ? data.Symbols.IdentifyDataName(named, report: false) : new NameCandidates<DataItem>([]);
-        if (data.ReportSection.ReportEntryReferenceRefused(dataItems, $"'{text}'", name, qualifiers)) return;
+        if (data.ReportReferences.ReportEntryReferenceRefused(dataItems, $"'{text}'", name, qualifiers)) return;
         // A report entry of the data items' own source element is a data-name §2023:8.4.2.2.3 SR1 counts with them, so the
         // ambiguity's text counts it too.
         int reportEntries = dataItems.Count > 1 ? data.Symbols.ReportEntriesInTier(dataItems, name, qualifiers) : 0;

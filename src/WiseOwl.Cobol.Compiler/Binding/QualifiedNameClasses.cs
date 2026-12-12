@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
+using WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -49,7 +50,7 @@ internal static class QualifiedNameClasses
             [
                 new(typeof(ReportGroupResolution), "Resolve", "a report group (GENERATE, USE BEFORE REPORTING, SUM UPON)"),
                 new(typeof(CounterResolver), "SumCounterFamilyFor", "a sum counter, beside the data items of its spelling"),
-                new(typeof(ReportSectionBinder), "SumCounterOperand85", "a sum counter as a COBOL-85 data division clause operand"),
+                new(typeof(ReportItemReferences), "SumCounterOperand85", "a sum counter as a COBOL-85 data division clause operand"),
                 new(typeof(ReportSectionBinder), "ScreenRolledAddend", "a report section entry as a SUM clause's data-name-1"),
             ]),
         new("qualified-condition-name", Disposition.Resolved, typeof(ConditionBinder), "ConditionOf",

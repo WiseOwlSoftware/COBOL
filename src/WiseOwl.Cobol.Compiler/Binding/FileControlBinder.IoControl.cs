@@ -460,7 +460,7 @@ public sealed partial class FileControlBinder
     /// condition-name) declared no farther out than the GLOBAL file of the spelling (<see cref="DeclarationFact.Depth"/>):
     /// identifier-1 as written.</item>
     /// <item>A report entry nearer than any data item or file of the spelling (this element's own, against a container's
-    /// GLOBAL record): the report-item refusal, §2023:13.8.6.2.3 (<see cref="ReportSectionBinder.ReportEntryReferenceRefused"/>).</item>
+    /// GLOBAL record): the report-item refusal, §2023:13.8.6.2.3 (<see cref="ReportSection.ReportItemReferences.ReportEntryReferenceRefused"/>).</item>
     /// <item>A container's GLOBAL file, bare and no farther than any data item of the spelling: SR11 — <i>"Where a file or
     /// record area is declared with the GLOBAL clause, it may only be specified in the APPLY COMMIT clause of the same
     /// source element"</i>; the file is outside this element's FILE-CONTROL paragraph too, so SR1 is broken with it, in
@@ -492,7 +492,7 @@ public sealed partial class FileControlBinder
             && !dataItems.Any(i => _host.State.Forest.DeclaringDepth(i) <= entry.Depth))
             // At COBOL-85 a sum counter is a data-name, not refused (it returns false with its counter), and the operand then
             // resolves as written.
-            return _host.ReportSection.ReportItemOperandRefused(dataItems, $"APPLY COMMIT identifier-1 '{written}'", operand, out _);
+            return _host.ReportReferences.ReportItemOperandRefused(dataItems, $"APPLY COMMIT identifier-1 '{written}'", operand, out _);
         if (global is not null && !dataItems.Any(i => _host.State.Forest.DeclaringDepth(i) < fileDepth))
         {
             ApplyCommitRule($"'{global.Value.Spelling}' is a file of a containing source element declared with the GLOBAL clause, "

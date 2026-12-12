@@ -8,10 +8,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A CLAUSE ARM THAT NAMES A REPORT ENTRY TAKES THE EDITION'S OWN VERDICT. The refusal
-/// <c>ReportSectionBinder.ReportEntryReferenceRefused</c> is §2023:13.8.6.2.3's section rule, which COBOL-85 does not have
+/// <c>ReportItemReferences.ReportEntryReferenceRefused</c> is §2023:13.8.6.2.3's section rule, which COBOL-85 does not have
 /// (§1985:XIII.3.9.3 SR10d lets a sum counter be referenced wherever it is written), so an arm that asked it directly refused a
 /// COBOL-85 program under a rule of another edition (LINAGE, RECORD DEPENDING ON, RECORD KEY and ALTERNATE RECORD KEY did, until
-/// this note). The one ask that carries the 85 edge is <c>ReportSectionBinder.ReportItemOperandRefused</c>; the raw refusal
+/// this note). The one ask that carries the 85 edge is <c>ReportItemReferences.ReportItemOperandRefused</c>; the raw refusal
 /// has exactly the callers below, each with the reason it needs no edge of its own, so a NEW clause arm that calls it
 /// fails here instead of shipping the 2023 citation at <c>--std 85</c>.
 /// </summary>

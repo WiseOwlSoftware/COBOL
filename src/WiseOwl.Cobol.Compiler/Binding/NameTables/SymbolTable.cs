@@ -557,7 +557,7 @@ public sealed class SymbolTable
         // explicitly referenced" (§1985:IV.4.3.8.1 SRL2.1; §2023:8.4.2.2.3 SR1) counts it, and `MOVE "Z" TO DA` over a Working-Storage
         // DA and a report group DA is nonunique, never the storage item (the report entry is named by DA OF the-report). It counts
         // WITH the items and resolves to none, and only beside one: a name the report section alone declares is the report-item
-        // refusal's (ReportSectionBinder.ReportEntryReferenceRefused).
+        // refusal's (ReportItemReferences.ReportEntryReferenceRefused).
         int reportEntries = tier.Count == 0 ? 0 : ReportEntriesInTier(new NameCandidates<DataItem>(tier), name, quals);
         // ⛔ AT COBOL-85 A CONDITION-NAME OF THE SAME SPELLING AND SOURCE ELEMENT IS ANOTHER NAME OF THE SAME DISJOINT SET (§1985:IV.4.2.2.1.1): counted with the items as the report entries are, so `DISPLAY X` over a data item X and a
         // level-88 X is nonunique (SRL2.1); `X OF R2` that reaches the data item alone is not.

@@ -11,6 +11,7 @@ using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
 using WiseOwl.Cobol.Compiler.Oo;
 
@@ -230,9 +231,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     }
 
     /// <summary>The REPORT SECTION's binder (<see cref="ReportSectionBinder"/>, step 7 of the DataBinder
-    /// extract): binds the RD entries into <see cref="DataBindState.Reports"/>, resolves them after the data division is built, and
-    /// answers the report-item refusal (ISO §2023:13.8.6.2.3) every other section's name lookup asks.</summary>
+    /// extract): binds the RD entries into <see cref="DataBindState.Reports"/> and resolves them after the data division is built.</summary>
     internal ReportSectionBinder ReportSection => field ??= new(this, State.Reports);
+
+    /// <summary>The report-item refusal (<see cref="ReportItemReferences"/>, ISO §2023:13.8.6.2.3 and §2023:13.15.3 SR7) every
+    /// section's name lookup asks, with the COBOL-85 sum-counter operand: a part of the report section's binder, held beside it
+    /// so no asker names the driver.</summary>
+    internal ReportItemReferences ReportReferences => field ??= new(this, State.Reports);
 
     /// <summary>The communication section (ISO/IEC 1989:2002 Annex A.1).</summary>
     internal CommunicationSectionBinder Communication => field ??= new(this);
@@ -1467,7 +1472,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // ambiguity or nothing.
         // At COBOL-85 that section rule is not the edition's: §1985:XIII.3.9.3 SR10d lets a sum counter be referenced wherever the
         // reference is written, so it is the clause's data-name, and the clause's own rules judge it.
-        if (ReportSection.ReportItemOperandRefused(survivors, $"{clauseFace} '{written}'", operand, out var counter, inReportSection)) return null;
+        if (ReportReferences.ReportItemOperandRefused(survivors, $"{clauseFace} '{written}'", operand, out var counter, inReportSection)) return null;
         if (counter is not null)
         {
             refused = false;

@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// statement", and §2023:13.15.3 SR7: "The data-name shall not be referenced in any other way." The reference is refused
 /// (COBOL5092), under THAT rule, not COBOL1639 "no declaration gives the name", which is false about a
 /// name the report section declares. One lookup (the symbol table's, <c>Declarations.ReportEntriesNamed</c>) and one refusal
-/// (<c>ReportSectionBinder.ReportEntryReferenceRefused</c>) serve every arm that could say "not defined"; the complement
+/// (<c>ReportItemReferences.ReportEntryReferenceRefused</c>) serve every arm that could say "not defined"; the complement
 /// test names the arms so a fourth cannot be added without asking.
 /// </summary>
 public sealed class ReportItemReferenceTests
@@ -249,9 +249,8 @@ public sealed class ReportItemReferenceTests
             .Where(f => !f.Contains("Generated", StringComparison.Ordinal) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
             .Where(f => File.ReadAllText(f).Contains("DiagnosticCatalog.ReportItemReference", StringComparison.Ordinal))
             .ToList();
-        // Every reporter is a file of the report section's binder, and one is.
-        Assert.NotEmpty(reporters);
-        Assert.Empty(reporters.Except(TestRepo.ReportSectionSources(), StringComparer.Ordinal));
+        // The one reporter is the report section's part ReportItemReferences.
+        Assert.Equal([TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "ReportSection", "ReportItemReferences.cs")], reporters);
     }
 
     /// <summary>A SEARCH ALL Format 2 condition-name operand the written reference does not reach is the

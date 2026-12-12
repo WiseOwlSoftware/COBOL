@@ -32,7 +32,7 @@ internal sealed class Declarations
     /// uniqueness verdict stands. A data-name of the same spelling the ranked lookup leaves standing (a condition-name
     /// declared NEARER hides it) wins over a constant-name, a condition-name and the type declarations (§2023:8.3.2.2 exception 3 lets a constant-name and a data-name share one word; the others are
     /// a §2023:8.3.2.2 conflict reported at the declaration). A REPORT SECTION entry is
-    /// <see cref="ReportSectionBinder.ReportEntryReferenceRefused"/>'s: its refusal is a section rule (§2023:13.8.6.2.3), not this one.
+    /// <see cref="ReportSection.ReportItemReferences.ReportEntryReferenceRefused"/>'s: its refusal is a section rule (§2023:13.8.6.2.3), not this one.
     /// <para>⛔ A CONSTANT-NAME, AN INDEX-NAME, A FILE-NAME AND A CONDITION-NAME ARE RANKED BY THE ELEMENT THAT DECLARES
     /// THEM: ISO
     /// §2023:8.4.6.2.1 GR3a makes the declaration of the source element B the referenced item, and b) the nearest
@@ -171,7 +171,7 @@ internal sealed class Declarations
     /// <c>ReportNames.EntriesNamed</c>: every report this element can name, the written qualifiers through the §2023:8.4.2.2.3 SR4 walk, the
     /// nearest declaring source element, §2023:8.4.6.2.1 GR3), each as a fact: <see cref="DeclarationKind.ReportSumCounter"/> or
     /// <see cref="DeclarationKind.ReportEntry"/>, its depth, its data-name and its report-name. Read by the report-item refusal
-    /// (<see cref="ReportSectionBinder.ReportEntryReferenceRefused"/>, §2023:13.8.6.2.3), the ambiguity's wording
+    /// (<see cref="ReportSection.ReportItemReferences.ReportEntryReferenceRefused"/>, §2023:13.8.6.2.3), the ambiguity's wording
     /// (<see cref="SymbolTable.ReportEntriesInTier"/>) and APPLY COMMIT's operand.</summary>
     public List<DeclarationFact> ReportEntriesNamed(string name, IReadOnlyList<string> qualifiers) =>
         _table.Reports.EntryDeclarations(name, qualifiers);

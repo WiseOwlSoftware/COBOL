@@ -7,6 +7,7 @@
     "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
     "WiseOwl.Cobol.Compiler.Binding.LinkageBinder",
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder",
+    "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportItemReferences",
     "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry",
     "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
     "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
@@ -258,8 +259,8 @@
       "WiseOwl.Cobol.Compiler.Binding.ProcedureHeaderBinder",
       "WiseOwl.Cobol.Compiler.Binding.RefModBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReferenceResolver",
+      "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportItemReferences",
       "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportSectionPart",
-      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
       "WiseOwl.Cobol.Compiler.Binding.RepositoryPrototypeBinder",
       "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder",
       "WiseOwl.Cobol.Compiler.Binding.TypeExpansion",
@@ -503,12 +504,15 @@
       "WiseOwl.Cobol.Compiler.Binding.ConstantLengthOperand",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::ReportSection": [
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::ReportReferences": [
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
       "WiseOwl.Cobol.Compiler.Binding.NameResolution",
       "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass",
-      "WiseOwl.Cobol.Compiler.Binding.Passes.ResolveReportsPass",
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder"
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder",
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::ReportSection": [
+      "WiseOwl.Cobol.Compiler.Binding.Passes.ResolveReportsPass"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ReportSwitchConditionRivalry": [
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
@@ -711,6 +715,7 @@
       "WiseOwl.Cobol.Compiler.Binding.ProcedureHeaderBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReferenceResolver",
       "WiseOwl.Cobol.Compiler.Binding.ReportGroupResolution",
+      "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportItemReferences",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
       "WiseOwl.Cobol.Compiler.Binding.RepositoryPrototypeBinder",
       "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
@@ -759,6 +764,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SortBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReferenceResolver",
       "WiseOwl.Cobol.Compiler.Binding.ReportGroupResolution",
+      "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportItemReferences",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
       "WiseOwl.Cobol.Compiler.Binding.TypeExpansion"
     ],
@@ -993,6 +999,19 @@
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder::RouteMethodRedefinesBackings": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.OoRouteMethodRedefinesBackingsPass"
     ],
+    "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportItemReferences::ReportEntryReferenceRefused": [
+      "WiseOwl.Cobol.Compiler.Binding.NameResolution",
+      "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder",
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportItemReferences::ReportItemOperandRefused": [
+      "WiseOwl.Cobol.Compiler.Binding.DataBinder",
+      "WiseOwl.Cobol.Compiler.Binding.FileControlBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportItemReferences::SumCounterOperand85": [
+      "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass"
+    ],
     "WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry::Cobol85FinalLineCounter": [
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
@@ -1029,23 +1048,11 @@
     "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::InheritContainerReports": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder"
     ],
-    "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::ReportEntryReferenceRefused": [
-      "WiseOwl.Cobol.Compiler.Binding.NameResolution",
-      "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass",
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::ReportItemOperandRefused": [
-      "WiseOwl.Cobol.Compiler.Binding.DataBinder",
-      "WiseOwl.Cobol.Compiler.Binding.FileControlBinder"
-    ],
     "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::ResolveReports": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.ResolveReportsPass"
     ],
     "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::ScreenReportUsage": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::SumCounterOperand85": [
-      "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass"
     ],
     "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder::BindSpecialNames": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder"
