@@ -456,6 +456,15 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
                 + $"so the items are those of the {phrase} operand's entry ({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2")} c): {why}");
             return null;
         }
+        // The registration is the declaring program's alone: it cannot read the working-storage item of another program that a count outside the entry names.
+        if (file.IsGlobal && RecordPlans.Of(operand.Item).OutsideCount is { } outside)
+        {
+            edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
+                $"this {verb} names a {phrase} operand '{operand.Item.DisplayName}' holding an OCCURS DEPENDING ON table whose data item '{outside.DisplayName}' is outside the entry, and file "
+                + $"'{file.DisplayName}' is GLOBAL with a FORMAT clause and no record description entry: the file's one registration cannot read the item of another program "
+                + $"({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2")} c)");
+            return null;
+        }
         return file.StatementFormatEntryIndex(operand.Item);
     }
 
