@@ -211,7 +211,7 @@ cceRelationOrBoolean
   parenthesized group as a reference paren (confirmed by token dump). Directive operands never subscript, so every
   `(` is unambiguously a group. (The same latent subscript-vs-grouping ambiguity affects `(` after a boolean
   operator in the *main* parse — a pre-existing runtime `COMPUTE` Format-2 limitation, tracked separately.)
-* **`ZeroTokenRewriter`** applied to the fragment stream (as `Frontend.LexAndParse`), so figurative `ZERO` in an
+* **`ZeroTokenRewriter`** applied to the fragment stream (as `GroupParse.LexAndParse`), so figurative `ZERO` in an
   arithmetic operand becomes `ZERO_ARITH`.
 * **Edition** `EditionInfo.Of(EditionInfo.Latest)` (not literal 2023) — the operand parses at the newest edition
   (the whole-`>>`-facility introduction gate below 2002 is ledger C15). Recorded coupling: `Latest` also relaxes

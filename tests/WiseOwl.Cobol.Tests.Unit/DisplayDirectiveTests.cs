@@ -26,7 +26,7 @@ public sealed class DisplayDirectiveTests
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([], bag, dialectLevel: 2023, permissive: false);
         ConditionalCompilationProcessor.ProcessWithCopy(directives + " PROCEDURE DIVISION.\n", copy,
-            WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
+            WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         return (bag.CompileOutput.ToArray(), bag);
     }
 

@@ -2357,23 +2357,23 @@ public sealed class SpecTraceabilityInventoryDriftTests
              Base("X-5r") with { Verdict = "DOCUMENTED-NON-SUPPORT", Editions = "85,2002,2014,2023", Notes = "Annex A.4.21" }],
             s, "2002"));
 
-        // ⛔ DIFFERENTIAL-ONLY COVERAGE. A NIST golden alone, and a *_MatchesLegacy test alone, are both real
+        // ⛔ DIFFERENTIAL-ONLY COVERAGE. A characterization snapshot alone, and a *_MatchesLegacy test alone, are both real
         // shapes — the first Phase-B batch produced seven of them before this rule existed. Neither may close a
         // row, so the derived state is GAP and a row asserting OK on that basis is caught twice over.
         Judged Covered(string id, string testRef) => Says(Base(id) with
         {
             Verdict = "CONFORMS", CodeLocation = "scripts/spec/inventory_schema.py", TestRef = testRef,
         }, "OK");
-        Assert.Single(DifferentialOnlyCoverage([Covered("X-5a", "nist:IF128A")], s));
+        Assert.Single(DifferentialOnlyCoverage([Covered("X-5a", "characterization:positive/char_arithmetic")], s));
         Assert.Single(DifferentialOnlyCoverage(
             [Covered("X-5b", "conformance-test:IntrinsicFunctionDifferentialTests.ExactFamily_MatchesLegacy")], s));
-        Assert.Single(BadStates([Covered("X-5c", "nist:IF128A")], s));   // OK asserted; GAP derived
+        Assert.Single(BadStates([Covered("X-5c", "characterization:positive/char_arithmetic")], s));   // OK asserted; GAP derived
 
         // …but the SAME row also citing one spec-derived test is fine: corroboration is welcome, it just cannot
         // be the whole basis.
         Assert.Empty(DifferentialOnlyCoverage(
-            [Covered("X-5d", "nist:IF128A; conformance:cases/15.63.4-Returned-value-rules/da2_function_as_text")], s));
-        Assert.Empty(BadStates([Covered("X-5e", "nist:IF128A; conformance:cases/15.63.4-Returned-value-rules/da2_function_as_text")], s));
+            [Covered("X-5d", "characterization:positive/char_arithmetic; conformance:cases/15.63.4-Returned-value-rules/da2_function_as_text")], s));
+        Assert.Empty(BadStates([Covered("X-5e", "characterization:positive/char_arithmetic; conformance:cases/15.63.4-Returned-value-rules/da2_function_as_text")], s));
 
         // ⛔ A KEPT rule's state is its CHAIN's, evaluated at its own edition: OK only when it carries into
         // a rule, that rule is OK, and its band places the chain's test at the older edition; AND it carries a witness of
@@ -2393,7 +2393,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
         string older85 = older.Spelling + s.EditionsSeparator + "2023";
         Assert.Equal("OK", StateAt(kept, older, s, At(Target(older85))));
         Assert.Equal("GAP", StateAt(kept with { TestRef = "" }, older, s, At(Target(older85))));  // no witness of its own at its edition
-        Assert.Equal("GAP", StateAt(kept with { TestRef = "nist:IF128A" }, older, s, At(Target(older85))));  // a differential is none
+        Assert.Equal("GAP", StateAt(kept with { TestRef = "characterization:positive/char_arithmetic" }, older, s, At(Target(older85))));  // a differential is none
         Assert.Equal("GAP", StateAt(kept, older, s, At(Target("2023"))));                       // the test is not placed at the older edition
         Assert.Equal("GAP", StateAt(kept, older, s, At(Target(older85, verdict: ""))));          // the chain's newest rule is not OK
         Assert.Equal("GAP", StateAt(kept, older, s, new Dictionary<string, (TraceabilityInventory.Row, string)>()));   // it carries into no rule of the next edition
@@ -2422,6 +2422,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
 
         // Test refs: an unknown form, a golden that does not exist, and an xUnit method that does not exist.
         Assert.Single(UnresolvedTestRefs([Base("X-8") with { TestRef = "vibes:it-looked-right" }], s, root));
+        Assert.Single(UnresolvedTestRefs([Base("X-8n") with { TestRef = "nist:IF128A" }], s, root));   // the crosswalk is the one NIST map
         Assert.Single(UnresolvedTestRefs([Base("X-9") with { TestRef = "conformance:cases/14.9.8-COMPUTE/no_such_case" }], s, root));
         Assert.Single(UnresolvedTestRefs(
             [Base("X-10") with { TestRef = "repo-drift:SpecTraceabilityInventoryDriftTests.NoSuchMethod" }], s, root));
@@ -2719,7 +2720,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
         var tested = Derived("GR-14.9.5.4-11") with { TestRef = "conformance:cases/14.9.5-CANCEL/pb154_cancel_scope" };
         Assert.Equal(["has-spec-derived-test"], Codes(DerivationRefusals(tested, ds)));
         // …and a NON-spec-derived ref does not trip it: a NIST golden is corroboration, not an obligation met.
-        Assert.Empty(DerivationRefusals(Derived("GR-14.9.5.4-11") with { TestRef = "nist:IF128A" }, ds));
+        Assert.Empty(DerivationRefusals(Derived("GR-14.9.5.4-11") with { TestRef = "characterization:positive/char_arithmetic" }, ds));
 
         // The remaining four bounds, one row each.
         Assert.Equal(["verdict-does-not-resolve"],

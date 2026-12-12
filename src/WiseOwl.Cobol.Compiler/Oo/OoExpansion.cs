@@ -202,7 +202,7 @@ internal static class OoExpansion
                 {
                     outInterfaces.Add(ictx);
                     names.MarkExpanded(x.Of.Name);
-                    origins[ictx] = new ExpansionOrigin(x.Of.Source!, x.Entry, x.Actuals, SkeletonText.OfTokens(tokens), region, ClientWrittenTexts(tokens));
+                    origins[ictx] = new ExpansionOrigin(x.Of.Source!, x.Entry, x.Actuals, RecordedVariables.WithDirectives(tokens, x.Of.Source!.State.CompilationVariables), region, ClientWrittenTexts(tokens));
                 }
                 else ReparseFailed(x);
             }
@@ -210,7 +210,7 @@ internal static class OoExpansion
             {
                 outClasses.Add(cctx);
                 names.MarkExpanded(x.Of.Name);
-                origins[cctx] = new ExpansionOrigin(x.Of.Source!, x.Entry, x.Actuals, SkeletonText.OfTokens(tokens), region, ClientWrittenTexts(tokens));
+                origins[cctx] = new ExpansionOrigin(x.Of.Source!, x.Entry, x.Actuals, RecordedVariables.WithDirectives(tokens, x.Of.Source!.State.CompilationVariables), region, ClientWrittenTexts(tokens));
             }
             else ReparseFailed(x);
         }
@@ -298,7 +298,7 @@ internal static class OoExpansion
             // marker by Validation.EndMarkerPass, over the written tree, before any expansion renames it.
             // What this group publishes for the definition (DESIGN-external-repository §10.5): its text, the state it is compiled
             // under and the specifiers of its own REPOSITORY paragraph that are not its formals.
-            var source = new SkeletonSource(name, SkeletonIdentity(asPhrase, name), isInterface, ctx, SkeletonText.Of(ctx), inputs.At(ctx.Start.Line),
+            var source = new SkeletonSource(name, SkeletonIdentity(asPhrase, name), isInterface, ctx, SkeletonText.Of(ctx), inputs.AtDefinition(ctx),
                 [.. formals.Select(f => f.GetText())], [.. kinds.Select(k => k ?? false)],
                 [.. repo.Where(r => !ExpansionNames.IsFormal(formals, DeclaredName(r)!))], null);
             if (names.DeclareSkeleton(new Skeleton(ctx, name, isInterface, formals, kinds, source))) published.Add(source);
@@ -548,7 +548,7 @@ internal static class OoExpansion
             && entry.expandsPhrase() is null ? entry : null;
 
     /// <summary>The terminal tokens of <paramref name="rule"/>, in order.</summary>
-    private static IEnumerable<IToken> Terminals(IParseTree rule)
+    internal static IEnumerable<IToken> Terminals(IParseTree rule)
     {
         if (rule is ITerminalNode t) { yield return t.Symbol; yield break; }
         for (int i = 0; i < rule.ChildCount; i++)
@@ -685,6 +685,7 @@ internal static class OoExpansion
         // name equality (EndMarkerNames.Agrees).
         bool endRepeatsHeader = EndMarkerNames.Agrees(endWord, headerWord);
         var result = new List<IToken>();
+        int ordinal = -1;   // the index of the skeleton token being walked among the text's tokens (SkeletonText.Tokens), dropped ones included
         Walk(skel.Ctx);
         return result;
 
@@ -710,14 +711,16 @@ internal static class OoExpansion
             if (n is ITerminalNode t)
             {
                 var tok = t.Symbol;
-                if (tok.Type == TokenConstants.EOF || drop.Contains(tok)) return;
+                if (tok.Type == TokenConstants.EOF) return;
+                ordinal++;
+                if (drop.Contains(tok)) return;
                 string? text = null;
                 if (ReferenceEquals(tok, headerName)
                     || (ReferenceEquals(tok, endName) && endRepeatsHeader))
                     text = x.Name;
                 else if (IsUserWordOccurrence(t) && substitution.ActualFor(tok.Text) is { } actual)
                     text = actual;
-                var copy = new ExpansionToken(tok, region) { ClientWritten = text is not null };   // the client wrote the substituted word
+                var copy = new ExpansionToken(tok, region) { ClientWritten = text is not null, Ordinal = ordinal };   // the client wrote the substituted word
                 if (text is not null)
                 {
                     copy.Text = text;
@@ -733,10 +736,10 @@ internal static class OoExpansion
                 result.Add(copy);
                 if (text is not null && FormalSpecifierName(t) is { } formalSpecifier && formalSpecifier.externalizedNamePhrase() is null
                     && ExpansionNames.SpecifierDeclaring(actualSpecifier, text)?.externalizedNamePhrase() is { } actualAs)
-                    foreach (var asToken in Terminals(actualAs)) result.Add(new ExpansionToken(asToken, region) { ClientWritten = true });
+                    foreach (var asToken in Terminals(actualAs)) result.Add(new ExpansionToken(asToken, region) { ClientWritten = true, Ordinal = ordinal });
                 // (e) the specifier's own `AS literal-1` externalizes the EXPANSION (§2023:12.3.8.4 GR2), right after the name it follows.
                 if (ReferenceEquals(tok, headerName) && x.Entry.externalizedNamePhrase() is { } entryAs)
-                    foreach (var asToken in Terminals(entryAs)) result.Add(new ExpansionToken(asToken, region) { ClientWritten = true });
+                    foreach (var asToken in Terminals(entryAs)) result.Add(new ExpansionToken(asToken, region) { ClientWritten = true, Ordinal = ordinal });
                 return;
             }
             for (int i = 0; i < n.ChildCount; i++) Walk(n.GetChild(i));
