@@ -13,6 +13,3 @@ delivered structured output, was finished or waiting for input, and is not count
 per restart after `stops`, with ⛔ on one that killed a session or was unexpected. On the live log it reads 01:59 as
 having killed 1 session nobody resumed (the window held 7 files: two workflow journals and four finished sessions), and
 02:02 and 09:17 as quiet. Off Windows it prints the boot time and says the causes were not read.
-
-Also: PB4683's duplicate branch worktree-wf_b3f54030-54e-1 (group w20262473a, killed by the same restart) is abandoned in
-a PB4683 addendum; PB4683 lands from worktree-agent-afc4e6dd76d48f49d.
