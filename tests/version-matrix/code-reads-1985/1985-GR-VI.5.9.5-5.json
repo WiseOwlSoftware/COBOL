@@ -99,5 +99,12 @@
   "evidence": "Read FrontendDriver.cs LexAndParse -> CobolTokenStream.UntilLexStable -> LexAndParseOnce -> CobolTokenStream.Prepare, then ReportTokenScreens (LiteralScreen.ReportUnterminated, PictureSeparatorPeriodRule.Violations, SeparatorRule.Violations). In SeparatorRule.Violations the EditionInfo appears only inside edition.Cite/CiteRule in the COBOL2631/2632/2633 message strings; the DOT, COMMA/SEMICOLON and literal arms test IsSeparatorSpace/CharAt/IsDecimalComma with no edition branch. PictureSeparatorPeriodRule.Violations passes the edition only to Message (CiteRule of §1985:VI.5.9.5 GR5 / §1985:IV.4.2.1 SR2); the yield condition (last symbol ',' or '.', next source char not '.') branches on no edition. Lexer WS [ \\n]+ skip, FNARG_SEPARATOR [,;][ \\n]+, PIC_WS, PIC_STRING and PIC_PERIOD have no edition predicate. Probes (runs at E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-2/refute/runs, --std 85, cobol.exe at pin 97ed7be07d): g5a_contpic.cob (PICTURE character-strings continued across a '-' continuation line: '99.' in col 70-72 + '.' -> 99.. ; '99.' + '99.' -> 99.99) -> 'G=[07.12.34]' exit 0 (trailing insertion period then separator period honored across continuation, size 3 + 5); g5b_deedit.cob (de-editing PIC 99.99 '12.34' into 9V99 and 999V9 aligns on the actual decimal point; -9.99, Z(3).99 zero, **.** zero, $9.99) -> 'N1=2.34 N2=012.3 E2=[-1.50] E3=[   .00] E4=[**.**] E5=[$0.05]' exit 0, every '.' at its picture position; g5c_deeditdpc.cob (DECIMAL-POINT IS COMMA: de-edit 99,99 '12,34' into 9V99, 9.999,9 edit and de-edit) -> 'N1=2,34 E2=[1.234,5] N2=1234,5' exit 0 (comma takes the decimal-point role); g5d_rwpic.cob (report group entry '05 COLUMN 1 PIC 99.. SOURCE N.') -> COBOL0001 unexpected 'SOURCE' (refused: PICTURE ending in '.' not last); g5e_rwpicok.cob (the same with SOURCE N PIC 99.. last) -> exit 0 compile. cite.py: OK  §1985:VI.5.9.5 GR5  (5.9.5 Editing Rules)  the text is in GR5.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Frontend/Pipeline/FrontendDriver.cs#LexAndParse",
+   "to": "src/WiseOwl.Cobol.Frontend/Pipeline/GroupParse.cs#LexAndParse",
+   "digest": "48e3cff508e801e576fe7aaf78bb28ecef13012482935cbff02bd53604b8f4c2"
+  }
+ ]
 }
