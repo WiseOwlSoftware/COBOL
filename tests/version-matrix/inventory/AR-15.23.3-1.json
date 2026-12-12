@@ -7,5 +7,6 @@
  "editions": "2002,2014,2023",
  "notes": "LANDED 2026-08-17 (kb/Work PB58 — the argument-screen table's missing predicate kinds and absent rows). DATE-TO-YYYYMMDD's new Schema(['i','i','i']) (§15.23.3 r1/r2/r4): the integer half of r1 is the 'i' kind (a scaled/alphanumeric argument-1 rejected at bind), the 'positive … less than 1000000' value half the runtime's (CobolDate.DateToYyyymmdd, EC-ARGUMENT-FUNCTION); golden DTY binds.",
  "sets-exception": "yes",
- "sets-exception-by": "positive integer less than 1000000"
+ "sets-exception-by": "positive integer less than 1000000",
+ "facility": "function:DATE-TO-YYYYMMDD"
 }

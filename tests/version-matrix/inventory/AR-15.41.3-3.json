@@ -7,5 +7,6 @@
  "editions": "2014,2023",
  "notes": "15.5.5 plus 7.3.17.4 5) bound the form at [0, 86400) under the 7.3.17.4 1) implied OFF; 15.3 14) requires EC-ARGUMENT-FUNCTION, asserted with checking ON at both ends - the low end had no prior witness.",
  "sets-exception": "yes",
- "sets-exception-by": "a value in standard numeric time form"
+ "sets-exception-by": "a value in standard numeric time form",
+ "facility": "function:FORMATTED-TIME"
 }
