@@ -1,50 +1,88 @@
 #!/usr/bin/env python3
-"""PreToolUse hook (matcher Agent|Workflow) — a unit of the orchestrator loop launches NO fleet once its supervisor has
-signalled the unit's wind-down.
+"""PreToolUse hook (matcher Agent|Workflow) — two refusals, each a harm a dispatch would cause before the agent exists.
 
-In a unit of the orchestrator loop (the supervisor exports COBOL_LOOP_UNIT), a Workflow call or an implementer or
-finisher Agent call is refused while the supervisor's wind-down signal <coord>/STOP-UNIT exists: wave
-1038's unit started an eight-implementer Workflow 17 s after STOP-UNIT and the loop's fleet stop, and all eight returned
-SPLIT before any work. An attended session sharing the coordination directory is never refused, and neither is a
-read-only or mechanical role.
+1. WIND-DOWN. In a unit of the orchestrator loop (the supervisor exports COBOL_LOOP_UNIT), a Workflow call or an
+   implementer or finisher Agent call is refused while the supervisor's wind-down signal <coord>/STOP-UNIT exists: wave
+   1038's unit started an eight-implementer Workflow 17 s after STOP-UNIT and the loop's fleet stop, and all eight
+   returned SPLIT before any work. An attended session sharing the coordination directory is never refused, and neither
+   is a read-only or mechanical role.
+2. A LEASED WORKTREE (kb/Work PB7079, DESIGN-landing-pipeline.md section 9.1). An Agent call of a write-capable role whose
+   prompt names a linked worktree holding a LIVE lease (scripts/worktree_lease.py) is refused unless the prompt carries
+   that lease's id: the starter that took the lease writes its id into the brief, so an operator's hand dispatch into a
+   worktree a lane's finisher or another agent works in is refused before the agent exists (a hand finisher and the
+   decide unit's finisher once ran in one worktree at once).
 
-That is the hook's ONE rule. It says nothing about WHEN or HOW a session delegates: the owner removed every such rule
-(kb/Work PB5112: "You decide when to delegate"), so this hook does not check that the
-`workstream` skill is loaded or that an implementer's brief is a rendered, checked spec. The skill, the spec renderer
-and `check_practices.py` remain tools a session may use.
+Neither rule says WHEN or HOW a session delegates: the owner removed every such rule (kb/Work PB5112: "You decide when
+to delegate"), so this hook does not check that the `workstream` skill is loaded or that an implementer's brief is a
+rendered, checked spec.
 
 Exit 2 blocks the call and returns stderr to the agent. Anything unparseable passes (a hook must never wedge a session).
-The hook writes NOTHING: the dispatch ledger is the planner's and the spec renderer's.
+The hook writes NOTHING.
 """
 import json
 import os
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "orchestrator"))
 import coord  # noqa: E402  (the one definition of STOP-UNIT and the loop-unit marker)
-sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams and worktree_lease
 from standard_streams import ensure_utf8  # noqa: E402
+import worktree_lease  # noqa: E402  (THE worktree lease: its reader and its liveness)
 
 ensure_utf8()
 
-try:
-    data = json.load(sys.stdin)
-except Exception:  # noqa: BLE001
-    sys.exit(0)
-
 #: The roles that start write-capable work: with a Workflow, the calls a winding-down unit may not make.
 FLEET_ROLES = {"cobol-implementer", "cobol-finisher"}
+#: The roles that cannot write in a worktree (their agent definitions deny it): a leased worktree does not refuse them.
+READ_ONLY_ROLES = {"cobol-reviewer", "cobol-refuter", "cobol-adjudicator", "cobol-locator", "Explore", "Plan",
+                   "claude-code-guide", "web-fetch"}
+#: A linked worktree's path as a prompt writes it: an absolute path through a `worktrees` directory to the tree's name.
+WORKTREE_PATH = re.compile(r"(?:[A-Za-z]:)?[\\/][^\s'\"`<>|*?]*?[\\/]worktrees[\\/][A-Za-z0-9._-]+")
 
-tool = data.get("tool_name", "")
-args = data.get("tool_input") or {}
-if tool not in ("Agent", "Workflow"):
-    sys.exit(0)
-role = args.get("subagent_type", "") if tool == "Agent" else ""
-if (tool == "Workflow" or role in FLEET_ROLES) and os.environ.get(coord.LOOP_UNIT_ENV) and coord.stop_unit().exists():
-    print(f"DISPATCH GUARD: the supervisor has signalled this {os.environ[coord.LOOP_UNIT_ENV]} unit's wind-down "
-          f"({coord.stop_unit()} exists): launch no fleet. Write the handoff naming the plan (its specs and args file are "
-          "reusable) and every branch, then end; a fresh unit launches it (kb/Work PB2597, units/common.md).",
-          file=sys.stderr)
-    sys.exit(2)
-sys.exit(0)
+
+def leased_refusal(prompt: str) -> str | None:
+    """The refusal for a prompt that names a worktree with a live lease it does not present, else None."""
+    for path in dict.fromkeys(m.group(0) for m in WORKTREE_PATH.finditer(prompt)):
+        try:
+            lease = worktree_lease.Lease.parse(worktree_lease.read_reason(path))
+        except (worktree_lease.NotLinked, OSError):
+            continue
+        if lease is not None and lease.id not in prompt and worktree_lease.alive(lease):
+            return (f"DISPATCH GUARD: {path} is leased: {lease.describe()} (kb/Work PB7079). Two agents in one worktree "
+                    f"race each other's commits and gates, so no second one starts there. Wait for the holder to end "
+                    f"(`python scripts/worktree_lease.py show {path}`), or dispatch into a worktree of its own; a "
+                    f"dispatch the holder itself makes carries the lease's id in its prompt.")
+    return None
+
+
+def main() -> int:
+    try:
+        data = json.load(sys.stdin)
+    except Exception:  # noqa: BLE001
+        return 0
+    tool = data.get("tool_name", "")
+    args = data.get("tool_input") or {}
+    if tool not in ("Agent", "Workflow"):
+        return 0
+    role = args.get("subagent_type", "") if tool == "Agent" else ""
+    if (tool == "Workflow" or role in FLEET_ROLES) and os.environ.get(coord.LOOP_UNIT_ENV) and coord.stop_unit().exists():
+        print(f"DISPATCH GUARD: the supervisor has signalled this {os.environ[coord.LOOP_UNIT_ENV]} unit's wind-down "
+              f"({coord.stop_unit()} exists): launch no fleet. Write the handoff naming the plan (its specs and args file "
+              "are reusable) and every branch, then end; a fresh unit launches it (kb/Work PB2597, units/common.md).",
+              file=sys.stderr)
+        return 2
+    if tool == "Agent" and role not in READ_ONLY_ROLES:
+        try:
+            why = leased_refusal(str(args.get("prompt") or ""))
+        except Exception:  # noqa: BLE001 — a hook must never wedge a session
+            why = None
+        if why:
+            print(why, file=sys.stderr)
+            return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
