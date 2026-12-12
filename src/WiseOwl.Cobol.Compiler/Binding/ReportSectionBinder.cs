@@ -1770,7 +1770,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 for (int rep = 0; rep < occurs.Max; rep++)
                 {
                     frame.Ordinal = rep;
-                    BindReportEntry(new ReportEntryLocation(entries, i, model.Name), entries[i], model, st, occurs, rep);
+                    BindReportEntry(new ReportEntryLocation(entries, i, model.Name, model.DisplayName), entries[i], model, st, occurs, rep);
                     BindReportEntries(entries, i + 1, subtreeEnd, model, st);
                 }
                 if (counters.Count > 0) st.Varying.RemoveAt(st.Varying.Count - 1);
@@ -1779,7 +1779,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 continue;
             }
             if (counters.Count > 0) st.Varying.Add((ge, counters, null));
-            BindReportEntry(new ReportEntryLocation(entries, i, model.Name), ge, model, st);
+            BindReportEntry(new ReportEntryLocation(entries, i, model.Name, model.DisplayName), ge, model, st);
             if (counters.Count > 0) st.Varying.RemoveAt(st.Varying.Count - 1);
         }
     }
