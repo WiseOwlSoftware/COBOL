@@ -16,22 +16,6 @@ public enum EntrySection
     Communication,
 }
 
-/// <summary>The words a diagnostic names an <see cref="EntrySection"/> by — the section-worded operand and placement
-/// rules (the clause-placement residence test, the file-control and RECORD clause operand rules) all phrase it one way.</summary>
-public static class EntrySectionWords
-{
-    /// <summary>The section's name as the standard writes it in running text ("working-storage section").</summary>
-    public static string Words(this EntrySection section) => section switch
-    {
-        EntrySection.WorkingStorage => "working-storage section",
-        EntrySection.LocalStorage => "local-storage section",
-        EntrySection.Linkage => "linkage section",
-        EntrySection.File => "file section",
-        EntrySection.Communication => "communication section",
-        _ => section.ToString(),
-    };
-}
-
 /// <summary>The deferred declaration verdict <see cref="DataItem.Pending"/> carries between entry bind and the
 /// <c>DescriptionInheritance.UsageInheritanceWalk</c> adjudication (P5.11c — the explicit discriminant replacing the former
 /// reference-identity sentinel PicInfos <c>NationalUsagePending</c>/<c>BitUsagePending</c>/<c>RecoveryItem</c>).</summary>
