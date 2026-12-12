@@ -1,0 +1,25 @@
+{
+  "why": "The same death at a train's own release (kb/Work PB7066's Test: the released-then-killed incident finishes green with no second gate): the GREEN train is released, then the process dies before the event that records it. The next tick's release finds the released report; the train finishes green and its gate is never launched again.",
+  "train": "20261212T100000Z",
+  "account": "mythos",
+  "ready": ["b-a", "b-b"],
+  "members": {"20261212T100000Z": ["b-a", "b-b"]},
+  "launched": ["20261212T100000Z"],
+  "journal": [
+    {"event": "planned", "train": "20261212T100000Z", "members": [["b-a", "111111111111"], ["b-b", "222222222222"]], "base": "base", "why": "2 READY branches form a train", "n": 4},
+    {"event": "built", "subject": "20261212T100000Z", "merged": ["b-a", "b-b"]},
+    {"event": "gate-launched", "subject": "20261212T100000Z", "try": 1, "pid": 1, "members": ["b-a", "b-b"]},
+    {"event": "gate-read", "subject": "20261212T100000Z", "class": "GREEN", "detail": "run 000001: GREEN", "minutes": 40.0, "members": ["b-a", "b-b"]}
+  ],
+  "crash": {"phase": "GREEN", "effect": "release", "when": "after", "kind": "kill"},
+  "ticks": 10,
+  "expect": {
+    "phase": "FINISHED",
+    "outcome": "green",
+    "events": ["released", "finished"],
+    "not_events": ["fault"],
+    "launches": {"20261212T100000Z": 0},
+    "released": ["20261212T100000Z"],
+    "lane_free": true
+  }
+}

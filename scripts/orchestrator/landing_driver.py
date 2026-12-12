@@ -46,14 +46,14 @@ the lanes unattended, and a restarted supervisor's own `ensure` starts a driver 
 
 ONE DRIVER, RESUMED WHEN DEAD. `<coord>/landing-driver/driver.lock` is an OS lock (gate_slot.ExclusiveLock) the driver holds
 for its life: a second `drive` finds it taken and ends, and a killed driver's lock is released by the OS, so `ensure` (what
-the supervisor runs every lane period) starts a new one that continues from the lanes' own on-disk state (cycle.json, the
+the supervisor runs every lane period) starts a new one that continues from the lanes' own on-disk state (a train's journal, the
 attempt records, the review runs): a killed driver costs one step. `run.json` names the driver, its pid and the step it is
 in, written BEFORE the step starts; `steps.jsonl` records the start and end of every step (landing_measure.record_step,
 the measure's one writer), which `landing_measure.py gaps` and `summary` read.
 
 THE PATH RECORDS. The driver is one process per coordination directory, not one per path: the paths share one gate slot
 pool, one train cycle and one review-agent cap, and each lane already keeps a record PER PATH that names its step and head
-(a train's `cycle.json`, a landing's attempt, a reviewer's or finisher's run, a survey row). `paths` reads them into one
+(a train's journal, a landing's attempt, a reviewer's or finisher's run, a survey row). `paths` reads them into one
 list, a `PathStep` per path (its branch or train, the step that moves it next, its head, why), which `run.json` carries
 after every cycle and `status` prints: what each path waits on, and that a dead driver's successor resumes each at the
 step its own record names. An operator's or the enqueue unit's own `land_lane.py tick` still works beside the driver: each
@@ -163,12 +163,12 @@ def paths(cdir: pathlib.Path) -> list[PathStep]:
         if not seen.intersection(names or (p.path,)):
             out.append(p)
         seen.update(names or (p.path,))
-    c = train_lane.read_cycle(cdir, owner.mine(cdir))
-    if c is not None:
-        members = [str(m) for m in c.get("members") or []]
-        sub = f", bisecting ({c['bisect']})" if c.get("bisect") else ""
-        add(PathStep(f"train {c.get('train')}", "gate", str((c.get("gate") or {}).get("head") or ""),
-                     f"the train lane's cycle: {len(members)} member(s){sub}"), f"train {c.get('train')}", *members)
+    st = train_lane.open_train(cdir, owner.mine(cdir))
+    if st is not None:
+        members = [m[0] for m in st.members]
+        sub = f", bisecting ({st.subject})" if st.bisect is not None else ""
+        add(PathStep(f"train {st.train}", "gate", str((st.gate or st.built or {}).get("head") or ""),
+                     f"the train lane's open train: {st.phase}, {len(members)} member(s){sub}"), f"train {st.train}", *members)
     lane, rs = land_lane.view(cdir), review_lane.view(cdir).runs
     for a, cls in lane.latest:
         if cls == "running":

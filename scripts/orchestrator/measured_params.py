@@ -66,7 +66,7 @@ def train_n(train_rules: Mapping[str, Any], trains: Sequence[Mapping[str, Any]])
     """-> (the train size N in force, why), from `model_rules.json` `train` and the train records (module docstring)."""
     n = trains[-1].get("n_cap", train_rules["n_start"]) if trains else train_rules["n_start"]
     # A sample is a train whose gate decided it: a built record with no outcome (still gating, or given up with no
-    # verdict, train_lane.no_verdict) says nothing about the red rate, and counted it would read as a pass.
+    # verdict, train_lane.regate) says nothing about the red rate, and counted it would read as a pass.
     at_n = [t for t in trains if t.get("n_cap") == n and t.get("outcome") in ("green", "red")][-train_rules["window"]:]
     if len(at_n) < train_rules["min_samples"]:
         return n, f"{len(at_n)} of {train_rules['min_samples']} trains measured at N={n}: it holds"
