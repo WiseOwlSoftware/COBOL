@@ -1150,8 +1150,7 @@ ANSI-REFERENCE, flag) the program now contradicts or whose unit the program does
 overwritten nor silently kept stale; a unit adjudicated twice stops the build before any file is written. `--check` runs the
 same merge and refuses a file in which a rebuild would change an adjudicated entry. It refuses a `rows` unit whose PAR-NAME move sits in the conditional phrase (INVALID KEY, AT END, END-OF-PAGE) of a file statement (READ, WRITE, REWRITE, DELETE, START, RETURN) when no row of the unit names that statement: the test exists for the statement its failure branch is written in (`statement_problems`). The files are written as UTF-8 bytes
 with LF line ends. `unmet(edition)`, the status line's NIST term, counts the units still owed at row level: every `open` unit,
-every `unenumerated` site and every `rows` unit with a row that no cleared test, determination or derivation witnesses (6,931
-of 6,931 as measured). A `rows` unit is subsumed at row level only: its coverage points are the points term's.
+every `unenumerated` site and every `rows` unit with an observable row that no cleared test, determination or derivation witnesses (the units whose only unmet rows are documented non-support are `awaiting` an implementation and apart, below; 6,931 of 6,931 as first measured). A section cited alone resolves to its lead row and every row beneath it (`Catalog.under`: the clause's format, syntax rules and general rules ride with the lead row). A `rows` unit is subsumed at row level only: its coverage points are the points term's.
 
 **Stage 4, first tranche: the IF module**. The 732 open units of IF101A to IF142A, the Intrinsic Function programs, are adjudicated to
 `rows`: a unit's own test applies one or two functions (`FUNCTION ACOS(1.0)`, `FUNCTION CHAR(FUNCTION ORD(x))`), each function is the one section of the
@@ -1514,7 +1513,29 @@ PERFORM of a test paragraph (§1985:VI.6.21), each with its C.1 candidates; a qu
 §1985:VI.3.4. The refuter is independent: 51 checked, 0 refuted; swapped, dropped and flipped controls 100% each. Beside the steps above, mapped +51, ambiguous -8,
 unmapped -43; the NIST term -2. `--build` keeps every adjudicated entry verbatim, 0 conflicts; `--check` GREEN.
 
-**One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
+**One NIST map**: the 16 `nist:` test-refs of 15 inventory rows (the IF, NC and SQ programs their rows exercised)
+are removed from their `test-ref` fields, and `inventory-schema.json` has no `nist` form, so the ref grammar of every reader (the
+generator-side `inventory_schema.py`, `audit_annex_a1.py`, the RepoDrift test-ref resolver) refuses `nist:<program>` as an unknown
+form, and `completeness.py` has no `nist-only` kind. The crosswalk (`tests/nist/crosswalk/<program>.json`) is the one map from a NIST
+program to the rows it exercises: an inventory row never names a NIST program, and a NIST program's rows are read from its file.
+
+**The NIST axis** is `crosswalk.py` `unmet(edition)`, the NIST term of `suite_status.py`: every `open` unit, every `unenumerated` site
+and every `rows` unit with an observable row no cleared test, determination or derivation witnesses (`unsubsumed`). The verdict line
+reads `=== CROSSWALK 85: <owed> of <ISO-language units> units owed (...; <n> unenumerated sites; <n> more awaiting an implementation) ===`.
+
+**Units on documented-non-support rows**: a row whose verdict is DOCUMENTED-NON-SUPPORT has witness
+`non-support` (`obligations.py`): no program can observe it until WiseOwl implements it, so no test can be authored and it is never in
+`crosswalk.MET` (a unit is never SUBSUMED by it). The rows term leaves such a row out of its `unmet` (`UNOBSERVABLE`); the NIST term
+treats the unit alike. A unit whose every unmet row is of this kind is `awaiting` an implementation: it is not in `unmet` (nothing
+is owed to the authoring lane, the implementation of the row is the obligation and the row's own GAP carries it) and it is reported
+apart on the verdict line and as the status line's own term `awaiting`, so the suite is not COMPLETE while one remains. A unit with any observable row still unmet stays `unsubsumed`. The exit of this section (no unit
+`open`, every `rows` unit subsumed) also needs `awaiting` to be zero: NIST's unit of a feature WiseOwl documents as unsupported fails on
+WiseOwl, so `tests/nist/` cannot be retired while one remains. Measured: 445 `rows` units name a non-support row
+(`1985-GR-VII.4.4.4-9` 268, `1985-GR-VII.4.7.4-15` 189, `1989-RV-A.2.11.3-1` 2), of which 59 have no other unmet row.
+
+**What remains after S17 is Stage 3 authoring work, not S17:** witnessing each owed `rows` unit's rows (a cleared 85 test per row, the
+authoring lane of section 6.1 and 6.2). The crosswalk's per-program adjudication is complete (every unit `rows` or `excluded`, 6 sites
+unenumerated), the one NIST map and the axis are in place, and the count above falls as the suite's tests are cleared.
 **The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden
 without `differs`; an exclusion without a known reason; a test number written NOT USED that is not excluded; a unit with no disposition.
@@ -1540,13 +1561,13 @@ with the excluded units listed. Only then does §6 step 5 retire `tests/nist/` f
 Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 4), each with a measured exit:
 0. **Measure.** `harness/suite_status.py --edition 85` (landed) and the four denominators: rows (each observable 1985 row has a
    cleared accepted test WiseOwl passes at 85), points (every alternative of every 1985 general format, decisions 1 and
-   7), NIST (every unit dispositioned and subsumed, §6.3), second compiler (every cleared test has a recorded GnuCOBOL
-   verdict, each FAIL classified with a citation). The line prints `=== SUITE 85: COMPLETE ===` only when all are zero
+   7), NIST (every unit dispositioned and subsumed, §6.3), awaiting (the NIST units whose only unmet rows are documented non-support, §6.3), second compiler (every cleared test has a recorded GnuCOBOL
+   verdict, each FAIL classified with a citation). The line prints `=== SUITE 85: COMPLETE ===` only when all are zero, `awaiting` included,
    and the 1985 transcription's text-layer diff leaves nothing for a reader (owner decision; the measure that replaced
    a second full pass, kb/Work PB6135).
    The line names each term, read from its own tool: rows from `obligations.py` (the observable rows no cleared test
    witnesses), second compiler from `measurements.py` (tests with no recorded verdict plus failures with no cause),
-   points from `coverage.py` `unmet(edition)`, NIST from `crosswalk.py` `unmet(edition)` and the
+   points from `coverage.py` `unmet(edition)`, NIST from `crosswalk.py` `unmet(edition)`, awaiting from its `awaiting(edition)` and the
    transcription from the committed `TEXT-LAYER-DIFF-1985.json`, through `text_layer_diff.left_for_a_reader` (the rows of
    an open class plus the Amendment entries not located: the one count `text_layer_diff.py --check --require-zero` closes
    on). A term whose tool does not exist yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
@@ -1744,8 +1765,8 @@ plans after the 85 suite (a 1985 row's test runs at 85 alone, §12), so S11 to S
 - **S16 — the A.1 verdict (§3.3, §5).** UNDOCUMENTED in both runners; A.1 values held to `docs/CONFORMANCE.md` §7;
   `implementor-defined.json` deleted.
 - **S17 — the NIST-85 crosswalk (§6.3), sized by S3.** 459 files adjudicated per program with a refuter; the 17 FIPS
-  programs `excluded`; `crosswalk.py`; the 16 `nist:` refs moved; the NIST axis. Landed at Stage 0: the unit list, the
-  FIPS exclusions and the mechanical map (§6.3); the residue adjudication stays here.
+  programs `excluded`; `crosswalk.py`; the 16 `nist:` refs moved; the NIST axis. LANDED (§6.3): the per-program adjudication, the one NIST map
+  and the axis; the owed units' witnesses are Stage 3 authoring (S18).
 - **S18 — the authoring lane (§6.1, §6.2).** The dossier, the new overturn kinds, and the validator, which runs the
   INTERFERENCE check on the case files it writes.
 - **S19 — the text-to-rows check (§9)**, and the missing rows added through the extractor, 8.3.2.1 and 6.4.2 first.
