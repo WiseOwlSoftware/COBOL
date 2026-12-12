@@ -1909,11 +1909,11 @@ virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.PrintMembers(System.Text.String
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.VarComponent.ToString() -> string
-WiseOwl.Cobol.Runtime.IO.FileKeyBands
-const WiseOwl.Cobol.Runtime.IO.FileKeyBands.External = "::EXT::" -> string!
-const WiseOwl.Cobol.Runtime.IO.FileKeyBands.ExternalRecordArea = "FD::" -> string!
-const WiseOwl.Cobol.Runtime.IO.FileKeyBands.Factory = "::FACT::" -> string!
-const WiseOwl.Cobol.Runtime.IO.FileKeyBands.Instance = "::INST::" -> string!
-const WiseOwl.Cobol.Runtime.IO.FileKeyBands.Separator = "::" -> string!
-const WiseOwl.Cobol.Runtime.IO.FileKeyBands.Sort = "::SORT::" -> string!
-static WiseOwl.Cobol.Runtime.IO.FileKeyBands.IsExternal(string! key) -> bool
+WiseOwl.Cobol.Runtime.IO.FileRegistryKey
+const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.ExternalFileBand = "::EXT::" -> string!
+const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.ExternalRecordAreaPrefix = "FD::" -> string!
+const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.FactoryFileBand = "::FACT::" -> string!
+const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.InstanceFileBand = "::INST::" -> string!
+const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.Separator = "::" -> string!
+const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.SortFileBand = "::SORT::" -> string!
+static WiseOwl.Cobol.Runtime.IO.FileRegistryKey.IsExternal(string! key) -> bool

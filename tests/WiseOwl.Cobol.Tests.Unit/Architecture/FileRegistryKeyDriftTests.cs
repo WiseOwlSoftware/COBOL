@@ -12,18 +12,18 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// ⛔ THE FILE-CONNECTOR KEY BANDS ARE DECLARED ONCE, IN THE RUNTIME, AND ONE RULE QUALIFIES A DECLARED FILE'S KEY (kb/Work PB6445,
 /// PB6660). The compiler writes a band into a registry key and the runtime's <see cref="FileRegistry"/> reads it back, so a
 /// compiler copy and a runtime copy of one spelling compiled and passed apart while every EXTERNAL file became a per-program
-/// connector the day they differed. Every reader names <see cref="FileKeyBands"/>; this test refuses a string literal that spells
+/// connector the day they differed. Every reader names <see cref="FileRegistryKey"/>; this test refuses a string literal that spells
 /// a band anywhere else in the product, and pins the one qualifier (<see cref="FileConnectorKey.Qualify"/>) for every owner.
 /// </summary>
 [Trait("Sweep", "tree")]
-public sealed class FileKeyBandsDriftTests
+public sealed class FileRegistryKeyDriftTests
 {
     private static readonly Regex Spelled = new(@"""(::EXT::|::INST::|::FACT::|::SORT::|FD::)", RegexOptions.Compiled);
 
     [Fact]
-    public void FileKeyBands_AreSpelledOnlyByTheRuntimeDeclaration()
+    public void FileRegistryKeyBands_AreSpelledOnlyByTheRuntimeDeclaration()
     {
-        string owner = Path.Combine("WiseOwl.Cobol.Runtime", "IO", "FileKeyBands.cs");
+        string owner = Path.Combine("WiseOwl.Cobol.Runtime", "IO", "FileRegistryKey.cs");
         string obj = $"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}";
         var offenders = new List<string>();
         foreach (string file in Directory.EnumerateFiles(TestRepo.Src(), "*.cs", SearchOption.AllDirectories))
@@ -39,7 +39,7 @@ public sealed class FileKeyBandsDriftTests
             }
         }
         Assert.True(offenders.Count == 0,
-            "a file-connector key band is spelled outside FileKeyBands (kb/Work PB6660):\n  " + string.Join("\n  ", offenders));
+            "a file-connector key band is spelled outside FileRegistryKey (kb/Work PB6660):\n  " + string.Join("\n  ", offenders));
     }
 
     [Theory]
@@ -69,7 +69,7 @@ public sealed class FileKeyBandsDriftTests
         var file = new FileModel { CobolName = "F", IsExternal = true, ExternalName = "EF" };
         FileConnectorKey.Qualify(file, "OWNER", owner);
         Assert.Equal("::EXT::EF", file.CobolName);
-        Assert.True(FileKeyBands.IsExternal(file.CobolName));
+        Assert.True(FileRegistryKey.IsExternal(file.CobolName));
         Assert.Null(file.InstanceKeyField);
     }
 

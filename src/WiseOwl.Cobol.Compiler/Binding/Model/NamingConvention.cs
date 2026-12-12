@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// the word mapping writes each hyphen as an underscore, so <c>X--FACTORY</c> is <c>X__FACTORY</c>.
 /// Every name synthesized from a user word is therefore a PREFIX family, never a suffix.
 /// The file-connector key bands are not here: the runtime reads them back, so they are declared once in the runtime
-/// (<see cref="Runtime.IO.FileKeyBands"/>) and qualified by <see cref="FileConnectorKey"/>.
+/// (<see cref="Runtime.IO.FileRegistryKey"/>) and qualified by <see cref="FileConnectorKey"/>.
 /// </summary>
 public static class NamingConvention
 {
