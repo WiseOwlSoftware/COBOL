@@ -50,6 +50,11 @@ Reading its output:
   on NEW messages, so it stays armed beside one you have seen and cannot close yet.
 - **`stops  : ⛔ … older than 24 h`** — a stop file halts whatever reads it until someone removes it.
   Remove a stale one, unless it is the owner's; if you cannot tell, ask the owner. Never start the loop or a fleet past it unread.
+- **`restart: ⛔ … it killed N session(s) nobody resumed`** — the host restarted (`scripts/host_restarts.py`: each
+  restart of the last 72 h, its cause from the Windows System log) while those sessions ran. Every agent of that moment
+  died without a report: read their stale locks and DECISION rows as killed work, and pick each up from its worktree,
+  WIP commits and checkpoint before planning anything new. An `unexpected` restart (no clean shutdown) is the host
+  failing: say so to the owner.
 - **`memory index: <chars>`** — the auto-memory `MEMORY.md` rides every turn of every session and agent, so it is capped
   at 6,000 chars. On `⛔ … OVER THE CAP`, move the dated decisions, resume notes and lane handoffs to
   `project_history_index.md`, one line each, and keep only the anchors, the START HERE lines and the standing rules.
