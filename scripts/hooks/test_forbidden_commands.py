@@ -393,6 +393,23 @@ PS_CASES = [
     ("Remove-Item -Recurse:$false $d", False),
     ("Remove-Item -Recurse E:/x -Filter $pat", False),                   # the variable is a filter, not the target
     ('Write-Output "rm -r $d"', False),
+    # 9. a .NET file call with a relative path after a location change: the finisher's command that wrote its worktree
+    # edit into the main checkout, each anchored spelling that passes, and the calls where nothing moved
+    ("cd E:/COBOL/.claude/worktrees/agent-x; $p='tests/X.cs'; $t=[IO.File]::ReadAllText($p); "
+     "[IO.File]::WriteAllText($p, $t.Replace('a','b'))", True),
+    ("Set-Location E:/w; [System.IO.File]::WriteAllText('tests/x.cs', 'y')", True),
+    ("Push-Location E:/w; [IO.File]::ReadAllLines(\"kb/x.md\")", True),
+    ("sl E:/w; $s = [IO.StreamWriter]::new('out.txt')", True),
+    ("Set-Location E:/w; [IO.Directory]::CreateDirectory('sub')", True),
+    ("Set-Location E:/w; [IO.File]::WriteAllText('E:/w/tests/x.cs', 'y')", False),           # absolute literal
+    ("Set-Location E:/w; [IO.File]::WriteAllText(\"C:" + BS + "t" + BS + "x\", 'y')", False),
+    ("Set-Location E:/w; [IO.File]::ReadAllText((Join-Path $PWD 'x.cs'))", False),           # built from the location
+    ("Set-Location E:/w; [IO.File]::ReadAllText((Resolve-Path x.cs).Path)", False),
+    ("Set-Location E:/w; [IO.File]::ReadAllText($PWD.Path + '/x.cs')", False),
+    ("Set-Location E:/w; [Environment]::CurrentDirectory = $PWD.Path; [IO.File]::ReadAllText('x.cs')", False),
+    ("$t = [IO.File]::ReadAllText('tests/x.cs')", False),                                   # no location change
+    ("Set-Location E:/w; Set-Content tests/x.cs 'y'", False),                                # a cmdlet resolves against $PWD
+    ("Set-Location E:/w; Write-Output '[IO.File]::ReadAllText(x)'", False),                  # quoted text is text
     # 8. a kill by process name(MANDATORY-PRACTICES P18): the command that killed another gate's
     # compiles, each spelling of a name selection, and the kills of an agent's own pid that stay allowed
     ('Get-Process dotnet-stack,cobol -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; "ok"',

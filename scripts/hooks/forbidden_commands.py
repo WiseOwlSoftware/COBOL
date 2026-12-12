@@ -791,4 +791,83 @@ if _BY_NAME is not None or (_ENUMERATION is not None and _KILL is not None):
           "`Start-Process -PassThru` returns and run `Stop-Process -Id $p.Id` (Bash: `kill $pid`); list in one call "
           "and kill in another if you must look first.")
 
+# 9. a .NET FILE CALL WITH A RELATIVE PATH AFTER A POWERSHELL LOCATION CHANGE. `cd`/`Set-Location`/`Push-Location`
+# move PowerShell's location (`$PWD`) and never the process's current directory, which every .NET file API
+# (`[IO.File]::ReadAllText`, `[System.IO.File]::WriteAllText`, `[IO.Directory]::…`, a `[IO.FileInfo]`/`[IO.StreamWriter]`
+# built from a path) resolves a relative path against: it stays where the tool started, the main checkout. So
+# `cd <worktree>; [IO.File]::WriteAllText('tests/x.cs', …)` reads and writes the MAIN CHECKOUT's file: an edit meant
+# for a worktree lands in the main checkout, where it blocks every planner that reads a clean tree. Judged per
+# call, on the text of its first argument: an absolute literal (`'E:/…'`, `"C:\…"`, `\\server`, `/…`) or a path built
+# from the location (`$PWD`, `(Resolve-Path …)`, `(Convert-Path …)`, `(Join-Path …)`, `$ExecutionContext…`) passes; a
+# relative literal or a variable is refused, because the hook cannot know what the variable holds. A line that sets the
+# process directory itself (`[Environment]::CurrentDirectory = …`, `[IO.Directory]::SetCurrentDirectory(…)`) before
+# the call passes, and so does any call in a step whose location did not move.
+_DOTNET_PATH_CALL = re.compile(
+    r"\[\s*(?:System\.)?IO\.(?:File|Directory|FileInfo|DirectoryInfo|StreamWriter|StreamReader|FileStream)\s*\]"
+    r"\s*::\s*(\w+)\s*\(\s*([^,)]*)", re.I)
+_SETS_PROCESS_DIR = re.compile(r"\[\s*(?:System\.)?Environment\s*\]\s*::\s*CurrentDirectory\s*=|"
+                               r"\[\s*(?:System\.)?IO\.Directory\s*\]\s*::\s*SetCurrentDirectory\s*\(", re.I)
+_ANCHORED_PATH = re.compile(r"""^\s*["']?(?:[A-Za-z]:[\\/]|\\\\|/)|^\s*\(?\s*(?:\$PWD\b|\$\{PWD\}|\$ExecutionContext\b|"""
+                            r"""\(?\s*(?:Resolve-Path|Convert-Path|Join-Path)\b)""", re.I)
+#: The calls that take no path: they cannot reach the wrong file.
+_NO_PATH_METHODS = {"getcurrentdirectory", "getlogicaldrives"}
+
+
+def _quoted_spans(text: str) -> list[tuple[int, int]]:
+    """The spans of PowerShell's string literals in `text` ('…' with '' as a quote, "…" with ` as escape). A `$( )` in a
+    double-quoted string is code, but the shared parser walks it as a step of its own, which this rule judges there."""
+    spans, k = [], 0
+    while k < len(text):
+        q = text[k]
+        if q not in "'\"":
+            k += 1
+            continue
+        j = k + 1
+        while j < len(text):
+            if q == '"' and text[j] == "`":
+                j += 2
+                continue
+            if text[j] == q:
+                if j + 1 < len(text) and text[j + 1] == q:
+                    j += 2
+                    continue
+                break
+            j += 1
+        spans.append((k, j))
+        k = j + 1
+    return spans
+
+
+def _relative_dotnet_call(text: str) -> str | None:
+    """The first .NET file call in `text` whose path argument is not anchored, as written; None when every one is. A call
+    written inside a string literal is text, not a call."""
+    quoted = _quoted_spans(text)
+    for m in _DOTNET_PATH_CALL.finditer(text):
+        if any(a <= m.start() <= b for a, b in quoted):
+            continue
+        method, arg = m.group(1), m.group(2)
+        if method.lower() in _NO_PATH_METHODS or not arg.strip():
+            continue
+        if not _ANCHORED_PATH.match(arg):
+            return m.group(0)
+    return None
+
+
+_process_dir_set = False
+for _st in STEPS:
+    if _st.shell != shell_location.POWERSHELL:
+        continue
+    if _SETS_PROCESS_DIR.search(_st.text):
+        _process_dir_set = True
+        continue
+    if _process_dir_set or _st.cwd == ".":
+        continue
+    if (_call := _relative_dotnet_call(_st.text)) is not None:
+        block(f"`{_call[:70]}` follows a PowerShell location change (to `{_st.cwd or 'a directory the line does not fix'}`), "
+              "but .NET resolves a relative path against the PROCESS directory, which `cd`/`Set-Location` never move: "
+              "the call reads or writes the file of the directory the tool started in, the main checkout "
+              "(kb/Work PB7070: a worktree edit written this way landed in the main checkout). Use the Edit or Write tool, "
+              "or an absolute path (`(Join-Path $PWD 'x')`, `(Resolve-Path x).Path`, `'E:/…'`), or `Get-Content`/"
+              "`Set-Content`, which resolve against the PowerShell location.")
+
 sys.exit(0)
