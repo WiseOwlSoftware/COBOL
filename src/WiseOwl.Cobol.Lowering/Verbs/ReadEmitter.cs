@@ -39,10 +39,8 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// the record-landing protocol (<see cref="EmitRecordLanding(FileModel, string, ReadVerdict, bool)"/>) that differs
     /// by arm: the runtime records the status on the connector in every arm, and the arm then makes its success-only
     /// steps follow it.</summary>
-    internal abstract record ReadVerdict
+    internal closed record ReadVerdict
     {
-        private ReadVerdict() { }
-
         /// <summary>The keyed READ: the statement's I-O status local takes the '34', and every later phrase test reads it.</summary>
         internal sealed record StatusLocal(string Status) : ReadVerdict;
 
@@ -83,23 +81,16 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
             RuntimeApi.FileCurrentRecordExtents(name));
         if (tooLong is null) return false;
         string exceeds = RuntimeApi.FileReadExceedsRecordMaximum(name);
+        // A switch expression over the closed verdict, so a new verdict that names no lines is CS8509.
+        string[] unsuccessful = verdict switch
+        {
+            ReadVerdict.StatusLocal(var st) => [$"{st} = {exceeds};   // §2023:9.1.13.6 item 4 b) — the READ is unsuccessful"],
+            ReadVerdict.SuccessFlag(var flag) => [$"{exceeds};   // §2023:9.1.13.6 item 4 b) — the READ is unsuccessful", $"{flag} = false;"],
+            ReadVerdict.EndTransfer => [$"{exceeds};   // §2023:9.1.13.6 item 4 b) — the as-if READ is unsuccessful", "break;"],
+        };
         using (w.Block($"if ({tooLong})"))
-            switch (verdict)
-            {
-                case ReadVerdict.StatusLocal(var st):
-                    w.Line($"{st} = {exceeds};   // §2023:9.1.13.6 item 4 b) — the READ is unsuccessful");
-                    break;
-                case ReadVerdict.SuccessFlag(var flag):
-                    w.Line($"{exceeds};   // §2023:9.1.13.6 item 4 b) — the READ is unsuccessful");
-                    w.Line($"{flag} = false;");
-                    break;
-                case ReadVerdict.EndTransfer:
-                    w.Line($"{exceeds};   // §2023:9.1.13.6 item 4 b) — the as-if READ is unsuccessful");
-                    w.Line("break;");
-                    break;
-                default:
-                    throw new InvalidOperationException($"unhandled READ verdict {verdict.GetType().Name}");
-            }
+            foreach (string line in unsuccessful)
+                w.Line(line);
         return true;
     }
 
