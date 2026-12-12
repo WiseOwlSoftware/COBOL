@@ -13,6 +13,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 internal sealed class RecordOffsets
 {
     private readonly Dictionary<DataItem, IReadOnlyDictionary<DataItem, int>> _byRecord = new(ReferenceEqualityComparer.Instance);
+    private readonly DataItem? _entry;
+
+    /// <summary>Offsets measured from the record's own first byte.</summary>
+    public RecordOffsets() { }
+
+    /// <summary>Offsets measured from the first byte of <paramref name="entry"/>, a data item that is not its record's root (the description a FROM or
+    /// INTO operand names): <see cref="OffsetInEntry"/> answers the place of an item beneath it as that entry's own image has it.</summary>
+    public RecordOffsets(DataItem entry) => _entry = entry;
 
     /// <summary><see cref="RecordLayout.OffsetInRootWithEveryIndexOne"/> of <paramref name="item"/>, from its record's one walk.</summary>
     public int? OffsetInRootWithEveryIndexOne(DataItem item)
@@ -23,4 +31,9 @@ internal sealed class RecordOffsets
             _byRecord.Add(record, offsets = RecordLayout.OffsetsInRootWithEveryIndexOne(record));
         return offsets.TryGetValue(placed, out int at) ? at : null;
     }
+
+    /// <summary>The offset of <paramref name="item"/>, a descendant of the entry this instance was made for (or of any record, for the parameterless one), from
+    /// the entry's first byte.</summary>
+    public int? OffsetInEntry(DataItem item) =>
+        OffsetInRootWithEveryIndexOne(item) is { } at ? at - (_entry is null ? 0 : OffsetInRootWithEveryIndexOne(_entry) ?? 0) : null;
 }

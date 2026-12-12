@@ -177,7 +177,7 @@ internal sealed class BinderDriver
         // DIVISION HEADER (TurnState.EnabledAtHeader), §2023:14.8.4.1's activated-method EC-EXTERNAL mask and
         // §2023:7.3.21.4's automatic propagation; and the group-level Describe gate, which reaches the class halves too:
         // a method activation registers its factory's or object's external descriptions (§2023:14.9.23.4 GR7d).
-        foreach (var cls in table.Classes)
+        foreach (var cls in table.Classes.Concat(table.CopySources))
             foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
                 m.Checking = CheckingFold.Method(turn, propagate, m, cls, sources);
         foreach (var cls in classes)
@@ -367,7 +367,12 @@ internal sealed class BinderDriver
         // by its run-unit external name, exactly like a program's.
         foreach (var cls in classes) QualifyClassFiles(cls);
         // The finished symbol table, once every file connector has its run-unit name (DESIGN-listing.md sections 6.6 and 6.7.1).
-        if (edition.RecordsSymbols) Symbols = SymbolTableFinish.Of(units, classes, interfaceData, session.Binders, session.Elements.Entries,
+        // A copy source's text is its own module's, whose compilation reported every warning of it: the group answers for its errors only
+        // (a definition that does not bind here), never again for a warning (docs/OO_DESIGN.md, "A copy of an imported class").
+        foreach (var region in table.CopyRegions) edition.WithdrawWarningsOf(region);
+        // The group's own classes, without the copy sources (OoClassTable.CopySources): only those are listed, placed, published and emitted as types.
+        List<OoClassUnit> groupClasses = [.. classes.Where(c => c.Symbol.CopyOf is null)];
+        if (edition.RecordsSymbols) Symbols = SymbolTableFinish.Of(units, groupClasses, interfaceData, session.Binders, session.Elements.Entries,
             edition.RecordsNames);
 
         // Declaratives emit the __IoCheck/__RunUse machinery, which reads CobolFile even when the unit declares
@@ -385,7 +390,7 @@ internal sealed class BinderDriver
             || classes.Any(c => (c.Bound.Methods ?? []).Concat(c.FactoryBound.Methods ?? []).Any(m => m.Declaratives.Count > 0));
 
         // The group is bound: what it publishes for its parameterized definitions, and where each expansion lives (§2023:10.5).
-        var expansions = ExpansionPlacementPass.Run(table, elements, sources, classes, session.Binders, external, edition, compileInputs, publishAs);
+        var expansions = ExpansionPlacementPass.Run(table, elements, sources, groupClasses, session.Binders, external, edition, compileInputs, publishAs);
         // What the module publishes (ISO §2023:8.13; DESIGN-external-repository §7.2, §9.1): the entry units always, and
         // under --repository-update on each published unit's record, encoded LAST, over the finished bound data, so the backend
         // carries a value across the seam and never runs the encoder. A group the binder refused is never emitted (the driver
@@ -393,15 +398,15 @@ internal sealed class BinderDriver
         var entryUnits = RepositoryPublication.EntryUnitsOf(units);
         bool publishes = edition.RepositoryUpdate && !edition.HasErrors;
         var interfaceRecords = publishes
-            ? RepositoryPublication.Publish(entryUnits, classes, table, expansions, session.Binders, sources, elements, compileInputs, edition)
+            ? RepositoryPublication.Publish(entryUnits, groupClasses, table, expansions, session.Binders, sources, elements, compileInputs, edition)
             : new Dictionary<OoInterfaceSymbol, RepositoryRecord>();
         // The answers the backend reads of the binder's rule families (the activation descriptions, the RAISING resolution, an
         // external file's entry identity), written over the finished bind, so no backend asks the class table.
         BackendAnswers.Write(units, classes, table, entryUnits);
-        return new BoundCompilation(units, classes, table.Interfaces, interfaceData, ooAdapters,
+        return new BoundCompilation(units, groupClasses, table.Interfaces, interfaceData, ooAdapters,
             new ImportedTypes(table.ImportedClasses, table.ImportedInterfaces), turn, ecActive,
             anyFiles, edition.DialectLevel, edition.SignEncoding, expansions,
-            entryUnits, publishes, interfaceRecords);
+            entryUnits, publishes, interfaceRecords, [.. classes.Where(c => c.Symbol.CopyOf is not null)]);
     }
 
     /// <summary>Flatten the compilation group into the ordered unit lists — top-level program units in source
@@ -434,8 +439,10 @@ internal sealed class BinderDriver
         var expanded = OoExpansion.Expand(tree, classDefs, ifaceDefs, edition, inputs.Words, importer, inputs);
         // The group's per-source-element tier first, so a program-only group has it without the class table.
         var elements = new SourceElementScopes(edition, variables);
-        var table = OoClassTableBuilder.Build(expanded, elements, sources, edition, variables, importer, expansionAssembly);
-        var classes = table.Classes.Select(sym => new OoClassUnit { Symbol = sym }).ToList();
+        var table = OoClassTableBuilder.Build(expanded, elements, sources, edition, inputs, importer, expansionAssembly);
+        // The copy sources follow the group's classes: each binds as a class (data, signatures, bodies), after every class of the group so
+        // their uid bands follow, and only the copies of its imported class render it (OoClassTable.CopySources).
+        var classes = table.Classes.Concat(table.CopySources).Select(sym => new OoClassUnit { Symbol = sym }).ToList();
         // The texts this compilation screens (GroupBindContext.Texts): the written tree, then each expansion of a skeleton
         // read from the repository whose recorded state binds as this group's at the entry. Under another state the group's screens of the
         // text would not say what the skeleton's own compilation said (an edition gate, a permissive downgrade); such an expansion is

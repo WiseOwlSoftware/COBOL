@@ -52,7 +52,7 @@ public static partial class ConditionalCompilationProcessor
     /// <param name="text">The free-form-normalized source text.</param>
     /// <param name="leaveDirectives">The ISO §2023:7.3 directive keywords whose emitting-branch lines are LEFT IN the
     /// text for a downstream dedicated stage (the WiseOwl COBOL pipeline: TURN, PROPAGATE, REF-MOD-ZERO-LENGTH,
-    /// FLAG-02/FLAG-14, COBOL-WORDS, LEAP-SECOND — <c>Frontend.LeftDirectives</c>); an omitted-branch line still
+    /// FLAG-02/FLAG-14, COBOL-WORDS, LEAP-SECOND — <c>TextStages.LeftDirectives</c>); an omitted-branch line still
     /// drops with its branch. Null/empty consumes every recognized directive here. ONE set,
     /// not one bool per directive (a flag per directive does not scale).</param>
     public static string Process(string text, IReadOnlySet<string>? leaveDirectives = null,

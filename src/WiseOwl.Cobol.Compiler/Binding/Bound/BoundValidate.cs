@@ -58,10 +58,15 @@ public closed record ValidateStep
 /// applies to it (its own entry's, and for an elementary item a group's above it within the operand, §2002:13.16.11.3 GR4) and the value sets of
 /// the content-validation entries that follow its entry (§2002:13.16.61.3 GR22 to GR24), read from the default value stage one established where
 /// §2002:13.16.16.3 GR1's circumstance holds and that value can differ from the content. Null for an element with no content check. An elementary
-/// item invalid on format does not undergo it (§2002:14.8.46.3 GR5): the emitter asks <see cref="FormatValid"/> first.</para></summary>
+/// item invalid on format does not undergo it (§2002:14.8.46.3 GR5): the emitter asks <see cref="FormatValid"/> first.</para>
+/// <para><see cref="RelationInvalid"/> is stage four's test (§2002:14.8.46.3 GR6d), true when the element is invalid on relation: the conditions of
+/// its entry's INVALID clauses joined by OR (GR6d: "as though a single INVALID clause had been specified using a condition made by writing each of
+/// the original conditions in parentheses joined by the logical connector OR"). It takes effect only when the element's indicator is still valid
+/// (§2002:13.16.29.3 GR2), so the emitter asks <see cref="FormatValid"/> and <see cref="ContentValid"/> first. Null for an element with no INVALID
+/// clause.</para></summary>
 public sealed record ValidateElement(Place Place, BoundCondition? FormatValid,
     BoundMove? DefaultFromClause = null, BoundInitialize? DefaultInitialize = null, BoundCondition? DefaultApplies = null, IReadOnlyList<BoundMove>? FromActual = null,
-    IReadOnlyList<BoundMove>? FromDefault = null, BoundCondition? ContentValid = null) : ValidateStep
+    IReadOnlyList<BoundMove>? FromDefault = null, BoundCondition? ContentValid = null, BoundCondition? RelationInvalid = null) : ValidateStep
 {
     /// <summary>True when the element takes part in stage two (input distribution, §2002:14.8.46.3 GR6b).</summary>
     public bool Distributes => FromActual is not null;

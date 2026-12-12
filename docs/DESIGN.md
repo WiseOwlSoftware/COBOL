@@ -1597,7 +1597,7 @@ round trip (the locked NC107A shape: `MOVE U5 TO U9`, `IF U22 > U12`). Non-align
   CLOSE resets the connector's open-mode view to none (§2023:9.1.4), and so does a failed one (docs/CONFORMANCE.md DOC-A.1-105;
   `FileConnector.Close` clears the mode whatever the outcome) — the mode an OPEN statement attempts, and the mode a CLOSE was issued
   against, is the file's STATEMENT mode for GR6b scoping (`CobolFile.BeginOpen`/`BeginClose`/`EndModeScope`, emitted around the
-  statement, its status store and its USE hook by `OpenCloseEmitter.EmitOpenScope`/`EmitCloseScope`, the SORT/MERGE implicit opens
+  statement, its status store and its USE hook as emit-tree nodes by `OpenCloseEmitter.EmitOpenScope`/`EmitCloseStatement`, the SORT/MERGE implicit opens
   and closes too), set before the statement does anything so a refused OPEN ('41', '38') and a CLOSE that answers '30' have it, and
   ended with the statement so no later statement finds a failed OPEN's or CLOSE's mode.
   **⛔ THE PAIR HANDED TO `__RunUse` IS THE DECLARATIVE SECTION'S OWN `PcRange`, AND NOTHING SHORTENS IT**

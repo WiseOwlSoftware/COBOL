@@ -472,8 +472,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         // shared with RecordStructEmitter), and the factory ADOPTS both into the run unit that creates it — reset at
         // its start (§2023:14.6.2.3.2 case 1) and released at its termination (§2023:14.6.11 3/4/6). The base
         // call keeps a superclass's own adoption on the chain.
-        var copyUnits = copies.Select(c => group.FirstOrDefault(u => ReferenceEquals(u.Symbol, c)) is { } u ? u
-            : throw new InvalidOperationException($"OoEmitter: class '{cls.Name}' carries a copy of '{c.Name}', which this module does not bind (OoClassTable refuses it COBOL8989)"))
+        // A copy of an imported class renders the unit its carried definition bound to (OoClassSymbol.CopySource).
+        var copyUnits = copies.Select(c => group.FirstOrDefault(u => ReferenceEquals(u.Symbol, c.CopySource ?? c)) is { } u ? u
+            : throw new InvalidOperationException($"OoEmitter: class '{cls.Name}' carries a copy of '{c.Name}', which this module does not bind (OoClassTableBuilder refuses it COBOL9467 or COBOL9468)"))
             .ToList();
         var adopt = new[] { (cls.Data, cls.Symbol.ClrName), (cls.FactoryData, cls.Symbol.FactoryClrName) }
             .Concat(copyUnits.SelectMany((u, k) => new[]
@@ -633,6 +634,11 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                     .Append(factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName))))
                 .Distinct());
             List<string> adapterExtras = factory ? [] : [.. implementedHere.SelectMany(AdapterExtras)];
+            // A copy of an imported class: its factory type, initialized before any of its methods runs (RunUnit.FactoryObject), verifies the
+            // deployed class still carries the definition the copy was made from (docs/OO_DESIGN.md, "A copy of an imported class", R2).
+            if (factory && copied.CopyOf is { } imported)
+                adapterExtras.Add(RuntimeApi.CopiedDefinitionCheck(NamingConvention.FactoryClassName(type), imported.ClrName,
+                    imported.Record!.Class!.Definition!.Digest));
             _frame = new(cls, k + 1, factory, publishes);
             try
             {
@@ -1145,10 +1151,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// identifier-2 value, and deliver RETURNING (GR8) through the receiver's own storage form. Every identifier
     /// argument's box is LIVE over the argument (SR6 — all BY REFERENCE; §2023:14.2.3 GR8): the callee's
     /// formal is a view over it and its area is the argument's cell, so there is no copy-out.</summary>
-    public void EmitUniversalInvoke(BoundInvokeUniversal statement)
+    public void EmitUniversalInvoke(BoundInvokeUniversal u)
     {
         var w = Ctx.Writer;
-        var u = IdentifyOperands(statement);
         int id = Ctx.Names.NextStoreTmp();
         // A spelled OMITTED argument boxes as the omitted sentinel; a forwarded formal (§2023:8.8.4.8.4 GR1c) boxes its
         // presence and is read only when present (§2023:14.9.23.4 GR10's "except as an argument").
@@ -1905,40 +1910,11 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         OoIsActiveClassFormal(formal) ? "CobolObject?" : OoCrossingType(formal);
 
 
-    /// <summary>⛔ ITEM IDENTIFICATION, ONCE, AT THE BEGINNING (ISO §2023:14.9.23.4 GR7 a: "Arithmetic-expression-1,
-    /// boolean-expression-1, identifier-1, identifier-2, identifier-3, and identifier-5 are evaluated and item
-    /// identification is done for identifier-4 at the beginning of the execution of the INVOKE statement"; §2023:14.6.4 GR7):
-    /// the receiver, every BY REFERENCE / BY CONTENT identifier argument and the RETURNING
-    /// identifier have their run-time address fragments frozen into locals by <see cref="PlaceIdentification"/>
-    /// before the call, so a method that changes the subscript of identifier-4 through a BY REFERENCE argument
-    /// (<c>INVOKE O "M" USING I RETURNING T(I)</c>) still delivers into the occurrence the statement identified.
-    /// The CALL lane owns the same rule (§2023:14.9.4.4 GR3a) through the same mechanism.</summary>
-    private BoundInvoke IdentifyOperands(BoundInvoke inv)
-    {
-        var hoist = PlaceIdentification.Hoister(Ctx);
-        var receiver = inv.Receiver is null ? null : PlaceIdentification.Freeze(inv.Receiver, hoist);
-        var args = inv.Args?.Select(a => a.Source is { } src ? a with { Source = PlaceIdentification.Freeze(src, hoist) } : a).ToList();
-        var returning = inv.Returning is null ? null : PlaceIdentification.Freeze(inv.Returning, hoist);
-        return inv with { Receiver = receiver, Args = args, Returning = returning };
-    }
-
-    /// <summary>The universal-receiver INVOKE's item identification — the same GR7 a) rule, the same mechanism.</summary>
-    private BoundInvokeUniversal IdentifyOperands(BoundInvokeUniversal u)
-    {
-        var hoist = PlaceIdentification.Hoister(Ctx);
-        var receiver = PlaceIdentification.Freeze(u.Receiver, hoist);
-        var methodSource = u.MethodSource is null ? null : PlaceIdentification.Freeze(u.MethodSource, hoist);
-        var args = u.Args.Select(a => a.Source is { } src ? a with { Source = PlaceIdentification.Freeze(src, hoist) } : a).ToList();
-        var returning = u.Returning is null ? null : PlaceIdentification.Freeze(u.Returning, hoist);
-        return u with { Receiver = receiver, MethodSource = methodSource, Args = args, Returning = returning };
-    }
-
     /// <summary>Emit one bound INVOKE (deep-dive D5/D6 — the binder already resolved the call form and
     /// validated §2023:14.8.2 strict conformance; this renders the type-preserving marshaling).</summary>
-    public void EmitInvoke(BoundInvoke statement)
+    public void EmitInvoke(BoundInvoke inv)
     {
         var w = Ctx.Writer;
-        var inv = IdentifyOperands(statement);
         switch (inv.Form)
         {
             case InvokeForm.New:
@@ -2010,7 +1986,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// parameter occupies the same storage area as the argument"): each access reads the argument in the
     /// formal's crossing form (the arm chain below) and each store reaches it back (<see cref="InvokeArgumentStore"/>),
     /// so there is no copy-out, and its area is the cell it lives in (an area formal is laid over it). Subscripts
-    /// evaluate once at the beginning (GR7a — <see cref="IdentifyOperands"/> froze them). Every other argument is a
+    /// evaluate once at the beginning (GR7a — the binder's <c>BoundIdentify</c> froze them). Every other argument is a
     /// detached cell: BY CONTENT crossings CONVERT into the formal's description per §2023:14.8.2.3.3 (COMPUTE/MOVE/SET),
     /// composing the formal's value/image through the OWNER class's internal profiles (<c>{OWNER}._P_n</c>). The
     /// RETURNING delivery follows the call — identifier-4's store is the FINAL effect (GR8).</summary>

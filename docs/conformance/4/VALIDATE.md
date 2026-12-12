@@ -6,9 +6,9 @@ order: 3
      §2023:14.9.50.4 GR3), the elements of the operand with a table's occurrences looped (GR2, GR7 b), stage one's PICTURE/USAGE
      format check of numeric, alphabetic and boolean items (GR6 a), the DEFAULT value (GR6 a, §2023:13.18.17), stage two's input
      distribution to each DESTINATION receiver (GR6 b, §2023:13.18.18) over the occurrence count stage one fixes (GR7 c), the overlap
-     rules (GR9, GR10, **COBOL9098**), stage three's content validation (GR6 c) and stage five's **EC-VALIDATE-FORMAT** and
-     **EC-VALIDATE-CONTENT** (GR6 e), each nonfatal.
-     Not built yet, each in its stage: the format check of an edited picture, relation validation (stage four), the VALIDATE-STATUS
+     rules (GR9, GR10, **COBOL9098**), stage three's content validation (GR6 c), stage four's relation validation (GR6 d) and stage
+     five's **EC-VALIDATE-FORMAT**, **EC-VALIDATE-CONTENT** and **EC-VALIDATE-RELATION** (GR6 e), each nonfatal.
+     Not built yet, each in its stage: the format check of an edited picture, PRESENT WHEN and the VARYING counters, the VALIDATE-STATUS
      update, the RECORD VARYING padding (GR8), and a DEFAULT clause naming an element of the operand
      (GR10's exception, **COBOL7363**). Its OPERANDS are screened against §2023:14.9.50.3: every identifier-1 is resolved (an undefined name
      is the ordinary **COBOL1639**) and screened against SR1 (reference-modified, or not described in the file, linkage, local-storage or
@@ -39,13 +39,20 @@ order: 3
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-order`. Each entry's WHEN condition activates its functions once per
      check, in entry order, however many entries the check asks (§2002:13.16.61.3 GR22):
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-when-once`.
-   * the other **validation clauses** of the §2023:13.16.2 *validation-clauses* group — `INVALID`
-     (§2023:13.18.31), `PRESENT WHEN` **format 2** (§2023:13.18.41),
+   * the **`INVALID` clause** (§2023:13.18.31), built with the statement's stage four: every one an entry writes is kept and the
+     conditions act as one joined by OR (§2023:14.9.50.4 GR6d); SR1 (a subject of class index, message-tag, object or pointer) is
+     **COBOL9097**; the clause takes effect only while the element's indicator is still valid (§2023:13.18.31.4 GR2), and a subordinate is
+     checked before its group. After the VALUE clause of an entry that is not level 88, `INVALID WHEN` is this clause, its one conforming
+     reading (format 5 of the VALUE clause is level 88's alone, §2023:13.18.63.3 SR33, which still names `IS INVALID` there, **COBOL2167**).
+     Refused by name as staged work (**COBOL7363**): a condition that reads storage of the operand (it reads the default value stage one
+     establishes, §2023:13.18.17.4 GR1), a container's entry validated in a contained program, and an element whose content check's WHEN
+     phrase activates a function. Pinned by `conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-stage` and its refusals.
+   * the other **validation clauses** of the §2023:13.16.2 *validation-clauses* group — `PRESENT WHEN` **format 2** (§2023:13.18.41),
      `VARYING`'s validation leg (§2023:13.18.64), `VALIDATE-STATUS` / `VAL-STATUS` (§2023:13.18.62): refused by name,
      **COBOL1708**.
-   * the **EC-VALIDATE** family (§2023:14.6.13.1.6 Table 13): **EC-VALIDATE-FORMAT** and **EC-VALIDATE-CONTENT** are raised by the
-     statement's stage five and resolve as ordinary exception-names; EC-VALIDATE-RELATION and EC-VALIDATE-VARYING resolve too but no
-     statement sets them until the stages that raise them are built (§2023:14.6.13.1.1 licenses raising nothing for an unimplemented
+   * the **EC-VALIDATE** family (§2023:14.6.13.1.6 Table 13): **EC-VALIDATE-FORMAT**, **EC-VALIDATE-CONTENT** and **EC-VALIDATE-RELATION**
+     are raised by the statement's stage five and resolve as ordinary exception-names; EC-VALIDATE-VARYING resolves too but no
+     statement sets it until the stage that raises it is built (§2023:14.6.13.1.1 licenses raising nothing for an unimplemented
      optional element).
    An obsolete optional element (§2023:4.2.13). ⚠ `PRESENT WHEN` and `VARYING` are **shared** with report writer,
    which IS claimed (Annex A.4.11 items 14 and 20; §5 records it *Partial* with both implemented) — the two legs

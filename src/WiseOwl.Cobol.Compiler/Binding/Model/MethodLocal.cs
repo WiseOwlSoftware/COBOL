@@ -88,3 +88,13 @@ public sealed record MethodDataLocal(DataItem Root) : MethodLocal;
 /// of the generated method exactly as the root's own storage would be (<see cref="MethodDataLocal"/>), every member a
 /// window over it.</summary>
 public sealed record MethodRedefinesBackingLocal(RedefinesClass Class) : MethodLocal;
+
+/// <summary>⛔ A RUN-TIME POSITION IDENTIFIED AGAIN, AT A STORE, INTO THE STATEMENT LOCAL AN IDENTIFICATION POINT DECLARED (<c>BoundIdentify</c>): read, it evaluates
+/// <paramref name="Fragment"/>, assigns the value to <paramref name="Into"/> and is that value, so the store and every later reader of the identified place (a debugging
+/// section's DEBUG-SUB-n and DEBUG-CONTENTS) describe one identification. A rule that identifies a receiver "immediately before the data is moved to the respective
+/// data item" (§1985:VI.6.19.4 GR2) stores through the place the binder built over it (<c>DebugTriggerIdentification</c>); a backend spells the assignment.</summary>
+public sealed record IdentifyingLocal(MethodLocal Into, Position Fragment) : MethodLocal;
+
+/// <summary>The storage cell of a class's root identified again at a store into the statement local an identification point held it in (<see cref="IdentifyingLocal"/>'s twin
+/// for <c>IIdentificationHoist.HoistCell</c>).</summary>
+public sealed record IdentifyingCell(MethodLocal Into, RootFieldSegment Root) : MethodLocal;

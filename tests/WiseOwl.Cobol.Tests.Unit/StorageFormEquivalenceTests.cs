@@ -69,16 +69,15 @@ internal static class StorageFormEquivalence
     private static List<DataBindResult>? Bind(string path, int dialect, string? nistTestName)
     {
         var diags = new DiagnosticBag();
-        var frontend = new FrontendDriver
+        // Resolve the NIST COPY library the SM/COPY suite needs (sibling copylib/, the CLI convention).
+        string[] copyPaths = Path.GetDirectoryName(Path.GetFullPath(path)) is { } srcDir
+            && Path.GetFullPath(Path.Combine(srcDir, "..", "copylib")) is { } copylib && Directory.Exists(copylib) ? [copylib] : [];
+        var frontend = new FrontendDriver(new FrontendOptions
         {
             // A NIST CCVS program is fixed form; a crafted source is a test's own text.
             InitialFormat = nistTestName is null ? TestSourceFormat.Inline : InitialReferenceFormat.Fixed,
-            DialectLevel = dialect, NistTestName = nistTestName,
-        };
-        // Resolve the NIST COPY library the SM/COPY suite needs (sibling copylib/, the CLI convention).
-        if (Path.GetDirectoryName(Path.GetFullPath(path)) is { } srcDir
-            && Path.GetFullPath(Path.Combine(srcDir, "..", "copylib")) is { } copylib && Directory.Exists(copylib))
-            frontend.AddCopySearchPath(copylib);
+            DialectLevel = dialect, NistTestName = nistTestName, CopySearchPaths = copyPaths,
+        });
         var parsed = frontend.Parse(path, diags);
         var tree = parsed.Tree;
         if (tree is null || diags.HasErrors) return null;

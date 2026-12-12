@@ -5,7 +5,7 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#ScreenInheritsNames",
  "test-ref": "conformance:wiseowl/cases/11.3-CLASS-ID/oo-inherits-same-base-twice",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB1020, PB5580. A class name written twice in one INHERITS clause is refused COBOL2791 by ScreenInheritsNames, asked on the written names before any link (oo-inherits-same-base-twice, pb1020-inherits-repeated-class). docs/conformance/5/A.4.10.md: Annex A.4.10 item 1, multiple class inheritance, is claimed (kb/Work PB5580, which retired COBOL0849 and this row's derived non-support); at 2023 it is an optional item whose claim A.4.10 documents with its one unbuilt shape (COBOL8989; decisions kb/Work/PB5580/2026-12-03-decision-copy-model-limits.md and 2026-12-05-decision-copy-of-no-source-class.md, which retired COBOL8991).",
+ "notes": "kb/Work PB1020, PB5580. A class name written twice in one INHERITS clause is refused COBOL2791 by ScreenInheritsNames, asked on the written names before any link (oo-inherits-same-base-twice, pb1020-inherits-repeated-class). docs/conformance/5/A.4.10.md: Annex A.4.10 item 1, multiple class inheritance, is claimed (kb/Work PB5580, which retired COBOL0849 and this row's derived non-support); at 2023 it is an optional item whose claim A.4.10 documents, an imported class copied from the definition its module carries under --repository-definitions on (kb/Work PB6969; COBOL9467 when it carries none, COBOL9468 when it does not bind as it was compiled; decisions kb/Work/PB5580/2026-12-03-decision-copy-model-limits.md and 2026-12-05-decision-copy-of-no-source-class.md, which retired COBOL8991).",
  "restricts": "yes",
  "restricts-by": "shall not",
  "identified-as": "syntax-rule",

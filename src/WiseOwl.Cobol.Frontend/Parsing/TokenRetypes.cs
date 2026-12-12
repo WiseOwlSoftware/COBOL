@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// applies to each token as it emits it (<see cref="PrimeLexer"/> hands it over), and the §2023:8.9 reservation gate
 /// (<see cref="ReservationGateRewriter"/>), which retypes the filled stream between lexing and parsing.
 /// <para>It exists because the decisions have more than one reader. The main parse applies them in
-/// <c>Frontend.LexAndParse</c>, and the binder RE-LEXES source text for the D18 subscript / reference-modifier
+/// <c>GroupParse.LexAndParse</c>, and the binder RE-LEXES source text for the D18 subscript / reference-modifier
 /// segment and the D2 keyword-omitted argument list (<see cref="FragmentParse"/>). A fragment that lexed the text
 /// afresh without them would read <c>T(GOBACK)</c> — GOBACK a declared data item at COBOL-85 — as the GOBACK
 /// keyword, and a <c>&gt;&gt;COBOL-WORDS UNDEFINE</c>d word as its keyword again: the same text, two parses, two
