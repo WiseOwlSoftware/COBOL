@@ -84,7 +84,7 @@ public sealed class BlankWhenZeroUsagePairDriftTests
         Assert.Contains("UsageFamilies.IsDisplayOrNational(usage)", line);
         Assert.DoesNotContain("Usage.Display", line);
 
-        string screen = Code("Binding", "DataBinder.ClausePlacement.cs");
+        string screen = Code("Binding", "ClauseSubjectRules.cs");
         Match violation = Regex.Match(screen, @"BlankWhenZeroViolation\(PicInfo pic, EditionInfo edition\)\s*\{.*?\n    \}", RegexOptions.Singleline);
         Assert.True(violation.Success, "BlankWhenZeroViolation is the BLANK WHEN ZERO SR2 screen; it moved or was renamed.");
         Assert.Contains("UsageFamilies.IsDisplayOrNational(pic.Usage)", violation.Value);

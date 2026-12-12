@@ -54,8 +54,8 @@ public sealed class InlineEditionComparisonDriftTests
     private static readonly Dictionary<string, int> Unmoved = new(StringComparer.Ordinal)
     {
         ["src/WiseOwl.Cobol.Compiler/Binding/ClassConditionModel.cs"] = 1,
+        ["src/WiseOwl.Cobol.Compiler/Binding/ClauseSubjectRules.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs"] = 1,
-        ["src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SignClause.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SynchronizedClause.cs"] = 1,
