@@ -8,5 +8,6 @@
  "notes": "kb/Work PB807 landed (w1004b). A boolean-expression operand goes through the shared compile-time boolean fold (7.3.7), the B-AND of two boolean literals included; a boolean operator over a non-boolean operand is COBOL1619.",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:display-directive-2023"
 }

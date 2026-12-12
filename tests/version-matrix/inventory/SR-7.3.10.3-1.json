@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1373 landed (w1019 G). SR1 'The COBOL-WORDS directive may be specified only before the first IDENTIFICATION DIVISION within a compilation group' (cite.py OK §7.3.10.3 1)). The boundary is now read through the group's own COBOL-WORDS synonyms (§7.3.10.4 GR2): CobolWordsDirectiveProcessor.Process returns FirstUnitLine (CompilationUnitStart.IsAt(line, map) rewrites the first two words through the EQUATE/SUBSTITUTE entries in effect at the line, POP withdrawals honored) and DirectiveSiteProcessor.JudgeFirstUnitPlacement is the one COBOL2652 judge for the directive and for a PUSH/POP naming it. Measured: EQUATE IDENTIFICATION WITH IDENT / IDENT DIVISION. / >>COBOL-WORDS RESERVE ZQX -> COBOL2652 (was clean).",
  "restricts": "yes",
  "restricts-by": "may be specified only",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:cobol-words-directive-2023"
 }

@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1364. A Format-2 constant-conditional-expression is formed per 7.3.8 on every WHEN, matched or not.",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:evaluate-directive-2002"
 }
