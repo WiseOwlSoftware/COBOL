@@ -61,7 +61,7 @@ public sealed class AddressOfOperandScreenDriftTests
     public void BindDataAddressOperand_AsksTheScreen()
     {
         string src = StripComments(File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", Owner)));
+            TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", Owner)));
         Assert.Matches(@"_addressScreen\s*\.\s*Admit\s*\(", src);
     }
 

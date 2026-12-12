@@ -60,7 +60,7 @@ public sealed class ProgramPointerStoreDriftTests
         (string File, string Member)[] routes =
         [
             ("Verbs/PtrBinder.cs", "internal string? AddressConformanceReason("),
-            ("PointerStoreScreen.cs", "internal string? PointerAssignmentReason("),
+            ("Verbs/PointerStoreScreen.cs", "internal string? PointerAssignmentReason("),
             ("Verbs/SetAddressBinder.cs", "internal BoundStatement BindSetProgramAddress("),
             ("Verbs/SetAddressBinder.cs", "private bool RestrictedReceiverNeedsPrototype("),
         ];

@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>⛔ THE §2023:14.9.39.3 RESTRICTION VERDICT OF ONE POINTER STORE — a (receiver, sender) pair whose two items are
 /// already of one pointer category, held to the restriction the receiver's USAGE clause gives it (§2023:13.18.60.4
