@@ -388,7 +388,7 @@ public sealed class ReportItemReferenceTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = dialect }.Parse(path, diags).Tree;
+            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = dialect }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var edition = new EditionContext(dialect);
             new BinderDriver().Bind(tree!, edition);

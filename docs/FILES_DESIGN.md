@@ -721,13 +721,16 @@ only for a connector *"that is open"* (`CobolFile.IsOpen`, so a closed file keep
 passes no hook (*"Any USE procedures associated with any of these files are not executed"*). The status store
 matters because the item can outlive the program: a GLOBAL item of its container, an EXTERNAL item, an argument.
 The CANCEL's close is not a second, smaller close (`CobolFile.CloseIfOpen`, no status store), because the item
-would keep the last statement's '10' where '00' is due. `CloseSequenceDriftTests` keeps one sequence: no code-generator
-source but `EmitCloseStatement` renders `RuntimeApi.FileClose` or `FileBeginClose`. The emitted store into a
+would keep the last statement's '10' where '00' is due. The sequence is emit-tree nodes (kb/Work PB6975): `EmitCloseStatement`
+returns the scope's statements, a reach's USE hook a recorded run of its text inside the `try`, and `EmitImplicitClose` returns its
+guarded statement, which the program class's `CloseFiles` node holds. `CloseSequenceDriftTests` keeps one sequence: no code-generator
+source but `EmitCloseStatement` names the runtime's CLOSE entries (`RuntimeRefs.CobolFile.Close` and its written forms) or
+`BeginClose`, and only `EmitImplicitClose` names `IsOpen`. The emitted store into a
 container's GLOBAL item needs the instance's parent chain whole, so `ProgramTable.InstanceForClose` builds a
 transient container instance where a RECURSIVE container has none (`CancelCascadeOrderTests`). The run unit's own
 implicit CLOSE at STOP RUN stays `FileRegistry.CloseAll` (§2023:14.6.11 GR2: no program's status item is observable
-after it. The report-active check of the explicit CLOSE (§2023:14.9.6.4 GR5) is not part of the implicit CLOSE
-yet: which checking state governs a close a CANCEL executes in another program is an open question.
+after it. The implicit CLOSE reads the report-active state of §2023:14.9.6.4 GR5 before it closes and notes a completed close of a file
+with an active report (`ProgramRegistry.NoteReportNotTerminated`); the CANCEL that executed it raises the condition (docs/CONDITIONS_EXCEPTIONS_DESIGN.md).
 
 ### D26. The per-file-name TAPE PHRASE is ONE enum end to end, with a ROW per phrase — never a bool per phrase.
 
@@ -3376,8 +3379,8 @@ Annex A.4.8 is CLAIMED. ISO/IEC 1989:2002 requires both clauses (§2002:3.1 make
 **Binding.** `FileModel.Format` (`RecordFormatKinds`: BIT, CHARACTER, NUMERIC, any combination, each once — `ChoiceIndicators`) is the FD clause; `DataItem.SelectWhen` (`SelectWhenSpec`) is the
 01-level clause, SR1 screened where the entry binds (`DataBinder.BindSelectWhen`). `ResolveRecordFormatPass` (after `ResolveFilesPass`) resolves each condition-name to its
 `Condition88` and screens FORMAT SR1 - SR3 and the RECORD clause rule (`COBOL7342`), SELECT WHEN SR2 - SR6 (`COBOL7343`), and the layouts it cannot plan (`COBOL7344`:
-a dynamic-length item or a dynamic table in a translated record, an OCCURS DEPENDING ON table `RecordPlans.UnplannableReason` names no plan for, and a FORMAT file with no record
-description entry, whose items would be the READ INTO or WRITE FROM operand's, GR2 c). OPEN I-O of a FORMAT file (§2023:14.9.27.3 SR9) and the FROM identifier of a WRITE or REWRITE (SR2, SR3) are screened by the statement binders;
+a dynamic-length item or a dynamic table in a translated record, an OCCURS DEPENDING ON table `RecordPlans.UnplannableReason` names no plan for). A FORMAT file with no record
+description entry formats the entry of each statement's operand (GR2 c, below). OPEN I-O of a FORMAT file (§2023:14.9.27.3 SR9) and the FROM identifier of a WRITE or REWRITE (SR2, SR3) are screened by the statement binders;
 the external file connector's agreement of FORMAT clauses (GR12) by `ExternalFileConnectorRules`. A file is **translated by record plan** (`FileModel.TranslatesByRecord`) when
 it has a FORMAT clause, or SELECT WHEN clauses over a CODE-SET clause (§2023:13.18.13.3 SR3 lifts its all-DISPLAY rule for such a file, and GR4 converts item by item).
 
@@ -3388,6 +3391,12 @@ record it has restored, so that a table's data item lies in the entry in front o
 and a READ takes the occurrences the length of the record on the medium holds. The record area's record is as long as the occurrences it has. The emitter registers one `RecordPlan` per entry, in the order written, with the FORMAT kinds, the CODE-SET
 alphabet and the selector's offset (`RecordFormat`, `FileRegistrationEmitter.EmitRecordFormatRegistration`); a file with several entries also registers the SELECT WHEN selector, the clauses' level-88
 conditions compiled in order over the internal image the runtime hands it (stored into the file's record area, which every record of the file overlays).
+
+**A FORMAT file with no record description entry (GR2 c).** The items to format are those of the data description entry of the READ INTO identifier (GR2 c1) or the WRITE FROM identifier or literal
+(GR2 c2, c3: the held operand of `MoveBinder.BindFilePhraseRecord`, whose description is the literal's implicit entry). `SequentialIoBinder.NameFormatEntry` records each distinct operand item on
+`FileModel.StatementFormatEntries` (refused COBOL7344 when `RecordPlans.UnplannableReason` has no plan for it) and the statement carries its index (`BoundRead.FormatEntry`, `BoundWrite.FormatEntry`,
+`BoundRewrite.FormatEntry`). The registration is `RecordFormat.ByStatementOperand` over one plan per distinct entry, no selector, each plan under its KEY: `FileRegistrationEmitter.OperandEntryKey`, a digest of what the plan translates (width, each step's kind, place, numeric profile, bits and OCCURS DEPENDING ON guard, and whether the entry is national; a plan that reads a data item outside the entry also names its program's type). An entry is any item, so `RecordPlans.Of` measures its offsets from the
+entry's own first byte (`RecordOffsets.OffsetInEntry`). Each READ, WRITE and REWRITE names its entry by that key just before it executes (`CobolFile.NameOperandEntry`, held on the connector as `FileConnector.NamedOperandEntry`), and the governed statement clears it when it ends, whatever its outcome (`FileRegistry.GovernedScope`). The key, never a place in one program's list, is what makes an EXTERNAL file work: its connector is one for the run unit (§2023:13.18.22.4 GR4a), every program that describes it registers its own operands' plans (§2002:13.16.22.3 GR12 lets each description have no record description entry), and `FileRegistry.RegisterRecordFormat` adds them to the plans the connector holds (`RecordFormat.AdoptOperandPlans`) instead of replacing them; a key no program registered is the compiler's defect and is named (`InvalidOperationException`). A SORT or MERGE transfer of such a file reads and writes no operand, so it is refused COBOL7344 (`SortMergePhraseBinder.ScreenTransferRecordSizes`), as is a reference-modified operand.
 
 **The engine.** `RecordFormat` (runtime) is the one translation between the internal image and the medium form, item by item over the SELECTED entry: `ToExternal` on a WRITE (selection by the
 selector, FORMAT then the alphabet — §2023:13.18.13.4 GR5), `ToInternal` on a READ (the selector sees the conditional variable restored from the medium, then the alphabet, then FORMAT).

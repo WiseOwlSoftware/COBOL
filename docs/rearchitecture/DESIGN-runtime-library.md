@@ -3546,7 +3546,11 @@ Exceptions/                     namespace WiseOwl.Cobol.Runtime.Exceptions
 table — legitimately static, kept. `EcFunctions` reads `RunUnit.Current.Exceptions`.
 
 ### 2.7 Intrinsics — keep the family split; only the `Pow10` dedup + clock change
-`Intrinsics/CobolIntrinsics.{cs,Exact,Float,Text}` + `CobolDate` are cohesive (the deep-dive's runtime home). No
+`Intrinsics/CobolIntrinsics.{cs,Exact,Float,Text}` + `CobolDate` are cohesive (the deep-dive's runtime home). The function
+temporary `FunctionValueField` and the argument-list ABI (`IntrinsicArguments`: the `table(ALL)` enumeration `AllArgs`, `ArgConcat`,
+`With`, and the ONE §2023:15.3 AR14 empty-list raise that `RequireOccurrences` and `RequireArguments` share) live here too, in the
+layer that may use the value library, so `Values/` names no type of `Intrinsics/` (`CobolTable` keeps the subscript law and the
+whole-table walk `EnumerateOccurrences`/`AllImage`). No
 reorg beyond: `Pow10*` → `Values/Numeric/Pow10`; `CobolDate`'s `AcceptSource.Now` dependency → `RunUnit.Current.Clock`.
 
 **The clock seam carries the offset (R21):** `IClock.Now()` returns **`DateTimeOffset`** — the local

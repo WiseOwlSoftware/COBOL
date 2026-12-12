@@ -43,6 +43,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <paramref name="InterfaceRecords"/>), written at bind time.</param>
 /// <param name="InterfaceRecords">The record of each interface this module emits (ISO §2023:8.13), under
 /// <paramref name="PublishesSignatures"/>; empty otherwise.</param>
+/// <param name="CopyUnits">The bound copy sources of the imported classes a class of the group carries as copies (<c>OoClassTable.CopySources</c>;
+/// docs/OO_DESIGN.md, "A copy of an imported class"): rendered only as those copies, never as a type of their own, and published nowhere.</param>
 internal sealed record BoundCompilation(
     IReadOnlyList<BoundUnit> Units,
     IReadOnlyList<OoClassUnit> ClassUnits,
@@ -58,7 +60,8 @@ internal sealed record BoundCompilation(
     ExpansionPlacements Expansions,
     IReadOnlyList<BoundUnit> EntryUnits,
     bool PublishesSignatures,
-    IReadOnlyDictionary<OoInterfaceSymbol, RepositoryRecord> InterfaceRecords)
+    IReadOnlyDictionary<OoInterfaceSymbol, RepositoryRecord> InterfaceRecords,
+    IReadOnlyList<OoClassUnit> CopyUnits)
 {
     /// <summary>⛔ THE RUN-UNIT MAIN of the compilation group: its first top-level PROGRAM definition (§2023:8.3.1), or null for a
     /// group with none, a LIBRARY (DESIGN-external-repository §7.2), which every back end builds with no entry point and no

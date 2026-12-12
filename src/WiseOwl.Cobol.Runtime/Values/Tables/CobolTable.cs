@@ -233,40 +233,11 @@ public static class CobolTable
         return positionsPerChar <= 1 ? units : (units + positionsPerChar - 1) / positionsPerChar;
     }
 
-    // ── The table(ALL) intrinsic-argument enumeration (ISO §2023:15.3) ─────────────────────────────
-
-    /// <summary>
-    /// The argument list a <c>table(… ALL …)</c> intrinsic argument stands for (ISO §2023:15.3 — "When ALL is specified
-    /// as a subscript, the effect is as if each table element associated with that subscript position were
-    /// specified. The order … is from left to right, with the first … specification being the identifier with
-    /// each subscript specified by the word ALL replaced by one, the next … the rightmost subscript specified by
-    /// the word ALL incremented by one …"): a row-major enumeration over the ALL levels' RANGES, outermost first.
-    /// Each level's range is read when the level is ENTERED, as a function of the outer indices — a fixed OCCURS
-    /// count, an OCCURS DEPENDING table's current count, or a dynamic-capacity table's current capacity ("from 1 to
-    /// the current capacity of the table"), which for a table nested inside another depends on the outer occurrence.
-    /// <para>"The evaluation of an ALL subscript shall result in at least one argument, otherwise the result of the
-    /// reference to the function-identifier is undefined." WiseOwl COBOL defines the undefined case as
-    /// EC-ARGUMENT-FUNCTION (set when checking is on) and terminates the reference with that name either way — a
-    /// zero-argument list is never handed to a body whose result over nothing is itself undefined.</para>
-    /// <para><paramref name="lead"/>, when given, renders the FIRST element enumerated in place of
-    /// <paramref name="element"/>: the table(ALL) is then the function's leading argument, and its first implicit
-    /// element is argument-1 (the enumeration order above), which a body such as PRESENT-VALUE screens against its
-    /// argument-1 value domain on the element's EXACT carrier before it joins the binary64 list.
-    /// Which element is first is known only here — an inner ALL level may range over nothing for the first outer
-    /// occurrence — so the choice is made by the walk, not by the caller's subscripts.</para>
-    /// </summary>
-    [GeneratedCodeCallable]
-    public static T[] AllArgs<T>(Func<long[], long>[] counts, Func<long[], T> element, Func<long[], T>? lead = null)
-    {
-        var list = new List<T>();
-        EnumerateOccurrences(counts, idx => list.Add(list.Count == 0 && lead is not null ? lead(idx) : element(idx)));
-        RequireOccurrences(list.Count);
-        return list.ToArray();
-    }
+    // ── The whole-table walk ─────────────────────────────────────────────────────────────────────
 
     /// <summary>
     /// The STORAGE IMAGE of a whole table a statement references without the subscripts of its own level (X3.23-1985 USE FOR
-    /// DEBUGGING general rule 24 c: DEBUG-CONTENTS "contains the content of the data item referenced by identifier-1"): the images of its CURRENT occurrences in storage order, the same row-major walk as <see cref="AllArgs{T}"/>,
+    /// DEBUGGING general rule 24 c: DEBUG-CONTENTS "contains the content of the data item referenced by identifier-1"): the images of its CURRENT occurrences in storage order, the same row-major walk as <c>IntrinsicArguments.AllArgs</c>,
     /// each level's range read as that level is entered. A table whose current count is zero (an OCCURS DEPENDING table at
     /// integer-1 = 0, a dynamic-capacity table at capacity zero) has the empty image; it is not an error, because this is the
     /// content of a data item and not an argument list.
@@ -281,7 +252,7 @@ public static class CobolTable
 
     /// <summary>The one row-major walk over a table's ranges, outermost first, the rightmost level varying fastest; each level's
     /// range is a function of the outer indices, read when the level is entered.</summary>
-    private static void EnumerateOccurrences(Func<long[], long>[] counts, Action<long[]> visit)
+    internal static void EnumerateOccurrences(Func<long[], long>[] counts, Action<long[]> visit)
     {
         var idx = new long[counts.Length];
         void Walk(int level)
@@ -291,20 +262,6 @@ public static class CobolTable
             for (long i = 1; i <= n; i++) { idx[level] = i; Walk(level + 1); }
         }
         Walk(0);
-    }
-
-    /// <summary>"The evaluation of an ALL subscript shall result in at least one argument, otherwise the result of the reference to the
-    /// function-identifier is undefined" (ISO §2023:15.3 AR14)), defined here as EC-ARGUMENT-FUNCTION (set when checking is on, fatal,
-    /// USE-dispatchable) ending the reference either way - raised by the enumeration that ranged over nothing (<see cref="AllArgs{T}"/>)
-    /// and by the HELD form of the argument (<c>BoundHoldTableAll</c>) when its copy found nothing, which is the same evaluation, at the
-    /// argument's place in the list (§2023:8.4.3.2.4 GR2), before a later argument's activation.</summary>
-    [GeneratedCodeCallable]
-    public static void RequireOccurrences(long count)
-    {
-        if (count != 0) return;
-        string why = "a table(ALL) intrinsic argument ranged over no occurrences — the ALL subscript shall result in at least one argument ("
-            + ExceptionState.EditionRule("§1989:A.2.2 p5", "ISO §2023:15.3") + ")";
-        throw ExceptionState.ArgumentFunctionViolation(why);   // EC-ARGUMENT-FUNCTION when checking is on (fatal, USE-dispatchable), else a stop that raises none
     }
 
     /// <summary>⛔ A FIXED TABLE'S INITIAL ELEMENTS, built at run time: <paramref name="element"/> composes occurrence
@@ -327,25 +284,6 @@ public static class CobolTable
     [GeneratedCodeCallable]
     public static bool InSpan(long rank, long lo, long hi, int modulus, int residue) =>
         rank >= lo && rank <= hi && (modulus == 1 || (rank - lo) % modulus == residue);
-
-    /// <summary>The intrinsic argument list assembled from written operands and <see cref="AllArgs{T}"/> enumerations,
-    /// in source order — the ONE array a <c>params T[]</c> body receives.</summary>
-    [GeneratedCodeCallable]
-    public static T[] ArgConcat<T>(params T[][] parts)
-    {
-        int n = 0;
-        foreach (var p in parts) n += p.Length;
-        var all = new T[n];
-        int at = 0;
-        foreach (var p in parts) { Array.Copy(p, 0, all, at, p.Length); at += p.Length; }
-        return all;
-    }
-
-    /// <summary>Bind an evaluated argument list to a name inside an EXPRESSION (the C# analogue of <c>let</c>): the
-    /// intrinsic renderers use it when a body needs the SAME enumerated list twice — MEAN's sum and its count, a
-    /// leading positional argument and the tail — so a runtime table(ALL) enumeration is evaluated exactly once.</summary>
-    [GeneratedCodeCallable]
-    public static R With<T, R>(T value, Func<T, R> body) => body(value);
 
     /// <summary>
     /// ⛔ THE TABLE SORT (ISO §2023:14.9.40 Format 2), run so that a COBOL EXCEPTION CONDITION RAISED BY THE KEY

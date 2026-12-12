@@ -26,6 +26,15 @@ internal sealed class OperandIdentification(DataBinder data) : IIdentificationHo
         return _fragments.Count == before ? place : data.Symbols.Entries.Group.Relink(place, identified);
     }
 
+    /// <summary>The place with its run-time fragments identified, and the fragments it identified, in its freeze's order: the locals a rule that
+    /// identifies the same place again at a point of its own (a store, an implicit statement) assigns into.</summary>
+    public (Place Place, IReadOnlyList<IdentifiedFragment> Fragments) IdentifyWithFragments(Place place)
+    {
+        int before = _fragments.Count;
+        var identified = Identify(place);
+        return (identified, _fragments.GetRange(before, _fragments.Count - before));
+    }
+
     /// <summary>The optional place with its run-time fragments identified; null stays null.</summary>
     public Place? IdentifyOptional(Place? place) => place is null ? null : Identify(place);
 
@@ -40,8 +49,12 @@ internal sealed class OperandIdentification(DataBinder data) : IIdentificationHo
     /// <summary>Queue the identification step before the statement being bound.</summary>
     public void Queue()
     {
-        if (_fragments.Count > 0) State.PendingPreOps.Add(new BoundIdentify(_fragments));
+        if (Step() is { } step) State.PendingPreOps.Add(step);
     }
+
+    /// <summary>The identification step itself, for a statement that places it where its own evaluation runs rather than ahead of the whole
+    /// statement (an object-property accessor's invocation, §2023:8.4.3.9.4 GR1); null when no operand had a run-time fragment.</summary>
+    public BoundIdentify? Step() => _fragments.Count > 0 ? new BoundIdentify(_fragments) : null;
 
     Position IIdentificationHoist.Hoist(Position position)
     {

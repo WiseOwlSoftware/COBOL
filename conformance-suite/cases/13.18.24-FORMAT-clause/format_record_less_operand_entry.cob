@@ -1,0 +1,80 @@
+*>--- conformance-case
+*> id: format_record_less_operand_entry
+*> rules: [GR-13.18.24.4-2]
+*> accept: {from: 2014}
+*> constructs: [format-clause-2002]
+*> source-format: free
+*> portable: unverified
+*>---
+*> ISO/IEC 1989:2023 13.18.24.4 GR2 c): with no record description entry associated with the file description entry the entry formatted is, for a READ, "the data
+*> description entry of the identifier that is specified in the INTO phrase", and for a WRITE or REWRITE the data description entry of the FROM identifier or the
+*> implicit data description entry of the FROM literal. F has no record description entry, so each statement's operand is the entry: a subordinate group of a record
+*> (O-GRP, whose first two bytes lie outside it), an elementary binary item, an alphanumeric literal (PIC X(7)) and a national literal (PIC N(3)) are written and
+*> read back through four different entries of one file, and GR11 restores each. Why it can fail: the file refused as having nothing to format, one entry used for
+*> every statement, an entry laid out from its record's first byte and not its own, or a literal's implicit entry not described.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. FMTRL23.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT F ASSIGN TO "FMTRL23.dat" ORGANIZATION IS SEQUENTIAL.
+DATA DIVISION.
+FILE SECTION.
+FD F RECORD IS VARYING IN SIZE FROM 1 TO 100 CHARACTERS
+    FORMAT CHARACTER NUMERIC DATA.
+WORKING-STORAGE SECTION.
+01 WS-OUT.
+    05 FILLER   PIC X(2) VALUE "ZZ".
+    05 O-GRP.
+       10 O-TEXT   PIC X(5).
+       10 O-ZONED  PIC S9(4).
+       10 O-BIN    PIC S9(4) COMP.
+       10 O-PACK   PIC S9(5)V99 COMP-3.
+01 WS-IN.
+    05 I-TEXT   PIC X(5).
+    05 I-ZONED  PIC S9(4).
+    05 I-BIN    PIC S9(4) COMP.
+    05 I-PACK   PIC S9(5)V99 COMP-3.
+01 WS-NUM-OUT PIC S9(4) COMP VALUE -1234.
+01 WS-NUM-IN  PIC S9(4) COMP.
+01 WS-LIT-IN  PIC X(7).
+01 WS-NAT-IN  PIC N(3).
+PROCEDURE DIVISION.
+MAIN.
+    OPEN OUTPUT F.
+    MOVE "ALPHA" TO O-TEXT.
+    MOVE -12 TO O-ZONED.
+    MOVE -300 TO O-BIN.
+    MOVE -1234.56 TO O-PACK.
+    WRITE FILE F FROM O-GRP.
+    WRITE FILE F FROM WS-NUM-OUT.
+    WRITE FILE F FROM "LITERAL".
+    WRITE FILE F FROM N"ABC".
+    CLOSE F.
+    OPEN INPUT F.
+    READ F INTO WS-IN AT END DISPLAY "UNEXPECTED END OF FILE" END-READ.
+    IF I-TEXT = "ALPHA" AND I-ZONED = -12 AND I-BIN = -300 AND I-PACK = -1234.56
+        DISPLAY "GROUP RESTORED"
+    ELSE
+        DISPLAY "GROUP WRONG"
+    END-IF.
+    READ F INTO WS-NUM-IN AT END DISPLAY "UNEXPECTED END OF FILE" END-READ.
+    IF WS-NUM-IN = -1234
+        DISPLAY "ELEMENTARY RESTORED"
+    ELSE
+        DISPLAY "ELEMENTARY WRONG"
+    END-IF.
+    READ F INTO WS-LIT-IN AT END DISPLAY "UNEXPECTED END OF FILE" END-READ.
+    IF WS-LIT-IN = "LITERAL"
+        DISPLAY "LITERAL RESTORED"
+    ELSE
+        DISPLAY "LITERAL WRONG"
+    END-IF.
+    READ F INTO WS-NAT-IN AT END DISPLAY "UNEXPECTED END OF FILE" END-READ.
+    IF WS-NAT-IN = N"ABC"
+        DISPLAY "NATIONAL LITERAL RESTORED"
+    ELSE
+        DISPLAY "NATIONAL LITERAL WRONG"
+    END-IF.
+    CLOSE F.
+    STOP RUN.

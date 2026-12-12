@@ -2,38 +2,38 @@
  "rule-id": "1985-SR-IV.4.2.1-1",
  "rule-digest": "46f678ffba54",
  "read": {
-  "pin": "97ed7be07d78fa7dab1a4909a0c97b5ef26146a8",
-  "slice": "reread-1985-frontenddriver",
+  "pin": "8db73c12aa0caa32089f22733d7ae4bf134dba33",
+  "slice": "1985-pb6244",
   "sources": {
-   "reader": "f27fb18b1caac3377f3f124c012f9333c7fe0fb9c39732899a51d7cdaf2f028a",
-   "refuter": "6a0363b2fbc9cad2085f74ad6810919ee6141f2b62a0e300035533e11b94cf39"
+   "reader": "e5403a5b0fe1a8a533e220683fb978b7d6c8392cd6313a942ce2e12250c60052",
+   "refuter": "5150582d5d4ca303aa799feb7dfda564d9594007e337e4289f76a83fa25da442"
   },
   "imported": {
-   "reader": "19b4a747098662ecec00d7edf4438332c286028cb418d9056f30b8ceea7a9220",
-   "refuter": "4a93903035b404c6561c8e2bd8f2a2becd386208645c77d0a72a55335f4cc857"
+   "reader": "dc76fe02f403022304995adf37ed8f85e7438232d7f1b773a1463a051fdc004e",
+   "refuter": "5370daf4fdbf2a4d95b0a88750e77df487ff565e87d396d9a33b1f1cf361a35d"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IV.4.2.1-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the space (and, in reference format, the line end) is a separator wherever the formats need one, any run of spaces is accepted where one separator space is, the spaces after a comma, semicolon or period belong to that separator, and two character-strings with no separator between them are one character-string.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#WS; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#FNARG_SEPARATOR; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#IsSeparatorSpace; src/WiseOwl.Cobol.Frontend/Pipeline/FrontendDriver.cs#LexAndParse",
+  "requirement": "At --std 85 the space (and in reference format the line end) is a separator; wherever a separator space is used, more than one space may be used; the spaces immediately after a separator comma, semicolon or period are part of that separator; and two character-strings with no separator between them are read as one character-string.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#WS; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#FNARG_SEPARATOR; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#IsSeparatorSpace; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#Violations; src/WiseOwl.Cobol.Frontend/Pipeline/GroupParse.cs#LexAndParse; src/WiseOwl.Cobol.Frontend/Pipeline/GroupParse.cs#ReportTokenScreens",
   "edition-consulted": [],
-  "edition-search": "Re-read at the pin where the class Frontend became FrontendDriver (kb/Work PB2246): FrontendDriver.cs#LexAndParse runs CobolTokenStream.UntilLexStable over LexAndParseOnce; each attempt lexes through CobolTokenStream.Prepare (CobolTokenStream.Lexer primes only TokenRetypes.PrimeLexer, the >>COBOL-WORDS and reserved-word retypes, then the debugging-line step, ZeroTokenRewriter and the retype rewrite: none touches WS, FNARG_SEPARATOR or a [,;]-space token), then ReportTokenScreens runs SeparatorRule.Violations, which now takes the EditionInfo, but reads it only to choose the citation in its messages (edition.Cite / CiteRule of §1985:IV.4.2.1 SR2/SR3/SR5 against §2023:8.3.5); its DOT, COMMA/SEMICOLON and literal-delimiter arms and IsSeparatorSpace branch on no edition. Grepped Edition|Year|Construct in SeparatorRule.cs: only the message citations and the operator screens (ConditionOperatorViolations, COBOL-85 only, a different rule).",
+  "edition-search": "Read at 8db73c12aa: ImplicitOpFixedPoint.Run calls GroupParse.LexAndParse, which runs CobolTokenStream.UntilLexStable over LexAndParseOnce; each attempt lexes through CobolTokenStream.Prepare (lexer, debugging-line step, ZeroTokenRewriter, TokenRetypes.Rewrite: none touches WS, DOT, FNARG_SEPARATOR, COMMA, SEMICOLON or PIC_STRING), then GroupParse.ReportTokenScreens runs LiteralScreen.ReportUnterminated, PictureSeparatorPeriodRule.Violations and SeparatorRule.Violations before the parse (ReservationGateRewriter.ParseToFixpoint). Grepped Edition|Year|DialectLevel|Construct in SeparatorRule.cs and PictureSeparatorPeriodRule.cs: in Violations the EditionInfo is read only by edition.Cite / CiteRule / CiteRuleByChain inside the COBOL2631/2632/2633/2419 message strings; the COMMA/SEMICOLON, DOT, literal-delimiter and PIC_STRING tests (IsSeparatorSpace, CharAt, IsDecimalComma) branch on no edition. The only edition gate in SeparatorRule is ConditionOperatorViolations (COBOL-85 only, the condition operators, a different rule). Lexer rules WS [ \\n]+ skip, DOT, FNARG_SEPARATOR [,;][ \\n]+, PIC_WS, PIC_STRING, PIC_PERIOD carry no edition predicate. GroupParse's own DialectLevel < 2002 arm is the debugging-line presentation (§1985:VI.7.3), not separators.",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: l1c17_separator_spaces covers runs of spaces and spaces after comma/semicolon/period in procedure statements; not data-division entries, division/section headers, or the refusal (character-strings with no separator)",
+  "witnesses-cover": "part: l1c17_separator_spaces covers runs of spaces and spaces after comma/semicolon/period in procedure statements; headers, data entries and the no-separator refusal only by the probes",
   "probes": [
    {
     "class": "b,d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-042/src/c2_spaces.cob",
-    "printed": "A=007007! / B=Q / C=BCD / D=016 / E / F (exit 0; run E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-2/runs, build at 97ed7be07d)",
-    "expected": "runs of spaces between every word of headers, data entries, subscripts, reference modifiers, arithmetic and conditions, and before periods, all accepted with unchanged meaning"
+    "file": "E:/COBOL-coord/scratch/op1985/b/reader-src/s1_spaces.cob",
+    "printed": "A=007 B=XY N=10 / LINEEND N=01 (exit 0) (runs under E:/COBOL-coord/scratch/op1985/b/reader-runs, --std 85, cobol.exe Debug at 8db73c12aa)",
+    "expected": "runs of spaces between every word of division/section headers, data entries, before periods, inside a subscript and a reference modifier, comma-space and semicolon-space separators in a data entry and in MOVE/ADD, and a line end between MOVE 1 TO and N: all accepted with unchanged meaning (A=7 into N, ADD 1, 2 TO N gives 10; B(2:2) of WXYZ is XY)"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-042/src/c2_nospace.cob",
-    "printed": "c2_nospace.cob(9,21): error COBOL5506: missing token before 'TON-B'. The word 'TON-B' is not expected here: expected TO (§1985:IV.2.1).",
-    "expected": "TO and N-B with no separator form one character-string TON-B, so MOVE has no TO: refused"
+    "file": "E:/COBOL-coord/scratch/op1985/b/reader-src/s1_nosep.cob",
+    "printed": "s1_nosep.cob(8,21): error COBOL5506: missing token before 'N'. The word 'N' is not expected here: expected TO (§1985:IV.2.1). (exit 65) (runs under E:/COBOL-coord/scratch/op1985/b/reader-runs, --std 85, cobol.exe Debug at 8db73c12aa)",
+    "expected": "MOVE 1TO N: '1TO' has no separator inside, so it is one character-string and MOVE has no TO: refused"
    }
   ],
   "citations": [
@@ -42,21 +42,21 @@
     "check": "OK  §1985:IV.4.2.1 SR1  (4.2.1 Separators)  the text is in SR1"
    }
   ],
-  "notes": "Re-read of the stored read (slice 1985-042, pin 1df234fa72) at the code's new site. The lexer skips [ \\n]+ as one WS token and a comma or semicolon with its following spaces as one separator token, so the spaces after it are consumed with it as SR1's last sentence says; the same lexer and the same SeparatorRule arms serve every edition. The one change on the path since the earlier read is the EditionInfo now passed to SeparatorRule.Violations, used for the message's citation alone. The probes of the earlier read print the same at this build.",
+  "notes": "Independent re-read after the member moved from FrontendDriver.cs to Pipeline/GroupParse.cs (PB6244). The lexer skips [ \\n]+ as one WS token (so any run of spaces and the joined line end serve as one separator), and in a list region a comma or semicolon with its following spaces is one FNARG_SEPARATOR token (elsewhere the spaces after it are skipped WS): either way the spaces never form a second separator. A run of non-separator characters is one token, so no separator means one character-string. The code path is unchanged in substance by the move; no disagreement with the stored read.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "at-2023": "same lexer and SeparatorRule arms at every edition"
  },
  "refuter": {
   "rule-id": "1985-SR-IV.4.2.1-1",
   "refutation": "UPHELD",
-  "classes": "a,b,d",
-  "evidence": "Read FrontendDriver.cs LexAndParse -> CobolTokenStream.UntilLexStable -> LexAndParseOnce -> CobolTokenStream.Prepare, then ReportTokenScreens (LiteralScreen.ReportUnterminated, PictureSeparatorPeriodRule.Violations, SeparatorRule.Violations). In SeparatorRule.Violations the EditionInfo appears only inside edition.Cite/CiteRule in the COBOL2631/2632/2633 message strings; the DOT, COMMA/SEMICOLON and literal arms test IsSeparatorSpace/CharAt/IsDecimalComma with no edition branch. PictureSeparatorPeriodRule.Violations passes the edition only to Message (CiteRule of §1985:VI.5.9.5 GR5 / §1985:IV.4.2.1 SR2); the yield condition (last symbol ',' or '.', next source char not '.') branches on no edition. Lexer WS [ \\n]+ skip, FNARG_SEPARATOR [,;][ \\n]+, PIC_WS, PIC_STRING and PIC_PERIOD have no edition predicate. Probes aimed at what neither earlier read tried (runs at E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-2/refute/runs, --std 85, cobol.exe at pin 97ed7be07d): r1a_commaperiod.cob (a separator comma or semicolon plus runs of spaces standing immediately before the separator period in data entries after VALUE and after PIC, in the PROCEDURE DIVISION header, after a paragraph-name and ending statements) -> 'A=ABC;B=07;C=XYZ' exit 0 (correct: SR1/SR2/SR8 allow it); r1b_col72.cob (a word ending exactly in column 72, the next line not a continuation) -> 'B=05!' exit 0 (the line end is a separator space); r1d_contjoin.cob ('TO' ending in col 72, '-' continuation line 'B') -> COBOL5506 \"missing token before 'TOB'\" (no separator: one character-string, refused); r1c_nosep.cob (MOVE 1TO B) -> COBOL5506 at 'B' expected TO ('1TO' read as one character-string, refused). cite.py: OK  §1985:IV.4.2.1 SR1  (4.2.1 Separators)  the text is in SR1.",
+  "classes": "b,d",
+  "evidence": "Every code-location resolves at 8db73c12aa: CobolLexer.g4#WS L49 ([ \\n]+ -> skip), #FNARG_SEPARATOR L978, SeparatorRule.cs#IsSeparatorSpace L316, #Violations L75, GroupParse.cs#LexAndParse L30 (EditionInfo.Of then CobolTokenStream.UntilLexStable over LexAndParseOnce), #ReportTokenScreens L229 (LiteralScreen.ReportUnterminated, PictureSeparatorPeriodRule.Violations, SeparatorRule.Violations). The PICMODE skip PIC_WS L1039 ( [ \\n] | [,;] [ \\n] )+ is a further separator-space site the reader did not list, also edition-free. Edition reads re-grepped: CobolLexerBase reads the edition only for identifier case spelling (_caseMappingEdition), CobolTokenStream passes it to the parser, LiteralScreen gates literal formats; none touches the space, comma, semicolon or period separators. Refuter probe r1_multi.cob (E:/COBOL-coord/scratch/op1985/b/refute-runs/r1_multi-001, --std 85): runs of spaces between the words of division headers, between a level-number and its data-name, around PIC IS, PIC/PICTURE then a line end before the character-string, VALUE IS \"ABC\" ; . (semicolon-space then the separator period), inside the multi-word phrases IS GREATER THAN OR EQUAL TO and IS NOT LESS THAN, NEXT and SENTENCE split across lines, ADD 1 ; 2 TO M with TO and M on separate lines, and comma-space / semicolon-space before an opening quotation mark in DISPLAY: exit 0, A=ABCN=005M=010 (7 then +1+2). cite.py: OK §1985:IV.4.2.1 SR1 ('All spaces immediately following the separators comma, semicolon, or period are considered part of that separator').",
   "edition-sites-missed": [],
   "corrected": ""
  }

@@ -1336,12 +1336,13 @@
     "COBOL7933",
     "COBOL7987",
     "COBOL8092",
-    "COBOL8989",
     "COBOL8990",
     "COBOL9097",
     "COBOL9098",
     "COBOL9437",
-    "COBOL9446"
+    "COBOL9446",
+    "COBOL9467",
+    "COBOL9468"
   ],
   "cliOptions": [
     "--backend",
