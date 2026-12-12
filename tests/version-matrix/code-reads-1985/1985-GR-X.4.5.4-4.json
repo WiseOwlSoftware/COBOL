@@ -42,7 +42,7 @@
    },
    {
     "class": "e",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/g85_bf24_05.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/external-clause-02.cob",
     "printed": "EXPECT: MATCH (... SUB-R2=SUB-WRT-02 / MAIN-CLOSE=00)",
     "expected": "one connector between program and contained program"
    }

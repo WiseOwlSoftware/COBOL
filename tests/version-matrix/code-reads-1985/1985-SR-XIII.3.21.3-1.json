@@ -48,7 +48,7 @@
    },
    {
     "class": "a",
-    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/g85_f10_02.cob",
+    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/usage-clause-01-xiii-3-21-1985.cob",
     "printed": "[ABC 042  42 ] / [ OK         ]; EXPECT: MATCH",
     "expected": "witness output"
    }

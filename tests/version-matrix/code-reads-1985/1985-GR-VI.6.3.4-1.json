@@ -51,7 +51,7 @@
    },
    {
     "class": "witness",
-    "file": "conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/g85_bf15_02.cob",
+    "file": "conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/conditional-expressions-01.cob",
     "printed": "EXPECT: MATCH",
     "expected": "the .out"
    }

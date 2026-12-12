@@ -146,7 +146,7 @@
  "adjudication": {
   "verdict": "CONFORMS",
   "reason": "PB6962: the closing == of a REPLACING operand followed by a comma, semicolon or period with no space after it is refused COBOL2573 (IV.4.2.1 SR2: a comma or semicolon is a separator only when a space follows); goldens pb6962-closing-delimiter-glued-comma and -semicolon",
-  "ref": "conformance-suite/cases/8.3.5-Separators/pb6962-closing-delimiter-glued-comma.cob"
+  "ref": "conformance-suite/cases/8.3.5-Separators/separators-02.cob"
  },
  "work": "PB6962"
 }

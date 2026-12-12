@@ -31,7 +31,7 @@
    },
    {
     "class": "c",
-    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-4/conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_bf07_06.cob",
+    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-4/conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-statement-02-vii-4-5-1985.cob",
     "printed": "EXPECT: MATCH (g85_bf07_06.out)",
     "expected": "the witness's .out"
    }

@@ -25,7 +25,7 @@
   "probes": [
    {
     "class": "d",
-    "file": "conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_bf07_01.cob",
+    "file": "conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/object-computer-paragraph-01-vi-4-4-1985.cob",
     "printed": "REL1=T REL2=T S1=0Ba S2=0Ba (EXPECT MATCH)",
     "expected": "code-unit order; SORT default equals COLLATING SEQUENCE NATIVE"
    },

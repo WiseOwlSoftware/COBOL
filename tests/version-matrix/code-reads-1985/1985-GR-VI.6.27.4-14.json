@@ -45,7 +45,7 @@
    },
    {
     "class": "b",
-    "file": "conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_tallying_accessed.cob",
+    "file": "conformance-suite/cases/14.9.48-UNSTRING/unstring-02.cob",
     "printed": "T1 T=08 (start 5 + 3 areas)",
     "expected": "the start value is the user's"
    }

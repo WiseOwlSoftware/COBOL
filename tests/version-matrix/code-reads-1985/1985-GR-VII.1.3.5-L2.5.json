@@ -53,7 +53,7 @@
    },
    {
     "class": "b",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5845_linage_open_refused_85.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/open-statement-01-vii-4-3-1985.cob",
     "printed": "EXPECT: MATCH (OPEN 90, second OPEN 90 not 41, WRITE 48 not 90, CLOSE 42)",
     "expected": "9x must not duplicate 4x: the not-open file's WRITE is 48, CLOSE 42"
    },

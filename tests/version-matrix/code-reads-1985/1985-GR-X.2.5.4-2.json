@@ -73,7 +73,7 @@
    },
    {
     "class": "witness",
-    "file": "conformance-suite/cases/10.7-End-markers/l1c08_end_marker_closes_unit.cob",
+    "file": "conformance-suite/cases/10.7-End-markers/end-markers-01.cob",
     "printed": "EXPECT: MATCH",
     "expected": "the .out"
    }

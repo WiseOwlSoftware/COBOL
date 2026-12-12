@@ -49,7 +49,7 @@
    },
    {
     "class": "c",
-    "file": "conformance-suite/cases/13.18.34-LINAGE/pb526_linage_ec_condition_85.cob",
+    "file": "conformance-suite/cases/13.18.34-LINAGE/linage-01.cob",
     "printed": "witness at 85: OPEN with footing 0 -> USE-B 90, B-OPEN 90, WRITE 48, CLOSE 42; re-open with footing 3 -> 00 LC 1, EOP at LC 3 (the 1985 arm: the failed OPEN leaves the file not open)",
     "expected": "§1985:VII.4.3.4 GR1 with VII.1.3.5: an unsuccessful OPEN leaves no open mode"
    },

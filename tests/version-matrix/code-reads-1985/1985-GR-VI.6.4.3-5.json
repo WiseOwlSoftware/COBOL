@@ -31,7 +31,7 @@
    },
    {
     "class": "d",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf15_03.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/common-options-and-rules-for-statements-02.cob",
     "printed": "EXPECT: MATCH (MOVE 543210 / ADD 122011)",
     "expected": "witness golden"
    }

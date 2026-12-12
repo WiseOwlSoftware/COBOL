@@ -43,7 +43,7 @@
    },
    {
     "class": "e",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/wiseowl/cases/12.4.5.10-ORGANIZATION/pb1098_organization_permanence_85.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/wiseowl/cases/12.4.5.10-ORGANIZATION/organization-wo-01.cob",
     "printed": "not run: the case is free-format and the run helper compiles fixed form (COBOL2616 on every line); recorded so the gap is visible",
     "expected": "n/a"
    }

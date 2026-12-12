@@ -67,7 +67,7 @@
    },
    {
     "class": "e",
-    "file": "conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/g85_bf28_03.cob",
+    "file": "conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/use-statement-01-ix-4-8-1985.cob",
     "printed": "EXPECT: MATCH; COUNTS FILES 2 INPUT 2 I-O 1 OUTPUT 1 EXTEND 1",
     "expected": "each mode USE accepted and fires"
    }

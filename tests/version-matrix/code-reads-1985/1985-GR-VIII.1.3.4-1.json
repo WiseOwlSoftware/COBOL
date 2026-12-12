@@ -31,7 +31,7 @@
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/g85_bf18_04.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/language-concepts-01-viii-1-3-1985.cob",
     "printed": "EXPECT: MATCH (00 on OPEN/WRITE/CLOSE/READ/REWRITE/DELETE/START/READ NEXT, 05, 04, USE-COUNT 0 then 1)",
     "expected": "successful class, no USE procedure for it"
    },

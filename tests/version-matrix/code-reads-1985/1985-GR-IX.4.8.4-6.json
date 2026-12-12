@@ -54,7 +54,7 @@
    },
    {
     "class": "e",
-    "file": "conformance-suite/cases/14.9.49-USE/pb344_use_mode_read_exception_85.cob; 14.9.49-USE/pb367_use_procedure_is_the_section_85.cob; 9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer.cob",
+    "file": "conformance-suite/cases/14.9.49-USE/use-02.cob; 14.9.49-USE/pb367_use_procedure_is_the_section_85.cob; 9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer.cob",
     "printed": "EXPECT: MATCH (all three)",
     "expected": "golden"
    }

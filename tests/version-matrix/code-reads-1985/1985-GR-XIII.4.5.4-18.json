@@ -31,7 +31,7 @@
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/pb5819_record_sizes_kept_after_extend_85.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-statement-03-xiii-4-5-1985.cob",
     "printed": "EXPECT: MATCH (OPEN OUTPUT 00, OPEN EXTEND 00, OPEN INPUT 00, READ 00 x3, READ 04, READ 10)",
     "expected": "sizes of the creation kept after OPEN EXTEND"
    },

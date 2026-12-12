@@ -61,7 +61,7 @@
    },
    {
     "class": "c",
-    "file": "conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85.cob",
+    "file": "conformance-suite/cases/14.9.49-USE/use-04.cob",
     "printed": "EXPECT: MATCH",
     "expected": "accepted at 85"
    }

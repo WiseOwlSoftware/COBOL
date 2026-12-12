@@ -49,7 +49,7 @@
   "probes": [
    {
     "class": "c",
-    "file": "conformance-suite/cases/13.18.27-GLOBAL/pb369_global_report_use_selection.cob",
+    "file": "conformance-suite/cases/13.18.27-GLOBAL/global-02.cob",
     "printed": "EXPECT: MATCH (pb369_global_report_use_selection.out)",
     "expected": "USE GLOBAL BEFORE REPORTING selected from contained programs, non-GLOBAL only locally"
    },

@@ -48,7 +48,7 @@
    },
    {
     "class": "f",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/g85_bf38_03.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/random-function-01-a-2-35-1985.cob",
     "printed": "EXPECT: MATCH (SEED 17 SEQUENCE REPEATS / OUT OF RANGE 000)",
     "expected": "the .out file"
    }

@@ -31,7 +31,7 @@
   "probes": [
    {
     "class": "a..f witness",
-    "file": "conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/g85_bf09_05.cob",
+    "file": "conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/column-number-clause-01.cob",
     "printed": "EXPECT: MATCH (g85_bf09_05.out)",
     "expected": "ABC 3 / ABC 4 / TOT=07 07"
    },

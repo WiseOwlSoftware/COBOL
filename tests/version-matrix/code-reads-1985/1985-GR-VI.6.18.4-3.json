@@ -68,7 +68,7 @@
    },
    {
     "class": "c",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/14.9.22-INSPECT/pb1128_inspect_signed_sign_retained.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/14.9.22-INSPECT/inspect-02.cob",
     "printed": "--std 85: S1=000- S2=-000 S3=000+ S4=017- S5=00} (matches the .out)",
     "expected": "3c sign retention"
    }

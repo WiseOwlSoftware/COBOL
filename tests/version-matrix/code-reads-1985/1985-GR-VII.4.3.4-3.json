@@ -37,7 +37,7 @@
    },
    {
     "class": "e",
-    "file": "conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_bf24_06.cob",
+    "file": "conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/open-statement-04.cob",
     "printed": "EXPECT: MATCH (SORT/MERGE on closed files, USE-F=48)",
     "expected": "the witness .out"
    }

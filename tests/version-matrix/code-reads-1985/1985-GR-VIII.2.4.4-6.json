@@ -60,7 +60,7 @@
    },
    {
     "class": "witness",
-    "file": "conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf30_01.cob",
+    "file": "conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/access-mode-clause-01-viii-2-4-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "its .out"
    }

@@ -41,7 +41,7 @@
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XI.2.4@1985-I-O-CONTROL-PARAGRAPH/g85_bf07_10.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XI.2.4@1985-I-O-CONTROL-PARAGRAPH/i-o-control-paragraph-01-xi-2-4-1985.cob",
     "printed": "O1=ABC / T1=XYZ / U1=123, EXPECT MATCH",
     "expected": "as the witness derives"
    },

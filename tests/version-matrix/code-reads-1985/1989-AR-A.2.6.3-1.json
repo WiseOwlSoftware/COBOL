@@ -48,7 +48,7 @@
    },
    {
     "class": "witness",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.6@1985-ANNUITY-FUNCTION/g85_f32_03.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.6@1985-ANNUITY-FUNCTION/annuity-function-01-a-2-6-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "golden"
    }

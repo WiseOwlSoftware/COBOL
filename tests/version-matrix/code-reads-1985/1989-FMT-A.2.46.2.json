@@ -86,7 +86,7 @@
    },
    {
     "class": "witness",
-    "file": "conformance-suite/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/g85_f39_06.cob",
+    "file": "conformance-suite/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/when-compiled-function-01.cob",
     "printed": "EXPECT: MATCH",
     "expected": "the .out"
    }

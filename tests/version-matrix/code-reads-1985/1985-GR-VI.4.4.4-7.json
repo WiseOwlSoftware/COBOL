@@ -48,7 +48,7 @@
    },
    {
     "class": "e",
-    "file": "<tree>/conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_01.cob",
+    "file": "<tree>/conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/object-computer-paragraph-01-vi-4-4-1985.cob",
     "printed": "EXPECT: MATCH (CONTROL break suppressed K->Q, fires Q->Z, contained program inherits)",
     "expected": "as the .out"
    }

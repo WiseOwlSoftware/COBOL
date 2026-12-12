@@ -78,7 +78,7 @@
    },
    {
     "class": "c",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/g85_bf11_01.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/occurs-clause-02-vi-5-8-1985.cob",
     "printed": "EXIT 0, EXPECT: MATCH",
     "expected": "the witness output"
    }

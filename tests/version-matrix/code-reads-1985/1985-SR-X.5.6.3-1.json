@@ -49,7 +49,7 @@
   "probes": [
    {
     "class": "c",
-    "file": "conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85.cob",
+    "file": "conformance-suite/cases/14.9.49-USE/use-04.cob",
     "printed": "EXPECT: MATCH (GEN-B / HOOK / N=1)",
     "expected": "accepted at 85 and the hook runs"
    },

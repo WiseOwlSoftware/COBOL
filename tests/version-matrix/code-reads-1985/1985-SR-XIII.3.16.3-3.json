@@ -54,7 +54,7 @@
    },
    {
     "class": "a",
-    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_f01_06.cob",
+    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/next-group-clause-01.cob",
     "printed": "RH LC 00 / DE LC 03 / DE LC 07 / END LC 11; EXPECT: MATCH",
     "expected": "relative NEXT GROUP accepted without a PAGE clause and applied"
    }

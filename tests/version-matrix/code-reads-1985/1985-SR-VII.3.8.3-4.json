@@ -113,7 +113,7 @@
    },
    {
     "class": "a",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5801_record_depending_level66_85.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/record-clause-03.cob",
     "printed": "LEN 03 ABC / LEN 05 VWXYZ",
     "expected": "accepted: level-66 renaming of a PIC 99 item; lengths 3 and 5"
    }

@@ -33,7 +33,7 @@
   "probes": [
    {
     "class": "d",
-    "file": "conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_receiving_operands.cob",
+    "file": "conformance-suite/cases/14.9.48-UNSTRING/unstring-03.cob",
     "printed": "N1=0012 D1=[,  ] J1=[ ABCDE] D2=[:] A1=[XY ] D3=[   ] S1 unchanged (matches its .out at --std 85)",
     "expected": "MOVE-rule stores into identifier-4 and identifier-5"
    },

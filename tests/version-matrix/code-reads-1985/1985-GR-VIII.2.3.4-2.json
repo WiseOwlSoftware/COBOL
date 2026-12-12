@@ -43,7 +43,7 @@
    },
    {
     "class": "d",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf03_06.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/file-control-entry-01-viii-2-3-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "the witness's golden"
    }

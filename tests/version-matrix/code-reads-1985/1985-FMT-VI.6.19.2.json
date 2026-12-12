@@ -72,7 +72,7 @@
    },
    {
     "class": "witness",
-    "file": "E:/COBOL-wt/md85-pass3/conformance-suite/cases/14.9.25-MOVE/pb421_move_general_formats.cob",
+    "file": "E:/COBOL-wt/md85-pass3/conformance-suite/cases/14.9.25-MOVE/move-01.cob",
     "printed": "EXPECT: MATCH",
     "expected": "the .out"
    }

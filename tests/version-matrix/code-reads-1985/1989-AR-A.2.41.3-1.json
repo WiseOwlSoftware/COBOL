@@ -48,7 +48,7 @@
    },
    {
     "class": "d",
-    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/A.2.41@1985-STANDARD-DEVIATION-FUNCTION/g85_f39_04.cob",
+    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/A.2.41@1985-STANDARD-DEVIATION-FUNCTION/standard-deviation-function-01-a-2-41-1985.cob",
     "printed": "SD=2.00; EXPECT: MATCH",
     "expected": "witness output"
    }

@@ -91,7 +91,7 @@
    },
    {
     "class": "d",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_bf03_02.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/special-names-paragraph-01-vi-4-5-1985.cob",
     "printed": "MATCH",
     "expected": "LV=BB HV=ZZ LV1=B HV1=Z"
    }

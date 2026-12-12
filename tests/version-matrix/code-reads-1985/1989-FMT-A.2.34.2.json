@@ -41,7 +41,7 @@
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.34@1985-PRESENT-VALUE-FUNCTION/g85_bf42_03.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.34@1985-PRESENT-VALUE-FUNCTION/present-value-function-01-a-2-34-1985.cob",
     "printed": "EXPECT: MATCH (g85_bf42_03.out)",
     "expected": "50.00 75.00 60.00 100.00 100.00 50.00 200.00 (§1989:A.2.34.4 RV1)"
    },

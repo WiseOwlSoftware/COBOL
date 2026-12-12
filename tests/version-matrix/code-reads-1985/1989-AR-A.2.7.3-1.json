@@ -54,7 +54,7 @@
    },
    {
     "class": "witness",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.7@1985-ASIN-FUNCTION/g85_f32_04.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.7@1985-ASIN-FUNCTION/asin-function-01-a-2-7-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "golden"
    }

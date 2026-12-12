@@ -128,6 +128,8 @@ def returns_to_driver(text: str, fmt: str, at85: bool) -> tuple[str | None, str]
         nxt = tokens[i + 1] if i + 1 < len(tokens) else None
         if nxt is None or nxt.kind != cobol.WORD or nxt.upper != "RUN" or nxt.line != t.line:
             return None, f"a STOP statement that is not `STOP RUN` on one line (line {t.line})"
+        if i + 2 < len(tokens) and tokens[i + 2].kind == cobol.WORD and tokens[i + 2].upper == "WITH":
+            return None, f"a STOP RUN WITH status (line {t.line}): GOBACK WITH needs a later edition than STOP RUN WITH"
         edited.add(t.line - 1)
     for n in sorted(edited):
         new = _STOP_RUN.sub(lambda m: m.group(1) or replacement, lines[n])
@@ -239,6 +241,8 @@ def classify(test: Legacy, tree: Path, folder: str, main_ids: set[str]) -> None:
         test.main, test.why_main = True, "its clause is the end of the run unit"
     elif "build" in test.fields or "servers" in test.fields:
         test.main, test.why_main = True, "a multi-unit WiseOwl test"
+    elif not entry_runs(test):
+        test.main, test.why_main = True, "its first program has no Procedure Division, so nothing of it runs"
     elif (why := alone_why(test)) is not None:
         test.main, test.why_main = True, why
     else:
@@ -271,24 +275,50 @@ def shift_positions(expect: str, header_lines: int) -> str:
     return _AT_LINE.sub(lambda m: f"at line {int(m['line']) - header_lines}", expect)
 
 
-_ENDS_RUN = re.compile(r"^(\s+)(STOP\s+RUN|GOBACK|EXIT\s+PROGRAM)\s*\.?\s*$", re.IGNORECASE)
+def entry_runs(test: Legacy) -> bool:
+    """Whether a run of the test's first program can display: it has a Procedure Division of its own (casefile.entry_runs)."""
+    return casefile.entry_runs(cobol.tokenize(cobol.read_lines(test.text, test.fmt)))
+
+
+_NAME = re.compile(r"^\s+[A-Za-z0-9][A-Za-z0-9-]*(\s+SECTION)?\s*\.\s*$", re.IGNORECASE)
+
+
+def _first_statement(lines: list[str]) -> int | None:
+    """The index of the first statement line of the first Procedure Division, past its header sentence and the section
+    and paragraph names that open it; None when the text has no such line, or the division opens with declaratives."""
+    code = [n for n, line in enumerate(lines) if line.strip() and not line.lstrip().startswith("*>")
+            and not (len(line) > 6 and line[6] in "*/")]
+    header = next((n for n in code if re.match(r"^\s+PROCEDURE\s+DIVISION\b", lines[n], re.IGNORECASE)), None)
+    if header is None:
+        return None
+    n = header
+    while not lines[n].rstrip().rstrip("\r").endswith("."):
+        n += 1
+    for m in (m for m in code if m > n):
+        if re.match(r"^\s+DECLARATIVES\b", lines[m], re.IGNORECASE):
+            return None
+        if not _NAME.match(lines[m].rstrip("\r")):
+            return m
+    return None
 
 
 def give_a_line(test: Legacy) -> bool:
     """An accepted test whose every expected output is empty displays nothing, so a run that never started would pass it (§3
-    "Labelled output"): it displays OK before the statement that ends its first program."""
+    "Labelled output"): it displays OK as the first statement of its Procedure Division, since a run that ends in an error
+    of its own before the program's last statement (a compile-only test of a statement on files that do not exist) must
+    still have displayed it."""
     if not test.fields.get("accept") or any(text.strip() for text in test.outputs.values()):
         return False
     lines = test.text.split("\n")
-    for n, line in enumerate(lines):
-        m = _ENDS_RUN.match(line.rstrip("\r"))
-        if m:
-            lines.insert(n, f'{m.group(1)}DISPLAY "OK"')
-            test.text = "\n".join(lines)
-            for key in list(test.outputs) or [(None, ())]:
-                test.outputs[key] = "OK"
-            return True
-    return False
+    at = _first_statement(lines)
+    if at is None:
+        return False
+    indent = re.match(r"\s*", lines[at]).group(0)
+    lines.insert(at, f'{indent}DISPLAY "OK"')
+    test.text = "\n".join(lines)
+    for key in list(test.outputs) or [(None, ())]:
+        test.outputs[key] = "OK"
+    return True
 
 
 def migrate(suite: Path, main_ids: set[str], dry_run: bool = False) -> dict[str, int]:
@@ -305,7 +335,8 @@ def migrate(suite: Path, main_ids: set[str], dry_run: bool = False) -> dict[str,
             tests = [read_legacy(c) for c in cobs]
             for test in tests:
                 read_outputs(test, folder)
-                give_a_line(test)
+                if entry_runs(test):
+                    give_a_line(test)
                 classify(test, tree, folder.name, main_ids)
             stats["tests"] += len(tests)
             stats["main"] += sum(t.main for t in tests)

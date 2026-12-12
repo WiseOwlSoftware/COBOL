@@ -31,7 +31,7 @@
    },
    {
     "class": "c",
-    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-4/conformance-suite/cases/14.9.51-WRITE/l1c37_write_same_record_area.cob",
+    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-4/conformance-suite/cases/14.9.51-WRITE/write-02.cob",
     "printed": "EXPECT: MATCH (l1c37_write_same_record_area.out)",
     "expected": "the witness's .out"
    }

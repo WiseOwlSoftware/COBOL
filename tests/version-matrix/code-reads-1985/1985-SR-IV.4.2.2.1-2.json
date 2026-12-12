@@ -124,7 +124,7 @@
    },
    {
     "class": "b",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5848-copy-text-name-length.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/cobol-words-01-iv-4-2-2-1-1985.cob",
     "printed": "error COBOL0901: 'LENGTH' is a reserved word in COBOL-85 and cannot be the text-name of a COPY statement",
     "expected": "text-name LENGTH refused"
    },

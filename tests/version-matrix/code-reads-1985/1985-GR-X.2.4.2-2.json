@@ -48,7 +48,7 @@
    },
    {
     "class": "e",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/g85_bf06_02.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/initial-state-of-a-program-01.cob",
     "printed": "EXPECT: MATCH (C1 F1 OPEN 00 / C2 F2 WRITE 00 / C1 F1 OPEN 00 / C2 F2 WRITE 00)",
     "expected": "internal connector of a contained program not open after its container is cancelled (X.2.4.1 GR2)"
    },

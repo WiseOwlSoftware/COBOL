@@ -67,7 +67,7 @@
    },
    {
     "class": "d",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_bf03_03.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/special-names-paragraph-02-vi-4-5-1985.cob",
     "printed": "MATCH",
     "expected": "ORD-NHI=00002 ORD-NLO=00004 ORD-A=00003 NHI-LT-A NLO-GT-A LV=B"
    }

@@ -49,13 +49,13 @@
    },
    {
     "class": "a",
-    "file": "E:/COBOL/.claude/worktrees/pin-pb6827/conformance-suite/cases/13.18.44-REDEFINES/pb1279_redefines_within_occurs.cob",
+    "file": "E:/COBOL/.claude/worktrees/pin-pb6827/conformance-suite/cases/13.18.44-REDEFINES/redefines-01.cob",
     "printed": "EXPECT: MATCH",
     "expected": "witness .out"
    },
    {
     "class": "d",
-    "file": "E:/COBOL/.claude/worktrees/pin-pb6827/conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/g85_redef_sign_views.cob",
+    "file": "E:/COBOL/.claude/worktrees/pin-pb6827/conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/redefines-clause-01-vi-5-10-1985.cob",
     "printed": "EXPECT: MATCH (FA NOT NUMERIC after MOVE -3 TO FS)",
     "expected": "witness .out"
    }

@@ -37,7 +37,7 @@
    },
    {
     "class": "d",
-    "file": "conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_f06_04.cob",
+    "file": "conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/special-names-paragraph-01-vi-4-5-1985.cob",
     "printed": "MATCH DP=12,50 CUR=#1.234,50 CLASS 1A9F=YES 1G9F=NO SYM=*** SW ON/OFF",
     "expected": "witness output"
    }

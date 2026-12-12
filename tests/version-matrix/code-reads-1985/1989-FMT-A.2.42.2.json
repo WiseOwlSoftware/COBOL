@@ -41,7 +41,7 @@
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.42@1985-SUM-FUNCTION/g85_bf05_09.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.42@1985-SUM-FUNCTION/sum-function-01-a-2-42-1985.cob",
     "printed": "EXPECT: MATCH (g85_bf05_09.out)",
     "expected": "the witness's .out"
    },

@@ -43,13 +43,13 @@
    },
    {
     "class": "a",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/g85_bf33_02.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-statement-02.cob",
     "printed": "EXPECT: MATCH",
     "expected": "variable-length USING files merged through a fixed SD (OUTPUT PROCEDURE) and a variable SD (GIVING)"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/g85_f27_01.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-statement-01-xi-4-1-1985.cob",
     "printed": "A1 B2 C1 D3 E1 F2 COUNT 6; EXPECT: MATCH",
     "expected": "the witness's .out"
    }

@@ -37,7 +37,7 @@
    },
    {
     "class": "a",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_f20_06.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/start-statement-01-viii-4-7-1985.cob",
     "printed": "S1=00 ZZZZZZZZ 7; S2=23 YYYYYYYY 5; EXPECT: MATCH",
     "expected": "unchanged"
    }

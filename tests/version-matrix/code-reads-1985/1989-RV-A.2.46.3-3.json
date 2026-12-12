@@ -45,7 +45,7 @@
    },
    {
     "class": "witness",
-    "file": "conformance-suite/wiseowl/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/pb5926_when_compiled_listing_heading_85.cob",
+    "file": "conformance-suite/wiseowl/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/when-compiled-function-wo-01.cob",
     "printed": "OK   THE HEADING PRINTS WHEN-COMPILED'S INSTANT; EXPECT: MATCH",
     "expected": "the .out"
    }

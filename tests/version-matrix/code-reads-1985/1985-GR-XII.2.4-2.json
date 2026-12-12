@@ -53,7 +53,7 @@
    },
    {
     "class": "e",
-    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-2/conformance-suite/cases/XII.2@1985-COPY-STATEMENT/g85_bf34_01.cob",
+    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-2/conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-statement-01-xii-2-1985.cob",
     "printed": "B=ABC C=XYZ AFTER-IF (EXIT 0, MATCH)",
     "expected": "IF sentence continues through DISPLAY \"IN-IF-2\" because the COPY period is replaced"
    }

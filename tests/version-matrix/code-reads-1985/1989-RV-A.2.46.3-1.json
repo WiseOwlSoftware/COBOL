@@ -45,7 +45,7 @@
    },
    {
     "class": "witness",
-    "file": "conformance-suite/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/g85_f40_01.cob",
+    "file": "conformance-suite/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/when-compiled-function-01.cob",
     "printed": "EXPECT: MATCH (LENGTH 21, FIELDS Y, OFFSET Y, CLOCK ADVANCED Y, SAME STAMP Y, COMPILED NOT AFTER RUN Y)",
     "expected": "the .out"
    }

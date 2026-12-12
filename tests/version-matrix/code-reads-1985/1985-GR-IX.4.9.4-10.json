@@ -49,7 +49,7 @@
    },
    {
     "class": "e",
-    "file": "conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_bf02_07.cob",
+    "file": "conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-statement-01-ix-4-9-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "golden"
    }

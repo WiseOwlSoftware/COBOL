@@ -41,7 +41,7 @@
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.33@1985-ORD-MIN-FUNCTION/g85_bf42_02.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.33@1985-ORD-MIN-FUNCTION/ord-min-function-01-a-2-33-1985.cob",
     "printed": "EXPECT: MATCH (g85_bf42_02.out)",
     "expected": "003 001 001 002 002 001 (§1989:A.2.33.4 RV1, RV3)"
    },

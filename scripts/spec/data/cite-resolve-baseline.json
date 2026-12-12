@@ -25,1001 +25,1001 @@
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/11.10-PROGRAM-ID/l1c21_initial_program_state.cob",
+   "file": "conformance-suite/cases/11.10-PROGRAM-ID/program-id-01.cob",
    "line": 19,
    "citation": "§2023:14.6.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/11.10-PROGRAM-ID/l1c21_initial_program_state.cob",
+   "file": "conformance-suite/cases/11.10-PROGRAM-ID/program-id-01.cob",
    "line": 24,
    "citation": "§2023:14.6.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/11.10-PROGRAM-ID/l1c21_initial_program_state.cob",
+   "file": "conformance-suite/cases/11.10-PROGRAM-ID/program-id-01.cob",
    "line": 49,
    "citation": "§2023:14.6.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/12.4.5.9-LOCK-MODE/l1_lock_mode_omitted_sets_no_lock.cob",
+   "file": "conformance-suite/cases/12.4.5.9-LOCK-MODE/lock-mode-01.cob",
    "line": 8,
    "citation": "§2023:12.4.5.9.4 GR1",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/13.18.10-BLOCK-CONTAINS/l1c02_block_contains_forms.cob",
+   "file": "conformance-suite/cases/13.18.10-BLOCK-CONTAINS/block-contains-01.cob",
    "line": 27,
    "citation": "§2023:A.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/13.18.14-COLUMN/pb1188_report_nonfatal_raise.cob",
+   "file": "conformance-suite/cases/13.18.14-COLUMN/column-free-02.cob",
    "line": 44,
    "citation": "§2023:13.18.14.3 SR8",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/13.18.34-LINAGE/pb686_linage_gr26_boundary.cob",
+   "file": "conformance-suite/cases/13.18.34-LINAGE/linage-01.cob",
    "line": 9,
    "citation": "§2023:14.9.51.4 GR26",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/13.18.34-LINAGE/pb686_linage_gr26_boundary.cob",
+   "file": "conformance-suite/cases/13.18.34-LINAGE/linage-01.cob",
    "line": 14,
    "citation": "§2023:14.9.51.4 GR26",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/13.18.34-LINAGE/pb686_linage_gr26_boundary_85.cob",
+   "file": "conformance-suite/cases/13.18.34-LINAGE/linage-01.cob",
    "line": 7,
    "citation": "§2023:14.9.51.4 GR26",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/13.18.43-RECORD/l1c23_record_format3_variable.cob",
+   "file": "conformance-suite/cases/13.18.43-RECORD/record-01.cob",
    "line": 7,
    "citation": "§2023:13.18.43.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending.cob",
+   "file": "conformance-suite/cases/13.18.43-RECORD/record-02.cob",
    "line": 8,
    "citation": "§2023:13.18.43.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/13.4.5-File-description/l1_external_fd_agreement.cob",
+   "file": "conformance-suite/cases/13.4.5-File-description/file-description-free-01.cob",
    "line": 8,
    "citation": "§2023:13.4.5.4 GR2",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/13.4.5-File-description/l1_external_fd_agreement.cob",
+   "file": "conformance-suite/cases/13.4.5-File-description/file-description-free-01.cob",
    "line": 19,
    "citation": "§2023:13.18.22.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/13.4.5-File-description/pb345_record_less_fd_area_2023.cob",
+   "file": "conformance-suite/cases/13.4.5-File-description/file-description-free-01.cob",
    "line": 37,
    "citation": "§2023:9.1.13.4 item 1",
    "kind": "designator-not-canonical",
    "reason": "its canonical form §2023:9.1.13.4 item 1a is refused (item-is-a-rule): derive the designator"
   },
   {
-   "file": "conformance-suite/cases/13.4.5-File-description/pb345_record_less_fd_area_2023.cob",
+   "file": "conformance-suite/cases/13.4.5-File-description/file-description-free-01.cob",
    "line": 37,
    "citation": "§2023:9.1.13.4 item 1",
    "kind": "item-is-a-rule",
    "reason": "§2023:9.1.13.4 item 1: the catalog holds that item as the numbered rule GR1 of 9.1.13.4: cite §2023:9.1.13.4 GR1"
   },
   {
-   "file": "conformance-suite/cases/13.4.5-File-description/pb345_record_less_fd_area_2023.cob",
+   "file": "conformance-suite/cases/13.4.5-File-description/file-description-free-01.cob",
    "line": 57,
    "citation": "§2023:9.1.13.5 item 3",
    "kind": "designator-not-canonical",
    "reason": "its canonical form §2023:9.1.13.5 item 3a is refused (item-is-a-rule): derive the designator"
   },
   {
-   "file": "conformance-suite/cases/13.4.5-File-description/pb345_record_less_fd_area_2023.cob",
+   "file": "conformance-suite/cases/13.4.5-File-description/file-description-free-01.cob",
    "line": 57,
    "citation": "§2023:9.1.13.5 item 3",
    "kind": "item-is-a-rule",
    "reason": "§2023:9.1.13.5 item 3: the catalog holds that item as the numbered rule GR3 of 9.1.13.5: cite §2023:9.1.13.5 GR3"
   },
   {
-   "file": "conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination.cob",
+   "file": "conformance-suite/cases/14.5.3.2-Explicit-scope-termination/explicit-scope-termination-01.cob",
    "line": 10,
    "citation": "§2023:14.5.3.3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.6.13.1.5-Exception-objects/l1_exit_raising_object_sending.cob",
+   "file": "conformance-suite/cases/14.6.13.1.5-Exception-objects/exception-objects-01.cob",
    "line": 11,
    "citation": "§2023:14.6.13.1.5 item 1",
    "kind": "item-is-a-rule",
    "reason": "§2023:14.6.13.1.5 item 1: the catalog holds that item as the numbered rule GR1 of 14.6.13.1.5: cite §2023:14.6.13.1.5 GR1"
   },
   {
-   "file": "conformance-suite/cases/14.6.13.1.5-Exception-objects/pb1121_object_propagation_boundary.cob",
+   "file": "conformance-suite/cases/14.6.13.1.5-Exception-objects/exception-objects-free-01.cob",
    "line": 12,
    "citation": "§2023:14.6.13.1.5 item 1",
    "kind": "item-is-a-rule",
    "reason": "§2023:14.6.13.1.5 item 1: the catalog holds that item as the numbered rule GR1 of 14.6.13.1.5: cite §2023:14.6.13.1.5 GR1"
   },
   {
-   "file": "conformance-suite/cases/14.6.13.1.5-Exception-objects/pb1121_object_propagation_boundary.cob",
+   "file": "conformance-suite/cases/14.6.13.1.5-Exception-objects/exception-objects-free-01.cob",
    "line": 21,
    "citation": "§2023:14.6.13.1.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.6.13.1.5-Exception-objects/pb1121_object_propagation_boundary.cob",
+   "file": "conformance-suite/cases/14.6.13.1.5-Exception-objects/exception-objects-free-01.cob",
    "line": 22,
    "citation": "§2023:14.6.13.1.5 item 4",
    "kind": "no-item",
    "reason": "§2023:14.6.13.1.5 prints no item 4 (its numbered items: GR1-GR2, GRL2.1-GRL2.4)"
   },
   {
-   "file": "conformance-suite/cases/14.6.13.1.5-Exception-objects/pb1121_object_propagation_boundary.cob",
+   "file": "conformance-suite/cases/14.6.13.1.5-Exception-objects/exception-objects-free-01.cob",
    "line": 26,
    "citation": "§2023:14.6.13.1.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.6.13.1.5-Exception-objects/pb1121_object_propagation_boundary.cob",
+   "file": "conformance-suite/cases/14.6.13.1.5-Exception-objects/exception-objects-free-01.cob",
    "line": 63,
    "citation": "§2023:14.6.13.1.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested.cob",
+   "file": "conformance-suite/cases/14.6.2.3.2-Initial-state/initial-state-01.cob",
    "line": 15,
    "citation": "§2023:14.6.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.6.4-Item-identification/l1_item_ident_oo_before_refmod.cob",
+   "file": "conformance-suite/cases/14.6.4-Item-identification/item-identification-free-01.cob",
    "line": 8,
    "citation": "§2023:14.6.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.6.4-Item-identification/l1_item_ident_oo_before_refmod.cob",
+   "file": "conformance-suite/cases/14.6.4-Item-identification/item-identification-free-01.cob",
    "line": 16,
    "citation": "§2023:8.4.3.1.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.6.4-Item-identification/l1c09_item_ident_func_subscript.cob",
+   "file": "conformance-suite/cases/14.6.4-Item-identification/item-identification-01.cob",
    "line": 8,
    "citation": "§2023:14.6.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers.cob",
+   "file": "conformance-suite/cases/14.7.7-Arithmetic-statements/arithmetic-statements-01.cob",
    "line": 37,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers.cob",
+   "file": "conformance-suite/cases/14.7.7-Arithmetic-statements/arithmetic-statements-01.cob",
    "line": 40,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.7.9-RETRY/l1m8_rewrite_format_phrases.cob",
+   "file": "conformance-suite/cases/14.7.9-RETRY/retry-free-01.cob",
    "line": 38,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.7.9-RETRY/l1m8_rewrite_format_phrases.cob",
+   "file": "conformance-suite/cases/14.7.9-RETRY/retry-free-01.cob",
    "line": 38,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb3605-content-space-into-numeric-edited.cob",
+   "file": "conformance-suite/cases/14.8.2.3.3-Elementary-items-passed-by-content-or/elementary-items-passed-by-content-or-free-01.cob",
    "line": 15,
    "citation": "§2023:14.8.2.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/g2mov15_table17_admitted_cells.cob",
+   "file": "conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-statement-02.cob",
    "line": 18,
    "citation": "§2002:14.5.8",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_not_open_connector.cob",
+   "file": "conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-statement-01.cob",
    "line": 42,
    "citation": "§2002:14.8.36.3 GR8",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/pb5620_write_eop_before_lock_2002.cob",
+   "file": "conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/write-statement-free-01.cob",
    "line": 19,
    "citation": "§2002:13.16.32.3 GR7",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.13-EVALUATE/l1_evaluate_thru_through_equivalent.cob",
+   "file": "conformance-suite/cases/14.9.13-EVALUATE/evaluate-01.cob",
    "line": 26,
    "citation": "§2023:14.9.13.4 GR4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.13-EVALUATE/pb400-evaluate-boolean-width-vs-truefalse.cob",
+   "file": "conformance-suite/cases/14.9.13-EVALUATE/evaluate-free-04.cob",
    "line": 7,
    "citation": "§2023:14.9.13.3 SR6",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.22-INSPECT/l1p5_inspect_before_regions.cob",
+   "file": "conformance-suite/cases/14.9.22-INSPECT/inspect-02.cob",
    "line": 8,
    "citation": "§2023:14.9.22.4 GR9",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.23-INVOKE/oo-interface-arg-mismatch.cob",
+   "file": "conformance-suite/cases/14.9.23-INVOKE/invoke-free-03.cob",
    "line": 7,
    "citation": "§2023:14.8.2.3.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.9.27-OPEN/pb1880_report_file_optional_open_extend.cob",
+   "file": "conformance-suite/cases/14.9.27-OPEN/open-free-01.cob",
    "line": 8,
    "citation": "§2023:9.1.13.2 item 4",
    "kind": "designator-not-canonical",
    "reason": "its canonical form §2023:9.1.13.2 item 4a is refused (item-is-a-rule): derive the designator"
   },
   {
-   "file": "conformance-suite/cases/14.9.27-OPEN/pb1880_report_file_optional_open_extend.cob",
+   "file": "conformance-suite/cases/14.9.27-OPEN/open-free-01.cob",
    "line": 8,
    "citation": "§2023:9.1.13.2 item 4",
    "kind": "item-is-a-rule",
    "reason": "§2023:9.1.13.2 item 4: the catalog holds that item as the numbered rule GR4 of 9.1.13.2: cite §2023:9.1.13.2 GR4"
   },
   {
-   "file": "conformance-suite/cases/14.9.30-READ/pb338_random_read_conflict_position.cob",
+   "file": "conformance-suite/cases/14.9.30-READ/read-free-01.cob",
    "line": 8,
    "citation": "§2023:14.9.30.4 GR10",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.30-READ/pb370_read_relative_invalid_key.cob",
+   "file": "conformance-suite/cases/14.9.30-READ/read-03.cob",
    "line": 16,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_indexed_prime_key.cob",
+   "file": "conformance-suite/cases/14.9.35-REWRITE/rewrite-02.cob",
    "line": 39,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_indexed_prime_key.cob",
+   "file": "conformance-suite/cases/14.9.35-REWRITE/rewrite-02.cob",
    "line": 40,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key.cob",
+   "file": "conformance-suite/cases/14.9.35-REWRITE/rewrite-02.cob",
    "line": 36,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key.cob",
+   "file": "conformance-suite/cases/14.9.35-REWRITE/rewrite-02.cob",
    "line": 40,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key.cob",
+   "file": "conformance-suite/cases/14.9.35-REWRITE/rewrite-02.cob",
    "line": 43,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key.cob",
+   "file": "conformance-suite/cases/14.9.35-REWRITE/rewrite-02.cob",
    "line": 46,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key.cob",
+   "file": "conformance-suite/cases/14.9.35-REWRITE/rewrite-02.cob",
    "line": 50,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.9.35-REWRITE/l1m8_rewrite_format_85.cob",
+   "file": "conformance-suite/cases/14.9.35-REWRITE/rewrite-01.cob",
    "line": 27,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.9.35-REWRITE/l1m8_rewrite_unsuccessful_no_update.cob",
+   "file": "conformance-suite/cases/14.9.35-REWRITE/rewrite-free-01.cob",
    "line": 63,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/14.9.35-REWRITE/pb1168_ls_rewrite_gr17.cob",
+   "file": "conformance-suite/cases/14.9.35-REWRITE/rewrite-free-01.cob",
    "line": 13,
    "citation": "§2023:14.9.35.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.35-REWRITE/pb1168_ls_rewrite_gr17.cob",
+   "file": "conformance-suite/cases/14.9.35-REWRITE/rewrite-free-01.cob",
    "line": 16,
    "citation": "§2023:14.9.35.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.45-SUPPRESS/l1c31_suppress_inhibits_advance_nextgroup_lc.cob",
+   "file": "conformance-suite/cases/14.9.45-SUPPRESS/suppress-01.cob",
    "line": 7,
    "citation": "§2023:14.9.45.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.49-USE/pb5200_use_mode_not_stale_after_failed_open.cob",
+   "file": "conformance-suite/cases/14.9.49-USE/use-02.cob",
    "line": 9,
    "citation": "§2023:14.9.49.4 GR6",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.49-USE/pb5200_use_mode_not_stale_after_failed_open.cob",
+   "file": "conformance-suite/cases/14.9.49-USE/use-02.cob",
    "line": 9,
    "citation": "§1985:VII.4.6.4 GR5",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.49-USE/pb5200_use_mode_not_stale_after_failed_open.cob",
+   "file": "conformance-suite/cases/14.9.49-USE/use-02.cob",
    "line": 16,
    "citation": "§2023:14.9.27.4 GR25",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.49-USE/pb5200_use_mode_of_refused_open_41.cob",
+   "file": "conformance-suite/cases/14.9.49-USE/use-02.cob",
    "line": 9,
    "citation": "§2023:14.9.49.4 GR6",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.49-USE/pb5200_use_mode_of_refused_open_41.cob",
+   "file": "conformance-suite/cases/14.9.49-USE/use-02.cob",
    "line": 11,
    "citation": "§1985:VII.4.6.4 GR5",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.51-WRITE/l1_write_from_space.cob",
+   "file": "conformance-suite/cases/14.9.51-WRITE/write-free-02.cob",
    "line": 24,
    "citation": "§2023:14.9.51.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.51-WRITE/l1_write_indexed_every_key.cob",
+   "file": "conformance-suite/cases/14.9.51-WRITE/write-02.cob",
    "line": 35,
    "citation": "§2023:14.9.30.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.51-WRITE/l1_write_indexed_every_key.cob",
+   "file": "conformance-suite/cases/14.9.51-WRITE/write-02.cob",
    "line": 38,
    "citation": "§2023:14.9.30.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.51-WRITE/l1c38_write_key_any_order.cob",
+   "file": "conformance-suite/cases/14.9.51-WRITE/write-02.cob",
    "line": 8,
    "citation": "§2023:14.9.51.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/14.9.51-WRITE/write_before_and_after.cob",
+   "file": "conformance-suite/cases/14.9.51-WRITE/write-free-03.cob",
    "line": 23,
    "citation": "§2023:14.9.51.4 GR25",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/15.17.4-Returned-value-rule/pb65_dec_move_channel.cob",
+   "file": "conformance-suite/cases/15.17.4-Returned-value-rule/returned-value-rule-free-01-15-17-4.cob",
    "line": 8,
    "citation": "§2023:15.4.1",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/15.36.4-Returned-value-rule/l1_factorial_eae_branches.cob",
+   "file": "conformance-suite/cases/15.36.4-Returned-value-rule/returned-value-rule-free-01-15-36-4.cob",
    "line": 21,
    "citation": "§2023:15.4.1",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/15.36.4-Returned-value-rule/l1_factorial_eae_branches.cob",
+   "file": "conformance-suite/cases/15.36.4-Returned-value-rule/returned-value-rule-free-01-15-36-4.cob",
    "line": 23,
    "citation": "§2023:15.4.1",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/15.4.1-Numeric-and-integer-functions/pb252_mod_rem_standard_decimal.cob",
+   "file": "conformance-suite/cases/15.4.1-Numeric-and-integer-functions/numeric-and-integer-functions-free-02.cob",
    "line": 8,
    "citation": "§2023:15.4.1",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/15.4.1-Numeric-and-integer-functions/pb252_mod_rem_standard_decimal.cob",
+   "file": "conformance-suite/cases/15.4.1-Numeric-and-integer-functions/numeric-and-integer-functions-free-02.cob",
    "line": 18,
    "citation": "§2023:15.4.1",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/15.4.1-Numeric-and-integer-functions/pb56_dec_carrier_intrinsics.cob",
+   "file": "conformance-suite/cases/15.4.1-Numeric-and-integer-functions/numeric-and-integer-functions-free-03.cob",
    "line": 11,
    "citation": "§2023:15.4.1",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/15.4.1-Numeric-and-integer-functions/pb620_combined_datetime_eae.cob",
+   "file": "conformance-suite/cases/15.4.1-Numeric-and-integer-functions/numeric-and-integer-functions-free-01.cob",
    "line": 19,
    "citation": "§2023:15.4.1",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/15.41.3-Argument-rules/l1_formatted_time_offset_normalization.cob",
+   "file": "conformance-suite/cases/15.41.3-Argument-rules/argument-rules-01-15-41-3.cob",
    "line": 8,
    "citation": "§2023:15.41.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/15.42.3-Argument-rule/l1_integer_family_notes.cob",
+   "file": "conformance-suite/cases/15.42.3-Argument-rule/argument-rule-free-01-15-42-3.cob",
    "line": 17,
    "citation": "§2023:15.4.1",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/15.42.3-Argument-rule/l1_integer_family_notes.cob",
+   "file": "conformance-suite/cases/15.42.3-Argument-rule/argument-rule-free-01-15-42-3.cob",
    "line": 26,
    "citation": "§2023:15.81.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/15.44.3-Argument-rule/l1_integer_floor_85.cob",
+   "file": "conformance-suite/cases/15.44.3-Argument-rule/argument-rule-01.cob",
    "line": 45,
    "citation": "§2023:15.4.1",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/15.58.3-Argument-rules/l1-lowest-algebraic-argument-1-shape.cob",
+   "file": "conformance-suite/cases/15.58.3-Argument-rules/argument-rules-free-01-15-58-3.cob",
    "line": 15,
    "citation": "§2023:8.5.2.12",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/15.76.4-Returned-value-rule/pb252_native_carrier_boundary.cob",
+   "file": "conformance-suite/cases/15.76.4-Returned-value-rule/returned-value-rule-free-01-15-76-4.cob",
    "line": 8,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/15.76.4-Returned-value-rule/pb252_native_carrier_boundary.cob",
+   "file": "conformance-suite/cases/15.76.4-Returned-value-rule/returned-value-rule-free-01-15-76-4.cob",
    "line": 15,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/15.76.4-Returned-value-rule/pb252_native_carrier_boundary.cob",
+   "file": "conformance-suite/cases/15.76.4-Returned-value-rule/returned-value-rule-free-01-15-76-4.cob",
    "line": 24,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/15.76.4-Returned-value-rule/pb252_native_carrier_boundary.cob",
+   "file": "conformance-suite/cases/15.76.4-Returned-value-rule/returned-value-rule-free-01-15-76-4.cob",
    "line": 27,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/15.76.4-Returned-value-rule/pb252_native_carrier_boundary.cob",
+   "file": "conformance-suite/cases/15.76.4-Returned-value-rule/returned-value-rule-free-01-15-76-4.cob",
    "line": 30,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/15.76.4-Returned-value-rule/pb252_native_carrier_boundary.cob",
+   "file": "conformance-suite/cases/15.76.4-Returned-value-rule/returned-value-rule-free-01-15-76-4.cob",
    "line": 60,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/15.76.4-Returned-value-rule/pb252_native_carrier_boundary.cob",
+   "file": "conformance-suite/cases/15.76.4-Returned-value-rule/returned-value-rule-free-01-15-76-4.cob",
    "line": 75,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/6.2.3-Floating-indicators/pb1493_floating_comment_free.cob",
+   "file": "conformance-suite/cases/6.2.3-Floating-indicators/floating-indicators-free-01-6-2-3.cob",
    "line": 12,
    "citation": "§2023:6.5",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/7.1.3@2002-REPLACE-STATEMENT/g2-replace-debugging-line-mode.cob",
+   "file": "conformance-suite/cases/7.1.3@2002-REPLACE-STATEMENT/replace-statement-01.cob",
    "line": 19,
    "citation": "§2002:H.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/7.2.2.5-Text-words/pb5608-copy-pseudo-text-coded-set-character-accepted.cob",
+   "file": "conformance-suite/cases/7.2.2.5-Text-words/text-words-01.cob",
    "line": 9,
    "citation": "§2014:7.2.1.4",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/7.2.4-REPLACE/pb1353-replace-operand-content.cob",
+   "file": "conformance-suite/cases/7.2.4-REPLACE/replace-01.cob",
    "line": 10,
    "citation": "§2023:7.2.4.3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/7.3.13-EVALUATE/gl2m2_evaldir_directives_in_text.cob",
+   "file": "conformance-suite/cases/7.3.13-EVALUATE/evaluate-free-02-7-3-13.cob",
    "line": 83,
    "citation": "§2023:E.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/7.3.25-TURN/l1c33_turn_within_statement.cob",
+   "file": "conformance-suite/cases/7.3.25-TURN/turn-01.cob",
    "line": 16,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/7.3.25-TURN/l1c33_turn_within_statement.cob",
+   "file": "conformance-suite/cases/7.3.25-TURN/turn-01.cob",
    "line": 19,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/7.3.25-TURN/pb1381_turn_at_procedure_header.cob",
+   "file": "conformance-suite/cases/7.3.25-TURN/turn-free-01.cob",
    "line": 45,
    "citation": "§2023:9.3.6",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/7.3.25-TURN/pb1381_turn_at_procedure_header.cob",
+   "file": "conformance-suite/cases/7.3.25-TURN/turn-free-01.cob",
    "line": 46,
    "citation": "§2023:9.3.6",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/7.3.25-TURN/pb1381_turn_at_procedure_header.cob",
+   "file": "conformance-suite/cases/7.3.25-TURN/turn-free-01.cob",
    "line": 58,
    "citation": "§2023:9.3.6",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/7.3.9-CALL-CONVENTION/l1c02_call_convention_default.cob",
+   "file": "conformance-suite/cases/7.3.9-CALL-CONVENTION/call-convention-01.cob",
    "line": 21,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/l1c03_level_number_as_procedure_name.cob",
+   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/user-defined-words-01.cob",
    "line": 7,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/l1c03_level_number_as_procedure_name.cob",
+   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/user-defined-words-01.cob",
    "line": 14,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/l1c03_level_number_as_procedure_name.cob",
+   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/user-defined-words-01.cob",
    "line": 18,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/l1c06_entry_convention_oo.cob",
+   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/user-defined-words-01.cob",
    "line": 53,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/l1c06_entry_convention_oo.cob",
+   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/user-defined-words-01.cob",
    "line": 57,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/w1095g_pb661_entry_convention_invoke_mapping.cob",
+   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/user-defined-words-free-01.cob",
    "line": 14,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/w1095g_pb661_entry_convention_invoke_mapping.cob",
+   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/user-defined-words-free-01.cob",
    "line": 17,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/w1095g_pb661_entry_convention_invoke_mapping.cob",
+   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/user-defined-words-free-01.cob",
    "line": 36,
    "citation": "§2023:9.3.6",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/w67q_pb1405_universal_externalized_name.cob",
+   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/user-defined-words-free-01.cob",
    "line": 8,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/w67q_pb1405_universal_externalized_name.cob",
+   "file": "conformance-suite/cases/8.3.2.2-User-defined-words/user-defined-words-free-01.cob",
    "line": 18,
    "citation": "§2023:9.3.6",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/8.3.5-Separators/l1c17_separator_spaces.cob",
+   "file": "conformance-suite/cases/8.3.5-Separators/separators-01.cob",
    "line": 7,
    "citation": "§2023:8.3.5",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/8.4.3.13-Program-address-identifier/l1c23_program_address_outermost.cob",
+   "file": "conformance-suite/cases/8.4.3.13-Program-address-identifier/program-address-identifier-free-01.cob",
    "line": 18,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/8.4.3.13-Program-address-identifier/l1c23_program_address_outermost.cob",
+   "file": "conformance-suite/cases/8.4.3.13-Program-address-identifier/program-address-identifier-free-01.cob",
    "line": 19,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/8.4.3.13-Program-address-identifier/l1c23_program_address_outermost.cob",
+   "file": "conformance-suite/cases/8.4.3.13-Program-address-identifier/program-address-identifier-free-01.cob",
    "line": 21,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/8.4.3.13-Program-address-identifier/pb1453_program_address_operand_not_found.cob",
+   "file": "conformance-suite/cases/8.4.3.13-Program-address-identifier/program-address-identifier-free-01.cob",
    "line": 31,
    "citation": "§2023:14.9.33.4 GR2",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/8.4.3.6-EXCEPTION-OBJECT/gl2m2_exception_object_identity.cob",
+   "file": "conformance-suite/cases/8.4.3.6-EXCEPTION-OBJECT/exception-object-free-01.cob",
    "line": 21,
    "citation": "§2023:14.6.13.1.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/l1_vldi_reduce_regrow.cob",
+   "file": "conformance-suite/cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/availability-and-persistence-of-variable-length-free-01.cob",
    "line": 29,
    "citation": "§2023:8.5.1.11.3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/8.8.4.2-Simple-relation-conditions/l1c32_relation_alphabetic_alphanumeric.cob",
+   "file": "conformance-suite/cases/8.8.4.2-Simple-relation-conditions/simple-relation-conditions-01.cob",
    "line": 7,
    "citation": "§2023:8.8.4.2.1",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/8.8.4.2-Simple-relation-conditions/l1c32_relation_national_mixed.cob",
+   "file": "conformance-suite/cases/8.8.4.2-Simple-relation-conditions/simple-relation-conditions-free-01.cob",
    "line": 8,
    "citation": "§2023:8.8.4.2.1",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/8.8.4.7-Simple-sign-condition/pb1471_sign_condition_float_partition.cob",
+   "file": "conformance-suite/cases/8.8.4.7-Simple-sign-condition/simple-sign-condition-free-01.cob",
    "line": 20,
    "citation": "§2023:8.8.4.7.4 GR1",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/9.1.13.2-Successful-completion/l1_open_optional_input_absent.cob",
+   "file": "conformance-suite/cases/9.1.13.2-Successful-completion/successful-completion-01.cob",
    "line": 22,
    "citation": "§2023:9.1.13.4 item 1c",
    "kind": "item-is-a-rule",
    "reason": "§2023:9.1.13.4 item 1c: the catalog holds that item as the numbered rule GR1 of 9.1.13.4: cite §2023:9.1.13.4 GR1c"
   },
   {
-   "file": "conformance-suite/cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last.cob",
+   "file": "conformance-suite/cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/invalid-key-condition-with-unsuccessful-completion-01.cob",
    "line": 38,
    "citation": "§2023:9.1.13.5 item 3",
    "kind": "designator-not-canonical",
    "reason": "its canonical form §2023:9.1.13.5 item 3b is refused (item-is-a-rule): derive the designator"
   },
   {
-   "file": "conformance-suite/cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last.cob",
+   "file": "conformance-suite/cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/invalid-key-condition-with-unsuccessful-completion-01.cob",
    "line": 38,
    "citation": "§2023:9.1.13.5 item 3",
    "kind": "item-is-a-rule",
    "reason": "§2023:9.1.13.5 item 3: the catalog holds that item as the numbered rule GR3 of 9.1.13.5: cite §2023:9.1.13.5 GR3"
   },
   {
-   "file": "conformance-suite/cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last.cob",
+   "file": "conformance-suite/cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/invalid-key-condition-with-unsuccessful-completion-01.cob",
    "line": 134,
    "citation": "§2023:9.1.13.7 item 6",
    "kind": "designator-not-canonical",
    "reason": "its canonical form §2023:9.1.13.7 item 6a is refused (item-is-a-rule): derive the designator"
   },
   {
-   "file": "conformance-suite/cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last.cob",
+   "file": "conformance-suite/cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/invalid-key-condition-with-unsuccessful-completion-01.cob",
    "line": 134,
    "citation": "§2023:9.1.13.7 item 6",
    "kind": "item-is-a-rule",
    "reason": "§2023:9.1.13.7 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.7: cite §2023:9.1.13.7 GR6"
   },
   {
-   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb1513_read_odo_record_exceeds_maximum.cob",
+   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/permanent-error-condition-with-unsuccessful-completion-free-01.cob",
    "line": 8,
    "citation": "§2023:9.1.13.6 item 4",
    "kind": "designator-not-canonical",
    "reason": "its canonical form §2023:9.1.13.6 item 4b is refused (item-is-a-rule): derive the designator"
   },
   {
-   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb1513_read_odo_record_exceeds_maximum.cob",
+   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/permanent-error-condition-with-unsuccessful-completion-free-01.cob",
    "line": 8,
    "citation": "§2023:9.1.13.6 item 4",
    "kind": "item-is-a-rule",
    "reason": "§2023:9.1.13.6 item 4: the catalog holds that item as the numbered rule GR4 of 9.1.13.6: cite §2023:9.1.13.6 GR4"
   },
   {
-   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb1880_odo_read_34_exception_paths.cob",
+   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/permanent-error-condition-with-unsuccessful-completion-free-01.cob",
    "line": 8,
    "citation": "§2023:9.1.13.6 item 4",
    "kind": "designator-not-canonical",
    "reason": "its canonical form §2023:9.1.13.6 item 4b is refused (item-is-a-rule): derive the designator"
   },
   {
-   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb1880_odo_read_34_exception_paths.cob",
+   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/permanent-error-condition-with-unsuccessful-completion-free-01.cob",
    "line": 8,
    "citation": "§2023:9.1.13.6 item 4",
    "kind": "item-is-a-rule",
    "reason": "§2023:9.1.13.6 item 4: the catalog holds that item as the numbered rule GR4 of 9.1.13.6: cite §2023:9.1.13.6 GR4"
   },
   {
-   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb1880_odo_read_bit_table.cob",
+   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/permanent-error-condition-with-unsuccessful-completion-free-01.cob",
    "line": 8,
    "citation": "§2023:9.1.13.6 item 4",
    "kind": "designator-not-canonical",
    "reason": "its canonical form §2023:9.1.13.6 item 4b is refused (item-is-a-rule): derive the designator"
   },
   {
-   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb1880_odo_read_bit_table.cob",
+   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/permanent-error-condition-with-unsuccessful-completion-free-01.cob",
    "line": 8,
    "citation": "§2023:9.1.13.6 item 4",
    "kind": "item-is-a-rule",
    "reason": "§2023:9.1.13.6 item 4: the catalog holds that item as the numbered rule GR4 of 9.1.13.6: cite §2023:9.1.13.6 GR4"
   },
   {
-   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb1880_odo_read_depending_item_outside_record.cob",
+   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/permanent-error-condition-with-unsuccessful-completion-free-01.cob",
    "line": 8,
    "citation": "§2023:9.1.13.6 item 4",
    "kind": "designator-not-canonical",
    "reason": "its canonical form §2023:9.1.13.6 item 4b is refused (item-is-a-rule): derive the designator"
   },
   {
-   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb1880_odo_read_depending_item_outside_record.cob",
+   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/permanent-error-condition-with-unsuccessful-completion-free-01.cob",
    "line": 8,
    "citation": "§2023:9.1.13.6 item 4",
    "kind": "item-is-a-rule",
    "reason": "§2023:9.1.13.6 item 4: the catalog holds that item as the numbered rule GR4 of 9.1.13.6: cite §2023:9.1.13.6 GR4"
   },
   {
-   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb1880_odo_read_explicit_record_clause.cob",
+   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/permanent-error-condition-with-unsuccessful-completion-free-01.cob",
    "line": 8,
    "citation": "§2023:9.1.13.6 item 4",
    "kind": "designator-not-canonical",
    "reason": "its canonical form §2023:9.1.13.6 item 4b is refused (item-is-a-rule): derive the designator"
   },
   {
-   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb1880_odo_read_explicit_record_clause.cob",
+   "file": "conformance-suite/cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/permanent-error-condition-with-unsuccessful-completion-free-01.cob",
    "line": 8,
    "citation": "§2023:9.1.13.6 item 4",
    "kind": "item-is-a-rule",
    "reason": "§2023:9.1.13.6 item 4: the catalog holds that item as the numbered rule GR4 of 9.1.13.6: cite §2023:9.1.13.6 GR4"
   },
   {
-   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_ec_set.cob",
+   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/invalid-key-condition-01.cob",
    "line": 8,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_ec_set.cob",
+   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/invalid-key-condition-01.cob",
    "line": 17,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_ec_set.cob",
+   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/invalid-key-condition-01.cob",
    "line": 22,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_ec_set.cob",
+   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/invalid-key-condition-01.cob",
    "line": 26,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_no_phrase_no_use.cob",
+   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/invalid-key-condition-01.cob",
    "line": 8,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_no_phrase_no_use.cob",
+   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/invalid-key-condition-01.cob",
    "line": 23,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_no_phrase_no_use.cob",
+   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/invalid-key-condition-01.cob",
    "line": 28,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_no_phrase_no_use.cob",
+   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/invalid-key-condition-01.cob",
    "line": 33,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_no_phrase_no_use.cob",
+   "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/invalid-key-condition-01.cob",
    "line": 38,
    "citation": "§2023:9.1.14",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/9.3.6-Method-invocation/pb389_object_reference_descriptor.cob",
+   "file": "conformance-suite/cases/9.3.6-Method-invocation/method-invocation-free-01.cob",
    "line": 22,
    "citation": "§2023:14.8.3.3",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/9.3.6-Method-invocation/w67q_pb1500_universal_no_match.cob",
+   "file": "conformance-suite/cases/9.3.6-Method-invocation/method-invocation-free-01.cob",
    "line": 14,
    "citation": "§2023:9.3.6",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/9.3.6-Method-invocation/w67q_pb1500_universal_no_match.cob",
+   "file": "conformance-suite/cases/9.3.6-Method-invocation/method-invocation-free-01.cob",
    "line": 58,
    "citation": "§2023:9.3.6",
    "kind": "designator-not-canonical",
@@ -1103,98 +1103,98 @@
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/gl2m2-ct-arith-intermediate-overflow.cob",
+   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/implementor-defined-language-element-list-03.cob",
    "line": 25,
    "citation": "§2023:7.3.6.2 SR1",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/gl2m2-ct-arith-intermediate-overflow.cob",
+   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/implementor-defined-language-element-list-03.cob",
    "line": 30,
    "citation": "§2023:E.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/gl2m2_ct_arith_mode.cob",
+   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/implementor-defined-language-element-list-03.cob",
    "line": 23,
    "citation": "§2023:A.1",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/gl2m2_ct_arith_mode.cob",
+   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/implementor-defined-language-element-list-03.cob",
    "line": 25,
    "citation": "§2023:A.1",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/gl2m2_ct_arith_mode.cob",
+   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/implementor-defined-language-element-list-03.cob",
    "line": 56,
    "citation": "§2023:E.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/l1_call_foreign_module_not_located.cob",
+   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/implementor-defined-language-element-list-free-01.cob",
    "line": 8,
    "citation": "§2023:14.9.4.4 GR3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/l1_call_foreign_module_not_located_85.cob",
+   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/implementor-defined-language-element-list-03.cob",
    "line": 7,
    "citation": "§2023:14.9.4.4 GR3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/l1_call_unloadable_module_not_found.cob",
+   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/implementor-defined-language-element-list-free-01.cob",
    "line": 8,
    "citation": "§2023:14.9.4.4 GR3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/l1_fatal_ec_runtime_detection.cob",
+   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/implementor-defined-language-element-list-free-03.cob",
    "line": 40,
    "citation": "§2023:14.7.5",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/l1c02_char_locale_tie.cob",
+   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/implementor-defined-language-element-list-03.cob",
    "line": 21,
    "citation": "§2023:A.1",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/l1c32_system_name_formation.cob",
+   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/implementor-defined-language-element-list-03.cob",
    "line": 20,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/pb1543_nbsp_is_a_text_word_character.cob",
+   "file": "conformance-suite/cases/A.1-Implementor-defined-language-element-list/implementor-defined-language-element-list-03.cob",
    "line": 9,
    "citation": "§2014:7.2.1.4",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5200_use_mode_of_open_refused_closed_with_lock_38.cob",
+   "file": "conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/open-statement-04.cob",
    "line": 11,
    "citation": "§1985:VII.4.6.4 GR5",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "conformance-suite/wiseowl/cases/A.1-Implementor-defined-language-element-list/pb2101_locate_two_assemblies_one_name.cob",
+   "file": "conformance-suite/wiseowl/cases/A.1-Implementor-defined-language-element-list/implementor-defined-language-element-list-wo-free-01.cob",
    "line": 10,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",

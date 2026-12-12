@@ -41,7 +41,7 @@
   "probes": [
    {
     "class": "b",
-    "file": "conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_02.cob",
+    "file": "conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/object-computer-paragraph-01-vi-4-4-1985.cob",
     "printed": "OBJECT-COMPUTER HEADER ONLY / N= 42 (EXPECT MATCH)",
     "expected": "header alone is a complete paragraph; program runs"
    },

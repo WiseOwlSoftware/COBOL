@@ -31,7 +31,7 @@
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/g85_bf06_03.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/cancel-statement-02.cob",
     "printed": "S1 S2 T S1 S2 S1, EXPECT MATCH",
     "expected": "S1 S2 T S1 S2 S1 per GR2, GR5 (X.5.2.4), GR6"
    },

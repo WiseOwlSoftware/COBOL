@@ -48,7 +48,7 @@
    },
    {
     "class": "d",
-    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/A.2.37@1985-REM-FUNCTION/g85_f39_02.cob",
+    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/A.2.37@1985-REM-FUNCTION/rem-function-01-a-2-37-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "witness output"
    }

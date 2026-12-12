@@ -54,7 +54,7 @@
    },
    {
     "class": "c",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/pb5182-unsigned-quotient-remainder-1985.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/divide-statement-02.cob",
     "printed": "U OK / UR OK / E OK / S OK / M OK / D OK",
     "expected": "all six OK (the helper reported DIFFERS although both texts are the same six lines: a line-ending or trailing-byte difference, not content)"
    },

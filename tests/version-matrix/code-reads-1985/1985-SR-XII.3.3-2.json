@@ -72,7 +72,7 @@
    },
    {
     "class": "c",
-    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-2/conformance-suite/cases/7.2.4-REPLACE/pb1357-replace-also-below-2002.cob",
+    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-2/conformance-suite/cases/7.2.4-REPLACE/replace-01.cob",
     "printed": "(witness) ALSO/LAST refused COBOL0900 at 85; sr3g LEADING refused COBOL0900",
     "expected": "later-edition phrases refused at 85"
    }

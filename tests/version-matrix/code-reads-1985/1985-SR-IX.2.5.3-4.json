@@ -72,7 +72,7 @@
    },
    {
     "class": "b",
-    "file": "conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85.cob",
+    "file": "conformance-suite/cases/12.4.5-File-control/file-control-03.cob",
     "printed": "EXPECT: MATCH",
     "expected": "the witness's .out"
    }

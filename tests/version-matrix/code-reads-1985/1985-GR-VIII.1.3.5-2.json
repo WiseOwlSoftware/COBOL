@@ -37,7 +37,7 @@
    },
    {
     "class": "e",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/9.1.14-Invalid-key-condition/invalid-key-condition-01.cob",
     "printed": "EXPECT: MATCH",
     "expected": "the witness's golden"
    }

@@ -31,7 +31,7 @@
   "probes": [
    {
     "class": "a",
-    "file": "conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/g85_f39_01.cob",
+    "file": "conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/random-function-01-a-2-35-1985.cob",
     "printed": "EXPECT: MATCH at --std 85 (six pairs DISTINCT)",
     "expected": "every pair distinct"
    },

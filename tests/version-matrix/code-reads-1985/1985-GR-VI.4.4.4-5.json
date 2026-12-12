@@ -41,7 +41,7 @@
   "probes": [
    {
     "class": "d",
-    "file": "conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_01.cob",
+    "file": "conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/object-computer-paragraph-01-vi-4-4-1985.cob",
     "printed": "EXPECT MATCH (A>B, Z<A, K=Q YES; B not in A-C; outer and contained program)",
     "expected": "Z < B < A < K = Q under REV"
    },

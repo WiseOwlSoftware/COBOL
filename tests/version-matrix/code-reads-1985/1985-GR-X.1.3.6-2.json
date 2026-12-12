@@ -79,7 +79,7 @@
    },
    {
     "class": "witness",
-    "file": "conformance-suite/cases/8.6.7-Sharing-data-items/l1c31_global_indirect_container.cob",
+    "file": "conformance-suite/cases/8.6.7-Sharing-data-items/sharing-data-items-01.cob",
     "printed": "EXPECT: MATCH",
     "expected": "the .out"
    }

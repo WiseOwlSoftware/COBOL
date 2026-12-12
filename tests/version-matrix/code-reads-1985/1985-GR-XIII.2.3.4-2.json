@@ -37,7 +37,7 @@
    },
    {
     "class": "e",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_04.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/file-control-entry-01-xiii-2-3-1985.cob",
     "printed": "RPT OPEN EXTEND 05 / RPT EXTEND REOPEN 00 / RPT OPEN OUTPUT 00 / REQ OPEN EXTEND 35 (MATCH)",
     "expected": "as the witness derives from §1985:XIII.2.3.4 GR2 and the OPEN table"
    }

@@ -48,7 +48,7 @@
    },
    {
     "class": "witness",
-    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_f09_02.cob",
+    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/synchronized-clause-01-vi-5-13-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "golden"
    }

@@ -146,10 +146,10 @@ public sealed class ConformanceSuiteDeclaredFilesTests
     {
         const string Json = """
             {"editions": {"2023": [
-              {"id": "a", "clause": "c", "source": "cases/c/a.cob", "source-format": "free", "files": [], "requires": [], "words": [],
+              {"id": "a", "clause": "c", "source": "cases/c/a.cob", "folder": "cases/c", "driven": false, "source-format": "free", "files": [], "requires": [], "words": [],
                "expect": "accept", "implementor-defined": [], "expected-output": {"": "cases/c/a.out"}, "in-suite": true, "options": {},
                "stdin": "cases/c/a.in", "output-file": {"name": "R.DAT", "expected": "cases/c/a.R.exp"}},
-              {"id": "b", "clause": "c", "source": "cases/c/b.cob", "source-format": "free", "files": [], "requires": [], "words": [],
+              {"id": "b", "clause": "c", "source": "cases/c/b.cob", "folder": "cases/c", "driven": false, "source-format": "free", "files": [], "requires": [], "words": [],
                "expect": "accept", "implementor-defined": [], "expected-output": {"": "cases/c/b.out"}, "in-suite": true, "options": {}}
             ]}, "diagnostics": {}}
             """;

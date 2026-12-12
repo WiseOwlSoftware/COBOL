@@ -31,7 +31,7 @@
    },
    {
     "class": "witness",
-    "file": "conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/g85_f16_03.cob",
+    "file": "conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/language-concepts-01-ix-1-3-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "g85_f16_03.out"
    }

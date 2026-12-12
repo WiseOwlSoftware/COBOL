@@ -357,6 +357,24 @@ def entry_program(tokens: list[cobol.Token]) -> EntryProgram | None:
     return None
 
 
+def entry_runs(tokens: list[cobol.Token]) -> bool:
+    """Whether the first program definition that is no prototype has a Procedure Division of its own (before any program
+    it contains opens): a program without one has no procedure to run, so a run of it displays nothing."""
+    entry = entry_program(tokens)
+    if entry is None:
+        return False
+    for i, token in enumerate(tokens):
+        if token.line < entry.line:
+            continue
+        if token.kind != cobol.WORD:
+            continue
+        if token.upper in ("IDENTIFICATION", "ID") and i + 1 < len(tokens) and tokens[i + 1].upper == "DIVISION":
+            return False
+        if token.upper == "PROCEDURE" and i + 1 < len(tokens) and tokens[i + 1].upper == "DIVISION":
+            return True
+    return False
+
+
 def program_names(tokens: list[cobol.Token]) -> list[str]:
     """The names of the OUTERMOST source units of `tokens`, upper case (programs, functions, classes and interfaces
     alike): what a case file's tests must not share (§3, "Independence"), since the run unit would. A contained

@@ -54,7 +54,7 @@
    },
    {
     "class": "c",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/14.9.51-WRITE/l1c37_write_eop_spelling.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/14.9.51-WRITE/write-03.cob",
     "printed": "W1 NOT 2|W2 AT 3|W3 AT 4",
     "expected": "matches the .out"
    }

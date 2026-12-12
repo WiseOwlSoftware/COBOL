@@ -37,7 +37,7 @@
    },
    {
     "class": "d",
-    "file": "conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/g85_f08_06.cob",
+    "file": "conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/sign-clause-01-vi-5-12-1985.cob",
     "printed": "MATCH",
     "expected": "witness output"
    }

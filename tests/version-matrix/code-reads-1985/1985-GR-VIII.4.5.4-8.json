@@ -55,7 +55,7 @@
    },
    {
     "class": "c",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/g85_bf25_08.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-statement-02-viii-4-5-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "witness .out"
    }

@@ -54,7 +54,7 @@
    },
    {
     "class": "witness",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.5@1985-ACOS-FUNCTION/g85_f32_02.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.5@1985-ACOS-FUNCTION/acos-function-01-a-2-5-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "golden"
    }

@@ -86,6 +86,7 @@
         "@tooling-lane": "no compiler test, build or generator reads it (the watch and the INERT LANE audit)"
       },
       "judged": {
+        "scripts/spec/inventory_schema.py|Schema.case_ref_resolves|directory.is_dir()": "the clause folder of a conformance: ref under conformance-suite/ (case_ref: `conformance-suite/<tree>/<clause folder>`), whose case files hold the ref's test",
         "conformance-suite/harness/generate.py|Reader._library_text|path.is_file()": "self.root is the suite (Reader(SUITE)): a test's declared library file beside it, under conformance-suite/",
         "conformance-suite/harness/generate.py|Reader.read_tree|(self.root / TREES['cases']).is_dir()": "conformance-suite/cases (self.root is SUITE)",
         "conformance-suite/harness/generate.py|Reader.read_tree|base.is_dir()": "conformance-suite/cases and conformance-suite/wiseowl/cases (TREES under SUITE)",

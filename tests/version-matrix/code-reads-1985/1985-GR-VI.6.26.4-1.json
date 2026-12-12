@@ -76,7 +76,7 @@
    },
    {
     "class": "witness",
-    "file": "E:/COBOL/.claude/worktrees/pin-pb6839/conformance-suite/cases/14.9.44-SUBTRACT/l1_subtract_format1_initial_evaluation.cob",
+    "file": "E:/COBOL/.claude/worktrees/pin-pb6839/conformance-suite/cases/14.9.44-SUBTRACT/subtract-01.cob",
     "printed": "EXPECT: MATCH",
     "expected": "the stored .out"
    }

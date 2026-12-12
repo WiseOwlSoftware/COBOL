@@ -48,7 +48,7 @@
    },
    {
     "class": "witness",
-    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/g85_f08_07.cob",
+    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/sign-clause-01-vi-5-12-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "G1=[-012045+|] G1=[+007008-|]"
    }

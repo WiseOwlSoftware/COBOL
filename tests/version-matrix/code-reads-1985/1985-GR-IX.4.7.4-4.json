@@ -59,7 +59,7 @@
    },
    {
     "class": "b",
-    "file": "conformance-suite/cases/14.9.41-START/pb358_start_no_key_phrase.cob",
+    "file": "conformance-suite/cases/14.9.41-START/start-01.cob",
     "printed": "EXPECT: MATCH",
     "expected": "the witness's .out"
    }

@@ -139,25 +139,134 @@ internal static class TestRepo
     /// its two trees of tests, the generator and the harness.</summary>
     public static string Suite(params string[] segments) => At(["conformance-suite", .. segments]);
 
-    /// <summary>The program of the conformance-suite test <paramref name="id"/>, wherever its clause folder files it
-    /// (<c>conformance-suite/cases/&lt;clause&gt;/&lt;id&gt;.cob</c> or <c>wiseowl/cases/…</c>): an id is unique across
-    /// both trees and names no clause, so a test that moves to another clause keeps every reader that names it
-    /// (DESIGN-conformance-suite.md §3.1). An unknown id throws.</summary>
+    /// <summary>The program of the conformance-suite test <paramref name="id"/>, wherever its case file files it
+    /// (<c>conformance-suite/cases/&lt;clause&gt;/&lt;file&gt;.cob</c> or <c>wiseowl/cases/…</c>; a case file holds
+    /// several tests, DESIGN-conformance-suite.md §3): the test's own text, written once to a directory of its own under
+    /// the system's temporary directory with the files its block declares, as the generator writes a test that runs
+    /// alone. An id is unique across both trees and names no clause, so a test that moves to another clause or file keeps
+    /// every reader that names it. An unknown id throws.</summary>
     public static string SuiteCase(string id) =>
-        s_suiteCases.Value.TryGetValue(id, out string? path)
-            ? path
+        s_suiteCases.Value.TryGetValue(id, out SuiteCaseSource? source)
+            ? source.Materialize()
             : throw new FileNotFoundException($"no conformance-suite test is named {id}", id);
 
-    /// <summary>A file beside the conformance-suite test <paramref name="id"/> (its expected output
-    /// <c>&lt;id&gt;.out</c>, a copybook it declares).</summary>
-    public static string SuiteFile(string id, string name) => Path.Combine(Path.GetDirectoryName(SuiteCase(id))!, name);
+    /// <summary>The case file of the conformance-suite test <paramref name="id"/>.</summary>
+    public static string SuiteCaseFile(string id) =>
+        s_suiteCases.Value.TryGetValue(id, out SuiteCaseSource? source)
+            ? source.File
+            : throw new FileNotFoundException($"no conformance-suite test is named {id}", id);
 
-    private static readonly Lazy<IReadOnlyDictionary<string, string>> s_suiteCases = new(() =>
-        new[] { Suite("cases"), Suite("wiseowl", "cases") }
-            .Where(Directory.Exists)
-            .SelectMany(tree => Directory.EnumerateDirectories(tree))
-            .SelectMany(folder => Directory.EnumerateFiles(folder, "*.cob"))
-            .ToDictionary(p => Path.GetFileNameWithoutExtension(p), p => p, StringComparer.Ordinal));
+    private static readonly Lazy<IReadOnlyDictionary<string, SuiteCaseSource>> s_suiteCases = new(() =>
+    {
+        var found = new Dictionary<string, SuiteCaseSource>(StringComparer.Ordinal);
+        foreach (string file in new[] { Suite("cases"), Suite("wiseowl", "cases") }
+                     .Where(Directory.Exists)
+                     .SelectMany(tree => Directory.EnumerateDirectories(tree))
+                     .SelectMany(folder => Directory.EnumerateFiles(folder, "*.cob"))
+                     .Order(StringComparer.Ordinal))
+        {
+            foreach (SuiteCaseSource source in SuiteCaseSource.Of(file))
+            {
+                found[source.Id] = source;
+            }
+        }
+
+        return found;
+    });
+
+    /// <summary>One test of a case file: its id, its program text (the lines after its block, to the next test's block)
+    /// and the files its block declares.</summary>
+    private sealed class SuiteCaseSource
+    {
+        private readonly string _text;
+        private readonly string[] _declared;
+        private string? _path;
+
+        private SuiteCaseSource(string id, string file, string text, string[] declared)
+        {
+            Id = id;
+            File = file;
+            _text = text;
+            _declared = declared;
+        }
+
+        public string Id { get; }
+
+        public string File { get; }
+
+        public static IEnumerable<SuiteCaseSource> Of(string file)
+        {
+            string[] lines = System.IO.File.ReadAllText(file).Split('\n');
+            int n = 0;
+            while (n < lines.Length)
+            {
+                if (!IsBlockOpen(lines[n], "test"))
+                {
+                    n++;
+                    continue;
+                }
+
+                int open = n++;
+                string id = "";
+                var block = new List<string>();
+                while (n < lines.Length && !IsBlockClose(lines[n]))
+                {
+                    block.Add(lines[n++]);
+                }
+
+                n++;
+                int end = n;
+                while (end < lines.Length && !IsBlockOpen(lines[end], "test"))
+                {
+                    end++;
+                }
+
+                string fields = string.Join(' ', block.Select(l => l.TrimStart().StartsWith("*>", StringComparison.Ordinal)
+                    ? l.TrimStart()[2..].Trim() : l.Trim()));
+                var idMatch = System.Text.RegularExpressions.Regex.Match(fields, @"(?:^|\s)id:\s*(\S+)");
+                if (idMatch.Success)
+                {
+                    id = idMatch.Groups[1].Value;
+                }
+
+                var filesMatch = System.Text.RegularExpressions.Regex.Match(fields, @"files:\s*\[([^\]]*)\]");
+                string[] declared = filesMatch.Success
+                    ? filesMatch.Groups[1].Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    : [];
+                yield return new SuiteCaseSource(id, file, string.Join('\n', lines[n..end]), declared);
+            }
+        }
+
+        public string Materialize()
+        {
+            if (_path is not null)
+            {
+                return _path;
+            }
+
+            string directory = Path.Combine(Path.GetTempPath(), "wiseowl-suite-cases", Convert.ToHexString(
+                System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(File)))[..12]);
+            Directory.CreateDirectory(directory);
+            string path = Path.Combine(directory, Id + ".cob");
+            System.IO.File.WriteAllText(path, _text);
+            foreach (string name in _declared)
+            {
+                string target = Path.Combine(directory, name);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                System.IO.File.Copy(Path.Combine(Path.GetDirectoryName(File)!, name), target, overwrite: true);
+            }
+
+            return _path = path;
+        }
+
+        private static bool IsBlockOpen(string line, string kind)
+        {
+            string t = line.TrimStart();
+            return t.StartsWith("*>--- " + kind, StringComparison.Ordinal) && t.TrimEnd().Length == ("*>--- " + kind).Length;
+        }
+
+        private static bool IsBlockClose(string line) => line.TrimEnd() is { } t && t.TrimStart() == "*>---";
+    }
 
     private static string Locate()
     {

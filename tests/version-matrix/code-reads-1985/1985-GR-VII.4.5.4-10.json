@@ -53,13 +53,13 @@
    },
    {
     "class": "c",
-    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-4/conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb5915_line_delimited_rewrite_size_85.cob",
+    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-4/conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-statement-02-vii-4-5-1985.cob",
     "printed": "EXPECT: MATCH (pb5915_line_delimited_rewrite_size_85.out)",
     "expected": "the witness's .out"
    },
    {
     "class": "c",
-    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-4/conformance-suite/cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1168_rs_rewrite_size_gr16.cob",
+    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-4/conformance-suite/cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/logic-error-condition-with-unsuccessful-completion-01.cob",
     "printed": "EXPECT: MATCH (pb1168_rs_rewrite_size_gr16.out)",
     "expected": "the witness's .out"
    }

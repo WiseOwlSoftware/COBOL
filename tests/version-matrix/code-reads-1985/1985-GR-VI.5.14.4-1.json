@@ -49,7 +49,7 @@
    },
    {
     "class": "witness",
-    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_f10_01.cob",
+    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage-clause-01-vi-5-14-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "golden"
    }

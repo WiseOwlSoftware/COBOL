@@ -86,7 +86,7 @@
    },
    {
     "class": "e",
-    "file": "conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf27_07.cob",
+    "file": "conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-standard-exception-procedure-statement-01.cob",
     "printed": "EXPECT: MATCH (HANDLER-VIA-EXCEPTION=10 / HANDLER-VIA-ERROR=41)",
     "expected": "both spellings work"
    }

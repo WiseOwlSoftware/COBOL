@@ -97,7 +97,7 @@
    },
    {
     "class": "d",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_bf03_04.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/special-names-paragraph-02-vi-4-5-1985.cob",
     "printed": "MATCH",
     "expected": "SA=A S=QRS SB=B SA-EQ S2-EQ SB-EQ ALL-S1=QQQ W3=RRR"
    }

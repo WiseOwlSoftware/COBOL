@@ -55,7 +55,7 @@
    },
    {
     "class": "b",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/8.3.5-Separators/w73a-period-not-followed-by-space.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/8.3.5-Separators/separators-01.cob",
     "printed": "(18,21): error COBOL2632: the period is not followed by a space, so it is not a separator period — §1985:IV.4.2.1 SR3 makes a period a separator only when a space follows it",
     "expected": "N.DISPLAY holds no separator period: refused"
    }

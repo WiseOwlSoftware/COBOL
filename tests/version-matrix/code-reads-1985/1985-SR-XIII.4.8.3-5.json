@@ -66,7 +66,7 @@
    },
    {
     "class": "e",
-    "file": "conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf28_04.cob",
+    "file": "conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-standard-exception-procedure-statement-02.cob",
     "printed": "EXPECT: MATCH",
     "expected": "report file and indexed file in one USE"
    }

@@ -43,7 +43,7 @@
    },
    {
     "class": "c",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/g85_bf11_04.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/picture-clause-03-vi-5-9-1985.cob",
     "printed": "EXIT 0, EXPECT: MATCH",
     "expected": "the witness output"
    }

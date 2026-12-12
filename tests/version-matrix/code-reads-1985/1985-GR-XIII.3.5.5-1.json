@@ -69,7 +69,7 @@
    },
    {
     "class": "d",
-    "file": "conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85.cob",
+    "file": "conformance-suite/cases/8.4.2.2-Qualification/qualification-03.cob",
     "printed": "EXPECT: MATCH",
     "expected": "golden"
    }

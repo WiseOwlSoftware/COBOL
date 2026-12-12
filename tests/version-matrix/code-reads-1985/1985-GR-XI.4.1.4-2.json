@@ -37,7 +37,7 @@
    },
    {
     "class": "a",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/g85_bf33_02.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-statement-02.cob",
     "printed": "M-[A1    ] M-[B12   ] M-[C123  ] M-[D12345]; EXPECT: MATCH",
     "expected": "the witness's .out"
    }

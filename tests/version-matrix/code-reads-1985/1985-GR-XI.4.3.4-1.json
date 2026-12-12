@@ -43,7 +43,7 @@
    },
    {
     "class": "d",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/g85_f27_03.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-statement-01-xi-4-3-1985.cob",
     "printed": "PP1234 PP 1234 1235 / QQ0041 QQ 0041 0042; EXPECT: MATCH",
     "expected": "the witness's .out"
    }

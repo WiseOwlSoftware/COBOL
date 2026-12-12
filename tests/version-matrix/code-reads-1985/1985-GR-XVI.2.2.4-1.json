@@ -65,7 +65,7 @@
    },
    {
     "class": "witness",
-    "file": "conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_03.cob",
+    "file": "conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/object-computer-paragraph-01-xvi-2-2-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "OUTER A>B YES / INNER Z<A YES / INNER A>B YES / S20-ALTERED"
    }

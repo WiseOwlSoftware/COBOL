@@ -80,7 +80,7 @@
    },
    {
     "class": "witness",
-    "file": "conformance-suite/cases/12.3.7-SPECIAL-NAMES/pb862_implementor_names.cob",
+    "file": "conformance-suite/cases/12.3.7-SPECIAL-NAMES/special-names-04.cob",
     "printed": "EXPECT: MATCH",
     "expected": "the .out"
    }

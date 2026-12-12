@@ -31,7 +31,7 @@
    },
    {
     "class": "witness",
-    "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer.cob",
+    "file": "conformance-suite/cases/9.1.14-Invalid-key-condition/invalid-key-condition-01.cob",
     "printed": "EXPECT: MATCH",
     "expected": "l1_delete_invalid_key_transfer.out"
    }

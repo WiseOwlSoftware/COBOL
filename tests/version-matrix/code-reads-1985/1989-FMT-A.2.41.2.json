@@ -41,7 +41,7 @@
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.41@1985-STANDARD-DEVIATION-FUNCTION/g85_f37_08.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.41@1985-STANDARD-DEVIATION-FUNCTION/standard-deviation-function-01-a-2-41-1985.cob",
     "printed": "EXPECT: MATCH (g85_f37_08.out)",
     "expected": "the witness's .out: 2, 0, 1"
    },

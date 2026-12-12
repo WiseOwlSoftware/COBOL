@@ -37,7 +37,7 @@
    },
    {
     "class": "witness",
-    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/13.18.52-SIGN/l1_sign_signed_item_conversion.cob",
+    "file": "E:/COBOL-wt/gl1985-tree-a/conformance-suite/cases/13.18.52-SIGN/sign-01.cob",
     "printed": "EXPECT: MATCH",
     "expected": "IMG=[-012][012-] EQ=YES NEG=YES SUM=[0024-]"
    }

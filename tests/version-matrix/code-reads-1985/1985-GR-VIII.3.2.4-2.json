@@ -65,7 +65,7 @@
    },
    {
     "class": "witness",
-    "file": "conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_05.cob",
+    "file": "conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/file-description-entry-01-viii-3-2-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "its .out"
    }

@@ -41,7 +41,7 @@
   "probes": [
    {
     "class": "d",
-    "file": "conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/g85_bf35_01.cob",
+    "file": "conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/control-clause-01-xiii-3-7-1985.cob",
     "printed": "EXPECT: MATCH (run_probe --std 85 --expect)",
     "expected": "the case's .out"
    },

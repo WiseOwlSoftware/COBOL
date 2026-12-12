@@ -54,7 +54,7 @@
    },
    {
     "class": "b",
-    "file": "conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end.cob",
+    "file": "conformance-suite/cases/14.9.30-READ/read-01.cob",
     "printed": "EXPECT: MATCH",
     "expected": "the witness's .out"
    }

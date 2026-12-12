@@ -206,6 +206,8 @@ class Case:
     main: bool = False
     #: The program a driver CALLs for this test (casefile.entry_program), None for a test with no program definition that is not a prototype.
     entry: str | None = None
+    #: Whether that program has a Procedure Division of its own, so that a run of it can display (casefile.entry_runs).
+    entry_runs: bool = True
     #: Why this test's program cannot share a run with another (casefile.runs_alone_why), None when it can.
     alone: str | None = None
     #: The names of the test's outermost source units, upper case, and of the files its program names (an ASSIGN
@@ -658,6 +660,7 @@ class Reader:
         # What the case file's driver needs of the program, and what the run unit would share with another test (§3).
         entry = casefile.entry_program(tokens)
         case.entry = entry.name if entry is not None else None
+        case.entry_runs = casefile.entry_runs(tokens)
         case.alone = casefile.runs_alone_why(expanded)
         case.units = tuple(casefile.program_names(tokens))
         case.unended = casefile.unended_units(tokens)
@@ -1194,7 +1197,7 @@ def _check_outputs(reader: Reader, case: Case) -> None:
                                               f"{case.path.stem}{named}.out or {case.path.stem}.{e}{named}.out")
             else:
                 used.add(found)
-                if case.main and not any(text.strip() for text in case.sections.values()):
+                if case.main and case.entry_runs and not any(text.strip() for text in case.sections.values()):
                     reader.refuse(case.outputs[found], 1, f"every expected output of {case.test_id}, a main program, is "
                                                           f"empty: it displays a line, so a run that never started cannot "
                                                           f"pass (§3); a test under the driver is told by its header")

@@ -71,7 +71,7 @@
    },
    {
     "class": "c",
-    "file": "<tree>/conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/pb5881-refmod-alphabetic-numeric-test-85.cob",
+    "file": "<tree>/conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modification-01-iv-4-3-8-4-1985.cob",
     "printed": "COBOL6917 NUMERIC class condition over AB refused (§1985:VI.6.3.1.2)",
     "expected": "refused; pb5780 witness EXPECT: MATCH"
    }

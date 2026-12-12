@@ -73,13 +73,13 @@
    },
    {
     "class": "b",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.5.6@1985-JUSTIFIED-CLAUSE/pb5850-report-group-justified.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.5.6@1985-JUSTIFIED-CLAUSE/justified-clause-01-vi-5-6-1985.cob",
     "printed": "error COBOL2247: RD 'RPT' entry 'FILLER' is a group entry and writes JUSTIFIED",
     "expected": "report group entry with JUSTIFIED refused"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.5.6@1985-JUSTIFIED-CLAUSE/pb5850-report-element-justified.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.5.6@1985-JUSTIFIED-CLAUSE/justified-clause-01-vi-5-6-1985.cob",
     "printed": "EXPECT: MATCH (pb5850-report-element-justified.out)",
     "expected": "elementary report entry with JUSTIFIED accepted"
    }

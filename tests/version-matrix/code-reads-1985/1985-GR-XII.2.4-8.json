@@ -59,7 +59,7 @@
    },
    {
     "class": "e",
-    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-2/conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5732-copy-replacing-produces-comment-entry.cob",
+    "file": "E:/COBOL/.claude/worktrees/wf_05bb8d55-c0a-2/conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-statement-01-xii-2-1985.cob",
     "printed": "X=3 (EXIT 0, MATCH; COBOL0903 obsolete AUTHOR warning)",
     "expected": "witness output"
    }

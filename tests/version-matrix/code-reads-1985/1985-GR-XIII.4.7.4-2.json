@@ -37,7 +37,7 @@
    },
    {
     "class": "witness",
-    "file": "conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_f01_03.cob",
+    "file": "conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/terminate-statement-01-xiii-4-7-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "R2 TERMINATED PG 1 LC 00 with no R2 group or USE line"
    }

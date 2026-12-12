@@ -65,7 +65,7 @@
    },
    {
     "class": "witness",
-    "file": "conformance-suite/cases/12.4.5-File-control/l1c12_access_mode_random_dynamic.cob",
+    "file": "conformance-suite/cases/12.4.5-File-control/file-control-02.cob",
     "printed": "EXPECT: MATCH",
     "expected": "its .out"
    }

@@ -48,7 +48,7 @@
    },
    {
     "class": "c",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/g85_f38_07.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/random-function-01-a-2-35-1985.cob",
     "printed": "EXPECT: MATCH (R1 SEED 5 RESTARTED SAME / R2 SEED 17 RESTARTED SAME)",
     "expected": "the .out file"
    }

@@ -60,7 +60,7 @@
    },
    {
     "class": "e",
-    "file": "conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/g85_bf28_03.cob",
+    "file": "conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/use-statement-01-ix-4-8-1985.cob",
     "printed": "EXPECT: MATCH (g85_bf28_03.out)",
     "expected": "explicit USE over indexed-dynamic and sequential; INPUT USE over sequential and indexed-random"
    },

@@ -54,7 +54,7 @@
    },
    {
     "class": "f",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.8@1985-ATAN-FUNCTION/g85_bf38_02.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/A.2.8@1985-ATAN-FUNCTION/atan-function-01-a-2-8-1985.cob",
     "printed": "MATCH",
     "expected": "witness golden"
    },

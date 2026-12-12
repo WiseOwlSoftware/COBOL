@@ -84,7 +84,7 @@
  "adjudication": {
   "verdict": "CONFORMS",
   "reason": "PB6963: ReplacingOperandReader.PseudoTextContent places the separator space of pseudo-text-2 (== == one space, ==== none), so AB(1)C with ==(1)== BY == == prints AC and BY == \"-\" == prints A-C; golden pb6963-pseudo-text-2-separator-space at 85 and the 2002-2023 copy",
-  "ref": "conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb6963-pseudo-text-2-separator-space.cob"
+  "ref": "conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-statement-06.cob"
  },
  "work": "PB6963"
 }

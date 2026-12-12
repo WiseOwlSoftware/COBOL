@@ -36,7 +36,7 @@
   "probes": [
    {
     "class": "a",
-    "file": "<tree>/conformance-suite/cases/13.18.38-OCCURS/l1c20_odo_record_varying_no_depending.cob",
+    "file": "<tree>/conformance-suite/cases/13.18.38-OCCURS/occurs-01.cob",
     "printed": "EXPECT: MATCH (W 2/4/7, G 2/3/5, RW2=44)",
     "expected": "as the .out"
    },

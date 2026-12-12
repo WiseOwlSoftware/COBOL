@@ -61,7 +61,7 @@
    },
    {
     "class": "c",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/g85_bf09_01.cob",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/data-description-entry-01-vi-5-3-1985.cob",
     "printed": "EXPECT: MATCH (1234/1235/XY/12/-5/[   Z]); the 1985 unnamed `05 REDEFINES A` form binds",
     "expected": "the witness output"
    }

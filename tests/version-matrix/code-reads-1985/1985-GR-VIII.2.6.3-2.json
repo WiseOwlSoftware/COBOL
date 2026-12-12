@@ -55,7 +55,7 @@
    },
    {
     "class": "witness",
-    "file": "conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/g85_bf07_07.cob",
+    "file": "conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/i-o-control-paragraph-01-viii-2-6-1985.cob",
     "printed": "EXPECT: MATCH",
     "expected": "its .out"
    }
