@@ -165,9 +165,9 @@ public sealed class ExpansionCompilationVariablesTests
         string dir = ScratchDirectory.Create("expansion-variables-written");
         try
         {
-            var r = Compile(dir, "GROUP", Box + Positional(inside, kb, kc) + "\n" + Client("GROUP", ""));
+            var r = Compile(dir, "INGROUP", Box + Positional(inside, kb, kc) + "\n" + Client("INGROUP", ""));
             Assert.True(r.Success, string.Join("\n", r.Errors.Concat(r.Warnings)));
-            Assert.Equal(expected, Run(dir, "GROUP"));
+            Assert.Equal(expected, Run(dir, "INGROUP"));
         }
         finally { ScratchDirectory.Remove(dir); }
     }
