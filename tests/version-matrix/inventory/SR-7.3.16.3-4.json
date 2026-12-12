@@ -8,5 +8,6 @@
  "notes": "kb/Work PB806. cite.py --check 7.3.16.3 'Text-2 shall begin on a new line.' OK 4). Text-2 written on the >>ELSE line is no longer discarded: >>ELSE takes no operand, so any word after it is COBOL1911 (7.3.3 SR3/SR4), in a compiled and in an omitted branch alike; text-2 on the following lines is ordinary text (probe `>>ELSE DISPLAY \"B\"` -> COBOL1911).",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:if-directive-2002"
 }

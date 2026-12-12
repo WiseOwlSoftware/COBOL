@@ -926,7 +926,7 @@
       {"year": 2023, "spelling": "2023", "catalog": "docs/rearchitecture/spec-rule-catalog.json", "locator": "section",
        "store": "tests/version-matrix/inventory", "legacy-file": "tests/version-matrix/traceability-inventory.json",
        "adjudicated": ["verdict", "code-location", "test-ref", "derivation", "editions", "notes", "restricts", "restricts-by",
-                       "identified-as", "enumerates", "sets-exception", "sets-exception-by", "clause-at"]}
+                       "identified-as", "enumerates", "sets-exception", "sets-exception-by", "clause-at", "facility"]}
     ],
     "separator": ",",
     "required": true,
@@ -958,7 +958,14 @@
       "differs from the newest text's (the row's `section`), as `<edition>=<clause>` entries joined by `;` with no space, the",
       "editions ascending, each once, each an edition of the row's band and none the newest (its own clause is the row's",
       "`section`), each clause written as that edition's text numbers it (a 1985 clause opens with its roman numeral,",
-      "`85=VI.6.18`) and different from the `section`. A field with `per-edition` is checked by that rule, not by `values`."
+      "`85=VI.6.18`) and different from the `section`. A field with `per-edition` is checked by that rule, not by `values`.",
+      "`facility` (every kind, DESIGN-conformance-suite.md section 3.5): the facility whose arrival is the",
+      "reason the rule exists from the edition its band starts at, `construct:<id>` (tests/version-matrix/constructs/),",
+      "`function:<NAME>` (intrinsic-introductions.json) or `word:<WORD>` (reserved-words.json), resolved by",
+      "scripts/spec/facility.py, which holds the one reading of a facility's window. `optional`: a row that starts at the oldest",
+      "edition owes none, and one that starts later and names none records its own edge (S11); a facility a row names must",
+      "resolve and its window must hold the row's whole band (`facility.problems`, held by the ROW FIELDS audit and the C#",
+      "drift test). Only the form is checked here: `facility.parse` checks the name against the three registers."
     ],
     "restricts": {"kinds": ["SR", "FMT"], "values": ["yes", "no"]},
     "restricts-by": {"kinds": ["SR", "FMT"], "present-when": {"restricts": "yes"}},
@@ -967,7 +974,9 @@
     "sets-exception": {"kinds": ["AR"], "values": ["yes", "no"]},
     "sets-exception-by": {"kinds": ["AR"], "present-when": {"sets-exception": "yes"}},
     "clause-at": {"kinds": ["GR", "SR", "FMT", "RV", "DOC", "AR"], "optional": true,
-                  "per-edition": {"separator": ";", "assign": "=", "clause-pattern": "^(?:[0-9]+|[A-Z]+)(?:\\.[0-9]+)*$"}}
+                  "per-edition": {"separator": ";", "assign": "=", "clause-pattern": "^(?:[0-9]+|[A-Z]+)(?:\\.[0-9]+)*$"}},
+    "facility": {"kinds": ["AR", "DOC", "FMT", "GR", "RV", "SR"], "optional": true,
+                 "pattern": "^(construct|function|word):[A-Za-z0-9]+(-[A-Za-z0-9]+)*$"}
   },
 
   "code-location": {

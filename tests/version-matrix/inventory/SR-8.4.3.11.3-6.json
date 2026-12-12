@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1407. A dynamic-length elementary item, an element of and an item under a dynamic-capacity table, and an item under a group that contains a dynamic-length elementary item are each refused COBOL2785 by name; the 01 group that itself contains the dynamic item is none of the four shapes and stays addressable, as the rule reads.",
  "restricts": "yes",
  "restricts-by": "shall not",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:address-identifier-2002"
 }
