@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
-/// <summary>THE ONE ELEMENTARY MOVE CONVERSION (kb/Work PB6321; DESIGN-architecture-review §8.3): the C# expression a sending operand
+/// <summary>THE ONE ELEMENTARY MOVE CONVERSION (DESIGN-architecture-review §8.3): the C# expression a sending operand
 /// converts to when stored into an elementary receiver, <see cref="ConvertSource"/>, with the receiving half of a character store
 /// (<see cref="CharacterStore"/>), the characters a sender delivers (<see cref="SendingCharacters"/>), the number a fill sends
 /// (<see cref="AllLiteralNumber"/>, <see cref="FillNumber"/>) and the image a group sender gives a printable item
