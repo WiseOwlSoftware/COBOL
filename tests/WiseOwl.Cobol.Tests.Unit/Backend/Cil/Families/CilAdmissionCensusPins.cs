@@ -12,6 +12,7 @@ internal static class CilAdmissionCensusPins
         [
             "AnyFiles: Boolean",
             "ClassUnits: IReadOnlyList<OoClassUnit>",
+            "CopyUnits: IReadOnlyList<OoClassUnit>",
             "EcActive: Boolean",
             "Edition: Int32",
             "EntryUnits: IReadOnlyList<BoundUnit>",
