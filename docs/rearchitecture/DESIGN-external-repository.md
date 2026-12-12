@@ -2818,7 +2818,7 @@ piece that finds this list incomplete makes the restructuring and corrects the l
    the group provider (§8.0), the `CalleeSignatureKnown` / `CalleeCompiledHere` split (§4.2), the canonical signature
    identity (`PrototypeSignatures.Identity`, a hash of the signature's key, `SignatureIdentityDriftTests`) and the
    dynamic-length structure's definition key (§6.4) sit under one call-ABI bump and one runtime-major bump
-   (`scripts/abi_pin.py`). `RepositoryIndexCache` (`Binding/Repository/RepositoryIndexCache.cs`, with its two readers `ImportedOoSymbols` and `ExpansionFileInspector` beside it, kb/Work PB6676) joins the resolver's
+   (`scripts/abi_pin.py`). `RepositoryIndexCache` (`Binding/Repository/RepositoryIndexCache.cs`, with its two readers `ImportedOoSymbols` and `ExpansionFileInspector` beside it) joins the resolver's
    providers after the group's, over `RepositorySearchSpace` (the driver's `--repository` directories, else the output
    directory, then `--reference` files; the output is never resolved against, `RepositoryLocator.Find(…, excluding)`).
    REPO-1 … -12 are COBOL5962 … COBOL5972 (§14), REPO-1 reported by `RepositoryResolver.ReportUnanswered`, each REPO code

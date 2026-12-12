@@ -9,8 +9,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
-/// ⛔ THE FILE-CONNECTOR KEY BANDS ARE DECLARED ONCE, IN THE RUNTIME, AND ONE RULE QUALIFIES A DECLARED FILE'S KEY (kb/Work PB6445,
-/// PB6660). The compiler writes a band into a registry key and the runtime's <see cref="FileRegistry"/> reads it back, so a
+/// ⛔ THE FILE-CONNECTOR KEY BANDS ARE DECLARED ONCE, IN THE RUNTIME, AND ONE RULE QUALIFIES A DECLARED FILE'S KEY.
+/// The compiler writes a band into a registry key and the runtime's <see cref="FileRegistry"/> reads it back, so a
 /// compiler copy and a runtime copy of one spelling compiled and passed apart while every EXTERNAL file became a per-program
 /// connector the day they differed. Every reader names <see cref="FileRegistryKey"/>; this test refuses a string literal that spells
 /// a band anywhere else in the product, and pins the one qualifier (<see cref="FileConnectorKey.Qualify"/>) for every owner.
@@ -39,7 +39,7 @@ public sealed class FileRegistryKeyDriftTests
             }
         }
         Assert.True(offenders.Count == 0,
-            "a file-connector key band is spelled outside FileRegistryKey (kb/Work PB6660):\n  " + string.Join("\n  ", offenders));
+            "a file-connector key band is spelled outside FileRegistryKey:\n  " + string.Join("\n  ", offenders));
     }
 
     [Theory]
