@@ -62,6 +62,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/NameTables/TypeNames.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/OoDefinitionRules.cs"] = 3,
         ["WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Procedure/AddressIdentifierBinder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/ArgumentOrder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/ExceptionPhraseRequirement.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs"] = 2,
@@ -70,7 +71,6 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.OoIdentifier.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs"] = 1,
-        ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAddressBinder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs"] = 1,   // partial function: ClassTestOn retargets the three class-test nodes ValidateBinder.ClassTest binds, never another condition
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetPointerBinder.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs"] = 1,
