@@ -1462,7 +1462,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// its image (<see cref="DataItem.StoreAsImage"/>), else the carrier, or <paramref name="native"/> when the native carrier
     /// spells the value differently (a field initializer's baseline). The item-level half of
     /// <c>PlaceRenderer.WriteCarrier</c>, for a conversion that answers a value for an ITEM rather than a store into a place
-    /// (<c>MoveEmitter.ConvertSource</c>: a record, a print item, a formal); a store into a place asks the place.</summary>
+    /// (<c>ElementaryMoveConverter.ConvertSource</c>: a record, a print item, a formal); a store into a place asks the place.</summary>
     internal static string StorageFormOf(string carrier, DataItem item, string? native = null) =>
         item.StoreAsImage ? ImageOfCarrier(carrier, item) : native ?? carrier;
 

@@ -116,7 +116,7 @@ internal static class SidecarLockFiles
     /// one of them refuses is refused (<see cref="SidecarColumnLockHost.Establish"/>, <see cref="SidecarRegionLocks.Hold"/>);
     /// the same vocabulary as <see cref="HandleColumnLockHost"/>'s publication loop. <paramref name="holder"/> is null
     /// unless <c>Ok</c>.</para></summary>
-    internal static RegionLockResult Publish(string directory, Func<Guid, string> finalName, out LockFileHolder? holder)
+    internal static RegionLockResult Publish(string directory, Func<Guid, string> finalName, out LockFileHolder? holder, bool toggling = false)
     {
         holder = null;
         for (int attempt = 0; attempt < PublishAttempts; attempt++)
@@ -133,7 +133,7 @@ internal static class SidecarLockFiles
             FileStream? stream = null;
             try
             {
-                stream = HostFile.OpenLockHolder(pending);
+                stream = toggling && OperatingSystem.IsWindows() ? HostFile.OpenToggleLockHolder(pending) : HostFile.OpenLockHolder(pending);
                 switch (HostFile.ProbeLockFile(pending))
                 {
                     case HostFile.LockFileState.Live: break;
@@ -142,7 +142,7 @@ internal static class SidecarLockFiles
                 }
                 string published = Path.Combine(directory, finalName(id));
                 File.Move(pending, published);
-                holder = new LockFileHolder(stream, published, directory);
+                holder = new LockFileHolder(stream, published, directory, toggling && OperatingSystem.IsWindows());
                 return RegionLockResult.Ok;
             }
             catch (DirectoryNotFoundException) { Abandon(stream, pending); }   // a closing sibling removed the empty directory
@@ -242,8 +242,21 @@ internal static class SidecarLockFiles
     }
 
     /// <summary>The published holder: closing it deletes the holder's file and, if it was the last, the directory.</summary>
-    internal sealed class LockFileHolder(FileStream stream, string path, string directory) : IDisposable
+    internal sealed class LockFileHolder(FileStream stream, string path, string directory, bool toggles = false) : IDisposable
     {
+        /// <summary>Whether this holder gives its hold back by unlocking a byte of its open file (<see cref="Idle"/>) and not by
+        /// a rename (<see cref="ToggleLockFile"/>).</summary>
+        internal bool Toggles { get; } = toggles;
+
+        /// <summary>⛔ GIVE THE HOLD BACK WITHOUT TOUCHING THE FILE'S NAME OR METADATA (a toggling holder): one byte-range
+        /// unlock on the open handle, after which a prober reads the file as <see cref="HostFile.LockFileState.Idle"/>. False
+        /// for a holder that does not toggle or is closed.</summary>
+        internal bool Idle() => OperatingSystem.IsWindows() && Toggles && _stream is { } held && ToggleLockFile.Release(held.SafeFileHandle);
+
+        /// <summary>Take the hold again after <see cref="Idle"/>: one byte-range lock on the open handle. Only this handle ever
+        /// locks the byte, so false means the host cannot carry the lock.</summary>
+        internal bool Reclaim() => OperatingSystem.IsWindows() && Toggles && _stream is { } held && ToggleLockFile.Hold(held.SafeFileHandle);
+
         private FileStream? _stream = stream;
 
         /// <summary>The file's current full path: <see cref="Rename"/> moves it.</summary>

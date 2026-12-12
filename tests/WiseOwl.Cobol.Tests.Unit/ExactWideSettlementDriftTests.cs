@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class ExactWideSettlementDriftTests
 {
     private static readonly string[] OptInSites =
-        ["ArithmeticEmitter.cs", "ConditionRenderer.cs", "IntrinsicRenderer.cs", "FunctionDeviceText.cs", "MoveEmitter.cs", "OperandText.cs"];
+        ["ArithmeticEmitter.cs", "ConditionRenderer.cs", "IntrinsicRenderer.cs", "FunctionDeviceText.cs", "ElementaryMoveConverter.cs", "OperandText.cs"];
 
     /// <summary>The exact-switch arms that take an argument expression past the <c>Int128</c> carrier as its SDIDI image, each for the
     /// reason no digit past the image's 34 can change its value.</summary>
@@ -126,7 +126,7 @@ public sealed class ExactWideSettlementDriftTests
         Assert.Contains("? RuntimeApi.FunctionFieldOfWide(value.Expr, value.Scale)", device);
         // A MOVE's store: transferred at the receiver's (or the mask's) scale, or lowered for a floating-point mask; the
         // transfer is checked only for a report printable item's raising implicit COMPUTE.
-        string move = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "MoveEmitter.cs"));
+        string move = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "ElementaryMoveConverter.cs"));
         Assert.Equal(2, Regex.Matches(move, @"keepWide\s*:\s*true").Count);
         Assert.Contains("n = NumericRenderer.TransferWide(n, recvScaleM, rounding, checkedTransfer: raiseOnSizeError);", move);
         Assert.Contains("e = NumericRenderer.TransferWide(e, ems, rounding, checkedTransfer: raiseOnSizeError);", move);
