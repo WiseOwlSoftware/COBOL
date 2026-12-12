@@ -10,8 +10,8 @@
 # new directory is scanned only once it is named on purpose.
 #
 # EVERY RULE IS TEXT (kb/Work PB4462): one `pattern-regex`, never `pattern` / `patterns` / `pattern-either` / `pattern-inside`.
-# semgrep's C# grammar predates C# 12 (primary-constructor classes, `extension` members, list patterns with a slice
-# designation, raw interpolated strings) and SKIPS a span it cannot read: an AST rule is blind there while the scan says
+# semgrep's C# grammar does not read every construct of C# 12-14 (an `allows ref struct` anti-constraint; a positional
+# `var (…)` pattern, which costs the whole file) and SKIPS a span it cannot read: an AST rule is blind there while the scan says
 # "success" (213 product files are read only in part, the data binder's thousands of lines among them; the
 # raw-code-literal count read 230 of 248). A `patterns:` block makes semgrep parse the file first, and a file it cannot
 # read AT ALL is dropped from every rule. `scripts/semgrep/verify.py` refuses a rule that is not one `pattern-regex`,
@@ -49,8 +49,8 @@ rules:
       include:
         - "src/WiseOwl.Cobol.Runtime/**"
         - "src/WiseOwl.Cobol.Compiler/Binding/Model/**"
-    # TEXT, not AST (kb/Work PB4462): semgrep's C# grammar cannot read C# 12+ constructs (a primary-constructor
-    # class header, a collection expression with a spread, a list pattern, a raw interpolated string), and it then
+    # TEXT, not AST (kb/Work PB4462): semgrep's C# grammar cannot read some C# 12-14 constructs (an `allows ref
+    # struct` anti-constraint, a positional `var (…)` pattern), and it then
     # skips the span silently: an AST pattern is blind there. This was `decimal $X;` / `decimal $X = ...;` /
     # `System.Decimal`; the regex matches the same declarations, a `//` line comment ruled out by the comment-skipping prefix.
     pattern-regex: '(?m)^(?:[^\n"\x27/@]|/(?!/)|@(?!")|"(?:[^"\\\n]|\\.)*"|@"(?:[^"\n]|"")*"|\x27(?:[^\x27\\\n]|\\.)*\x27)*?(?<![A-Za-z0-9_.])(?:decimal\s+[A-Za-z_]\w*\s*(?:;|=(?![=>]))|System\.Decimal\b)'

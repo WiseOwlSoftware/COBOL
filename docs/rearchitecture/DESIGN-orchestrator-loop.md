@@ -138,7 +138,7 @@ one session.
 |---|---|---|---|
 | `wave` | Opus (the orchestrator's judgment; the implementers are routed per group by `model_rules.json`) | no DECISION row needs a judgment, nothing pending to land, and the budget says `go` | its Workflow returned (it starts no lander: the landing lane lands each DONE branch reviewed CLEAN while the wave runs, section 4.9), the ledger refreshed (`python scripts/spec/gen_ledger.py`, `references/landing.md`) and the handoff written |
 | `campaign` | Opus | only with `-Cluster <lead>[,<lead>...]`: a wave-type unit is due (a handoff named `wave` or `campaign`, or nothing else fired), a lead's cluster has a ready note and the last wave-type unit was not a `campaign`; the ready leads take turns (section 3.2, section 9.1) | as `wave`; its prompt is `units/wave.md` with `--cluster <lead>` on the `plan_wave.py` call |
-| `enqueue` | Sonnet (kb/Work PB6926: the judgment is in the reviewers and finishers it dispatches) | there is agent work (section 3.2 rule 4: a branch WAITING FOR REVIEW or BOUNCED, a landing lane attempt STOPPED or ENQUEUED and not yet collected), or finished branches while the lane has no current survey (a handoff that says `next_unit: enqueue` starts it only while one of these holds) | every STOPPED lane attempt has its finisher or reviewer dispatched and every ENQUEUED one its leads filed, both collected (`land_lane.py collect`), the leads filed, `prune_worktrees.py --apply` run and the ledger rendered to `{COORD}\ledger.html` (section 14). First it dispatches one read-only `cobol-reviewer` for each branch `prune_worktrees.py` lists WAITING FOR REVIEW (kb/Work PB3027); its prompt is `units/enqueue.md` (kb/Work PB3023) |
+| `enqueue` | Sonnet (kb/Work PB6926: the judgment is in the reviewers and finishers it dispatches) | there is agent work (section 3.2 rule 4: a branch WAITING FOR REVIEW or BOUNCED, a landing lane attempt STOPPED or ENQUEUED and not yet collected), or finished branches while the lane has no current survey (a handoff that says `next_unit: enqueue` starts it only while one of these holds) | every STOPPED lane attempt has its finisher or reviewer dispatched and every ENQUEUED one its leads filed, both collected (`land_lane.py collect`; the ENQUEUED ones the unit was chosen for are collected by next_unit.py once it ends `done`), the leads filed, `prune_worktrees.py --apply` run and the ledger rendered to `{COORD}\ledger.html` (section 14). First it dispatches one read-only `cobol-reviewer` for each branch `prune_worktrees.py` lists WAITING FOR REVIEW (kb/Work PB3027); its prompt is `units/enqueue.md` (kb/Work PB3023) |
 | `decide` | Sonnet | `next_unit.py` finds a DECISION row of the landing lane's survey that no script and no finisher decides, and no `decide` unit that ended `done` was given at its tip (section 3.2 rule 2) | it has acted on every row it was given, each answer changing the row's state: LAND (`enqueue.py land`), FINISH (one `cobol-finisher` dispatched), ABANDON (recorded in the lead note's kb/Work addendum and landed), or an owner question; handed off with `next_unit` null; its prompt is `units/decide.md` |
 | `owner-question` | none | a handoff carries `owner_question` | immediately: the supervisor appends the question to `OWNER-QUESTIONS.md` and STOPS; it never guesses and never starts a session for it |
 
@@ -216,12 +216,23 @@ lost agent work exceeds that cost. Open decision D3.
    agent work (the choice's reason then names both the handoff and the work). Otherwise the handoff's `enqueue` is
    declined and the choice falls through to rules 4 and 5, its reason saying so. `next_unit.py --enqueue-chains` is
    the drift measure: it prints every run of two or more consecutive `enqueue` units in `units.jsonl`,
-   so a chain is a regression.
+   so a chain is a regression. As it chooses, `next_unit.py` also names a STALL (`stall`): the last
+   `STALL_WINDOW` (6) units of `units.jsonl` all ended `done`, each in under `STALL_MAX_S` (300 s), and were at most
+   `STALL_DISTINCT` (2) distinct unit types (types, not reasons: a reason names the note ids of the moment).
+   `raise_stall` writes it to the running account's inbox as one `loop` question, cut to the mailbox's body limit and
+   not repeated while it stays open; closed while the stall lasts, the next choice names it again. A message that
+   cannot be written is said on stderr. The choice itself is unchanged.
 4. AGENT WORK for the enqueue unit → `enqueue` (`land_lane.agent_work`): the landing lane's survey
    (younger than `land_lane.SURVEY_MAX_AGE_MIN`, 30 min) lists a branch WAITING FOR REVIEW, or BOUNCED while the lane
    is neither landing it nor re-armed to (its finisher resolved it with no commit), or a lane attempt STOPPED or
    ENQUEUED is not yet collected (its finisher or reviewer, its leads, its landing record). A row the survey reads
    STOPPED counts through that attempt, never by its state: once collected its owner is already dispatched. The
+   ENQUEUED attempts an enqueue unit is chosen for are collected at the NEXT choice when that unit ended `done`
+   (`next_unit.py` snapshots their ids as it chooses the unit, with the identity of the handoff file it chose after,
+   and `settle_enqueue_snapshot` collects them only once that file has changed, so neither one queued while the unit
+   ran nor a dry or hand run of `next_unit.py` during the unit collects anything; the supervisor still calls no lane
+   script): the unit reads each one for leads, and one that found none to file collected none, which left
+   them agent work and chose the same unit again. The
    lane lands every WAITING TO LAND branch itself (section 4.9), so a handoff's `DONE` branches alone start no enqueue
    unit, unless the lane has no current survey (it is not ticking; the enqueue unit's step 3 ticks it)
    (`test_orchestrate_campaign.ps1` 8f). No landing waits for another: GitHub's merge queue orders main (section 4.7).
@@ -480,6 +491,7 @@ makes a duplicate start harmless. No such task is registered (open decision D2).
 |---|---|---|
 | two supervisors run at once | double dispatch, id collisions, two landing lanes landing one branch | `orchestrate.lock` with a live-PID and start-time check |
 | a unit crashes at start (auth, a bad flag, a hook refusing everything) | the loop spins and burns quota | the circuit breaker: three fast or failed units stop the loop and write an owner note |
+| the loop keeps choosing units that end done in minutes and launch nothing (an `enqueue` unit for attempts it never collects; a wave and a campaign each planning 0 groups) | hours of units and their tokens with nothing landed or dispatched, unseen while every handoff reads `done` | `next_unit.stall`: six quick done units of at most two unit types put one `loop` question in the account's inbox (section 3.2 rule 3) |
 | a unit ends without a handoff | the next unit starts blind | schema validation; an invalid handoff is a failure, the supervisor synthesizes one from the checkpoint, and the next choice reads the branch survey, which classifies what the unit left |
 | a unit's context grows without bound | each call costs more than a fresh start | `STOP-UNIT` at the soft cap `-MaxContextTokens` of the unit's own messages (not its subagents'); the fleet stop and, after the grace period, a kill only at the hard cap `-HardContextTokens` (section 4.3) |
 | a wind-down throws away a fleet the unit just launched | a whole fleet's launch cost for nothing | the soft cap sends no fleet stop; `dispatch_guard.py` refuses a fleet launch from a loop unit after `STOP-UNIT`; the wave unit launches before any side work (section 4.3) |
