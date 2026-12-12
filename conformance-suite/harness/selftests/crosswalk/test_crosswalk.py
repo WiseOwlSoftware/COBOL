@@ -249,9 +249,15 @@ def case_13_the_term_counts_open_units_unenumerated_sites_and_rows_no_cleared_te
         "unenumerated": [{"line": 1, "text": "x", "reason": "y"}]}}
     witness = {"r1": "suite", "r2": "accepted-uncleared"}
     expect.equal("open 1, unenumerated 1, unsubsumed 1 (b: r2 is not cleared)", T.owed(crosswalk, witness),
-                 {"open": 1, "unenumerated": 1, "unsubsumed": 1})
+                 {"open": 1, "unenumerated": 1, "unsubsumed": 1, "awaiting": 0})
     expect.equal("every row met leaves only the open unit and the site", T.owed(crosswalk, {"r1": "suite", "r2": "derivation"}),
-                 {"open": 1, "unenumerated": 1, "unsubsumed": 0})
+                 {"open": 1, "unenumerated": 1, "unsubsumed": 0, "awaiting": 0})
+    held = {"A": {"program": "A", "units": [{"unit": "e", "disposition": "rows", "rows": ["r1", "n1"]},
+                                            {"unit": "f", "disposition": "rows", "rows": ["n1", "r2"]},
+                                            {"unit": "g", "disposition": "rows", "rows": ["n1"]}]}}
+    got = T.owed(held, {"r1": "suite", "r2": "accepted-uncleared", "n1": "non-support"})
+    expect.equal("a unit whose only unmet row is non-support awaits an implementation; one with an observable row unmet is owed",
+                 (got["awaiting"], got["unsubsumed"], T.authoring_owed(got)), (2, 1, 1))
     try:
         T.owed(crosswalk, {"r1": "suite"})
         expect("a row the catalog lacks fails loudly", False, "no error")
@@ -496,6 +502,28 @@ def case_26_a_unit_in_the_conditional_phrase_of_a_file_statement_holds_a_row_of_
         catalog, "A:X", lines, dict(read_only, rows=read_only["rows"] + ["1985-FMT-VIII.4.6.2"])), [])
     expect.equal("an open or excluded unit is not held to it", T.statement_problems(
         catalog, "A:X", lines, dict(read_only, disposition="open")), [])
+
+def case_27_a_locator_with_rows_of_its_own_also_holds_every_row_filed_beneath_it(expect):
+    # the three measured in the 1985 catalog (kb/Work PB7009): a lead row at the clause, its format and rules beneath
+    catalog = T.Catalog([
+        _row("X.2.3", "SR", 1, "LEAD", rid="1985-SR-X.2.3-p1"), _row("X.2.3.1", "FMT", None, "F", rid="1985-FMT-X.2.3.1"),
+        _row("X.2.3.2", "SR", 1, "S"), _row("X.2.3.3", "GR", 1, "G"), _row("X.2.3.3", "GR", 2, "G"),
+        _row("VII.2.12", "GR", 1, "LEAD", rid="1985-GR-VII.2.12-p1"), _row("VII.2.12.2", "FMT", None, "F", rid="1985-FMT-VII.2.12.2"),
+        _row("VII.2.12.3", "SR", 1, "S"),
+        _row("VI.3.2", "GR", 1, "LEAD", rid="1985-GR-VI.3.2-p1"), _row("VI.3.2", "GR", 2, "LEAD", rid="1985-GR-VI.3.2-p2"),
+        _row("VI.3.2.1.1", "FMT", None, "F", rid="1985-FMT-VI.3.2.1.1"), _row("VI.3.2.1.2", "SR", 1, "S"),
+        _row("X.2.30", "GR", 1, "A SIBLING WHOSE NUMBER BEGINS WITH THE SAME DIGITS")])
+    ids = lambda loc: sorted(r["rule-id"] for r in catalog.under(loc))
+    expect.equal("X.2.3: its lead row, its format, its syntax rule and its general rules, not X.2.30", ids("X.2.3"),
+                 ["1985-FMT-X.2.3.1", "1985-GR-X.2.3.3-1", "1985-GR-X.2.3.3-2", "1985-SR-X.2.3-p1", "1985-SR-X.2.3.2-1"])
+    expect.equal("VII.2.12 holds the rows beneath its lead", ids("VII.2.12"),
+                 ["1985-FMT-VII.2.12.2", "1985-GR-VII.2.12-p1", "1985-SR-VII.2.12.3-1"])
+    expect.equal("VI.3.2 holds both lead paragraphs and what is beneath", ids("VI.3.2"),
+                 ["1985-FMT-VI.3.2.1.1", "1985-GR-VI.3.2-p1", "1985-GR-VI.3.2-p2", "1985-SR-VI.3.2.1.2-1"])
+    mapped = T.map_unit(catalog, "LEAD-TEST-1", [4], "LEAD", "X-9 2.3")
+    expect.equal("a section alone whose one lead row names it maps with the rows beneath it as witnesses",
+                 (mapped["disposition"], sorted(mapped["rows"])),
+                 ("rows", ["1985-FMT-X.2.3.1", "1985-GR-X.2.3.3-1", "1985-GR-X.2.3.3-2", "1985-SR-X.2.3-p1", "1985-SR-X.2.3.2-1"]))
 
 
 if __name__ == "__main__":
