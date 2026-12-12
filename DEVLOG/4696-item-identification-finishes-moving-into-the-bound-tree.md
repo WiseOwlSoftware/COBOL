@@ -1,4 +1,4 @@
-## Item identification finishes moving into the bound tree: INVOKE, the debug triggers and INITIALIZE
+## Entry 4696 — 2026-12-11 21:24 PST — Item identification finishes moving into the bound tree: INVOKE, the debug triggers and INITIALIZE
 
 PB6230 (the unify wave of DESIGN-architecture-review section 8.1 (1)) left three families on the emit-time path after its first slices: INVOKE and the property accessors, the debug
 triggers (`DebugTriggerEmitter.IdentifiedOnce`, `IdentifiedAtStore`, `IdentifyAgain`) with INITIALIZE, and the receivers COBOL-85 identifies again at each store
@@ -43,3 +43,4 @@ the refuter's record is restored to its own text and the row stays as the proces
 as the "otherwise specified" of §1985:IV.4.3.8; GnuCOBOL 3.2 `-std=cobol85` agrees), filed as `kb/Work/PB6230/2026-12-11-adjudication-initialize-1985-identification-time.md`. The 1985 basis is now recorded in
 `docs/conformance/3/D-INIT85.md`, DESIGN-binder-bound-tree.md section 3.10 and the `InitializeBinder.Bind` comment, and pinned by the `--std 85` case `pb6230_initialize_receiver_identified_at_store_85`.
 Stale mentions of the deleted emit-time members (`IdentifiedOnce`, `IdentifyInto`, `PlaceIdentification.Freeze`, `FreezeIntoLocals`, `OoEmitter.IdentifyOperands`) in CONTROL_FLOW_DESIGN, STRING_OPS_DESIGN, INTERPROGRAM_DESIGN, DESIGN-emit-tree, MoveEmitter and PlaceRenderer comments are updated.
+
