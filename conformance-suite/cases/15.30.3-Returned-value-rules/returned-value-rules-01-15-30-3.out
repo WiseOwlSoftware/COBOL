@@ -1,7 +1,7 @@
 *TEST pb82_exception_location_source_line
 D=[abc                 ]
-A=[PB82LOC; ; 43]
+A=[PB82LOC; ; 35]
 E=[a continued literal spanning t]
-B=[PB82LOC; ; 48]
+B=[PB82LOC; ; 40]
 P=[PB82LOC; ; pb82loc_proc.cpy(2)]
 *DONE

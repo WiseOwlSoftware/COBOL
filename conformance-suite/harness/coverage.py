@@ -43,6 +43,7 @@ import hashlib
 import inspect
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -540,7 +541,7 @@ def inputs_of(cat: "Catalog", catalog_digest: str, tests: list) -> dict:
     `unmet` compares it, so a catalog, a reading or a test that changed since the record fails loudly instead of being counted."""
     config = hashlib.sha256(json.dumps(reading_of(cat)).encode()).hexdigest()[:12]
     return {"catalog": catalog_digest, "reading": config,
-            "tests": {c.test_id: hashlib.sha256((SUITE / c.path).read_bytes()).hexdigest()[:12] for c in sorted(tests, key=lambda c: c.test_id)}}
+            "tests": {c.test_id: hashlib.sha256(c.text.encode("utf-8")).hexdigest()[:12] for c in sorted(tests, key=lambda c: c.test_id)}}
 
 
 def reading_of(cat: "Catalog") -> list:
@@ -588,7 +589,16 @@ def read_parses(dll: Path, tests: list, frames: list[str], edition: str):
     import tempfile
     with tempfile.TemporaryDirectory(prefix="points-") as tmp:
         manifest, out = Path(tmp) / "manifest.tsv", Path(tmp) / "out.jsonl"
-        manifest.write_text("".join(f"{SUITE / c.path}\t{edition}\t{c.source_format}\n" for c in tests), encoding="utf-8", newline="\n")
+        rows = []
+        for n, c in enumerate(tests):   # each test's own text, with the library texts it declares beside it
+            (Path(tmp) / str(n)).mkdir()
+            program = Path(tmp) / str(n) / (c.test_id + ".cob")
+            program.write_text(c.text, encoding="utf-8", newline="\n")
+            for name in c.files:
+                (Path(tmp) / str(n) / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(SUITE / c.path.parent / name, Path(tmp) / str(n) / name)
+            rows.append(f"{program}\t{edition}\t{c.source_format}\n")
+        manifest.write_text("".join(rows), encoding="utf-8", newline="\n")
         with out.open("wb") as fh:
             run = subprocess.run(["dotnet", str(dll), "points-batch", str(manifest), "--frames", ",".join(frames),
                                   "--operands", ",".join(OPERAND_RULES), "--flat", ",".join(FLAT_FRAMES)], stdout=fh, stderr=subprocess.PIPE)

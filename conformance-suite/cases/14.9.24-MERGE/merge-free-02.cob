@@ -41,10 +41,10 @@
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
+           DISPLAY "OK"
            SORT SW ASCENDING KEY SK
                INPUT PROCEDURE IS LOADIT
                GIVING F3
-           DISPLAY "OK"
            STOP RUN.
        LOADIT SECTION.
        L1.

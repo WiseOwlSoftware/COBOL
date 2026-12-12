@@ -18,11 +18,11 @@ HANDLED=EC-OO-UNIVERSAL
 C AFTER
 *TEST exception_statement_ambient
 S1=[SEARCH                                                         ]
-S2=[R14ECSTMT; MAIN-P; 34]
+S2=[R14ECSTMT; MAIN-P; 26]
 C1=[                                                               ]
 C2=[ ]
 T1=[CONTINUE                                                       ]
-T2=[R14ECSTMT; MAIN-P; 40]
+T2=[R14ECSTMT; MAIN-P; 32]
 *TEST pb595_turn_inside_format3_perform
 L1=WHEN
 L2=CONTINUED

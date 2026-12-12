@@ -524,6 +524,7 @@ END PROGRAM PB1947CON.
 *> rules: [SR-13.10.3-2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB780 - the slot witnesses ConstantNameLiteralPositionDriftTests reads: each statement writes a
       *> constant-name in a literal slot of the grammar that no other golden witnessed. The constant entry's own
@@ -584,7 +585,7 @@ END PROGRAM PB1947CON.
            CALL "PB780WV" AS NESTED USING BY VALUE KN.
            SET PP TO ENTRY KE.
            CALL PP.
-           GOBACK WITH NORMAL STATUS KZ.
+           STOP RUN WITH NORMAL STATUS KZ.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB780WV.
        DATA DIVISION.

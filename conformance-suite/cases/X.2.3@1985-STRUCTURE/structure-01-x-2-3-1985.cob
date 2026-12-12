@@ -59,7 +59,6 @@
        PROCEDURE DIVISION.
        IP.
            DISPLAY "INNER".
-           DISPLAY "OK"
            EXIT PROGRAM.
        END PROGRAM PB5239I.
        END PROGRAM PB5239O.

@@ -9,7 +9,7 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 
 | Path | What it holds |
 |---|---|
-| `cases/<clause>/` | The tests, filed by ISO clause (`14.9.8-COMPUTE/`), each `<id>.cob` with its expected outputs and the files it declares. `cases/_unassigned/` holds tests no rule cites yet; the suites leave them out |
+| `cases/<clause>/` | The tests, filed by ISO clause (`14.9.8-COMPUTE/`), each case file `<name>.cob` with its `<name>.out` and the files it declares. `cases/_unassigned/` holds tests no rule cites yet; the suites leave them out |
 | `wiseowl/cases/<clause>/` | WiseOwl COBOL's own regression tests, in the same format, never part of a suite |
 | `wiseowl/diagnostics/<id>.json` | WiseOwl COBOL's refusals, one file per refused test: the editions at which it refuses the program and the code or text it reports |
 | `wiseowl/options/<id>.json` | The WiseOwl compile options of a WiseOwl test, one file per test (`<id>.<step file>.json` for one build step or one `servers` file of a multi-unit test) |
@@ -32,22 +32,35 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 
 ## A test
 
-A test is one COBOL program whose metadata block opens the file (design §3):
+A case file is a COBOL source file of one source format that holds up to 25 tests (about 12 is usual), grouped by clause
+and source format, with a file block first and a test block before each test's program units (design §3):
 
 ```cobol
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: compute-multi-receiver-size-error
       *> rules: [GR-14.9.8.4-2]
       *> accept: [85, 2002, 2014, 2023]
-      *> source-format: fixed
       *>---
+       IDENTIFICATION DIVISION.
+       ...
 ```
 
-Its expected stdout is `<id>.out`, `<id>.<edition>.out` where the standard's behaviour differs by edition, and
-`<id>.<item>=<value>.out` for each value of an Annex A.1 item it names in `implementor-defined`. A test the standard
-requires a compiler to diagnose carries `flag: {kind, at}`, names its `control` (the same program without the
-violation) and marks the diagnosed line: `<<` opening the sequence number area in fixed form, a closing `*> <<` in free
-form. Every field, every expectation and the portability lint (what a portable test may DISPLAY) are in design §3.
+The tests of a file run in ONE run unit under the generated driver `WODRIVER`, which prints `*TEST <id>`, CALLs the
+test's first program that is no prototype, and prints `*DONE` at the end; each test's expected output is its section of
+the file's `.out`: `*TEST <id>` and the lines it displays, in the file's `<name>.out`, `<name>.<edition>.out` where the
+standard's behaviour differs by edition and `<name>.<item>=<value>.out` for each value of an Annex A.1 item the test
+names in `implementor-defined`. A test returns to the driver (EXIT PROGRAM at 85, GOBACK later) and writes no STOP
+statement; a test that must end the run, holds a compiler directive, REPLACE, LOCALE or RANDOM, observes an exception
+condition, holds a prototype, or has a `build` or `servers` field is `main: yes` and runs alone as its own program.
+A test the standard requires a compiler to diagnose carries `flag: {kind, at}`, names its `control` (the same program
+without the violation) and marks the diagnosed line (`<<` opening the sequence number area in fixed form, a closing
+`*> <<` in free form); it is never driven. Every field, every expectation and the portability lint (what a portable test
+may DISPLAY) are in design §3. The generator writes each test as a program of its own in `suites/programs/<id>.cob`
+and its section in `suites/expected/`, so a runner stages one program per test; a driven test is judged on the section
+of the driver's output that its `*TEST` header opens.
 
 ## Adding a test (the authoring guide)
 
@@ -65,15 +78,15 @@ the tests pin.
   enumerate, a WiseOwl compile option, free form at 85 (WiseOwl's `--source-format free` extension), a library
   folder (`COPY X OF LIB`, whose location is the implementor's). The generator refuses a file under the removed
   `tests/conformance/`.
-- **The program.** `<id>.cob`, opening with its metadata block (above; a long list continues on lines indented four
+- **The program.** A test of a case file, opening with its test block (above; a long list continues on lines indented four
   spaces past `*>`, so a fixed-form block stays inside margin R and a free-form line inside its 255 positions), then a
   comment block naming the ISO clause, quoting the rule (each citation through `scripts/spec/cite.py --check`) and
   stating **why each leg can fail**. The expected values are DERIVED from the standard (or from a documented
   implementor determination), never copied from a run. `PROGRAM-ID`s are unique across both trees (.NET would serve a
   stale same-named assembly). UTF-8, no BOM, LF (`.gitattributes`); a library text may carry a UTF-16 or UTF-32 mark.
-- **The expectation.** An accepted test's `<id>.out` is its exact standard output, compared through
+- **The expectation.** An accepted test's section of the file's `.out` is its exact standard output, compared through
   `CutRunner.Normalize` / `run.py`'s `normalize()` (LF, per-line trailing-space trim, no trailing newline); a test that
-  only proves translation ends in `STOP RUN` with an empty `.out`.
+  only proves translation displays a line (a section of a driven test, or a main test whose every output is empty, is refused: a run that never started would pass it).
 - **A standard input and an output file.** A test is run with its standard input closed (end of input) and judged on its
   standard output alone, so a rule that needs data from the input device, or whose effect shows only after the run unit
   has ended (STOP RUN's implicit CLOSE), declares what it needs in its header. `stdin: <file>` names a file beside the

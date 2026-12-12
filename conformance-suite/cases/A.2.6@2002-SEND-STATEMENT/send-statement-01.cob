@@ -31,10 +31,10 @@
            SYMBOLIC DESTINATION IS OUT-DEST.
        PROCEDURE DIVISION.
        MAIN-P.
+           DISPLAY "OK"
            GO TO DONE-P.
            SEND COUT FROM SA.
        DONE-P.
-           DISPLAY "OK"
            GOBACK.
        END PROGRAM PB5615SN.
       *>--- test
@@ -67,9 +67,9 @@
            SYMBOLIC DESTINATION IS OUT-DEST.
        PROCEDURE DIVISION.
        MAIN-P.
+           DISPLAY "OK"
            GO TO DONE-P.
            SEND COUT FROM NE.
        DONE-P.
-           DISPLAY "OK"
            GOBACK.
        END PROGRAM PB5722SN.

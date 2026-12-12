@@ -31,10 +31,10 @@
            05  CDIO-ENDKEY   PIC X.
        PROCEDURE DIVISION.
        P1.
+           DISPLAY "OK"
            RECEIVE CDIO MESSAGE INTO MSG.
            MOVE 5 TO CDIO-TLEN.
            SEND CDIO FROM MSG WITH EMI.
-           DISPLAY "OK"
            EXIT PROGRAM.
        END PROGRAM CDFIO.
       *>--- test

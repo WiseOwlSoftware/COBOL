@@ -207,13 +207,13 @@
           05 COLUMN 1 PIC X VALUE "*"
                 OCCURS 1 TO 5 DEPENDING ON CNT (2) STEP 2.
        PROCEDURE DIVISION.
+           DISPLAY "OK"
            MOVE 1 TO CNT (1) MOVE 3 TO CNT (2)
            OPEN OUTPUT RPF
            INITIATE RPT
            GENERATE DL
            TERMINATE RPT
            CLOSE RPF
-           DISPLAY "OK"
            GOBACK.
        END PROGRAM P5658R1.
       *>--- test

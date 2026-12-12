@@ -36,12 +36,12 @@
            MESSAGE COUNT IS IN-CNT.
        PROCEDURE DIVISION.
        MAIN-P.
+           DISPLAY "OK"
            GO TO DONE-P.
            RECEIVE CIN MESSAGE INTO RA
                NO DATA CONTINUE
            END-RECEIVE.
        DONE-P.
-           DISPLAY "OK"
            GOBACK.
        END PROGRAM PB5615RC.
       *>--- test

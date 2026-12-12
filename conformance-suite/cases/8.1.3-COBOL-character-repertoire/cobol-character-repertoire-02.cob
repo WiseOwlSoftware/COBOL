@@ -269,12 +269,12 @@
        01  D1 TYPE DE LINE PLUS 1.
            03  COLUMN 5 PIC 9 SOURCE TE(LİNE-COUNTER).
        PROCEDURE DIVISION.
+           DISPLAY "OK"
            OPEN OUTPUT RPT.
            INITIATE R1.
            GENERATE D1.
            TERMINATE R1.
            CLOSE RPT.
-           DISPLAY "OK"
            GOBACK.
        END PROGRAM PB4420L.
       *>--- test

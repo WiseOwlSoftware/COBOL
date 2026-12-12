@@ -82,12 +82,12 @@
                09  COLUMN 1 PIC X VALUE "D".
        PROCEDURE DIVISION.
        MAIN-PARA.
+           DISPLAY "OK"
            OPEN OUTPUT PRT.
            INITIATE R1.
            GENERATE D1.
            GENERATE D2.
            TERMINATE R1.
            CLOSE PRT.
-           DISPLAY "OK"
            EXIT PROGRAM.
        END PROGRAM W37BPB1954RPTOK.

@@ -3,5 +3,4 @@ OUTER START
 INNER
 OUTER END
 *TEST pb5239_contained_without_procedure_division
-OK
 *DONE

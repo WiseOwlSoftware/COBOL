@@ -280,6 +280,7 @@ def entry_runs(test: Legacy) -> bool:
     return casefile.entry_runs(cobol.tokenize(cobol.read_lines(test.text, test.fmt)))
 
 
+_ENDS_RUN = re.compile(r"^(\s+)(STOP\s+RUN|GOBACK|EXIT\s+PROGRAM)\s*\.?\s*$", re.IGNORECASE)
 _NAME = re.compile(r"^\s+[A-Za-z0-9][A-Za-z0-9-]*(\s+SECTION)?\s*\.\s*$", re.IGNORECASE)
 
 
@@ -311,6 +312,8 @@ def give_a_line(test: Legacy) -> bool:
         return False
     lines = test.text.split("\n")
     at = _first_statement(lines)
+    if at is None:   # declaratives open the division: the statement that ends the first program is the place
+        at = next((n for n, line in enumerate(lines) if _ENDS_RUN.match(line.rstrip("\r"))), None)
     if at is None:
         return False
     indent = re.match(r"\s*", lines[at]).group(0)

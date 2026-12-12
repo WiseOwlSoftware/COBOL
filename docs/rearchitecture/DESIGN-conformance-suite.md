@@ -977,6 +977,20 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
    guard; its source stays as the crosswalk's input.
 6. Each clause pass runs in the loop as a PB3160 campaign wave, once released (§8).
 
+**As built (S5b).** `casefile.py` reads and writes case files, builds the driver and splits a run's output into
+sections; `group.py` is the one migration (`--main <ids>` names the tests that keep their STOP RUN: every test whose
+status read was `use-ends-run`, plus those `generate.py` refuses as unable to share a run: a directive, REPLACE, LOCALE,
+RANDOM, an exception condition or a prototype). The migration made 3,312 case files of 11,951 tests, 1,830 of them
+`main`; an old diagnosis file's `(line,col)` and `at line N` are counted from the test's own first line. The generator
+writes `programs/<id>.cob` (the driver and the test for a driven test, the test alone otherwise) and `expected/<id>.out`
+into the suites directory; a manifest path beginning `~/` is relative to that directory, and each entry carries `file`,
+`folder` and `driven`. In a fixed-form driver a long literal is continued as §2023:6.3.2 continues one. The `conformance:`
+refs of the inventory are `case-template` forms resolved by the test id in the folder's case files. A tool that
+edits a test text keeps working on a file: `clear.py` strips and restores the `portable: unverified` mark of a whole case
+file, `place_witnesses.py` writes a one-test case file named by the test id, `reformat.py` converts a whole free-form
+case file. Not yet built: `generate.py --profile`, the three-step grouped run with INTERFERENCE, the adapters' entry
+statement, per-file diagnosis `.jsonl` and options files, `rewrite.py` and `obligations.py --repair-headers` on case files.
+
 ### 6.1 Obligations: every case derived from the text
 
 `harness/obligations.py` derives each row's obligations at each edition in its band from the inventory's fields and the

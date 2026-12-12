@@ -511,9 +511,9 @@
        01 R5 PIC X(4).
        PROCEDURE DIVISION.
        MAIN.
+           DISPLAY "OK"
            MERGE SW ASCENDING KEY SK USING F1 F4 GIVING F2 F3
            SORT SW ASCENDING KEY SK USING F2 GIVING F3
-           DISPLAY "OK"
            STOP RUN.
       *>--- test
       *> id: pb994_sort_merge_keyed_using_giving

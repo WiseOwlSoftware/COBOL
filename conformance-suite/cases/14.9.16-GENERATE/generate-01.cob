@@ -357,11 +357,11 @@
            05  COLUMN NUMBER IS 1 PIC X(4) VALUE "MORE".
        PROCEDURE DIVISION.
        MAIN-PARA.
+           DISPLAY "OK"
            OPEN OUTPUT RPT-FILE.
            INITIATE RPT.
            GENERATE RPT.
            TERMINATE RPT.
            CLOSE RPT-FILE.
-           DISPLAY "OK"
            GOBACK.
        END PROGRAM PB5078FL.

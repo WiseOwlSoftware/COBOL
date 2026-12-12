@@ -331,8 +331,8 @@
        PROGRAM-ID. L1EXT04.
        PROCEDURE DIVISION RAISING EC-USER-L1LISTED.
        MAIN-P.
-           EXIT PROGRAM RAISING EXCEPTION EC-USER-L1LISTED.
            DISPLAY "OK"
+           EXIT PROGRAM RAISING EXCEPTION EC-USER-L1LISTED.
            STOP RUN.
       *>--- test
       *> id: pb1154-exit-perform-cycle-in-f3
