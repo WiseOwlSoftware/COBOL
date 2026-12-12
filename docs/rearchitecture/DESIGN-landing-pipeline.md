@@ -242,6 +242,9 @@ classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTab
   stage like any other. A red stage ends the gate RED as a preflight red does, naming the case, and the population does
   not run; a green one leaves the population to run less the stage's cases (the population check reads both trx files,
   as it does for the preflight).
+- `buildgraph.DRIFT_STAGE_EXCLUDED` leaves two classes to the population, each with why: the build-spawning
+  `AnalyzerBuildsOnceDriftTests` (section 3.2) and `BothRunnersVerdictDriftTests`, the suite's in-process judgement,
+  which pins no file and weighs 1,107 s of the layer's measured class time.
 - The set is computed from the built assemblies' listings by one function (`buildgraph.Graph.drift_stage`); the BUILD
   TARGETS audit holds the `drift_stage` additions to classes that exist. `lane_health` prints the stage's median wall
   time and ⛔ past 6 minutes, the point at which the stage's members are chosen again by measured red history.

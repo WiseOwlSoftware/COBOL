@@ -2302,7 +2302,9 @@ it) and `buildgraph.Graph.drift_stage` takes every class whose name, less a part
 `RatchetTests`, plus the classes `build_targets.json` adds under `preflight.drift_stage` because they pin a file under
 another name (each with why; the BUILD TARGETS audit, `drift_stage_findings`, holds each to a class declared in its
 target's sources and not already in the stage by name). An unmeasured class runs like any other. Only
-`buildgraph.DRIFT_STAGE_EXCLUDED` is left to the gate, by name with why. It reads the COMMITTED head only. A listing that
+`buildgraph.DRIFT_STAGE_EXCLUDED` is left to the population, by name with why: the build-spawning class and
+BothRunnersVerdictDriftTests, the suite's in-process judgement, a behaviour class that pins no file and was 952 s of the
+first measured stage's Conformance host. It reads the COMMITTED head only. A listing that
 fails is RED, never a smaller stage. It prints the stage's class count per assembly and the classes left, and one verdict
 line over every set.
 
