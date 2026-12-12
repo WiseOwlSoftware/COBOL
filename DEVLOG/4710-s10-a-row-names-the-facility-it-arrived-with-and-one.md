@@ -1,4 +1,4 @@
-## S10: a row names the facility it arrived with, and one resolver holds every window
+## Entry 4710 — 2026-12-12 11:13 PST — S10: a row names the facility it arrived with, and one resolver holds every window
 
 **Mechanism.** DESIGN-conformance-suite.md §3.5 asks that a rule starting after 85 stand on the facility that arrived with it, so that
 moving a window re-dates every row it bounds. Before this the windows were read three ways: `generate.py` read `constructs/` into
@@ -35,3 +35,4 @@ no program behaviour.
 decisions file read stays out of the conformance-suite build target). Duplication: the three window readings are one. Performance:
 registers are read once per process. Looked for a seed that stores a wrong facility silently: a proposal outside its window is not
 stored, and the decision/function steps make that finding RED.
+
