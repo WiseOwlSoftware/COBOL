@@ -17,6 +17,8 @@ afterwards pass it in the options. The 66 test files that wrote `new FrontendDri
 `code-location` entries of 12 inventory rows that cited a moved member; three `record_verdicts` batches (1985: 3 rows, 2002: 3, 2023: 6) retired each and
 cited it in its new file (`audit_witness_loss.py --check`: 0 unexcused, 16 retired; no GAP change).
 
+The three stored 1985 code reads of `LexAndParse` (1985-SR-IV.4.2.1-1, 1985-SR-IV.4.2.1-3, 1985-GR-VI.5.9.5-5) were re-read, not re-sited: an independent reader and a separate refuter read each rule against `GroupParse.cs` at 8db73c12aa (all CONFORMS, all UPHELD), imported unedited with `code_reads.py import --replace` (3 confirmed, 0 contradicted).
+
 **Self-review.** Architecture: one mechanism per type, no C# text in a bound node, `TextStages` is public only because the tests read
 `LeftDirectives`. Code: bodies moved verbatim (the oracle proves it); `ParseCopyOf` and the two screens became static since they read no
 state. Duplication: none added. Performance: the driver now constructs three small objects per `Parse`.
