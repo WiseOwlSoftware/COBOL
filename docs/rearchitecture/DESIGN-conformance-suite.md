@@ -1621,12 +1621,12 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
 
 **The 85 content's notes** (kb/Work PB7023, the partition and its measurement). For one row Stages 2, 3 and 4 are one piece of
 work (the test written for a row credits its format's points and subsumes the NIST units mapped to it), so what the status line
-still counts is filed by clause family, each slice owning its family's `@1985` case folders alone: PB7028 (III and IV), PB7029
-(VI.2 to VI.5), PB7030 (VI.6), PB7031 (VII), PB7032 (VIII and IX), PB7033 (X, XI and XII), PB7034 (XIII) and PB7035 (XIV, XV, XVI
-and the 1989 amendment's functions). Four notes take what cuts across the families: PB7024 the Stage 2 residue (the rows whose
+still counts is filed by clause family, each slice owning its family's `@1985` case folders alone, eight slices that the decision
+note lists by id: III and IV; VI.2 to VI.5; VI.6; VII; VIII and IX; X, XI and XII; XIII; and XIV, XV, XVI with the 1989
+amendment's functions. Four notes it lists take what cuts across the families: the Stage 2 residue (the rows whose
 only accepted tests stay `portable: unverified`, most of them withdrawn because their expected lines are the implementor's,
-bucketed by cause), PB7025 the second compiler's unrecorded verdicts, PB7026 the points of the FMT rows `coverage.NO_FRAME` names
-(no test can credit them, so they are a defect of the measure) and PB7027 the documented non-support rows the `awaiting` units
+bucketed by cause), the second compiler's unrecorded verdicts, the points of the FMT rows `coverage.NO_FRAME` names
+(no test can credit them, so they are a defect of the measure) and the documented non-support rows the `awaiting` units
 wait on. No slice blocks another; the derived records every slice writes (`wiseowl/points-inputs.json`,
 `measurements/gnucobol.json`, `baselines/gnucobol.json`) are re-recorded after merging main, never hand-merged.
 
@@ -1739,7 +1739,7 @@ S0a-S2 and S9 (with the refuter, the 65 and the AR field) are built. S4, the rel
 chooses the license (kb/Work PB3159).
 
 **Filed from revision 3**, in this order; each owns one module or register. Each is blocked by the one before it except where revision 4 moved it: S8
- waits on the pilot, and S5, S5b and S10 on the 85 suite's content notes (§8: PB7024 and PB7028 to PB7035): S5b is §8's Stage 5, the
+ waits on the pilot, and S5, S5b and S10 on the 85 suite's content notes (§8; kb/Work PB7023 lists them): S5b is §8's Stage 5, the
 whole-tree migration that packages the 85 suite once its content stages are done, and S5 and S10 are cross-edition slices §8
 plans after the 85 suite (a 1985 row's test runs at 85 alone, §12), so S11 to S13, which wait on S10, follow it.
 - **S5 — the edition schema (§3.5).** Band start and optional end in schema, validator and C# twin; per-edition clause
