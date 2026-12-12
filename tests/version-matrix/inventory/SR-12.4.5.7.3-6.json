@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1075: the Format-2 operand is a data reference, so a qualified key is legal; `COLLATING SEQUENCE OF IX-KEY (1) IS REV` is refused BY NAME through the one data-name-n capture DataBinder.ClauseDataName (COBOL2024: the operand is written with a subscript) instead of the former parse error COBOL0312. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#CaptureFileCollating (kb/Work PB2356 extracted the FILE-CONTROL entry binding and the I-O-CONTROL paragraph out of DataBinder.cs and DataBinder.IoControl.cs into the FileControlBinder class (and the COLLATING SEQUENCE alphabet test into SpecialNamesBinder); each member is the same rule, moved with its body unchanged)",
  "restricts": "yes",
  "restricts-by": "shall not",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:file-collating-clause-2002"
 }

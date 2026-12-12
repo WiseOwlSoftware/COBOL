@@ -55,6 +55,7 @@ internal static class CilAdmissionCensusPins
             "RepositoryKind: RepositoryUnitKind",
             "ReturningDescription: ActivationDescription",
             "SourcePosition: Int32",
+            "WrittenName: String",
         ],
         ["BoundUnit.Bound"] =
         [

@@ -7,5 +7,6 @@
  "editions": "2014,2023",
  "notes": "15.5.2's interval [1, 3067671]: both ends legal (16010101 / 99991231), and 0, -1 and 3067672 each set EC-ARGUMENT-FUNCTION per 15.3 rule 14, over a LOCAL format so the 15.40.4 r2 roll cannot confound the screen. retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderFormattedDatetime (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)",
  "sets-exception": "yes",
- "sets-exception-by": "a value in integer date form"
+ "sets-exception-by": "a value in integer date form",
+ "facility": "function:FORMATTED-DATETIME"
 }

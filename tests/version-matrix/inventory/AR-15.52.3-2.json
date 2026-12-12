@@ -7,5 +7,6 @@
  "editions": "2002,2014,2023",
  "notes": "kb/Work PB64 T4: YYYYMMDD validated per CURRENT-DATE's definition (a Gregorian date, year 1601–9999); an invalid value is EC-ARGUMENT-FUNCTION at run time (the §15.3 default — the empty string — when checking is off; the ARG line).",
  "sets-exception": "yes",
- "sets-exception-by": "content of argument-1 shall be a date in"
+ "sets-exception-by": "content of argument-1 shall be a date in",
+ "facility": "function:LOCALE-DATE"
 }

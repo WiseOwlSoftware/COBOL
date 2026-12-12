@@ -414,7 +414,7 @@ internal sealed class VersionConformancePass
                 foreach (var line in grp.Lines)
                     foreach (var field in line.Fields)
                         GateDataItem(field.PrintItem,
-                            $"RD '{report.Name}' printable item '{field.PrintItem.DisplayName}'");
+                            $"RD '{report.DisplayName}' printable item '{field.PrintItem.DisplayName}'");
             // SUM counters (§2023:13.18.54) analyze their PICTURE for the counter scale (GR1) in a DISTINCT Analyze call off
             // both the forest AND the printable-item walk (ReportSectionBinder.cs:BindSumClause), so an external-float /
             // national-edited SUM-counter picture carries its 0900 here on ReportSumModel.SkeletonGate (DEVLOG 740 —

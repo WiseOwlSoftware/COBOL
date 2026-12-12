@@ -8,5 +8,6 @@
  "notes": "Verdict unchanged; supplies the missing spec-derived test, replacing the test-ref STRUCK by the earlier review for being a differential rather than spec-derived. Exact case: 15.5.2 fixes the integer date form's epoch at 1 January 1601, and 15.24.4 r2 the YYYYDDD shape, so DAY-OF-INTEGER(1) is 1601001 - derived, not sampled. EDITIONS AS ADJUDICATED 2026-11-10: in force at 85, §1989:A.2.13.2 'FUNCTION DAY-OF-INTEGER ( argument-1 )'.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:DAY-OF-INTEGER"
 }

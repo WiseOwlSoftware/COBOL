@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1374 (w1020f). Printed format rendered from the canonical PDF (p.102, folio 72): `>> FLAG-14 { ALL | { |twelve options| } } { ON | OFF }` with FLAG-14, every option word and OFF underlined and ALL and ON NOT (the spec figure note agrees; its closing sentence calling the ON/OFF braces 'required' contradicted its own first paragraph and is corrected in specs/ISO_COBOL_2023.md). cite.py --check 5.2.3, 5.2.6.3, 5.2.6.4 and 7.3.15.4 'If ON is explicitly or implicitly specified for an option' OK. TryParse now accepts `>>FLAG-14 VALUE-ZERO`, `>>FLAG-14 ALL`, `>>FLAG-14 ON`, `>>FLAG-14 OFF` and a bare `>>FLAG-14` (ALL and ON are the defaults, 5.2.6.3), and refuses `>>FLAG-14 VALUE-ZERO VALUE-ZERO ON` (5.2.6.4) with COBOL1622. Before: the first five drew COBOL1622 and the repeat compiled clean. [editions: a 2023 introduction (7.3.15.1); COBOL0900 below 2023]\nPB55 (2026-10-15): the catalog text of this row was regenerated here. Landing 7fab2da1d (PB1374) corrected this diagram's transcription against the printed page without regenerating spec-rule-catalog.json, so the catalog kept the pre-correction text; the verdict was adjudicated by that landing against the corrected diagram and is unchanged. extract_rule_catalog.py --check now fails on a stale catalog.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "construct:flag-14-directive-2023"
 }

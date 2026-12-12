@@ -8,5 +8,6 @@
  "notes": "15.72.2 FUNCTION ORD-MIN ( {argument-1} ... ) - variadic format covered by a spec-derived golden, replacing a NIST-only cover.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:ORD-MIN"
 }
