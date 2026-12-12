@@ -431,6 +431,27 @@ PS_CASES = [
     ("Set-Location E:/w; [IO.Compression.ZipFile]::ExtractToDirectory('E:/z.zip', 'out')", True),
     ("Set-Location E:/w; [Reflection.Assembly]::LoadFrom('bin/x.dll')", True),
     ("Set-Location E:/w; (Get-Item x.txt).MoveTo('y.txt')", True),
+    # a FileInfo's CopyTo and Replace take a destination resolved against the same process directory
+    ("Set-Location E:/w; (Get-Item E:/w/a.cs).CopyTo('b.cs', $true)", True),
+    ("Set-Location E:/w; $f = Get-Item E:/w/a.cs; $f.CopyTo('b.cs')", True),
+    ("cd E:/w; (Get-Item E:/x/gen.cs).CopyTo('tests/X.cs',$true)", True),
+    ("Set-Location E:/w; (Get-Item E:/w/a.cs).Replace('b.cs','b.bak')", True),
+    ("Set-Location E:/w; (Get-Item E:/w/a.cs).Replace('E:/w/b.cs','b.bak')", True),          # the backup is a path too
+    ("Set-Location E:/w; $f = [IO.FileInfo]::new('E:/w/a'); $f.Replace('b', 'c')", True),
+    ("Set-Location E:/w; Get-ChildItem *.cs | ForEach-Object { $_.CopyTo(\"x/$($_.Name)\") }", True),
+    ("Set-Location E:/w; (Get-Item E:/w/a.cs).CopyTo((Join-Path $PWD 'b.cs'), $true)", False),
+    ("Set-Location E:/w; (Get-Item E:/w/a.cs).Replace('E:/w/b.cs', 'E:/w/b.bak')", False),
+    ("Set-Location E:/w; $s = 'abc'; $s.Replace('a', 'b')", False),                        # a string's Replace
+    ("Set-Location E:/w; (Get-Content x.txt).Replace('a', 'b')", False),
+    ("Set-Location E:/w; $chars = [char[]]::new(3); 'abc'.CopyTo(0, $chars, 0, 3)", False),  # String.CopyTo copies chars
+    # a cast builds a FileInfo against the process directory, so its FullName is not anchored
+    ("Set-Location E:/w; [IO.File]::WriteAllText(([IO.FileInfo]'x.cs').FullName, 'y')", True),
+    ("Set-Location E:/w; $f=[IO.FileInfo]'x.cs'; [IO.File]::WriteAllText($f.FullName, 'y')", True),
+    ("Set-Location E:/w; $f = [System.IO.DirectoryInfo]$rel", True),
+    ("Set-Location E:/w; $f = 'x.cs' -as [IO.FileInfo]", True),
+    ("Set-Location E:/w; $f = [IO.FileInfo]'E:/w/x.cs'", False),
+    ("Set-Location E:/w; $f = [IO.FileInfo](Join-Path $PWD 'x.cs')", False),
+    ("Set-Location E:/w; Get-ChildItem | Where-Object { $_ -is [IO.FileInfo] }", False),     # a type test builds nothing
     ("Set-Location E:/w; $x.Save((Join-Path $PWD 'a.csproj'))", False),
     ("Set-Location E:/w; New-Object System.IO.StreamWriter 'E:/w/out.txt'", False),
     ("Set-Location E:/w; [IO.Path]::GetFullPath('x.cs', $PWD.Path)", False),                # the base anchors it
