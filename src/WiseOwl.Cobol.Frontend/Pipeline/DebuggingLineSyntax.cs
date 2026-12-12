@@ -46,7 +46,7 @@ internal static class DebuggingLineSyntax
                 ? new CommonToken(t) { Channel = CobolLexer.ABSENT_DEBUG_LINE }
                 : t).ToList();
             // Only the units that hold one of the lines can read differently (DebuggingLineUnits).
-            var verdict = FrontendDriver.ParseCopyOf(DebuggingLineUnits.Slice(tree, lineNumbers, hidden) ?? hidden, retypes, edition, cobolWordsMap,
+            var verdict = GroupParse.ParseCopyOf(DebuggingLineUnits.Slice(tree, lineNumbers, hidden) ?? hidden, retypes, edition, cobolWordsMap,
                 sourcePath, areas);
             ReportIfBreak(verdict.Clean, verdict.Offender?.Line ?? int.MaxValue, sourceLines, sourcePath, diagnostics, areas.LineMap);
         }
@@ -84,7 +84,7 @@ internal static class DebuggingLineSyntax
                 return null;
             },
             rewriteZero: true, CobolTokenStream.Retype.WholeText);
-        if (EmbeddedBlockReading.Read(asSource, () => FrontendDriver.ParseCopyOf(asSource.GetTokens(), retypes, edition, cobolWordsMap, sourcePath, areas).Clean).Any)
+        if (EmbeddedBlockReading.Read(asSource, () => GroupParse.ParseCopyOf(asSource.GetTokens(), retypes, edition, cobolWordsMap, sourcePath, areas).Clean).Any)
             return;
         var hiddenOn = hiddenLines.Select(t => t.Line).ToHashSet();
         // The screens source text gets, into a bag nothing reads: any error is a source-level refusal the line's being source causes.
@@ -92,11 +92,11 @@ internal static class DebuggingLineSyntax
         // pass, and must not blame a valid debugging line.
         int screenLine = lexErrors.FirstLineWhere(hiddenOn.Contains) ?? int.MaxValue;
         void Note(ScreenViolation v) { if (hiddenOn.Contains(v.Token.Line)) screenLine = Math.Min(screenLine, v.Token.Line); }
-        FrontendDriver.ReportTokenScreens(asSourceText, asSource.GetTokens(), edition, Note);
+        GroupParse.ReportTokenScreens(asSourceText, asSource.GetTokens(), edition, Note);
         // Only the units that hold one of the hidden lines can read differently (DebuggingLineUnits).
-        var verdict = FrontendDriver.ParseCopyOf(DebuggingLineUnits.Slice(tree, hiddenOn, asSource.GetTokens()) ?? asSource.GetTokens(), retypes,
+        var verdict = GroupParse.ParseCopyOf(DebuggingLineUnits.Slice(tree, hiddenOn, asSource.GetTokens()) ?? asSource.GetTokens(), retypes,
             edition, cobolWordsMap, sourcePath, areas);
-        FrontendDriver.ReportArithmeticOperatorScreen(asSourceText, verdict.Tree, edition, Note);
+        GroupParse.ReportArithmeticOperatorScreen(asSourceText, verdict.Tree, edition, Note);
         ReportIfBreak(verdict.Clean && screenLine == int.MaxValue,
             Math.Min(screenLine, verdict.Offender?.Line ?? int.MaxValue), hiddenLines, sourcePath, diagnostics, areas.LineMap);
     }
