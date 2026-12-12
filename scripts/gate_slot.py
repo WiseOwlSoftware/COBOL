@@ -1884,8 +1884,8 @@ def self_test() -> int:
 
         print(f"gate_slot.py --self-test ({'Windows Job object' if IS_WINDOWS else 'Linux flock'} arm)")
         arm("FIFO order: a later waiter never overtakes a live earlier ticket, a re-gate queues last", fifo)
-        arm("the exclusive stage's widen gives its slot back while it waits, then holds every slot, and narrows to one "
-            "(DESIGN-landing-pipeline.md section 3.2)", widen_all)
+        arm("the exclusive stage's widen gives its slot back while it waits, holds every slot, then narrows to one",
+            widen_all)
         arm("a killed holder releases its slot", killed_holder)
         arm("a dead waiter leaves the queue", dead_waiter)
         arm("an orphaned tree is killed (Windows) or keeps its slot until it exits (Linux)", orphaned_tree)
@@ -1917,7 +1917,7 @@ def self_test() -> int:
     if failures:
         print(f"gate_slot.py --self-test: RED — {len(failures)} arm(s) failed")
         return 1
-    print("gate_slot.py --self-test: ALL GREEN — 18 arms")
+    print("gate_slot.py --self-test: ALL GREEN — 19 arms")
     return 0
 
 
