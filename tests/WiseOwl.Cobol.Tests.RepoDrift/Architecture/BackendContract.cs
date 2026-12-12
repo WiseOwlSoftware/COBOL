@@ -94,6 +94,9 @@ internal static class BackendContract
             "Model.OoInterfaceSymbol._protos", "Model.OoMethodSymbol.Name",
             "Model.OoMethodSymbol.ExternalizedName", "Model.OoMethodSymbol._externalizedName", "Model.OoMethodSymbol.PropertyName",
             "Model.OoMethodSymbol.SourceName",
+            // ... and the same words as the CLASS-ID, INTERFACE-ID and METHOD-ID wrote them, which a diagnostic prints
+            "Model.OoClassSymbol.DisplayName", "Model.OoInterfaceSymbol.DisplayName", "Model.OoMethodSymbol.DisplayName",
+            "Model.OoMethodSymbol.PropertyDisplayName",
             // the standard class BASE and its two §2023:16.2 method-names, in compiler.model
             "Model.OoStandardClasses.BaseName", "Model.OoStandardClasses.NewMethodName",
             "Model.OoStandardClasses.FactoryObjectMethodName",
