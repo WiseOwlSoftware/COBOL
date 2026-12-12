@@ -774,7 +774,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             if (WantsExternalDescribes(data) && roster.Count > 0)
                 w.Member(ExternalDescribes(members, data, describerPath, classHalf: true));
             foreach (var member in PointerBackings(members, data, self)) w.Member(member);   // BASED bridges + ADDRESS-OF cells of object/factory AND method data
-            U.ReportWriter.EmitReportMembers(w);              // M2-OO-1i review: a class REPORT SECTION's engine fields + compose methods (Report Writer is complete)
+            foreach (var member in U.ReportWriter.EmitReportMembers(w)) w.Member(member);   // M2-OO-1i review: a class REPORT SECTION's engine fields + compose methods (Report Writer is complete)
             EmitFileMembers(csName, data, bound, w);   // M2-OO-1i: object/factory file connectors + report construction register in an emitted ctor
             // A method file verb under >>TURN EC-I-O … CHECKING emits an __IoCheckEc call (§2023:9.1.13.1 fatal-status
             // default); the class type must declare it. A class has no USE declaratives (Declaratives == null), so
@@ -1649,7 +1649,15 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 // The method's GR4 a) USE BEFORE REPORTING selectors — declared BEFORE the dispatch
                 // local function whose GENERATE/TERMINATE statements capture the cached-delegate slot.
                 var dispatcher = w.OpenStatements();
-                U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls, w);
+                U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls, new ReportWriterEmitter.LocalSelectorText(
+                    Slot: slot => { w.Line(); w.Node(slot); },
+                    LocalFunction: (header, selector) => { w.Line(header); w.Node(selector); },
+                    RunUse: i =>
+                    {
+                        var run = w.OpenStatements();
+                        w.Line($"{dispatch.RunUseCall(i, mDecls[i].Range)};");
+                        return run.Close();
+                    }));
                 if (methodSelects)
                     // The ONE selection-machinery emitter, as LOCAL FUNCTIONS of this method (they call the local
                     // __MDispatch and capture the method's data). __useActive is sized to the declaratives plus the
