@@ -49,7 +49,7 @@ internal sealed record CompileInputs(EditionContext Edition, CobolWordsMap Words
             var after = TableAt(line + 1);
             foreach (var (name, now) in after)
                 if (!Equals(before.GetValueOrDefault(name), now))
-                    changes.Add((ordinal, now is { Value: { } value } ? DefineLine(name, now, value) : $">>DEFINE {name} OFF"));
+                    changes.Add((ordinal, now is { Value: { } value } ? DefineLine(name, value) : $">>DEFINE {name} OFF"));
             before = after;
         }
         return At(first) with { CompilationVariables = RecordedVariables.Write(VariablesAt(first), changes) };
@@ -71,9 +71,10 @@ internal sealed record CompileInputs(EditionContext Edition, CobolWordsMap Words
     }
 
     /// <summary>The compilation variables defined at <paramref name="line"/> (ISO §2023:7.3.11.4 GR1), as <c>&gt;&gt;DEFINE</c> lines in
-    /// the order their names were first defined: the value in force, as the operand that stated it.</summary>
+    /// the order their names were first defined: the value in force, as the literal that states it (each line stands alone, so the order
+    /// reads nothing).</summary>
     private string VariablesAt(int line) =>
-        string.Concat(TableAt(line).Where(e => e.Value is { Value: not null }).Select(e => DefineLine(e.Key, e.Value!, e.Value!.Value!) + "\n"));
+        string.Concat(TableAt(line).Where(e => e.Value is { Value: not null }).Select(e => DefineLine(e.Key, e.Value!.Value!) + "\n"));
 
     /// <summary>Every name a <c>&gt;&gt;DEFINE</c> before <paramref name="line"/> wrote, in the order the names were first defined, with
     /// the definition in force at the line, or null where the name is not defined there (OFF, a PARAMETER with no value, a POP).</summary>
@@ -84,10 +85,17 @@ internal sealed record CompileInputs(EditionContext Edition, CobolWordsMap Words
         return table;
     }
 
-    private static string DefineLine(string name, CompilationVariableEvent definition, CtValue value) =>
-        $">>DEFINE {name} AS {Operand(definition, value)} OVERRIDE";
+    private static string DefineLine(string name, CtValue value) => $">>DEFINE {name} AS {Operand(value)} OVERRIDE";
 
-    private static string Operand(CompilationVariableEvent definition, CtValue value) =>
-        definition.Written.Length > 0 ? definition.Written
-        : value.WrittenLiteral ?? (value.Category == CtCategory.Numeric ? value.Text : $"\"{value.Text.Replace("\"", "\"\"")}\"");
+    /// <summary>The literal that states <paramref name="value"/>: a name defined AS arithmetic-expression-1 "references the resultant value"
+    /// of the expression (ISO §2023:7.3.11.4 GR6), evaluated at its DEFINE, so the record states that value and never the expression, whose
+    /// operands may name other compilation variables (GR1: a name stands where "a literal of the category associated with the name is
+    /// permitted"), which the record may state at other values. A nonnumeric literal keeps its form as written (<see cref="CtValue.WrittenLiteral"/>: a hexadecimal-alphanumeric literal stays one, §2023:7.3.10.3 SR2).</summary>
+    private static string Operand(CtValue value) => value.WrittenLiteral ?? value.Category switch
+    {
+        CtCategory.Numeric => value.Text,
+        CtCategory.Boolean => value.Bits!.ToString(),
+        CtCategory.National => $"N\"{value.Text.Replace("\"", "\"\"")}\"",
+        _ => $"\"{value.Text.Replace("\"", "\"\"")}\"",
+    };
 }

@@ -105,9 +105,10 @@ public sealed class ExpansionCompilationVariablesTests
     }
 
     /// <summary>A skeleton whose OBJECT data reads XV before and after <paramref name="inside"/>, a run of directive lines written between
-    /// its constant entries: KA reads the 5 of the DEFINE before the definition, KB and KC are written after the directives.</summary>
-    private static string Positional(string inside, string kb, string kc) => $"""
-        >>DEFINE XV AS 5
+    /// its constant entries, under <paramref name="head"/>, the directives before the definition: KA reads the 5 they leave XV at, KB and
+    /// KC are written after the directives inside.</summary>
+    private static string Positional(string head, string inside, string kb, string kc) => $"""
+        {head}
         IDENTIFICATION DIVISION.
         CLASS-ID. HOLD INHERITS FROM BASE USING ELEM.
         ENVIRONMENT DIVISION.
@@ -132,24 +133,31 @@ public sealed class ExpansionCompilationVariablesTests
         END CLASS HOLD.
         """;
 
-    /// <summary>The directives inside the definition, what KB and KC are written as, and what the run displays: each constant entry reads
-    /// the value in force where it stands (§2023:7.3.11.4 GR1), after an OVERRIDE (GR3), an OFF (GR2) or a POP that restores the table a
-    /// PUSH saved (§2023:7.3.20.4 GR1).</summary>
-    public static TheoryData<string, string, string, string> PositionalCases => new()
+    private const string Five = ">>DEFINE XV AS 5";
+
+    /// <summary>The directives before and inside the definition, what KB and KC are written as, and what the run displays: each constant
+    /// entry reads the value in force where it stands (§2023:7.3.11.4 GR1), after an OVERRIDE (GR3), an OFF (GR2) or a POP that restores
+    /// the table a PUSH saved (§2023:7.3.20.4 GR1); a name defined AS an arithmetic expression keeps the value the expression had at its
+    /// DEFINE (GR6: it "references the resultant value"), whatever its operands' names come to reference later, before the definition
+    /// (an OFF, an OVERRIDE) or inside it.</summary>
+    public static TheoryData<string, string, string, string, string> PositionalCases => new()
     {
-        { ">>DEFINE XV AS 7 OVERRIDE", "FROM XV", "01 KC CONSTANT FROM XV.", "KA 5 KB 7 KC 7" },
-        { ">>DEFINE XV OFF", "AS 7", "01 KC CONSTANT AS 8.", "KA 5 KB 7 KC 8" },
-        { ">>PUSH DEFINE\n>>DEFINE XV AS 7 OVERRIDE", "FROM XV", ">>POP DEFINE\n01 KC CONSTANT FROM XV.", "KA 5 KB 7 KC 5" },
+        { Five, ">>DEFINE XV AS 7 OVERRIDE", "FROM XV", "01 KC CONSTANT FROM XV.", "KA 5 KB 7 KC 7" },
+        { Five, ">>DEFINE XV OFF", "AS 7", "01 KC CONSTANT AS 8.", "KA 5 KB 7 KC 8" },
+        { Five, ">>PUSH DEFINE\n>>DEFINE XV AS 7 OVERRIDE", "FROM XV", ">>POP DEFINE\n01 KC CONSTANT FROM XV.", "KA 5 KB 7 KC 5" },
+        { Five + "\n>>DEFINE WV AS 1\n>>DEFINE YV AS WV + 1\n>>DEFINE WV OFF", "", "FROM YV", "01 KC CONSTANT AS 8.", "KA 5 KB 2 KC 8" },
+        { ">>DEFINE XV AS 1\n>>DEFINE YV AS XV + 1\n>>DEFINE XV AS 5 OVERRIDE", "", "FROM YV", "01 KC CONSTANT AS 8.", "KA 5 KB 2 KC 8" },
+        { Five, ">>DEFINE YV AS XV * 2\n>>DEFINE XV AS 1 OVERRIDE", "FROM YV", "01 KC CONSTANT FROM XV.", "KA 5 KB 10 KC 1" },
     };
 
-    [Theory]   // §2023:7.3.11.4 GR1/GR2/GR3, §2023:7.3.20.4 GR1
+    [Theory]   // §2023:7.3.11.4 GR1/GR2/GR3/GR6, §2023:7.3.20.4 GR1
     [MemberData(nameof(PositionalCases))]
-    public void AnImportedSkeleton_ReadsEachVariableWhereItsEntryStands(string inside, string kb, string kc, string expected)
+    public void AnImportedSkeleton_ReadsEachVariableWhereItsEntryStands(string head, string inside, string kb, string kc, string expected)
     {
         string dir = ScratchDirectory.Create("expansion-variables-positional");
         try
         {
-            var lib = Compile(dir, "LIBX", Box + Positional(inside, kb, kc));
+            var lib = Compile(dir, "LIBX", Box + Positional(head, inside, kb, kc));
             Assert.True(lib.Success, string.Join("\n", lib.Errors));
             var r = Compile(dir, "CLIENT", Client("CLIENT", ""));
             Assert.True(r.Success, string.Join("\n", r.Errors.Concat(r.Warnings)));
@@ -160,12 +168,12 @@ public sealed class ExpansionCompilationVariablesTests
 
     [Theory]   // the same text expanded in the group that writes it, its expansion compiled in an assembly of its own or the group's
     [MemberData(nameof(PositionalCases))]
-    public void AWrittenSkeleton_ReadsEachVariableWhereItsEntryStands(string inside, string kb, string kc, string expected)
+    public void AWrittenSkeleton_ReadsEachVariableWhereItsEntryStands(string head, string inside, string kb, string kc, string expected)
     {
         string dir = ScratchDirectory.Create("expansion-variables-written");
         try
         {
-            var r = Compile(dir, "INGROUP", Box + Positional(inside, kb, kc) + "\n" + Client("INGROUP", ""));
+            var r = Compile(dir, "INGROUP", Box + Positional(head, inside, kb, kc) + "\n" + Client("INGROUP", ""));
             Assert.True(r.Success, string.Join("\n", r.Errors.Concat(r.Warnings)));
             Assert.Equal(expected, Run(dir, "INGROUP"));
         }
