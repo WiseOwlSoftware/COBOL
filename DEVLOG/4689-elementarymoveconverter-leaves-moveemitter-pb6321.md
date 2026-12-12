@@ -1,4 +1,4 @@
-## ElementaryMoveConverter leaves MoveEmitter (PB6321)
+## Entry 4689 — 2026-12-11 18:55 PST — ElementaryMoveConverter leaves MoveEmitter (PB6321)
 
 kb/Work PB6321 asked for the god class `MoveEmitter` (census R0-0048) to split into three types. `MovedRecordBuilder` left it in an earlier wave; this change moves the second: the one elementary MOVE conversion law.
 
@@ -11,3 +11,4 @@ kb/Work PB6321 asked for the god class `MoveEmitter` (census R0-0048) to split i
 **Inventory.** Nine anchors that named `MoveEmitter.cs#` plus a moved member (`SenderContext`, `GroupSenderImage`, `AllLiteralNumber`, `SendersSign`, `CharacterStore`) were re-sited by three `record_verdicts` batches (inventory, inventory-2002, inventory-1985). Prose of the design documents and of source comments that named `MoveEmitter.ConvertSource` and its siblings now names `ElementaryMoveConverter`.
 
 **Drift tests that read the moved text** now read the converter: `ExactWideSettlementDriftTests` (the opt-in site), `FillNumberKindDriftTests`, `ReceivingStoreDriftTests`, `RefModMoveClassificationDriftTests`, `CarrierLandingFormTests`, and `ThrowArmRatchetDriftTests` (one pinned default arm moved with `CharacterStore`).
+
