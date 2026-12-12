@@ -1,4 +1,4 @@
-## FrontendDriver is a composition: FrontendOptions and four extracted stages (PB6244 step 2)
+## Entry 4692 — 2026-12-11 21:11 PST — FrontendDriver is a composition: FrontendOptions and four extracted stages (PB6244 step 2)
 
 PB6244's step 1 made `FrontendDriver.Parse` return one immutable `FrontendResult`. Step 2 splits what was left of the 745-line type into the
 five concerns its DESIGN-architecture-review §8.3 row names, one commit each, with the §4 oracle (`compare_oracle.py`, 24698 cases against the
@@ -22,3 +22,4 @@ The three stored 1985 code reads of `LexAndParse` (1985-SR-IV.4.2.1-1, 1985-SR-I
 **Self-review.** Architecture: one mechanism per type, no C# text in a bound node, `TextStages` is public only because the tests read
 `LeftDirectives`. Code: bodies moved verbatim (the oracle proves it); `ParseCopyOf` and the two screens became static since they read no
 state. Duplication: none added. Performance: the driver now constructs three small objects per `Parse`.
+
