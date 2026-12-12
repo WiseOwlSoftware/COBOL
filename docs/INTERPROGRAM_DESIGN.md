@@ -284,7 +284,7 @@ Annex D.6.5.6.4: "it will never be updated even when passed by reference. It beh
 content." The grammar spells the identifier through ONE `addressIdentifier` rule (`dataAddressIdentifier` |
 `programAddressIdentifier`) shared with the SET senders, so the data pass forces the named record onto cell
 storage by walking those nodes, and each arm binds through the ONE operand binder its SET twin uses
-(`PtrBinder.BindDataAddress`, `SetAddressBinder.BindProgramAddressOperand`). At a Format-2 boundary the pairing is
+(`AddressIdentifierBinder.BindDataAddress`, `AddressIdentifierBinder.BindProgramAddress`). At a Format-2 boundary the pairing is
 §2023:14.8.2.3.2's class-pointer paragraph for BY REFERENCE (same category; restricted ⇔ restricted to the same type) and the SET
 of §2023:14.8.2.3.3 GR2 for BY CONTENT / BY VALUE, where §2023:14.9.39.3 SR22 constrains only a restricted program-pointer RECEIVER (an
 unrestricted formal takes a restricted program address) — `PtrBinder.AddressConformanceReason`, the ONE verdict the INVOKE argument reads too,
@@ -301,7 +301,7 @@ SR19 makes it a sending operand; §2023:8.8.4.2.2 Format 3's identifier-3 / iden
 of class pointer" (§2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1). Both surfaces spell the ONE `addressIdentifier` rule
 (`invokeArgument` in every phrase, the §2023:8.4.3.4 inline `argument`, and `comparisonOperand`), so the storage forcing
 and the 2002 introduction gate reach them with no change of their own, and both bind through the ONE
-`PtrBinder.BindAddressIdentifier` into a `BoundAddressOperand` — a `BoundOperand` of its own, because the item it
+`AddressIdentifierBinder.BindAddressIdentifier` into a `BoundAddressOperand` — a `BoundOperand` of its own, because the item it
 denotes has no storage and therefore no `Place`. The ONE category / class classifiers
 (`IntrinsicResultType.OperandCategory`, `IntrinsicArgumentRules.ClassOf`) answer data-pointer / program-pointer
 and class pointer for it, so the §2023:8.8.4.2.3 SR5 band screens it like any pointer operand, and

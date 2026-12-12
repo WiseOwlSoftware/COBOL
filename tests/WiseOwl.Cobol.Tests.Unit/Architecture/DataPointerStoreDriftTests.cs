@@ -44,13 +44,18 @@ public sealed class DataPointerStoreDriftTests
     [Fact]
     public void BothRoutes_AskTheOneVerdict()
     {
-        string ptr = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "PtrBinder.cs"));
-        foreach (string member in new[] { "internal bool ScreenPointerReceiverRestriction(", "internal string? AddressConformanceReason(" })
+        (string File, string Member)[] routes =
+        [
+            (TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "PointerStoreScreen.cs"), "internal bool ScreenPointerReceiverRestriction("),
+            (TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "PtrBinder.cs"), "internal string? AddressConformanceReason("),
+        ];
+        foreach (var (file, member) in routes)
         {
-            int start = ptr.IndexOf(member, StringComparison.Ordinal);
+            string text = File.ReadAllText(file);
+            int start = text.IndexOf(member, StringComparison.Ordinal);
             Assert.True(start >= 0, $"{member} moved: update this guard");
-            int next = ptr.IndexOf("\n    internal ", start + member.Length, StringComparison.Ordinal);
-            string body = next < 0 ? ptr[start..] : ptr[start..next];
+            int next = text.IndexOf("\n    internal ", start + member.Length, StringComparison.Ordinal);
+            string body = next < 0 ? text[start..] : text[start..next];
             Assert.Contains("StrongTypeModel.DataPointerStore(", body, StringComparison.Ordinal);
         }
     }

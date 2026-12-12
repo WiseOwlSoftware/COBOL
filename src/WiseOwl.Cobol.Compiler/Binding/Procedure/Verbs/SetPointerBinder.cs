@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-/// <summary>The SET Formats 7 (without an ADDRESS phrase), 8, 9 and 17: a data-, function-, program-pointer or message-tag receiver assigned NULL or another item of its category (ISO §2023:14.9.39.3 SR17, SR20, SR21, SR22, SR35), and the implicit SET of INITIALIZE ... REPLACING (§2023:14.9.20.4 GR4): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
+/// <summary>The SET Formats 7 (without an ADDRESS phrase), 8, 9 and 17: a data-, function-, program-pointer or message-tag receiver assigned NULL or another item of its category (ISO §2023:14.9.39.3 SR17, SR20, SR21, SR22, SR35): one binder of the SET format families <see cref="SetBinder"/> dispatches to (DESIGN-architecture-review §8.3).
 /// <see cref="SetFormatSelection"/> chose the format before this binder runs.</summary>
 internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
 {
@@ -158,14 +158,14 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             // data-pointer, identifier-6 shall be the predefined address NULL or shall reference a data-pointer
             // restricted to the same type" — and its unnumbered continuation ("If identifier-6 references a
             // restricted data-pointer, either identifier-5 shall reference a data-pointer restricted to the same
-            // type …") are one rule about each (receiver, sender) pair, asked through PtrBinder's ONE screen, the
+            // type …") are one rule about each (receiver, sender) pair, asked through the ONE PointerStoreScreen, the
             // same call BindSetAddress makes for its identifier-5 receivers. This route checks more than the
             // category: otherwise `SET P TO R` would store an unrestricted address into a restricted data-pointer. TO NULL
             // (the branch not taken here) is admitted by SR19's own words.
             var senderRestriction = StrongTypeModel.PointerRestriction(sp.Item);
             for (int i = 0; i < targets.Count; i++)
             {
-                if (!host.Ptr.ScreenPointerReceiverRestriction(targets[i], WrittenSource.Of(targetRefs[i]),
+                if (!host.PointerStore.ScreenPointerReceiverRestriction(targets[i], WrittenSource.Of(targetRefs[i]),
                         senderRestriction, sender.Text, addressSender: false))
                     return BoundRejected.Reported(ctx.Edition);
             }
@@ -247,7 +247,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
     /// "SR20 and SR22 are ONE rule over TWO carriers; write it once"). Every receiver and the sender shall be of
     /// <paramref name="format"/>'s category; the sender is NULL or an identifier of that category, never SELF/SUPER (Format 5's)
     /// nor a literal or an arithmetic expression; and each receiver and the sender are held to the same-signature
-    /// rule by <see cref="PointerAssignmentReason"/>, which knows the one asymmetry (SR22 binds only a RESTRICTED program-pointer
+    /// rule by <see cref="PointerStoreScreen.PointerAssignmentReason"/>, which knows the one asymmetry (SR22 binds only a RESTRICTED program-pointer
     /// receiver, SR20 every function-pointer). <paramref name="format"/> carries what the two formats spell differently.</summary>
     private BoundStatement BindSetPrototypedPointer(PrototypedPointerFormat format,
         IReadOnlyList<Core.DataReferenceContext> targetRefs, SetSender? sender,
@@ -306,7 +306,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
             // §2023:13.18.60.4 GR25/GR26 make "associated" a compile-time fact — every restricted pointer carries the prototype
             // its unbracketed TO phrase names.
             foreach (var t in targets)
-                if (PointerAssignmentReason(t.Item, sp.Item) is { } why)
+                if (host.PointerStore.PointerAssignmentReason(t.Item, sp.Item) is { } why)
                     return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
                         $"SET '{t.Item.DisplayName}' TO '{sp.Item.DisplayName}': {why}");
         }
@@ -333,85 +333,5 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
 
         /// <summary>The carrier named in prose as a plural noun ("program pointers").</summary>
         public string Plural => Kind.Replace('-', ' ') + "s";
-    }
-
-    /// <summary>⛔ THE ONE §2023:14.9.39.3 VERDICT FOR A PROGRAM- OR FUNCTION-POINTER IDENTIFIER STORED INTO A POINTER
-    /// RECEIVER — the SET of one (receiver, sender) pair whose two items are already of one pointer category. Asked by
-    /// SET Format 8 and Format 9 themselves and by <see cref="ScreenImplicitSet"/> (INITIALIZE … REPLACING); the
-    /// BY CONTENT / BY VALUE argument lane, which §2023:14.8.2.3.3 makes "the same as if a SET statement were performed in
-    /// the activating runtime element with the argument as the sending operand and the corresponding formal parameter
-    /// as the receiving operand", asks the same relations of the run-time description
-    /// (<c>ActivationClauses.MaySet</c>), not this member. Null when the SET is valid.
-    /// <list type="bullet">
-    /// <item>program-pointer — SR22: a RESTRICTED receiver needs a sender "restricted" to a program-prototype of the
-    /// same signature (an unrestricted sender is associated with none); an unrestricted receiver takes any
-    /// program-pointer (SR21);</item>
-    /// <item>function-pointer — SR20: "The function-prototypes associated with identifier-12 and identifier-13 shall
-    /// have the same signature".</item>
-    /// </list>
-    /// ⛔ THE DATA-POINTER ARM IS NOT HERE: SR19's three sentences are one rule over the ONE restriction model
-    /// (<see cref="StrongTypeModel.PointerRestriction"/>), written once as
-    /// <c>PtrBinder.ScreenPointerReceiverRestriction</c>, which the Format-7 routes and
-    /// <see cref="ScreenImplicitSet"/> all ask (a second copy of it lived here, reachable only by
-    /// the order of <see cref="ScreenImplicitSet"/>'s own guards).</summary>
-    internal string? PointerAssignmentReason(DataItem receiver, DataItem sender)
-    {
-        switch (receiver.Pic?.Category)
-        {
-            case PicCategory.ProgramPointer:
-                // SR22 over the pair, asked of the ONE predicate every program-pointer store asks. An
-                // UNRESTRICTED sender is a violation in its own right when the receiver is restricted, not a vacuous pass:
-                // an unrestricted program-pointer is associated with no program-prototype (§2023:14.8.2.3.2 says the same in
-                // the argument-passing direction). A prototype name the unit's tables do not hold was refused where it was
-                // declared, and raises no second fault here (PrototypeSignatures.Differ).
-                string? targetProto = receiver.Pic.RestrictedPrototypeName, senderProto = sender.Pic?.RestrictedPrototypeName;
-                return PrototypeSignatures.ProgramPointerStore(PrototypeSignatures.ProgramPointerRegime.Set,
-                        targetProto, ctx.Symbols.Prototypes.ProgramSignatureOf(receiver), senderProto, ctx.Symbols.Prototypes.ProgramSignatureOf(sender))
-                    is PrototypeSignatures.ProgramPointerStoreFault.None
-                    ? null
-                    : $"the receiving program-pointer is restricted to program-prototype '{targetProto}' and the sender "
-                      + $"{(senderProto is null ? "is unrestricted" : $"to '{senderProto}'")}, so the associated "
-                      + "program-prototypes do not have the same signature (ISO §2023:14.9.39.3 SR22; §2023:13.18.60.4 GR25)";
-            case PicCategory.FunctionPointer:
-                string? rp = receiver.Pic.RestrictedPrototypeName, sp = sender.Pic?.RestrictedPrototypeName;
-                return !PrototypeSignatures.Differ(ctx.Symbols.Prototypes.FunctionSignatureOf(receiver), ctx.Symbols.Prototypes.FunctionSignatureOf(sender)) ? null
-                    : $"the receiving function-pointer is restricted to function-prototype '{rp}' and the sender to "
-                      + $"'{sp}', which do not have the same signature — the function-prototypes associated with "
-                      + "identifier-12 and identifier-13 shall have the same signature (ISO §2023:14.9.39.3 SR20; §2023:13.18.60.4 GR26)";
-            default:
-                return null;
-        }
-    }
-
-    /// <summary>⛔ THE §2023:14.9.39.3 VERDICT FOR A STORE THAT IS AN IMPLICIT SET, NOT A WRITTEN ONE — INITIALIZE …
-    /// REPLACING <c>{DATA|PROGRAM|FUNCTION}-POINTER | OBJECT-REFERENCE</c> DATA BY identifier-2.
-    /// §2023:14.9.20.4 GR4 makes the store, per receiving operand, "SET receiving-operand TO sending-operand", so the
-    /// receiver's own restriction is asked at the receiver: §2023:13.18.60.4 GR23/GR25/GR26 say a restricted pointer "shall
-    /// contain only the predefined address NULL or the address of" its type, and SR19/SR20/SR22 are where a SET is held
-    /// to it; the object-reference receiver's class description is held by SR10/SR12 (<c>OoConformance</c>).
-    /// The phrase-level category check (SR4) cannot ask it, because the receivers of
-    /// <c>INITIALIZE g REPLACING PROGRAM-POINTER</c> are the group's program-pointers, each restricted (or not) on its own.
-    /// The data-pointer arm is <see cref="PtrBinder.ScreenPointerReceiverRestriction"/>, the Format-7 route's own; the
-    /// program-pointer and function-pointer arms are <see cref="PointerAssignmentReason"/>, the Format-8/9 routes'; the
-    /// object-reference arm is <c>OoBinder.ScreenObjectRefAssignment</c>, the Format-5 route's.
-    /// ⛔ ALL FOUR ARMS NAME THE STATEMENT AND THE RECEIVER the same way (<paramref name="statement"/>, then
-    /// "the implicit SET 'receiver' TO 'sender' (ISO §2023:14.9.20.4 GR4)"), because the receiver is a SUBORDINATE of the
-    /// INITIALIZE operand the user wrote and is otherwise unfindable.
-    /// A NULL sender never reaches here (it is a <c>BoundPredefinedNull</c>, not a place). True when the store is valid;
-    /// otherwise the error is reported and false returned.</summary>
-    internal bool ScreenImplicitSet(Place receiver, Place sender, string statement)
-    {
-        string recvName = receiver.Item.DisplayName;
-        string sendName = sender.Item.DisplayName;
-        string implicitSet = $"{statement} — the implicit SET '{recvName}' TO '{sendName}' (ISO §2023:14.9.20.4 GR4)";
-        if (receiver.Item.Pic?.Category is PicCategory.Pointer)
-            return host.Ptr.ScreenPointerReceiverRestriction(receiver, recvName,
-                StrongTypeModel.PointerRestriction(sender.Item), sendName, addressSender: false, implicitSet);
-        if (receiver.Item.Pic is { Category: PicCategory.ObjectReference } rpic
-            && sender.Item.Pic is { Category: PicCategory.ObjectReference } spic)
-            return host.Oo.ScreenObjectRefAssignment(spic, rpic, implicitSet);
-        if (PointerAssignmentReason(receiver.Item, sender.Item) is not { } why) return true;
-        ctx.Edition.Error(DiagnosticCatalog.PrototypePointerSignature, $"{implicitSet}: {why}");
-        return false;
     }
 }
