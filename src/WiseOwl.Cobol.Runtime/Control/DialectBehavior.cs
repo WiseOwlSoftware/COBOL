@@ -333,7 +333,7 @@ public enum DialectBehavior
     /// sign of the sending operand is placed in the receiving item", so at <c>--std 85</c> and <c>--std 2002</c> <c>MOVE -100 TO
     /// S99</c> stores a NEGATIVE zero (VCR row 7.85; DESIGN-data-model §2.1.1). Both editions are QUOTED. The
     /// consumers are <c>SendersSignStore.Applies</c>, which <c>StorageFormPass</c>'s promotion of the receivers that can be handed a
-    /// negative zero and <c>MoveEmitter.ConvertSource</c>'s numeric store both ask.</summary>
+    /// negative zero and <c>ElementaryMoveConverter.ConvertSource</c>'s numeric store both ask.</summary>
     MoveSignIsTheValuesSign = 29,
     /// <summary>§2002:9.1.12 and every later edition's I-O status clause list values the 1985 text does not have (§2002:9.1.12.7 —
     /// "I-O status = 51. The input-output statement is unsuccessful due to an attempt to access a record that is currently locked by
@@ -763,7 +763,7 @@ public enum DialectBehavior
     /// in the associated data item" (§1985:IV.4.2.2.2.3), a SIGN SEPARATE position and every position of an edited picture
     /// included, and moves it "as if the sending operand were described as an unsigned numeric integer" (§1985:VI.6.19.4 GR4b),
     /// so the same MOVE holds 121.00 (VCR row 7.138). Both editions are QUOTED. Whether a fill sends a number at
-    /// all is the bind-time <c>MoveKind.FillNumber</c>; the consumer of this row is <c>MoveEmitter.AllLiteralNumber</c>,
+    /// all is the bind-time <c>MoveKind.FillNumber</c>; the consumer of this row is <c>ElementaryMoveConverter.AllLiteralNumber</c>,
     /// which renders that number.</summary>
     FillNumberSpansReceiverDigits = 82,
     /// <summary>§2002:14.8.23.3 GR12b — the as-if WRITE of a MERGE GIVING file: "If an exception condition exists as a result

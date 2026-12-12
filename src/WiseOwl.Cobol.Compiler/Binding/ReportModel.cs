@@ -21,7 +21,7 @@ using WiseOwl.Cobol.Runtime;
 //  §2023:13.18.39.4 GR3 defaults applied, the CONTROL hierarchy, and the report groups as LINE-clause-built line
 //  lists of printable fields. A printable item is carried as a SYNTHETIC DataItem (PicInfo + flags, never added
 //  to the storage forest — report groups are not data storage): the emitter then renders each SOURCE/VALUE
-//  through the ONE MOVE conversion path (CSharpEmitter.ConvertSource), which IS §2023:13.18.53.4 GR1's implicit MOVE.
+//  through the ONE MOVE conversion path (ElementaryMoveConverter.ConvertSource), which IS §2023:13.18.53.4 GR1's implicit MOVE.
 //  Legal-but-unimplemented clauses stage LOUD here (Edition.Error, COBOL0899) — never silently dropped (§1.4).
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 

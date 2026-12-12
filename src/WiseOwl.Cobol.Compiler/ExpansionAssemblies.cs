@@ -57,7 +57,10 @@ internal static class ExpansionAssemblies
         var references = new List<string>(options.ReferencePaths ?? []);
         foreach (var (text, state, placement, requestedAt, region, clientWritten) in expansions.ToWrite)
         {
-            string source = state.CobolWordsMap + state.DirectiveFolds + state.CompilationVariables + FreeForm(text) + "\n";
+            // The text's own directive lines (a compilation variable the skeleton changed inside its definition, RecordedVariables) stand on
+            // lines of their own where the definition had them; the rest is written in lines of free form.
+            string source = state.CobolWordsMap + state.DirectiveFolds + RecordedVariables.AtStart(state.CompilationVariables)
+                + string.Join("\n", text.Split('\n').Select(line => line.StartsWith(">>", StringComparison.Ordinal) ? line : FreeForm(line))) + "\n";
             // The text is written to a folder of its own under a name that is the expansion's: the compilation's PDB names its document
             // relative to the source's folder (BackendOptions.DocumentRoot; DESIGN-listing.md section 6.9), so the expansion assembly is
             // the same whichever group made it and wherever.

@@ -29,6 +29,7 @@ internal sealed class UnitEmitters
 
     public DebugTriggerEmitter Debug { get; }
     public ReceiverBracketEmitter Brackets { get; }
+    public ElementaryMoveConverter Converter { get; }
     public MoveEmitter Move { get; }
     /// <summary>The §2023:14.2.3 GR9 record a MOVE fills at the activation boundary.</summary>
     public MovedRecordBuilder Records { get; }
@@ -76,8 +77,9 @@ internal sealed class UnitEmitters
         Debug = new DebugTriggerEmitter(Ctx, Places, Num);   // the data-name, file-name and cd-name USE FOR DEBUGGING triggers (docs/CONTROL_FLOW_DESIGN.md D20)
         dispatchState.OwedBeforeTransfer = Debug.OwedBeforeTransferText;   // the RESUME landing runs the sections the abandoned statements owe
         Brackets = new ReceiverBracketEmitter(Ctx, Statements);
-        Move = new MoveEmitter(Ctx, Num, Places, Brackets, Debug);
-        Records = new MovedRecordBuilder(Ctx, Num, Move);
+        Converter = new ElementaryMoveConverter(Ctx, Num);
+        Move = new MoveEmitter(Ctx, Num, Places, Brackets, Debug, Converter);
+        Records = new MovedRecordBuilder(Ctx, Num, Converter);
         Arith = new ArithmeticEmitter(Ctx, Num, ecState, Ec, Brackets, Debug, Statements);
         AlterSwitch = new AlterSwitchEmitter(Ctx, dispatchState);
         AcceptDisplay = new AcceptDisplayEmitter(Ctx, Num, Move);
@@ -95,7 +97,7 @@ internal sealed class UnitEmitters
         Communication = new CommunicationEmitter(Ctx, Num, Places, SeqIo, Statements, Debug);   // the communication facility
         Messaging = new MessagingEmitter(Ctx, Num, ecState, Ec, SeqIo, Arith, Statements);   // the asynchronous messaging facility
         Sort = new SortEmitter(Ctx, Places, dispatchState, SeqIo, Move, Arith, Ec, Statements, Debug);   // no NumericRenderer since RELEASE moved to the ONE record-area channel
-        ReportWriter = new ReportWriterEmitter(Ctx, Num, Places, Move, Cond, dispatchState, ecState, Ec);
+        ReportWriter = new ReportWriterEmitter(Ctx, Num, Places, Converter, Cond, dispatchState, ecState, Ec);
         ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets, Statements, Debug, Ec);   // SEARCH with EC-RANGE checking and no AT END dispatches via EcEmitter.EcDispatchExpr (CA36)
         Call = new CallEmitter(Ctx, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
         Dispatch = new DispatchEmitter(Ctx, dispatchState, ecState, ReportWriter, SeqIo, KeyedIo, Ec, Statements, Transactions, Communication);

@@ -54,7 +54,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// BYTE-LENGTH function: <c>DataItem.ByteWidth</c>, the fold FUNCTION BYTE-LENGTH reads; the same binder and the same
 /// SR3/SR10/SR12 screens as LENGTH OF).
 /// The <b>FROM compilation-variable-name-1</b> form (GR1/GR2 — the &gt;&gt;DEFINE tie-in) reads the group's
-/// compilation-variable TIMELINE at the entry's own line (<see cref="ConstantOperandEvaluator.BindConstantFrom"/>; §2023:7.3.11.4 GR1, §2023:13.10.3
+/// compilation-variable TIMELINE where the entry stands, the text of an imported skeleton's expansion the table the skeleton recorded (<see cref="CompilationVariableScope"/>, <see cref="ConstantOperandEvaluator.BindConstantFrom"/>; §2023:7.3.11.4 GR1, §2023:13.10.3
 /// SR8): the conditional-compilation driver records every DEFINE in the resultant line frame, PUSH/POP
 /// revoke as they do for every directive state, and the binder receives it through <c>DirectiveResults</c>. That
 /// timeline IS ordered: §2023:7.3.11.4 GR1 scopes a definition to the text that follows the DEFINE.
@@ -206,7 +206,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         bool waits = false;
         try
         {
-            def = EvaluateConstantEntry(d.Body, name, d.Level.Start.Line, where, demanded, out waits);
+            def = EvaluateConstantEntry(d.Body, name, d.Level.Start, where, demanded, out waits);
         }
         finally
         {
@@ -305,12 +305,12 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// (<paramref name="demanded"/> false): the entry waits rather than reorder the data division for a value nothing
     /// has asked for yet.</summary>
     private ConstantDef? EvaluateConstantEntry(
-        Core.ConstantEntryBodyContext body, string name, int entryLine, string where, bool demanded, out bool waits)
+        Core.ConstantEntryBodyContext body, string name, Antlr4.Runtime.IToken entryStart, string where, bool demanded, out bool waits)
     {
         waits = false;
         bool isGlobal = body.globalClause() is not null;
         if (body.cobolWord() is { } variable)   // FROM compilation-variable-name-1 (§2023:13.10.2)
-            return Operands.BindConstantFrom(name, isGlobal, variable, entryLine, where);
+            return Operands.BindConstantFrom(name, isGlobal, variable, entryStart, where);
         var cv = body.constantValue();
         string spec = WrittenSpecification(cv);
         return cv.LENGTH() is not null
