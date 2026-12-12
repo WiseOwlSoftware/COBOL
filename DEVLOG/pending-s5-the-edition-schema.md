@@ -28,7 +28,7 @@ and the one flagged `at`, bytes otherwise kept. The design's earlier count of 1,
 count is every run through the newest edition. The diagnoses stay lists until S7 respells them once.
 
 **Readers and writers that read a header by text** were found by grep (`accept:` and `refuse-at`) and fixed to the one reader:
-`clear.py` (`ACCEPT_85`), `rewrite.py` (`expected_outputs`), `reformat.py` (`_editions_written_for`, which would have unpacked the
+`PlaceTreeDriftTests` (the one C# reader of a header's text: its witness cases bound 370 of 947 until it read `{from: <edition>}`; `Passed 3 of 3` after), `clear.py` (`ACCEPT_85`), `rewrite.py` (`expected_outputs`), `reformat.py` (`_editions_written_for`, which would have unpacked the
 map's key), and `lineage_reads.py` (`widen_case` and `widen_refusal` write through `spell_placement`).
 
 **Re-probe.** The note was never started (11 attempts examined, each riding a PB4696 group). Both blockers have landed. The
