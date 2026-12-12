@@ -22,3 +22,7 @@ What changed (behavior-neutral; the emitted text differs only in the type name):
 - The four 1985 code reads that named `CobolTable.cs#AllArgs` (1989-RV-A.2.25.4-1, -2, 1989-RV-A.2.45.4-1, -3) cannot be re-sited: the stored read saw
   `AllArgs` before it carried `[GeneratedCodeCallable]` (PB6850), so the member text at the read's pin is not the text now. They are re-read by a reader
   and a refuter on this branch and imported with `import --replace`.
+  Reader (cobol-adjudicator) and refuter (cobol-refuter) re-read the four rules on the moved code at `--std 85`: all CONFORMS; the refuter first
+  held 1989-RV-A.2.45.4-3 DOUBTFUL (a zero-occurrence ALL beside a one-occurrence table terminates where RV3 might define zero), then upheld it on
+  Amendment 2's A.2.2 sentence and its undefined-language-element item (36), which makes each ALL subscript that yields no argument undefined, so
+  termination conforms. `code_reads.py import --replace` recorded 4 confirmed.
