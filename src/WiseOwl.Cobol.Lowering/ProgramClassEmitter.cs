@@ -225,13 +225,9 @@ internal sealed class ProgramClassEmitter
             // CANCEL closes INTERNAL connectors only (§2023:14.9.5.4 GR9); an EXTERNAL connector persists
             // (GR8 / §2023:13.18.22.4 GR4a). An SD is not a file connector at all — it never registers
             // (the same skip every registration/IO loop takes), so closing it would Require() a
-            // name the registry cannot hold. Each CLOSE is the sequential I-O emitter's text, a run inside the node.
+            // name the registry cannot hold. Each CLOSE is the sequential I-O emitter's statement node.
             if (!file.IsExternal && !file.IsSortMerge)
-            {
-                var close = w.OpenStatements();
-                _owner.Current.SeqIo.OpenClose.EmitImplicitClose(file);
-                closes.Add(close.Close());
-            }
+                closes.Add(_owner.Current.SeqIo.OpenClose.EmitImplicitClose(file));
         w.Member(b.Stamp(new MethodDecl("CloseFiles", [], VoidType, Nullability.Oblivious, false, Visibility.Public, b.Block(closes.ToImmutable()), [])));
         // §2023:14.6.13.1.4 #3 for a condition raised at a RUNTIME site: the ABI face of this unit's Format-3
         // selection, so the raise site — which has no statement-level node to hang a dispatch on — reaches

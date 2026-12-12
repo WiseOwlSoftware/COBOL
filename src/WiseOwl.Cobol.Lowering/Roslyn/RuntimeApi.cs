@@ -2050,11 +2050,6 @@ internal static class RuntimeApi
     // "without a SHARING phrase" arm and <see cref="FileOpenShared"/> for a phrase-bearing one — so the DRIFT IS
     // COMPILE-ENFORCED: there is no phrase-less implicit-open renderer left for a new call site to reach.
 
-    /// <summary>The guard of a program's IMPLICIT CLOSE (§2023:14.9.5.4 GR9 — only a connector "that is open") —
-    /// <c>CobolFile.IsOpen</c>; the CLOSE behind it is <see cref="FileClose(string, Binding.Bound.BoundCloseKind)"/>.</summary>
-    public static string FileIsOpen(string name) =>
-        $"{nameof(CobolFile)}.{nameof(CobolFile.IsOpen)}({name})";
-
     /// <summary>Register a SEQUENTIAL/LINE-SEQUENTIAL connector — <c>CobolFile.Register</c>.
     /// <paramref name="varyArgs"/> is the optional trailing ", min, max" bounds fragment;
     /// <paramref name="edition"/> is the compiling program's <c>--std</c> (see <see cref="EditionArg"/>).</summary>
@@ -2088,18 +2083,6 @@ internal static class RuntimeApi
     /// <summary>Mark a connector sharing-active (Phase 4d M2-FILE-1) — <c>CobolFile.RegisterSharing</c>.</summary>
     public static string FileRegisterSharing(string name, string argsFragment) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.RegisterSharing)}({name}, {argsFragment})";
-
-    /// <summary>An OPEN statement's being-opened scope (§2023:14.9.49.4 GR6 b)–e)) — <c>CobolFile.BeginOpen</c>.</summary>
-    public static string FileBeginOpen(string name, Binding.Bound.BoundOpenMode mode) =>
-        $"{nameof(CobolFile)}.{nameof(CobolFile.BeginOpen)}({name}, {FileOpenModeExpr(mode)})";
-
-    /// <summary>A CLOSE statement's scope (§2023:14.9.49.4 GR6 b)–e)) — <c>CobolFile.BeginClose</c>.</summary>
-    public static string FileBeginClose(string name) =>
-        $"{nameof(CobolFile)}.{nameof(CobolFile.BeginClose)}({name})";
-
-    /// <summary>The end of an OPEN's or a CLOSE's scope — <c>CobolFile.EndModeScope</c>.</summary>
-    public static string FileEndModeScope(string name) =>
-        $"{nameof(CobolFile)}.{nameof(CobolFile.EndModeScope)}({name})";
 
     /// <summary>The sharing-governed OPEN (Table 19 → status 61) — <c>CobolFile.OpenShared</c>.</summary>
     public static string FileOpenShared(string name, string argsFragment) =>
@@ -2140,31 +2123,17 @@ internal static class RuntimeApi
     /// <summary>⛔ THE ONE rendering of a bound open mode as the runtime <c>FileOpenMode</c> member — the
     /// sharing entry, the tape-phrase entry and any future one share it, so a new mode cannot reach one caller
     /// and miss another.</summary>
-    public static string FileOpenModeExpr(Binding.Bound.BoundOpenMode mode) =>
-        $"{nameof(FileOpenMode)}.{mode switch
-        {
-            Binding.Bound.BoundOpenMode.Output => nameof(FileOpenMode.Output),
-            Binding.Bound.BoundOpenMode.Extend => nameof(FileOpenMode.Extend),
-            Binding.Bound.BoundOpenMode.IO => nameof(FileOpenMode.IO),
-            _ => nameof(FileOpenMode.Input),
-        }}";
+    public static string FileOpenModeExpr(Binding.Bound.BoundOpenMode mode) => $"{nameof(FileOpenMode)}.{OpenModeOf(mode)}";
 
-    /// <summary>The written-form CLOSE entry — one per Table 14 row (§2023:14.9.6.4 GR3) plus WITH LOCK, anchored
-    /// over <c>CobolFile.Close{,WithLock,ReelUnit,ReelUnitForRemoval,NoRewind}</c>. The runtime resolves the
-    /// row against the file's §2023:14.9.6.4 GR2 category; the emitter names the FORM the program wrote.</summary>
-    public static string FileClose(string name, Binding.Bound.BoundCloseKind kind) =>
-        $"{nameof(CobolFile)}.{kind switch
-        {
-            Binding.Bound.BoundCloseKind.WithLock => nameof(CobolFile.CloseWithLock),
-            Binding.Bound.BoundCloseKind.ReelUnit => nameof(CobolFile.CloseReelUnit),
-            Binding.Bound.BoundCloseKind.ReelUnitForRemoval => nameof(CobolFile.CloseReelUnitForRemoval),
-            Binding.Bound.BoundCloseKind.NoRewind => nameof(CobolFile.CloseNoRewind),
-            Binding.Bound.BoundCloseKind.Normal => nameof(CobolFile.Close),
-            // ⛔ NOT a silent fall-through to the plain CLOSE. A written form with no entry here would emit a
-            // Table 14 row the program did not write — the exact shape that let REEL/UNIT FOR REMOVAL ride
-            // REEL/UNIT's entry for two waves. Only an out-of-range cast reaches this.
-            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "no CobolFile CLOSE entry for this written form"),
-        }}({name})";
+    /// <summary>The runtime's <c>FileOpenMode</c> of an OPEN mode: the ONE mapping, which the text (<see cref="FileOpenModeExpr"/>) and the emit tree's
+    /// constant (<c>OpenCloseEmitter.EmitOpenScope</c>) both read.</summary>
+    public static FileOpenMode OpenModeOf(Binding.Bound.BoundOpenMode mode) => mode switch
+    {
+        Binding.Bound.BoundOpenMode.Output => FileOpenMode.Output,
+        Binding.Bound.BoundOpenMode.Extend => FileOpenMode.Extend,
+        Binding.Bound.BoundOpenMode.IO => FileOpenMode.IO,
+        _ => FileOpenMode.Input,
+    };
 
     /// <summary>UNLOCK — <c>CobolFile.Unlock</c> (records flag = UNLOCK RECORDS).</summary>
     public static string FileUnlock(string name, string records) =>
