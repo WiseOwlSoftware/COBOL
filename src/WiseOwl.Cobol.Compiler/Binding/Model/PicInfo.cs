@@ -615,7 +615,7 @@ public sealed record PicInfo(
     /// (ISO §2023:8.5.2.4 / §2023:13.18.40.4 GR7) or category national-edited (§2023:8.5.2.11 / GR10), the two categories
     /// §2023:13.18.40.5 Table 7 gives "Simple insertion" and nothing else. Read by every site that treats the two
     /// ALIKE — the MOVE / ACCEPT / STRING receiver arms, and the two whole-width-fill guards in
-    /// <c>MoveEmitter.ConvertSource</c> that must route a figurative or ALL-literal source THROUGH the editor
+    /// <c>ElementaryMoveConverter.ConvertSource</c> that must route a figurative or ALL-literal source THROUGH the editor
     /// rather than around it (§2023:14.9.25.4 GR6: "any editing specified for … the receiving data item" applies to
     /// every valid elementary move, so an insertion position keeps its own character — <c>MOVE SPACES TO
     /// PIC XX/XX</c> yields <c>  /  </c>, NIST NC223A INI-TEST-GF-1).
@@ -808,7 +808,7 @@ public sealed record PicInfo(
             ? mask.Any(c => c is '+' or '-') || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "CR") || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "DB")
             : Signed;
 
-    /// <summary>The ONE PicInfo-keyed receiver-scale rule (one home for <c>MoveEmitter.SenderContext</c>,
+    /// <summary>The ONE PicInfo-keyed receiver-scale rule (one home for <c>ElementaryMoveConverter.SenderContext</c>,
     /// <c>ArithmeticEmitter.ScaleOf</c> and the
     /// report-writer SUM binder, so each answers the same question; a copy that fell to
     /// <c>Scale</c> = 0 for a locale item would truncate a fractional sender): a format-2 (LOCALE) receiver's scale is the

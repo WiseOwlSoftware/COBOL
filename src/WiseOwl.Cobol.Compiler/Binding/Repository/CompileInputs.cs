@@ -30,6 +30,31 @@ internal sealed record CompileInputs(EditionContext Edition, CobolWordsMap Words
     public CompileState At(int line) => new(Edition.DialectLevel, Edition.Permissive, Edition.SignEncoding, Edition.FlagExtensions,
         RepositoryVocabulary.Persisted(Edition.NumericDisplay), Words.DirectiveText, FoldsAt(line), VariablesAt(line));
 
+    /// <summary>The state a parameterized definition is published under: <see cref="At"/> its first line, its compilation variables
+    /// recorded with each change written inside the definition at the token it precedes (<see cref="RecordedVariables"/>; ISO §2023:7.3.11.4
+    /// GR1: a definition governs the "text that follows" it, GR2 and GR3 end or replace it, and §2023:7.3.20.4 GR1/GR3 let a POP restore an
+    /// earlier table). The table can change only at the line of a DEFINE or of a POP that revokes one; at each such line inside the
+    /// definition the record states every name whose state the line changed, as it stands after the line.</summary>
+    public CompileState AtDefinition(Antlr4.Runtime.ParserRuleContext definition)
+    {
+        var tokens = Oo.SkeletonText.Tokens(definition);
+        int first = definition.Start.Line, last = tokens.Count == 0 ? first : tokens[^1].Line;
+        var changeLines = Enumerable.Range(0, Variables.Count).SelectMany(i => new[] { Variables[i].Line, Variables.RevokedAt(i) })
+            .Where(line => line >= first && line < last).Distinct().Order();
+        var changes = new List<(int Ordinal, string Directive)>();
+        var before = TableAt(first);
+        foreach (int line in changeLines)
+        {
+            int ordinal = tokens.FindIndex(t => t.Line > line);   // the first token of the text that follows the directive
+            var after = TableAt(line + 1);
+            foreach (var (name, now) in after)
+                if (!Equals(before.GetValueOrDefault(name), now))
+                    changes.Add((ordinal, now is { Value: { } value } ? DefineLine(name, value) : $">>DEFINE {name} OFF"));
+            before = after;
+        }
+        return At(first) with { CompilationVariables = RecordedVariables.Write(VariablesAt(first), changes) };
+    }
+
     /// <summary><c>&gt;&gt;TURN</c>, <c>&gt;&gt;PROPAGATE</c>, <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> and <c>&gt;&gt;LEAP-SECOND</c> in
     /// force at <paramref name="line"/>, as the directive lines that state them (ISO §2023:7.3.25, §2023:7.3.21, §2023:7.3.23, §2023:7.3.17), in a
     /// fixed order: replayed over a default state they leave this one.</summary>
@@ -46,17 +71,31 @@ internal sealed record CompileInputs(EditionContext Edition, CobolWordsMap Words
     }
 
     /// <summary>The compilation variables defined at <paramref name="line"/> (ISO §2023:7.3.11.4 GR1), as <c>&gt;&gt;DEFINE</c> lines in
-    /// the order their names were first defined: the value in force, as the operand that stated it.</summary>
-    private string VariablesAt(int line)
+    /// the order their names were first defined: the value in force, as the literal that states it (each line stands alone, so the order
+    /// reads nothing).</summary>
+    private string VariablesAt(int line) =>
+        string.Concat(TableAt(line).Where(e => e.Value is { Value: not null }).Select(e => DefineLine(e.Key, e.Value!.Value!) + "\n"));
+
+    /// <summary>Every name a <c>&gt;&gt;DEFINE</c> before <paramref name="line"/> wrote, in the order the names were first defined, with
+    /// the definition in force at the line, or null where the name is not defined there (OFF, a PARAMETER with no value, a POP).</summary>
+    private OrderedDictionary<string, CompilationVariableEvent?> TableAt(int line)
     {
-        var text = new StringBuilder();
-        foreach (string name in Variables.Where(e => e.Line < line).Select(e => e.Name).Distinct(CobolNames.Comparer))
-            if (Variables.DefinitionAt(name, line) is { Value: { } value } definition)
-                text.Append(">>DEFINE ").Append(name).Append(" AS ").Append(Operand(definition, value)).Append(" OVERRIDE\n");
-        return text.ToString();
+        var table = new OrderedDictionary<string, CompilationVariableEvent?>(CobolNames.Comparer);
+        foreach (var e in Variables.Where(e => e.Line < line)) table.TryAdd(e.Name, Variables.DefinitionAt(e.Name, line));
+        return table;
     }
 
-    private static string Operand(CompilationVariableEvent definition, CtValue value) =>
-        definition.Written.Length > 0 ? definition.Written
-        : value.WrittenLiteral ?? (value.Category == CtCategory.Numeric ? value.Text : $"\"{value.Text.Replace("\"", "\"\"")}\"");
+    private static string DefineLine(string name, CtValue value) => $">>DEFINE {name} AS {Operand(value)} OVERRIDE";
+
+    /// <summary>The literal that states <paramref name="value"/>: a name defined AS arithmetic-expression-1 "references the resultant value"
+    /// of the expression (ISO §2023:7.3.11.4 GR6), evaluated at its DEFINE, so the record states that value and never the expression, whose
+    /// operands may name other compilation variables (GR1: a name stands where "a literal of the category associated with the name is
+    /// permitted"), which the record may state at other values. A nonnumeric literal keeps its form as written (<see cref="CtValue.WrittenLiteral"/>: a hexadecimal-alphanumeric literal stays one, §2023:7.3.10.3 SR2).</summary>
+    private static string Operand(CtValue value) => value.WrittenLiteral ?? value.Category switch
+    {
+        CtCategory.Numeric => value.Text,
+        CtCategory.Boolean => value.Bits!.ToString(),
+        CtCategory.National => $"N\"{value.Text.Replace("\"", "\"\"")}\"",
+        _ => $"\"{value.Text.Replace("\"", "\"\"")}\"",
+    };
 }

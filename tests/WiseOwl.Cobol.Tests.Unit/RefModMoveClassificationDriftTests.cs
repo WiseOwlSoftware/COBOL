@@ -58,14 +58,15 @@ public sealed class RefModMoveClassificationDriftTests
     }
 
     /// <summary>The GR6 a) sign drop — <c>OperandText.AsString(…, deSign: true)</c> — is spelled ONCE in the MOVE
-    /// emitter, in <c>SendingCharacters</c>, and the slice store reaches the sender only through it.</summary>
+    /// conversion, <c>ElementaryMoveConverter.SendingCharacters</c>, and the slice store reaches the sender only through it.</summary>
     [Fact]
     public void MoveEmitter_CharacterReceivers_TakeTheOneSendingCharacters()
     {
         string src = MoveEmitter();
-        int spellings = Regex.Matches(src, @"OperandText\.AsString\(\s*source\s*,\s*num\s*,\s*deSign:\s*true\s*\)").Count;
+        string converter = StripComments(File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Lowering", "Verbs", "ElementaryMoveConverter.cs")));
+        int spellings = Regex.Matches(src + converter, @"OperandText\.AsString\(\s*source\s*,\s*num\s*,\s*deSign:\s*true\s*\)").Count;
         Assert.True(spellings == 1,
-            $"MoveEmitter spells the §2023:14.9.25.4 GR6 a) sending characters {spellings} time(s); SendingCharacters is the "
+            $"The MOVE emitters spell the §2023:14.9.25.4 GR6 a) sending characters {spellings} time(s); SendingCharacters is the "
             + "ONE place, so a whole item and a slice cannot disagree about the sign (kb/Work PB3512)");
         var slice = Regex.Match(src, @"private\s+string\s+SliceStore\s*\([^)]*\)(?<b>.*?)\n    \};",
             RegexOptions.Singleline);
