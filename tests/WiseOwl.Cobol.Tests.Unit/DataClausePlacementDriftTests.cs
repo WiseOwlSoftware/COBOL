@@ -269,7 +269,7 @@ public sealed class DataClausePlacementDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver() { InitialFormat = TestSourceFormat.Inline }.Parse(path, diags).Tree;
+            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             var program = tree!.compilationGroup().SelectMany(g => g.programUnit()).First();

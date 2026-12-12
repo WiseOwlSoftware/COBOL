@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// ⭐ THE ONE PREPARATION OF A TOKEN STREAM AND ITS PARSER. Every reading of COBOL source text — the
-/// whole group's parse (<c>Frontend.LexAndParseOnce</c>), its reading of the debugging lines as source
-/// (<c>Frontend.ReportDebuggingLinesBreakingTheProgramAsSource</c>), the fragment re-parse
+/// whole group's parse (<c>GroupParse.LexAndParseOnce</c>), its reading of the debugging lines as source
+/// (<c>DebuggingLineSyntax.ReportBreakingTheProgramAsSource</c>), the fragment re-parse
 /// (<see cref="FragmentParse.Parse"/>), a recorded skeleton's re-parse (<see cref="FragmentParse.ParseUnit"/>) and the
 /// keyword probe (<c>CobolKeywordTokens.LexProbe</c>) — takes its tokens from <see cref="Prepare"/> and its parser from
 /// <see cref="Parser"/>, so the steps run in ONE order, written here:

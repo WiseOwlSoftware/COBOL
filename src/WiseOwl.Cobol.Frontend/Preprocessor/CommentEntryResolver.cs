@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// replacing has been applied) and the <c>&gt;&gt;COBOL-WORDS</c> stage, whose word map it reads the words through
 /// (<see cref="DivisionCursor"/>).</b> That is the order GnuCOBOL, the implementation CLAUDE.md rule 1 names where the
 /// standard is silent, works in: it preprocesses (COPY, REPLACE, <c>&gt;&gt;IF</c>) and only then scans the identification
-/// division's paragraphs, and 2023 has no comment-entry at all. Frontend.Preprocess places it, and
+/// division's paragraphs, and 2023 has no comment-entry at all. TextStages.Preprocess places it, and
 /// <c>CommentEntryResolutionOrderDriftTests</c> keeps it there.</para>
 /// <para>A candidate that proves to be PROGRAM TEXT was hidden from exactly the stages that should have read it (its COPY and
 /// REPLACE statements, the replacing over its words, its directives), so the resolver does not leave it converted late: it
