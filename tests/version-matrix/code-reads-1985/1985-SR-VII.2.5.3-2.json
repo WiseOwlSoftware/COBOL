@@ -180,5 +180,12 @@
   "verdict": "CONFORMS",
   "reason": "The refuter's DOUBTFUL turns on which size measure SR2's 'two-character' uses. §1985:III.2's character position (storage) is the recorded reading, decided by GnuCOBOL -std=cobol85 (refuses a group of PIC 99 COMP, admits PIC 9(4) COMP, run 2026-12-03), and the compiler does the same; every other form the refuter probed held.",
   "ref": "docs/conformance/3/D-85-FILE-STATUS-SIZE.md"
- }
+ },
+ "resited": [
+  {
+   "from": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportItemOperandRefused",
+   "to": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportItemReferences.cs#ReportItemOperandRefused",
+   "digest": "dd84ef6ea022d3fcf2ad040cd8a5bddd2ef1f621a0a994b4a636bcf1876c37c0"
+  }
+ ]
 }
