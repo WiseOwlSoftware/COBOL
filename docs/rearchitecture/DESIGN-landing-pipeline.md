@@ -16,7 +16,7 @@ neither can own it; the decision and the measurement behind it are kb/Work PB707
 | An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | PB7074 | designed |
 | Locate by probe with a base control; MAIN RED stops the line | 4 | PB7077 | designed |
 | Build-spawning tests run in their own keyed target, alone | 3.2 | PB7075 | designed |
-| The drift stage before the population; READY is a stamp | 5.1, 5.2 | PB7078 | designed |
+| The drift stage before the population; READY is a stamp | 5.1, 5.2 | PB7078 | built but `Report.ready` requiring the stamp and the lane's detached stamp (PB7078 addendum) |
 | The observer owns the process tree; the gate hands the tracked-file list | 3.3 | PB7076 | designed |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | PB7066 | designed |
 | Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | PB7083 | built but the edges ratchet's settler and the base-scoped growth audit |
@@ -233,8 +233,8 @@ preflight caught.
 The declared preflight cannot simply grow: its budget is 16 s in all and 10 s a class, and the drift layer is 646
 classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTableOwnershipDriftTests` at 97 s).
 
-- **The drift stage.** After the declared preflight and before the rest of the population, the gate runs the drift
-  layer as a stage of its own: every class whose name ends `DriftTests` or `RatchetTests`, in every test target, and the
+- **The drift stage.** Beside the declared preflight and before the rest of the population, the gate runs the drift
+  layer in the same per-assembly preflight hosts (`gate_legs.Legs.preflight`, after joining the listings): every class whose name ends `DriftTests` or `RatchetTests`, in every test target, and the
   classes `build_targets.json` lists under `drift_stage` because they pin a file under another name
   (`RepositoryRoundTripCorpusTests`). The stage's hosts run at once, one per assembly, on every processor, so its wall
   time is minutes (the heaviest class bounds it), with no budget a new class can break: an unmeasured class runs in the
@@ -253,7 +253,9 @@ classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTab
 `Report.ready` is a regular expression over the word. `scripts/orchestrator/ready.py stamp <report>` runs
 `gate.py --audits-only` and `preflight.py` in the branch's worktree at a clean committed head and writes
 `**ready-check:** <head> · audits GREEN · preflight GREEN (<n> classes)` into the report; a red run writes nothing and
-prints the reds. `Report.ready` is true only for a report whose status is READY and whose `ready-check` head is its HEAD.
+prints the reds. `Report.stamped` is true for a report whose `ready-check` head is its HEAD (`reports.READY_CHECK`); `Report.ready`
+requires it in the same change as the lane's `ensure_stamp`, so no READY branch written before the stamp existed is
+stranded outside every train.
 The train lane does not skip an unstamped READY branch, and does not run the stamp inside its tick: `ensure_stamp`
 starts `ready.py stamp` detached, in a gate slot, in the branch's worktree under the lease (section 9.1; the probe
 worktree at the branch's tip when the branch's own is gone), journals `stamping` with the pid, and reads the result

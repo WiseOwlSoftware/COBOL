@@ -69,6 +69,30 @@ def case_01_a_green_preflight_runs_the_population_less_its_cases(expect):
            and said("the preflight ran Unit 2, Characterization 2 case(s)"), o.line)
 
 
+def case_01b_the_drift_stage_runs_before_the_population_by_rule(expect):
+    """kb/Work PB7078: a class the listing names `*DriftTests` runs in its assembly's preflight host, declared or not;
+    a red one ends the gate before the population; a green one is not run again by the population."""
+    root, sink, gate, said = fixtures.world()
+    for name, plant in (("stage-red", {"drift-red"}), ("stage-green", set())):
+        d = root / name
+        d.mkdir()
+        h = FakeHost(d, d / "gate.lock", plant=plant)
+        h.POPULATION = {**h.POPULATION, "RepoDrift": [*h.POPULATION["RepoDrift"], "N.Repo.ShapeDriftTests.A"]}
+        sink.clear()
+        o = Gate(h, d / "runs", say=sink.append).run()
+        if plant:
+            expect("a red drift-stage case ends the gate RED in its preflight host; no population host started",
+                   o.verdict == "RED" and f"{PREFLIGHT} RED: RepoDrift N.Repo.ShapeDriftTests.A" in o.line
+                   and "preflight-RepoDrift" in h.hosts_run and not o.runs, f"{o.line} {h.hosts_run}")
+        else:
+            only = h.envs["RepoDrift"].get(ONLY_CASES)
+            expect("a green stage leaves the population less its class, each case once, the stage said",
+                   o.verdict == "GREEN" and "preflight-RepoDrift" in h.hosts_run and fixtures.hosted_once(h)
+                   and only is not None and "ShapeDriftTests" not in open(only, encoding="utf-8").read()
+                   and all(p.exact for p in o.populations.values())
+                   and said("the drift stage: RepoDrift 1 class(es)"), f"{o.line} {h.hosts_run}")
+
+
 def case_02_a_case_run_by_both_is_ran_twice(expect):
     root, sink, gate, said = fixtures.world()
     d, h = _pinned_world(root, "preflight-twice", plant={"ignore-only"})

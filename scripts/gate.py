@@ -547,7 +547,15 @@ class Gate:
         # and before the whole population. A red one ENDS THE GATE RED here: the population does not run (the owner's
         # decision changes "order, don't skip" for this one case). A green one leaves the population to run less its cases,
         # which the population check reads from the preflight's own trx, so no case runs twice.
-        if pre_reds := self.legs.preflight(out, run, spawn, todo, carry):
+        try:
+            pre_reds = self.legs.preflight(out, run, spawn, todo, carry, listed)
+        except PopulationError as e:
+            for future in listed.values():   # no listing process outlives the slot
+                future.exception()
+            self._join_beside(out)
+            return self._finish(out, run, NOT_RUN_CAUSES["population"].verdict,
+                                f"the population could not be listed: {e}", 2)
+        if pre_reds:
             for future in listed.values():   # no listing process outlives the slot
                 future.exception()
             self._join_beside(out)

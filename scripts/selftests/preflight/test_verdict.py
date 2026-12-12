@@ -108,29 +108,40 @@ def case_06_the_declaration_is_the_targets_files_and_the_retry_file_names_whole_
 
 
 
-def case_07_the_diffs_governing_classes_are_placed_capped_and_excluded_by_name(expect):
-    """A governing class is placed in every assembly that holds its name and by each of its partitions; a
-    class over the weight cap and a declared exclusion are left to the gate by name with why; a class with no weights row
-    is placed from its source and runs; only a class nothing places is left, by name."""
-    heavy = pf.GOVERNED_CLASS_WEIGHT_S + 1
-    excluded = next(iter(pf.GOVERNED_EXCLUDED))
-    weights = {"Unit": {"W.Unit.RatchetDriftTests": 8.5, "W.Unit.HeavyDriftTests": heavy, "W.Unit.TwinDriftTests": 0.1,
-                        "W.Unit.SlotDriftTests_P0": 0.4, "W.Unit.SlotDriftTests_P1": 0.8, "W.Unit.SlotDriftTestsBase": 0.0},
-               "RepoDrift": {"W.Repo.TwinDriftTests": 0.2, excluded: 1.0}}
-    sources = {"NewDriftTests": ("Unit", "W.Unit.Fresh")}
-    run, left = pf.governed({"RatchetDriftTests", "HeavyDriftTests", "TwinDriftTests", "SlotDriftTests", excluded.rsplit(".", 1)[-1],
-                             "NewDriftTests", "LostDriftTests"}, weights, sources.get)
-    expect("the light classes run, a twin in each assembly, each partition, and the unmeasured class from its source",
-           run == {"RepoDrift": ("W.Repo.TwinDriftTests",),
-                   "Unit": ("W.Unit.Fresh.NewDriftTests", "W.Unit.RatchetDriftTests", "W.Unit.SlotDriftTests_P0",
-                            "W.Unit.SlotDriftTests_P1", "W.Unit.TwinDriftTests")}, run)
-    expect("the heavy class is left by its weight", any(x.startswith("HeavyDriftTests (") and "over" in x for x in left), left)
-    expect("the declared exclusion is left with its reason", any(pf.GOVERNED_EXCLUDED[excluded] in x for x in left), left)
-    expect("only the class nothing places is left as unplaced", [x for x in left if "places it" in x] == [
-        "LostDriftTests (no weights row and no source file places it: run it by hand if its rule applies)"], left)
+def case_07_the_drift_stage_is_every_drift_class_of_every_target_by_rule(expect):
+    """kb/Work PB7078: the drift stage is every listed class whose name (less a partition suffix) ends DriftTests or
+    RatchetTests, in every test target, and the classes the targets file adds; an unmeasured class runs (the rule reads
+    the listing, never the weights); the excluded build-spawning class is left by name with why; the compile-through
+    classes join only when the change reaches them; a listing that fails raises, never a smaller stage."""
+    graph = pf.buildgraph.load_targets()
+    excluded = next(iter(pf.buildgraph.DRIFT_STAGE_EXCLUDED))
+    added = graph.drift_extra[0][0]
+    listings = {a: [] for a in graph.by_assembly()}
+    listings["Unit"] = ["W.Unit.RatchetTests.A", "W.Unit.NewDriftTests.Fresh", "W.Unit.SlotDriftTests_P1.B",
+                        "W.Unit.PlainTests.C", f"{added}.D"]
+    listings["RepoDrift"] = [f"{excluded}.E", "W.Repo.ShapeDriftTests.F(x: 1)"]
+    listings[pf.COMPILE_ASSEMBLY] = ["C.ExternalRepositoryResolutionTests.G", "C.ArchOracleDriftTests.H"]
+    said = []
+    stage = pf.stage_lister(said.append, graph, compiler=False, listing=lambda a: listings[a])()
+    expect.equal("the stage, by rule", stage,
+                 {"Conformance": ("C.ArchOracleDriftTests",), "RepoDrift": ("W.Repo.ShapeDriftTests",),
+                  "Unit": tuple(sorted(("W.Unit.NewDriftTests", "W.Unit.RatchetTests", "W.Unit.SlotDriftTests_P1", added)))})
+    expect("the excluded class is left with its reason and said",
+           any(pf.buildgraph.DRIFT_STAGE_EXCLUDED[excluded] in s and "drift stage" in s for s in said), said)
+    both = pf.stage_lister(lambda s: None, graph, compiler=True, listing=lambda a: listings[a])()
+    expect.equal("a change that reaches the compiler adds the compile-through classes, once each",
+                 both["Conformance"], ("C.ArchOracleDriftTests", "C.ExternalRepositoryResolutionTests"))
+
+    def broken(a):
+        raise pf.PopulationError(f"{a}: `--list-tests` failed")
+    try:
+        pf.stage_lister(lambda s: None, graph, compiler=False, listing=broken)()
+        expect("an assembly that cannot be listed raises: RED, never a smaller stage", False)
+    except pf.PopulationError:
+        expect("an assembly that cannot be listed raises: RED, never a smaller stage", True)
 
 
-def case_08_the_governing_classes_join_the_declared_ones_once(expect):
+def case_08_the_listed_classes_join_the_declared_ones_once(expect):
     got = pf.merged(DECLARED, {"Unit": ("N.PinTests", "N.RatchetDriftTests"), "RepoDrift": ("R.ShapeDriftTests",)})
     expect("a declared class is not doubled and a new assembly joins",
            got == {"Unit": ("N.PinTests", "N.RatchetDriftTests", "N.SnapshotTests"), "RepoDrift": ("R.ShapeDriftTests",)}, got)

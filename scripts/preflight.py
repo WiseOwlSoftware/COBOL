@@ -15,14 +15,14 @@ This runs them the way the gate does, so the two cannot disagree:
     drops every WISEOWL_COBOL_* variable, so a caller's WISEOWL_COBOL_UPDATE_* switch can never turn a snapshot or schema
     comparison into a re-record that passes);
   * a host's trx is read by the gate's own RED rules (`gate_legs.read_preflight`).
-THE DRIFT CLASSES THAT GOVERN THE DIFF. Beside the declared classes it runs every drift class that governs a
-file the branch changes against its merge base with origin/main (`drift_rules.governed`, the per-file query: the tests that
-name the file and the tree-wide sweeps that scan it), each by its measured weight (tests/_shared/test-weights.json) at most
-GOVERNED_CLASS_WEIGHT_S, less GOVERNED_EXCLUDED. A census ratchet (a pinned count of throw arms, name comparisons, unrooted
-qualified names, catalogued members) is not named for the code it counts, so a targeted filter chosen by topic never picks
-it: a checkpoint goes RED at the gate on one (ThrowArmRatchet, CobolNameFold,
-EmitTreeShape, EmittedGlobalName, NameTableOwnership, RuntimeMemberNames), a whole gate and a fix round each. The heavy
-classes it leaves to the gate are printed by name.
+THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1, kb/Work PB7078). Beside the declared classes it runs the drift
+layer by RULE, not by a query over the diff: every class of every test target whose name ends `DriftTests` or
+`RatchetTests`, and the classes build_targets.json adds under `preflight.drift_stage` because they pin a file under
+another name (`buildgraph.Graph.drift_stage`, the one function), read from each built assembly's own listing
+(`Host.listing`), so a class the branch adds is in it and an unmeasured class runs. A census ratchet (a pinned count of
+throw arms, name comparisons, unrooted qualified names, catalogued members) is not named for the code it counts, so a query
+by the diff's files missed it and 23 gates (11.3 gate-hours) went red on one only after the whole population; by rule
+nothing misses it. The classes the stage leaves out (`buildgraph.DRIFT_STAGE_EXCLUDED`) are printed by name.
 THE COMPILE-THROUGH CLASSES. When the diff changes a path the Conformance target READS that is not a suite
 case's own file (`reaching_paths`: the compiler, the runtime its programs run on, the harness, the build; everything but the
 program differential's `case` class in build_targets.json), it also runs every Conformance class the
@@ -40,8 +40,6 @@ DESIGN-test-build-ci.md section 3.3.
 from __future__ import annotations
 
 import concurrent.futures
-import json
-import re
 import subprocess
 import sys
 import tempfile
@@ -54,7 +52,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 import buildgraph  # noqa: E402
 import gate_differential  # noqa: E402
 from gate_host import Host, host_env  # noqa: E402
-from gate_legs import TRUNCATION, read_preflight  # noqa: E402
+from gate_legs import TRUNCATION, listed_class, read_preflight  # noqa: E402
 from test_population import PopulationError  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -64,73 +62,11 @@ Runner = Callable[[str, dict[str, str], Path], int]
 
 PREFIX = "preflight-"
 
-#: The heaviest drift class the diff's run takes, by its measured weight (measured: nearly every class a diff governs weighs at most this,
-#: summing to about 600 s of class time, run in parallel across the four hosts).
-GOVERNED_CLASS_WEIGHT_S = 100.0
-#: Governing classes the diff's run leaves to the gate, each with why.
-GOVERNED_EXCLUDED = {
-    "WiseOwl.Cobol.Tests.RepoDrift.AnalyzerBuildsOnceDriftTests":
-        "a Release build of the runtime in a copy of the tree: minutes, and it hangs under host load (kb/Work PB6641)",
-}
-
-
 def diff_paths(base: str = "origin/main") -> list[str]:
     """The repo-relative paths the committed head changes against its merge base with `base`."""
     merge_base = subprocess.run(["git", "merge-base", "HEAD", base], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
     out = subprocess.run(["git", "diff", "--name-only", merge_base, "HEAD"], cwd=REPO, capture_output=True, text=True, check=True).stdout
     return [line for line in out.splitlines() if line]
-
-
-def governed(classes: set[str], weights: dict[str, dict[str, float]],
-             source_of: Callable[[str], tuple[str, str] | None]) -> tuple[dict[str, tuple[str, ...]], list[str]]:
-    """(assembly -> the governing classes to run, the ones left to the gate as 'Class (why)'). `classes` are the short class
-    names drift_rules.governed returns. Each is placed by the weights file: every row whose short name is the class's own,
-    in every assembly that holds one (two projects may each hold a class of one name), or one of its partitions
-    (`<name>_P<n>`, a class split into slots, each its own measured row). A class with no row has no measurement yet (a
-    new class, or one never timed): `source_of` places it from the drift index's own row, its project and the namespace
-    its file declares, and it runs. Only a class neither places is left, by name."""
-    partition = {name: re.compile(re.escape(name) + r"_P\d+$") for name in classes}
-    run: dict[str, set[str]] = {}
-    left: list[str] = []
-    for name in sorted(classes):
-        rows = [(asm, fq, seconds) for asm, measured in weights.items() for fq, seconds in measured.items()
-                if (short := fq.rsplit(".", 1)[-1]) == name or partition[name].match(short)]
-        if not rows and (placed := source_of(name)) is not None:
-            asm, namespace = placed
-            rows = [(asm, f"{namespace}.{name}", 0.0)]
-        if not rows:
-            left.append(f"{name} (no weights row and no source file places it: run it by hand if its rule applies)")
-        for asm, fq, seconds in rows:
-            if fq in GOVERNED_EXCLUDED:
-                left.append(f"{name} ({GOVERNED_EXCLUDED[fq]})")
-            elif seconds > GOVERNED_CLASS_WEIGHT_S:
-                left.append(f"{fq.rsplit('.', 1)[-1]} ({seconds:.0f} s, over {GOVERNED_CLASS_WEIGHT_S:.0f})")
-            else:
-                run.setdefault(asm, set()).add(fq)
-    return {a: tuple(sorted(c)) for a, c in sorted(run.items())}, left
-
-
-#: A test project directory; its last dotted segment is the assembly key the gate's hosts use (WiseOwl.Cobol.Tests.Unit -> Unit).
-TEST_PROJECT = re.compile(r"^tests/WiseOwl\.Cobol\.Tests\.([A-Za-z]+)/")
-NAMESPACE = re.compile(r"^namespace\s+([\w.]+)\s*[;{]", re.MULTILINE)
-
-
-def source_placer(rows: list[dict]) -> Callable[[str], tuple[str, str] | None]:
-    """name -> (assembly, namespace) from the drift index's row for the class: the test project its file sits in and the
-    namespace the file declares, when the file declares a class of exactly that name."""
-    files = {c: r["file"] for r in rows for c in r["classes"]}
-
-    def place(name: str) -> tuple[str, str] | None:
-        rel = files.get(name)
-        project = TEST_PROJECT.match(rel or "")
-        if rel is None or project is None:
-            return None
-        text = (REPO / rel).read_text(encoding="utf-8")
-        namespace = NAMESPACE.search(text)
-        if namespace is None or not re.search(r"\bclass\s+" + re.escape(name) + r"\b", text):
-            return None
-        return project.group(1), namespace.group(1)
-    return place
 
 
 #: The assembly whose compile-through classes a change it reads runs, and the program differential's class of an input
@@ -150,11 +86,6 @@ def reaching_paths(paths: list[str], target: buildgraph.TestTarget) -> list[str]
     return [p for p in paths if target.matches(p) and diff.class_of(p) != CASE_CLASS]
 
 
-def listed_class(name: str) -> str:
-    """The class of a listed display name (`<namespace>.<class>.<method>(...)`, a long one cut short with the mark)."""
-    return name.split("(", 1)[0].removesuffix(TRUNCATION).rsplit(".", 1)[0]
-
-
 #: Compile-through classes whose cases are the IN-PROCESS JUDGEMENT OF THE WHOLE SUITE (`JudgedSuite`: a compile and a run
 #: of every suite test, each partition its share), the work the two carried theories do, so the oracle's digests cover them
 #: as they cover the theories. Each with why; a partition `<name>_P<n>` is its class's.
@@ -163,7 +94,6 @@ SUITE_JUDGEMENT = {
         "judges every suite test in process to compare run.py's replay with it (JudgedSuite, the suite theories' own work): "
         "8,208 of 21,102 s of class time on PB6912 step 4b's run, its partitions the run's longest cases (kb/Work PB6936)",
 }
-PARTITION = re.compile(r"_P\d+$")
 
 
 def compile_through(listed: Iterable[str]) -> tuple[tuple[str, ...], list[str]]:
@@ -179,20 +109,35 @@ def compile_through(listed: Iterable[str]) -> tuple[tuple[str, ...], list[str]]:
     if mixed := sorted(theory & other):
         raise PopulationError(f"class(es) {', '.join(mixed)} hold a carried suite theory and another case: the "
                               "compile-through selection names whole classes (scripts/preflight.py compile_through)")
-    judged = {c for c in other if PARTITION.sub("", c) in SUITE_JUDGEMENT}
+    judged = {c for c in other if buildgraph.PARTITION_SUFFIX.sub("", c) in SUITE_JUDGEMENT}
     if not other - judged:
         raise PopulationError(f"the {COMPILE_ASSEMBLY} listing names no class outside the suite theories")
-    left = sorted({f"{(c := PARTITION.sub('', j)).rsplit('.', 1)[-1]} ({SUITE_JUDGEMENT[c]})" for j in judged})
+    left = sorted({f"{(c := buildgraph.PARTITION_SUFFIX.sub('', j)).rsplit('.', 1)[-1]} ({SUITE_JUDGEMENT[c]})" for j in judged})
     return tuple(sorted(other - judged)), left
 
 
-def compile_lister(say: Callable[[str], None], asm: str = COMPILE_ASSEMBLY) -> Callable[[], dict[str, tuple[str, ...]]]:
-    """After the build: `asm`'s compile-through classes, from the gate's own listing of its built assembly; the classes it
-    leaves to the gate are said by name."""
+def gate_listing(asm: str) -> Iterable[str]:
+    """`asm`'s listed cases, by the gate's own listing of its built assembly (`Host.listing`)."""
+    return Host().listing(asm, lambda **kw: kw)[0]
+
+
+def stage_lister(say: Callable[[str], None], graph: buildgraph.Graph, compiler: bool,
+                 listing: Callable[[str], Iterable[str]] = gate_listing) -> Callable[[], dict[str, tuple[str, ...]]]:
+    """After the build: the drift stage of every test target (`Graph.drift_stage` over each built assembly's listing)
+    and, when `compiler`, the COMPILE_ASSEMBLY's compile-through classes; what each leaves to the gate is said by name.
+    An assembly that cannot be listed raises PopulationError: RED, never a stage that silently ran less."""
     def listed() -> dict[str, tuple[str, ...]]:
-        classes, left = compile_through(Host().listing(asm, lambda **kw: kw)[0])
+        assemblies = sorted(graph.by_assembly())
+        with concurrent.futures.ThreadPoolExecutor(len(assemblies)) as pool:
+            names = dict(zip(assemblies, pool.map(lambda a: list(listing(a)), assemblies)))
+        stage, left = graph.drift_stage({a: {listed_class(n) for n in ns} for a, ns in names.items()})
+        say(f"preflight: the drift stage, {sum(map(len, stage.values()))} class(es): "
+            + "; ".join(f"{a} {len(c)}" for a, c in stage.items()) + "; left to the gate: " + ("; ".join(left) or "none"))
+        if not compiler:
+            return stage
+        classes, left = compile_through(names[COMPILE_ASSEMBLY])
         say("preflight: compile-through classes left to the gate: " + ("; ".join(left) or "none"))
-        return {asm: classes}
+        return merged(stage, {COMPILE_ASSEMBLY: classes})
     return listed
 
 
@@ -237,7 +182,7 @@ def preflight(declared: dict[str, tuple[str, ...]], results: Path, runner: Runne
             extra = after_build()
         except PopulationError as e:
             return 1, f"=== PREFLIGHT: RED - the compile-through classes could not be listed: {e} ==="
-        say("preflight: compile-through classes (kb/Work PB6936): "
+        say("preflight: listed classes (the drift stage, kb/Work PB7078; compile-through, kb/Work PB6936): "
             + "; ".join(f"{a} {len(c)}" for a, c in extra.items()) + f", listed in {time.monotonic() - started:.0f} s")
         declared = merged(declared, extra)
 
@@ -259,8 +204,9 @@ def preflight(declared: dict[str, tuple[str, ...]], results: Path, runner: Runne
     if reds:
         return 1, (f"=== PREFLIGHT: RED - {len(red_classes)} of {total} class(es) red: "
                    + (", ".join(red_classes) or "none named") + " - " + "; ".join(reds) + f" (logs in {results}) ===")
-    return 0, (f"=== PREFLIGHT: GREEN - {total} class(es) of {len(declared)} target(s) passed (the declared ones, the drift "
-               "classes governing the diff" + (" and the compile-through classes" if after_build is not None else "") + ") ===")
+    return 0, (f"=== PREFLIGHT: GREEN - {total} class(es) of {len(declared)} target(s) passed (the declared ones"
+               + (" and the listed ones: the drift stage, and the compile-through classes when the change reaches them"
+                  if after_build is not None else "") + ") ===")
 
 
 def main(argv: list[str]) -> int:
@@ -268,22 +214,13 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     results = Path(tempfile.mkdtemp(prefix="preflight-"))
-    declared = buildgraph.load_targets().preflight()
-    sys.path.insert(0, str(REPO / "scripts" / "spec"))
-    import drift_rules  # noqa: PLC0415  (scripts/spec: the drift-rule index, the one per-file query)
-    weights = json.loads((REPO / "tests" / "_shared" / "test-weights.json").read_text(encoding="utf-8"))
+    graph = buildgraph.load_targets()
     paths = diff_paths()
-    rows = drift_rules.index()
-    extra, left = governed(drift_rules.governed(rows, paths), weights["assemblies"], source_placer(rows))
-    count = sum(len(c) for c in extra.values())
-    print(f"preflight: {count} drift class(es) govern the {len(paths)} file(s) this branch's COMMITTED head changes "
-          "(uncommitted edits are not read: commit first); left to the gate: "
-          + ("; ".join(left) or "none"))
-    compiler = reaching_paths(paths, buildgraph.load_targets().by_assembly()[COMPILE_ASSEMBLY])
+    compiler = reaching_paths(paths, graph.by_assembly()[COMPILE_ASSEMBLY])
     print(f"preflight: {len(compiler)} changed file(s) the {COMPILE_ASSEMBLY} target reads beyond a suite case's own"
           + (f" ({compiler[0]}{' ...' if len(compiler) > 1 else ''}): its classes outside the two "
              "suite theories run (kb/Work PB6936)" if compiler else ": no compile-through class runs"))
-    rc, line = preflight(merged(declared, extra), results, after_build=compile_lister(print) if compiler else None)
+    rc, line = preflight(graph.preflight(), results, after_build=stage_lister(print, graph, bool(compiler)))
     print(line)
     return rc
 
