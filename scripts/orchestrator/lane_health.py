@@ -7,8 +7,9 @@
 It reads the train lanes' journals (`<coord>/train-lane/<account>/trains/*.jsonl`, train_state.py), the hand events
 (`<coord>/landing/hand.jsonl`, `hand_event`) and the landing driver's run record, and prints for each account the last 7
 days: trains planned, red, the red rate; gate-hours read back and those not GREEN; faults in the last 24 hours, parked
-trains, trains held twice; the longest an open train has sat in a phase that is not a wait; hand events in 24 hours; and
-the driver. Each figure has a threshold in `model_rules.json` `lane_health`; a figure past it prints the line with ⛔
+trains, trains held twice; the longest an open train has sat in a phase that is not a wait; hand events in 24 hours; the
+driver; and MAIN RED (`main-red.json`, train_lane.py: a check of a red train failed at its base alone, so the lane plans
+no train), which always prints ⛔. Each figure has a threshold in `model_rules.json` `lane_health`; a figure past it prints the line with ⛔
 and the subjects behind it. A lane inside every threshold prints one plain line.
 
 Two figures belong to flow_numbers.py, which owns them, and are read from its last reading (`<coord>/flow-numbers.json`,
@@ -36,6 +37,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 import train_state as ts  # noqa: E402
+from train_lane import MAIN_RED  # noqa: E402  (the lane's MAIN RED record: it stops the line)
 from standard_streams import ensure_utf8  # noqa: E402
 
 ACTOR_ENV = "COBOL_LANE_ACTOR"
@@ -48,7 +50,7 @@ FLOW_KEYS = {("trains_no_outcome", "per_100_built"): "trains with no outcome per
 #: A driver whose run record is older than this is not running.
 DRIVER_STALE_S = 15 * 60
 DAY = 86400.0
-WAITS = (ts.GATING, ts.HELD)
+WAITS = (ts.GATING, ts.HELD, ts.PROBING)
 
 
 def hand_event(cdir: pathlib.Path, command: str, now: float | None = None) -> None:
@@ -177,6 +179,8 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
             past.append(f"stalled {h.stalled_min:.0f} min: {h.stalled}")
         if hands > rules["hand_24h"]:
             past.append(f"{hands} hand events in 24 h")
+        if isinstance(red := coord.read_json(lane / MAIN_RED, None), dict):
+            past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or [])} (no train is planned)")
         if driver != "ACT" and h.stalled:
             past.append(f"driver {driver} while {h.stalled}")
         flow_txt = " · ".join(f"{v if v is not None else 'UNMEASURED'} {FLOW_KEYS[k]}" for k, v in flow.items())
