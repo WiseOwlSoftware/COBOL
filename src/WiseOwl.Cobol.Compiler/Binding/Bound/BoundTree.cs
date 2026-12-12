@@ -171,8 +171,27 @@ public enum DebugContents
 /// ALL REFERENCES OF or cd-name target is referenced by the statement ITSELF — a statement nested in it is a statement of its own
 /// (rule 7: "each individual occurrence of an imperative verb identifies a separate statement for the purpose of debugging") and
 /// carries its own node. The planner (<c>DebugTriggerPlanner</c>) decides every <see cref="DebugFire"/>; the emitter only places them.
-/// A program without such a target binds byte-identically (no node).</summary>
-public sealed record BoundDebugTriggered(BoundStatement Inner, IReadOnlyList<DebugFire> Fires, int SourceLine) : BoundStatement;
+/// A program without such a target binds byte-identically (no node).
+///
+/// <para>⛔ THE REFERENCES A FIRE DESCRIBES ARE IDENTIFIED ONCE, WHEN THE STATEMENT BEGINS (§1985:IV.4.3.8: a subscript is "evaluated only once as the first operation of the
+/// execution of that statement"; §1985:XV.3.2.4 GR14 and GR24): <see cref="Identify"/> is the identification point (<see cref="BoundIdentify"/>) that evaluates each
+/// run-time address fragment of those references into a statement local before anything of the statement runs, and every <see cref="DebugFire.Referenced"/> reads the
+/// locals. <see cref="Identifications"/> holds, for each reference the statement itself holds, what a rule that identifies it AGAIN reads or runs.</para></summary>
+public sealed record BoundDebugTriggered(BoundStatement Inner, IReadOnlyList<DebugFire> Fires, int SourceLine) : BoundStatement
+{
+    /// <summary>The statement-start identification of the fires' references; null when no fire's reference holds a run-time fragment.</summary>
+    public BoundIdentify? Identify { get; init; }
+
+    /// <summary>The re-identifications of the references the statement holds; empty when <see cref="Identify"/> is null.</summary>
+    public IReadOnlyList<DebugIdentification> Identifications { get; init; } = [];
+}
+
+/// <summary>⛔ ONE REFERENCE OF A DEBUG-TRIGGERING STATEMENT IDENTIFIED AGAIN (§1985:IV.4.3.8, "unless otherwise specified by the rules for a statement"): <paramref name="Written"/> is the
+/// place the statement holds (by reference identity), <paramref name="AtStore"/> that place with each run-time fragment assigned into the local its statement-start
+/// identification evaluated it into (<see cref="IdentifyingLocal"/>) — the place a verb whose rules identify a receiver "immediately before the data is moved to the respective
+/// data item" (§1985:VI.6.19.4 GR2; §1985:VI.6.4.6 GR2; §1985:VI.6.11.4 GR4; §1985:VI.6.23.4 GR3d) stores through, so the store and the section share one identification — and
+/// <paramref name="Again"/> the step that assigns those locals where an implicit statement of its own begins (INITIALIZE's, §2023:14.9.20.4 GR3).</summary>
+public sealed record DebugIdentification(Place Written, Place AtStore, BoundIdentify Again);
 
 /// <summary>One bound METHOD of a class body (ISO §2023:11.7; OO deep-dive — the emit-into-a-type spine): its
 /// contiguous pc range in the class's ONE dispatch space. The emitted public method runs
