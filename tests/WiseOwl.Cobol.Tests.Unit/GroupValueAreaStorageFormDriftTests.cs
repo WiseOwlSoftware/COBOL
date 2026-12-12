@@ -233,7 +233,7 @@ public sealed class GroupValueAreaStorageFormDriftTests : WiseOwlCobolTestBase
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition };
+            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition });
             var parsed = frontend.Parse(path, diags);
             var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));

@@ -23,46 +23,10 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// rewrite) bit-for-bit.
 /// </para>
 /// </remarks>
-public sealed partial class FrontendDriver
+public sealed partial class FrontendDriver(FrontendOptions options)
 {
-    /// <summary>Directories searched for COPY copybooks, in order.</summary>
-    private readonly List<string> _copySearchPaths = [];
-
-    /// <summary>
-    /// When non-null, enables NIST CCVS preprocessing for the named test (e.g. <c>"NC101A"</c>): the
-    /// <c>XXXXX###</c>/<c>XXXXP###</c>/<c>XXXXD###</c> placeholders are substituted with WiseOwl COBOL-appropriate
-    /// values so the CCVS conformance programs compile.
-    /// </summary>
-    public string? NistTestName { get; init; }
-
-    /// <summary>
-    /// The dialect level (ISO year) the parser admits: <c>85</c>, <c>2002</c>, <c>2014</c>, or <c>2023</c>.
-    /// Higher levels enable the post-85 grammar (OO, JSON/XML, generics, …). Defaults to COBOL-85, the level
-    /// the NIST CCVS corpus targets.
-    /// </summary>
-    public int DialectLevel { get; init; } = 85;
-
-    /// <summary>The strict/permissive severity axis (the P2.7 flip) as it applies to PREPROCESSOR-level
-    /// removal gates (the W3 VCR 2/4/94 threading, DEVLOG 598): removed = error strict / warning permissive.
-    /// Defaults strict, matching <c>EditionContext</c>.</summary>
-    public bool Permissive { get; init; }
-
-    /// <summary>The reference format the compilation group starts in (the CLI's <c>--source-format</c>) — fixed form unless selected otherwise, ISO §2023:7.3.24.3 GR2 "The default reference format of a compilation
-    /// group is fixed form". See <see cref="Preprocessor.InitialReferenceFormat"/>.</summary>
-    public Preprocessor.InitialReferenceFormat InitialFormat { get; init; } = Preprocessor.InitialReferenceFormat.Fixed;
-
-    /// <summary>The compilation's AMBIENT-INPUT record: the source read, every copybook probe and
-    /// read, every environment variable a directive consulted. A driver that must record reads it makes BEFORE the
-    /// front end (the source-existence probe, the NIST copy library) passes its own instance here.</summary>
-    public CompilationInputs Inputs { get; init; } = new();
-
-    /// <summary>Whether the compilation asks for a source listing (DESIGN-listing.md sections 4.4 and 9): only then does each run
-    /// of the text stages record a <see cref="Preprocessor.TextStageTrace"/> and does the parse collect its
-    /// <see cref="SourceUnitFacts"/>. False (the default) does no listing work at all.</summary>
-    public bool RecordsListing { get; init; }
-
-    /// <summary>Add a directory to the COPY copybook search path.</summary>
-    public void AddCopySearchPath(string path) => _copySearchPaths.Add(path);
+    /// <summary>What this compilation asks of every stage.</summary>
+    public FrontendOptions Options => options;
 
     /// <summary>
     /// Preprocess and parse a COBOL source file. Returns the ONE immutable <see cref="FrontendResult"/> of the parse — its tree
@@ -73,7 +37,7 @@ public sealed partial class FrontendDriver
     {
         // The bytes become characters in SourceTextDecoder (A.1 items 25 and 26): a marked file that is not well-formed in its
         // encoding is COBOL5434 and ends the compilation here, an unmarked non-UTF-8 file is read as ISO/IEC 8859-1 with COBOL5435.
-        if (SourceTextFindings.Read(Inputs, sourcePath, diagnostics) is not { } raw) return FrontendResult.None;
+        if (SourceTextFindings.Read(options.Inputs, sourcePath, diagnostics) is not { } raw) return FrontendResult.None;
 
         // ISO §2023:14.9.28.4 GR14: "An implicit PUSH ALL … is assumed at the end of
         // imperative-statement-1. Immediately preceding the END PERFORM phrase, there is an implicit POP ALL". ALL is
@@ -108,7 +72,7 @@ public sealed partial class FrontendDriver
             var (tree, parsed, sourceDebuggingLines, commentLines, textClasses) = LexAndParse(processed.Text, sourcePath, directives.CobolWordsMap, passDiagnostics, passAreas, referenceFormatGates);
             lexParseSpan.Dispose();
             // What the source listing reads of this pass (DESIGN-listing.md section 4.4): taken from the SAME pass as the line map.
-            var listed = new ListedPass(trace, formats, RecordsListing ? SourceUnitFacts.Read(tree, recovered: !parsed) : null, processed.Text,
+            var listed = new ListedPass(trace, formats, options.RecordsListing ? SourceUnitFacts.Read(tree, recovered: !parsed) : null, processed.Text,
                 textClasses);
             // A debugging line the §2023:6.5 walk passed over as a comment between the parts of a literal, and that the unit's
             // WITH DEBUGGING MODE makes source, is a source line there.
@@ -185,10 +149,10 @@ public sealed partial class FrontendDriver
         {
             var passDiagnostics = new DiagnosticBag();
             // The run's trace for the source listing, beside its bag (DESIGN-listing.md section 4.4); none without a listing.
-            var trace = RecordsListing ? new TextStageTrace() : TextStageTrace.None;
+            var trace = options.RecordsListing ? new TextStageTrace() : TextStageTrace.None;
             // ONE reference-format diagnostics per run: the main source and every copybook report through it, so a
             // once-per-compilation gate (the obsolete column-7 hyphen) fires once however many files use it.
-            var referenceFormatGates = new ReferenceFormatDiagnostics(DialectLevel, Permissive, passDiagnostics);
+            var referenceFormatGates = new ReferenceFormatDiagnostics(options.DialectLevel, options.Permissive, passDiagnostics);
             var (normalized, referenceFormats) = Normalize(raw, sourcePath, referenceFormatGates, formatOps, pins);
             var (processed, directives, encounters, formats, programText, copyNames) =
                 Preprocess(normalized, referenceFormats, sourcePath, passDiagnostics, referenceFormatGates, implicitOps, formatOps, pins, trace);
@@ -263,10 +227,10 @@ public sealed partial class FrontendDriver
         // The edition-aware overload carries the fixed-form continuation gates (VCR rows 2/94, W3): only the
         // column-aware pass can see the col-7 indicator, so the per-edition obligations emit HERE. Mapped: a fixed-form continuation JOINS physical lines, and the map records which line each output came from.
         var text = LogicalLineConverter.NormalizeToFreeFormMapped(raw, referenceFormatGates, sourcePath,
-            InitialFormat.InitialFixed(), out var formats, ccvsIndicators: NistTestName is not null,
+            options.InitialFormat.InitialFixed(), out var formats, ccvsIndicators: options.NistTestName is not null,
             implicitOps: implicitOps.For(sourcePath),   // §2023:14.9.28.4 GR14's implicit PUSH/POP ALL written in the source
             pins: pins,   // the comment-entry candidates a previous run proved to be program text
-            recordsDiscarded: RecordsListing,   // the comments and comment-entries it discards, for the listing
+            recordsDiscarded: options.RecordsListing,   // the comments and comment-entries it discards, for the listing
             inclusion: CommentEntryPins.SourceText);   // … in the source text, the run's first text
         return (text, formats);
     }
@@ -287,19 +251,19 @@ public sealed partial class FrontendDriver
         // a main-source >>IF still gates a COPY (omitted-branch COPY is never expanded) and REPLACE (Step 3) runs over
         // the expanded group. leave* keep the post-85 directive families flowing to their dedicated stages below.
         // COPY runs BEFORE NIST substitution so placeholders inside copied library text are substituted.
-        var copy = new CopyProcessor(_copySearchPaths, diagnostics,
-            dialectLevel: DialectLevel, permissive: Permissive, inputs: Inputs, ccvsIndicators: NistTestName is not null,
+        var copy = new CopyProcessor(options.CopySearchPaths, diagnostics,
+            dialectLevel: options.DialectLevel, permissive: options.Permissive, inputs: options.Inputs, ccvsIndicators: options.NistTestName is not null,
             implicitFormatOps: formatOps,   // library text's share of GR14's implicit PUSH/POP ALL
             referenceFormatGates: referenceFormatGates,   // library text reports through the compilation's reference-format gates
             commentEntryPins: pins,   // library text reads the candidates a previous run proved to be program text as such
             trace: trace);   // the source listing's record of each COPY statement (DESIGN-listing.md section 4.4)
         copy.RegisterReferenceFormat(sourcePath, referenceFormats);
         var manipulated = ConditionalCompilationProcessor.Manipulate(normalized, copy, LeftDirectives,
-            diagnostics, sourcePath, DialectLevel, Permissive, Inputs, implicitOps);
+            diagnostics, sourcePath, options.DialectLevel, options.Permissive, options.Inputs, implicitOps);
         // The --nist CCVS placeholder substitution is the first text stage after COPY (so placeholders in library text are
         // substituted). A placeholder and its substitute differ in length, so it is a MAPPED stage like every other that
         // changes columns: the line map below is built from ITS output.
-        var mapped = NistTestName is { } nist ? NistPreprocessor.Process(manipulated.Text, nist) : manipulated.Text;
+        var mapped = options.NistTestName is { } nist ? NistPreprocessor.Process(manipulated.Text, nist) : manipulated.Text;
 
         // From here on the text is in its FINAL line frame: the directive stages below read it through ONE directive-line
         // pass (DirectiveLines), which parses each line once and only BLANKS a line a stage consumes, so
@@ -330,7 +294,7 @@ public sealed partial class FrontendDriver
         // >>TURN directive collection runs LAST — after COPY (so copybook TURNs are seen) and after the
         // line-count-neutral NIST substitution — on the FINAL text, so each TurnEvent.Line is directly
         // comparable to the parser tokens' Start.Line (the TurnState anchor, deep-dive D10 / hazard H3).
-        var turnEvents = TurnDirectiveProcessor.Process(directiveLines, DialectLevel, diagnostics, sourcePath, lineMap, stackOps);
+        var turnEvents = TurnDirectiveProcessor.Process(directiveLines, options.DialectLevel, diagnostics, sourcePath, lineMap, stackOps);
 
         // >>PROPAGATE (ISO §2023:7.3.21): collect the ON/OFF toggles the binder folds per source element (§2023:7.3.21.4
         // GR1/GR3 — automatic propagation for the functions, methods and programs that follow).
@@ -361,7 +325,7 @@ public sealed partial class FrontendDriver
         // those stages have finished with, reading its division words through the group's word map. After conditional
         // compilation, COPY, REPLACE and the COBOL-WORDS stage, and before anything lexes the text:
         // CommentEntryResolutionOrderDriftTests keeps the order. Line-count preserving (the MappedText asserts it).
-        var resolved = CommentEntryResolver.Resolve(new MappedText(directiveLines.Text, mapped.Lines), cobolWordsMap, EditionInfo.Of(DialectLevel, Permissive), referenceFormatGates);
+        var resolved = CommentEntryResolver.Resolve(new MappedText(directiveLines.Text, mapped.Lines), cobolWordsMap, EditionInfo.Of(options.DialectLevel, options.Permissive), referenceFormatGates);
         var lineOrigins = resolved.Text.Lines;
         // ⛔ COBOL-85 HAS NO FLOATING COMMENT INDICATOR: its fixed-form conversion left `*>` in the text as an
         // ordinary text-word for COPY and REPLACE to read, so what survives to here is the 2002 introduction. It is NOTED here and
@@ -421,7 +385,7 @@ public sealed partial class FrontendDriver
         // boundaries) see the words the directive made. Primed BEFORE any tokenization. A no-op when the
         // group has no directive.
         var retypes = TokenRetypes.None with { CobolWords = cobolWordsMap };
-        var edition = EditionInfo.Of(DialectLevel, Permissive);
+        var edition = EditionInfo.Of(options.DialectLevel, options.Permissive);
         // ⛔ A '(' AFTER A RESERVED WORD IS A SUBSCRIPT ONLY IF THE PROGRAM DECLARES THE WORD: the lexer
         // decides it at lex time, and under --permissive the only thing that tells the legacy table `B-OR (1)` from the
         // operator in `IF BZ B-OR (BW)` is whether the program declares B-OR — a finding of the PARSE. So the first
@@ -481,7 +445,7 @@ public sealed partial class FrontendDriver
                 return DebuggingLineRewriter.WithCarriersBlanked(lexedText, [sourceRegionLine]);
             },
             rewriteZero: true, CobolTokenStream.Retype.WholeText,
-            setup: lexer => lexer.CommentStarts = commentStarts = RecordsListing ? [] : null);
+            setup: lexer => lexer.CommentStarts = commentStarts = options.RecordsListing ? [] : null);
         // A USE FOR DEBUGGING section the mode makes comment is still a use of the obsolete Debug module (§1985:p.XVII-86 (obsolete list item 18)): no
         // parse or bind sees it, so the one place that knows of it says so.
         // The header's RESULTANT position goes through the map's one conversion: a fixed-form resultant line has lost the sequence
@@ -583,7 +547,7 @@ public sealed partial class FrontendDriver
 
         // §1985:VI.7.3, the two rules of the debugging-line presentation. A COBOL-85 rule: the later editions
         // carry the facility as obsolete or not at all (docs/CONFORMANCE.md D-DEBUG).
-        if (DialectLevel < 2002)
+        if (options.DialectLevel < 2002)
         {
             ReportMisplacedDebuggingLines(reading.MisplacedLines, diagnostics, sourcePath, areas.LineMap);
             if (parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any)

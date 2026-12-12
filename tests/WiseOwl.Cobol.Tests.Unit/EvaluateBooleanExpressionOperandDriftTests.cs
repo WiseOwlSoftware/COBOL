@@ -106,7 +106,7 @@ public sealed class EvaluateBooleanExpressionOperandDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags).Tree;
+            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics.Select(d => d.ToString())));
             Assert.NotNull(tree);
             var ev = Descendants(tree).OfType<CobolParserCore.EvaluateStatementContext>().SingleOrDefault();
