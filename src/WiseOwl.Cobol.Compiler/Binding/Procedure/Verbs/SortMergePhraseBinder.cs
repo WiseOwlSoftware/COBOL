@@ -36,11 +36,17 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         ctx.Edition.Error(DiagnosticCatalog.SortMergePlacement, merge
             ? "a MERGE statement shall not appear in a declarative procedure (" + ctx.Edition.Edition.CiteRule(
                 "§1985:XI.4.1.3 SR1: \"A MERGE statement may appear anywhere in the Procedure Division except in the declaratives portion\")",
-                "§2023:14.9.24.3 SR1: \"A MERGE statement may appear anywhere in the procedure division except … in a declarative procedure\")")
+                "§2023:14.9.24.3 SR1: \"A MERGE statement may appear anywhere in the procedure division except … in a declarative procedure\")",
+                y2002: "§2002:14.8.23.2 SR1: \"A MERGE statement may appear anywhere in the procedure division except in the declaratives portion\")",
+                y2014: "§2014:14.9.23.2 SR1: \"A MERGE statement may appear anywhere in the procedure division except in the declaratives portion\")")
             : "a SORT statement shall not appear in a declarative procedure (" + ctx.Edition.Edition.CiteRule(
                 "§1985:XI.4.4.3 SR1: \"A SORT statement may appear anywhere in the Procedure Division except in the declarative portion\")",
                 "§2023:14.9.40.3 SR3: \"A SORT statement shall not appear in imperative-statement-1 of an exception-checking PERFORM "
-                + "statement, in an input or output procedure, or in a declarative procedure\")"));
+                + "statement, in an input or output procedure, or in a declarative procedure\")",
+                y2002: "§2002:14.8.36.2 SR1: \"A SORT statement may appear anywhere in the procedure division except that a format 1 SORT "
+                + "statement shall not appear in the declarative portion\")",
+                y2014: "§2014:14.9.36.2 SR1: \"A SORT statement may appear anywhere in the procedure division except that a format 1 SORT "
+                + "statement shall not appear in the declarative portion\")"));
     }
 
     /// <summary>⛔ A REFUSED SORT/MERGE TAKES ITS PROCEDURE RANGES WITH IT, SO THE STATEMENT IS TOLD APART FROM ITS CASCADE:
@@ -115,7 +121,8 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         var drefs = list?.dataReference() ?? [];
         if (drefs.Length == 0)
             return Reject("SORT/MERGE key phrase without data-name-1 — the file formats require key data-names ("
-                + ctx.Edition.Edition.CiteRule("§1985:XI.4.4.2 / §1985:XI.4.1.2", "§2023:14.9.40.2 Format 1 / §2023:14.9.24.2") + ")");
+                + ctx.Edition.Edition.CiteRule("§1985:XI.4.4.2 / §1985:XI.4.1.2", "§2023:14.9.40.2 Format 1 / §2023:14.9.24.2",
+                    y2002: "§2002:14.8.36.1 Format 1 / §2002:14.8.23.1", y2014: "§2014:14.9.36.1 Format 1 / §2014:14.9.23.1") + ")");
         foreach (var dref in drefs)
         {
             // §2023:14.9.40.2 Format 1 / §2023:14.9.24.2 print `KEY { data-name-1 } …` — a qualified-data-name, never an
@@ -190,7 +197,9 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                     + $" of the record, but '{file.DisplayName}' describes variable-length records with minimum size "
                     + $"{min} — all key data items shall be contained within the first {min} bytes "
                     + ctx.Edition.Edition.Cite($"({SortKeyAdmission.Clause(rules, ctx.Edition.Edition)} {SortKeyAdmission.MinimumSize(ctx.Edition.Edition)})",
-                        "(ISO §2023:14.9.40.3 SR6 g); §2023:14.9.24.3 SR4 g) for MERGE)"));
+                        "(ISO §2023:14.9.40.3 SR6 g); §2023:14.9.24.3 SR4 g) for MERGE)",
+                        y2002: "(ISO §2002:14.8.36.2 SR6g; §2002:14.8.23.2 SR4g for MERGE)",
+                        y2014: "(ISO §2014:14.9.36.2 SR6g; §2014:14.9.23.2 SR4g for MERGE)"));
             // A numeric key carries the LEAF ITSELF, so the runtime decodes its window with the leaf's own
             // profile — the one description of its bytes (zoned digits for DISPLAY, radix-2 / BCD for
             // BINARY / PACKED, the IEEE interchange forms for the float family).
@@ -281,8 +290,18 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     /// SEQUENCE phrase of a SORT or MERGE statement", the clause "specifies a collating sequence"); its FOR NATIONAL half has
     /// no 1985 counterpart.</summary>
     private (string Format, string Alphanumeric, string National) SortCollatingClauses(bool merge) => merge
-        ? ("14.9.24.2", ctx.Edition.Edition.Cite("§1985:VI.4.5.4 GR4", "ISO §2023:14.9.24.3 SR5"), "ISO §2023:14.9.24.3 SR6")
-        : ("14.9.40.2", ctx.Edition.Edition.Cite("§1985:VI.4.5.4 GR4", "ISO §2023:14.9.40.3 SR1"), "ISO §2023:14.9.40.3 SR2");
+        ? ("14.9.24.2", ctx.Edition.Edition.Cite("§1985:VI.4.5.4 GR4", "ISO §2023:14.9.24.3 SR5",
+                y2002: "ISO §2002:14.8.23.2 SR5", y2014: "ISO §2014:14.9.23.2 SR5"),
+            ctx.Edition.Edition.CiteFrom2002("ISO §2002:14.8.23.2 SR6", "ISO §2023:14.9.24.3 SR6", "ISO §2014:14.9.23.2 SR6"))
+        : ("14.9.40.2", ctx.Edition.Edition.Cite("§1985:VI.4.5.4 GR4", "ISO §2023:14.9.40.3 SR1",
+                y2002: "ISO §2002:14.8.36.2 SR2", y2014: "ISO §2014:14.9.36.2 SR2"),
+            ctx.Edition.Edition.CiteFrom2002("ISO §2002:14.8.36.2 SR3", "ISO §2023:14.9.40.3 SR2", "ISO §2014:14.9.36.2 SR3"));
+
+    /// <summary>The report-file sub-rule of USING and GIVING, in the words every edition from 2002 prints, closed by the edition's
+    /// own <paramref name="designator"/> and naming the <paramref name="files"/> it covers.</summary>
+    private static string ReportFileRule(string designator, string files) =>
+        $"{designator} — \"{files} shall be described in a file description entry that is not for a report file and is not a "
+        + "sort-merge file description entry\"";
 
     /// <summary>Map a USING/GIVING file list to <see cref="FileModel"/>s. Each shall be an FD file — never an SD
     /// (ISO §2023:14.9.40.3 SR8) — of ANY organization: the implicit OPEN/READ/WRITE/CLOSE of GR12/GR15 run through the
@@ -297,12 +316,16 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
     internal bool SortMapIoFiles(Core.DataReferenceListContext? list, List<FileModel> files, bool merge, bool giving)
     {
         string verb = merge ? "MERGE USING/GIVING" : "SORT USING/GIVING";
+        string reportRule2023 = merge
+            ? ReportFileRule("ISO §2023:14.9.24.3 SR9", "File-name-2, file-name-3, and file-name-4")
+            : ReportFileRule("ISO §2023:14.9.40.3 SR8", "File-name-2 and file-name-3");
         string reportRule2002 = merge
-            ? "ISO §2023:14.9.24.3 SR9 — \"File-name-2, file-name-3, and file-name-4 shall be described in a file "
-              + "description entry that is not for a report file and is not a sort-merge file description entry\""
-            : "ISO §2023:14.9.40.3 SR8 — \"File-name-2 and file-name-3 shall be described in a file description entry "
-              + "that is not for a report file and is not a sort-merge file description entry\"";
-        string reportRule = ctx.Edition.Edition.Cite("", reportRule2002);
+            ? ReportFileRule("ISO §2002:14.8.23.2 SR9", "File-name-2, file-name-3, and file-name-4")
+            : ReportFileRule("ISO §2002:14.8.36.2 SR8", "File-name-2 and file-name-3");
+        string reportRule2014 = merge
+            ? ReportFileRule("ISO §2014:14.9.23.2 SR9", "File-name-2, file-name-3, and file-name-4")
+            : ReportFileRule("ISO §2014:14.9.36.2 SR8", "File-name-2 and file-name-3");
+        string reportRule = ctx.Edition.Edition.Cite("", reportRule2023, y2002: reportRule2002, y2014: reportRule2014);
         foreach (var dref in list?.dataReference() ?? [])
         {
             if (!ctx.Validation.ResolveFile(dref, verb, out var f, statementRule: reportRule))
@@ -310,7 +333,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             if (f.IsSortMerge)
                 return ctx.Validation.RejectStatementOperand(
                     $"{verb} file '{f.DisplayName}' shall not be a sort-merge file "
-                    + $"({(merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR5", "ISO §2023:14.9.24.3 SR9") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR6", "ISO §2023:14.9.40.3 SR8"))})");
+                    + $"({(merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR5", "ISO §2023:14.9.24.3 SR9", y2002: "ISO §2002:14.8.23.2 SR9", y2014: "ISO §2014:14.9.23.2 SR9") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR6", "ISO §2023:14.9.40.3 SR8", y2002: "ISO §2002:14.8.36.2 SR8", y2014: "ISO §2014:14.9.36.2 SR8"))})");
             // ⛔ THE ACCESS-MODE RULE, BY NAME. §2023:12.4.5.5.2 SR1 — "The RANDOM clause shall not be
             // specified for file-names specified in the USING or GIVING phrase of a SORT or MERGE statement" — holds for
             // both phrases; §2023:14.9.40.3 SR12 / §2023:14.9.24.3 SR13 restate it for USING ("If file-name-2 references a
@@ -320,11 +343,14 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
                 return ctx.Validation.RejectStatementOperand(
                     $"{verb} file '{f.DisplayName}' is described with ACCESS MODE IS RANDOM: \""
                     // COBOL-85 words it of the ACCESS MODE clause in the relative and indexed modules (§1985:VIII.2.4.3 SR4, IX.2.4.3 SR1).
-                    + ctx.Edition.Edition.Cite("The ACCESS MODE IS RANDOM clause must not", "The RANDOM clause shall not")
+                    + ctx.Edition.Edition.Cite("The ACCESS MODE IS RANDOM clause must not", "The RANDOM clause shall not",
+                        y2002: "The RANDOM clause shall not", y2014: "The RANDOM clause shall not")
                     + " be specified for file-names specified in the USING or GIVING phrase of a SORT or MERGE statement\" ("
                     + (ctx.Edition.Edition.CiteRule(
                         f.Organization is FileOrganization.Indexed ? "§1985:IX.2.4.3 SR1)" : "§1985:VIII.2.4.3 SR4)",
-                        "§2023:12.4.5.5.2 SR1" + (giving ? ")" : merge ? "; §2023:14.9.24.3 SR13)" : "; §2023:14.9.40.3 SR12)"))));
+                        "§2023:12.4.5.5.2 SR1" + (giving ? ")" : merge ? "; §2023:14.9.24.3 SR13)" : "; §2023:14.9.40.3 SR12)"),
+                        y2002: "§2002:12.3.4.4.2 SR1" + (giving ? ")" : merge ? "; §2002:14.8.23.2 SR13)" : "; §2002:14.8.36.2 SR12)"),
+                        y2014: "§2014:12.4.4.4.2 SR1" + (giving ? ")" : merge ? "; §2014:14.9.23.2 SR13)" : "; §2014:14.9.36.2 SR12)"))));
             files.Add(f);
         }
         return true;
@@ -368,7 +394,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             }
             return ctx.Validation.RejectStatementOperand($"{(merge ? "MERGE" : "SORT")} GIVING file '{g.DisplayName}' is an indexed file, "
                 + $"so the first key shall be ASCENDING and lie at the prime record key's byte location and size: {why} "
-                + $"({(merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR10", "ISO §2023:14.9.24.3 SR10") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR8", "ISO §2023:14.9.40.3 SR9"))})");
+                + $"({(merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR10", "ISO §2023:14.9.24.3 SR10", y2002: "ISO §2002:14.8.23.2 SR10", y2014: "ISO §2014:14.9.23.2 SR10") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR8", "ISO §2023:14.9.40.3 SR9", y2002: "ISO §2002:14.8.36.2 SR9", y2014: "ISO §2014:14.9.36.2 SR9"))})");
         }
         return true;
 
@@ -416,10 +442,14 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             if (!tooSmall && !tooLarge) continue;
             string rule = (merge, giving) switch
             {
-                (false, false) => ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR3", "ISO §2023:14.9.40.3 SR5"),
-                (false, true) => ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR10", "ISO §2023:14.9.40.3 SR11"),
-                (true, false) => ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR3", "ISO §2023:14.9.24.3 SR3"),
-                (true, true) => ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR11", "ISO §2023:14.9.24.3 SR12"),
+                (false, false) => ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR3", "ISO §2023:14.9.40.3 SR5",
+                    y2002: "ISO §2002:14.8.36.2 SR5", y2014: "ISO §2014:14.9.36.2 SR5"),
+                (false, true) => ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR10", "ISO §2023:14.9.40.3 SR11",
+                    y2002: "ISO §2002:14.8.36.2 SR11", y2014: "ISO §2014:14.9.36.2 SR11"),
+                (true, false) => ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR3", "ISO §2023:14.9.24.3 SR3",
+                    y2002: "ISO §2002:14.8.23.2 SR3", y2014: "ISO §2014:14.9.23.2 SR3"),
+                (true, true) => ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR11", "ISO §2023:14.9.24.3 SR12",
+                    y2002: "ISO §2002:14.8.23.2 SR12", y2014: "ISO §2014:14.9.23.2 SR12"),
             };
             string Describe(FileModel f) =>
                 f.RecordSizeVaries ? $"variable-length records of {f.RecordSizeRange.Min} to {f.RecordSizeRange.Max} bytes"
@@ -455,7 +485,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         statement.AddRange(usingFiles.Concat(givingFiles).Where(f => !ReferenceEquals(f, sd)).Distinct().ToList());
         string verb = merge ? "MERGE" : "SORT";
         bool held1985 = ctx.Edition.Edition.Year < 2002;
-        string rule = merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR8", "ISO §2023:14.9.24.3 SR11") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR9", "ISO §2023:14.9.40.3 SR10");
+        string rule = merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR8", "ISO §2023:14.9.24.3 SR11", y2002: "ISO §2002:14.8.23.2 SR11", y2014: "ISO §2014:14.9.23.2 SR11") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR9", "ISO §2023:14.9.40.3 SR10", y2002: "ISO §2002:14.8.36.2 SR10", y2014: "ISO §2014:14.9.36.2 SR10");
         foreach (var clause in statement.SelectMany(f => f.SameClauses).Distinct())
         {
             var named = statement.Where(clause.Members.Contains).ToList();
