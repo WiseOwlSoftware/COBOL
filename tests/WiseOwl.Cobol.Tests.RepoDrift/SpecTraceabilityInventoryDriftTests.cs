@@ -951,38 +951,32 @@ public sealed class SpecTraceabilityInventoryDriftTests
     private static readonly Regex FunctionSectionOf = new(@"^(15\.\d+)(?:\.|$)", RegexOptions.Compiled);
 
     /// <summary>
-    /// The rows of a clause 15 function whose band STARTS before the function exists: the edition the compiler
-    /// introduces it at, <see cref="IntrinsicSig.IntroducedIn"/> (the COBOL1502 window). No rule of a function
-    /// exists before the function does, so a per-edition suite built from such a band would include a rule that
-    /// edition's compiler refuses to compile (kb/Work PB3173, branch review round 1: nine rows, ABS's at 2002 and
+    /// The rows whose <c>facility</c> (DESIGN-conformance-suite.md section 3.5) names nothing the registers
+    /// hold, or whose band lies outside its window: a row exists at an edition its facility does not. The window of
+    /// <c>function:ABS</c> is the compiler's own, <see cref="IntrinsicSig.IntroducedIn"/> (the COBOL1502 window), so a rule
+    /// of a function that exists from 2014 cannot start at 2002 (kb/Work PB3173: nine rows, ABS's at 2002 and
     /// TEST-NUMVAL's at 85 among them). A band that starts LATER than the window is a reading of the rule's 2023
-    /// wording (a rule that names national arguments, say) and is not refused here, but
-    /// <see cref="LateFunctionBands"/> refuses one that starts after an earlier edition states the rule word for word
-    /// (docs/VERSION_TEST_MATRIX_DESIGN.md P2.9, kb/Work PB3321).
+    /// wording and is not refused here, but <see cref="LateFunctionBands"/> refuses one that starts after an earlier edition
+    /// states the rule word for word (docs/VERSION_TEST_MATRIX_DESIGN.md P2.9, kb/Work PB3321).
     /// </summary>
     /// <param name="rows">the inventory rows</param>
-    /// <param name="s">the schema, for the editions' order and separator</param>
-    /// <param name="functionOfSection">clause 15 function section → function name</param>
-    /// <param name="introducedIn">function name → its introducing edition</param>
-    private static List<string> EarlyFunctionBands(
-        IEnumerable<TraceabilityInventory.Row> rows, Schema s, IReadOnlyDictionary<string, string> functionOfSection,
-        Func<string, int> introducedIn)
+    /// <param name="s">the schema, for the editions' separator</param>
+    /// <param name="windowOf">facility name → the editions it exists at, or null when no register holds it</param>
+    private static List<string> FacilityProblems(
+        IEnumerable<TraceabilityInventory.Row> rows, Schema s, Func<string, string[]?> windowOf)
     {
         var bad = new List<string>();
-        foreach (var r in rows)
+        foreach (var r in rows.Where(r => r.Facility.Length > 0))
         {
-            if (r.Editions.Length == 0 || FunctionSectionOf.Match(r.Section) is not { Success: true } m
-                || !functionOfSection.TryGetValue(m.Groups[1].Value, out string? name))
+            if (windowOf(r.Facility) is not { } window)
+            {
+                bad.Add($"{r.RuleId}: facility '{r.Facility}' names nothing the registers hold");
                 continue;
-            string window = introducedIn(name).ToString(CultureInfo.InvariantCulture);
-            string first = Split(r.Editions, s.EditionsSeparator)[0];
-            int w = Array.IndexOf(s.Editions, window);
-            if (w < 0)
-                bad.Add($"{r.RuleId}: {name} is introduced at {window}, which is not an edition of the schema");
-            else if (Array.IndexOf(s.Editions, first) < w)
-                bad.Add($"{r.RuleId}: editions '{r.Editions}' starts at {first}, but the {name} function "
-                        + $"(§{m.Groups[1].Value}) exists from {window} — write the band from {window} "
-                        + "(IntrinsicCatalog.cs, the COBOL1502 window; kb/Work PB3173)");
+            }
+            string[] outside = [.. Split(r.Editions, s.EditionsSeparator).Where(e => !window.Contains(e))];
+            if (outside.Length > 0)
+                bad.Add($"{r.RuleId}: editions '{r.Editions}' exist at {string.Join(',', outside)}, where {r.Facility} does not "
+                        + $"(its window is {string.Join(',', window)}): the row's band or the facility's window is wrong");
         }
         return bad;
     }
@@ -1506,39 +1500,67 @@ public sealed class SpecTraceabilityInventoryDriftTests
     }
 
     /// <summary>
-    /// Every rule of a clause 15 function starts no earlier than the function: its band's first edition is at
-    /// or after the edition <c>IntrinsicCatalog</c> introduces the function at (kb/Work PB3173, branch review
-    /// round 1). The function of a section is read from the standard's own headings, so a new function or a
-    /// moved window needs no list here.
+    /// Every facility a row names resolves, and its window holds the row's whole band (DESIGN-conformance-suite.md section 3.5): the one
+    /// statement of "a rule starts no earlier than the facility it arrived with", for the functions of clause 15, the
+    /// constructs and the reserved words alike, read from the compiler's own registers (<see cref="IntrinsicCatalog"/>,
+    /// <see cref="ReservedWords"/>, the construct catalogue) so it checks <c>scripts/spec/facility.py</c> against them rather
+    /// than against itself. Every row of a clause 15 function section names that function, read from the standard's own
+    /// headings, so a new function or a moved window needs no list here.
     /// </summary>
     [Fact]
-    public void EveryFunctionRule_StartsNoEarlierThanItsFunction()
+    public void EveryFacility_ResolvesAndHoldsItsRowsBand()
     {
         var rows = LoadInventory();
+        var s = LoadSchema();
+        var constructs = TestRepo.ConstructRows().ToDictionary(c => Str(c, "id"), StringComparer.Ordinal);
+        string[] Years(Func<int, bool> exists) => [.. s.Editions.Where(e => exists(int.Parse(e, CultureInfo.InvariantCulture)))];
+        string[]? WindowOf(string facility)
+        {
+            int colon = facility.IndexOf(':', StringComparison.Ordinal);
+            string form = colon < 0 ? "" : facility[..colon], name = colon < 0 ? "" : facility[(colon + 1)..];
+            switch (form)
+            {
+                case "construct" when constructs.TryGetValue(name, out var c):
+                    int from = c.GetProperty("introducedIn").GetInt32();
+                    int? to = c.TryGetProperty("removedIn", out var r) && r.ValueKind == JsonValueKind.Number ? r.GetInt32() : null;
+                    return Years(y => y >= from && (to is null || y < to));
+                case "function" when IntrinsicCatalog.TryGet(name, out var sig):
+                    return Years(y => y >= sig.IntroducedIn);
+                case "word" when ReservedWords.Find(name) is { } word:
+                    return Years(word.IsReservedAt);
+                default:
+                    return null;
+            }
+        }
+        var named = rows.Where(r => r.Facility.Length > 0).ToList();
+        Assert.True(named.Count >= 1000,
+            $"only {named.Count} rows name a facility; scripts/spec/facility.py proposes 1,114 and row_fields.py --check holds the store to it.");
+        var bad = FacilityProblems(rows, s, WindowOf);
         var functionOfSection = SpecClauseText.FunctionSections(File.ReadAllText(TestRepo.Specs("ISO_COBOL_2023.md")))
             .ToDictionary(f => f.Section, f => f.Name, StringComparer.Ordinal);
         Assert.True(functionOfSection.Count >= 79,
             $"only {functionOfSection.Count} clause 15 function headings found in specs/ISO_COBOL_2023.md — the heading "
             + "shape changed; fix SpecClauseText.FunctionSections, do not lower the floor.");
-        int scanned = rows.Count(r => FunctionSectionOf.Match(r.Section) is { Success: true } m
-                                      && functionOfSection.ContainsKey(m.Groups[1].Value));
+        int scanned = 0;
+        foreach (var r in rows)
+        {
+            if (FunctionSectionOf.Match(r.Section) is not { Success: true } m || !functionOfSection.TryGetValue(m.Groups[1].Value, out string? name))
+                continue;
+            scanned++;
+            if (r.Facility != $"function:{name}")
+                bad.Add($"{r.RuleId}: a rule of the {name} function (§{m.Groups[1].Value}) names facility '{r.Facility}', not function:{name}");
+        }
         Assert.True(scanned >= functionOfSection.Count,
             $"only {scanned} inventory rows lie in the {functionOfSection.Count} function sections — every "
             + "function has at least its general-format row, so the section match is broken.");
-        var bad = EarlyFunctionBands(rows, LoadSchema(), functionOfSection, name =>
-        {
-            Assert.True(IntrinsicCatalog.TryGet(name, out var sig),
-                $"clause 15 defines the {name} function, but IntrinsicCatalog has no row for it");
-            return sig.IntroducedIn;
-        });
-        Assert.True(bad.Count == 0, Report("function rule(s) whose band starts before the function", bad, scanned));
+        Assert.True(bad.Count == 0, Report("facility problem(s)", bad, named.Count));
     }
 
     /// <summary>
     /// Every rule of a clause 15 function starts no later than the first edition that states it word for word: a
     /// band that starts after the 2002 or 2014 text carrying the same sentence hides the rule from an edition whose own
     /// standard already requires it (kb/Work PB3321; docs/VERSION_TEST_MATRIX_DESIGN.md P2.9). The twin of
-    /// <see cref="EveryFunctionRule_StartsNoEarlierThanItsFunction"/>, in the other direction.
+    /// <see cref="EveryFacility_ResolvesAndHoldsItsRowsBand"/>, in the other direction.
     /// </summary>
     [Fact]
     public void EveryFunctionRule_StartsNoLaterThanItsFirstVerbatimStatement()
@@ -1583,7 +1605,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     /// <summary>
     /// Every rule of the screen-handling module (Annex A.4.2) starts no earlier than the facility: its band's first
     /// edition is at or after the edition that first reserves SCREEN (the twin of
-    /// <see cref="EveryFunctionRule_StartsNoEarlierThanItsFunction"/>). The edition is read from
+    /// <see cref="EveryFacility_ResolvesAndHoldsItsRowsBand"/>). The edition is read from
     /// <see cref="ReservedWords"/>, so a moved introduction needs no list here.
     /// </summary>
     [Fact]
@@ -2044,6 +2066,68 @@ public sealed class SpecTraceabilityInventoryDriftTests
         Assert.True(bad.Count == 0, Report("unresolved code-location(s)", bad, rows.Count));
     }
 
+    /// <summary>A row anchors the member's DECLARATION, not a call of it. <see cref="SymbolResolves"/> accepts any token of the file, so an
+    /// anchor into a file that calls a member its sibling declares resolves while it names the caller. An anchor <c>dir/File.cs#Name</c>
+    /// whose file does not declare <c>Name</c> while another file of the same directory does is refused; tests/doc-facts/anchored-callers-baseline.json holds the older ones.</summary>
+    [Fact]
+    public void NoCodeLocation_AnchorsACallOfAMemberDeclaredInASiblingFile()
+    {
+        var rows = TraceabilityInventory.Editions.SelectMany(TraceabilityInventory.RowsOf).ToList();
+        List<string> bad = CallSiteAnchors(rows, LoadSchema(), TestRepo.Root);
+        // The baseline is debt that may only shrink: a call-site anchor outside it is red, and so is a baselined entry the detector does not report.
+        var baseline = DocFacts.Load("anchored-callers-baseline.json").GetProperty("anchors").EnumerateArray().Select(e => e.GetString()!).ToHashSet(StringComparer.Ordinal);
+        var added = bad.Where(b => !baseline.Contains(b)).Select(b => b.Replace("|", ": code-location ") + " names a file that only calls the member; re-site it to the file that declares it").ToList();
+        var fixedUp = baseline.Where(b => !bad.Contains(b)).ToList();
+        Assert.True(added.Count == 0, Report("code-location(s) anchoring a call of a moved member", added, rows.Count));
+        Assert.True(fixedUp.Count == 0, Report("baselined entr(ies) the detector does not report: delete them from tests/doc-facts/anchored-callers-baseline.json", fixedUp, rows.Count));
+    }
+
+    /// <summary>The planted cases of <see cref="CallSiteAnchors"/>: an anchor into the file that only calls a member its sibling
+    /// declares is caught; the anchor into the declaring file, a member the file declares itself, a name no sibling declares (a
+    /// type of another directory) and a qualified name are not.</summary>
+    [Fact]
+    public void CallSiteAnchors_CatchesAnAnchorIntoTheCallerOfAMovedMember()
+    {
+        string fixture = ScratchDirectory.Create("pb6321_");
+        try
+        {
+            string dir = Path.Combine(fixture, "src", "Verbs");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "Home.cs"), "namespace N; static class Home { internal static int Moved() => 1; }");
+            File.WriteAllText(Path.Combine(dir, "Caller.cs"),
+                "namespace N; static class Caller { internal static int Own() => Home.Moved() + Elsewhere.Value; }");
+            string[] locations =
+            [
+                "src/Verbs/Caller.cs#Moved", "src/Verbs/Home.cs#Moved", "src/Verbs/Caller.cs#Own",
+                "src/Verbs/Caller.cs#Elsewhere", "src/Verbs/Caller.cs#Home.Moved",
+            ];
+            var rows = locations.Select((l, i) => new TraceabilityInventory.Row($"X-PB6321-{i}", "", "", 0, "", "", l, "", "", "", "")).ToList();
+            Assert.Equal(["X-PB6321-0|src/Verbs/Caller.cs#Moved"], CallSiteAnchors(rows, LoadSchema(), fixture));
+        }
+        finally
+        {
+            ScratchDirectory.Remove(fixture);
+        }
+    }
+
+    /// <summary>Every <c>rule-id|location</c> of <paramref name="rows"/> whose C# anchor names a simple member its file does not
+    /// declare while a sibling file of the same directory does: the anchor names a file that only calls the member.</summary>
+    private static List<string> CallSiteAnchors(IEnumerable<TraceabilityInventory.Row> rows, Schema s, string root)
+    {
+        var bad = new List<string>();
+        foreach (var r in rows)
+            foreach (string loc in Split(r.CodeLocation, s.CodeLocationSeparator))
+            {
+                string[] parts = loc.Split('#', 2);
+                if (parts.Length != 2 || parts[1].Contains('.') || !parts[0].EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) continue;
+                string file = Path.Combine(root, parts[0].Replace('/', Path.DirectorySeparatorChar));
+                if (!File.Exists(file) || CSharpSymbolsOf(file).Paths.Contains(parts[1])) continue;
+                if (Directory.EnumerateFiles(Path.GetDirectoryName(file)!, "*.cs").Any(f => f != file && CSharpSymbolsOf(f).Paths.Contains(parts[1])))
+                    bad.Add($"{r.RuleId}|{loc}");
+            }
+        return bad;
+    }
+
     /// <summary>
     /// ⛔ THE CROSS-LANGUAGE PARITY GATE OF THE RESOLVER. A code read
     /// (<c>tests/version-matrix/code-reads-&lt;year&gt;/</c>) is evidence AT ITS PIN: <c>scripts/spec/code_reads.py</c>
@@ -2259,15 +2343,18 @@ public sealed class SpecTraceabilityInventoryDriftTests
             [Base("X-5h") with { Editions = "85,2002,2014,2023" }, Base("X-5i") with { Editions = "2014,2023" },
              Base("X-5j") with { Editions = "2023" }], s));
 
-        // A rule of a function whose band starts before the function exists (kb/Work PB3173, branch review round
-        // 1): with ABS introduced at 2014, a 2002 start is refused and a 2014 start passes, and a row of §2023:15.70
-        // is not read as a row of §2023:15.7.
+        // A facility whose window lacks an edition of the row's band (from the early function
+        // bands): with ABS existing from 2014, a 2002 start is refused and a 2014 start passes; a facility no register holds is
+        // refused; a row that names none is not read.
+        string[]? Abs2014(string facility) => facility == "function:ABS" ? ["2014", "2023"] : null;
+        Assert.Contains("exist at 2002", Assert.Single(FacilityProblems(
+            [Base("X-5l") with { Facility = "function:ABS", Editions = "2002,2014,2023" }], s, Abs2014)));
+        Assert.Contains("names nothing", Assert.Single(FacilityProblems(
+            [Base("X-5m") with { Facility = "function:NOSUCH", Editions = "2014,2023" }], s, Abs2014)));
+        Assert.Empty(FacilityProblems(
+            [Base("X-5n") with { Facility = "function:ABS", Editions = "2014,2023" },
+             Base("X-5o0") with { Facility = "", Editions = "85,2002,2014,2023" }], s, Abs2014));
         var absOnly = new Dictionary<string, string>(StringComparer.Ordinal) { ["15.7"] = "ABS" };
-        Assert.Contains("exists from 2014", Assert.Single(EarlyFunctionBands(
-            [Base("X-5l") with { Section = "15.7.3", Editions = "2002,2014,2023" }], s, absOnly, _ => 2014)));
-        Assert.Empty(EarlyFunctionBands(
-            [Base("X-5m") with { Section = "15.7.3", Editions = "2014,2023" },
-             Base("X-5n") with { Section = "15.70.3", Editions = "85,2002,2014,2023" }], s, absOnly, _ => 2014));
 
         // A rule whose band starts after an edition states it word for word (kb/Work PB3321): with ABS introduced at 2002 and its
         // 2002 text carrying the sentence, a 2014 start is refused, a 2002 start passes, and a sentence the 2002 text lacks passes.

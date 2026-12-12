@@ -97,6 +97,10 @@ public sealed class OccursSpec
     /// <summary><c>CAPACITY IN data-name-3</c> — the current-capacity register name (§2023:13.18.38.4 GR15), or null.</summary>
     public string? CapacityName { get; init; }
 
+    /// <summary><see cref="CapacityName"/> as the programmer wrote it (<c>CobolWordRule.WrittenSpelling</c>), the spelling the
+    /// register's symbol-table entry and a diagnostic about it print; null when <see cref="CapacityName"/> is.</summary>
+    public string? CapacityNameWritten { get; init; }
+
     /// <summary>The synthetic CAPACITY register item — a view over the table's Capacity, minted for EVERY dynamic
     /// table (FUNCTION LENGTH's §2023:15.50.4 RV7c reads it) and NAMED only under CAPACITY IN; set by the post-build
     /// <c>DynamicResolvePass</c> pass (data-name-3 is implicitly defined at the OCCURS entry, SR30).</summary>

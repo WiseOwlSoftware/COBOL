@@ -8,5 +8,6 @@
  "notes": "LANDED 2026-08-18 (PB79). COBOL1653 on an entry with a PICTURE (elementary), an entry with no subordinates, a strongly-typed group (StrongTypeModel.IsStrongGroup) or a variable-length group (ReferenceResolver.HasVariableLengthSubordinate). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UsageInheritanceGroup (kb/Work PB6465: the usage and sign inheritance walks left DataBinder for their own type, DescriptionInheritance; the same member, re-sited)",
  "restricts": "yes",
  "restricts-by": "may be specified only",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:group-usage-clause-2002"
 }
