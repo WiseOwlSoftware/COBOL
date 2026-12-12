@@ -17,47 +17,57 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// CANCEL close that is a second, smaller close (one runtime call per file, no status store) leaves the FILE STATUS
 /// item at the last statement's '10' where '00' is due. So:
 /// <list type="bullet">
-/// <item>no code-generator source but <c>OpenCloseEmitter.EmitCloseStatement</c> renders a CLOSE's runtime entry
-/// (<c>RuntimeApi.FileClose</c>) or its scope (<c>RuntimeApi.FileBeginClose</c>), and that member stores the status;</item>
-/// <item>the program's implicit-close block reaches it through <c>EmitImplicitClose</c>, which alone renders the
-/// "that is open" guard (<c>RuntimeApi.FileIsOpen</c>) and passes no USE hook (GR9 / GR10: no USE procedure is
+/// <item>no code-generator source but <c>OpenCloseEmitter.EmitCloseStatement</c> names a CLOSE's runtime entry
+/// (<c>RuntimeRefs.CobolFile.Close</c> and its written forms) or its scope (<c>RuntimeRefs.CobolFile.BeginClose</c>), and that member
+/// stores the status;</item>
+/// <item>the program's implicit-close block reaches it through <c>EmitImplicitClose</c>, which alone names the
+/// "that is open" guard (<c>RuntimeRefs.CobolFile.IsOpen</c>) and passes no USE hook (GR9 / GR10: no USE procedure is
 /// executed).</item>
 /// </list>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class CloseSequenceDriftTests
 {
-    private static IEnumerable<(string File, InvocationExpressionSyntax Call)> RuntimeApiCalls(string member) =>
+    /// <summary>Each reference to the emit tree's catalogue entry <c>RuntimeRefs.CobolFile.&lt;member&gt;</c> in the code generator's sources, with its file.</summary>
+    private static IEnumerable<(string File, MemberAccessExpressionSyntax Reference)> CobolFileReferences(string member) =>
         new[] { TestRepo.Src("WiseOwl.Cobol.Compiler"), TestRepo.Src("WiseOwl.Cobol.Lowering"), TestRepo.Src("WiseOwl.Cobol.Backend.CSharp") }.SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .SelectMany(f => CSharpSyntaxTree.ParseText(File.ReadAllText(f)).GetCompilationUnitRoot()
-                .DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Where(call => call.Expression is MemberAccessExpressionSyntax
+                .DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                .Where(access => access is
                 {
-                    Expression: IdentifierNameSyntax { Identifier.ValueText: "RuntimeApi" },
+                    Expression: MemberAccessExpressionSyntax
+                    {
+                        Expression: IdentifierNameSyntax { Identifier.ValueText: "RuntimeRefs" },
+                        Name.Identifier.ValueText: "CobolFile",
+                    },
                     Name.Identifier.ValueText: var name,
                 } && name == member)
-                .Select(call => (Path.GetFileName(f), call)));
+                .Select(access => (Path.GetFileName(f), access)));
 
     private readonly record struct Site(string File, string Member);
 
     private static List<Site> Sites(string member) =>
-        RuntimeApiCalls(member)
+        CobolFileReferences(member)
             .Select(s => new Site(s.File,
-                s.Call.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault()?.Identifier.ValueText ?? "<outside a method>"))
+                s.Reference.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault()?.Identifier.ValueText ?? "<outside a method>"))
             .ToList();
 
     [Theory]
-    [InlineData("FileClose")]
-    [InlineData("FileBeginClose")]
+    [InlineData("Close")]
+    [InlineData("CloseWithLock")]
+    [InlineData("CloseReelUnit")]
+    [InlineData("CloseReelUnitForRemoval")]
+    [InlineData("CloseNoRewind")]
+    [InlineData("BeginClose")]
     public void OnlyTheOneClose_RendersACloseEntryOrScope(string member)
     {
         var sites = Sites(member);
-        Assert.True(sites.Count > 0, $"no code-generator source calls RuntimeApi.{member}; re-point this drift test.");
+        Assert.True(sites.Count > 0, $"no code-generator source names RuntimeRefs.CobolFile.{member}; re-point this drift test.");
         var offenders = sites.Where(s => s is not { File: "OpenCloseEmitter.cs", Member: "EmitCloseStatement" }).ToList();
         Assert.True(offenders.Count == 0,
-            $"RuntimeApi.{member} is rendered outside OpenCloseEmitter.EmitCloseStatement, THE ONE CLOSE, from: "
+            $"RuntimeRefs.CobolFile.{member} is named outside OpenCloseEmitter.EmitCloseStatement, THE ONE CLOSE, from: "
             + string.Join(", ", offenders.Select(o => $"{o.File}#{o.Member}"))
             + " — a CLOSE reached another way must go through EmitCloseStatement so it stores the I-O status "
             + "(§2023:14.9.6.4 GR4; kb/Work PB5847).");
@@ -66,7 +76,7 @@ public sealed class CloseSequenceDriftTests
     [Fact]
     public void OnlyTheImplicitClose_RendersTheOpenGuard()
     {
-        var sites = Sites("FileIsOpen");
+        var sites = Sites("IsOpen");
         Assert.Equal([new Site("OpenCloseEmitter.cs", "EmitImplicitClose")], sites);
     }
 
