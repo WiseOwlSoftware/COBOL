@@ -8,5 +8,6 @@
  "notes": "kb/Work PB807 landed (w1004b). The operand list is a grammar: displayDirectiveFragment is displayDirectiveOperand+ displayUponPhrase?, each operand the compileTimeOperand a DEFINE value reads or PARAMETER plus a word; the UPON words are resolved by the stage against the ONE implementor-name table, with the 5.2.6.4 choice-indicator discipline (the device group and LISTING each at most once, any order). A phrase that matches no alternative is COBOL1619, an UPON violation COBOL2698, a missing operand COBOL1911 (presence is checked centrally for stage rows too).",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "construct:display-directive-2023"
 }

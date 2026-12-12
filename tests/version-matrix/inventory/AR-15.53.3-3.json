@@ -7,5 +7,6 @@
  "editions": "2002,2014,2023",
  "notes": "kb/Work PB64 T4: THIS rule's own ranges — hours 00–24 (a), seconds 00–99 (b), minutes 00–59 — enforced by CobolLocale.Time itself (not CURRENT-DATE's narrower validator); the TIME-24 / TIME-99 lines render 24:00:00 and 23:59:99, which a DateTime could not hold.",
  "sets-exception": "yes",
- "sets-exception-by": "content of argument-1 shall be valid according to"
+ "sets-exception-by": "content of argument-1 shall be valid according to",
+ "facility": "function:LOCALE-TIME"
 }

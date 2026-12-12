@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1364. cite.py --check 7.3.13.3 '>>WHEN operand-2 [THROUGH operand-3] shall begin on a new line and shall be specified entirely on that line.' OK 3). A split operand is malformed on EVERY WHEN. A `THROUGH 5` line after a bare >>WHEN is text-1, which may be any source line (SR8) - not a violation (the refuter's probe R3 is legal source).",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:evaluate-directive-2002"
 }
