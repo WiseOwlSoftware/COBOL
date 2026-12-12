@@ -269,7 +269,7 @@ internal static class ReceivingStore
     {
         var item = target.Item;
         if (!item.IsAnyLength || item.OperandPic is not { Category: not PicCategory.Numeric } || !places.TryRead(target, out _)) return null;
-        EmitExpr Width() => b.Call(RuntimeRefs.String.get_Length, places.Read(target));
+        EmitExpr Width() => AnyLengthWidth(b, places, target);
         var area = AlphanumericMove.Fit(b, image, StorageBytes(b, item, Width()), item.Justified);
         return places.TryWrite(target, StorageCharacters(b, item, area, Width, booleanPositions: true), out var store) ? store : null;
     }
@@ -283,8 +283,17 @@ internal static class ReceivingStore
         var item = target.Item;
         if (!item.IsDynamicLength) return null;
         var content = item.OperandPic is { Usage: Usage.National } ? b.Call(RuntimeRefs.NationalImage.FromStorage, null, image) : image;
-        return places.TryWrite(target, b.Call(RuntimeRefs.CobolDynString.Store, null, content, b.Constant(NodeInt, item.DynMaxSize)), out var store) ? store : null;
+        return places.TryWrite(target, DynamicCharacters(b, item, content), out var store) ? store : null;
     }
+
+    /// <summary><see cref="Characters"/>' dynamic-length arm as nodes: <paramref name="characters"/> become the whole new content of the dynamic-length <paramref name="target"/>,
+    /// truncated on the right at its maximum (§2023:8.5.1.10.4: "If the maximum length is reached, the value is truncated on the right as necessary"), <c>CobolDynString.Store</c>.</summary>
+    internal static EmitExpr DynamicCharacters(EmitBuilder b, DataItem target, EmitExpr characters) =>
+        b.Call(RuntimeRefs.CobolDynString.Store, null, characters, b.Constant(NodeInt, target.DynMaxSize));
+
+    /// <summary><see cref="AnyLengthWidth(Place)"/> as nodes: the <c>Length</c> of the ANY LENGTH <paramref name="target"/>'s read, its carrier's current length
+    /// (§2023:13.18.2.4 GR1b). Throws <see cref="UnbuiltPlaceException"/> when the place has no tree.</summary>
+    internal static EmitExpr AnyLengthWidth(EmitBuilder b, PlaceTree places, Place target) => b.Call(RuntimeRefs.String.get_Length, places.Read(target));
 
     private static readonly PrimitiveType NodeInt = new(Primitive.Int32);
 
