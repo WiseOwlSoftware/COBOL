@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1363 + PB1364 + PB806. cite.py --check 7.3.13.2 'shall be specified one or more times' OK (figure notes: the >>WHEN group is required and repeatable, one optional >>WHEN OTHER follows it, >>END-EVALUATE is required). The phrase structure is the Frame's (kind, phase, library text; COBOL2649) in every branch; the subject, every WHEN object and THROUGH operand of Format 1 and every WHEN constant-conditional-expression of Format 2 are parsed whether or not the WHEN is selected and whether or not the directive is in a compiled branch (COBOL1619); >>WHEN OTHER and >>END-EVALUATE take no operand. Re-affirmed 2026-10-22 (kb/Work PB3530) against the figure regenerated from the printed page: render_figure.py's brace-group layout now keeps every alternative inside its own enclosure, so the diagram's layout changed while its words did not (sweep_figures.py's word gate); the verdict stands on the printed format.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "construct:evaluate-directive-2002"
 }

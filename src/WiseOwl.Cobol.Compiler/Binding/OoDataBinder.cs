@@ -69,7 +69,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// no parse context; asking about a method this binder never bound is a compiler fault, never a body-less method.</summary>
     internal Core.ProcedureDivisionContext? BodyOf(OoMethodSymbol m) => _bodies.TryGetValue(m, out var body)
         ? body
-        : throw new InvalidOperationException($"method '{m.Name}': its data was not bound by this binder, so its body is not known here");
+        : throw new InvalidOperationException($"method '{m.DisplayName}': its data was not bound by this binder, so its body is not known here");
     private readonly Dictionary<OoMethodSymbol, Core.ProcedureDivisionContext?> _bodies = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Every method-scoped root of the class (union over all methods) — the SR 10 discriminator:
@@ -118,7 +118,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     internal MethodDeclarationScope EnterMethodDeclarations(OoMethodSymbol method)
     {
         var elements = data.Elements ?? throw new InvalidOperationException(
-            $"method '{method.Name}' declares its words outside every compilation group: a method's census is the group's");
+            $"method '{method.DisplayName}' declares its words outside every compilation group: a method's census is the group's");
         (BindingMethodScope, BindingMethodWords) = (method.DataScope, elements.CensusOf(method));
         return new MethodDeclarationScope(this);
     }
@@ -311,7 +311,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// </summary>
     internal void BindMethodData(OoMethodSymbol m, Core.MethodDefinitionContext definition)
     {
-        string where = $"method '{m.Name}'";
+        string where = $"method '{m.DisplayName}'";
         m.Binding ??= new OoMethodBinding();   // the after-data-bind half attaches HERE (P9 R7 — phase-explicit)
         _boundMethods.Add(m);
         _bodies[m] = definition.procedureDivision();
@@ -402,7 +402,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         }
         m.Binding!.Returning = header.Returning;
         ScreenPropertyMethodHeader(m, definition, pd?.usingClause()?.usingParameter().Length ?? 0,
-            m.Owner is { } owner ? $"class '{owner.Name}'{(m.IsFactory ? " (FACTORY)" : "")}: " : "");
+            m.Owner is { } owner ? $"class '{owner.DisplayName}'{(m.IsFactory ? " (FACTORY)" : "")}: " : "");
         // §2023:13.7.3 SR4: which of the method's linkage records its procedure division may reference — the ONE decision
         // the program/function arm takes at the same point (SR5 bars a FUNCTION's formals, so a method has none).
         data.Linkage.SealLinkageRules(m.Binding!.LinkageRoots, m.Binding!.Formals.Select(f => f.Item).ToList(),
@@ -484,7 +484,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// (§2023:13.18.42.4 GR3 — a FINAL clause's accessors are FINAL), so it runs before that pass for every class.</para></summary>
     internal void BindPropertyClauses(OoClassSymbol cls, bool factory)
     {
-        string where = $"class '{cls.Name}'{(factory ? " (FACTORY)" : "")}";
+        string where = $"class '{cls.DisplayName}'{(factory ? " (FACTORY)" : "")}";
         // The object (or factory) data — this binder's roots that are not a METHOD's (IsObjectData), in
         // working storage (SR1 has refused every other placement at BindEntry, where the clause stays recorded).
         var objectItems = Roots.Where(r => !MethodScopedRoots.Contains(r)).SelectMany(DataItem.SelfAndDescendantsOf).ToList();

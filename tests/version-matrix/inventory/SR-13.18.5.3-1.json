@@ -8,5 +8,6 @@
  "notes": "(kb/Work PB1212) The class-object screen is asked of the entries that DIRECTLY carry a TYPE clause too (the composed-entry loop), by the same code as the written-entry loop. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.UsageDeclaration.cs#CheckUsageDeclarations (the pass body moved from the DataBinder partial to its own IBindPass class under Binding/Passes (kb/Work PB2352, PB2353, PB2354)) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.UsageDeclaration.cs#ScreenBasedClassObjectItem (the pass body moved from the DataBinder partial to its own IBindPass class under Binding/Passes (kb/Work PB2352, PB2353, PB2354))",
  "restricts": "yes",
  "restricts-by": "shall not",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:based-clause-2002"
 }

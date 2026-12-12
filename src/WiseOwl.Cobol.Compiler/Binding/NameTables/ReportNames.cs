@@ -132,7 +132,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
             if (groups[i].dataName().NameOrNull() is not { } name) continue;
             if (!_reportEntryLocations.TryGetValue(NameKeys.Key(name), out var list)) _reportEntryLocations[NameKeys.Key(name)] = list = [];
             if (!list.Any(l => ReferenceEquals(l.Entry, groups[i])))
-                list.Add(new ReportEntryLocation(groups, i, report));
+                list.Add(new ReportEntryLocation(groups, i, report, Frontend.Common.CobolWordRule.WrittenSpelling(rd.reportName(), report)));
         }
     }
 

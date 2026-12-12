@@ -923,7 +923,7 @@
       {"year": 2023, "spelling": "2023", "catalog": "docs/rearchitecture/spec-rule-catalog.json", "locator": "section",
        "store": "tests/version-matrix/inventory", "legacy-file": "tests/version-matrix/traceability-inventory.json",
        "adjudicated": ["verdict", "code-location", "test-ref", "derivation", "editions", "notes", "restricts", "restricts-by",
-                       "identified-as", "enumerates", "sets-exception", "sets-exception-by"]}
+                       "identified-as", "enumerates", "sets-exception", "sets-exception-by", "facility"]}
     ],
     "separator": ",",
     "required": true,
@@ -948,14 +948,23 @@
       "constraint on an argument's value, content or length, or a rule that names an exception condition; `no` for a",
       "constraint on class, category, usage or kind of operand, a keyword, a SPECIAL-NAMES association, a literal, or a",
       "rule that only describes or supplies a default. `sets-exception-by` is the words of the constraint, cited from the",
-      "rule's text, non-empty exactly when `sets-exception` is `yes`."
+      "rule's text, non-empty exactly when `sets-exception` is `yes`.",
+      "`facility` (every kind, DESIGN-conformance-suite.md section 3.5): the facility whose arrival is the",
+      "reason the rule exists from the edition its band starts at, `construct:<id>` (tests/version-matrix/constructs/),",
+      "`function:<NAME>` (intrinsic-introductions.json) or `word:<WORD>` (reserved-words.json), resolved by",
+      "scripts/spec/facility.py, which holds the one reading of a facility's window. `optional`: a row that starts at the oldest",
+      "edition owes none, and one that starts later and names none records its own edge (S11); a facility a row names must",
+      "resolve and its window must hold the row's whole band (`facility.problems`, held by the ROW FIELDS audit and the C#",
+      "drift test). Only the form is checked here: `facility.parse` checks the name against the three registers."
     ],
     "restricts": {"kinds": ["SR", "FMT"], "values": ["yes", "no"]},
     "restricts-by": {"kinds": ["SR", "FMT"], "present-when": {"restricts": "yes"}},
     "identified-as": {"kinds": ["SR", "FMT"], "values": ["syntax-rule", "general-format", "other"]},
     "enumerates": {"kinds": ["DOC"], "pattern": "^(none|[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*)+)$"},
     "sets-exception": {"kinds": ["AR"], "values": ["yes", "no"]},
-    "sets-exception-by": {"kinds": ["AR"], "present-when": {"sets-exception": "yes"}}
+    "sets-exception-by": {"kinds": ["AR"], "present-when": {"sets-exception": "yes"}},
+    "facility": {"kinds": ["AR", "DOC", "FMT", "GR", "RV", "SR"], "optional": true,
+                 "pattern": "^(construct|function|word):[A-Za-z0-9]+(-[A-Za-z0-9]+)*$"}
   },
 
   "code-location": {
