@@ -2852,8 +2852,9 @@ static WiseOwl.Cobol.Runtime.CobolString.WindowInto(string? dst, int leftmost, i
 static WiseOwl.Cobol.Runtime.CobolStringOps.StringTransfer(char[]! image, string? source, string? delimiter, ref long pointer, ref bool overflow) -> void
 static WiseOwl.Cobol.Runtime.CobolStringOps.UnstringExtract(string? source, string![]! delimiters, int receiverSize, ref long pointer, out string! field, out string! delimiter, out int matched, bool initiating) -> int
 static WiseOwl.Cobol.Runtime.CobolStringOps.UnstringSkipRun(string? source, string![]! delimiters, bool[]! allFlags, int matched, ref long pointer) -> void
-static WiseOwl.Cobol.Runtime.CobolTable.AllArgs<T>(System.Func<long[]!, long>![]! counts, System.Func<long[]!, T>! element, System.Func<long[]!, T>? lead = null) -> T[]!
-static WiseOwl.Cobol.Runtime.CobolTable.ArgConcat<T>(params T[]![]! parts) -> T[]!
+WiseOwl.Cobol.Runtime.IntrinsicArguments
+static WiseOwl.Cobol.Runtime.IntrinsicArguments.AllArgs<T>(System.Func<long[]!, long>![]! counts, System.Func<long[]!, T>! element, System.Func<long[]!, T>? lead = null) -> T[]!
+static WiseOwl.Cobol.Runtime.IntrinsicArguments.ArgConcat<T>(params T[]![]! parts) -> T[]!
 static WiseOwl.Cobol.Runtime.CobolTable.At<T>(T[]! table, WiseOwl.Cobol.Runtime.Occurrence occurrence) -> T
 static WiseOwl.Cobol.Runtime.CobolTable.At<T>(T[]! table, WiseOwl.Cobol.Runtime.Occurrence occurrence, WiseOwl.Cobol.Runtime.Occurrence depending, int min, int max) -> T
 static WiseOwl.Cobol.Runtime.CobolTable.ConcatImages<T>(T[]! table, int count, System.Func<T, string!>! image) -> string!
@@ -2863,7 +2864,7 @@ static WiseOwl.Cobol.Runtime.CobolTable.InSpan(long rank, long lo, long hi, int 
 static WiseOwl.Cobol.Runtime.CobolTable.OdoExtent(WiseOwl.Cobol.Runtime.Occurrence count, int min, int max, int fixedUnits, int elemUnits) -> int
 static WiseOwl.Cobol.Runtime.CobolTable.OdoExtentChars(WiseOwl.Cobol.Runtime.Occurrence count, int min, int max, int fixedUnits, int strideUnits, int trailingUnits, int positionsPerChar) -> int
 static WiseOwl.Cobol.Runtime.CobolTable.SortInPlace<T>(System.Span<T> occurrences, System.Comparison<T>! compare) -> void
-static WiseOwl.Cobol.Runtime.CobolTable.With<T, R>(T value, System.Func<T, R>! body) -> R
+static WiseOwl.Cobol.Runtime.IntrinsicArguments.With<T, R>(T value, System.Func<T, R>! body) -> R
 static WiseOwl.Cobol.Runtime.CobolTiming.ContinueAfter(WiseOwl.Cobol.Runtime.CobolDec seconds, bool checkLessThanZero) -> bool
 static WiseOwl.Cobol.Runtime.CobolTiming.ContinueAfter(System.Int128 unscaled, int scale, bool checkLessThanZero) -> bool
 static WiseOwl.Cobol.Runtime.CobolTiming.ContinueAfter(System.UInt128 unscaled, int scale, bool checkLessThanZero) -> bool

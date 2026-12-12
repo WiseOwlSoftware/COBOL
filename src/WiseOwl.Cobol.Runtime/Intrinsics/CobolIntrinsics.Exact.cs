@@ -206,7 +206,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static Int128 SumScaled(params ReadOnlySpan<Int128> xs)
     {
-        RequireArguments(xs.Length, "SUM");
+        IntrinsicArguments.RequireArguments(xs.Length, "SUM");
         try
         {
             Int128 s = 0;
@@ -223,7 +223,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static Int128 RangeScaled(params ReadOnlySpan<Int128> xs)
     {
-        RequireArguments(xs.Length, "RANGE");
+        IntrinsicArguments.RequireArguments(xs.Length, "RANGE");
         return ExactSub(MaxScaled(xs), MinScaled(xs), "RANGE");
     }
 
@@ -312,7 +312,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static Int128 MedianScaled(params ReadOnlySpan<Int128> xs)
     {
-        RequireArguments(xs.Length, "MEDIAN");
+        IntrinsicArguments.RequireArguments(xs.Length, "MEDIAN");
         var sorted = xs.ToArray();
         Array.Sort(sorted);
         int mid = sorted.Length / 2;
@@ -326,7 +326,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static Int128 MidrangeScaled(params ReadOnlySpan<Int128> xs)
     {
-        RequireArguments(xs.Length, "MIDRANGE");
+        IntrinsicArguments.RequireArguments(xs.Length, "MIDRANGE");
         return ExactMul(ExactAdd(MaxScaled(xs), MinScaled(xs), "MIDRANGE"), 5, "MIDRANGE");
     }
 
