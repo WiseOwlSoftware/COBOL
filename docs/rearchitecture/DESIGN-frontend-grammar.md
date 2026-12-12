@@ -2875,7 +2875,7 @@ lowercase with Annex C. Three pieces, each in one place:
   `WiseOwl.Cobol.Editions.CobolKeywords` (`Same`, `StartsWith`, `EndsWith`, `Spelling` — the basic letters raised,
   everything else as written — and `Comparer`): the directive expression's `DEFINED` (`CobolLexer.RetypeDirectiveKeyword`, on the source's
   text, never its edition spelling), the directive word of every directive line (`CompilerDirectiveLine.Word`, so the
-  catalog, `Frontend.LeftDirectives`, `DirectiveSiteProcessor`'s sets and the conditional-compilation switch never see
+  catalog, `TextStages.LeftDirectives`, `DirectiveSiteProcessor`'s sets and the conditional-compilation switch never see
   `>>İF` as IF), the directive catalog and its operand words, the operand keywords of `>>EVALUATE`, `>>DEFINE`, `>>FLAG`,
   `>>TURN`, `>>COBOL-WORDS`, `>>LISTING`, PUSH/POP and the THRU of a compile-time range, the division cursor and the
   comment-entry paragraph names, the COPY and REPLACE phrase words (`TextWord.IsWord`), and the lexer probe's map
