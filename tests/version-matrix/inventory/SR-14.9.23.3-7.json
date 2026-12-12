@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1136 LANDED (w1014u). cite.py --check 14.9.23.3 'Identifier-2 may be specified only when identifier-1 is a universal object reference' OK 7). Typed receiver + identifier-2 -> COBOL0866 naming SR7 (negative); class-name + identifier-2 -> COBOL0866 naming SR3 and SR7 (negative); universal U + identifier-2 runs (golden lines 1, 2, 7).",
  "restricts": "yes",
  "restricts-by": "may be specified only",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:invoke-2002"
 }

@@ -8,5 +8,6 @@
  "notes": "kb/Work PB64 T4 (2026-08-19): FUNCTION LOCALE-COMPARE ( argument-1 argument-2 [ locale-name-1 ] ) — the optional trailing position is a locale-name (§15.3 type 8, ArgKinds 'l'), bound by BindLocaleFunction. Was NOT-IMPLEMENTED (documented non-support, COBOL1518).",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:LOCALE-COMPARE"
 }

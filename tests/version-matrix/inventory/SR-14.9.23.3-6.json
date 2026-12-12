@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1137 (landed w61j). Rule: universal identifier-1 -> neither BY CONTENT nor BY VALUE; BY REFERENCE assumed implicitly (cite.py --check 14.9.23.3 OK, SR6). Both halves now hold: explicit BY CONTENT / BY VALUE -> COBOL0866; every universal argument is identifier-3, including an ADDRESS-IDENTIFIER (SR9), which crosses as its pointer value under a class-pointer descriptor (OoConformance.AddressDescriptor, P:D:<type|*> / P:P:<prototype|*>) and is never copied out (SR19). Golden pb1137_invoke_argument_forms: INVOKE U \"ECHOP\" USING ADDRESS OF X RETURNING Q prints ADDR OK. The typed and universal arms of the dispatch now agree (PB1021 fixed the typed one). retired-witness: src/Cobol.Net.Compiler/Oo/OoConformance.cs#AddressDescriptor (kb/Work PB480 deleted the string descriptor; ActivationDescriptions.OfAddress describes the address-identifier argument)",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:invoke-2002"
 }

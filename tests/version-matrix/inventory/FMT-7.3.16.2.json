@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1363 + PB806. cite.py --check 7.3.16.2 'constant-conditional-expression-1 [ text-1 ]' OK (general format). Every part of the general format is now enforced: the constant-conditional-expression is required and fragment-parsed in every branch (COBOL1619; omitted branches by CheckCceSyntax), >>ELSE only after an open >>IF and at most once, >>END-IF required and closing the >>IF of its own text (COBOL2649), and neither >>ELSE nor >>END-IF takes an operand (COBOL1911, 7.3.3 SR3/SR4). The former retired witness (the frame stack with no phase) is gone.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "construct:if-directive-2002"
 }

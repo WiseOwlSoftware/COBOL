@@ -5,5 +5,6 @@
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveStateStack.cs#Apply",
  "test-ref": "unit:DirectiveStateStackTests.PopRestoresTheMostRecentSave_Nested; unit:DirectiveStateStackTests.ANamedPush_SavesOnlyThatDirective; conformance:cases/7.3-Compiler-directives/pb941_push_pop_directive_state",
  "editions": "2023",
- "notes": "kb/Work PB941 (landed): POP ALL pops every directive with a stored save (one level each); a directive whose state a named PUSH did not store is untouched. Golden L1/L2 (both directions) and L3 (nesting)."
+ "notes": "kb/Work PB941 (landed): POP ALL pops every directive with a stored save (one level each); a directive whose state a named PUSH did not store is untouched. Golden L1/L2 (both directions) and L3 (nesting).",
+ "facility": "construct:pop-directive-2023"
 }

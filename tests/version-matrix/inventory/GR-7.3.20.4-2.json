@@ -5,5 +5,6 @@
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveSiteProcessor.cs#Process; src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveStateStack.cs#Apply",
  "test-ref": "unit:DirectiveStateStackTests.ANamedPopWithNothingStored_Warns_AndPopAllDoesNot; conformance:cases/7.3-Compiler-directives/pb941_push_pop_directive_state",
  "editions": "2023",
- "notes": "kb/Work PB941 (landed): an unsuccessful named POP (nothing saved, or already restored) is the COBOL2297 warning, issued once by DirectiveSiteProcessor over the final text; it restores nothing (golden L4). POP ALL with nothing stored draws no warning (GR2 speaks of directive-name only)."
+ "notes": "kb/Work PB941 (landed): an unsuccessful named POP (nothing saved, or already restored) is the COBOL2297 warning, issued once by DirectiveSiteProcessor over the final text; it restores nothing (golden L4). POP ALL with nothing stored draws no warning (GR2 speaks of directive-name only).",
+ "facility": "construct:pop-directive-2023"
 }

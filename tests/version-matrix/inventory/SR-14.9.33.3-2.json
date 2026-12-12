@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1160 LANDED. EcBinder.BindResume asks the GLOBAL-declarative question (COBOL0713) BEFORE the WHEN-phrase question, the order PlacementRules.RefusedInGlobalDeclarative gives GOBACK and EXIT, so a RESUME nested in a WHEN phrase inside a USE GLOBAL declarative is refused like the direct form.",
  "restricts": "yes",
  "restricts-by": "shall not",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:resume-statement-2002"
 }
