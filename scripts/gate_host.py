@@ -639,8 +639,8 @@ class Host:
         return path
 
     def exclusive(self) -> tuple[str, ...]:
-        """THE EXCLUSIVE STAGE (scripts/build_targets.json `"stage": "exclusive"`, `buildgraph.Graph.exclusive`; kb/Work
-        PB7075): the assemblies whose tests start a build, each run alone after the solution build."""
+        """THE EXCLUSIVE STAGE (scripts/build_targets.json `"stage": "exclusive"`, `buildgraph.Graph.exclusive`;
+        DESIGN-landing-pipeline.md section 3.2): the assemblies whose tests start a build, each run alone after the solution build."""
         return self.graph().exclusive()
 
     def test_dll(self, asm: str) -> Path:
