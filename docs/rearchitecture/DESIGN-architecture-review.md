@@ -1467,6 +1467,15 @@ Every reader of those facts (picture analysis, the literal binders, the procedur
 screens and the configuration-literal readings are `DataBinder.Configuration.cs`. The emitters read no slice: they read
 `ConfigurationFacts`, the value the slice makes for `DataBindResult` (`ConfigurationSlice.Facts`; the Extract removed the
 emitters' pairs onto `ConfigurationSlice`).
+*`FileControlBinder`'s decomposition (kb/Work PB6470).* The built binder below is four binders that share no state, and each
+becomes a type: `IoControlBinder` (the I-O-CONTROL partial, made once as `DataBinder.IoControl`), `FileSectionBinder` (the FD
+and SD entries with the obsolete FD clauses, the PADDING reader and the written report-names the FD records),
+`FileCollatingResolver` (the key-level and file-level COLLATING SEQUENCE clauses and their resolution) and `FileResolver` (the
+post-build half, `ResolveFiles`, and the post-build screens it calls), which leaves `FileControlBinder` the SELECT entries with
+one reader per clause family. Each takes the data binder as the carved binders do. A step that renames a file and leaves its
+members untouched keeps the stored code reads that name them by a re-site (DESIGN-spec-conformance-review.md section 10.6.1); a
+step that edits or re-homes a named member carries their re-read. The steps are notes: PB6470 (`IoControlBinder`), then PB7044,
+PB7045 and PB7046.
 *`FileControlBinder` as built.* The same shape, `DataBinder.FileControl`, over four files: `FileControlBinder.cs` (the SELECT
 entries, `BindFileControl`; the RECORD KEY and ALTERNATE RECORD KEY source phrase; the key-level and file-level COLLATING SEQUENCE
 clauses and their post-build resolution, `ResolveFileCollating`; the ORGANIZATION, ACCESS MODE, SHARING and LOCK MODE mappers),
@@ -1705,6 +1714,20 @@ catalog), and the duplicated RULE — code allocation — is unified by the one 
 there: layer 1 ("modular, data-driven tables") is this change; an entry edit touches one row and the generated files;
 each type still initializes in one static constructor, and under the ordered whole-population gate that coupling can
 change the gate's order, never what runs. *Seam:* the generated fields under today's names, and the row schema.
+*The message is part of the row (kb/Work PB2622).* A catalog descriptor states its rule text and its citation once, as one or
+more ARMS: `{ name, template, citations }`. `template` is the message a site composes today, with a positional hole for each
+name or value the site supplies and a hole for each citation; a citation is the four edition slots `EditionInfo.Cite` takes
+(1985, later, 2002, 2014), so an arm renders the clause of the edition in force. The arms are a column of the descriptor record
+(`DiagnosticDescriptor.Arms`), so the row schema above, the union of the records, carries them whichever of the two changes
+lands first. The emit seam is `EditionContext.Error` and `EditionContext.Warning` over an arm and the site's arguments (and the
+`Report` factories of the bound error nodes over the same pair): the seam renders the template, and a site supplies names and
+values only. `IsoSection` is derived, the union of the arms' citations, and `Title` is the summary the rendered document
+prints (a one-arm descriptor's is its template with the holes named). The checks that read a site's citation today (the
+citation analyzers and the two-arm ratchet) read the arm's slots. `DiagnosticRegistryDriftTests` holds a ratchet of the emit
+calls that still pass a descriptor with a composed string; each migration slice lowers it, and the last slice deletes the
+string-taking overloads with it, after which no emit call outside the catalog can carry a citation. The migration is a
+rewriter's, by file set, each slice byte-identical under the section 4 oracle. The steps are notes: PB2622 (the arm, the seam,
+the rewriter and the first slice), then PB7040, PB7041, PB7042 and PB7043.
 
 **(3) `WiseOwl.Cobol.Runtime.CobolIntrinsics`** (its partials: `Dec`, `Exact`, `Float`, `NumvalLocale`,
 `RealArgs`, `Select`, `Text`, `TwoPi`; `Intrinsics/` under the root namespace); its members are emitted text
@@ -1770,6 +1793,14 @@ keeps its effect-free readings (the materializer's occurrence 1, `OoBinder.OoBin
 `PlaceBuilder` / `PlaceTable`. The Format-2 table SORT of shared storage still asks `PlaceTable.Window` and
 `.CurrentOccurrenceCount` at its comparator's run-time element numbers (three `SortEmitter` sites): bound-tree data when SortBinder
 builds those windows over `StatementLocal` positions.
+*The written reference is the funnel's input (kb/Work PB3231).* `ReferenceResolver.ReadWritten` is the one decomposition of a
+written reference, and the funnel reads the suffix chain only through it: `WrittenReference` carries the head word, each
+qualifier segment with its own subscript group and reference modifiers, the property object, and the node the programmer
+wrote, which is the key of `ReferenceReports`. A reference the resolved symbols split (a THROUGH range's alphabet-name, the
+subject of an object view, identifier-3 of a property reference, a function result's reference modifier) is a SLICE of that
+value and never a new parse node: no binder constructs a generated context for a data reference, and a drift test holds it.
+The steps are notes: PB3231 (the model complete, and the funnel reading through it), then PB7047 (the trailing-qualifier
+slice) and PB7048 (the object-property slices, the report key and the ban).
 
 **(5) `WiseOwl.Cobol.Binding.Procedure.IntrinsicBinder`** (one file; its hand `case Bound…` arms are counted
 by its Extract note); with `IntrinsicArgumentRules` and `IntrinsicCatalog` (a table written as
@@ -2583,7 +2614,7 @@ carries its order and blockers):
 | `Binding.Procedure.EcBinder` | exception-name sets and checking state, EXCEPTION PERFORM, omitted arguments (the partials); its hand arms. The statement raise-declaration tables, once a fourth partial, are their own static type, `Binding.StatementRaiseDeclarations` (a rule table every asker reads, `EcNameSetBinder.EcWrap` among them; the fifth target the R2 finding procedure-binding-3--architecture--f2#1 added), and the EC-EXTERNAL trio is the model's `ExternalConditions` | `EcNameSetBinder`; `ExceptionPerformBinder`; `OmittedArgumentBinder`; `RaisingBinder` | the bound exception-name set (EcNameSetBinder's result) that the other three consume; each Bind(ctx, BindSession) — **extracted:** `EcNameSetBinder` (the per-statement `EcWrap` fold, the activator stamps and the one RV2 location string `EcLocation`), `RaisingBinder` (RAISE, the GOBACK / EXIT RAISING phrase, the header RAISING phrase), `ExceptionPerformBinder` (PERFORM Format 3), `OmittedArgumentBinder` (static: `ElementKindOf`, `MarkFormals`); `EcBinder` keeps the unit's EC configuration, RESUME and SET LAST EXCEPTION. The binders take `(BinderContext, StatementBinder)` like every verb binder and `StatementBinder` composes them (`EcNames`, `Raising`, `ExceptionPerform`): the group's `BindSession` reaches them as `BinderContext.EcState`, which `EcBinder.ConfigureEc` loads per unit; `ExtractBoundaryDriftTests` keeps each one type in one file under the R0 line, the raise tables in `StatementRaiseDeclarations` and the checked wrapper in `EcNameSetBinder` |
 | `Binding.Procedure.ConditionBinder` | relation, class, boolean (`Bool`, `Boolean`) and abbreviated (`Partial`) conditions | `RelationConditionBinder`; `ClassConditionBinder`; `BooleanExpressionBinder`; `AbbreviatedConditionBinder` | each returns a BoundCondition leaf (the `closed` root, §8.5); ConditionBinder keeps the dispatch — **extracted:** the four parts are composed lazily by `ConditionBinder` (`Relation`, `Class`, `Boolean`, `Abbreviated`) and a part reaches another only through it; `AbbrevCarry` is top-level, threaded by the dispatch; the bound tree carries the relation as the `RelationalOperator` enum (the Roslyn backend spells it), and the subject §2023:8.8.4.12.4 GR1 inserts (`RecordInsertedSubject`, `BindObjectOfRelation`) the abbreviated part's. `ConditionBinder` also keeps what every part shares: the sign and condition-name conditions, the bare-operand analysis and the non-condition refusals; the sole-operand shape readers are the frontend's `SoleOperand` and the activation-argument reduction its `ActivationArguments`. `ExtractBoundaryDriftTests` pins `BindCondition` to `ConditionBinder` and each leaf's construction to its part |
 | `Binding.Procedure.SetBinder` | the SET format dispatch (the formats are in their family binders; the clone pair is one body) | `SetContentBinder`; `SetLocaleBinder`; `SetPointerBinder`; `SetAddressBinder`; `SetIndexBinder`; `SetCapacityBinder`; `SetConditionBinder` | SetFormatSelection selects the SetFormat; SetBinder calls the family binder's entry for it (`SetBinderFamilyDriftTests` keeps the dispatch the only thing SetBinder declares) |
-| `Binding.IntrinsicArgumentRules` | the §2023:15.3 argument screens | the argument schema rows join intrinsics.json as the row's ONE argument column, an `ArgClass` per written position (the catalog has no second, char-coded `ArgKinds` column); the predicates stay one type | the generated IntrinsicArgumentSchema row of IntrinsicCatalog.g.cs |
+| `Binding.IntrinsicArgumentRules` | the §2023:15.3 argument screens | the argument schema rows join intrinsics.json as the row's ONE argument column, an `ArgClass` per written position (the catalog has no second, char-coded `ArgKinds` column); the argument screens stay one type, and the class, category and integer law every operand answers is `Binding.OperandClass`, which the screens, `OperandClassScreen` and every statement binder ask (kb/Work PB6375, then PB7049) | the generated IntrinsicArgumentSchema row of IntrinsicCatalog.g.cs |
 | `Runtime.IO.CobolReport` (`ReportWriter.cs`) | control breaks (`Control`), page advance (`Page`), group presentation, SUM counters | `ReportControlBreaks`; `PageAdvance`; `ReportGroupPresentation`; `SumCounters` (one file each in `Runtime/IO/`, pinned by `ReportEngineCollaboratorDriftTests`) | CobolReport keeps the INITIATE / GENERATE / TERMINATE entries the emitted code calls; the four are its owned collaborators (no emitted name changes) |
 | `Compiler.Oo.OoConformance` | §2023:9.3.8 conformance (`Mismatch`): prototypes, returning items, interfaces | `PrototypeConformance`; `ReturnConformance`; `InterfaceImplementationConformance` | one Conforms(left, right) → ConformanceResult per §2023:9.3.8 rule family; every family is side-effect free: a resolution fact one of them decides, the §2023:11.6.3 SR5 presented prototype, is written by the class table's resolver (`OoClassTable.ResolveInheritedPrototypes`), which asks the pure comparison, and the validation only reports — not split: the description relations are in `Oo/ActivationDescriptions.cs`, and `OoConformance.cs` is under the R0 line |
 | `Binding.PictureAnalyzer` | the PICTURE string parse, editing phrases, the per-edition symbol rows | `PictureParser`; `EditingPhraseAnalyzer`; the per-edition PICTURE symbol rows as data | PicInfo (existing, the parse result) |
