@@ -76,6 +76,10 @@ EXCLUSIONS = {"fips-pub-21-1": "FIPS PUB 21-1 subset flagging (decision 11): a U
                               "so it checks no statement"}
 #: the rows a `rows` unit is subsumed by: a cleared test, a determination, or a standing derivation settles the row
 MET = frozenset({"suite", "determination", "derivation"})
+#: the witness of a row whose verdict is DOCUMENTED-NON-SUPPORT (`obligations.py`): no program can observe it until WiseOwl
+#: implements it, so no test can be authored and it is in no way MET. A unit whose every unmet row is of this kind is
+#: `awaiting` the implementation (design 6.3, "Units on documented-non-support rows"): never subsumed, never owed an authored test
+NON_SUPPORT = "non-support"
 DISPOSITIONS = ("rows", "open", "excluded")
 RESOLUTIONS = ("ambiguous", "unmapped")
 
@@ -755,8 +759,10 @@ def load_crosswalk(directory: Path, programs: dict[str, str]) -> dict[str, dict[
 
 
 def owed(crosswalk: dict[str, dict[str, Any]], witness: dict[str, str]) -> dict[str, int]:
-    """The units still owed, by kind: open units, unenumerated sites, and rows units with a row no met witness holds."""
-    c = {"open": 0, "unenumerated": 0, "unsubsumed": 0}
+    """The units still owed, by kind: open units, unenumerated sites, and rows units with an observable row no met witness
+    holds (`unsubsumed`: an authoring obligation); and, apart, the `awaiting` units, whose every unmet row is
+    documented non-support: no test can be authored for them, so they are never in the term (`unmet`), and never subsumed."""
+    c = {"open": 0, "unenumerated": 0, "unsubsumed": 0, "awaiting": 0}
     for obj in crosswalk.values():
         c["unenumerated"] += len(obj.get("unenumerated", []))
         for u in obj["units"]:
@@ -766,17 +772,26 @@ def owed(crosswalk: dict[str, dict[str, Any]], witness: dict[str, str]) -> dict[
                 unknown = [r for r in u["rows"] if r not in witness]
                 if unknown:
                     raise CrosswalkError(f"{obj['program']}:{u['unit']} names rows the 1985 catalog lacks: {', '.join(unknown)}")
-                c["unsubsumed"] += any(witness[r] not in MET for r in u["rows"])
+                unmet_rows = [witness[r] for r in u["rows"] if witness[r] not in MET]
+                if any(w != NON_SUPPORT for w in unmet_rows):
+                    c["unsubsumed"] += 1
+                elif unmet_rows:
+                    c["awaiting"] += 1
     return c
 
 
+def authoring_owed(c: dict[str, int]) -> int:
+    """The NIST term of the status line: the units that need an authored witness (every kind of `owed` but `awaiting`)."""
+    return sum(n for kind, n in c.items() if kind != "awaiting")
+
+
 def unmet(edition: str) -> int:
-    """The NIST term of the status line: the units neither dispositioned nor subsumed."""
+    """The NIST term of the status line: the units neither dispositioned nor subsumed, those awaiting an implementation apart."""
     if str(edition) != EDITION:
         raise CrosswalkError(f"the crosswalk maps NIST CCVS85 and no edition but {EDITION} (asked for {edition})")
     import obligations
     facts, _, _ = obligations.facts_of_repository(EDITION)
-    return sum(owed(load_crosswalk(CROSSWALK, read_programs()), {f.rule_id: f.witness for f in facts}).values())
+    return authoring_owed(owed(load_crosswalk(CROSSWALK, read_programs()), {f.rule_id: f.witness for f in facts}))
 
 
 def summary(crosswalk: dict[str, dict[str, Any]]) -> dict[str, int]:
@@ -793,10 +808,11 @@ def summary(crosswalk: dict[str, dict[str, Any]]) -> dict[str, int]:
     return c
 
 
-def verdict_line(c: dict[str, int], owed_units: int) -> str:
+def verdict_line(c: dict[str, int], owed_units: int, awaiting: int) -> str:
     return (f"{VERDICT}{owed_units} of {c['units'] - c['excluded'] + c['unenumerated']} ISO-language units owed ({c['units']} units in "
             f"{c['programs']} programs: mapped {c['rows']}, ambiguous {c['ambiguous']}, unmapped {c['unmapped']}, "
-            f"excluded {c['excluded']}; {c['unenumerated']} unenumerated sites) ===")
+            f"excluded {c['excluded']}; {c['unenumerated']} unenumerated sites; {awaiting} more awaiting "
+            f"an implementation) ===")
 
 
 def main(argv: list[str]) -> int:
@@ -827,7 +843,8 @@ def main(argv: list[str]) -> int:
         facts, _, _ = obligations.facts_of_repository(EDITION)
         crosswalk = load_crosswalk(CROSSWALK, programs)
         c = summary(crosswalk)
-        print(verdict_line(c, sum(owed(crosswalk, {f.rule_id: f.witness for f in facts}).values())))
+        got = owed(crosswalk, {f.rule_id: f.witness for f in facts})
+        print(verdict_line(c, authoring_owed(got), got["awaiting"]))
         return 0
     except CrosswalkError as e:
         print(f"{VERDICT}ERROR: {e} ===")

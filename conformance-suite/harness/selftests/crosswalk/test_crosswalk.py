@@ -249,9 +249,15 @@ def case_13_the_term_counts_open_units_unenumerated_sites_and_rows_no_cleared_te
         "unenumerated": [{"line": 1, "text": "x", "reason": "y"}]}}
     witness = {"r1": "suite", "r2": "accepted-uncleared"}
     expect.equal("open 1, unenumerated 1, unsubsumed 1 (b: r2 is not cleared)", T.owed(crosswalk, witness),
-                 {"open": 1, "unenumerated": 1, "unsubsumed": 1})
+                 {"open": 1, "unenumerated": 1, "unsubsumed": 1, "awaiting": 0})
     expect.equal("every row met leaves only the open unit and the site", T.owed(crosswalk, {"r1": "suite", "r2": "derivation"}),
-                 {"open": 1, "unenumerated": 1, "unsubsumed": 0})
+                 {"open": 1, "unenumerated": 1, "unsubsumed": 0, "awaiting": 0})
+    held = {"A": {"program": "A", "units": [{"unit": "e", "disposition": "rows", "rows": ["r1", "n1"]},
+                                            {"unit": "f", "disposition": "rows", "rows": ["n1", "r2"]},
+                                            {"unit": "g", "disposition": "rows", "rows": ["n1"]}]}}
+    got = T.owed(held, {"r1": "suite", "r2": "accepted-uncleared", "n1": "non-support"})
+    expect.equal("a unit whose only unmet row is non-support awaits an implementation; one with an observable row unmet is owed",
+                 (got["awaiting"], got["unsubsumed"], T.authoring_owed(got)), (2, 1, 1))
     try:
         T.owed(crosswalk, {"r1": "suite"})
         expect("a row the catalog lacks fails loudly", False, "no error")
