@@ -518,8 +518,8 @@ sealed class LocaleCollation(string? localeTag) : CobolCollation     // null = t
 L2 defaults read once at activation and the current locale per category (`Set` is where SET LOCALE lands).
 The locale vocabulary the value library and the locale facts name (`LocaleCategory`, `LocaleCategorySet`,
 `LocaleIdentification`) is declared below values, in `Runtime/Globalization/`, so naming a category or normalizing a tag reaches
-no control-layer type (kb/Work PB6246); the one read of the run unit's current locale from `Values/` is `LocaleCollation`'s, which
-the values layer's raise contract removes (DESIGN-architecture-review §8.3 (7), kb/Work PB6247).
+no control-layer type; the one read of the run unit's current locale from `Values/` is `LocaleCollation`'s, which
+the values layer's raise contract removes (DESIGN-architecture-review §8.3 (7)).
 
 - "*Two zero-length operands are equal*" (§2023:8.8.4.2.11 sentence 2's tail) falls out: both trim to `""`.
 - ⚠ Note the **all-spaces ⇒ one space** clause is not the same as `TrimEnd`: `"    "` becomes `" "`, not `""`.
