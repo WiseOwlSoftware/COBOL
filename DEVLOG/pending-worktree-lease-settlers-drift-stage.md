@@ -28,7 +28,11 @@ growth audit.
 it before the population (`Legs.preflight` joins the listings first), and `preflight.py` runs it in place of the governed
 query it removes. `scripts/orchestrator/ready.py stamp` runs the audits and the preflight at a clean report HEAD and
 writes the report's `ready-check` line; `Report.stamped` reads it. Left: `Report.ready` requiring the stamp, with the
-lane's detached stamp, so no READY branch is stranded.
+lane's detached stamp, so no READY branch is stranded. The first preflight with the stage ran 657 classes
+GREEN but its Conformance host took 952 s: BothRunnersVerdictDriftTests (the suite's in-process judgement, 1,107 s of
+the layer's measured 2,786 s, no pinned file) is now excluded with that reason, beside the build-spawning class.
+The gate's audits caught defect-note ids in new comments, tooling-lane reads in the entries-only test, `__main__`
+blocks without `ensure_utf8()` and one kb/Work id over the orchestrator's ratchet; each fixed at its line.
 
 **Tests.** Self-tests GREEN: worktree_lease, lease_commit_guard (a real git hook run), dispatch_guard 21/21, gate (all 14
 files), enqueue, review_lane, prune_worktrees, settle, train, audit_code_citations, buildgraph, preflight, ready.
