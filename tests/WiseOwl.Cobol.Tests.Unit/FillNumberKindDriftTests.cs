@@ -31,12 +31,14 @@ public sealed class FillNumberKindDriftTests
     public void MoveEmitter_ReadsTheBoundKind_AndNeverReDerivesTheFillDigit()
     {
         string emitter = Code("WiseOwl.Cobol.Lowering", "Verbs", "MoveEmitter.cs");
+        string converter = Code("WiseOwl.Cobol.Lowering", "Verbs", "ElementaryMoveConverter.cs");
         Assert.DoesNotMatch(@"\bFillChar\s*\(", emitter);
+        Assert.DoesNotMatch(@"\bFillChar\s*\(", converter);
         int kindCalls = Regex.Matches(emitter, @"\bMoveClassifier\s*\.\s*Kind\s*\(").Count;
         Assert.True(kindCalls == 1,
             $"MoveEmitter asks MoveClassifier.Kind {kindCalls} time(s); only the zero-length-item route (§2023:14.9.25.4 GR1) may, "
             + "because every other store carries its kind on BoundMove.Stores (kb/Work PB6322)");
-        Assert.Matches(@"\bMoveClassifier\s*\.\s*SendsNumber\s*\(", emitter);
+        Assert.Matches(@"\bMoveClassifier\s*\.\s*SendsNumber\s*\(", converter);
     }
 
     /// <summary>The classifier answers FillNumber through the one predicate, and the binder's storage marking keys on the kind,
