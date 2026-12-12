@@ -365,8 +365,8 @@ public sealed class ExceptionPerformSourceFormatScopeTests
             string path = Path.Combine(dir, "pb1066.cob");
             File.WriteAllText(path, source + "\n");
             var diags = new DiagnosticBag();
-            var frontend = new FrontendDriver { InitialFormat = initial, DialectLevel = 2023 };
-            if (copyDir is not null) frontend.AddCopySearchPath(copyDir);
+            var frontend = new FrontendDriver(new FrontendOptions
+                { InitialFormat = initial, DialectLevel = 2023, CopySearchPaths = copyDir is null ? [] : [copyDir] });
             var tree = frontend.Parse(path, diags).Tree;
             return (tree, diags.HasErrors ? [.. diags.Diagnostics.Select(d => d.Message)] : []);
         }

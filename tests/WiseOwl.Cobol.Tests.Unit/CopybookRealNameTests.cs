@@ -71,7 +71,7 @@ public sealed class CopybookRealNameTests : IDisposable
         var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
         var m = ConditionalCompilationProcessor.ProcessWithCopyMapped(
             MappedText.Identity("COPY gr9dbook.\n", "t.cob"), copy,
-            WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
+            WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         Assert.False(bag.HasErrors, string.Join("\n", bag.Diagnostics));
         var origin = m.Lines.Select(l => l.Origin.File).Single(f => f != "t.cob");
         Assert.Equal(real, origin);   // Ordinal: the spelling the file system holds

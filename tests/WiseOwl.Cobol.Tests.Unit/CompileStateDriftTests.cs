@@ -192,7 +192,7 @@ public sealed class CompileStateDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontEnd = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = Level }.Parse(path, diags).Tree;
+            var frontEnd = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = Level }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var written = Assert.Single(frontEnd!.compilationGroup().SelectMany(g => g.classDefinition()));
             Assert.NotNull(written.environmentDivision());   // the case carries an ENVIRONMENT DIVISION, or it measured nothing

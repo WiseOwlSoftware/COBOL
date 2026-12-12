@@ -1044,9 +1044,12 @@
       "evidence the standard forbids.",
       "",
       "So each form carries 'spec-derived', and a resolving verdict needs at least ONE ref that has it. A",
-      "non-spec-derived ref is still worth RECORDING — knowing NIST also exercises a rule is useful — it just",
+      "non-spec-derived ref is still worth RECORDING — a characterization snapshot also pins a rule — it just",
       "cannot be what closes the row. This was found the hard way: the first Phase-B batch came back with 19",
-      "CONFORMS rows, and 7 of them rested on nothing but a NIST golden or a *_MatchesLegacy differential."
+      "CONFORMS rows, and 7 of them rested on nothing but a NIST golden or a *_MatchesLegacy differential.",
+      "",
+      "NIST has NO form: the NIST-85 crosswalk (tests/nist/crosswalk/, DESIGN-conformance-suite.md section 6.3) is the one map",
+      "from a NIST program to the rows it exercises, and a test-ref naming one is refused as an unknown form."
     ],
     "separator": "; ",
     "spec-derived-required": true,
@@ -1062,12 +1065,6 @@
         "syntax": "conformance:<tree>/<clause folder>/<id>   a conformance-suite test, where tree is cases | wiseowl/cases (docs/rearchitecture/DESIGN-conformance-suite.md §4)",
         "path-template": "conformance-suite/{0}.cob",
         "spec-derived": true
-      },
-      "nist": {
-        "syntax": "nist:<program>",
-        "path-template": "tests/nist/programs/{0}.cob",
-        "spec-derived": false,
-        "why-not": "A NIST CCVS golden is a REGRESSION NET, not an oracle (CLAUDE.md rule 1). Record it as corroboration; it can never be what closes a row."
       },
       "characterization": {
         "syntax": "characterization:<positive|negative>/<case>",

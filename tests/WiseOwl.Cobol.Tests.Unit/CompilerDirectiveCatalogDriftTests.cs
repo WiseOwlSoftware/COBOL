@@ -124,17 +124,17 @@ public sealed class CompilerDirectiveCatalogDriftTests
     }
 
     /// <summary>
-    /// <c>Frontend.LeftDirectives</c> answers WHICH STAGE OWNS THE LINE; the catalog answers WHETHER THE WORD
+    /// <c>TextStages.LeftDirectives</c> answers WHICH STAGE OWNS THE LINE; the catalog answers WHETHER THE WORD
     /// MAY APPEAR. They are different questions, but a word left for a downstream stage that has no
     /// catalog row would sail past the gate — so the subset relation is asserted, not assumed.
     /// </summary>
     [Fact]
     public void LeftDirectives_AreAllCatalogRows()
     {
-        var orphans = WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives
+        var orphans = WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives
             .Where(w => !CompilerDirectiveCatalog.IsDirective(w)).Order(StringComparer.Ordinal).ToList();
         Assert.True(orphans.Count == 0,
-            $"Frontend.LeftDirectives holds [{string.Join(", ", orphans)}] with no catalog row — those lines "
+            $"TextStages.LeftDirectives holds [{string.Join(", ", orphans)}] with no catalog row — those lines "
             + "would reach their stage with no edition gate");
     }
 
@@ -152,7 +152,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         {
             var bag = new DiagnosticBag();
             ConditionalCompilationProcessor.Process(
-                $">>{word} ALL\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives,
+                $">>{word} ALL\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives,
                 bag, "t.cob", dialectLevel: 85);
             if (!bag.Diagnostics.Any(d => d.Code == "COBOL0900")) silent.Add(word);
         }
@@ -176,7 +176,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         Assert.DoesNotContain(kept.Diagnostics, d => d.Code == "COBOL0900");
 
         var gated = new DiagnosticBag();
-        ConditionalCompilationProcessor.Process(text, WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, gated, "t.cob", dialectLevel: 85);
+        ConditionalCompilationProcessor.Process(text, WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, gated, "t.cob", dialectLevel: 85);
         Assert.Contains(gated.Diagnostics, d => d.Code == "COBOL0900");
 
         var ok = new DiagnosticBag();
@@ -483,7 +483,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
                 line + "\nIDENTIFICATION DIVISION.\n", new ReferenceFormatDiagnostics(edition, false, bag), "t.cob");
         else
             ConditionalCompilationProcessor.Process(
-                line + "\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, bag, "t.cob",
+                line + "\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
                 dialectLevel: edition);
         return bag.Diagnostics;
     }
@@ -496,7 +496,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     {
         var bag = new DiagnosticBag();
         string outp = ConditionalCompilationProcessor.Process(
-            ">>IFF X\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, bag, "t.cob",
+            ">>IFF X\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
             dialectLevel: 2023);
         Assert.Contains(">>IFF", outp);
         Assert.DoesNotContain(bag.Diagnostics, d => d.Code == "COBOL0900");

@@ -195,7 +195,7 @@ An unsupported bound construct emits a tracked deferral diagnostic AND emits a r
 - DISPLAY with no operands, DISPLAY of a numeric (display image with sign/scale) vs alphanumeric — already partially handled; ensure numeric uses CobolNum.FormatDisplay not raw ToString.
 - Roslyn nullable/unused-variable warnings on machine-generated C# — disable nullable context on generated code (RoslynBackend already does) and suppress unused-var noise so warnings-as-errors in the COMPILER project doesn't reject valid generated code.
 - A NIST program that reads DATA files / writes report files — the differential harness must run legacy and WiseOwl.Cobol in ISOLATED working dirs (the guard's chain-isolation lesson) so file producer/consumer chains don't cross-contaminate between the two compilers.
-- Conditional-compilation (>>IF/>>DEFINE) and COPY REPLACING already handled by the reused preprocessor — verify they run BEFORE binding (they do, in Frontend.Preprocess) and that NIST placeholder substitution still works through the new pipeline.
+- Conditional-compilation (>>IF/>>DEFINE) and COPY REPLACING already handled by the reused preprocessor — verify they run BEFORE binding (they do, in TextStages.Preprocess) and that NIST placeholder substitution still works through the new pipeline.
 
 ## ISO citations
 

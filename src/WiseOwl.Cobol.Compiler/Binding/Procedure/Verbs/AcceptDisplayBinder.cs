@@ -127,7 +127,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         // exactly that item (a compiler temp the emitter fills from the clock, once) and the transfer is
         // MoveBinder.BindMoveOf's implicit MOVE, which the emitter renders with MoveEmitter like every other move.
         // The emitter writes no numeric / edited / alphanumeric / national / float / group arms of its own — a
-        // second copy of MoveEmitter.ConvertSource would drift from MOVE's; a receiver category added to the MOVE
+        // second copy of ElementaryMoveConverter.ConvertSource would drift from MOVE's; a receiver category added to the MOVE
         // rules reaches ACCEPT with no edit here.
         if (ConceptualItem(kind, ac.Start.Line) is not { } conceptual) return new BoundUnsupported("ACCEPT date/time temporary");
         var sender = new BoundFieldOperand(conceptual);

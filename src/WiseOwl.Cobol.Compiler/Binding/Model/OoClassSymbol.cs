@@ -269,6 +269,17 @@ public sealed class OoClassSymbol
     /// Set once by <c>OoClassTableBuilder.Build</c> (or from an imported class's record), before any data binds.</summary>
     public bool IsCarried { get; internal set; }
 
+    /// <summary>For an <see cref="OoSymbolOrigin.Imported"/> class that a class of the compilation carries as a copy
+    /// (<see cref="CopiedSuperclasses"/>): the class its carried definition binds to here, whose bound unit renders the copy
+    /// (docs/OO_DESIGN.md, "A copy of an imported class"; §2002:9.3.9 NOTE: "as if their source code had a copy of the superclass
+    /// definitions"). Null for every other class. Set once by <c>OoClassTableBuilder.Build</c>, before any data binds.</summary>
+    public OoClassSymbol? CopySource { get; internal set; }
+
+    /// <summary>For the class an imported class's carried definition binds to (<see cref="CopySource"/>): that imported class. Such a
+    /// class is no class of the compilation group: it is in no name table, is never emitted as a type of its own nor published, and
+    /// its bound unit renders only the copies of the imported class. Null for every other class.</summary>
+    public OoClassSymbol? CopyOf { get; init; }
+
     /// <summary>The PARAMETER-NAME a parameterized class definition bound as itself names in its INHERITS clause
     /// (§2023:11.3.4 GR6 admits one wherever an object-class-name is permitted), else null. Its superclass is
     /// each expansion's actual, so a method this definition does not define itself may be inherited from it, and the
