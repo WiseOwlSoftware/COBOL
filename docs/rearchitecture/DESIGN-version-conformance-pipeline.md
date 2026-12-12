@@ -292,7 +292,7 @@ tree**: ISO §2023:7.2 consumes it in the text-manipulation stage, so by the tim
 Its edition gate therefore cannot live in the pass, and the disjointness charter above extends to say **exactly
 where it does live: `ConditionalCompilationProcessor`, at the single point it recognizes a `>>` word.** That one
 site covers the whole §2023:7.3 family — the directives it consumes, the ones a downstream stage owns
-(`Frontend.LeftDirectives`), and the conditional-compilation directives its own switch handles — because §2023:7.3.2
+(`TextStages.LeftDirectives`), and the conditional-compilation directives its own switch handles — because §2023:7.3.2
 gives them ONE general format (`>>compiler-instruction`) and §2023:7.3.3 SR6 opens compiler-instruction with ONE
 compiler-directive word (§2023:8.12). It calls the same `ConstructRegistry.Check` funnel and the same
 `EditionSeverityPolicy`, so the codes are the pass's codes: COBOL0900 below the introducing edition,
@@ -352,7 +352,7 @@ and the driver emits the introduction gate (COBOL0900) and the operand check as 
 COBOL0900 edge is therefore asked in ONE place, the driver; `OnSourceFormatDirective` never gates at 85 because it is
 not reached there, and a drift test that exempted SOURCE from the driver gate would reintroduce an under-rejection. `CompilerDirectiveCatalogDriftTests` re-derives the roster from the
 `#### 7.3.N <WORD> directive` headings of `specs/ISO_COBOL_2023.md`, checks each row cites its own clause, asserts
-`Frontend.LeftDirectives` is a subset of the catalog, and drives the real stage to prove every recognized word is
+`TextStages.LeftDirectives` is a subset of the catalog, and drives the real stage to prove every recognized word is
 rejected at 85 — so "one site, complete roster" stays true rather than being remembered.
 
 #### 2.4.3 A RULE that differs by edition: the behaviour register, never an inline year
