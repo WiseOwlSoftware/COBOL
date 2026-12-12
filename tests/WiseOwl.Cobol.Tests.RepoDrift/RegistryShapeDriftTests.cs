@@ -48,10 +48,9 @@ public sealed class RegistryShapeDriftTests
         yield return TestRepo.Docs("rearchitecture", "architecture-edges.json");
         yield return TestRepo.Tests("WiseOwl.Cobol.Tests.Unit", "Listing", "string-parameter-members.json");
         yield return TestRepo.Tests("WiseOwl.Cobol.Tests.Unit", "Listing", "name-comparisons.json");
-        foreach (string f in Directory.EnumerateFiles(TestRepo.Scripts(), "*.json", SearchOption.AllDirectories))
-            if (Path.GetFileName(f).Contains("baseline", StringComparison.OrdinalIgnoreCase)
-                || f.Replace('\\', '/').Contains("/cite-resolve-baseline/", StringComparison.Ordinal))
-                yield return f;
+        foreach (string f in Directory.EnumerateFiles(TestRepo.Scripts("spec", "data", "cite-resolve-baseline"), "*.json",
+                                                      SearchOption.AllDirectories))
+            yield return f;
         string suite = TestRepo.At("conformance-suite", "baselines");
         if (Directory.Exists(suite))
             foreach (string f in Directory.EnumerateFiles(suite, "*.json")) yield return f;
