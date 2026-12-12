@@ -297,7 +297,7 @@ def self_test() -> int:
         ('an inventory row closing with no §7 row at all is caught',
          {}, [doc_row('conformance:cases/14.9.8-COMPUTE/whatever')], 'no row for item 87'),
         ('a NON-spec-derived ref is not required to be named (it can never close a row)',
-         {87: []}, [doc_row('nist:IF128A')], None),
+         {87: []}, [doc_row('characterization:positive/char_arithmetic')], None),
         ('a row with no verdict evidence at all is silent',
          {87: []}, [doc_row('')], None),
         # ⛔ THE WITHDRAWN-ITEM ARM. A DOCUMENTED-NON-SUPPORT DOC row whose module withdrew the
@@ -339,6 +339,7 @@ def self_test() -> int:
         ('a pin naming a missing class is caught', {70: ['unit:NoSuchTestClass.Whatever']}, 'no NoSuchTestClass.cs'),
         ('a pin naming a missing golden is caught', {70: ['conformance:cases/14.9.8-COMPUTE/no_such_case_at_all']}, 'does not exist'),
         ('a pin of an unknown form is caught', {70: ['vibes:it-looked-right']}, 'not a test-ref form'),
+        ('a NIST program is no test-ref form: the crosswalk is the one NIST map (PB4696)', {70: ['nist:IF128A']}, 'not a test-ref form'),
     ]
     for name, pins, want in pin_resolution_cases:
         got = check_pin_resolution(pins, schema, ROOT)
