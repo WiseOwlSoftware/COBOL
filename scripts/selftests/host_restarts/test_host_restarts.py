@@ -146,7 +146,8 @@ def case_5_only_session_transcripts_are_read(expect) -> None:
         workflow / "journal.jsonl": [{"type": "step"}],
     }
     for path, recs in files.items():   # each ends in a line the restart left half written
-        path.write_text("".join(json.dumps(r) + "\n" for r in recs) + '{"type": "user", "mess', encoding="utf-8")
+        text = "".join(json.dumps(r) + "\n" for r in recs) + '{"type": "user", "mess'
+        path.write_text(text, encoding="utf-8", newline="\n")
     found = {p.name: hr.transcript_finished(p) for p, _ in hr.transcripts([root])}
     expect.equal("the workflow journal is no session; the finished session and the delivered subagent read finished; the "
                  "subagent waiting on its next call reads cut off (a half-written last line is skipped)", found,
