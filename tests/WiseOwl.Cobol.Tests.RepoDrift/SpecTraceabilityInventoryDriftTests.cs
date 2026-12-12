@@ -151,7 +151,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
         //: The editions, ascending: their order IS the order of the `editions` field's one spelling.
         string[] Editions,
         string EditionsSeparator,
-        //: The schema's `required` and `band` (kb/Work PB3173, PB4683): a row names its band, and the band is a run of
+        //: The schema's `required` and `band` (kb/Work PB3173): a row names its band, and the band is a run of
         //: `Editions` with no gap ending at the last one, or at the edition its rule id is qualified with (a rule
         //: the newest standard's text lacks).
         bool EditionsRequired,
@@ -922,11 +922,10 @@ public sealed class SpecTraceabilityInventoryDriftTests
     /// <summary>
     /// Why an <c>editions</c> field is not legal for rule <paramref name="ruleId"/>, or <see langword="null"/>: the C#
     /// twin of <c>inventory_schema.Schema.editions_error</c>, read from the same schema entry
-    /// (DESIGN-conformance-suite.md §6 step 0, §3.5). Legal is exactly the editions it names, each once, in the schema's
+    /// (DESIGN-conformance-suite.md section 3.5, §6 step 0). Legal is exactly the editions it names, each once, in the schema's
     /// ascending order, joined by its separator with no spaces; non-empty when the schema's <c>required</c> says
     /// so, and a run of the editions with no gap that ends at the rule's end when <c>band.contiguous</c> says so: the
-    /// last edition, or the edition the id is qualified with when <c>band.ends-at-qualifier</c> says so (kb/Work PB3173,
-    /// PB4683).
+    /// last edition, or the edition the id is qualified with when <c>band.ends-at-qualifier</c> says so (kb/Work PB3173).
     /// </summary>
     private static string? EditionsError(string value, string ruleId, Schema s)
     {
@@ -2296,7 +2295,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
             Assert.Single(BadEditions([Base("X-5e") with { Editions = "2002,2014,2023,85" }], s)));
         Assert.Single(BadEditions([Base("X-5f") with { Editions = "85,,2002" }], s));
         Assert.Single(BadEditions([Base("X-5g") with { Editions = "2023,2023" }], s));
-        // A rule the newest text lacks (kb/Work PB4683): a qualified id, whose band ends at its qualifier.
+        // A rule the newest text lacks: a qualified id, whose band ends at its qualifier.
         Assert.Empty(BadEditions(
             [Base("GR-A.2.5.3-4@2002") with { Editions = "85,2002" }, Base("GR-A.2.5.3-5@2002") with { Editions = "2002" },
              Base("GR-7.3.12-1@2014") with { Editions = "2002,2014" }], s));

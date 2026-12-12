@@ -1185,12 +1185,9 @@ class Schema:
         #: A row must name its band (kb/Work PB3173, S0b), and the band is a RUN of editions with no gap that runs from
         #: the rule's introducing edition to its end: the newest edition (every catalog rule is a rule of the newest text,
         #: so it exists there) unless the rule's id is qualified `@<edition>`, a rule the newest text lacks, whose band
-        #: ends at that edition (kb/Work PB4683, DESIGN-conformance-suite.md section 3.5).
+        #: ends at that edition (DESIGN-conformance-suite.md section 3.5).
         self.editions_required: bool = raw["editions"]["required"]
-        self.band_contiguous: bool = raw["editions"]["band"]["contiguous"]
-        self.band_ends_at_qualifier: bool = raw["editions"]["band"]["ends-at-qualifier"]
-        self.qualifier_sep: str = raw["editions"]["qualifier"]["separator"]
-        self.qualifier_editions: tuple[str, ...] = tuple(raw["editions"]["qualifier"]["of"])
+        self._editions_entry: dict[str, Any] = raw["editions"]
         self.code_location_re = re.compile(raw["code-location"]["pattern"])
         self.code_location_sep: str = raw["code-location"]["separator"]
         self.test_ref_sep: str = raw["test-ref"]["separator"]
@@ -1615,6 +1612,25 @@ class Schema:
             raise ValueError(f"editions {repeated} named more than once")
         return self.editions_sep.join(e for e in self.editions if e in given)
 
+    # The band and the qualifier are read from the entry when asked, not when the schema is built: the history readers
+    # (the CODE READ LANDING and WITNESS LOSS audits) load the schema of an older commit, which has no `band`, and ask it
+    # none of the band's questions.
+    @property
+    def band_contiguous(self) -> bool:
+        return self._editions_entry["band"]["contiguous"]
+
+    @property
+    def band_ends_at_qualifier(self) -> bool:
+        return self._editions_entry["band"]["ends-at-qualifier"]
+
+    @property
+    def qualifier_sep(self) -> str:
+        return self._editions_entry["qualifier"]["separator"]
+
+    @property
+    def qualifier_editions(self) -> tuple[str, ...]:
+        return tuple(self._editions_entry["qualifier"]["of"])
+
     def qualifier_of(self, rule_id: str) -> str | None:
         """The edition a rule id is qualified with (`GR-A.2.5.3-4@2002` is `2002`), or None for an unqualified id."""
         base, sep, qualifier = rule_id.rpartition(self.qualifier_sep)
@@ -1647,7 +1663,7 @@ class Schema:
         so, and a RUN of `values` (`band.contiguous`) that ENDS at the rule's `band_end`: the newest edition, or the
         edition its id is qualified with (kb/Work PB3173, S0b: every catalog rule is a rule of the newest standard's
         text, so its band runs from the edition that introduced the rule through that one, with no gap; kb/Work
-        PB4683: a rule the newest text lacks ends where the last text that prints it ends). A space, an out-of-order
+        a rule the newest text lacks ends where the last text that prints it ends). A space, an out-of-order
         list, a doubled separator, an unknown or a repeated edition, an empty field, and a band that stops early,
         starts after its end or skips an edition are each refused, naming the value to write where one follows from
         the value given. The C# battery gate's `BadEditions` (SpecTraceabilityInventoryDriftTests) evaluates the same
@@ -1782,7 +1798,7 @@ def self_test() -> int:
     for name, (value, want) in refused.items():
         got = s.editions_error(value, "GR-1.1-1")
         check(f"{name} is refused ({value!r})", got is not None and want in got, got)
-    # A rule the newest text lacks (kb/Work PB4683): a qualified id, whose band ends at its qualifier.
+    # A rule the newest text lacks: a qualified id, whose band ends at its qualifier.
     for legal, rid in (("85,2002", "GR-A.2.5.3-4@2002"), ("2002", "GR-A.2.5.3-4@2002"), ("2002,2014", "GR-7.3.12-1@2014"),
                        ("85,2002,2014", "FMT-7.3.13-1@2014")):
         check(f"{legal!r} is legal for {rid}", (got := s.editions_error(legal, rid)) is None, got)

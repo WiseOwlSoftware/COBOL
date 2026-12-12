@@ -34,7 +34,9 @@ map's key), and `lineage_reads.py` (`widen_case` and `widen_refusal` write throu
 **Re-probe.** The note was never started (11 attempts examined, each riding a PB4696 group). Both blockers have landed. The
 generated manifests of the respelled tree and of main's are byte-identical (`generate.py --out` on both, `diff -rq` printed nothing),
 so no test changed its editions. The status readings' input digests cover the test source, header included, so
-`status_reads.py --record` re-recorded the four editions: 196 `inputs` lines changed and no `verdict` did.
+`status_reads.py --record` re-recorded the four editions: 196 `inputs` lines changed and no `verdict` did; the 85 points record
+(`wiseowl/points-inputs.json`) likewise re-recorded 140 input digests, and no point moved. The history readers (CODE READ LANDING,
+WITNESS LOSS) load the schema of an older commit, which has no `band`, so `Schema` reads the band and qualifier entries when asked.
 
 **Goldens.** A process slice with no program-visible rule, so its witnesses are the self-tests: `inventory_schema.py --self-test`
 (legal and refused bands under qualified and unqualified ids, `@2023`, `@85`, a doubled qualifier, ten `clause-at` shapes),
