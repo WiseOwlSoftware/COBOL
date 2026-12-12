@@ -37,7 +37,7 @@ public sealed class SpecialNamesLocaleEditionTests
         try
         {
             var diags = new DiagnosticBag();
-            new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }.Parse(path, diags);
+            new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }).Parse(path, diags);
             return diags;
         }
         finally { FileHarness.TryDelete(path); }
