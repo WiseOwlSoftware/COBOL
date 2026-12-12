@@ -40,7 +40,6 @@
     "WiseOwl.Cobol.Lowering/EmitterState.cs#DispatchState.EmitDebugCause(ElementEmissionScope, CodeWriter, string, int, PcRange?)",
     "WiseOwl.Cobol.Lowering/ModuleRegistrarEmitter.cs#ModuleRegistrarEmitter.EmitEntryWrapper(IReadOnlyList<BoundUnit>, BoundUnit, CodeWriter, bool, ModuleNamespace, CallEmitter)",
     "WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter.EmitProgramClass(BoundUnit, CodeWriter)",
-    "WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#PlaceIdentification.Hoister(EmitContext)",
     "WiseOwl.Cobol.Lowering/StatementEmitter.cs#StatementEmitter.Emit(string, bool)",
     "WiseOwl.Cobol.Lowering/StatementEmitter.cs#StatementEmitter.EmitProcedureRange(PcRange, string, string)",
     "WiseOwl.Cobol.Lowering/StatementEmitter.cs#StatementEmitter.EmitStatement(BoundStatement)",

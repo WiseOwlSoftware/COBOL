@@ -31,3 +31,8 @@ D20 say so. The note PB6230 is `landed`.
 a bound node (`IdentifyingLocal` is a position, spelled by `LocalNames`). Code: the three sibling arms of INVOKE (statement, inline, accessor) and both receiver arms (universal, typed) agree;
 the accessor step is neither stamped nor counted as an operand evaluation. Performance: the debugging path allocates one dictionary per triggering statement at emit time, as before.
 Duplication: `PlaceIdentification`'s text hoist and the emitter's second freeze are gone. Pins that named moved text (`ReceiverBracketDriftTests`, `MoveIdentificationNodesTests`) follow it.
+
+**Registers.** Eight inventory rows named members the move deleted (`PlaceIdentification.Freeze`, `IdentifyInto`, `OoEmitter.IdentifyOperands`, `DebugTriggerEmitter.IdentifiedOnce`): two `record_verdicts` batches (2023 and `--edition 1985`, four rows each,
+dry-run first) retire those witnesses and cite `OperandIdentification`, `DebugTriggerIdentification`, `OoBinder.Identified` and `ItemIdentification.Freeze` instead, restating the two rows' prose that named a deleted member
+(`audit_witness_loss.py --check`: 0 unexcused, 11 retired). `UnconvertedCSharpSites.json` loses `PlaceIdentification.Hoister`; `architecture-edges.json` gains the pair `StatementBinder -> DebugTriggerIdentification` under PB2347
+(the funnel is where a statement becomes a debug trigger; PB2347 moves `StatementBinder` into `Binding/Procedure` with its siblings), `walkUses` 13 to 14.
