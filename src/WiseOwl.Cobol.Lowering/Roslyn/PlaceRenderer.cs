@@ -464,7 +464,7 @@ internal static class PlaceRenderer
 
     /// <summary>⛔ THE ONE SPELLING OF A ROOT MEMBER'S STORAGE, unguarded: the member's name (a containing program's member
     /// is the contained class's own by its bridge, ISO §2023:13.18.27.4 GR2). The path renderer's root and the
-    /// statement-local hoist of a cell root (<c>PlaceIdentification.FreezeView</c>) both read it, so the two cannot reach
+    /// statement-local hoist of a cell root (<c>ItemIdentification.Freeze</c>) both read it, so the two cannot reach
     /// different storage.</summary>
     internal static string RootStorage(RootFieldSegment root) => root.MemberClrName;
 
