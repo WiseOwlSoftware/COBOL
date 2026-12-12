@@ -445,12 +445,10 @@ def plan_held(s: PlanState) -> None:
             s.awaiting.setdefault(r.branch or str(r.path), []).append(nid)
         else:
             undecided.append(nid)
-    # A NEWEST REPORT ON A LANDED OR GONE BRANCH DECIDES NOTHING ABOUT A LIVE BRANCH THAT CARRIES THE NOTE (kb/Work PB7069).
-    # The report names the note (its lead, or one of its dispatch group's), but the work it answered is on main or
-    # nowhere, so no arm above took the note. Left in `newest`, it would exempt the note from the unlanded-branch arms
-    # below, which key on "no report decides this note", and a live branch whose commit subjects name it would be
-    # planned over as a fresh cluster (wave 20262473: PB4683 and PB4689, both named by the landed PB4696 dispatch's
-    # report, each carried by its own in-flight branch).
+    # A NEWEST REPORT ON A LANDED OR GONE BRANCH DECIDES NOTHING ABOUT A LIVE BRANCH THAT CARRIES THE NOTE. The report names
+    # the note (its lead, or one of its dispatch group's), but the work it answered is on main or nowhere, so no arm above
+    # took the note. Left in `newest`, it would exempt the note from the unlanded-branch arms below, which key on "no
+    # report decides this note", and a live branch whose commit subjects name it would be planned over as a fresh cluster.
     for nid in undecided:
         del s.newest[nid]
 

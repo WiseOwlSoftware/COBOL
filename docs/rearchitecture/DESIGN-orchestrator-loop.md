@@ -1257,7 +1257,7 @@ The plannable notes are exactly those `fix_clusters.py --json` lists over `clust
    `FINDINGS` lead that no report DECIDES. A newest report decides a note only when an arm above takes it (awaiting
    landing, a finisher, a wait); a newest report on a landed or gone branch decides nothing (`plan_held` drops such a note from
    `newest`), so a live branch whose commit subjects name the note owns it, whoever wrote the report and whether or not it has an
-   `account` field, and is never planned over as a fresh cluster (kb/Work PB7069); a branch that names one only a report already covers (a `FINDINGS`
+   `account` field, and is never planned over as a fresh cluster; a branch that names one only a report already covers (a `FINDINGS`
    branch its review finisher's newer report superseded) is skipped, not listed for judgment. Each finisher's `pred` is a fixed paragraph naming the predecessor report, branch, worktree, head and the
    branch's class (cherry-pick if unlanded, orient from the report if landed). **A carried branch** is the exception:
    when another `DONE` report's branch, not on main, contains it (`branch_carrier`, `git merge-base --is-ancestor`: a
