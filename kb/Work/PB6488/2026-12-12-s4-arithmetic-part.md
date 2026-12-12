@@ -13,9 +13,11 @@ report-writer CONTROL/TYPE/SUM RESET operand screens name each edition's own rul
 `--std 2002`; now `§2002:14.8.2.2 SR2` (probe output in the S4 report, all five verbs at 2002, 2014 and 2023).
 
 **Clause maps (each locator checked with `scripts/spec/cite.py --check` in its own edition).**
-- General formats: `§2023:14.9.N.2` is `§2014:14.9.M.1` and `§2002:14.8.M.1`; ADD N=2 M=2, SUBTRACT 44/40, MULTIPLY 26/25, DIVIDE 12/11, COMPUTE 8/7.
+- General formats: the 2023 clause 14.9.N.2 is the 2014 clause 14.9.M.1 and the 2002 clause 14.8.M.1; ADD N=2 M=2, SUBTRACT 44/40, MULTIPLY 26/25,
+  DIVIDE 12/11, COMPUTE 8/7 (for ADD: `§2023:14.9.2.2`, `§2014:14.9.2.1`, `§2002:14.8.2.1`).
   The format numbers agree in every edition. In 2002 and 2014 ADD Format 2's TO is not underlined either, so the word stays "optional word".
-- Syntax rules: `§2023:14.9.N.3 SRk` is `§2014:14.9.M.2 SRk` and `§2002:14.8.M.2 SRk`; k agrees for every rule this file cites.
+- Syntax rules: the 2023 rule 14.9.N.3 SRk is the 2014 rule 14.9.M.2 SRk and the 2002 rule 14.8.M.2 SRk; k agrees for every rule this file cites
+  (for ADD: `§2023:14.9.2.3 SR2`, `§2014:14.9.2.2 SR2`, `§2002:14.8.2.2 SR2`).
 - Report writer: CONTROL `§2023:13.18.16.3 SR4` is `§2014:13.18.16.2 SR4`, `§2002:13.16.15.2 SR4`; TYPE `§2023:13.18.57.3 SR10` is
   `§2014:13.18.57.2 SR10`, `§2002:13.16.55.2 SR10`; SUM RESET `§2023:13.18.54.3 SR8` is `§2014:13.18.54.2 SR8` and `§2002:13.16.52.2 SR7`
   (2002 has one SUM syntax rule fewer before it).
