@@ -1565,8 +1565,10 @@ class Schema:
                 elif value and not needed:
                     errors.append(f"'{name}' says {value!r} where '{key}' is not {want!r}")
                 continue
+            if not value and rule.get("optional"):
+                continue
             if "per-edition" in rule:
-                if value and (why := self.clause_at_error(value, fields.get("editions") or "", fields.get("section"))):
+                if why := self.clause_at_error(value, fields.get("editions") or "", fields.get("section")):
                     errors.append(f"'{name}': {why}")
                 continue
             if not value:
@@ -1795,6 +1797,11 @@ def self_test() -> int:
     for name, (value, rid, want) in qualified.items():
         got = s.editions_error(value, rid)
         check(f"{name} is refused ({rid} {value!r})", got is not None and want in got, got)
+    check("clause-at is optional: a row that has none is not refused", s.row_field_errors("GR", {}, ["clause-at"]) == [],
+          s.row_field_errors("GR", {}, ["clause-at"]))
+    check("clause-at is judged against the row's own band and section by the view's arm",
+          s.row_field_errors("GR", {"clause-at": "2002=14.9.8", "editions": "85,2002,2014,2023", "section": "14.9.8"},
+                             ["clause-at"]) != [], None)
     check("an unqualified id has no qualifier", s.qualifier_of("GR-14.9.8.4-2") is None, s.qualifier_of("GR-14.9.8.4-2"))
     check("a qualified id names its edition", s.qualifier_of("GR-A.2.5.3-4@2002") == "2002", s.qualifier_of("GR-A.2.5.3-4@2002"))
     clause_at = {
