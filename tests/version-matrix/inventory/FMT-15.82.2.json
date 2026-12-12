@@ -8,5 +8,6 @@
  "notes": "15.82.2 'FUNCTION SIN ( argument-1 )' written over every 15.3 type-10 argument shape -- numeric literal, numeric data item, arithmetic expression and nested function-identifier, each returning sin(0)=0 exactly by 15.82.4 r1; the complement, a second argument the format has no place for, rejects with COBOL1504 at all four editions.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:SIN"
 }

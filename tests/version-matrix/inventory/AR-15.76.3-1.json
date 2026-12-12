@@ -6,5 +6,6 @@
  "test-ref": "conformance:cases/15.3-Arguments/pb1-numeric-arg-family",
  "editions": "85,2002,2014,2023",
  "notes": "PB1; 15.76.3 r1 covered, and the screen walks the whole variadic list.",
- "sets-exception": "no"
+ "sets-exception": "no",
+ "facility": "function:RANGE"
 }

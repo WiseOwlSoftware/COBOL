@@ -8,5 +8,6 @@
  "notes": "Both arities of the underlined general format plus the 8.4.3.2.3 SR2 keyword-omitted spelling; the BRACKET -- the arity bounds the positive golden cannot see -- is pinned by the two cited negatives (COBOL1504, emitted at IntrinsicBinder.cs:575 before any class or format screen); 2014 leg in 2014/l1_fdt_rules_2014.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:FORMATTED-DATETIME"
 }

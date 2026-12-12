@@ -143,6 +143,35 @@ def case_07_the_decisions_file_and_the_store_are_checked(expect):
     expect("cited words the text lacks", any("does not carry" in p for p in T.drift([must], {"SR-1": must}, text)))
 
 
+def case_08_a_rules_facility_is_a_row_field_of_every_kind_and_the_store_holds_no_other(expect):
+    rules = [{"id": "GR-1", "kind": "GR", "section": "14.9.3.4", "text": "x"},
+             {"id": "GR-2", "kind": "GR", "section": "14.9.4.4", "text": "x"},
+             {"id": "SR-1", "kind": "SR", "section": "14.9.3.3", "text": "It shall be."}]
+    heads = {"14.9.3.3": "Syntax rules"}
+    named = {"GR-1": "construct:allocate-2002", "SR-1": "construct:allocate-2002"}
+    records = {r["rule-id"]: r for r in T.seed(rules, {}, heads, {}, facilities=lambda rule: named.get(rule["id"]))}
+    expect.equal("a rule of a kind with no other row field gets a record for its facility alone",
+                 records["GR-1"], {"rule-id": "GR-1", "facility": "construct:allocate-2002"})
+    expect("a rule that names none and has no other row field has no record", "GR-2" not in records, str(records))
+    expect.equal("a rule with row fields carries its facility among them", records["SR-1"]["facility"], "construct:allocate-2002")
+    expect("a pass that proposes no facility writes none",
+           all("facility" not in r for r in T.seed(rules, {}, heads, {})))
+    store = {"GR-1": {"facility": "construct:allocate-2002"}, "GR-2": {"facility": "construct:allocate-2002"}}
+    found = T.drift([records["GR-1"]], store, {"GR-1": "x"})
+    expect("a store row holding a facility the seed does not give is named",
+           len(found) == 1 and found[0].startswith("GR-2: the store holds facility"), str(found))
+    import json  # noqa: PLC0415
+    from scratch_repo import scratch_dir  # noqa: PLC0415
+    path = scratch_dir("row-fields-") / "decisions.json"
+    path.write_text(json.dumps({"decisions": {"GR-1": {"facility": "construct:allocate-2002", "why": "w"}}}), encoding="utf-8",
+                    newline="\n")
+    try:
+        T.decisions_of(path)
+        expect("a row-field decision may not decide a facility (facility-decisions.json does)", False, "no error")
+    except ValueError:
+        expect("a row-field decision may not decide a facility (facility-decisions.json does)", True)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
