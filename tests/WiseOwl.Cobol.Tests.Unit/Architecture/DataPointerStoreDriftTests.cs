@@ -46,7 +46,7 @@ public sealed class DataPointerStoreDriftTests
     {
         (string File, string Member)[] routes =
         [
-            (TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "PointerStoreScreen.cs"), "internal bool ScreenPointerReceiverRestriction("),
+            (TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "PointerStoreScreen.cs"), "internal bool ScreenPointerReceiverRestriction("),
             (TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "PtrBinder.cs"), "internal string? AddressConformanceReason("),
         ];
         foreach (var (file, member) in routes)

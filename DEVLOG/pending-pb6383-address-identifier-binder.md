@@ -14,13 +14,13 @@ inline operand half of `BindSetFunctionAddress`; `SetPointerBinder.ScreenImplici
 (`host.Set.Index.SetTargetOf`), `PtrBinder.BindAddressIdentifier` (`host.Set.Address.BindProgramAddressOperand`).
 
 **Fix shape (the note's Target, DESIGN-architecture-review §8.3 SetBinder row amended).**
-- `Binding/Procedure/AddressIdentifierBinder.cs` (new) binds §2023:8.4.3.11, 8.4.3.12 and 8.4.3.13: `BindDataAddress` (with
+- `Binding/Procedure/Verbs/AddressIdentifierBinder.cs` (new) binds §2023:8.4.3.11, 8.4.3.12 and 8.4.3.13: `BindDataAddress` (with
   the `AddressOfOperandScreen` and the cell-backing check), `BindFunctionAddress` (the operand half of the old
   `BindSetFunctionAddress`; it returns a `FunctionAddressOperand`, and an identifier-1 whose shape the resolver has not built
   comes back as the resolution so the SET statement stays unsupported exactly as before), `BindProgramAddress`,
   `BindAddressIdentifier`, `AddressIdentifierOperand`, with the literal, the SR1 screen and the function-identifier arm private.
   Every surface asks it through `StatementBinder.AddressId`.
-- `Binding/Procedure/PointerStoreScreen.cs` (new) holds the §2023:14.9.39.3 restriction verdict of one pointer store:
+- `Binding/Procedure/Verbs/PointerStoreScreen.cs` (new) holds the §2023:14.9.39.3 restriction verdict of one pointer store:
   `ScreenPointerReceiverRestriction` (SR19, moved from PtrBinder so the implicit SET no longer reaches into PtrBinder),
   `RejectRestriction`, `PointerAssignmentReason` (SR20/SR22) and `ScreenImplicitSet` (§2023:14.9.20.4 GR4), asked through
   `StatementBinder.PointerStore` by the SET pointer binders, PtrBinder's Format 7 and ALLOCATE/FREE screens, and INITIALIZE.
@@ -36,6 +36,8 @@ routes' new files), `InitializeLaneDriftTests` (message), `ThrowArmRatchetDriftT
 pin moves from SetAddressBinder.cs to AddressIdentifierBinder.cs), `PredefinedNullContextDriftTests` (AddressIdentifierBinder.cs
 exempt for the same ProgramNameLiteral route), `Listing/string-parameter-members.json` (three entries renamed; one added for
 `BindFunctionAddress`, whose `site` string words a diagnostic exactly as `BindProgramAddress`'s does; 127 of the 135 ceiling).
+
+**Layering and the register.** The two types live in Binding/Procedure/Verbs: composed by `StatementBinder` (namespace Binding.Bound), a home in Binding.Procedure would add a pair to the tolerated Binding.Bound -> Binding.Procedure row, which never gains one. In Verbs they add two pairs to the tolerated Binding.Bound -> Binding.Procedure.Verbs row, admitted by hand under its remover PB2347 in `architecture-edges.json` (the walk 31 -> 33), as PB3223 and PB2312 did. The inventory rows whose code-location named a moved member were re-sited by two record_verdicts batches (2023: 19 rows, 22 witnesses retired and re-added, GAP 0 -> 0; 2002: 6 rows, 7 witnesses, GAP 2548 -> 2548).
 
 **Goldens.** None: an extract wave changes no behaviour (the oracle above is its witness); no inventory row (closes_rows: []).
 
