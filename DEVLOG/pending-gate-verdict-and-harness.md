@@ -1,0 +1,38 @@
+## The gate's verdict and the test harness: build-starting tests run alone (PB7075)
+
+**PB7075: build-starting tests are a keyed target of their own, run alone.** `AnalyzerBuildsOnceDriftTests` ran two nested
+Release builds of the runtime inside the RepoDrift host in every gate, while three other hosts ran the population on every
+processor; the measurement (kb/Work PB7073) counted 14 gates and 14.0 gate-hours lost to it. The property it proves (the
+analyzer compiles once in a Release build and not at all in a second) can change only when a build file or the analyzer
+changes.
+
+- The test moved to a new assembly, `tests/WiseOwl.Cobol.Tests.BuildGraph/`, the `build-graph` target of
+  `scripts/build_targets.json`. Its key is the build files (`**/*.csproj`, `**/*.props`, `**/*.targets`, `global.json`,
+  `nuget.config`, `nuget-feed/`), the analyzer, its own sources and the linked harness. The runtime sources it stages are
+  judged reads with their reason. A change to `src/` leaves the key, so most gates find the target up to date.
+- The target is declared `"stage": "exclusive"` (`buildgraph.TestTarget.stage`, `Graph.exclusive`; an exclusive target
+  may not declare a preflight). When its key moves, the gate runs it after the build and before the preflight
+  (`Legs.exclusive`). The gate first gives its slot back and queues for the whole pool (`GateSlots.widen`), which is
+  served when no slot is held. Two widening gates therefore never deadlock. The gate then lists and runs the target alone
+  and narrows back to one slot (`Slot.narrow`) whatever the host did. A hang there ends the gate HUNG.
+- `NoBuildInThePopulationDriftTests` (RepoDrift) fails on any other test project that starts `dotnet build`, `publish`,
+  `pack`, or `msbuild` with a target, or MSBuild itself. It reads a launch's first argument through the reader the tool-mark
+  check already used (`ProcessObservationDriftTests.FirstArgument`, extracted). An MSBuild evaluation (`-getProperty:`
+  with no target) is no build.
+- The new assembly is added to the solution, the gate's solution filter, the weights file (the class's 64.4 s moved from
+  RepoDrift) and both CI shard jobs.
+- What the self-review found and fixed:
+  - With the target nearly always up to date, `_record_growth` would never sample a gate again, because any up-to-date
+    target disqualified the sample. An exclusive target no longer counts.
+  - `PassCarry.rederive` refused a stopped run because the up-to-date target had no host. A target up to date at the
+    run's start is no longer re-derived.
+  - A self-test parsed the reused run's name from the last `(run ` of the line, which an up-to-date target's words
+    now follow. It reads the `nothing ran (run …)` form instead.
+- Tests:
+  - `gate_slot.py --self-test` has a new arm: the widening holder gives its slot back while it waits, takes both slots
+    once the other holder leaves, and narrows back to one.
+  - Gate self-test `case_09` (test_preflight.py) checks three cases: up to date, no widen; the stage runs alone between
+    widen and narrow, before the preflight; a hang ends the gate HUNG in the stage.
+  - The buildgraph real-targets arm checks that the key ignores a runtime source and covers a project file. The real-keys
+    arm checks that `src/` leaves the build-graph key and the toolchain moves it.
+  - The fake host plants the target up to date unless an arm plants `build-graph`.

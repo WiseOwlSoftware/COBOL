@@ -23,8 +23,8 @@ def case_00_whole_planted_population_green_every_assembly_exact(expect):
     o, h = gate("green")
     expect("a whole planted population is GREEN, every assembly EXACT, one slot taken",
         o.verdict == "GREEN" and o.exit_code == 0 and all(p.exact for p in o.populations.values())
-        and len(o.populations) == len(GATED_ASSEMBLIES) and h.slots_taken == 1, o.line)
-    population = [a for a in GATED_ASSEMBLIES if a not in h.planted_preflight_whole()]
+        and len(o.populations) == len(fixtures.RAN) and h.slots_taken == 1, o.line)
+    population = [a for a in fixtures.RAN if a not in h.planted_preflight_whole()]
     expect("every assembly runs its WHOLE population in one host, handed no narrowing and no first classes: the "
         "population's host, or the preflight's for the assembly the planted preflight runs whole (kb/Work PB5872)",
         sorted(h.envs) == sorted(population + [f"preflight-{a}" for a in h.planted_preflight_whole()])
@@ -43,7 +43,7 @@ def case_00_whole_planted_population_green_every_assembly_exact(expect):
         and rec["schema"] == RECORD_SCHEMA
         and sorted(p.name for p in (root / "green" / "runs" / runs[0]).glob("*.trx"))
         == sorted([f"{a}.trx" for a in population] + [f"preflight-{a}.trx" for a in h.planted_preflight])
-        and len(list((root / "green" / "runs" / runs[0]).glob("listing-*.txt"))) == len(GATED_ASSEMBLIES), str(runs))
+        and len(list((root / "green" / "runs" / runs[0]).glob("listing-*.txt"))) == len(fixtures.RAN), str(runs))
     expect("a GREEN code-lane gate leaves ONE growth sample (kb/Work PB4333): its run, its test phase (the preflight's "
         "seconds and the population's, kb/Work PB5872) and the Conformance cases it discovered",
         h.growth == [(runs[0], round(rec["timings"]["tests_s"] + rec["timings"]["preflight_s"], 1), 6)]

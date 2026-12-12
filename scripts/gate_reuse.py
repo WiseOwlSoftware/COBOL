@@ -225,7 +225,10 @@ class PassCarry:
         pre = rec.get("preflight") if isinstance(rec.get("preflight"), dict) else {}
         pre_ran = set(pre.get("hosts_s") or {}) if pre.get("verdict") == "GREEN" else set()
         ends: list[float] = []
-        for asm, stem in [(a, s) for a in GATED_ASSEMBLIES
+        # a target UP TO DATE at the run's start had no host and keeps the pass the store holds at its key: nothing of it is
+        # re-derived (the exclusive stage's target, keyed to the build files, is one in nearly every run, kb/Work PB7075)
+        measured = [a for a in GATED_ASSEMBLIES if a not in (rec.get("up_to_date") or {})]
+        for asm, stem in [(a, s) for a in measured
                           for s in ([f"{PREFLIGHT_PREFIX}{a}"] if a in pre_ran else [])
                           + ([a] if a in hosts or a not in pre_ran else [])]:
             r, log, trx = hosts.get(asm), run / f"{stem}.log", run / f"{stem}.trx"
@@ -287,7 +290,7 @@ class PassCarry:
         new = {**rec, "tree_end": rec["tree"], "keys": keys, "audit_reds": audit}
         levels: dict[str, str] = {asm: f"refused: {why}" for asm, why in refused.items()}
         stored: dict[str, dict] = {}
-        for asm in GATED_ASSEMBLIES:
+        for asm in measured:
             if asm in refused:
                 found.append(f"{asm}: REFUSED, never stored or carried: {refused[asm]}")
                 continue

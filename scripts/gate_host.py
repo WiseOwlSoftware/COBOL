@@ -222,6 +222,15 @@ class Host:
         true withdraws its ticket and raises `QueueAbandoned`."""
         return GateSlots.for_repo(self.repo).acquire(label, say=say, abandon=abandon)
 
+    def widen_slot(self, slot: Slot, say: Callable[[str], None]) -> None:
+        """THE EXCLUSIVE STAGE'S HOLD (kb/Work PB7075): `slot` comes to hold every slot of the gate pool
+        (`GateSlots.widen`), so no other gate runs beside the stage; `narrow_slot` gives the rest back."""
+        GateSlots.for_repo(self.repo).widen(slot, say=say)
+
+    def narrow_slot(self, slot: Slot) -> None:
+        """The exclusive stage is over: `slot` gives back the slots `widen_slot` took and keeps its own."""
+        slot.narrow()
+
     def peak_commit(self) -> int | None:
         """The peak commit of this gate's slot-held tree so far, in bytes (process_job.bound_peak_bytes):
         the build and every test host, what the commit admission's threshold is measured from. None when no slot bound
@@ -615,6 +624,11 @@ class Host:
         """THE GATE'S PREFLIGHT (scripts/build_targets.json, `buildgraph.Graph.preflight`): each test
         assembly's declared classes, by assembly."""
         return self.graph().preflight()
+
+    def exclusive(self) -> tuple[str, ...]:
+        """THE EXCLUSIVE STAGE (scripts/build_targets.json `"stage": "exclusive"`, `buildgraph.Graph.exclusive`; kb/Work
+        PB7075): the assemblies whose tests start a build, each run alone after the solution build."""
+        return self.graph().exclusive()
 
     def test_dll(self, asm: str) -> Path:
         """`asm`'s BUILT test assembly, the one thing every gate host starts on: `dotnet test <dll>` runs

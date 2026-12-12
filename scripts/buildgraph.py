@@ -275,7 +275,15 @@ class TestTarget(Target):
     #: THE GATE'S PREFLIGHT: its test classes, fully qualified, whose red means a derived or pinned file
     #: is stale and which run in seconds; the gate runs them after the build and before the whole population.
     preflight: tuple[str, ...] = ()
+    #: ITS STAGE (`STAGES`): `population`, run by one host beside the others; `exclusive`, a target whose tests start a build
+    #: (kb/Work PB7075), run alone after the solution build and before the preflight with every gate slot held.
+    stage: str = "population"
     KIND: ClassVar[str] = "test"
+
+
+#: THE STAGES A TEST TARGET RUNS IN (DESIGN-landing-pipeline.md section 3.2): `population` beside the other hosts,
+#: `exclusive` alone (`Graph.exclusive`).
+STAGES = ("population", "exclusive")
 
 
 @dataclass(frozen=True)
@@ -302,6 +310,17 @@ def _preflight(name: str, project: str, spec: Mapping | None) -> tuple[str, ...]
             raise GraphError(f"{name}: preflight class {cls!r} gives no reason (why its red means a stale derived or "
                              "pinned file)")
     return tuple(spec)
+
+
+def _stage(name: str, spec: Mapping) -> str:
+    """A test target's declared stage (`STAGES`; `population` when it declares none). An exclusive target declares no
+    preflight: it runs alone before the preflight, so its classes have nothing to run ahead of."""
+    stage = spec.get("stage", "population")
+    if stage not in STAGES:
+        raise GraphError(f"{name}: no such stage {stage!r} (one of {', '.join(STAGES)})")
+    if stage == "exclusive" and spec.get("preflight"):
+        raise GraphError(f"{name}: an exclusive target declares a preflight; it already runs before the preflight, alone")
+    return stage
 
 
 def _differential(name: str, inputs: tuple[str, ...], spec: Mapping | None, project: str = "",
@@ -448,6 +467,11 @@ class Graph:
         that declares none is absent."""
         return {t.assembly: t.preflight for t in self.tests().values() if t.preflight}
 
+    def exclusive(self) -> tuple[str, ...]:
+        """THE EXCLUSIVE STAGE: the assemblies of the test targets declared `"stage": "exclusive"` (their tests start a
+        build, kb/Work PB7075), in the file's order; the gate runs each alone (`gate_legs.Legs.exclusive`)."""
+        return tuple(t.assembly for t in self.tests().values() if t.stage == "exclusive")
+
     def tests(self) -> dict[str, TestTarget]:
         return {n: t for n, t in self.targets.items() if isinstance(t, TestTarget)}
 
@@ -522,12 +546,15 @@ def load_targets(path: Path = TARGETS_FILE) -> Graph:
                 targets[name] = TestTarget(**common, assembly=t["assembly"], project=t["project"],
                                            differential=_differential(name, tuple(inputs), t.get("differential"),
                                                                           t["project"], build),
-                                           preflight=_preflight(name, t["project"], t.get("preflight")))
+                                           preflight=_preflight(name, t["project"], t.get("preflight")),
+                                           stage=_stage(name, t))
             elif kind == GeneratedTarget.KIND:
                 if "differential" in t:
                     raise GraphError(f"{name}: a generated target has no differential (only a test target's cases are carried)")
                 if "preflight" in t:
                     raise GraphError(f"{name}: a generated target has no preflight (only a test target has test classes)")
+                if "stage" in t:
+                    raise GraphError(f"{name}: a generated target has no stage (only a test target starts a host)")
                 targets[name] = GeneratedTarget(**common, command=tuple(t["command"]), outputs=tuple(t["outputs"]),
                                                 env=t["env"])
             else:
@@ -1994,10 +2021,14 @@ def self_test() -> int:
         transport_arms(root, arm)
         real_graph = load_targets()
         rt = real_graph.targets
-        arm("the real targets file loads: unit, conformance, characterization and the generated conformance-suite, which "
+        arm("the real targets file loads: unit, conformance, characterization, the exclusive build-graph (keyed to the build "
+            "files, not the product's sources: kb/Work PB7075) and the generated conformance-suite, which "
             "conformance depends on and which comes first; @build expanded; the inventory is the generator's input and "
             "not conformance's",
-            sorted(real_graph.tests()) == ["characterization", "conformance", "repo-drift", "unit"]
+            sorted(real_graph.tests()) == ["build-graph", "characterization", "conformance", "repo-drift", "unit"]
+            and real_graph.exclusive() == ("BuildGraph",) and rt["build-graph"].stage == "exclusive"
+            and not rt["build-graph"].matches("src/WiseOwl.Cobol.Runtime/Program.cs")
+            and rt["build-graph"].matches("src/WiseOwl.Cobol.Runtime/WiseOwl.Cobol.Runtime.csproj")
             and list(real_graph.generated()) == ["conformance-suite"] and rt["conformance"].depends == ("conformance-suite",)
             and real_graph.order.index("conformance-suite") < real_graph.order.index("conformance")
             and "src/" in rt["conformance"].inputs and "@build" not in rt["conformance"].inputs

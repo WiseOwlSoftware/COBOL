@@ -13,6 +13,17 @@ from gate_verdict import Outcome
 from scratch_repo import isolate, scratch_dir
 
 gate_mod = selftest_cases.subject(__file__)   # scripts/gate.py
+
+#: THE ASSEMBLIES A PLANTED GATE RUNS: every gated one but the exclusive stage's (kb/Work PB7075), which the fake host plants
+#: UP TO DATE (its key is the build files) unless an arm plants `build-graph`.
+from test_population import GATED_ASSEMBLIES as _GATED  # noqa: E402
+import buildgraph  # noqa: E402
+RAN = tuple(a for a in _GATED if a not in buildgraph.load_targets().exclusive())
+
+
+def ran(up_to_date: dict) -> dict:
+    """A gate's `up_to_date` less the exclusive stage's targets, which the fake host plants up to date (`RAN`)."""
+    return {a: u for a, u in up_to_date.items() if a in RAN}
 Gate = gate_mod.Gate
 from gate_audits import audit_shape
 
@@ -39,10 +50,9 @@ def world():
 def hosted_once(host: FakeHost) -> bool:
     """Every gated assembly ran in exactly ONE host of the gate: its population's, or, for an assembly the planted
     preflight runs whole, its preflight's; and no planted case ran twice."""
-    from test_population import GATED_ASSEMBLIES  # noqa: PLC0415
     whole = host.planted_preflight_whole()
     population = sorted(n for n in host.hosts_run if not n.startswith("preflight-"))
-    return (population == sorted(a for a in GATED_ASSEMBLIES if a not in whole)
+    return (population == sorted(a for a in RAN if a not in whole)
             and all(f"preflight-{a}" in host.hosts_run for a in whole)
             and len(host.cases_run) == len(set(host.cases_run)))
 

@@ -44,7 +44,7 @@ def case_00_script_self_tests_audits_tooling_only_post(expect):
     expect("the verdict file records, per assembly whose population host ran (an assembly the preflight ran whole has "
         "none, and its preflight host's seconds are the record's `preflight`), the seconds its host ran and the hosts' "
         "effective concurrency (their summed wall seconds over the span they took; kb/Work PB4326, PB5872)",
-        sorted(rec_no["assembly_wall_s"]) == sorted(a for a in GATED_ASSEMBLIES if a not in h.planted_preflight_whole())
+        sorted(rec_no["assembly_wall_s"]) == sorted(a for a in fixtures.RAN if a not in h.planted_preflight_whole())
         and sorted(rec_no["preflight"]["hosts_s"]) == sorted(h.planted_preflight)
         and all(isinstance(v, float) for v in rec_no["assembly_wall_s"].values())
         and isinstance(rec_no["effective_concurrency"], float)

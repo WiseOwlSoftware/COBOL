@@ -1,0 +1,37 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Tests.Shared.Gate;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.BuildGraph;
+
+/// <summary>
+/// ⛔ THIS ASSEMBLY RUNS UNDER THE GATE'S LEG FILTER, AND ITS NAMES ARE PLANNABLE
+/// (DESIGN-test-build-ci.md section 3.14.4 arms (4) and (5)): it names GateTestFramework as its xunit framework, and no
+/// discovered case carries the repository root. The Unit assembly's GateLegDriftTests holds the other arms.
+/// </summary>
+public sealed class GateLegDriftTests
+{
+    [Fact]
+    public void Arm4_ThisAssembly_NamesTheGateFramework() =>
+        GateLegAudit.AssertNamesTheGateFramework(typeof(GateLegDriftTests).Assembly);
+
+    [Fact]
+    public void Arm5_NoDiscoveredCase_CarriesTheRepositoryRoot() =>
+        GateLegAudit.AssertNoCaseCarriesTheRoot(typeof(GateLegDriftTests).Assembly);
+
+    /// <summary>This assembly's test host is configured for Server GC.</summary>
+    [Fact]
+    public void ThisTestHost_IsConfiguredForServerGc() =>
+        GateLegAudit.AssertTestHostConfiguredForServerGc(typeof(GateLegDriftTests).Assembly);
+
+    /// <summary>This assembly's test host checks the emit tree of every compile (kb/Work PB6848).</summary>
+    [Fact]
+    public void ThisTestHost_ChecksTheEmitTree() =>
+        GateLegAudit.AssertTestHostChecksTheEmitTree(typeof(GateLegDriftTests).Assembly);
+
+    /// <summary>This assembly embeds the weights CI's shards are dealt by.</summary>
+    [Fact]
+    public void ThisAssembly_EmbedsTheShardWeights() =>
+        GateLegAudit.AssertEmbedsTheWeights(typeof(GateLegDriftTests).Assembly);
+}

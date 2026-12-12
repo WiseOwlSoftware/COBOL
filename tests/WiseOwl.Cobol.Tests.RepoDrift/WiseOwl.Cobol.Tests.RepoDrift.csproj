@@ -37,6 +37,8 @@
       build of this project alone builds Unit too.
     -->
     <ProjectReference Include="..\WiseOwl.Cobol.Tests.Unit\WiseOwl.Cobol.Tests.Unit.csproj" ReferenceOutputAssembly="false" />
+    <!-- The same, for the build-graph assembly's TreeScope fields (AnalyzerBuildsOnceDriftTests.Staged). -->
+    <ProjectReference Include="..\WiseOwl.Cobol.Tests.BuildGraph\WiseOwl.Cobol.Tests.BuildGraph.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
 </Project>

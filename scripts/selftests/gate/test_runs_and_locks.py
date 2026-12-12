@@ -215,7 +215,8 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
     first, _ = regate(d)
     again, h2 = regate(d)
     third, h3 = regate(d)
-    rec2 = read_record(d / "runs" / again.line.rsplit("(run ", 1)[1].split(")", 1)[0])
+    # the run this gate wrote: the line's "nothing ran (run <name>)", never a later "(run" of the measuring gate's detail
+    rec2 = read_record(d / "runs" / again.line.split("nothing ran (run ", 1)[1].split(")", 1)[0])
     (root / "names").mkdir()
     (root / "names" / "20261022T225440Z-2797b8").mkdir()   # a run named before the numbers
     ticks = iter([dt.datetime(2026, 10, 23, 2, 21, 9, 187360, dt.timezone.utc)] * 20
@@ -328,7 +329,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
         and sorted(moved.recorded) == ["Characterization", "Conformance", "RepoDrift"]
         and moved.keys_end["Unit"] != moved.keys["Unit"] and moved.keys_end["Conformance"] == moved.keys["Conformance"]
         and read_record(run_dirs(d / "runs")[0]).get("keys_end") == moved.keys_end
-        and sorted(next_gate.up_to_date) == ["Characterization", "Conformance", "RepoDrift"]
+        and sorted(fixtures.ran(next_gate.up_to_date)) == ["Characterization", "Conformance", "RepoDrift"]
         and sorted(hn.envs) == ["Unit"],
         f"{moved.recorded} {moved.keys_end} | {next_gate.line} {sorted(hn.envs)}")
     d = root / "compose"
@@ -345,7 +346,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
         "other assemblies up to date in the store, and the verdict is GREEN with Conformance EXACT",
         red1.verdict == "RED" and fix.verdict == "GREEN" and sorted(hf.envs) == ["Conformance"]
         and only_text == "N.Conf.A\n" and hf.envs["Conformance"].get(ONLY_CASES) is not None
-        and fix.populations["Conformance"].exact and sorted(fix.up_to_date) == ["Characterization", "RepoDrift", "Unit"]
+        and fix.populations["Conformance"].exact and sorted(fixtures.ran(fix.up_to_date)) == ["Characterization", "RepoDrift", "Unit"]
         and fix.carried == {"Conformance": 5} and fix.recorded == ["Conformance"]
         and "Conformance 6/6" in fix.line and "5 carried from run(s)" in fix.line and "build" in hf.events,
         f"{fix.line} {sorted(hf.envs)} {only_text!r}")
@@ -415,7 +416,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
         and hi.slots_taken == 0 and hi.audited and not inert.runs and hi.envs == {} and hi.growth == []
         and "EVERY TARGET UP TO DATE (kb/Work PB5207, PB5218)" in inert.line
         and f"run {run_dirs(d / 'runs')[0].name}" in inert.line
-        and {u["run"] for u in inert_rec["up_to_date"].values()} == {run_dirs(d / "runs")[0].name}
+        and {u["run"] for u in fixtures.ran(inert_rec["up_to_date"]).values()} == {run_dirs(d / "runs")[0].name}
         and inert_rec["tree"] == "tree-2" and inert_rec["lane"] == "full", f"{inert.line} {hi.events}")
     reused_inert, hri = regate(d, trees=["tree-2"], keys={"tree-2": "tree-1"})
     expect("a composed GREEN is itself the answer for a re-gate of its tree (REUSED), and `measuring_runs` still reaches "
@@ -450,7 +451,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
     inert_retry, hrr = regate(d, trees=["tree-2"], keys={"tree-2": "tree-1"})
     expect("a RED run, then an inert-only commit, retries only the red case: the inert path costs no case",
         inert_retry.verdict == "GREEN" and sorted(hrr.envs) == ["Conformance"]
-        and inert_retry.carried == {"Conformance": 5} and sorted(inert_retry.up_to_date) == ["Characterization", "RepoDrift", "Unit"],
+        and inert_retry.carried == {"Conformance": 5} and sorted(fixtures.ran(inert_retry.up_to_date)) == ["Characterization", "RepoDrift", "Unit"],
         inert_retry.line)
     same = {"tree-2": "tree-1"}   # tree-2 differs from tree-1 only in paths no target reads
     d = root / "target-hang"
@@ -460,9 +461,9 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
     expect("an audit that turns RED after every test host has exited (a self-test that hung past the last host) stops no "
         "host: the run is RED for the audit alone, its populations are measured EXACT and each target's pass is "
         "recorded in the store at its key",
-        hang.verdict == "RED" and "SELF-TESTS HANG" in hang.line and len(hang.populations) == len(GATED_ASSEMBLIES)
+        hang.verdict == "RED" and "SELF-TESTS HANG" in hang.line and len(hang.populations) == len(fixtures.RAN)
         and all(pp.exact for pp in hang.populations.values()) and hang_rec.get("tree_end") == "tree-1"
-        and hang_rec.get("audit_reds") == ["SELF-TESTS HANG"] and sorted(hang.recorded) == sorted(GATED_ASSEMBLIES)
+        and hang_rec.get("audit_reds") == ["SELF-TESTS HANG"] and sorted(hang.recorded) == sorted(fixtures.RAN)
         and all(FakeHost(d, d / "gate.lock").store().up_to_date(t, hang.keys[a])
                 for a, t in (("Unit", "unit"), ("RepoDrift", "repo-drift"), ("Conformance", "conformance"),
                              ("Characterization", "characterization"))),
@@ -473,7 +474,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
         "so the post-build self-tests are built and run",
         tool_hang.verdict == "GREEN" and hth.envs == {} and not tool_hang.runs and "fetch" not in hth.events
         and hth.built and hth.audited and hth.tooling_seen is True
-        and sorted(tool_hang.up_to_date) == sorted(GATED_ASSEMBLIES)
+        and sorted(fixtures.ran(tool_hang.up_to_date)) == sorted(fixtures.RAN)
         and f"run {run_dirs(d / 'runs')[0].name}" in tool_hang.line, f"{tool_hang.line} {hth.events}")
     d = root / "target-hang-code"
     d.mkdir()
@@ -482,7 +483,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
     expect("a run RED only for a hung self-test, then a difference in a path every target reads (every key differs): "
         "nothing is up to date or carried and everything runs",
         hang_code.verdict == "GREEN" and hhc.events[:3] == ["fetch", "slot", "build"]
-        and fixtures.hosted_once(hhc) and not hang_code.composed_from and not hang_code.up_to_date
+        and fixtures.hosted_once(hhc) and not hang_code.composed_from and not fixtures.ran(hang_code.up_to_date)
         and not any(hang_code.carried.values()), f"{hang_code.line} {hhc.events}")
     d = root / "target-green-docs"
     d.mkdir()
@@ -500,7 +501,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
     expect("equal conformance and characterization keys with a changed unit key (a records-only change) run Unit ONLY: "
         "one host, the others up to date, and Unit's new pass is recorded",
         unit_only.verdict == "GREEN" and sorted(huo.envs) == ["Unit"] and "build" in huo.events
-        and sorted(unit_only.up_to_date) == ["Characterization", "Conformance", "RepoDrift"] and unit_only.recorded == ["Unit"]
+        and sorted(fixtures.ran(unit_only.up_to_date)) == ["Characterization", "Conformance", "RepoDrift"] and unit_only.recorded == ["Unit"]
         and "Conformance up to date" in unit_only.line and "Unit 4/4 ran" in unit_only.line, unit_only.line)
     d = root / "target-conformance-input"
     d.mkdir()
@@ -521,7 +522,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
     expect("a pass recorded from worktree A is UP TO DATE in worktree B at the same content (one store, the git common "
         "directory's): B starts no slot, build or host, and names A's run",
         in_a.verdict == "GREEN" and in_b.verdict == "GREEN" and hb.events == [] and hb.envs == {}
-        and all(u["worktree"] == str(wa) for u in in_b.up_to_date.values()) and "worktree-a" in in_b.line,
+        and all(u["worktree"] == str(wa) for u in fixtures.ran(in_b.up_to_date).values()) and "worktree-a" in in_b.line,
         f"{in_b.line} {hb.events}")
     d = root / "target-facets"
     d.mkdir()
@@ -529,8 +530,8 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
     other_tools, hot = regate(d, tools="dotnet-sdk 9.0.100, python 3.12.0", trees=["tree-2"], keys=same)
     other_plat, hop = regate(d, platform="linux", trees=["tree-3"], keys={"tree-3": "tree-1"})
     expect("another toolchain or another platform is another key: every target runs",
-        fixtures.hosted_once(hot) and not other_tools.up_to_date
-        and fixtures.hosted_once(hop) and not other_plat.up_to_date, f"{other_tools.line} | {other_plat.line}")
+        fixtures.hosted_once(hot) and not fixtures.ran(other_tools.up_to_date)
+        and fixtures.hosted_once(hop) and not fixtures.ran(other_plat.up_to_date), f"{other_tools.line} | {other_plat.line}")
     d = root / "target-not-exact"
     d.mkdir()
     dropped, _ = regate(d, plant={"drop"})
@@ -551,7 +552,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
     expect("a run RED for an audit AND the post-build self-tests, every host green (kb/Work PB5205 review R1-1): its "
         "targets' passes stand, and the next gate at their keys starts no host but builds and runs the post-build "
         "self-tests again",
-        both.verdict == "RED" and "POST-BUILD SELF-TESTS RED" in both.line and sorted(both.recorded) == sorted(GATED_ASSEMBLIES)
+        both.verdict == "RED" and "POST-BUILD SELF-TESTS RED" in both.line and sorted(both.recorded) == sorted(fixtures.RAN)
         and after_both.verdict == "GREEN" and hab.built and hab.envs == {} and "post-build self-tests" in hab.events,
         f"{both.line} | {after_both.line} {hab.events}")
     d = root / "target-carry"
@@ -561,7 +562,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
     expect("at a target's key, an earlier RED run of this worktree leaves only its unpassed case to run (kb/Work PB5099); "
         "the targets that passed are up to date",
         carried_retry.verdict == "GREEN" and sorted(hcr.envs) == ["Conformance"]
-        and carried_retry.carried == {"Conformance": 5} and sorted(carried_retry.up_to_date) == ["Characterization", "RepoDrift", "Unit"]
+        and carried_retry.carried == {"Conformance": 5} and sorted(fixtures.ran(carried_retry.up_to_date)) == ["Characterization", "RepoDrift", "Unit"]
         and carried_retry.recorded == ["Conformance"], carried_retry.line)
     keyrepo = ScratchRepo.init(root / "keyrepo")
     planted_tool, code_tool = "scripts/orchestrator/planted_tool.py", "scripts/standard_streams.py"
@@ -593,9 +594,9 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
         "RepoDrift's keys only (a drift test reads every test source), a characterization program Characterization's "
         "and RepoDrift's and not Unit's, a workflow RepoDrift's only; an inventory edit RepoDrift's only (Unit and "
         "Conformance take the generated suite's digest, kb/Work PB5231, PB5230), and another suite digest Unit's and "
-        "Conformance's only; src/ and the toolchain change every key; with no record of the suite in the store a "
+        "Conformance's only; src/ and the toolchain change every key but the build-graph target's, which src/ leaves (its key is the build files, kb/Work PB7075); with no record of the suite in the store a "
         "dependent's key is UNRESOLVED",
-        len(k0) == 4 and ks["docs"] == k0
+        len(k0) == 5 and ks["docs"] == k0
         and ks["unit-test"]["Unit"] != k0["Unit"] and ks["unit-test"]["Conformance"] == k0["Conformance"]
         and ks["unit-test"]["Characterization"] == k0["Characterization"] and ks["unit-test"]["RepoDrift"] != k0["RepoDrift"]
         and ks["char"]["Characterization"] != k0["Characterization"] and ks["char"]["Conformance"] == k0["Conformance"]
@@ -607,14 +608,16 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
         and ks["suite-output"]["Conformance"] != k0["Conformance"] and ks["suite-output"]["Unit"] != k0["Unit"]
         and ks["suite-output"]["RepoDrift"] == k0["RepoDrift"]
         and ks["suite-output"]["Characterization"] == k0["Characterization"]
-        and all(ks["src"][a] != k0[a] and ks["toolchain"][a] != k0[a] for a in GATED_ASSEMBLIES)
+        and all(ks["src"][a] != k0[a] and ks["toolchain"][a] != k0[a] for a in fixtures.RAN)
+        and ks["src"]["BuildGraph"] == k0["BuildGraph"] and ks["toolchain"]["BuildGraph"] != k0["BuildGraph"]
+        and all(ks[c]["BuildGraph"] == k0["BuildGraph"] for c in ("docs", "unit-test", "char", "workflow", "inventory"))
         and unresolved.startswith("Unresolved: ") and "needs the output digest of conformance-suite" in unresolved,
         f"{ks} {unresolved}")
     grepo = ScratchRepo.init(root / "genrepo")
     grepo.commit("base", {".gitignore": "TestResults/\n__pycache__/\n", "gen/make.py": buildgraph.PLANTED_GENERATOR,
                           "inv/r1.json": '{"id": "r1", "verdict": "GAP"}\n', "src/A.cs": "class A {}\n",
                           "tests/C/T.cs": "class T {}\n", "tests/U/U.cs": "class U {}\n",
-                          "tests/H/H.cs": "class H {}\n", "tests/R/R.cs": "class R {}\n"})
+                          "tests/H/H.cs": "class H {}\n", "tests/R/R.cs": "class R {}\n", "tests/B/B.cs": "class B {}\n"})
     every = ("platform", "configuration", "toolchain")
     ggraph = buildgraph.Graph.of({
         "suite": buildgraph.GeneratedTarget(
@@ -630,7 +633,10 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
                                             inputs=("src/", "tests/R/"), exclude=("@inert",), facets=every),
         "characterization": buildgraph.TestTarget(name="characterization", assembly="Characterization",
                                                   project="tests/H/", inputs=("src/", "tests/H/"), exclude=("@inert",),
-                                                  facets=every)}, every)
+                                                  facets=every),
+        "build-graph": buildgraph.TestTarget(name="build-graph", assembly="BuildGraph", project="tests/B/",
+                                             inputs=("tests/B/",), exclude=("@inert",), facets=every, stage="exclusive")},
+        every)
     gstore, gd = root / "gen-store", root / "gen-gates"
     gd.mkdir()
     suite_dir = str(grepo.path / buildgraph.GENERATED_ROOT / "suite")
@@ -644,7 +650,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
     g0, hg0 = ggate()
     expect("a gate brings the generated target up to date first (its generator traced and run) and hands its output "
         "directory to Conformance's host and listing, and to no other assembly's; the line names the generation",
-        g0.verdict == "GREEN" and g0.generated["suite"]["ran"] and sorted(g0.recorded) == sorted(GATED_ASSEMBLIES)
+        g0.verdict == "GREEN" and g0.generated["suite"]["ran"] and sorted(g0.recorded) == sorted(fixtures.RAN)
         and hg0.envs["Conformance"].get("WISEOWL_COBOL_GATE_SUITE") == suite_dir
         and hg0.listing_handed["Conformance"] == {"WISEOWL_COBOL_GATE_SUITE": suite_dir}
         and "WISEOWL_COBOL_GATE_SUITE" not in hg0.envs["Unit"] and "suite generated in" in g0.line,
@@ -734,7 +740,9 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
         regate(d)
         r = run_dirs(d / "runs")[-1]
         rec = read_record(r) or {}
-        for k in ("keys", "audit_reds", "up_to_date", "recorded"):
+        # what a stopped gate's record lacks; its `up_to_date` stays, decided before any host started (the exclusive stage's
+        # target is in it, kb/Work PB7075)
+        for k in ("keys", "audit_reds", "recorded"):
             rec.pop(k, None)
         rec.update(verdict="RED", exit_code=1, reasons=["SELF-TESTS HANG"], populations={}, tree_end=None,
                    line=f"{VERDICT}RED — SELF-TESTS HANG — fail-fast: an audit that ran beside the test hosts was RED "
@@ -765,8 +773,8 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
         and original.get("tree_end") is None
         and "undone at any time before this re-derivation" in written.get("rederived", {}).get("residue", "")
         and not rd.stored and after.verdict == "GREEN" and "build" in hpa.events and hpa.envs == {}
-        and sum(after.carried.values()) == sum(map(len, FakeHost.POPULATION.values()))
-        and sorted(after.recorded) == sorted(GATED_ASSEMBLIES),
+        and sum(after.carried.values()) == sum(len(FakeHost.POPULATION[a]) for a in fixtures.RAN)
+        and sorted(after.recorded) == sorted(fixtures.RAN),
         f"{rd.refusals} {after.line} {hpa.events}")
     d = root / "rederive-green"
     d.mkdir()
@@ -776,7 +784,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
     after, hpg = regate(d, trees=["tree-2"], keys=same)
     expect("a stopped run with complete green trx and its keys' listings is RECOVERED EXACT: the store holds each "
         "target's pass, so the next gate at those keys finds every target up to date with no build and no test host",
-        rd.record is not None and rd.level == "stored" and sorted(rd.stored) == sorted(GATED_ASSEMBLIES)
+        rd.record is not None and rd.level == "stored" and sorted(rd.stored) == sorted(fixtures.RAN)
         and after.verdict == "GREEN" and hpg.events == [] and hpg.envs == {} and "EVERY TARGET UP TO DATE" in after.line,
         f"{rd.refusals} {after.line}")
     d = root / "rederive-unfinished"

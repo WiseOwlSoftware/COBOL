@@ -330,6 +330,37 @@
       "judged": {
         "tests/WiseOwl.Cobol.Tests.Characterization/CharacterizationCorpus.cs|TestRepo.Root.Replace('\\\\', '/').TrimEnd('/') + \"/\";": "Snapshot.RepoRootFwd: the root AS TEXT, stripped from snapshot diagnostics so they are repo-relative; nothing is read through it"
       }
+    },
+    "build-graph": {
+      "kind": "test",
+      "assembly": "BuildGraph",
+      "project": "tests/WiseOwl.Cobol.Tests.BuildGraph/",
+      "stage": "exclusive",
+      "about": "THE TESTS THAT START A BUILD (kb/Work PB7075; DESIGN-landing-pipeline.md section 3.2): each proves a property of the build graph (the analyzer compiles once in a Release build and not at all in a second), which only a build file can change. So the key is the build files and the analyzer, never the product's sources, and a change that touches none of them finds this target UP TO DATE. When it runs, it runs in the gate's EXCLUSIVE stage (`stage`): after the solution build and before the preflight, alone, with every gate slot held (gate_legs.Legs.exclusive, gate_slot.GateSlots.widen), so its nested build never shares the host with a population. NoBuildInThePopulationDriftTests (RepoDrift) refuses a build started from any other test project.",
+      "inputs": {
+        "**/*.csproj": "every project file: the build graph the tests stage and build",
+        "**/*.props": "every props file (Directory.Build.props, src/Directory.Build.props, Directory.Packages.props, tests/Directory.Build.props): the global properties and the analyzer reference the property is about",
+        "**/*.targets": "every targets file (the runtime's ReadyToRun publish targets among them)",
+        "global.json": "the SDK pin the staged build runs under",
+        "nuget.config": "the package sources the staged restore reads",
+        "nuget-feed/": "the repo-local package source nuget.config names",
+        "toolchain.env": "the tool versions (also the toolchain facet)",
+        ".gitattributes": "the checkout's bytes of every staged file",
+        "src/WiseOwl.Cobol.Analyzers/": "the analyzer whose compiles the tests count, and its release-tracking records (AdditionalFiles)",
+        "tests/WiseOwl.Cobol.Tests.BuildGraph/": "its own sources and project",
+        "tests/_shared/": "the linked harness (TrackedTree, ProcessObserver, ScratchDirectory, the gate framework, the weights)"
+      },
+      "exclude": {
+        "@inert": "no test reads it (the inert lane's watch)",
+        "@tooling-lane": "no compiler test or build reads it (the watch and the INERT LANE audit)"
+      },
+      "judged": {
+        "tests/WiseOwl.Cobol.Tests.BuildGraph/AnalyzerBuildsOnceDriftTests.cs|src/": "the runtime's sources, STAGED so the scratch Release build has a project that runs the nested publishes and references the analyzer: what the test asserts (how many times the analyzer compiles) is decided by the build files and the analyzer, which the inputs hold; a runtime source that fails a Release build is the merge group's Release leg's red, not this target's (kb/Work PB7075)",
+        "tests/WiseOwl.Cobol.Tests.BuildGraph/AnalyzerBuildsOnceDriftTests.cs|src/WiseOwl.Cobol.Runtime/": "the runtime's sources, STAGED so the scratch Release build has a project that runs the nested publishes and references the analyzer: what the test asserts (how many times the analyzer compiles) is decided by the build files and the analyzer, which the inputs hold; a runtime source that fails a Release build is the merge group's Release leg's red, not this target's (kb/Work PB7075)",
+        "tests/WiseOwl.Cobol.Tests.BuildGraph/AnalyzerBuildsOnceDriftTests.cs|src/Directory.Build.": "a PREFIX of the staged scope (src/Directory.Build.props and src/Directory.Build.targets), both inputs through **/*.props and **/*.targets",
+        "tests/WiseOwl.Cobol.Tests.BuildGraph/AnalyzerBuildsOnceDriftTests.cs|private static readonly TreeScope Staged = new(": "the staged scope's root-level build files (Directory.Build.props, Directory.Packages.props, global.json, nuget.config): every one an input above",
+        "tests/WiseOwl.Cobol.Tests.BuildGraph/AnalyzerBuildsOnceDriftTests.cs|File.Copy(TestRepo.At(rel.Split('/')), to);": "copies each file of the staged scope (TrackedTree.Files(Staged)): the build files and the analyzer, inputs above, and the runtime's sources, judged above"
+      }
     }
   }
 }

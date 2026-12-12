@@ -171,6 +171,33 @@ def case_08_the_real_targets_declare_the_preflight(expect):
            and "WiseOwl.Cobol.Tests.Characterization.EmittedCSharpSnapshotTests" in real["Characterization"], str(real))
 
 
+
+
+def case_09_the_exclusive_stage_runs_a_build_starter_alone_before_the_preflight(expect):
+    """THE EXCLUSIVE STAGE (kb/Work PB7075; DESIGN-landing-pipeline.md section 3.2)."""
+    root, sink, gate, said = fixtures.world()
+    plain, hp = gate("exclusive-up-to-date")
+    expect("a change that touches no build file finds the build-graph target UP TO DATE: no exclusive stage, no widened "
+           "slot, no BuildGraph host",
+           plain.verdict == "GREEN" and "BuildGraph" in plain.up_to_date and "widen" not in hp.events
+           and "BuildGraph" not in hp.hosts_run and "exclusive_s" not in plain.timings, plain.line)
+    o, h = gate("exclusive-runs", plant={"build-graph"})
+    expect("a build-file change runs the build-graph target in the exclusive stage: after the build, before the preflight, "
+           "ALONE while every slot is held (the only host started between widen and narrow), then the population; its "
+           "population is checked and its pass recorded like any target's",
+           o.verdict == "GREEN" and h.events[-3:] == ["build", "widen", "narrow"] and h.hosts_widened == ["BuildGraph"]
+           and h.hosts_run[0] == "BuildGraph" and h.hosts_run[1] == "preflight-Characterization"
+           and o.populations["BuildGraph"].exact and "BuildGraph" in o.recorded and "exclusive_s" in o.timings
+           and sorted(h.hosts_run[2:]) == sorted(a for a in fixtures.RAN
+                                                                                    if a != "Characterization"),
+           f"{o.line} {h.events} {h.hosts_run} {h.hosts_widened}")
+    hung, hh = gate("exclusive-hang", plant={"build-graph", "hang-BuildGraph"})
+    expect("a build-starter that hangs ends the gate HUNG in the EXCLUSIVE stage: the slots are narrowed again, and "
+           "neither the preflight nor the population runs",
+           hung.verdict == "HUNG" and "EXCLUSIVE stage" in hung.line and hh.hosts_run == ["BuildGraph"]
+           and hh.events[-2:] == ["widen", "narrow"], f"{hung.line} {hh.events} {hh.hosts_run}")
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
