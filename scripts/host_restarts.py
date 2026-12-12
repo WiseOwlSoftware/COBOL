@@ -5,10 +5,9 @@
     python scripts/host_restarts.py --json       # the same restarts as records
     (its cases: scripts/selftests/host_restarts/)
 
-⛔ WHY. Windows Update restarted this host at 01:59, 02:02 and 09:17 on 2026-12-12. The 01:59 restart killed the loop and
-two implementers mid-unit, and the next session started without a line saying so: it read the dead agents' stale locks as
-ordinary idle branches until the owner pointed at the reboot. A restart is the one event that ends every agent at once and
-leaves no report, so the probe names it at the first session after it.
+⛔ WHY. A restart is the one event that ends every agent at once and leaves no report. Without a line naming it, the next
+session reads the dead agents' stale locks as ordinary idle branches; so the probe names each restart, its cause and the
+sessions it killed at the first session after it.
 
 WHAT IT READS.
   THE RESTARTS: the Windows System log over `WINDOW_HOURS`. Each start of the event log service (6005) is one boot. Its
