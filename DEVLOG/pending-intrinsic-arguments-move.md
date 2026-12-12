@@ -31,3 +31,9 @@ Neutrality proof: `python scripts/arch/compare_oracle.py --presentation` against
 that emits one of the four moved members. Rewriting `CobolTable.{AllArgs,ArgConcat,With,RequireOccurrences}` to `IntrinsicArguments.` in the baseline's
 emitted C# of those 72 cases gives the new capture's text byte for byte (72 of 72), and no case's diagnostic column differs. The IL and tree
 hashes differ in the same 72 only because the emitted call names the moved type: the renamed runtime helper is the one expected class (compare_oracle's header).
+
+`VariadicIntrinsicSpanDriftTests` scans `Intrinsics/`, so the moved file brought its `params FunctionValueField[]` entries (`Max`, `Min`, `Median`,
+`MedianStandard`) under PB2636's rule; they now take `params ReadOnlySpan<FunctionValueField>` (callers are emitted C# text, the CIL writers name
+none of them), the four catalogue lines of `runtime-member-names.txt` state the span signature and `PublicAPI.Unshipped.txt` follows. Removing
+`CobolTable.AllArgs/ArgConcat/With/RequireOccurrences` from the public surface is an incompatible change, so the runtime major bumps 44 to 45
+(`abi_pin.py bump --runtime-major`, the measuring test wrote the hash).

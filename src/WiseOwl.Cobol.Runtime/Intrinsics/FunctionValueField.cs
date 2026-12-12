@@ -228,7 +228,7 @@ public readonly struct FunctionValueField
     /// <summary>§2023:15.59.4 RV1 - the content of the argument having the greatest value; 2) - the leftmost one when several are equal
     /// (a later argument of equal value does not replace it, so the temporary is the first one's item).</summary>
     [GeneratedCodeCallable]
-    public static FunctionValueField Max(params FunctionValueField[] arguments)
+    public static FunctionValueField Max(params ReadOnlySpan<FunctionValueField> arguments)
     {
         IntrinsicArguments.RequireArguments(arguments.Length, "MAX");   // an ALL subscript over no occurrence (§2023:15.3)
         FunctionValueField best = arguments[0];
@@ -239,7 +239,7 @@ public readonly struct FunctionValueField
 
     /// <summary>§2023:15.63.4 RV1 - the content of the argument having the least value; 2) - the leftmost one when several are equal.</summary>
     [GeneratedCodeCallable]
-    public static FunctionValueField Min(params FunctionValueField[] arguments)
+    public static FunctionValueField Min(params ReadOnlySpan<FunctionValueField> arguments)
     {
         IntrinsicArguments.RequireArguments(arguments.Length, "MIN");
         FunctionValueField best = arguments[0];
@@ -254,7 +254,7 @@ public readonly struct FunctionValueField
     /// <see cref="OfBinary64"/> in <paramref name="mode"/>, ordered by its exact value as <c>CobolIntrinsics.MedianExact</c>'s
     /// <see cref="CobolExact.FromBinary64"/> orders it, never <see cref="OfFloat"/>'s shortest image.</summary>
     [GeneratedCodeCallable]
-    public static FunctionValueField Median(CobolRounding mode, params FunctionValueField[] arguments)
+    public static FunctionValueField Median(CobolRounding mode, params ReadOnlySpan<FunctionValueField> arguments)
     {
         (FunctionValueField low, FunctionValueField high, bool even) = MedianMiddles(arguments);
         if (!even) return low;
@@ -278,7 +278,7 @@ public readonly struct FunctionValueField
     /// (<paramref name="mode"/>) exactly as <c>CobolIntrinsics.MedianDec</c> forms it for COMPUTE, so DISPLAY shows what COMPUTE stores
     /// (the exact mean of <see cref="Median"/> showed a 35th digit the standard form cannot hold).</summary>
     [GeneratedCodeCallable]
-    public static FunctionValueField MedianStandard(CobolRounding mode, params FunctionValueField[] arguments)
+    public static FunctionValueField MedianStandard(CobolRounding mode, params ReadOnlySpan<FunctionValueField> arguments)
     {
         (FunctionValueField low, FunctionValueField high, bool even) = MedianMiddles(arguments);
         if (!even) return low;
@@ -286,10 +286,10 @@ public readonly struct FunctionValueField
     }
 
     /// <summary>The middle of the stable-sorted list (an odd count: <c>low</c>, and <c>even</c> is false) or its two middles.</summary>
-    private static (FunctionValueField Low, FunctionValueField High, bool Even) MedianMiddles(FunctionValueField[] arguments)
+    private static (FunctionValueField Low, FunctionValueField High, bool Even) MedianMiddles(ReadOnlySpan<FunctionValueField> arguments)
     {
         IntrinsicArguments.RequireArguments(arguments.Length, "MEDIAN");
-        var sorted = (FunctionValueField[])arguments.Clone();
+        FunctionValueField[] sorted = arguments.ToArray();
         for (int i = 1; i < sorted.Length; i++)   // insertion sort: stable, and the lists are short
         {
             FunctionValueField x = sorted[i];
