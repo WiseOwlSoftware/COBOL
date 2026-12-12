@@ -26,3 +26,8 @@ What changed (behavior-neutral; the emitted text differs only in the type name):
   held 1989-RV-A.2.45.4-3 DOUBTFUL (a zero-occurrence ALL beside a one-occurrence table terminates where RV3 might define zero), then upheld it on
   Amendment 2's A.2.2 sentence and its undefined-language-element item (36), which makes each ALL subscript that yields no argument undefined, so
   termination conforms. `code_reads.py import --replace` recorded 4 confirmed.
+
+Neutrality proof: `python scripts/arch/compare_oracle.py --presentation` against 350130d9b213 reported 72 of 24698 cases different, every one a case
+that emits one of the four moved members. Rewriting `CobolTable.{AllArgs,ArgConcat,With,RequireOccurrences}` to `IntrinsicArguments.` in the baseline's
+emitted C# of those 72 cases gives the new capture's text byte for byte (72 of 72), and no case's diagnostic column differs. The IL and tree
+hashes differ in the same 72 only because the emitted call names the moved type: the renamed runtime helper is the one expected class (compare_oracle's header).
