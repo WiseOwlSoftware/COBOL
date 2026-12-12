@@ -1,4 +1,4 @@
-## The kept entry mutex of a sharing writer stops renaming its lock file on Windows (PB6964)
+## Entry 4688 — 2026-12-11 18:41 PST — The kept entry mutex of a sharing writer stops renaming its lock file on Windows (PB6964)
 
 PB6964 kept the 1985 gate red on file-I/O programs (OBSQ3A-5A, SQ204A, SQ214A, IC114A) that sat 120 s with 1.3-3.6 s of processor time.
 The observer's stacks (five captures over two gates) all stood inside `MoveFileEx` called from `LockFileHolder.Rename`, reached from
@@ -16,3 +16,4 @@ its file no longer listed publishes afresh. DESIGN-runtime-library.md 2.2.2.3 is
 Tests: `SequentialEntryMutexParkingTests` (existing cases made host-aware; new: a handle that admits no rename on the mutex file does not
 stand in the writer's way; a toggling file reads Live, Idle, Live, Dead). Targeted: 1337 Unit tests green over the sequential, journal,
 region-lock and drift classes; NIST OBSQ, SQ2xx and IC114 differential cases 34 of 34.
+
