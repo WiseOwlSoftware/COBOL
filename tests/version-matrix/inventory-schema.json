@@ -881,11 +881,14 @@
       "at, decided from the standard and docs/VERSION_CHANGE_REFERENCE.md, so a per-edition conformance suite can",
       "tell whether the rule belongs to it (the 148 empty rows were decided 2026-10-16, each with its evidence in",
       "the row's notes). A row new to a catalog rebuild arrives empty and is decided by a record_verdicts batch.",
-      "`run-through-last` (kb/Work PB3173): the band is a RUN of `of` ending at the last one. Every row is a",
-      "rule of the newest standard's text (the catalog is extracted from it), so the rule exists at that edition,",
-      "and from the edition that introduced it on, with no gap. Before this rule 20 rows wrote a band some other",
-      "way: a start edition alone ('2002' on nine constant-entry rows, '85' on six), endpoints ('85,2023',",
-      "'85,2002,2023') or a band stopping at 2014 on rules the 2023 text states.",
+      "`band` (kb/Work PB3173, PB4683; DESIGN-conformance-suite.md section 3.5): the band is a RUN of `of`, a start and an",
+      "end with no gap (`contiguous`). A rule of the newest standard's text (the catalog is extracted from it) exists at that",
+      "edition, so its band ends at the last one and runs from the edition that introduced it. A rule the newest text lacks,",
+      "catalogued from a held older text that prints it (S13), carries a QUALIFIED id, `<kind>-<clause>-<n>@<edition>`: the",
+      "`qualifier` names the editions that may qualify (`of`: a held text that is not the newest and not 1985, whose rules",
+      "are the 1985 catalog's own `1985-` ids), and the id's edition is where the band ENDS (`ends-at-qualifier`). Before",
+      "kb/Work PB3173 20 rows wrote a band some other way: a start edition alone ('2002' on nine constant-entry rows, '85'",
+      "on six), endpoints ('85,2023', '85,2002,2023') or a band stopping at 2014 on rules the 2023 text states.",
       "THE FIELD AGREES WITH THE ADJUDICATOR'S SENTENCE (kb/Work PB672, the convention PB659 asked for): where a row's notes",
       "carry an `EDITIONS AS ADJUDICATED:` sentence, that sentence is the adjudication and the field is derived from it, so every",
       "edition the sentence names is in the field; InventoryEditionsSentenceDriftTests reads every sentence (a form its reader",
@@ -923,11 +926,12 @@
       {"year": 2023, "spelling": "2023", "catalog": "docs/rearchitecture/spec-rule-catalog.json", "locator": "section",
        "store": "tests/version-matrix/inventory", "legacy-file": "tests/version-matrix/traceability-inventory.json",
        "adjudicated": ["verdict", "code-location", "test-ref", "derivation", "editions", "notes", "restricts", "restricts-by",
-                       "identified-as", "enumerates", "sets-exception", "sets-exception-by"]}
+                       "identified-as", "enumerates", "sets-exception", "sets-exception-by", "clause-at"]}
     ],
     "separator": ",",
     "required": true,
-    "run-through-last": true
+    "band": {"contiguous": true, "ends-at-qualifier": true},
+    "qualifier": {"separator": "@", "of": ["2002", "2014"]}
   },
 
   "row-fields": {
@@ -948,14 +952,22 @@
       "constraint on an argument's value, content or length, or a rule that names an exception condition; `no` for a",
       "constraint on class, category, usage or kind of operand, a keyword, a SPECIAL-NAMES association, a literal, or a",
       "rule that only describes or supplies a default. `sets-exception-by` is the words of the constraint, cited from the",
-      "rule's text, non-empty exactly when `sets-exception` is `yes`."
+      "rule's text, non-empty exactly when `sets-exception` is `yes`.",
+      "`clause-at` (every kind, OPTIONAL: absent on a row whose clause number is the same at every edition of its band;",
+      "kb/Work PB4683, DESIGN-conformance-suite.md section 3.5): the clause the rule stands in at an edition where the number",
+      "differs from the newest text's (the row's `section`), as `<edition>=<clause>` entries joined by `;` with no space, the",
+      "editions ascending, each once, each an edition of the row's band and none the newest (its own clause is the row's",
+      "`section`), each clause written as that edition's text numbers it (a 1985 clause opens with its roman numeral,",
+      "`85=VI.6.18`) and different from the `section`. A field with `per-edition` is checked by that rule, not by `values`."
     ],
     "restricts": {"kinds": ["SR", "FMT"], "values": ["yes", "no"]},
     "restricts-by": {"kinds": ["SR", "FMT"], "present-when": {"restricts": "yes"}},
     "identified-as": {"kinds": ["SR", "FMT"], "values": ["syntax-rule", "general-format", "other"]},
     "enumerates": {"kinds": ["DOC"], "pattern": "^(none|[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*)+)$"},
     "sets-exception": {"kinds": ["AR"], "values": ["yes", "no"]},
-    "sets-exception-by": {"kinds": ["AR"], "present-when": {"sets-exception": "yes"}}
+    "sets-exception-by": {"kinds": ["AR"], "present-when": {"sets-exception": "yes"}},
+    "clause-at": {"kinds": ["GR", "SR", "FMT", "RV", "DOC", "AR"], "optional": true,
+                  "per-edition": {"separator": ";", "assign": "=", "clause-pattern": "^(?:[0-9]+|[A-Z]+)(?:\\.[0-9]+)*$"}}
   },
 
   "code-location": {

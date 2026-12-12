@@ -629,6 +629,27 @@ def section_matches(prefix: str, section: str) -> bool:
     return len(p) <= len(s) and s[: len(p)] == p
 
 
+#: The key of the open-ended placement map `{from: <edition>}` (DESIGN-conformance-suite.md section 3.5).
+FROM_KEY = "from"
+
+
+def from_form(editions: Iterable[str], order: list[str]) -> str | None:
+    """`{from: E}` when `editions` is exactly the run from E through the last of `order` (the schema's editions), else
+    None: the one spelling of such a placement, so that the editions added after it inherit what it places
+    (DESIGN-conformance-suite.md section 3.5)."""
+    names = list(editions)
+    if names and names[0] in order and names == order[order.index(names[0]):]:
+        return f"{{{FROM_KEY}: {names[0]}}}"
+    return None
+
+
+def spell_placement(editions: Iterable[str], order: list[str]) -> str:
+    """The header spelling of a placement of `editions` (ascending, of `order`): `{from: E}` for a run through the last
+    edition, else `[a, b]`. THE writer; every tool that writes an `accept` or an `at` goes through here."""
+    names = list(editions)
+    return from_form(names, order) or "[" + ", ".join(names) + "]"
+
+
 class Refusal(NamedTuple):
     """One reason a claimed derivation does not stand — a STABLE CODE plus the sentence a reviewer reads.
 
@@ -1161,10 +1182,15 @@ class Schema:
         #: The editions' band spellings, ascending — the order IS the spelling's order (`spell_editions`).
         self.editions: list[str] = [e.spelling for e in self.all_editions]
         self.editions_sep: str = raw["editions"]["separator"]
-        #: A row must name its band (kb/Work PB3173, S0b), and the band runs from the rule's introducing edition
-        #: THROUGH the last edition: every catalog rule is a rule of the newest text, so it exists there.
+        #: A row must name its band (kb/Work PB3173, S0b), and the band is a RUN of editions with no gap that runs from
+        #: the rule's introducing edition to its end: the newest edition (every catalog rule is a rule of the newest text,
+        #: so it exists there) unless the rule's id is qualified `@<edition>`, a rule the newest text lacks, whose band
+        #: ends at that edition (kb/Work PB4683, DESIGN-conformance-suite.md section 3.5).
         self.editions_required: bool = raw["editions"]["required"]
-        self.editions_run_through_last: bool = raw["editions"]["run-through-last"]
+        self.band_contiguous: bool = raw["editions"]["band"]["contiguous"]
+        self.band_ends_at_qualifier: bool = raw["editions"]["band"]["ends-at-qualifier"]
+        self.qualifier_sep: str = raw["editions"]["qualifier"]["separator"]
+        self.qualifier_editions: tuple[str, ...] = tuple(raw["editions"]["qualifier"]["of"])
         self.code_location_re = re.compile(raw["code-location"]["pattern"])
         self.code_location_sep: str = raw["code-location"]["separator"]
         self.test_ref_sep: str = raw["test-ref"]["separator"]
@@ -1539,6 +1565,10 @@ class Schema:
                 elif value and not needed:
                     errors.append(f"'{name}' says {value!r} where '{key}' is not {want!r}")
                 continue
+            if "per-edition" in rule:
+                if value and (why := self.clause_at_error(value, fields.get("editions") or "", fields.get("section"))):
+                    errors.append(f"'{name}': {why}")
+                continue
             if not value:
                 errors.append(f"'{name}' is not decided: every {kind} rule carries it (DESIGN-conformance-suite.md section 6.1)")
             elif "values" in rule and value not in rule["values"]:
@@ -1546,6 +1576,25 @@ class Schema:
             elif "pattern" in rule and not re.fullmatch(rule["pattern"], value):
                 errors.append(f"'{name}' is {value!r}, which is not of the form {rule['pattern']}")
         return errors
+
+    def expand_editions(self, value: Any) -> list[str]:
+        """The editions a PLACEMENT value names (DESIGN-conformance-suite.md section 3.5): a list of edition spellings, as
+        written, or `{from: <edition>}`, that edition and every later one, so a new edition inherits what the value
+        places. THE one reader of the form: a test header's `accept` and a flagged line's `at`, and a WiseOwl
+        diagnosis's `refuse-at` and `warn-at`, are read through here. Raises ValueError, naming the fault, for any other
+        shape, a `from` edition the schema lacks, or a map with another key."""
+        if isinstance(value, list):
+            if not all(isinstance(e, str) for e in value):
+                raise ValueError(f"a list of editions holds edition spellings, not {value!r}")
+            return list(value)
+        if isinstance(value, dict):
+            if set(value) != {FROM_KEY} or not isinstance(value[FROM_KEY], str):
+                raise ValueError(f"an edition map is {{{FROM_KEY}: <edition>}}, not {value!r}")
+            start = value[FROM_KEY]
+            if start not in self.editions:
+                raise ValueError(f"{FROM_KEY} names {start!r}, not one of {', '.join(self.editions)}")
+            return self.editions[self.editions.index(start):]
+        raise ValueError(f"editions are a list or {{{FROM_KEY}: <edition>}}, not {value!r}")
 
     def spell_editions(self, names: Iterable[str]) -> str:
         """The ONE spelling of an `editions` field that names `names` — THE writer of the spelling.
@@ -1564,18 +1613,46 @@ class Schema:
             raise ValueError(f"editions {repeated} named more than once")
         return self.editions_sep.join(e for e in self.editions if e in given)
 
-    def editions_error(self, value: str) -> str | None:
-        """Why `value` is not a legal `editions` field — or None. THE validator of the field.
+    def qualifier_of(self, rule_id: str) -> str | None:
+        """The edition a rule id is qualified with (`GR-A.2.5.3-4@2002` is `2002`), or None for an unqualified id."""
+        base, sep, qualifier = rule_id.rpartition(self.qualifier_sep)
+        return qualifier if sep and base else None
 
-        Legal is exactly `spell_editions` of the editions it names, NON-EMPTY when the schema's
-        `required` says so, and a RUN of `values` ending at the last one when `run-through-last` says so (kb/Work
-        PB3173, S0b: every row is a rule of the newest standard's text, so its band runs from the edition that
-        introduced the rule through that one, with no gap). A space, an out-of-order list, a doubled separator, an
-        unknown or a repeated edition, an empty field, and a band that stops early or skips an edition are each
-        refused, naming the value to write where one follows from the value given. The C# battery gate's
-        `BadEditions` (SpecTraceabilityInventoryDriftTests) evaluates the same rule over the whole inventory, from
-        the same schema entry.
+    def rule_id_error(self, rule_id: str) -> str | None:
+        """Why `rule_id` is not a legal rule id as far as its edition qualifier goes, or None. A qualifier names a held
+        older text that prints a rule the newest text lacks, so it is one of the schema's `qualifier` editions: never
+        the newest (an `@2023` id is an unqualified id spelled twice), never 1985 (a 1985 rule is the 1985 catalog's
+        own `1985-` id), and one qualifier only (DESIGN-conformance-suite.md section 3.5)."""
+        if self.qualifier_sep not in rule_id:
+            return None
+        base, _, qualifier = rule_id.rpartition(self.qualifier_sep)
+        if not base or self.qualifier_sep in base:
+            return f"rule id {rule_id!r} holds more than one '{self.qualifier_sep}' qualifier or none of the id"
+        if qualifier not in self.qualifier_editions:
+            return (f"rule id {rule_id!r} is qualified with {qualifier!r}: a qualifier names the held older text that "
+                    f"prints a rule the {self.editions[-1]} text lacks, one of {', '.join(self.qualifier_editions)}")
+        return None
+
+    def band_end(self, rule_id: str) -> str:
+        """The edition a rule's band ends at: its qualifier, or the newest edition for an unqualified id."""
+        qualifier = self.qualifier_of(rule_id) if self.band_ends_at_qualifier else None
+        return qualifier or self.editions[-1]
+
+    def editions_error(self, value: str, rule_id: str) -> str | None:
+        """Why `value` is not a legal `editions` field of rule `rule_id` — or None. THE validator of the field.
+
+        Legal is exactly `spell_editions` of the editions it names, NON-EMPTY when the schema's `required` says
+        so, and a RUN of `values` (`band.contiguous`) that ENDS at the rule's `band_end`: the newest edition, or the
+        edition its id is qualified with (kb/Work PB3173, S0b: every catalog rule is a rule of the newest standard's
+        text, so its band runs from the edition that introduced the rule through that one, with no gap; kb/Work
+        PB4683: a rule the newest text lacks ends where the last text that prints it ends). A space, an out-of-order
+        list, a doubled separator, an unknown or a repeated edition, an empty field, and a band that stops early,
+        starts after its end or skips an edition are each refused, naming the value to write where one follows from
+        the value given. The C# battery gate's `BadEditions` (SpecTraceabilityInventoryDriftTests) evaluates the same
+        rule over the whole inventory, from the same schema entry.
         """
+        if err := self.rule_id_error(rule_id):
+            return err
         if not value:
             return ("editions is empty — every row names the editions its rule exists at, decided from the "
                     "standard (kb/Work PB3173; DESIGN-conformance-suite.md §6 step 0)"
@@ -1587,14 +1664,43 @@ class Schema:
         if value != spelled:
             return (f"editions '{value}' is not the one spelling — write '{spelled}' (ascending, "
                     f"'{self.editions_sep}'-separated, no spaces: DESIGN-conformance-suite.md §6 step 0)")
-        if self.editions_run_through_last:
+        if self.band_contiguous:
             first = value.split(self.editions_sep)[0]
-            run = self.editions_sep.join(self.editions[self.editions.index(first):])
+            end = self.band_end(rule_id)
+            if self.editions.index(first) > self.editions.index(end):
+                return f"editions '{value}' starts after {end}, where the band of {rule_id} ends"
+            run = self.editions_sep.join(self.editions[self.editions.index(first):self.editions.index(end) + 1])
             if value != run:
-                last = self.editions[-1]
-                return (f"editions '{value}' is not a run through {last} — a rule of the {last} text exists from "
-                        f"its introducing edition through {last} with no gap: write '{run}' if {first} introduced "
+                return (f"editions '{value}' is not a run through {end} — a rule of {end} exists from its "
+                        f"introducing edition through {end} with no gap: write '{run}' if {first} introduced "
                         f"it (kb/Work PB3173)")
+        return None
+
+    def clause_at_error(self, value: str, editions: str, section: str | None) -> str | None:
+        """Why `value` is not a legal `clause-at` row field (the schema's `row-fields` entry with `per-edition`), or None.
+        Each entry is `<edition>=<clause>`, the editions ascending and each once, each in the row's band (`editions`) and
+        none the newest, whose clause is the row's own `section`; each clause is a clause number as the entry's
+        `clause-pattern` writes one and differs from the `section` when it is known (DESIGN-conformance-suite.md section 3.5)."""
+        rule = self.row_fields["clause-at"]["per-edition"]
+        band = self.split(editions, self.editions_sep) if editions else []
+        seen: list[str] = []
+        for entry in value.split(rule["separator"]):
+            edition, assign, clause = entry.partition(rule["assign"])
+            if not assign or not clause:
+                return f"clause-at entry {entry!r} is not <edition>{rule['assign']}<clause>"
+            if edition not in self.editions:
+                return f"clause-at names the edition {edition!r}, not one of {', '.join(self.editions)}"
+            if edition == self.editions[-1]:
+                return f"clause-at names {edition}, the newest edition, whose clause is the row's own section"
+            if band and edition not in band:
+                return f"clause-at names {edition}, where the rule does not exist (its band is {editions})"
+            if seen and self.editions.index(edition) <= self.editions.index(seen[-1]):
+                return f"clause-at names {edition} after {seen[-1]}: each edition once, ascending"
+            seen.append(edition)
+            if not re.fullmatch(rule["clause-pattern"], clause):
+                return f"clause-at gives {clause!r} for {edition}, which is not a clause number"
+            if section is not None and clause == section:
+                return f"clause-at gives {edition} the clause {clause!r}, which is the row's own section: leave it out"
         return None
 
 
@@ -1656,7 +1762,7 @@ def self_test() -> int:
 
     print("=== inventory_schema --self-test ===")
     for legal in ("85,2002,2014,2023", "2002,2014,2023", "2014,2023", "2023"):
-        check(f"{legal!r} is legal", (got := s.editions_error(legal)) is None, got)
+        check(f"{legal!r} is legal", (got := s.editions_error(legal, "GR-1.1-1")) is None, got)
     refused = {
         "an empty field (kb/Work PB3173)": ("", "editions is empty"),
         "a band with a gap": ("85,2023", "write '85,2002,2014,2023'"),
@@ -1672,8 +1778,40 @@ def self_test() -> int:
         "a repeated edition": ("2023,2023", "['2023'] named more than once"),
     }
     for name, (value, want) in refused.items():
-        got = s.editions_error(value)
+        got = s.editions_error(value, "GR-1.1-1")
         check(f"{name} is refused ({value!r})", got is not None and want in got, got)
+    # A rule the newest text lacks (kb/Work PB4683): a qualified id, whose band ends at its qualifier.
+    for legal, rid in (("85,2002", "GR-A.2.5.3-4@2002"), ("2002", "GR-A.2.5.3-4@2002"), ("2002,2014", "GR-7.3.12-1@2014"),
+                       ("85,2002,2014", "FMT-7.3.13-1@2014")):
+        check(f"{legal!r} is legal for {rid}", (got := s.editions_error(legal, rid)) is None, got)
+    qualified = {
+        "a band that runs past its qualifier": ("85,2002,2014,2023", "GR-A.2.5.3-4@2002", "write '85,2002'"),
+        "a band that starts after its qualifier": ("2014", "GR-A.2.5.3-4@2002", "starts after 2002"),
+        "a band with a gap under a qualifier": ("85,2014", "GR-7.3.12-1@2014", "write '85,2002,2014'"),
+        "an @2023 id": ("2023", "GR-14.9.8.4-2@2023", "is qualified with '2023'"),
+        "an @85 id": ("85", "GR-14.9.8.4-2@85", "is qualified with '85'"),
+        "a doubled qualifier": ("2002", "GR-1-1@2002@2002", "more than one"),
+    }
+    for name, (value, rid, want) in qualified.items():
+        got = s.editions_error(value, rid)
+        check(f"{name} is refused ({rid} {value!r})", got is not None and want in got, got)
+    check("an unqualified id has no qualifier", s.qualifier_of("GR-14.9.8.4-2") is None, s.qualifier_of("GR-14.9.8.4-2"))
+    check("a qualified id names its edition", s.qualifier_of("GR-A.2.5.3-4@2002") == "2002", s.qualifier_of("GR-A.2.5.3-4@2002"))
+    clause_at = {
+        "a legal clause": ("2002=14.9.3", "85,2002,2014,2023", "14.9.8", None),
+        "a 1985 roman clause": ("85=VI.6.18;2002=14.9.3", "85,2002,2014,2023", "14.9.8", None),
+        "the newest edition": ("2023=14.9.3", "85,2002,2014,2023", "14.9.8", "the newest edition"),
+        "an edition out of the band": ("85=VI.6.18", "2002,2014,2023", "14.9.8", "where the rule does not exist"),
+        "editions out of order": ("2002=14.9.3;85=VI.6.18", "85,2002,2014,2023", "14.9.8", "each edition once, ascending"),
+        "a doubled separator": ("85=VI.6.18;;2002=14.9.3", "85,2002,2014,2023", "14.9.8", "is not <edition>=<clause>"),
+        "a spaced entry": ("85=VI.6.18; 2002=14.9.3", "85,2002,2014,2023", "14.9.8", "not one of"),
+        "the row's own clause": ("2002=14.9.8", "85,2002,2014,2023", "14.9.8", "the row's own section"),
+        "a non-clause": ("2002=the-clause", "85,2002,2014,2023", "14.9.8", "not a clause number"),
+        "no clause": ("2002=", "85,2002,2014,2023", "14.9.8", "is not <edition>=<clause>"),
+    }
+    for name, (value, band, section, want) in clause_at.items():
+        got = s.clause_at_error(value, band, section)
+        check(f"{name} in clause-at ({value!r})", (got is None) if want is None else (got is not None and want in got), got)
     check("the writer spells an agent's list", (got := s.spell_editions(["2023", " 85", "2014"])) == "85,2014,2023",
           got)
     for name, names in (("an unknown edition", ["85", "1974"]), ("a repeated edition", ["85", "85"])):
