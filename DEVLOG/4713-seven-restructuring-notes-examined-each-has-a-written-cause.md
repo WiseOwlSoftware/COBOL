@@ -1,4 +1,4 @@
-## Seven restructuring notes examined: each has a written cause and a plan for one wave
+## Entry 4713 — 2026-12-12 12:00 PST — Seven restructuring notes examined: each has a written cause and a plan for one wave
 
 Seven notes of the architecture-review campaign (kb/Work PB1754) were attempted 25 times between them and the planner
 refuses each until a diagnosis is written (kb/Work PB6983). This entry records the diagnoses. Each is
@@ -26,3 +26,4 @@ DESIGN-architecture-review section 8.3 gains three decomposition paragraphs (the
 the written reference) and its `IntrinsicArgumentRules` row names `OperandClass`.
 
 Checks: `python scripts/spec/work.py check` reads "6044 work items, all well-formed".
+
