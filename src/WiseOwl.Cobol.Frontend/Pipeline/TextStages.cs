@@ -74,7 +74,7 @@ public sealed class TextStages(FrontendOptions options)
 
     /// <summary>The text manipulation and directive stages after normalization — repeatable, because the
     /// §2023:14.9.28.4 GR14 implicit-op program (<paramref name="implicitOps"/>) comes from a parse of their own output
-    /// (<see cref="FrontendDriver.Parse"/>). Returns the resultant text, the directive results (WITHOUT the implicit ops, which the
+    /// (<see cref="ImplicitOpFixedPoint.Run"/>). Returns the resultant text, the directive results (WITHOUT the implicit ops, which the
     /// caller replays once the program has converged), and the driver's state encounters.</summary>
     private (MappedText Text, DirectiveResults Directives, ConditionalCompilationResult Encounters,
         IReadOnlyDictionary<string, ReferenceFormatMap> Formats, CommentEntryPin? ProgramText,

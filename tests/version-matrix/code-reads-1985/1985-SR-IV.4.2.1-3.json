@@ -87,12 +87,5 @@
   "evidence": "Read FrontendDriver.cs LexAndParse -> CobolTokenStream.UntilLexStable -> LexAndParseOnce -> CobolTokenStream.Prepare, then ReportTokenScreens (LiteralScreen.ReportUnterminated, PictureSeparatorPeriodRule.Violations, SeparatorRule.Violations). In SeparatorRule.Violations the EditionInfo appears only inside edition.Cite/CiteRule in the COBOL2631/2632/2633 message strings; the DOT, COMMA/SEMICOLON and literal arms test IsSeparatorSpace/CharAt/IsDecimalComma with no edition branch. PictureSeparatorPeriodRule.Violations passes the edition only to Message (CiteRule of §1985:VI.5.9.5 GR5 / §1985:IV.4.2.1 SR2); the yield condition (last symbol ',' or '.', next source char not '.') branches on no edition. Lexer WS [ \\n]+ skip, FNARG_SEPARATOR [,;][ \\n]+, PIC_WS, PIC_STRING and PIC_PERIOD have no edition predicate. Probes (runs at E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-2/refute/runs, --std 85, cobol.exe at pin 97ed7be07d): r3a_contperiod.cob ('DISPLAY N.' with the period in column 72, next line a '-' continuation 'DISPLAY N.') -> COBOL2632 at (10,72) 'the period is not followed by a space, so it is not a separator period — §1985:IV.4.2.1 SR3 ...' (the continuation joins N.DISPLAY; refused, and the citation is the 1985 one: the edition changes the message only); r3b_numdot.cob (MOVE 5. TO B) -> COBOL5506 'unexpected '.'. The separator period is not expected here' + COBOL0001 at TO (a period followed by a space after a numeric literal is the separator, not a decimal point; misplaced, refused); r3c_numend.cob (1.5 inside a sentence, a numeric literal '2' ending the sentence with its period, PIC 9.9) -> 'E=3.5' exit 0. cite.py: OK  §1985:IV.4.2.1 SR3  (4.2.1 Separators)  the text is in SR3.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Frontend/Pipeline/FrontendDriver.cs#LexAndParse",
-   "to": "src/WiseOwl.Cobol.Frontend/Pipeline/GroupParse.cs#LexAndParse",
-   "digest": "48e3cff508e801e576fe7aaf78bb28ecef13012482935cbff02bd53604b8f4c2"
-  }
- ]
+ }
 }

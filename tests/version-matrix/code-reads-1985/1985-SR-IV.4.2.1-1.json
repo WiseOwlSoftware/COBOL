@@ -59,12 +59,5 @@
   "evidence": "Read FrontendDriver.cs LexAndParse -> CobolTokenStream.UntilLexStable -> LexAndParseOnce -> CobolTokenStream.Prepare, then ReportTokenScreens (LiteralScreen.ReportUnterminated, PictureSeparatorPeriodRule.Violations, SeparatorRule.Violations). In SeparatorRule.Violations the EditionInfo appears only inside edition.Cite/CiteRule in the COBOL2631/2632/2633 message strings; the DOT, COMMA/SEMICOLON and literal arms test IsSeparatorSpace/CharAt/IsDecimalComma with no edition branch. PictureSeparatorPeriodRule.Violations passes the edition only to Message (CiteRule of §1985:VI.5.9.5 GR5 / §1985:IV.4.2.1 SR2); the yield condition (last symbol ',' or '.', next source char not '.') branches on no edition. Lexer WS [ \\n]+ skip, FNARG_SEPARATOR [,;][ \\n]+, PIC_WS, PIC_STRING and PIC_PERIOD have no edition predicate. Probes aimed at what neither earlier read tried (runs at E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-2/refute/runs, --std 85, cobol.exe at pin 97ed7be07d): r1a_commaperiod.cob (a separator comma or semicolon plus runs of spaces standing immediately before the separator period in data entries after VALUE and after PIC, in the PROCEDURE DIVISION header, after a paragraph-name and ending statements) -> 'A=ABC;B=07;C=XYZ' exit 0 (correct: SR1/SR2/SR8 allow it); r1b_col72.cob (a word ending exactly in column 72, the next line not a continuation) -> 'B=05!' exit 0 (the line end is a separator space); r1d_contjoin.cob ('TO' ending in col 72, '-' continuation line 'B') -> COBOL5506 \"missing token before 'TOB'\" (no separator: one character-string, refused); r1c_nosep.cob (MOVE 1TO B) -> COBOL5506 at 'B' expected TO ('1TO' read as one character-string, refused). cite.py: OK  §1985:IV.4.2.1 SR1  (4.2.1 Separators)  the text is in SR1.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Frontend/Pipeline/FrontendDriver.cs#LexAndParse",
-   "to": "src/WiseOwl.Cobol.Frontend/Pipeline/GroupParse.cs#LexAndParse",
-   "digest": "48e3cff508e801e576fe7aaf78bb28ecef13012482935cbff02bd53604b8f4c2"
-  }
- ]
+ }
 }
