@@ -49,11 +49,16 @@ internal sealed class PlaceTree
     private static readonly MethodRef SpliceInto = RuntimeRefs.CobolString.SpliceInto;
     private static readonly MethodRef BoolFromCharacters = RuntimeRefs.CobolBool.FromCharacters;
     private static readonly MethodRef SpecifiedRefModLength = RuntimeRefs.CobolString.SpecifiedRefModLength;
+    private static readonly MethodRef Position32 = RuntimeRefs.CobolNum.Position32;
+    private static readonly MethodRef WideOfOccurrence = RuntimeRefs.Occurrence.op_Implicit_Occurrence_Returns_Int128;
+    private static readonly MethodRef StringLength = RuntimeRefs.String.get_Length;
+    private static readonly MethodRef MaxLong = RuntimeRefs.Math.Max_Int64_Int64;
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly EmitType OccurrenceType = RuntimeRefs.Types.Occurrence;
     private static readonly EmitType NumProfileType = RuntimeRefs.Types.NumProfile;
     private static readonly PrimitiveType Long = new(Primitive.Int64);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
+    private static readonly PrimitiveType Wide = new(Primitive.Int128);
 
     private readonly EmitBuilder _b;
     private readonly ModuleType _self;
@@ -182,6 +187,23 @@ internal sealed class PlaceTree
         { Int32Literal: >= 0 } length => ToOccurrence(PositionOf(length)),
         { } length => _b.Call(SpecifiedRefModLength, null, ToOccurrence(PositionOf(length))),
     };
+
+    /// <summary>The number of positions a slice holds at execution, an <c>int</c>: <c>PlaceRenderer.SliceLength</c>, the measure a store into the slice's storage fits to
+    /// (§2023:8.4.3.3.4 GR6's unique data item, whose length is a run-time value). A specified length is its value narrowed by the runtime's saturating
+    /// <c>CobolNum.Position32</c> (a non-negative literal as written); an omitted one is identifier-1's positions from the leftmost position to the end, floored at zero
+    /// (§2023:8.4.3.3.4 GR5c), identifier-1's positions being its static count or, for an item whose length is a run-time value, the length of its read.</summary>
+    public EmitExpr SlicePositions(RefModPlace r)
+    {
+        if (r.Length is { } length)
+        {
+            return length.Int32Literal is >= 0 and var literal ? _b.Constant(Int, literal)
+                : _b.Call(Position32, null, _b.Convert(_b.Call(SpecifiedRefModLength, null, ToOccurrence(PositionOf(length))), Wide,
+                    ConversionKind.UserDefined, false, WideOfOccurrence));
+        }
+        var inner = r.StaticInnerPositions is { } size ? LongConstant(size) : _b.Convert(_b.Call(StringLength, SliceBase(r)), Long, ConversionKind.NumericWiden);
+        var rest = _b.Binary(BinaryOp.Add, _b.Binary(BinaryOp.Subtract, inner, ToLong(PositionOf(r.Start))), LongConstant(1));
+        return _b.Convert(_b.Call(MaxLong, null, _b.Constant(Long, 0L), rest), Int, ConversionKind.NumericNarrowUnchecked);
+    }
 
     /// <summary>The 1-based leftmost character of a view's window, its 0-based offset plus one narrowed to the runtime's <c>int</c>: <c>PlaceRenderer.RvOffset</c>.</summary>
     private EmitExpr WindowStart(RedefViewPlace v) =>

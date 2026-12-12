@@ -143,6 +143,69 @@ public sealed class GroupMoveTests
         Assert.Contains("N = CobolString.Store(G1.AsImage(), 2);", printed, StringComparison.Ordinal);
     }
 
+    private const string RunTimeWidthSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. GMRUNW.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 G1.
+                  05 A PIC X(3).
+                  05 B PIC X(3).
+               01 DA PIC X DYNAMIC LENGTH.
+               01 DN PIC N DYNAMIC LENGTH.
+               01 NI PIC N(6).
+               01 BI PIC 1(16) USAGE BIT.
+               01 L PIC 9 VALUE 2.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE G1 TO DA.
+                   MOVE G1 TO DN.
+                   MOVE G1 TO NI(2:3).
+                   MOVE G1 TO NI(L:).
+                   MOVE G1 TO BI(L:8).
+                   CALL "GMRUNWIN" USING NI.
+                   STOP RUN.
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. GMRUNWIN.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 G2.
+                  05 C PIC X(4).
+               LINKAGE SECTION.
+               01 AL PIC N ANY LENGTH.
+               PROCEDURE DIVISION USING AL.
+                   MOVE G2 TO AL.
+                   GOBACK.
+               END PROGRAM GMRUNWIN.
+               END PROGRAM GMRUNW.
+        """;
+
+    /// <summary>⛔ A group MOVE into a receiver whose width is a run-time value is one Move statement node (kb/Work PB6894, PB6878): a dynamic-length receiver takes the
+    /// sending image whole as its new content (§2023:8.5.1.10.4: "the new value becomes the content of the item"), a national one decoding its pairs from it; a national or
+    /// usage-bit slice decodes its positions from the image fitted to the bytes its run-time length occupies (§2023:14.9.25.4 GR4: "there is no conversion of data from one
+    /// form of internal representation to another"; §2023:8.4.3.3.4 GR6: "an elementary data item without the JUSTIFIED clause"), an omitted length running to the end of
+    /// identifier-1 (§2023:8.4.3.3.4 GR5c); and an ANY LENGTH receiver is fitted to its carrier's current length (§2023:13.18.2.4 GR1b).</summary>
+    [Fact]
+    public void TheRunTimeWidthReceivers_AreMoveStatementNodes()
+    {
+        var module = EmitTreeLoweringTests.Lowered(RunTimeWidthSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.Equal(6, moves.Count);
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string dump = string.Join("\n", moves.Select(o => EmitTreeDump.Dump(o.Node!)));
+        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
+        Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
+        string printed = CSharpPrinter.Print(module);
+        string[] expected =
+        [
+            "DA = CobolDynString.Store(G1.AsImage(), ",
+            "DN = CobolDynString.Store(NationalImage.FromStorage(G1.AsImage()), ",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+    }
+
     private const string DeferredSource = """
                IDENTIFICATION DIVISION.
                PROGRAM-ID. GMDEFER.
