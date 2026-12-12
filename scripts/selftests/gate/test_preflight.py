@@ -174,7 +174,7 @@ def case_08_the_real_targets_declare_the_preflight(expect):
 
 
 def case_09_the_exclusive_stage_runs_a_build_starter_alone_before_the_preflight(expect):
-    """THE EXCLUSIVE STAGE (kb/Work PB7075; DESIGN-landing-pipeline.md section 3.2)."""
+    """THE EXCLUSIVE STAGE (DESIGN-landing-pipeline.md section 3.2)."""
     root, sink, gate, said = fixtures.world()
     plain, hp = gate("exclusive-up-to-date")
     expect("a change that touches no build file finds the build-graph target UP TO DATE: no exclusive stage, no widened "
@@ -199,7 +199,7 @@ def case_09_the_exclusive_stage_runs_a_build_starter_alone_before_the_preflight(
 
 
 def case_10_every_host_is_handed_the_runs_tracked_file_list(expect):
-    """THE TRACKED-FILE LIST, ONCE PER GATE (kb/Work PB7076; DESIGN-landing-pipeline.md section 3.3)."""
+    """THE TRACKED-FILE LIST, ONCE PER GATE (DESIGN-landing-pipeline.md section 3.3)."""
     root, sink, gate, said = fixtures.world()
     o, h = gate("tracked", plant={"build-graph"})
     run = run_dirs(root / "tracked" / "runs")[-1]

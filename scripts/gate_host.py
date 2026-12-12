@@ -223,7 +223,7 @@ class Host:
         return GateSlots.for_repo(self.repo).acquire(label, say=say, abandon=abandon)
 
     def widen_slot(self, slot: Slot, say: Callable[[str], None]) -> None:
-        """THE EXCLUSIVE STAGE'S HOLD (kb/Work PB7075): `slot` comes to hold every slot of the gate pool
+        """THE EXCLUSIVE STAGE'S HOLD (DESIGN-landing-pipeline.md section 3.2): `slot` comes to hold every slot of the gate pool
         (`GateSlots.widen`), so no other gate runs beside the stage; `narrow_slot` gives the rest back."""
         GateSlots.for_repo(self.repo).widen(slot, say=say)
 
@@ -626,7 +626,7 @@ class Host:
         return self.graph().preflight()
 
     def tracked_files(self, run: Path) -> Path:
-        """THE TRACKED-FILE LIST, ONCE PER GATE (kb/Work PB7076): `git ls-files -z` at the repository root, run here, in
+        """THE TRACKED-FILE LIST, ONCE PER GATE (DESIGN-landing-pipeline.md section 3.3): `git ls-files -z` at the repository root, run here, in
         the gate's own process before any test host starts, its bytes written to `<run>/tracked-files.z`; every host is
         handed the path (TRACKED_FILES). Raises OSError when git fails: a gate that cannot list its tree has a broken
         checkout to report, never a partial list to hand down."""
@@ -740,7 +740,7 @@ class Host:
         return text, "" if "Thread (" in text else f"{STACK_TOOL} found no managed thread in pids {pids}"
 
 
-#: ⛔ THE TRACKED-FILE LIST HANDED TO EVERY TEST HOST (kb/Work PB7076; DESIGN-landing-pipeline.md section 3.3): the path of
+#: ⛔ THE TRACKED-FILE LIST HANDED TO EVERY TEST HOST (DESIGN-landing-pipeline.md section 3.3): the path of
 #: the run's `git ls-files -z` output, written once by the gate before any host starts (`Host.tracked_files`).
 #: tests/_shared/TrackedTree.cs reads it instead of starting its own `git ls-files` in every host's loaded minutes.
 TRACKED_FILES = "WISEOWL_COBOL_TRACKED_FILES"

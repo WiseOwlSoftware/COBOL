@@ -14,7 +14,7 @@ from scratch_repo import isolate, scratch_dir
 
 gate_mod = selftest_cases.subject(__file__)   # scripts/gate.py
 
-#: THE ASSEMBLIES A PLANTED GATE RUNS: every gated one but the exclusive stage's (kb/Work PB7075), which the fake host plants
+#: THE ASSEMBLIES A PLANTED GATE RUNS: every gated one but the exclusive stage's (DESIGN-landing-pipeline.md section 3.2), which the fake host plants
 #: UP TO DATE (its key is the build files) unless an arm plants `build-graph`.
 from test_population import GATED_ASSEMBLIES as _GATED  # noqa: E402
 import buildgraph  # noqa: E402

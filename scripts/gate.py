@@ -137,7 +137,7 @@ import toolchain  # noqa: E402  — THE reader of toolchain.env; its bump_advice
 
 #: The cases a gate could not judge because the host ran out, one `<assembly>: <case>` per line.
 UNJUDGED_FILE = "unjudged.txt"
-#: ⛔ THE MARK OF A NON-OBSERVATION in a failed case's text (kb/Work PB7074): the harness's own exception type
+#: ⛔ THE MARK OF A NON-OBSERVATION in a failed case's text (DESIGN-landing-pipeline.md section 3.1): the harness's own exception type
 #: (tests/_shared/ProcessObserver.cs), which it throws only after its own attempts, and which says the child never finished.
 UNOBSERVED_MARK = "HarnessNonObservationException"
 
@@ -205,7 +205,7 @@ class Gate:
                          "stands")
         conformance = out.populations.get("Conformance")
         # an exclusive target up to date takes nothing from the population's test phase: it runs before it, alone, and only
-        # when a build file changed (kb/Work PB7075)
+        # when a build file changed (DESIGN-landing-pipeline.md section 3.2)
         population_up_to_date = [a for a in out.up_to_date if a not in self.host.exclusive()]
         if (out.verdict != "GREEN" or out.reused_from or out.composed_from or out.carried or population_up_to_date
                 or "tests_s" not in out.timings or conformance is None):
@@ -526,11 +526,11 @@ class Gate:
         out.timings["build_s"] = round(time.monotonic() - t, 1)
         if self._audits_known_red(out):
             return self._audit_red(out, run, "an audit was RED before any test host started: NO TEST RAN")
-        # ⭐ THE EXCLUSIVE STAGE (kb/Work PB7075; DESIGN-landing-pipeline.md section 3.2): a target whose tests start a
+        # ⭐ THE EXCLUSIVE STAGE (DESIGN-landing-pipeline.md section 3.2): a target whose tests start a
         # build (scripts/build_targets.json `"stage": "exclusive"`) runs here, after the build and before the preflight,
         # alone, with every gate slot held; it is in `todo` only when its key moved (a build file changed). The audits go
         # on beside it: they are no test host.
-        # ⭐ THE TRACKED-FILE LIST (kb/Work PB7076): listed once here, before any host, and handed to every host.
+        # ⭐ THE TRACKED-FILE LIST (DESIGN-landing-pipeline.md section 3.3): listed once here, before any host, and handed to every host.
         try:
             self.legs.list_tracked(run)
         except OSError as e:
@@ -542,7 +542,7 @@ class Gate:
                                    "NO POPULATION RAN")
         if out.hung:
             self._join_beside(out)
-            return self._finish(out, run, HUNG, f"{self._hangs(out)} — in the EXCLUSIVE stage (kb/Work PB7075): the "
+            return self._finish(out, run, HUNG, f"{self._hangs(out)} — in the EXCLUSIVE stage (DESIGN-landing-pipeline.md section 3.2): the "
                                 f"whole population did NOT run · {out.slot} · toolchain {out.toolchain} (run {run.name})", 1)
         population = [asm for asm in todo if asm not in exclusive]
         # The listings (the population each host's trx is checked against) and, when the change touches tooling, the
@@ -718,7 +718,7 @@ class Gate:
         # ⛔ A HUNG HOST IS NO RED OF ITS OWN: the watchdog killed it, so its red and its unmeasured
         # population are the hang's, named once by `_hangs`; every other red is still the change's.
         hung = {r.asm for r in out.runs if r.hung}
-        # ⛔ A NON-OBSERVATION IS NO RED OF ITS OWN (kb/Work PB7074): a host whose every failed case the harness could not
+        # ⛔ A NON-OBSERVATION IS NO RED OF ITS OWN (DESIGN-landing-pipeline.md section 3.1): a host whose every failed case the harness could not
         # observe learned nothing about the tree; a case unobserved again after a carried run's non-observation is RED.
         unobserved_hosts, twice = self._unobserved(out, run, judged, texts, host_reds | hung)
         reds = [f"{r.asm} RED" for r in out.runs if r.red and r.asm not in host_reds | hung | unobserved_hosts]
@@ -744,7 +744,7 @@ class Gate:
         return self._finish(out, run, "GREEN", detail + (
             f" · {again:,} case(s) unobserved in a carried run OBSERVED AND PASSED here "
             f"({', '.join(c for cs in out.observed_again.values() for c in cs[:3])}): the train is released only when an "
-            "open kb/Work defect names each in `flaky_cases` (kb/Work PB7074)" if again else ""), 0)
+            "open kb/Work defect names each in `flaky_cases` (DESIGN-landing-pipeline.md section 3.1)" if again else ""), 0)
 
     @staticmethod
     def _hangs(out: Outcome) -> str:
@@ -757,7 +757,7 @@ class Gate:
     @staticmethod
     def _unobserved(out: Outcome, run: Path, judged: host_resources.Judgement, texts: dict[str, dict[str, str]],
                     excluded: set[str]) -> tuple[set[str], dict[str, list[str]]]:
-        """THE UNOBSERVED CLASS (kb/Work PB7074; DESIGN-landing-pipeline.md section 3.1): per red host outside `excluded`
+        """THE UNOBSERVED CLASS (DESIGN-landing-pipeline.md section 3.1): per red host outside `excluded`
         (the host's own reds and the hung hosts), the failed cases no host-resource signature took (`judged.genuine`, all
         of them when the host did not run out) whose text carries UNOBSERVED_MARK, into `out.unobserved`. Returns the
         hosts whose red is wholly unobserved (every failed case is, and the trx accounts for the red: no case went
@@ -778,12 +778,12 @@ class Gate:
 
     @staticmethod
     def _twice(twice: dict[str, list[str]]) -> str:
-        """The red reason of the cases unobserved in two runs of the same tree (kb/Work PB7074)."""
+        """The red reason of the cases unobserved in two runs of the same tree (DESIGN-landing-pipeline.md section 3.1)."""
         names = [f"{a}: {c}" for a, cs in twice.items() for c in cs]
         return (f"UNJUDGED TWICE: {len(names):,} case(s) the harness could not observe in a carried run of this tree and "
                 f"could not observe again here, on a host that showed no resource signature ({', '.join(names[:3])}"
                 f"{' …' if len(names) > 3 else ''}): the tree cannot finish them, a red located like any other "
-                "(kb/Work PB7074)")
+                "(DESIGN-landing-pipeline.md section 3.1)")
 
     @staticmethod
     def _unobserved_words(out: Outcome) -> str:
@@ -791,7 +791,7 @@ class Gate:
         names = [f"{a}: {c}" for a, cs in out.unobserved.items() for c in cs]
         return (f"UNOBSERVED: {len(names):,} case(s) the harness could not observe ({', '.join(names[:3])}"
                 f"{' …' if len(names) > 3 else ''}), never passed and no test red: gate the same tree again, which runs "
-                "only what this gate did not pass; a case unobserved again is RED — UNJUDGED TWICE (kb/Work PB7074)")
+                "only what this gate did not pass; a case unobserved again is RED — UNJUDGED TWICE (DESIGN-landing-pipeline.md section 3.1)")
 
     @staticmethod
     def _host_judgement(out: Outcome, run: Path) -> tuple[host_resources.Judgement, dict[str, dict[str, str]]]:

@@ -404,7 +404,7 @@ def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
 
 
 def case_106_a_green_from_a_second_observation_waits_for_its_defect(expect):
-    """THE RELEASE RULE OF A SECOND OBSERVATION (kb/Work PB7074): a GREEN whose record observed and passed a case an
+    """THE RELEASE RULE OF A SECOND OBSERVATION (DESIGN-landing-pipeline.md section 3.1): a GREEN whose record observed and passed a case an
     earlier gate of the tree could not observe is released only once an open kb/Work defect names it in `flaky_cases`;
     a NOT RUN [unobserved] is no verdict, so the lane gates the same tree again (`no_verdict`)."""
     import json

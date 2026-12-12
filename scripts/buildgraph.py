@@ -276,7 +276,7 @@ class TestTarget(Target):
     #: is stale and which run in seconds; the gate runs them after the build and before the whole population.
     preflight: tuple[str, ...] = ()
     #: ITS STAGE (`STAGES`): `population`, run by one host beside the others; `exclusive`, a target whose tests start a build
-    #: (kb/Work PB7075), run alone after the solution build and before the preflight with every gate slot held.
+    #: (DESIGN-landing-pipeline.md section 3.2), run alone after the solution build and before the preflight with every gate slot held.
     stage: str = "population"
     KIND: ClassVar[str] = "test"
 
@@ -469,7 +469,7 @@ class Graph:
 
     def exclusive(self) -> tuple[str, ...]:
         """THE EXCLUSIVE STAGE: the assemblies of the test targets declared `"stage": "exclusive"` (their tests start a
-        build, kb/Work PB7075), in the file's order; the gate runs each alone (`gate_legs.Legs.exclusive`)."""
+        build, DESIGN-landing-pipeline.md section 3.2), in the file's order; the gate runs each alone (`gate_legs.Legs.exclusive`)."""
         return tuple(t.assembly for t in self.tests().values() if t.stage == "exclusive")
 
     def tests(self) -> dict[str, TestTarget]:
@@ -2022,7 +2022,7 @@ def self_test() -> int:
         real_graph = load_targets()
         rt = real_graph.targets
         arm("the real targets file loads: unit, conformance, characterization, the exclusive build-graph (keyed to the build "
-            "files, not the product's sources: kb/Work PB7075) and the generated conformance-suite, which "
+            "files, not the product's sources: DESIGN-landing-pipeline.md section 3.2) and the generated conformance-suite, which "
             "conformance depends on and which comes first; @build expanded; the inventory is the generator's input and "
             "not conformance's",
             sorted(real_graph.tests()) == ["build-graph", "characterization", "conformance", "repo-drift", "unit"]

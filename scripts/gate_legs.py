@@ -78,7 +78,7 @@ class Legs:
         `heartbeat_poll_s`; the self-test steps it."""
         self.host, self.say, self.generations = host, say, generations
         self.heartbeat, self.heartbeat_poll_s = heartbeat, heartbeat_poll_s
-        #: The run's tracked-file list every host is handed (`list_tracked`, kb/Work PB7076); None until it is written.
+        #: The run's tracked-file list every host is handed (`list_tracked`, DESIGN-landing-pipeline.md section 3.3); None until it is written.
         self.tracked: Path | None = None
 
     def list_tracked(self, run: Path) -> None:
@@ -271,7 +271,7 @@ class Legs:
 
     def exclusive(self, out: Outcome, run: Path, spawn: Spawn, asms: list[str], carry: Carry | None,
                   slot) -> dict[str, concurrent.futures.Future]:
-        """⛔ THE EXCLUSIVE STAGE (kb/Work PB7075; DESIGN-landing-pipeline.md section 3.2): the assemblies `asms` whose
+        """⛔ THE EXCLUSIVE STAGE (DESIGN-landing-pipeline.md section 3.2): the assemblies `asms` whose
         tests start a build (`"stage": "exclusive"` in scripts/build_targets.json), after the solution build and before the
         preflight, ONE AT A TIME, with every gate slot held (`slot` widened through `Host.widen_slot` and narrowed again
         whatever happens) and no other host of this gate started: a nested build never waits on a host loaded by a
@@ -295,7 +295,7 @@ class Legs:
                 listed[asm] = future
                 plan = self.plan(out, run, {asm: future.result()[0]}, carry, [asm])
                 if asm in plan:
-                    self.say(f"build-local: exclusive stage: {asm}, alone, every gate slot held (kb/Work PB7075)")
+                    self.say(f"build-local: exclusive stage: {asm}, alone, every gate slot held (DESIGN-landing-pipeline.md section 3.2)")
                     out.runs += self.run_hosts(out, run, None, spawn, time.monotonic(), {asm: plan[asm]})
                 if out.hung:
                     break   # a hung build-starter: the gate ends HUNG (`Gate._tested`), the rest does not run

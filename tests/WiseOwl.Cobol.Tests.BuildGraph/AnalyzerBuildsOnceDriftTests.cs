@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.BuildGraph;
 /// </list>
 /// <para>With a named removal list and nested publishes that build references both are RED: CoreCompile runs in two
 /// requests, and both recompile on the second build.</para>
-/// <para>WHY HERE, IN ITS OWN TARGET (kb/Work PB7075; docs/rearchitecture/DESIGN-landing-pipeline.md section 3.2). The property can
+/// <para>WHY HERE, IN ITS OWN TARGET (docs/rearchitecture/DESIGN-landing-pipeline.md section 3.2). The property can
 /// change only when a build file or the analyzer changes, so the <c>build-graph</c> target (scripts/build_targets.json) is keyed to
 /// those alone and is up to date for every other change. When its key moves the gate runs it in the EXCLUSIVE stage: after the
 /// solution build, alone, with every gate slot held, so its two nested Release builds (about 12 s, the first with restore and two

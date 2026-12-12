@@ -594,7 +594,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
         "RepoDrift's keys only (a drift test reads every test source), a characterization program Characterization's "
         "and RepoDrift's and not Unit's, a workflow RepoDrift's only; an inventory edit RepoDrift's only (Unit and "
         "Conformance take the generated suite's digest, kb/Work PB5231, PB5230), and another suite digest Unit's and "
-        "Conformance's only; src/ and the toolchain change every key but the build-graph target's, which src/ leaves (its key is the build files, kb/Work PB7075); with no record of the suite in the store a "
+        "Conformance's only; src/ and the toolchain change every key but the build-graph target's, which src/ leaves (its key is the build files, DESIGN-landing-pipeline.md section 3.2); with no record of the suite in the store a "
         "dependent's key is UNRESOLVED",
         len(k0) == 5 and ks["docs"] == k0
         and ks["unit-test"]["Unit"] != k0["Unit"] and ks["unit-test"]["Conformance"] == k0["Conformance"]
@@ -741,7 +741,7 @@ def case_00_second_gate_same_worktree_refused_at_once(expect):
         r = run_dirs(d / "runs")[-1]
         rec = read_record(r) or {}
         # what a stopped gate's record lacks; its `up_to_date` stays, decided before any host started (the exclusive stage's
-        # target is in it, kb/Work PB7075)
+        # target is in it, DESIGN-landing-pipeline.md section 3.2)
         for k in ("keys", "audit_reds", "recorded"):
             rec.pop(k, None)
         rec.update(verdict="RED", exit_code=1, reasons=["SELF-TESTS HANG"], populations={}, tree_end=None,

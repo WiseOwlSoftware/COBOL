@@ -164,8 +164,8 @@ def case_11_host_that_could_not_start_is_unjudged_whole(expect):
 
 
 def case_12_a_non_observation_is_unjudged_and_red_only_the_second_time(expect):
-    """THE UNOBSERVED CLASS (kb/Work PB7074; DESIGN-landing-pipeline.md section 3.1): a harness non-observation no
-    host-resource signature takes (both attempts at 58 % busy, the PB6773 reading) is no test red."""
+    """THE UNOBSERVED CLASS (DESIGN-landing-pipeline.md section 3.1): a harness non-observation no
+    host-resource signature takes (both attempts at 58 % busy, a measured reading) is no test red."""
     from gate_fake_host import FakeHost
     from gate_verdict import read_verdict
     from pathlib import Path
