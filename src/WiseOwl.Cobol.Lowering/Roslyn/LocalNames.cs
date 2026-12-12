@@ -13,16 +13,6 @@ internal sealed record CSharpLocal(string Name) : MethodLocal
     public static PositionLocal Position(string name) => new(new CSharpLocal(name));
 }
 
-/// <summary>⛔ A RUN-TIME POSITION IDENTIFIED AGAIN, AT A STORE, INTO THE STATEMENT LOCAL A FREEZE DECLARED (<see cref="PlaceIdentification.IdentifyInto"/>): read, it evaluates
-/// <paramref name="Fragment"/>, assigns the value to <paramref name="Into"/> and is that value, so the store and every later reader of the frozen place (a debugging section's
-/// DEBUG-SUB-n and DEBUG-CONTENTS) describe one identification. The text spells it as the assignment (<see cref="LocalNames.Of"/>) and <see cref="PlaceTree"/> builds it as a
-/// <see cref="WiseOwl.Cobol.Lowering.Tree.Store"/> into the declared local.</summary>
-internal sealed record IdentifyingLocal(CSharpLocal Into, Position Fragment) : MethodLocal;
-
-/// <summary>The storage cell of a class's root identified again at a store into the statement local a freeze held it in (<see cref="IdentifyingLocal"/>'s twin for
-/// <see cref="WiseOwl.Cobol.Compiler.Binding.Bound.IIdentificationHoist.HoistCell"/>).</summary>
-internal sealed record IdentifyingCell(CSharpLocal Into, RootFieldSegment Root) : MethodLocal;
-
 /// <summary>
 /// ⛔ THE ONE SPELLING OF A METHOD LOCAL IN THE GENERATED C# (DESIGN-backend-abstraction.md §1.3 L8). The
 /// neutral tree names a local by its identity (<see cref="MethodLocal"/>); this is where the Roslyn backend turns that
@@ -40,8 +30,8 @@ internal static class LocalNames
     {
         CSharpLocal c => c.Name,
         // An identification at a store is spelled as the assignment it performs, wherever the walk names the local.
-        IdentifyingLocal i => $"({i.Into.Name} = {PositionRenderer.Render(i.Fragment)})",
-        IdentifyingCell c => $"({c.Into.Name} = {PlaceRenderer.RootStorage(c.Root)})",
+        IdentifyingLocal i => $"({Of(i.Into)} = {PositionRenderer.Render(i.Fragment)})",
+        IdentifyingCell c => $"({Of(c.Into)} = {PlaceRenderer.RootStorage(c.Root)})",
         StatementLocal s => Stem(s.Role) + s.Ordinal.ToString() + Suffix(s.Role),
         MethodDataLocal d => d.Root.ClrName,
         MethodRedefinesBackingLocal b => b.Class.BackingClrName,
