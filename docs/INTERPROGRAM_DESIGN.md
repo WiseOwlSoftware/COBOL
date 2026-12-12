@@ -466,7 +466,7 @@ operational sign and a binary one is converted to digits (GR6 a)), a boolean for
 (§2023:14.6.8.6), and a GROUP argument is GR4's unedited, unconverted group move. ONE test says which formals take it
 (`CallEmitter.IsMovedFormal`: an elementary — or bit / national group — formal of a category that is not numeric,
 not slot-carried and not ANY LENGTH, whose record is the argument itself; a group formal's GR4 move is its text
-adapter's character copy), and ONE receiving half fills it (`MoveEmitter.CharacterStore`, which the MOVE statement's
+adapter's character copy), and ONE receiving half fills it (`ElementaryMoveConverter.CharacterStore`, which the MOVE statement's
 `ConvertSource` also stores through, plus `GroupRecord` for GR4):
 - *The activating element knows the formal* (`BoundCallArg.Formal` — a NESTED or GR10 a) CALL, a function, the
   typed INVOKE): it performs the MOVE itself, `MovedRecordBuilder.RecordValue` over the argument operand, and the record
