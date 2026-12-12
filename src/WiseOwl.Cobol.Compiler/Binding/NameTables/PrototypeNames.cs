@@ -75,7 +75,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     internal void DeclareProgram(BoundUnit unit, Antlr4.Runtime.ParserRuleContext? endMarker)
     {
         _ownUnitName = NameKeys.Key(unit.Name);
-        var id = entries.Enter(NameClass.Program, unit.Name, NameKeys.PositionOf(unit.DeclaredAt), unit);
+        var id = entries.Enter(NameClass.Program, unit.Name, NameKeys.PositionOf(unit.DeclaredAt), unit, unit.WrittenName);
         if (endMarker is not null && NameKeys.WordOf(endMarker) == _ownUnitName) entries.Record(id, endMarker, report: true);
     }
 
@@ -104,8 +104,9 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// entry stands at the program-prototype-name the specifier writes (§2023:12.3.8.2).</summary>
     internal void DeclareProgramSpecifier(ProgramSpecifier specifier)
     {
-        entries.Enter(NameClass.ProgramPrototype, specifier.Name,
-            NameKeys.PositionOf(((Frontend.Parsing.CobolParserCore.RepositoryEntryContext)specifier.At).programPrototypeName().Start), specifier);
+        var word = ((Frontend.Parsing.CobolParserCore.RepositoryEntryContext)specifier.At).programPrototypeName();
+        entries.Enter(NameClass.ProgramPrototype, specifier.Name, NameKeys.PositionOf(word.Start), specifier,
+            Frontend.Common.CobolWordRule.WrittenSpelling(word, specifier.Name));
         _programSpecifiers.TryAdd(NameKeys.Key(specifier.Name), specifier);
     }
 
@@ -303,7 +304,9 @@ internal sealed class PrototypeNames(ElementEntries entries)
     {
         var key = NameKeys.Key(word.GetText());
         // The specifier's word is the declaration, refused literal or not (its entry, at the word, is what each reference answers).
-        var id = entries.Enter(NameClass.FunctionPrototype, word.GetText(), NameKeys.PositionOf(word.Start), word);
+        string spelled = word.GetText();
+        var id = entries.Enter(NameClass.FunctionPrototype, spelled, NameKeys.PositionOf(word.Start), word,
+            Frontend.Common.CobolWordRule.WrittenSpelling(word, spelled));
         _functionWords.TryAdd(key, id);
         if (specifier is not null) _functionSpecifiers[key] = specifier;
         else _refusedFunctionSpecifiers.Add(key);

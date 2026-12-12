@@ -1732,7 +1732,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             Min = s.Min, Max = s.Max, DependingOperand = s.DependingOperand, DependingSubscripts = s.DependingSubscripts,
             IsDynamic = s.IsDynamic,
-            CapacityName = s.CapacityName, InitialCap = s.InitialCap, ExpectedMax = s.ExpectedMax,
+            CapacityName = s.CapacityName, CapacityNameWritten = s.CapacityNameWritten, InitialCap = s.InitialCap, ExpectedMax = s.ExpectedMax,
             Initialized = s.Initialized,
         };
         c.Keys.AddRange(s.Keys);
@@ -2070,7 +2070,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private void BindFalsePhraseOperand(Core.ValueClauseContext value, DataItem parent, Condition88 cond)
     {
         if (value.valueClauseFalsePhrase()?.valueClauseOperand() is not { } falseOp) return;
-        string where = $"condition-name '{cond.Name}' (WHEN SET TO FALSE)";
+        string where = $"condition-name '{cond.DisplayName}' (WHEN SET TO FALSE)";
         // NULL = not a literal position at all, already reported at the ONE report.
         if (RawValueOperandText(falseOp, where) is not { } raw) return;
         if (parent.OperandPic is { } fp)

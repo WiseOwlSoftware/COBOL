@@ -57,7 +57,7 @@ public sealed class WatermarkTests
     [Fact]
     public void Freeze_BeforeTheGroupTailFinished_Throws()
     {
-        var unit = new BoundUnit { Name = "WMFREEZE", ExternalizedName = "WMFREEZE", ClassName = "WMFREEZE", SourcePosition = 0 };
+        var unit = new BoundUnit { Name = "WMFREEZE", WrittenName = "WMFREEZE", ExternalizedName = "WMFREEZE", ClassName = "WMFREEZE", SourcePosition = 0 };
         var binders = new ElementBinders();
         var data = new DataBinder();
         binders.Add(unit, data);

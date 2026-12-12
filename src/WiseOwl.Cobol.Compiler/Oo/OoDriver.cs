@@ -72,7 +72,7 @@ internal sealed class OoDriver(BindSession session)
         // (every optionsParagraph-bearing production is bound this way,
         // not only the METHOD one).
         ConfigurationStep.Produce(new ConfigurationSource.Own(definition.optionsParagraph()), data, session.DebuggingMode.IsOn(definition));
-        OoEnvironmentRules.Screen(OoDefinition.Interface, $"interface '{iface.Name}'",
+        OoEnvironmentRules.Screen(OoDefinition.Interface, $"interface '{iface.DisplayName}'",
             definition.environmentDivision(), session.Edition);
         var synthetic = OoReparent(definition.environmentDivision(), dataDivision: null);
         data.BindDeclarations(synthetic);
