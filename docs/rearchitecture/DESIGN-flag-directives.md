@@ -187,8 +187,8 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
    NOT here: every directive's edition check is made at the ONE point
    `ConditionalCompilationProcessor` recognizes a `>>` word, so this stage takes no dialect at all and
    `flag-02-directive-2014` / `flag-14-directive-2023` gate through their `directiveWords`. Wired by
-   `Frontend.LeftDirectives` (which answers only WHICH STAGE OWNS THE LINE; FLAG-02/14 are catalog rows either
-   way, so legacy callers still consume them) and a new stage call in `Frontend.Preprocess` after the
+   `TextStages.LeftDirectives` (which answers only WHICH STAGE OWNS THE LINE; FLAG-02/14 are catalog rows either
+   way, so legacy callers still consume them) and a new stage call in `TextStages.Preprocess` after the
    REF-MOD-ZERO-LENGTH stage, exposing `FrontendResult.Directives.FlagEvents`. The frontend-only b/c flags are emitted here-adjacent
    inside `ConditionalCompilationProcessor` from its own in-scan `FlagState.Scan`.
 2. **THREAD + FOLD** — `FlagState` (`WiseOwl.Cobol.Frontend/Preprocessor`): `Build(events)` + `IsOnAt(int siteLine,

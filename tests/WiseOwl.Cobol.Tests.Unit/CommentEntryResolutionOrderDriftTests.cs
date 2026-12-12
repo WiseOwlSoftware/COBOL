@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// WHAT THE DIVISION IS (docs/CONFORMANCE.md D-CE2). §2023:6.5 converts "before the application of replacing and
 /// conditional compilation actions", so the conversion carries what it cannot place (<see cref="CommentEntryCarrier"/>) and
 /// <see cref="CommentEntryResolver"/> decides it on the finished text, reading the words through the group's
-/// <c>&gt;&gt;COBOL-WORDS</c> map. The order is a fact of <c>Frontend.Preprocess</c> that no behavioral test can see failing
+/// <c>&gt;&gt;COBOL-WORDS</c> map. The order is a fact of <c>TextStages.Preprocess</c> that no behavioral test can see failing
 /// until a stage is added or moved in a way the goldens do not cover: the code compiles and the shapes the corpus holds
 /// still pass. These guard the source form: where the resolver runs, who may make a carrier and who may read one, and that
 /// the stages between see a carrier as the comment it is.
@@ -22,7 +22,9 @@ public sealed class CommentEntryResolutionOrderDriftTests
     private static string Strip(string code)
         => string.Join('\n', code.Split('\n').Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
 
-    private static string Frontend() => Strip(File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Frontend", "Pipeline", "FrontendDriver.cs")));
+    private static string Frontend() => Strip(File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Frontend", "Pipeline", "TextStages.cs")));
+
+    private static string FixedPoint() => Strip(File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Frontend", "Pipeline", "ImplicitOpFixedPoint.cs")));
 
     [Fact] // after the merged driver (conditional compilation, COPY, REPLACE) and the COBOL-WORDS stage, before the lexer reads the text
     public void ThePreprocessPipeline_ResolvesCommentEntries_AfterEveryStageThatChangesTheDivision()
@@ -33,7 +35,7 @@ public sealed class CommentEntryResolutionOrderDriftTests
         int resolve = src.IndexOf("CommentEntryResolver.Resolve(", StringComparison.Ordinal);
         int endOfPreprocess = src.IndexOf("return (new MappedText(finalLines.Text, lineOrigins)", StringComparison.Ordinal);
         Assert.True(manipulate >= 0 && words > manipulate && resolve > words && endOfPreprocess > resolve,
-            $"Frontend.Preprocess must run, in this order: ConditionalCompilationProcessor.Manipulate ({manipulate}) -> "
+            $"TextStages.Preprocess must run, in this order: ConditionalCompilationProcessor.Manipulate ({manipulate}) -> "
             + $"CobolWordsDirectiveProcessor.Process ({words}) -> CommentEntryResolver.Resolve ({resolve}) -> the end of Preprocess "
             + $"({endOfPreprocess}), which hands the text the parse reads. A comment-entry candidate is decided on the finished text "
             + "and the group's word map (docs/CONFORMANCE.md D-CE2, kb/Work PB4281).");
@@ -52,18 +54,18 @@ public sealed class CommentEntryResolutionOrderDriftTests
         int stop = src.IndexOf("if (programText is not { } pin) return", StringComparison.Ordinal);
         int grow = src.IndexOf("pins = pins.With(pin);", StringComparison.Ordinal);
         Assert.True(normalize >= 0 && preprocess > normalize && stop > preprocess && grow > stop,
-            "Frontend.RunTextStages must run Normalize -> Preprocess -> stop when the resolver named no candidate -> pins.With(pin) "
+            "TextStages.Run must run Normalize -> Preprocess -> stop when the resolver named no candidate -> pins.With(pin) "
             + "(docs/CONFORMANCE.md D-CE2, kb/Work PB4281, PB4487): the EARLIEST program-text candidate the resolver names is read as "
             + "program text by the run that follows, so conditional compilation, COPY and REPLACE see its lines, and the candidates "
             + "after it are decided again on the text that run makes.");
-        Assert.Contains("RunTextStages(raw, sourcePath, implicitOps, formatOps)", src);   // the GR14 pass loop runs the iteration, never the bare stages
+        Assert.Contains("textStages.Run(raw, sourcePath, implicitOps, formatOps)", FixedPoint());   // the GR14 pass loop runs the iteration, never the bare stages
         Assert.Equal(1, System.Text.RegularExpressions.Regex.Count(src, @"\bNormalize\(raw,"));   // the iteration is Normalize's one caller
         Assert.Contains("commentEntryPins: pins", src);   // library text reads the pins too
         Assert.Contains("pins: pins", src);               // … and so does the main source
     }
 
-    [Fact] // a pin is read by the converters only (never decided anywhere else) and made by Frontend only
-    public void PinsAreMadeByFrontend_AndReadByTheConvertersOnly()
+    [Fact] // a pin is read by the converters only (never decided anywhere else) and made by TextStages only
+    public void PinsAreMadeByTextStages_AndReadByTheConvertersOnly()
     {
         var made = new List<string>();
         var read = new List<string>();
@@ -75,7 +77,7 @@ public sealed class CommentEntryResolutionOrderDriftTests
             if (code.Contains("pins.With(", StringComparison.Ordinal)) made.Add(name);
             if (code.Contains("pins?.Contains(", StringComparison.Ordinal)) read.Add(name);
         }
-        Assert.Equal(["FrontendDriver.cs"], made);
+        Assert.Equal(["TextStages.cs"], made);
         Assert.Equal(["FixedFormConverter.cs", "FreeFormConverter.cs"], read.Order(StringComparer.Ordinal));
     }
 

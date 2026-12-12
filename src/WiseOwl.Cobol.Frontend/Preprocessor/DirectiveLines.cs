@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// the line count of the text is fixed from the end of COPY onward). That is this type's invariant, held by construction —
 /// no stage holds the text, so no stage can change its line count — rather than a guard after each stage. A consumed line
 /// is no directive to a later handler, as the blank line it is.</para>
-/// <para>The handlers' ORDER is the pipeline's (<c>Frontend.Preprocess</c>): the sites and the PUSH/POP program first, the
+/// <para>The handlers' ORDER is the pipeline's (<c>TextStages.Preprocess</c>): the sites and the PUSH/POP program first, the
 /// TURN, PROPAGATE, REF-MOD-ZERO-LENGTH and FLAG toggles over them, COBOL-WORDS after the DEFINE timeline, and LEAP-SECOND
 /// after the comment-entry decision, which rewrites carried lines and so is read anew (<see cref="Read"/> of its result).</para>
 /// </summary>
