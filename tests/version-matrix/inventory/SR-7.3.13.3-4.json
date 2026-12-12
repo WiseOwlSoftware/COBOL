@@ -8,5 +8,6 @@
  "notes": "CONFORMS, kb/Work PB5736 landed: '>>WHEN 1;' and '>>EVALUATE 1;' are refused COBOL1619 like the comma forms (the shared fragment funnel rejects a trailing hidden SEMICOLON, §2023:7.3.3 SR3). Re-run on the PB5736 build at --std 2002 and 2023 (PEV, PEVC probes).",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:evaluate-directive-2002"
 }

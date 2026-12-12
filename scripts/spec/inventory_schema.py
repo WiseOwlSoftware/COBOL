@@ -1540,7 +1540,8 @@ class Schema:
                     errors.append(f"'{name}' says {value!r} where '{key}' is not {want!r}")
                 continue
             if not value:
-                errors.append(f"'{name}' is not decided: every {kind} rule carries it (DESIGN-conformance-suite.md section 6.1)")
+                if not rule.get("optional"):
+                    errors.append(f"'{name}' is not decided: every {kind} rule carries it (DESIGN-conformance-suite.md section 6.1)")
             elif "values" in rule and value not in rule["values"]:
                 errors.append(f"'{name}' is {value!r}, not one of {rule['values']}")
             elif "pattern" in rule and not re.fullmatch(rule["pattern"], value):
