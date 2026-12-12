@@ -8,5 +8,6 @@
  "notes": "15.56.2 'FUNCTION LOG10 ( argument-1 )' over every 15.3 type-10 argument shape plus the signed integer and signed-exponent floating literals, values exact from 15.56.4 r1 (log10 of powers of ten); the complement -- a second argument the format has no place for -- rejects with COBOL1504. retired-witness: src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#SignedLiteralCanStart (kb/Work PB2726 moved the lexer's @members out of CobolLexer.g4 into its superclass Parsing/CobolLexerBase.cs; the same member under its new path)",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:LOG10"
 }
