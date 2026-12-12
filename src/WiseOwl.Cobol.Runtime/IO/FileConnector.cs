@@ -195,6 +195,11 @@ public abstract class FileConnector
     /// statement and cleared when it ends, like <see cref="CommitGate"/>.</summary>
     internal int NamedRecordEntry { get; set; } = RecordFormat.BySelectWhen;
 
+    /// <summary>The key of the operand entry the READ, WRITE or REWRITE about to execute names (<see cref="FileRegistry.NameOperandEntry"/>), for a file with
+    /// a FORMAT clause and no record description entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2c), or null. The program names it just before the statement,
+    /// and the governed statement clears it when it ends, whatever its outcome.</summary>
+    internal string? NamedOperandEntry { get; set; }
+
     /// <summary>The failing status of <see cref="CommitGate"/>, or null: the call every organization's WRITE and
     /// REWRITE makes once its own rules have passed and before it changes anything.</summary>
     private protected string? RefusedAtCommit() => CommitGate?.Invoke();

@@ -12,13 +12,14 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// Each stage's TEST is a bound condition the one condition renderer renders; the emitter owns only the internal indicator (GR5) and the order.
 /// <para>Stage two (input distribution) moves each DESTINATION clause's sending value, the item or the default stage one
 /// established in its temporary, and runs whether or not any exception checking is enabled: it changes the receivers.</para>
-/// <para>Stages one (format validation), three (content validation) and five (error indication, EC-VALIDATE-FORMAT and EC-VALIDATE-CONTENT) are
-/// built. The internal indicator of an element is one C# local assigned the initial valid value at the start of the statement; each stage that finds
+/// <para>Stages one (format validation), three (content validation), four (relation validation, the INVALID clause) and five (error indication,
+/// EC-VALIDATE-FORMAT, EC-VALIDATE-CONTENT and EC-VALIDATE-RELATION) are built. The internal indicator of an element is one C# local assigned the initial valid value at the start of the statement; each stage that finds
 /// the element invalid adds its kind as a bit, so an element inside a table's loop keeps, in one local, which kinds any of its occurrences took, which
 /// is all stage five asks ("If any of these internal indicators is set to invalid on format…"). An occurrence takes one kind at most (GR5: "An
 /// indicator is set to indicate an error only if it is in its initial valid state"): stage three checks an elementary occurrence only when its
 /// stage-one test holds ("An elementary item that is invalid on format does not undergo a content check"), asked again of the same content, which no
-/// stage changes (GR5, GR9). The statement changes no content of the operand (GR5: "the content of the invalid data item does not change"), so with
+/// stage changes (GR5, GR9), and stage four only when its stage-one and stage-three tests hold ("a data item that is invalid on content does not
+/// undergo a relation check"). The statement changes no content of the operand (GR5: "the content of the invalid data item does not change"), so with
 /// the conditions' checking off and no DESTINATION clause among its elements it has no effect and emits nothing.</para></summary>
 internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, EcEmitter ec, MoveEmitter move, InitializeEmitter initialize)
 {
@@ -31,17 +32,23 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
     /// <summary>"invalid on content" (§2023:14.9.50.4 GR5), the indicator's content bit.</summary>
     private const int InvalidOnContent = 2;
 
+    /// <summary>"invalid on relation" (§2023:14.9.50.4 GR5), the indicator's relation bit.</summary>
+    private const int InvalidOnRelation = 4;
+
     private const string FormatEc = "EC-VALIDATE-FORMAT";
 
     private const string ContentEc = "EC-VALIDATE-CONTENT";
+
+    private const string RelationEc = "EC-VALIDATE-RELATION";
 
     public void Emit(BoundValidate v)
     {
         var w = ctx.Writer;
         bool raisesFormat = ec.EnabledHere(FormatEc);
         bool raisesContent = ec.EnabledHere(ContentEc) && v.Elements().Any(e => e.ContentValid is not null);
+        bool raisesRelation = ec.EnabledHere(RelationEc) && v.Elements().Any(e => e.RelationInvalid is not null);
         bool distributes = v.Elements().Any(e => e.Distributes);
-        if (!raisesFormat && !raisesContent && !distributes)
+        if (!raisesFormat && !raisesContent && !raisesRelation && !distributes)
         {
             w.Line("// VALIDATE: no exception-name of the facility is enabled at this statement and no element has a DESTINATION clause, so no stage has an effect (ISO §2023:14.9.50.4 GR5, GR6 e)");
             return;
@@ -55,7 +62,8 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
 
         int id = ctx.Names.NextEc();
         var indicators = new Dictionary<ValidateElement, string>(ReferenceEqualityComparer.Instance);
-        foreach (var element in v.Elements().Where(e => raisesFormat && e.FormatValid is not null || raisesContent && e.ContentValid is not null))
+        foreach (var element in v.Elements().Where(e => raisesFormat && e.FormatValid is not null || raisesContent && e.ContentValid is not null
+                     || raisesRelation && e.RelationInvalid is not null))
         {
             string indicator = $"__vi{id}_{indicators.Count}";
             indicators[element] = indicator;
@@ -99,10 +107,28 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
             }), counts);
         }
 
+        if (raisesRelation)
+        {
+            // Stage four — relation validation (GR6 d): each element's INVALID clauses, a subordinate before its group (§2002:14.8.46.3 GR6d:
+            // "relation validation on the subordinate data item is applied before relation validation on the group item"). The clause takes effect
+            // only while the indicator is still valid (§2023:13.18.31.4 GR2): an occurrence invalid on format or on content is not checked (GR5).
+            w.Line("// VALIDATE — stage four, relation validation (ISO §2023:14.9.50.4 GR6 d; §2002:14.8.46.3 GR6d)");
+            Walk(v.Steps, new ElementStage(GroupOrder.AfterSubordinates, e =>
+            {
+                if (e.RelationInvalid is not { } relation || !indicators.TryGetValue(e, out var indicator)) return;
+                var invalid = new List<string>(3);
+                if (e.FormatValid is { } format) invalid.Add($"({cond.Render(format)})");
+                if (e.ContentValid is { } content) invalid.Add($"({cond.Render(content)})");
+                invalid.Add($"({cond.Render(relation)})");
+                w.Line($"if ({string.Join(" && ", invalid)}) {indicator} |= {InvalidOnRelation};   // invalid on relation; the content is unchanged (GR5)");
+            }), counts);
+        }
+
         if (indicators.Count == 0) return;
         // Stage five — error indication (GR6 e): "If any of these internal indicators is set to invalid on format, an EC-VALIDATE-FORMAT exception
         // condition is set to exist, if any of these internal indicators is set to invalid on content, an EC-VALIDATE-CONTENT exception condition is
-        // set to exist". Both are nonfatal, so execution continues as if each had not been set (GR6), and each is raised in that order.
+        // set to exist, and if any of these internal indicators is set to invalid on relation, an EC-VALIDATE-RELATION exception condition is set to
+        // exist". Each is nonfatal, so execution continues as if each had not been set (GR6), and each is raised in that order.
         w.Line("// VALIDATE — stage five, error indication (ISO §2023:14.9.50.4 GR6e)");
         string any = string.Join(" | ", indicators.Values);
         if (raisesFormat)
@@ -111,6 +137,9 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
         if (raisesContent)
             using (w.Block($"if ((({any}) & {InvalidOnContent}) != 0)"))
                 ec.EmitConditionRaise(ContentEc, "VALIDATE: an element is invalid on content (ISO §2023:14.9.50.4 GR6e)");
+        if (raisesRelation)
+            using (w.Block($"if ((({any}) & {InvalidOnRelation}) != 0)"))
+                ec.EmitConditionRaise(RelationEc, "VALIDATE: an element is invalid on relation (ISO §2023:14.9.50.4 GR6e)");
     }
 
     /// <summary>A stage whose rendering of one element is the given action, taking a group where <paramref name="order"/> says.</summary>

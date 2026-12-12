@@ -13,7 +13,7 @@ ISO §2023:7.2.1 orders the text-manipulation stage: **Step 1** incorporate COPY
 lines, *including* COPY'd text, may be omitted); **Step 2** process DEFINE/IF/EVALUATE + variable substitution +
 PUSH/POP + COPY REPLACING, in encounter order over the expanded group; **Step 3** REPLACE; **Step 4** COBOL-WORDS.
 
-The current greenfield pipeline (`Frontend.Preprocess`) runs **CC (Step 2a) BEFORE COPY (Step 1)** —
+The current greenfield pipeline (`TextStages.Preprocess`) runs **CC (Step 2a) BEFORE COPY (Step 1)** —
 deliberately, so a main-source `>>IF` can gate a `COPY` statement. Consequence: a `>>DEFINE`/`>>IF`/`>>EVALUATE`
 **inside a copybook** is never processed — it survives COPY expansion and reaches the lexer as a stray token
 (**verified:** a copybook `>>IF` → `COBOL0001: unexpected '>'`). Steps 3/4 (REPLACE, COBOL-WORDS) and Step 2d
@@ -168,7 +168,7 @@ unchanged on the final text.
 
 `NormalizeCopybookMapped` runs library text through the ONE §2023:6.5 walker the main source uses
 (`LogicalLineConverter.NormalizeToFreeFormMapped`), starting in the format in effect for the COPY statement (GR3).
-Every normalization reports a `ReferenceFormatMap` (the format of each physical line); `Frontend.Preprocess` registers
+Every normalization reports a `ReferenceFormatMap` (the format of each physical line); `TextStages.Preprocess` registers
 the compilation group's map with `CopyProcessor.RegisterReferenceFormat`, each library text's map is registered as it
 is normalized, and `ResolveOneCopy` asks the map of the text holding the COPY at the COPY's origin line
 (`ReferenceFormatMap.LibraryTextDefaultAt`: a stated or inherited format, or a DETECTED fixed one, is handed on; a
@@ -221,7 +221,7 @@ rebased to the column it lands on; text a stage writes itself takes one stretch 
   later character at its physical column. Placeholders in COPY library text are substituted after the copybook's
   lines are spliced in, so they carry the copybook's file and line (`DiagnosticPositionTests`).
 
-`Frontend.Preprocess` returns the final `MappedText`, publishes `FrontendResult.LineMap` (`SourceLineMap`: resultant
+`TextStages.Preprocess` returns the final `MappedText`, publishes `FrontendResult.LineMap` (`SourceLineMap`: resultant
 line → origin; `Locate(line, column, fallbackFile)` is the ONE conversion to a 0-based `SourceLocation`) built from
 the NIST stage's output, asserts the six directive stages are line-count preserving, and hands the map to the parser listener
 (`CobolErrorListener` — which also stopped reporting every syntax error one line late), to the directive stages'
@@ -305,7 +305,7 @@ one (COBOL2692) at the second declaration.
 
 ## §4 Wiring (greenfield only)
 
-`Frontend.Preprocess` makes ONE call, `ConditionalCompilationProcessor.Manipulate(normalized, copy, …)`, with a
+`TextStages.Preprocess` makes ONE call, `ConditionalCompilationProcessor.Manipulate(normalized, copy, …)`, with a
 `CopyProcessor` built from the compilation's copy search paths, and gets back the fully expanded text (COPY
 incorporated, CC applied, REPLACE applied) with its source map. Everything downstream (NIST,
 TURN/…/COBOL-WORDS, the H3 baseline) is unchanged. There is no second, COPY-only path.

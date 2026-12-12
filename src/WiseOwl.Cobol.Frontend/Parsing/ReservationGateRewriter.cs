@@ -68,7 +68,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// </summary>
 public static class ReservationGateRewriter
 {
-    /// <summary>⛔ THE GATE LOOP — the ONE entry every WHOLE-GROUP parse goes through. <c>Frontend.LexAndParse</c>
+    /// <summary>⛔ THE GATE LOOP — the ONE entry every WHOLE-GROUP parse goes through. <c>GroupParse.LexAndParse</c>
     /// calls it. A gated word is not a <c>cobolWord</c> alternative, so a parse that
     /// skips this loop can never read it as a name, and every program naming a table
     /// <c>COL</c> (free at COBOL-85, reserved by §2023:8.9 from 2002) fails with "no viable alternative". The loop

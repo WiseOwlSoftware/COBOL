@@ -27,7 +27,7 @@
   paragraph), to match it or to write it. A carried candidate is the paragraph's header line and the lines of its entry,
   each an inert slot of the logical text that every later stage reads as a comment (`CommentEntryCarrier`: the floating
   comment indicator and a Unicode noncharacter, holding the physical line), so no character of an entry reaches a scanner
-  that would refuse it. `CommentEntryResolver` decides it in `Frontend.Preprocess`, AFTER conditional compilation, COPY,
+  that would refuse it. `CommentEntryResolver` decides it in `TextStages.Preprocess`, AFTER conditional compilation, COPY,
   REPLACE and the `>>COBOL-WORDS` stage and before the text is lexed, on a cursor that reads the finished text through the
   group's word map (§2023:7.3.10.4 GR2: a synonym "may be used in any syntax requiring the use of" the word it stands for;
   GR4: a substituted word is a user word): in an IDENTIFICATION DIVISION the header is written `AUTHOR. .` and the entry
@@ -47,7 +47,7 @@
   its compiler directives. Converting it after them left a silent wrong answer (a REPLACE that did not apply) or a refusal
   (an unexpanded COPY), so the resolver does not convert it late: it NAMES the EARLIEST such candidate of the finished
   text by its physical line in its inclusion (`CommentEntryResolver.Resolution.ProgramText`, a `CommentEntryPin`), and
-  `Frontend.RunTextStages` runs the text stages AGAIN with that line pinned as program text (`CommentEntryPins`, read by
+  `TextStages.Run` runs the text stages AGAIN with that line pinned as program text (`CommentEntryPins`, read by
   the two converters where the division is not known), to a fixed point. **One pin per run, the earliest:** reading a pinned candidate as program text changes the text AFTER it (its COPY statements bring library text
   in, its REPLACE statements and directives act on what follows) and never the text before it, so the earliest
   program-text candidate, and every comment-entry before it, was decided on text no later pin can change; a LATER
