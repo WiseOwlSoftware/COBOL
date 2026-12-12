@@ -1150,7 +1150,7 @@ ANSI-REFERENCE, flag) the program now contradicts or whose unit the program does
 overwritten nor silently kept stale; a unit adjudicated twice stops the build before any file is written. `--check` runs the
 same merge and refuses a file in which a rebuild would change an adjudicated entry. It refuses a `rows` unit whose PAR-NAME move sits in the conditional phrase (INVALID KEY, AT END, END-OF-PAGE) of a file statement (READ, WRITE, REWRITE, DELETE, START, RETURN) when no row of the unit names that statement: the test exists for the statement its failure branch is written in (`statement_problems`). The files are written as UTF-8 bytes
 with LF line ends. `unmet(edition)`, the status line's NIST term, counts the units still owed at row level: every `open` unit,
-every `unenumerated` site and every `rows` unit with an observable row that no cleared test, determination or derivation witnesses (the units whose only unmet rows are documented non-support are `awaiting` an implementation and apart, below; 6,931 of 6,931 as first measured). A section cited alone resolves to its lead row and every row beneath it (`Catalog.under`: the clause's format, syntax rules and general rules ride with the lead row, kb/Work PB7009). A `rows` unit is subsumed at row level only: its coverage points are the points term's.
+every `unenumerated` site and every `rows` unit with an observable row that no cleared test, determination or derivation witnesses (the units whose only unmet rows are documented non-support are `awaiting` an implementation and apart, below; 6,931 of 6,931 as first measured). A section cited alone resolves to its lead row and every row beneath it (`Catalog.under`: the clause's format, syntax rules and general rules ride with the lead row). A `rows` unit is subsumed at row level only: its coverage points are the points term's.
 
 **Stage 4, first tranche: the IF module**. The 732 open units of IF101A to IF142A, the Intrinsic Function programs, are adjudicated to
 `rows`: a unit's own test applies one or two functions (`FUNCTION ACOS(1.0)`, `FUNCTION CHAR(FUNCTION ORD(x))`), each function is the one section of the
@@ -1513,7 +1513,7 @@ PERFORM of a test paragraph (§1985:VI.6.21), each with its C.1 candidates; a qu
 §1985:VI.3.4. The refuter is independent: 51 checked, 0 refuted; swapped, dropped and flipped controls 100% each. Beside the steps above, mapped +51, ambiguous -8,
 unmapped -43; the NIST term -2. `--build` keeps every adjudicated entry verbatim, 0 conflicts; `--check` GREEN.
 
-**One NIST map** (landed, kb/Work PB4696): the 16 `nist:` test-refs of 15 inventory rows (the IF, NC and SQ programs their rows exercised)
+**One NIST map**: the 16 `nist:` test-refs of 15 inventory rows (the IF, NC and SQ programs their rows exercised)
 are removed from their `test-ref` fields, and `inventory-schema.json` has no `nist` form, so the ref grammar of every reader (the
 generator-side `inventory_schema.py`, `audit_annex_a1.py`, the RepoDrift test-ref resolver) refuses `nist:<program>` as an unknown
 form, and `completeness.py` has no `nist-only` kind. The crosswalk (`tests/nist/crosswalk/<program>.json`) is the one map from a NIST
@@ -1523,14 +1523,14 @@ program to the rows it exercises: an inventory row never names a NIST program, a
 and every `rows` unit with an observable row no cleared test, determination or derivation witnesses (`unsubsumed`). The verdict line
 reads `=== CROSSWALK 85: <owed> of <ISO-language units> units owed (...; <n> unenumerated sites; <n> more awaiting an implementation) ===`.
 
-**Units on documented-non-support rows** (decision, kb/Work PB4696): a row whose verdict is DOCUMENTED-NON-SUPPORT has witness
+**Units on documented-non-support rows**: a row whose verdict is DOCUMENTED-NON-SUPPORT has witness
 `non-support` (`obligations.py`): no program can observe it until WiseOwl implements it, so no test can be authored and it is never in
 `crosswalk.MET` (a unit is never SUBSUMED by it). The rows term leaves such a row out of its `unmet` (`UNOBSERVABLE`); the NIST term
 treats the unit alike. A unit whose every unmet row is of this kind is `awaiting` an implementation: it is not in `unmet` (nothing
 is owed to the authoring lane, the implementation of the row is the obligation and the row's own GAP carries it) and it is reported
 apart on the verdict line. A unit with any observable row still unmet stays `unsubsumed`. The exit of this section (no unit
 `open`, every `rows` unit subsumed) also needs `awaiting` to be zero: NIST's unit of a feature WiseOwl documents as unsupported fails on
-WiseOwl, so `tests/nist/` cannot be retired while one remains. Measured 2026-12-11: 445 `rows` units name a non-support row
+WiseOwl, so `tests/nist/` cannot be retired while one remains. Measured: 445 `rows` units name a non-support row
 (`1985-GR-VII.4.4.4-9` 268, `1985-GR-VII.4.7.4-15` 189, `1989-RV-A.2.11.3-1` 2), of which 59 have no other unmet row.
 
 **What remains after S17 is Stage 3 authoring work, not S17:** witnessing each owed `rows` unit's rows (a cleared 85 test per row, the

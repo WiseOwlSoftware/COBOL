@@ -1302,7 +1302,7 @@ So: **an all-CONFORMS report is a red flag, not a good result**, and that senten
 2. **Validate every citation** with `cite.py --check`. Give the concrete precedents: the fabricated
    "§2023:12.3.7 GR7 k3 … distinct ascending" that came out of *our own design doc*, and the one-level-short shape
    (§2023:13.18.60 where the rule is in §2023:13.18.60.4).
-3. **Only a SPEC-DERIVED test closes a row.** Name `characterization:` (a `nist:` ref no longer parses, kb/Work PB4696) and any `*MatchesLegacy` method
+3. **Only a SPEC-DERIVED test closes a row.** Name `characterization:` (a `nist:` ref is refused as an unknown form) and any `*MatchesLegacy` method
    as non-qualifying, and say that CONFORMS-but-untested is a legitimate, expected outcome. The first batch
    offered seven rows that would otherwise have closed on a differential.
 4. **Editions are never derived from `IntrinsicCatalog`'s own row** — that is deriving the answer from the code
