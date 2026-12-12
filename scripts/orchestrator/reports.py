@@ -89,6 +89,12 @@ def sha_field(word: str) -> tuple[int, re.Pattern[str], re.Pattern[str]]:
 HEAD, BASE = sha_field("head"), sha_field("base")
 
 
+#: The header's READY STAMP (DESIGN-landing-pipeline.md section 5.2, kb/Work PB7078): the line `ready.py stamp` writes
+#: when the gate's audits and the preflight (with its drift stage) are GREEN at a clean committed head,
+#: `**ready-check:** `<head>` · audits GREEN · preflight GREEN (<n> classes)`. Its sha is the head it proved.
+READY_CHECK = re.compile(r"(?im)^[ \t]*\*\*ready-check:\*\*[ \t]*`?([0-9a-f]{7,40})\b")
+
+
 #: The header's ACCOUNT field: the mailbox lane of the account that dispatched the branch and runs it
 #: start to finish (`**account:** `operator`` in the report template, `Account: mythos` in an attended header), read at
 #: a field position like BRANCH_FIELD. The word is read as written; owner.py decides whether it names an account lane.
@@ -170,6 +176,12 @@ class Report:
     gate_run: str | None = None   # GATE-PENDING: the run directory of the gate its agent handed over
     account: str | None = None    # the header's ACCOUNT field as written, None when it has none
     members: tuple[str, ...] = ()  # a train report's member branches (train_members), () for any other report
+    ready_check: str | None = None  # the head the READY STAMP proved (READY_CHECK), None when the header has none
+
+    @property
+    def stamped(self) -> bool:
+        """The READY STAMP is about exactly this report's HEAD (ready.py stamp): a commit after the stamp is unproved."""
+        return same_commit(self.ready_check, self.head)
 
     @property
     def ready(self) -> bool:
@@ -273,7 +285,8 @@ def parse_report(p: pathlib.Path) -> Report | None:
                   head, review, header_sha(BASE, unstamped),
                   (g.group(1) if (g := GATE_RUN.search(unstamped)) else None),
                   (a.group(1) if (a := ACCOUNT_FIELD.search(unstamped)) else None),
-                  tuple(m for m, _ in train_members(full)) if TRAIN_FIELD.search(text) else ())
+                  tuple(m for m, _ in train_members(full)) if TRAIN_FIELD.search(text) else (),
+                  (c.group(1) if (c := READY_CHECK.search(unstamped)) else None))
 
 
 def report_order(r: Report) -> tuple[float, int, str]:
