@@ -37,7 +37,7 @@ def _world(driver_age_s=60.0):
     lane = cdir / "train-lane" / "mythos"
     (cdir / "landing-driver").mkdir(parents=True)
     (cdir / "landing-driver" / "run.json").write_text(
-        json.dumps({"at": ts.now_iso(NOW - driver_age_s).replace("Z", "+00:00")}), encoding="utf-8")
+        json.dumps({"at": ts.now_iso(NOW - driver_age_s).replace("Z", "+00:00")}), encoding="utf-8", newline="\n")
     return cdir, lane
 
 
@@ -51,7 +51,7 @@ def case_010_a_healthy_lane_prints_one_plain_line(expect):
                   "driver ACT" in got[0]), (1, True, False, True))
     expect("the two figures flow_numbers.py owns print UNMEASURED with no reading of them, never a computed 0",
            "UNMEASURED trains with no outcome per 100 built" in got[0], got[0])
-    (cdir / lh.FLOW_CACHE).write_text(json.dumps({"trains_no_outcome": {"per_100_built": 3.0}, "duplicate_work": {"notes": 0}}), encoding="utf-8")
+    (cdir / lh.FLOW_CACHE).write_text(json.dumps({"trains_no_outcome": {"per_100_built": 3.0}, "duplicate_work": {"notes": 0}}), encoding="utf-8", newline="\n")
     expect("with flow_numbers.py's reading they print its values",
            "3.0 trains with no outcome per 100 built · 0 notes on two branches" in lh.lines(cdir, NOW, RULES)[0])
 

@@ -36,7 +36,7 @@ def _legacy(cdir):
     lane.mkdir(parents=True, exist_ok=True)
     rows = [{"event": "built", "train": TID, "members": MEMBERS}, {"event": "red", "train": TID},
             {"event": "bisect", "train": TID, "subset": f"{TID}-b1"}, {"event": "finished", "train": TID, "outcome": "red"}]
-    (lane / lm.LEGACY_HISTORY).write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    (lane / lm.LEGACY_HISTORY).write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8", newline="\n")
     logs = cdir / lm.LOGS
     logs.mkdir()
     counts: dict[str, int] = {}
@@ -44,7 +44,7 @@ def _legacy(cdir):
         counts[subject] = counts.get(subject, 0) + 1
         p = logs / f"train-lane-{subject}-gate{counts[subject]}.log"
         p.write_text(f"run directory E:\\w\\TestResults\\build-local\\000001-{TID}\n{lm.VERDICT} {cls} — x ===\n",
-                     encoding="utf-8")
+                     encoding="utf-8", newline="\n")
         os.utime(p, (T0 + minutes * 60, T0 + minutes * 60))
 
 
