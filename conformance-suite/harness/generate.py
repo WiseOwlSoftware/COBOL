@@ -64,12 +64,13 @@ REPO = SUITE.parent
 sys.path.insert(0, str(HARNESS))
 sys.path.insert(0, str(REPO / "scripts" / "spec"))
 
-import construct_store  # noqa: E402  (scripts/spec: the construct catalogue, one file per construct, kb/Work PB5110)
+import facility  # noqa: E402  (scripts/spec: the one resolver of a facility's window: constructs, functions, reserved words)
 import cobol_source as cobol  # noqa: E402  (this directory's: the program-text facts the refusals need)
 import config  # noqa: E402  (this directory's: the harness's adapter, profile and baseline formats)
 import obligations  # noqa: E402  (this directory's: the held editions' row obligations and witnesses, kb/Work PB6048)
 import completeness  # noqa: E402  (this directory's: the completeness report, kb/Work PB4688)
 import measurements  # noqa: E402  (this directory's: the second compiler's recorded verdicts, kb/Work PB6054)
+import placement  # noqa: E402  (this directory's: the facilities a test stands on and their windows, kb/Work PB4689)
 import critical_status  # noqa: E402  (this directory's: whether a portable test goes on past a critical I-O status, kb/Work PB6883)
 import generated_output  # noqa: E402  (the one way a generator clears the directory it writes: never wholesale)
 import inventory_schema  # noqa: E402  (the inventory's one schema: its editions, its evidence predicates)
@@ -231,7 +232,8 @@ class Inputs:
 
     schema: inventory_schema.Schema
     rows: dict[str, dict[str, Any]]
-    constructs: dict[str, tuple[int, int | None]]
+    #: the windows of the facilities the inventory and the tests name (`construct:<id>`, `function:<NAME>`, `word:<WORD>`).
+    facilities: facility.Registry
     #: `A.4.<n>` for each optional module and `A.3-<n>` for each processor-dependent element the standard lists.
     requirable: frozenset[str]
     #: Annex A.1 item -> the values the standard enumerates for it (implementor-defined.json).
@@ -275,11 +277,6 @@ class Inputs:
         """The year of the older held edition whose rule this is, or None for a rule of the newest edition."""
         ed = self.older.get(rule_id)
         return ed.year if ed is not None else None
-
-    def window(self, construct: str) -> list[str]:
-        """The editions at which a construct exists: introducedIn <= V < removedIn (VERSION_TEST_MATRIX_DESIGN.md §2)."""
-        start, end = self.constructs[construct]
-        return [e for e in self.editions if int(e) >= start and (end is None or int(e) < end)]
 
 
 # ── the header ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -952,18 +949,11 @@ def check_cases(reader: Reader) -> None:
                     reader.refuse(rel, 1, f"accepted at {e}, where {r} does not exist (its band is "
                                           f"{','.join(inputs.band(r))})")
         # The construct registry: f(case, V) of VERSION_TEST_MATRIX_DESIGN.md §2.
-        windows = {}
-        for c in case.constructs:
-            if c not in inputs.constructs:
-                reader.refuse(rel, 1, f"constructs names {c!r}, which tests/version-matrix/constructs/ does not "
-                                      f"have")
-            else:
-                windows[c] = inputs.window(c)
-        for e in case.accept:
-            for c, window in windows.items():
-                if e not in window:
-                    reader.refuse(rel, 1, f"accepted at {e}, where the construct {c} does not exist (tests/version-matrix/constructs/: "
-                                          f"{', '.join(window) or 'no edition'})")
+        # The facilities it stands on (§3.5): the construct rows it declares and the facility of each rule it witnesses.
+        for problem in placement.refusals(case.accept, case.constructs, known, inputs.rows, inputs.facilities):
+            reader.refuse(rel, 1, problem)
+        windows = {c: list(inputs.facilities.window(placement.declared(c)).editions)
+                   for c in case.constructs if placement.declared(c) in inputs.facilities}
         _check_band_against_constructs(reader, case, known, windows)
         check_editions(reader, case)
         if case.flag is not None:
@@ -1128,7 +1118,7 @@ def _check_band_against_constructs(reader: Reader, case: Case, known: list[str],
     inputs = reader.inputs
     if not windows:
         return
-    latest = max(inputs.constructs[c][0] for c in windows)
+    latest = placement.introduced(windows, inputs.facilities)
     for r in known:
         band = inputs.band(r)
         if not band or int(band[0]) <= latest:
@@ -1419,8 +1409,6 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
                 rows[r["rule-id"]] = r
                 by_year[ed.year][r["rule-id"]] = r
                 older[r["rule-id"]] = ed
-    constructs = {c["id"]: (int(c["introducedIn"]), int(c["removedIn"]) if c.get("removedIn") else None)
-                  for c in construct_store.read_rows(REPO)}
     a1, problems = load_implementor_defined(IMPLEMENTOR_DEFINED_PATH, rows)
     diagnostics, bad_diagnostics = load_sidecars(DIAGNOSTICS_DIR)
     options, bad_options = load_sidecars(OPTIONS_DIR)
@@ -1463,7 +1451,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
 
     spec = SPEC_PATH.read_text(encoding="utf-8")
     inputs = Inputs(
-        schema=schema, rows=rows, constructs=constructs, requirable=annex_names(spec),
+        schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions), requirable=annex_names(spec),
         implementor_defined=a1, diagnostics=diagnostics,
         determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured)
@@ -1563,15 +1551,16 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
     schema = inventory_schema.load_schema()
 
     def row(rule_id: str, section: str, kind: str, editions: str, verdict: str = "CONFORMS", test_ref: str = "",
-            derivation: str = "", notes: str = "n") -> dict[str, Any]:
+            derivation: str = "", notes: str = "n", facility: str = "") -> dict[str, Any]:
         return {"rule-id": rule_id, "section": section, "kind": kind, "editions": editions, "verdict": verdict,
-                "test-ref": test_ref, "derivation": derivation, "code-location": "src/x.cs", "notes": notes}
+                "test-ref": test_ref, "derivation": derivation, "code-location": "src/x.cs", "notes": notes,
+                "facility": facility}
 
     rows = {r["rule-id"]: r for r in (
         row("GR-1.1.1-1", "1.1.1", "GR", "85,2002,2014,2023"),
         row("SR-1.1.1-1", "1.1.1", "SR", "85,2002,2014,2023"),
         row("SR-1.1.1-2", "1.1.1", "SR", "2002,2014,2023"),
-        row("AR-1.1.1-1", "1.1.1", "AR", "85,2002,2014,2023"),
+        row("AR-1.1.1-1", "1.1.1", "AR", "85,2002,2014,2023", facility="construct:c-2002"),
         row("SR-2.2.2-1", "2.2.2", "SR", "85,2002,2014,2023"),
         row("SR-2.2.2-2", "2.2.2", "SR", "85,2002,2014,2023", test_ref="conformance:cases/2.2.2-Rule/uncited"),
         row("SR-2.2.2-3", "2.2.2", "SR", "2023", test_ref="conformance:cases/2.2.2-Rule/gate"),
@@ -1588,7 +1577,9 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
     older_rule = "1985-GR-VI.1.1.4-1"
     rows[older_rule] = {"rule-id": older_rule, "section": "VI.1.1.4", "kind": "GR"}
     return Inputs(
-        schema=schema, rows=rows, constructs={"c-2002": (2002, None), "c-gone-2002": (85, 2002), "c-old": (85, None)},
+        schema=schema, rows=rows, facilities=facility.Registry({
+            "construct:c-2002": facility.Window(("2002", "2014", "2023"), 2002), "construct:c-gone-2002": facility.Window(("85",), 85),
+            "construct:c-old": facility.Window(("85", "2002", "2014", "2023"), 85)}),
         requirable=frozenset({"A.4.11", "A.3-2"}), implementor_defined={9: ("one", "two")},
         diagnostics=diagnostics if diagnostics is not None else {
             "flagged": {"refuse-at": ["85", "2002", "2014", "2023"], "expect": "X1"},
@@ -1930,6 +1921,9 @@ def self_test() -> int:
         "construct": ("cases/1.1.1-Rule/construct.cob",
                       _fixed(["id: construct", "rules: [GR-1.1.1-1]", "accept: [85, 2002]", "constructs: [c-2002]",
                               "source-format: fixed"], _PROGRAM), "the construct c-2002 does not exist"),
+        "facility": ("cases/1.1.1-Rule/facility.cob",
+                     _fixed(["id: facility", "rules: [AR-1.1.1-1]", "accept: [85, 2002]", "source-format: fixed"], _PROGRAM),
+                     "accepted at 85, where construct:c-2002, the facility of AR-1.1.1-1 does not exist"),
         "late band": ("cases/1.1.1-Rule/late-band.cob",
                       _fixed(["id: late-band", "rules: [GR-1.1.1-2]", "accept: [2002]", "constructs: [c-old]",
                               "source-format: fixed"], _PROGRAM), "GR-1.1.1-2 begins at 2002"),
@@ -2226,7 +2220,7 @@ def self_test() -> int:
         "cases/1.1.1-Rule/orphan.out": "x\n",
         "cases/1.1.1-Rule/no-header.out": "x\n",
     }
-    for name in ("wrong-name", "unknown-rule", "no-format", "band", "construct", "late-band", "removed", "what",
+    for name in ("wrong-name", "unknown-rule", "no-format", "band", "construct", "facility", "late-band", "removed", "what",
                  "copy-undeclared",
                  "lint-numeric", "lint-function", "lint-numlit", "lint-upon", "lint-margin", "a1-unknown", "needs",
                  "misfiled", "norules", "mismatch", "field", "unsorted", "runtime", "stray"):
