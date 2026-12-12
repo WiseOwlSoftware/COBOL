@@ -1,4 +1,4 @@
-## Design: eight god-class candidates of later census records get their §8.3 entries and step notes
+## Entry 4719 — 2026-12-12 14:53 PST — Design: eight god-class candidates of later census records get their §8.3 entries and step notes
 
 The census lists eight god-class candidates that had no entry in DESIGN-architecture-review §8.3 and no Extract note:
 `ControlFlowBinder`, `HtmlListingRenderer`, `DialectBehavior`, `PublishedRecordEmitter`, `DispatchEmitter`, `EmitBodyChecker`,
@@ -77,3 +77,4 @@ decision or adjudication note. The entries now name the decision record PB7051, 
 at CITATIONS with 21 BARE findings: the records wrote the design document's sections (8.7, 8.3, 8.2, 8.1 and 4) as a bare
 section sign and number, which the audit reads as clauses of the 2023 standard. Each now names its document (`DESIGN-architecture-review §8.7`),
 as the tool's own text does; the fix is in the targets file and the fifteen notes are re-rendered from it.
+
