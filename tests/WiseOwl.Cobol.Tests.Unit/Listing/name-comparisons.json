@@ -412,7 +412,7 @@
       "reason": "a CALL literal against the programs' externalized names (§2023:8.3.2.2), identity across compilations, not a name the program declares"
     },
     {
-      "site": "CMP Binding/Repository/CompileInputs.cs WiseOwl.Cobol.Compiler.Binding.Repository.CompileInputs.VariablesAt Comparer",
+      "site": "CMP Binding/Repository/CompileInputs.cs WiseOwl.Cobol.Compiler.Binding.Repository.CompileInputs.TableAt Comparer",
       "class": "EXTERNAL",
       "reason": "compilation-variable names of the text stage's >>DEFINE table (§2023:7.3.11), replayed into the repository record; no binder table holds them and no data division declares them"
     }
