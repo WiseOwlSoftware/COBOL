@@ -187,7 +187,7 @@ internal sealed class PlaceTree
     {
         RootSegment { Guard: { } guard } root => Guarded(root, guard),
         RootFieldSegment root => RootField(root),
-        // A cell identified again at a store (PlaceIdentification.IdentifyInto): the cell read through its root, assigned into the local its freeze declared, is the value walked on.
+        // A cell identified again at a store (DebugTriggerIdentification): the cell read through its root, assigned into the local its freeze declared, is the value walked on.
         LocalRootSegment { Local: IdentifyingCell cell } => new Access(null, _b.Store(_b.LocalAt(Local(cell.Into)), RootStorage(cell.Root)), null, segment.Type),
         LocalRootSegment local => Placed(StorageOf(Local(local.Local)), segment),
         // A struct's field is reached through the struct's address, so the IL printer takes its field by address (ldflda) and the C# printer prints the chain.
@@ -265,7 +265,7 @@ internal sealed class PlaceTree
     private Access RootField(RootFieldSegment root) => Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type), _staticRootFields), root);
 
     /// <summary>The value of the root <paramref name="root"/> names, read through its storage and never through a guard: <c>PlaceRenderer.RootStorage</c>, the cell a statement
-    /// holds while it identifies a class's storage once (<see cref="PlaceIdentification.FreezeIntoLocals"/>).</summary>
+    /// holds while it identifies a class's storage once (<see cref="PlaceIdentification.Declare"/>).</summary>
     public EmitExpr RootStorage(RootFieldSegment root) => Value(RootField(root));
 
     /// <summary>A member of the program class that holds storage: its field, static when <paramref name="statics"/> names it, or, for a contained program's GLOBAL bridge, the
