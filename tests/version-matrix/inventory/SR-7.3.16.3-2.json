@@ -8,5 +8,6 @@
  "notes": "CONFORMS, kb/Work PB5736 landed: a semicolon ending the >>IF cce is refused COBOL1619 like its comma twin (FragmentParse.Parse trailingSeparatorIsError: the lexer's hidden SEMICOLON as the last token is a syntax error; §2023:7.3.3 SR3 lets a directive be followed only by space characters and an inline comment). Re-run on the PB5736 build: '>>IF 1 = 1;' and '>>IF 1 = 1; ' and '>>IF 1 = 1,' all COBOL1619 at --std 2002 and 2023; an inline comment after the cce is accepted. Earlier PARTIAL account: text after the cce on the >>IF line is part of the operand and is refused by the fragment parse (l1c13-if-directive-text1-same-line).",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:if-directive-2002"
 }

@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1273: the elementary half is an ElementaryOnly row of the data-clause placement table (a group PROPERTY is refused and defines no accessor); the qualification half counts same-named items in the object/factory data and refuses a non-unique name. The accessor's subject is the item carrying the clause, not the first same-named item (the wrong-answer arm). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Oo.cs#OoBindPropertyClauses (kb/Work PB2360 dissolved DataBinder.Oo.cs: the rule is asked by the same code, moved unchanged into the OO binder, the compiler temps or the method name scope)",
  "restricts": "yes",
  "restricts-by": "may be specified only",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:property-clause-2002"
 }

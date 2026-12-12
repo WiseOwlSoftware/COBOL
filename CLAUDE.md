@@ -77,5 +77,7 @@ the licensed PDFs are the private submodule `specs-private`. Implementor environ
 The one gate is `pwsh scripts/build-local.ps1 -Priority BelowNormal`, run at a branch's head; it picks its lane from the
 diff. A branch lands only through `python scripts/orchestrator/enqueue.py land <branch>`, which refuses a tip without a
 GREEN record and queues the pull request in GitHub's merge queue. The `gate` skill and plan §9 carry the details. Classify a
-merge-group red before changing anything; a flake is a `kb/Work` defect fixed at its root, never a retry. Build
+merge-group red before changing anything; a flake is a `kb/Work` defect fixed at its root, never a retry. **A lane failure stops the line** (owner decision, kb/Work PB7068): a train, land or review lane that
+errs, wedges, wastes a gate or needs a hand is diagnosed the hour it is seen and fixed at its root in the lane code with a
+test that replays it, before new compiler waves start; never a re-arm, a hand merge or a workaround written down as a lesson. Build
 `WiseOwl.Cobol.sln` before any `--no-build` run.

@@ -5,5 +5,6 @@
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#StandardCompare",
  "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB101 T7: on the D-N1 substrate an alphanumeric and a national position are both one UTF-16 code unit over the same repertoire, so the conversion to class national is the identity — both operands arrive as strings already in it (documented in the runtime body)."
+ "notes": "kb/Work PB101 T7: on the D-N1 substrate an alphanumeric and a national position are both one UTF-16 code unit over the same repertoire, so the conversion to class national is the identity — both operands arrive as strings already in it (documented in the runtime body).",
+ "facility": "function:STANDARD-COMPARE"
 }

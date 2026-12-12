@@ -8,5 +8,6 @@
  "notes": "15.73.2 'FUNCTION PI' -- the bare two-word shape bound in four statement positions (COMPUTE operand, the subject and the object of a relation, a nested argument, a MOVE sender); the complement FUNCTION PI(1) rejects with COBOL1504 because 15.3 fixes PI's argument count at zero (85 omitted: the edition gate fires there instead).",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:PI"
 }
