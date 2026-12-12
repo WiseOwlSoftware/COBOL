@@ -3,8 +3,10 @@
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -39,8 +41,9 @@ internal static class OoClassTableBuilder
     /// one class is an expansion though its text names no EXPANDS entry here.</para>
     /// </summary>
     internal static OoClassTable Build(OoExpansion.Result expanded, SourceElementScopes elements, SourceMap sources, EditionContext edition,
-        DirectiveTimeline<CompilationVariableEvent> variables, IOoImporter? importer = null, bool expansionAssembly = false)
+        CompileInputs inputs, IOoImporter? importer = null, bool expansionAssembly = false)
     {
+        var variables = inputs.Variables;
         var classes = expanded.Classes;
         var interfaces = expanded.Interfaces;
         var parameterizedClasses = expanded.ParameterizedClasses;
@@ -290,14 +293,16 @@ internal static class OoClassTableBuilder
         // One class definition's symbol: its names, its CLASS-ID attributes (§2023:11.3.3 SR1 screens the AS literal), its
         // INHERITS operands as written. Shared by the table's classes and the parameterized definitions,
         // so a CLASS-ID rule asked here is asked of every class definition the source holds.
-        OoClassSymbol NewClassSymbol(Core.ClassDefinitionContext ctx)
+        // A copy source (copyOf, the imported class) is named by that class's own C# type.
+        OoClassSymbol NewClassSymbol(Core.ClassDefinitionContext ctx, OoClassSymbol? copyOf = null)
         {
             var id = ctx.classIdParagraph();
             string name = id.className(0).GetText();
-            string csName = DataItem.WordIdentifier(name);   // MUST match PicInfo.Carrier's mapping
+            string csName = copyOf?.ClrName ?? DataItem.WordIdentifier(name);   // MUST match PicInfo.Carrier's mapping
             var bases = id.className().Skip(1).Select(c => c.GetText()).ToList();
             var sym = new OoClassSymbol(name, csName, OoSymbolOrigin.Source)
             {
+                CopyOf = copyOf,
                 // §2023:11.3.3 SR1 alone omits the zero-length exclusion (verified on the printed page).
                 ExternalizedName = Externalized(id.externalizedNamePhrase(), name,
                     "CLASS-ID", "ISO §2023:11.3.3 SR1", rejectZeroLength: false),
@@ -336,7 +341,8 @@ internal static class OoClassTableBuilder
         // Resolve the superclass links AFTER all classes are registered (a base may be defined later in the file): every
         // class-name the INHERITS clause writes, in the order written (§2002:9.3.9 — a subclass "inherits from one or more
         // classes"). A name written twice is §2023:11.3.3 SR7 (ScreenInheritsNames) and links once.
-        foreach (var sym in table.Classes)
+        foreach (var sym in table.Classes) LinkSuperclasses(sym);
+        void LinkSuperclasses(OoClassSymbol sym)
         {
             var written = sources.Of(sym).classIdParagraph().className().Skip(1).ToList();
             var repeated = ObjectClassNames.RepeatsAnEarlierWord(written);
@@ -396,26 +402,89 @@ internal static class OoClassTableBuilder
         // halves from one of them (ChooseEmittedBase) and carries every other class of its lineage as a COPY of its definitions
         // (OoClassSymbol.CopiedSuperclasses). A carried class has objects whose emitted type does not derive from its own, so every
         // reference to it is typed by its class interface. Decided here, once the links are final and before any data binds.
+        // A class of this group is copied from its own bound source; an imported class only from the definition its module carries
+        // (ClassRecord.Definition), and only when no class of the lineage that needs no such copy serves as the emitted base: a copy of
+        // an imported class binds its definition a second time, here.
         foreach (var sym in table.Classes.Where(c => c.Superclasses.Count > 1))
         {
-            if (ChooseEmittedBase(sym) is { } derived)
+            if ((ChooseEmittedBase(sym, c => c.Origin is OoSymbolOrigin.Source) ?? ChooseEmittedBase(sym, CarriesItsDefinition)) is { } derived)
             {
                 if (!ReferenceEquals(derived, sym.Base)) sym.DeriveFrom(derived);
                 continue;
             }
-            // A copy is made from the class's bound source: the standard class BASE and an imported class have none here, and no
-            // class of this one's lineage holds every such class of it in its own lineage, in the order this one's lineage inspects them.
-            var uncopyable = sym.Lineage().Skip(1).Where(c => c.Origin is not OoSymbolOrigin.Source).Select(c => $"'{c.Name}'");
+            // Only BASE and the imported classes published without their definitions cannot be copied, and BASE alone always serves as
+            // the class derived from (its lineage is itself), so at least one imported class of the lineage is published without one.
+            var withheld = sym.Lineage().Skip(1).Where(c => c.Origin is OoSymbolOrigin.Imported && !CarriesItsDefinition(c))
+                .Select(c => $"'{c.Name}' ({Path.GetFileName(c.Imported!.AssemblyFile)})");
             using var atClause = edition.At(sources.Of(sym).classIdParagraph().className(1));
-            edition.Error(DiagnosticCatalog.InheritedCopyUnavailable,
-                $"class '{sym.Name}' inherits {string.Join(", ", uncopyable)}, whose definitions this compilation does not hold (the "
-                + "standard class BASE, or a class imported from the external repository), and no one class of its lineage inherits "
-                + "them all in the order this class's lineage inspects them, so one would have to be copied into the subclass "
-                + $"({edition.Edition.CiteFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")}; kb/Work PB5580)");
+            edition.Error(DiagnosticCatalog.InheritedCopyWithoutDefinition,
+                $"class '{sym.Name}' inherits {string.Join(", ", withheld)}, imported from the external repository without its "
+                + "definition, and no one class of its lineage inherits every class it cannot copy in the order this class's lineage "
+                + "inspects them, so the class would have to be copied into the subclass from its definition: recompile its module with "
+                + $"--repository-definitions on ({edition.Edition.CiteFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")})");
         }
+        var bindsCopy = new HashSet<OoClassSymbol>(ReferenceEqualityComparer.Instance);   // each imported class's definition binds once
         foreach (var sym in table.Classes)
             foreach (var carried in sym.CopiedSuperclasses())
+            {
                 carried.IsCarried = true;
+                // An imported class published without its definition is copied only by a class refused COBOL9467 above.
+                if (carried.Origin is OoSymbolOrigin.Imported && CarriesItsDefinition(carried) && bindsCopy.Add(carried))
+                    BindCopySource(carried, sym);
+            }
+
+        // ⛔ THE COPY SOURCE OF AN IMPORTED CLASS (docs/OO_DESIGN.md, "A copy of an imported class"): its carried definition, lexed again
+        // under the edition and words map it was compiled under, becomes a class symbol by the same steps a written class takes (its
+        // CLASS-ID, its method headers, its INHERITS links), named by the imported class's own C# type and in no name table, so every
+        // reference its text makes to its own name or to another class reaches the class the repository answers. It binds here only as it
+        // was compiled: under the same state on every line it occupies and with every specifier of its REPOSITORY paragraph naming the
+        // class or interface it named there; otherwise the copy is refused, since it would not run the definition the module published.
+        void BindCopySource(OoClassSymbol imported, OoClassSymbol subclass)
+        {
+            var definition = imported.Record!.Class!.Definition!;
+            string module = Path.GetFileName(imported.Imported!.AssemblyFile);
+            var clause = sources.Of(subclass).classIdParagraph().className(1);
+            using var atClause = edition.At(clause);
+            var state = definition.State;
+            var wordsMap = CobolWordsDirectiveProcessor.ReadRecorded(state.CobolWordsMap);
+            var recorded = wordsMap is null ? null : FragmentParse.ParseUnit(definition.Source, EditionInfo.Of(state.Edition, state.Permissive), wordsMap);
+            // The text is another group's, recorded as one line, which this compilation never read as a file: as an expansion of a skeleton
+            // read from the repository is (OoExpansion), it is bound at the line of the INHERITS clause that asks for the copy, the line
+            // every directive fold of the group reads it at, and every diagnostic about it is reported there, naming the copy.
+            var region = new DiagnosticRegion($"copy of {imported.Name}", new DiagnosticCursor(clause.Start.Line, clause.Start.Column));
+            var ctx = recorded?.compilationGroup().SelectMany(g => g.classDefinition()).FirstOrDefault() is { } written
+                ? FragmentParse.ParseTokens([.. OoExpansion.Terminals(written).Select(t => new ExpansionToken(t, region) { Line = clause.Start.Line })],
+                    edition.Edition, inputs.Words, p => p.classDefinition())
+                : null;
+            string? unbound = ctx is null ? "it does not parse from the source it recorded"
+                : !state.BindsAs(inputs.At(clause.Start.Line))
+                    ? "this compilation is compiled under another state (an edition, an option or a directive in force at the INHERITS clause) "
+                      + "than the one it was compiled under"
+                    : null;
+            OoClassSymbol? copy = null;
+            if (unbound is null)
+            {
+                copy = NewClassSymbol(ctx!, imported);
+                AddMethods(copy);
+                LinkSuperclasses(copy);
+                var resolutions = definition.Resolutions;
+                var specifiers = RepositoryScope.SpecifierEntries(ctx!.environmentDivision()).ToList();
+                for (int i = 0; i < specifiers.Count && unbound is null; i++)
+                    if (CarriedDefinitions.Resolution(table, elements, specifiers[i]) is var here && (i >= resolutions.Count || here != resolutions[i]))
+                        unbound = $"its REPOSITORY {(here.IsInterface ? "INTERFACE" : "CLASS")} '{here.Word}' names '{here.Identity}' here, not "
+                            + $"'{(i < resolutions.Count ? resolutions[i].Identity : "nothing")}'";
+            }
+            if (unbound is not null)
+            {
+                edition.Error(DiagnosticCatalog.InheritedCopyUnbound,
+                    $"class '{subclass.Name}' carries a copy of '{imported.Name}', which {module} publishes with its definition, but the "
+                    + $"definition does not bind here as it was compiled: {unbound}; the copy would not run the class its module published "
+                    + $"({edition.Edition.CiteFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")})");
+                return;
+            }
+            imported.CopySource = copy;
+            table.AddCopySource(copy!, region);
+        }
         // ⛔ EVERY CLASS THAT MAY BE INHERITED IS REFERENCED THROUGH ITS CLASS INTERFACES (docs/OO_DESIGN.md, "A copy of an imported
         // class", R3): a module compiled later may carry it as a copy on a lineage this compilation cannot see, and an object of that
         // subclass is an object of it (§2002:9.3.9) whose emitted type does not derive from its own. So every class this group
@@ -551,15 +620,16 @@ internal static class OoClassTableBuilder
     /// "multiple inheritance"). Every class of the lineage off that class's lineage is re-emitted from its own source as a copy
     /// stacked above it (§2002:9.3.9 NOTE: "as if their source code had a copy of the superclass definitions"), so the choice is
     /// the first class of <paramref name="sym"/>'s lineage, the superclasses in the order written before every other ancestor in
-    /// lineage order, whose lineage (a) holds every class this compilation cannot copy (the standard class BASE, which the
-    /// runtime implements, and a class imported from the external repository, whose record carries no method bodies), and (b)
+    /// lineage order, whose lineage (a) holds every class this compilation cannot copy (every class <paramref name="copyable"/> refuses:
+    /// the standard class BASE, which the runtime implements, always, and a class imported from the external repository unless its
+    /// module carries its definition, <see cref="CarriesItsDefinition"/>), and (b)
     /// appears in <paramref name="sym"/>'s lineage in its own order, so C# dispatch below the copies inspects its classes in the
     /// order method resolution does (§2002:9.3.5 GRL2.2). The first superclass always meets (b), and an ancestor serves when no
     /// superclass does: P58UC INHERITS FROM P58UA P58UB, whose lineage is P58UC P58UA P58UZ P58UB BASE, derives from BASE and
     /// copies the other three, since P58UA's lineage lacks BASE and P58UB's (P58UB P58UZ BASE) orders P58UZ after P58UB. Null
-    /// only when no class's lineage holds every no-source class of the lineage, chiefly two imported classes on two lineages
-    /// (COBOL8989).</summary>
-    private static OoClassSymbol? ChooseEmittedBase(OoClassSymbol sym)
+    /// only when no class's lineage holds every class it cannot copy, chiefly two imported classes on two lineages, one published
+    /// without its definition (COBOL9467; BASE alone always serves).</summary>
+    private static OoClassSymbol? ChooseEmittedBase(OoClassSymbol sym, Func<OoClassSymbol, bool> copyable)
     {
         var lineage = sym.Lineage().ToList();
         var candidates = sym.Superclasses.Concat(lineage.Skip(1).Where(c => !sym.Superclasses.Contains(c, ReferenceEqualityComparer.Instance)));
@@ -567,10 +637,16 @@ internal static class OoClassTableBuilder
         {
             var derived = candidate.Lineage().ToList();
             var held = new HashSet<OoClassSymbol>(derived, ReferenceEqualityComparer.Instance);
-            if (lineage.Skip(1).Any(c => c.Origin is not OoSymbolOrigin.Source && !held.Contains(c))) continue;
+            if (lineage.Skip(1).Any(c => !copyable(c) && !held.Contains(c))) continue;
             if (lineage.Where(held.Contains).SequenceEqual(derived, ReferenceEqualityComparer.Instance)) return candidate;
         }
         return null;
     }
+
+
+    /// <summary>Whether an imported class can be copied: its module carries its definition (<see cref="ClassRecord.Definition"/>, written
+    /// under <c>--repository-definitions on</c>).</summary>
+    private static bool CarriesItsDefinition(OoClassSymbol c) =>
+        c.Origin is OoSymbolOrigin.Source || c.Origin is OoSymbolOrigin.Imported && c.Record?.Class?.Definition is not null;
 
 }

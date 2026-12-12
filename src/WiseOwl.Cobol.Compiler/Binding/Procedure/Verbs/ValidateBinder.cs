@@ -73,13 +73,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (clauses.Default is { } d)
         {
             using var at = ctx.Edition.At(d);
-            // §2023:13.18.17.3 SR1 names message-tag too, a class only the 2023 edition defines (§2002:13.16.16.2 SR1 names the other three).
-            if (IntrinsicArgumentRules.ClassOfPlace(subject) is { } cls and (CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer))
-                ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
-                    $"'{name}' is of class {IntrinsicArgumentRules.Name(cls)} and has a DEFAULT clause; the subject of the entry shall not be of class "
-                    + ctx.Edition.Edition.Cite("", "index, message-tag, object, or pointer", y2002: "index, object, or pointer", y2014: "index, object, or pointer")
-                    + $" ({Rule("§2002:13.16.16.2 SR1", "§2014:13.18.17.2 SR1", "§2023:13.18.17.3 SR1")})");
-            else if (DefaultSender(d) is { } sender)
+            if (SubjectClassAdmits(subject, "a DEFAULT", Rule("§2002:13.16.16.2 SR1", "§2014:13.18.17.2 SR1", "§2023:13.18.17.3 SR1"))
+                && DefaultSender(d) is { } sender)
             {
                 host.Move.ScreenImplicitMove(sender, [subject], ImplicitMovePhrase.ValidateDefault);
                 defaultSender = sender;
@@ -110,8 +105,29 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             else if (ClassTest(classClause.validateClassOperand(), new BoundFieldOperand(subject)) is { } test)
                 ctx.Data.State.ValidationBindings.RecordClassTest(item, test);
         }
+        foreach (var condition in clauses.Invalid)
+        {
+            using var at = ctx.Edition.At(condition);
+            if (SubjectClassAdmits(subject, "an INVALID", Rule("§2002:13.16.29.2 SR1", "§2014:13.18.31.2 SR1", "§2023:13.18.31.3 SR1")))
+                host.Cond.BindCondition(condition);   // its faults reported once, here (each statement binds it again, TryRelationOf)
+        }
         ScreenContentEntries(clauses);
         return new ClauseOperands(defaultSender, receivers);
+    }
+
+    /// <summary>The syntax rule the DEFAULT (§2002:13.16.16.2 SR1) and INVALID (§2002:13.16.29.2 SR1) clauses share: "The subject of the entry shall
+    /// not be of class index, object, or pointer"; §2023:13.18.17.3 SR1 and §2023:13.18.31.3 SR1 name message-tag too, a class only the 2023 edition
+    /// defines. False, reported (COBOL9097), when <paramref name="subject"/> is of one of them; <paramref name="clause"/> names the clause with its
+    /// article.</summary>
+    private bool SubjectClassAdmits(Place subject, string clause, string rule)
+    {
+        if (IntrinsicArgumentRules.ClassOfPlace(subject) is not ({ } cls and (CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer)))
+            return true;
+        ctx.Edition.Error(DiagnosticCatalog.ValidationClauseRule,
+            $"'{subject.Item.DisplayName}' is of class {IntrinsicArgumentRules.Name(cls)} and has {clause} clause; the subject of the entry shall not be of class "
+            + ctx.Edition.Edition.Cite("", "index, message-tag, object, or pointer", y2002: "index, object, or pointer", y2014: "index, object, or pointer")
+            + $" ({rule})");
+        return false;
     }
 
     /// <summary>Whether the item at <paramref name="p"/> is "of class alphabetic, alphanumeric, or national", the classes a CLASS clause may be
@@ -422,8 +438,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         var (declared, container) = ClausesOf(item);
         if (declared is not null && _refusedClauses.Contains(item)) declared = null;   // a clause ScreenClauses refused, under the failed compile
         if (ContentChecksOf(place, declared, container, classes, operand) is not { } content) return false;
+        BoundCondition? relation = null;
+        if (declared is { Invalid.Count: > 0 } && !TryRelationOf(item, declared, container, content, operand, out relation)) return false;
         bool distributes = declared is { Destination: not null };
-        if (!distributes && content.IsEmpty)
+        if (!distributes && content.IsEmpty && relation is null)
         {
             if (format is not null) element = new ValidateElement(place, format);
             return true;
@@ -505,7 +523,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
         if (!distributes)
         {
-            element = new ValidateElement(place, format, fromClause, initialize, ContentValid: contentValid);
+            element = new ValidateElement(place, format, fromClause, initialize, ContentValid: contentValid, RelationInvalid: relation);
             return true;
         }
         // GR6: "moved to the data item referenced by each identifier-1 in the order specified, according to the rules for the MOVE statement" - one
@@ -515,7 +533,42 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         var phrase = ImplicitMovePhrase.ValidateDestination with { ValidityAskedByStatement = true };
         var fromActual = receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(place), [r], phrase)).ToList();
         var fromDefault = held is null || none ? null : receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(held), [r], phrase)).ToList();
-        element = new ValidateElement(place, format, fromClause, initialize, DefaultApplies(place, item, format, none), fromActual, fromDefault, contentValid);
+        element = new ValidateElement(place, format, fromClause, initialize, DefaultApplies(place, item, format, none), fromActual, fromDefault, contentValid, relation);
+        return true;
+    }
+
+    /// <summary>Stage four's test of one element (§2002:14.8.46.3 GR6d): true when it is invalid on relation, the condition-1 of each of its entry's
+    /// INVALID clauses joined by OR ("as though a single INVALID clause had been specified using a condition made by writing each of the original
+    /// conditions in parentheses joined by the logical connector OR"), bound for this statement in the scope of the element that declares the entry.
+    /// A function a condition references is activated when stage four evaluates it (§2023:8.4.3.2.4 GR1), once per check, ahead of the test.
+    /// False, reported, when a condition is refused: its binding failed, it reads storage of the operand (<see cref="BindWhen"/>), the entry is a
+    /// container's, or the element's content check activates a function, which the relation test, asking that check again to learn whether the
+    /// indicator is still valid (§2002:13.16.29.3 GR2), would activate a second time.</summary>
+    private bool TryRelationOf(DataItem item, ValidationClauses declared, ValidationClauseBindings? container, ContentChecks content, Operand operand,
+        out BoundCondition? relation)
+    {
+        relation = null;
+        if (container is not null)
+        {
+            Unbuilt(operand.Written, $"the INVALID clause of '{item.DisplayName}' is written in a containing program, whose condition this stage does "
+                + "not carry into a contained program");
+            return false;
+        }
+        if (content.Activations.Count > 0)
+        {
+            Unbuilt(operand.Written, $"'{item.DisplayName}' has an INVALID clause and a content check whose WHEN phrase activates a function, which the "
+                + "relation stage would activate again to learn whether the element is still valid");
+            return false;
+        }
+        var activations = new List<BoundStatement>();
+        var conditions = new List<BoundCondition>();
+        foreach (var condition in declared.Invalid)
+        {
+            if (BindWhen(condition, item, operand, activations, $"the INVALID clause of '{item.DisplayName}'") is not { } bound) return false;
+            conditions.Add(bound);
+        }
+        BoundCondition any = conditions.Count == 1 ? conditions[0] : new BoundLogical(LogicalOperator.Or, conditions);
+        relation = activations.Count == 0 ? any : new BoundUdfEvaluated(activations, any);
         return true;
     }
 
@@ -556,22 +609,23 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     + "whose condition this stage does not carry into a contained program");
                 return null;
             }
-            if (BindWhen(when, item, operand, activations) is not { } bound) return null;
+            if (BindWhen(when, item, operand, activations, $"the WHEN phrase of the content-validation entry of '{item.DisplayName}'") is not { } bound) return null;
             entries.Add((entry.Values, bound));
         }
         return new ContentChecks(tests, entries, activations, declared?.ContentEntries is [{ Valid: true }, ..]);
     }
 
-    /// <summary>The WHEN phrase's condition-1 of a content-validation entry for one statement (§2002:13.16.61.3 GR22), bound in the scope of the
-    /// element that declares the entry, as its screen bound it. Null when the condition reads storage of the operand: §2002:13.16.16.3 GR1 makes
-    /// such a reference read the default value stage one established for that element, which this stage does not substitute (S4, with the
-    /// INVALID clause's conditions); or when its binding was refused (reported by the screen).
+    /// <summary>A condition an entry of the operand writes, for one statement: the WHEN phrase's condition-1 of a content-validation entry
+    /// (§2002:13.16.61.3 GR22) or an INVALID clause's (§2002:13.16.29.3 GR3), <paramref name="phrase"/> naming it, bound in the scope of the element
+    /// that declares the entry, as its screen bound it. Null, reported, when the condition reads storage of the operand: §2002:13.16.16.3 GR1 makes
+    /// such a reference read the default value stage one established for that element, which is not yet substituted (the remainder of S4); or
+    /// when its binding was refused (reported by the screen).
     /// <para>Stage three evaluates the condition at each check, for each occurrence, and only for an element a check reaches, so a function it
     /// activates is activated there (§2023:8.4.3.2.4 GR1: the value "is determined when the function is referenced at runtime"), never hoisted
     /// ahead of the statement's first stage. The activations are drained onto <paramref name="activations"/>, not attached to the condition:
     /// a check may ask the condition in more than one place (<see cref="ContentChecks.On"/>), and each entry's condition-1 decides once per
     /// check whether the entry applies (§2002:13.16.61.3 GR22), so the check runs them once, ahead of its entries.</para></summary>
-    private BoundCondition? BindWhen(Core.ConditionContext when, DataItem item, Operand operand, List<BoundStatement> activations)
+    private BoundCondition? BindWhen(Core.ConditionContext when, DataItem item, Operand operand, List<BoundStatement> activations, string phrase)
     {
         int errors = ctx.Edition.ErrorsRecorded;
         var mark = host.Window.Mark;
@@ -580,8 +634,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (ctx.Edition.ErrorsRecorded != errors) return null;
         if (BoundReferences.OfOperand(bound).Places.FirstOrDefault(p => StorageExtent.SameStorageLine(p, operand.Place.Item)) is { } read)
         {
-            Unbuilt(operand.Written, $"the WHEN phrase of the content-validation entry of '{item.DisplayName}' reads '{read.Item.DisplayName}', storage of "
-                + "the operand whose default value this stage does not substitute");
+            Unbuilt(operand.Written, $"{phrase} reads '{read.Item.DisplayName}', storage of the operand whose default value this stage does not substitute");
             return null;
         }
         if (host.Window.DrainPerEvaluation(mark) is { } taken) activations.AddRange(taken);
