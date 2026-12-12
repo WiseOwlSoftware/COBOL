@@ -1,0 +1,25 @@
+      *>--- conformance-case
+      *> id: pb6679-flag14-national-no-picture
+      *> rules: [GR-7.3.15.4-4, SR-13.16.3-9]
+      *> accept: [2023]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> kb/Work PB6679 - §2023:7.3.15.4 GR4 k (cite.py --check: OK): "A figurative constant specified in the VALUE
+      *> clause of a data item with no specified length shall be flagged." N is described by USAGE NATIONAL alone:
+      *> the usage fixes no length, so §2023:13.16.3 SR8 requires a PICTURE "except as indicated in Syntax rule 9",
+      *> and SR9 implies one from the VALUE literal (cite.py --check: OK). No PICTURE clause and no usage specifies
+      *> its length, so N is flagged VALUE-FIG-CON-LENGTH (the warning, wiseowl/diagnostics). B is described by
+      *> USAGE BINARY-LONG, a usage that fixes its length (SR8 forbids a PICTURE for it), and draws no warning
+      *> (FlagPopulationTests counts them). N holds one national space: [ ].
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB6679A.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       >>FLAG-14 VALUE-FIG-CON-LENGTH ON
+       01 N USAGE NATIONAL VALUE SPACE.
+       01 B USAGE BINARY-LONG VALUE ZERO.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "[" N "]"
+           STOP RUN.
