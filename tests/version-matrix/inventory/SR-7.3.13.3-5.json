@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1364. cite.py --check 7.3.13.3 '>>WHEN OTHER shall begin on a new line and shall be specified entirely on that line.' OK 5): OTHER is recognized as a word, and anything after it is COBOL2649 whether or not a WHEN matched.",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:evaluate-directive-2002"
 }

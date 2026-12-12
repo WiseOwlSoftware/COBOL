@@ -8,5 +8,6 @@
  "notes": "LANDED 2026-08-18 (kb/Work PB63 — the exception surface: the FD screen, the SELECT-spelled name on the connector, the one access-recording path, the r2b procedure field and element name, the MODULE-NAME determinations). `FUNCTION EXCEPTION-LOCATION-N` — pinned: the national value (golden N=, through DISPLAY-OF) and the reference-modified `FUNCTION EXCEPTION-LOCATION-N (1:7)` (RM= — a zero-argument NATIONAL function, §8.4.3.3.3 SR2 admits the ref-mod; SR6 does not apply since the definition permits no argument).",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:EXCEPTION-LOCATION-N"
 }

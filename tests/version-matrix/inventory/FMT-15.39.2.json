@@ -8,5 +8,6 @@
  "notes": "Printed two-argument form accepted at both §15.5.2 endpoints (FD-MIN=16010101, FD-MAX=99991231); FUNCTION omitted → COBOL1543 (§8.4.3.2.3 SR2); one argument → COBOL1504. 2014 arm: formatted_datetime D1-D4.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:FORMATTED-DATE"
 }

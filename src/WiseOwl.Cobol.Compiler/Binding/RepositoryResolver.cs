@@ -56,7 +56,7 @@ internal sealed record GroupUnitOrigin(BoundUnit Unit) : RepositoryOrigin
     public override bool IsDefinitionCompiledHere => !Unit.IsPrototype;
 
     public override string Describe(string kind) =>
-        $"{(Unit.IsPrototype ? $"a {kind} prototype" : $"the {kind}")} {Unit.Name} AS \"{Unit.ExternalizedName}\" of this compilation group";
+        $"{(Unit.IsPrototype ? $"a {kind} prototype" : $"the {kind}")} {Unit.WrittenName} AS \"{Unit.ExternalizedName}\" of this compilation group";
 }
 
 /// <summary>A program's details and where they come from.</summary>
