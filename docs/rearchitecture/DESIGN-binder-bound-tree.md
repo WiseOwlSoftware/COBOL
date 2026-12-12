@@ -1126,7 +1126,8 @@ once as the first operation in the execution of the INSPECT statement"); STRING 
 containing the CORRESPONDING phrase, not at the start of the implied statement" (§2023:14.7.6). Two rules identify AGAIN, at a point of
 their own: MOVE in COBOL-85, where "any length evaluation or subscripting associated with identifier-2 … is evaluated immediately
 before the data is moved to the respective data item" (§1985:VI.6.19.4 GR2), and INITIALIZE's implicit statement per identifier-1
-(§2023:14.9.20.4 GR3).
+(§2023:14.9.20.4 GR3; at 85 §1985:VI.6.17.4 GR2, "as if a series of MOVE statements had been written", with §1985:VI.6.19.4 GR2, the
+"otherwise specified" of §1985:IV.4.3.8: docs/conformance/3/D-INIT85.md).
 
 **One mechanism, in the bound tree.** An identification point is two bound facts and nothing rendered:
 
