@@ -123,6 +123,10 @@ internal static class AlphanumericMove
     /// <summary>⛔ THE ONE NODE OF THE ALPHANUMERIC FIT (§2023:14.9.25.4 GR6; §2023:13.18.32.4 GR2): <c>CobolString.Store</c> of <paramref name="characters"/> to
     /// <paramref name="width"/> positions, right-justified when <paramref name="justified"/>. A group move is "treated exactly as if it were an alphanumeric to alphanumeric
     /// elementary move" (§2023:14.9.25.4 GR4), so <see cref="GroupMove"/> fits its image through this one too.</summary>
-    internal static EmitExpr Fit(EmitBuilder b, EmitExpr characters, int width, bool justified) =>
-        b.Call(Store, null, characters, b.Constant(IntType, width), b.Constant(BoolType, justified), b.Constant(CharType, ' '));
+    internal static EmitExpr Fit(EmitBuilder b, EmitExpr characters, int width, bool justified) => Fit(b, characters, b.Constant(IntType, width), justified);
+
+    /// <summary><see cref="Fit(EmitBuilder, EmitExpr, int, bool)"/> to a <paramref name="width"/> known only at execution (an <c>int</c>): an ANY LENGTH receiver's carrier length
+    /// (§2023:13.18.2.4 GR1b) or a reference-modified receiver's bytes (§2023:8.4.3.3.4 GR6).</summary>
+    internal static EmitExpr Fit(EmitBuilder b, EmitExpr characters, EmitExpr width, bool justified) =>
+        b.Call(Store, null, characters, width, b.Constant(BoolType, justified), b.Constant(CharType, ' '));
 }
