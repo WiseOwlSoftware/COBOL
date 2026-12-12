@@ -2,10 +2,10 @@
  "rule-id": "SR-13.18.38.3-7",
  "rule-digest": "fec60590b72b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ReportUnidentified",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ReportUnidentified",
  "test-ref": "conformance:cases/13.18.38-OCCURS/display-index-name; conformance:cases/13.18.38-OCCURS/pb1266-index-name-in-add-and-call",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB1266: an index-name written where an identifier is required (ADD receiver, CALL USING) is COBOL1637 for the category, never COBOL1639 \"not defined\".",
+ "notes": "kb/Work PB1266: an index-name written where an identifier is required (ADD receiver, CALL USING) is COBOL1637 for the category, never COBOL1639 \"not defined\". retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ReportUnidentified (the member is declared in a sibling file of the same directory; this file only calls it)",
  "restricts": "yes",
  "restricts-by": "may be specified only",
  "identified-as": "syntax-rule"

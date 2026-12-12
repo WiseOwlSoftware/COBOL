@@ -2044,6 +2044,68 @@ public sealed class SpecTraceabilityInventoryDriftTests
         Assert.True(bad.Count == 0, Report("unresolved code-location(s)", bad, rows.Count));
     }
 
+    /// <summary>A row anchors the member's DECLARATION, not a call of it. <see cref="SymbolResolves"/> accepts any token of the file, so an
+    /// anchor into a file that calls a member its sibling declares resolves while it names the caller. An anchor <c>dir/File.cs#Name</c>
+    /// whose file does not declare <c>Name</c> while another file of the same directory does is refused; tests/doc-facts/anchored-callers-baseline.json holds the older ones.</summary>
+    [Fact]
+    public void NoCodeLocation_AnchorsACallOfAMemberDeclaredInASiblingFile()
+    {
+        var rows = TraceabilityInventory.Editions.SelectMany(TraceabilityInventory.RowsOf).ToList();
+        List<string> bad = CallSiteAnchors(rows, LoadSchema(), TestRepo.Root);
+        // The baseline is debt that may only shrink: a call-site anchor outside it is red, and so is a baselined entry the detector does not report.
+        var baseline = DocFacts.Load("anchored-callers-baseline.json").GetProperty("anchors").EnumerateArray().Select(e => e.GetString()!).ToHashSet(StringComparer.Ordinal);
+        var added = bad.Where(b => !baseline.Contains(b)).Select(b => b.Replace("|", ": code-location ") + " names a file that only calls the member; re-site it to the file that declares it").ToList();
+        var fixedUp = baseline.Where(b => !bad.Contains(b)).ToList();
+        Assert.True(added.Count == 0, Report("code-location(s) anchoring a call of a moved member", added, rows.Count));
+        Assert.True(fixedUp.Count == 0, Report("baselined entr(ies) the detector does not report: delete them from tests/doc-facts/anchored-callers-baseline.json", fixedUp, rows.Count));
+    }
+
+    /// <summary>The planted cases of <see cref="CallSiteAnchors"/>: an anchor into the file that only calls a member its sibling
+    /// declares is caught; the anchor into the declaring file, a member the file declares itself, a name no sibling declares (a
+    /// type of another directory) and a qualified name are not.</summary>
+    [Fact]
+    public void CallSiteAnchors_CatchesAnAnchorIntoTheCallerOfAMovedMember()
+    {
+        string fixture = ScratchDirectory.Create("pb6321_");
+        try
+        {
+            string dir = Path.Combine(fixture, "src", "Verbs");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "Home.cs"), "namespace N; static class Home { internal static int Moved() => 1; }");
+            File.WriteAllText(Path.Combine(dir, "Caller.cs"),
+                "namespace N; static class Caller { internal static int Own() => Home.Moved() + Elsewhere.Value; }");
+            string[] locations =
+            [
+                "src/Verbs/Caller.cs#Moved", "src/Verbs/Home.cs#Moved", "src/Verbs/Caller.cs#Own",
+                "src/Verbs/Caller.cs#Elsewhere", "src/Verbs/Caller.cs#Home.Moved",
+            ];
+            var rows = locations.Select((l, i) => new TraceabilityInventory.Row($"X-PB6321-{i}", "", "", 0, "", "", l, "", "", "", "")).ToList();
+            Assert.Equal(["X-PB6321-0|src/Verbs/Caller.cs#Moved"], CallSiteAnchors(rows, LoadSchema(), fixture));
+        }
+        finally
+        {
+            ScratchDirectory.Remove(fixture);
+        }
+    }
+
+    /// <summary>Every <c>rule-id|location</c> of <paramref name="rows"/> whose C# anchor names a simple member its file does not
+    /// declare while a sibling file of the same directory does: the anchor names a file that only calls the member.</summary>
+    private static List<string> CallSiteAnchors(IEnumerable<TraceabilityInventory.Row> rows, Schema s, string root)
+    {
+        var bad = new List<string>();
+        foreach (var r in rows)
+            foreach (string loc in Split(r.CodeLocation, s.CodeLocationSeparator))
+            {
+                string[] parts = loc.Split('#', 2);
+                if (parts.Length != 2 || parts[1].Contains('.') || !parts[0].EndsWith(".cs", StringComparison.OrdinalIgnoreCase)) continue;
+                string file = Path.Combine(root, parts[0].Replace('/', Path.DirectorySeparatorChar));
+                if (!File.Exists(file) || CSharpSymbolsOf(file).Paths.Contains(parts[1])) continue;
+                if (Directory.EnumerateFiles(Path.GetDirectoryName(file)!, "*.cs").Any(f => f != file && CSharpSymbolsOf(f).Paths.Contains(parts[1])))
+                    bad.Add($"{r.RuleId}|{loc}");
+            }
+        return bad;
+    }
+
     /// <summary>
     /// ⛔ THE CROSS-LANGUAGE PARITY GATE OF THE RESOLVER. A code read
     /// (<c>tests/version-matrix/code-reads-&lt;year&gt;/</c>) is evidence AT ITS PIN: <c>scripts/spec/code_reads.py</c>
