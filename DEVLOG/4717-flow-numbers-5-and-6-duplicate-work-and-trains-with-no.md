@@ -1,4 +1,4 @@
-## Flow numbers 5 and 6: duplicate work and trains with no outcome
+## Entry 4717 — 2026-12-12 13:08 PST — Flow numbers 5 and 6: duplicate work and trains with no outcome
 
 The 12-09 tooling review removed planner holds and judged it by conflict finishers per 100 landings alone, so duplicate
 work and trains that ended neither green nor red went unseen (postmortem of 12-12, sections 3, 5 and 6). `flow_numbers.py`
@@ -21,3 +21,4 @@ left out of both counts; an older one counts as a wedge. 7 days: 7 of 70, 10.0 p
 files, continuation by SPLIT, by a recorded merge and by `continues`, a note listed but not carried, a history holding a
 nothing-to-build train, a train with no verdict and one in flight, an unreadable history, a missing directory, and the
 train-member merge times. Each prints UNMEASURED with its reason where a record is unreadable, never a zero.
+
