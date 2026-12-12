@@ -869,9 +869,7 @@ CobolStringOps.StringTransfer	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtim
 CobolStringOps.UnstringExtract	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolStringOps::UnstringExtract(string,string[],i4,i8&,string&,string&,i4&,bool)i4
 CobolStringOps.UnstringSkipRun	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolStringOps::UnstringSkipRun(string,string[],bool[],i4,i8&)void
 CobolStructureAttribute.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Repository.CobolStructureAttribute::.ctor(i4,string)void
-CobolTable.AllArgs	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTable::AllArgs`1([System.Runtime]System.Func`2<i8[],i8>[],[System.Runtime]System.Func`2<i8[],!!0>,[System.Runtime]System.Func`2<i8[],!!0>)!!0[]
 CobolTable.AllImage	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTable::AllImage([System.Runtime]System.Func`2<i8[],i8>[],[System.Runtime]System.Func`2<i8[],string>)string
-CobolTable.ArgConcat	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTable::ArgConcat`1(!!0[][])!!0[]
 CobolTable.At_TArray_Occurrence	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTable::At`1(!!0[],~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence)!!0&
 CobolTable.At_TArray_Occurrence_Occurrence_Int32_Int32	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTable::At`1(!!0[],~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence,i4,i4)!!0&
 CobolTable.ConcatImages	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTable::ConcatImages`1(!!0[],i4,[System.Runtime]System.Func`2<!!0,string>)string
@@ -881,11 +879,9 @@ CobolTable.InSpan	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTable
 CobolTable.OdoExtent	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTable::OdoExtent(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence,i4,i4,i4,i4)i4
 CobolTable.OdoExtentChars	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTable::OdoExtentChars(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence,i4,i4,i4,i4,i4,i4)i4
 CobolTable.OdoExtentTrimmed	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTable::OdoExtentTrimmed(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence,i4,i4,i4,i4,i4)i4
-CobolTable.RequireOccurrences	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTable::RequireOccurrences(i8)void
 CobolTable.SortInPlace	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTable::SortInPlace`1(~[System.Runtime]System.Span`1<!!0>,[System.Runtime]System.Comparison`1<!!0>)void
 CobolTable.Subscript_Occurrence_Int64	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTable::Subscript(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence,i8)i8
 CobolTable.Subscript_Occurrence_Int64_Occurrence_Int32_Int32	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTable::Subscript(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence,i8,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Occurrence,i4,i4)i8
-CobolTable.With	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTable::With`2(!!0,[System.Runtime]System.Func`2<!!0,!!1>)!!1
 CobolTiming.ContinueAfter_CobolDec_Boolean	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTiming::ContinueAfter(~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolDec,bool)bool
 CobolTiming.ContinueAfter_Double_Boolean	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTiming::ContinueAfter(r8,bool)bool
 CobolTiming.ContinueAfter_Int128_Int32_Boolean	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolTiming::ContinueAfter(~[System.Runtime]System.Int128,i4,bool)bool
@@ -1244,6 +1240,10 @@ Int32.ToString_	instance ~[System.Runtime]System.Int32::ToString()string
 Int64.CompareTo	instance ~[System.Runtime]System.Int64::CompareTo(i8)i4
 Int64.Parse	static ~[System.Runtime]System.Int64::Parse(string,[System.Runtime]System.IFormatProvider)i8
 Int64.ToString_	instance ~[System.Runtime]System.Int64::ToString([System.Runtime]System.IFormatProvider)string
+IntrinsicArguments.AllArgs	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IntrinsicArguments::AllArgs`1([System.Runtime]System.Func`2<i8[],i8>[],[System.Runtime]System.Func`2<i8[],!!0>,[System.Runtime]System.Func`2<i8[],!!0>)!!0[]
+IntrinsicArguments.ArgConcat	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IntrinsicArguments::ArgConcat`1(!!0[][])!!0[]
+IntrinsicArguments.RequireOccurrences	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IntrinsicArguments::RequireOccurrences(i8)void
+IntrinsicArguments.With	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IntrinsicArguments::With`2(!!0,[System.Runtime]System.Func`2<!!0,!!1>)!!1
 IsReadOnlyAttribute.New	instance [System.Runtime]System.Runtime.CompilerServices.IsReadOnlyAttribute::.ctor()void
 KeySegment.New	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.KeySegment::.ctor(i4,i4,[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.CobolContiguousLayout)void
 LinagePage.New	instance ~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.LinagePage::.ctor(i4,~[System.Runtime]System.Nullable`1<i4>,i4,i4)void
@@ -1641,6 +1641,7 @@ Types.InlineArrayAttribute	[System.Runtime]System.Runtime.CompilerServices.Inlin
 Types.Int128	~[System.Runtime]System.Int128
 Types.Int32	~[System.Runtime]System.Int32
 Types.Int64	~[System.Runtime]System.Int64
+Types.IntrinsicArguments	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IntrinsicArguments
 Types.IsReadOnlyAttribute	[System.Runtime]System.Runtime.CompilerServices.IsReadOnlyAttribute
 Types.KeySegment	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.KeySegment
 Types.LinagePage	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.IO.LinagePage

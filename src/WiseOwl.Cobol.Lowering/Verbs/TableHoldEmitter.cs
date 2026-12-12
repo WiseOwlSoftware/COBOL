@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>The emitter of <see cref="BoundHoldTableAll"/> (ISO §2023:8.4.3.2.4 GR2, §2023:15.3): the held form of a
 /// table(ALL) function argument.
-/// <para>The walk is <c>CobolTable.AllArgs</c>'s - row-major over the ALL levels, outermost first, each level's range read when
+/// <para>The walk is <c>IntrinsicArguments.AllArgs</c>'s - row-major over the ALL levels, outermost first, each level's range read when
 /// the level is ENTERED as a function of the outer indices (§2023:15.3: "the first … specification being the identifier with each
 /// subscript specified by the word ALL replaced by one, the next … the rightmost subscript specified by the word ALL incremented
 /// by one") - written as nested loops over the SAME index vector the source's element place names, with each element stored
