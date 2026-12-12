@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3538_unbounded_operand_products
       *> rules: [GR-8.8.1.2-3, GR-14.7.4.3-2, GR-14.7.5-5]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

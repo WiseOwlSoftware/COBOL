@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_perform_f3_when_file_ec_io_prefix
       *> rules: [SR-14.9.28.3-16]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

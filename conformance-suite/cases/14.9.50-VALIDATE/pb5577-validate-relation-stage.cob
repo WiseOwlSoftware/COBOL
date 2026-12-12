@@ -2,7 +2,7 @@
       *> id: pb5577-validate-relation-stage
       *> rules: [GR-14.9.50.4-5, GR-14.9.50.4-6, GR-13.18.31.4-1,
       *>    GR-13.18.31.4-2, GR-13.18.31.4-3, FMT-13.18.31.2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

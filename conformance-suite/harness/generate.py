@@ -13,7 +13,7 @@ whose metadata block opens the file (§3):
           *>--- conformance-case
           *> id: compute-multi-receiver-size-error
           *> rules: [GR-14.9.8.4-2]
-          *> accept: [85, 2002, 2014, 2023]
+          *> accept: {from: 85}
           *> source-format: fixed
           *>---
 
@@ -127,14 +127,14 @@ OPEN_MARK, CLOSE_MARK = "*>--- conformance-case", "*>---"
 CONTINUATION = "    "
 #: The fields of §3.1 (and `constructs`), each with its value's shape.
 FIELDS = {
-    "id": "scalar", "rules": "list", "accept": "list", "flag": "map", "control": "scalar", "requires": "list",
+    "id": "scalar", "rules": "list", "accept": "editions", "flag": "map", "control": "scalar", "requires": "list",
     "implementor-defined": "list", "files": "list", "source-format": "scalar", "portable": "scalar",
     "constructs": "list", "build": "list", "servers": "map", "stdin": "scalar", "output-file": "map",
 }
 #: The two keys of an `output-file` map (§3.1): the file the program leaves in its run directory, and the file beside the
 #: test that holds what it must contain.
 OUTPUT_FILE_KEYS = ("name", "expected")
-FLAG_FIELDS = {"kind": "scalar", "at": "list", "why": "scalar"}
+FLAG_FIELDS = {"kind": "scalar", "at": "editions", "why": "scalar"}
 #: §3.2: the kinds of standard-conformance diagnostic a flagged test requires.
 FLAG_KINDS = ("syntax", "obsolete", "archaic", "nonstandard", "processor-dependent")
 #: §3.2: only syntax rules and general formats may carry `flag: syntax` (a general rule needs `why`).
@@ -275,6 +275,16 @@ class Inputs:
         """The year of the older held edition whose rule this is, or None for a rule of the newest edition."""
         ed = self.older.get(rule_id)
         return ed.year if ed is not None else None
+
+    def folder_year(self, rule_id: str) -> int | None:
+        """The year its clause folder is qualified with (`<clause>@<year>-<Name>`, §3.5): the year of the older held
+        edition whose rule it is, or the edition its id is qualified with (a rule the newest text lacks, catalogued from the
+        older text that prints it: `GR-A.2.5.3-4@2002`), or None for a rule of the newest edition, whose clause
+        folder is unqualified."""
+        if (year := self.year_of(rule_id)) is not None:
+            return year
+        qualifier = self.schema.qualifier_of(rule_id)
+        return int(qualifier) if qualifier is not None else None
 
     def window(self, construct: str) -> list[str]:
         """The editions at which a construct exists: introducedIn <= V < removedIn (VERSION_TEST_MATRIX_DESIGN.md §2)."""
@@ -444,26 +454,39 @@ class Reader:
         value = header.fields.get(key)
         if value is None:
             return None
+        # `editions` (§3.5): a list of edition spellings or `{from: <edition>}`; `Schema.expand_editions` judges which.
         ok = (shape == "scalar" and isinstance(value, str)) or (shape == "list" and isinstance(value, list) and all(
-            isinstance(v, str) for v in value)) or (shape == "map" and isinstance(value, dict))
+            isinstance(v, str) for v in value)) or (shape == "map" and isinstance(value, dict)) or (
+            shape == "editions" and isinstance(value, (list, dict)))
         if not ok:
             self.refuse(rel, header.lines[key], f"{key} is a {shape}, not {value!r}")
             return None
         return value
 
-    def _editions(self, rel: Path, line: int, key: str, values: list[str]) -> tuple[str, ...]:
-        """A list of editions in the schema's one order, each once (the inventory's spelling rule, kb/Work PB3172)."""
-        if not values:
-            return ()
+    def _editions(self, rel: Path, line: int, key: str, value: Any) -> tuple[str, ...]:
+        """The editions a header field places the test at: a list in the schema's one order, each once (the inventory's
+        spelling rule, kb/Work PB3172), or `{from: <edition>}`, that edition and every later one (§3.5). A list that is a
+        run through the newest edition is refused: it is written `{from: <edition>}`, so that an edition added later
+        inherits the test (§3.5, kb/Work PB4683)."""
+        schema = self.inputs.schema
         try:
-            spelled = self.inputs.schema.spell_editions(values)
+            values = schema.expand_editions(value)
         except ValueError as e:
             self.refuse(rel, line, f"{key}: {e}")
             return ()
-        schema = self.inputs.schema
+        if not values:
+            return ()
+        try:
+            spelled = schema.spell_editions(values)
+        except ValueError as e:
+            self.refuse(rel, line, f"{key}: {e}")
+            return ()
         ordered = schema.split(spelled, schema.editions_sep)   # the schema's one splitter (§8.2 rule 7, kb/Work PB6098)
         if ordered != values:
             self.refuse(rel, line, f"{key} lists its editions in ascending order: [{', '.join(ordered)}]")
+        if isinstance(value, list) and (open_ended := inventory_schema.from_form(ordered, schema.editions)):
+            self.refuse(rel, line, f"{key} lists every edition from {ordered[0]} on: write {open_ended}, which the "
+                                   f"editions added later inherit (§3.5)")
         return tuple(ordered)
 
     # ── one test ──
@@ -502,7 +525,7 @@ class Reader:
         if "rules" not in h.fields:
             self.refuse(rel, 1, "no rules: every test names the inventory rule-ids it witnesses (`rules: []` only in "
                                 f"{UNASSIGNED}/)")
-        accept = self._editions(rel, h.lines.get("accept", 1), "accept", self._shaped(rel, h, "accept", "list") or [])
+        accept = self._editions(rel, h.lines.get("accept", 1), "accept", self._shaped(rel, h, "accept", "editions") or [])
         flag = None
         raw_flag = self._shaped(rel, h, "flag", "map")
         if raw_flag is not None:
@@ -692,8 +715,9 @@ class Reader:
             self.refuse(rel, line, f"flag kind is one of {', '.join(FLAG_KINDS)}, not {kind!r} (§3.2)")
             return None
         at = raw.get("at")
-        if not isinstance(at, list) or not at or not all(isinstance(e, str) for e in at):
-            self.refuse(rel, line, "flag at lists the editions at which the diagnostic is required (§3.2)")
+        if not isinstance(at, (list, dict)) or not at:
+            self.refuse(rel, line, "flag at lists the editions at which the diagnostic is required, or is {from: <edition>} "
+                                   "(§3.2, §3.5)")
             return None
         why = raw.get("why")
         if why is not None and not isinstance(why, str):
@@ -933,7 +957,9 @@ def check_cases(reader: Reader) -> None:
                                           f"transfer states (§3.1 `stdin`)")
         # Rules: known, filed under this clause, present at each edition the test is judged at.
         for rule in case.rules:
-            if rule not in inputs.rows:
+            if (id_error := inputs.schema.rule_id_error(rule)) is not None:
+                reader.refuse(rel, 1, f"rules: {id_error}")
+            elif rule not in inputs.rows:
                 reader.refuse(rel, 1, f"rules names {rule}, which the traceability inventory does not have")
         known = [r for r in case.rules if r in inputs.rows]
         if case.folder != UNASSIGNED:
@@ -941,7 +967,7 @@ def check_cases(reader: Reader) -> None:
                 reader.refuse(rel, 1, f"a test with no rules belongs in {UNASSIGNED}/ (§4, §6 step 1)")
             m = CLAUSE_FOLDER.match(case.folder)
             year = int(m.group("year")) if m and m.group("year") else None
-            if m and known and not any(inputs.year_of(r) == year and inventory_schema.section_matches(
+            if m and known and not any(inputs.folder_year(r) == year and inventory_schema.section_matches(
                     m.group("clause"), inputs.rows[r]["section"]) for r in known):
                 where = f"{m.group('clause')} of {year}" if year else m.group("clause")
                 reader.refuse(rel, 1, f"filed under clause {where}, which none of its rules belongs to (move it to the "
@@ -1340,6 +1366,24 @@ def load_sidecars(directory: Path, suite: Path = SUITE) -> tuple[dict[str, Any],
     return entries, problems
 
 
+def expand_diagnostic_editions(diagnostics: dict[str, Any], schema: inventory_schema.Schema) -> list[Problem]:
+    """Read each `wiseowl/diagnostics/` entry's `refuse-at` and `warn-at` through the one reader of a placement
+    (`Schema.expand_editions`: a list, or `{"from": "<edition>"}`, §3.5), replacing a map by the editions it names in
+    place, so every later reader of an entry (the checks, the manifests, the tools) sees a list. The problems are the
+    entries whose map is not that form."""
+    problems: list[Problem] = []
+    for key, entry in diagnostics.items():
+        if not isinstance(entry, dict):
+            continue
+        for field_name in ("refuse-at", "warn-at"):
+            if isinstance(entry.get(field_name), dict):
+                try:
+                    entry[field_name] = schema.expand_editions(entry[field_name])
+                except ValueError as e:
+                    problems.append((str(sidecar_path(DIAGNOSTICS_DIR, key)), f"{field_name}: {e}"))
+    return problems
+
+
 def load_implementor_defined(path: Path, rows: dict[str, dict[str, Any]]) -> tuple[dict[int, tuple[str, ...]], list[Problem]]:
     """implementor-defined.json: the Annex A.1 items whose values the standard enumerates (§3.3), and its problems."""
     problems: list[Problem] = []
@@ -1423,6 +1467,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
                   for c in construct_store.read_rows(REPO)}
     a1, problems = load_implementor_defined(IMPLEMENTOR_DEFINED_PATH, rows)
     diagnostics, bad_diagnostics = load_sidecars(DIAGNOSTICS_DIR)
+    bad_diagnostics += expand_diagnostic_editions(diagnostics, schema)
     options, bad_options = load_sidecars(OPTIONS_DIR)
     problems += bad_diagnostics + bad_options
     measured, bad_measured = completeness.load_measured(SUITE / completeness.MEASURED_SCOPE, set(rows))
@@ -1640,10 +1685,10 @@ def self_test() -> int:
     check("arm: the device-names the ACCEPT check reads as standard input are the compiler's input devices "
           "(ImplementorNames.cs)", cobol.STDIN_DEVICES == table_inputs, table_inputs)
     good = {
-        "cases/1.1.1-Rule/accepted.cob": _fixed(["id: accepted", "rules: [GR-1.1.1-1]", "accept: [85, 2002, 2014, 2023]",
+        "cases/1.1.1-Rule/accepted.cob": _fixed(["id: accepted", "rules: [GR-1.1.1-1]", "accept: {from: 85}",
                                                  "source-format: fixed"], _PROGRAM),
         "cases/1.1.1-Rule/accepted.out": "OK ABC  0\n",
-        "cases/1.1.1-Rule/per-edition.cob": _fixed(["id: per-edition", "rules: [GR-1.1.1-2]", "accept: [2002, 2014, 2023]",
+        "cases/1.1.1-Rule/per-edition.cob": _fixed(["id: per-edition", "rules: [GR-1.1.1-2]", "accept: {from: 2002}",
                                                     "constructs: [c-2002]", "source-format: fixed"], _PROGRAM),
         "cases/1.1.1-Rule/per-edition.out": "a\n",
         "cases/1.1.1-Rule/per-edition.2023.out": "b\n",
@@ -1658,12 +1703,12 @@ def self_test() -> int:
         "cases/VI.1.1@1985-Rule/older.cob": _fixed(["id: older", "rules: [1985-GR-VI.1.1.4-1]", "accept: [85]",
                                                     "source-format: fixed"], _PROGRAM),
         "cases/VI.1.1@1985-Rule/older.out": "x\n",
-        "cases/1.1.1-Rule/valued.cob": _fixed(["id: valued", "rules: [DOC-A.1-9]", "accept: [85, 2002, 2014, 2023]",
+        "cases/1.1.1-Rule/valued.cob": _fixed(["id: valued", "rules: [DOC-A.1-9]", "accept: {from: 85}",
                                                "implementor-defined: [9]", "source-format: fixed"], _PROGRAM),
         "cases/1.1.1-Rule/valued.9=one.out": "1\n",
         "cases/1.1.1-Rule/valued.9=two.out": "2\n",
         "cases/1.1.1-Rule/flagged.cob": _fixed(
-            ["id: flagged", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [85, 2002, 2014, 2023]}",
+            ["id: flagged", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 85}}",
              "control: accepted", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]),
         "cases/1.1.1-Rule/copying.cob": _fixed(["id: copying", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                 "files: [CPY1.cpy]", "source-format: fixed"],
@@ -1676,23 +1721,23 @@ def self_test() -> int:
                                                   ["      *> kb/Work PB1: NOT PORTABLE. The medium decides the order."]
                                                   + _PROGRAM[:9] + ["           DISPLAY W-N"] + _PROGRAM[9:]),
         "cases/1.1.1-Rule/unverified.out": "000\n",
-        "cases/_unassigned/loose.cob": _fixed(["id: loose", "rules: []", "accept: [2023]", "source-format: fixed"],
+        "cases/_unassigned/loose.cob": _fixed(["id: loose", "rules: []", "accept: {from: 2023}", "source-format: fixed"],
                                               _PROGRAM),
         "cases/_unassigned/loose.out": "OK ABC  0\n",
-        "wiseowl/cases/1.1.1-Rule/own.cob": _fixed(["id: own", "rules: [GR-1.1.1-1]", "accept: [2023]",
+        "wiseowl/cases/1.1.1-Rule/own.cob": _fixed(["id: own", "rules: [GR-1.1.1-1]", "accept: {from: 2023}",
                                                     "source-format: fixed"],
                                                    _PROGRAM[:9] + ["           DISPLAY W-N"] + _PROGRAM[9:]),
         "wiseowl/cases/1.1.1-Rule/own.out": "000\n",
         "wiseowl/cases/1.1.1-Rule/multi.cob": _fixed(
-            ["id: multi", "rules: [GR-1.1.1-1]", "accept: [2023]", "files: [U1.cbl, U2.cbl]",
+            ["id: multi", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl, U2.cbl]",
              "build: [\"U1.cbl > Lib\", U2.cbl, \"{self}\", \"U1.cbl > Lib\"]", "source-format: fixed"], _PROGRAM),
         "wiseowl/cases/1.1.1-Rule/multi.out": "x\n",
         "wiseowl/cases/1.1.1-Rule/multi-tail.cob": _fixed(
-            ["id: multi-tail", "rules: [GR-1.1.1-1]", "accept: [2023]", "files: [U1.cbl]", "build: [U1.cbl]",
+            ["id: multi-tail", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl]", "build: [U1.cbl]",
              "source-format: fixed"], _PROGRAM),
         "wiseowl/cases/1.1.1-Rule/multi-tail.out": "x\n",
         "wiseowl/cases/1.1.1-Rule/served.cob": _fixed(
-            ["id: served", "rules: [GR-1.1.1-1]", "accept: [2023]", "files: [U1.cbl, U2.cbl]",
+            ["id: served", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl, U2.cbl]",
              "build: [\"U1.cbl > Lib\"]", "servers: {BALANCE: U2.cbl, \"audit \": U1.cbl}", "source-format: fixed"], _PROGRAM),
         "wiseowl/cases/1.1.1-Rule/served.out": "x\n",
         "wiseowl/cases/1.1.1-Rule/U1.cbl": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. U1.\n",
@@ -1700,23 +1745,23 @@ def self_test() -> int:
         # The standard input and the output file a test declares (§3.1, kb/Work PB5755, PB5765): each reaches its entry as
         # a path relative to the suite; a test that declares neither has no key.
         "wiseowl/cases/1.1.1-Rule/fed.cob": _fixed(
-            ["id: fed", "rules: [GR-1.1.1-4]", "accept: [2023]", "stdin: fed.in",
+            ["id: fed", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", "stdin: fed.in",
              "output-file: {name: R.DAT, expected: fed.R.exp}", "source-format: fixed"], _ACCEPTING),
         "wiseowl/cases/1.1.1-Rule/fed.out": "x\n",
         "wiseowl/cases/1.1.1-Rule/fed.in": "L1\nL2\n",
         "wiseowl/cases/1.1.1-Rule/fed.R.exp": "A\nB\n",
         # A rule of the transfer is witnessed with no input declared only by a program that reads no standard input.
         "wiseowl/cases/1.1.1-Rule/dated.cob": _fixed(
-            ["id: dated", "rules: [GR-1.1.1-4]", "accept: [2023]", "source-format: fixed"],
+            ["id: dated", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", "source-format: fixed"],
             _PROGRAM[:9] + ["           ACCEPT W-N FROM DATE"] + _PROGRAM[9:]),
         "wiseowl/cases/1.1.1-Rule/dated.out": "x\n",
         "wiseowl/cases/1.1.1-Rule/screened.cob": _fixed(
-            ["id: screened", "rules: [GR-1.1.1-4]", "accept: [2023]", "source-format: fixed"],
+            ["id: screened", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", "source-format: fixed"],
             _PROGRAM[:7] + ["       SCREEN SECTION.", "       01 SCR."] + _PROGRAM[7:9] + ["           ACCEPT SCR"]
             + _PROGRAM[9:]),
         "wiseowl/cases/1.1.1-Rule/screened.out": "x\n",
         "wiseowl/cases/1.1.1-Rule/other-rule.cob": _fixed(
-            ["id: other-rule", "rules: [GR-1.1.1-5]", "accept: [2023]", "source-format: fixed"], _ACCEPTING),
+            ["id: other-rule", "rules: [GR-1.1.1-5]", "accept: {from: 2023}", "source-format: fixed"], _ACCEPTING),
         "wiseowl/cases/1.1.1-Rule/other-rule.out": "x\n",
         "cases/2.2.2-Free/free-test.cob": "*>--- conformance-case\n*> id: free-test\n*> rules: [RV-2.2.2-1]\n"
                                           "*> accept: [2002]\n*> source-format: free\n*>---\n"
@@ -2008,6 +2053,36 @@ def self_test() -> int:
         "misfiled": ("cases/1.1.1-Rule/misfiled.cob",
                      _fixed(["id: misfiled", "rules: [RV-2.2.2-1]", "accept: [85]", "source-format: fixed"], _PROGRAM),
                      "filed under clause 1.1.1, which none of its rules belongs to"),
+        "accept list through the newest edition": (
+            "cases/1.1.1-Rule/run-list.cob",
+            _fixed(["id: run-list", "rules: [GR-1.1.1-1]", "accept: [2014, 2023]", "source-format: fixed"], _PROGRAM),
+            "accept lists every edition from 2014 on: write {from: 2014}"),
+        "accept from an unknown edition": (
+            "cases/1.1.1-Rule/from-unknown.cob",
+            _fixed(["id: from-unknown", "rules: [GR-1.1.1-1]", "accept: {from: 1974}", "source-format: fixed"], _PROGRAM),
+            "from names '1974', not one of 85, 2002, 2014, 2023"),
+        "accept map with another key": (
+            "cases/1.1.1-Rule/from-until.cob",
+            _fixed(["id: from-until", "rules: [GR-1.1.1-1]", "accept: {from: 85, until: 2002}", "source-format: fixed"],
+                   _PROGRAM),
+            "an edition map is {from: <edition>}"),
+        "flag at list through the newest edition": (
+            "cases/1.1.1-Rule/flag-run-list.cob",
+            _fixed(["id: flag-run-list", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [2002, 2014, 2023]}",
+                    "control: accepted", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]),
+            "flag at lists every edition from 2002 on: write {from: 2002}"),
+        "an id qualified with the newest edition": (
+            "cases/1.1.1-Rule/qualified-newest.cob",
+            _fixed(["id: qualified-newest", "rules: [GR-1.1.1-1@2023]", "accept: [85]", "source-format: fixed"], _PROGRAM),
+            "is qualified with '2023'"),
+        "a qualified id past its band": (
+            "cases/1.1.1@2002-Rule/qualified-late.cob",
+            _fixed(["id: qualified-late", "rules: [GR-1.1.1-7@2002]", "accept: {from: 2002}", "source-format: fixed"], _PROGRAM),
+            "accepted at 2014, where GR-1.1.1-7@2002 does not exist (its band is 85,2002)"),
+        "a qualified id in an unqualified folder": (
+            "cases/1.1.1-Rule/qualified-here.cob",
+            _fixed(["id: qualified-here", "rules: [GR-1.1.1-7@2002]", "accept: [85]", "source-format: fixed"], _PROGRAM),
+            "filed under clause 1.1.1, which none of its rules belongs to"),
         "older band": ("cases/VI.1.1@1985-Rule/older-band.cob",
                        _fixed(["id: older-band", "rules: [1985-GR-VI.1.1.4-1]", "accept: [85, 2002]",
                                "source-format: fixed"], _PROGRAM),
@@ -2105,27 +2180,27 @@ def self_test() -> int:
                                           "build: [CPY1.cpy]", "source-format: fixed"], _PROGRAM),
                                   "build is a WiseOwl-only field"),
         "build names an undeclared file": ("wiseowl/cases/1.1.1-Rule/bld-undeclared.cob",
-                                           _fixed(["id: bld-undeclared", "rules: [GR-1.1.1-1]", "accept: [2023]",
+                                           _fixed(["id: bld-undeclared", "rules: [GR-1.1.1-1]", "accept: {from: 2023}",
                                                    "files: [U1.cbl]", "build: [U2.cbl]", "source-format: fixed"],
                                                   _PROGRAM), "which is not a declared file of this test"),
         "build compiles two units into one output before the test": (
             "wiseowl/cases/1.1.1-Rule/bld-twice.cob",
-            _fixed(["id: bld-twice", "rules: [GR-1.1.1-1]", "accept: [2023]", "files: [U1.cbl, U2.cbl]",
+            _fixed(["id: bld-twice", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl, U2.cbl]",
                     "build: [\"U1.cbl > Lib\", \"U2.cbl > lib\"]", "source-format: fixed"], _PROGRAM),
             "compiles two units into 'lib' before {self}"),
         "build over the test's own program": (
             "wiseowl/cases/1.1.1-Rule/bld-own.cob",
-            _fixed(["id: bld-own", "rules: [GR-1.1.1-1]", "accept: [2023]", "files: [U1.cbl]",
+            _fixed(["id: bld-own", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl]",
                     "build: [\"U1.cbl > BLD-OWN\"]", "source-format: fixed"], _PROGRAM),
             "is the test's own program"),
         "build with a bad output base name": (
             "wiseowl/cases/1.1.1-Rule/bld-name.cob",
-            _fixed(["id: bld-name", "rules: [GR-1.1.1-1]", "accept: [2023]", "files: [U1.cbl]",
+            _fixed(["id: bld-name", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl]",
                     "build: [\"U1.cbl > a/b\"]", "source-format: fixed"], _PROGRAM),
             "an output base name is letters"),
         "build naming {self} twice": (
             "wiseowl/cases/1.1.1-Rule/bld-self.cob",
-            _fixed(["id: bld-self", "rules: [GR-1.1.1-1]", "accept: [2023]", "files: [U1.cbl]",
+            _fixed(["id: bld-self", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl]",
                     "build: [\"{self}\", U1.cbl, \"{self}\"]", "source-format: fixed"], _PROGRAM),
             "names {self} twice"),
         "servers in a suite test": ("cases/1.1.1-Rule/srv-suite.cob",
@@ -2134,40 +2209,40 @@ def self_test() -> int:
                                     "servers is a WiseOwl-only field"),
         "servers names an undeclared file": (
             "wiseowl/cases/1.1.1-Rule/srv-undeclared.cob",
-            _fixed(["id: srv-undeclared", "rules: [GR-1.1.1-1]", "accept: [2023]", "files: [U1.cbl]",
+            _fixed(["id: srv-undeclared", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl]",
                     "servers: {SRV: U2.cbl}", "source-format: fixed"], _PROGRAM),
             "which is not a declared file of this test"),
         "servers names a server twice": (
             "wiseowl/cases/1.1.1-Rule/srv-twice.cob",
-            _fixed(["id: srv-twice", "rules: [GR-1.1.1-1]", "accept: [2023]", "files: [U1.cbl, U2.cbl]",
+            _fixed(["id: srv-twice", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl, U2.cbl]",
                     "servers: {SRV: U1.cbl, \"srv  \": U2.cbl}", "source-format: fixed"], _PROGRAM),
             "names 'srv  ' twice"),
         "servers with a blank name": (
             "wiseowl/cases/1.1.1-Rule/srv-blank.cob",
-            _fixed(["id: srv-blank", "rules: [GR-1.1.1-1]", "accept: [2023]", "files: [U1.cbl]",
+            _fixed(["id: srv-blank", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl]",
                     "servers: {\"  \": U1.cbl}", "source-format: fixed"], _PROGRAM),
             "a server name is not blank"),
         "servers with an empty map": (
             "wiseowl/cases/1.1.1-Rule/srv-empty.cob",
-            _fixed(["id: srv-empty", "rules: [GR-1.1.1-1]", "accept: [2023]", "servers: {}", "source-format: fixed"], _PROGRAM),
+            _fixed(["id: srv-empty", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "servers: {}", "source-format: fixed"], _PROGRAM),
             "servers names at least one server"),
         "servers whose assembly is the test's own": (
             "wiseowl/cases/1.1.1-Rule/srv-own.cob",
-            _fixed(["id: srv-own", "rules: [GR-1.1.1-1]", "accept: [2023]", "files: [srv-own.cbl]",
+            _fixed(["id: srv-own", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [srv-own.cbl]",
                     "servers: {SRV: srv-own.cbl}", "source-format: fixed"], _PROGRAM),
             "whose assembly 'srv-own' is the test's own program"),
         "servers whose assembly is a build step's": (
             "wiseowl/cases/1.1.1-Rule/srv-built.cob",
-            _fixed(["id: srv-built", "rules: [GR-1.1.1-1]", "accept: [2023]", "files: [U1.cbl, U2.cbl]",
+            _fixed(["id: srv-built", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl, U2.cbl]",
                     "build: [\"U2.cbl > U1\"]", "servers: {SRV: U1.cbl}", "source-format: fixed"], _PROGRAM),
             "a build step's output"),
         "servers mapping to a non-file": (
             "wiseowl/cases/1.1.1-Rule/srv-nonfile.cob",
-            _fixed(["id: srv-nonfile", "rules: [GR-1.1.1-1]", "accept: [2023]", "files: [U1.cbl]",
+            _fixed(["id: srv-nonfile", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [U1.cbl]",
                     "servers: {SRV: [U1.cbl]}", "source-format: fixed"], _PROGRAM),
             "maps to a declared file"),
         **{label: (f"wiseowl/cases/1.1.1-Rule/{test_id}.cob",
-                   _fixed([f"id: {test_id}", "rules: [GR-1.1.1-4]", "accept: [2023]", *header, "source-format: fixed"],
+                   _fixed([f"id: {test_id}", "rules: [GR-1.1.1-4]", "accept: {from: 2023}", *header, "source-format: fixed"],
                           program), want)
            for label, (test_id, header, program, want) in {
                "stdin names a missing file": ("rf-gone", ["stdin: gone.in"], _PROGRAM, "which is not beside the test"),
@@ -2215,7 +2290,7 @@ def self_test() -> int:
                          "is also"),
     }
     base = {
-        "cases/1.1.1-Rule/ok.cob": _fixed(["id: ok", "rules: [GR-1.1.1-1]", "accept: [85, 2002, 2014, 2023]",
+        "cases/1.1.1-Rule/ok.cob": _fixed(["id: ok", "rules: [GR-1.1.1-1]", "accept: {from: 85}",
                                            "source-format: fixed"], _PROGRAM),
         "cases/1.1.1-Rule/ok.out": "OK ABC  0\n",
         "cases/1.1.1-Rule/per-edition-ok.cob": _fixed(["id: per-edition-ok", "rules: [GR-1.1.1-2]", "accept: [2002]",
@@ -2270,6 +2345,9 @@ def self_test() -> int:
     base["cases/1.1.1-Rule/rough.cob"] = _fixed(["id: rough", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                  "portable: unverified", "source-format: fixed"], _PROGRAM)
     base["cases/1.1.1-Rule/rough.out"] = "x\n"
+    base["cases/1.1.1@2002-Rule/qualified-ok.cob"] = _fixed(
+        ["id: qualified-ok", "rules: [GR-1.1.1-7@2002]", "accept: [85, 2002]", "source-format: fixed"], _PROGRAM)
+    base["cases/1.1.1@2002-Rule/qualified-ok.out"] = "OK ABC  0\n"
     diagnostics = {t: {"refuse-at": ["85"], "expect": "X"} for t in (
         "no-control", "late-control", "gr-flag", "unmarked", "loud", "ar-flag", "early-flag", "weak-ctl")}
     diagnostics["ghost"] = {"refuse-at": ["85"], "expect": "X"}
@@ -2280,8 +2358,12 @@ def self_test() -> int:
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         _plant(root, base | {path: text for path, text, _ in bad.values()})
-        rc_bad, reader = generate(root, _planted_inputs(diagnostics), [("implementor-defined.json", "planted")], None,
-                                  echo=False)
+        planted = _planted_inputs(diagnostics)
+        # A rule the newest text lacks (§3.5): its id is qualified with the edition whose text prints it, and its band ends there.
+        qualified = {"rule-id": "GR-1.1.1-7@2002", "section": "1.1.1", "kind": "GR", "editions": "85,2002",
+                     "verdict": "CONFORMS", "test-ref": "", "derivation": "", "code-location": "src/x.cs", "notes": "n"}
+        planted = replace(planted, rows={**planted.rows, qualified["rule-id"]: qualified})
+        rc_bad, reader = generate(root, planted, [("implementor-defined.json", "planted")], None, echo=False)
         refused = [str(r) for r in reader.refusals]
         check("arm: a tree with refused tests is RED", rc_bad == 1)
         for name, (path, _, want) in bad.items():
@@ -2298,6 +2380,17 @@ def self_test() -> int:
               any("copy-margin: WiseOwl both refuses and warns at 2002" in r for r in refused))
         check("arm: an entry with an empty list, or neither list, is refused",
               any("copy-display: an entry is" in r for r in refused))
+        check("arm: a test of a rule the newest text lacks, in its edition-qualified folder and inside its band, is accepted",
+              not [r for r in refused if "qualified-ok" in r], [r for r in refused if "qualified-ok" in r])
+        entries = {"open": {"refuse-at": {"from": "2014"}, "expect": "X"}, "run": {"warn-at": ["85"], "expect": "X"},
+                   "bad": {"refuse-at": {"from": "1974"}, "expect": "X"}, "extra": {"refuse-at": {"from": "85", "to": "2002"}}}
+        problems = expand_diagnostic_editions(entries, planted.schema)
+        check("arm: a diagnosis's {\"from\": <edition>} is read into the editions it names, a list is left, a map that is "
+              "not that form is a problem (§3.5)",
+              entries["open"]["refuse-at"] == ["2014", "2023"] and entries["run"]["warn-at"] == ["85"]
+              and sorted(Path(p_[0]).as_posix() for p_ in problems) == ["wiseowl/diagnostics/bad.json",
+                                                                         "wiseowl/diagnostics/extra.json"],
+              (entries, problems))
         check("arm: a problem in implementor-defined.json is refused", any("planted" in r for r in refused))
         check("arm: a refused tree writes nothing", not (root / "suites").exists())
     with tempfile.TemporaryDirectory() as d:

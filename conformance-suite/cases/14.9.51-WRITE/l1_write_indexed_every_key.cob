@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_write_indexed_every_key
       *> rules: [GR-14.9.51.4-34]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.51.4 GR34 — a record WRITTEN to an indexed file is then accessible by EVERY record key: prime and each alternate

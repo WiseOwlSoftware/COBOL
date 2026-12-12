@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_if_format2_arms
       *> rules: [GR-14.9.19.4-3, GR-14.9.19.4-5, GR-14.9.19.4-7]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.19.4 GR3, GR5 and GR7 — the FORMAT 2 (historic)

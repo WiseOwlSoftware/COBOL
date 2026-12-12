@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1890_position_expression_standard_decimal
 *> rules: [GR-5.5-3, DOC-A.1-124]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

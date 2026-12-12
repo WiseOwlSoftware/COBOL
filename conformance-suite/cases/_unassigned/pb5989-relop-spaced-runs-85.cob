@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5989-relop-spaced-runs-85
       *> rules: []
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5989. §1985:VI.6.3.1.1 (cite.py: OK): "A space must precede and follow each reserved word comprising the relational operator".

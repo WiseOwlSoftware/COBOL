@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1238_line_sequential_varying
 *> rules: [SR-13.4.5.3-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

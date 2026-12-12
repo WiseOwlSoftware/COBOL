@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5119_odo_object_changed_by_statement
       *> rules: [GR-14.6.4-6, GR-14.9.25.4-1, GR-14.9.43.4-8, GR-14.9.48.4-11, GR-14.9.37.4-4]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5119 review R1-1, the sibling sweep - a statement that stores into the OCCURS DEPENDING ON object of

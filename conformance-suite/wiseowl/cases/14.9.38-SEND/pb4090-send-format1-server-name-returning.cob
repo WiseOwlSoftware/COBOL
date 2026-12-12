@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4090-send-format1-server-name-returning
       *> rules: [FMT-14.9.38.2, SR-14.9.38.3-2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

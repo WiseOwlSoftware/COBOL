@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3598_odo_bit_run_tail_variable_group
 *> rules: [GR-14.9.25.4-9]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

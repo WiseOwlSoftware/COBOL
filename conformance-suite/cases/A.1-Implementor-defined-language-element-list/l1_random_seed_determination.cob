@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_random_seed_determination
 *> rules: [DOC-A.1-144]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

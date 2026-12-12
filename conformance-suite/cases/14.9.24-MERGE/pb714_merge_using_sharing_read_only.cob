@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb714_merge_using_sharing_read_only
 *> rules: [GR-14.9.24.4-7, GR-14.9.24.4-12]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

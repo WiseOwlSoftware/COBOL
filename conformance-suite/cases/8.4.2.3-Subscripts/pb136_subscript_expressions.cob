@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb136_subscript_expressions
 *> rules: [GR-8.4.2.3.4-1, GR-8.8.1.2-5, FMT-8.4.2.3.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

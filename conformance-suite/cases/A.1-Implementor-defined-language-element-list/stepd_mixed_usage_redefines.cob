@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: stepd_mixed_usage_redefines
       *> rules: [DOC-A.1-208]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

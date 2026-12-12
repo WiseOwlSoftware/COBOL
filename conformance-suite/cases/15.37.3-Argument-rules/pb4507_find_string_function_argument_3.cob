@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4507_find_string_function_argument_3
 *> rules: [AR-15.37.3-3, RV-15.37.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

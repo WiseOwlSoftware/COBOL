@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1097_sort_merge_assign_using_content
 *> rules: [GR-12.4.5.3-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

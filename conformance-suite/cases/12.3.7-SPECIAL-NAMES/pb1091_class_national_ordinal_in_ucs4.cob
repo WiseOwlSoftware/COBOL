@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1091_class_national_ordinal_in_ucs4
 *> rules: [SR-12.3.7.3-17]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

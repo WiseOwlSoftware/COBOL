@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4464_method_options_float_binary
 *> rules: [SR-11.9.8.3-2, SR-11.9.8.3-3, GR-11.9.4-1]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

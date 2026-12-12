@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4622_float_item_function_value_standard_decimal
 *> rules: [RV-15.4.1-1, RV-15.7.4-1, RV-15.42.4-1, RV-15.59.4-1, RV-15.88.4-1, RV-15.60.4-1]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

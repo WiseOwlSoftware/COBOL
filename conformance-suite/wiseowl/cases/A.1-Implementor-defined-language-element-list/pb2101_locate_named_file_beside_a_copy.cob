@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2101_locate_named_file_beside_a_copy
 *> rules: [DOC-A.1-14]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> files: [pb2101_pay.cbl, pb2101_other.cbl]
 *> build: ["pb2101_pay.cbl > P2101PAY", "pb2101_other.cbl > P2101PAY - Copy", "{self}"]
 *> source-format: free

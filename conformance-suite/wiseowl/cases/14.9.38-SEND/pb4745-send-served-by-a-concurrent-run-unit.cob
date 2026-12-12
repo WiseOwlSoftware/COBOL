@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4745-send-served-by-a-concurrent-run-unit
       *> rules: [GR-14.9.38.4-4, GR-14.9.38.4-6, GR-14.9.31.4-1, GR-14.9.31.4-3]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> files: [pb4745-balance-server.cbl]
       *> servers: {Balance: pb4745-balance-server.cbl}
       *> source-format: fixed

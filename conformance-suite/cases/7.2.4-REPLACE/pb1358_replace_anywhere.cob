@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1358_replace_anywhere
       *> rules: [SR-7.2.4.3-1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

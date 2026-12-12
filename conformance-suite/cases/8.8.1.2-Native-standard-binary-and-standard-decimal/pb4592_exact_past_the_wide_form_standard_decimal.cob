@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4592_exact_past_the_wide_form_standard_decimal
       *> rules: [DOC-A.1-123, GR-8.8.1.2-6]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5599_turn_file_name_flag_85
       *> rules: [SR-7.3.3-6, SR-7.3.25.3-1]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

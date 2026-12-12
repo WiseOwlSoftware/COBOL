@@ -2,7 +2,7 @@
 *> id: pb4304_picture_string_50_2002
 *> rules: [SR-13.18.40.3-4]
 *> constructs: [picture-string-50-2002]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3268_function_value_one_evaluation
       *> rules: []
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

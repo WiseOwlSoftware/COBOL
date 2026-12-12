@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3540_commit_under_factory_method_unchecked
 *> rules: [GR-14.9.7.4-2, GR-9.1.18.7-p2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

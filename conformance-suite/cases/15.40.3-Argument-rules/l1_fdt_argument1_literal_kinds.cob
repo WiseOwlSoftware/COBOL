@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_fdt_argument1_literal_kinds
 *> rules: [AR-15.40.3-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

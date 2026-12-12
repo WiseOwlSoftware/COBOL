@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3794_message_data_item_continue_phrase
       *> rules: [FMT-14.9.31.2, SR-8.3.2.1-1]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2497_vlg_record_odo_count_after_dynamic
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

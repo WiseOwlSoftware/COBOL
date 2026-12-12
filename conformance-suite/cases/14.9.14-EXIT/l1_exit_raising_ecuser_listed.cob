@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_exit_raising_ecuser_listed
       *> rules: [SR-14.9.14.3-3]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: w59h_non_cobol_function_not_found
 *> rules: [DOC-A.1-88]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

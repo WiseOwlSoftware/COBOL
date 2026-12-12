@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1660_directive_nbsp_in_literal
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_perform_f3_turn_after_end_perform
       *> rules: [GR-14.9.28.4-22]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

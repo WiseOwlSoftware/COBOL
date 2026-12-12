@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_mod_rem_zero_divisor
 *> rules: [AR-15.64.3-2, AR-15.77.3-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

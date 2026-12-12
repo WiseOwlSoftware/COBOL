@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5413_use_extend_covers_sequential_access_file
       *> rules: [GR-14.9.30.4-24]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5413 - the LEGAL side of 1985:IX.4.9.3 SR3 ("The INVALID KEY phrase must be specified if an applicable USE AFTER

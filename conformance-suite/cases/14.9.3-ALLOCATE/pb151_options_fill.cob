@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb151_options_fill
 *> rules: [GR-14.9.3.4-8, GR-14.9.3.4-9]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

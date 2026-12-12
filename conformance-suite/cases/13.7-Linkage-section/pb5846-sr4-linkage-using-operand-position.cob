@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5846-sr4-linkage-using-operand-position
       *> rules: [SR-13.7.3-4]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1661_evaluate_index_data_item_subject
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

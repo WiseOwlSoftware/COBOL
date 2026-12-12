@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: constant_record
       *> rules: [FMT-13.18.15.2]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

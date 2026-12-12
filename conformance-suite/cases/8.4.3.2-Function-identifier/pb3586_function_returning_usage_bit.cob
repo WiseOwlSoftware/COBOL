@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3586_function_returning_usage_bit
 *> rules: [GR-8.4.3.2.4-1, GR-15.2-2]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

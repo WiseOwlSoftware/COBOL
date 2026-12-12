@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: w70c_pb1174_table_sort_dynamic_capacity
 *> rules: [GR-14.9.40.4-18, GR-14.9.40.4-20]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

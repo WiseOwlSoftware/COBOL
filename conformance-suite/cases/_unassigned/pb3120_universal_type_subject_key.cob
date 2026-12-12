@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3120_universal_type_subject_key
 *> rules: []
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

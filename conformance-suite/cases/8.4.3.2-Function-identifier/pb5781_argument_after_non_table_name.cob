@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5781_argument_after_non_table_name
       *> rules: [GR-8.8.1.2-5, SR-8.4.2.3.3-2, SR-8.4.3.2.3-8]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

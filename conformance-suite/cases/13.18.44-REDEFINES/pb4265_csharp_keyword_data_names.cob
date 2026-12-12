@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4265_csharp_keyword_data_names
       *> rules: [GR-13.18.44.4-2, GR-13.18.27.4-2, GR-8.1.3.2-3]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> kb/Work PB4265. Data-names written in lowercase that spell

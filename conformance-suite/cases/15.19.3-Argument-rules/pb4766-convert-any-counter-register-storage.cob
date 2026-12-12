@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4766-convert-any-counter-register-storage
 *> rules: [AR-15.19.3-7]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

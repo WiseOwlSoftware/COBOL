@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5579_write_file_indexed_relative
 *> rules: [FMT-14.9.51.2, SR-14.9.51.3-7, GR-14.9.51.4-8]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

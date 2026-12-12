@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4709_integer_row_scale_zero
 *> rules: [AR-15.3-6]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

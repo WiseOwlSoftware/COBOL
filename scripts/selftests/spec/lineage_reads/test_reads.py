@@ -387,6 +387,18 @@ def case_06_the_widening_plans_and_edits_only_what_can_witness_the_rule(expect):
            .replace("at: [2014]", "at: [2002, 2014]") and len(edits) == 2)
     R.revert(cob, edits)
     expect("a revert restores the bytes", cob.read_text(encoding="utf-8") == text)
+    open_text = text.replace("accept: [2023]", "accept: {from: 2014}").replace("at: [2014]", "at: {from: 2014}")
+    cob.write_text(open_text, encoding="utf-8", newline="")
+    edits = R.widen_case(cob, "2002", order)
+    expect("an open-ended placement ({from: <edition>}, design section 3.5) gains an earlier edition into the one spelling "
+           "of the run it makes, {from: 2002}, and a gap makes it a list",
+           cob.read_text(encoding="utf-8") == open_text.replace("accept: {from: 2014}", "accept: {from: 2002}")
+           .replace("at: {from: 2014}", "at: {from: 2002}") and len(edits) == 2, cob.read_text(encoding="utf-8"))
+    R.revert(cob, edits)
+    cob.write_text(text.replace("accept: [2023]", "accept: {from: 2023}"), encoding="utf-8", newline="")
+    R.widen_case(cob, "2002", order)
+    expect("{from: 2023} plus 2002 leaves a gap at 2014, so it is a list",
+           "accept: [2002, 2023]" in cob.read_text(encoding="utf-8"), cob.read_text(encoding="utf-8"))
     side = d / "c.json"
     side.write_text('{"refuse-at": ["2023"], "expect": "COBOL0900"}', encoding="utf-8", newline="")
     e2 = R.widen_refusal(side, "2002", order)

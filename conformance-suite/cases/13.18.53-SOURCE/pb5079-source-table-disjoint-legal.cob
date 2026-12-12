@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5079-source-table-disjoint-legal
       *> rules: [SR-13.18.53.3-4]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5079 review R1-1 (second round) - 1985:XIII.3.20.3 SR5 c forbids "A redefinition or renaming of any part

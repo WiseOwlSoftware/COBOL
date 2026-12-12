@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6017_dyn_table_external_2023
 *> rules: [GR-14.6.13.2-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

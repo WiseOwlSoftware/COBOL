@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb589_call_content_bool_width
 *> rules: [GR-14.9.8.4-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

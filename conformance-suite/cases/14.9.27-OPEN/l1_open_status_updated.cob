@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_open_status_updated
       *> rules: [GR-14.9.27.4-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---

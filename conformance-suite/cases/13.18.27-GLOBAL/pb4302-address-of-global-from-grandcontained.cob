@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4302-address-of-global-from-grandcontained
 *> rules: [GR-13.18.27.4-2]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

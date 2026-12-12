@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb411_goback_status_operand_and_method_arm
 *> rules: [SR-14.9.18.3-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

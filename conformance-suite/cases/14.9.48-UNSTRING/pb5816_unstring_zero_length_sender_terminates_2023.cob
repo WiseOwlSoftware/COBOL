@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5816_unstring_zero_length_sender_terminates_2023
       *> rules: [GR-14.9.48.4-2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

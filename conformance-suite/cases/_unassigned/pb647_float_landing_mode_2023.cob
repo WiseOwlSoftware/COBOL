@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb647_float_landing_mode_2023
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

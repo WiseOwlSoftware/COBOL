@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb135_oo_environment
 *> rules: [SR-14.9.11.3-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

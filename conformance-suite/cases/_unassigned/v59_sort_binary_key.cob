@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: v59_sort_binary_key
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

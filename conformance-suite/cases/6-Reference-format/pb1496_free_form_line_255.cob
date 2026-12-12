@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1496_free_form_line_255
 *> rules: [SR-6.1-3, DOC-A.1-157]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

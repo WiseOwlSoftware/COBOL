@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb440_sort_procedure_range
       *> rules: [GR-14.9.28.4-6, GR-14.9.40.4-11, GR-14.9.40.4-14]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB440 (sibling) - a SORT INPUT PROCEDURE range is resolved by the SAME procedure resolver

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1m8_rewrite_format_phrases
 *> rules: [FMT-14.7.9.2, FMT-14.9.35.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5580-super-through-copy
       *> rules: [GR-8.4.3.8.4-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

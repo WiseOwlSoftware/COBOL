@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2507_function_result_decimal_comma_standard_decimal
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

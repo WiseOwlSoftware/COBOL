@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb109_class_condition_alphabet
 *> rules: [GR-8.8.4.4.4-3, DOC-A.1-187]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

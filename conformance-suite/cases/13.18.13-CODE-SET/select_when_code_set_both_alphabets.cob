@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: select_when_code_set_both_alphabets
 *> rules: [SR-13.18.13.3-3, GR-13.18.13.4-4]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> constructs: [select-when-clause-2002]
 *> source-format: free
 *> portable: unverified

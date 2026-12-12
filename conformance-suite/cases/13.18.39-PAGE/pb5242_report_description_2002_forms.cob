@@ -2,7 +2,7 @@
       *> id: pb5242_report_description_2002_forms
       *> rules: [SR-13.18.39.3-1, GR-13.18.39.4-2, FMT-13.18.39.2,
       *>    FMT-13.18.12.2, GR-13.18.12.4-1, SR-13.18.63.3-17]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

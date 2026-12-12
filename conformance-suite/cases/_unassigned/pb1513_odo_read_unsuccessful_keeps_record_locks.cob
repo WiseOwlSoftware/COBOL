@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1513_odo_read_unsuccessful_keeps_record_locks
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

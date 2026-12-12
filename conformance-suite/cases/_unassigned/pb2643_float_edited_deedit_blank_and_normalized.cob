@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2643_float_edited_deedit_blank_and_normalized
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

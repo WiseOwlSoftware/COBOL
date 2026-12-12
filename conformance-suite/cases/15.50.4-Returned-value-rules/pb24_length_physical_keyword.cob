@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb24_length_physical_keyword
 *> rules: [RV-15.50.4-8, FMT-15.50.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

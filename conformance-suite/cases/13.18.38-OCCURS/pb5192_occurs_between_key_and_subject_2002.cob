@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5192_occurs_between_key_and_subject_2002
       *> rules: [SR-13.18.38.3-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb714_sort_using_sharing_read_only
 *> rules: [GR-14.9.40.4-12]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

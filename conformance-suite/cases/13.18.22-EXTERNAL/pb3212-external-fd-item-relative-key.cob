@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3212-external-fd-item-relative-key
       *> rules: [GR-13.18.22.4-4, GR-12.4.5.3-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB3212 - ISO 2023 13.18.22.4 GR4 b): "If the EXTERNAL

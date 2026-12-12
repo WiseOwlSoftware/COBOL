@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: write_before_and_after
 *> rules: [SR-14.9.51.3-17]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

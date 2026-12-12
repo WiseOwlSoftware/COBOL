@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5703_defined_condition_flag_85
       *> rules: [SR-7.3.8.4.3-1]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

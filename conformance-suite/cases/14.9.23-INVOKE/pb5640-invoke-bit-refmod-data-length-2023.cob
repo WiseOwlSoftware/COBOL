@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5640-invoke-bit-refmod-data-length-2023
 *> rules: [SR-14.9.23.3-12]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

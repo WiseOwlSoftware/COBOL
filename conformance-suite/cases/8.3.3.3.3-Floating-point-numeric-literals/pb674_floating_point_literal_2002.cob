@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb674_floating_point_literal_2002
 *> rules: [SR-8.3.3.3.3-1, GR-8.3.3.3.3-5]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

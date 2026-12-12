@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb148_display_zero_length
       *> rules: [GR-14.9.11.4-1]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

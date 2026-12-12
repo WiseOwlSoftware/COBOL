@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4827_even_median_through_a_dynamic_capacity_table_all_lands_by_the_binary64
 *> rules: [RV-15.61.4-2, RV-15.61.4-1]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

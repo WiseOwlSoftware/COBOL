@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: r01_constant_name_intrinsic_argument
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

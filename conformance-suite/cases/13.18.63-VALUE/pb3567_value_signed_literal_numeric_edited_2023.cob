@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3567_value_signed_literal_numeric_edited_2023
 *> rules: [SR-13.18.63.3-3, SR-13.18.63.3-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

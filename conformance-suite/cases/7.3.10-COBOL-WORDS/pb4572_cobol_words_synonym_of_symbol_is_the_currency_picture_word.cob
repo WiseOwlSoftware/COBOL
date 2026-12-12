@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4572_cobol_words_synonym_of_symbol_is_the_currency_picture_word
 *> rules: [GR-7.3.10.4-2, SR-12.3.7.3-23]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

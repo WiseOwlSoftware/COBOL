@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4305_sentences_before_first_paragraph_2002
       *> rules: [FMT-14.2.1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

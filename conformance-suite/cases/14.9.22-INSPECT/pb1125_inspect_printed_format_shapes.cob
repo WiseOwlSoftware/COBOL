@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1125_inspect_printed_format_shapes
       *> rules: [FMT-14.9.22.2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> PB1125 - ISO 14.9.22.2 general formats, read from the rendered PDF (folio 643-644): the printed shapes

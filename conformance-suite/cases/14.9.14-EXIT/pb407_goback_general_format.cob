@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb407_goback_general_format
 *> rules: [SR-14.9.14.3-6, FMT-14.9.18.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

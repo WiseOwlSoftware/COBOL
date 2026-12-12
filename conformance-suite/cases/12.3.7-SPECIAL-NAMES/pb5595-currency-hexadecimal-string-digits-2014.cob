@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5595-currency-hexadecimal-string-digits-2014
       *> rules: [SR-12.3.7.3-23]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

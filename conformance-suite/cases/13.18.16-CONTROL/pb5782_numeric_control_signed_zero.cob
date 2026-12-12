@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5782_numeric_control_signed_zero
       *> rules: [GR-13.18.16.4-3]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---

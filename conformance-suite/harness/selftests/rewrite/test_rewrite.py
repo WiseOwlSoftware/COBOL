@@ -387,6 +387,11 @@ def case_22_an_expected_output_that_differs_by_edition_is_proved_by_its_own_run(
     expect.equal("each expected output is rewritten", [case.with_suffix(".out").read_text(encoding="utf-8"),
                                                        case.with_suffix(".85.out").read_text(encoding="utf-8")],
                  ["  8\n", "  7\n"])
+    case.write_text(src.replace("accept: [85, 2002, 2023]", "accept: {from: 85}"), encoding="utf-8", newline="")
+    ran.clear()
+    T.verdict(case, root / "work", run)
+    expect.equal("`accept: {from: 85}` is 85 and every later edition (design section 3.5): the first two are run",
+                 ran[:2], ["85", "2002"])
     case.write_text(src, encoding="utf-8", newline="")
     case.with_name("t.9=one.out").write_text("1\n", encoding="utf-8", newline="")
     line2, _, _ = T.verdict(case, root / "work", run)

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5078-page-limit-four-digits-legal
       *> rules: [SR-13.18.39.3-5]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

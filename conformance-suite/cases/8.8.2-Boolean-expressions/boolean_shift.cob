@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: boolean_shift
 *> rules: [GR-8.8.2-8, GR-14.9.8.4-3, FMT-14.9.8.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1120_unhandled_warning_still_runs_not_invalid_key
 *> rules: [GR-9.1.14-L2.2, GR-14.6.13.1.4-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

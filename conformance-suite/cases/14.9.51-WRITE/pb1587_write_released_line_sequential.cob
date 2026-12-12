@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1587_write_released_line_sequential
 *> rules: [GR-14.9.51.4-12, GR-9.1.15-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6070_line_sequential_varying_max_above_descriptions
       *> rules: [GR-13.18.43.4-7, GR-13.18.43.4-15, GR-14.9.30.4-15]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *>---
       *> READ of a LINE SEQUENTIAL file whose RECORD IS VARYING ... TO integer-3 exceeds its one record

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3512_signed_sender_refmod_receiver
       *> rules: [GR-14.9.25.4-6]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB3512. A MOVE of a SIGNED NUMERIC sender into a

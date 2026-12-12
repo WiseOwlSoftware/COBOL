@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6261_redefines_numeric_edited_value_seed
 *> rules: [SR-13.18.63.3-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

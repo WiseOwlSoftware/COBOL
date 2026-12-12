@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1966_supplementary_letters_margin_r
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

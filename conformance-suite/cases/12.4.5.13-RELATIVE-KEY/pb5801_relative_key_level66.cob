@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5801_relative_key_level66
       *> rules: [SR-12.4.5.13.3-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

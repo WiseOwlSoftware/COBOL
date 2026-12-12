@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb174_float_item_endianness
       *> rules: [GR-13.18.60.4-19, DOC-A.1-48]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

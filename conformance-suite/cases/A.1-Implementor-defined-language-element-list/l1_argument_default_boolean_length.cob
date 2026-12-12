@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_argument_default_boolean_length
 *> rules: [DOC-A.1-90]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

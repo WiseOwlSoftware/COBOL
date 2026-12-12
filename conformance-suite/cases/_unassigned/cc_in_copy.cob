@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: cc_in_copy
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> files: [cc_in_copy_data.cpy]
 *> source-format: free
 *> portable: unverified

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1292_rd_code_identifier_forms_85
       *> rules: []
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5892_concat_p_scaled_integer
       *> rules: [AR-15.18.3-3]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

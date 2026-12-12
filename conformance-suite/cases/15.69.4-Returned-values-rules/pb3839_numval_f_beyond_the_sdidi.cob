@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3839_numval_f_beyond_the_sdidi
 *> rules: [RV-15.69.4-2, GR-14.7.5-5, GR-14.7.5-L2.1]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

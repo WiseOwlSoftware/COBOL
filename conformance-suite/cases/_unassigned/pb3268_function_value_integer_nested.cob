@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3268_function_value_integer_nested
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

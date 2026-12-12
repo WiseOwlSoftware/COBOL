@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2623_method_is_a_user_word_at_2023
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

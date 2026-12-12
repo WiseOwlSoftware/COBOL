@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1398_length_of_index_function_result
 *> rules: [GR-8.5.2.8-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,7 +2,7 @@
       *> id: pb6993_record_depending_subscripted
       *> rules: [SR-13.18.43.3-6, GR-13.18.43.4-13, GR-13.18.43.4-15,
       *>     SR-8.4.2.3.3-5]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

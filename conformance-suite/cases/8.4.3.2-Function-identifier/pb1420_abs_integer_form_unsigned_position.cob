@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1420_abs_integer_form_unsigned_position
 *> rules: [SR-8.4.3.2.3-12]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: find_string
 *> rules: [RV-15.37.4-1, RV-15.37.4-2, RV-15.37.4-3, RV-15.37.4-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

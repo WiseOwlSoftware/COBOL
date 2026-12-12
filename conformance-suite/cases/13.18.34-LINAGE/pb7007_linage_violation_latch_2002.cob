@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7007_linage_violation_latch_2002
       *> rules: [GR-13.18.34.4-6]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

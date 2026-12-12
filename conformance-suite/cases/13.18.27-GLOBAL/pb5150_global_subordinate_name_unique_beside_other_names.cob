@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5150_global_subordinate_name_unique_beside_other_names
       *> rules: [GR-13.18.27.4-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5150 - the LEGAL side of the global-subordinate uniqueness rule. SUB-G is subordinate to the GLOBAL record GLB,

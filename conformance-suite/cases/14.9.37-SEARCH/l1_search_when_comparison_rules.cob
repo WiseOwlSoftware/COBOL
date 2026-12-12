@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_search_when_comparison_rules
       *> rules: [GR-14.9.37.4-2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

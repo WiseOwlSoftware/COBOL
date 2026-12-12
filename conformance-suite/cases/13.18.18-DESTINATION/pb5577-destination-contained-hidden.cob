@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5577-destination-contained-hidden
       *> rules: [GR-13.18.18.4-6, GR-13.18.27.4-2, GR-8.4.6.2.1-3]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

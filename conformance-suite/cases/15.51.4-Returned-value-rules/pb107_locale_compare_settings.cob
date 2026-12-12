@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb107_locale_compare_settings
 *> rules: [RV-15.51.4-3, RV-15.51.4-5]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

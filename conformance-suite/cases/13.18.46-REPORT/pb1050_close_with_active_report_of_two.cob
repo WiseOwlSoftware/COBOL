@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1050_close_with_active_report_of_two
 *> rules: [GR-13.18.46.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

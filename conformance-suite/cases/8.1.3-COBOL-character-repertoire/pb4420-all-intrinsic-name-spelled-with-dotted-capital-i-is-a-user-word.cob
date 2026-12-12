@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4420-all-intrinsic-name-spelled-with-dotted-capital-i-is-a-user-word
       *> rules: [SR-12.3.8.3-13, GR-8.1.3.2-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

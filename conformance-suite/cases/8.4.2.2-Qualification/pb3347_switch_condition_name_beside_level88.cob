@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3347_switch_condition_name_beside_level88
       *> rules: [SR-8.4.2.2.1-1, SR-8.4.2.2.3-1, SR-8.4.2.2.3-5]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB3347. A SPECIAL-NAMES switch condition-name (8.3.2.2.4: "identifies an on or off status defined in

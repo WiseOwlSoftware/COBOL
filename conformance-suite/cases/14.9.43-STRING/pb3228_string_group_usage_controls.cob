@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3228_string_group_usage_controls
       *> rules: [SR-14.9.43.3-1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

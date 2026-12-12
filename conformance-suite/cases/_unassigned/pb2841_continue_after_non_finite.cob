@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2841_continue_after_non_finite
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

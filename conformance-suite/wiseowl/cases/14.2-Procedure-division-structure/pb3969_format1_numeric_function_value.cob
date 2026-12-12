@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3969_format1_numeric_function_value
 *> rules: [GR-14.2.3-9]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

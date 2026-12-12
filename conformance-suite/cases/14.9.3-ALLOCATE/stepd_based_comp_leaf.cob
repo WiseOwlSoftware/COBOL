@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: stepd_based_comp_leaf
       *> rules: [GR-14.9.3.4-3]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2104_expansion_method_with_literal_argument
       *> rules: [GR-12.3.8.4-5, DOC-A.1-138]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> files: [pb2104_skeleton_lib.cbl]
       *> build: ["pb2104_skeleton_lib.cbl > P2104SKL", "{self}"]
       *> source-format: fixed
