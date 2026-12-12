@@ -37,7 +37,7 @@
    ],
    "seam": "PerformVaryingBinder.BindVarying(Core.PerformVaryingContext) -> BoundPerformControl (the member keeps its name), constructed over (BinderContext, StatementBinder) and composed lazily by ControlFlowBinder, whose BindPerformControl is its one asker",
    "order": "A",
-   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
    "blocked_by": [
     "PB2417"
    ],
@@ -67,7 +67,7 @@
    ],
    "seam": "TerminationStatusBinder.BindTerminationStatus(Core.StatusPhraseContext?) -> TerminationStatus? and ReturningAsStatus(Place) -> TerminationStatus, the members' names and texts unchanged; composed lazily by ControlFlowBinder (Status), which STOP asks directly and CallBinder's GOBACK reaches as host.ControlFlow.Status until step 3 hands the composition to StatementBinder",
    "order": "A",
-   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
    "blocked_by": [
     "PB2417",
     "E-controlflow-varying"
@@ -99,13 +99,13 @@
    ],
    "seam": "PerformBinder.BindPerform(Core.PerformStatementContext) -> BoundStatement, called by StatementBinder's dispatch arm; StatementBinder.Perform and StatementBinder.TerminationStatus are the composition root's collaborators, so CallBinder asks host.TerminationStatus and no caller reaches a binder through ControlFlowBinder",
    "order": "C",
-   "order_text": "C: after the named prerequisite note(s) land; then between fix-lane trains (the file-set partition, §8.7)",
+   "order_text": "C: after the named prerequisite note(s) land; then between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7)",
    "blocked_by": [
     "PB2417",
     "E-controlflow-status",
     "PB2347"
    ],
-   "note": "waits for PB2347 (StatementBinder leaves compiler.bound): a new collaborator of the composition root is a new pair on the tolerated row WiseOwl.Cobol.Compiler.Binding.Bound -> ...Binding.Procedure.Verbs while StatementBinder is in Binding/Bound, and a tolerated row's uses never grow (§8.1); a ControlFlowBinder.BindPerform that only called PerformBinder would be a forwarder (CLAUDE.md rule 4), so the statement moves when its dispatcher may name it; BindPerform, BindPerformControl, CountOperand and PerformNameRule were edited after their 1985 reads' pins, so this step owes those rows' re-read too: a stored older-edition code read that names a moved member is kept only by `code_reads.py resite`, which accepts a member whose text equals the text at the read's pin; a member edited since its pin, or edited by the wave, owes that row's re-read on the wave's branch (`code_reads.py plan`, a reader and a refuter, `import --replace`), which a plain implementer cannot do (kb/Work PB6510) and without which `code_read_landing.py` refuses the landing; the inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change"
+   "note": "waits for PB2347 (StatementBinder leaves compiler.bound): a new collaborator of the composition root is a new pair on the tolerated row WiseOwl.Cobol.Compiler.Binding.Bound -> ...Binding.Procedure.Verbs while StatementBinder is in Binding/Bound, and a tolerated row's uses never grow (DESIGN-architecture-review §8.1); a ControlFlowBinder.BindPerform that only called PerformBinder would be a forwarder (CLAUDE.md rule 4), so the statement moves when its dispatcher may name it; BindPerform, BindPerformControl, CountOperand and PerformNameRule were edited after their 1985 reads' pins, so this step owes those rows' re-read too: a stored older-edition code read that names a moved member is kept only by `code_reads.py resite`, which accepts a member whose text equals the text at the read's pin; a member edited since its pin, or edited by the wave, owes that row's re-read on the wave's branch (`code_reads.py plan`, a reader and a refuter, `import --replace`), which a plain implementer cannot do (kb/Work PB6510) and without which `code_read_landing.py` refuses the landing; the inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change"
   },
   {
    "key": "E-html-anchors-markup",
@@ -155,11 +155,11 @@
    ],
    "seam": "HtmlAnchors.<Record>Id(int) -> string and HtmlAnchors.NameHref(...); HtmlMarkup.<Writer>(TextWriter, ...) and HtmlMarkup.SpanClass(ListingSpanClass); every caller (the renderer, the Unit and Conformance listing tests) names the new owner in the same change",
    "order": "A",
-   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
    "blocked_by": [
     "PB2417"
    ],
-   "note": "the §4.1 oracle captures no listing, so the wave's proof is the page: the HTML page of every document the Unit and Conformance listing tests render, byte-identical at the wave's base and its head (the wave records the comparison), beside HtmlListingRendererTests.EveryWordThePageSharesWithTheText_IsTheTextListings"
+   "note": "the DESIGN-architecture-review §4.1 oracle captures no listing, so the wave's proof is the page: the HTML page of every document the Unit and Conformance listing tests render, byte-identical at the wave's base and its head (the wave records the comparison), beside HtmlListingRendererTests.EveryWordThePageSharesWithTheText_IsTheTextListings"
   },
   {
    "key": "E-html-source-section",
@@ -184,7 +184,7 @@
    ],
    "seam": "new HtmlSourceSection(document, page, items, methods, lines).Write() (the nested writer's five constructor arguments, unchanged), called by the section visitor's Source(); HtmlObjectCodeBlock.Instructions(TextWriter, ListingObjectRange, ListingMethod) and StretchHeading(range, methods)",
    "order": "A",
-   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
    "blocked_by": [
     "PB2417",
     "E-html-anchors-markup"
@@ -209,7 +209,7 @@
    ],
    "seam": "PublishedRecordShape.Renders / HoldsComponents / HoldsSlots / HostTreeType(...) (the answers unchanged) and new PublishedRecordMethods(ModuleType self); HostEntryEmitter and the emitter both read them; the dependency runs from each emitter to the two new types, never back",
    "order": "A",
-   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
    "blocked_by": [
     "PB2417"
    ],
@@ -230,9 +230,9 @@
     "DebugRunnerEmitter (Lowering, lowering): the X3.23-1985 debugging state a debug-active program class declares (the DEBUG-ITEM register, the DEBUG-SUB profiles and the trigger state; the names the statement emitters also write stay DispatchState's constants, and the three this type declares are its own, which PlaceRenderer reads where it spells __dbgItem as a literal), the __RunDebug runner, and its method reference",
     "DispatchEmitter keeps the pc dispatch: the dispatcher's declarations and the dispatch body, which fires the triggers through DebugRunnerEmitter's references"
    ],
-   "seam": "DebugRunnerEmitter.Fields(BoundProgram, EmitBuilder) and Runner(EmitBuilder, ModuleType) -> the members; DebugRunnerEmitter.RunDebug(ModuleType) -> MethodRef and the field names, read by Dispatcher and DispatchBody; a primary-constructor collaborator built by UnitEmitters before DispatchEmitter over (EmitContext, ProgramClassRefs): the runner's two calls of the dispatcher go through ProgramClassRefs.BoundedDispatch, so it holds no reference to DispatchEmitter (§8.3's codegen seam)",
+   "seam": "DebugRunnerEmitter.Fields(BoundProgram, EmitBuilder) and Runner(EmitBuilder, ModuleType) -> the members; DebugRunnerEmitter.RunDebug(ModuleType) -> MethodRef and the field names, read by Dispatcher and DispatchBody; a primary-constructor collaborator built by UnitEmitters before DispatchEmitter over (EmitContext, ProgramClassRefs): the runner's two calls of the dispatcher go through ProgramClassRefs.BoundedDispatch, so it holds no reference to DispatchEmitter (DESIGN-architecture-review §8.3's codegen seam)",
    "order": "A",
-   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
    "blocked_by": [
     "PB2417",
     "E-dispatch-class-refs"
@@ -253,7 +253,7 @@
    ],
    "seam": "EmitTypeRules.ConstantProblem(Constant, types) -> string? (EmitTreeChecker's call names it) and the predicates over EmitType / Primitive / EmitExpr; ConstantProblem spells a type through EmitTypeText.Format where it called the visitor's one-line alias T",
    "order": "A",
-   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
    "blocked_by": [
     "PB2417"
    ],
@@ -272,7 +272,7 @@
    ],
    "seam": "new ModuleMemberChecks(types, selfType, method, isLambda, report) (a lambda's checker hands it the enclosing method and isLambda true, the facts OwnConstructorStore and the two readonly-this checks read today) with Field(at, FieldRef, writes, inOwnConstructor), Method(at, MethodRef), Property(at, PropertyRef), Ctor(at, CtorRef), Instance(at, actual, declaring, what) and the two readonly-this checks; it reports through the delegate the visitor hands it and holds no flow state",
    "order": "A",
-   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
    "blocked_by": [
     "PB2417",
     "E-emitcheck-type-rules"
@@ -293,12 +293,12 @@
    ],
    "seam": "BodyFlow's operations, each returning the problem it finds (or none) for the arm to report at its node; a lambda's body gets a BodyFlow of its own, as it gets a checker of its own today",
    "order": "A",
-   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
    "blocked_by": [
     "PB2417",
     "E-emitcheck-member-refs"
    ],
-   "note": "the one step of the three that rewrites arms and does not only move members, so it is last and its proof is strict: every finding the rule tests expect, by text and origin, and no finding on any oracle compile; the visitor stays one type through these steps because definite assignment threads statements and expressions alike; once the flow is BodyFlow, a cut by root as §8.3 (20) makes is possible and is judged on the type as it then is; held by the file-set partition while a conversion branch edits the checker"
+   "note": "the one step of the three that rewrites arms and does not only move members, so it is last and its proof is strict: every finding the rule tests expect, by text and origin, and no finding on any oracle compile; the visitor stays one type through these steps because definite assignment threads statements and expressions alike; once the flow is BodyFlow, a cut by root as DESIGN-architecture-review §8.3 (20) makes is possible and is judged on the type as it then is; held by the file-set partition while a conversion branch edits the checker"
   },
   {
    "key": "E-il-place-printer",
@@ -315,7 +315,7 @@
    ],
    "seam": "IlPlacePrinter.Load(EmitPlace), AddressOf(EmitPlace) and Store(EmitPlace, EmitExpr value, bool keep), constructed over the frame and the expression printer that pushes a place's operands (the array, the index, the instance); a kind an operation does not print keeps its refusal, an explicit arm throwing the IlModelException it throws today",
    "order": "A",
-   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
    "blocked_by": [
     "PB2417"
    ],
@@ -336,7 +336,7 @@
    ],
    "seam": "IlExprPrinter.Push(EmitExpr) (the value on the stack) and PushDiscarded(EmitExpr), over the IlBodyFrame; IlBodyPrinter calls them and IlPrinter's constructor prologue calls Push through the body printer's Expressions; an expression holds no statement, so the dependency runs one way, statements to expressions to places",
    "order": "A",
-   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
    "blocked_by": [
     "PB2417",
     "E-il-place-printer"
@@ -346,7 +346,7 @@
   {
    "key": "E-parse-diagnoses-file",
    "wave": "extract",
-   "what": "ParseErrorDiagnoses step 1 of 2 (DESIGN-architecture-review §8.3 (21), the file move §8.3 (11) left): ParseErrorDiagnoses, ErrorKind and HintRank leave CobolErrorStrategy.cs for files of their own",
+   "what": "ParseErrorDiagnoses step 1 of 2 (DESIGN-architecture-review §8.3 (21), the file move DESIGN-architecture-review §8.3 (11) left): ParseErrorDiagnoses, ErrorKind and HintRank leave CobolErrorStrategy.cs for files of their own",
    "sites": [
     "`src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs` (`ParseErrorDiagnoses`, `ErrorKind`, `HintRank`)",
     "`src/WiseOwl.Cobol.Frontend/Parsing/ParseErrorDiagnoses.cs` (new)",
@@ -359,11 +359,11 @@
     "WiseOwl.Cobol.Frontend.Parsing.HintRank"
    ],
    "targets": [
-    "the three types, each in the file its name states (§8.2 rules 2 and 3), moved whole"
+    "the three types, each in the file its name states (DESIGN-architecture-review §8.2 rules 2 and 3), moved whole"
    ],
    "seam": "none new: every member keeps its name, its text and its callers",
    "order": "A",
-   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
    "blocked_by": [
     "PB2417"
    ],
@@ -409,12 +409,12 @@
    ],
    "seam": "ParseErrorReport.BuildMessage(IToken, ErrorKind, List<DiagnosticHint>) -> ParseError; ClosedFormatResidues.ClosedFormatResidue(Parser, OffendingPosition, bool) -> Residue? and ResidueRefusal(...); ScopeTerminatorOwnership.UnownedScopeTerminator(int tokenType, string[]? openRules); FaultTokenFacts.EditionOf(Parser); each member keeps its name, a call of a helper that left names its owner, and every caller names the new owner in the same change",
    "order": "A",
-   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
    "blocked_by": [
     "PB2417",
     "E-parse-diagnoses-file"
    ],
-   "note": "its proof is the §4 diagnostic stream (item 2: every negative fixture's codes, positions and messages) and ErrorStrategyDecompositionDriftTests; the members whose calls change (ResidueRefusal, ClosedFormatResidue, BuildMessage and the arms that call a helper that left) owe their rows' re-read: a stored older-edition code read that names a moved member is kept only by `code_reads.py resite`, which accepts a member whose text equals the text at the read's pin; a member edited since its pin, or edited by the wave, owes that row's re-read on the wave's branch (`code_reads.py plan`, a reader and a refuter, `import --replace`), which a plain implementer cannot do (kb/Work PB6510) and without which `code_read_landing.py` refuses the landing; the inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change; the catalogue stays one type: its arms are rows of one ordered table, and a type per arm family would split the order the table exists to state"
+   "note": "its proof is the DESIGN-architecture-review §4 diagnostic stream (item 2: every negative fixture's codes, positions and messages) and ErrorStrategyDecompositionDriftTests; the members whose calls change (ResidueRefusal, ClosedFormatResidue, BuildMessage and the arms that call a helper that left) owe their rows' re-read: a stored older-edition code read that names a moved member is kept only by `code_reads.py resite`, which accepts a member whose text equals the text at the read's pin; a member edited since its pin, or edited by the wave, owes that row's re-read on the wave's branch (`code_reads.py plan`, a reader and a refuter, `import --replace`), which a plain implementer cannot do (kb/Work PB6510) and without which `code_read_landing.py` refuses the landing; the inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change; the catalogue stays one type: its arms are rows of one ordered table, and a type per arm family would split the order the table exists to state"
   },
   {
    "key": "E-dispatch-class-refs",
@@ -432,7 +432,7 @@
    ],
    "seam": "ProgramClassRefs.DispatchMethod(ModuleType) -> MethodRef and BoundedDispatch(EmitBuilder, ModuleType, start, end) -> EmitStmt; built by UnitEmitters over the DispatchState it already holds and handed to DispatchEmitter at construction, as it will be to DebugRunnerEmitter (step 2) and to PB2334's DeclarativeDispatchEmitter",
    "order": "A",
-   "order_text": "A: a wave between fix-lane trains (the file-set partition, §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
    "blocked_by": [
     "PB2417"
    ],

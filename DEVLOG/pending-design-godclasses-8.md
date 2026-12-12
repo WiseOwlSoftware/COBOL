@@ -69,3 +69,11 @@ no entry that adds a cross-layer pair.
 **Two things the register's check required.** Every record is blocked by PB2417 (landed), the rule for an extract wave. The
 frozen member index predates the Lowering and CIL back-end assemblies and resolves none of their members, so the eight records
 over them carry no `moves` line and name their members on their site lines.
+
+**Two gate reds, both in the text of this change, neither in a test.** Run 000001-20261212T192048Z stopped at COMMENT HISTORY
+ADDED: the new §8.3 entries named the step notes by id, and a document that describes the current design may name only a
+decision or adjudication note. The entries now name the decision record PB7051, which lists the steps
+(`python scripts/comment_history.py added` → `COMMENT HISTORY ADDED: GREEN — 0 mark(s)`). Run 000002-20261212T193345Z stopped
+at CITATIONS with 21 BARE findings: the records wrote the design document's sections (8.7, 8.3, 8.2, 8.1 and 4) as a bare
+section sign and number, which the audit reads as clauses of the 2023 standard. Each now names its document (`DESIGN-architecture-review §8.7`),
+as the tool's own text does; the fix is in the targets file and the fifteen notes are re-rendered from it.
