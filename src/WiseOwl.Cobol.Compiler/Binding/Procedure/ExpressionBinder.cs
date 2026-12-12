@@ -233,9 +233,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <c>SetIndexBinder.BindIndexAssignment</c> for §2023:14.9.39.3 SR1, the varying phrase for §2023:14.9.28.3 SR2 /
     /// SR5 a). The FORMAT question is not carried here either — for SET, <see cref="SetFormatSelection"/> has already
     /// established that every receiver belongs to Format 1's or Format 2's brace.</para></summary>
-    public BoundSetTarget? SetTargetOf(Core.DataReferenceContext dref) =>
-        IndexTargetOf(dref) is { } ix ? ix
-        : ResolveReceivingAtStore(dref) is { } p ? new SetPlaceTarget(p)   // a SET receiver IS a receiving operand, identified as it is set (GR2)
+    internal BoundSetTarget? SetTargetOf(Core.DataReferenceContext dref) =>
+        host.Expr.IndexTargetOf(dref) is { } ix ? ix
+        : host.Expr.ResolveReceivingAtStore(dref) is { } p ? new SetPlaceTarget(p)   // a SET receiver IS a receiving operand, identified as it is set (GR2)
         : null;
 
     // ── Operands & expressions ─────────────────────────────────────────────────────────────────────────────
