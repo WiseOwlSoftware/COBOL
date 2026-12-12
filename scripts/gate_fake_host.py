@@ -20,6 +20,10 @@ from gate_legs import TRUNCATION
 from gate_watchdog import Window
 from host_resources import GENUINE_TEXT, OBSERVED
 
+#: ⛔ A HARNESS NON-OBSERVATION NO HOST-RESOURCE SIGNATURE TAKES (kb/Work PB7074): the recorded starved-child text with both
+#: attempts at 58 % busy, inside the 52 to 64 % the PB6747 and PB6773 non-observations measured, below the row's 90 %.
+UNOBSERVED_TEXT = OBSERVED["starved-child"].replace("100 % busy", "58 % busy")
+
 
 #: THE PLANTED HUNG HOST: a process that blocks for ever and uses no CPU, the shape of a hung Unit host.
 HANG_FOREVER = (sys.executable, "-c", "import threading; threading.Event().wait()")
@@ -419,6 +423,11 @@ class FakeHost(Host):
                 return {conf[0]: OBSERVED[tag], conf[1]: OBSERVED["empty-output"]}
         if "starved-alone" in self.plant and asm == "RepoDrift":   # a non-observation, nothing beside it
             return {self.POPULATION["RepoDrift"][0]: OBSERVED["starved-child"]}
+        if "unobserved" in self.plant and asm == "RepoDrift":   # a non-observation on a host with processors to spare
+            return {self.POPULATION["RepoDrift"][0]: UNOBSERVED_TEXT}
+        if "unobserved-mixed" in self.plant:   # the same beside a genuine red of another host
+            return ({self.POPULATION["RepoDrift"][0]: UNOBSERVED_TEXT} if asm == "RepoDrift"
+                    else {self.POPULATION["Unit"][0]: GENUINE_TEXT} if asm == "Unit" else {})
         if "empty-only" in self.plant and asm == "Conformance":
             return {conf[0]: OBSERVED["empty-output"], conf[1]: OBSERVED["silent-exit"]}
         if "exhausted-mixed" in self.plant:

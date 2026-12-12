@@ -416,6 +416,10 @@ def gate_outcome(g: dict[str, Any], now: float) -> tuple[str, str]:
         text = str(rec.get("verdict", ""))
         reading = gate_verdict.read_verdict(text)
         if reading == gate_verdict.GREEN_READING:
+            if unfiled := unfiled_flakes(rec, wt):
+                return "RUNNING", (f"run {run.name}: GREEN, its release HELD (kb/Work PB7074): {', '.join(unfiled[:3])} "
+                                   f"{'…' if len(unfiled) > 3 else ''}unobserved in an earlier gate of this tree and observed "
+                                   "only here; file a kb/Work defect naming each in `flaky_cases`")
             return "GREEN", f"run {run.name}: {text[:120]}"
         if reading == gate_verdict.RED_READING:
             return "RED", f"run {run.name}: {text[:160]}"
@@ -425,6 +429,19 @@ def gate_outcome(g: dict[str, Any], now: float) -> tuple[str, str]:
     if now - float(g["launched"]) < START_GRACE_S or (isinstance(g.get("pid"), int) and pid_alive(g["pid"])):
         return "RUNNING", "starting: no run record yet"
     return "NONE", f"no gate record at {g['head'][:12]} in {wt / gate_runs.RUN_ROOT}"
+
+
+def unfiled_flakes(rec: dict[str, Any], worktree: pathlib.Path) -> list[str]:
+    """THE RELEASE RULE OF A SECOND OBSERVATION (kb/Work PB7074; DESIGN-landing-pipeline.md section 3.1): the cases a GREEN
+    gate record observed and passed after an earlier gate of the same tree could not observe them (`observed_again`)
+    that no open kb/Work defect names in `flaky_cases`, in the lane's register or the train's. Empty: the GREEN releases."""
+    again = rec.get("observed_again")
+    cases = sorted({str(c) for cs in again.values() if isinstance(cs, list) for c in cs}) if isinstance(again, dict) else []
+    if not cases:
+        return []
+    import work  # noqa: PLC0415  (scripts/spec: the register's one reader)
+    named = work.open_flaky_cases() | work.open_flaky_cases(worktree / "kb" / "Work")
+    return [c for c in cases if c not in named]
 
 
 def gate_hangs(g: dict[str, Any]) -> list[dict[str, Any]]:

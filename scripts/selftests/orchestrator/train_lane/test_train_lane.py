@@ -403,6 +403,40 @@ def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
                  tl.gate_outcome({**g, "head": "0" * 40, "launched": now - tl.START_GRACE_S - 60}, now)[0], "NONE")
 
 
+def case_106_a_green_from_a_second_observation_waits_for_its_defect(expect):
+    """THE RELEASE RULE OF A SECOND OBSERVATION (kb/Work PB7074): a GREEN whose record observed and passed a case an
+    earlier gate of the tree could not observe is released only once an open kb/Work defect names it in `flaky_cases`;
+    a NOT RUN [unobserved] is no verdict, so the lane gates the same tree again (`no_verdict`)."""
+    import json
+    d = scratch_dir("train-lane-flaky-")
+    wt = ScratchRepo.init(d / "wt")
+    wt.commit("base", {"a.txt": "a\n"})
+    head = wt.git("rev-parse", "HEAD")
+    root = d / "wt" / "TestResults" / "build-local"
+    now = time.time()
+
+    def run(n: int, at: float, verdict: str, **more) -> None:
+        r = root / f"{n:06d}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime(at))}"
+        r.mkdir(parents=True)
+        (r / "verdict.json").write_text(json.dumps({"verdict": verdict, "line": f"=== BUILD-LOCAL GATE: {verdict} ===",
+                                                    "head": head, **more}), encoding="utf-8", newline="\n")
+    g = {"worktree": str(d / "wt"), "head": head, "launched": now - 30, "pid": None}
+    run(1, now - 20, "NOT RUN [unobserved] — UNOBSERVED: 1 case(s)", unobserved={"RepoDrift": ["N.Flaky.A"]})
+    expect.equal("a NOT RUN [unobserved] is no verdict about the train: the lane gates the same tree again",
+                 tl.gate_outcome(g, now)[0], "NONE")
+    run(2, now - 10, "GREEN — 72000 passed", observed_again={"RepoDrift": ["N.Flaky.A"]})
+    state, detail = tl.gate_outcome(g, now)
+    expect("a GREEN that observed the case only the second time is HELD, naming the case and what releases it",
+           state == "RUNNING" and "release HELD" in detail and "N.Flaky.A" in detail and "flaky_cases" in detail, detail)
+    note = d / "wt" / "kb" / "Work" / "PB9999.md"
+    note.parent.mkdir(parents=True)
+    frontmatter = "---\nid: PB9999\nkind: defect\nstatus: {}\nflaky_cases: [\"N.Flaky.A\"]\n---\n# PB9999\n"
+    note.write_text(frontmatter.format("open"), encoding="utf-8", newline="\n")
+    expect.equal("an open defect naming the case in `flaky_cases` releases it: GREEN", tl.gate_outcome(g, now)[0], "GREEN")
+    note.write_text(frontmatter.format("landed"), encoding="utf-8", newline="\n")
+    expect.equal("a landed defect no longer stands for the case: HELD again", tl.gate_outcome(g, now)[0], "RUNNING")
+
+
 def case_110_the_landing_lane_tick_steps_the_trains_after_its_stops(expect):
     d = scratch_dir("train-lane-tick-")
     cdir = d / "coord"

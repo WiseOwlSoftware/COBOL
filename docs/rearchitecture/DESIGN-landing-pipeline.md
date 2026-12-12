@@ -13,7 +13,7 @@ neither can own it; the decision and the measurement behind it are kb/Work PB707
 | Part | Section | Workstream | State |
 |---|---|---|---|
 | The lane journal, the lane-health line and the measurement | 10 | PB7082 | designed |
-| An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | PB7074 | designed |
+| An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | PB7074 | UNOBSERVED and UNJUDGED TWICE BUILT; host-died re-run and held-release notice designed |
 | Locate by probe with a base control; MAIN RED stops the line | 4 | PB7077 | designed |
 | Build-spawning tests run in their own keyed target, alone | 3.2 | PB7075 | BUILT |
 | The drift stage before the population; READY is a stamp | 5.1, 5.2 | PB7078 | designed |

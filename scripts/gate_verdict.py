@@ -133,6 +133,13 @@ NOT_RUN_CAUSES: dict[str, NotRunCause] = {c.tag: c for c in (
                                                "and never a test red; wait for the host (the verdict line says what "
                                                "for: host_resources.wait_hint) and gate again: the next gate runs only "
                                                "what this one did not pass"),
+    NotRunCause("unobserved", ENVIRONMENT, "every red case of the run is a harness NON-OBSERVATION (its failure is "
+                                           "tests/_shared/ProcessObserver.cs `HarnessNonObservationException`: the child "
+                                           "it started never finished, so the test learned nothing) and no host-resource "
+                                           "signature explains it (kb/Work PB7074; DESIGN-landing-pipeline.md section 3.1): "
+                                           "those cases are UNJUDGED, never passed and never a test red; gate the same "
+                                           "tree again, which runs only what this gate did not pass, and a case "
+                                           "unobserved again there is RED — UNJUDGED TWICE"),
     NotRunCause("driver", BRANCH, "the gate driver (gate.py, the tree's own) failed"),
     NotRunCause("merge-failed", BRANCH, "the landing's clean merge of main could not be completed because of the "
                                         "merged tree itself: the ABI pin or an owned file the settle writes is "
@@ -299,6 +306,14 @@ class Outcome:
     exhausted: list[str] = field(default_factory=list)
     unjudged: dict[str, list[str]] = field(default_factory=dict)
     peak_commit_bytes: int | None = None
+    #: ⛔ THE NON-OBSERVATIONS (kb/Work PB7074; `Gate._unobserved`): per assembly the failed cases whose failure is a
+    #: `HarnessNonObservationException` that no host-resource signature explains. `unobserved_before`: the same map of
+    #: the earlier runs whose passes this gate carries (`Carry.unobserved`), so a case unobserved in both is RED —
+    #: UNJUDGED TWICE. `observed_again`: on a GREEN, the cases unobserved before that this gate observed and passed; a
+    #: train whose GREEN holds one is released only when an open kb/Work defect names the case in `flaky_cases`.
+    unobserved: dict[str, list[str]] = field(default_factory=dict)
+    unobserved_before: dict[str, list[str]] = field(default_factory=dict)
+    observed_again: dict[str, list[str]] = field(default_factory=dict)
     #: THE HUNG HOSTS (`Host.watched`): each host the hang watchdog killed, its `gate_watchdog.Hang` record.
     hung: list[dict] = field(default_factory=list)
     #: THE PREFLIGHT (`Legs.preflight`): per assembly the declared classes it ran and how many cases, its
