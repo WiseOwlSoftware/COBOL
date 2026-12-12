@@ -1528,7 +1528,7 @@ reads `=== CROSSWALK 85: <owed> of <ISO-language units> units owed (...; <n> une
 `crosswalk.MET` (a unit is never SUBSUMED by it). The rows term leaves such a row out of its `unmet` (`UNOBSERVABLE`); the NIST term
 treats the unit alike. A unit whose every unmet row is of this kind is `awaiting` an implementation: it is not in `unmet` (nothing
 is owed to the authoring lane, the implementation of the row is the obligation and the row's own GAP carries it) and it is reported
-apart on the verdict line. A unit with any observable row still unmet stays `unsubsumed`. The exit of this section (no unit
+apart on the verdict line and as the status line's own term `awaiting`, so the suite is not COMPLETE while one remains. A unit with any observable row still unmet stays `unsubsumed`. The exit of this section (no unit
 `open`, every `rows` unit subsumed) also needs `awaiting` to be zero: NIST's unit of a feature WiseOwl documents as unsupported fails on
 WiseOwl, so `tests/nist/` cannot be retired while one remains. Measured: 445 `rows` units name a non-support row
 (`1985-GR-VII.4.4.4-9` 268, `1985-GR-VII.4.7.4-15` 189, `1989-RV-A.2.11.3-1` 2), of which 59 have no other unmet row.
@@ -1561,13 +1561,13 @@ with the excluded units listed. Only then does §6 step 5 retire `tests/nist/` f
 Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 4), each with a measured exit:
 0. **Measure.** `harness/suite_status.py --edition 85` (landed) and the four denominators: rows (each observable 1985 row has a
    cleared accepted test WiseOwl passes at 85), points (every alternative of every 1985 general format, decisions 1 and
-   7), NIST (every unit dispositioned and subsumed, §6.3), second compiler (every cleared test has a recorded GnuCOBOL
-   verdict, each FAIL classified with a citation). The line prints `=== SUITE 85: COMPLETE ===` only when all are zero
+   7), NIST (every unit dispositioned and subsumed, §6.3), awaiting (the NIST units whose only unmet rows are documented non-support, §6.3), second compiler (every cleared test has a recorded GnuCOBOL
+   verdict, each FAIL classified with a citation). The line prints `=== SUITE 85: COMPLETE ===` only when all are zero, `awaiting` included,
    and the 1985 transcription's text-layer diff leaves nothing for a reader (owner decision; the measure that replaced
    a second full pass, kb/Work PB6135).
    The line names each term, read from its own tool: rows from `obligations.py` (the observable rows no cleared test
    witnesses), second compiler from `measurements.py` (tests with no recorded verdict plus failures with no cause),
-   points from `coverage.py` `unmet(edition)`, NIST from `crosswalk.py` `unmet(edition)` and the
+   points from `coverage.py` `unmet(edition)`, NIST from `crosswalk.py` `unmet(edition)`, awaiting from its `awaiting(edition)` and the
    transcription from the committed `TEXT-LAYER-DIFF-1985.json`, through `text_layer_diff.left_for_a_reader` (the rows of
    an open class plus the Amendment entries not located: the one count `text_layer_diff.py --check --require-zero` closes
    on). A term whose tool does not exist yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
