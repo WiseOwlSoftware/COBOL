@@ -38,7 +38,7 @@ public static class OoConformance
             {
                 if (m.OverrideOf is not { } baseM || !edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption
                 using var atMethod = edition.At(sources.Of(m));
-                string where = $"class '{cls.DisplayName}', method '{m.Name}' overriding '{baseM.Owner.DisplayName}'.'{baseM.Name}'";
+                string where = $"class '{cls.DisplayName}', method '{m.DisplayName}' overriding '{baseM.Owner.DisplayName}'.'{baseM.DisplayName}'";
                 foreach (var err in MethodConformanceMismatches(table, m, baseM,
                              $"the overridden method of class '{baseM.Owner.DisplayName}'", cls.Name, baseM.Owner.Name))
                     edition.Error(DiagnosticCatalog.OverrideSignatureMismatch, $"{where}: {err}; ISO §2023:11.7.3 SR9");
@@ -75,7 +75,7 @@ public static class OoConformance
                     var own = MethodRoster.Of(cls, factory).FindOwn(key);
                     using var at = edition.At(own is not null ? sources.Of(own) : sources.Of(cls).classIdParagraph().className(1));
                     string kind = factory ? "factory method" : "method";
-                    string owners = string.Join(" and ", inherited.Select(m => $"'{m.Owner.DisplayName}'.'{m.Name}'"));
+                    string owners = string.Join(" and ", inherited.Select(m => $"'{m.Owner.DisplayName}'.'{m.DisplayName}'"));
                     if (inherited.Any(m => m.IsFinal))
                         edition.Error(DiagnosticCatalog.InheritsClauseRule,
                             $"class '{cls.DisplayName}' inherits the different {kind}s {owners}, one of them FINAL; if two or more different "
@@ -86,7 +86,7 @@ public static class OoConformance
                     if (own is null)
                     {
                         if (!inherited.Any(one => inherited.All(other => ReferenceEquals(one, other)
-                                || !MethodConformanceMismatches(table, one, other, $"'{other.Owner.DisplayName}'.'{other.Name}'", cls.Name, other.Owner.Name).Any())))
+                                || !MethodConformanceMismatches(table, one, other, $"'{other.Owner.DisplayName}'.'{other.DisplayName}'", cls.Name, other.Owner.Name).Any())))
                             edition.Error(DiagnosticCatalog.InheritsClauseRule,
                                 $"class '{cls.DisplayName}' inherits the {kind}s {owners}, whose prototypes no one method conforms to; a "
                                 + "method with the same method-name shall be declared in this class ("
@@ -98,7 +98,7 @@ public static class OoConformance
                         foreach (var err in MethodConformanceMismatches(table, own, baseM,
                                      $"the overridden method of class '{baseM.Owner.DisplayName}'", cls.Name, baseM.Owner.Name))
                             edition.Error(DiagnosticCatalog.OverrideSignatureMismatch,
-                                $"class '{cls.DisplayName}', method '{own.Name}' overriding '{baseM.Owner.DisplayName}'.'{baseM.Name}': {err}; ISO §2023:11.7.3 SR9");
+                                $"class '{cls.DisplayName}', method '{own.DisplayName}' overriding '{baseM.Owner.DisplayName}'.'{baseM.DisplayName}': {err}; ISO §2023:11.7.3 SR9");
                 }
             }
         }
@@ -438,7 +438,7 @@ public static class OoConformance
             var second = protos.Skip(1).First(o => InheritedPrototypeMismatches(table, isym, first, o).Any());
             using var atInterface = edition.At(sources.Of(isym).interfaceName(0));
             edition.Error(DiagnosticCatalog.InterfaceInheritedPrototypesConflict,
-                $"interface '{isym.DisplayName}': method '{first.Proto.Name}' is inherited from interfaces "
+                $"interface '{isym.DisplayName}': method '{first.Proto.DisplayName}' is inherited from interfaces "
                 + $"{string.Join(", ", protos.Select(p => $"'{p.Iface.DisplayName}'"))} whose prototypes do not all conform "
                 + $"to one another, so '{isym.DisplayName}' cannot conform to all inherited interfaces — "
                 + $"{string.Join("; ", InheritedPrototypeMismatches(table, isym, first, second))} (ISO §2023:11.6.3 SR5; §2023:9.3.10)");

@@ -311,7 +311,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// </summary>
     internal void BindMethodData(OoMethodSymbol m, Core.MethodDefinitionContext definition)
     {
-        string where = $"method '{m.Name}'";
+        string where = $"method '{m.DisplayName}'";
         m.Binding ??= new OoMethodBinding();   // the after-data-bind half attaches HERE (P9 R7 — phase-explicit)
         _boundMethods.Add(m);
         _bodies[m] = definition.procedureDivision();
@@ -508,7 +508,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                       + " described with an OCCURS clause; the PROPERTY clause shall not be specified for data items "
                       + "subject to an OCCURS clause (ISO §2023:13.18.42.3 SR2)"
                 : LinkageNames.NeedsQualificationAmong(subject, objectItems)
-                    ? $"the name '{subjName}' is not unique in the {(factory ? "factory" : "object")} data, so a "
+                    ? $"the name '{subject.DisplayName}' is not unique in the {(factory ? "factory" : "object")} data, so a "
                       + "reference to it requires qualification; the PROPERTY clause may be specified only for an "
                       + "elementary item whose name does not require qualification for uniqueness of reference "
                       + "(ISO §2023:13.18.42.3 SR3)"
@@ -524,7 +524,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 : null;
             if (fault is not null)
             {
-                Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{where}: property subject '{subjName}': {fault}");
+                Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{where}: property subject '{subject.DisplayName}': {fault}");
                 continue;
             }
             data.Words.DeclareUserWord(subjName, UserWordKind.PropertyName);   // §2023:8.3.2.2 — the one declaration funnel
@@ -562,6 +562,8 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 {
                     ClrName = csName, Owner = cls, IsFactory = factory,
                     Accessor = kind, PropertyName = subjName, PropertySubject = subject,
+                    DisplayName = kind == 'G' ? NamingConvention.GetAccessorName(subject.DisplayName) : NamingConvention.SetAccessorName(subject.DisplayName),
+                    PropertyDisplayName = subject.DisplayName,
                     IsFinal = pc.IsFinal,
                 };
                 m.Binding = new OoMethodBinding();   // synthesized accessors carry their signature immediately
