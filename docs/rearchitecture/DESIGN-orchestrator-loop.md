@@ -2690,7 +2690,7 @@ review lane reviews the ONE branch and the landing lane lands it with one DEVLOG
 shelved (`train.shelve_train`, an ensure), then the bisection by halves (`train.bisect_next`), each half planned, built and
 gated as a subset `<id>-b<k>` in the same journal; a GREEN subset is released, a RED one shelved, and the search ends
 (**LOCATED**) on ONE branch, whose newest report `train.mark_red` turns SPLIT (an ensure), or on nobody: NOT REPRODUCED
-(the account told to file the failure as a defect), or a subset member no longer READY. A member is named only by a gate
+(the account told to file the failure as a defect), or a subset member not READY. A member is named only by a gate
 that holds it and failed: one left by ELIMINATION is gated alone first. A HUNG train starts the search UNCONFIRMED (a hang
 is a sample, not a verdict); the hung tests and the code on their stacks go to the journal's `gate-read` as evidence and
 clear nobody. **UNJUDGED** a gate with no verdict is relaunched once; the second time the train is HELD an hour, kept with

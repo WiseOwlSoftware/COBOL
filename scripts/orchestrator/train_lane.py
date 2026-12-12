@@ -411,7 +411,7 @@ def locate(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
 
 def next_subset(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, state: dict[str, Any]) -> bool:
     """The bisection's next subset (`train.bisect_next`'s `ask`, planned as `<train>-b<k>`), or its end (`located`): the
-    red member, NOT REPRODUCED, or a subset member no longer READY."""
+    red member, NOT REPRODUCED, or a subset member not READY."""
     if state.get("unreproduced"):
         _append(lane, st, fx, "located", red=None, unreproduced=True,
                 why=f"no gate of the bisection ({st.bisect_gates} subset gate(s)) reproduced the train's failure")
@@ -610,7 +610,7 @@ def foreign_skips(refused: dict[str, str]) -> list[str]:
 
 
 def lane_fault_closed(key: str, repo: pathlib.Path) -> bool:
-    """Whether a kb/Work note whose frontmatter carries `lane_fault: <key>` is closed (its status is no longer open)."""
+    """Whether a kb/Work note whose frontmatter carries `lane_fault: <key>` is closed (its status is terminal)."""
     import re  # noqa: PLC0415
     pat = re.compile(r"^lane_fault:\s*[\"']?" + re.escape(key) + r"[\"']?\s*$", re.M)
     for note in sorted((repo / "kb" / "Work").glob("*.md")):

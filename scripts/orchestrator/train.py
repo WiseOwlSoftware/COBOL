@@ -130,7 +130,7 @@ class TrainError(Exception):
     NOT_GREEN = "NOT_GREEN"        # no GREEN gate record covers the train's tip
     MIXED_OWNERS = "MIXED_OWNERS"  # a train of two accounts' branches
     CONFLICT = "CONFLICT"          # a merge `select` proved clean conflicts at the build (the base moved)
-    NOT_READY = "NOT_READY"        # a member report that no longer says READY, or a member that is no READY branch
+    NOT_READY = "NOT_READY"        # a member report that does not say READY, or a member that is no READY branch
     GIT = "GIT"                    # git refused a worktree or branch operation the build needs
     KINDS = (MISSING, MALFORMED, NOT_GREEN, MIXED_OWNERS, CONFLICT, NOT_READY, GIT)
 
@@ -219,7 +219,7 @@ def select(ready: Sequence[Ready], n: int, base: str, merge: Merge) -> Selection
     first, is merged in memory (`merge`, `git merge-tree`: no worktree, no train id) onto the base and the members already
     chosen. Clean: a member. Conflicting with the base alone: stale against main (its finisher merges main). Clean on the
     base but conflicting with the chosen: it waits for the first chosen member whose own merge it conflicts with. A shared
-    file holds nobody (kb/Work PB6517): only a merge that really conflicts does. When nobody is chosen, no train is
+    file holds nobody: only a merge that really conflicts does. When nobody is chosen, no train is
     planned."""
     chosen: list[Ready] = []
     alone: dict[str, str] = {}     # member -> base merged with that member alone
