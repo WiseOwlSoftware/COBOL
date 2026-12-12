@@ -472,8 +472,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         // shared with RecordStructEmitter), and the factory ADOPTS both into the run unit that creates it — reset at
         // its start (§2023:14.6.2.3.2 case 1) and released at its termination (§2023:14.6.11 3/4/6). The base
         // call keeps a superclass's own adoption on the chain.
-        var copyUnits = copies.Select(c => group.FirstOrDefault(u => ReferenceEquals(u.Symbol, c)) is { } u ? u
-            : throw new InvalidOperationException($"OoEmitter: class '{cls.Name}' carries a copy of '{c.Name}', which this module does not bind (OoClassTable refuses it COBOL8989)"))
+        // A copy of an imported class renders the unit its carried definition bound to (OoClassSymbol.CopySource).
+        var copyUnits = copies.Select(c => group.FirstOrDefault(u => ReferenceEquals(u.Symbol, c.CopySource ?? c)) is { } u ? u
+            : throw new InvalidOperationException($"OoEmitter: class '{cls.Name}' carries a copy of '{c.Name}', which this module does not bind (OoClassTableBuilder refuses it COBOL9467 or COBOL9468)"))
             .ToList();
         var adopt = new[] { (cls.Data, cls.Symbol.ClrName), (cls.FactoryData, cls.Symbol.FactoryClrName) }
             .Concat(copyUnits.SelectMany((u, k) => new[]
@@ -633,6 +634,11 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                     .Append(factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName))))
                 .Distinct());
             List<string> adapterExtras = factory ? [] : [.. implementedHere.SelectMany(AdapterExtras)];
+            // A copy of an imported class: its factory type, initialized before any of its methods runs (RunUnit.FactoryObject), verifies the
+            // deployed class still carries the definition the copy was made from (docs/OO_DESIGN.md, "A copy of an imported class", R2).
+            if (factory && copied.CopyOf is { } imported)
+                adapterExtras.Add(RuntimeApi.CopiedDefinitionCheck(NamingConvention.FactoryClassName(type), imported.ClrName,
+                    imported.Record!.Class!.Definition!.Digest));
             _frame = new(cls, k + 1, factory, publishes);
             try
             {

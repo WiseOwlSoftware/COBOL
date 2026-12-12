@@ -944,6 +944,7 @@ Console.Write	static [System.Console]System.Console::Write(string)void
 Console.WriteLine	static [System.Console]System.Console::WriteLine(string)void
 Console.get_Error	static [System.Console]System.Console::get_Error()[System.Runtime]System.IO.TextWriter
 Converter_2.New	instance [System.Runtime]System.Converter`2::.ctor(object,i)void
+CopiedDefinition.Verify	static [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Repository.CopiedDefinition::Verify([System.Runtime]System.Type,string)void
 CultureInfo.get_InvariantCulture	static [System.Runtime]System.Globalization.CultureInfo::get_InvariantCulture()[System.Runtime]System.Globalization.CultureInfo
 DebugItem.New	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.DebugItem::.ctor(i4)void
 DebugItem.Populate	instance [WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.DebugItem::Populate(i4,string,~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.DebugCause)void
@@ -1602,6 +1603,7 @@ Types.CompilerGeneratedAttribute	[System.Runtime]System.Runtime.CompilerServices
 Types.ConformanceClauses	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.ConformanceClauses
 Types.Console	[System.Console]System.Console
 Types.Converter_2	[System.Runtime]System.Converter`2
+Types.CopiedDefinition	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.Repository.CopiedDefinition
 Types.CultureInfo	[System.Runtime]System.Globalization.CultureInfo
 Types.DebugCause	~[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.DebugCause
 Types.DebugItem	[WiseOwl.Cobol.Runtime]WiseOwl.Cobol.Runtime.DebugItem
