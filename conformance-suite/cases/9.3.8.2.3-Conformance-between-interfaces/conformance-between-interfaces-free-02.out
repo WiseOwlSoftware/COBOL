@@ -1,0 +1,8 @@
+*TEST pb972_raising_conformance
+W1
+W2
+W3
+W4
+W5
+SUB M
+*DONE

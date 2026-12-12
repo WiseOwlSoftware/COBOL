@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb174-endianness-phrase-repeated
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO 5.2.6.4, Choice indicators: "When enclosed by brackets,

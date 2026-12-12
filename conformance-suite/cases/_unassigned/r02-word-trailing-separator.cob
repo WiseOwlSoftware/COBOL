@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: r02-word-trailing-separator
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 8.3.2.1: "The hyphen or underscore shall not appear as the first or

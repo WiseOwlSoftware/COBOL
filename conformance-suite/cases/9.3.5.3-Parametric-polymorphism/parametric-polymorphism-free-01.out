@@ -1,0 +1,3 @@
+*TEST w59h_vlg_override_signature
+SUB P=PP T1=aa T2=bb
+*DONE

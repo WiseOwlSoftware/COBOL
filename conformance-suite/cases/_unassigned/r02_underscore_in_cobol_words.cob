@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: r02_underscore_in_cobol_words
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.3.2.1: "Each character of a COBOL word ... shall be selected from
       *> the set of basic letters, basic digits, extended letters, and the basic

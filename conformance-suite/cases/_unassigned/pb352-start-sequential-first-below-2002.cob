@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb352-start-sequential-first-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 1989:2023 14.9.41 - START FIRST/LAST is a COBOL-2002 introduction, and the gate fires on the

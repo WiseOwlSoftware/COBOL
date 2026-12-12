@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb623_float_landing_exact_2023
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB623 — the COBOL-2023 leg of the exact binary64 landing, with the ROUNDED MODE IS
       *> PROHIBITED gate that the 2002 twin cannot carry (the phrase is COBOL-2014+, COBOL0803).

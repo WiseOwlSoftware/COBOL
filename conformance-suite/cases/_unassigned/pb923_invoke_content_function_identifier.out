@@ -1,4 +1,6 @@
+*TEST pb923_invoke_content_function_identifier
 LK-X=[  hi    ]
 LK-X=[  HI    ]
 LK-X=[    IH  ]
 LK-N=[0012]
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: numedit_digits_over18_at85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> CA33 (CONFORMANCE-FIX-QUEUE): ISO 13.18.40.3 SR14 measures the 1-31 (18 pre-2002) capacity cap against DIGIT

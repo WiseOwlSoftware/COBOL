@@ -1,0 +1,36 @@
+*TEST w85_pb489_linage_qualified_operands
+L1 EOP
+L2 EOP
+L3 EOP
+Q1 EOP
+Q2 EOP
+Q3 EOP
+L A=   5 B=  11 C=  12
+Q A=   5 B=  11 C=  12
+*TEST pb7007_linage_violation_then_advancing_page_85
+O1 00
+W1 00 02
+USE 90
+W2 90 00
+USE 90
+W3 90 00
+W4 00 01
+W5 00 02
+USE 90
+W6 90 00
+W7 00 01
+C1 00
+*TEST w85_pb523_linage_margins_on_the_medium_85
+LINES=  12
+A@=   5
+B@=  11
+C@=  12
+*TEST g85_bf22_05
+SUB LC=   3
+MAIN LC=   4
+*TEST pb5638-external-linage-agree
+DONE
+*TEST 1985-GR-VII_3_7_4-2
+NOEOP-1
+EOP-2
+*DONE

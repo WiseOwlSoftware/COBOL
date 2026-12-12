@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb599_table_sort_redefines_view_key
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB599 - A FORMAT-2 TABLE SORT WHOSE KEY LIES BEHIND A REDEFINES VIEW OF THE ELEMENT.
       *>   cite.py --check 14.9.40.3 "The data item identified by a key data-name shall be the same as, or subordinate

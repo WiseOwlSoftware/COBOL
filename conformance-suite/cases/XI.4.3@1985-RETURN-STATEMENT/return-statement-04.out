@@ -1,0 +1,9 @@
+*TEST 1985-GR-XI_4_3_4-6
+1XYZ 1XYZ
+2ABC 2ABC
+1XYZ2ABC
+*TEST pb6008_return_through_fall_through_85
+H1
+AAA
+BBB
+*DONE

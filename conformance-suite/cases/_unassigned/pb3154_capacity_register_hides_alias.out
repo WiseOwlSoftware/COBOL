@@ -1,3 +1,5 @@
+*TEST pb3154_capacity_register_hides_alias
 INNER S1=3
 INNER K=4
 OUTER B 5
+*DONE

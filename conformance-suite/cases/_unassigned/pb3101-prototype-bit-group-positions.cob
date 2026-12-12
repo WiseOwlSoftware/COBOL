@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3101-prototype-bit-group-positions
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB3101 - the converse of 2002/pb3101_prototype_as_if_

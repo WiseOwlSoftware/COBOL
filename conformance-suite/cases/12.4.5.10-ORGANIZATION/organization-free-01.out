@@ -1,0 +1,8 @@
+*TEST pb706_organization_record_sequential
+R: AAAA
+R: BBBB
+S: CCCC
+S: DDDD
+T: EEEE
+T: FFFF
+*DONE

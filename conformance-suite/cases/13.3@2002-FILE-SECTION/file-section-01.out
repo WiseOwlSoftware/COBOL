@@ -1,0 +1,10 @@
+*TEST 2002-GR-13_3_3-1
+F-NUM=[...123......]
+F-ALL=[ABC123AABBCC]
+F-NONE=[   000      ]
+*TEST g2-file-section-placement
+P=[PROG]
+F=[FUNC]
+C=[FACT]
+O=[INST]
+*DONE

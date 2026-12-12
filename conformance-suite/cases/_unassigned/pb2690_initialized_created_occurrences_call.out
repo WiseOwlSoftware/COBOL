@@ -1,3 +1,4 @@
+*TEST pb2690_initialized_created_occurrences_call
 GA=[ab|ab|rb] 3
 DA=[ab|ab|rb] 3
 GB sees [ab]
@@ -9,3 +10,4 @@ GE=[ab] 1
 GN=[di|diX] 3
 GP=[0|0] 3
 GQ=[0|0] 3
+*DONE

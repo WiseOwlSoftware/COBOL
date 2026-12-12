@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb388-set-pointer-self-sender
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO §2023:14.9.39.2 Format 7 (data-pointer-assignment) — its sending

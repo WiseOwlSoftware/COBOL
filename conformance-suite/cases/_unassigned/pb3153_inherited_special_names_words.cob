@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3153_inherited_special_names_words
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB6904 (review R1-4): the native character set is
       *> "The implementor-defined character set" (§1985:III.2 p179),

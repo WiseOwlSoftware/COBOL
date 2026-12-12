@@ -1,0 +1,38 @@
+*TEST pb5240_source_function_identifier
+[HELLO olleh ELL CD]
+*TEST pb3990_report_source_rounded_edited
+[ 2  1.6  1 +1.24E+00  +1.23E+00   1.2]
+*TEST pb3990_report_source_prohibited_keeps_the_item
+[123 002 2.0 002 2.00 002 100]
+[123         001 1.55     100]
+*TEST pb4031_report_source_prohibited_checked
+RAISED EC-SIZE-TRUNCATION              AT STEP 3
+[<   >]
+[<2.5>]
+*TEST pb4031_report_source_size_checking
+RAISED EC-SIZE-TRUNCATION              AT STEP 5
+RAISED EC-SIZE-TRUNCATION              AT STEP 6
+RAISED EC-SIZE-OVERFLOW                AT STEP 7
+RAISED EC-SIZE-TRUNCATION              AT STEP 8
+[000]
+[  0]
+[500]
+[500]
+RAISED 4 TIMES
+*TEST pb1294_report_rolled_unprintable_source
+LINE 01 [                      0005  ]
+LINE 02 [                      0007  ]
+LINE 03 [00012 00012                 ]
+*TEST pb4092_report_compose_per_name
+RAISED EC-SIZE-OVERFLOW                AT STEP 3
+RAISED EC-SIZE-TRUNCATION              AT STEP 4
+[PW]
+[000]
+RAISED 2 TIMES
+*TEST pb4031_report_overflow_checking
+RAISED EC-SIZE-OVERFLOW                AT STEP 4
+RAISED EC-SIZE-OVERFLOW                AT STEP 5
+RAISED EC-SIZE-OVERFLOW                AT STEP 6
+[000]
+RAISED 3 TIMES
+*DONE

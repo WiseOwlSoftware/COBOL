@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2690-store-of-shown-image-grows-capacity-below-2014
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2690 - a BY REFERENCE formal's fixed table stored past the

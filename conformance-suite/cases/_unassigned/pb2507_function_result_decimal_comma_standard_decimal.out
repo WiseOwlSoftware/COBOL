@@ -1,4 +1,6 @@
+*TEST pb2507_function_result_decimal_comma_standard_decimal
 2,25
 +1,50
 0000003,75
 -00000001,5
+*DONE

@@ -1,0 +1,11 @@
+*TEST 1985-FMT-XIII_3_6_2
+CODE OK
+*TEST 1985-GR-XIII_3_6_4-1
+AB
+*TEST pb5788_85_code_record_is_code_alone
+[AB]
+SHORT
+*TEST pb5475_code_all_literal
+AB
+HELLO
+*DONE

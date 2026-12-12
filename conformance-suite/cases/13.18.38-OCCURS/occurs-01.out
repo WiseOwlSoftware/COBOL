@@ -1,0 +1,51 @@
+*TEST l1c20_occurs_dynamic_clauses_per_occurrence
+E=[-005][ 007][-005]
+J=[   A][  BC][ DEF]
+B=[   ][012][   ]
+S=[+000][-004][+025]
+*TEST l1c20_occurs_dynamic_usage_per_occurrence
+P3=[-014]
+P2=[ 007]
+PL=2 2 2
+B3=[ 299]
+BL=2 2 2
+D=[001][002][003]
+DL=3 3 3
+*TEST l1c20_occurs_usage_per_occurrence
+P3=[-014]
+P2=[ 007]
+G1=[   ]
+B3=[ 299]
+G2=[   ]
+G3=[003]
+Q3=[-024]
+G4=[   ]
+*TEST l1c20_occurs_clauses_per_occurrence
+E=[-005 007-005]
+J=[   A  BC DEF]
+B=[   012   ]
+S=[+000-004+025]
+V=[ 510 0]
+G6=[ABCDEFG]
+F3=[EF] FT=[G]
+*TEST pb5776_string_odo_group_receiver_maximum_length_2023
+A NO OVERFLOW
+A H=[5ab***] PTR=04
+B OVERFLOW
+B H=[5abcde] PTR=07
+*TEST pb202_odo_refmod_group_direction
+R1=2cccddd
+R2=cddd
+R3=cddd
+R4=2cccddd
+R5=5XYZXYZXYZfffggg
+*TEST l1c20_odo_record_varying_no_depending
+RW1=00
+RW2=44
+W  2 [1A]
+W  4 [3BXB]
+W  7 [6CCCCCC]
+G  2 [1E]
+G  3 [2FF]
+G  5 [4DDDD]
+*DONE

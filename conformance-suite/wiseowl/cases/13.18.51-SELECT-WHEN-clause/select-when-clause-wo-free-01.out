@@ -1,0 +1,4 @@
+*TEST select_when_without_code_set_or_format_has_no_effect
+WRITE 00
+READ 00
+*DONE

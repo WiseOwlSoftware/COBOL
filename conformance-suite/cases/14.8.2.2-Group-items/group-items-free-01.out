@@ -1,0 +1,16 @@
+*TEST pb878_invoke_content_move_rules
+LK-X=[0042]
+LK-X=[AB07]
+LK-X=[XYZ ]
+*TEST pb965_odo_group_argument_length
+R=[abcdefg]
+C=[abcd   ]
+M=[abcd   ]
+M=[abcdefg]
+*TEST pb427_same_type_by_position
+A=WXYZ
+B=WXYZ
+C=EQUAL
+D1=PQR/123
+D2=PQR/123
+*DONE

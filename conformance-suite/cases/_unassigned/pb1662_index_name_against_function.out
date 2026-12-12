@@ -1,5 +1,7 @@
+*TEST pb1662_index_name_against_function
 FOLDED EQ
 INT EQ
 INT4 NE
 SQRT EQ
 MAX LT
+*DONE

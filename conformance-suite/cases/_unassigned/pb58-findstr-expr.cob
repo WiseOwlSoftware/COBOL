@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb58-findstr-expr
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> PB58 - the argument-screen predicate the class column could not carry. ISO 15.37.3 r3: argument-3 "shall be an integer data item or integer literal" - an arithmetic expression.

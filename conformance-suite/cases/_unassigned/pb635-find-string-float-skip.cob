@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb635-find-string-float-skip
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB635 - THE MIXED-CLASS HALF OF THE ISO 15.3 TYPE-6 SCREEN, PINNED PER FUNCTION.

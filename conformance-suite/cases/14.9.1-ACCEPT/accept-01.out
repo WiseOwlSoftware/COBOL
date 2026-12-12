@@ -1,0 +1,5 @@
+*TEST pb6074_accept_odo_group_current_extent
+GA[ABCD------]
+GN[ABCD------]
+GB[1011000000]
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2004-dyn-element-inspect-sign-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2004 - the edition floor under conformance:cases/14.9.22-INSPECT/pb2004_dyn_element_character_channels.

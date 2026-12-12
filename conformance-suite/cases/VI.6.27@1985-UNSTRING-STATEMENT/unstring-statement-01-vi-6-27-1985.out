@@ -1,0 +1,57 @@
+*TEST 1985-FMT-VI_6_27_2
+NO OVERFLOW
+[ABC  ]3
+[DEF  ]3
+ 2
+*TEST 1985-GR-VI_6_27_4-10
+AB
+CD
+EF
+*TEST g85_f08_08
+D1=[AB  ] D2=[CD  ] D3=[EF  ] D4=[GH  ]
+DL1=LOW-VALUE
+DL2=[x"y] C3= 2 TL= 4
+*TEST g85_f14_05
+A1 OVERFLOW
+A1 [***]  0
+A2 OVERFLOW
+A2 [***]  7
+A3 NO OVERFLOW
+A3 [F  ]  7
+A4 NO OVERFLOW
+A4 [ABC]  7
+B1 OVERFLOW
+B1 [AB ][CD ]
+B2 NO OVERFLOW
+B2 [AB ][CD ]
+B3 OVERFLOW
+B3 [ABC][DEF]
+*TEST pb5816_unstring_zero_length_sender_overflow
+A OVERFLOW
+A X=[QQQ] P= 1
+C NO OVERFLOW
+C X=[   ]
+D NO OVERFLOW
+D X=[   ] Y=[RRR] D=[  ] K= 0 T= 6
+E NO OVERFLOW
+E N=  0
+B OVERFLOW
+B X=[QQQ] P= 2
+*TEST 1985-GR-VI_6_27_4-18
+OVERFLOW
+F1=AB F2=CD
+END
+*TEST g85_bf02_05
+A [AB ][   ][CD ]  3
+B [AB ][CD ][EF ]  3
+C [AB ][*  ]2[CD ]
+D [1  ][   ][2  ]
+E [1  ][0  ][2  ][0  ]
+*TEST g85_f14_04
+U1 [A]  2 [, ]
+U1 [CDE  ]  3 [--]
+U1 [FGHI  ]  4 [  ]
+U2 [X]  2
+U2 [     ]  0
+U2 [Z     ]  1
+*DONE

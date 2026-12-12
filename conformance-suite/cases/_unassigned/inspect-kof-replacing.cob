@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: inspect-kof-replacing
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work R15 - the keyword-omitted function reference is ONE reference with the keyword form

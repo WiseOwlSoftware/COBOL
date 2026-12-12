@@ -1,10 +1,13 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4677_mcs_paths
       *> rules: []
       *> accept: [85, 2002]
       *> files: [mcs.json]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4677 - the ENABLE and DISABLE statements over this MCS: ISO/IEC
       *> 1989:2002 A.2.2.3, A.2.3.3 and Table A.1 (00, 15, 20, 21, 30, 80), and

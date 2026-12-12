@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1951-table-sort-pointer-table-at-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1951 -- the Format-2 table SORT of a BASED table whose element holds a

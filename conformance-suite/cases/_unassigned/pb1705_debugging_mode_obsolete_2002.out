@@ -1,3 +1,5 @@
+*TEST pb1705_debugging_mode_obsolete_2002
 A
 DEBUG-LINE
 B
+*DONE

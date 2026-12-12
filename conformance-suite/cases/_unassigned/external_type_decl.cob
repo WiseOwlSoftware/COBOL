@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: external_type_decl
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXTTYPEDECL.

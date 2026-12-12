@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb38_standard_mode_beats_float_argument
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> UNDER A STANDARD ARITHMETIC MODE THE MODE DECIDES THE CARRIER, NOT THE ARGUMENT'S USAGE.
       *> 15.4.1 rule 1 is unconditional under the standard modes - a function WITH an equivalent arithmetic

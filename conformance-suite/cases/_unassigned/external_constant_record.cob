@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: external_constant_record
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXTCONREC.

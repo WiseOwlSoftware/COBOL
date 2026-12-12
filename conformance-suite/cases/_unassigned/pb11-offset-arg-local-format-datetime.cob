@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb11-offset-arg-local-format-datetime
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> PB11 (the VALUE half) - an offset-from-UTC argument-4 supplied for a format whose time portion is LOCAL.

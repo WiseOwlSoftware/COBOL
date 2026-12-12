@@ -1,6 +1,8 @@
+*TEST pb2689_vlg_element_measured_length
 G1=[pqkrmz1]
 G2=[pqkr mz1]
 EQ
 NE
 G1=[pqkrsmz1]
 EQ
+*DONE

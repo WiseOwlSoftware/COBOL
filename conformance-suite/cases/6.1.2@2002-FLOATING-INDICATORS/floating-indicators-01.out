@@ -1,0 +1,17 @@
+*TEST g2002_fi_debug_lines_on
+D1
+D2
+F3
+F4
+ABCD
+N-OK
+B-OK
+MAIN
+*TEST g2002_fi_debug_lines_off
+MAIN
+*TEST g2-floating-debugging-indicator-after-spaces-mode
+BEFORE
+D-ZERO
+D-SPACES
+AFTER
+*DONE

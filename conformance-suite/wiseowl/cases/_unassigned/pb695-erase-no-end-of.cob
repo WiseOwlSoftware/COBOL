@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb695-erase-no-end-of
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> !! THE OMITTED OPTIONAL WORDS MUST REACH THE DOCUMENTED REFUSAL, NOT A PARSE ERROR (PB695).

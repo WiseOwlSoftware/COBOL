@@ -1,4 +1,6 @@
+*TEST pb2844_constant_length_type_subordinate
 5 2 5 9
 5 5
 5 5
 12
+*DONE

@@ -1,0 +1,3 @@
+*TEST pb569_picture_trailing_symbol_last
+E1=[012,] E2=[005,] E3=[012.] E4=[  0]
+*DONE

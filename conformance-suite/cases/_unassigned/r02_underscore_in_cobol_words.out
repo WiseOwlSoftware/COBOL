@@ -1,3 +1,4 @@
+*TEST r02_underscore_in_cobol_words
 1=[hello!]
 2=042
 3=[bbb   ]
@@ -7,3 +8,4 @@
 7=[dn ]
 8=[11a]
 9=paragraph
+*DONE

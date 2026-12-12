@@ -1,3 +1,4 @@
+*TEST pb1931_address_of_by_reference_formal
 A-SAME
 ARG=CHANGED!
 K-DIFF
@@ -18,3 +19,4 @@ U-SAME
 ARG=UNIVERSL
 F-SAME
 ARG=BYFUNCTN
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2077_refmod_argument_both_lanes
 *> rules: []
 *> accept: [2014, 2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2077 (decision PB3098) - a REFERENCE-MODIFIED argument to a METHOD gets ONE verdict on
       *> the typed lane (an object reference described with a class-name: compile time) and the universal

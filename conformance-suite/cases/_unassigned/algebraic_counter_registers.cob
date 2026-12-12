@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: algebraic_counter_registers
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work R26 - 8.5.2.12 items 3/4/5 make LINAGE-COUNTER, PAGE-COUNTER and LINE-COUNTER
       *> category-numeric DATA ITEMS, so 15.43.3/15.58.3/15.83.3 r1 ADMITS them (they used to draw

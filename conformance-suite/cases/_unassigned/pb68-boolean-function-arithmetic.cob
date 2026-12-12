@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb68-boolean-function-arithmetic
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 8.8.1.1: an arithmetic expression's operand is "an identifier referencing a numeric data item", a

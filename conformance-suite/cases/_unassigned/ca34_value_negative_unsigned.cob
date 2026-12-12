@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: ca34_value_negative_unsigned
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> CA34 (CONFORMANCE-FIX-QUEUE): a signed numeric literal in a VALUE clause requires a signed numeric

@@ -1,0 +1,28 @@
+*TEST pb303_as_externalized_name
+CALLEE-VIA-AS-LITERAL
+FN=1989
+*TEST pb1404_external_same_kind_is_one_instance
+SEEN=AB12 OTHER=Q9
+*TEST w67q_pb1405_universal_externalized_name
+M2 RAN
+M2 RAN
+M2 RAN
+M2 RAN
+M1 RAN
+HANDLED=EC-OO-METHOD
+AFTER-DECLARED-WORD
+HANDLED=EC-OO-METHOD
+DONE
+*TEST w1095g_pb661_entry_convention_invoke_mapping
+M2 RAN
+M2 RAN
+HANDLED=EC-OO-METHOD
+DONE
+*TEST pb237_program_prototype
+CALL-1 =0001
+CALL-2 =0002
+SCALED =0004
+UNCHG  =0002
+CALL-3 =0001
+CONTAINER-BLOCKED
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3268_function_value_nested_lane
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3268 (review round 2, R2-1) - the intermediate result item of ISO 14.9.25.4 GR1
       *> holds the VALUE a numeric function returns: GR1 writes the shape out as MOVE a TO temp /

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3101_bit_group_signature_equivalence
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB3101 (review finding R1-1) - "the same signature" is
       *> an EQUIVALENCE. 13.18.60.4 GR25: a restricted program-pointer

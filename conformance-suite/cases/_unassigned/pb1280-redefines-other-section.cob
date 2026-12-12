@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1280-redefines-other-section
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1280 - SR10 - the entries giving the new description follow the entries defining the area: a LOCAL-STORAGE 01 does not redefine a WORKING-STORAGE 01.

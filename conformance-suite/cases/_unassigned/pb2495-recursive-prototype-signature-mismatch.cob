@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2495-recursive-prototype-signature-mismatch
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB2495, PB4491 - the converse of 2002/pb2495_recursive_

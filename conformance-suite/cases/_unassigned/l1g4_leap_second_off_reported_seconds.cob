@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: l1g4_leap_second_off_reported_seconds
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:7.3.17.4 GR3 (+GR1) implied OFF — live-clock LAYOUT witness for the four seconds positions
       *> ROLE: a LAYOUT witness only. On a live clock no line here can

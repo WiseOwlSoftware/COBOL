@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb244_vlg_boundary_odo_and_element_tables
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB244 shape (b) - the two variable-length mechanisms of
       *> PB244VLB / PB244REC ACROSS A FORMAT-2 CALL BOUNDARY: a group that holds a

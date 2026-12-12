@@ -1,0 +1,8 @@
+*TEST l1c26_relational_operator_not_equal_symbol
+NE NOT EQUAL    TFT
+NE <>           TFT
+NE IS <>        TFT
+AB <> X AND 9   TFT
+AB <> X OR 5    TFT
+NOT A <> X      FTF
+*DONE

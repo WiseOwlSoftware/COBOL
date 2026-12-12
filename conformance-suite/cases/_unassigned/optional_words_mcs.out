@@ -1,2 +1,4 @@
+*TEST optional_words_mcs
 COUNT=0003
 END
+*DONE

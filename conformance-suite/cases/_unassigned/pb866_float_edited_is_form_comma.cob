@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb866_float_edited_is_form_comma
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB866 - the IS-form EDITING literal under DECIMAL-POINT IS COMMA. 13.18.40.2 SR13
       *> exchanges the ROLES of the symbols '.' and ',', never the characters of a literal: the

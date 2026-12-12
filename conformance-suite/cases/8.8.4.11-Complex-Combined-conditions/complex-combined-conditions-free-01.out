@@ -1,0 +1,6 @@
+*TEST logical_xor
+1T
+2F
+3F
+4T
+*DONE

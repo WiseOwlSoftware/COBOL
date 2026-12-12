@@ -1,0 +1,4 @@
+*TEST pb1567_string_delimited_omitted
+B=[ABCABC]
+C=[AABC    ]
+*DONE

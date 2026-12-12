@@ -1,0 +1,4 @@
+*TEST g2spn01_device_mnemonic_accept_display
+DISPLAY-UPON-DEVICE
+ACCEPT-DONE
+*DONE

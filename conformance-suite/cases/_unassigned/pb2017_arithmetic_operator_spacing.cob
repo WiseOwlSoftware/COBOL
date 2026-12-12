@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2017_arithmetic_operator_spacing
       *> rules: []
       *> accept: [2002, 2014, 2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       * kb/Work PB2017 - the SPACING of the arithmetic operators.
       * ISO 8.7.1: the arithmetic operators are "specific COBOL

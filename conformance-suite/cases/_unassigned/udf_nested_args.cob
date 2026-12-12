@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: udf_nested_args
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.4.3.2.4 GR2 (arguments evaluated left to right; an argument may itself be a
       *> function-identifier), GR5a (an identifier argument that is permitted as a receiving operand passes

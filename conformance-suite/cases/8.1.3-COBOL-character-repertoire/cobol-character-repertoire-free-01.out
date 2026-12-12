@@ -1,0 +1,19 @@
+*TEST pb1402_extended_letters_2023
+DI
+FS
+BIG
+A
+C
+K
+M
+*TEST pb1402_extended_letters
+ZAEHLER 07
+CREME
+042
+ABC
+Q
+R
+S
+MXA
+PRUEFUNG CREME
+*DONE

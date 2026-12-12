@@ -1,4 +1,6 @@
+*TEST pb2463_call_object_reference_set_conformance
 1 T->T CONTENT OK
 2 U->T CONTENT EXC
 3 T->R RETURNING OK
 4 T->U RETURNING EXC
+*DONE

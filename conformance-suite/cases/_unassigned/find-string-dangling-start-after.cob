@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: find-string-dangling-start-after
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work R20 (ledger F28) - START AFTER with no argument-3: the introducer words were silently

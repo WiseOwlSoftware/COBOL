@@ -1,2 +1,4 @@
+*TEST pb3154_sum_counter_hides_symbolic
 INNER 05
 OUTER B
+*DONE

@@ -1,0 +1,11 @@
+*TEST pb1416_function_address_subscripted_identifier
+SUBSCRIPT-OK
+NO-OF-OK
+REFMOD-OK
+*TEST pb1417_function_address_identifier_operands
+GROUP-OK
+NATGRP-OK
+REFMOD-OK
+FUNC-OK
+FOLD-OK
+*DONE

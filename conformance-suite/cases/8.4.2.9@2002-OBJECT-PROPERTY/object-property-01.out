@@ -1,0 +1,8 @@
+*TEST g2opr01_property_named_in_repository
+BAL=1234
+*TEST g2opr03_property_accessor_present
+FCNT=7
+FRO=3
+IVAL=5
+IRO=4
+*DONE

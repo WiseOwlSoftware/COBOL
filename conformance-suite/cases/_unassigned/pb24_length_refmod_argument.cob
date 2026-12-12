@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb24_length_refmod_argument
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> A REFERENCE-MODIFIED ARGUMENT IS LEGAL FOR FUNCTION LENGTH, AND ITS LENGTH IS THE MODIFIED LENGTH.
       *> 15.50.3 rule 1 admits "a data item of any class or category" as argument-1, and 8.4.3.3.3 makes a

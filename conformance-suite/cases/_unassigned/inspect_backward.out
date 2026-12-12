@@ -1,3 +1,5 @@
+*TEST inspect_backward
 R=ABAB*
 T=02
 C=AB-XY
+*DONE

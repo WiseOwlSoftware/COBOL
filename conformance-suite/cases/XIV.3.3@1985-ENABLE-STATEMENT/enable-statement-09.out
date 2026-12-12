@@ -1,0 +1,15 @@
+*TEST 1985-GR-XIV_3_3_4-6
+D1 BAD  40
+D1 SEND 10 2
+D1 GOOD 00
+D1 SEND 00
+D2 BAD  40
+D2 GOOD 00
+D2 GOOD 15
+*TEST pb5240_key_function_identifier
+OK
+*TEST pb5384_key_refmod_85
+OK
+*TEST pb6150_key_alphanumeric_85
+OK
+*DONE

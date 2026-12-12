@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2553_sum_counter_incompatible
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-DATA-INCOMPATIBLE CHECKING ON
       *> kb/Work PB2553 - A REFERENCE TO A SUM COUNTER HOLDING NON-NUMERIC

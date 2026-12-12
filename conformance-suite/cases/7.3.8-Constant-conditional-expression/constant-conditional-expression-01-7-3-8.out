@@ -1,0 +1,12 @@
+*TEST l1c05_cce_arith_expression
+A1-TRUE
+A2-TRUE
+A3-TRUE
+A4-FALSE
+*TEST l1c05_cce_boolean_expression
+B1-TRUE
+B2-FALSE
+B3-TRUE
+B4-TRUE
+B5-TRUE
+*DONE

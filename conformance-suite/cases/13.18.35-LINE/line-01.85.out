@@ -1,0 +1,5 @@
+*TEST pb6778_report_footing_next_page_empty_page
+RA PC  1 LC  3
+RB PC  2 LC  3
+RC PC  2 LC  3
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: udf_invocation
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.4.3 / 11.5 / 15 — user-defined function: FUNCTION-ID unit + FUNCTION user-name(args) invocation
       *> in COMPUTE and MOVE (whole-source form), numeric arg + numeric return.

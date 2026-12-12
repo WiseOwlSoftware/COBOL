@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: oo_object_file_two_instances
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OOOF2.

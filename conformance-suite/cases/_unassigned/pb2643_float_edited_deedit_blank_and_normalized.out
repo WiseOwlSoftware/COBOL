@@ -1,3 +1,4 @@
+*TEST pb2643_float_edited_deedit_blank_and_normalized
 blanked [         ]
 blank BWZ to numeric N=+00000.00
 blank BWZ to float-edited FR=+0.00E+00
@@ -11,3 +12,4 @@ BWZ item holding zero image N=+00007.00 (unchanged)
 CAUGHT=EC-DATA-INCOMPATIBLE
 spaces without BWZ N=+00007.00 (unchanged)
 zero image N=+00000.00
+*DONE

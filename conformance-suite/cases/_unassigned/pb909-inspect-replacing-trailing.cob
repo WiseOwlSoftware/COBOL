@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb909-inspect-replacing-trailing
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 1989:2023 §2023:14.9.22.2 General formats: the replacing-phrase prints CHARACTERS BY, ALL, LEADING and

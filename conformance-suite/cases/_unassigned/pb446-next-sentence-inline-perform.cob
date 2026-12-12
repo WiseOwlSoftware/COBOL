@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb446-next-sentence-inline-perform
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 1989:2023 §2023:14.9.28.2 Format 2 prints PERFORM [ ... ] imperative-statement-1 END-PERFORM, and NEXT SENTENCE

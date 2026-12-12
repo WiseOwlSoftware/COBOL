@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1901_strong_group_pointer_leaf_string_argument
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1901 -- a strongly-typed group as an intrinsic function's STRING argument.
       *> ISO 15.3 item 2 (cite.py --check 15.3 "Strongly-typed group items are treated as though they were of class

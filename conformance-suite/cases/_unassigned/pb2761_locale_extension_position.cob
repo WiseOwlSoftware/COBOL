@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2761_locale_extension_position
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB2761 (kb/Work): a CLDR /extension is NOT part of the reset
       *> position the next relation is placed after.

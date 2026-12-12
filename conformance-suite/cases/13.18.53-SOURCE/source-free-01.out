@@ -1,0 +1,18 @@
+*TEST pb1294_report_rolled_totals
+LINE 01 [04  3               ]
+LINE 02 [08  3  08           ]
+LINE 03 [012 012 006 008 024 ]
+LINE 04 [02  3               ]
+LINE 05 [09  3  09           ]
+LINE 06 [011 011 006 009 022 ]
+LINE 07 [0023 0023           ]
+*TEST pb506_report_value_operand_list
+V=[AAA][BBB][CCC]
+S=[PPP][QQQ]
+E=[AB CD] J=[AB   ] BZ=[0000] NE=[ 12]
+WS AE=[AB CD] J=[AB   ] BZ=[0000] NE=[ 12]
+*TEST pb1293_report_source_move_valid
+X=[042] 9=[17] Z=[ 42]
+*TEST pb852_report_source_operand_parens
+[100 046]
+*DONE

@@ -1,0 +1,6 @@
+*TEST pb395_subtract_incompatible_sender
+SENDER=[AB]
+HANDLED=EC-DATA-INCOMPATIBLE
+AFTER-SUBTRACT
+T=0093
+*DONE

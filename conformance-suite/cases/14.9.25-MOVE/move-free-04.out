@@ -1,0 +1,11 @@
+*TEST pb3598_odo_bit_run_tail_variable_group
+V1 [ajb]
+V2 [aj`]
+V3 [ah`]
+V4 [ajb]
+*TEST pb423_move_operand_class_admitted
+Y=[HELLO]
+EQ=SAME
+*TEST pb6377_move_folded_integer_function_to_alphanumeric
+999
+*DONE

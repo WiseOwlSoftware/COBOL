@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb30-numval-c-currency-class
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.68.3 r1: "Argument-1 shall be of category alphanumeric or

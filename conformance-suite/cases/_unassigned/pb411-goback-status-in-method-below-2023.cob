@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb411-goback-status-in-method-below-2023
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB411 — THE METHOD ARM OF THE EDITION GATE, which had none.

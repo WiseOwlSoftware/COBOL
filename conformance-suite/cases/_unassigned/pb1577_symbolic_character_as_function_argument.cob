@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1577_symbolic_character_as_function_argument
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1577 - ISO 8.3.3.6 SR1 / 12.3.7.4 GR11: a symbolic-character is a
       *>   figurative constant, usable wherever a figurative constant is.

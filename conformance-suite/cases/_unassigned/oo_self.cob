@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: oo_self
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 1989:2023 §2023:11.7 / §2023:8.4.3.8 / §2023:14.9.23 — a MULTI-METHOD class + INVOKE SELF. COUNTER has TWO instance
       *> methods sharing one per-instance object datum N: BUMP increments N; DRIVE calls its sibling BUMP twice via

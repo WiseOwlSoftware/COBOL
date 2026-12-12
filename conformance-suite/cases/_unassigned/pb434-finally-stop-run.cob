@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb434-finally-stop-run
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> Train 1021 review finding C-1 (kb/Work PB434) - ISO/IEC 1989:2023 14.9.28.4 GR16: "There shall be no

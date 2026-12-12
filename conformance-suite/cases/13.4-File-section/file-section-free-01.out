@@ -1,0 +1,4 @@
+*TEST pb1241_file_section_dynamic_length_value_ignored
+LEN-D=0 LEN-E=0
+LEN-D=5 D=[HELLO] LEN-E=0
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: udf_recursion
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 9.4 (:12529 a user-defined function "always possesses the recursive attribute and may call
       *> itself") + 8.4.6.6 (within a function definition its OWN user-function-name is referable with NO

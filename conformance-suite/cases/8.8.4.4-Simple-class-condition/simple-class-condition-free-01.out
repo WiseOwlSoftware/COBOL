@@ -1,0 +1,60 @@
+*TEST pb225_float_class_words_are_user_words
+X-INF=Y
+Y-Q=N
+Z-0=Y
+*TEST pb1466_national_numeric_class_image
+N1-F
+N2-T
+X[AB] N[042] S[007-] P[005]
+N3-T
+N4-F
+A[008]
+T[00008]
+*TEST pb1466_numeric_class_stored_image
+GRP-PK-BAD F
+GRP-PK-OK T
+GRP-BN-BAD F
+GRP-BN-OK T
+READ-PK-BAD F
+READ-PK-OK T
+REF-PK-BAD F
+ARITH 0017 T
+*TEST pb4763_class_condition_function_identifier_subject
+LENGTH T
+BYTE-LENGTH T
+LITERAL-ARG T
+EVALUATE T
+*TEST pb109_class_condition_alphabet
+STD-ASCII=yes
+STD-ACCENT=no
+NOT-STD=yes
+REV-ANY=yes
+STD-SPACE=yes
+*TEST pb760_classification_national_group
+UP-NG=00305
+UP-NE=00305
+UP-NG-SLICE=00305
+UP-NATIONAL-OF=00305
+UP-XE=00074
+LO-NG=00306
+LO-NE=00306
+LO-XE=00106
+*TEST pb64t5_classification_unavailable
+OFF-ALPHA=yes
+OFF-UP=00074
+HANDLED=EC-LOCALE-MISSING
+ON-ALPHA=?
+HANDLED=EC-LOCALE-MISSING
+ON-UP=????
+*TEST pb64t5_character_classification
+UP-I=00305
+LEN-UP=00001
+LO-I=00306
+LEN-LO=00001
+UP-A=00066
+ALPHA-TR=yes
+ALPHA-SP=no
+UPPER-TR=yes
+LOWER-TR=yes
+UPPER-LO=no
+*DONE

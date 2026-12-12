@@ -1,0 +1,16 @@
+*TEST cobol_words_substitute
+AS-A-NAME
+*TEST pb1372_cobol_words_substitute_keyword_functions
+007
+06
+07
+-1
+Y
+*TEST pb4573_cobol_words_substitute_comma_is_the_decimal_point_word
+1,50
+*TEST pb4589_cobol_words_substitute_synonym_of_commit_is_the_commit_statement
+A
+C
+*TEST pb4573_cobol_words_substitute_symbol_is_the_currency_picture_word
+FU=[USD5.25]
+*DONE

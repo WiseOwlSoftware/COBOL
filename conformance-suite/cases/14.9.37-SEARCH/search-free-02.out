@@ -1,0 +1,5 @@
+*TEST l1_search_all_duplicate_keys
+G7=FOUND
+G7-KEY-OK
+G7-IX-IN-SET
+*DONE

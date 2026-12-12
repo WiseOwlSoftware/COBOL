@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: udf_returning_categories
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.4.3.2.4 GR1 / 14.2.2 SR5 / 14.8.3 — category-carrying FUNCTION-ID RETURNING: the caller-side
       *> result temp clones the callee's FULL RETURNING description (category + width + edited mask), so an

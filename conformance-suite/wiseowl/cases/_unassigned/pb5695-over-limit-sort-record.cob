@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5695-over-limit-sort-record
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB5695 review R1-1: the limit on one data item (D-ITEM-SIZE,

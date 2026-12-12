@@ -1,0 +1,32 @@
+*TEST g2-concat-operand-forms
+C1 [ABCDEF  ]
+C2 XKKY
+C3 KKZ
+C4 01110
+C5 T
+C6 T
+*TEST g2002_concat_class_figurative_pairs
+C1=[ABCD  ]
+C2=[AB]
+A1=[X"]
+A2=["X]
+A3=[Q0]
+B1=[ "]
+C3=[ABC ]
+B2=[ "    ]
+NW=Y
+BA=NAT
+BA2=NAT
+BB=ALN
+BC=NAT
+BC2=ALN
+*TEST g2_concat_cd_value
+CDQ=[QUEUE1      ]
+CDS=[S-Q2X       ]
+EQ=T
+88=T
+MOV=[ABC         ]
+*TEST g2-concat-160-bound
+B1 T
+N1 T
+*DONE

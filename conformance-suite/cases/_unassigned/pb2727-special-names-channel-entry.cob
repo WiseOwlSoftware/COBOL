@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2727-special-names-channel-entry
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2727 - CHANNEL integer IS mnemonic-name is a vendor SPECIAL-NAMES entry that no

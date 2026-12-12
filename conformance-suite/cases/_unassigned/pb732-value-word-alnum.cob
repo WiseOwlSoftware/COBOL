@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb732-value-word-alnum
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB732 — arm: Format 1 (data-item) VALUE, ALPHANUMERIC subject. THE SILENT HALF: pre-fix the

@@ -1,2 +1,4 @@
+*TEST ca17_indexed_rewrite_collating
 FS=00
 K=a123 D=UPDATED
+*DONE

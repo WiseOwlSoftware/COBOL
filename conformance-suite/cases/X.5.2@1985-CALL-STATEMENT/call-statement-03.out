@@ -1,0 +1,5 @@
+*TEST 1985-GR-X_5_2_4-9
+B=10
+*TEST 1985-SR-X_5_2_3-3-refmod
+IN SUBP [CD]
+*DONE

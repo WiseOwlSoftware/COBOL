@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb546_odo_national_tail
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB546 (the PB3030 geometry) - a variable-length group whose member
       *> holds an OCCURS DEPENDING table of NATIONAL elements as its trailing storage

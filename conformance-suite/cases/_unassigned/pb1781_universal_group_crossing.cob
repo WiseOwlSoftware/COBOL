@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1781_universal_group_crossing
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1781 - a GROUP argument crosses an INVOKE through a UNIVERSAL object reference exactly as it
       *> crosses through a typed one: the callee sees the group's characters and what it stores is visible in the

@@ -1,0 +1,22 @@
+*TEST pb5580-super-on-second-arm
+-- C OF SUPER
+C-M
+B-M
+A-M
+-- M
+B-M
+A-M
+-- C
+C-M
+A-M
+-- FACTORY
+C-FM
+B-FM
+A-FM
+C-FM
+A-FM
+*TEST pb5580-super-through-copy
+SC-WHO
+A-FO
+NULL
+*DONE

@@ -1,3 +1,4 @@
+*TEST pb2553_sum_counter_character_cell
 A=[1X3D]
 A NOT NUMERIC
 S=[    ]
@@ -7,3 +8,4 @@ V NUMERIC
 D=[0056]
 P=[0056]
 Q=[0056]
+*DONE

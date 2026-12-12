@@ -1,0 +1,43 @@
+*TEST l1c34_type_group_hierarchy
+X=[AACCC1234]
+LX=09
+D2=34
+X=[AAXXXXXXX]
+R2=[PPPPPPPPPQQ]
+LR2=11
+BLR3=02
+*TEST l1c34_type_subject_based
+V=[HELLO]
+Y=[WORLD]
+G2=[RLD]
+Y=[ABRLD]
+*TEST pb5116_control_operand_forms_2002
+REPORT DONE
+*TEST pb1299_report_group_census_legal
+LINE  1 [RH  ]
+LINE  2 [PH  ]
+LINE  4 [HF  ]
+LINE  5 [HK  ]
+LINE  6 [D1  ]
+LINE  7 [FK  ]
+LINE  8 [FF  ]
+LINE 19 [PF  ]
+LINE 20 [RF  ]
+*TEST pb1299_report_summary_control_footing_only
+LINE  3 [FF  ]
+*TEST l1c34_report_without_detail
+CF
+CF
+END
+*TEST l1c34_report_type_abbreviations
+RH
+PH
+CH
+DE
+CF
+CH
+DE
+CF
+PF
+RF
+*DONE

@@ -1,3 +1,4 @@
+*TEST pb2094_vlg_formal_shares_argument_area
 A:Q/new/aZ
 V=Q/new/aZ
 B:q/deep
@@ -8,3 +9,4 @@ D:m/meth/aZY
 V=m/meth/aZY
 A:m/meth/aZ
 V=m/meth/aZY
+*DONE

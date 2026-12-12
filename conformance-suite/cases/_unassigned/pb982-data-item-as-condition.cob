@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb982-data-item-as-condition
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB982 - ISO 8.8.4.2.1: "The simple conditions are the relation, boolean, class,

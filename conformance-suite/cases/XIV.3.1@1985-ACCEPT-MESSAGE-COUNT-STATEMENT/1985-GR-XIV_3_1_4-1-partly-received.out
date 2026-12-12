@@ -1,7 +1,0 @@
-CNT0 00      2
-RCV 00 ABCDE 0    5
-CNT1 00      2
-RCV 00 FGHIJ 2    5
-CNT2 00      1
-RCV 00 SECND 2    5
-CNT3 00      0

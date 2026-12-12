@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2078_property_receivers_in_phrases
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2078, the statements beyond the arithmetic ones and MOVE. ISO 14.9.25.4 GR1: "Item identification for
       *> identifier-2 is performed immediately before the data is moved to the respective data item", and 14.7.7 4) b)

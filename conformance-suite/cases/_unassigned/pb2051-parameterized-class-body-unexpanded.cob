@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2051-parameterized-class-body-unexpanded
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2051 - 13.16.3 SR16 (cite.py OK): "The BASED clause may be specified only in data

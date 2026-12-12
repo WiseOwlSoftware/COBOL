@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb466-ambiguous-section-name
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB466 - a duplicated SECTION-name. ISO 14.4.1: "A procedure-name is a word used to refer to a

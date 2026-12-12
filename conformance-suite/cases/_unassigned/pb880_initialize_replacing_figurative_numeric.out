@@ -1,2 +1,4 @@
+*TEST pb880_initialize_replacing_figurative_numeric
 N2=[XXX] A2=[XYZ]
 N3=[XXX]
+*DONE

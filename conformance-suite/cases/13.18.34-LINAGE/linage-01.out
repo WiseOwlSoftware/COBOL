@@ -1,0 +1,107 @@
+*TEST pb523_linage_margins_on_the_medium_85
+LINES=  12
+A@=   5
+B@=  11
+C@=  12
+*TEST pb489_linage_qualified_operands
+L1 EOP
+L2 EOP
+L3 EOP
+Q1 EOP
+Q2 EOP
+Q3 EOP
+L A=   5 B=  11 C=  12
+Q A=   5 B=  11 C=  12
+*TEST pb686_linage_gr26_boundary_85
+OPEN F=  1 N=  1
+F1 NO-EOP
+F1 LC=  2
+F2 EOP
+F2 LC=  3
+F3 EOP
+F3 LC=  4
+F4 EOP
+F4 LC=  1
+N1 NO-EOP
+N1 LC=  2
+N2 NO-EOP
+N2 LC=  3
+N3 NO-EOP
+N3 LC=  4
+N4 EOP
+N4 LC=  1
+P1 NO-EOP
+P1 LC=  2
+P2 EOP
+P2 LC=  3
+P3 EOP
+P3 LC=  4
+P4 EOP
+P4 LC=  1
+*TEST pb686_linage_gr26_boundary
+OPEN F=001 N=001
+F1 NO-EOP
+F1 LC=002
+F2 EOP
+F2 LC=003
+F3 EOP
+F3 LC=004
+F4 EOP
+F4 LC=001
+N1 NO-EOP
+N1 LC=002
+N2 NO-EOP
+N2 LC=003
+N3 NO-EOP
+N3 LC=004
+N4 EOP
+N4 LC=001
+P1 NO-EOP
+P1 LC=002
+P2 EOP
+P2 LC=003
+P3 EOP
+P3 LC=004
+P4 EOP
+P4 LC=001
+*TEST pb526_linage_ec_condition_85
+A-OPEN FS=00 LC=  1
+A-W1 FS=00 LC=  2
+USE-B FS=90
+B-OPEN FS=90
+USE-B FS=48
+B-W1 FS=48
+USE-B FS=42
+B-CLOSE FS=42
+B-REOPEN FS=00 LC=  1
+B-EOP2
+B-W2 FS=00 LC=  3
+*TEST pb7007_linage_violation_latch_2002
+O1 00
+W1 00 02
+USE 90
+W2 90 00
+USE 90
+W3 90 00
+USE 90
+W4 90 00
+USE 90
+W5 90 00
+C1 00
+*TEST pb5801_linage_level66
+OPEN 1
+NOEOP-1
+LC 2
+EOP-2
+LC 3
+*TEST pb524_linage_operand_shapes
+A NO-EOP   2
+A EOP      3
+B NO-EOP   2
+B NO-EOP   3
+*TEST l1_linage_zero_margins
+OPEN Z=  1 N=  1
+W1 Z=  2 N=  2
+W2 Z=  3 N=  3
+W3 Z=  4 N=  4
+*DONE

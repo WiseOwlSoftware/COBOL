@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1705_debugging_lines_copy_replacing
       *> rules: []
       *> accept: [85]
       *> files: [PB1705CP.cpy]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB1705 (owner decision R56) - the COBOL-85 rule that
       *> a debugging line takes part in COPY REPLACING as if its D

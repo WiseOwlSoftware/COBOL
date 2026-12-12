@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: raising_below_2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> PROCEDURE DIVISION ... RAISING (ISO §2023:14.2.2) is a COBOL-2002 introduction; below 2002 the parse gate

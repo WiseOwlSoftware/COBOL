@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb303_as_phrase_below_2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
        *> kb/Work PB303 - the AS externalized-name phrase is a COBOL-2002 introduction.

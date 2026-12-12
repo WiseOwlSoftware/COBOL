@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb876-national-of-national-numeric-edited
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB876 - 15.66.3 rule 1: NATIONAL-OF's "Argument-1 shall be of class alphabetic or class alphanumeric."

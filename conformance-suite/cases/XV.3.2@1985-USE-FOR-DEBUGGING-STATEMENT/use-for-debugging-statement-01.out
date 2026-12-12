@@ -1,0 +1,59 @@
+*TEST 1985-FMT-XV_3_2_2
+DEBUG
+P1
+*TEST pb5292-go-to-depending-in-use-procedure-runs-debugging-section
+D1 MAIN-PARA
+U-PARA
+D3 U-PARA2
+U-PARA2
+D3 U-PARA3
+U-PARA3
+MAIN
+*TEST pb5292-use-procedure-statement-runs-debugging-section
+D1 MAIN-PARA
+D2 W Z
+U-PARA
+MAIN ZQ
+D2 W Y
+*TEST pb5292-write-from-debugging-section-then-use-procedure
+DX R1
+DU U-SEC
+U-SEC 48
+AFTER WRITE 48
+*TEST pb5296-debug-item-receiver-twice-second-store-size-error
+SIZE
+D2 8
+A=8
+*TEST 1985-GR-XV_3_2_4-1
+DEBUG 1 [MAIN-PARA                     ]
+ERR-PARA
+MAIN X
+DEBUG 2 [WATCHED                       ]
+*TEST 1985-GR-XV_3_2_4-10
+[ ELEM                           +0002 +0003 +0004 ZZ]
+   9
+LINE AND NAME IN PLACE
+END
+*TEST 1985-GR-XV_3_2_4-11
+[     ][     ][     ]
+P1
+*TEST pb5293-debug-contents-variable-length-group
+C=[VWXYZ   ]
+C=[AB      ]
+*TEST 1985-GR-XV_3_2_4-12
+EXECUTIONS 3
+SAME STATEMENT, SAME DEBUG-LINE
+ANOTHER STATEMENT, ANOTHER DEBUG-LINE
+*TEST pb5633_debug_line_empty_section_85
+DS S0 START [    38]
+M1
+DS S2 PERFO [    42]
+BACK
+DS S2 FALL  [    43]
+P3
+*TEST 1985-GR-XV_3_2_4-13
+[PARA-A                        ]
+IN PARA-A
+[ELEM                          ]
+QUALIFIED NAME, FIRST 30 CHARACTERS
+*DONE

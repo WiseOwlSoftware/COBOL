@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb5_float_quantize_range
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB5 - the float->fixed quantizer saturated at an ORDINARY COBOL magnitude.
       *> CobolIntrinsics.FromDouble returned a long and clamped at long.MaxValue; its caller quantizes at

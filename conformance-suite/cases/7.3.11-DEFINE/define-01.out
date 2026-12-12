@@ -1,0 +1,23 @@
+*TEST l1c06_define_override_rebinds
+A V=2
+B V=1
+C V=1
+D W=5
+*TEST l1c06_define_literal_categories
+NUM=3
+FRC=1.5
+ALN=ABC
+NAT=AB
+BOO=10
+HEX=A
+*TEST pb5599_define_name_flag_85
+FLAG-85
+*TEST pb5599_define_name_push
+PUSH
+EQUATE
+*TEST pb5703_define_name_2014_exception_name
+A
+*TEST pb5601_define_boolean_expression
+V
+W
+*DONE

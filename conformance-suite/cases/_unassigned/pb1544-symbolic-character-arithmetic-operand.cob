@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1544-symbolic-character-arithmetic-operand
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 8.8.1.1 names numeric data items, numeric literals and the figurative constant ZERO as the operands of an

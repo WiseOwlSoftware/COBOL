@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3147_area_free_placement
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB3147 - ISO 6.3.1: the program-text area "begins in
       *> character position 8 and terminates with the character position

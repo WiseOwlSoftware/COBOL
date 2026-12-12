@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb72-move-noninteger-to-alphanumeric
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 14.9.25.3 SR10, Table 16: the Numeric-NONINTEGER row admits ONLY the

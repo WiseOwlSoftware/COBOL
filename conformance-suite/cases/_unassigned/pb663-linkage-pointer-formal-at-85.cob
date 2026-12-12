@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb663-linkage-pointer-formal-at-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 1989:2023 13.18.60 / 8.5.2.6 - USAGE POINTER is a COBOL-2002 introduction, so the LINKAGE formal

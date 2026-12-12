@@ -1,3 +1,4 @@
+*TEST pb2698_unary_functions_unsigned_wide_and_minimum
 ABS(-2**127): size error
 UR unchanged
 ABS(-2**127+1): stored
@@ -10,3 +11,4 @@ UR holds the integer part
 INTEGER-PART(U2): stored
 UR holds the integer part
 FRACTION-PART(U2) = 0.29
+*DONE

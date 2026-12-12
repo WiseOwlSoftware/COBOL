@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5989-logop-or-after-paren-refused-85
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB5989. §1985:VI.6.3.2 (cite.py: OK): "The logical operators must be preceded by a space and followed by a space".

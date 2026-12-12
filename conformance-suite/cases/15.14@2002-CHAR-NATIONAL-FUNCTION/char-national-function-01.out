@@ -1,0 +1,8 @@
+*TEST g2-char-national-integer-argument
+ITEM=Y
+COMP=Y
+EXPR=Y
+FUNC=Y
+CD=Y
+DIFF=N
+*DONE

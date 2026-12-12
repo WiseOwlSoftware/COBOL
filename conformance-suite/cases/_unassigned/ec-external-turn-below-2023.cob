@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: ec-external-turn-below-2023
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> VCR 15 introduction half (Annex E.3 item 9): the EC-EXTERNAL exception-condition

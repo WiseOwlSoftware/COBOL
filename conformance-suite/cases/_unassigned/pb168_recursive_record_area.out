@@ -1,3 +1,5 @@
+*TEST pb168_recursive_record_area
 R1=D1 00
 INNER=D2 00
 OUTER=D2
+*DONE

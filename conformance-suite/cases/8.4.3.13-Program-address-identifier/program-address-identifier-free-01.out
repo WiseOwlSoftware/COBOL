@@ -1,0 +1,61 @@
+*TEST pb549_program_address_identifier
+SUB
+SUB
+SUB
+PROTO
+*TEST l1c23_program_address_outermost
+OUTER-S
+NESTED
+N-NULL
+EXT-P
+P-NULL
+*TEST l1m7_program_address_prototype_restricted
+RP-NULL
+RP-SET
+PA OK
+*TEST pb1453_program_address_operand_not_found
+CTRL-IF NOT-NULL
+NF-HANDLED
+EC1=EC-PROGRAM-NOT-FOUND
+NF-HANDLED
+NF-HANDLED
+NF-HANDLED
+INV-FOUND PROG
+NF-HANDLED
+INV-MISS NONE
+EC2=EC-PROGRAM-NOT-FOUND
+*TEST pb239_call_address_identifier
+LR=HEL
+R=XYZLO
+LR=XYZ
+R=XYZLO
+LR=BBB
+T=AAAXYZCCC
+LV=XYZLO
+R=VVVVV
+TARGET CALLED
+Q=NULL
+N=005
+*TEST pb239_call_program_address_not_found
+EXC
+CALLED
+NOEXC
+*TEST pb850_edited_refmod_program_name
+[PB850SUB X]
+IN PB850SUB
+BACK
+*TEST pb1452_program_address_identifier_operands
+1=GROUP
+IN-SUB
+2=NATGRP
+IN-SUB
+3=REFMOD
+IN-SUB
+4=UPPER
+IN-SUB
+5=FOLD
+IN-SUB
+6=ARG
+IN-SUB
+REL-EQ
+*DONE

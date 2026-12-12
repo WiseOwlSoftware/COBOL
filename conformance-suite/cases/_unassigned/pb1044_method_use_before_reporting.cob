@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1044_method_use_before_reporting
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1044 - ISO 14.9.49.4 GR4 a) / GR8 - a METHOD's own USE BEFORE
       *>   REPORTING declarative runs just before its group is produced.

@@ -1,0 +1,15 @@
+*TEST 1985-FMT-XI_2_3_2
+AAA
+BBB
+CCC
+*TEST pb5587-sort-merge-assign-figurative-and-list
+1 AAA
+1 BBB
+1 CCC
+2 AAA
+2 BBB
+2 CCC
+3 AAA
+3 BBB
+3 CCC
+*DONE

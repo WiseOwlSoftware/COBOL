@@ -1,0 +1,6 @@
+*TEST 1985-GR-VI_4_1-p1
+MIN-OK
+*TEST pb5924-cfg-container-only-85
+INNER
+OUTER
+*DONE

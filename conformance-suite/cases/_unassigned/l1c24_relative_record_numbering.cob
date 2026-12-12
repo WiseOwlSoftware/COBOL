@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: l1c24_relative_record_numbering
       *> rules: [GR-12.4.5.13.4-1]
       *> accept: [85, 2002]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> ISO §2023:12.4.5.13.4 GR1 — relative record numbers start at 1 and
       *> give each record's logical ordinal position in the file

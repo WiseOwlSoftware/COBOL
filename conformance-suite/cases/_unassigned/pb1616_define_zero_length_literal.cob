@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1616_define_zero_length_literal
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1616 - the zero-length literal in a compiler-directive
       *>   operand, at the edition that introduced it (COBOL-2014).

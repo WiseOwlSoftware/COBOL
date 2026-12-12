@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4677-reserved-words-85-2002
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB4677 - ISO 8.9 reserves the facility's words at 85 and 2002, and the

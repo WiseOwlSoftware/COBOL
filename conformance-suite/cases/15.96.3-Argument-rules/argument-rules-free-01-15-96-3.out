@@ -1,0 +1,8 @@
+*TEST pb249_trim_argument2_repeats
+TWO=[cc          ]
+THR=[ABC         ]
+ORD=[ca          ]
+NAT=[ABCD    ]
+DEF=[HELLO       ]
+ECV=[            ]
+*DONE

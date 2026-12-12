@@ -1,0 +1,47 @@
+*TEST 1985-GR-VI_6_2_2-T1_1
++0009.00
++0005.00
++0014.00
++0003.50
++0049.00
++0007.00
+-0007.00
++0007.00
++0045.00
++0009.00
++0004.00
+*TEST g85_bf14_01
+L1  014
+L2  020
+L3  018
+L4  004
+L5  038
+L6  007
+L7  034
+L8  002
+L9  025
+*TEST 1985-GR-VI_6_2_3-5
+ 2
+SIZE ERROR
+7
+*TEST pb5186_negative_base_real_root_85
+-02.00
+ 04.00
+-00.50
+SIZE ERROR 4
+ 77.00
+-06.00
+-32.00
+-08.00
+NEGATIVE
+*TEST 1985-GR-VI_6_2_3-6
+1.5
+*TEST pb5924-arith-numeric-operands-85
+  8
+T2 Y
+T3 Y
+*TEST pb5924-arith-op-spaced-85
+ 12
+  7
+  2
+*DONE

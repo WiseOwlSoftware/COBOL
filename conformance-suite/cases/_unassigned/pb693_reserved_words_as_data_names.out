@@ -1,3 +1,4 @@
+*TEST pb693_reserved_words_as_data_names
 1=UNL
 2=SHA
 3=RET
@@ -8,3 +9,4 @@
 8=XOR
 9=COM
 A=ZZZ
+*DONE

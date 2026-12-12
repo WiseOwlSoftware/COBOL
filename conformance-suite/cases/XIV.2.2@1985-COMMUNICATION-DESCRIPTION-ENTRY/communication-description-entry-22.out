@@ -1,0 +1,6 @@
+*TEST pb5284-mcs-names-case-insensitive
+LOWER-Q COUNT 00      2
+LOWER-B COUNT 00      1
+LOWER-B RECV 00 [MB        ]
+DIS-TERM LOWER-SRC 00
+*DONE

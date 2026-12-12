@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1602_suppress_value_beyond_latin1
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1602 - a SUPPRESS WHEN literal holding characters above U+00FF
       *> (ISO 12.4.5.6.3 SR7: an alphanumeric or national literal; the repertoire

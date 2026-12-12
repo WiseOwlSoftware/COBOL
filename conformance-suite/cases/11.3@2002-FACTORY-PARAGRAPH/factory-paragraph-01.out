@@ -1,0 +1,5 @@
+*TEST g2fac01_factory_conforms
+FAC SPEAK 0042
+GOT 07
+BASE HELLO
+*DONE

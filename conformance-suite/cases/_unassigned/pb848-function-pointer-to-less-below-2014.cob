@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb848-function-pointer-to-less-below-2014
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:13.18.60.2 - USAGE FUNCTION-POINTER is a COBOL-2014 usage. kb/Work PB848 made TO an

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb58-charnational-fraction
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> PB58 - the argument-screen predicate the class column could not carry. ISO 15.16.3 r1: "Argument-1 shall be an integer" - a scaled item.

@@ -1,0 +1,6 @@
+*TEST g2str01-operand-usage-class
+ALN=[ABDEF042QQ--]
+BOOL=[101AB-]
+NAT=[XYZ 7AB-]
+NUMN=[A125B*]
+*DONE

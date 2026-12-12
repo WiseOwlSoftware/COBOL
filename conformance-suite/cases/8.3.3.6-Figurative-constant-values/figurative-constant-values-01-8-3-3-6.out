@@ -1,0 +1,95 @@
+*TEST pb1655_all_literal_refmod_receiver
+T1=[------***]
+T2=[--ABABA--]
+T3=[---xyxyxy]
+G1=[GGG***S]
+G2=[G###**S]
+N1=[112111]
+*TEST pb1910_value_all_literal_redefined_record
+PLAIN=[12......]
+BASE=[12......abab   ]
+ALIAS-A2=[......]
+ALIAS-A3=[abab]
+*TEST pb7005_all_literal_opposite_literal_2002
+F1 EQ
+F2 EQ
+F3 EQ
+F4 EQ
+F5 NE
+*TEST pb6256_figurative_zero_numeric_relation
+WIDE-EQ-ZERO FALSE
+WIDE-EQ-0 FALSE
+WIDE-GT-ZERO TRUE
+ZERO-LT-WIDE TRUE
+NEGWIDE-LT-ZERO TRUE
+NUMVAL-EQ-ZERO FALSE
+NUMVAL-GT-ZERO TRUE
+U-EQ-ZERO FALSE
+UWIDE-EQ-ZERO FALSE
+UWIDE-EQ-0 FALSE
+ZERO-LT-UWIDE TRUE
+UZERO-EQ-ZERO TRUE
+BINLONG-EQ-ZERO TRUE
+BINLONG-LT-ZERO TRUE
+FLOAT-EQ-ZERO TRUE
+FLOAT-GT-ZERO TRUE
+EVALUATE-WIDE OTHER
+*TEST pb51_compute_figurative_zero
+01-ZERO=+0000.00
+02-ZEROS=+0000.00
+03-ZEROES=+0000.00
+04-ROUNDED=+0000.00
+05-SIZEERR=+0000.00
+06-MULTI=+0000.00 +0000
+07-ZERO-PLUS=+0003.00
+08-ADD-ZERO=+0007.00
+09-MOVE-ZERO=+0000.00
+*TEST l1c10_figurative_code_values
+AN-SP=Y AN-ZR=Y AN-QT=Y
+NA-SP=Y NA-ZR=Y NA-QT=Y
+ORD-X=033 049 035
+ORD-N=033 049 035
+*TEST l1c10_figurative_space_quote_zero_chars
+SP=[   ]
+SP1=[ ]
+SPEQ=Y
+QT=["""]
+QT1=["]
+QTEQ=Y
+ZR=[000]
+ZREQ=Y
+ORD= 33  33  49  35
+*TEST pb1759_high_value_record_round_trip_85
+WS-EQ
+SQ-W=00
+SQ-R=00 HV
+SQ-B=-1
+RL-W=00
+RL-R=00 HV
+RL-N=-1
+IX-W=00
+IX-1=ZZZZ +0007
+IX-2=HV -0001
+IX-K=00 HV
+*TEST pb1759_high_value_is_the_highest_native_character
+ORD-HV=000065536
+WIDE=LT
+NAT=FFFF
+XFF=HV
+XFF-ORD=000065536
+YU=NOT-HV
+YU-ORD=000000256
+COMP=-00001
+COMP-G=HV
+CLASS-FFFF=IN
+CLASS-00FF=OUT
+YUML=HV 00
+HV=HV
+*TEST pb3962_figurative_zero_before_a_signed_literal
++004
++002
++007
+B TRUE
+K TRUE
+-001
+*DONE

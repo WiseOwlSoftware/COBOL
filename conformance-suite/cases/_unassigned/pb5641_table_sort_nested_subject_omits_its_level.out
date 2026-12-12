@@ -1,2 +1,4 @@
+*TEST pb5641_table_sort_nested_subject_omits_its_level
 CBADEF
 ABCDEF
+*DONE

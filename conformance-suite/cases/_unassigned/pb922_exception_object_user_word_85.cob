@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb922_exception_object_user_word_85
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB922 - THE EDITION IS PART OF THE QUESTION. Below COBOL-2002 there is no object-orientation
       *> facility, ISO 8.9 does not reserve the word, and EXCEPTION-OBJECT is an ORDINARY user-defined word:

@@ -1,5 +1,7 @@
+*TEST pb2554_class_comma_driver_period
 [ 12,50]
 [ 12,00]
 [  3,07]
 [  7,25]
 12.5
+*DONE

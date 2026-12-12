@@ -1,0 +1,15 @@
+*TEST pb3566_numeric_edited_value_zero_2023
+ZI=[  0.00]
+ZD=[  0.00]
+ZC=[$  0.00]
+ZB=[      ]
+ZI-ZERO TRUE
+*TEST pb6261_redefines_numeric_edited_value_seed
+ZI=[  0.00]
+ZN=[  0.00]
+ZB=[      ]
+ZC=[$  0.00]
+ZF=[  1.50]
+FE=[+1.50E+02]
+R=[  0.00  0.00      $  0.00  1.50+1.50E+02]
+*DONE

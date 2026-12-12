@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb466-ambiguous-resume-at
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB466 - RESUME AT procedure-name, the exception-declarative arm of the same resolution step. The

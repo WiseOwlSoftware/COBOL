@@ -1,0 +1,7 @@
+*TEST l1c08_environment_division_shapes
+G-START
+H ED=12,50
+I REC=IREC
+J ED=03,25 REC=JREC
+G-END
+*DONE

@@ -1,3 +1,5 @@
+*TEST float_rounded
 T=10
 R=11
 R2=03
+*DONE

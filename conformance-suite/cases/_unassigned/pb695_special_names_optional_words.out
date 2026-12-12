@@ -1,4 +1,6 @@
+*TEST pb695_special_names_optional_words
 ED=123,45
 CUR=@123,45
 SC=A
 DONE
+*DONE

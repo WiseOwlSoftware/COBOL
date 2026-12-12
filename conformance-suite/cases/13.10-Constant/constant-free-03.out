@@ -1,0 +1,13 @@
+*TEST pb1231_constant_forward_references
+K=7 A=7 KB=4 B=4 C=3 T=2 V=42 KL=6 D=6
+*TEST pb1232_constant_length_constant_subscript
+K1=3 K2=4 K3=3
+*TEST pb1941_constant_length_inside_open_record
+K=7 KG=20 KT=2 A=7 B=20 C=2 R=57
+SEVEN77ZZZZZZZ    X |FIVE5|END
+W-SEVEN
+*TEST pb2867_constant_length_composed_open_entry
+3 2 5
+50
+ABC
+*DONE

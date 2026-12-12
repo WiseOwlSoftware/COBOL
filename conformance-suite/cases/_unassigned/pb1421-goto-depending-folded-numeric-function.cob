@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1421-goto-depending-folded-numeric-function
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> Train 1021 review finding C-3 (kb/Work PB1421) - HIGHEST-ALGEBRAIC of a numeric-edited item is a

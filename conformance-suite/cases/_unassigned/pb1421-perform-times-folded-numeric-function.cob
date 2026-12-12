@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1421-perform-times-folded-numeric-function
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> Train 1021 review finding C-3, sibling (kb/Work PB86 / PB1421) - 14.9.28.3 SR2 requires an integer

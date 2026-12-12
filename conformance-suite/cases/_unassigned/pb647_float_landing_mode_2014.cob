@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb647_float_landing_mode_2014
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB647 — ONE returned value, ONE rounding decision, taken at the RESULTANT IDENTIFIER.
       *> PB623 made the arithmetic channel and the MOVE channel compute the same exact binary64 expansion;

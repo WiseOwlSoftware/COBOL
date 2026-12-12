@@ -1,0 +1,9 @@
+*TEST pb81_substitute_table_all
+P2=[aYbYc     ]
+P3=[aYbYc     ]
+FIR=[aYbXc     ]
+TWO=[bbdbbd    ]
+MIX=[          ]
+ODD=[          ]
+AC=[AYBYc     ]
+*DONE

@@ -1,0 +1,18 @@
+*TEST pb1367_define_general_format_alternatives
+A1
+A2
+A3
+A4
+A5
+A6
+A7
+A8
+A9
+P1
+P2
+*TEST pb1368_compilation_variable_timeline
+CV1=1 CV2=2
+*TEST pb1368_constant_from_compilation_variable
+CN=3 CA=ABC CE=14 J=42 CQ=7
+CT=1 CU=2 W=ZZZ R2=5.0
+*DONE

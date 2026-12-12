@@ -1,2 +1,4 @@
+*TEST oo_method_odo
 TBL=ABC
 TBL2=AB
+*DONE

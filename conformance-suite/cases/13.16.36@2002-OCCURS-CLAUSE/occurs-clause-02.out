@@ -1,0 +1,28 @@
+*TEST g2-occurs-report-depending-qualified
+[CCC CCC        ]
+*TEST pb5658_report_odo_subscripted
+OK
+*TEST pb5658_odo_subscripted
+[ABC   ] 3
+[A     ]
+[12WX  ] 4
+*TEST g2-occurs-cd-record-tables
+A1 3
+A2 NONE
+B0 DCBA PQRS
+B1 R
+B2 NONE
+C1 19 20 21
+C2 3
+D1 16
+D2 4
+D3 3
+D4 EQ
+D5 LT
+E1 Z[ ]
+E2 00
+E3 Z
+F1 [AB   ]
+F2 [     ]
+F3 3
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb891-checking-scope-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The REJECT half of conformance:cases/_unassigned/pb891_checking_scope (and of

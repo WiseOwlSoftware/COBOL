@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2588_as_constant_name
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2588 - a constant-name as the operand of the AS externalized-name phrase.
       *> ISO 13.10.3 SR2: "Except in a compiler directive, constant-name-1 may be used anywhere

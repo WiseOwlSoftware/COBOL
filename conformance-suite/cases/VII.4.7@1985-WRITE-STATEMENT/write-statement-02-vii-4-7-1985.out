@@ -1,0 +1,115 @@
+*TEST g85_f20_03-io-use-85
+OUTPUT-WRITE=00
+EXTEND-WRITE=00
+CHECK=00 AAAA
+CHECK=00 BBBB
+AT-END
+CHECK=10
+USE 48
+*TEST g85_f20_03-notopen-use-85
+OUTPUT-WRITE=00
+EXTEND-WRITE=00
+CHECK=00 AAAA
+CHECK=00 BBBB
+AT-END
+CHECK=10
+USE 48
+*TEST 1985-GR-VII_4_7_4-10
+WRITE 1 00
+OPEN INPUT 00
+USE PROCEDURE 48
+*TEST g85_bf21_02
+A 1 [DELTA   ]
+A 2 [ALPHA-RW]
+A 3 [CHARLIE ]
+A 4 [BRAVO   ]
+A 5 [ECHO    ]
+A END AFTER 5
+B 1 [ONLY    ]
+B END AFTER 1
+*TEST pb5984_line_delimited_advancing_one_record_per_write_85
+W 00
+W 00
+W 00
+00  5 [ALPHA               ]
+00  5 [BRAVO               ]
+00  7 [CHARLIE             ]
+N 3
+W 00
+W 00
+W 00
+00  5 [DELTA               ]
+00  4 [ECHO                ]
+00  7 [FOXTROT             ]
+N 3
+W 00
+W 00
+W 00
+W 00
+00  4 [GOLF                ]
+00  5 [HOTEL               ]
+00  5 [INDIA               ]
+00  6 [JULIET              ]
+N 4
+*TEST pb5984_line_delimited_linage_one_record_per_write_85
+EOP 1
+W 00 LC 2
+EOP 2
+W 00 LC 1
+W 00 LC 1
+EOP 4
+W 00 LC 1
+00  5 [ALPHA               ]
+00  5 [BRAVO               ]
+00  7 [CHARLIE             ]
+00  5 [DELTA               ]
+N 4
+*TEST 1985-GR-VII_4_7_4-13
+FIRST
+SECOND
+THIRD
+FOURTH
+*TEST pb5683_print_close_ends_the_line_85
+OPEN OUTPUT 00
+WRITE 00
+CLOSE 00
+OPEN EXTEND 00
+WRITE 00
+CLOSE 00
+*TEST 1985-GR-VII_4_7_4-16
+OPEN OUTPUT              LC  1
+AFTER ADVANCING 3 LINES  LC  4
+BEFORE ADVANCING 2 LINES LC  6
+AFTER ADVANCING 0 LINES  LC  6
+BEFORE ADVANCING WS-TWO  LC  8
+AFTER ADVANCING WS-ZERO  LC  8
+NO ADVANCING PHRASE      LC  9
+AFTER ADVANCING PAGE     LC  1
+BEFORE ADVANCING 4 LINES LC  5
+BEFORE ADVANCING PAGE    LC  1
+PRINT LINE  1 [AAA   ]
+PRINT LINE  2 [      ]
+PRINT LINE  3 [BBB   ]
+PRINT LINE  4 [      ]
+PRINT LINE  5 [CCC   ]
+PRINT LINE  6 [      ]
+PRINT LINE  7 [      ]
+PRINT LINE  8 [DDD   ]
+PRINT LINE  9 [EEE   ]
+*TEST 1985-GR-VII_4_7_4-16-external
+PRINT LINE  1 [    ]
+PRINT LINE  2 [P1  ]
+PRINT LINE  3 [P2  ]
+PRINT LINE  4 [    ]
+PRINT LINE  5 [A2  ]
+PRINT LINE  6 [P3  ]
+*TEST 1985-GR-VII_4_7_4-16-plain-first
+TEXT [AAABBB]
+PRINT LINE  1 [      ]
+PRINT LINE  2 [AAA   ]
+PRINT LINE  3 [BBB   ]
+PRINT LINE  4 [CCC   ]
+*TEST 1985-GR-VII_4_7_4-17
+EOP ON WRITE 3
+DONE
+*DONE

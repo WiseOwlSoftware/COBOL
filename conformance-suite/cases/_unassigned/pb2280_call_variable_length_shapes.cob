@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2280_call_variable_length_shapes
       *> rules: []
       *> accept: [2014]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2280 - ISO 1989:2023 14.8.2.2: "If either the formal
       *> parameter or the argument is a variable length group, the

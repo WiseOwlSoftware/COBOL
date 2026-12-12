@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: w69z_pb1047_shadowed_dynamic_table
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:8.4.6.2.1 GR3a - INITIALIZE of a name a contained
       *> program declares itself initializes ITS item, never a

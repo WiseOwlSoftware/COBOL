@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb133_returning_object
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB133 wave B - ISO 14.2.3 GR7 over an OBJECT REFERENCE: the identically-described
       *> returning pair (14.8.3's conforming case a prototype-less CALL realizes) delivers the created

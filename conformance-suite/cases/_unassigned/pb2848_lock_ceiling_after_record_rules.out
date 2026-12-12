@@ -1,3 +1,4 @@
+*TEST pb2848_lock_ceiling_after_record_rules
 R-15TH 00
 R-W16-OK 54
 R-W16-SHORT 44
@@ -12,3 +13,4 @@ X-READ16 23
 X-W16-PLAIN 00
 X-RW-OK 54
 X-RW-SHORT 44
+*DONE

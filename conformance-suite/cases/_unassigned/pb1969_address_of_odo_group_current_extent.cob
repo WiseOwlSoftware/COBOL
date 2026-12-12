@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1969_address_of_odo_group_current_extent
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1969 -- ADDRESS OF G (n:m) over a group that holds an
       *> OCCURS DEPENDING ON table is range-checked against the group's

@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1368-display-name-after-define-off
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> 7.3.11.4 GR2: following a DEFINE with the OFF phrase the name

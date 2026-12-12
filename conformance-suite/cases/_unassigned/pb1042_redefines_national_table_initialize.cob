@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1042_redefines_national_table_initialize
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1042 (found while there) — INITIALIZE of a REDEFINES view over a NATIONAL table.
       *> ISO/IEC 1989:2023 §2023:13.18.60.4 GR8 (USAGE NATIONAL) leaves a national character size to the

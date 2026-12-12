@@ -1,0 +1,7 @@
+*TEST pb3212-external-fd-item-relative-key
+FIFTH
+SECOND
+*TEST pb3212-external-fd-key-invalid-key
+READ 3 INVALID 23
+READ 2 SECOND     00
+*DONE

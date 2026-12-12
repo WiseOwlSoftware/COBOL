@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2496_vlg_dynamic_element_tables_call
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2496 - A DYNAMIC-CAPACITY TABLE OF VARIABLE-LENGTH ELEMENTS
       *> ACROSS A FORMAT-2 CALL BOUNDARY.

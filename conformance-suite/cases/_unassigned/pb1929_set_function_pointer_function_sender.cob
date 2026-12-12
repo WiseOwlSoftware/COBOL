@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1929_set_function_pointer_function_sender
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1929 — Format 8's leg of the SET sender classifier (ISO/IEC 1989:2023 §2023:14.9.39.2 Format 8,
       *> function-pointer-assignment; see 2002/pb1929_set_identifier_senders for Formats 1, 5, 7 and 9). §2023:14.9.39.3 SR20:

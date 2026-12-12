@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2077-refmod-into-elementary-by-reference
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2077 (decision PB3098) - a REFERENCE-MODIFIED argument passed BY REFERENCE to an

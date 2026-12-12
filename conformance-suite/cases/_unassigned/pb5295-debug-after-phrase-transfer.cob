@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5295-debug-after-phrase-transfer
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB5295, review finding R1-1. X3.23-1985 USE FOR DEBUGGING
       *> general rule 2: the section for file-name-1 runs "(b) after the

@@ -1,3 +1,4 @@
+*TEST l1c24_relative_record_numbering
 W1 0001
 W2 0002
 W3 0003
@@ -5,3 +6,4 @@ R2 BBBB 0002
 S1 BB22 0002
 S2 EEEE 0005
 S-END
+*DONE

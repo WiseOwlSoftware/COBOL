@@ -1,0 +1,12 @@
+*TEST pb1090_empty_special_names_two_periods
+EMPTY-SPECIAL-NAMES-OK
+*TEST pb862_implementor_names
+SW3=OFF
+SW3=ON
+U7=OFF
+HEX=YES
+*TEST pb2500_locale_constant_name
+LK=[2026/08/19]
+LF=[19/08/2026]
+LW=[2026/08/19]
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb61-byte-length-boolean-literal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.14.3 r1: "Argument-1 shall be an alphanumeric or national literal, a based entry, a type-name, or

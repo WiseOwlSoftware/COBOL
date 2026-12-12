@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1667_reinitiate_open_report_file
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1667 arm 2 + decision R54 -- a report file that stays
       *> open after a TERMINATE stands on that run's last line, and the

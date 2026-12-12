@@ -1,0 +1,69 @@
+*TEST pb408_raising_enablement_locus
+IN-SUB1
+ACTIVATOR-CAUGHT-PBON
+AFTER-1
+IN-SUB2
+AFTER-2
+IN-SUB3-DECL
+ACTIVATOR-CAUGHT-PBON
+AFTER-3
+IN-SUB4-DECL
+AFTER-4
+IN-SUB5
+ACTIVATOR-CAUGHT-PBON
+AFTER-5
+IN-SUB6
+AFTER-6
+*TEST pb5847_initial_exit_implicit_close_status
+O 00
+S 10
+A 00
+O 00
+S 10
+K 00
+B 42
+*TEST exit_perform_cycle
+1
+3
+DONE
+*TEST exit_perform_multilevel
+11
+12
+13
+21
+DONE
+*TEST pb405_exit_paragraph_section_in_inline_perform
+A-IT 1
+A-IT 2
+B
+B-IT 1
+B-IT 2
+S3-IT 1
+S3-IT 2
+AFTER-S3
+P4-IT 1
+P4-IT 2
+AFTER-P4
+*TEST pb407_goback_general_format
+IN-A
+AFTER-A
+IN-B
+AFTER-B
+IN-C
+AFTER-C
+IN-D
+AFTER-D
+*TEST pb403_exit_placement_context_2002
+A=01
+A=02
+B=01
+B=03
+B=04
+C=0101
+C=0102
+C=0103
+C=0201
+SUB-IN
+SUB-BACK
+DONE
+*DONE

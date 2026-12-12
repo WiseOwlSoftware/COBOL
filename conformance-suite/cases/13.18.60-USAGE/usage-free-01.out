@@ -1,0 +1,46 @@
+*TEST pb4235_pointer_operand_screen_word
+AUTO-SAME
+SECURE-SAME
+BELL-SAME
+CALLED 0042
+*TEST pb848_pointer_usage_to_optional
+DP-SAME
+FP-SAME
+FP-CALL 000000042
+PP-SAME
+CALLED 0042
+*TEST pb95_bare_usage_keywords
+ab101hi B-BYTES=1
+NULLS
+*TEST usage_packed_no_sign
+VAL=000150
+BL-PLAIN=4
+BL-NOSIGN=3
+*TEST binary_usage
+BC=+127
+BCNEG=-128
+BCU=255
+BS=+32000
+BL=+2000000000
+BD=+09000000000000000000
+COMP=+0000001000
+*TEST pb495_group_usage_standard_float
+W=4 8 2 2
+F=16777216 16777217
+N=-32768 65535
+*TEST float_usage
+S=0021
+L=0401
+X=0501
+*TEST float_binary
+B32MUL=00021
+B64MUL=00401
+SUM=00110
+B32BYTES=00004
+B64BYTES=00008
+*TEST pb572_national_redefines_receiver
+R1=[ABC]
+R2=[XYZ]
+R3=[PQ]
+R4=[AB]
+*DONE

@@ -1,5 +1,7 @@
+*TEST pb888_compiler_temp_takes_the_whole_description
 LEN-CTL=4
 LEN-FN=4
 FN=[WXYZ  ]
 ONE=[XYZ   ]
 TWO=[XYZ   ][XYZ   ]
+*DONE

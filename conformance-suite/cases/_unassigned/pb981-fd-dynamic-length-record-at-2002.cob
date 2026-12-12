@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb981-fd-dynamic-length-record-at-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB981 - the DYNAMIC LENGTH clause is a COBOL-2014 addition (ISO 8.5.1.10 / 13.18.19), so

@@ -1,6 +1,8 @@
+*TEST pb54_keyword_omitted_figurative_zero_argument
 1=0002
 2=0002
 3=0003
 4=0003
 5=0003
 6=0003
+*DONE

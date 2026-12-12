@@ -1,0 +1,45 @@
+*TEST pb5886-random-seed-quotient
+RAISED
+DONE
+*TEST pb5886-standard-decimal-intermediate
+RAISED
+DONE
+*TEST pb5886-standard-decimal-power
+RAISED
+DONE
+*TEST pb5886_integer_term_shapes
+  67
+ 135
+  66
+  67
+  67
+   2
+  68
+  33
+   3
+   6
+   3
+*TEST pb5886_native_quotient_chain
+0999
+0999
+*TEST pb5889_function_meaning_identities
+IDMX         6
+IDMN       120
+IDMI         2
+IDMG        24
+*TEST pb5889_run_time_check
+INTEGER 0005
+RAISED
+DONE
+*TEST pb5891-impure-identity
+DONE
+*TEST pb5891-sdidi-lane-identity
+RAISED
+DONE
+*TEST pb5891-table-two-subscripts
+RAISED
+DONE
+*TEST pb5891-wide-exponent-power
+RAISED
+DONE
+*DONE

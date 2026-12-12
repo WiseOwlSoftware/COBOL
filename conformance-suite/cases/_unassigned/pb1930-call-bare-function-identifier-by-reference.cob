@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1930-call-bare-function-identifier-by-reference
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB1930 - the refusing half. 14.9.4.2 Format 1's bare argument is identifier-2, and a function-identifier is an

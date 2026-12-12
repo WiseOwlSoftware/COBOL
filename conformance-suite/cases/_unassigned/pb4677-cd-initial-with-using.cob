@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4677-cd-initial-with-using
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB4677 - ISO/IEC 1989:2002 A.1.2.2 SR2: not with a USING phrase.

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: arith-standard-decimal-at-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 11.9.5 / 8.8.1.5: STANDARD-DECIMAL is a COBOL-2014 keyword of the 2002 ARITHMETIC clause. With

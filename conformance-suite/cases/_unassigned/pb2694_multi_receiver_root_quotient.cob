@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2694_multi_receiver_root_quotient
       *> rules: []
       *> accept: [2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2694 - a COMPUTE with SEVERAL receivers whose
       *>   expression is a QUOTIENT forms that quotient for EACH

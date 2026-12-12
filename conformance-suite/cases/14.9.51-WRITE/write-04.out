@@ -1,0 +1,3 @@
+*TEST pb3229-write-from-group-function
+[ABCDE12345]
+*DONE

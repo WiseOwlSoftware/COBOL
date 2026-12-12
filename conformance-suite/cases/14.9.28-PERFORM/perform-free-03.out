@@ -1,0 +1,38 @@
+*TEST pb440_perform_empty_range_2023
+OUTOFLINE A=4 B=1
+INLINE    C=4 D=1
+PLAIN N=0
+THRUBASIC N=0
+THRUTIMES N=0
+THRUVAR A=4 B=1 N=0
+ZEROTRIP N=0
+*TEST pb440_perform_empty_range_2002
+OUTOFLINE A=4 B=1
+INLINE    C=4 D=1
+THRUBASIC N=0
+THRUTIMES N=0
+*TEST pb440_perform_empty_range_2014
+OUTOFLINE A=4 B=1
+INLINE    C=4 D=1
+THRUBASIC N=0
+THRUTIMES N=0
+*TEST pb4831_perform_varying_length_of_variable_length_group
+I 03
+I 04
+I 05
+J 01
+J 04
+J 07
+IX 04
+*TEST pb86_perform_times_function_count
+T1 CNT=03
+T2 CNT=02
+T3 CNT=04
+T4 CNT=01
+T5 CNT=02
+T6 CNT=03
+T7 CNT=20
+T8 CNT=04
+T9 CNT=02
+T10 FELL THROUGH
+*DONE

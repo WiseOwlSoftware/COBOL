@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb480-universal-variable-length-below-2014
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB480 - the NEGATIVE twin of conformance-suite/cases/14.9.23-INVOKE/pb480_universal_variable_length. A

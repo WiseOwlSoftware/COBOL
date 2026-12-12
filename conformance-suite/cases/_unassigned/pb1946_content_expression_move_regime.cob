@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1946_content_expression_move_regime
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1946 (verdict kb/Work PB1936) - ISO 14.8.2.3.3 2) d): a
       *> BY CONTENT argument whose formal is not numeric conforms "as for a

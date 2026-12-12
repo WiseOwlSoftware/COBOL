@@ -1,0 +1,5 @@
+*TEST pb6174-constant-length-alphanumeric-function-argument
+K=3
+*TEST pb5709-constant-length-nonliteral-subscript
+K1=3 K2=3
+*DONE

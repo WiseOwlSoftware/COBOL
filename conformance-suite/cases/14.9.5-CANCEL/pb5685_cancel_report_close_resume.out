@@ -1,6 +1,0 @@
-S=0000
-ES0=                               |
-DECL 1 EC-REPORT-NOT-TERMINATED       
-AFTER-CANCEL
-ES1=EC-REPORT-NOT-TERMINATED       |
-M1=00 HELLO

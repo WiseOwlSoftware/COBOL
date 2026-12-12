@@ -1,0 +1,5 @@
+*TEST pb5753_repeated_parameter_name_2002
+PB5753G SHOW
+COUNT 1
+COUNT 2
+*DONE

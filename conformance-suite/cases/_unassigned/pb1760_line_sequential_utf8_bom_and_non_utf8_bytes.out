@@ -1,3 +1,4 @@
+*TEST pb1760_line_sequential_utf8_bom_and_non_utf8_bytes
 RAW=00
 R1=00 [AB    ]
 R2=09 [caf]
@@ -5,3 +6,4 @@ R2-4=NOT
 X2=44
 R3=00 [OK    ]
 R4=AT-END
+*DONE

@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4858-debug-counter-registers
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB4858. X3.23-1985 USE FOR DEBUGGING general format:
       *> identifier-1 is any data item the Procedure Division may

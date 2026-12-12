@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: sharing_below_2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The SHARING clause (ISO §2023:12.4.5.15 / §2023:14.9.27) is a COBOL-2002 introduction. Residue migration #3

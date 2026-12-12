@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2588-as-word-names-no-constant
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2588 - a WORD at an AS literal position stands there only as a

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2991_data_item_names_edition_spelled
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2991 - the DATA-ITEM twin of pb2840_literal_names_edition_spelled. Before COBOL 2023, Annex C
       *> maps FINAL SIGMA U+03C2 to SIGMA U+03C3 (the mapping Annex E.2 item 14 deleted at 2023), so Xς and Xσ

@@ -1,0 +1,11 @@
+*TEST g2goto01_cd_depending_integer
+G1 P2
+G2 Q3
+G3 FELL
+*TEST g2-goto-last-before-conditional
+L1
+P1
+P2
+P3
+P4 2
+*DONE

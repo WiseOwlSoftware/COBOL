@@ -1,0 +1,12 @@
+*TEST pb1464_parenthesized_boolean_operands
+T1
+T2
+T3
+F4
+T5
+F6
+T7
+T8
+T9
+EV-O
+*DONE

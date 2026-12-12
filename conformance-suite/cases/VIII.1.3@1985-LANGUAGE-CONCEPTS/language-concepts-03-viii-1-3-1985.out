@@ -1,0 +1,12 @@
+*TEST pb5924-rel-critical-status-continues-85
+AFTER OPEN 35
+AFTER READ 47
+*TEST pb6888-rel-critical-use-85
+USE 35
+*TEST 1985-GR-VIII_1_3_5-3
+USE 23
+AFTER 23
+*TEST pb6888-rel-exception-not-invalid-key-85
+NIK-W0
+USE2 48
+*DONE

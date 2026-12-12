@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb895-zero-length-literal-below-2014
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB895 - the zero-length literal (ISO §2023:8.3.3.1: "If the opening and closing delimiters are

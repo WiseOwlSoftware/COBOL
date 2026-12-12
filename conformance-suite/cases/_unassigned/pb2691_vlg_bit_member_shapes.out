@@ -1,3 +1,4 @@
+*TEST pb2691_vlg_bit_member_shapes
 SB=[xa dd]
 G2=[xa dd]
 G1=[xpqzz] C1=0000000002
@@ -8,3 +9,4 @@ G3 EQ G4
 C6=0000000002 A6=0001 E6=pq Y6=y
 G5 EQ G6
 A5=0 B5=001 E5=rq Y5=y
+*DONE

@@ -1,0 +1,17 @@
+*TEST pb3952_numval_f_exponent_sign_required
+R1=+00000.000
+T1=005
+R2=+00000.000
+T2=005
+R3=+00000.000
+T3=003
+C1=+00150.000
+U1=000
+C2=+00000.015
+U2=000
+*TEST numvalf_decimal_comma_and_spaces
+S1=015
+S2=250
+D1=015
+D2=225
+*DONE

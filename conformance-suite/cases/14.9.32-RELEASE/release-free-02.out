@@ -1,0 +1,15 @@
+*TEST pb348_from_into_move_rules_2002
+INTO1=[BBBbbbbb]
+INTO2=[AAAaaaaa]
+RWFROM=[RRRrrrrr]
+RET=[AAAaaaaa]
+RET=[BBBbbbbb]
+DONE
+*TEST pb348_from_into_move_rules_2014
+INTO1=[BBBbbbbb]
+INTO2=[AAAaaaaa]
+RWFROM=[RRRrrrrr]
+RET=[AAAaaaaa]
+RET=[BBBbbbbb]
+DONE
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1418-call-content-literal-numeric-formal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1418 - the CALL arm of the shared 14.8.2 argument rules.

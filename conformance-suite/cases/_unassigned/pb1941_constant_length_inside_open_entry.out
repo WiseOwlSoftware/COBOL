@@ -1,1 +1,3 @@
+*TEST pb1941_constant_length_inside_open_entry
 K3=4 KE=3 KN=8 KO=5 T1=9 W3=WXYZ E=ABC
+*DONE

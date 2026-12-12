@@ -1,0 +1,18 @@
+*TEST 1985-FMT-XI_4_2_2
+AAA
+BBB
+*TEST g85_f27_02
+INPUT
+AAAA
+BBBB
+CCCC
+COUNT 3
+*TEST w85_l1_release_same_record_area
+R1-SRT=[BBBbbbbb]
+R1-OUT=[BBBbbbbb]
+R2-SRT=[AAAaaaaa]
+R2-OUT=[AAAaaaaa]
+SORTED=[AAAaaaaa]
+SORTED=[BBBbbbbb]
+DONE
+*DONE

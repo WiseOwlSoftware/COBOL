@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb841_checking_across_call
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB841 - the run-time checking state does not LEAK
       *> ACROSS A CALL. ISO 7.3.25.4 GR6 enables checking "for the

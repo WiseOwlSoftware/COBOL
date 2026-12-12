@@ -1,6 +1,8 @@
+*TEST pb1582_factory_new_method
 MY-NEW
 R=123
 OVR-NEW
 C-HELLO
 OVR-NEW
 D-HELLO
+*DONE

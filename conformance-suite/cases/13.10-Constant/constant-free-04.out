@@ -1,0 +1,3 @@
+*TEST pb1225_constant_optional_words
+K=8 K2=AB K3=7 K4=7 K5=7 K6=5
+*DONE

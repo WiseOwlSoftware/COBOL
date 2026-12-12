@@ -1,0 +1,33 @@
+*TEST pb6074_same_record_area_redefines_in_second_record
+X[1234] N[1234] Y[56]
+A[987656]
+*TEST pb235_same_record_area_close
+READ-A=00 A=AAAAAA B=AAAAAA
+UNIT-A=0 A=AAAAAA B=AAAAAA
+CLOSE-A=00 A=AAAAAA B=AAAAAA
+READ-B=00 A=BBBBBB B=BBBBBB
+CLOSE-B=00 A=BBBBBB B=BBBBBB
+*TEST l1c28_same_sort_merge_area
+C F3-ONE F4-ONE
+S1 A
+S1 B
+S1 C
+S2 3
+S2 2
+S2 1
+S3 X
+S3 Y
+S3 Z
+R F3-ONE F4-ONE
+*TEST pb1087_same_clauses_legal
+SHARED SHARED SHARED
+*TEST pb5250_same_record_area_partly_in_sort_area
+PB5250Y OK
+*TEST l1c28_same_area_mixed_org
+FS SEQ-A
+FS SEQ-B  00
+FR REL-1
+FR REL-2    00
+FI K1 IDX-1
+FI K2 IDX-2  00
+*DONE

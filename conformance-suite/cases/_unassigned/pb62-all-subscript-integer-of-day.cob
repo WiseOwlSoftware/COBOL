@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb62-all-subscript-integer-of-day
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.3: "When the definition of a function permits an argument to be repeated a variable number of

@@ -1,0 +1,11 @@
+*TEST 1985-GR-XIV_3_6_4-6-duplicate-destination
+AFTER ESI 00      0 00
+AFTER EMI 00      2 00
+SEGMENT    2 1 [AA**********]
+SEGMENT    2 2 [BB**********]
+SEGMENT    2 1 [AA**********]
+SEGMENT    2 2 [BB**********]
+NO DATA
+*TEST 1985-GR-XIV_3_6_4-7
+PORTION SENT
+*DONE

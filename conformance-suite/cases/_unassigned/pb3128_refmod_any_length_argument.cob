@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3128_refmod_any_length_argument
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3128 - a REFERENCE-MODIFIED slice of an ANY LENGTH item is a legal argument whose
       *> extent is known only at run time. 13.18.2.4 GR1 b): the formal is "treated as though there were n

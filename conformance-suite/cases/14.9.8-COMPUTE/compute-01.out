@@ -1,0 +1,32 @@
+*TEST pb157_compute_sdidi_sole
+X1=2.3
+X2=2.3
+*TEST compute-multi-receiver-size-error
+SIZE ERROR
+R-SMALL= 7
+R-LARGE= 124
+*TEST float_edited
+E=123.45
+E2=124.45
+*TEST pb157_compute_multi_sizeerr
+SE
+BIG=123456 SML=99
+*TEST pb6374_compute_bool_all_refmod
+W OK
+S1 OK
+S2 OK
+S3 OK
+*TEST compute-numeric-receiver
+R-NUM=3
+*TEST pb157_compute_bit_group
+H1=[100110]
+HZ=[000000]
+H2=[100110]
+M1=[000000] M2=[000000]
+B3=[100]
+B8=[10011100]
+W8=[11011000]
+AZ=[000000]
+NZ=[111111]
+ZB=[000000]
+*DONE

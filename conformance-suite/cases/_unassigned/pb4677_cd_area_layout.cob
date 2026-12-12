@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4677_cd_area_layout
       *> rules: []
       *> accept: [85, 2002]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB4677 - the record areas of a communication description
       *> entry, ISO/IEC 1989:2002 A.1.2.3 GR2, GR16, GR24 (the 2002 text is

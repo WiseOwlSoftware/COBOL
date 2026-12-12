@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1359-floating-continuation-below-2002
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> The floating literal continuation indicator (ISO 6.2.3.1) is a

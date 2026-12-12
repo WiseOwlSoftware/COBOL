@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb399-search-when-pointer-ordering
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The SAME rule at a THIRD surface, to prove the band now lives at the checkpoint every relation

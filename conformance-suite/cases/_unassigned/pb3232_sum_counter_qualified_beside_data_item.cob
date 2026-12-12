@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3232_sum_counter_qualified_beside_data_item
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB3232 - A SUM COUNTER AND AN ORDINARY DATA ITEM MAY SHARE A SPELLING; QUALIFICATION TELLS THEM APART.
       *> ISO 13.18.54.4 GR5: "If a data-name immediately follows the level number in the entry containing the SUM

@@ -1,2 +1,4 @@
+*TEST udf_value_args
 LIT=0010
 ARI=0010
+*DONE

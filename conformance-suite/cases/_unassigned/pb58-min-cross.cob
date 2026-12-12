@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb58-min-cross
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> PB58 - the argument-screen predicate the class column could not carry. ISO 15.63.3 r2: "All arguments shall be of the same class" - numeric and alphanumeric.

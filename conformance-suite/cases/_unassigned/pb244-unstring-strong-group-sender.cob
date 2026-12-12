@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb244-unstring-strong-group-sender
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 14.9.48.3 SR2 (kb/Work PB244): "Identifier-1, identifier-2, identifier-3, and identifier-5 shall reference

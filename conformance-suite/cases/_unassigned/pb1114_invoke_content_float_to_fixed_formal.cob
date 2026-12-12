@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1114_invoke_content_float_to_fixed_formal
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1114 (train review finding) - a FLOATING-POINT argument BY CONTENT into a FIXED-POINT
       *> method formal. 14.8.2.3.3 2) a) makes a BY CONTENT numeric crossing conform "the same as for a

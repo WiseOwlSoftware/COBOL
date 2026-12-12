@@ -1,0 +1,7 @@
+*TEST pb5612_merge_giving_open_fatal_2002
+DECL=EC-SORT-MERGE-FILE-OPEN
+*TEST pb5612_merge_using_open_fatal_2002
+DECL=EC-SORT-MERGE-FILE-OPEN
+*TEST pb5612_merge_in_output_procedure_fatal_2002
+IN OP 0001
+*DONE

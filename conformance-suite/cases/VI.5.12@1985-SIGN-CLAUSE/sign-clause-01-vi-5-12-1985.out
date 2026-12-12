@@ -1,0 +1,46 @@
+*TEST 1985-FMT-VI_5_12_2
+OK   EMBEDDED SIGN VALUES
+N4 [-012]
+N5 [012-]
+N6 [-012]
+N7 [007+]
+OK   SEPARATE SIGN POSITIONS
+PASS
+*TEST g85_f08_05
+G=[-012007+05]
+GD=[03-]
+*TEST g85_bf11_06
+SUB=[012--012]
+S3=[-012]
+S4=[007+]
+SUB=[345--012] S4=[678+]
+*TEST pb6842_default_operational_sign_value_85
+N1=-123
+N2=-123
+N3= 123
+SIGNS-KEPT
+N1+200= 077
+U= 123
+*TEST g85_f08_06
+L POSITIONS OK
+T POSITIONS OK
+L=[-123]
+T=[-123]
+L NUMERIC NEGATIVE
+T NUMERIC NEGATIVE
+*TEST g85_f08_07
+G1=[-012045+|]
+G1=[+007008-|]
+*TEST w85_l1_sign_signed_item_conversion
+IMG=[-012][012-]
+EQ=YES
+NEG=YES
+SUM=[0024-]
+*TEST pb5790-sign-separate-blank-when-zero-85
+[-00012]
+[+00012]
+[      ]
+[00150-]
+[012+005-]
+[    005-]
+*DONE

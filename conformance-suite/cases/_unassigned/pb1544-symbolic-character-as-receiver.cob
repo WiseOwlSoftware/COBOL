@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1544-symbolic-character-as-receiver
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> A symbolic-character "defines a figurative constant" (ISO 12.3.7.4 GR11 a)), a literal, and a literal is never a

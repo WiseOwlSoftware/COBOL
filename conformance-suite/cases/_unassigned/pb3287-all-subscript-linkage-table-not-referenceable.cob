@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3287-all-subscript-linkage-table-not-referenceable
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3287 - ISO 13.7.3 SR4: a LINKAGE item the procedure division may not reference (not a USING / RETURNING

@@ -1,0 +1,4 @@
+*TEST g2002-pic-cd-sr24-one-float-or-suppress
+P1=[+ $5] P2=[ $12] P3=[ -12]
+P4=[  12] P5=[**12] P6=[$ 12]
+*DONE

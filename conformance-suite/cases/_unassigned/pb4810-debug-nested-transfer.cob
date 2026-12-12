@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4810-debug-nested-transfer
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB4810. X3.23-1985 USE FOR DEBUGGING general rule 5 d:
       *> an ALL REFERENCES OF section runs "immediately after the execution

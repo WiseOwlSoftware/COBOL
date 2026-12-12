@@ -1,0 +1,26 @@
+*TEST pb673_external_assign_executor
+OPEN=00
+CHKB=05
+CHKA=00
+READA=AAAAA
+*TEST pb673_recursive_assign_linage
+OPEN=00
+EOP=N LC=02
+EOP=Y LC=03
+CHKI=05
+CHKO=00
+*TEST pb1097_sort_merge_assign_using_content
+ARM1 CHK=05
+ARM2 IP=0 OP=0
+CHK=00
+REC=AAA
+REC=BBB
+ARM3 done
+ARM4 CHK=05
+CHK=00
+REC=AAA
+REC=BBB
+REC=CCC
+REC=DDD
+ARM5 done
+*DONE

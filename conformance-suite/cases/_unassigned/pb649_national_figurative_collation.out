@@ -1,5 +1,7 @@
+*TEST pb649_national_figurative_collation
 FIG-LT=1
 ITEM-LT=1
 FIG-NAT=0
 AN-LT=0
 FIG-EQ=1
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2966_sdidi_unsigned_wide_operand_and_landing
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2966 - a 16-byte UNSIGNED binary container value in
       *>   [2**127, 2**128) as an operand of, and as the result of, a

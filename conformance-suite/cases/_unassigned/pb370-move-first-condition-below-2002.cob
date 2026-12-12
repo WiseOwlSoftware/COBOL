@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb370-move-first-condition-below-2002
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> The REJECT half of

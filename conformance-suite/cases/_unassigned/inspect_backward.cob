@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: inspect_backward
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.22 — INSPECT BACKWARD (COBOL-2023: Annex E.3 item 34 adds the BACKWARD context-sensitive
       *> word to INSPECT): inspection proceeds right-to-left. Re-editioned from 2002 at the W3 audit (DEVLOG 597).

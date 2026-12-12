@@ -1,0 +1,14 @@
+*TEST pb1246_level_hierarchy_legal
+[Z][ABC4E][Y][K]
+*TEST pb5729_fd_later_record_redefines
+RG-1=12 RG-1X=12 RG-2=AB
+CA=12AB CR=12AB CB=12/AB
+*TEST pb5761_typed_pointer_records
+R1=ABCDEFGH
+RP NULL
+R2P SET
+*TEST pb5761_composed_out_of_line_records
+R1=ABCDEFGH
+RP NULL
+VN=3 VA=XYZ
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3101-function-refmod-by-reference
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3101 - a reference-modified argument BY REFERENCE to a user-defined FUNCTION's elementary

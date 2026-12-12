@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3101_pair_mode_one_relation
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3101 - pair mode (an OVERRIDE, a property's two accessors) asks the ONE description
       *> relation the method match and the activation conformance read (ActivationSignature.SignatureDifference

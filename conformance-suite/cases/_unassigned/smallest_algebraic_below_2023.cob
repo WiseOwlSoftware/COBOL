@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: smallest_algebraic_below_2023
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO §2023:15.83 SMALLEST-ALGEBRAIC is NEW-IN-2023 (Annex E.3 item 29 "has been added";

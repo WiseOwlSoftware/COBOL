@@ -1,0 +1,8 @@
+*TEST pb4635_unparenthesized_data_item_arguments
+CONCAT=12-XYABGH
+BASE16=C
+LITERAL=FF
+*TEST pb4766_counter_register_concat_baseconvert_argument
+CONCAT [01A       ]
+BASECONV [1         ]
+*DONE

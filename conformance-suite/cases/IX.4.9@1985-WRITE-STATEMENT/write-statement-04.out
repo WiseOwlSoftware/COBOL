@@ -1,0 +1,24 @@
+*TEST 1985-GR-IX_4_9_4-9
+1 VALID 00
+1 END
+2 INVALID 21
+2 END
+3 END 00
+USE 21
+4 END
+*TEST pb6752-idx-write-rewrite-status
+W1 00
+W2 00
+WINV
+W3 22
+R1 00
+[A01xxchgd!]
+[B02yysecnd]
+*TEST pb6854-idx-key-in-non-global-record-85
+W1 00
+W2 00
+WINV
+W3 22
+K[secnd]
+A[A01]
+*DONE

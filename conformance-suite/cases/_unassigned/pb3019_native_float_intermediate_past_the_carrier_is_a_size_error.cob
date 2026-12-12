@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3019_native_float_intermediate_past_the_carrier_is_a_size_error
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3019 and PB3017 - under NATIVE arithmetic a binary64
       *>   operand that the 128-bit integer intermediate cannot hold is the

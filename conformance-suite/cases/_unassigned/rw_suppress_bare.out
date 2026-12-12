@@ -1,3 +1,4 @@
+*TEST rw_suppress_bare
 L=
 L=
 L=GROUP-1
@@ -7,3 +8,4 @@ L=TOTAL=060
 L=GROUP-2
 L=AMT=05
 L=TOTAL=005
+*DONE

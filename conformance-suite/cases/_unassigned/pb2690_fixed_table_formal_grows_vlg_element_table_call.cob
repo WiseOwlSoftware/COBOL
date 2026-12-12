@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2690_fixed_table_formal_grows_vlg_element_table_call
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2690 - A FIXED-LENGTH GROUP FORMAL WHOSE TABLE OF FIXED-LENGTH
       *> ELEMENTS IS STORED PAST THE CAPACITY OF THE ARGUMENT'S DYNAMIC-CAPACITY

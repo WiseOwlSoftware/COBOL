@@ -1,3 +1,4 @@
+*TEST pb480_universal_variable_length_shapes
 TA:HH/dyn/TT
 G1=HH/Q/axTTT
 TA:HH/dyn/TT
@@ -14,7 +15,8 @@ TA:55/d5/xx
 G5=55/Q/ax/pq
 TA:55/d5/xx
 G5=55/Q/ax/pq
-HANDLED=EC-OO-UNIVERSAL                
+HANDLED=EC-OO-UNIVERSAL
 G4=RR/ret/Z   |
 G4=RR/ret/Z   |
 END
+*DONE

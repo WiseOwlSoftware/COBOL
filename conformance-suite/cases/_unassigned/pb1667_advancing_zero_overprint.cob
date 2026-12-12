@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1667_advancing_zero_overprint
       *> rules: []
       *> accept: [2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1667 arm 1 + decision R54 -- WRITE ... ADVANCING 0 is
       *> an OVERPRINT, written as a bare carriage return.

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: move_numeric_edited_source
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> CA27 (CONFORMANCE-FIX-QUEUE): MOVE of a numeric-edited source to a numeric-edited (or numeric) receiver
       *> DE-EDITS the sender to its numeric value (ISO 14.9.25.4 GR5 + GR6d1, sign preserved) then re-edits it into

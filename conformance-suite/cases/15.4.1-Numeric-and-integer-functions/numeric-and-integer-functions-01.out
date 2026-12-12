@@ -1,0 +1,30 @@
+*TEST pb4075_wide_argument_consumers
+499499999999999999001000000000000000000
+332999999999999999334000000000000000000
++0.93255971
++0.36101576
++2.58315507
+-000000002.000
++00002.00000
+*TEST pb4568_wide_argument_beside_sdidi
+REL   LT
+OMAXL          2
+OMAXF          2
+OMAXP          2
+OMIN           2
+MOD          999
+REM          999
+MODN          25
+REMN        -999
+SUM          999
+RANGE       2000
+MEAN         499.5
+MID          499.5
+MED          499.5
+SUMP      100000
+MEANP     100000
+MODP      100000
+REMP      100000
+MODPN     200000
+REMPN    -100000
+*DONE

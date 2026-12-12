@@ -1,5 +1,7 @@
+*TEST wavef_dbg_proc
 N=MAIN                          C=START PROGRAM
 N=P-START                       C=START PROGRAM
 N=P-LOOP                        C=PERFORM LOOP
 N=P-LOOP                        C=PERFORM LOOP
 N=P-END                         C=
+*DONE

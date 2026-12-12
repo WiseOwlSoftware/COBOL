@@ -1,5 +1,7 @@
+*TEST pb2720_paragraph_header_mid_line
 P1
 P2
 P4 1
 P5
 P6
+*DONE

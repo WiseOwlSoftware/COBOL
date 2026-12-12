@@ -1,0 +1,26 @@
+*TEST 1985-GR-IV_4_3_8_2_4-1
+A
+C
+B
+*TEST g85_f04_07
+S C
+S D
+P ABCDE
+A B  2
+Q E  5
+*TEST w85_1985-SR-IV_4_3_8_2_3
+A G
+B I
+C E
+D F
+E TRUE
+F FALSE
+G FOUND
+H B
+I   8
+*TEST 1985-SR-IV_4_3_8_2_3-5-renames-alias
+J1 C
+J2 D
+J3 C
+J4 DE
+*DONE

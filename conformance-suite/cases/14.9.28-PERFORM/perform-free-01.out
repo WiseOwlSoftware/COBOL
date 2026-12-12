@@ -1,0 +1,38 @@
+*TEST pb442_f3_when_activation_scope
+Q1-HEAD
+Q1-SUB
+Q1-WHEN
+Q1-SUB-AFTER
+Q1-TAIL
+CEE-RAISE
+CEE-AFTER
+CEE-F3
+Q2-AFTER-CALL
+RSE-IN
+Q3-WHEN
+Q3-AFTER-CALL
+DONE
+*TEST perform_until_exit
+01
+02
+03
+DONE
+*TEST pb2282_perform_varying_by_omitted
+N=1
+N=2
+N=3
+END1 N=4
+1 7
+1 8
+3 7
+3 8
+END2 N=5 M=7
+*TEST pb437_varying_operand_windows
+N=0003 I=0010 M=0008
+*TEST pb1066_gr14_implicit_pop_all_define
+H1
+L1 ZZ-UNDEFINED
+H2
+L2 YY-DEFINED
+L3 WW-DEFINED
+*DONE

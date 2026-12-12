@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb48_figurative_zero_intrinsic_argument
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.3.3.6.4 GR4 - "The zero format represents the numeric value '0',
       *> one or more of the boolean character '0', or one or more of the character

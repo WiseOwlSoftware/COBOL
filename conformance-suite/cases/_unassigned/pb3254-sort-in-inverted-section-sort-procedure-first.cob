@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3254-sort-in-inverted-section-sort-procedure-first
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3254 - AN INVERTED THRU OVER SECTIONS KEEPS BOTH OPERANDS' EXTENT.

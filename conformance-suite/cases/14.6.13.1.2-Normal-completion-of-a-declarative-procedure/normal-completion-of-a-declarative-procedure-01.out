@@ -1,0 +1,6 @@
+*TEST l1c08_declarative_indirect_stop_run
+BEFORE
+DECL-START
+M-START
+N-STOPS
+*DONE

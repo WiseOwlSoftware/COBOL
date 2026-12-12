@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb758-sort-end-sort-is-not-a-terminator
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB758 - END-SORT is NOT COBOL, so `SORT ... GIVING OUT1 END-SORT` names a second

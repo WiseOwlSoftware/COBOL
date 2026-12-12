@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1537-order-table-symbolic-character-figurative
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1537 - ISO 12.3.7.3 SR11: literal-9 "shall specify neither a symbolic-character figurative constant

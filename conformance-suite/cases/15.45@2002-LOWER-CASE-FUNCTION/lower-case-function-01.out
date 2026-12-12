@@ -1,0 +1,9 @@
+*TEST g2lwr01-no-correspondence-unchanged
+NONE-1=08451
+NONE-2=00979
+NONE-3=00121
+NONE-LEN=3
+TR-1=08451
+TR-2=00979
+TR-3=00306
+*DONE

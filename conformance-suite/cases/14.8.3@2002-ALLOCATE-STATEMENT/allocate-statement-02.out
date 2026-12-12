@@ -1,0 +1,13 @@
+*TEST g2alloc01_data_name_null_init
+BP NULL
+BPP NULL
+BO NULL
+BTP NULL
+BP SET
+BTP SET
+BP2 NULL
+BTP2 NULL
+*TEST g2-allocate-restricted-cd-record
+CP SET
+F=0000
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb846-sort-table-key-omitted-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:14.9.40 Format 2 - the table SORT is a COBOL-2002 introduction (ANSI X3.23-1985's

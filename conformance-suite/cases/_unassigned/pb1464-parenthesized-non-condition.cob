@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1464-parenthesized-non-condition
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1464. The other half of the parenthesis rule: ISO 1989:2023 8.8.4.2.1 says parentheses do not

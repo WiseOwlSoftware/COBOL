@@ -1,0 +1,4 @@
+*TEST pb1456_counter_in_source_expression
+[101 101]
+[140 101]
+*DONE

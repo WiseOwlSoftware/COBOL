@@ -1,0 +1,8 @@
+*TEST g2org01_sequential_default_and_order
+OPEN 00
+SEQ 1 00 ZZZZ
+SEQ 2 00 AAAA
+SEQ 3 00 SAME
+SEQ 4 10
+REL OPEN 39
+*DONE

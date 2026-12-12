@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb732-value-all-not-symbolic
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB732 — arm: the ALL symbolic-character-1 figurative (ISO 8.3.3.6.2 Format 7), the ONE

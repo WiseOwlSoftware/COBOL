@@ -1,0 +1,23 @@
+*TEST 1985-GR-XII_2_4-6
+2
+*TEST 1985-GR-XII_2_4-7
+A=0 B=0 C=1
+D=1 E=0 F=1
+PLAIN REPLACED
+DEBUG REPLACED
+*TEST pb5472-copy-debugging-line-replaces-mid-line
+[Q]
+*TEST 1985-GR-XII_2_4-9
+PARA-A REACHED
+*TEST pb5382-copy-debugging-introduced-lines
+ONE
+THREE
+1
+*TEST pb5313-copy-pseudo-text-area-a
+IN Q
+IN R
+*TEST 1985-SR-XII_2_3-1
+COPIED TEXT
+*TEST 1985-SR-XII_2_3-10
+COPY TREATED AS COMMENT
+*DONE

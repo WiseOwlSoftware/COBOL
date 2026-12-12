@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2463_universal_returning_set_match
 *> rules: []
 *> accept: [2014, 2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2463 - 9.3.6 match rule 6 for an OBJECT REFERENCE
       *> RETURNING item of an INVOKE through a UNIVERSAL object

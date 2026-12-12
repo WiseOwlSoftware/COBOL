@@ -1,6 +1,8 @@
+*TEST pb683_write_advancing_governed
 A-W=00
 A-R=51
 B-W=00
 B-R=51
 C-W=00
 C-R=51
+*DONE

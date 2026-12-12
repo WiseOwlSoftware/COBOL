@@ -1,0 +1,5 @@
+*TEST pb732_value_symbolic_character
+S1=A
+S2=AAA
+S3=Y
+*DONE

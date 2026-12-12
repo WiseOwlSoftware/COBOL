@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb59-display-of-all-literal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.26.3 r1: "Argument-1 shall be of class national". An ALL "A"

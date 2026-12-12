@@ -1,0 +1,14 @@
+*TEST g85_f32_02
+ACOS(-1)= 3.1416
+ACOS(0.5)= 1.0472
+ACOS(-1+1)= 1.5708
+*TEST g85_f34_01
+ACOS-LIT OK
+ACOS-ID OK
+ACOS-EXPR OK
+*TEST 1989-GR-A_2_5_1-p1
+OK   ACOS value 1
+OK   ACOS value 2
+OK   ACOS in arithmetic expression
+PASS
+*DONE

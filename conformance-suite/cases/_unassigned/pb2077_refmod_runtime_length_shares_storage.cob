@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2077_refmod_runtime_length_shares_storage
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2077 review round 3 - a REFERENCE-MODIFIED argument whose length is a run-time value,
       *> passed BY REFERENCE, still OCCUPIES the slice's storage. 14.2.3 GR8: "If the argument is passed by

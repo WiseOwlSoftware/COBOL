@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb621_statistics_beyond_the_aligned_carrier
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB621 - the arithmetic-statistics functions SUM (15.88.4), RANGE (15.76.4), MEAN (15.60.4),
       *>   MEDIAN (15.61.4) and MIDRANGE (15.62.4) are equal to their equivalent arithmetic expressions

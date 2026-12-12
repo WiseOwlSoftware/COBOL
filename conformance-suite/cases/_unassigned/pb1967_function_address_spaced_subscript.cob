@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1967_function_address_spaced_subscript
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1967 (retired) - a SPACED subscript inside the argument of a function-identifier that is
       *> identifier-1 of ADDRESS OF FUNCTION parses, and so does the next statement.

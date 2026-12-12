@@ -1,3 +1,5 @@
+*TEST w69z_pb1047_shadowed_based_root
 IN B=INNR
 J B=OUTR
 OUT B=OUTR
+*DONE

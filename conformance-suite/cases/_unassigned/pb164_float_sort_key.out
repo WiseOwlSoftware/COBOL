@@ -1,5 +1,7 @@
+*TEST pb164_float_sort_key
 NEG
 NHI
 ZER
 SML
 BIG
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb485_constant_entry_spelling
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 13.10 Constant entry -- the CONFORMING spelling of what a
       *> MicroFocus/GnuCOBOL level 78 is used for, and the positive half

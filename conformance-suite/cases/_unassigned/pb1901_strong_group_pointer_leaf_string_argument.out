@@ -1,6 +1,8 @@
+*TEST pb1901_strong_group_pointer_leaf_string_argument
 [AB|CD]
 UPPER-MID=NULL-IMAGE
 [dc|ba]
 REVERSE-MID=NULL-IMAGE
 000000012
 [XYZ]
+*DONE

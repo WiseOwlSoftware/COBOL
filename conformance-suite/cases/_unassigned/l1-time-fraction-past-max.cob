@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: l1-time-fraction-past-max
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO §2023:15.3.3.2 — "The implementor defines the maximum number of digit positions that may

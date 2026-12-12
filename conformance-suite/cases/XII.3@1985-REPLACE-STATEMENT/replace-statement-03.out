@@ -1,0 +1,17 @@
+*TEST pb5803-replace-pseudo-text-1-line-initial-gt-at-85
+[HIT ]
+*TEST pb5803-replace-pseudo-text-1-line-initial-gt-source-at-85
+[OK  ]
+*TEST pb5803-replace-pseudo-text-2-line-initial-gt-at-85
+[OK  ]
+*TEST g85_f28_02
+[CONTINUED-OK]1234
+*TEST 1985-SR-XII_3_3-6
+A
+B
+C
+*TEST 1985-SR-XII_3_3-7
+REPLACED
+*TEST 1985-SR-XII_3_3-8
+AAA
+*DONE

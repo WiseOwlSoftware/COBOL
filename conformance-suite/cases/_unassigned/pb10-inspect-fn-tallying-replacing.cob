@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb10-inspect-fn-tallying-replacing
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> PB10 - a FUNCTION-IDENTIFIER as INSPECT identifier-1 in Format 3 (TALLYING-and-REPLACING).

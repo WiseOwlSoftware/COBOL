@@ -1,2 +1,4 @@
+*TEST pb1967_function_address_spaced_subscript
 SPACED-OK
 NEXT-OK
+*DONE

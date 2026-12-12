@@ -1,0 +1,11 @@
+*TEST pb5377-receive-into-group-with-own-odo
+MESSAGE    9 2 5
+GOD [ABCDEFGH*]
+SEGMENT    9 1 5
+GOD [ABCDEFGH*]
+SHORT    4 2 3
+GOD [ABC******]
+*TEST 1985-GR-XIV_3_5_4-4
+WITH DATA
+END
+*DONE

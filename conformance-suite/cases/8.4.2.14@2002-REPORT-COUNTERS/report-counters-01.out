@@ -1,0 +1,8 @@
+*TEST g2rct01_report_counters_in_integer_contexts
+PC 01
+LC ZERO
+SUB A
+ADD 02
+SET 03
+SENT
+*DONE

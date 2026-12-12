@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb58-iofd-national
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> PB58 - the argument-screen predicate the class column could not carry. ISO 15.48.3 r3: argument-2 of the same type as argument-1 - national against an alphanumeric format.

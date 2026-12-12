@@ -1,2 +1,4 @@
+*TEST pb1362_fixed_form_default
 SEQ-AREA-OK FIXED-FORM
 MARGIN-R-OK
+*DONE

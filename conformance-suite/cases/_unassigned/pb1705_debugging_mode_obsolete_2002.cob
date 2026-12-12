@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1705_debugging_mode_obsolete_2002
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1705, R56 and R61 - WITH DEBUGGING MODE and the
       *> debugging lines it keeps are accepted at COBOL-85, OBSOLETE

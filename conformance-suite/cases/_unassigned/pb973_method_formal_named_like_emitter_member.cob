@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb973_method_formal_named_like_emitter_member
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB973 - a METHOD formal parameter may carry ANY user-
       *> defined word as its data-name. ISO 8.3.2.2: "Within a source

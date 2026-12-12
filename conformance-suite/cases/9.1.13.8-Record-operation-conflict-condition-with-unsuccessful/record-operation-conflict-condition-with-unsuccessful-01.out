@@ -1,0 +1,16 @@
+*TEST l1c13_run_unit_lock_max_53
+GRANTED=0255
+C18-256=53
+C18-AGAIN=53
+AFTER-CLOSE=00
+*TEST pb338_read_lock_limit_position
+R-16=54
+R-UNL=00
+R-NXT=46
+I-16=54
+I-UNL=00
+I-NXT=46
+X-16=54
+X-UNL=00
+X-NXT=46
+*DONE

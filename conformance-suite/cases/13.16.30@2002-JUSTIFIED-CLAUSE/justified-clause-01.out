@@ -1,0 +1,22 @@
+*TEST g2-justified-cd-record
+J1=[  AB] J2=[DEFG] J7=[CDE]
+J5=[0011]
+J3 OK
+J4 OK
+J5 OK
+J6 OK
+J8 OK
+J9 OK
+*TEST g2-just-omitted-cd-record
+NUM1=[0123]
+NUM2=[7654]
+NI1=[045]
+NI2=[345]
+NE=[  1.50]
+AX1=[ABC]
+AX2=[A  ]
+AB=[QR ]
+NX=[AB ]
+BX1=[1100]
+BX2=[1011]
+*DONE

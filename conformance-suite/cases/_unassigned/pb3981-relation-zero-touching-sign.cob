@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3981-relation-zero-touching-sign
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       * kb/Work PB3981 - ISO 8.7.1 (as pb3981-compute-zero-touching-sign):

@@ -1,0 +1,61 @@
+*TEST pb3511_sort_merge_procedure_ends_at_last_paragraph
+SORT-OUT 2 AAABBB
+SORT-IN 3 ZZZYYYXXX
+MERGE-OUT 3 AAABBBCCC
+PERFORM-LAST 0
+*TEST l1c09_sort_merge_procedure_transfer
+BEFORE-SORT
+IN-PROC
+OUT AAA
+OUT BBB
+OUT CCC
+OUT-END
+AFTER-SORT
+BEFORE-MERGE
+MOUT AAA
+MOUT BBB
+MOUT CCC
+MOUT DDD
+MOUT-END
+AFTER-MERGE
+*TEST l1_transfer_of_control_implicit
+M1
+M2
+M3
+SUBX
+M4
+M5
+SUBP-1
+M6
+BEFORE-EXIT
+AFTER-EXIT
+S2A
+S4A
+*TEST pb3511_implicit_goback_go_to_out_of_perform
+P1
+P3
+*TEST pb3511_implicit_goback_two_performs_deep
+A1
+B1
+LAST
+*TEST pb3511_implicit_goback_perform_thru_inverted
+P2
+*TEST pb3511_implicit_goback_sort_merge_called_program
+SUB-LAST 1 N=2
+BACK 1
+SUB-LAST 2 N=0
+BACK 2
+OPEN 00
+SUB-LAST 3 N=2
+BACK 3
+SUB-LAST 1 N=2
+BACK 1
+OPEN 41
+SUB-LAST 3 N=2
+BACK 3
+*TEST pb3511_implicit_goback_sort_input_procedure
+RELEASED
+*TEST pb3511_implicit_goback_sort_output_procedure
+GOT AAA
+GOT BBB
+*DONE

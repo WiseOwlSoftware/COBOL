@@ -1,3 +1,5 @@
+*TEST pb167_sdidi_exponentiation_prohibited
 NONINT=SIZE ERROR
 HALF  =SIZE ERROR
 INT   =1024.000000000
+*DONE

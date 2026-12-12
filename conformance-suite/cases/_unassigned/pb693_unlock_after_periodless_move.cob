@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb693_unlock_after_periodless_move
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB693 - A WORD ISO 8.9 RESERVES MUST NOT BE ADMITTED TO
       *> THE USER-DEFINED-WORD SLOT.

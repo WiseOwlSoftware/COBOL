@@ -1,0 +1,49 @@
+*TEST pb5217_release_beside_odo_record
+KEY0 dddd
+KEY1 bbbb
+KEY2 cccc
+KEY3 aaaa
+EOF
+*TEST l1_release_same_record_area
+R1-SRT=[BBBbbbbb]
+R1-OUT=[BBBbbbbb]
+R2-SRT=[AAAaaaaa]
+R2-OUT=[AAAaaaaa]
+SORTED=[AAAaaaaa]
+SORTED=[BBBbbbbb]
+DONE
+*TEST l1_release_from_sender_available
+SEND1=[BBBbbbbb]
+SEND2=[AAAaaaaa]
+SORTED=[AAAaaaaa]
+SORTED=[BBBbbbbb]
+SEND3=[AAAaaaaa]
+DONE
+*TEST pb347_record_name_identity
+R=[AAAaaaaa]
+R=[BBBbbbbb]
+R=[CCCccccc]
+N=  3
+RWST=00
+F1=[999aaaaa]
+F2=[222bbbbb]
+*TEST pb347_record_name_identity_85
+R=[AAAaaaaa]
+R=[BBBbbbbb]
+N=  2
+F1=[111zzzzz]
+*TEST pb348_from_into_move_rules_85
+INTO1=[BBBbbbbb]
+INTO2=[AAAaaaaa]
+RWFROM=[RRRrrrrr]
+RET=[AAAaaaaa]
+RET=[BBBbbbbb]
+DONE
+*TEST pb348_from_into_move_rules_2023
+INTO1=[BBBbbbbb]
+INTO2=[AAAaaaaa]
+RWFROM=[RRRrrrrr]
+RET=[AAAaaaaa]
+RET=[BBBbbbbb]
+DONE
+*DONE

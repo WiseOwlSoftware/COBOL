@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2918_native_dec_lane_wide_binary_operand
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2918 - the NATIVE statement whose expression carries a
       *>   floating-point LITERAL evaluates on the standard-decimal

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb699-indexed-no-record-key-entry-only
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.1 Format 1 (indexed): the RECORD KEY clause is written UNBRACKETED in the

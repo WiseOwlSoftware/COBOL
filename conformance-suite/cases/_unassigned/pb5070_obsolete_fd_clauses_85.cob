@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5070_obsolete_fd_clauses_85
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB5070 - the three obsolete COBOL-85 file description clauses in their general formats: LABEL
       *> {RECORD IS | RECORDS ARE} {STANDARD | OMITTED} (1985:VII.3.6.2), VALUE OF {implementor-name-1 IS {data-name-1 |

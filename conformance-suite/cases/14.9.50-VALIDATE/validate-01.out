@@ -1,0 +1,72 @@
+*TEST pb5577-validate-content-stage
+1 valid
+2 R-NAME lower case
+  EC-VALIDATE-CONTENT
+3 R-QTY out of range
+  EC-VALIDATE-CONTENT
+4 R-QTY not numeric
+  EC-VALIDATE-FORMAT
+5 R-CODE forbidden
+  EC-VALIDATE-CONTENT
+6 R-G2 not HEXDIG
+  EC-VALIDATE-CONTENT
+7 R-TAB (3) out of range
+  EC-VALIDATE-CONTENT
+8 R-FLAG strict
+  EC-VALIDATE-CONTENT
+8 R-FLAG not strict
+9 R-DEF spaces
+9 R-DEF NO
+  EC-VALIDATE-CONTENT
+10 format and content
+  EC-VALIDATE-FORMAT
+  EC-VALIDATE-CONTENT
+10 unchanged: ABCD7xX01ABCYOK
+11 condition-name
+R-BAD true
+12 checking off
+done
+*TEST pb5577-validate-format-stage
+valid
+A-TYPE not numeric
+  EC-VALIDATE-FORMAT
+A-NAME not alphabetic
+  EC-VALIDATE-FORMAT
+A-WEEK(2) not numeric
+  EC-VALIDATE-FORMAT
+A-VAR(3) not numeric but past the count
+A-VAR(2) not numeric
+  EC-VALIDATE-FORMAT
+one subscripted occurrence, valid
+two identifiers, both invalid
+  EC-VALIDATE-FORMAT
+  EC-VALIDATE-FORMAT
+content unchanged: 1xABC01020312 x1
+checking off
+done
+*TEST pb5577-validate-redefines-boolean
+121: valid
+AB1: FN invalid
+  EC-VALIDATE-FORMAT
+122: BT invalid
+  EC-VALIDATE-FORMAT
+AB2: both invalid, one condition per statement
+  EC-VALIDATE-FORMAT
+done
+*TEST pb5577-validate-no-checked-element
+after ABC
+*TEST pb5577-validate-content-order
+1 order
+CHECK A
+CHECK B
+CHECK H
+CHECK C
+CHECK X
+CHECK T
+CHECK X
+CHECK T
+CHECK G
+2 after stage two
+  EC-VALIDATE-CONTENT
+RCV Y
+*DONE

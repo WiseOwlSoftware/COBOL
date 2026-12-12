@@ -1,3 +1,4 @@
+*TEST pb1927_cf_lower_reprint
 LINE 01 [PG  ]
 LINE 02 [Y=1 ]
 LINE 03 [M=1 ]
@@ -15,3 +16,4 @@ LINE 05 [M=2 ]
 LINE 06 [D 6 ]
 LINE 07 [TM2 ]
 LINE 08 [TY1 ]
+*DONE

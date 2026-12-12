@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2633_trailing_p_seconds_argument
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 15.41.4 / 15.40.4: FORMATTED-TIME and FORMATTED-DATETIME return a
       *> representation of the seconds past midnight "contained in" the seconds

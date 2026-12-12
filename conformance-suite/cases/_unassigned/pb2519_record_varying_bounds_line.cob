@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2519_record_varying_bounds_line
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-REPORT-COLUMN-OVERLAP CHECKING ON
        IDENTIFICATION DIVISION.

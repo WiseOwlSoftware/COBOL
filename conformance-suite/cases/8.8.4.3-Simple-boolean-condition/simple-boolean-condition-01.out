@@ -1,0 +1,6 @@
+*TEST l1_search_when_boolean_omitted
+B1=3
+B2=1
+OM=1
+OM=ATEND
+*DONE

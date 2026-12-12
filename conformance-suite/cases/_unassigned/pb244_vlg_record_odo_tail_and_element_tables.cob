@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb244_vlg_record_odo_tail_and_element_tables
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB244 shape (b) - a VARIABLE-LENGTH RECORD that combines a
       *> dynamic-length item with the OCCURS DEPENDING table that ends it, and

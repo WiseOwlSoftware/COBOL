@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: a42-screen-justified
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.18.32 - the JUSTIFIED clause of a screen description entry

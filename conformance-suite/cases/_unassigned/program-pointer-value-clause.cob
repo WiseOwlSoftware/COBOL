@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: program-pointer-value-clause
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 1989:2023 13.18.63.3 SR9 - "The VALUE clause shall not be specified if a USAGE clause with a phrase

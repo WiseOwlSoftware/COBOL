@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1627-all-numeric-constant-name
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1627 - ISO 13.10.3 SR2 lets a constant-name stand for a

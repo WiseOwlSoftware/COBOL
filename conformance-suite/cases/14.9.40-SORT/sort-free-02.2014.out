@@ -1,0 +1,3 @@
+*TEST pb5612_sort_file_open_fatal_by_edition
+DECL=EC-SORT-MERGE-FILE-OPEN
+*DONE

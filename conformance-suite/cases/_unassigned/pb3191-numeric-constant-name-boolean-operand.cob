@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3191-numeric-constant-name-boolean-operand
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> A boolean expression is a boolean item, a boolean literal, ZERO or ALL boolean-literal (8.8.2). A NUMERIC

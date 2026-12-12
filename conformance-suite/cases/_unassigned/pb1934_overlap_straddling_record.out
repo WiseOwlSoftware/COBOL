@@ -1,2 +1,4 @@
+*TEST pb1934_overlap_straddling_record
 EXC=[EC-REPORT-COLUMN-OVERLAP       ]
 RECORD 01 [0123456789    ABCDEF    ]
+*DONE

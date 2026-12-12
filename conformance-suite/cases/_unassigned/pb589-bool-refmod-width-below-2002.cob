@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb589-bool-refmod-width-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB589's positive shape (conformance-suite/cases/14.9.8-COMPUTE/pb589_bool_refmod_width) below its introducing

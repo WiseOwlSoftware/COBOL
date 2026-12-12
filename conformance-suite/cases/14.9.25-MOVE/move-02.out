@@ -1,0 +1,5 @@
+*TEST pb3605_move_space_nonnumeric
+X=[   ]
+R=[  3]
+G=[   ]
+*DONE

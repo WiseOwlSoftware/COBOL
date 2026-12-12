@@ -1,2 +1,4 @@
+*TEST pb3350_open_reversed_varying_span_85
 OPEN=00
 READS=04100|BAD=00000|10
+*DONE

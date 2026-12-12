@@ -1,0 +1,18 @@
+*TEST g85_bf39_01
+LOG-1= 0.0000
+LOG-10= 2.3026
+LOG-HALF=-0.6931
+LOG-EXPR= 2.3026
+*TEST g85_f36_04
+ 0.0000
+ 4.6052
+ 0.9163
+ 6.9078
+-0.6931
+ 2.3026
+*TEST 1989-GR-A_2_20_1-p1
+OK   LOG value 1
+OK   LOG value 2
+OK   LOG in arithmetic expression
+PASS
+*DONE

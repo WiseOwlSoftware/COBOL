@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: options-default-rounded-at-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 11.9.6: DEFAULT ROUNDED is a COBOL-2014 clause of the 2002 OPTIONS paragraph. The paragraph

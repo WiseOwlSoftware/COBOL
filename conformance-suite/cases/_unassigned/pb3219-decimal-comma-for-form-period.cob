@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3219-decimal-comma-for-form-period
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3219 - ISO 1989:2023 13.18.40.3 SR12 b (FOR form): "Character-string-1 shall contain character-1

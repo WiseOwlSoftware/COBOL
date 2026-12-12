@@ -1,3 +1,4 @@
+*TEST pb172_sole_function_operand
 LC=T
 UC=T
 RHS=T
@@ -5,3 +6,4 @@ REV=T
 NAT=T
 EV=HIT
 HEX=HIT
+*DONE

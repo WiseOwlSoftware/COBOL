@@ -1,2 +1,4 @@
+*TEST pb2697_set_capacity_trailing_p
 TO=0020
 UP=0030
+*DONE

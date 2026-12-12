@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5420-padding-national-symbolic
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB5420 review - §2002:12.3.4.10.2 SR1: literal-1 is alphanumeric; a national symbolic-character is refused (R1-2).

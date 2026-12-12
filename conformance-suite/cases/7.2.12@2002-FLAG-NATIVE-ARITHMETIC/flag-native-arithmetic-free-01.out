@@ -1,0 +1,7 @@
+*TEST pb5600-flag-native-arithmetic-onoff
+07
+08
+*TEST pb5744-flag-native-arithmetic-compared-and-function
+03
+EQ
+*DONE

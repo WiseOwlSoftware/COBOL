@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3128-refmod-dynamic-limit-below-group-formal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3128 - a REFERENCE-MODIFIED slice of a DYNAMIC LENGTH item whose LIMIT is SMALLER than

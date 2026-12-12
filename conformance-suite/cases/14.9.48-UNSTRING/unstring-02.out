@@ -1,0 +1,36 @@
+*TEST pb979_unstring_receiver_size
+RM1  [*ABC*DE*] OVF
+RM2  [DEFG*DE*]  8 OVF
+RM3  [DHEL*DE*]
+SEP  +123 [456] OVF
+GR8   12   0  34 [XXX]
+GR8A [12 ] [   ] [   34]
+DLM  [AB ] [CD ] [ HEL*DE;]
+GRP  [ABCDE] OVF
+*TEST l1c35_unstring_tallying_accessed
+T1 T= 8 [AABBCC]
+T2 T= 2 [AABBzzzz]
+T3 T= 9 [ABCDzz]
+T4 OVF
+T4 T= 4 [zzzz]
+T5 OVF
+T5 T= 2 [A B ]
+T6 T= 3 [ABCDEFG  ]
+*TEST pb3226_unstring_symbolic_delimiter
+L1 [A  ][ 0][12 ]
+L2 [A  ][ 0][12 ]
+L3 [A  ][12][zzz]
+L4 [A  ][12][zzz]
+*TEST l1c35_unstring_zero_length_delimiter
+ZA NOT
+ZA [AB  ][    ][CD;E] P=10 T=3
+ZB OVF
+ZB [AB,,][CD;E] P=09 T=2
+*TEST l1c35_unstring_multichar_delimiter
+M1 [XBAY ][AB]4 [ZA-B ][  ]4 [*****][##]9
+M2 [12   ]2 [34A  ]3 [*****]9
+*TEST pb4305_unstring_sender_reference_modified_2002
+ABCD
+*TEST pb5194_unstring_function_sender_reference_modified_2002
+[CD   ][E    ]
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: l1_length_bit_group_positions
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:15.50.4 RV5 + r3 — FUNCTION LENGTH OF A BIT-BEARING GROUP THAT IS NOT A RECORD, with §2023:15.50.4 RV1 as
       *> the control that names which rule is speaking. A BIT-LAYOUT REGRESSION GOLDEN: it closes no inventory

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb491-editing-unequal-literal-widths
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.18.40.3 SR12 a) - "Literal-2 and literal-3 shall occupy the same number of character

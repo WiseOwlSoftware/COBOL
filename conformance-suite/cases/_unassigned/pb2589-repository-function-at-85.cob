@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2589-repository-function-at-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2589 - the keyword-omitted intrinsic compiled at --std 85. The word

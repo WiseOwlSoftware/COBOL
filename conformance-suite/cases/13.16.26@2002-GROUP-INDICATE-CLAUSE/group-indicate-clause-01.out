@@ -1,0 +1,6 @@
+*TEST g2-group-indicate-source-value
+[AAA VVV 1]
+[        2]
+[        3]
+[DDD VVV 4]
+*DONE

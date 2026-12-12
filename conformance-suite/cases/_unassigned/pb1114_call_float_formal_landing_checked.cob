@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1114_call_float_formal_landing_checked
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1114 - the activating element's COMPUTE into a FLOATING-
       *> POINT formal is checked like the one into a fixed-point formal

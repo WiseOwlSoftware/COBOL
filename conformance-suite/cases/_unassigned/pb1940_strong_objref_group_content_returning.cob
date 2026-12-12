@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1940_strong_objref_group_content_returning
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1940 - a strongly-typed group with an object-reference
       *> leaf crosses a program activation BY CONTENT and as a RETURNING

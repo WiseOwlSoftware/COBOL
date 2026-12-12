@@ -1,3 +1,4 @@
+*TEST pb3102_intrinsic_names_ride_every_statement
 1-STRING
   ORDER EC-ORDER-NOT-SUPPORTED
   W-T=[UNCHANGD]
@@ -12,3 +13,4 @@
   ARG EC-ARGUMENT-FUNCTION
   W-R=[+0007.00]
 DONE
+*DONE

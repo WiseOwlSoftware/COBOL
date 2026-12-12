@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2095_bit_item_by_reference_area
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2095 - ISO 1989:2023 14.2.3 GR8: "If the argument is
       *> passed by reference, the activated runtime element operates as

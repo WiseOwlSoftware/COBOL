@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1820_leap_second_reaches_object_methods
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1820. ISO/IEC 1989:2023 7.3.4 GR5: a compiler directive applies to all of the source text and library text that follows;
       *> the LEAP-SECOND ON directive below precedes the class definition CLS, so the seconds subfield 60 is admissible inside its method

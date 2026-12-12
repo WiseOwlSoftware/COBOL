@@ -1,5 +1,7 @@
+*TEST pb3287_address_of_linkage_sr4_admitted
 SUB SAME=Y
 SUB BASED=Y
 SUB LB=ABCD
 SUB L=ABZZ LG=PQ99
 MAIN A=ABZZ G=PQ99
+*DONE

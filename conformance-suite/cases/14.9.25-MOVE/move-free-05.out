@@ -1,0 +1,16 @@
+*TEST pb391_corresponding_rule2_sr8_binary
+KX2=[ZZZZZ]
+KN2=[QQQQQ]
+KD2=[00042]
+KE2=[   42]
+MM2=[AAA]
+*TEST pb391_corresponding_rule2_sr9_varlen
+VA2=[ZZZZZ]
+VB2=[RR]
+VC2=[QQ]
+MM2=[AAA]
+*TEST typedef_strong_ok
+P2=[010][020]
+EQUAL
+UNEQUAL2
+*DONE

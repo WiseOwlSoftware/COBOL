@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: dyn_corr
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> OCCURS DYNAMIC review #2 regression (ISO 14.7.6 rule 4): MOVE CORRESPONDING must EXCLUDE a Format-4 DYNAMIC
       *> table member (an OCCURS item) rather than emit member access on the CobolDynTable<T> field (uncompilable C#).

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb64t1-set-locale-duplicate-category
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 14.9.39.2 Format 11: the category brace carries CHOICE INDICATORS - 5.2.6.4: "one or more of the

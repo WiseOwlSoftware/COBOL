@@ -1,0 +1,16 @@
+*TEST 1985-GR-XI_3_2_4-1
+AAAAA
+BBBBB
+*TEST g85_bf07_11
+A1=PQ
+B1=21
+C1=A6M2Z3
+D1=XY
+*TEST g85_f26_04
+AA01
+BB02
+CC03
+DONE 3
+*TEST pb5827_sd_item_as_advancing_operand_runs
+WROTE
+*DONE

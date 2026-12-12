@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb244-vlg-display-odo-at-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB244 shape (b) - the variable-length group that combines a

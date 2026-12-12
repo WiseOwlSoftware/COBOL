@@ -1,0 +1,10 @@
+*TEST g2-testnumvalf-argument-classes
+LIT=000
+NATLIT=000
+ITEM=000
+EDIT=000
+NAT=000
+BAD=004
+*TEST pb6073-testnumvalf-alphabetic-2002
+1
+*DONE

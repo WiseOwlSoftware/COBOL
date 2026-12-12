@@ -1,0 +1,50 @@
+*TEST pb528_picture_composition_legal_85
+L01=[ 12]
+L02=[1200]
+L03=[.0012]
+L04=[-012]
+L05=[1200]
+L06=[.0012]
+L07=[***7]
+L08=[$012-]
+L09=[ $12.34]
+L10=[+ $12]
+L12=[+1]
+L13=[012.34CR]
+L14=[  1,234.50]
+L15=[AB CD]
+L16=[1,234]
+L17=[-012]
+L18=[012-]
+L19=[ 1.2]
+*TEST pb5175-trailing-currency
+[012$]
+[-012$]
+[012$CR]
+[$012]
+*TEST pb530_picture_floating_anchor_85
+A01=[$1.50]
+A02=[$1.50]
+A03=[ $12]
+A04=[$150]
+A05=[-1.50]
+A06=[$15]
+A07=[.50]
+A08=[.50]
+A09=[+$12]
+*TEST l1_picture_currency_equivalent_2002
+MIX=[ W12]
+UPP=[ W12]
+*TEST l1c06_currency_non_cobol_equivalence_85
+LO=[é1.50]
+*TEST l1_picture_abbreviation
+A=[AB  ]
+B=[AB  ]
+C=[ 12.34]
+D=[ 12.34]
+LA=4
+LB=4
+*TEST pb5118-repeat-after-any-symbol
+123.4
+05CR
+*DONE

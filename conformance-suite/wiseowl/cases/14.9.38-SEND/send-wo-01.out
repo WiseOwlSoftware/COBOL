@@ -1,0 +1,11 @@
+*TEST pb4743-send-syntax-rules-accepted
+MT=NULL
+MT2=NULL
+*TEST pb4090-send-format1-server-name-returning
+LEG1=NULL
+LEG2=NULL
+*TEST pb4118-send-names-and-identifiers-accepted
+LEG1=NULL
+LEG2=NULL
+LEG3=TBL     0000
+*DONE

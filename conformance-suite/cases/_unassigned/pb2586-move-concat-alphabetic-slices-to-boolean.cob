@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2586-move-concat-alphabetic-slices-to-boolean
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.18.4 r3 + 14.9.25.3 Table 16 (kb/Work PB2586, review R1-1): CONCAT of two reference-modified

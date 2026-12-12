@@ -1,2 +1,4 @@
+*TEST pb2519_record_contains_range_bounds_line
 EXC=[                               ]
 RECORD 01 [A0123456789    ABCDE    ]
+*DONE

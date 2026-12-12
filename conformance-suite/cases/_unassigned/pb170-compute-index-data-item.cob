@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb170-compute-index-data-item
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> THE OTHER ARM of the same rule, pinned where it was silently passing.

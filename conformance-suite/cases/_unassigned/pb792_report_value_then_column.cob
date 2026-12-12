@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb792_report_value_then_column
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ⛔ THE REPORT-GROUP CLAUSE ORDER IS FREE, AND THE VALUE OPERAND LIST MUST STOP AT THE NEXT CLAUSE
       *> (kb/Work PB792). ISO §2023:13.15.3 SR2: "If the entry-name clause is specified, the data-name format or

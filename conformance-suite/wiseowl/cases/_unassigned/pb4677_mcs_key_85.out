@@ -1,3 +1,4 @@
+*TEST pb4677_mcs_key_85
 O 40
 O 00
 O 00
@@ -7,3 +8,4 @@ S 40
 S 00
 T 40
 T 00
+*DONE

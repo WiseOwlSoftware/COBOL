@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1292_rd_code_identifier_forms_85
       *> rules: []
       *> accept: [2002, 2014, 2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1292 + PB1129 - the RD CODE clause's identifier-1 is an IDENTIFIER (ISO 13.18.12), so it may be
       *> subscripted or reference-modified. The identifier form is COBOL-2002's ("CODE IS identifier added", ISO/IEC 1989:2002

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb4298-floating-debugging-at-2014
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 2023 6.2.3.1 lists no debugging indicator, and the 2002 text calls

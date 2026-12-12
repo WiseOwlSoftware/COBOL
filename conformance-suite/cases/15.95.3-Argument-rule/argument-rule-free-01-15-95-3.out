@@ -1,0 +1,7 @@
+*TEST l1_test_numval_f_class_screen
+LIT OK
+PICX OK
+EDIT OK
+NAT OK
+GRP OK
+*DONE

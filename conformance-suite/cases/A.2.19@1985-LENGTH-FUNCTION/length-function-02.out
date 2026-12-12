@@ -1,0 +1,19 @@
+*TEST 1989-FMT-A_2_19_2
+  5
+  7
+ 11
+*TEST 1989-GR-A_2_19_1-p1
+OK   LENGTH value 1
+OK   LENGTH value 2
+OK   LENGTH is an integer operand
+PASS
+*TEST g85_bf05_04
+L1=  5
+L2=  7
+L3=  6
+L4=  7
+L5=  6
+L6=  4
+L7= 13
+L8= 12
+*DONE

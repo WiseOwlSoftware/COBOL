@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1569-type-bit-group-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1569 — the NEGATIVE twin of conformance-suite/cases/13.18.1-ALIGNED/pb1569_type_subject_level1_bit_alignment.

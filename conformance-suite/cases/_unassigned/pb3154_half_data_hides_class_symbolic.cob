@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3154_half_data_hides_class_symbolic
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB3154 review R1-1 - a class definition's SYMBOLIC
       *>   CHARACTERS name is HIDDEN, inside its object definition and

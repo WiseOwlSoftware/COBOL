@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2988_capacity_register_type_copies
       *> rules: []
       *> accept: [2014]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2988 - a CAPACITY IN register written once and
       *> reproduced by every TYPE / SAME AS copy of its entry.

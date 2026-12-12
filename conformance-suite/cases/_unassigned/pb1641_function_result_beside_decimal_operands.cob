@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1641_function_result_beside_decimal_operands
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1641 - a returned value is not a floating-point operand. Under native arithmetic
       *>   the returned value of a floating-math function is implementor-defined (15.4.1: "the

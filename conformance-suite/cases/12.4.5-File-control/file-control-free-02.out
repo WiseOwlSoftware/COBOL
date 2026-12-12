@@ -1,0 +1,9 @@
+*TEST pb781_reserve_beside_line_sequential
+[LS-1][RS-2][DS-3]
+*TEST pb746_assign_using_2002
+OPENC=00
+OPEND=00
+CHK=05
+READC=CCCCC
+READD=DDDDD
+*DONE

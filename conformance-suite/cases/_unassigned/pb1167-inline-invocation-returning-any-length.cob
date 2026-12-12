@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1167-inline-invocation-returning-any-length
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 8.4.3.4.3 SR4 (cite.py --check 8.4.3.4.3 "The data item referenced in the RETURNING phrase of

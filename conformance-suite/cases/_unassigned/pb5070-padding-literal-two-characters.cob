@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5070-padding-literal-two-characters
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB5070 - 1985:VII.2.7.3 SR1: "Literal-1 must be a one-character nonnumeric literal." (2002:12.3.4.10.2 SR1).

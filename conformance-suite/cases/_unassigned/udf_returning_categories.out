@@ -1,3 +1,4 @@
+*TEST udf_returning_categories
 A=AB*     <
 D=XY*     <
 L=08
@@ -9,3 +10,4 @@ E=12,345
 E2=    60  <
 NR=Y
 N=AB  <
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3268_function_value_mixed_float_set
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3268 (review round 3, R1-1 and R1-2) - an EXACT function value moved to a set of
       *> receivers that mixes a floating-point item with a fixed-point one, or a binary32 item with a

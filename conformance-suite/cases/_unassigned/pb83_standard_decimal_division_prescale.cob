@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb83_standard_decimal_division_prescale
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB83 - SDIDI division (8.8.1.5.3) of a SHORT numerator by a LONG denominator. The quotient is formed
       *> with 34-36 significant digits by pre-scaling the numerator; that pre-scale can exceed 10^38 (34 +

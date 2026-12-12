@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2983-supplementary-letters-parser-error-column
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB2983 - ONE column unit for every diagnostic. ISO/IEC 1989:2023 6.1 1) a) describes

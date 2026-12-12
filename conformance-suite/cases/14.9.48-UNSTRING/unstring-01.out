@@ -1,0 +1,58 @@
+*TEST l1c35_unstring_or_operands_equal
+R1=[AB  ] E1=[* ] C1=2
+R2=[CD  ] E2=[-+] C2=2
+R3=[EF  ] E3=[  ] C3=2
+R4=[GH  ] E4=[  ] C4=2
+*TEST l1c35_unstring_or_delimiter_sequence
+Q1 [X  ][A ][BY ][  ][***][##]
+Q2 [X  ][AB][Y  ][  ][***][##]
+Q3 [X  ][A ][   ][Y ][Z  ][  ]
+Q4 [X  ][AB][CY ][  ][***][##]
+*TEST pb5777_unstring_odo_group_receiver_current_extent
+OH=[AB] R1=[CDE] P= 6
+*TEST pb5777_unstring_odo_national_group_receiver_current_extent
+NG=[AB] R1=[CDE] P=06
+*TEST phrase_order_overflow
+STR-NOT
+HELLOWORLD
+STR2-ON
+UNS-ON
+AB
+CD
+*TEST l1c35_unstring_not_on_overflow
+V1 NOT P= 6 T=2 [AB][CD]
+V1 END
+V2 NOT [AB][CD][**]
+V2 END
+V3 END
+V4 NOT [D ] P= 6
+V4 END
+V5 OVF
+V5 END
+*TEST pb1907_unstring_overlap_delimiter
+B1 DLM=[;] D1=[;] P2=[a  ] D2=[;] P3=[b,c] T=03
+B2 D3=[a] Y2=[;b;;;;c; ] Y3=[zzz] T=02
+B3 D4=[a] Z2=[b  ] Z3=[zzz] T=02 P=06
+B4 REC=[a;a;b;;c;;xx] Y5=[a    ] Y6=[b    ] T=03
+B5 D6=[b ] A6=[a ] B6=[--c---] C6=[zzzzzz] T=03
+*TEST pb1907_unstring_overlap_linkage
+K1 REC=[AAA        ] B=[       ] C=[zzz] T=02
+*TEST pb1907_unstring_overlap_pointer
+P1 P2=[ab ] PT=05
+P2 P1=[abc] P2=[de ] PT=07
+E1 G=[8ab,cd,] P1=[b  ] P2=[cd ] T=2
+E2 K=[4,a,bc] P1=[1  ] P2=[a  ] P3=[bc ]
+*TEST pb1907_unstring_overlap_sender
+A1 REC=[AAA,AAA CCC] B=[AAA CCC] C=[zzz] T=02
+A2 G=[ab,2,cd] P1=[ab] P2=[2 ] P3=[cd]
+A3 A=[AAA,AAA    ] B=[AAA    ] C=[zzz] T=02
+*TEST pb1907_unstring_overlap_tallying
+C1 P1=[abc] P2=[de ] T=05
+C2 P2=[x  ] T=09
+D1 P1=[abc] P2=[de ] PT=07
+*TEST pb5816_unstring_zero_length_sender_terminates_2023
+A X=[QQQ] P=01
+C X=[QQQ]
+B OVERFLOW
+B X=[QQQ] P=02
+*DONE

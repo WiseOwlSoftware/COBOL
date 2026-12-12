@@ -1,0 +1,7 @@
+*TEST nested_special_names_inheritance
+DP=12,50
+CUR=#1.234,50
+CLASS=YES
+PCS=REV
+SW=ON
+*DONE

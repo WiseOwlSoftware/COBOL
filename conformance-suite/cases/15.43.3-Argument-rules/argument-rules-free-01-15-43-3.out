@@ -1,0 +1,10 @@
+*TEST l1_algebraic_standard_binary_usage_mode_bar
+N32 OK
+N64 OK
+L32 OK
+*TEST pb122_smallest_algebraic_float
+D64 OK
+S32 OK
+HI OK
+LO OK
+*DONE

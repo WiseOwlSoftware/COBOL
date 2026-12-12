@@ -1,4 +1,6 @@
+*TEST pb1418_call_content_figurative_fill
 X=[****]
 X=[ABAB]
 X=[0000]
 X=[""""]
+*DONE

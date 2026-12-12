@@ -1,0 +1,18 @@
+*TEST pb3338_apply_commit_external_two_elements
+RECORD 2 ABSENT
+RECORD 1=AAAA
+*TEST pb3338_ec_flow_apply_commit_under_recursive_element
+HANDLED=EC-FLOW-APPLY-COMMIT
+B W=Z
+END
+*TEST pb3540_ec_flow_apply_commit_under_method
+HANDLED=EC-FLOW-APPLY-COMMIT
+B W=Z
+END
+*TEST pb3338_ec_flow_apply_commit_under_sort
+B W=Z
+B W=Z
+HANDLED=EC-FLOW-APPLY-COMMIT
+AFTER SORT
+B W=I
+*DONE

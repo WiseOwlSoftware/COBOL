@@ -1,0 +1,7 @@
+*TEST pb4304_picture_string_50_2002
+SIZE=50
+*TEST pb4304_picture_string_63_2014
+SIZE=63
+*TEST pb533_editing_char1_basic_letters
+W1=[12:30] W2=[12/30]
+*DONE

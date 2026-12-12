@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1494_debugging_line_obsolete_2002
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1494, R61 - a D in the indicator area is a debugging
       *> line: OBSOLETE at COBOL-2002 (the obsolete-element warning

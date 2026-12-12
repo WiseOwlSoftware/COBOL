@@ -1,3 +1,4 @@
+*TEST pb4810-debug-contents-and-sub-values
 SUB EQ 3
 M=0004
 SUB=+0003
@@ -5,3 +6,4 @@ D[AXYDEF]
 D[AXYDEF]
 BINARY BYTES
 PACKED BYTES
+*DONE

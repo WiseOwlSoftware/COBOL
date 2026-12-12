@@ -1,0 +1,4 @@
+*TEST g85_bf32_03
+N G1=  7 G2=ABC
+O G1=  8 G2=XYZ
+*DONE

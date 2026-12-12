@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: find-string-four-operands
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO §2023:15.37.2 gives FIND-STRING exactly three argument positions —

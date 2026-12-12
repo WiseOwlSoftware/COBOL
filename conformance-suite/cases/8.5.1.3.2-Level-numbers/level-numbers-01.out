@@ -1,0 +1,9 @@
+*TEST pb485_level_number_legal_forms
+AB
+XYZ
+XYZPQ
+ON
+Z
+*TEST pb1954_report_level_hierarchy_legal
+OK
+*DONE

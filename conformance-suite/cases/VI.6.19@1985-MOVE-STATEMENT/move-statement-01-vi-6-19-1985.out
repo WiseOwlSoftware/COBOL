@@ -1,0 +1,78 @@
+*TEST 1985-GR-VI_6_19_4-1
+ABC
+  123
+QQ
+*TEST pb5185_move_corresponding_subscript_per_pair
+27
+*TEST pb5767_move_corresponding_redefined_subscript_per_pair_85
+SEND 29
+RECV 21111211
+*TEST g85_bf05_02
+R1=2 020
+R2=3 3
+R3=4 [34  ]
+R4=2 [2 cd]
+*TEST pb5677_figurative_digit_to_noninteger_85
+NV=55500 NE=[555.00] NEB=[$55.00]
+NS=55500+ NI=555 NP=555.00 NB=555.00
+LIT NV=55500 NE=[555.00]
+*TEST 1985-GR-VI_6_19_4-4
+[123  ]
+123
+ 12
+*TEST 1985-GR-VI_6_19_4-4-all-literal
+A [555.00]
+B [121.00]
+C [555.00]
+D [212.00]
+E [212]
+*TEST pb5852_move_sign_of_sending_operand
+LIT->L  [-00]
+S3->L   [-00]
+S3->T   [00-]
+S3->P   [0}]
+S1->L   [-01]
+L->L4   [-00]
+LOW->L3 [-00]
+S3->U   [00]
+POS->L5 [+00]
+LIT-0   [+00]
+INIT    [-00]
+FILE    [-0000-]
+FILE->L5[-00]
+L = 0
+L ZERO
+L NOT NEGATIVE
+L NOT POSITIVE
+COMPUTE [+00]
+ADD 1   [+01]
+*TEST 1985-GR-VI_6_19_4-5
+ABC1
+C1
+*TEST g85_f13_04
+A-ALPHA [ABCD  ]
+A-ANED  [AB CD ]
+A-ALNUM [ABCD  ]
+X-ALPHA [0042  ]
+X-ANED  [00 42 ]
+X-ALNUM [0042  ]
+X-INT   [0042]
+X-NON   [04200]
+X-NED   [  42.00]
+E-ALPHA [12/34 ]
+E-ANED  [12 /34]
+E-ALNUM [12/34 ]
+I-ANED  [01 25 ]
+I-ALNUM [0125  ]
+I-INT   [0125]
+I-NON   [12500]
+I-NED   [ 125.00]
+N-INT   [0012]
+N-NON   [01234]
+N-NED   [  12.34]
+D-ANED  [ 1 2.5]
+D-ALNUM [ 12.50]
+D-INT   [0012]
+D-NON   [01250]
+D-NED   [  12.50]
+*DONE

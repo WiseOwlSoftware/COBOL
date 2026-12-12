@@ -1,0 +1,42 @@
+*TEST 1985-GR-XI_4_4_4-7
+1 ALPHA
+2 BRAVO
+3 CHARL
+*TEST pb5628_release_in_called_contained_program_85
+S AAA
+S GGG
+S ZZZ
+W WWW
+*TEST 1985-GR-XI_4_4_4-9
+ALPHA
+BRAVO
+CHARL
+END
+CHARL
+*TEST pb6767-critical-using-open-terminates-85
+L1-AFTER=35
+L1-OUT=OLD
+L2-USE=35
+L2-AFTER=35
+L2-OUT=OLD
+L3-AFTER=35
+L3-OUT=OLD
+L4-USE=35
+L4-AFTER=35
+L4-OUT=OLD
+*TEST pb5274_sort_written_in_sort_merge_procedures
+AAA
+BBB
+CCC
+DDD
+DONE
+*TEST pb5731_sort_sd_format3_odo_sized_at_maximum
+[3XYZ  ]
+[5ABCDE]
+[5ABCDE]
+[3XYZ  ]
+*TEST pb6827_sort_release_odo_record_key_past_minimum
+[AAAAA01XXXXX       KEY01]
+[BBBBB01YYYYY       KEY02]
+[CCCCC01ZZZZZ       KEY03]
+*DONE

@@ -1,0 +1,7 @@
+*TEST g2-subtract-native-carries-places
+F1 02
+F1R 19
+F2 02
+F2E 98.2
+F3 19 11
+*DONE

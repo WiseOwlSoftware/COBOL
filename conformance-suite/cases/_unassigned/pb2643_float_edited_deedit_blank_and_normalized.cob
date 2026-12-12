@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2643_float_edited_deedit_blank_and_normalized
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB2643 - the de-edit of a floating-point numeric-edited SENDER (14.9.25.4 GR5) under EC-DATA-INCOMPATIBLE
       *> checking. (1) 13.18.8.4 GR3: an all-spaces sender is "considered to be zero", so a BLANK WHEN ZERO item

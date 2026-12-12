@@ -1,0 +1,5 @@
+*TEST pb261_commit_facility_witness
+BEFORE
+N=3
+AFTER
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb98-comma-float-literal-without-comma-mode
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 1989:2023 12.3.7.4 GR14 a) / 8.3.3.3.2: the comma is the decimal separator of a numeric literal ONLY

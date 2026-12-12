@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1929-set-object-from-numeric-function
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1929 — the negative twin of 2002/pb1929_set_identifier_senders. A function-identifier is an

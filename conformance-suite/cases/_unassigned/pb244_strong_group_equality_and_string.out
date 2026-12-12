@@ -1,5 +1,7 @@
+*TEST pb244_strong_group_equality_and_string
 EQ1
 NE2
 NE3
 NE4
 S=[abczz]
+*DONE

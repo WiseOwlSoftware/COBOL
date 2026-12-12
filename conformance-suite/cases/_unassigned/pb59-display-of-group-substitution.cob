@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb59-display-of-group-substitution
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> PB59 / AR-15.26.3-2 - a six-position GROUP as argument-2 must draw the

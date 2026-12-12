@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb4763-class-condition-paren-function-subject
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB4763: a class condition prints identifier-1 alone (ISO 8.8.4.4.2, general format "identifier-1 IS [ NOT ]");

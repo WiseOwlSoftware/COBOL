@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1196-float-rounded-mode-below-2014
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1196 -- THE EDITION EDGE of the 2014 positive

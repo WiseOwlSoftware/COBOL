@@ -1,3 +1,4 @@
+*TEST pb45_function_in_when_object
 T1=cond
 T2=other
 T3=cond
@@ -10,3 +11,4 @@ T9=range-fn
 T10=not
 T11=any
 T12=and
+*DONE

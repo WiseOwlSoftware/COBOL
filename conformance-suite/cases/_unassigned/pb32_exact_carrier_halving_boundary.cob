@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb32_exact_carrier_halving_boundary
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> THE EXACT CARRIER'S ESCAPE BOUNDARY IS A SIZE ERROR, NEVER A WRAP.
       *> NUMERIC_DESIGN.md's substrate paragraph fixes the policy: "the Int128 escape boundary is

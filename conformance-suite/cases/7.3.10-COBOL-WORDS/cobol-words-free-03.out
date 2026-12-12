@@ -1,0 +1,5 @@
+*TEST pb6439-cobol-words-before-spaced-header
+PB6439B
+*TEST pb1373_cobol_words_separators_header_populations
+PB1373 OK
+*DONE

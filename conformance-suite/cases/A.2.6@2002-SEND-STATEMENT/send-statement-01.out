@@ -1,0 +1,5 @@
+*TEST pb5615-send-from-alphabetic-2002
+OK
+*TEST pb5722-send-from-numeric-edited-2002
+OK
+*DONE

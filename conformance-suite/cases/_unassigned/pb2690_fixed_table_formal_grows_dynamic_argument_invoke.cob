@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2690_fixed_table_formal_grows_dynamic_argument_invoke
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2690 - A FIXED TABLE OF THE FORMAL STORED PAST THE CAPACITY OF THE
       *> ARGUMENT'S DYNAMIC-CAPACITY TABLE, ACROSS AN INVOKE. The INVOKE twin of

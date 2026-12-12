@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1551-self-arithmetic-sending
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1551 - ADD Format 2's TO operand is identifier-2, a SENDING

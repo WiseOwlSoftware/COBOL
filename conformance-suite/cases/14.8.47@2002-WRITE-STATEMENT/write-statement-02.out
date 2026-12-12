@@ -1,0 +1,4 @@
+*TEST g2_write_from_valid_move_sender
+ALL-7=777
+CD-CN=456
+*DONE

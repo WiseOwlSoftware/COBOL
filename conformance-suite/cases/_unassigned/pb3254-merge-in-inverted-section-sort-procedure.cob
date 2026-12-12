@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3254-merge-in-inverted-section-sort-procedure
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3254 - THE MERGE ARM READS THE SAME LEXICAL SPAN (PcRange.Spans) AS THE SORT ARM.

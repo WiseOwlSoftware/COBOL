@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb917-select-reserve-twice
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB917 - ISO 5.2.6.2 and 5.2.7 (cite.py OK on both).  12.4.5.1 prints [ RESERVE integer-1 [AREA|AREAS] ] once with no ellipsis (only ALTERNATE RECORD KEY

@@ -1,2 +1,4 @@
+*TEST pb2497_vlg_record_odo_count_after_dynamic
 1 P=[7a] K=0
 2 P=[abcd] K=2 D1=[vwxyz] X1=1 D2=[pqrst] X2=2
+*DONE

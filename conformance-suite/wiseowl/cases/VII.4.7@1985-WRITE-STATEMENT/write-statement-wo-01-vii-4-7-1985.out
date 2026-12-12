@@ -1,0 +1,5 @@
+*TEST pb5766_external_advancing_separate_unit
+READ 00
+[P1  P2  ] [A2  ] [P3  ]
+AT END
+*DONE

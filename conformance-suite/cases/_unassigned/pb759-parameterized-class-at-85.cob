@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb759-parameterized-class-at-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB759 -- a parameterized class and its REPOSITORY expansion below the introducing edition.

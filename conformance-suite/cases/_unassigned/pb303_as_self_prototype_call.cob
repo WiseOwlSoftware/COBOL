@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb303_as_self_prototype_call
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
        *> kb/Work PB303 - the SECOND arm of the two-name split, found by the self-review
        *> and fixed with this golden: BinderDriver.SelfPrototype built its ProgramPrototype

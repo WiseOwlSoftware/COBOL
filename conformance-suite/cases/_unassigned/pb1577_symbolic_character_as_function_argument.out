@@ -1,2 +1,4 @@
+*TEST pb1577_symbolic_character_as_function_argument
 S67=067
 SPACE=033
+*DONE

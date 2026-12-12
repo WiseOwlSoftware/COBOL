@@ -1,6 +1,8 @@
+*TEST pb1929_set_identifier_senders
 1=ACCOUNT
 2=ACCOUNT
 3=ACCOUNT
 4=SET
 IN-SUB
 6=D
+*DONE

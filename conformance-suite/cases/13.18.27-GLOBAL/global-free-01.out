@@ -1,0 +1,12 @@
+*TEST pb4302-address-of-global-from-grandcontained
+NEWV
+*TEST l1c12_global_redefines_subject
+IN:ABCD
+OUT:WXYZ
+*TEST l1g4_global_redefines_subject_group
+IN:1234 34
+OUT:9934
+*TEST pb1045_global_constant_beside_class
+NESTED 7
+OBJECT 5 3
+*DONE

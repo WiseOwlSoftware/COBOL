@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: config-section-in-contained-program
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 12.3.3 SR1: "The configuration section shall not be specified in a

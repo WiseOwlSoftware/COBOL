@@ -1,2 +1,4 @@
+*TEST pb133_returning_pointer
 PP-SET
 DP-NULL
+*DONE

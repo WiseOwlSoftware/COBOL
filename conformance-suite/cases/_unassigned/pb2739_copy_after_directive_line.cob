@@ -1,10 +1,13 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2739_copy_after_directive_line
       *> rules: []
       *> accept: [2002]
       *> files: [PB2739DL.cpy]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2739 - the division a COPY statement stands in is a fact
       *> of the whole text before it, not of the block between two

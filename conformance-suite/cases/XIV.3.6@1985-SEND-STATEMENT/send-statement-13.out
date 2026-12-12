@@ -1,0 +1,7 @@
+*TEST pb5289_send_integer_operands_85
+MESSAGE    5 2 [HELLO*****]
+MESSAGE    5 2 [HELLO*****]
+MESSAGE    5 2 [HELLO*****]
+*TEST 1985-SR-XIV_3_6_3-5
+SEND ZERO OK
+*DONE

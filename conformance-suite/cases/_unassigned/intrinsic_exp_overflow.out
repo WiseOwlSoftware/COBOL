@@ -1,2 +1,4 @@
+*TEST intrinsic_exp_overflow
 SIZE
 00007
+*DONE

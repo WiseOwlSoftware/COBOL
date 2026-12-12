@@ -1,0 +1,39 @@
+*TEST pb5078-group-cannot-fit-page-legal
+OK
+*TEST pb6778_report_footing_next_page_empty_page
+RA PC  2 LC  3
+RB PC  2 LC  3
+RC PC  3 LC  3
+*TEST pb484_report_line_placement
+LINE  1 [FIRST ]
+LINE  2 [      ]
+LINE  3 [SECOND]
+LINE  4 [MORE  ]
+LINE  5 [      ]
+LINE  6 [      ]
+LINE  7 [THIRD ]
+LINE-COUNTER=[   7]
+*TEST pb5853_unpaged_first_line_zero
+LC1 003
+LC2 004
+*TEST l1c16_report_lines_synonym
+LINE 01 [  ]
+LINE 02 [  ]
+LINE 03 [A ]
+LINE 04 [  ]
+LINE 05 [a ]
+LINE 06 [  ]
+LINE 07 [M ]
+LINE 08 [  ]
+LINE 09 [M ]
+LINE 10 [R ]
+*TEST pb5079-page-footing-relative-first-line-legal
+OK
+*TEST pb1270_report_page_region_boundaries
+LINE  2 [RH  ]
+LINE  3 [PH  ]
+LINE  4 [D1  ]
+LINE  9 [D9  ]
+LINE 10 [PF  ]
+LINE 11 [RF  ]
+*DONE

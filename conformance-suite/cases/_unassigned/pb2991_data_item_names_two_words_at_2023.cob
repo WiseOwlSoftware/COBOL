@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2991_data_item_names_two_words_at_2023
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2991 - the 2023 side of pb2991_data_item_names_edition_spelled: Annex E.2 item 14 deleted
       *> (03C2,03C3) at 2023, so FINAL SIGMA and SIGMA are two words (ISO 8.1.3.2 GR4), and a name held in a

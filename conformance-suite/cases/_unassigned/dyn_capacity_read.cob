@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: dyn_capacity_read
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> OCCURS DYNAMIC CAPACITY register READ (increment 2, data-model D9; ISO 13.18.38 GR15 / 8.5.1.9.1). The
       *> register data-name-3 is an implicitly-defined VIEW over the table's current capacity, usable anywhere an

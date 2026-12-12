@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4298-floating-debugging-below-2002
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> The floating debugging indicator >>D is introduced with the

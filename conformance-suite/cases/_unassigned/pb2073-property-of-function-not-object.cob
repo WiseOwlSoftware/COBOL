@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2073-property-of-function-not-object
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2073 - 8.4.3.1.2 Format 7 names an object property as property-name-1 OF identifier-3, and

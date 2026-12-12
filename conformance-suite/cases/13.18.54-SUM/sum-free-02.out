@@ -1,0 +1,9 @@
+*TEST pb1294_report_rolled_cross_report
+LINE 01 [003             ]
+LINE 02 [004             ]
+LINE 03 [0007 0007       ]
+*TEST pb1294_report_rolled_repeating
+LINE 01 [01 02 03   006  ]
+LINE 02 [10 20 30   060  ]
+LINE 03 [011 022 033 0066]
+*DONE

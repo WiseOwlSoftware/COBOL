@@ -1,1 +1,3 @@
+*TEST oo_factory_file
 FGOT=FACTORY DATA
+*DONE

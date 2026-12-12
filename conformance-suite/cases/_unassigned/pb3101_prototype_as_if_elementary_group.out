@@ -1,2 +1,4 @@
+*TEST pb3101_prototype_as_if_elementary_group
 B=11110000
 N=XYZ
+*DONE

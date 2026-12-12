@@ -1,3 +1,5 @@
+*TEST pb2839_hyphen_underscore_distinct_names
 M-X 11 12
 M_X 22 21
 PH PU
+*DONE

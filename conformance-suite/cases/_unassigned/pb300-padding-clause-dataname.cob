@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb300-padding-clause-dataname
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 12.4.5 - the file control entry's clauses are 12.4.5.4 through 12.4.5.15 and

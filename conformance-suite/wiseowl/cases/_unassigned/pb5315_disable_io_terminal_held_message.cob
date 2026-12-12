@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5315_disable_io_terminal_held_message
       *> rules: []
       *> accept: [85, 2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5315 - §1985:XIV.3.2.4 GR1: "The logical path for the transfer of
       *> data between the COBOL programs and the MCS is not affected by the DISABLE

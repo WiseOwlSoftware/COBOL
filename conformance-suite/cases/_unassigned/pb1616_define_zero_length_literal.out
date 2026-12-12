@@ -1,2 +1,4 @@
+*TEST pb1616_define_zero_length_literal
 ZL-EMPTY
 ZL-NE-A
+*DONE

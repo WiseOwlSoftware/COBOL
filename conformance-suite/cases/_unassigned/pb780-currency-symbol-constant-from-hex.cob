@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb780-currency-symbol-constant-from-hex
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB780 review R1-1 (sibling) - a constant entry FROM a compilation variable is as if "the

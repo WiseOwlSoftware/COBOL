@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb59-national-of-all-substitution
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> PB59 / AR-15.66.3-2 - ALL "QQ" as argument-2 must draw the 15.66.3 r2

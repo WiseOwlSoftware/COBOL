@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1941_constant_length_inside_open_entry
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1941 - a constant's LENGTH OF / BYTE-LENGTH OF operand may be SUBORDINATE to the very entry
       *> whose OCCURS clause demands the constant (ISO 13.10, 2002). 13.10.3 SR4 ("The length of data-name-1 or

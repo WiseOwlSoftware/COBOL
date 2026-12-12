@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb390-goto-unknown-procedure
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB390 - GO TO states no syntax rule of its own about procedure-name-1 (14.9.17.3 is about

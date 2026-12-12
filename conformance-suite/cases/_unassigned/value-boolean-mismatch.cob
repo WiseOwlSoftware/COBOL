@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: value-boolean-mismatch
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 13.18.63 SR10: the VALUE of a boolean item shall be a boolean literal (B"...") or ZERO -

@@ -1,3 +1,4 @@
+*TEST pb3191_boolean_constant_name_as_condition
 A
 B
 C
@@ -10,3 +11,4 @@ H
 I
 J
 K
+*DONE

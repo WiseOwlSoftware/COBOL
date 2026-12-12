@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb732-value-not-a-literal-shape
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB732 — arm: a VALUE operand that is neither a word nor a literal. Every general format of

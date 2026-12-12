@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb337-assign-using-strong-group
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.2 syntax rule 7: "Data-name-1 shall reference an alphanumeric data item and

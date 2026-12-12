@@ -1,0 +1,36 @@
+*TEST l1_set_format1_once_and_itemid
+ONCE N=4 M=4
+ITEMID N=2 T=020
+*TEST pb5386_set_receiver_identified_at_store
+WT[020] I=2
+*TEST pb459_set_index_overflow_unchanged
+BACK-TO=   1
+*TEST pb461_all_literal_value_roundtrip_85
+A=[****]
+A-TRUE
+B=[ABAB]
+B-TRUE
+C=[ABABA]
+C-TRUE
+D=[    ]
+D-TRUE
+E=[""""]
+E-TRUE
+F=[   0]
+F-TRUE
+G=[   0]
+G-TRUE
+H=[****]
+H-TRUE
+*TEST pb450_set_outer_repetition
+F=Y G=9
+H=2
+A=ON
+B=OFF
+A2=OFF
+B2=ON
+DONE
+*TEST l1_set_sr12a2_class_conformance
+DERIVED
+BASE
+*DONE

@@ -1,0 +1,21 @@
+*TEST pb4420-kelvin-sign-name-is-a-word-of-its-own
+KELV
+BASK
+BASK
+*TEST pb4420-kelvin-spelled-key-is-a-user-word
+A
+*TEST pb4420-reserved-word-spelled-with-dotted-capital-i-is-a-user-word
+A
+*TEST pb4420-dotted-capital-i-name-is-a-word-of-its-own
+DOTI
+BASI
+BASI
+*TEST pb4420-filler-spelled-with-dotted-capital-i-is-a-constant-name
+5
+*TEST pb4420-line-counter-spelled-with-dotted-capital-i-is-a-user-word
+OK
+*TEST pb4420-named-intrinsic-name-spelled-with-dotted-capital-i-is-a-user-word
+7
+*TEST pb4420-all-intrinsic-name-spelled-with-dotted-capital-i-is-a-user-word
+7
+*DONE

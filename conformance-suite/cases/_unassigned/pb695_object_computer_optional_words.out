@@ -1,3 +1,5 @@
+*TEST pb695_object_computer_optional_words
 A-LT-Z=no
 Z-LT-A=yes
 DONE
+*DONE

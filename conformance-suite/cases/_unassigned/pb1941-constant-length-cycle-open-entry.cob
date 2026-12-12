@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1941-constant-length-cycle-open-entry
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1941 - 13.10.3 SR4: "The length of data-name-1 or data-name-2 shall not be dependent, directly

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2834_ls_rewrite_size_before_charset
       *> rules: []
       *> accept: [2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB2834LS.

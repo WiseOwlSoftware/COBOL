@@ -1,0 +1,18 @@
+*TEST pb5412_from_part_of_the_record_area
+WRITE FROM PART OK
+*TEST pb5579_write_file_from_own_record
+R2 00
+R1 00
+00 [REC1-ABCDE]
+00 [REC1-ABCDE]
+*TEST pb1023_write_advancing_count
+OPEN LC=  1
+DISPLAY-ITEM LC=  4
+ZERO-LITERAL LC=  4
+BINARY-ITEM LC=  6
+PACKED-ITEM LC=  7
+*TEST l1c37_write_eop_spelling
+W1 NOT 2
+W2 AT 3
+W3 AT 4
+*DONE

@@ -1,3 +1,5 @@
+*TEST pb3154_global_sum_counter_tier
 MID KKK MMM 005
 INNER KKK MMM 005
 INNER Q 005
+*DONE

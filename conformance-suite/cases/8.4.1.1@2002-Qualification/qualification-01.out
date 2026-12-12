@@ -1,0 +1,21 @@
+*TEST g2-qual-cd-name-two-cds
+Q1 YES|NO |
+Q2 A-YES B-NO
+Q3 A-NO B-YES
+Q4 [NO PQ.][YESS.R]
+Q5 N QR
+*TEST g2-qual-cd-name-qualifier
+Q1 CDA
+Q2 CDA
+Q3 CDA
+Q4 BBB BBB BBB
+Q5 WSA
+Q6 CDABBB
+Q7 YES YES
+Q8 YES
+Q9 NO
+*TEST g2-qual-linage-counter-two-fds
+L1 03 03
+L2 05
+L3 05 F2-AHEAD
+*DONE

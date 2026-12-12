@@ -1,0 +1,16 @@
+*TEST w67q_pb1132_ls_activation_reseed
+LB NULL
+KB NULL
+WB NULL
+LA=INIT
+LB NULL
+KB NULL
+WB HELD WWWW
+LA=INIT
+*TEST pb1215_method_local_storage_options_initialize
+F=[AAA]
+F=[AAA]
+G=[   ]
+J=[BBB]
+K=[CCC]
+*DONE

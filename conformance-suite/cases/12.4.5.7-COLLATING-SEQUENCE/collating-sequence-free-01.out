@@ -1,0 +1,34 @@
+*TEST pb1075_collating_qualified_key
+ZZZ
+MMM
+AAA
+*TEST pb3331_locale_key_sequence_fixed_at_open
+C 00
+O1 00
+W 00 00 00 00 00 00 00
+R 00V 00V 00V 00V 00V 00V 00V
+R-ABSENT 23I
+S 00
+E 10A
+N 1 4 2 5 3 6 7
+O2 39
+O3 00
+S 00
+E 10A
+M 1 4 2 5 3 6 7
+*TEST file_collating_seq
+READ-NEXT UNDER REV:
+  K=Z
+  K=M
+  K=A
+START >= M UNDER REV:
+  K=M
+  K=A
+WRITE A EQV FS=00
+WRITE B EQV FS=22
+*TEST pb1074_file_collating_key_class
+PRIME: A M Z .
+ALT: Z M A .
+GW1 00
+GW2 00
+*DONE

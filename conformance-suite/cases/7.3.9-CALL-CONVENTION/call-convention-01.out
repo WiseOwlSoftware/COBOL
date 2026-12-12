@@ -1,0 +1,5 @@
+*TEST l1c02_call_convention_default
+SUB-COUNT=1
+SUB-COUNT=2
+SUB-COUNT=1
+*DONE

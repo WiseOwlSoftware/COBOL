@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb289_argument_expression_lands_at_formal_scale
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB289 - an arithmetic-EXPRESSION argument is evaluated for the FORMAL's description.  14.2.3 GR9
       *>   (the second branch: a program with the NESTED phrase, a prototyped program, a method) and GR10 make the

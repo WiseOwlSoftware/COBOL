@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4919_use_debugging_without_for_85
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB4919 - X3.23-1985 USE FOR DEBUGGING with its optional
       *> words omitted. The printed general format (§1985:XV.3.2.2,

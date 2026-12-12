@@ -1,0 +1,63 @@
+*TEST pb5782_numeric_control_signed_zero
+ZERO1
+ZERO2
+CFK2
+CFK2
+CFK1
+*TEST pb1234_report_control_float
+CN EXACT
+CS EXACT
+LINE 01 [05           ]
+LINE 02 [05           ]
+LINE 03 [CN=1.00 S=010]
+LINE 04 [05           ]
+LINE 05 [CN=0.33 S=005]
+LINE 06 [CS=7    S=015]
+LINE 07 [05           ]
+LINE 08 [CN=0.33 S=005]
+LINE 09 [CS=8    S=005]
+*TEST pb5128_footing_page_groups_control_values
+GENERATE 1
+PH A 1
+CH-MAJ A 1
+CH-MIN A 1
+DE A 1
+GENERATE 2
+DE A 1
+GENERATE 3
+CF-MIN A 1
+CH-MIN A 2
+DE A 2
+GENERATE 4
+CF-MIN A 2
+CF-MAJ A 2
+PF A 2
+PH A 2
+CH-MAJ B 3
+CH-MIN B 3
+DE B 3
+*TEST pb1187_terminate_restore_last_85
+AFTER 3 4
+LINE 02 [DE  1 1]
+LINE 03 [CFB 1 1]
+LINE 04 [CFA 1 1]
+LINE 19 [PF  1 1]
+LINE 20 [RF  1 1]
+*TEST pb5128_terminate_footing_control_values
+CF-K 1
+CF-K 2
+RF 2
+*TEST pb5128_terminate_page_footing_control_values
+CF-K 1
+CF-K 2
+PF 2
+RF 2
+*TEST pb5573_control_name_ref_mod_2002
+[CH=A]
+[AB  ]
+[AC  ]
+[CF=A]
+[CH=B]
+[BC  ]
+[CF=B]
+*DONE

@@ -1,0 +1,25 @@
+*TEST pb2466_renames_half_national_byte
+5 XYZEF
+Wabcde|ab|de
+abcde
+3 PQR
+klmSTU|k|lm|S
+7 BCDEFGH
+A1234567|12|67
+Axyz
+*TEST pb907_through_alias_vlg_move
+L1=3 [CD][TTT][EF]
+L2=[ABXYZW UV]
+L3=3 [CD][TTT][EF]
+L3=[ABXYZW UV]
+*TEST pb1284_renames_bit_whole_bytes
+101 11001 0110 1111
+*TEST pb96_renames_span_over_redefines
+AC=[abcdef] 6
+BC=[abcdef] 6
+CG=[efgh] 4
+BG=[abcdefghij] 10
+CX=[efg] 3
+A=[1234] C=[56] G1=[78] G2=[  ]
+C=[XY] G1=[Z8] AC=[1234XY]
+*DONE

@@ -1,1 +1,3 @@
+*TEST pb695-apply-commit-no-on
 OPEN INPUT F AFTER ROLLBACK 05
+*DONE

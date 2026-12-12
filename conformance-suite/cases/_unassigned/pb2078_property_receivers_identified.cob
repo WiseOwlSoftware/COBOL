@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2078_property_receivers_identified
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2078, the last statements. A RECEIVING object property is identified ONCE -- identifier-3 is evaluated
       *> into one temporary and the GET and the SET both reach that object (ISO 14.6.4; 8.4.3.9.4 GR3) -- at the

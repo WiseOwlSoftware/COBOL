@@ -1,0 +1,5 @@
+*TEST pb6069_mod_rem_integer_argument_rounded_2014
+MOD OK
+REM OK
+IP OK
+*DONE

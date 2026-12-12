@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: a42-screen-section-at-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.9 - the SCREEN SECTION at --std 85, where SCREEN is not even a reserved word (8.9 reserves it from 2002): the module does not exist in COBOL-85, so the refusal is the same one and not a silent accept

@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5701-directive-on-debugging-line
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO/IEC 1989:2002 7.2.2 SR8: a compiler directive may be

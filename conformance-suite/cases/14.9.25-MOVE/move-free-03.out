@@ -1,0 +1,76 @@
+*TEST pb3562_group_move_function_values
+F1 T
+F2 T
+F3 T
+N1 T
+N2 T
+N3 T
+I1 T
+*TEST ec_data_overflow
+R1-OVERFLOW
+CAUGHT=EC-DATA-OVERFLOW
+R2-DOUBLE-NOOVF
+R3-UNDERFLOW
+R4-B64-OVERFLOW
+CAUGHT=EC-DATA-OVERFLOW
+R5-B32-OVERFLOW
+CAUGHT=EC-DATA-OVERFLOW
+R6-FLOATLONG-OVERFLOW
+CAUGHT=EC-DATA-OVERFLOW
+R7-B64-UNDERFLOW
+DONE
+*TEST pb2639_binary_minvalue_unsigned_magnitude
+stored
+U holds 2**127
+no-phrase U holds 2**127
+*TEST pb426_alnum_sender_31_digit_receiver
+1-A40-TO-31=0123456789012345678901234567890
+2-EMB-TO-31=0000456789012345678901234567890
+3-LIT-TO-31=0123456789012345678901234567890
+4-A31-TO-31=1234567890123456789012345678901
+*TEST pb426_alnum_sender_data_incompatible
+1-LIT-TO-3=012
+2-A40-TO-9=234567890
+3-A40-TO-EDITED=7890
+4-STATUS=NONE
+*TEST l1_move_numeric_sign_rules
+A-UNSIGNED-SENDER=[ 456]
+A-POS=T
+A-NEG-SENDER=[-123]
+A-NEG=T
+A-POS-SENDER=[ 789]
+B-UNSIGNED-RCVR=[123]
+B-EDITED=[ 123]
+B-NEG=F
+F-SIGNED=[-125]
+F-UNSIGNED=[125]
+*TEST pb442_numeric_edited_national_class
+NEN-NATIONAL
+NED-ALPHANUMERIC
+NAT-ORDER-NATIONAL
+DSP-ORDER-PCS
+TALLY-0
+NUM-2 2
+REFMOD-[ 23]
+*TEST pb3468_figurative_constant_receivers
+ZERO X=[00000] XE=[00 00] XS=[000/000] B=[00000] BU=[00000]
+ZERO N=[00000] NE=[00 00]
+SPACE X=[     ] XE=[     ] XS=[   /   ]
+SPACE N=[     ] NE=[     ]
+QUOTE X=["""""] XE=["" ""] XS=["""/"""]
+QUOTE N=["""""] NE=["" ""]
+ALL-AB X=[ABABA] XE=[AB AB] XS=[ABA/BAB]
+ALL-AB N=[ABABA] NE=[AB AB]
+ALL-B10 B=[10101] BU=[10101]
+HIGH-VALUE X=filled
+HIGH-VALUE XE=filled around the insertion
+HIGH-VALUE XS=filled around the insertion
+HIGH-VALUE N=filled
+LOW-VALUE X=filled
+LOW-VALUE XE=filled around the insertion
+LOW-VALUE XS=filled around the insertion
+LOW-VALUE N=filled
+*TEST pb393_move_group_to_dynlen
+A=[ABCDE]05
+B=[ABC]03
+*DONE

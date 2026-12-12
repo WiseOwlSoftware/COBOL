@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb401-range-invalid-turn-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The EDITION GATE under kb/Work PB401's positive case (tests/conformance/2002/

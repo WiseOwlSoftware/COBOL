@@ -1,0 +1,6 @@
+*TEST address_of_qualified
+QUAL=HEAD
+SUB2=BBB
+SUBV=CCC
+QSUB=AAA
+*DONE

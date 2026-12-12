@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb244_vlg_receiving_odo_count
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB244 - the RECEIVING operand of a variable-length group MOVE uses an OCCURS
       *> DEPENDING table to the count the standard names, not to its maximum.

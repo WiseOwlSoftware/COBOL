@@ -1,3 +1,5 @@
+*TEST pb169_status_operand_shapes
 DISPLAY=007
 INT=042
 NAT=012
+*DONE

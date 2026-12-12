@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2548_template_clauses_resolve
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2548 - the positive pin of the TYPEDEF template screens. A type declaration has no storage (ISO 13.18.58.4
       *> GR2, cite.py OK), but its clauses are screened as written (ISO 4.3): UNUSED-LIB below carries a RENAMES THRU

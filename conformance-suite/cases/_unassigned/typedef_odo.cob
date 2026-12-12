@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: typedef_odo
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> OCCURS DEPENDING ON inside a TYPEDEF (data-model D17; review DEVLOG 664 fix #4). Each TYPE reference's internal
       *> DEPENDING binds to the CLONE's OWN counter (13.18.57.4 GR1 + 13.18.38 SR20), not a globally-first same-named

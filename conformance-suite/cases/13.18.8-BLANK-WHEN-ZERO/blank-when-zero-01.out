@@ -1,0 +1,21 @@
+*TEST pb510_figurative_keyword_spellings
+B1=[   ] B2=[   ]
+B1=[007]
+N1 IS ZERO
+N1 = ZEROS, ZEROES, ZERO
+N1 IS NOT ZERO
+X1=[000] X2=[000]
+X1=[   ] X2=["""]
+*TEST pb566_blank_when_zero_stored_value
+MOVE-LOW-E[    ]
+MOVE-LOW-P[   ]
+COMP-E[    ]
+MULG-P[   ]
+MOVE-HIGH[  ]
+MOVE-HIGH-NZ[01]
+MOVE-NEG[    ]
+MOVE-CS-0[       ]
+MOVE-CS-NZ[  $1.25]
+INIT-VERB[   ]
+DEEDIT-BACK[  0.00]
+*DONE

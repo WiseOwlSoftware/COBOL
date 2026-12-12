@@ -1,3 +1,5 @@
+*TEST oo_method_redefines_local
 P1=ABC
 P2=DEF
 NC=1234
+*DONE

@@ -1,0 +1,14 @@
+*TEST pb5079-source-redefinition-disjoint-legal
+OK
+*TEST pb5079-source-renames-thru-covers-control-legal
+OK
+*TEST pb5079-source-table-disjoint-legal
+OK
+*TEST pb5079-source-table-redefines-control-legal
+OK
+*TEST pb1292_source_forms_85
+[T2 XY T2]
+[T2 XY T2]
+[0012 0012]
+[     0012]
+*DONE

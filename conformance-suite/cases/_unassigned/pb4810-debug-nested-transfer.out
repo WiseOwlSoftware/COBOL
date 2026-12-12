@@ -1,3 +1,4 @@
+*TEST pb4810-debug-nested-transfer
 A: IF D = 1 GO TO
 DB0 [D         ][001]
 B: ADD NOT SIZE ERROR GO TO
@@ -13,3 +14,4 @@ F: IF, NEXT SENTENCE
 DB0 [D         ][001]
 AFTER F
 END
+*DONE

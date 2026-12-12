@@ -1,3 +1,5 @@
+*TEST oo_object_file_two_instances
 R=AAA
 R=AAA
 N=BBB
+*DONE

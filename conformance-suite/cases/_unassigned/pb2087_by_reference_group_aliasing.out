@@ -1,3 +1,4 @@
+*TEST pb2087_by_reference_group_aliasing
 S1 LK-2 F1 5
 S1 LK-1 F2 XYZ
 S1 AFTER 5XYZ
@@ -16,3 +17,4 @@ S6 LK-2 7ABC
 S6 AFTER 7ABC
 S8 LZ2 9XYZ
 S8 AFTER 9XYZ
+*DONE

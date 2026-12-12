@@ -1,3 +1,4 @@
+*TEST pb3153_own_item_hides_switch_condition
 SW-ON
 SW-NOT-OFF
 EV-SW-ON
@@ -6,3 +7,4 @@ OWN-OFF-TRUE
 OWN-TRUE
 PAREN-TRUE
 EV-OWN-TRUE
+*DONE

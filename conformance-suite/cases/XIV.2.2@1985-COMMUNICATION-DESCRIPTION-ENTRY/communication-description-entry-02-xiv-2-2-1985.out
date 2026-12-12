@@ -1,0 +1,4 @@
+*TEST 1985-GR-XIV_2_2_4-10-unknown-source
+RCV 00 [WXYZ******] SRC[            ]
+RCV 00 [WXYZ******] SRC[SRC1        ]
+*DONE

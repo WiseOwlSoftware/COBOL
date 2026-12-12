@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1537-locale-null-literal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1537 - the predefined NULL is no literal at all (ISO 8.4.3.1.2 Format 8 predefined-address;

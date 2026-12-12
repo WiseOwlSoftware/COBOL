@@ -1,5 +1,7 @@
+*TEST pb1705_debugging_lines_per_unit
 MAIN
 MAIN-DEBUG
 INNER
 INNER-DEBUG
 SIBLING
+*DONE

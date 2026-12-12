@@ -1,0 +1,21 @@
+*TEST g85_y92
+WP=[ 12]
+WP-NE
+WN-EQ
+WP-NOT-GT
+WN-GT
+WP-WN-EQ
+*TEST pb5771_blank_when_zero_relation_compares_characters_85
+WP=[     ] WE=[   00]
+NE
+NOT GT
+LT
+E-NE
+X-NE
+*TEST pb5191-signed-numeric-blank-when-zero-85
+[    ]
+[0012]
+[0012]
+*TEST pb5850-report-element-blank-when-zero
+RAN
+*DONE

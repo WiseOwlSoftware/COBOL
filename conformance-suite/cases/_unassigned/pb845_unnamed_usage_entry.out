@@ -1,4 +1,6 @@
+*TEST pb845_unnamed_usage_entry
 G1 EQ
 G2 EQ
 G3 EQ
 G4 EQ
+*DONE

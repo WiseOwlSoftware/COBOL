@@ -1,0 +1,7 @@
+*TEST g2-char-integer-argument
+ITEM=Q
+COMP=k
+EXPR=Q
+FUNC=Z
+CD=7
+*DONE

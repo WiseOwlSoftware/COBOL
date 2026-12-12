@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb177-control-index
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.18.60.3 SR10: "An index data item may be referenced explicitly only in a SEARCH or SET

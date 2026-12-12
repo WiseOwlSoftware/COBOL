@@ -1,3 +1,5 @@
+*TEST oo_method_perform
 N=1
 N=2
 N=3
+*DONE

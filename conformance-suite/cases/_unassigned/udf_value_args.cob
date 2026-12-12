@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: udf_value_args
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.4.3 / 15 — user-defined function with NON-location arguments: a literal and an
       *> arithmetic-expression argument are encoded into the parameter's format. DOUBLER(5)=10, DOUBLER(4+1)=10.

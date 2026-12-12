@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: oo_method_renames
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:11.7 / §2023:13.18.45 — level-66 RENAMES in a METHOD's LOCAL-STORAGE (M2-OO-1h step 1). The alias
       *> resolves FROM/THRU structurally within the method's own record, independent of method-name scoping.

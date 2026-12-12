@@ -1,0 +1,11 @@
+*TEST 1985-SR-IV_7_2-p9
+1 AAAABBBB
+2 OK
+3 P2
+*TEST pb6018-statement-continued-in-area-b-85
+B
+*TEST pb6011-value-list-continued-in-area-b-85
+MID B
+*TEST 1985-SR-IV_7_4-p1
+AB12
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2918_sdidi_lift_prohibited
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-SIZE-TRUNCATION CHECKING ON
        IDENTIFICATION DIVISION.

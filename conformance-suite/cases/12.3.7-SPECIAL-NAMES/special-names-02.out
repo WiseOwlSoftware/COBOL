@@ -1,0 +1,54 @@
+*TEST l1c01_native_ordinal_positions
+ORD-SPACE=   33
+ORD-ZERO=   49
+ORD-A=   66
+ORD-LC-A=   98
+ORD-TILDE=  127
+C-66=[A]
+C-49=[0]
+ROUND-98=   98
+*TEST l1c01_native_ordinal_positions_wide
+ORD-X00=00001
+ORD-XFF=65536
+ORD-YUML=00256
+ORD-EURO=08365
+ORD-NA=00066
+ORD-NEURO=08365
+CHAR-8365=EQ
+CHARN-66=EQ
+*TEST pb770_alphabet_repertoire_85
+ORDER=NATIVE
+ZERO-BEFORE-A
+*TEST l1c30_thru_through_equivalent
+THROUGH D-LT-B=Y
+THROUGH 0330-IN=Y
+THROUGH 0330-NOT-IN=N
+THRU D-LT-B=Y
+THRU 0330-IN=Y
+THRU 0330-NOT-IN=N
+*TEST l1c30_alphabet_implied_alphanumeric
+AN C-LT-A=Y
+NAT C-LT-A=N
+SC1=[C]
+SC3=[A]
+*TEST l1c30_national_count_at_native_bound
+NB-LT-NA=Y
+EURO-A-IN-NALL=Y
+*TEST l1c30_alphabet_count_at_native_bound
+B-LT-A=Y
+LA-LT-A=Y
+A-LT-0=Y
+*TEST pb1557_full_alphabet_ordinals_85
+ORD-A=65471
+CHAR-65471=A
+RT66=   66
+ORD-S66=   66
+B-LT-A=Y
+ORD-HV=65536
+ORD-LV=    1
+*TEST pb793_code_name_alphabets_85
+EBC a-LT-A=Y
+EBC A-LT-0=Y
+ASC a-LT-A=N
+ASC A-LT-0=N
+*DONE

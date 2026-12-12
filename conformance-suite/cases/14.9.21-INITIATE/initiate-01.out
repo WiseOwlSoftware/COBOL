@@ -1,0 +1,8 @@
+*TEST l1_initiate_resume_next_implicit
+ACTIVE EC-REPORT-ACTIVE
+IN-HANDLER A=1 B=7 C=5
+AFTER A=1 B=7 C=1
+*TEST pb5080-contained-report-local-fd-85
+INNER DONE
+REPORT DONE
+*DONE

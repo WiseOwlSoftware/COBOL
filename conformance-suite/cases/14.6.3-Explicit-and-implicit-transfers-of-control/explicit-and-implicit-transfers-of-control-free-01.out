@@ -1,0 +1,43 @@
+*TEST pb1148_perform_exit_paragraph_go_to_next
+P1
+A-BACK
+P2
+P3
+B-BACK
+P4
+C-BACK
+P5
+P6
+END
+*TEST pb367_use_procedure_is_the_section
+F1-A FS=10
+F1-B
+F1-C
+AFTER-READ FS=10
+F3-A
+F3-B
+F3-C
+AFTER-SUB R=00
+NF-A
+NF-B
+AFTER-RAISE
+*TEST pb3511_implicit_goback_before_f3_handlers
+P1
+P3
+*TEST pb3511_implicit_goback_called_program
+SUB-P1
+SUB-P3
+MAIN-BACK
+SUB-P1
+SUB-P3
+MAIN-BACK2
+Q1
+Q4
+MAIN-BACK3
+*TEST pb3511_implicit_goback_function_method
+0012
+M1-P1
+M1-P3
+BACK
+M2
+*DONE

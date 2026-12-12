@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: declined_validate_words_are_user_words
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> THE 85 COMPLEMENT of the A.4.14 / A.4.3 declines: every word the new declined-facility grammar
       *> tokenizes is a legal USER-DEFINED WORD at COBOL-85, and adding a lexer token for it must not change

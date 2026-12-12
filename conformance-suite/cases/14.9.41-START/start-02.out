@@ -1,0 +1,41 @@
+*TEST l1_start_no_record_locks
+OPENA=00
+OPENB=00
+AREAD=00
+BLOCKED=51
+ASTART=00
+STILL=51
+NOTHELD=00
+BSTART=00
+*TEST pb370_start_forward_operators
+NL3 00    4 REC-4
+NS5 00    6 REC-6
+GT2 00    4 REC-4
+EQ6 00    6 REC-6
+*TEST pb370_start_relative_reverse
+LT5 00 0004 REC-4
+NG5 00 0004 REC-4
+LE4 00 0004 REC-4
+GT4 00 0006 REC-6
+NL5 00 0006 REC-6
+EQ3 INVALID
+EQ3 23
+LT2 INVALID
+LT2 23
+NUM 00 0006 BIN-6
+*TEST pb352_start_sequential_first_last_line
+LL-OK
+LSL=00
+LR1=L-3
+LF-OK
+LSF=00
+LR2=L-1
+*TEST pb602_start_key_identity
+L1INV=NO
+L1V=R1
+L2INV=NO
+L2V=K1
+L3=WXYZ
+L4=   7
+L5=  10
+*DONE

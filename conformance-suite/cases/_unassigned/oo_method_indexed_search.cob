@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: oo_method_indexed_search
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:11.7 / §2023:13.18.38 / §2023:14.9.37 — OCCURS … INDEXED BY + SEARCH in a METHOD's LOCAL-STORAGE
       *> (M2-OO-1h step 4). The index-name IX is method-private (§2023:11.7.4 GR5); SEARCH drives the method's OWN

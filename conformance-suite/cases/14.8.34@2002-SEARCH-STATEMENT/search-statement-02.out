@@ -1,0 +1,8 @@
+*TEST g2-search-all-cd-keys
+FOUND B
+AT END CTAB
+FOUND P
+FOUND R
+FOUND Q
+AT END CT2
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb732-value-data-name
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB732 — arm: a DEFINED data-name written in a VALUE clause. No general format of the VALUE

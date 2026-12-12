@@ -1,0 +1,9 @@
+*TEST g2acc03_subscripted_key_access
+R:MB
+INVD
+S:ZA
+S:MB
+S:QC
+R3=AAAA
+INV1
+*DONE

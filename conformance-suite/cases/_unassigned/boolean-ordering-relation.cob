@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: boolean-ordering-relation
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 8.8.4.2.2 Format 2: boolean operands compare for equality only - no ordering relation

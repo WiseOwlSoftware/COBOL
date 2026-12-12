@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1938-through-alias-element-move-illegal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB1938 - ISO 14.6.9.2: the corresponding table elements of a variable-length group MOVE (14.9.25.4

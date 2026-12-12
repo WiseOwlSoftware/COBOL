@@ -1,0 +1,8 @@
+*TEST pb5891-degree-over-cap
+                 0
+*TEST pb5891_p_scaled_exponent_85
+A  801
+B  576
+*TEST pb5889_run_time_check_unchecked
+AFTER 0005
+*DONE

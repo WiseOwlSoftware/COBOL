@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2532_identification_comment_paragraphs_85
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB2532 - the COBOL-85 identification division prints
       *>   PROGRAM-ID, then AUTHOR, INSTALLATION, DATE-WRITTEN,

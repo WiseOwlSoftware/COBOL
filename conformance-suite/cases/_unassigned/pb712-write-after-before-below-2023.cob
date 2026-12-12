@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb712-write-after-before-below-2023
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> THE SECOND ARM of the introduction gate: §2023:5.2.6.4 says the alternatives inside choice indicators "may be

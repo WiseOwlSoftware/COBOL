@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2089_native_argument_area_formal
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB2089 - ISO 1989:2023 14.2.3 GR8: "If the argument is
       *> passed by reference, the activated runtime element operates as if

@@ -1,8 +1,0 @@
-T1 T= 8 [AABBCC]
-T2 T= 2 [AABBzzzz]
-T3 T= 9 [ABCDzz]
-T4 OVF
-T4 T= 4 [zzzz]
-T5 OVF
-T5 T= 2 [A B ]
-T6 T= 3 [ABCDEFG  ]

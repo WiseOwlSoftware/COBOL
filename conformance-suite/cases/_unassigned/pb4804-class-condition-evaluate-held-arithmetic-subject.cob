@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb4804-class-condition-evaluate-held-arithmetic-subject
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB4804: the arithmetic or parenthesized EVALUATE subject that more than one WHEN reads is held in an

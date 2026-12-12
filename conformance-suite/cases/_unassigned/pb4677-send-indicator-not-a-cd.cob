@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4677-send-indicator-not-a-cd
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB4677 - ISO/IEC 1989:2002 A.2.6.2 SR1: only a cd-name writes an indicator.

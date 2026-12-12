@@ -1,4 +1,6 @@
+*TEST pb1705_debugging_lines_copy_replacing
 A
 COPIED REPLACED
 PLAIN
 B
+*DONE

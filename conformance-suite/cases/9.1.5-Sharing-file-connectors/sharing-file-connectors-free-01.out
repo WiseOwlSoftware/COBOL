@@ -1,0 +1,4 @@
+*TEST oo_external_file_shared
+R1=SHAREDABCD
+R2=OBJWROTE12
+*DONE

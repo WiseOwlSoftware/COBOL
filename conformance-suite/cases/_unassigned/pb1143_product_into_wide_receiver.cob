@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1143_product_into_wide_receiver
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1143 (train review finding N1) - 14.9.26.4 GR1/GR2: "The product of the multiplier and the
       *> multiplicand is stored as the new value of the data item referenced by identifier-2", and 14.7.4.3 applies

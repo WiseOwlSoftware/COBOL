@@ -1,0 +1,33 @@
+*TEST pb793_code_set_ebcdic
+ROUNDTRIP=[AB012]
+MEDIUM-1=194
+MEDIUM-2=195
+MEDIUM-3=241
+MEDIUM-4=242
+MEDIUM-5=243
+*TEST select_when_code_set_rewrite
+REWRITE 00
+MEDIUM 1 193
+MEDIUM 2 195
+MEDIUM 3 196
+MEDIUM 4 242
+MEDIUM 5 243
+FIRST [ACD23]
+SECOND [BEF45]
+*TEST select_when_code_set_rewrite_record_name_by_edition
+REWRITE 00
+MEDIUM 1 194
+MEDIUM 2 195
+MEDIUM 3 196
+MEDIUM 4 242
+MEDIUM 5 243
+*TEST pb1219_code_set_record_less_fd
+FN[AB012]
+FP[AB012]
+*TEST select_when_code_set_both_alphabets
+FIRST [AAB01]
+SECOND [B][xy]
+*TEST select_when_code_set_mixed_usage
+A RESTORED
+B RESTORED
+*DONE

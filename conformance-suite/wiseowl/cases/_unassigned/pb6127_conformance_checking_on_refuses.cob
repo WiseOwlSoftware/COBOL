@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb6127_conformance_checking_on_refuses
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB6127 - ISO 2023 4.2.2: "This warning mechanism shall provide a suboption for

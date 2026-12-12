@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4677-cd-clause-of-another-format
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB4677 - ISO/IEC 1989:2002 A.1.2.1: ERROR KEY is printed in Format 2 only.

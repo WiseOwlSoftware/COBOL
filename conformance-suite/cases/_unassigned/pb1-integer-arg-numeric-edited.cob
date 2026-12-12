@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1-integer-arg-numeric-edited
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> THE SIBLING OF pb1-numeric-arg-numeric-edited, ON THE 'i' (INTEGER) SCREEN RATHER THAN THE 'n' (CLASS

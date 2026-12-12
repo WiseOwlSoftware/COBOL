@@ -1,0 +1,13 @@
+*TEST format_roundtrip_character_numeric_2002
+RECORD 1 RESTORED
+RECORD 2 RESTORED
+*TEST format_odo_table_count_outside_record_2002
+RECORD 1 RESTORED
+RECORD 2 RESTORED
+*TEST format_odo_table_roundtrip_2002
+RECORD 1 RESTORED
+RECORD 2 RESTORED
+RECORD 3 RESTORED
+*TEST format_roundtrip_bit_2002
+BITS RESTORED
+*DONE

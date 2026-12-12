@@ -1,0 +1,49 @@
+*TEST pb5241_cancel_main_program_active
+SUB 1
+EC=EC-PROGRAM-CANCEL-ACTIVE
+AFTER-SELF-CANCEL M=1
+SUB 2
+*TEST pb154_cancel_active
+EC=EC-PROGRAM-CANCEL-ACTIVE
+A=1
+EC=EC-PROGRAM-CANCEL-ACTIVE
+A=2
+*TEST pb5685_cancel_implicit_close_active_report_2023
+S=0000
+ES0=                               |
+ES1=EC-REPORT-NOT-TERMINATED       |
+M1=00 HELLO
+*TEST pb5685_cancel_report_close_callee_checking
+S=0000
+ES0=                               |
+AFTER-CANCEL
+ES1=                               |
+M1=00 HELLO
+*TEST pb5685_cancel_report_close_checking_off
+S=0000
+ES0=                               |
+AFTER-CANCEL
+ES1=                               |
+M1=00 HELLO
+*TEST pb5685_cancel_report_close_declarative
+S=0000
+ES0=                               |
+DECL 1 EC-REPORT-NOT-TERMINATED
+DECL 2 EC-REPORT-NOT-TERMINATED
+AFTER-CANCEL
+ES1=EC-REPORT-NOT-TERMINATED       |
+M1=00 HELLO
+*TEST pb5685_cancel_report_close_resume
+S=0000
+ES0=                               |
+DECL 1 EC-REPORT-NOT-TERMINATED
+AFTER-CANCEL
+ES1=EC-REPORT-NOT-TERMINATED       |
+M1=00 HELLO
+*TEST pb5685_cancel_report_close_terminated
+S=0000
+ES0=                               |
+AFTER-CANCEL
+ES1=                               |
+M1=00 HELLO
+*DONE

@@ -1,0 +1,7 @@
+*TEST l1c34_strong_type_currency_string_match
+L=[$42]
+A=[$42]
+*TEST pb6663-strong-type-currency-nonascii-lowercase-match
+L=[$42]
+A=[$42]
+*DONE

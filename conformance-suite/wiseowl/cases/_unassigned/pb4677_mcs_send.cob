@@ -1,10 +1,13 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4677_mcs_send
       *> rules: []
       *> accept: [85, 2002]
       *> files: [mcs.json]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4677 - the SEND and PURGE statements over this MCS: ISO/IEC
       *> 1989:2002 A.2.6.3 GR3, GR6, GR9, GR11 and Tables A.1, A.2, A.3; E.5.5:

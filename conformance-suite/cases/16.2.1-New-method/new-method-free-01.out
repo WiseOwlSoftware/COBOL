@@ -1,0 +1,15 @@
+*TEST oo_instance_data
+---
+---
+XYZ
+*TEST pb1548_standard_class_base
+SHOW A
+SHOW D
+D-FACTORY
+SHOW D
+SHOW A
+SHOW D
+D-FACTORY
+D-FACTORY
+SHOW D
+*DONE

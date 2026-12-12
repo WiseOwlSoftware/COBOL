@@ -1,0 +1,19 @@
+*TEST g2-ord-max-class-and-position
+NUM=002
+NEG=002
+SCALE=002
+ONE=001
+TIE=002
+TIEALL=001
+NATNUM=002
+ALNUM=003
+MIX=002
+PADTIE=001
+NAT=002
+NATTIE=001
+*TEST g2-ord-max-strings-arithmetic-standard
+COMPUTE=002
+MOVE=002
+TIE=002
+PAD=001
+*DONE

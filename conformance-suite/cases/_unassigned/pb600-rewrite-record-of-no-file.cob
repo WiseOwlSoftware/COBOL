@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb600-rewrite-record-of-no-file
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB600 - ISO 14.9.35.3 SR1: "Record-name-1 is the name of a logical record in the file

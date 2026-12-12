@@ -1,2 +1,4 @@
+*TEST pb1523_global_linkage_redefiner
 INIT
 NEWV
+*DONE

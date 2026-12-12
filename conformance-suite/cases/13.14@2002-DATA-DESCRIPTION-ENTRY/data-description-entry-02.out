@@ -1,0 +1,14 @@
+*TEST g2-dde-same-as-co-clauses
+CDREC=[ABCDEF  GHIJ] LEN=12
+WG=[KL  ] WX=[MN  ]
+*TEST g2-dde-cd-type-co-clauses
+B3=[WXYZ]
+CDREC=[ABCDEF  GHIJWXYZ]
+*TEST g2-dde-typedef-level-1
+V1=[ABC] CT=[XYZ]
+*TEST g2-dde-cd-condition-name-qualified
+B1 ONE
+B2 NOT
+Q ONE
+CDREC=[11]
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb4310-lone-cr-ends-a-directive-line
 *> rules: [GR-6.5-9, DOC-A.1-156]
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB4310, DOC-A.1-156: a CR immediately before a LINE FEED is part of the terminator, and a CR NOT followed by one is a

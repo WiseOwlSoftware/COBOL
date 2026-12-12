@@ -1,3 +1,4 @@
+*TEST pb46_invoke_by_content_boolean
 B=[1000]
 B=[1110]
 B=[0110]
@@ -20,3 +21,4 @@ P=[NULL]
 2N=[+0042][1000]
 2A=[XY][1000]
 B1=[1100]
+*DONE

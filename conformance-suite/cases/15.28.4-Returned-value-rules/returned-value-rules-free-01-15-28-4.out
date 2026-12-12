@@ -1,0 +1,4 @@
+*TEST exception_file_arg
+INF=[10INF]
+UNU=[  ]
+*DONE

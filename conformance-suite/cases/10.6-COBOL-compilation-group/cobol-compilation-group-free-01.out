@@ -1,0 +1,14 @@
+*TEST pb894_program_prototype_2002
+R=00000144
+N=00013
+*TEST pb5706-prototype-special-names-alphabet-2023
+OK
+*TEST pb246_sqrt_absolute_value_and_domain
+NZ=-0
+SQL=0
+SQR=0
+SQ4=002.00
+SQN=000.00
+  RAISED
+SQC=000.00
+*DONE

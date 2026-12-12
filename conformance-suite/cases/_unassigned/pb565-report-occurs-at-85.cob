@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb565-report-occurs-at-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ⛔ THE REPORT GROUP DESCRIPTION ENTRY GAINED ITS OCCURS CLAUSE AT COBOL-2002 (kb/Work PB565).

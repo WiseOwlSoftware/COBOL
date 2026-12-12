@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2087_vlg_returning_cell_receiver
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2087 (the INVOKE arm) - a FIXED-length group that the
       *> program also passes BY REFERENCE lives in a storage cell (every

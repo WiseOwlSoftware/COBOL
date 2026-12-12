@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1133-recursive-container-ws-at-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1133 - the RECURSIVE clause is a COBOL-2002 introduction (11.10.2 / 11.10.4), so the legal 2002+

@@ -1,4 +1,6 @@
+*TEST pb4298_floating_debugging_free
 A
 DEBUG LIVE
 INDENTED
 B
+*DONE

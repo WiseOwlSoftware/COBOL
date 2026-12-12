@@ -1,1 +1,3 @@
+*TEST inspect_keyword_omitted_function
 INSPECT-KOF=OK 0002
+*DONE

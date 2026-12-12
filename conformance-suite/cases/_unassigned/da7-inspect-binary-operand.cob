@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: da7-inspect-binary-operand
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 14.9.22.3 SR1 - INSPECT identifier-1 shall be an alphanumeric/national GROUP item, or an

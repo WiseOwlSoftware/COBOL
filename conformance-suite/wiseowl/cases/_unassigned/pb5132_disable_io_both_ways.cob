@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5132_disable_io_both_ways
       *> rules: []
       *> accept: [85, 2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5132 item 3 - the DISABLE sibling of PB5107's ENABLE test.
       *> §1985:XIV.3.2.4 GR5: "When the I-O TERMINAL phrase is specified, the

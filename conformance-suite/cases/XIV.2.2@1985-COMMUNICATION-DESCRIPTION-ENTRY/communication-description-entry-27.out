@@ -1,0 +1,5 @@
+*TEST pb5290-cd-record-standard-data-format-size
+AB
+*TEST 1985-SR-XIV_2_2_3-7
+CD OK
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2507_function_result_decimal_comma_standard_decimal
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2507, the STANDARD-DECIMAL lane (8.8.1.5): the function's
       *> value is an SDIDI intermediate, rendered through CobolDec's own

@@ -1,0 +1,17 @@
+*TEST l1c05_composite_sequence_positions
+LEN=2
+P1=BASE
+P2=MARK
+P3=SPACE
+CNT=2
+TRUNC=BASE
+REV=SPLIT
+*TEST l1c05_surrogate_halves_positions
+LEN=2
+P2=HIGH
+P3=LOW
+P4=B
+CNT=4
+TRUNC=HIGH
+REV=SPLIT
+*DONE

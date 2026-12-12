@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: inspect-converting-alphabet
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work R38 - 14.9.22.2 Format 4: CONVERTING's operands are {identifier-6|literal-4} TO

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb761_national_through_range
       *> rules: []
       *> accept: [2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB761 — a condition-name THROUGH range over a NATIONAL
       *> conditional variable is CONFORMING SOURCE and is implemented.

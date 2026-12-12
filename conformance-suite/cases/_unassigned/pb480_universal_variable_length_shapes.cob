@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb480_universal_variable_length_shapes
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB480 - two VARIABLE-LENGTH groups of DIFFERENT shapes crossing an INVOKE BY REFERENCE, through a
       *> UNIVERSAL object reference (U) and through a typed one (T). 14.8.2.2: "If either the formal parameter or the

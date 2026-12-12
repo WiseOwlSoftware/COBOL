@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3191-boolean-constant-name-length-two-condition
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> A boolean constant-name is a boolean literal (13.10.4 GR1) and so a simple boolean condition (8.8.4.3), whose

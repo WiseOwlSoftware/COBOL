@@ -1,0 +1,4 @@
+*TEST pb609_call_restricted_program_pointer
+A 0042
+A 0042
+*DONE

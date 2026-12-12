@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2508_display_negative_zero_literal_comma
       *> rules: []
       *> accept: [2002, 2014, 2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2508 under DECIMAL-POINT IS COMMA (12.3.7.4 GR14 a:
       *> the comma is "the character written in numeric literals to

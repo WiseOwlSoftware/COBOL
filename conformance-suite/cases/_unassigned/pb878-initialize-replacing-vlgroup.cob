@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb878-initialize-replacing-vlgroup
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 1989:2023 14.9.20.3 SR4: "For each of the other categories specified in the REPLACING phrase, a MOVE

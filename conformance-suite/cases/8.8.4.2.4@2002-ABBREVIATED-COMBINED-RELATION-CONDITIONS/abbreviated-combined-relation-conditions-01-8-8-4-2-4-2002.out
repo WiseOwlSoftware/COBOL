@@ -1,0 +1,22 @@
+*TEST pb5123_not_is_simple_operator_2002
+T1 FALSE
+T2 TRUE
+T3 FALSE
+T4 FALSE
+T5 FALSE
+T6 TRUE
+*TEST g2_abbreviated_insertion_not
+L01 F
+L02 T
+L03 T
+L04 F
+L05 T
+L06 F
+L07 T
+L08 F
+L09 F
+L10 T
+L11 T
+L12 F
+L13 F
+*DONE

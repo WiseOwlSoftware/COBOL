@@ -1,0 +1,29 @@
+*TEST pb550_redefines_value_placement
+INIT=[AAAA|AAAA|C]
+BZ-1=N
+BZ-2=Y ZZZZ
+*TEST l1_value_values_equivalent_2002
+SR17-T1=OK ABABAB
+SR17-T2=OK ABAB
+SR17-C-IN=OK T
+SR17-C-OUT=OK F
+*TEST pb5181_value_through_figurative_ascending
+L1 TRUE
+L2 TRUE
+L3 TRUE
+L4 TRUE
+L5 FALSE
+*TEST l1_value_thru_through_equivalent_85
+SR28-RANGE=OK FTTTTTFFFF
+SR28-LIST=OK FTTFFFFFTT
+*TEST pb3567_value_signed_float_literal_signed_subject
+SP IS PLUS ONE AND A HALF
+SN IS MINUS ONE AND A HALF
+SZ IS ZERO
+UQ IS ONE AND A HALF
+*TEST pb3567_value_signed_literal_signed_subject
+SP IS PLUS FIVE
+SN IS MINUS FIVE
+SZ IS ZERO
+UQ IS FIVE
+*DONE

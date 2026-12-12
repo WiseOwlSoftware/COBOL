@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: w69z_pb1047_shadowed_function_pointer
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:8.4.6.2.1 GR3a - function-pointer-name-1 resolves by
       *> the nearest-declaring-element rule like every other data-name

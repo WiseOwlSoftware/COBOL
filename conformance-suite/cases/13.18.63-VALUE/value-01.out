@@ -1,0 +1,50 @@
+*TEST pb560_condition_value_is_the_value_clause_85
+A=[   7]
+A-TRUE
+B=[WXYZ]
+B-TRUE
+C=[ABABA]
+C-TRUE
+*TEST pb4305_value_in_linkage_2002
+Q
+*TEST pb5072_value_under_external_record_2002
+WXYZ
+ON
+*TEST pb184_group_value_area
+S1=40537
+S2=[00][00]
+S3=[""""]
+S4=[--][--]
+C1=40537
+C2=000000053 000000049 000000054 000000052 000000056
+C3=[00][00][0000]
+C4=[AB][CD][ABCD]
+C5=000000066 000000069
+C6=[AB][  ][AB  ]
+S5=[00][00]
+C7=[--][--][----]
+C8=[00][00][0000]
+TV=[WX][YZ]
+*TEST pb5851_group_value_over_redefines
+G1=[ABCDEF][ABCD][EF]
+G2=[12CD34][12][CD][34]
+G3=[PQ][RS][PQRS][TU]
+GT=[12YZ12YZ][12][YZ]
+NG=[12][12][MN]
+NH=[K][L]
+NR=000000001 000000076 000000001 000000077
+BG=[10][1][1101]
+GL=[1234][1234][EF]
+*TEST pb207_group_value_area_85
+A1=[ABCD] [AB][CD]
+A2=[0000] [00][00]
+A3=[AB  ] [AB][  ]
+*TEST pb577_odo_value_initial_state
+G6O N4=2
+G6B 1=[AB] 3=[AB] 5=[AB]
+G6C 1=[CD4] 5=[CD4]
+G6A 1=[AB] 5=[IJ]
+G6O 1=[EF] 5=[EF]
+G91 1=[ABC] 3=[ABC]
+G92 1=[XY7] 3=[XY7]
+*DONE

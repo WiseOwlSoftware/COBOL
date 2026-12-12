@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb228-add-standard-decimal-below-2014
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO §2023:14.9.2.4 GR1-GR3 second paragraphs exist only when

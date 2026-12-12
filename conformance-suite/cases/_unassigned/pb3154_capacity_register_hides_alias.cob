@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3154_capacity_register_hides_alias
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3154 review R2-1 - a contained program's named OCCURS
       *>   DYNAMIC CAPACITY register HIDES its container's SYMBOLIC

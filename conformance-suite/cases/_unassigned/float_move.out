@@ -1,4 +1,6 @@
+*TEST float_move
 S=1.5
 D=1.5
 D2=2.25
 S2=2.25
+*DONE

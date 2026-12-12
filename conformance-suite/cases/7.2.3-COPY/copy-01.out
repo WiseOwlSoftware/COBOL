@@ -1,0 +1,23 @@
+*TEST copy-library-text
+W-GREETING=HELLO
+*TEST gl2m2_copy_resultant_spacing_85
+A=[ABC]
+B=123.456
+*TEST pb5126_nested_copy_two_levels
+START
+OUTER
+INNER
+END
+*TEST pb1352_directive_lines_not_replaced
+[VV=1]
+[V-TRUE]
+[DV]
+[PG]
+[W1]
+*TEST pb6963-partial-word-2-spaced
+[HELLO]
+[BID]
+[DD]
+<WORLD>
+<CID>
+*DONE

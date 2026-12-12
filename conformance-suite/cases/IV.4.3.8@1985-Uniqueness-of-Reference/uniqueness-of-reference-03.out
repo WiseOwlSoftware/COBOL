@@ -1,0 +1,13 @@
+*TEST pb5427-external-record-name-shared-legal
+Q
+*TEST pb5972-condition-data-name-one-set-85
+COND
+COND2
+7
+*TEST pb6497-switch-condition-item-qualified-85
+1
+*TEST pb6498-goto-alter-paragraph-of-duplicated-section-85
+S1 P2
+S1 P4
+S1B P3
+*DONE

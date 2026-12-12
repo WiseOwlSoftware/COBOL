@@ -1,0 +1,50 @@
+*TEST pb4278-hyphen-inside-a-word
+  7
+  2
+ 12
+WORD
+*TEST l1c17_separator_spaces
+N=  1   2   3
+D=  4
+P1
+P2
+[ B  ]
+[  Z]
+T=BB
+RM=B
+C= 10
+RP=OK
+*TEST pb5793_list_separator_where_space_2023
+L1=7
+L2=0
+L3=04
+L4=02
+L5=03
+L6=7
+*TEST pb5867_picture_separator_2023
+H=HH M=EUR012.50
+E=,005 G=1,234 J=66
+*TEST w73a_separator_context_conforming
+N=  1 M=  1
+N=  2 M=  2
+ABCDEF
+Y
+XY
+*TEST l1c17_parentheses_balanced
+PIC= 12.50
+SUB=BB CC
+FN=  7 AB
+RM=BCD
+AR= 15
+COND=T
+PT=OK
+*TEST pb5160_apostrophe_quotation_symbol
+V=[AB]
+IT'S
+IT'S
+LEN-SQ=3
+H=[AB]
+EQ
+[RR]
+[SAY "HI                                    THERE                                ]
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb693-program-id-reserved-word
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB693: the PROGRAM-ID program-name slot (ISO 11.4.2) is one of the four

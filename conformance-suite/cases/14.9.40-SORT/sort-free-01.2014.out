@@ -1,0 +1,5 @@
+*TEST pb5612_sort_fatal_io_propagates_by_edition
+MAIN START
+MAIN CAUGHT EC-I-O-PERMANENT-ERROR
+*TEST pb5612_sort_io_status_fatal_by_edition
+*DONE

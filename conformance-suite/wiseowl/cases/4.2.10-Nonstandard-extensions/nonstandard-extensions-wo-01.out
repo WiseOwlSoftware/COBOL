@@ -1,0 +1,8 @@
+*TEST pb1525_flag_extensions_changes_nothing
++00015 +0000000003 1.5
+*TEST pb4341-exec-is-a-user-word
+ESX
+S
+*TEST pb4381-exec-is-an-index-name
+A
+*DONE

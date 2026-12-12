@@ -1,0 +1,30 @@
+*TEST g2rw08_alt_key_order
+BASE A1 01 02 03
+BASE A2 01 02 03
+B    A1 02 03 01
+B    A2 01 02 03
+B    R  02
+C    A1 02 03 01
+C    A2 01 02 03
+C    R  02
+D    A1 02 03 01
+D    A2 01 02 03
+*TEST g2rw06_same_record_area
+S1 [BBBBB] [BBBBB]
+S2 [CCCCC] [CCCCC]
+K1 [01ZZZ] [01ZZZ]
+*TEST g2rw07_from_move_then_rewrite
+M1 [AB   ]
+M2 [01234] 1,234
+M3 [00042]
+S1 [     ]
+S2 [     ]
+*TEST g2rw09_from_user_defined_numeric_function
+RW=00
+R1=[042]
+*TEST g2rw03_from_sender_validity
+L1 N=[77777]
+L2 N=[00456]
+L3 N=[00123]
+L4 N=[00123]
+*DONE

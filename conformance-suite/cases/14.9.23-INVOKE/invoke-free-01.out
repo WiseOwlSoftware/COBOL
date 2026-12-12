@@ -1,0 +1,64 @@
+*TEST pb4893-interface-externalized-method-name
+0042
+0042
+0042
+*TEST pb46_invoke_by_content_expression
+N=[+0006]
+N=[+0007]
+N=[+0005]
+N=[+0042]
+A=[XY  ]
+A=[ABCD]
+N=[+0005]
+N=[+0005]
+*TEST ec_oo_null_invoke
+HANDLED=EC-OO-NULL
+AFTER
+*TEST pb6353_unchecked_oo_null_raises_no_condition
+BEFORE CALL
+*TEST pb1135_invoke_keywordless_expression_argument
+P=+0010
+P=+0006
+P=+0006
+P=+0004
+P=+0006
+P1=+0005 P2=+0021
+P1=+0005 P2=+0008
+P1=+0006 P2=+0007
+P1=+0006 P2=+0006
+Q=1000
+Q1=1000 Q2=1110
+P=+0006
+P=+0006
+N=+0099
+*TEST pb5465_invoke_by_phrase_not_transitive
+IN LN=-042
+IN LN=-041
+1 G=ABC123 N=-041
+IN LN=-041
+IN LN=-040
+2 G=ABC123 N=-041
+IN LN=-041
+IN LN=-040
+3 G=XYZ123 N=-041
+IN LN=+007
+IN LN=+008
+4 G=XYZ123
+V=+005
+*TEST pb480_universal_variable_length
+TF:HHAABBCC
+VG=HHAAXXCC
+TV:hhaabbcc 0000000003
+FG=hhYYbbcc
+END
+*TEST w68r_pb1138_method_external_check
+TYPED
+HANDLED=EC-EXTERNAL-FORMAT-CONFLICT
+UNIVERSAL
+HANDLED=EC-EXTERNAL-FORMAT-CONFLICT
+FACTORY
+HANDLED=EC-EXTERNAL-FORMAT-CONFLICT
+NOT-IN-METHOD
+C2 METHOD ABCD
+AFTER
+*DONE

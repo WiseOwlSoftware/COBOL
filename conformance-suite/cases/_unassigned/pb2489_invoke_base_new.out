@@ -1,3 +1,4 @@
+*TEST pb2489_invoke_base_new
 A:SET
 B:SET
 AB:DISTINCT
@@ -5,3 +6,4 @@ FB:SET
 C:SET
 FO:SAME
 FO2:SAME
+*DONE

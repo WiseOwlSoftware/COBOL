@@ -1,3 +1,4 @@
+*TEST pb271_float_receiver_overflow
 B64OVF=[Infinity]
 B64NEG=[-Infinity]
 B32OVF=[Infinity]
@@ -7,3 +8,4 @@ FSOVF =[Infinity]
 B64UND=[0]
 FLUND =[0]
 B64OK =[1E+300]
+*DONE

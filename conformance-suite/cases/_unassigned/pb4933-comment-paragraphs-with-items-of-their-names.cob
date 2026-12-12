@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4933-comment-paragraphs-with-items-of-their-names
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB4933 - from COBOL-2002, where 8.9 leaves AUTHOR, INSTALLATION, DATE-WRITTEN,

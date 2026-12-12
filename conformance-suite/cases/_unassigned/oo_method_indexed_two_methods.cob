@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: oo_method_indexed_two_methods
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:11.7.4 GR5 — two METHODS each declaring INDEXED BY IX must get DISTINCT index cells (method-private;
       *> M2-OO-1h step 4). MA sets its IX=2 and INVOKEs MB (which sets ITS IX=3); on return MA's IX must still be 2

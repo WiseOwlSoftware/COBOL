@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb480-typed-restricted-pointer-type
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB480 (train 1021 review D finding 2, typed-lane sibling) - a restricted data-pointer ITEM

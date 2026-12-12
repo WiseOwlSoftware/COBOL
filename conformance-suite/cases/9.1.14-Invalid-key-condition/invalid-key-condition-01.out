@@ -1,0 +1,26 @@
+*TEST l1c11_invalid_key_ec_set
+W1=00
+PHRASE ST=22
+PHRASE EC=[EC-I-O-INVALID-KEY             ]
+USE ST=23
+USE EC=[EC-I-O-INVALID-KEY             ]
+AFTER-READ
+*TEST l1c11_invalid_key_no_phrase_no_use
+W1=00
+W-DUP=22
+R-MISS=23
+RW-MISS=23
+D-MISS=23
+S-MISS=23
+W2=00
+R-NOTINV
+R-OK=00
+R-VAL=K1ONE
+*TEST l1_delete_invalid_key_transfer
+INV=23
+NOTINV=00
+D=23
+C=23
+D=49
+E=49
+*DONE

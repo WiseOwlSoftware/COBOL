@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1634_zero_argument_numeric_formal
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1634 - a figurative ZERO argument into a NUMERIC formal
       *> is the numeric value zero. ISO 14.8.2.3.3 2) a): into a numeric

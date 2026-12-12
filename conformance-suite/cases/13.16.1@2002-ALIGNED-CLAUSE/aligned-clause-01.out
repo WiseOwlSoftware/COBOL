@@ -1,0 +1,8 @@
+*TEST g2-aligned-cd-record-bit-items
+ALIGNED=02
+TABLE=03
+NOTABLE=02
+BITGROUP=10
+B1 B2 OK
+T OK
+*DONE

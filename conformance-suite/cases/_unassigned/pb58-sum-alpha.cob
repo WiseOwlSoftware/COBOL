@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb58-sum-alpha
 *> rules: [AR-15.88.3-1]
-*> source-format: free
 *> portable: unverified
 *>---
       *> PB58 - the argument-screen predicate the class column could not carry. ISO 15.88.3 r1: "Argument-1 shall be of class numeric" - an alphanumeric item in the list.

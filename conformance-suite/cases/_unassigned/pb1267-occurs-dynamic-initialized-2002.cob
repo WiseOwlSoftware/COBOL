@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1267-occurs-dynamic-initialized-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1267 - the edition floor under conformance:cases/13.18.38-OCCURS/pb1267_dyn_initialized_seed (and the

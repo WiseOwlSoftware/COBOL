@@ -1,3 +1,4 @@
+*TEST pb704_sort_duplicates_in_order_2014
 OUT=A1
 OUT=A2
 OUT=A3
@@ -5,3 +6,4 @@ OUT=B1
 OUT=B2
 OUT=B3
 DONE
+*DONE

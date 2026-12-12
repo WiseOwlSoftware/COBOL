@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1497-active-class-program-prototype
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1497 -- the other half of the SR16 placement: a PROGRAM prototype is not a method definition.

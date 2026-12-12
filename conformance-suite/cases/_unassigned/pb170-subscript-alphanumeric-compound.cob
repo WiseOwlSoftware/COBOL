@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb170-subscript-alphanumeric-compound
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> THE CONTRAST CLAIM kb/Work PB170's note got WRONG, pinned so the fix

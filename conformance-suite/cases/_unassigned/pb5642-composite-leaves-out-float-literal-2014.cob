@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5642-composite-leaves-out-float-literal-2014
       *> rules: []
       *> accept: [2014]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5642. From COBOL-2014 the composite of operands of ADD leaves out a floating-point literal
       *> (§2014:14.7.6 rule 2 b), so the 36 digits that a count of its significand would give do not arise: the

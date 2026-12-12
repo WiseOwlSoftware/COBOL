@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1760_line_sequential_utf8_bom_and_non_utf8_bytes
       *> rules: []
       *> accept: [2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1760LS.

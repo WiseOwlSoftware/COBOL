@@ -1,3 +1,4 @@
+*TEST pb2077_refmod_runtime_length_shares_storage
 -- call
 SS:ZZZZZ|
 g=ZZZZZZZZZZ
@@ -17,3 +18,4 @@ g=ZZZZZZZZZZ
 TW:ZZZZZ|
 g=ZZZZZZZZZZ
 END
+*DONE

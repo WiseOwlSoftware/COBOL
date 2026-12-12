@@ -1,5 +1,7 @@
+*TEST pb2766_numvalc_locale_l12_argument
 CF-LEAD OK
 CF-PAREN OK
 NBSP OK
 POS OK
 END OK
+*DONE

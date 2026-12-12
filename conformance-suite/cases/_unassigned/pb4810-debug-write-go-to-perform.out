@@ -1,3 +1,4 @@
+*TEST pb4810-debug-write-go-to-perform
 RECORD F-REC   =ABCD
 FILE ZZZZ
 RECORD F-REC   =ZZZZ
@@ -27,3 +28,4 @@ UNTIL U       =1
 UNTIL U       =1
 UNTIL U       =2
 UNTIL U       =2
+*DONE

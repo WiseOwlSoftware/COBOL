@@ -1,4 +1,6 @@
+*TEST pb2921_data_named_like_method
 METHOD PQ
 DATA D
 METHOD FQ
 DATA F
+*DONE

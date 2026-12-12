@@ -1,0 +1,20 @@
+*TEST w85_1985-PICTURE-legal-forms
+A 1 2 3 4 5 6 7 8 9 0 1 2 3 4 56
+B < >
+C <5>
+D   $5.50
+E   5.50
+F **5.50
+G XY
+*TEST g85_bf11_04
+A=[ABCD]
+B=[ABCD]
+C=[ 12.34]
+D=[ 12.34]
+*TEST 1985-SR-VI_5_9_3-7
+[***5]
+[  ]
+*TEST pb5924-pic-content-symbols-85
+[-5][-3][$7][*4][6][8][Q][R]
+[+5][ 3]
+*DONE

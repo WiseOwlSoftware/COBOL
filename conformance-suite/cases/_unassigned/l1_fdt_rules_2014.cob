@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: l1_fdt_rules_2014
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:15.40 FORMATTED-DATETIME - the §2023:15.40.2 general format and the
       *> §2023:15.40.3 / §2023:15.40.4 rules at the edition that INTRODUCED the

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2751_keyed_write_rule_order
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2751 - docs/CONFORMANCE.md DOC-A.1-104: when more
       *> than one I-O status applies, the rules are tested in the

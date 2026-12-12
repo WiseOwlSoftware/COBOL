@@ -1,0 +1,17 @@
+*TEST pb1350_text_words_85
+[AB]
+[   12]
+[ 7.00]
+[P"Q]
+[xyz]
+[ABC]
+[ZZZ]
+*TEST pb1354_copy_header_2002
+[HELLO]
+[HELLO]
+[A]
+[ABZZ]
+[AC]
+*TEST pb5608-copy-pseudo-text-coded-set-character-accepted
+Z
+*DONE

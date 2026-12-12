@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: byte_length_below_2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO §2023:15.14 BYTE-LENGTH is a COBOL-2002 introduction (byte-length ≠ FUNCTION LENGTH, D7;

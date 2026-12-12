@@ -1,0 +1,10 @@
+*TEST pb1744_parameter_name_all_intrinsic
+TXT
+ABC
+*TEST l1c24_repository_self_program_specifier
+SELF-R DEPTH=1
+OTHER-T
+SELF-R DEPTH=2
+SELF-R DEPTH=3
+END-R
+*DONE

@@ -1,0 +1,51 @@
+*TEST pb1414_inspect_low_value_follows_program_collating_sequence
+3
+AZZCZ
+*TEST da1_alphabet_hex_thru
+LOW=Z
+A-GT-Z
+*TEST pb1414_figurative_follows_program_collating_sequence_every_verb
+MX=BBB
+MN=CCC
+MNG=CCCCC
+MAG=BBB
+MXE=BB B
+MREF=ABBBAA
+INT=BB/CC
+STR=B
+STRN=C
+UNS=A  /03
+CMP1
+SRCH
+EV-Y
+88Y
+DSP=B=
+IBEF=01
+IBEFN=01
+IAFTN=01
+GBEF=01
+GALL=01
+ICONV=ABBBA
+ICONVN=ACCCA
+IREP=ABBBA
+IREPN=ACCCA
+*TEST pb71_all_national_boolean_figurative
+T1 [QQQ]
+T2 [QQQ]
+T3 [101010]
+T4 [010101]
+T5 ALL-ONES
+T6 ALL-Q
+T7 [ZZZ]
+T8 [AB]
+T9 [1111]
+T10 [1010]
+T11 [010101]
+T12 [Q][01]
+T13 [QQQQ]
+T14 [ABCABCA]
+T15 [QRQRQ]
+T16 [10101]
+T17 [ABABA] [QRQR]
+T18 EQ
+*DONE

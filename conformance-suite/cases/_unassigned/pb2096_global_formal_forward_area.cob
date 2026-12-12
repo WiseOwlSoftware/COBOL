@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2096_global_formal_forward_area
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2096 - ISO 1989:2023 14.2.3 GR8: "If the argument is
       *> passed by reference, the activated runtime element operates as

@@ -1,3 +1,4 @@
+*TEST pb695_alternate_suppress_no_when
 ALT-WALK:
   KEY=01 ALT=AA
   KEY=03 ALT=BB
@@ -6,3 +7,4 @@ PRIME-WALK:
   KEY=02
   KEY=03
 DONE
+*DONE

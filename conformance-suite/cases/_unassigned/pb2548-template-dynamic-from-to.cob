@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2548-template-dynamic-from-to
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2548 - an UNUSED TYPEDEF template. ISO 13.18.38.3 SR28 (cite.py OK): "Integer-4 shall be nonnegative

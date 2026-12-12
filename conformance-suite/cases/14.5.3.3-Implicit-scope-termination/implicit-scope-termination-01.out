@@ -1,0 +1,4 @@
+*TEST pb1528_device_operand_yields_phrase
+1 EXC
+2 EXC X=-
+*DONE

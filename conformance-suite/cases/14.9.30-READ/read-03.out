@@ -1,0 +1,57 @@
+*TEST pb344_use_mode_invalid_key_85
+DECL-IO
+C1=22
+C2=INVKEY|22
+DECL-FILE
+C3=22
+C4OPEN=05
+DECL-IN
+C4=23
+C5OPEN=05
+C5=INVKEY|23
+*TEST pb370_read_relative_invalid_key
+R4 FOUND
+R4 00 REC-4
+N4 00    5 REC-5
+R2 00 REC-2
+N2 00    4 REC-4
+R3 INVALID
+R3 23
+R9 INVALID
+R9 23
+R0 INVALID
+R0 23
+USE-FR 23
+R7 23
+*TEST pb5386_read_into_subscript_after_read
+AT END 10
+WT[B1C2A3] WN[IN]
+*TEST l1_read_into_unsuccessful
+A=00 AAAA
+B-ATEND=10
+B=10 KEEP
+IDENT=EC-BOUND-SUBSCRIPT
+C1=00
+C2-ATEND=10
+C2=10
+IDENT=EC-BOUND-SUBSCRIPT
+DONE
+*TEST pb5077_from_into_outside_the_record_area
+IN=ABCDEFGH
+NOW=12345678
+S=AAAA
+S=BBBB
+*TEST l1_read_self_lock_ignored
+R1=00 R001
+R2=51
+R3=00 R002
+R4=00 R001
+R5=51
+*TEST pb5211-read-into-edited-refmod
+S=[WXYZ]
+*TEST pb337_into_receiver_admissible_85
+A=  42
+B=[WXYZ]
+R=[WXYZ]
+DONE
+*DONE

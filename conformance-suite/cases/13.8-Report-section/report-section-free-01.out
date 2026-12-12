@@ -1,0 +1,6 @@
+*TEST l1m8_report_section_placements
+PROGRAM LC=02
+FUNCTION LC=03
+FACTORY LC=04
+OBJECT LC=05
+*DONE

@@ -1,0 +1,5 @@
+*TEST g2pg01_comment_text_unchecked
+ONE
+TWO
+THREE
+*DONE

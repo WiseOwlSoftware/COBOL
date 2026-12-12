@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: l1g4_leap_second_on_reported_seconds
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:7.3.17.4 GR2 under >>LEAP-SECOND ON — live-clock LAYOUT witness for the four seconds positions
        >>LEAP-SECOND ON

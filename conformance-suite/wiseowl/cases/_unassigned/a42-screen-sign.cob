@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: a42-screen-sign
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.18.52 - the SIGN clause of a screen description entry

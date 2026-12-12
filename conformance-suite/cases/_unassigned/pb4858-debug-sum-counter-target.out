@@ -1,3 +1,4 @@
+*TEST pb4858-debug-sum-counter-target
 A: MOVE 7 TO TOT
   DB1 TOT
 B: ADD 1 TO TOT
@@ -6,3 +7,4 @@ C: IF TOT = 8
 EIGHT
   DB1 TOT
 END
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3167_aligned_member_in_bit_group_table
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3167 - a TABLE whose element is a bit group holding an
       *> ALIGNED member: every occurrence's ALIGNED member is on a byte of the

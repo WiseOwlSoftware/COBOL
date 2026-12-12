@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1706-control-refmod-out-of-range
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1706. A CONTROL operand's reference-modification literals are range-checked against the item

@@ -1,2 +1,4 @@
+*TEST ec_size_truncation_prohibited
 EC=EC-SIZE-TRUNCATION
 X=4.0
+*DONE

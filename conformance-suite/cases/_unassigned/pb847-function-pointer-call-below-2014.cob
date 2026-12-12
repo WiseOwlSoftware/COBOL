@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb847-function-pointer-call-below-2014
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:8.4.3.2 - a function-identifier through function-pointer-name-1 needs a

@@ -1,4 +1,6 @@
+*TEST pb3153_inherited_special_names_words
 SYMBOLIC
 DIGIT
 Q
 PARA
+*DONE

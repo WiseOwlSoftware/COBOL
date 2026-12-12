@@ -1,0 +1,20 @@
+*TEST g2-start-relative-no-key
+A1 S=00
+A2 R003
+B1 IK S=23
+DONE
+*TEST g2-start-qualified-key
+I S=00 B2
+K S=00 2YB
+R S=00 R002
+DONE
+*TEST g2st01-indexed-key-operand-length
+SR6-PK=R3
+SR6-NK=R2
+SR6-PK3=R3
+SR6-NK2=R4
+LEN-ALN=R2
+LEN-NAT=R2
+LEN-NAT6=R3
+LEN-NAT7=INVALID FS=23
+*DONE

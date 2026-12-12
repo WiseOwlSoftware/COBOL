@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2163_unsigned_wide_into_edited
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2163 sibling sweep - an UNSIGNED 16-byte COMP-5 item (the UInt128 carrier, kb/Work
       *> R10) stored into EVERY numeric-edited receiver form: a masked picture, a format-2 LOCALE

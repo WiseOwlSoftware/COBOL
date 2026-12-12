@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb835-numvalc-locale-grouping-at-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB835 - the mon_grouping-checked NUMVAL-C LOCALE scan (ISO 15.68.3 r5b.6) below its

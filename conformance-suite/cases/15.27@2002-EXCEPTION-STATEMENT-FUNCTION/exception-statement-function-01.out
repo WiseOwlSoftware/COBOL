@@ -1,0 +1,5 @@
+*TEST g2-exception-statement-31
+N-TL=000000031
+A-TL=000000031
+A-T=[STRING                         ]
+*DONE

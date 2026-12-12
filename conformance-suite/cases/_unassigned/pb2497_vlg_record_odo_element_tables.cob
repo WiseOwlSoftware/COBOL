@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2497_vlg_record_odo_element_tables
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2497 - A FILE OR SORT RECORD THAT HOLDS AN OCCURS
       *> DEPENDING TABLE WHOSE ELEMENTS ARE VARIABLE-LENGTH GROUPS is

@@ -1,3 +1,5 @@
+*TEST pb1080_file_status_item_forms
 F1 OPEN [35]
 F2 OPEN [00] 0/0
 F2 CLOSE [00]
+*DONE

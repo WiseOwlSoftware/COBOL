@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: udf_by_value
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 14.2.2 using-phrase / 14.2.3 GR4+GR10 / 8.4.3.2.4 GR5c - BY VALUE formal parameters in
       *> the procedure division header, on BOTH activation paths (a user-defined function reference

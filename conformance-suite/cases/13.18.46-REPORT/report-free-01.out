@@ -1,0 +1,3 @@
+*TEST pb1050_close_with_active_report_of_two
+CLOSE=00 ES=EC-REPORT-NOT-TERMINATED
+*DONE

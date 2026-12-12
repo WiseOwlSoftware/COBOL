@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2495_pointer_type_in_signature_checks
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2495 (sibling) - what a restricted program-pointer
       *> MAY CONTAIN is its prototype's signature (13.18.60.4 GR25;

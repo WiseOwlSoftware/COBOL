@@ -1,3 +1,5 @@
+*TEST signed_float_literal_argument
 NEG=3.059023205018258E-07
 KOF=3269017.3724721107
 MAX=2
+*DONE

@@ -1,0 +1,8 @@
+*TEST select_when_code_set_rewrite_record_name_by_edition
+REWRITE 00
+MEDIUM 1 194
+MEDIUM 2 067
+MEDIUM 3 068
+MEDIUM 4 050
+MEDIUM 5 051
+*DONE

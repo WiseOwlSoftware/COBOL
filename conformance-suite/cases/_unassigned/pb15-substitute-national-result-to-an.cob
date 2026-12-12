@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb15-substitute-national-result-to-an
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> PB15: FUNCTION SUBSTITUTE over a NATIONAL argument-1 returns a NATIONAL result (ISO 15.87.1 result-type

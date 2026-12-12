@@ -1,4 +1,6 @@
+*TEST pb300_padding_user_word
 W=ABC
 E1=PQ
 E2=RS
 Q=ABC
+*DONE

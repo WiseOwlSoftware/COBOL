@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb59-national-of-hex-apostrophe-zero
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> PB59 / AR-15.66.3-3 - the APOSTROPHE spelling of the zero-length

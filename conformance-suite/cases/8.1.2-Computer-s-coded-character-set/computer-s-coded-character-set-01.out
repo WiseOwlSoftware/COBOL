@@ -1,0 +1,8 @@
+*TEST l1c04_national_uniform_bytes
+A=02 E=02 J=02
+LA=02 LE=02
+N4=08
+N4=08
+OV=A€日B
+SAME
+*DONE

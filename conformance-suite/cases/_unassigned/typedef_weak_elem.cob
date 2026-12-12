@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: typedef_weak_elem
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> TYPEDEF weak elementary TYPE (data-model D17; ISO 13.18.58 / 13.18.57, COBOL-2002). A named type declaration
       *> (DOLLARS) allocates NO storage; a TYPE reference clones its PICTURE into the referencing item, which then

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2497_vlg_record_odo_count_after_dynamic
       *> rules: []
       *> accept: [2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2497 (train 1045 review) - A RECORD WHOSE OCCURS
       *> DEPENDING TABLE OF VARIABLE-LENGTH ELEMENTS FOLLOWS A

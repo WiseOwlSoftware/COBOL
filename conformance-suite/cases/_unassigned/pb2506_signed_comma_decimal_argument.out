@@ -1,6 +1,8 @@
+*TEST pb2506_signed_comma_decimal_argument
 -1,5
  2,0
  1,5
 -0,5
 -1,5
 1
+*DONE

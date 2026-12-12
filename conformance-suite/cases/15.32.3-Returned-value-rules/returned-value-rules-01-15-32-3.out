@@ -1,0 +1,8 @@
+*TEST l1_exception_statement_table12
+U-T=[RAISE                                                          ]
+L-T=[RAISE                                                          ]
+L-S=[EC-USER-LO                     ]
+H-T=[MOVE                                                           ]
+H-T=[GO TO                                                          ]
+AFTER
+*DONE

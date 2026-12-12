@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1492_continued_literal_other_quote_content
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB1492 - the cross-line literal scan ends a literal
       *> only at the quotation symbol that OPENED it. 8.3.5 5): 'The

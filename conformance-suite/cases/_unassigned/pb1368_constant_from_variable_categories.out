@@ -1,1 +1,3 @@
+*TEST pb1368_constant_from_variable_categories
 NE=3,0 NX=XY BX=101
+*DONE

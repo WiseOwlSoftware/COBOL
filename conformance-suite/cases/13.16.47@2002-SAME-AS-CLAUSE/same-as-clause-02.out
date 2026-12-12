@@ -1,0 +1,5 @@
+*TEST pb5606-same-as-section-list
+ABCD
+*TEST g2-same-as-77-elementary
+[ABC] 3
+*DONE

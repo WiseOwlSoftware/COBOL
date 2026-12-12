@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb480_universal_any_length_omitted
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB480 (train 1021 review D finding 1) - a method bound through a UNIVERSAL object reference
       *> whose OPTIONAL formal is described with ANY LENGTH. 14.9.23.4 GR7 c): "If identifier-1 is a

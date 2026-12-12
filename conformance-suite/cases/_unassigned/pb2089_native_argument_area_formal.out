@@ -1,3 +1,4 @@
+*TEST pb2089_native_argument_area_formal
 S1 LK-1 0007
 S1 LK-1X 0007
 S1 LK-2 0042
@@ -14,3 +15,4 @@ S6 LT-1 42
 S6 TT 114211
 S7 LK-7 0009
 S7 G-N 0009
+*DONE

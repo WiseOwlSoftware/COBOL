@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1507-program-id-attribute-repeated
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1507 - 5.2.6.4: "any single alternative may be specified only once" - the PROGRAM-ID attribute

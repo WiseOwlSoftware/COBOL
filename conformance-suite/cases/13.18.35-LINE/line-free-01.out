@@ -1,0 +1,17 @@
+*TEST pb4109-level-01-multiple-line
+03 [A]
+05 [B]
+07 [C]
+10 [D]
+*TEST pb1130_report_sum_size_line_overlap
+OVERLAP EC-REPORT-LINE-OVERLAP
+R-S
+LINE 01 [60  ]
+LINE 02 [60  ]
+LINE 03 [S=  ]
+LINE 04 [05  ]
+LINE 05 [S=05]
+R-O
+LINE 05 [O5  ]
+LINE 06 [P   ]
+*DONE

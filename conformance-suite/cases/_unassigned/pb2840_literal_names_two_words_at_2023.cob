@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2840_literal_names_two_words_at_2023
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2840 - the 2023 side of pb2840_literal_names_edition_spelled:
       *> Annex E.2 item 14 deleted (03C2,03C3) at 2023, so FINAL SIGMA and

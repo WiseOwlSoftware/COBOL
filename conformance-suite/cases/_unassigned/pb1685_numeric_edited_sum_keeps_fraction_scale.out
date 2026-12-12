@@ -1,3 +1,5 @@
+*TEST pb1685_numeric_edited_sum_keeps_fraction_scale
 [2.75]
 [2.75]
 [05.50]
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1901-strong-group-numeric-argument
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.3 item 2 treats a strongly-typed group as class and category ALPHANUMERIC for an argument of the

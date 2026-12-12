@@ -1,0 +1,6 @@
+*TEST pb5605-fd-second-record-odo-bound-2002
+RAISED EC-BOUND-ODO
+RAISED EC-BOUND-ODO
+3 B
+4 CNT=02
+*DONE

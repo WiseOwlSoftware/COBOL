@@ -1,0 +1,19 @@
+*TEST pb2937_skeleton_bodies_bind_as_themselves
+PI-OK
+PB2937-OK
+*TEST pb303_as_class_id_zero_length_accepted
+CLASS-ID-ZERO-LENGTH-AS-ACCEPTED
+*TEST pb759_parameterized_class
+BOX 042
+TXT
+LOUD
+BOX 007
+LOUD
+BOX 007
+COUNT 1
+COUNT 2
+COUNT 1
+COUNT 1
+PUTTER PUT
+BOX 042
+*DONE

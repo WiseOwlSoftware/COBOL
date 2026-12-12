@@ -1,0 +1,5 @@
+*TEST pb232_entry_convention_cobol
+OUTER
+INNER
+OUTER-END
+*DONE

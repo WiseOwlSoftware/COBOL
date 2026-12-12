@@ -1,0 +1,21 @@
+*TEST g2002-pic-cd-record-legal-forms
+F1= 01.50
+F2=1.50
+F3=[  5]
+F4=[**5]
+F5=[   ]
+F6=[ $1.50]
+F7LEN=03
+F7=ABC
+L1BACK= 07.00
+L1LEN=06
+L2BACK=-12.50
+L2LEN=12
+L3=[        ]
+*TEST g2002u-pic-cd-case-length-currency
+Z1[  5.50] LEN 06
+X1[ABC] LEN 03
+C1[ EUR12] LEN 06
+C2[ $12] LEN 04
+P50 LEN 50
+*DONE

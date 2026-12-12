@@ -1,0 +1,53 @@
+*TEST oo_ec_goback_raising
+HANDLED R=0077
+AFTER-INVOKE R=0077
+*TEST pb133_omitted_args
+B-OMITTED
+C-OMITTED
+A=0005
+*TEST pb992_returning_character_content
+R=[   ]
+R2=[042]
+*TEST w67q_pb1064_invoke_character_channel
+N=[   ]
+SN=[+12A2]
+IN-P [ABC]
+N2=[ABC]
+N3=[XYZ]
+N4=[   ]
+KP=[+123]
+*TEST pb2690_fixed_group_vlg_element_tables_call
+S=2 [habcdef]
+R1=[habcYXf]
+S=2 [habcYXf]
+R2=[habcYXf]
+V0=3 [habcdefghi]
+S=[habcef ]
+R3=3 [hQRcdefghi]
+S=[hQRcef ]
+R4=3 [hQRcdefghi]
+RT1=[habcef ]
+RT2=2 [habcdef]
+*TEST pb2690_fixed_group_vlg_element_tables_invoke
+S1=0000000002 [habcdef]
+R1=[habcYXf]
+S2=[habcef ]
+R2=3 [hQRcdefghi]
+*TEST pb965_fixed_group_vlg_invoke
+M  LCAP=0000000003 [CD][TTT][EF]
+SG=[qqTuTEF]
+*TEST pb965_vlg_into_fixed_boundary
+LF=[ghkl ij]
+VG=[qq][kl][ij] VCAP=0000000002
+LC=[qqkl ij]
+VGC=[qq][kl][ij] VCAP=0000000002
+LP=[qq]
+VGP=[PP][kl][ij] VCAP=0000000002
+VG2=[mn][opq][rs] VCAP=0000000003
+SG=[tuvwxyz]
+*TEST pb965_vlg_into_fixed_invoke
+LF=[ghkl ij]
+SG=[tuvwxyz]
+VG=[qq][mno][ij] VCAP=0000000003
+VG2=[mn][opq][rs] VCAP=0000000003
+*DONE

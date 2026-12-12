@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2074-upper-case-address-of
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2074 - ISO/IEC 1989:2023 15.97.3 r1: argument-1 of

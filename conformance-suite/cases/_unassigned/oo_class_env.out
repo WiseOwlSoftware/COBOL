@@ -1,1 +1,3 @@
+*TEST oo_class_env
 ED=U012.34
+*DONE

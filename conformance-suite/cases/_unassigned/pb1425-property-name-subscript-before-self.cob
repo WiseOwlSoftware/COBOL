@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1425-property-name-subscript-before-self
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1425 - BAL (2) OF SELF writes a subscript on the property-name, before its object. ISO 8.4.3.1.2

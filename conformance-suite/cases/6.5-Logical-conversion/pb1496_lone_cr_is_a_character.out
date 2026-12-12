@@ -1,2 +1,4 @@
+*TEST pb1496_lone_cr_is_a_character
 CR-KEPT
 END
+*DONE

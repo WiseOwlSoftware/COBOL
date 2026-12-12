@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb244_strong_group_equality_and_string
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 8.8.4.2.12 and 14.9.43.3 SR1 (kb/Work PB244): the legs of a strongly-typed group operand that
       *> an IMAGE cannot express.

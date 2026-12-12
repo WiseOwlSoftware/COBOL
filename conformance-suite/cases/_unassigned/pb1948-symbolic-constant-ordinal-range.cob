@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1948-symbolic-constant-ordinal-range
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB1948 - ISO 12.3.7.3 SR16 e) 2.: "When the IN phrase is not specified, the ordinal position specified

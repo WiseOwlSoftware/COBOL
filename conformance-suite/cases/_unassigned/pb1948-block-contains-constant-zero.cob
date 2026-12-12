@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1948-block-contains-constant-zero
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB1948 - ISO 5.5 1): an integer-n "shall be unsigned and nonzero unless otherwise specified in

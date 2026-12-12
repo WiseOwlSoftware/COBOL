@@ -114,10 +114,11 @@ def reading() -> str:
     return hashlib.sha256((inspect.getsource(classify) + inspect.getsource(_name)).encode()).hexdigest()[:12]
 
 
-def inputs_of(root: Path, source: Path, files: Iterable[Path], stdin: Path | None) -> str:
-    """The digest of what a run is a measurement of: the test's source, its declared files by name and its standard input."""
+def inputs_of(root: Path, source: str, files: Iterable[Path], stdin: Path | None) -> str:
+    """The digest of what a run is a measurement of: the test's text, its declared files by name and its standard input."""
     h = hashlib.sha256()
-    for name, path in [("source", source)] + [(f"file:{f.name}", f) for f in sorted(files)] + ([("stdin", stdin)] if stdin else []):
+    h.update(b"source\0" + source.encode("utf-8") + b"\0")
+    for name, path in [(f"file:{f.name}", f) for f in sorted(files)] + ([("stdin", stdin)] if stdin else []):
         h.update(name.encode() + b"\0" + (root / path).read_bytes() + b"\0")
     return h.hexdigest()[:12]
 
@@ -135,7 +136,7 @@ def path_of(root: Path, edition: str) -> Path:
 
 def case_inputs(root: Path, case: Any) -> str:
     folder = case.path.parent
-    return inputs_of(root, case.path, [folder / f for f in case.files], folder / case.stdin if case.stdin else None)
+    return inputs_of(root, case.text, [folder / f for f in case.files], folder / case.stdin if case.stdin else None)
 
 
 def load(path: Path) -> dict[str, Any] | None:

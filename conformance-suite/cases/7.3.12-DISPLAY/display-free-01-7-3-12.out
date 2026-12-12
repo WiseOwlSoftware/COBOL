@@ -1,0 +1,4 @@
+*TEST pb725_push_pop_display
+A=7
+B=7
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: oo_object_group
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 1989:2023 §2023:11.7 / ADR §7 — typed-native object data for GROUPS (→ a per-instance record struct) and
       *> fixed OCCURS tables (→ a per-instance array), proven PER-INSTANCE: FILL mutates R1's PERSON group + TBL

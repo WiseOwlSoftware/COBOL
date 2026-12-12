@@ -1,0 +1,90 @@
+*TEST pb1175_table_sort_shared_storage
+1 1234
+2a 01A02B03C04D
+2b 04D03C02B01A
+3 01Y01W02X02Z
+4a -001+002+003
+4b +003+002-001
+5a CBAFEDGHILKJ
+5b CBAFEDIHGLKJ
+6 1234
+7 7631
+*TEST sort-using-giving-record-with-managed-slots
+SORT 00 00
+01 AAAAA
+tag null
+02 BBBBB
+tag null
+03 CCCCC
+tag null
+03 CCCCC returned
+02 BBBBB returned
+01 AAAAA returned
+MERGE 00 00
+01 AAAAA
+02 BBBBB
+03 CCCCC
+04 DDDDD
+EMPTY 10
+BYTES KEPT
+FOREIGN NOT NULL
+*TEST sort-sd-record-with-managed-slots
+01 AAAAA area
+01 AAAAA into
+tags null
+02 BBBBB area
+02 BBBBB into
+tags null
+03 CCCCC area
+03 CCCCC into
+tags null
+*TEST pb2849_table_sort_carrier_beside_odo_table
+before
+E(1) len 000000009 3THREE3ZY
+E(2) len 000000006 1ONE1Q
+E(3) len 000000005 2TWO2
+N 2 T AB
+after
+E(1) len 000000006 1ONE1Q
+E(2) len 000000005 2TWO2
+E(3) len 000000009 3THREE3ZY
+N 2 T AB
+after N=7
+E(1) len 000000009 3THREE3ZY
+E(2) len 000000005 2TWO2
+E(3) len 000000006 1ONE1Q
+N 2 T AB
+*TEST sort_table_format2
+ASC1=10
+ASC2=20
+ASC3=30
+ASC4=40
+ASC5=50
+TOP=50 BOT=10
+*TEST pb704_sort_duplicates_gr3_arms
+USE=A1
+USE=A2
+USE=B1
+USE=B2
+TBL=A1
+TBL=A2
+TBL=B1
+TBL=B2
+DONE
+*TEST pb704_sort_duplicates_in_order_2023
+OUT=A1
+OUT=A2
+OUT=A3
+OUT=B1
+OUT=B2
+OUT=B3
+DONE
+*TEST l1c29_sort_assign_using_at_sort
+OUT-O A2
+OUT-O B2
+OUT-Q QQ
+END
+*TEST pb5612_sort_file_open_fatal_by_edition
+DECL=EC-SORT-MERGE-FILE-OPEN
+AFTER-SORT GS=00
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: ec_oo_universal_both
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.23.4 GR7c: for an INVOKE through a UNIVERSAL object reference, "the rules for conformance
       *> specified in 14.8.2, Parameters and 14.8.3, Returning items apply. If a violation of these rules is

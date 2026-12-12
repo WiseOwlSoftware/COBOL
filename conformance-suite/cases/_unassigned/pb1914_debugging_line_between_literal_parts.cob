@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1914_debugging_line_between_literal_parts
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB1914 - a debugging line written between the parts of a continued literal.
       *> The SOURCE-COMPUTER paragraph has no WITH DEBUGGING MODE, so a debugging line is a comment line

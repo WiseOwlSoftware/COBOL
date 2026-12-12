@@ -1,3 +1,4 @@
+*TEST pb1071_pointer_member_image
 ALLOCATEd BASED area
   P=NULL-IMAGE
   Q1=NULL-IMAGE
@@ -27,3 +28,4 @@ ADDRESS-OF-taken record
   Q1=NULL-IMAGE
   Q2=NULL-IMAGE
   Q3=NULL-IMAGE
+*DONE

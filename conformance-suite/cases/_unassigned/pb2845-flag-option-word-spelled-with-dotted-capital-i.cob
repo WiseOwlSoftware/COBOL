@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2845-flag-option-word-spelled-with-dotted-capital-i
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2845, PB4240 - the option words of >>FLAG-14 are

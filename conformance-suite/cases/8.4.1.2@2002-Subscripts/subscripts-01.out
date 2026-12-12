@@ -1,0 +1,23 @@
+*TEST g2-subscript-bound-each-side
+B0 Y
+B- Y
+B1 N 11
+B3 N 33
+B4 Y
+BF Y
+*TEST g2-subscript-cd-table-element
+S1 [ABY]
+S2 TRUE
+S3 FALSE
+S4 RQ
+S5 [DEST2       ][DEST1       ]E
+*TEST g2-subscript-index-cd-table
+X1 BB CC AA
+X2 BB
+X3 RQ
+*TEST g2-subscript-all-function-and-sort
+A1 10 4 2
+A2 f 4 d 2
+A3 cabdef
+A4 cbadef
+*DONE

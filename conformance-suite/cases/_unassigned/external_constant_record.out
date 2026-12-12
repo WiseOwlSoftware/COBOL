@@ -1,1 +1,3 @@
+*TEST external_constant_record
 ABCD
+*DONE

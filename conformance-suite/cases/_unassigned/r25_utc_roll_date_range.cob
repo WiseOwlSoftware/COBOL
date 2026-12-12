@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: r25_utc_roll_date_range
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work R25 - the 15.40.4 r2 UTC roll vs the integer-date-form range. Every argument is
       *> individually legal (the 15.40.3 r4/r5 screens pass), and the r2 adjustment then carries the

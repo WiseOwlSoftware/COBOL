@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4363-debug-all-procedure-name
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> The identifier-1 of the X3.23-1985 operand ALL [REFERENCES OF] identifier-1 is a data item (VCR

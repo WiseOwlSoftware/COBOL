@@ -1,0 +1,24 @@
+*TEST pb5833-all-refmod-alphanumeric-max-min-85
+MAX [3]
+MIN [1]
+*TEST g85_f33_02
+[DOG  ]
+[ZZ]
+[CAT]
+42.0
+[AB]
+*TEST g85_bf39_03
+M1=[Q]
+M2=11
+M3= 3.0
+T1=[AB ]
+T2=[AB]
+T3=[B ]
+T4=[B]
+*TEST 1989-GR-A_2_23_1-T1_1
+OK   MAX(A1 A2) content
+OK   MIN(A1 A2) content
+OK   alphanumeric sending item
+OK   size of the selected argument
+PASS
+*DONE

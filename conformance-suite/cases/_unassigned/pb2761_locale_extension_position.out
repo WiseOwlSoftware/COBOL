@@ -1,4 +1,6 @@
+*TEST pb2761_locale_extension_position
 UTHORN-A < THB=Y
 LTHORN-A < THB=Y
 LTHORN-A < UTHORN-A=Y
 THA < LTHORN-A=Y
+*DONE

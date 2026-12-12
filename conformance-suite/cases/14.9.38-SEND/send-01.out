@@ -1,0 +1,14 @@
+*TEST send-no-server
+LEG1 EXC EC-MCS-NO-SERVER
+LEG1 TAG=NULL
+LEG2 EXC
+LEG2 TAG=NULL
+*TEST send-response-no-requester
+EXC EC-MCS-NO-REQUESTER
+*TEST send-group-holding-tag
+EXC EC-MCS-NO-SERVER
+MT=NULL
+*TEST send-var-group-holding-tag
+EXC EC-MCS-NO-SERVER
+MT=NULL
+*DONE

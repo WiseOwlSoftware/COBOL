@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb7_keyword_omitted_zero_arg
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB7 - a ZERO-ARGUMENT intrinsic in the keyword-omitted form (ISO 12.3.8.1 + 8.4.3.2.3 SR2).
       *> 15.21.2's general format is "FUNCTION CURRENT-DATE" with NO parentheses, so with the keyword

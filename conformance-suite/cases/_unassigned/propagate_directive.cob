@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: propagate_directive
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> >>PROPAGATE directive (ISO 7.3.21, COBOL-2002+): recognized and
       *> edition-gated (COBOL0900 below 2002). It controls automatic

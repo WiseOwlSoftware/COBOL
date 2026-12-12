@@ -1,3 +1,5 @@
+*TEST pb3154_half_data_named_like_class_words
 FACTORY G A
 OBJECT H 123 B
 DIGITS
+*DONE

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3293_locale_reset_walk
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB3293 (kb/Work): a CLDR reset string takes its elements
       *> from the rules built SO FAR (its NFD walked by UTS #10

@@ -1,3 +1,4 @@
+*TEST pb64t6_locale_value_88
 [  $10.00]
 88 OK
 [  $10.00]
@@ -5,3 +6,4 @@
 [  $ 0.00]
 HANDLED=EC-DATA-INCOMPATIBLE
 W UNCHANGED
+*DONE

@@ -1,0 +1,3 @@
+*TEST pb1446_comma_decimal_leftmost_literal_stands_alone
+1,5 0,5 1,5
+*DONE

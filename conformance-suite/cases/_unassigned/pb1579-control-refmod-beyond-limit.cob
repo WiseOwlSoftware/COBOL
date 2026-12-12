@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1579-control-refmod-beyond-limit
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> A CONTROL OPERAND'S REFERENCE-MODIFICATION LITERAL BEYOND THE

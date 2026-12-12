@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1617_figurative_group_formal_fill
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1617 - a figurative constant or ALL literal passed BY
       *> CONTENT fills the formal parameter's allocated record, for a

@@ -1,0 +1,6 @@
+*TEST l1_e_native_approximation
+INTERVAL=IN
+WINDOW=IN
+BARE=IN
+EXP1=IN
+*DONE

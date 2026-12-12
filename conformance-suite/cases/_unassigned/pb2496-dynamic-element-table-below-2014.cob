@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2496-dynamic-element-table-below-2014
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2496 - a dynamic-capacity table whose elements are

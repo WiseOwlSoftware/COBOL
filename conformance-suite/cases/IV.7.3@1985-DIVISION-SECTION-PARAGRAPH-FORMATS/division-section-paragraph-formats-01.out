@@ -1,0 +1,9 @@
+*TEST pb5924-division-header-column-11-85
+DIV11
+*TEST pb5924-section-header-column-10-85
+SECL
+*TEST 1985-SR-IV_7_3_2-p2
+S1-P1 S1-P2 X
+*TEST 1985-SR-IV_7_3_3-p1
+AB C D
+*DONE

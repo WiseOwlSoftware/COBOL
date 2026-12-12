@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2631_numval_c_grouping_separator_needs_digit
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 15.68.3 r4a: argument-1 of NUMVAL-C has the format
       *> "digit [ , digit ] ... [ . [ digit ] ] | . digit", where "digit is a

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1617-call-content-figurative-varlength-group
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1617 - a figurative constant BY CONTENT into a

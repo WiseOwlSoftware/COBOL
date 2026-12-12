@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1030-alphabet-name-operand
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1030 - ISO 8.4.2.1: a statement's reference shall uniquely identify the resource

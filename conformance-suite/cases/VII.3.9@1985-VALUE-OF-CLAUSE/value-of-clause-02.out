@@ -1,0 +1,7 @@
+*TEST 1985-GR-VII_3_9_4-2
+HELLO
+DONE
+*TEST pb5362-external-value-of-same-value
+READ ABCD
+DONE
+*DONE

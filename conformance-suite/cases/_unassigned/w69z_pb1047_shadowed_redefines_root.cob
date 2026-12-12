@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: w69z_pb1047_shadowed_redefines_root
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> ISO §2023:8.4.6.2.1 GR3a - a contained program's own REDEFINES
       *> root spelled like a container's GLOBAL REDEFINES root is its

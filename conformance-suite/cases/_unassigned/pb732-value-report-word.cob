@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb732-value-report-word
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB732 — arm: Format 4 (report-section) VALUE. ISO 13.18.63.2 Format 4 writes `{literal-1}...`

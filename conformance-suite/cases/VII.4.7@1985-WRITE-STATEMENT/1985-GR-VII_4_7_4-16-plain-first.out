@@ -1,5 +1,0 @@
-TEXT [AAABBB]
-PRINT LINE  1 [      ]
-PRINT LINE  2 [AAA   ]
-PRINT LINE  3 [BBB   ]
-PRINT LINE  4 [CCC   ]

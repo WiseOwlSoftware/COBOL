@@ -1,3 +1,5 @@
+*TEST pb3132_contained_program_word_it_never_references
 OBJ OK
 PARA PB3132Y
 DONE
+*DONE

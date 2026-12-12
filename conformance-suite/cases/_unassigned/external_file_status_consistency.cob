@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: external_file_status_consistency
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. XFSCPA.
@@ -19,6 +22,7 @@
        01 EXT-ST IS EXTERNAL PIC XX.
        PROCEDURE DIVISION.
        MAIN-A.
+           DISPLAY "OK"
            STOP RUN.
        END PROGRAM XFSCPA.
        IDENTIFICATION DIVISION.

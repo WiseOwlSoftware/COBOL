@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2633_codomain_bound_trailing_p_receiver
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> ISO 15.8.4 r1: ACOS "is the approximation of the arccosine of
       *> argument-1 and is greater than or equal to zero and less than or equal

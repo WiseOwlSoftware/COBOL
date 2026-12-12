@@ -1,0 +1,6 @@
+*TEST pb1282_redefines_in_weak_typedef_ok
+SA=abcd SB=ab
+SB2=wx
+*TEST pb2071_unused_template_redefines_conforms
+OK
+*DONE

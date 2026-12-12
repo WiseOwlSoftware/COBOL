@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1040_activation_mismatch_every_lane
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1040's sibling sweep - ISO 14.9.4.4 GR3 d): the conformance rules of 14.8.2 and 14.8.3 are
       *> applied when the program is called, and a violation sets EC-PROGRAM-ARG-MISMATCH "if checking for it is

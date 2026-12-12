@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1071_pointer_member_image
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1071 - the storage image of a pointer MEMBER of a shared storage area. ISO 1989:2023
       *> 13.18.60.4 GR23 leaves the alignment, size and representation of USAGE POINTER to the implementor and

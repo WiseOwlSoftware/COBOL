@@ -1,0 +1,11 @@
+*TEST g2-copy-replacing-operand-arms
+BBBNEWLT
+B22
+WORD-1
+yz
+edcba
+G2Q
+[PT]
+N1
+OT
+*DONE

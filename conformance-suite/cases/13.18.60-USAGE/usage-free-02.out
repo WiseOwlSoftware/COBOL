@@ -1,0 +1,17 @@
+*TEST pb496_object_reference_storage
+U=00008
+T=00008
+O=00008
+F=00008
+I=00008
+*TEST pb451_set_format5_class_name_sender
+PING-B
+PING-D
+FTAG-B
+FTAG-D
+FTAG-D
+*TEST pb548_set_restricted_pointer_plain
+L=[ABCD]
+P1-NULL
+L2=[ABCD]
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3101_activation_lanes_one_relation
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3101 / PB3127 - every bind-time activation lane asks the ONE relation the run-time CALL lane asks
       *> (ArgumentConformance.CallArgumentViolation / ReturningConformance.CallReturningViolation), so the pairs ISO 1989:2023 admits

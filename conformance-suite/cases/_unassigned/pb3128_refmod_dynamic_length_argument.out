@@ -1,3 +1,4 @@
+*TEST pb3128_refmod_dynamic_length_argument
 TG:ABCD|
 d=wxyzEFGHIJ|000000010
 TG:CDEF|
@@ -6,3 +7,4 @@ TG:AB  |
 d=wxCDEFGHIJ|000000010
 TG:EFGH|
 d=ABCDwxyzIJ|000000010
+*DONE

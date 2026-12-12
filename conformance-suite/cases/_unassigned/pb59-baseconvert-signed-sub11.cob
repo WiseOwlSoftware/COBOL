@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb59-baseconvert-signed-sub11
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.12.3 r1: "if the base specified in argument-2 is less than 11,

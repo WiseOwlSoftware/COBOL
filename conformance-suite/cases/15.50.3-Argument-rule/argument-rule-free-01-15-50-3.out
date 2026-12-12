@@ -1,0 +1,18 @@
+*TEST pb4764_length_of_variable_length_group_extreme
+L-NOT-FAR
+B-NOT-NEAR
+L1-NEAR
+*TEST pb4712_function_identifier_length_arguments
+L-ABS 0004
+B-ABS 0004
+L-ABS-P 0004
+L-BOOL 0004
+B-BOOL 0001
+L-UPPER 0009
+*TEST pb4764_length_of_variable_length_group_length
+L-VG 0003
+L-L-VG 0004
+L-B-VG 0004
+B-L-VG 0004
+B-B-VG 0004
+*DONE

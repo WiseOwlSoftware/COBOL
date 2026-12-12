@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2690_fixed_table_formal_grows_dynamic_argument_call
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2690 - A FIXED TABLE OF THE FORMAL STORED OVER A DYNAMIC-CAPACITY
       *> TABLE OF THE ARGUMENT, PAST THE ARGUMENT'S CURRENT CAPACITY, ACROSS A

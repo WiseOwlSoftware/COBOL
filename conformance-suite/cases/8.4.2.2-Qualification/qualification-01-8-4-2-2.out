@@ -1,0 +1,20 @@
+*TEST pb4238-qualified-reference-bare-headers
+S1-P1
+S2-P1
+S1-P1
+*TEST pb3347_inherited_switch_condition_name_yields
+INNER-ON
+*TEST pb5301_constant_and_data_name_one_spelling
+1
+*TEST pb5301_constant_nearer_than_container_global_data
+5
+*TEST pb5301_global_constant_nearer_than_farther_global_data
+5
+*TEST pb919_index_name_qualified
+EA=01 02 03
+EB=10 20 30 40
+PICK=02 40 10
+DISTINCT
+FOUND=30
+UP=03
+*DONE

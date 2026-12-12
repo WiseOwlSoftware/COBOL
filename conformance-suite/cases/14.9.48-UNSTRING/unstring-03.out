@@ -1,0 +1,14 @@
+*TEST da4_function_sending_operand
+S1=[a           ]
+S2=[hello       ]
+U1=[AB  ][CD  ]
+U2=[he  ][    ]
+*TEST l1c35_unstring_receiving_operands
+N1=  12
+D1=[,  ]
+J1=[ ABCDE]
+D2=[:]
+A1=[XY ]
+D3=[   ]
+S1=[12,ABCDE::XY]
+*DONE

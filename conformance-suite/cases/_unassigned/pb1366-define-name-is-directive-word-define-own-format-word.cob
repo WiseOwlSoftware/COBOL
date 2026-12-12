@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1366-define-name-is-directive-word-define-own-format-word
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO/IEC 1989:2023 7.3.11.3 SR1 (cite.py --check 7.3.11.3 "Compilation-variable-name-1 shall not be the same as a

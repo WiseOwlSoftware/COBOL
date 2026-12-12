@@ -1,0 +1,46 @@
+*TEST g2-copy-replacing-match-items
+[k|m|ab|Dc|r2|qr|p|q|kk]
+*TEST g2-copy-resultant-spacing
+A=[ABC]
+B=007
+P=WXYZ
+S=42
+C=[XY]
+*TEST pb5214-debugging-line-copy-nested-mode
+START
+LIB-NEST-OUTER
+LIB-ON-D-LINE
+END
+*TEST pb5214-debugging-line-copy-nested-no-mode
+START
+END
+*TEST g2-copy-replacing-word-and-nesting-mode
+HELLO
+COPY G2CBW.-HELLO
+ALWAYS
+DEBUGLINE
+OUTER
+INNER
+LEVEL-1
+LEVEL-2
+LEVEL-3
+LEVEL-4
+LEVEL-5
+*TEST g2-copy-debugging-line-library-no-mode
+ALWAYS
+OUTER
+END
+*TEST g2-copy-replacing-text-word-literal
+[cba|ywx2|R1l1|h]
+*TEST g2-copy-debugging-pseudo-text-mode
+S1T1Z1
+P2S2T2Z2
+N3
+D3
+A4S4T4Z4
+*TEST g2-copy-debugging-pseudo-text-no-mode
+S1T1Z1
+P2S2Z2
+N3
+A4Z4
+*DONE

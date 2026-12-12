@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1684_implementor_float_is_not_checked_for_nonfinite
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1684 - ISO 14.6.13.2 3): EC-DATA-NOT-FINITE is scoped to a sending operand
       *>   "described with a standard floating-point usage" (3.166/3.167: FLOAT-BINARY-n,

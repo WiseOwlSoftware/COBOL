@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1687-report-sum-entry-19-digits-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1687 - ISO 13.18.40.3 SR14: "For data items of category numeric, and for fixed-point data items of category numeric-edited, the number

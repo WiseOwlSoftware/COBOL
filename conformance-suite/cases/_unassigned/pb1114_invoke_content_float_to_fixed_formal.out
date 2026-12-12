@@ -1,3 +1,4 @@
+*TEST pb1114_invoke_content_float_to_fixed_formal
 C1
 N LK=123.75
 C2
@@ -9,3 +10,4 @@ I LI=003.50 LR=00350
 C5
 EC=EC-SIZE-TRUNCATION
 C6
+*DONE

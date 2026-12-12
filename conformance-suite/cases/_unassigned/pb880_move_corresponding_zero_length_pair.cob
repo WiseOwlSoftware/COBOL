@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb880_move_corresponding_zero_length_pair
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 1989:2023 14.9.25.4 GR11: MOVE CORRESPONDING's results "are the same as if the user had referred to
       *> each pair of corresponding identifiers in separate MOVE statements". So the pair N OF S -> N OF T is

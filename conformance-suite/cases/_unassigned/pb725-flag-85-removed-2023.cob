@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb725-flag-85-removed-2023
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> Annex E.2 item 21 ("Obsolete elements"): "The following features that were

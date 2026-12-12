@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: boolean_conv_below_2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO §2023:15.13 BOOLEAN-OF-INTEGER / §2023:15.45 INTEGER-OF-BOOLEAN are COBOL-2002 introductions (the

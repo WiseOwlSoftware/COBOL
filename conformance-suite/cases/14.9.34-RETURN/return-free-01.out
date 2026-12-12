@@ -1,0 +1,9 @@
+*TEST pb350_return_at_end_required
+A=AAA
+A=BBB
+A=CCC
+B=AAA
+B=BBB
+B=CCC
+DONE
+*DONE

@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1705_debugging_lines_compiled
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB1705, owner decisions R56 and R61 - the COBOL-85
       *> debug module: a D in the indicator area makes a debugging line,

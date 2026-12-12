@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: alphabet-national-at-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 1989:2023 12.3.7.2 - the ALPHABET ... FOR NATIONAL branch and its UCS-4/UTF-8/UTF-16

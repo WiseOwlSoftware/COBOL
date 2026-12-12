@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: intrinsic_exp_overflow
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> CA24 (CONFORMANCE-FIX-QUEUE): EXP/EXP10's only argument rule is "class numeric" (ISO 15.34.3 r1) — no upper
       *> bound — so EXP(710) is a LEGAL argument whose value e**710 ~ 2.25e308 merely overflows; it saturates and

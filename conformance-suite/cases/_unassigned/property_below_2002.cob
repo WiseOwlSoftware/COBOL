@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: property_below_2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The PROPERTY clause (ISO §2023:13.18.42) is a COBOL-2002 OO introduction. Residue migration #7

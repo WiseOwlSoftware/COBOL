@@ -1,0 +1,11 @@
+*TEST g2sw02_select_when_storage_sections_no_effect
+W 00
+MEDIUM 1 194
+MEDIUM 2 231
+MEDIUM 3 232
+MEDIUM 4 233
+R 00 BXYZ
+K BXYZ
+M QXYZ
+A QXYZ
+*DONE

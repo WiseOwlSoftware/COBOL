@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb301_screen_words_as_user_words_2023
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB301 - the COBOL-2023 half of the screen-word rule. ISO 8.10 lists these fifteen words as
       *> CONTEXT-SENSITIVE ("screen description entry", and for BELL, BLINK, HIGHLIGHT, LOWLIGHT, REVERSE-VIDEO

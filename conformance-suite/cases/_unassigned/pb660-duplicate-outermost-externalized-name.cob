@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb660-duplicate-outermost-externalized-name
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 1989:2023 8.3.2.2 - two OUTERMOST program definitions in one compilation group externalize one name.

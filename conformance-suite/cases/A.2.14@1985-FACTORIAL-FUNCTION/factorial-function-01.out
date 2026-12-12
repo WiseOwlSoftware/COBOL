@@ -1,0 +1,20 @@
+*TEST pb6019_argument_breach_85
+SQRT 2
+BEFORE
+*TEST g85_f36_01
+      1
+      1
+    120
+3628800
+      6
+*TEST g85_f35_04
+F0=      1
+F1=      1
+F5=    120
+F10=3628800
+*TEST 1989-GR-A_2_14_1-p1
+OK   FACTORIAL value 1
+OK   FACTORIAL value 2
+OK   FACTORIAL is an integer operand
+PASS
+*DONE

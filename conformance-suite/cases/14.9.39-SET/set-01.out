@@ -1,0 +1,12 @@
+*TEST pb3861_set_index_to_integer_literal
+C
+*TEST pb4120-set-index-bare-zero
+C
+B
+*TEST pb5074_set_expression_operand_2002
+B
+C
+*TEST pb5421-set-up-by-index-amount-2002
+C
+E
+*DONE

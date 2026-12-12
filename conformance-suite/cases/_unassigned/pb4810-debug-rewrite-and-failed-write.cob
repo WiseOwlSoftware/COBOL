@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4810-debug-rewrite-and-failed-write
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB4810. X3.23-1985 USE FOR DEBUGGING general rules 5 a and
       *> 6 a (docs/CONTROL_FLOW_DESIGN.md D20): the section of an item a WRITE

@@ -1,0 +1,6 @@
+*TEST l1c22_returning_three_arms
+R1=000014
+R2=000107
+R3=000042
+R4=000100
+*DONE

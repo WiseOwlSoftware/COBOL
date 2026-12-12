@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1430-concatenation-operator-spacing
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1430 (the 8.7.4 rule's 8.7.3 twin) - ISO 8.7.3: "The

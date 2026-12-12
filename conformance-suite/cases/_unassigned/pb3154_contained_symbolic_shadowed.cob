@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3154_contained_symbolic_shadowed
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB3154 review R1-1 - a containing program's SYMBOLIC
       *>   CHARACTERS name is HIDDEN by a nearer declaration of the same

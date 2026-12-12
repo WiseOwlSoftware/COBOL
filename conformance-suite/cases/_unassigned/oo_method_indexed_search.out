@@ -1,1 +1,3 @@
+*TEST oo_method_indexed_search
 FOUND-AT=3
+*DONE

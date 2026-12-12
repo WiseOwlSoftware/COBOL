@@ -1,0 +1,12 @@
+*TEST g2rel02_release_figurative_to_numeric_2002
+N=3
+*TEST g2rel01_release_from_senders_2002
+CREC=[1122]
+R=[11  ]
+R=[11  ]
+R=[1122]
+R=[3333]
+R=[5555]
+R=[7777]
+DONE
+*DONE

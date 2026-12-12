@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5497-paragraph-name-in-area-a-after-text-85
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB5497 - §1985:IV.7.3.3: "The paragraph header or
       *> paragraph-name starts in area A of any line following the first

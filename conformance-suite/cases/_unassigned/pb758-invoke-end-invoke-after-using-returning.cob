@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb758-invoke-end-invoke-after-using-returning
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB758 / decision R58 - END-INVOKE after USING ... RETURNING is a plain syntax error.

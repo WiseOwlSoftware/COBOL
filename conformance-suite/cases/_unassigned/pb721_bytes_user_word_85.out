@@ -1,3 +1,5 @@
+*TEST pb721_bytes_user_word_85
 PARA
 W=USERWD
 T=PQR
+*DONE

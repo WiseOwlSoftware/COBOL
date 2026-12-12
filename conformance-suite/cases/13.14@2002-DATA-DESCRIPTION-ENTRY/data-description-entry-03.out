@@ -1,0 +1,14 @@
+*TEST g2-dde-cd-condition-name-associations
+G1-AB12 Y
+A1-AB Y
+C1-SEVEN Y
+C1-SEVEN N
+J1-X Y
+S1-ONE Y
+*TEST g2-dde-cd-entry-order
+B=[AB]
+REC=[ABCDEFGHXYZ]
+D=[GH]
+*TEST g2-dde-global-level-1
+R1=CD
+*DONE

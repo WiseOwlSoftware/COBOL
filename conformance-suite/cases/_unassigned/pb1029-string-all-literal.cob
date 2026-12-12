@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1029-string-all-literal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1029 - ISO 14.9.43.3 SR2: "Literal-1 or literal-2 shall not be a figurative

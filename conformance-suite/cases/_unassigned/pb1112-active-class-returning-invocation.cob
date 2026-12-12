@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1112-active-class-returning-invocation
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1112 -- ISO 14.8.3.3 rule 2: an ACTIVE-CLASS returning

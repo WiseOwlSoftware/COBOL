@@ -1,0 +1,26 @@
+*TEST l1c30_full_alphabet_in_ordinals
+EURO-A-IN-NIN=Y
+ORD-S66=00066
+NB-LT-NA=Y
+*TEST pb793_code_name_alphabets
+SYMB=[0A]
+ORD-A=194
+ORD-0=241
+ORD-a=130
+CHAR241=[0]
+a-LT-A=Y
+A-LT-0=Y
+S1 NATIVE
+  d0
+  uA
+  la
+S2 EBCDIC
+  la
+  uA
+  d0
+*TEST pb4108-symbolic-literal-then-constant-ordinals
+AB
+CDF
+GHI
+JK
+*DONE

@@ -1,0 +1,42 @@
+*TEST pb896_zero_length_group_sender
+L1NUM=[   ]
+L1EDIT=[   ]
+L1ALPH=[    ]
+L2CONTROL=SAME
+L3NUM=125
+L4ALPH=[125 ]
+*TEST pb1167_any_length_returning_zero_length
+AL0=000000000
+NRETLEN=000000000
+NRETLEN2=000000000
+AL1=000000000
+*TEST ca7_class_zero_length
+NOTALPHA
+NOT-ALPHA-TRUE
+*TEST pb1409_read_into_zero_length_record_takes_the_literal_substitution
+1[  /  ]
+2[ABC  ]
+3[  /  ]
+*TEST pb721_zero_length_record
+SQ W=00
+SQ R=00 LEN=0000
+SQ Z=[          ]
+RL W=00
+RL R=00 LEN=0000
+RL Z=[          ]
+F3 W=00
+F3 R=00 [HELLO               ]
+*TEST pb425_zero_length_sender_shapes
+RM-ZL=[   ]
+RM-NZ=[012]
+FN-NUM=[0.123456789012345]
+FN-ZL=[   ]
+*TEST pb35_zero_length_literal_legal_forms
+1=[CD    ]
+2=[A     ]
+3=[ZZ    ]
+4=[AB    ]
+5=0001
+6=0001
+7=0007
+*DONE

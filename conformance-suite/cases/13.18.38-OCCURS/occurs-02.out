@@ -1,0 +1,20 @@
+*TEST pb3510_depending_counters_admitted
+[3ABC]
+[XY]
+[4WXYZ]
+*TEST pb1261_depending_attributes_and_area
+G=ABC E=XY
+*TEST pb1018_occurs_key_qualified
+K OF B = 2 FOUND-AT 2
+K OF B = 8 NOT-FOUND
+*TEST pb1018_table_sort_qualified_keys
+OCCURS KEY K OF B ASC  819273
+K OF B DESC            739281
+K OF A ASC             738192
+G1=321 G2=456
+*TEST pb3766-contained-capacity-register-beside-global
+INNER WCAP=0000000003
+INNER KCAP=0000000003
+OUTER WCAP=7
+OUTER KCAP=0000000002
+*DONE

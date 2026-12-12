@@ -1,0 +1,11 @@
+*TEST g2-value-sr18-sr19-cd-legal
+C=1
+C=7
+3 LOW
+7 NOT LOW
+D=5
+5 NOT ONE
+6 ONE
+*TEST g2-value-sr3-signed-cd
+CS=-07 CP=+12
+*DONE

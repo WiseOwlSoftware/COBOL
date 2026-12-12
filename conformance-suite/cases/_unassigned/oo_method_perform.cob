@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: oo_method_perform
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 1989:2023 §2023:11.7 METHOD-ID / §2023:14.9.28 PERFORM — an OO instance METHOD whose body uses PERFORM (plain and TIMES) over its
       *> own paragraphs, mutating per-instance OBJECT data. Exercises the instance dispatch + per-instance State:

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5641_table_sort_nested_subject_omits_its_level
       *> rules: []
       *> accept: [2014]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5641. From COBOL-2014 a Format-2 SORT subject names the table it sorts and writes a subscript for each
       *> ENCLOSING table only (§2023:8.4.2.3.3 SR5 e, SR6), so SORT E (2) sorts the E of ROW (2). At COBOL-2002 the same

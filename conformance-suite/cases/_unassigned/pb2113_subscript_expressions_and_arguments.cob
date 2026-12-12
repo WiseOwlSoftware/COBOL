@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2113_subscript_expressions_and_arguments
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2113 (owner ruling D10; DESIGN-frontend-grammar
       *> 9.4/9.5 D10.1) - arithmetic-expression subscripts and keyword-

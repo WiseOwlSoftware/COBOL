@@ -1,0 +1,25 @@
+*TEST l1c17_linkage_based_access
+Y-INIT=NULL
+Y=ABC
+W=XYZ
+Y=DEF
+Y-OFF=NULL
+X=QR42
+X-ADDR=SET
+*TEST l1c17_linkage_index_separate
+CALLEE=E
+CALLER-IX=C
+CALLER-5=Z
+CALLEE2=B
+CALLER-IX2=D
+*TEST pb1249_linkage_referenceable_legs
+ON
+0007
+ABCD
+ABCDEFGH
+ABCDEFGH
+Q
+*TEST pb5846-sr4-linkage-using-operand-position
+SUB B
+REF B
+*DONE

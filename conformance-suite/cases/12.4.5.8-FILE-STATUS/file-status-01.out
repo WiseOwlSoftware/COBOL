@@ -1,0 +1,5 @@
+*TEST pb5801_file_status_level66
+OPEN 00
+READ 00 ABCD
+AT END 10
+*DONE

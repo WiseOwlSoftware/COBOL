@@ -1,0 +1,6 @@
+*TEST pb5286_enable_input_reopens_source_path
+DISABLE T1 00
+ENABLE Q1  00
+Q1           1
+Q2           0
+*DONE

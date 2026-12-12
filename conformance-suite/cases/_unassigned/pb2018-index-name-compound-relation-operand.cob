@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2018-index-name-compound-relation-operand
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2018 - the same rule on the SUBJECT side and with an index-name that is not parenthesised:

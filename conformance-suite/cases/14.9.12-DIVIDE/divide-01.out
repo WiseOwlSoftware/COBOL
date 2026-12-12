@@ -1,0 +1,33 @@
+*TEST pb2144_divide_phrase_sending_operands
+   3    2
+   3    2
+   4    3
+   4    3
+   5
+  11
+*TEST l1_divide_quotient_remainder_native
+A= 3.333
+B=13
+C= 14   2
+D= 3.33  0.01
+E= 6.7  0.20
+F=SIZEERR 777
+*TEST pb5182-unsigned-quotient-remainder-signed-subsidiary
+U OK
+UR OK
+E OK
+S OK
+M OK
+D OK
+*TEST pb3975_remainder_after_quotient_size_error
+P1 A=50 R=0
+P2 B=50 R=003
+P3 SB=-50 SR=-003
+P4 Q1=2.9 R1=0.20
+P5 QF=50 R=003
+P6 Q6=3 R6=00
+N1 C=11 R=777 F=-
+S1 D=11 R=777 F=S
+B1 Q=078 R=001
+B2 Q=007 R=777 F=-
+*DONE

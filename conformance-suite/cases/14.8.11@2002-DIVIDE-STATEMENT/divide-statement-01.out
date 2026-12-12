@@ -1,0 +1,29 @@
+*TEST g2div02_rounded_each_format
+F1 OK 04 04
+F2 OK 03 02
+F3 OK 02 03
+F4 OK 03 03
+F5 OK 04 04
+F3R SE 9
+F4R SE 9 77
+F1Z SE 9
+*TEST g2-divide-order-and-cd-operands
+F1 I=3 T3=45 T6=90
+SE
+F1SE A=5 B=40
+D4=012 003
+SE
+F2 12 0
+SE
+F2I 12 0
+D5=012
+F4 I=3 T3=02 T9=90
+F4I I=3 T3=02 T9=90
+D6=012 004
+*TEST g2div04_cd_operand_categories
+D1 TL=0008
+D2 Q=0008 R=0001
+D3 E=   4
+D4 Q=0008 RE=  1
+D5 TL=0004 DC=0002
+*DONE

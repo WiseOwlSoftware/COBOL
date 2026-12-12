@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb780-currency-symbol-constant-chain-hex
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB780 review R1-1 - a constant entry written AS another constant-name (KY AS KX) is as if

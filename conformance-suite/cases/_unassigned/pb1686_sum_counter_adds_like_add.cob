@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1686_sum_counter_adds_like_add
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1686 - ISO 13.18.54.4 GR3: "The adding is consistent with the general
       *>   rules of the ADD statement ..." and GR9 sums a group's addends together.

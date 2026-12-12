@@ -1,2 +1,4 @@
+*TEST typedef_weak_group
 F1=[AAAA][011]
 F2=[BBBB][022]
+*DONE

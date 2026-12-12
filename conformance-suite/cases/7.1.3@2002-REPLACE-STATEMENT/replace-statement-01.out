@@ -1,0 +1,32 @@
+*TEST g2-replace-result-literal-and-debugging-line
+COPY X. REPLACE OFF. *> NOT A NOTE
+R1
+Z
+*TEST g2-replace-debugging-line-no-mode
+MAIN
+NEW
+NEW2
+NEW4
+END
+*TEST g2-replace-debugging-line-matching-no-mode
+R1Z
+AZ
+*TEST g2-replace-debugging-line-matching-mode
+AR1R2Z
+BR3Z
+R5Z
+NEW
+*TEST g2-replace-debugging-line-mode
+MAIN
+NEW3
+L1
+DBG
+END
+*TEST pb5608-replace-partial-word-2-one-text-word-accepted
+A
+*TEST g2-replace-pseudo-text-continuation
+REPLACED
+[REPL                  ACED] 26
+*TEST pb5700-replace-pseudo-text-word-322-accepted
+OKQ
+*DONE

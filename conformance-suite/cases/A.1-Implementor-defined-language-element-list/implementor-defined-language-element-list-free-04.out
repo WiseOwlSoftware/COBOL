@@ -1,0 +1,14 @@
+*TEST pb547_redefines_national_view_of_wide_character
+CTL-A 000016707 000017221
+CTL-HV 000065536 000065536
+EC0=[                               ]
+EURO-N 000016194 000016964
+EC1=[EC-DATA-CONVERSION             ]
+EURO-W [?ABC]
+*TEST pb547_redefines_binary_and_bit_views_of_wide_character
+CTL-B 1094861636
+EC0=[                               ]
+EURO-B 1061241411
+EC1=[EC-DATA-CONVERSION             ]
+EURO-BIT 00111111010000010100001001000011
+*DONE

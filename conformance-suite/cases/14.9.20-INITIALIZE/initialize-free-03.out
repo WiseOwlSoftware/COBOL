@@ -1,0 +1,21 @@
+*TEST pb415_initialize_function_pointer
+1[SET]
+1B[SAME]
+2[SET]
+3[NULL]
+*TEST pb415_initialize_replacing_set_form
+1[SET]
+1B[SAME]
+2[SET]
+3[SET]
+4[NULL]
+5[SET|QQQ]
+6[NULL]
+*TEST pb3817_initialize_replacing_restricted_program_pointer
+RR-SAME
+RR-NULL
+UR-SAME
+UU-SAME
+GRP-BOTH
+CALLED 0042
+*DONE

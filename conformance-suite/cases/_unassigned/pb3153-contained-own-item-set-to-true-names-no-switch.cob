@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3153-contained-own-item-set-to-true-names-no-switch
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3153 review w1085d R1-1 (SetAlterBinder.SwitchCondOf

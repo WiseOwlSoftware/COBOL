@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1627_all_literal_concat_operands
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1627. ISO 8.3.3.6.3 SR2: the literal-1 of the figurative
       *> ALL literal-1 "shall be an alphanumeric, boolean, or national

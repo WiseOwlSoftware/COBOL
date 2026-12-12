@@ -1,0 +1,5 @@
+*TEST w73a_xor_parenthesized_condition
+X1 T
+X2 F
+X3 T
+*DONE

@@ -1,3 +1,4 @@
+*TEST pb1946_content_expression_move_regime
 C:A=[246.00]
 I:A=[246.00]
 C:A=[ 17.57]
@@ -10,3 +11,4 @@ C:K=[$12,300.00]
 I:K=[$12,300.00]
 C:F=[123 ]
 I:F=[123 ]
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1425-raise-function-not-object
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1425 / PB1197 - ISO 14.9.29.3 SR2: "Identifier-1 shall be an object reference; the

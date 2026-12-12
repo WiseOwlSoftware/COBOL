@@ -1,2 +1,4 @@
+*TEST pb303_as_self_prototype_call
 DEPTH=1
 DEPTH=2
+*DONE

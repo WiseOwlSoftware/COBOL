@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1544-call-format1-by-content-constant-name
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 14.9.4.2 Format 1 (no AS phrase): BY CONTENT admits identifier-2 only; literal-2 belongs to the

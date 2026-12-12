@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1513_odo_read_unsuccessful_keeps_record_locks
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1513 (train review finding F2) - an OCCURS DEPENDING ON READ made unsuccessful with '34'
       *> (section 9.1.13.6 item 4 b) gives back only the record lock THAT READ took. Under MANUAL + MULTIPLE record

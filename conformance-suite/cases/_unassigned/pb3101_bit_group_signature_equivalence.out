@@ -1,2 +1,4 @@
+*TEST pb3101_bit_group_signature_equivalence
 SET OK
 Q GOT NULL
+*DONE

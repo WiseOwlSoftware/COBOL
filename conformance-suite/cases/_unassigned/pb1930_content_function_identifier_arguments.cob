@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1930_content_function_identifier_arguments
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1930. ISO 14.9.4.4 GR8: "An argument that consists merely of a single identifier or literal is
       *> regarded as an identifier or literal rather than an arithmetic or boolean expression." A function-identifier

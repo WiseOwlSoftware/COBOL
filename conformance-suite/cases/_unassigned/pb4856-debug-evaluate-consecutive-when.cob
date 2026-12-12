@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4856-debug-evaluate-consecutive-when
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB4856. X3.23-1985 USE FOR DEBUGGING general rule 5:
       *> "If identifier-1 is specified in a phrase that is not executed or

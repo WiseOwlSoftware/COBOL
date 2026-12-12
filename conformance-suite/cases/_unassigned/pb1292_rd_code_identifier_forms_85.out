@@ -1,4 +1,6 @@
+*TEST pb1292_rd_code_identifier_forms_85
 [ADA1]
 [BDA2]
 [yDB1]
 [YDB2]
+*DONE

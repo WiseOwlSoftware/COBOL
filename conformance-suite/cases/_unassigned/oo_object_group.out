@@ -1,6 +1,8 @@
+*TEST oo_object_group
 NAME=ANN
 AGE=0
 T=000
 NAME=BOB
 AGE=7
 T=123
+*DONE

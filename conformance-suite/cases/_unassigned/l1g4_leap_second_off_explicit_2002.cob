@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: l1g4_leap_second_off_explicit_2002
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:7.3.17.4 GR3 OFF specified at the 2002 floor — live-clock LAYOUT witness for three seconds positions
        >>LEAP-SECOND OFF

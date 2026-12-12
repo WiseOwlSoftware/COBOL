@@ -1,0 +1,12 @@
+*TEST pb3342_slot_named_like_its_class
+BASE-M
+SUB-M
+SUB-M
+SUB-M
+IMPL-N
+R-Q
+S-Q
+FACTORY-S
+FO-OVERRIDE
+FO-NULL
+*DONE

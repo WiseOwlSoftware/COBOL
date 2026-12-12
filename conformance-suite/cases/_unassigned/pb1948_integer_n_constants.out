@@ -1,3 +1,4 @@
+*TEST pb1948_integer_n_constants
 ABCDEFGH
 OPEN C=1
 EOP
@@ -6,3 +7,4 @@ W2 C=3
 W3 C=1
 W4 C=2
 W5 C=3
+*DONE

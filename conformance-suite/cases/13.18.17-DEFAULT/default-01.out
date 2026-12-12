@@ -1,0 +1,6 @@
+*TEST pb5577-default-contained-subscripted
+INNER 79
+OUTER 004
+*TEST pb5577-default-contained-local
+OUTER 5
+*DONE

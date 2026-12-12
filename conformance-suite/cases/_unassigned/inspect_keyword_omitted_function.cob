@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: inspect_keyword_omitted_function
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work R15 (ledger F10) - the keyword-omitted function reference in the INSPECT operand slot.
       *> ISO/IEC 1989:2023 8.4.3.2.3 SR2: under a REPOSITORY declaration "the word FUNCTION may be omitted

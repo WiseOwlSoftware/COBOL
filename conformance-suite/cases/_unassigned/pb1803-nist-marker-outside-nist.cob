@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1803-nist-marker-outside-nist
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       * ISO/IEC 1989:2023 6.3.3 "The indicator area identifies the type

@@ -1,0 +1,4 @@
+*TEST pb4765-index-name-sole-function
+EQ
+NE
+*DONE

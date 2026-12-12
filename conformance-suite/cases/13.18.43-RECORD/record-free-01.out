@@ -1,0 +1,77 @@
+*TEST pb1036_sort_merge_statement_ec
+SM=EC-SORT-MERGE-FILE-OPEN
+A GS=00
+SM=EC-SORT-MERGE-FILE-OPEN
+B
+SM=EC-SORT-MERGE-SEQUENCE
+C
+SM=EC-SORT-MERGE-ACTIVE
+E-IN
+R=AAA
+R=BBB
+E
+F0
+RS=EC-SORT-MERGE-RELEASE
+F
+IO=EC-I-O-LOGIC-ERROR
+G MAS=42
+IO=EC-I-O-PERMANENT-ERROR
+H US=35
+*TEST pb1276_varying_unstated_max_dynamic
+F2-17=00
+F2-23=00
+F2-24=44
+F3=00
+F4=00
+*TEST pb721_record_bytes_synonym
+F1 W=00
+F1 R=00 [ABCDEFGHIJ]
+F2 W=00
+F2 R=00 LEN=0004
+F3 W=00
+USER=USERWD PQR
+*TEST pb1562_variable_group_under_fixed_record_clause
+W1 00
+W2 00
+W3 00
+R1 A=[AAA] KY=[KEY] C=[CCCC] 00
+R2 A=[B] KY=[K2K] C=[DDDDDD] 00
+R3 A=[] KY=[K3K] C=[] 00
+*TEST pb1880_variable_group_under_fixed_record_clause_indexed
+W1 00
+W2 00
+W3 00
+W4 IK
+W4 22
+RK1 A=[AAA] KY=[KB1] C=[CCCC] 00
+RK3 A=[] KY=[KC3] C=[] 00
+ST 00
+N1 A=[B] KY=[KA2] C=[DDDDDD] 00
+N2 A=[AAA] KY=[KB1] C=[CCCC] 00
+N3 A=[] KY=[KC3] C=[] 00
+N4 AT END
+N4 10
+RW 00
+RK1B A=[Q] KY=[KB1] C=[EEEEEEEE] 00
+DL 00
+RK2B IK
+RK2B 23
+ST2 IK
+ST2 23
+*TEST pb1880_variable_group_under_fixed_record_clause_relative
+W1 00
+W3 00
+W2 00
+W1D IK
+W1D 22
+R3 A=[B] KY=[K2K] C=[DDDDDD] 00
+R1 A=[AAA] KY=[KEY] C=[CCCC] 00
+RW1 00
+R1B A=[Q] KY=[RWR] C=[EEEEEEEE] 00
+R2 A=[] KY=[K3K] C=[] 00
+R4 IK
+R4 23
+D2 00
+R2B IK
+R2B 23
+*DONE

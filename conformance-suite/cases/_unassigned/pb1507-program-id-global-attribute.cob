@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1507-program-id-global-attribute
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1507 - 11.10.2 Format 1: the PROGRAM-ID attribute group admits COMMON, INITIAL and RECURSIVE and

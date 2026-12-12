@@ -1,0 +1,21 @@
+*TEST pb5310_sum_counter_occurs_depending_object
+[ABC] 3
+[ABCDE] 5
+*TEST pb5310_nested_global_sum_counter_odo_object
+[ABCD]
+[AB]
+*TEST pb5310_nested_sum_counter_hides_global
+[ABCD]
+[AB]
+*TEST pb5243_table1_permitted_rows
+[       QQ    ABC]
+[07]
+*TEST g85_bf09_04
+LN1 T=  7
+LN2 T= 27
+[3 X                 ]
+[4 X                 ]
+[07                  ]
+[ZZ                  ]
+[027                 ]
+*DONE

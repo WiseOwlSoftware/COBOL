@@ -1,4 +1,6 @@
+*TEST l1_search_no_at_end_no_checking_2002
 A1-AFTER
 A2-AFTER
 L23-EC[                               ]
 L23-DONE
+*DONE

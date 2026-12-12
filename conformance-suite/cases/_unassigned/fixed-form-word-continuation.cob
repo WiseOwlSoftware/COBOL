@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: fixed-form-word-continuation
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
 000100 IDENTIFICATION DIVISION.

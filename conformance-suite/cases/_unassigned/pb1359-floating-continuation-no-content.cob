@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1359-floating-continuation-no-content
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> 6.4.2: 'At least one alphanumeric character, national character, or

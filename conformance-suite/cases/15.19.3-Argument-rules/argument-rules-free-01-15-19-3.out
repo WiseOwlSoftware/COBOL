@@ -1,0 +1,18 @@
+*TEST argument_rule_equivalences_batch1
+SRC-ANUM-EQV=OK 4142
+DST-ANUM-EQV=OK 4142
+SRC-NAT-EQV=OK 00410042
+DAY50-EQV=OK DDD=0000001
+*TEST pb4635-convert-any-parenthesized-boolean-item
+BT=A0 A0
+NB=0031003000310030 0031003000310030
+BG=A0 A0
+BE=30 30
+RM=80 80
+*TEST pb4766-convert-any-counter-register-storage
+PC=00000001
+BL=00000001
+LEN=4
+LC=3031
+DI=3031
+*DONE

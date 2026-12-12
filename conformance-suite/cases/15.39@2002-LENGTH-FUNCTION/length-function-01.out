@@ -1,0 +1,14 @@
+*TEST g2-length-boolean-and-fractional-positions
+BG=7
+SBG=12
+BBIT=5
+BDSP=5
+BNAT=3
+BLIT=6
+TBIT=6
+AG10=2
+AG3=1
+AG8=1
+A10=3
+A3=3
+*DONE

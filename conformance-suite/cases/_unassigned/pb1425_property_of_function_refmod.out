@@ -1,3 +1,5 @@
+*TEST pb1425_property_of_function_refmod
 REFMOD BCD
 WHOLE ABCDEF
 NUM 00005
+*DONE

@@ -1,0 +1,8 @@
+*TEST pb40_integer_argument_positions
+1-ARITH=[A]
+2-LITERAL=[A]
+3-ITEM=[@]
+4-INTEGER-FN=[@]
+5-FACTORIAL=+000000006.00
+6-MOD=+000000006.00
+*DONE

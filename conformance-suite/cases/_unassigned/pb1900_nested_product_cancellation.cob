@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1900_nested_product_cancellation
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1900 - a native product past the Int128 carrier NESTED in an arithmetic expression keeps every digit
       *>   until the one final transfer.  8.8.1.3: "Native arithmetic is an implementor-defined method of evaluating an

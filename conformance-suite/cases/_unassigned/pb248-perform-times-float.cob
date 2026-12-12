@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb248-perform-times-float
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB248 - THE SIBLING OUTSIDE THE INTRINSIC SCREEN, found by the rule-4 sweep. The compiler's

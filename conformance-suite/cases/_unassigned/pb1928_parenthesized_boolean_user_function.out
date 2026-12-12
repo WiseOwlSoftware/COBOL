@@ -1,4 +1,6 @@
+*TEST pb1928_parenthesized_boolean_user_function
 B1 T
 B2 T
 B3 T
 B4 T
+*DONE

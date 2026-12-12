@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb9-reserved-fn-no-repository
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 8.4.3.2.3 SR2 allows the word FUNCTION to be omitted ONLY for an intrinsic the REPOSITORY paragraph

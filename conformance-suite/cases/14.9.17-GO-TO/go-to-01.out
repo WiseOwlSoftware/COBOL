@@ -1,0 +1,71 @@
+*TEST pb5087_bare_go_to_single_statement_paragraph
+START
+END
+*TEST pb412_go_to_general_formats
+START
+NOTO
+GR2-FALLTHROUGH
+THREE
+SOLO
+S-TWO-FIRST
+S-TWO-SECOND
+S-THREE-DUP
+*TEST pb3491_go_to_depending_out_of_perform_range
+START
+V1
+V1-TARGET
+V2
+V2-SECOND
+V3
+V3-TARGET
+V4-A
+V4-C
+V4-RETURNED
+V5-A
+V5-B
+V5-TARGET
+V6
+V6-RETURNED
+END
+*TEST pb212_operand_class_screens
+GO-2
+GOB-3
+S1-HIT  2
+S2-HIT D
+SET-N    4
+SET-IXD 4
+SET-IXN 2
+PV  0.5
+PV  1.0
+*TEST pb1421_goto_depending_function_identifier
+A P2
+B Q3
+C FELL THROUGH
+D WRITTEN
+*TEST pb413_go_to_out_of_inline_perform
+START
+T1
+T1-IT    1
+T2    2
+T3    3
+T3-IT    1    1
+T3-IT    1    2
+T3-IT    1    3
+T3-IT    2    1
+T4    2    2
+T4-IT    4
+T5    5
+BACK    6
+T6    6
+D-TWO
+*TEST pb2610_go_to_before_conditional
+M1
+EVAL
+SIZE
+SEARCH
+STRING
+READ
+RELREAD
+PHRASE
+STOP
+*DONE

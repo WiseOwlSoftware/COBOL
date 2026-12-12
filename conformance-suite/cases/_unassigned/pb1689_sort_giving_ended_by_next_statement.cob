@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1689_sort_giving_ended_by_next_statement
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1689 control - a SORT ending in a GIVING file-name is ended by the next statement (it has
       *>   no explicit scope terminator: ISO 14.5.1 Table 12; `SORT ... END-SORT` is the PB758

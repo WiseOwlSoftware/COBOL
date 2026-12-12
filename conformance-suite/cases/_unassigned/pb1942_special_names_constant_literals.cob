@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1942_special_names_constant_literals
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1942 - 13.10.3 SR2: "Except in a compiler directive, constant-name-1 may be used anywhere that a
       *> format specifies a literal of the class and category of constant-name-1", and 13.10.4 GR1: the effect is

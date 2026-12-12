@@ -1,0 +1,33 @@
+*TEST pb3355_evaluate_range_same_type_strong_groups
+BB=IN
+ZZ=OUT
+*TEST pb398_evaluate_partial_expression
+A=GT5
+B=BETWEEN
+C=NUM
+D=NOTNUM
+E=NEG
+F=LE5-NO
+G=PAIR
+H=INRANGE
+I=EQ7
+J=LIT-GT5
+K=EXPR-GT7
+L=BOOL-EQ1
+M=BOOL-EQ1
+N=CLASS-YES
+*TEST pb400_evaluate_boolean_sr6_pair
+SR6B-1=T
+SR6B-0=F
+SR6A-1=T
+SR6A-0=F
+LIT-1=T
+LIT-0=F
+B2-EQ=Y
+B2-NE=Y
+B1B0=NE
+OPOR=Y
+OPAND=N
+*TEST message-tag-evaluate-null
+N
+*DONE

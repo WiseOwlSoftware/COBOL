@@ -1,2 +1,4 @@
+*TEST pb250_cobol_words_multi_spelling
 W=alpha
 Y=000
+*DONE

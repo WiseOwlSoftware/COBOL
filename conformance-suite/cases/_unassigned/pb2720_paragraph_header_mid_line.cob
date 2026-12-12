@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2720_paragraph_header_mid_line
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
        >>SOURCE FORMAT FREE
 *> kb/Work PB2720 - a paragraph header written after a sentence on the

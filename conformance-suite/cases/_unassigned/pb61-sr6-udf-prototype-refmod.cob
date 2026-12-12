@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb61-sr6-udf-prototype-refmod
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 8.4.3.2.3 SR6 names function-PROTOTYPE-name-1 as well as intrinsic-function-name-1: a user-defined

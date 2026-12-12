@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: retry_below_2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The RETRY phrase (ISO §2023:14.7.9) is a COBOL-2002 introduction. Residue migration #4

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: use-for-debugging
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 IDENTIFICATION DIVISION.

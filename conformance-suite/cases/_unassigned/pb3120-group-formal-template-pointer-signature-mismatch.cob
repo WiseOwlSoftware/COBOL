@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3120-group-formal-template-pointer-signature-mismatch
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3120, review finding R1-1 (sibling) - the converse of

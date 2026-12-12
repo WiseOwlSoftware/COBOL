@@ -1,0 +1,29 @@
+*TEST w85_1985-FMT-VI_6_17_2
+A=   |   |  0| 0.0|
+1 G=      000 0.0F
+A=Q  |Q  |  7| 3.0|
+2 G=Q  Q  007 3.0F
+A=ABC|XYZ|  5|12.5|
+*TEST pb5813_initialize_refmod_alphabetic
+M1[aQc]
+M2[abc]
+M3[aQc]
+M4[abc]
+*TEST 1985-GR-VI_6_17_4-3
+[   XYZ000]
+[ ]
+2
+*TEST g85_bf13_04
+[   ][   ][   ][  0][  0.00]
+[    ]
+[0000]
+[    ]
+[0000]
+*TEST g85_bf13_05
+[AB][CD][77][ 5][P/Q][777]
+[AB][ZZ][77][ 5][P/Q][777]
+[XY][ZZ][77][ 3][M/N][777]
+[77]
+[ 5]
+[77][ZZ]
+*DONE

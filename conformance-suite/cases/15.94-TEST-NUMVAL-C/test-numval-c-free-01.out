@@ -1,0 +1,13 @@
+*TEST pb250_cobol_words_phrase_word_equate
+TEST=0
+VALUE OK
+CANON=0
+*TEST pb250_cobol_words_phrase_word_undefine
+TEST=0
+VALUE OK
+ITEM=usd
+*TEST pb250_test_numvalc_remaining_shapes
+A1CASE OK
+LOCCASE OK
+LOCNAMECASE OK
+*DONE

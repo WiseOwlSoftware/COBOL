@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1042_external_initialized_table_value
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> AN INITIALIZED DYNAMIC TABLE OF A PLAIN EXTERNAL RECORD SEEDS EACH CREATED
       *> OCCURRENCE WITH ITS OWN VALUE LITERAL (train 1021 review of PB1042).

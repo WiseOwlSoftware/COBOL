@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2018-index-name-in-evaluate-expression
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2018 - EVALUATE's selection objects are compared "in accordance with 8.8.4.2" (14.9.13.3 SR7 a),

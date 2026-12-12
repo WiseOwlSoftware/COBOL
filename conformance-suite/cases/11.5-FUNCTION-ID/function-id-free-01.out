@@ -1,0 +1,7 @@
+*TEST pb989_function_externalized_name_wins
+F=0201
+H=0101
+*TEST pb989_function_prototype_externalized_name
+W=0021
+V=0021
+*DONE

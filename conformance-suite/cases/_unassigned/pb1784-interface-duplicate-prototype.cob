@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1784-interface-duplicate-prototype
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1784 / PB745 - ISO/IEC 1989:2023 section 9.3.5.3: "Parametric polymorphism is an optional

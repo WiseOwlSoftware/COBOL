@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: external-constant-record-no-type-at-2023
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> VCR 16 (ISO 13.16.3 SR13 para 2; Annex E.2 item 10): at >=2023 an EXTERNAL CONSTANT

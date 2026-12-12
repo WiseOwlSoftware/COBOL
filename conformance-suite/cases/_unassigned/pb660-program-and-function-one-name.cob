@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb660-program-and-function-one-name
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 1989:2023 8.3.2.2, FIRST sentence - an outermost PROGRAM definition and a FUNCTION definition in one

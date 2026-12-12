@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1660_directive_nbsp_in_literal
       *> rules: []
       *> accept: [2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1660 - ISO 8.3.5 1): the COBOL character space is a
       *> separator, and the only one. A no-break space (U+00A0) inside the

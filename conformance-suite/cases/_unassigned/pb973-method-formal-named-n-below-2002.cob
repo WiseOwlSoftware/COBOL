@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb973-method-formal-named-n-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The REJECT half of conformance:cases/_unassigned/pb973_method_formal_named_like_emitter_member

@@ -1,0 +1,5 @@
+*TEST pb5240_call_cancel_function_identifier
+CALLS 1
+CALLS 1
+CALLS 1
+*DONE

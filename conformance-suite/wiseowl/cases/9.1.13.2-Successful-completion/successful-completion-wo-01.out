@@ -1,0 +1,3 @@
+*TEST pb5480_depending_on_after_truncated_read
+READ 04 LR 10
+*DONE

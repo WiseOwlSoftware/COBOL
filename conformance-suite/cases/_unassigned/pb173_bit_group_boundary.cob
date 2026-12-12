@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb173_bit_group_boundary
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB173 - a GROUP-USAGE BIT group crossing the CALL boundary. 14.9.4.3 SR6 admits it: "If the BY
       *> REFERENCE phrase is specified or implied for an identifier-2 that is a bit data item, identifier-2 shall

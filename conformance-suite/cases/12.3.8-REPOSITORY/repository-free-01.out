@@ -1,0 +1,21 @@
+*TEST udf_prototype
+P=000049
+*TEST udf_keyword_omitted
+MAX=0034
+MIN=0012
+MOD=0004
+*TEST l1_repository_bare_intrinsic_names
+BARE-IOD=0143951
+KW-IOD=0143951
+BARE-IOFD=0143951
+KW-IOFD=0143951
+*TEST pb924_sum_function_arms_beside_report
+N = 09
+[0006]
+[0012]
+*TEST pb1083_repository_all_cobol_words
+SQRT=7
+E=8
+MYPI IS PI
+EULER IS E
+*DONE

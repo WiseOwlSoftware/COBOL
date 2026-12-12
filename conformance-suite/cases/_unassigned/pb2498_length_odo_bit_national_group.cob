@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2498_length_odo_bit_national_group
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2498 + PB2964 - FUNCTION LENGTH and BYTE-LENGTH of a group
       *> whose OCCURS DEPENDING table sits among USAGE BIT items, and of a bit

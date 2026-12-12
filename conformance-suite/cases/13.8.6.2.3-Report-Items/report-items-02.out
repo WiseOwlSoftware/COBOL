@@ -1,0 +1,7 @@
+*TEST pb882_report_sum_counter_identity
+[DET]
+[0011  0022  0511]
+SEEN=[ 0]
+*TEST pb1046_report_sum_counter_in_contained_program
+0100
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1579-currency-sign-long-numeric
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> A 31-DIGIT NUMERIC LITERAL AS THE CURRENCY SIGN (kb/Work PB1579).

@@ -1,0 +1,4 @@
+*TEST pb1383_call_convention_cobol
+IN SUB
+BACK
+*DONE

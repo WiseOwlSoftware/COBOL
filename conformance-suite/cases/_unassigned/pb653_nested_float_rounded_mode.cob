@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb653_nested_float_rounded_mode
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB653 at COBOL-2014 -- THE EIGHT-MODE ROUNDED PHRASE REACHES AN EXPRESSION WITH A NESTED
       *> FLOAT OPERAND, AND IS APPLIED ONCE, AT THE RESULTANT IDENTIFIER. The whole substance of PB653 is the

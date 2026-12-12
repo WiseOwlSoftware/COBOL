@@ -1,0 +1,12 @@
+*TEST pb4743-receive-syntax-rules-accepted
+EXC
+TAG=NULL
+LEN=0007
+FLAT=FLAT
+CNT=3
+*TEST pb3794_message_data_item_continue_phrase
+MESSAGE=3
+BODY=BODY
+*TEST pb5527-receive-into-numeric-message-characters
+GOT AB34 LEN=0004
+*DONE

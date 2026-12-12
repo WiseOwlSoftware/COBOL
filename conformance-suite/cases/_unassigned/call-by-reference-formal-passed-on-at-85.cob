@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: call-by-reference-formal-passed-on-at-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB4768 - a formal passed on BY REFERENCE through a deep recursion is the SAME storage at every level.

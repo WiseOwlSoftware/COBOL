@@ -1,0 +1,18 @@
+*TEST oo_factory
+FC=02
+FC=01
+WOOF
+*TEST pb1116_strong_group_object_leaf
+LX=ABC N2=042
+TA:SET
+REF:XYZ N1=007
+LX=DEF N2=042
+TA:SET
+CON:DEF
+RET:RET
+SAMEOBJ
+SELF-REF:QQQ
+*TEST pb6342_invoke_restricted_address_content_value_unrestricted_formal
+content: SET
+value: SET
+*DONE

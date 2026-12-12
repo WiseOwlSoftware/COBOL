@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: external-relative-key-externality-at-2023
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 14.8.4.2 conjunct 1 (Annex E.2 item 9): at >=2023 the RELATIVE KEY data item of an

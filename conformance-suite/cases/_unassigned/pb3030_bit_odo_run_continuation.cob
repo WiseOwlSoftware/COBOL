@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3030_bit_odo_run_continuation
       *> rules: []
       *> accept: [2014]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB3030 sibling (wave-1074 branch review R1-1): an
       *> OCCURS DEPENDING table of USAGE BIT items that CONTINUES a

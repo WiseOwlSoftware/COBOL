@@ -1,0 +1,79 @@
+*TEST pb332_use_ec_after_optional
+H1=EC-BOUND-REF-MOD
+AFTER-1=[??]
+H2=EC-BOUND-SUBSCRIPT
+AFTER-2=[00]
+*TEST pb326_flow_report_cross_report
+HANDLED=EC-FLOW-REPORT
+N=1
+DONE
+B=7
+*TEST pb326_ec_flow_report
+HANDLED=EC-FLOW-REPORT
+N=1
+D=1
+*TEST pb366_use_exception_object_factory
+BASE-HANDLER
+AFTER-1
+SUB-HANDLER
+AFTER-2
+BASE-HANDLER
+AFTER-3
+SUB-HANDLER
+AFTER-4
+AFTER-5
+*TEST pb6909_use_exception_object_base
+BASE-HANDLER
+AFTER-1
+BASE-HANDLER
+AFTER-2
+AFTER-3
+*TEST pb368_flow_use_reentrancy
+D1-ENTER
+FLOW-USE-HANDLER EC-FLOW-USE
+D1-EXIT FS=35
+AFTER FS=35
+*TEST pb367b_nonfatal_runtime_dispatch
+BO-DECL
+BO-VAL=022 EC[EC-BOUND-OVERFLOW              ]
+RI-DECL
+RI-FALSE
+RI-EC[EC-RANGE-INVALID               ]
+SNA-DECL
+SNA-LEN=00 EC[EC-STORAGE-NOT-AVAIL           ]
+DC-DECL
+DC-HEX=3F   EC[EC-DATA-CONVERSION             ]
+*TEST pb367b_use_selection_tiers
+TIER-C
+AFTER-F1
+TIER-D
+AFTER-F2
+TIER-E
+AFTER-F3
+TIER-F
+AFTER-BO=022
+TIER-G1
+RI-FALSE
+*TEST pb367_use_procedure_is_the_section_ec_io
+IO-A FS=10
+IO-B
+AFTER-READ FS=10
+*TEST pb344_use_mode_read_exception_2002
+DECL-OUT
+R1=47
+DECL-IN
+R2=10
+DECL-IN
+R3=46
+DECL-IN
+R4=35
+*TEST pb344_use_mode_read_exception_2014
+DECL-OUT
+R1=47
+DECL-IN
+R2=10
+DECL-IN
+R3=46
+DECL-IN
+R4=35
+*DONE

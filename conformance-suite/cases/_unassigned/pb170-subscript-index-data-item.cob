@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb170-subscript-index-data-item
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.18.60.3 syntax rule 10: "An index data item may be referenced

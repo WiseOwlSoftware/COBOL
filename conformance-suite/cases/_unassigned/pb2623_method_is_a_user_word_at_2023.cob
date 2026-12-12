@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2623_method_is_a_user_word_at_2023
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2623 - ISO §2023:4.2.8 "An implementation shall recognize as reserved words all the COBOL reserved
       *> words specified in 8.9, Reserved words" (cite.py --check 4.2.8 -> OK). The printed §2023:8.9 list of COBOL-2023

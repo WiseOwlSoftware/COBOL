@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2548-template-odo-counter-not-integer
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2548 - an UNUSED TYPEDEF template. ISO 13.18.38.3 SR17 (cite.py OK): "Data-name-1 shall describe an

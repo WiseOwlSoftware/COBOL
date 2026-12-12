@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2464-typed-pointer-signature-mismatch
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2464 - the converse of 2002/pb2464_prototype_pointer_

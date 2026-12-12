@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2618_string_into_property_keeps_unreferenced
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2618. ISO 14.9.43.4 GR7: "At the end of execution of the STRING statement, only the portion of the
       *> data item referenced by identifier-3 that was referenced during the execution of the STRING statement is

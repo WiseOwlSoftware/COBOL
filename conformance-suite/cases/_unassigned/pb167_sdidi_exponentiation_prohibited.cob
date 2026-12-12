@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb167_sdidi_exponentiation_prohibited
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB167 - the INTERMEDIATE ROUNDING IS PROHIBITED consequence of owner decision D-C, pinned
       *> because it is a deliberate BEHAVIOUR CHANGE and the standard requires it.

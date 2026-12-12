@@ -1,3 +1,4 @@
+*TEST pb699_legal_key_clauses
 PRIME WALK:
   A1 ZZ ONE
   A2 ZZ TWO
@@ -5,3 +6,4 @@ PRIME WALK:
 RELATIVE READS:
   0002 R-02
   0001 R-01
+*DONE

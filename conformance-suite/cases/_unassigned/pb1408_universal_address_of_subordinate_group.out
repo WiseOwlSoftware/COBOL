@@ -1,4 +1,6 @@
+*TEST pb1408_universal_address_of_subordinate_group
 TR:REACHED
 TQ:REACHED
-HANDLED=EC-OO-METHOD                   
+HANDLED=EC-OO-METHOD
 END
+*DONE

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1592_ct_arith_standard
       *> rules: []
       *> accept: [2014]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1592, PB5575 - compile-time arithmetic at COBOL-2014 is
       *>   "as if ARITHMETIC IS STANDARD-DECIMAL were in effect at compile

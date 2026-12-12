@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3166_redefines_bit_item_in_shared_byte
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3166 - REDEFINES of a USAGE BIT item (or GROUP-USAGE BIT
       *> group) that SHARES A BYTE with its same-level bit neighbours.

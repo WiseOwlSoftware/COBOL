@@ -1,0 +1,102 @@
+*TEST l1_display_format1_elements
+A=0042|abc
+S=[ ]
+F=ABC
+N1N2!
+*TEST l1_display_standard_device
+NOUPON=STDOUT
+CONSOLE=STDOUT
+SYSOUT=STDOUT
+TAIL=SEEN
+*TEST comp5_display_beyond_picture
+18446744073709551615
+18446744073709551615
+*TEST pb148_display_forms
+[AB]
+[C]
+[101]
+[-0123]+0123]
+[1.5]
+[101]
+*TEST pb244_pointer_group_transfer
+{abc|12|34|zz|       }
+GP=ADDRESS-IMAGE
+GSP=NULL-IMAGE
+<abc|12|34|zz|            >
+GP-AFTER-NULL=NULL-IMAGE
+33
+*TEST initialize_phrases
+TV=[AAA][123][QQQ][555]
+DF=[   ][000][   ][000]
+VD=[AAA][123][   ][000]
+RP=[ZZZ][007][QQQ][007]
+NOFILL=[   000XX   000]
+FILL=[   000     000]
+*TEST pb244_vlg_display_cell_element_tables
+A1=[Habcppx1yy2] 000000011
+A2=[yy2] 000000003
+A3=[ppx1yy2]
+A4=[Habcppx1yy2zzz3] 000000015
+A5=[Habcppx1] 000000008
+B1=[hq1] 000000003
+B2=[hq12rr3] 000000007 0000000003
+C1=[ddqab1eefge2h] 000000013
+C2=[ddqab1eefg] 000000010
+D1=[hab1c2] 000000006
+D2=[hab1] 000000004
+*TEST pb244_vlg_display_element_tables
+A1=[Habcppx1yy2] 000000011
+A2=[yy2] 000000003
+A3=[ppx1yy2]
+A4=[Habcppx1yy2zzz3] 000000015
+A5=[Habcppx1] 000000008
+B1=[hab1c2] 000000006
+C1=[hq1] 000000003
+C2=[hq12rr3] 000000007 0000000003
+*TEST pb3358_vlg_display_reference_leaf
+G1=[hello                        5]
+LEN 0030
+G2=[ab2x1        x2        ]
+LEN 0023
+G3=[cdy1        y2        ]
+LEN 0022
+G4=[ef                ]
+LEN 0018
+G5=[zp        qq        ]
+LEN 0020
+G6=[z2p        qq        ]
+LEN 0021
+G7=[wm        nn        ]
+LEN 0020
+GD=[abcxy        07]
+LEN 0015
+E5=[qq        ]
+LEN 0010
+E6=[p        ]
+LEN 0009
+E7=[nn        ]
+LEN 0010
+*TEST pb3358_vlg_display_reference_leaf_cell
+X1=[hello                        5]
+LEN 0030
+X2=[ab2x1        x2        ]
+LEN 0023
+X3=[cdy1        y2        ]
+LEN 0022
+X5=[zp        qq        ]
+LEN 0020
+X6=[z2p        qq        ]
+LEN 0021
+X7=[wm        nn        ]
+LEN 0020
+AG=[adr        05]
+LEN 0013
+*TEST pb3358_vlg_display_pointer_leaf
+[hello050]
+LEN 0008
+LEN 0024
+LEN 0031
+[ab]
+LEN 0002
+LEN 0018
+*DONE

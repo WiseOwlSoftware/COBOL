@@ -1,0 +1,41 @@
+*TEST pb5825_when_exception_open_mode_opened
+INPUT-MODE 41
+AFTER-OPEN 41
+*TEST l1_perform_f3_turn_after_end_perform
+C-WHEN
+C-AFTER=[EC-USER-MARKC                  ]
+A-WHEN
+A-AFTER=[EC-OVERFLOW-STRING             ]
+*TEST pb440_perform_range_composition
+EMPTYPARA N=   0
+PARATHRU N=   7
+SECTION N=  30
+SAMETHRU N=  30
+INVERTED N= 300
+SPAN N=1000
+*TEST pb440_perform_empty_range_85
+OUTOFLINE A=4 B=1
+THRUBASIC N=0
+THRUTIMES N=0
+*TEST pb440_sort_procedure_range
+OUT=A
+OUT=B
+OUT=C
+EMPTYIN CNT=0
+*TEST l1_perform_test_before_default
+SR1-INLINE DEF=0 BEF=0 AFT=1
+SR1-OUTLIN DEF=0 BEF=0 AFT=1
+SR1-VARYNG DEF=0 BEF=0 AFT=1
+SR1-VARY-I DEF=  9 BEF=  9 AFT=  9
+*TEST l1_perform_thru_through_equivalent
+SR10-FULL=OK  111
+SR10-PART=OK  110
+SR10-LOOP=OK  330
+*TEST pb433_perform_range_one_declarative_section
+L1=111
+L2=111
+L3= 55
+*TEST l1_perform_f3_when_file_repeat_licensed
+SR14-LICENSED
+SR14-AFTER
+*DONE

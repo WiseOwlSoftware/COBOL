@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb656_padding_character_obsolete_2002
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB656 and PB300 - the PADDING CHARACTER clause of the
       *> file control entry is accepted at COBOL-85, OBSOLETE at

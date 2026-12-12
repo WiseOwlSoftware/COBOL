@@ -1,4 +1,6 @@
+*TEST pb2697_set_index_trailing_p
 UP=0101
 DOWN=0081
 TO=0100
 EL=0007
+*DONE

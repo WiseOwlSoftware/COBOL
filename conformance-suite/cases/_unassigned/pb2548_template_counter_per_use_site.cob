@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2548_template_counter_per_use_site
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2548 (train 1055 review) - a TYPEDEF template's OCCURS
       *> DEPENDING ON counter that the declaration does not define is

@@ -1,2 +1,4 @@
+*TEST pb1904_bit_group_view_storage_image
 FB1=[01000011] FB2=[01000100]
 FR=[AB12]
+*DONE

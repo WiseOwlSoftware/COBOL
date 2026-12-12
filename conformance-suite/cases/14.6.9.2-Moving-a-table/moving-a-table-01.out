@@ -1,0 +1,6 @@
+*TEST l1c20_move_dyn_table_superfluous
+R=[HHAAABBB]
+X1=[                               ]
+R2=[HHAAABBBOL3OL4]
+X2=[                               ]
+*DONE

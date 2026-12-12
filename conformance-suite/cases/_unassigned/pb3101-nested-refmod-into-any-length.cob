@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3101-nested-refmod-into-any-length
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3101 - a reference-modified argument BY REFERENCE into an ANY LENGTH formal of a contained

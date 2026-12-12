@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2548-template-renames-unresolved
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2548 - an UNUSED TYPEDEF template. ISO 13.18.45.3 SR4 (cite.py OK): "Data-name-2 and data-name-3 shall

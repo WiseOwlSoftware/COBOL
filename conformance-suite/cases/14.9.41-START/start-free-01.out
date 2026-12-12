@@ -1,0 +1,24 @@
+*TEST pb332_start_length_optional_with
+L1-START=00
+L1=AA01|ONE |00
+L2-START=00
+L2=AA01|ONE |00
+N1=BB01|THRE|00
+DONE
+*TEST pb1099_record_key_source_national
+W1 00
+W2 00
+W3 00
+L1 00
+L1 00 REC3
+L2 00
+L2 00 REC3
+L3 00
+L3 00 REC1
+L4 23
+*TEST start-length-standard-sdidi-amount
+T1=INVALID 23
+T2=INVALID 23
+T3=OK 00
+T4=INVALID 23
+*DONE

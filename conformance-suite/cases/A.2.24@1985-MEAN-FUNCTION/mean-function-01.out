@@ -1,0 +1,20 @@
+*TEST g85_f37_02
+[   2.0000]
+[   7.0000]
+[   1.5000]
+*TEST g85_bf05_05
+MEA1=   7.0000
+MEA2=   1.5000
+MEA3=   6.0000
+MEA4=   3.0000
+*TEST 1989-GR-A_2_24_1-p1
+OK   MEAN value 1
+OK   MEAN value 2
+OK   MEAN in arithmetic expression
+PASS
+*TEST g85_bf40_02
+MEAN1  002.625
+MEAN2 -001.500
+MEAN3  003.000
+MEAN4  003.500
+*DONE

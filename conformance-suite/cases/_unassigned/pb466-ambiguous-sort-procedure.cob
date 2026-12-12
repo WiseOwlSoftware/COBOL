@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb466-ambiguous-sort-procedure
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB466 - the SORT INPUT PROCEDURE / OUTPUT PROCEDURE phrases, the last pair of operand positions

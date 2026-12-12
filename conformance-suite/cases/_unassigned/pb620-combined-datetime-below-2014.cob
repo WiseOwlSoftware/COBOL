@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb620-combined-datetime-below-2014
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The REJECT half of conformance:cases/15.4.1-Numeric-and-integer-functions/pb620_combined_datetime_eae — the EDITION half of the same

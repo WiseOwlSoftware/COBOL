@@ -1,0 +1,3 @@
+*TEST pb1457_search_all_sending_refmod_legal
+FOUND= 2
+*DONE

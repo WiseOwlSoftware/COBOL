@@ -1,3 +1,4 @@
+*TEST pb2502_renames_record_key
 W1=00
 W2=00
 W3=22
@@ -7,3 +8,4 @@ KD eeee->zz
 NEXT zz
 NEXT aa
 END 10
+*DONE

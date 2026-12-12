@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2502_renames_record_key
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB2502 - a level-66 RENAMES item named in RECORD KEY / ALTERNATE RECORD KEY is a legal key,
       *> and the compiler used to accept it and then abort the run unit at the first verb on the file

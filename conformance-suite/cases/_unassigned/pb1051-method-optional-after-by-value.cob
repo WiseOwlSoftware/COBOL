@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1051-method-optional-after-by-value
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1051 -- ISO 14.2.1: the using-phrase prints OPTIONAL only in the BY REFERENCE

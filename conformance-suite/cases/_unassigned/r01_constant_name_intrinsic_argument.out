@@ -1,3 +1,4 @@
+*TEST r01_constant_name_intrinsic_argument
 1=[ABCDEF  ]
 2=[ABCDEF  ]
 3=0004
@@ -6,3 +7,4 @@
 6=0006
 7=0002
 8=0005
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb184-group-value-type-reference
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.18.63.3 SR14, SECOND CONJUNCT, REACHED THROUGH A TYPE CLAUSE.  13.18.57.4 GR3: "If a VALUE

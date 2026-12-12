@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb485-level-77-screen-section
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.18.33.3 SR6: "Screen description entries shall have

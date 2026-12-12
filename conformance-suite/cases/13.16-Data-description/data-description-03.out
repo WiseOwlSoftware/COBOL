@@ -1,0 +1,7 @@
+*TEST pb4604-clause-keyword-at-the-entry-name-slot
+OK!?
+*TEST pb518_clause_placement_legal
+W=GLB R=FILREC
+X=1234
+N=[   ] J=[   AB]
+*DONE

@@ -1,0 +1,23 @@
+*TEST pb1716_table_value_element_count
+1[--A|B--]
+2[-12|34-]
+3[PQP]
+*TEST pb551_constant_record_value_content
+CR=[7AB]
+FLAG=Y
+*TEST ec_range_invalid
+VALID-TRUE
+V[                               ]
+NUM-FALSE
+N[                               ]
+INV-FALSE
+I88[EC-RANGE-INVALID               ]
+EVAL-OTHER
+IEV[EC-RANGE-INVALID               ]
+*TEST pb502_value_range_in_alphabet
+A=T
+C=T
+D=T
+E=T
+EXC-STATUS=
+*DONE

@@ -1,0 +1,5 @@
+*TEST pb655_dropped_words_user_words
+A=AL AU SE
+Q=AL
+L=L1L2 T=2
+*DONE

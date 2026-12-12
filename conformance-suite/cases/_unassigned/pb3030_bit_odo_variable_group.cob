@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3030_bit_odo_variable_group
       *> rules: []
       *> accept: [2014]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB3030 - a VARIABLE-LENGTH GROUP whose OCCURS DEPENDING
       *> table holds USAGE BIT items: its current extent, its MOVE,

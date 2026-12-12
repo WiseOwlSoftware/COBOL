@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1929-set-pointer-from-object-function
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1929 — the second negative twin of 2002/pb1929_set_identifier_senders. The sender is a

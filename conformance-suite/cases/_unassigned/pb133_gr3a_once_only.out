@@ -1,1 +1,3 @@
+*TEST pb133_gr3a_once_only
 E1=7777 E2=0000 I=2
+*DONE

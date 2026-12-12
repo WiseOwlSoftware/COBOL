@@ -1,0 +1,26 @@
+*TEST 1985-GR-XVI_3_3_1-p2
+O-ALT1
+P-ALT
+O-ALT2
+*TEST pb5442-unreached-section-s2
+A
+C
+DONE
+*TEST pb6007-detour-out-of-the-named-procedures-s1
+A
+D
+C
+DONE
+*TEST pb5442-unreached-section-s1
+A
+C
+DONE
+*TEST pb5442-unreached-section-s5
+A
+C
+DONE
+*TEST pb5442-unreached-section-s4
+A
+C
+DONE
+*DONE

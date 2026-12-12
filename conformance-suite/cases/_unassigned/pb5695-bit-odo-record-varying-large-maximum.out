@@ -1,1 +1,3 @@
+*TEST pb5695-bit-odo-record-varying-large-maximum
 READ 00 ABCD
+*DONE

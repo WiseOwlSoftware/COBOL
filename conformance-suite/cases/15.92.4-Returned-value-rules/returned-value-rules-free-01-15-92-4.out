@@ -1,0 +1,6 @@
+*TEST pb255_test_formatted_datetime_bounds
+OFFH=009
+OFFM=010
+OFF0=000
+SHRT=008
+*DONE

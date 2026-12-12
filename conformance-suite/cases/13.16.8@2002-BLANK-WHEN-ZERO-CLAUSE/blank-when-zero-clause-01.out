@@ -1,0 +1,7 @@
+*TEST g2-bwz-cd-record
+U1=[   ] E1=[      ]
+U1=[007] E1=[  1.50]
+U1=[   ] E1=[      ]
+U1=[   ] E1=[      ]
+U1-BLANK TRUE
+*DONE

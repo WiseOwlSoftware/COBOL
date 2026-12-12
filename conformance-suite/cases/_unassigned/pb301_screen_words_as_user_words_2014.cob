@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb301_screen_words_as_user_words_2014
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB301 - the COBOL-2014 leg of the screen-word rule; see the 2002 lane for the derivation.
       *> ISO 8.10's fifteen screen words are reserved at no edition, so 8.3.2.1 rule 3 makes each a legal

@@ -1,0 +1,12 @@
+*TEST pb5442-unreached-section-s3
+A
+C
+DONE
+*TEST 1985-SR-XVI_3_3_2-p1
+S20
+S30
+S60
+USE
+S60-END
+DONE
+*DONE

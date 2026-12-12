@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1632_pointer_arg_cell_backed
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1632 - a class-pointer argument whose storage is
       *> cell-backed (its ADDRESS OF taken, or BASED) crosses CALL in

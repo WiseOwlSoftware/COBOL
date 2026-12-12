@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb917-fd-block-contains-twice
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB917 - ISO 5.2.6.2 and 5.2.7 (cite.py OK on both).  13.4.5.2 prints BLOCK CONTAINS once with no ellipsis in every format, so a file description

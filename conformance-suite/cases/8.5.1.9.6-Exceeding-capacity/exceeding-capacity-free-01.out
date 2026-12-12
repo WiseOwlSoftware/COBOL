@@ -1,0 +1,24 @@
+*TEST pb1269_dyn_overflow_resume_next
+DECL=[EC-BOUND-OVERFLOW              ]
+CAP=0000000006
+E6=022
+CAP=0000000007 N=1 E7=033
+*TEST ec_bound_overflow
+S1=
+S2=EC-BOUND-OVERFLOW
+S3=
+*TEST pb1144_dyn_move_recreate
+A=0000000003[AAA][   ][   ]
+B1=0000000005[B05]
+B2=0000000003[AAA][B02][   ]
+C1=[EC-BOUND-OVERFLOW              ]
+C2=0000000006 007
+C3=[                               ]
+*TEST pb463_dyn_implementor_maximum
+MOVE LEN=0005 [ABCDE]
+GROW LEN=0012 [ABCDE       ] EC[                               ]
+SHRINK LEN=0003 [ABC]
+ZERO LEN=0000 []
+REGROW LEN=0004 [    ]
+NEG LEN=0000 EC[EC-STORAGE-NOT-AVAIL           ]
+*DONE

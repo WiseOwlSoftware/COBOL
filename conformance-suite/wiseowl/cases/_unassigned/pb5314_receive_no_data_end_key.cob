@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5314_receive_no_data_end_key
       *> rules: []
       *> accept: [85, 2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5314 - §1985:XIV.2.2.4 GR12: the END KEY is set to 0 when "less
       *> than a message is transferred" (a RECEIVE MESSAGE) or "less than a message

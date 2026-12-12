@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1653-national-group-view-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1653 - the NEGATIVE twin of conformance-suite/cases/_unassigned/pb1653_national_group_view.

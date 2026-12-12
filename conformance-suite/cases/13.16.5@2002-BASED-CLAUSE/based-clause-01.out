@@ -1,0 +1,14 @@
+*TEST g2-based-null-reference
+H1=[EC-DATA-PTR-NULL]
+W4=[....]
+H2=[EC-DATA-PTR-NULL]
+W4=[....]
+H3=[EC-DATA-PTR-NULL]
+H4=[EC-DATA-PTR-NULL]
+N=4 W2=[..]
+*TEST g2-based-invalid-address
+H1=[EC-BOUND-PTR    ]
+W4=[....]
+H2=[EC-BOUND-PTR    ]
+N=2 OWN=[OWNS]
+*DONE

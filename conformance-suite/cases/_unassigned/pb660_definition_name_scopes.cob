@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb660_definition_name_scopes
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:8.3.2.2 + §2023:8.4.6.3 — the POSITIVE control for kb/Work
       *> PB660's uniqueness check: three shapes the standard permits,

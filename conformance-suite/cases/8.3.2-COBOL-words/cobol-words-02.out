@@ -1,0 +1,9 @@
+*TEST pb4206_free_verbs_as_procedure_names
+RECEIVE
+SEND
+RECEIVE
+RECEIVE
+RECEIVE
+RECEIVE
+END
+*DONE

@@ -1,0 +1,7 @@
+*TEST 1985-FMT-X_2_3_1
+OUTER START
+INNER
+OUTER END
+*TEST pb5239_contained_without_procedure_division
+OK
+*DONE

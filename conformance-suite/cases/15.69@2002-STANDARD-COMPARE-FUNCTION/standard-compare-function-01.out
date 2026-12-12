@@ -1,0 +1,19 @@
+*TEST g2-stdcmp-argument-classes
+A1ALPHA=<
+A1ALNUM=>
+A1NE==
+A1NAT=<
+A1NATLIT=>
+A2ALPHA=>
+A2ALNUM=<
+A2NE==
+A2NAT=>
+R3XN=>
+R3NX=<
+R3AN==
+R3LIT==
+R3NE==
+*TEST pb5720-standard-compare-default-table-2002
+NAMED <
+DEFAULT <
+*DONE

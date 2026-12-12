@@ -1,3 +1,4 @@
+*TEST pb2087_invoke_by_reference_aliasing
 MR LR-1 0007 0007
 MR LR-2 0042
 MR N 0042
@@ -20,3 +21,4 @@ G LK-1 F2 XYZ
 UG AFTER 5XYZ
 N LN-1 0007
 UN N 0007
+*DONE

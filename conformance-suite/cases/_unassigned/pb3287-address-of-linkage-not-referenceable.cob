@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3287-address-of-linkage-not-referenceable
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3287 - ISO 13.7.3 SR4: "a data item defined in the linkage section of a source element may be

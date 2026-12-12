@@ -1,0 +1,19 @@
+*TEST pb490_editing_simple_insertion
+NIS=[  5] NFOR=[: 5] NFL=[    +5]
+AE=[AB:CD] AE2=[AB/CD]
+*TEST pb6177_picture_floating_extended_after_insertion_2023
+P01=[$ -05]
+*TEST pb491_editing_variable_width
+A-NEG=[DEBIT 123.45] SIZE=12
+A-POS=[      123.45]
+B-NEG=[ (123.45)] SIZE=9
+C-NEG=[ DEBIT 123.45] SIZE=13
+D=[AB::CD] SIZE=6
+E-SIZE=6
+F-NEG=[012CR] SIZE=5
+F-POS=[012  ]
+*TEST pb528_picture_editing_transparency_2023
+N01=[1:2]
+N02=[5::]
+N03=[-12 ]
+*DONE

@@ -1,0 +1,35 @@
+*TEST message-tag-call-argument-mismatch
+NOT-EXC
+MISMATCH-CAUGHT
+*TEST pb1112_active_class_invocation
+M#1
+M#2
+SAME
+M#3
+M#4
+M#5
+N-SAME
+*TEST pb4107_restricted_pointer_identity_and_signature
+set ok
+in sub
+ref same ok
+in sub
+content ok
+in M
+HANDLED=EC-OO-UNIVERSAL
+done
+*TEST pb2985_active_class_formal_universal_invocation
+t01 HANDLED=EC-OO-UNIVERSAL
+t02 HANDLED=EC-OO-UNIVERSAL
+FN-RAN
+FO-RAN
+t05 HANDLED=EC-OO-UNIVERSAL
+FA-RAN
+FA-RAN-Q
+t08 HANDLED=EC-OO-METHOD
+END
+*TEST message-tag-call-by-reference
+CALLEE SEES NULL 0007
+CALLER SEES NULL
+CALLEE SEES NULL 0007
+*DONE

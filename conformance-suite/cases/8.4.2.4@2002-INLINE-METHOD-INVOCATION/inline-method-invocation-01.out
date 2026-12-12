@@ -1,0 +1,5 @@
+*TEST g2imi02_inline_invocation_valid_invoke_forms
+ECHO=QRST
+DBL=0042
+TAG=F-QRST
+*DONE

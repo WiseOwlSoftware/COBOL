@@ -1,0 +1,14 @@
+*TEST pb4507_baseconvert_function_bases
+FROM=26
+TO=26
+BOTH=26
+LENGTHVG=26
+*TEST pb59_numeric_literal_argument
+CC12=[AB12    ]
+BC10=[FF      ]
+BC2 =[A       ]
+*TEST pb306_concat_usage_national
+NUMERIC-USAGE-NATIONAL [12345678  ]
+BOOLEAN-USAGE-NATIONAL [10100011  ]
+BASECONVERT-USAGE-NATIONAL [4D2  ]
+*DONE

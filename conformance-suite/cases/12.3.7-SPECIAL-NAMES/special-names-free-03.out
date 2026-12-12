@@ -1,0 +1,35 @@
+*TEST pb101_alphabet_locale_pcs
+apple < Zebra
+zebra < Zebra
+apple < Apple
+resume < resumE
+trailing spaces ignored
+SORT1=apple
+SORT2=Apple
+SORT3=zebra
+SORT4=Zebra
+MAX=Zebra
+ORD a < A < b
+CHAR round-trip OK
+*TEST ca26_char_unicode_pcs
+ORD=00257
+P-GT-R
+*TEST l1_char_national_also_positions
+P1=00068
+P2=00078
+SAME=YES
+LAST=65536
+OVER=00033
+ZERO=00033
+*TEST pb110_code_set_identity
+R1=[HELLO!]
+DONE=N
+*TEST pb1093_alphabet_high_value_tail
+FF=GT-A
+ORDFF=000000257
+XFF=LT-A
+ORDXFF=000000001
+LV=000000001
+HV=000065536
+WIDE=LE-HV
+*DONE

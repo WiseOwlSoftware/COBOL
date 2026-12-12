@@ -1,3 +1,4 @@
+*TEST pb5295-debug-after-phrase-transfer
   DBG [SF]
   DBG [SF]
   DBG [KF]
@@ -14,3 +15,4 @@ AT M4
   DBG [SF]
   DBG [KF]
 END
+*DONE

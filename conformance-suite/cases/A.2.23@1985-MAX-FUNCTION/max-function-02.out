@@ -1,0 +1,23 @@
+*TEST 1989-GR-A_2_23_1-T1_2
+OK   MAX content
+OK   MAX selects Z
+OK   alphabetic mixed with alphanumeric
+OK   size of the selected argument
+PASS
+*TEST 1989-GR-A_2_23_1-T1_3
+OK   MAX(3 9 5) value
+OK   MAX of integers is an integer operand
+OK   integer data item argument
+PASS
+*TEST 1989-GR-A_2_23_1-T1_4
+OK   MAX value 9.5
+OK   MAX in arithmetic expression
+OK   equal greatest values
+OK   INTEGER(MAX(...)) is an integer operand
+PASS
+*TEST g85_bf40_01
+MAX1  010.500
+MAX2  003.500
+MAX3 B
+MAX4 [ABC]
+*DONE

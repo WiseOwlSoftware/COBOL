@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2967_numval_f_wide_binary_receiver_size_error
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2967 - the NUMVAL-F family's checked landing: a value past every container is a SIZE ERROR in a
       *> 16-byte COMP-5 receiver (the sibling of the intrinsic-quantizer and COMP-2 legs in the 2002 golden of the

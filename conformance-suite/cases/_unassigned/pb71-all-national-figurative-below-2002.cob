@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb71-all-national-figurative-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The figurative ALL N"…" carries a national literal-1 (ISO §2023:8.3.3.6.3 SR2), a COBOL-2002 introduction

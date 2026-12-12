@@ -1,0 +1,3 @@
+*TEST seconds_past_midnight
+T12=RANGE-OK
+*DONE

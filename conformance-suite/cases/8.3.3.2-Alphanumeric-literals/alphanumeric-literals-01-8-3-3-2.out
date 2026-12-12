@@ -1,0 +1,36 @@
+*TEST da3_hex_literal_operand
+CMP=EQ
+MOV=[ab  ]
+LEN=0004
+UPP=[AB  ]
+*TEST pb2919_hex_literal_ff_is_the_storage_byte
+EQ-LIT
+T=-0000002
+EQ-IMAGE
+ALLFF-T=-0000001
+ALLFF-HV
+XFF-HV
+ORD=65536
+YU-NOT-HV
+*TEST pb1615_literal_160_positions
+[AB]
+[B]
+*TEST pb1615_literal_over_160_positions
+[AB]
+[B]
+*TEST l1c01_alnum_literal_characters
+LEN-1=3
+ORD-E=  234
+ORD-CJK=20014
+[é中x]
+LEN-FW=4
+ORD-FW=65283
+LEN-DQ=3
+ORD-DQ=   35
+LEN-AP=4
+*TEST pb1393_hex_literal_positions
+X=0002
+NX=0002
+C=[ZA  ]
+V=[ABAB]
+*DONE

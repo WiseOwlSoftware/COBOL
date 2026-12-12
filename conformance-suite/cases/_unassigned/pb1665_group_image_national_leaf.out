@@ -1,3 +1,4 @@
+*TEST pb1665_group_image_national_leaf
 M=[AB][CD][EF]
 EQ
 RT=[AB][CD][EF]
@@ -8,3 +9,4 @@ NG=[L][R]
 NN=[12][3]
 LEN=0009
 TAIL=[FG ]
+*DONE

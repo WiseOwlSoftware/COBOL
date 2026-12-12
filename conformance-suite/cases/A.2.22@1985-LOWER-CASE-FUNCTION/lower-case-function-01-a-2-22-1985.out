@@ -1,0 +1,12 @@
+*TEST 1989-FMT-A_2_22_2
+hello
+*TEST 1989-GR-A_2_22_1-p1
+OK   uppercase letters lowered, others kept
+OK   same length as argument-1
+PASS
+*TEST g85_bf38_06
+[hello world 12!z]
+[abc def]
+[mixed]
+COMPARE EQUAL
+*DONE

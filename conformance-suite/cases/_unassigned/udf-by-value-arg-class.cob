@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: udf-by-value-arg-class
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 8.4.3.2.3 SR10 - when the formal parameter corresponding to argument-1 is specified

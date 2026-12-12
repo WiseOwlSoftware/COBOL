@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1966-supplementary-letters-past-margin-r
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO/IEC 1989:2023 6.1 1) a), 6.3.1: margin R is a CHARACTER POSITION (72), so text written past it

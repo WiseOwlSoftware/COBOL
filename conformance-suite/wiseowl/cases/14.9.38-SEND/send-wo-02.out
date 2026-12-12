@@ -1,0 +1,4 @@
+*TEST pb4745-send-served-by-a-concurrent-run-unit
+SENT
+GOT BAL=0100 LEN=0008
+*DONE

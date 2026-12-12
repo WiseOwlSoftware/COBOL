@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2844_constant_length_type_subordinate
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2844 - a constant's LENGTH OF / BYTE-LENGTH OF operand may name a subordinate that a
       *> TYPE clause supplies (ISO 13.18.57.4 GR2 a): "the subject of the entry is a group whose subordinate

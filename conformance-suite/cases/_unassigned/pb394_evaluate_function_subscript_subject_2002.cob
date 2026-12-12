@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb394_evaluate_function_subscript_subject_2002
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB394 - the POSITIVE replacement for the retired negative case
       *> pb17-function-subscript-evaluate-subject. That case pinned COBOL1509, the narrowed

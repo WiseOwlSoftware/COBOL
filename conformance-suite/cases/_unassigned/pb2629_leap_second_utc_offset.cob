@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2629_leap_second_utc_offset
       *> rules: []
       *> accept: [2014]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
        >>LEAP-SECOND ON
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON

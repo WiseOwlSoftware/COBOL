@@ -1,0 +1,7 @@
+*TEST pb4234-underscore-inside-a-word
+CREME 42
+*TEST pb5702-annex-c-special-character-inside-a-word
+ONE TWO
+*TEST pb5702-annex-d-roman-numeral-is-not-folded-2002
+UP LO
+*DONE

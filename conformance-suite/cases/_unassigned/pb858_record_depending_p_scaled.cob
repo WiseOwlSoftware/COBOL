@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb858_record_depending_p_scaled
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> A TRAILING-P DEPENDING ITEM IS AN UNSIGNED INTEGER (train 1021 review, PB858).
       *> ISO/IEC 1989:2023 §2023:13.18.43.3 SR6: "Data-name-1 shall describe an elementary

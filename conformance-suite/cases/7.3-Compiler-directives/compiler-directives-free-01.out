@@ -1,0 +1,15 @@
+*TEST pb941_push_pop_directive_state
+L1 IN=0 OUT=1
+L2 IN=2 OUT=2
+L3 A=2 B=3
+L4 C=4
+L5 D=RESTORED
+L6 FREE-SEGMENT
+L6 S=FIXED
+*TEST pb1365_turn_directive_inline_comment_is_legal
+TURN-OK
+*TEST pb794_directive_operands
+A=5
+B=5
+C=5
+*DONE

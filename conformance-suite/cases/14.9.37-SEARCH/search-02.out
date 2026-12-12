@@ -1,0 +1,29 @@
+*TEST l1_search_all_index_and_others
+G8=FOUND
+G8-KX=4
+G8-KY=2
+*TEST pb447_search_all_index_stays_in_table
+A=IN-RANGE
+B= 6
+C=IN-RANGE
+D= 3
+*TEST pb443_search_identifier_1
+SERIAL-IN 13
+SERIAL-OF 13
+ALL-IN 12
+NESTED 23
+NESTBARE 23
+COND 07 07
+*TEST pb4577_search_bare_nested_table_85
+FOUND 8
+FOUND 9
+*TEST pb4577_search_enclosing_subscript_2023
+FOUND 8
+NOT FOUND
+FOUND 9
+*TEST pb444_search_next_sentence
+B-AFTER  2
+C-NONE
+C-DONE
+D-AFTER  4
+*DONE

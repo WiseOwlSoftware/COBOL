@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1904_bit_group_view_storage_image
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1904 - a BIT group that redefines another record is written with its STORAGE image: its m bits
       *> PACKED into ceil(m/8) bytes, never the m boolean positions of its operand value.

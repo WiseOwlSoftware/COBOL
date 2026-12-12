@@ -1,5 +1,7 @@
+*TEST pb1668_evaluate_truth_word_pairs
 T-T
 TF-O
 FT-F
 FF-F
 A-TF
+*DONE

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1966_supplementary_letters_margin_r
       *> rules: []
       *> accept: [2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1966 - fixed-form columns are CHARACTER POSITIONS, not UTF-16 code units
       *> (ISO/IEC 1989:2023 6.1 1) a); docs/CONFORMANCE.md DOC-A.1-157). Every Linear B syllable below

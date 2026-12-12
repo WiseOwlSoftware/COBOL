@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb15-formatted-date-national-result-to-an
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> PB15: FUNCTION FORMATTED-DATE's type follows ARGUMENT-1, and argument-1 is the FORMAT (15.39.1 result-type

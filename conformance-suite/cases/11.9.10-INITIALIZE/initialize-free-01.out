@@ -1,0 +1,44 @@
+*TEST pb152_options_initialize_local_storage
+L=[ZZZZ]
+AFTER=[muta]
+L=[ZZZZ]
+AFTER=[muta]
+*TEST pb152_options_initialize_background
+A=[ZZZZ]
+NE=[ZZZZ]
+NAT=[ZZZ]
+BL=[ZZZZ]
+NUM=[ZZZZ]
+NB=000000091 000000091
+NP=000000091 000000091
+NF=000000091 000000091
+NG=000000091 000000091
+NV=[0007]
+B=[vv  ]
+*TEST pb152_options_initialize_sections
+W=[    ]
+L=[ZZZZ]
+*TEST pb6336_method_ls_address_of_options_initialize
+M1 R=[AAAA] Q=[AAAA]
+M1 R=[AAAA] Q=[AAAA]
+M2 R=[BBBB] Q=[BBBB]
+M4 R=[    ] Q=[    ]
+*TEST pb152_options_initialize_tier_b
+GA=[ZZZ]
+IMG-FILL=1
+IMG-CARRIER-B4=00091
+IMG-CARRIER-B5=00091
+*TEST pb152_options_initialize_arm_agreement
+WS=1
+IMG=65536
+ALLOC=1
+*TEST pb152_options_initialize_figurative
+BZ=1
+HV=1
+LV=1
+SP=1
+*TEST pb152_options_initialize_external
+E=[    ]
+P=[ZZZZ]
+CTK=[kv  ]
+*DONE

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3120_group_formal_template_pointer_signature
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB3120, review finding R1-1 (sibling); kb/Work PB4107
       *> - a data-pointer restricted to a strongly-typed record is

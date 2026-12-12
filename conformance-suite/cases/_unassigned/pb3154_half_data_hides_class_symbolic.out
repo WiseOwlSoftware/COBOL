@@ -1,3 +1,5 @@
+*TEST pb3154_half_data_hides_class_symbolic
 F BF
 A ZQL
 B ZCK
+*DONE

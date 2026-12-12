@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb59-baseconvert-noninteger-base
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.12.3 r1: the bases shall be "positive nonzero numeric INTEGER

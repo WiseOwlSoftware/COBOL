@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3165-method-capacity-register-in-sibling-method
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3165 - ISO 13.18.38.3 SR30: data-name-3 is implicitly defined at the OCCURS entry,

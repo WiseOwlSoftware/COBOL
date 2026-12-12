@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1579-constant-occurs-bound-beyond-limit
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> AN INTEGER CONSTANT-NAME BEYOND THE IMPLEMENTATION LIMIT AS AN OCCURS

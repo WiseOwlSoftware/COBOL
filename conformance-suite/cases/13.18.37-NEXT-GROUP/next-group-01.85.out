@@ -1,0 +1,8 @@
+*TEST pb5245_terminate_saved_next_group
+PAGE  2 LINE 11
+*TEST pb5823_saved_next_group_fit_test
+PC  1 LC  8
+PC  1 LC 12
+PC  2 LC 12
+PC  2 LC 12
+*DONE

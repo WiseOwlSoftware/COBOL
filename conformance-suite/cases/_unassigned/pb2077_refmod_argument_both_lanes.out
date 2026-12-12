@@ -1,3 +1,4 @@
+*TEST pb2077_refmod_argument_both_lanes
 -- typed
 TG:ABCD|
 x=wxyzEFGHIJ
@@ -31,3 +32,4 @@ g=wxyzEFGHIJ
 TG:CDEF|
 g=ABwxyzGHIJ
 END
+*DONE

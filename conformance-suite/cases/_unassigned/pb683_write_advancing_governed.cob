@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb683_write_advancing_governed
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.51.4 GR11 (ALL FILES) — "If record locks have an effect
       *> for the write file connector and the WITH LOCK phrase is specified

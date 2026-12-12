@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: a42-screen-blank-when-zero
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.18.8 - the BLANK WHEN ZERO clause of a screen description entry

@@ -1,0 +1,31 @@
+*TEST l1c15_linage_counter_qualified
+O1  1  1
+W1  4  2
+*TEST pb429_page_counter_receiving
+MOVE=   7
+ADD=  10
+SUB=   6
+MUL=  12
+DIV=   4
+COMPUTE=  44
+GIVING=   3
+INITIALIZE=   0
+TALLY=   2
+POINTER=   7
+*TEST pb1455_qualified_subscripted_subscript
+BBBB
+CCCC
+AAAA
+BC
+E-TWO
+WXYZ
+*TEST pb1427_null_operand_model
+P0 ADDR
+Q0 ADDR
+P1 NULL
+Q1 NULL
+O1 NULL
+P2 ADDR
+P3 ADDR
+P4 NULL
+*DONE

@@ -1,0 +1,19 @@
+*TEST pb1260_seven_nested_tables_are_legal
+A7=Z
+*TEST pb1629_type_table_at_seven_subscripts_is_legal
+T=Z
+*TEST pb201_odo_count_carriers
+A=[AB   ]
+B=[CD   ]
+*TEST pb80_based_odo_group
+T0 LENGTH unassociated=0017
+T1 W sends [ABcccddd            ]
+T2 B sends [ABcccddd            ]
+T3 LENGTH associated=0008
+T4 LENGTH W=0008
+T5 B receives [XYZ12345eee]
+T6 B compares its current part
+T7 B(2:4)=[YZ12]
+T8 B sends 3 [XYZ12345eee         ]
+T9 LENGTH after SET NULL=0017
+*DONE

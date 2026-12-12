@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb388-goback-raising-level2-name
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO §2023:14.9.18.3 SR2, first sentence — "Exception-name-1 shall be

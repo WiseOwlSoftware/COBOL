@@ -1,8 +1,0 @@
-LENITEM=   5
-LENLIT=   7
-LOWER=[hello world ]
-LOWERLEN=  11
-LOWERLIT=[abc def     ]
-MAX=[PEAR        ]
-MAXLEN=   4
-ORDMAX=   2

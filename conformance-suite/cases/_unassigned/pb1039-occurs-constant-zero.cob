@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1039-occurs-constant-zero
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> A ZERO CONSTANT-NAME AS THE OCCURS integer-2 (kb/Work PB1039).

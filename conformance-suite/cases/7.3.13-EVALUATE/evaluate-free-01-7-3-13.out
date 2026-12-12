@@ -1,0 +1,7 @@
+*TEST pb1363_omitted_branch_directives_legal
+A
+*TEST directive_expressions
+LVL-IS-7
+FLG-ALL-ONES
+MID
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1425-property-object-trailing-subscript
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1425 - a subscript written after a non-word property object subscripts nothing. ISO 8.4.2.3.2

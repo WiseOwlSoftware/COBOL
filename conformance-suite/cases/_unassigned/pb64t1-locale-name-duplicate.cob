@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb64t1-locale-name-duplicate
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 8.3.1.1.1 - a user-defined word of one type is unique within its scope; the LOCALE clause is repeatable

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb171-sign-hex-literal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 8.8.4.7.3 syntax rule 1: "Arithmetic-expression-1 shall be any

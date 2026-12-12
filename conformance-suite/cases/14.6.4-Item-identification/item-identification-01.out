@@ -1,0 +1,17 @@
+*TEST l1c09_item_ident_func_subscript
+F X=x K=2
+S X=b K=2
+*TEST pb5119_odo_object_changed_by_statement
+L1 OVERFLOW
+L1 2
+L1 HX.....
+L2 2 XYZW
+L3 2 2ABCDE
+L4 H000...
+L5 FOUND N 6
+*TEST pb1123_inspect_item_identification_once
+A=4 ZZZAAAAAAAAAAAA
+B=PPB    3
+C=3 10000
+D=AxyDEF 4
+*DONE

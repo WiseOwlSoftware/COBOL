@@ -1,0 +1,6 @@
+*TEST declined-ec-flow-rollback-raise
+ACCEPTED
+*TEST pb3697_rollback_restores_boolean_item_verbatim
+L1 ABCD
+L2 ABCDEFGH
+*DONE

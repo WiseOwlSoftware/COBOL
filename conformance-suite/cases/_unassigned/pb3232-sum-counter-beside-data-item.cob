@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3232-sum-counter-beside-data-item
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3232 - ISO 13.18.54.4 GR5: "If a data-name immediately follows the level number in the entry

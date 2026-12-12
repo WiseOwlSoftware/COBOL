@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb649-national-figurative-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The comparison ISO 8.8.4.2.6 governs - "Two operands, one class alphanumeric and one class

@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb260-accept-screen-at-phrase
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO §2023:14.9.1.3 SR5 — "Identifier-3 and identifier-4 shall be

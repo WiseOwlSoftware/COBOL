@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1007_invoke_content_integer_function
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1007 - an INTEGER function sent BY CONTENT to a non-numeric formal, beside the MOVE of
       *> the same value. 14.8.2.3.3 2) d): "the conformance rules are the same as for a MOVE statement with

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2617_native_integer_power_fractional_base
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB2617 - native exponentiation (8.8.1.3: native arithmetic is an implementor-defined method of evaluation;
       *> CLAUDE.md rule 1 follows GnuCOBOL, whose cob_decimal_pow raises a decimal to an INTEGER exponent exactly by

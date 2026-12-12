@@ -1,4 +1,6 @@
+*TEST da5_group_verbs_comp_leaf
 MOV N=+18501 A=LLO
 STR N=+18501 A=LLO
 UNS N=+18501 A=LLO
 INS N=+0000 A=xxx
+*DONE

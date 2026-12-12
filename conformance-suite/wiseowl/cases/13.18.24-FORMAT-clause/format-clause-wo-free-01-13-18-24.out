@@ -1,0 +1,7 @@
+*TEST format_code_set_character_without_image_statuses_91_71
+WRITE F 91
+WRITE F AGAIN 00
+WRITE L 71
+*TEST format_read_external_text_not_a_value_status_30
+READ 30
+*DONE

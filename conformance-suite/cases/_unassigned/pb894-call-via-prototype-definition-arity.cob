@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb894-call-via-prototype-definition-arity
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 12.3.8.4 GR10 b): the prototype PGNX has no in-group

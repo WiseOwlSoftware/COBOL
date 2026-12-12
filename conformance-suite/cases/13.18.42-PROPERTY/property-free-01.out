@@ -1,0 +1,13 @@
+*TEST message-tag-property
+GET NULL
+SET NULL
+*TEST pb1274_property_accessor_override
+D=9
+C=1
+C=5
+D=9
+*TEST pb1273_property_subject
+N=7 K=4
+N=3 K=4
+SHOW N=3 N2=9
+*DONE

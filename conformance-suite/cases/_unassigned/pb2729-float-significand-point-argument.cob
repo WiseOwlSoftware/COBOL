@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2729-float-significand-point-argument
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2729 - a floating-point literal is "formed from two fixed-point numeric literals separated by

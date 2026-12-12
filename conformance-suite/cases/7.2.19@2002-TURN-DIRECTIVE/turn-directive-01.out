@@ -1,0 +1,37 @@
+*TEST g2tn01_default_checking_off
+DEFAULT W-DST=[ABC] HIT=N
+DEFAULT STATUS=[                               ]
+DEFAULT ON-OVERFLOW
+DEFAULT STATUS2=[                               ]
+DECL [EC-OVERFLOW-STRING             ]
+ENABLED HIT=Y
+*TEST g2trn02_ec_all
+1 [                               ]
+2 I-O [EC-I-O-AT-END                  ]
+3 BOUND [EC-BOUND-SUBSCRIPT             ]
+*TEST g2trn04_on_enables_following
+1 [                               ]
+2 [                               ]
+3 [EC-I-O-AT-END                  ]
+4 [                               ]
+5 [EC-I-O-AT-END                  ]
+6 [                               ]
+7 F1 [EC-I-O-AT-END                  ]
+7 F2 [                               ]
+*TEST g2tn05_with_location
+S=[EC-OVERFLOW-STRING             ]
+L-PREFIX=[G2TN05; MAIN-PARA; ]
+L-LINE-ID PRESENT
+N-PREFIX OK
+N-LINE-ID PRESENT
+T=[STRING                         ]
+*TEST g2trn06_off_disables_following
+1 [EC-I-O-AT-END                  ]
+2 [                               ]
+3 [                               ]
+4 [EC-I-O-AT-END                  ]
+5 F1 [EC-I-O-AT-END                  ]
+5 F2 [                               ]
+*TEST g2tn03_file_name_after_ec_i_o
+COMPILED
+*DONE

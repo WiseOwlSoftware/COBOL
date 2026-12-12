@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4677_send_advancing_constant
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4677 - ISO 13.10.3 SR2 at COBOL-2002: a constant-name stands where a format
       *> specifies a literal, here integer-1 of SEND's ADVANCING phrase (ISO/IEC 1989:2002 A.2.6.1).

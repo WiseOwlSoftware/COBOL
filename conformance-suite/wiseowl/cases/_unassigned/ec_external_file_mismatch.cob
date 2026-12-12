@@ -1,11 +1,14 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: ec_external_file_mismatch
 *> rules: []
 *> accept: [2023]
 *> files: [ec_external_file_mismatch_xfmsub.cbl]
-*> build: [ec_external_file_mismatch_xfmsub.cbl, "{self}"]
-*> source-format: free
 *> portable: unverified
+*> main: yes
+*> build: [ec_external_file_mismatch_xfmsub.cbl, "{self}"]
 *>---
       *> EC-EXTERNAL-FILE-MISMATCH (ISO §2023:14.8.4.4 / §2023:12.4.5.3 GR1(e); raise point
       *> §2023:14.9.4.4 GR3e; VCR 15). MAIN's file control entry for external file XFM-F is

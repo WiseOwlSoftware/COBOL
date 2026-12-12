@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4713-debug-all-cd-name
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB4713. In ALL [REFERENCES OF] identifier-1 the operand is a data item (X3.23-1985; ISO/IEC

@@ -1,3 +1,4 @@
+*TEST pb2690_fixed_table_formal_grows_vlg_element_table_call
 S1=[habcef    ]
 R1=3
 E1=abcd
@@ -5,3 +6,4 @@ E2=ef
 E3=YX
 S2=2
 D1=Q
+*DONE

@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4713-move-cd-name
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB4713. A cd-name is no data item (ISO/IEC 1989:2002 A.1.2), so MOVE CM-IN TO T names no

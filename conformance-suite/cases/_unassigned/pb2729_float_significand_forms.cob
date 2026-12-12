@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2729_float_significand_forms
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2729 - the floating-point literal's significand is a fixed-point literal (8.3.3.3.3 rule 1)
       *> whose decimal point is anywhere but its rightmost character (8.3.3.3.2 rule 3): a point between digits

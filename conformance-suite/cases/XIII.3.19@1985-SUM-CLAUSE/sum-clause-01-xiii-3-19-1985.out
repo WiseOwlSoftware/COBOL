@@ -1,0 +1,19 @@
+*TEST pb5910_reset_plain_qualified_control_85
+CF 1 1 +03
+CF 1 2 +06
+CF 2 2 +03
+*TEST 1985-GR-XIII_3_19_4-1
+NUMERIC 019.00
+EDITED  019.00
+ALPHANUM 018.00
+*TEST pb5247_alphanumeric_sum_counter_18_digits
+[000000000000000002  ]
+*TEST pb5789_generate_report_name_no_detail_85
+CF-K +003
+CF-K +004
+CF-F +007
+*TEST pb5789_generate_report_name_one_detail_85
+CF-K +003
+CF-K +004
+CF-F +007
+*DONE

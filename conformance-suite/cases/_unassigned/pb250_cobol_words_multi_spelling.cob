@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb250_cobol_words_multi_spelling
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB250 - the token arm's half. ZERO, ZEROS and ZEROES are three ISO 8.9 reserved words
       *> carried by ONE lexer rule (ZERO : 'ZERO' | 'ZEROS' | 'ZEROES'), and ANTLR publishes a literal

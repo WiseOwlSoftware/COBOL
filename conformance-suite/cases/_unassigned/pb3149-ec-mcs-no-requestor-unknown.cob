@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3149-ec-mcs-no-requestor-unknown
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB3149 - EC-MCS-NO-REQUESTOR is Annex E.3.2 3)'s

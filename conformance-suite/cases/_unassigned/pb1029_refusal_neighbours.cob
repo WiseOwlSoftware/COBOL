@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1029_refusal_neighbours
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB1029 - the LEGAL neighbours of the operand refusals that used to compile silently
       *> and abort the run unit. ISO 14.9.43.3 SR2 bars only a figurative constant that BEGINS WITH

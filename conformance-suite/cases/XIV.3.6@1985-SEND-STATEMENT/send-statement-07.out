@@ -1,0 +1,22 @@
+*TEST pb5378-send-group-size-standard-data-format
+BIN 4 00
+MSG    4 [0012                ]
+BIN 5 50
+GC 6 00
+MSG    6 [AB0012              ]
+GC 4 00
+MSG    4 [AB00                ]
+GC 7 50
+GD 7 00
+MSG    7 [1230507             ]
+BS 4 00
+MSG    4 [001]
+BS 5 50
+GS 6 00
+MSG    6 [AB0]
+GS 7 50
+GS 2 00
+MSG    2 [AB ]
+*TEST 1985-GR-XIV_3_6_4-4
+UPDATED
+*DONE

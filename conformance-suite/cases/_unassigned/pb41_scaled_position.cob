@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb41_scaled_position
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.4.2.3.4 GR1b / 8.4.3.3.4 rule 5)c - a SUBSCRIPT and a REFERENCE-
       *> MODIFIER position are the VALUE of an arithmetic expression, never the

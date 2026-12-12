@@ -1,0 +1,36 @@
+*TEST l1_implicit_continue_zero
+ARMED  =[EC-CONTINUE-LESS-THAN-ZERO     ]
+CLEARED=[                               ]
+NEXTSNT=REACHED
+EXITPFM=03
+EXITPAR=BEFORE
+SILENT =[                               ]
+*TEST altkey_suppress_when
+ALTERNATE-KEY WALK (02/XX suppressed):
+  KEY=01 ALT=AA
+  KEY=03 ALT=BB
+PRIME-KEY WALK (all three present):
+  KEY=01
+  KEY=02
+  KEY=03
+*TEST pb138_continue_after
+HANDLER-A
+HANDLER-B
+AFTER-NEG
+AFTER-FRAC
+*TEST ec_range_search
+FOUND-AT-2
+AFTER-MATCH[                               ]
+ATEND-LOW
+LOW[EC-RANGE-SEARCH-INDEX          ]
+ATEND-HIGH
+HIGH[EC-RANGE-SEARCH-INDEX          ]
+ATEND-NM
+NM[EC-RANGE-SEARCH-NO-MATCH       ]
+ATEND-ALL
+ALL-NM[EC-RANGE-SEARCH-NO-MATCH       ]
+*TEST continue_after
+A
+B
+EC=EC-CONTINUE-LESS-THAN-ZERO
+*DONE

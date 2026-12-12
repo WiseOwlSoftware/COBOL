@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1019-address-of-formal-at-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1019 - ADDRESS OF (the data-address-identifier, ISO 8.4.3.11) and the data-pointer

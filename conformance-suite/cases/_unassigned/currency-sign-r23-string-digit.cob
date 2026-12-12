@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: currency-sign-r23-string-digit
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 12.3.7.3 CURRENCY SIGN syntax rules, on the SET model (PB60 / AR-15.68.3-3).

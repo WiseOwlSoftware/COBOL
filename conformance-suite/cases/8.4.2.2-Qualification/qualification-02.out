@@ -1,0 +1,46 @@
+*TEST pb3347_switch_condition_name_beside_level88
+Q1-FALSE
+SW-OFF
+Q2-TRUE
+*TEST l1m7_implicit_qualifier_odo
+G1=[2AB     ]
+G2=[3VWX    ]
+G3=[14ABCD  ]
+H=[31A     ]
+*TEST l1m7_implicit_qualifier_same_as
+S1-U=[ABC]
+S2-U=[ABCDE]
+*TEST pb5165_implicit_qualifier_entry_clauses_2002
+3
+B
+PQ
+*TEST pb466_procedure_name_uniqueness
+START
+ONE
+TWO
+R6-ONE
+ONE
+R6-TWO
+TWO
+END
+TAIL-TWO
+*TEST qualified_unique_match
+Z
+Y
+Z
+*TEST pb567_condition_name_qualification
+Q1=T
+Q2=T
+Q3=F
+Q4=F
+Q5=T
+Q6=T
+Q7=T
+Q8=A
+*TEST pb1454_sum_counter_group_qualifier
+A=+14 +14 +14 +14
+B=+14 +014 +14 +014
+C=+07 +07 +07
+*TEST pb4305_qualified_index_name_2002
+B
+*DONE

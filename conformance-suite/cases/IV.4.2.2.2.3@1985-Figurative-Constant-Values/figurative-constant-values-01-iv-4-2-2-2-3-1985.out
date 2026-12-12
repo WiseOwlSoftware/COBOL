@@ -1,0 +1,8 @@
+*TEST pb7005_all_literal_opposite_literal_85
+E1 AB
+F1 NE
+F2 NE
+F3 EQ
+F4 EQ
+F5 NE
+*DONE

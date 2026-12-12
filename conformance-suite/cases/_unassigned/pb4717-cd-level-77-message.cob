@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4717-cd-level-77-message
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB4717: the refusal names a CD entry and cites 2002 13.16.31 SR2, not FD or SD - ISO/IEC 1989:2002 13.16.31 SR2: 66, 88 or 1 through 49.

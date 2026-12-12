@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5384_receive_into_refmod_2002
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5384 - ISO/IEC 1989:2002 A.2.5.2 SR2: "Identifier-1
       *> shall reference a data item of category alphanumeric." A

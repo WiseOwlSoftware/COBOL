@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb695_delete_file_not_exception_bare
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB695 family 3 - the SECOND arm of DELETE FILE's exception phrase.
       *> ISO 14.9.10.2 Format 2 prints `[ ON EXCEPTION imperative-statement-3 ]` and

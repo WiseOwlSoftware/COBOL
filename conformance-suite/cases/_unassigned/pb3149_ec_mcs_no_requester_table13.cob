@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3149_ec_mcs_no_requester_table13
       *> rules: []
       *> accept: [2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB3149 - the MCS "no requester" exception-name is
       *> spelled as 14.6.13.1.6 Table 13 spells it: the row

@@ -1,0 +1,10 @@
+*TEST g2-terminate-inactive-and-no-generate
+T1 LC=0 PC=1
+INACTIVE EC-REPORT-INACTIVE
+T2
+INACTIVE EC-REPORT-INACTIVE
+T3
+RH-A
+RF-A
+END
+*DONE

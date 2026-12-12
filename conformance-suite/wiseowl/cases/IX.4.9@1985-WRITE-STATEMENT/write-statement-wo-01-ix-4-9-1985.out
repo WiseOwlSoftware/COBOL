@@ -1,0 +1,5 @@
+*TEST pb5591_indexed_input_use_excuses_write_85
+OPEN INPUT 00
+USE INPUT 48
+AFTER WRITE 48
+*DONE

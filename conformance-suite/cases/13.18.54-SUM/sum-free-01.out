@@ -1,0 +1,6 @@
+*TEST pb6341_report_rolled_value_decimal_point_comma
+LINE 01 [15  225         ]
+LINE 02 [0375            ]
+*TEST pb1294_report_rolled_varying
+LINE 01 [04 06 08   018  ]
+*DONE

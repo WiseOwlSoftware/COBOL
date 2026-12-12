@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1418-function-literal-numeric-formal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1418 - ISO 14.8.2.3.3 rule 2 a): "If the formal parameter

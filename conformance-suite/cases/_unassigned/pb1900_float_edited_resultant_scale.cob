@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1900_float_edited_resultant_scale
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1900 (train 1039b review) - a FLOATING-POINT numeric-edited resultant is not a fixed-point final
       *>   transfer: its working scale is only the mask's hint, and the value normalizes into the mask.

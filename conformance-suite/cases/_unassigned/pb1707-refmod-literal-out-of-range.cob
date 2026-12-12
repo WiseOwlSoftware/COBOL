@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1707-refmod-literal-out-of-range
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1707 part 1 (owner decision R60). ISO 8.4.3.3.4 5) c): "The sum of leftmost-position and

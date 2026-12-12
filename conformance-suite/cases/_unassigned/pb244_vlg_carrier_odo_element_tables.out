@@ -1,3 +1,4 @@
+*TEST pb244_vlg_carrier_odo_element_tables
 A1=[habcppx111yy222]
 A2=[habcppx111yy222   ]
 A3=[habcppx111yy222zzz333]
@@ -17,3 +18,4 @@ F3=[hQQppx111yy922   ]
 F4 EQ
 F5=[hmppx111yy922]
 E1=[    00 00]
+*DONE

@@ -1,3 +1,5 @@
+*TEST pb1661_evaluate_index_data_item_subject
 I1=IDA
 IDA=I1
 IX1=IDA
+*DONE

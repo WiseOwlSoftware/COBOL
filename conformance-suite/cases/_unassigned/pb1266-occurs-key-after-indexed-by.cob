@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1266-occurs-key-after-indexed-by
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1266 - ISO 13.18.38.2 writes the OCCURS clause's KEY

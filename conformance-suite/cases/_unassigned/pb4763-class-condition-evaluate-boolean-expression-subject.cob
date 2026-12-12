@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb4763-class-condition-evaluate-boolean-expression-subject
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB4763 (review R2-2): a class partial in EVALUATE forms a conditional expression with its subject

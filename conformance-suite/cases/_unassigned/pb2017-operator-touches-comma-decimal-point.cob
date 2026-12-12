@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2017-operator-touches-comma-decimal-point
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       * kb/Work PB2017 - under DECIMAL-POINT IS COMMA the comma of

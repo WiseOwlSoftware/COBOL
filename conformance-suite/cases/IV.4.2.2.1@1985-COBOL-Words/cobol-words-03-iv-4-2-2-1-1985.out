@@ -1,0 +1,21 @@
+*TEST pb5924-udw-chars-legal-85
+ABC
+DEF
+GHI
+*TEST 1985-SR-IV_4_2_2_1_1-p3
+O
+I
+*TEST pb5924-udw-unique-qualified-85
+S2-P1
+12
+S1-P1
+*TEST 1985-SR-IV_4_2_2_1_1-p4
+AB
+S1-60
+S2-60
+*TEST pb5924-udw-digit-procedure-names-85
+0200
+200
+*TEST pb5924-sysname-legal-85
+OK
+*DONE

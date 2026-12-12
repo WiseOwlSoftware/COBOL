@@ -1,3 +1,5 @@
+*TEST pb5279_receive_into_subscript_reads_cd
 SUB    [ABCD----------------] 0004
 SHORT  [--------EF----------] 0002
 REFMOD [GHIJ----------------] 0004
+*DONE

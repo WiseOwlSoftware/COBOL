@@ -1,0 +1,3 @@
+*TEST pb807_display_directive_operands
+DISPLAY-DIRECTIVE-RUN
+*DONE

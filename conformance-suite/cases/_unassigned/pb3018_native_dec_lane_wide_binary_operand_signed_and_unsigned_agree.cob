@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3018_native_dec_lane_wide_binary_operand_signed_and_unsigned_agree
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3018 - on the NATIVE arithmetic lane that a decimal
       *>   operand selects (a floating-point literal), a 16-byte binary

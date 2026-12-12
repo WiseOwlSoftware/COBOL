@@ -1,3 +1,4 @@
+*TEST pb3164_method_constant_scope
 FA G
 FB F
 IA ZZQ
@@ -10,3 +11,4 @@ MSD M
 ME 7 2
 MF 5
 MF CX
+*DONE

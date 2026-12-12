@@ -1,0 +1,9 @@
+*TEST pb183_usage_pointer_placement_ok
+LVL1-AND-77=1
+STRONG-MEMBER=1
+SA=strg
+*TEST pb3129_type_pointer_placement_ok
+L7 NULL
+PX NULL INN
+AFTER OUT
+*DONE

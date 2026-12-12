@@ -1,0 +1,6 @@
+*TEST 2002-GR-A_1_2_3-5
+1 00 [FIRST     ] [A           ] [B           ] [            ]
+2 00 [SECOND    ] [A           ] [B           ]
+NO DATA
+3 [A           ] [B           ]
+*DONE

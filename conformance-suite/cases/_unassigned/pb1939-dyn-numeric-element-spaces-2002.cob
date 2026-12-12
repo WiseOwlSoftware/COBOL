@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1939-dyn-numeric-element-spaces-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1939 - the edition floor under conformance:cases/14.6.9.2-Moving-a-table/pb1939_dyn_numeric_element_spaces.

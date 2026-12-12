@@ -1,0 +1,17 @@
+*TEST pb1073_dynamic_length_member_not_a_key_2014
+AAAA RR FIRST
+ZZZZ QQ LAST
+ALT QQ=ZZZZ
+*TEST pb1025_key_after_dynamic_member
+SORT 10 [BBB]
+SORT 20 [CCCCC]
+SORT 30 [A]
+IX 10 R [BBB]
+IX 20 Q [CCCCC]
+IX 30 P [A]
+KEY 20 [CCCCC]
+ALT 10 R [BBB]
+BY-ALT P 30 [A]
+BY-ALT Q 20 [CCCCC]
+BY-ALT R 10 [BBB]
+*DONE

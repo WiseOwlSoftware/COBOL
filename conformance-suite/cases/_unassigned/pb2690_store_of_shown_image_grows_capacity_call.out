@@ -1,3 +1,4 @@
+*TEST pb2690_store_of_shown_image_grows_capacity_call
 GA=[ab ab ab] 3
 DA=[ab ab ab] 3
 GS=[q] 3
@@ -18,3 +19,4 @@ GX=[Q] 2 000000002
 GF=[Q] 2 000000002
 GD=000000004
 DW=2 000000004 000000002
+*DONE

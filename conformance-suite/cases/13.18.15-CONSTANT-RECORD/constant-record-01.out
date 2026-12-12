@@ -1,0 +1,10 @@
+*TEST constant_record
+TAG=COBL
+VER=23
+REC=COBL23--KONST
+MOVED=COBL
+REL-OK
+*TEST l1c04_constant_record_ws_ls
+WS=WSOK
+LS=LSOK
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb480_universal_refmod_evaluated_length
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB480 (train 1021 review D finding 4) - a REFERENCE-MODIFIED argument crossing a UNIVERSAL
       *> dispatch has its EVALUATED length. 8.4.3.3.4 GR5: "Reference modification creates a unique data

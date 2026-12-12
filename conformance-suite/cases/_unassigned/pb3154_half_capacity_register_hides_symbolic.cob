@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3154_half_capacity_register_hides_symbolic
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3154 review R2-1 - inside a class definition, a named
       *>   OCCURS DYNAMIC CAPACITY register of the OBJECT, or of one

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb846-sort-file-no-key
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 §2023:14.9.40.2 Format 1 - the file SORT's KEY phrase is printed in BRACES with an

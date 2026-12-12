@@ -1,2 +1,4 @@
+*TEST pb841_checking_across_call
 B STATUS=[                               ]
 A AFTER
+*DONE

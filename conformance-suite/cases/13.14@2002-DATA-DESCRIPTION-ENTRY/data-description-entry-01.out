@@ -1,0 +1,16 @@
+*TEST g2-dde-cd-implied-national-group
+N2 SPACES
+LEN-G1=04 LEN-N1=02
+*TEST g2-dde-cd-condition-name-values
+A1=YES YES=Y RANGE=N LIST=N
+A1=BBB YES=N RANGE=Y LIST=N
+A1=CZZ YES=N RANGE=Y LIST=N
+A1=TWO YES=N RANGE=N LIST=Y
+A1=ONE YES=N RANGE=N LIST=Y
+*TEST g2-dde-cd-record-levels
+CDREC=[QP] G1=[Q]
+W77=[W] W01=[V]
+*TEST g2-dde-cd-elementary-only-clauses
+B1=[  AB] B2=[   ]
+B2=[005] B3=0007
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb170-subscript-alphanumeric-edited
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The PB155 edited shape, at the resolver arm PB155's widening could not

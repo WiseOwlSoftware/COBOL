@@ -1,0 +1,15 @@
+*TEST pb2101_locate_named_file_beside_a_copy
+THE NAMED FILE'S PAY
+*TEST pb2101_locate_program_not_named_after_its_file
+BEFORE
+CALLEE RAN
+LOCATED
+AFTER
+*TEST pb2101_locate_two_assemblies_one_name
+BEFORE
+NOT LOCATED
+AFTER
+*TEST w59h_listing_stage_inert
+V=ABC
+N=2
+*DONE

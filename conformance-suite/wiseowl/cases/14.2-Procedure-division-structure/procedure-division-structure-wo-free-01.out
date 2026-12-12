@@ -1,0 +1,18 @@
+*TEST pb3678_numeric_constant_by_content_moved_formal
+[42  ]
+[42  ]
+*TEST pb3678_parenthesized_function_numeric_formal
+[03]
+[05]
+[03]
+*TEST pb3969_format1_numeric_function_value
+A [+1.25]
+A [+1.00]
+A [-1.25]
+B [001.25]
+C [+0001.25]
+D [1    ]
+E [0005]
+E [0003]
+M [1    ]
+*DONE

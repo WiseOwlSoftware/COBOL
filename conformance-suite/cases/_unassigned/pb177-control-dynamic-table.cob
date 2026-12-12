@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb177-control-dynamic-table
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.18.16.3 SR3: "Data-name-1 shall not be subject to any OCCURS clauses." The operand here IS the

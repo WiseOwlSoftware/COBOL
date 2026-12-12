@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: ca34_value_range_over
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> CA34 (CONFORMANCE-FIX-QUEUE): a numeric VALUE literal must be a permissible value in the range the PICTURE

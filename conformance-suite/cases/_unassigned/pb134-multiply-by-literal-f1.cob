@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb134-multiply-by-literal-f1
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB134 - the ONE Format-2/Format-1 arithmetic operand discipline (COBOL1689): the

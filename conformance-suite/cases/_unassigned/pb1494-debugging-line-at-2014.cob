@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1494-debugging-line-at-2014
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO 6.2.2 lists no D fixed indicator at COBOL-2023; kb/Work

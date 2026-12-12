@@ -1,3 +1,4 @@
+*TEST pb2095_bit_item_by_reference_area
 L2=0101
 L1=1111
 G=1111
@@ -10,3 +11,4 @@ BL=00000001
 K2=0110
 K1=1001
 H=1001
+*DONE

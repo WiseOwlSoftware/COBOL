@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb189-dynamic-table-element-operand-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB189 - the edition floor under conformance:cases/14.9.11-DISPLAY/pb189_dynamic_table_element_operand.

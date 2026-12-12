@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb845-unnamed-usage-national-alphanumeric-picture
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB845. From COBOL-2002 8.9 reserves NATIONAL, so after a

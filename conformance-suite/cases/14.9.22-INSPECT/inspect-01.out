@@ -1,0 +1,92 @@
+*TEST pb1125_inspect_printed_format_shapes
+T1= 5
+T2= 3
+T3= 2/ 2
+T4= 5
+R1=ZZYYCCZY
+R2=AA1B2CAB
+R3=..BBccAB
+R4=AZBBCCAB
+C1=aabbccab
+C2=A122CCAB
+*TEST l1p5_inspect_general_rules
+G1=03
+G2=[2BB]
+G3=[1z]
+G4=[2AB]
+A1=03
+A2=[XbXbbX]
+P1=03
+P2=[xyCxyCxy]
+I1=02
+I2=04
+I3=[* * AA]
+I4=[a_a_aa]
+C1=07
+F1=06
+F2=01
+F3=00
+F4=01 02
+F5=[ABCX*BCX]
+T1=[XYAB]
+T2=[XYZAYZ]
+*TEST pb1907_inspect_format3_counter_overlap
+F3A=[3BBB]
+F3B=[A0A1|2]
+F3C=[3ZZXZ]
+*TEST pb1907_inspect_tally_overlap
+D1=[5AAAAA]
+D2=[31A1A1]
+D3=[4]
+D4=[13]
+D5=[7]
+RM=[3AA]
+C1=[ 0, 2]
+C2=[4AAXA]
+*TEST pb1907_inspect_replacing_overlap
+E1=[RQ]
+E2=[BA]
+E3=[ZQQZ]
+E4=[XYXY]
+E5=[BQBA]
+*TEST pb5119_format3_odo_forms
+L1 4
+L1 HAZZBAB
+L2 5
+L2 HZZZBAB
+L3 2
+L3 HZZABAB
+L4 4
+L4 HAZZBAB
+L5 2
+L5 HZZABAB
+L6 5
+L6 HZZAAAA
+*TEST pb5119_format3_odo_forms_1985
+L1 4
+L1 HAZZZAB
+L2 5
+L2 HZZZZZB
+L3 2
+L3 HZZZZAB
+L4 4
+L4 HAZZBAB
+L5 2
+L5 HZZABAB
+*TEST pb5119_format3_odo_length
+LENGTH 5 ZZZBA
+FULL ZZZBAB
+CONTROL 02 AYABAB
+*TEST pb5119_format3_odo_length_1985
+LENGTH 5 ZZZZZ
+FULL ZZZZZB
+CONTROL  2 AYABAB
+*TEST pb1907_inspect_converting_overlap
+F1=[WXYW]
+F2=[BAAB]
+F3=[AABA]
+F4=[AXXA]
+*TEST l1c15_inspect_converting_duplicate_first
+L1=XZcXZc
+L2=21c21c
+*DONE

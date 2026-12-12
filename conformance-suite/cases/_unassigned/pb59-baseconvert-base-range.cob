@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb59-baseconvert-base-range
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.12.3 r1: the bases shall be "in the range 2 to 16". A LITERAL

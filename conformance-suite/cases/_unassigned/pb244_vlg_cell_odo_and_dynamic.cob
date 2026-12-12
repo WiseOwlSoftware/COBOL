@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb244_vlg_cell_odo_and_dynamic
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB244 shape (b), the CELL-BACKED half - a variable-length group
       *> that holds a dynamic-length item AND an OCCURS DEPENDING table, when the

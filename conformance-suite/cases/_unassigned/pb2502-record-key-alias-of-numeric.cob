@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2502-record-key-alias-of-numeric
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2502 - the negative twin of positive/85/pb2502_renames_record_key: making a RENAMES alias a

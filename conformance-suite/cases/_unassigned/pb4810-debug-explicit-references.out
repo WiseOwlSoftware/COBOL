@@ -1,3 +1,4 @@
+*TEST pb4810-debug-explicit-references
 1 MOVE CORRESPONDING
 DBG [G2        ]
 2 CONDITION-NAME
@@ -14,3 +15,4 @@ DBV [V         ]
 AT END
 DBK [SK        ]
 8 DONE
+*DONE

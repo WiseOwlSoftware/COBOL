@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5070-padding-data-name-two-characters
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB5070 - 1985:VII.2.7.3 SR3: "Data-name-1 must be defined in the Data Division as a one-character data item

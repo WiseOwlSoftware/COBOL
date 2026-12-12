@@ -1,2 +1,4 @@
+*TEST udf_invocation
 C=0042
 M=0042
+*DONE

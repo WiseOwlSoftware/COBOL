@@ -1,3 +1,4 @@
+*TEST pb1007_invoke_content_integer_function
 MOVE-X=[3   ]
 INV-X=[3   ]
 MOVE-X=[12  ]
@@ -8,3 +9,4 @@ MOVE-E=[  -12]
 INV-E=[  -12]
 MOVE-9=[0012]
 INV-9=[0012]
+*DONE

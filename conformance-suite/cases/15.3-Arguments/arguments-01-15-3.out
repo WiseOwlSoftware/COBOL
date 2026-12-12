@@ -1,0 +1,31 @@
+*TEST pb5209_all_subscript_reference_modified
+REFMOD [H  ]
+QUAL [H  ]
+OPEN [BC ]
+NUM [9  ]
+TWO [Q  ]
+MIX [R  ]
+*TEST pb5208-power-fractional-exponent
+RAISED
+DONE
+*TEST pb5208_power_integral_exponents
+   2
+   2
+   2
+   1
+*TEST pb5345_power_failopen_shapes
+   4
+   1
+*TEST pb5832-date-of-integer-function-term
+RAISED
+DONE
+*TEST pb5832-day-of-integer-function-term
+RAISED
+DONE
+*TEST pb5832-mean-term
+RAISED
+DONE
+*TEST pb5832-numeric-function-term
+RAISED
+DONE
+*DONE

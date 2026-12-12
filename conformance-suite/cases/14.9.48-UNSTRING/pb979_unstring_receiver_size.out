@@ -1,8 +1,0 @@
-RM1  [*ABC*DE*] OVF
-RM2  [DEFG*DE*]  8 OVF
-RM3  [DHEL*DE*]
-SEP  +123 [456] OVF
-GR8   12   0  34 [XXX]
-GR8A [12 ] [   ] [   34]
-DLM  [AB ] [CD ] [ HEL*DE;]
-GRP  [ABCDE] OVF

@@ -1,6 +1,0 @@
-AFTER ESI 00      0
-AFTER EMI 00      1
-AFTER EGI 00      2
-SEGMENT    2 1 [AA********]
-SEGMENT    2 2 [BB********]
-SEGMENT    2 3 [CC********]

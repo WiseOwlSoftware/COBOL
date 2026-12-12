@@ -1,0 +1,8 @@
+*TEST pb5924-clause-sequence-legal-85
+2
+6
+*TEST pb5924-explicit-any-order-legal-85
+5AB
+*TEST pb5924-optional-sequence-legal-85
+AB
+*DONE

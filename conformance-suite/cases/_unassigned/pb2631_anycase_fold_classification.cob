@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2631_anycase_fold_classification
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 15.37.4 r4 (FIND-STRING), 15.87.4 r5 (SUBSTITUTE) and 15.68.3 r4 f (NUMVAL-C / TEST-NUMVAL-C) define
       *> ANYCASE by "the rules for the LOWER-CASE function without the LOCALE argument". 15.57.4 r3: when

@@ -1,3 +1,4 @@
+*TEST pb2631_standard_compare_level_value
   CAUGHT=EC-ARGUMENT-FUNCTION
 1-LEVEL-0=[?]
   CAUGHT=EC-ARGUMENT-FUNCTION
@@ -7,3 +8,4 @@
 4-LEVEL-4=[<]
 5-LEVEL-3=[=]
 6-OMITTED=[<]
+*DONE

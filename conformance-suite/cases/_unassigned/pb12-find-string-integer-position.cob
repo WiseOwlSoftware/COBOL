@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb12-find-string-integer-position
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.37.3 r3: "argument-3 shall be an integer data item or integer

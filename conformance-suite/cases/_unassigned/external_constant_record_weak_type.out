@@ -1,1 +1,3 @@
+*TEST external_constant_record_weak_type
 WXYZ
+*DONE

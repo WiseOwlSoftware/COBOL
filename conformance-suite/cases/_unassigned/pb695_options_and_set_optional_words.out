@@ -1,5 +1,7 @@
+*TEST pb695_options_and_set_optional_words
 FILL=high
 ITEM=ABCD
 BASED=ABCD
 LEN=000000003
 DONE
+*DONE

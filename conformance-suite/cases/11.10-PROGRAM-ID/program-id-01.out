@@ -1,0 +1,16 @@
+*TEST l1c21_common_program_visibility
+B START
+C RUNS 1
+N RUNS
+C RUNS 2
+S: N NOT VISIBLE
+C RUNS 3
+B END
+*TEST l1c21_initial_program_state
+E 1 00
+F 1
+G 1
+E 1 00
+F 1
+G 2
+*DONE

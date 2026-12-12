@@ -1,0 +1,24 @@
+*TEST pb3682_typedef_picture_less_group_usage
+07
+*TEST pb1298_control_heading_or_page
+LINE 01 [PG  ]
+LINE 02 [H=A ]
+LINE 03 [D 1 ]
+LINE 04 [D 2 ]
+LINE 05 [D 3 ]
+LINE 06 [D 4 ]
+LINE 07 [D 5 ]
+LINE 08 [D 6 ]
+(page)
+LINE 01 [PG  ]
+LINE 02 [H=A ]
+LINE 03 [D 7 ]
+LINE 04 [F=A ]
+LINE 05 [H=B ]
+LINE 06 [D 8 ]
+LINE 07 [F=B ]
+*TEST pb1270_report_or_page_upper_limit
+LINE 03 [C1  ]
+LINE 04 [C2  ]
+LINE 05 [D   ]
+*DONE

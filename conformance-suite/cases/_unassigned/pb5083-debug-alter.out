@@ -1,4 +1,6 @@
+*TEST pb5083-debug-alter
 DEBUG [PARA-A] [PARA-C       ]
 AFTER ALTER
 DEBUG [PARA-A] [             ]
 PARA-C
+*DONE

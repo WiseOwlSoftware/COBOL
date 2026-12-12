@@ -1,0 +1,8 @@
+*TEST g2002_accept_formats_1_2
+DATE OK
+DATE8 OK
+DAY OK
+DAY7 OK
+DOW OK
+TIME OK
+*DONE

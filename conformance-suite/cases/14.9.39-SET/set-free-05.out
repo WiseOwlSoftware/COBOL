@@ -1,0 +1,24 @@
+*TEST pb4231_set_address_of_function_sender
+1=ABCD
+2=WXYZ
+3=WXYZ
+*TEST pb450_set_format7_receiving_list
+T1 AAAA AAAA
+T2 BBBB BBBB
+T3 AAAA
+T4 BBBB BBBB BBBB
+DONE
+*TEST oo_based_class_data
+F:HI007
+R2:L2
+R2:OBJ
+R1:L1
+R1:OBJ
+R0:L0
+R0:OBJ
+W:1
+W:2
+M1:PROP
+P:PROP
+M1:ZZZZ
+*DONE

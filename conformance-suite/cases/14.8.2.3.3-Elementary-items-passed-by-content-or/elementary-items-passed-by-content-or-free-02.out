@@ -1,0 +1,5 @@
+*TEST pb3755_content_figurative_numeric_edited_formal
+CALL LANE ENTERED
+INVOKE LANE ENTERED
+FUNCTION LANE R=1
+*DONE

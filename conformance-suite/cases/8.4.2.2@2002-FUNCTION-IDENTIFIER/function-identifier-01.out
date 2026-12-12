@@ -1,0 +1,23 @@
+*TEST pb6107_function_arg_omitted_2002
+F-CAUGHT 01=EC-PROGRAM-ARG-OMITTED
+F-CAUGHT 02=EC-PROGRAM-ARG-OMITTED
+W=[XOMT]
+W=[GH  ]
+*TEST g2-function-prototype-name-sources
+P1 0042
+P2 000120
+*TEST g2fni01_paren_after_function_is_its_argument_list
+L1 5
+L2 9
+L3 9
+L4 9
+*TEST g2fni02_argument_forms_and_passing_manner
+R=0042 X=0042
+V=0042 X=0043
+E=0045 X=0043
+T=0004
+N=0008
+B=1000
+L=wxyz
+U=ABCD
+*DONE

@@ -1,4 +1,6 @@
+*TEST pb1030_reference_answers
 E=C
 TB=BC
 RN=AB123C
 C2=3
+*DONE

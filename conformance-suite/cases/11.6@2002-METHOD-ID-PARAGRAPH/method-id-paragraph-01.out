@@ -1,0 +1,15 @@
+*TEST g2002-gr-11-6-3-3-final-method-inherited
+A-M1
+B-M2
+*TEST g2002-gr-11-6-3-5-method-name-shadows-object
+S1:MTH-W
+S2:NEW-W
+T:ARG-P
+O:OBJ-W
+O:OBJ-P
+*TEST g2mid01_as_alphanumeric_national
+METHOD-ID AS ACCEPTED
+*TEST g2mid01-override-same-name-superclass
+I AM Y
+I AM X
+*DONE

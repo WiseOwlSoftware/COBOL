@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2689_vlg_element_measured_length
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2689 - TWO CORRESPONDING TABLES WHOSE ELEMENTS HOLD A
       *> DYNAMIC-CAPACITY TABLE OPPOSITE A FIXED ONE: the element lengths are

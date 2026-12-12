@@ -1,0 +1,72 @@
+*TEST 1985-FMT-IV_4_3_8_4_2
+BCD
+HIJ
+DEFG
+QRS
+TU
+HG
+bcd |
+*TEST g85_bf04_04
+N5=[234  ]
+NS=[-0   ]
+NE=[3.50 ]
+AL=[ELL  ]
+AE=[/CD  ]
+N5NEW=92345
+NENEW=[X 3.50]
+ALNEW=HELLZ
+*TEST g85_bf05_01
+A1=C
+A2=Z
+A3=2
+A4=..........3.....
+B1=abc4e
+C1=[ed ]
+*TEST pb5209_all_subscript_reference_modified_85
+REFMOD [H  ]
+QUAL [H  ]
+OPEN [BC ]
+NUM [9  ]
+TWO [Q  ]
+MIX [R  ]
+*TEST 1985-GR-IV_4_3_8_4_4-4
+CDEF
+HIJ
+A
+J
+CDEFGH
+HIJ
+LMN
+ST
+ABC**FGHIJ|
+ABC**FGH# |
+*TEST pb5780_refmod_numeric_compares_as_characters_85
+RM=5 NO
+RM2=5 NO
+RM>5 NO
+RM=X3 NO
+RM=ZERO NO
+RM=LIT YES
+RM=N3 YES
+EV OTHER
+*TEST 1985-SR-IV_4_3_8_4_3-3
+BCD     |
+FGH     |
+CDEF
+XY-ST
+EQUAL
+ALPHABETIC
+ABC12FGH
+NUMERIC
+ 2
+AXBXC-D-
+AXD-    |
+Y
+*TEST g85_f04_09
+Q1 BCD
+Q2 XYZ
+S1 BB
+QS ST
+R1 **WXYZ
+R2 CCC#
+*DONE

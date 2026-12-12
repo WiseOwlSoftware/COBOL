@@ -1,0 +1,21 @@
+*TEST g85_bf11_01
+TA=CC
+TB-C=y
+REL=DD
+*TEST pb5482-contained-program-text-name
+X
+Y
+*TEST 1985-SR-VI_5_8_3-2
+3
+ABC
+*TEST g85_bf10_04
+T=[A1B2C3    ]
+FOUND C=3
+NOT FOUND
+*TEST w85_pb1018_occurs_key_qualified
+K OF B = 2 FOUND-AT 2
+K OF B = 8 NOT-FOUND
+*TEST g85_f07_06
+[PQR]
+[P]
+*DONE

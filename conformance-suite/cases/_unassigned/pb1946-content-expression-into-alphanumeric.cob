@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1946-content-expression-into-alphanumeric
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1946 (verdict kb/Work PB1936) -- ISO 14.8.2.3.3 2) d) asks

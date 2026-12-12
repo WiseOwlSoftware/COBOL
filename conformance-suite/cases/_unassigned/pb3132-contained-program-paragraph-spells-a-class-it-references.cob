@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3132-contained-program-paragraph-spells-a-class-it-references
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3132 (branch review R4-1, wave 1074) - ISO 8.3.2.2:

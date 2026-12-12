@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb6127_conformance_checking_off_compiles
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB6127 - ISO 2023 4.2.2: "This warning mechanism shall provide a suboption for
       *> selection or suppression of checking for violations of the set of conformance rules

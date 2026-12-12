@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: wavef-debug-removed-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> X3.23-1985 USE FOR DEBUGGING + SOURCE-COMPUTER WITH DEBUGGING MODE — the '85 debug module was deleted by

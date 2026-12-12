@@ -1,0 +1,17 @@
+*TEST g2002_national_literal_forms
+1[XY'][AB]
+2[AB][C]
+3[NX-EQ]
+4[AB][B]
+5[160]
+*TEST g2002_national_literal_separators
+QD=[AB  ]
+AP=[AB  ]
+LQ=02
+LA=02
+DQ=[A"B]
+LDQ=03
+HX=[AB  ]
+LHX=02
+EQ=Y
+*DONE

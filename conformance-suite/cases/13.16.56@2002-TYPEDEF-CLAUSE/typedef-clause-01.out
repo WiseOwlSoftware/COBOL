@@ -1,0 +1,16 @@
+*TEST g2002-cd-typedef-member-refs
+CX=AB CY=CD
+COND OK
+TQ=OTHR
+CR LEN=08
+CR=ABNOCDOK
+*TEST g2002-cd-typedef-no-storage
+C1=V1
+TA=TV
+C2=V1TV
+*TEST g2-typedef-cd-record-assumes-clauses
+G3=VV
+G1=1234 G2=[  AB]
+CR LEN SAME AS HAND-CODED
+NG1=0056 NG2=[   C] NG3=VV
+*DONE

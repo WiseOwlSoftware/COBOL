@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3120_group_formal_pointer_type
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB3120, PB4107 - a strongly-typed GROUP formal that
       *> holds a restricted pointer is compared by 8.5.3.1's type-

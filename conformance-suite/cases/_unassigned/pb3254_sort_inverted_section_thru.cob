@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3254_sort_inverted_section_thru
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB3254 - AN INVERTED THRU OVER SECTIONS IS LEGAL AND RUNS (ISO §2023:14.9.28.4 GR6)
       *>   cite.py --check 14.9.28.4 "There is no necessary relationship between procedure-name-1 and

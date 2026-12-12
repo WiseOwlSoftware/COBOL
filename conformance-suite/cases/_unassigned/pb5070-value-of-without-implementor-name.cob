@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5070-value-of-without-implementor-name
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB5070 - 1985:VII.3.9.2 prints implementor-name-1 inside the braces before every operand, and 1985:IV.2.1.4:

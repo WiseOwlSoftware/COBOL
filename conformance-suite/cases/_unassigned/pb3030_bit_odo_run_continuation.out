@@ -1,13 +1,15 @@
+*TEST pb3030_bit_odo_run_continuation
 L3 0003
 LX 0005
 D [abP]
 L4 0004 [efAP]
 L5 0003 [cdh]
-M ab 0 10111111 
+M ab 0 10111111
 C 0003 [abP]
-IN ab 0005 0 1010000 
+IN ab 0005 0 1010000
 AFTER xyz 1
 W9 0006
 W3 0004
-R 9 abc 0 100000101 
-R 3 de 0 100 
+R 9 abc 0 100000101
+R 3 de 0 100
+*DONE

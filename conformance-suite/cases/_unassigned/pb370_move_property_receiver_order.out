@@ -1,3 +1,4 @@
+*TEST pb370_move_property_receiver_order
 K MOVE X (1:L) TO P OF R (FUNCTION SQRT (NEG))
   SELECTED EC-BOUND-REF-MOD
 L MOVE X (1:L) TO P OF R (I)
@@ -9,3 +10,4 @@ N MOVE X (1:L) TO Q OF R (1) (1:2)
   GET Q
   GET Q
 CONTROL P = ABCD Q = ABYZ
+*DONE

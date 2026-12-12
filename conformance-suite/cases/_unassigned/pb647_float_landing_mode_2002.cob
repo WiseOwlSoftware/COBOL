@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb647_float_landing_mode_2002
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB647 at COBOL-2002 — ONE returned value, ONE rounding decision, taken at the RESULTANT
       *> IDENTIFIER. The 2014/2023 twins add the eight-mode ROUNDED MODE IS phrase and the OPTIONS

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb866-float-edited-for-form
 *> rules: [SR-13.18.40.3-12]
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB866 - the FOR form IS barred on a floating-point edited item: 13.18.40.3 SR12's

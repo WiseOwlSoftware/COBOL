@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb695_special_names_optional_words
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> !! EVERY OPTIONAL WORD OF THE SPECIAL-NAMES PARAGRAPH'S COBOL-85 CLAUSES, OMITTED (kb/Work PB695).
       *> ISO 12.3.7.2 prints this paragraph, and 5.2.3 / 8.3.2.4.3 decide what may be left out of it:

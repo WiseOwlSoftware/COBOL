@@ -1,4 +1,6 @@
+*TEST pb3101_pair_mode_one_relation
 O1 L1=1010
 O2 L2=WXYZ
 O3 L3=ANYLEN
 P1 PV=0042
+*DONE

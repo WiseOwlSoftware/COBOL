@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: r01-constant-name-wrong-class-argument
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.10.3 SR2 admits a constant-name "anywhere that a format specifies

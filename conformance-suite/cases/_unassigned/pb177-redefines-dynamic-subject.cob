@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb177-redefines-dynamic-subject
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> COBOL1525's SURVIVING half - and the one side of this family for which "no syntax rule literally

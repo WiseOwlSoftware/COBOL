@@ -1,6 +1,8 @@
+*TEST pb2508_display_negative_zero_literal_comma
 A[+0,0]
 B[+0]
 C[+,0]
 D[-1,50]
 E[+0,0]
 F[+0,00]
+*DONE

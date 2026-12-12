@@ -1,0 +1,12 @@
+*TEST pb6116_picture_one_extended_floating_string_2023
+P01=[ -05]
+P02=[   -5.00-]
+*TEST pb570_group_no_sign
+EG=2 V=0042
+EG2=3
+EP=3
+HL=3
+EL=2
+TX=2
+SA=2
+*DONE

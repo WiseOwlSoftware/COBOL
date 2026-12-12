@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3156_aligned_odo_bit_table_extent
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3156 - FUNCTION LENGTH of a bit group (and the group's image
       *> and bit string) whose OCCURS DEPENDING table of USAGE BIT items is

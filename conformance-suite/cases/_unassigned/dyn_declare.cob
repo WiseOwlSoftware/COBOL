@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: dyn_declare
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> Increment 1 of OCCURS DYNAMIC (ISO 13.18.38 Format 4 / 8.5.1.9,
       *> data-model design D9): the declaration + storage substrate. A

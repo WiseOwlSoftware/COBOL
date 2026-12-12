@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb845-reserved-national-index-name
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB845. ISO 8.3.2.1 1): "Reserved words shall not be used

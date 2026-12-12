@@ -1,0 +1,6 @@
+*TEST pb557_pointer_class_initial_value_is_null
+P-NULL
+O-NULL
+PP-NULL
+P2-SET
+*DONE

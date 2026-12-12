@@ -1,4 +1,6 @@
+*TEST pb695_invoke_by_omitted
 ARG=1122
 REF=AA
 CON=22
 DONE
+*DONE

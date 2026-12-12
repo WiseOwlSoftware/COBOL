@@ -1,0 +1,19 @@
+*TEST g2fsu01_status_updated_per_statement
+OPEN OUTPUT 00
+READ 1 00 ONE
+AFTER INNER 10
+READ 3 46
+CLOSE 00
+CLOSE AGAIN 42
+CLOSE LOCK 00
+REOPEN 38
+*TEST g2fsq01_qualified_file_status
+O1 G1=AA G2=00
+O2 G1=05 G2=00
+O3 G1=10 G2=00
+O4 G1=10 G2=00
+*TEST g2fst01_status_item_sections
+WS=35
+LOCAL=35
+CALLER SEES 35
+*DONE

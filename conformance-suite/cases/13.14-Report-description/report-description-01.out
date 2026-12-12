@@ -1,0 +1,10 @@
+*TEST l1c27_global_report_counters
+A1 PC= 1 LC= 3 SUM=  5
+C  PC= 1 LC= 5 SUM= 19
+A2 PC= 1 LC= 5 SUM=100
+A3 PC= 1 LC= 6 SUM=107
+*TEST pb483_control_final_first
+BEFORE CF WS-K
+BEFORE CF WS-K
+BEFORE CF FINAL
+*DONE

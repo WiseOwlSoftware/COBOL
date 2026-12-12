@@ -1,2 +1,4 @@
+*TEST pb1684_implementor_float_is_not_checked_for_nonfinite
 GT
 DONE
+*DONE

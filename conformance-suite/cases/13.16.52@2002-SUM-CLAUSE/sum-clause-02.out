@@ -1,0 +1,7 @@
+*TEST g2sum04_sum_cd_identifier_expression
+[007]
+[008]
+[0015 0017 0035 0020]
+*TEST g2sum06_sum_rounded_without_column
+DONE
+*DONE

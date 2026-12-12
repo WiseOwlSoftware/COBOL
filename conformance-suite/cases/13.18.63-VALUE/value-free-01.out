@@ -1,0 +1,52 @@
+*TEST pb983_range_alphabet_in_optional
+E1=T
+E2=T
+E3=T
+E4=T
+V1=T
+V2=T
+V3=T
+V4=T
+V5=T
+WS-A=Q
+*TEST pb576_file_section_value_initialize
+L1 TOVAL R1=[ABC] R2=[123] R3=SAME
+L2 PLAIN R1=[   ] R2=[000] R3=NE
+*TEST pb208_table_value_image_seed
+D=[0012][0012]
+DB=[000000001][000000013][000000001][000000013]
+DE=[<<][>>]
+A=[<<abcdabcd>>]
+B=[<<xyxyxy>>]
+C=[<<AZZA>>]
+*TEST pb1722_table_value_runs
+[ ABCAZZBA ]
+[ XYXYXYXYXY ]
+[BABA]
+01030404
+[*ABCAZZBA*]
+[ ]
+*TEST pb560_condition_value_float_and_false_2002
+F=[0.5]
+F-TRUE
+G=[XYXYX]
+G-TRUE
+GF=[-----]
+GF-FALSE
+*TEST pb5932_global_condition_range_in_alphabet
+OUTER=IN
+INNER1=IN
+Y=IN
+INNER2=IN
+V=IN
+Z=IN
+INNERMOST=IN
+*TEST pb398_range_in_alphabet
+A=IN
+B=IN
+C=OUT
+D=IN
+F=YES
+G=IN
+H=OUT
+*DONE

@@ -1,0 +1,8 @@
+*TEST g2-usage-pic-n-national
+EQ
+LEN SAME
+*TEST g2002-cd-usage-group-same
+BINARY SAME
+SUM= 4444
+D1=XY LEN=02
+*DONE

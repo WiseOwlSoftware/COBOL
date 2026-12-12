@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3153-method-constant-hides-object-index-name
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3153 review round 3 (OoMethodDataScope.Declares asks

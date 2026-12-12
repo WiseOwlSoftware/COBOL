@@ -1,0 +1,11 @@
+*TEST pb134_scope_terminators
+OK
+*TEST pb5856-accept-binary-packed-window
+D4[1234]
+C4[1234]
+K4[1234]
+S4[+2345]
+SP[-0123]
+CV[012.50]
+DV[012.50]
+*DONE

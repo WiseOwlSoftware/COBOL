@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5695-group-beyond-size-limit
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> AN IMPLEMENTOR-DEFINED LIMIT, refused BY NAME (kb/Work PB5695;

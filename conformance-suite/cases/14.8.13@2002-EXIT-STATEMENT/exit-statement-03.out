@@ -1,0 +1,7 @@
+*TEST g2_exit_method_ends_method
+R=GOOD
+AFTER-INVOKE
+*TEST g2_exit_function_ends_function
+R=GOOD
+AFTER-FUNCTION
+*DONE

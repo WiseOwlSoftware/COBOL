@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: dyn_search
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> SEARCH over an OCCURS DYNAMIC table (increment 4, data-model D9; ISO 14.9.37 / 8.5.1.9.1). The serial scan
       *> bounds over the table's CURRENT capacity (a run-time value) -- NOT a compile-time maximum (a dynamic table

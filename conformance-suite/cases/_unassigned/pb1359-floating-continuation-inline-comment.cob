@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1359-floating-continuation-inline-comment
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> 6.4.4.3: 'An inline comment may be written on any line of a compilation

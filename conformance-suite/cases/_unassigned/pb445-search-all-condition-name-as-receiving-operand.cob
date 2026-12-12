@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb445-search-all-condition-name-as-receiving-operand
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB445 - SEARCH ALL Format 2 (ISO 1989:2023 14.9.37.2). NOT a syntax rule - the GENERAL FORMAT.

@@ -1,0 +1,7 @@
+*TEST g2cc01_default_cobol_on_overflow
+SUB-COUNT=1
+SUB-COUNT=2
+SUB-COUNT=1
+SUB-COUNT=2
+OVF-NOT-FOUND
+*DONE

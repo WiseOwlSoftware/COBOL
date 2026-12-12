@@ -1,0 +1,22 @@
+*TEST pb4305_class_condition_alphabet_name_2002
+YES
+*TEST pb823_refmod_class_numeric
+REFMOD-NUM=N
+WHOLE-NUM=Y
+SUB-REFMOD-NUM=N
+DIGITS-NUM=Y
+DIGITS-ALPHA=N
+*TEST pb571_class_condition_one_table
+A=T
+B=T
+C=F
+D=T
+E=T
+*TEST pb5122_numeric_alias_operands_2002
+GA F
+ST F
+*TEST pb5122_numeric_test_operands_2002
+AL F
+GS F
+CP T
+*DONE

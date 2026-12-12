@@ -1,0 +1,22 @@
+*TEST g2002_alnum_literal_forms
+1[AB"C]
+2[D'E"F]
+3[Q][x]
+4[04]
+5[ABC][ab][z0]
+6[03]
+7[HEX-EQ]
+8[AB][B]
+9[160]
+*TEST g2002_alnum_literal_delimiters
+Q1 [A"B] 003
+Q2 [C'D] 003
+Q3 ["] 001
+Q4 ['] 001
+Q5 [G""H] 004
+Q6 [E''F] 004
+S1 [ABC] 003
+S2 [ABC] 003
+S3 [ABC] 003
+S4 [AB  ]
+*DONE

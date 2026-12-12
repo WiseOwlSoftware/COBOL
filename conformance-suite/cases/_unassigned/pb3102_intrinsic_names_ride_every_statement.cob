@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3102_intrinsic_names_ride_every_statement
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3102 (the model is PB1762, D13 of the conditions-and-exceptions design) - the exception-names a
       *> function reference can raise ride EVERY statement that holds the reference, because the raise belongs to

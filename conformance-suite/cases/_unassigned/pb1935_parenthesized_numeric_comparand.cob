@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1935_parenthesized_numeric_comparand
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       * kb/Work PB1935 - a parenthesized relation operand is an
       * arithmetic expression, never the item or literal it encloses.

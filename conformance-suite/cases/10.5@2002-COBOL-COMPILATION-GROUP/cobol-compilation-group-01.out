@@ -1,0 +1,7 @@
+*TEST g2002-sr-10-5-2-3-function-signatures-same
+R=0042
+*TEST g2-cg-flag-directives
+X=1
+Y=2
+OK
+*DONE

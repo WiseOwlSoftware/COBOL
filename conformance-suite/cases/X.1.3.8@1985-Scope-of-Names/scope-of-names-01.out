@@ -1,0 +1,22 @@
+*TEST pb5973-hidden-global-file-qualifies-85
+I G=LOC
+I XG=OUX
+I C TRUE
+O FREC=QQQ
+*TEST pb5975-qualified-global-data-beside-own-index-85
+Y=7
+E=B
+*TEST pb5973-global-sum-counter-qualified-85
+I TOT=77
+I TOTCFG= 4
+O TOT= 4
+*TEST pb5973-hidden-global-names-qualify-counters-85
+I PC=1
+I LC=0
+I LGC=1
+I R1=L
+I LF=M
+*TEST g85_bf32_02
+B F-GA=AAAA F-GB=BBBB X=BX   GZ=GZGZ
+A F=ZZZZ X=AX   GZ=NEWZ
+*DONE

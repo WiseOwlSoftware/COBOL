@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2079_baseconvert_data_item_bases
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2079 - ISO/IEC 1989:2023 15.12.3 r1: argument-2 and argument-3 "shall be positive nonzero
       *> numeric integer literals or data items with unequal values in the range 2 to 16" (15.6: Int2, Int3), so

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb327_national_record_key
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB327 - A NATIONAL RECORD KEY, and START's LENGTH in
       *> NATIONAL POSITIONS. 12.4.5.12.3 SR2 admits it: "Data-name-1

@@ -1,0 +1,17 @@
+*TEST pb354_start_generic_key_ok
+K1-OK
+K1=REC-02
+K2-OK
+K2=REC-03
+K3-OK
+K3=REC-02
+K4-OK
+K4=REC-02
+K5-OK
+K5=REC-03
+*TEST pb850_edited_subordinate_key_group
+WRITE 00
+[AB CD001] FIRST
+[CD EF002] SECOND
+FOUND SECOND
+*DONE

@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4237_debug_all_identifier
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> X3.23-1985 USE FOR DEBUGGING ON [ALL REFERENCES OF] identifier-1 (VCR Table 7 row 7.17; kb/Work
       *> PB4237). Only ALL is a keyword in that bracket: REFERENCES and OF are optional words, so ALL W-B,

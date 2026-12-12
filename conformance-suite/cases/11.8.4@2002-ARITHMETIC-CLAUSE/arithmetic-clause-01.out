@@ -1,0 +1,4 @@
+*TEST g2002_arithmetic_native_standard
+NATIVE 0042
+STANDARD 0042
+*DONE

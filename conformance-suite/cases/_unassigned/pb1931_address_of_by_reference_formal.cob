@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1931_address_of_by_reference_formal
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1931 - ISO/IEC 1989:2023 14.2.3 GR8: "If the argument is passed by reference, the activated
       *> runtime element operates as if the formal parameter occupies the same storage area as the argument."

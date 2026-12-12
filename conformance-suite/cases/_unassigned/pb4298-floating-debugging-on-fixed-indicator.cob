@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4298-floating-debugging-on-fixed-indicator
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO/IEC 1989:2002 6.1.2.1 SR8: "A floating debugging indicator

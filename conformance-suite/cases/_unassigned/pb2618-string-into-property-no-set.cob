@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2618-string-into-property-no-set
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2618. ISO §2023:8.4.3.9.3 SR4: "If the object property is used as a receiving item, a set property

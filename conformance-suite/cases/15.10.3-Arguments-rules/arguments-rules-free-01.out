@@ -1,0 +1,6 @@
+*TEST pb115_asin_scaled_argument
+S31 OK
+S25 OK
+S23 OK
+HALF OK
+*DONE

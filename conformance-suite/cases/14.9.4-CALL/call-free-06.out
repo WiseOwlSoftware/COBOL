@@ -1,0 +1,40 @@
+*TEST pb46_call_format2_as_nested
+GOT +0005
+GOT +0005
+GOT +0005
+GOT +0042
+GOT +0006
+GOT +0007
+*TEST pb131_gr9_formal_mode
+B=0005
+*TEST pb613_gr8_one_reduction
+G1 Y=1000
+G1 N=0042
+G2 X=0005 Y=1000
+G3 Q=AB Y=1000
+G4 Y=1000
+G4 N=0042
+G5 7AB0005
+*TEST pb238_call_sr20_object_property
+IN=00100
+AFTER=00100
+*TEST pb238_call_format2_operands
+S1=  1.50
+S1=  1.50
+S3=  42
+S4=1000
+S5=   7
+S6=AB 1000
+*TEST pb130_call_format2_bare
+S1 0007
+S2 0042
+S2 0008
+S2 0008
+S2 0006
+S2 0014
+S2 0006
+S2 0008
+S3 0007 0008
+S3 0008 0007
+N 0099
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2623-method-reserved-at-2002-2014
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB2623 - METHOD is a reserved word at COBOL-2002 and COBOL-2014 (the GnuCOBOL per-standard lists the

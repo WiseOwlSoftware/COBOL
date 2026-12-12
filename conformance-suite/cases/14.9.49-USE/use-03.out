@@ -1,0 +1,23 @@
+*TEST pb363_before_reporting_legal_store
+BEFORE-REPORTING SEQ=1
+BEFORE-REPORTING SEQ=2
+BEFORE-REPORTING SEQ=3
+WS-SEQ=3
+*TEST pb5424-use-control-name-in-footing-legal
+USE AAA
+DONE
+*TEST pb5424-use-control-name-in-page-heading-legal
+USE AAA
+DONE
+*TEST pb5801_use_alias_control_in_own_footing
+CF 1 1
+CF 2 2
+*TEST pb5890_corresponding_initialize_keep_control
+USE AA 0000 QQQ
+USE BB 0000 QQQ
+END 2 BB
+*TEST pb362_declaratives_reference_boundary
+AFTER-RANGE N=   1
+AFTER-SECTION N=   2
+AFTER-CROSS N=   3
+*DONE

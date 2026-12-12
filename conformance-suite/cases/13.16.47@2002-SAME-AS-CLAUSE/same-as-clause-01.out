@@ -1,0 +1,31 @@
+*TEST g2-same-as-excluded-clauses
+BASEA=BASE RD1=BASE S1=ZZZZ
+IN-EXT1=EEEE IN-GLB1=GLOB
+EXT1=IIII S2=QQQQ
+S3=GLOB GRP=GLOB!
+LEN-S=05
+*TEST g2-same-as-group-usage-sign
+CTL-DIFFER Y
+X1-BINARY Y
+C1-BINARY Y
+P1-BINARY Y
+VALUES Y
+LEN 4 4 4 4
+IMG [-012][-012]
+X3-TRAILING Y
+*TEST g2-same-as-qualified
+S1=00012
+S2=AAA
+S3=GG
+S1=00007
+LEN=05
+S2=XY |
+LEN=03
+LEN=02
+*TEST pb5658_same_as_subscripted
+[07]
+[ABC] [23] 3
+*TEST g2-same-as-cd-occurs-subordinate
+[AC] 3
+[ABC-]
+*DONE

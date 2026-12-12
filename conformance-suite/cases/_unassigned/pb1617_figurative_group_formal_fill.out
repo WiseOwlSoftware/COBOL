@@ -1,3 +1,4 @@
+*TEST pb1617_figurative_group_formal_fill
 G=[****] A=[**] B=[**]
 G=[ABAB] A=[AB] B=[AB]
 G=[""""] A=[""] B=[""]
@@ -13,3 +14,4 @@ IG=[****]
 IG=[    ]
 IX=[ABAB]
 IN=[000]
+*DONE

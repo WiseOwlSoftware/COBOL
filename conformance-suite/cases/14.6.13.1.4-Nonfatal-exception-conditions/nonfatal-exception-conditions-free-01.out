@@ -1,0 +1,6 @@
+*TEST pb1120_handled_warning_by_when_phrase_skips_not_invalid_key
+NOTINV1 00
+WHEN 02
+IN-BODY
+AFTER 02
+*DONE

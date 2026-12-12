@@ -1,0 +1,40 @@
+*TEST pb3570_floating_literal_group_move
+F1 [15    ]
+F2 [15    ]
+F3 [120   ]
+F4 [05    ]
+F5 [005   ]
+F6 [50    ]
+F7 [10    ]
+*TEST pb3570_numeric_literal_group_move
+L1 [456]
+L2 [456]
+L3 [456]
+L4 [456]
+L5 [005]
+L6 [15 ]
+L7 [456]
+L8 [456   ]
+L9 [15 ]
+*TEST pb3613_numeric_function_group_move
+F1 [15    ]
+F2 [15    ]
+F3 [2     ]
+F4 [3     ]
+F5 [15    ]
+F6 [005   ]
+F7 [456]
+F8 [15    ]
+*TEST pb3613_numeric_function_group_move_comma
+C1 [15    ]
+C2 [15    ]
+C3 [325   ]
+*TEST pb5176_move_figurative_binary_receiver
+LOW +0000
+HIGH -0001
+AB +16706
+PACKED +00000
+*TEST pb5187_p_scaled_image_compare
+PPY
+QPY
+*DONE

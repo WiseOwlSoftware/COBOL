@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb695_alternate_suppress_no_when
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB695 family 3 - WHEN is an OPTIONAL WORD of the SUPPRESS phrase.
       *> ISO 8.3.2.4.3: "Within each format, uppercase words that are not underlined are called

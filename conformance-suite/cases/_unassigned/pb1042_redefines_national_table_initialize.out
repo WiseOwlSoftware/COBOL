@@ -1,1 +1,3 @@
+*TEST pb1042_redefines_national_table_initialize
 [ab][ab][ab]
+*DONE

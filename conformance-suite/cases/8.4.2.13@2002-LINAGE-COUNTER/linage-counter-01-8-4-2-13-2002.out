@@ -1,0 +1,13 @@
+*TEST g2lct04_linage_counter_format_forms
+IN-F1=03
+OF-F1=03
+IN-F2=02
+OF-F2=02
+BARE=03
+*TEST g2lct01_linage_counter_in_procedure_statements
+LC1 01
+LC2 OK
+LC3 20
+LC4 05
+SENT
+*DONE

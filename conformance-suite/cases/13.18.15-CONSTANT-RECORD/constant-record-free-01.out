@@ -1,0 +1,18 @@
+*TEST pb1233_constant_record_initialize_content
+E1=[  0.00]
+C1=[000]
+V1=[OK]
+GV=[    ]
+T=[  0  0]
+EV=[  7]
+CRG=[       0.00OK]
+*TEST pb1233_constant_record_options_initialize
+CR=[     0.00  0  0]
+RV=[  0.00]
+CP=[    0]
+P=[ZZZZ]
+EXT=[  0]
+*TEST pb881_constant_record_sending_roles
+CN=0004 CA=[aabaa]
+F1=[old] CG=[old]
+*DONE

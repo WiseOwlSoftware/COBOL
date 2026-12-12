@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb695_invoke_by_omitted
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB695 family 3 - BY is an OPTIONAL WORD in ALL THREE of INVOKE's argument phrases,
       *> and FROM is one in the INHERITS clause.

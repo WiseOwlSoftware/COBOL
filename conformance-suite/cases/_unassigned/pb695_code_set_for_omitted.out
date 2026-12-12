@@ -1,3 +1,5 @@
+*TEST pb695_code_set_for_omitted
 OUT=HELLO!
 EOF=N
 DONE
+*DONE

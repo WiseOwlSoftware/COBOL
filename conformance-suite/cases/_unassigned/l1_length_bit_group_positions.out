@@ -1,3 +1,4 @@
+*TEST l1_length_bit_group_positions
 AG=2
 BG=2
 CG=1
@@ -5,3 +6,4 @@ EB=11
 RA=4
 RB=4
 RC=3
+*DONE

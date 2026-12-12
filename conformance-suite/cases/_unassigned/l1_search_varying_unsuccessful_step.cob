@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: l1_search_varying_unsuccessful_step
       *> rules: []
       *> accept: [2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.37.4 GR3b 1 and b) 2 on the branch the successful
       *> legs cannot reach: how many times identifier-2 is incremented

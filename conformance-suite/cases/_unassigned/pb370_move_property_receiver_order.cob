@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb370_move_property_receiver_order
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.49.4 GR11: "The exception condition that is used to
       *> determine which USE statement to select is the first one that

@@ -1,0 +1,5 @@
+*TEST select_when_selects_record_2002
+RECORD A
+RECORD B
+RECORD OTHER
+*DONE

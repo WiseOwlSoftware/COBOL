@@ -1,0 +1,11 @@
+*TEST l1c24_reserve_clause_forms
+F1-REC
+F2-REC
+F3-REC
+END
+*TEST pb643_reserve_areas_all_organizations
+SEQ 300 FIRST   1 LAST 300
+REL 00   7
+IDX 00   4
+RPT 300
+*DONE

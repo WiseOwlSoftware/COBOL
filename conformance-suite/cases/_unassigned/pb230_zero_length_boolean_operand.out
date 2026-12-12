@@ -1,2 +1,4 @@
+*TEST pb230_zero_length_boolean_operand
 L4 zero-length operand is not incompatible
    RB=[00000000]
+*DONE

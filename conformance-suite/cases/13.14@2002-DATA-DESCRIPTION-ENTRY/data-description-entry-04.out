@@ -1,0 +1,10 @@
+*TEST g2-dde-cd-usage-no-picture
+A=[ABCD]
+M=07 S=12
+PX=NULL
+*TEST g2-dde-cd-implied-picture
+X=[HELLO] LEN=05
+H Y LEN=03
+N Y LEN=02
+B Y LEN=03
+*DONE

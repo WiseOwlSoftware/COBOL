@@ -1,0 +1,5 @@
+*TEST g2dsp01_upon_device_mnemonic
+U1 SYSOUT
+U2 CONSOLE
+U4 END
+*DONE

@@ -1,0 +1,14 @@
+*TEST pb5718_numval_family_31_digits_standard
+T1 OK
+T2 OK
+T3 OK
+T4 OK
+V1 OK
+V2
+  RAISED
+V3
+  RAISED
+V4
+  RAISED
+DONE
+*DONE

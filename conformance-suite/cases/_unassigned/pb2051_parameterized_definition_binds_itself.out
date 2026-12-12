@@ -1,1 +1,3 @@
+*TEST pb2051_parameterized_definition_binds_itself
 BOX 007
+*DONE

@@ -1,0 +1,6 @@
+*TEST pb5606-address-of-section-list
+SET
+*TEST pb5705-address-of-strong-group-own-type
+S-SET
+G-SET
+*DONE

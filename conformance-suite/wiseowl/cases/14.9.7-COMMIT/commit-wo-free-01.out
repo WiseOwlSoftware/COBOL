@@ -1,0 +1,15 @@
+*TEST pb259_commit_rollback_recursive
+COMMIT ST=[                               ]
+ROLLBACK ST=[                               ]
+BACK ST=[                               ]
+*TEST pb259_commit_rollback_under_sort
+COMMIT ST=[                               ]
+ROLLBACK ST=[                               ]
+COMMIT ST=[                               ]
+ROLLBACK ST=[                               ]
+REC AAAA
+REC BBBB
+SORTED
+*TEST declined-ec-flow-commit-turn
+ACCEPTED
+*DONE

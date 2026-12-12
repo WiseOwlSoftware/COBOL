@@ -1,0 +1,7 @@
+*TEST 1985-GR-XIV_3_5_4-3
+MESSAGE    5 2 [HELLO*****]
+SEGMENT    2 1 [AB********]
+SEGMENT    3 2 [CDE*******]
+MESSAGE   10 0 [ABCDEFGHIJ]
+MESSAGE    3 2 [KLM*******]
+*DONE

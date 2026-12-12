@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2691-bit-run-dynamic-table-incompatible
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2691, PB2818 - a bit run opposite a dynamic-capacity table.

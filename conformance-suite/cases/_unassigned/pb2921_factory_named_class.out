@@ -1,3 +1,5 @@
+*TEST pb2921_factory_named_class
 X 1
 X 2
 X--FACTORY 1
+*DONE

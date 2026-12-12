@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3154_sum_counter_hides_symbolic
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3154 review R2-1 - a contained program's REPORT
       *>   SECTION sum counter HIDES its container's SYMBOLIC CHARACTERS

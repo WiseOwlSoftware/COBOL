@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb623_float_landing_exact_2014
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB623 — ONE binary64, ONE landing: a float sender reaches a fixed-point receiver as its EXACT
       *> value, and the MOVE channel and the arithmetic channel land it identically.

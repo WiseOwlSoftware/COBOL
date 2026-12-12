@@ -1,0 +1,8 @@
+*TEST general_format_intrinsics_batch1
+ACOS=0
+COS=1
+CHAR=A
+CONCAT2=ABCD
+CONCAT3=ABCDEF
+DAYOFINT=1601001
+*DONE

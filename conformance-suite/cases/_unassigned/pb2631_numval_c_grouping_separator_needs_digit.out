@@ -1,3 +1,4 @@
+*TEST pb2631_numval_c_grouping_separator_needs_digit
 1-COMMA-END=003
 2-DOUBLED=003
 3-BEFORE-DEC=003
@@ -13,3 +14,4 @@
   CAUGHT
 12-VALUE-DOUBLED=+99999.0
 13-VALUE-OK=+00123.5
+*DONE

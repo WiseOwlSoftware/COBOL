@@ -1,0 +1,6 @@
+*TEST format_roundtrip_character_numeric
+RECORD 1 RESTORED
+RECORD 2 RESTORED
+*TEST format_roundtrip_bit
+BITS RESTORED
+*DONE

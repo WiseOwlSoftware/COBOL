@@ -1,0 +1,17 @@
+*TEST pb5577-validate-default-destination
+[000][NONE][42][77]
+[12AXY]
+[    ][   5][..][2][2]
+[  00][QQ][..]
+[  00][AB][CD]
+*TEST pb5577-destination-contained-program
+OUTER B=7
+*TEST pb5577-destination-contained-index
+OUTER --AB--
+*TEST pb5577-destination-contained-hidden
+INNER B=5
+OUTER B=7
+*TEST pb5577-destination-method-scope
+7 5
+OBJECT OB 8
+*DONE

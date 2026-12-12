@@ -1,0 +1,8 @@
+*TEST pb4755_deedit_for_floating_blank_landing_before_z
+A[      5] +00005
+B[  ((  5] -00005
+C[     35] +00035
+D[   4321] +04321
+E[      .50] +0.50
+F[  ((  .50] -0.50
+*DONE

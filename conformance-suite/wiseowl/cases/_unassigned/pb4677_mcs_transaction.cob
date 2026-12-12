@@ -1,10 +1,13 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4677_mcs_transaction
       *> rules: []
       *> accept: [85, 2002]
       *> files: [mcs.json]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4677 - an input-output CD, ISO/IEC 1989:2002 A.1.2.3 GR24-GR34 and
       *> E.5.6: the positions of its area, its terminal's messages, Table A.1's SEND

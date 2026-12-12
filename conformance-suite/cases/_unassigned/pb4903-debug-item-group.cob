@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4903-debug-item-group
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB4903. X3.23-1985 USE FOR DEBUGGING general rule 10
       *> describes DEBUG-ITEM as a GROUP of DEBUG-LINE, DEBUG-NAME,

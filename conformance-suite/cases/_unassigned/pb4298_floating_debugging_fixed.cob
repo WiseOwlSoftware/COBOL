@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4298_floating_debugging_fixed
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4298 - the FLOATING debugging indicator >>D in FIXED
       *> form (ISO/IEC 1989:2002 6.1.2: "Floating indicators may be used

@@ -1,0 +1,13 @@
+*TEST oo_implements_repeated
+OBJECT SPEAKS
+FACTORY SPEAKS
+*TEST pb451_set_format5_self_sender
+FTAG-P
+FPING-P
+FPING-Q
+WHO-P
+IPING-P
+WHO-Q
+IPING-Q
+NULLOK
+*DONE

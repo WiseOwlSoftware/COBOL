@@ -1,2 +1,4 @@
+*TEST pb2465_same_as_after_length_constant
 KE=6 KG=6
 S=3 E=6 T=6
+*DONE

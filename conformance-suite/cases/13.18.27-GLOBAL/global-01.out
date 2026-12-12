@@ -1,0 +1,67 @@
+*TEST pb5150_global_subordinate_name_unique_beside_other_names
+AB
+S
+*TEST pb5629_global_subordinate_names_told_apart_by_qualification
+12
+123
+*TEST pb3557-contained-clause-qualifies-by-global-file
+T=AAA
+*TEST pb3766-contained-clauses-name-global-data-item
+T=AA
+GS=35
+*TEST pb4199-contained-file-clauses-name-global-data-items
+GS=35
+*TEST pb1523_global_fd_records_and_redefiners
+AB/CDE
+1235
+1235/PQRS
+*TEST pb6905_global_of_recursive_container
+0008
+0005
+*TEST pb4454_global_file_operand_beside_intermediate_same_name
+MIDDLE RK=0077
+RK=0002 FS=00
+*TEST pb4454_contained_io_on_global_file_clause_operands
+10 WRITTEN
+RND-STAT=00
+10 INVALID KEY
+RND-STAT=22
+11 READ ZZZ
+RND-STAT=00
+11 NO RECORD
+RND-STAT=23
+OWNER READ 0005 ZZZ
+SEQ-KEY=0003 SEQ-STAT=00
+21 READ ONE
+21 READ TWO
+21 READ THR
+SEQ-KEY=0003 SEQ-STAT=00
+22 AT END
+SEQ-STAT=10
+VAR-STAT=00
+VAR-STAT=00
+VAR-STAT=44
+31 READ
+VAR-LEN=03 VAR-STAT=00
+31 READ
+VAR-LEN=05 VAR-STAT=00
+P1 NO-EOP
+P2 EOP
+P3 EOP
+P4 EOP
+OUT-KEY=0003
+AAA 0001
+BBB 0002
+CCC 0003
+*TEST pb4454_global_file_operand_under_unnamed_root
+RK=0002 FS=00
+SFS=00
+*TEST pb4454_contained_io_on_global_file_assign_using
+DYN-STAT=00
+CHK READ CCCCC
+SORTED AAAAA
+SORTED BBBBB
+SORTED CCCCC
+DYN-STAT=00
+DYN-STAT=35
+*DONE

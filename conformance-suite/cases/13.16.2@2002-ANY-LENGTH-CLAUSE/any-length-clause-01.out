@@ -1,0 +1,4 @@
+*TEST g2-any-length-zero-length-by-content
+ARGLEN=00 []
+ARGLEN=03 [ABC]
+*DONE

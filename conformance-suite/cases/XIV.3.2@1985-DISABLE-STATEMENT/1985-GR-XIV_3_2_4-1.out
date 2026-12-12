@@ -1,6 +1,0 @@
-DISABLE 00
-DISABLE 15 5
-SEND    10 2
-COUNT        0
-ENABLE  00
-COUNT        1

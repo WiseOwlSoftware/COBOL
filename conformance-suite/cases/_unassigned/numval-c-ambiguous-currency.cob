@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: numval-c-ambiguous-currency
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.68.3 r3: "If neither argument-2 nor the LOCALE keyword is

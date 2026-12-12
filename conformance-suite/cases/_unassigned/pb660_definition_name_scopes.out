@@ -1,4 +1,6 @@
+*TEST pb660_definition_name_scopes
 A-INNER
 B-INNER
 W-ONE
 W-TWO
+*DONE

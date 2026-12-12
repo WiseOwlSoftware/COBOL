@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb623_float_landing_exact_2002
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB623 — the COBOL-2002 leg of the exact binary64 landing: a float sender reaches a
       *> fixed-point receiver as its EXACT value, identically through the MOVE channel and the arithmetic

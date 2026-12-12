@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: da7-unstring-into-binary
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 14.9.48.3 SR4 - the UNSTRING receiver shall be usage display with category alphabetic/

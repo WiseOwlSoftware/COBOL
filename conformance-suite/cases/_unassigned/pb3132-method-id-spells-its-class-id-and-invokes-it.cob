@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3132-method-id-spells-its-class-id-and-invokes-it
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3132 - ISO 8.3.2.2: "Within a source element, a given

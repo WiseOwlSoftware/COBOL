@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1544-unstring-symbolic-character-sender
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 14.9.48.3 SR8 - "the data item referenced by identifier-1 is the sending operand": UNSTRING's identifier-1 is

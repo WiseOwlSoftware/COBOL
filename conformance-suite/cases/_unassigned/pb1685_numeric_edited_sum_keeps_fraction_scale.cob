@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1685_numeric_edited_sum_keeps_fraction_scale
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1685 - ISO 13.18.54.4 GR1: a SUM counter takes its digits, integral and
       *>   fractional, from the entry PICTURE; a numeric-edited PIC 99.99 keeps

@@ -1,2 +1,4 @@
+*TEST pb866_float_edited_is_form_comma
 FT=[+1.2,345E+00]
 N=[+0012,3450]
+*DONE

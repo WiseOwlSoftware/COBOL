@@ -1,3 +1,4 @@
+*TEST pb2017_arithmetic_operator_spacing
  0011
  0001
 -0003
@@ -9,3 +10,4 @@
 -0018
  0009
 2
+*DONE

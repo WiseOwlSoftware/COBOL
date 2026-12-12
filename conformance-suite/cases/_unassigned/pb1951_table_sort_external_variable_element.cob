@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1951_table_sort_external_variable_element
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1951 (sibling) - THE FORMAT-2 TABLE SORT OF AN EXTERNAL TABLE WHOSE ELEMENT HOLDS
       *> VARIABLE-LENGTH COMPONENTS: two dynamic-length items and a dynamic-capacity table.

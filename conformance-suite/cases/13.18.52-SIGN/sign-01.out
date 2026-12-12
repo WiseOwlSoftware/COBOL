@@ -1,0 +1,22 @@
+*TEST pb803_sign_default_representation_85
+NEG=[12L|]
+POS=[12C|]
+LEAD=[J23|]
+T[12C]=Y  123
+T[12L]=Y -123
+T[12Z]=N
+*TEST l1_sign_signed_item_conversion
+IMG=[-012][012-]
+EQ=YES
+NEG=YES
+SUM=[0024-]
+*TEST pb537_sign_clause_subjects
+A=-012
+GX=AB GN=07-
+B=05+
+IMG=-005
+*TEST pb536_code_set_group_sign
+N=[-0012]
+R=[-0012ZZ]
+DONE=N
+*DONE

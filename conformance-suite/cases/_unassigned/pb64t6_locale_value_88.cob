@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb64t6_locale_value_88
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB64 T6 — the format-2 item's VALUE clause, level-88 membership, INITIALIZE, REDEFINES width and the
       *> de-edit acceptance rule. IN THE 2023 CORPUS because a NUMERIC-LITERAL VALUE for a numeric-edited item

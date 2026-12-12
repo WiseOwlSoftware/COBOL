@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1143_quotient_into_wide_receiver
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1143 (train review finding N1, the DIVIDE sibling) - 14.9.12.4 stores the quotient in the receiver
       *> and 14.7.4.3 applies the ROUNDED phrase to that ONE transfer.  A divisor with a scale (PIC 9V9(30) holding 4)

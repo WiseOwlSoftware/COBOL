@@ -1,0 +1,20 @@
+*TEST pb5607-string-pointer-binary-container
+04 04
+*TEST pb5607-string-unstring-pointer-fits
+[ABC     ] P=4
+[AB ] Q=4
+*TEST pb1181_string_unstring_screen_controls
+1=[123-AB      ]
+2=[AB  ][CD  ][EF  ]
+3=[ 2.0][  34]
+4=[AB  ][CD  ]
+5=[AB  ][CD  ][EF  ]
+6=[A   ][B   ]
+7=[A   ][B   ]
+*TEST l1_string_delimited_omitted_size
+T1 [ABH I...............] 06
+T2 [ABEF GH I...........] 10
+T3 [EF GH I.............] 08
+T4 [ABEFH I.............] 08
+T5 [XZ Z................] 05
+*DONE

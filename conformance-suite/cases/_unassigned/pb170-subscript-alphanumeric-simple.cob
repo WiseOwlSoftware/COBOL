@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb170-subscript-alphanumeric-simple
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 8.4.2.3.2's subscript general format is exactly three alternatives -

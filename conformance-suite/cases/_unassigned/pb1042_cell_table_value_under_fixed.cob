@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1042_cell_table_value_under_fixed
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> A CELL-BACKED DYNAMIC TABLE UNDER A FIXED OCCURS KEEPS ITS TABLE VALUE (train 1021
       *> review of PB1042). ISO/IEC 1989:2023 §2023:13.18.63.3 SR20: one subscript-1 "for each

@@ -1,3 +1,4 @@
+*TEST pb1562_fixed_clause_file_second_description
 S1 A=[AAA] K=[KEY] C=[CCCC] 00
 S2 A=[B] K=[K2K] C=[DDDDDD] 00
 SP1 [AAA      KEYCCCC    ] 00
@@ -23,3 +24,4 @@ XP3 10
 D1 [HELLO] LEN=000000005 00
 D2 [] LEN=000000000 00
 DP1 [HELLO       ] 00
+*DONE

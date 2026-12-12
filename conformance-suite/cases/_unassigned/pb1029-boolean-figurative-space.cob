@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1029-boolean-figurative-space
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1029 - ISO 8.8.2: the figurative constants a boolean expression may be are "the

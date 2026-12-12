@@ -1,0 +1,15 @@
+*TEST pb5924-rel-usage-same-85
+T1 Y
+T2 Y
+T3 Y
+*TEST pb5924-rel-op-spaced-85
+T1 Y
+T2 Y
+T3 Y
+T4 N
+T5 N
+*TEST pb5924-switch-status-85
+T1 OK
+T2 ON
+T3 OFF
+*DONE

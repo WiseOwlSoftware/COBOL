@@ -1,0 +1,8 @@
+*TEST pb4305_call_using_level_05_group_2002
+CDAB
+ZZCD
+*TEST l1_call_by_reference_receiving_operand
+REF=  15
+BARE=  25
+CON=  30
+*DONE

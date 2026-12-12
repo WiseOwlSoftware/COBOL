@@ -1,0 +1,19 @@
+*TEST pb513_type_entry_composition
+A=[abc] LEN=3
+B2=[xy ] LEN=3
+C=[pqr] LEN=3
+D=[ab12] LEN=4
+F=[uvw] LEN=3
+*TEST pb488_condition_name_associations_ok
+P-AB=Y
+P-CD=N
+P-EITHER=Y
+AG=Y
+Q-AB=Y
+F1-AB=Y
+ODO=N
+TG=Y
+NG=Y
+*TEST pb516_based_residence
+WXYZ/WX/WXY
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3127-nested-any-length-clause-differs
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3127 - an ANY LENGTH formal relaxes the LENGTH and nothing else. 14.8.2.3.2 rule 2 (a program

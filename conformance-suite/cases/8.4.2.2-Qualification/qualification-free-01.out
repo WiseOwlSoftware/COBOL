@@ -1,0 +1,15 @@
+*TEST pb1280_redefines_entry_rules_legal
+A WX PQ
+*TEST pb1292_source_operand_forms
+[5]
+[A C E]
+[B D F]
+*TEST pb1306_varying_scope
+[1    2    3]
+[11 12     21 22]
+[1  2  4]
+[1  2  3]
+[5  7  9]
+*TEST pb1476_type_member_qualification
+GQ
+*DONE

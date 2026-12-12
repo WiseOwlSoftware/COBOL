@@ -1,0 +1,120 @@
+*TEST 1985-GR-XV_3_2_4-2-use-85
+OPEN OUTPUT
+    DEBUG TFILE
+WRITE
+CLOSE
+    DEBUG TFILE
+OPEN INPUT
+    DEBUG TFILE
+READ A RECORD
+    DEBUG TFILE
+READ AT END
+    AT END
+CLOSE
+    DEBUG TFILE
+OPEN INPUT
+    DEBUG TFILE
+READ A RECORD
+    DEBUG TFILE
+READ AT END, NO AT END PHRASE
+    ERROR PROCEDURE 10
+    DEBUG TFILE
+CLOSE
+    DEBUG TFILE
+RELATIVE: OPEN OUTPUT, WRITE, CLOSE, OPEN I-O
+    DEBUG RFILE
+    DEBUG RFILE
+    DEBUG RFILE
+START
+    DEBUG RFILE
+    NO INVALID KEY
+START, NO SUCH RECORD
+    DEBUG RFILE
+    INVALID KEY
+READ, NO SUCH RECORD
+    INVALID KEY
+REWRITE
+    NO INVALID KEY
+DELETE
+    DEBUG RFILE
+    NO INVALID KEY
+DELETE, NO SUCH RECORD
+    DEBUG RFILE
+    INVALID KEY
+CLOSE
+    DEBUG RFILE
+*TEST 1985-GR-XV_3_2_4-20
+PARA-A
+PERFORM LOOP
+IN PARA-A
+DONE
+*TEST 1985-GR-XV_3_2_4-21
+ERR-PROC
+USE PROCEDURE
+IN ERR-PROC
+DONE
+*TEST 1985-GR-XV_3_2_4-22
+[WATCHED                       ] [A           ]
+[PARA-B                        ] [FALL THROUGH]
+B
+[WATCHED                       ] [B           ]
+SAME STATEMENT, SAME DEBUG-LINE
+ANOTHER STATEMENT, ANOTHER DEBUG-LINE
+*TEST 1985-GR-XV_3_2_4-23
+[DFILE1    ] [     ]
+[DFILE1    ] [     ]
+[DFILE1    ] [     ]
+[DFILE1    ] [ABCDE]
+[DFILE1    ] [     ]
+[CIN       ]
+[Q1                                              85123123595999T1          0005200000000]
+[CIN       ]
+[Q1                                              86010100000100T1          0003200000000]
+[CIN       ]
+[Q1                                              86010100000100T1          0003200000000]
+SAME STATEMENT, SAME DEBUG-LINE
+ANOTHER STATEMENT, ANOTHER DEBUG-LINE
+*TEST pb5217_debug_contents_odo_area
+DBG [          ]
+DBG [          ]
+DBG [          ]
+DBG [ABCDEFGHIJ]
+DBG [          ]
+*TEST 1985-GR-XV_3_2_4-24
+[DBGX                          ] [AB  ]
+[DBGX                          ] [AB  ]
+[DBGX                          ] [CD  ]
+DONE CD
+SAME STATEMENT, SAME DEBUG-LINE
+ANOTHER STATEMENT, ANOTHER DEBUG-LINE
+*TEST 1985-GR-XV_3_2_4-3
+START
+DEBUG PARA-A
+IN PARA-A
+BEFORE ALTER
+DEBUG SW-PARA
+AFTER ALTER
+DEBUG SW-PARA
+IN PARA-C
+*TEST pb5414_debug_section_subject_entry_85
+DS S2
+N=3
+BACK
+DS S2
+N=3
+*TEST pb5568_debug_empty_section_subject_85
+DS S0 START
+M1
+DS S2 PERFO
+BACK
+DS S2 FALL
+P3
+*TEST pb5136-debug-empty-section-subject-85
+PERFORM
+DEBUG [EMPTYS                        ] [PERFORM LOOP ]
+FALL
+DEBUG [EMPTYS                        ] [FALL THROUGH ]
+GOTO
+DEBUG [EMPTYS                        ] [             ]
+END
+*DONE

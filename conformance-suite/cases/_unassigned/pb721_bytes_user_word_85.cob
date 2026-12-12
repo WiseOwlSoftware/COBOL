@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb721_bytes_user_word_85
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> THE OVER-REJECTION TWIN of the BYTES edition gate (kb/Work PB721).
       *> BYTES is a 8.10 CONTEXT-SENSITIVE word, not an 8.9 reserved word, at every

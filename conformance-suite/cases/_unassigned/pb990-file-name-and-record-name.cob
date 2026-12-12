@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb990-file-name-and-record-name
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB990 - ISO 8.3.2.2 (cite.py --check 8.3.2.2 "Within a source element, a given user-defined word may

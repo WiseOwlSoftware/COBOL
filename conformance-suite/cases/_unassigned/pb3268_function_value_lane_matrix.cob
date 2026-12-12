@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3268_function_value_lane_matrix
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3268 (review round 1, R1-1 / R1-2) - the intermediate result item of
       *> ISO 14.9.25.4 GR1 holds the VALUE a numeric function returns, on the carrier the renderer returns

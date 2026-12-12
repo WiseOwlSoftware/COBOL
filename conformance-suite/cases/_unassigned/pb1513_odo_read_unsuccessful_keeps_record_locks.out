@@ -1,3 +1,4 @@
+*TEST pb1513_odo_read_unsuccessful_keeps_record_locks
 A1 00
 A2 51
 A3 34
@@ -7,3 +8,4 @@ B2 00
 C1 00
 C2 34
 C3 51
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb649_national_figurative_collation
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.8.4.2.6, comparison of alphanumeric and national operands: "Two operands, one class
       *> alphanumeric and one class national, may be compared. The alphanumeric operand is treated as though

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: ec_external_data_mismatch
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> EC-EXTERNAL-DATA-MISMATCH (ISO §2023:14.8.4.2; raise point §2023:14.9.4.4 GR3e; VCR 15).
       *> §2023:14.8.4.2: for each external file connector, the file status, LINAGE and

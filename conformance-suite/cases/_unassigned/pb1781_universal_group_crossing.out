@@ -1,5 +1,7 @@
+*TEST pb1781_universal_group_crossing
 TG:ABCD
 a=WXYZ
 TN:ABC
 b=XYZ
 c=RR42
+*DONE

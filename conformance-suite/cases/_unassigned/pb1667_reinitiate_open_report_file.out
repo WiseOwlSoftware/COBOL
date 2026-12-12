@@ -1,1 +1,3 @@
+*TEST pb1667_reinitiate_open_report_file
 BYTES=60/S=60/05/S=05/
+*DONE

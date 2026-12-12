@@ -1,5 +1,7 @@
+*TEST pb693_unlock_after_periodless_move
 OPEN=00
 WRITE=00
 UNLOCK=00
 UNLOCKR=00
 CLOSE=00
+*DONE

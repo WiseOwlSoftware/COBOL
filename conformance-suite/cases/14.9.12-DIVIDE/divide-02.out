@@ -1,0 +1,23 @@
+*TEST pb4702_remainder_dividend_past_the_wide_form
+Q  999.0000000000000000000000000000
+R2 007.0000000000000000000000000000
+*TEST pb3975_remainder_after_quotient_size_error_standard_decimal
+P2 B=50 R=003
+P3 SB=-50 SR=-003
+P4 Q1=2.9 R1=0.20
+P6 Q6=3 R6=00
+N1 C=11 R=777 F=-
+S1 D=11 R=777 F=S
+B1 Q=078 R=001
+*TEST pb4640_remainder_after_quotient_past_34_digits
+BY1000                 320
+ROUND                  320
+BY7                      1
+FRAC                     0.006
+NEG                   -320
+PHRASE SIZE ERROR
+PHRASE                   5
+FIT    NO SIZE ERROR
+FITQ     999999999999998000000000000001
+FITR                  4321
+*DONE

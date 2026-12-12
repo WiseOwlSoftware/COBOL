@@ -1,0 +1,6 @@
+*TEST l1_display_no_advancing
+ABCDEF
+GH
+<PQ  >
+IJKL
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1938_through_alias_vlg_element_moves
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1938 - THE ELEMENT MOVES OF A VARIABLE-LENGTH GROUP MOVE REACH A TABLE OF A LEVEL-66 THROUGH ALIAS.
       *>

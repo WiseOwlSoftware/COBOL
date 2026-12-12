@@ -1,0 +1,18 @@
+*TEST pb1184_unstring_zero_length_sender_terminates
+T1 1111
+T2 1111 1 0
+T3 NOVF
+T3 A
+*TEST pb1185_figurative_delimiter_national_pcs
+UN-LOW=[AZ   ][BD   ]
+UN-HIGH=[AB   ][CD   ]
+UX-LOW=[A    ][CBD  ]
+SN-DELIM=[AZ   ]
+SN-SEND=[XYC  ]
+*TEST pb2586_unstring_sr2_category_operands
+T1 [2   ][3]
+T2 [AB ]
+T3 [XY  ][ZZ  ]
+T4 [A   ][B   ][C   ]
+T5 [XA  ]
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2616_subscript_expression_wide_operands
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB2616 - a subscript that is an arithmetic EXPRESSION is "the result of the evaluation of
       *> arithmetic-expression-1" (8.4.2.3.4 GR1 b), not a 64-bit machine product: operands of up to 21 digits make

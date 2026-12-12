@@ -1,0 +1,11 @@
+*TEST g2-report-clause-one-each
+OPEN=00 00
+LC=000
+CLOSE-C=00 ES=[                               ]
+CLOSE-A=00 ES=[EC-REPORT-NOT-TERMINATED       ]
+*TEST g2-report-clause-file-references
+OPENED OUTPUT
+CLOSED
+OPENED EXTEND
+CLOSED AGAIN
+*DONE

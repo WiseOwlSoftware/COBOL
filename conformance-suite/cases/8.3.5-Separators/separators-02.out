@@ -1,0 +1,7 @@
+*TEST l1c17_colon_separator
+A=BCD
+B=AB
+C=CDE
+D=B
+E=CD
+*DONE

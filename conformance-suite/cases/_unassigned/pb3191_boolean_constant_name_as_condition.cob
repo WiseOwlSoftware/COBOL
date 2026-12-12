@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3191_boolean_constant_name_as_condition
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3191 - a BOOLEAN constant-name is the boolean literal
       *> it substitutes (ISO 13.10.4 GR1: "the effect of specifying

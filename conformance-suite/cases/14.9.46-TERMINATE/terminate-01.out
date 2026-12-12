@@ -1,0 +1,17 @@
+*TEST l1c33_terminate_resume_next_implicit
+RF-C
+INACTIVE EC-REPORT-INACTIVE
+RF-A
+AFTER
+*TEST l1c33_terminate_multi_order_no_close
+RF-B
+RF-A
+TERMINATED
+RF-A
+CLOSE A FS=00
+CLOSE B FS=00
+*TEST l1c33_terminate_single_in_exc_perform
+RF-A
+RF-B
+OK
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb982-class-name-as-condition
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB982 - a class-name forms a class condition only after the identifier it tests: ISO

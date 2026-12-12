@@ -1,0 +1,9 @@
+*TEST g2-range-class-numeric-shapes
+LIT=+007.00
+ONE=+000.00
+ITEM=+015.00
+SCALE=+003.75
+EXPR=+003.00
+NAT=+009.00
+CD=+007.00
+*DONE

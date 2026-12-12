@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4363-debug-all-undeclared
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> The operand ALL [REFERENCES OF] identifier-1 of the X3.23-1985 USE FOR DEBUGGING names NOSUCH,

@@ -1,3 +1,4 @@
+*TEST pb4811-debug-file-name-triggers
 OPEN OUTPUT SF
   DBS [SF] [        ]
 WRITE SF
@@ -40,3 +41,4 @@ INVALID
 CLOSE KF
   DBK [KF] [        ]
 END
+*DONE

@@ -1,0 +1,4 @@
+*TEST l1c21_page_directive_comment_text
+BEFORE PAGE
+AFTER PAGE
+*DONE

@@ -1,0 +1,44 @@
+*TEST pb4709_integer_expression_argument
+ADD=0024
+NEGATE=0006
+TIMES=4
+MIN=0120
+FUNCTION=0006
+SUBTRACT=0002
+POWER=0006
+*TEST pb4709_integer_row_scale_zero
+ADD [4  ]
+TWO [4  ] [4  ]
+FOLD [2  ]
+MAX [4  ]
+MUL [6  ]
+SUM [5  ]
+NEST [8  ]
+DIV [2  ]
+MIN [3  ]
+FLOAT [4  ]
+NEG [6  ]
+F3=0001
+COUNTER=0001
+*TEST pb4757-abs-negated-sum-non-integral
+RAISED
+DONE
+*TEST pb4757-abs-signed-sum-non-integral
+RAISED
+DONE
+*TEST pb4757-abs-unsigned-sum-non-integral
+RAISED
+DONE
+*TEST pb4758_abs_literal_quotient_value
+SAME
+[1  ] [2  ]
+*TEST pb4794_abs_literal_quotient_long
+SAME
+SAME
+SAME
+*TEST pb4794_abs_power_negative_exponent_legal
+000000001
+*TEST pb4795-abs-of-sum-non-integral
+RAISED
+DONE
+*DONE

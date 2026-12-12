@@ -1,0 +1,6 @@
+*TEST l1_test_formatted_datetime_national_format
+NAT-BADMONTH=06
+NAT-BADYEAR=02
+NAT-VALID=00
+ANU-BADMONTH=06
+*DONE

@@ -1,0 +1,28 @@
+*TEST pb229_corresponding_filler_group_rule4
+K= 11 TA= 10 TB= 10, 10 RA= 10 F1= 11 F2= 11 P1= 11 X1= 10 X2= 10
+K= 10 TA= 10 TB= 10, 10 RA= 10 F1= 10 F2= 10 P1= 10 X1= 10 X2= 10
+K=  7 TA= 10 TB= 10, 10 RA= 10 F1=  7 F2=  7 P1=  7 X1= 10 X2= 10
+*TEST pb966_move_corresponding_through_alias
+L1 [**ABC00123DEF***RRGHI******]
+L2 [aaa222333]
+L3 [**ABC00123*****************]
+*TEST pb391_corresponding_rule2_table16_85
+NI2=[ZZZZZ]
+AL2=[77777]
+NN2=[PPPPP]
+AE2=[88888]
+OK2=[MOVE]
+NU2=[   42]
+*TEST l1c04_corr_arith_numeric_pairs
+ADD A= 15 C= 10 D= 10 E=010
+SUB A= 10 C= 10 D= 10 E=010
+*TEST pb6721_move_corresponding_subscripted_group_interior_redefines
+XY 12 ZZ
+PQ 56 WW
+*TEST l1c04_corr_occurs_redefines_subordinate
+K= 11 P1= 11
+O1= 10 R2= 10 S1= 10
+K= 12
+*TEST pb5185_add_corresponding_subscript_frozen
+25
+*DONE

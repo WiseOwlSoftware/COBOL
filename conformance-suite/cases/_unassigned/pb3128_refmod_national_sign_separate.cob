@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3128_refmod_national_sign_separate
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3128 review R1-1 - the positions of a reference-modified USAGE NATIONAL numeric item
       *> written with SIGN IS SEPARATE include the sign position. 8.4.3.3.4 GR3 operates on it "as if it

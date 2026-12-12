@@ -1,10 +1,13 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4759_debug_cd_name_triggers
       *> rules: []
       *> accept: [85]
       *> files: [mcs.json]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4759. X3.23-1985 USE FOR DEBUGGING general rule 8, the
       *> cd-name trigger (docs/CONTROL_FLOW_DESIGN.md D20): "When cd-name-1 is

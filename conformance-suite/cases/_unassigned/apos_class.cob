@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: apos_class
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> Audit regression (PHASE-05 Step-1 sweep completion): a SPECIAL-NAMES CLASS defined with APOSTROPHE-delimited
       *> literals (ISO §2023:8.3.3.1 — apostrophe and quotation-mark forms are equal-standing). Before the fix, DataBinder

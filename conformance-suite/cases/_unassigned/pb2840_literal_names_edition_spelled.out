@@ -1,4 +1,6 @@
+*TEST pb2840_literal_names_edition_spelled
 METHOD SIGMA
 METHOD SIGMA
 CALL SIGMA
 AS LITERAL
+*DONE

@@ -1,3 +1,4 @@
+*TEST pb2078_property_receivers_in_turn
 S1 I=2
  B=00010 G=00 S=00
  B=00021 G=01 S=01
@@ -17,3 +18,4 @@ D7 B=00007 G=09 S=14
 D8 B=00001 G=09 S=15
 F1 B=00040 G=09 S=16
 F2 B=00042 G=10 S=17
+*DONE

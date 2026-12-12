@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1030-reference-to-refused-redefines
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1030 - ISO 13.18.44.3 SR5: "The data description entry for data-name-2 shall not

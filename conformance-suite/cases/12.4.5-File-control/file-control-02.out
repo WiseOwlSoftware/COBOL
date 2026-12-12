@@ -1,0 +1,14 @@
+*TEST pb5069_external_padding_agrees
+A
+B
+*TEST pb5733_external_alternate_keys_agree
+A DONE
+02AAYY
+*TEST pb5888-external-linage-record-name-punctuation
+IN-B
+CALL-OK
+*TEST pb5888-external-relative-key-record-as-literal
+B[SECOND-REC] KEY[0002]
+*TEST pb6771-external-relative-key-other-name
+B[SECOND-REC] KEY[   2]
+*DONE

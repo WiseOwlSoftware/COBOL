@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4858-debug-sum-counter-removed-2002
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB4858, refused above 1985: ISO/IEC 1989:2002 deleted USE FOR DEBUGGING (COBOL0902); the twin accepted at 85 is

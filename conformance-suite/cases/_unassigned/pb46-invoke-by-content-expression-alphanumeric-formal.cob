@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb46-invoke-by-content-expression-alphanumeric-formal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 14.8.2.3.3 2) a): for a BY CONTENT expression argument "the

@@ -1,0 +1,20 @@
+*TEST 1985-GR-XIII_3_19_4-7
+CF   3
+CF   4
+*TEST 1985-GR-XIII_3_19_4-9
+GENERATE A=  1 B= 10 CROSS=   0 GRAND=   0
+GENERATE A=  3 B= 30 CROSS=   0 GRAND=   0
+GENERATE A=  4 B= 40 CROSS=   0 GRAND=  33
+FINAL FOOTING GRAND=  77
+*TEST pb5894_crossfoot_in_definition_order_85
+CF +003 +003 +003 +000 +003 +003 +003 +009
+CF +004 +004 +004 +000 +004 +004 +004 +012
+FINAL +007 +000
+*TEST pb5895_sum_counter_its_own_addend_85
+CF +006 +003 +003 +003 +003 +006
+CF +008 +004 +010 +013 +004 +008
+FINAL +014 +013
+*TEST pb5474_upon_own_report_detail
+   10
+    5
+*DONE

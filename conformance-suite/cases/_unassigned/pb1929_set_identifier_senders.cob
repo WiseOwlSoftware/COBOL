@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1929_set_identifier_senders
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1929 — every sending brace of ISO/IEC 1989:2023 §2023:14.9.39.2's To-formats names an IDENTIFIER, and
       *> §2023:8.4.3.1.3 SR1 makes that "any of the formats for an identifier". A function-identifier (§2023:8.4.3.1.2 Format 1),

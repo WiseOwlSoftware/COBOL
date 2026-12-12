@@ -1,7 +1,9 @@
+*TEST pb1643_display_literal_comma_constant_invoke
 1,5
 1,5
 -2,25
 1,5E3
 I:  12,50
 I:  12,00
-3,5 
+3,5
+*DONE

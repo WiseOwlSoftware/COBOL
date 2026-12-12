@@ -1,0 +1,7 @@
+*TEST pb5924-proc-div-using-ok-85
+ABCD CD WXYZ
+*TEST 1985-SR-IV_6_4_1_4_2-p1
+S10
+S60
+FMT1 OK
+*DONE

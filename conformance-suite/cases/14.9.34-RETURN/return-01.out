@@ -1,0 +1,37 @@
+*TEST pb350_return_at_end_required_85
+A=AAA
+A=BBB
+A=CCC
+DONE
+*TEST pb351_delimited_conditional_operand
+SIZE-1
+FOUND-AT-2
+X-NONZERO
+AFTER-IF
+OVF
+OVF
+IMPERATIVE-FIRST
+COND-LAST
+*TEST pb722_return_into_flow_ec
+HANDLED=EC-FLOW-RETURN                  R=[        KEEP]
+E-AFTER R=[        KEEP]
+D1-NOTATEND R=[    K01PQRST]
+D2-ATEND
+HANDLED=EC-SORT-MERGE-RETURN            R=[        KEEP]
+DONE R=[        KEEP]
+*TEST pb722_return_into_unsuccessful
+A-NOTATEND=[    K01PQRST]
+A-AREA=[K01PQRST]
+B-ATEND
+B=[        KEEP]
+IDENT=EC-BOUND-SUBSCRIPT
+C1-SORT-END
+C2-ATEND
+C2-RETURNED
+C2-SORT-END
+IDENT=EC-BOUND-SUBSCRIPT
+DONE
+*TEST pb5386_return_into_subscript_after_return
+AT END
+WT[B1C2A3] WN[INIT  ]
+*DONE

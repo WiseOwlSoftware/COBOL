@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4858-debug-sum-counter-target
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB4858. X3.23-1985 USE FOR DEBUGGING syntax rule 9:
       *> "Identifier-1 must not reference any data item defined in the

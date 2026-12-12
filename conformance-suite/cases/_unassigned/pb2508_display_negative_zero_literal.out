@@ -1,3 +1,4 @@
+*TEST pb2508_display_negative_zero_literal
 A[+0]
 B[+0.0]
 C[+0]
@@ -11,3 +12,4 @@ J[+.0]
 K[+0]
 L[007]
 M[-0.5]
+*DONE

@@ -1,0 +1,5 @@
+*TEST pb5768_release_in_declarative_open_mode_use_85
+OPEN 35
+R DDD
+R ZZZ
+*DONE

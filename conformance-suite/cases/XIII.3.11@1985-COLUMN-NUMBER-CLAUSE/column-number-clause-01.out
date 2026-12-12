@@ -1,0 +1,17 @@
+*TEST g85_bf09_05
+[ABC 3               ]
+[ABC 4               ]
+[TOT=07 07           ]
+*TEST 1985-GR-XIII_3_11_4-2
+COLUMN 5 OK
+*TEST g85_f30_01
+[  ABC  DE Z ]
+*TEST pb6024_column_past_999_accepted_85
+DONE
+*TEST g85_z01
+[  AB   CDE]
+LEAD SPACES
+GAP SPACES
+AB AT COLUMN 3
+CDE AT COLUMN 8
+*DONE

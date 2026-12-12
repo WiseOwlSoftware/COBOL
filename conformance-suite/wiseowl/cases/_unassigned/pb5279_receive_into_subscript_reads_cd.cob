@@ -1,10 +1,13 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5279_receive_into_subscript_reads_cd
       *> rules: []
       *> accept: [85, 2002]
       *> files: [mcs.json]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5279. X3.23-1985 IV.4.3.8: "any subscripting and
       *> reference modification are evaluated only once as the first

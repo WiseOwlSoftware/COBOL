@@ -1,0 +1,8 @@
+*TEST pb1249_linkage_based_item_referenceable
+ABCDEFGH
+ZZZZZZZZ
+*TEST pb5876-linkage-odo-object-table-all-argument-using-operand
+MAX=C
+*TEST pb5876-linkage-odo-object-table-sort-using-operand
+W-1=CDEBA
+*DONE

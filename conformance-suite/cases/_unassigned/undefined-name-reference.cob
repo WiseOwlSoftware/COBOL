@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: undefined-name-reference
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work R30 - a name declared NOWHERE, referenced as a MOVE sender, compiled with zero

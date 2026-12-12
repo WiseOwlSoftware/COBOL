@@ -1,0 +1,40 @@
+*TEST pb1091_class_national_ordinal_in_ucs4
+N1=YES
+N2=NO
+*TEST pb976_class_for_phrase_rules
+NH-HEXN=YES
+NG-HEXN=NO
+A1-ORDA=YES
+A2-ORDA=NO
+G1-ORDN=YES
+G2-ORDN=NO
+S1-SPC=YES
+S2-SPC=NO
+L1-ALLAB=YES
+L2-ALLAB=NO
+*TEST pb791_currency_literal_forms
+E1=[USD1.50]
+E2=[+1.50]
+*TEST pb60_currency_sign_bare_implied_dollar
+FH=[#1,234.50]
+FDL=[$1,234.50]
+NVC-HASH=+000001234.56
+NVC-DOLLAR=+000000000.00
+*TEST pb60_currency_sign_set
+FU=[USD5.25]
+FLU12=[ USD12]
+FLU123=[USD123]
+FLU0=[  USD0]
+FLZ0=[      ]
+FLZ7=[  USD7]
+FDL=[ $1.50]
+FG=[GBP7]
+DEEDIT-FU=5.25
+DEEDIT-FLU0=0.00
+DEEDIT-FLU123=3.00
+GRP=[USD5.25X]
+BW0=[     ]
+BW42=[USD42]
+NG=[- USD12]
+NVC=+000001234.56
+*DONE

@@ -1,0 +1,33 @@
+*TEST pb339_into_current_record_2023
+LEN=   5
+A=[     ABCDE]
+B=[CDE]
+C=[ABCDE     ]
+D=[ABCDE   ]
+E=[ABC]
+F=[     ABCDE]
+SLEN=   8
+G=[    K01PQRST]
+DONE
+*TEST pb339_into_current_record_85
+LEN=   5
+A=[     ABCDE]
+B=[CDE]
+C=[ABCDE     ]
+D=[ABCDE   ]
+E=[ABC]
+F=[     ABCDE]
+SLEN=   8
+G=[    K01PQRST]
+DONE
+*TEST l1c16_justified_omitted_national_boolean
+SHORT NL [XY  ] NJ [  XY]
+LONG  NL [ABCD] NJ [CDEF]
+SHORT BO [1100] BJ [0011]
+LONG  BO [1011] BJ [1101]
+*TEST l1c16_justified_spellings
+SHORT J1 [   AB] J2 [   AB] J3 [   AB]
+SHORT J4 [   AB] N5 [AB   ] N6 [AB   ]
+LONG  J1 [CDEFG] J2 [CDEFG] J3 [CDEFG]
+LONG  J4 [CDEFG] N5 [ABCDE] N6 [ABCDE]
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1937_vlg_formal_limit_keeps_argument_storage
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1937 - a VARIABLE-LENGTH GROUP crossing a Format-2 CALL boundary into a
       *> formal whose DYNAMIC LENGTH LIMIT is SMALLER than the argument's content.

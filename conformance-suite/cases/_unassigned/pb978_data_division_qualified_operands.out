@@ -1,2 +1,4 @@
+*TEST pb978_data_division_qualified_operands
 T=ABCDE
 AL=34
+*DONE

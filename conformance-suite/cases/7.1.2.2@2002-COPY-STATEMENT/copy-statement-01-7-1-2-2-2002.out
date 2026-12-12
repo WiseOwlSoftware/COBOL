@@ -1,0 +1,21 @@
+*TEST g2-copy-placement-debugging-mode
+MID
+1
+FROMLIB
+FROMLIT
+OUTER-LIB
+INNER-LIB
+PW1-NEW
+PW2-NEW
+OLD
+NEW
+*TEST g2-copy-debugging-line-no-mode
+MAIN
+NEW
+END
+*TEST g2-copy-replacing-word-operands
+N=6
+Y=[yw][x2]
+*TEST pb5700-copy-pseudo-text-word-322-accepted
+COPIED
+*DONE

@@ -1,0 +1,22 @@
+*TEST g85_f30_02
+[AA HDR 1]
+[       2]
+[BB HDR 3]
+[       4]
+*TEST 1985-GR-XIII_3_13_4-1
+AA 1
+   2
+AA 3
+AA 4
+   5
+*TEST pb5246_group_indicate_suppressed_generate_85
+[AA A 2]
+[     3]
+[AA B 5]
+*TEST 1985-GR-XIII_3_13_4-2
+HDR 1
+    2
+    3
+HDR 4
+    5
+*DONE

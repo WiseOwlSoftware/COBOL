@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3270_runtime_type_names_as_user_words
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> ISO §2023:8.3.2.2: A user-defined word is a COBOL word that is supplied by the user to satisfy the format of a
       *>   clause or statement. (cite.py --check 8.3.2.2 -> OK) A word the program supplies is a user-defined word

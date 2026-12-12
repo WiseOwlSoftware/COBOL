@@ -1,0 +1,32 @@
+*TEST based_pointer
+B=HELLO
+X=WORLD
+*TEST ec_data_ptr_null
+HANDLED=EC-DATA-PTR-NULL
+AFTER
+*TEST pb1216_ls_and_cancel_pointer_lifetime
+HANDLED EC-BOUND-PTR
+LS [....]
+WS-LIVE [WWWW]
+HANDLED EC-BOUND-PTR
+WS-CANCELLED [....]
+OWN [OWNS]
+*TEST pb1216_method_pointer_lifetime
+HANDLED EC-BOUND-PTR
+METHOD-LS [....]
+METHOD-WS [MWWW]
+*TEST pb1216_recursive_initial_pointer_lifetime
+RWS-LIVE [WWWW]
+HANDLED EC-BOUND-PTR
+RWS-CANCELLED [....]
+RWS-AGAIN [WWWW]
+HANDLED EC-BOUND-PTR
+INIT-RETURNED [....]
+HANDLED EC-BOUND-PTR
+INNER-LS-DEAD [....]
+OUTER-LS-LIVE [RLRL]
+HANDLED EC-BOUND-PTR
+REC-LS-RETURNED [....]
+*TEST pb1212_composed_entry_class_rules_legal
+OK
+*DONE

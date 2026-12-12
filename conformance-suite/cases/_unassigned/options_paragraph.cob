@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: options_paragraph
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.8.1.2 / 8.8.1.4 - ARITHMETIC IS STANDARD performs operations in the standard intermediate
       *> data item, which for fixed-point (non-float) operands IS the standard DECIMAL form (8.8.1.5 SDIDI):

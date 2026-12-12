@@ -1,0 +1,18 @@
+*TEST pb1359_floating_continuation_fixed
+[ABCDEF              ]
+[IT'S OK     ]
+N-OK
+[ABC]
+[AB  CD      ]
+[HELLO-WORLD         ]
+*TEST pb1493_floating_comment_fixed
+[PQRS]
+[A*>B  ]
+[AB                                      CD                                      ]
+[D  ]
+*TEST pb1491_continued_literal_logical_line
+[ALPHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOMEGA                                   ]
+[BRAVO                                   ZULU                                    ]
+[AB                                      CD                                      ]
+[D1                                     D2                                                          D3                                                           ]
+*DONE

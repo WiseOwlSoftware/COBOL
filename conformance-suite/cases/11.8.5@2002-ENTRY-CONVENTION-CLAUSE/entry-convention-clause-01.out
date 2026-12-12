@@ -1,0 +1,5 @@
+*TEST g2002_entry_convention_default_names
+G2ECVSUB CALL 1
+G2ECVSUB CALL 2
+G2ECVSUB CALL 3
+*DONE

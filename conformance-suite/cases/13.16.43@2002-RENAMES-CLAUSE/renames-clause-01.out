@@ -1,0 +1,26 @@
+*TEST g2-renames-cd-record
+C2N=BBB
+LEN=03
+C2=XYZ
+C1=AA
+C3=CC
+REC=AAXYZCC007
+C4=008
+*TEST g2-renames-thru-cd-and-ws
+WAL=[AB12BBBCCDD] L=11
+WR12=[AB12BBB] L=07
+WRB2=[BBBCCDD] L=07
+WREC=[XY         *****]
+AL=[AB12BBBCCDD] L=11
+R12=[AB12BBB] L=07
+RB2=[BBBCCDD] L=07
+CDREC=[XY         *****]
+*TEST g2-renames-qualified-by-record
+CD=AAABBB
+C1=AAABBB
+WS=WWW
+FD=05
+F1=05
+SD=07
+S1=07
+*DONE

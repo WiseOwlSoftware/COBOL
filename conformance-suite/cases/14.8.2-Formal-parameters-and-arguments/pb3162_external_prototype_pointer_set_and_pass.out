@@ -1,4 +1,0 @@
-set ok
-in sub
-content ok
-unrestricted exc EC-PROGRAM-ARG-MISMATCH

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb22_integer_arg_narrowing
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB22 - the ONE narrowing from the wide intrinsic-argument carrier to the long the integer bodies take.
       *> The emitter wrote a bare (long)(...) over an Int128-typed expression, and RoslynBackend sets no

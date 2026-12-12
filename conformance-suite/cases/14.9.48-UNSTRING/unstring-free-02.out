@@ -1,0 +1,9 @@
+*TEST pb979_unstring_any_length_national
+NAT  [AB ] 012 000 [XYZ ] [ ]
+DLM  [PQ  ] [,     ] 02
+SIZE [PQ,R] [STUVW ]
+ARGS [STUVW ] [PQ,R]
+*TEST pb1182_constant_name_literal_positions
+1=[XY      ]
+2=[AB  ][CD  ]
+*DONE

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2489_invoke_base_new
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2489 - the standard class BASE instantiated itself
       *> (ISO 16.1, 16.2.1.2, 16.2.2.2, 14.9.39.4 GR10, 9.3.14.2).

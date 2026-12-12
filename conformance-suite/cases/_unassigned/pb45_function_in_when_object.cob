@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb45_function_in_when_object
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 14.9.13 - A FUNCTION-IDENTIFIER AS AN EVALUATE SELECTION OBJECT
       *> (fix-queue PB45, the open half). 8.4.3.1.2 Format 1 makes a function-

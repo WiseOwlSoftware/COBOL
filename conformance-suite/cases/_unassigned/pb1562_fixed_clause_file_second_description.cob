@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1562_fixed_clause_file_second_description
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 1989:2014 section 13.18.43 (RECORD clause Format 1) and section 9.1.6 - the train-review finding on
       *> kb/Work PB1562. Format 1 "is used to specify fixed-length records" (GR6: "Integer-1 specifies the number of

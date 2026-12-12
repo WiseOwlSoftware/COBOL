@@ -1,0 +1,6 @@
+*TEST pb422_all_multichar_numeric_85
+N=[575]
+C1=EQ
+C2=NE
+E=57
+*DONE

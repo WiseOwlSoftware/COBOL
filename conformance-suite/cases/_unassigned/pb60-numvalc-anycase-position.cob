@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb60-numvalc-anycase-position
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.68.2: ( argument-1 [argument-2] [ANYCASE] ) - ANYCASE is the

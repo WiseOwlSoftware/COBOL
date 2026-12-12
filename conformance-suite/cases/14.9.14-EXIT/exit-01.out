@@ -1,0 +1,27 @@
+*TEST pb4305_exit_program_not_last_2002
+IN
+BACK
+*TEST pb5272-exit-program-before-conditional
+BACK
+*TEST l1_exit_format1_common_endpoint
+P1
+P2
+AFTER-1
+P1
+AFTER-2
+*TEST pb397_sequence_placement_legal
+M1
+B-ELSE
+C-FALL
+E
+AFTER-EXIT
+AFTER-STOP-LITERAL
+ELSE-BRANCH
+STOP-IN-IF
+*TEST l1_exit_paragraph_unnamed_paragraph
+UNNAMED-1
+NAMED-1
+DONE
+*TEST l1_exit_raising_ecuser_listed
+OK
+*DONE

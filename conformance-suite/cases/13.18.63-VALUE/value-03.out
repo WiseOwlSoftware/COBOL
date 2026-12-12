@@ -1,0 +1,51 @@
+*TEST pb5215_group_condition_name_alphanumeric
+G-AB TRUE
+G-CD FALSE
+G-RNG TRUE
+G [AB  ]
+*TEST pb598_condition_name_value_size
+T1=FALSE
+T2=[c]
+T2B=FALSE
+T3=TRUE
+T4=FALSE
+T5=TRUE
+T6=FALSE
+T7=[ab]
+T7B=FALSE
+T8=TRUE
+*TEST pb206_value_size_alphanumeric
+EE=[ABCD]
+ES=[AB  ]
+EA=[PQPQ]
+GE=[AB][CD]
+GA=[XY][ZX]
+GZ=[00][00]
+*TEST pb4610_value_size_numeric_edited
+E1=[  7]
+E2=[$  4.25]
+*TEST pb206_value_size_categories
+GN=[AB][CD]
+EN=[ABCD]
+EB=[1010]
+UD=[SEEDLING] 000000008
+UN=[SEED] 000000008
+*TEST pb598_condition_name_value_size_national_bit
+N1=FALSE
+N2=[AB]
+N2B=FALSE
+B1=FALSE
+B2=[10]
+B2B=FALSE
+B3=TRUE
+*TEST pb4610_value_size_national_edited
+N1=[  7]
+N2=[  4.25]
+*TEST pb4678_typedef_value_national_edited
+U1=[  7]
+M=[ 12]
+M-OK
+K1=[  5]
+*TEST pb3566_numeric_edited_value_zero_figurative
+ZERO FIGURATIVES ACCEPTED
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2745_statement_context_scope
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-BOUND-SUBSCRIPT CHECKING ON WITH LOCATION
       *> kb/Work PB2745 - the statement and location FUNCTION EXCEPTION-STATEMENT

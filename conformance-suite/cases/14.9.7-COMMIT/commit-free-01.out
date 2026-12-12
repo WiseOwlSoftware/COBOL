@@ -1,0 +1,22 @@
+*TEST wave_h_facilities_inert
+START
+COUNT=3
+END
+*TEST pb137_commit_inert
+OK
+DONE
+*TEST pb3338_commit_rollback_under_recursive_element
+HANDLED=EC-FLOW-COMMIT
+HANDLED=EC-FLOW-ROLLBACK
+RECORD 1 ABSENT
+*TEST pb3540_commit_rollback_under_method
+HANDLED=EC-FLOW-COMMIT
+HANDLED=EC-FLOW-ROLLBACK
+RECORD 1 ABSENT
+*TEST pb3540_commit_under_factory_method_unchecked
+RECORD 1 ABSENT
+*TEST pb3541_deactivated_clause_releases_its_file
+PB3541S ACTIVATED
+AFTER ROLLBACK WS-X=0001
+RECORD 1=AAAA
+*DONE

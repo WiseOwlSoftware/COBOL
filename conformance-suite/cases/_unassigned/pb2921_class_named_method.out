@@ -1,3 +1,5 @@
+*TEST pb2921_class_named_method
 PB2921C D
 PB2921C-M Q
 PB2921C D
+*DONE

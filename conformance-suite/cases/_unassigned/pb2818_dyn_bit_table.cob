@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2818_dyn_bit_table
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2818 - A DYNAMIC-CAPACITY TABLE OF USAGE BIT ELEMENTS,
       *> in a group and as a whole-group MOVE / comparison operand.

@@ -1,5 +1,7 @@
+*TEST pb695_special_names_for_omitted
 HEX-5=yes
 HEX-G=no
 SC=A
 CUR=@123.45
 DONE
+*DONE

@@ -1,2 +1,4 @@
+*TEST pb1044_method_use_before_reporting
 BEFORE-REPORTING-RAN
 M-DONE
+*DONE

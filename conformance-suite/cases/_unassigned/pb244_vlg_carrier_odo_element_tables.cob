@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb244_vlg_carrier_odo_element_tables
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB244 - the COMPONENT-CARRIER statements over a VARIABLE-LENGTH GROUP that
       *> holds an OCCURS DEPENDING table whose ELEMENTS are variable-length groups: the

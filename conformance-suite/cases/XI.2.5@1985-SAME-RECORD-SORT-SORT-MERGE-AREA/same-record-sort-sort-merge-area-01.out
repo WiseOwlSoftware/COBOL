@@ -1,0 +1,32 @@
+*TEST w85_l1c28_same_sort_merge_area
+C F3-ONE F4-ONE
+S1 A
+S1 B
+S1 C
+S2 3
+S2 2
+S2 1
+S3 X
+S3 Y
+S3 Z
+R F3-ONE F4-ONE
+*TEST 1985-GR-XI_2_5_4-1
+ABCDE
+XY   FGHIJ
+MNOPQ
+XY
+*TEST g85_f26_03
+C F3-ONE F4-ONE
+S1 A
+S1 B
+S1 C
+S2 3
+S2 2
+S2 1
+S3 X
+S3 Y
+S3 Z
+R F3-ONE F4-ONE
+*TEST pb5389-report-file-same-area-in-sort-area-85
+RAN
+*DONE

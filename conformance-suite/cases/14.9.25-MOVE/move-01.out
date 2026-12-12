@@ -1,0 +1,70 @@
+*TEST pb421_move_general_formats
+B=ABCD
+C=AB
+D=WXYZ
+E=WXYZ
+G2F1=XYZ G2F9=
+G3F2=PQR
+*TEST pb5386_move_property_refmod_function
+[AQQDEF]
+*TEST pb5386_move_receiver_identified_at_store
+WT[020] I=2
+WT[300] WU[003] I=3
+*TEST pb5678_move_edited_sender_multi_receiver
+1 [A B  ]
+2 [A B  ][A B  ]
+3 [A/B  ][A/B  ]
+4 [A B  ][A B  ][A B  ]
+*TEST pb5185_move_corresponding_subscript_frozen
+22
+*TEST pb430_gr4_no_conversion
+THRU-SEND=[45 ]
+TWIN-SEND=[45 ]
+NOTHRU-SEND=[ 45]
+THRU-RECV=[12L  ]
+GRP-RECV=[12L  ]
+NOCONV=AGREES
+*TEST pb3512_group_sender_national_bit_slice
+E T
+G T
+W T
+B T
+K T
+*TEST pb3512_signed_sender_refmod_receiver
+A [2468 ]
+B [2468 ]
+C [1234 ]
+D [1357 ]
+E [42   ]
+F [*0055 **]
+J [*2468*]
+K [24******]
+*TEST pb5852_move_sign_of_numeric_value_2023
+LIT->L  [+00]
+S3->L   [+00]
+S3->T   [00+]
+S3->P   [0{]
+S1->L   [-01]
+L->L4   [+00]
+LOW->L3 [+00]
+S3->U   [00]
+POS->L5 [+00]
+LIT-0   [+00]
+INIT    [+00]
+FILE    [+0000+]
+FILE->L5[+00]
+L = 0
+L ZERO
+L NOT NEGATIVE
+L NOT POSITIVE
+COMPUTE [+00]
+ADD 1   [+01]
+*TEST pb3512_numeric_sender_national_slice
+N T
+M T
+L T
+*TEST l1_move_corr_equivalence
+G2=[XYZ|123|??]
+G3=[XYZ|123|??]
+SAME=T
+*DONE

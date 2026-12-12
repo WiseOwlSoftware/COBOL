@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: condition-name-ambiguous
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work R33's sweep - the condition-name sibling (8.4.2.2 Format 2): two level-88s named

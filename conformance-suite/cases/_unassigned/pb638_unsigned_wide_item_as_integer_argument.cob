@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb638_unsigned_wide_item_as_integer_argument
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB638 - 15.3 type 6 admits "an integer data item", and the compiler's carrier for the
       *>   item is its own business.  An UNSIGNED 16-byte item (USAGE COMP-5 over a PICTURE of 19 or

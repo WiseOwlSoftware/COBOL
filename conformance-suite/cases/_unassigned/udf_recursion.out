@@ -1,1 +1,3 @@
+*TEST udf_recursion
 F5=00000120
+*DONE

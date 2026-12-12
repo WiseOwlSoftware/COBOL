@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: debugging-mode
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work R61 (owner decision): WITH DEBUGGING MODE is accepted at 85, OBSOLETE at 2002 (the COBOL0903 warning,

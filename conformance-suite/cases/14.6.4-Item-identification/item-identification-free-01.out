@@ -1,0 +1,18 @@
+*TEST pb1123_locale_current_at_editing
+L1=1,234.50
+L2=1.234,50
+*TEST l1_item_ident_oo_before_refmod
+METHOD X=x   |K=2
+PROPERTY X=x   |K=2
+*TEST pb1123_odo_length_before_refmod
+X=ZZZZZ
+*TEST pb1123_unstring_string_item_identification_once
+U1=QQ------
+U2=03010101
+U3=,--- 1000
+U4=1000
+S1=02010101
+*TEST pb1123_returning_item_identification_once
+C1=I=0002 T1=0050 T2=0000 T3=0000
+I1=I=0002 T1=0050 T2=0000 T3=0000
+*DONE

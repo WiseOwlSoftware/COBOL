@@ -1,1 +1,3 @@
+*TEST oo_object_report
 R=REPORT
+*DONE

@@ -1,0 +1,36 @@
+*TEST pb339_into_current_record_2002
+LEN=0005
+A=[     ABCDE]
+B=[CDE]
+C=[ABCDE     ]
+D=[ABCDE   ]
+E=[ABC]
+F=[     ABCDE]
+SLEN=0008
+G=[    K01PQRST]
+DONE
+*TEST pb339_into_current_record_2014
+LEN=0005
+A=[     ABCDE]
+B=[CDE]
+C=[ABCDE     ]
+D=[ABCDE   ]
+E=[ABC]
+F=[     ABCDE]
+SLEN=0008
+G=[    K01PQRST]
+DONE
+*TEST boolean_data
+NAME=0101
+VAL=1010
+TRUNC=1100
+FILL=1100
+REFILL=1000
+FLAG=0101
+ZERO=0000
+INIT=0000
+JR=0011
+EQ=YES
+EQFLD=YES
+NE=NO
+*DONE

@@ -1,3 +1,4 @@
+*TEST pb5083-debug-sort-merge
 DEBUG [SRT-IN  ] [SORT INPUT   ]
 DEBUG [SRT-OUT ] [SORT OUTPUT  ]
 A
@@ -5,3 +6,4 @@ DEBUG [MRG-OUT ] [MERGE OUTPUT ]
 A
 B
 DONE
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb59-baseconvert-comp-argument
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.12.3 r1: "Argument-1 ... shall be a usage display or national

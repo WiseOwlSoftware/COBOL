@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: oo_class_env
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 1989:2023 §2023:10.6 (class definition structure): the CLASS-level ENVIRONMENT DIVISION applies to the
       *> factory and object definitions. The DEVLOG-738 latent-bug pin (fixed P9 close): when the OBJECT

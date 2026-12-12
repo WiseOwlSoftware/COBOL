@@ -1,5 +1,7 @@
+*TEST pb3254_sort_inverted_section_thru
 OUT AA1
 OUT BB2
 OUT CB1
 OUT DA2
 END
+*DONE

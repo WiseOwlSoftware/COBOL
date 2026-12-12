@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2502_renames_record_key_national_group
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2502 review round 1 (R1-1) - a level-66 RENAMES item WITHOUT THROUGH that renames a
       *> GROUP-USAGE NATIONAL group takes ALL of data-name-2's attributes (13.18.45.4 GR1), so it is category

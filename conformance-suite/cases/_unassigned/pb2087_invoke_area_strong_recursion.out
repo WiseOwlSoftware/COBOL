@@ -1,3 +1,4 @@
+*TEST pb2087_invoke_area_strong_recursion
 MS LS-2 TX XYZ
 MS LS-1 TC 15
 MS LS-2 TN 17
@@ -28,3 +29,4 @@ T-OUT 4
 CR-BACK 4
 CR-OUT 5
 CR N 5
+*DONE

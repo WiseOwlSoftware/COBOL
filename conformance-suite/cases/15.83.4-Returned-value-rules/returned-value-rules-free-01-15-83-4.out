@@ -1,0 +1,15 @@
+*TEST l1_smallest_algebraic_float_increment
+S32 OK
+D64 OK
+FIX OK
+*TEST intrinsics_smallest_algebraic
+SA-INT=000000001
+SA-FRAC=000000.001
+SA-PSCL=000000100
+SA-BC=000000001
+*TEST smallest_algebraic
++00001.000
++00100.000
++00000.001
++00001.000
+*DONE

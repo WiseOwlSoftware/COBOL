@@ -1,0 +1,36 @@
+*TEST l1_call_activating_instance_per_activation
+R-ENTER D=1 TAG=11
+C-SEES=11
+R-ENTER D=2 TAG=22
+C-SEES=22
+R-RESUME D=2 TAG=22
+C-SEES=22
+R-RESUME D=1 TAG=11
+C-SEES=11
+*TEST pb1133_recursive_container_static_ws
+C CTR=01 G=11 PRE=0 AB
+I ICTR=01 G=16
+C POST G=16 TE=7 XY
+C CTR=02 G=17 PRE=7 XY
+I ICTR=02 G=22
+C POST G=22 TE=7 XY
+C CTR=01 G=11 PRE=0 AB
+I ICTR=01 G=16
+C POST G=16 TE=7 XY
+*TEST pb1507_source_unit_shapes_legal
+F=7
+MID 1
+LEAF 1
+MID 2
+LEAF 1
+*TEST pb154_cancel_cascade
+W=0001
+A=0001
+A=0002
+W=0001
+A=0001
+A=0002
+C=0001
+C=0002
+C=0001
+*DONE

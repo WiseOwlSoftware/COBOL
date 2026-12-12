@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: kof_shadowed_intrinsic_name
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work R22's data-item-wins control: SQRT is a catalogued intrinsic name, but intrinsic
       *> names are not reserved words, and here SQRT is a DECLARED data item - so SQRT(2) is a

@@ -1,1 +1,3 @@
+*TEST udf_exit_function
 X=0014
+*DONE

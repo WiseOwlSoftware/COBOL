@@ -1,3 +1,5 @@
+*TEST declined_validate_words_are_user_words
 V1   V2   V3
 V4   V5   V6   V7
 COND-88-OK
+*DONE

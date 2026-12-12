@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2697_set_capacity_trailing_p
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2697 - the dynamic-capacity format of SET (COBOL-2023) counts a TRAILING-P amount
       *> by its VALUE. ISO 13.18.40.4 GR14: "The symbol 'P' specifies the location of an assumed

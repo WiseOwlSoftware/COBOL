@@ -1,0 +1,6 @@
+*TEST pb1365_turn_directive_in_program_text_area
+HANDLED=EC-BOUND-SUBSCRIPT
+AFTER
+*TEST pb5599_directive_word_as_data_name
+12
+*DONE

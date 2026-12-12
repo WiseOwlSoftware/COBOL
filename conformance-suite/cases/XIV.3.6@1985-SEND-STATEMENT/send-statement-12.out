@@ -1,0 +1,4 @@
+*TEST pb5384_send_linage_counter_85
+SEGMENT    2 1 [AA********]
+SEGMENT    2 2 [BB********]
+*DONE

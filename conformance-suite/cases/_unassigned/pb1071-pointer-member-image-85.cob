@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1071-pointer-member-image-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1071 - the edition floor under conformance:cases/_unassigned/pb1071_pointer_member_image. The strongly-

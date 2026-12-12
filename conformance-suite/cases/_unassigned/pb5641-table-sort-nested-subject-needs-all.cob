@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5641-table-sort-nested-subject-needs-all
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB5641. §2002:14.8.36.2 SR13: "subscripts shall be specified for all levels with the exception that the

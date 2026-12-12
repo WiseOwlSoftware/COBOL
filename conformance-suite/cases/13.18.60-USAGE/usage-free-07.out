@@ -1,0 +1,10 @@
+*TEST pb3129_type_in_constant_record_ok
+CA=ABC CB=Z
+GY=Q
+*TEST pb183_usage_index_in_group_ok
+IX-ROUNDTRIP=1
+GA=abc GB=xyz
+*TEST pb3280_report_national_numeric_item
+LINE 01 [042  042  ]
+LINE 02 [042  -005 ]
+*DONE

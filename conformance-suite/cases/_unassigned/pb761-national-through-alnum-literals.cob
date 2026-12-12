@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb761-national-through-alnum-literals
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB761 - the UNDER-REJECTION that discharging the COBOL0899

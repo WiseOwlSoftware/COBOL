@@ -1,5 +1,7 @@
+*TEST pb1943_sum_counter_table_ref_mod
 C=[23D]
 LEN=4
 LENRM=000000003
 [DET]
 [1234        1234        7734        23D]
+*DONE

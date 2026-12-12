@@ -1,3 +1,4 @@
+*TEST pb1040_returning_length_conformance
 A-MISMATCH
 EX=EC-PROGRAM-ARG-MISMATCH
 R1=[#####]
@@ -15,3 +16,4 @@ G-OK
 R7=[AB]
 H-OK
 R8=[00123]
+*DONE

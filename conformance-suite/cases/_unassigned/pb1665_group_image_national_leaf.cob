@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1665_group_image_national_leaf
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 14.9.25.4 GR4 (kb/Work PB1665): a group move is "treated exactly as if it were an
       *> alphanumeric to alphanumeric elementary move" - the whole sending area arrives. A group holding a national

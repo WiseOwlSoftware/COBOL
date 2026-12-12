@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: oo_method_odo
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:11.7 / §2023:13.18.38 — OCCURS … DEPENDING ON in a METHOD's LOCAL-STORAGE (M2-OO-1h step 2). The
       *> DEPENDING data-name-1 (CNT) resolves in the METHOD's own scope (§2023:11.7.4 GR5), and a whole-group send of

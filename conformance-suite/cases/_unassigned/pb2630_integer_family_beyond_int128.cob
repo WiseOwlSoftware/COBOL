@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2630_integer_family_beyond_int128
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 15.44.4 r1: INTEGER "is the greatest integer less than or equal to
       *> the value of argument-1". 15.49.4 r1: INTEGER-PART is SIGN(x) *

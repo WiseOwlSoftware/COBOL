@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3268_function_value_integer_nested
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3268 (review round 3, R3-1) - the intermediate result item of ISO 14.9.25.4 GR1
       *> ("an intermediate result item provided by the implementor") must hand each receiver of a

@@ -1,0 +1,46 @@
+*TEST set-pointer-by-standard-sdidi-amount
+HANDLED=EC-SIZE-ADDRESS
+T1 UNMOVED
+HANDLED=EC-RANGE-PTR
+T2 UNMOVED
+T3 AT-B3
+*TEST set-index-outside-table-checked
+A=03
+EC
+B=03
+C=10
+EC
+D=10
+E=01
+EC
+F=01
+EC
+G=01
+H=04
+I=04
+J=08
+*TEST g2-set-last-exception-off
+S1=[EC-OVERFLOW-STRING             ]
+S2=[                               ]
+DECL
+O3=NONNULL S3=[EXCEPTION-OBJECT               ]
+O4=NULL    S4=[                               ]
+*TEST set-index-by-standard-sdidi-amount
+HANDLED=EC-BOUND-SUBSCRIPT
+T1 A
+T2 C
+*TEST g2set03-set-receiver-index-or-integer
+INT-D=003
+INT-B=003
+INT-P=003
+INT-N=003
+INT-CD=003
+IDX-E=C
+IDX-D=003
+*TEST g2-set-false-cd-condition-name
+A=Y
+B=N
+C=1
+D=0
+E=OFF
+*DONE

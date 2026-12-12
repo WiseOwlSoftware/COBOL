@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2766_numvalc_locale_l12_argument
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB2766 - DETERMINATION L12 is ONE equivalence on both sides of
       *> the NUMVAL-C / TEST-NUMVAL-C LOCALE comparison (ISO 15.68.3 r5 b:

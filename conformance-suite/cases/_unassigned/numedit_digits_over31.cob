@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: numedit_digits_over31
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> CA33 (CONFORMANCE-FIX-QUEUE): an all-suppression numeric-edited picture Z(35) has 35 DIGIT POSITIONS (ISO

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3268_function_value_float_receivers
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3268 - a NUMERIC function moved to MORE THAN ONE receiver where a receiver is a
       *> floating-point item. ISO 14.9.25.4 GR1: a function-identifier "is evaluated only once, immediately

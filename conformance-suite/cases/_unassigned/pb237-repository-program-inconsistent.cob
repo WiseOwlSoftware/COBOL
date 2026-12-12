@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb237-repository-program-inconsistent
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 1989:2023 12.3.8.3 syntax rule 1: "If any object-class-name-1,

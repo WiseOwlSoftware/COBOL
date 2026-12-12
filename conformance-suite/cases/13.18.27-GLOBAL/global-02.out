@@ -1,0 +1,25 @@
+*TEST pb4305_global_in_linkage_2002
+ABC
+*TEST pb5073_global_name_unique_beside_qualified_locals
+XYG
+G
+*TEST pb369_global_file_use_selection
+B-OWN 35
+OUTER-GLOBAL 35
+OUTER-GLOBAL 35
+A DONE
+*TEST pb369_global_report_use_selection
+A-GLOBAL DET-1 N=1
+A-LOCAL  DET-2 N=1
+B-OWN    DET-1 N=2
+B GENERATED DET-2
+A-GLOBAL DET-1 N=3
+C TOT-N= 9
+C PAGE-COUNTER= 1
+A-GLOBAL TOT   T= 9
+A DONE
+*TEST pb1193_global_record_under_local_fd
+C OUTER
+F1 INNER
+F2 WROTE
+*DONE

@@ -1,0 +1,10 @@
+*TEST substitute
+ALL=XBXBXB
+FIRST=XBABAB
+LAST=ABABXB
+ANY=----
+MULTI=FISH BIRD
+GROW=WXYZWXYZWXYZ
+*TEST pb247_substitute_flat_zero_length_arg3
+FLT=[abc       ]
+*DONE

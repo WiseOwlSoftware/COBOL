@@ -1,0 +1,7 @@
+*TEST pb3133_object_computer_clauses_in_sequence_85
+PB3133 OBJECT-COMPUTER CLAUSES IN SEQUENCE
+*TEST pb3428_memory_size_modules_85
+P3428MM
+*TEST pb4919_memory_without_size_85
+P4919MS
+*DONE

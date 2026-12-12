@@ -1,0 +1,21 @@
+*TEST l1c05_constant_expr_truncated_integer
+HALF= 3.0
+NEG=-3.0
+SUM= 1.0
+MUL= 0.0
+LIT= 0.5
+[ABC]
+TABLEN=06
+ARITH=27
+*TEST pb6450_constant_word_repetition
+F1 X(MAX_LEN) IS X(5)
+F2 X(2ND-LEN) IS X(3)
+*TEST pb780_constant_name_options_fill
+S=[FFF]
+T=[GG]
+U=[JJ]
+V=[HHHH]
+FW=[XX]
+OW=[OOO] M1=[MMM]
+M2=[OOO]
+*DONE

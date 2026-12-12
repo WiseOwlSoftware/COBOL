@@ -1,0 +1,6 @@
+*TEST g2ios01_io_section_permitted_placements
+FUNCTION=FUNC
+PROGRAM=PROG
+FACTORY=FACT
+OBJECT=OBJT
+*DONE

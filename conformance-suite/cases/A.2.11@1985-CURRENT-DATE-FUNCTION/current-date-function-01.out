@@ -1,0 +1,21 @@
+*TEST g85_bf05_03
+L21=Y
+DIG=Y
+S17=Y
+MON=Y
+DAY=Y
+HMS=Y
+RM4=Y
+*TEST 1989-GR-A_2_11_1-p1
+OK   positions 1-16 are digits
+OK   position 17 is - + or 0
+OK   positions 18-21 are digits
+OK   month 01-12
+OK   nothing past position 21
+OK   21 characters
+PASS
+*TEST 1989-RV-A_2_11_3-1
+DIGITS OK
+RANGES OK
+OFFSET OK
+*DONE

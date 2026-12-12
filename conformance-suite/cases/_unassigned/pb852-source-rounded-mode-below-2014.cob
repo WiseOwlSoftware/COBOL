@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb852-source-rounded-mode-below-2014
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 14.7.4 - the ROUNDED phrase's `MODE IS rounding-mode` half, and its

@@ -1,0 +1,22 @@
+*TEST pb5466-debugging-line-no-mode-parses-both-ways
+END
+*TEST 1985-GR-VI_4_3_4-5
+BEFORE
+AFTER
+*TEST pb5214-debugging-line-copy-mode
+START
+LIB-ON-D-LINE
+LIB-NEST-OUTER
+LIB-NEST-INNER
+LIB-PLAIN
+LIB-OWN-D-LINE
+LIB-ON-D-LINE
+TAIL-ON-D-LINE
+REPL
+END
+*TEST pb5214-debugging-line-copy-no-mode
+START
+LIB-PLAIN
+INIT
+END
+*DONE

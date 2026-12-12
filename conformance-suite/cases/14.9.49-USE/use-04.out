@@ -1,0 +1,14 @@
+*TEST l1_use_sr8_file_named_twice
+R1=REC-ONE  ST1=00
+DECL 1 ST1=10 ST2=00
+AFTER-F1 ST1=10
+R2=REC-TWO  ST2=00
+DECL 2 ST1=00 ST2=10
+AFTER-F2 ST2=10
+HITS=2
+*TEST pb365_report_group_qualified_85
+GEN-A
+GEN-B
+HOOK
+N=1
+*DONE

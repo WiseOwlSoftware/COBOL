@@ -1,0 +1,30 @@
+*TEST pb65_boolean_expression_argument
+T1 IOB(A B-AND B)=000008
+T2 IOB(A B-OR B)=000014
+T3 IOB(B-NOT A)=000003
+T4 IOB(A)=000012
+T5 IOB(B0111)=000007
+T6 BOI(5 8) B-AND=00000101
+T7 IOB(B empty)=000000
+T8 VALUE B empty=[0000]
+*TEST intrinsics_boolean_conv
+T1=OK
+T2=OK
+T3=128
+T4=005
+T5=00200
+T6=OK
+*TEST national_intrinsics
+DOF=HELLO
+NOF=XYZ
+RT=AB
+EQ=YES
+SUB1=A世B
+SUB2=A世B
+LEN-D=05
+LEN-N=03
+*TEST pb124_index_function
+REL OK
+MIN OK
+SUB OK
+*DONE

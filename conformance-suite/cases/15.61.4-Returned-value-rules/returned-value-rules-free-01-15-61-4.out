@@ -1,0 +1,35 @@
+*TEST pb4753_negation_and_even_median_beside_a_float_item_land_by_the_binary64
+N1 EQ
+N2 EQ
+M1 EQ
+M2 EQ
+M3 EQ
+*TEST pb4791_even_median_through_a_table_all_lands_by_the_binary64
+M1 EQ
+M2 EQ
+M3 EQ
+M4 EQ
+*TEST pb4827_even_median_through_a_dynamic_capacity_table_all_lands_by_the_binary64
+M1 EQ
+M2 EQ
+*TEST pb4827_even_median_through_a_run_time_table_all_lands_by_the_binary64
+M1 EQ
+M2 EQ
+M3 EQ
+M4 EQ
+*TEST pb4827_median_under_a_standard_mode_is_the_sdidi_mean
+M1 6172839450617283945061728.0025
+D1 6172839450617283945061728.0025
+W1 6172839450617283945061728.002500
+*TEST pb6749_wide_nested_call_past_the_wide_form
++000000001
++000000001
++000000998.9
++000000999.1
++000000000.0
++000000999
++000000001
++000000002
++000392254
++000392254
+*DONE

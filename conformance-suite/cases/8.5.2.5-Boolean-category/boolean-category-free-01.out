@@ -1,0 +1,13 @@
+*TEST pb1400_group_usage_operand_class
+GB-XOR=011001
+GBS-AND=01
+GN-MOVE=OK
+GN-EQ=OK
+GNS-MOVE=OK
+*TEST pb522_group_usage_travels_with_the_description
+A=4 4 CTL=4 4
+B=3 3 CTL=3 3
+C=4 4 5 5 CTL=4 5
+D=3 CTL=3
+CMP=OK
+*DONE

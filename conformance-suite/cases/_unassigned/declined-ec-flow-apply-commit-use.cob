@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: declined-ec-flow-apply-commit-use
 *> rules: [GR-12.4.6.3.4-3]
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB3338: a USE declarative for EC-FLOW-APPLY-COMMIT is ACCEPTED. The name was refused while the commit
 *> and rollback facility was declined (Annex A.4.3 item 3, COBOL1710); the facility is now provided for the keyed

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1030-refmod-string-bound
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1030 - ISO 8.4.3.3.3 SR4: "Leftmost-position and length shall be arithmetic

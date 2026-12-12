@@ -1,0 +1,11 @@
+*TEST message-tag-usage
+T1 IS NULL
+TGT IS NULL
+TAG BYTES 008
+GROUP BYTES 013
+*TEST pb495_group_usage_applies_to_each_leaf
+W=1 2 4 8 4 8 8
+GRP=4 CTL=2 2
+V=+00012 -0000000001 +00012
+IDX=OK
+*DONE

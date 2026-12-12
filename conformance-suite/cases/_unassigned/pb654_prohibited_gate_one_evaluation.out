@@ -1,3 +1,4 @@
+*TEST pb654_prohibited_gate_one_evaluation
 A1=DISTINCT
 B2=1.000000000
 B3=ONE-EVALUATION
@@ -7,3 +8,4 @@ C3=ONE-EVALUATION
 D1=SIZE-ERROR
 D2=  0.000
 D4=  2.000
+*DONE

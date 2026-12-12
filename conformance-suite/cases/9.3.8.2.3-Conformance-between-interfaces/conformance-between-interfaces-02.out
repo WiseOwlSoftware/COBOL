@@ -1,0 +1,4 @@
+*TEST l1c05_oo_strong_type_same_type
+GOT=ABCD
+RET=WXYZ
+*DONE

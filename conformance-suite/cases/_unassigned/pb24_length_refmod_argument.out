@@ -1,5 +1,7 @@
+*TEST pb24_length_refmod_argument
 WHOLE=0020
 LIT=0005
 RUNTIME=0006
 TOEND=0006
 ONE=0001
+*DONE

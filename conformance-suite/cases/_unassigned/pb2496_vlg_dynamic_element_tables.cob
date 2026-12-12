@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2496_vlg_dynamic_element_tables
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2496 - A DYNAMIC-CAPACITY TABLE WHOSE ELEMENTS ARE
       *> THEMSELVES VARIABLE-LENGTH GROUPS, as a whole-group MOVE and

@@ -1,0 +1,9 @@
+*TEST pb4239_cobol_words_undefine_comp_3_keeps_computational_3
+C +00012 3
+*TEST pb4239_cobol_words_undefine_json_is_a_data_name
+J
+*TEST pb4239_cobol_words_substitute_comp_3
+C +00012 3
+*TEST pb4239_cobol_words_substitute_json_is_a_data_name
+D
+*DONE

@@ -1,0 +1,19 @@
+*TEST pb1509_sum_counter_wide_native
+CTR=1024691357802469135780
+LINE 01 [DET                            ]
+LINE 02 [DET                            ]
+LINE 03 [24000000000000000000           ]
+LINE 04 [24691357802469135780           ]
+LINE 05 [0246913578024691357802469135782]
+LINE 06 [                     |         ]
+LINE 07 [1024691357802469135780         ]
+*TEST pb116_sqrt_standard_decimal
+SQRT2 OK
+EXACT OK
+STDDEV OK
+*TEST l1_native_arith_lane_and_rounding
+NAT53=9007199254740993
+FLT53=9007199254740992
+TRUNC=0.99999
+ROUND1=1.00000
+*DONE

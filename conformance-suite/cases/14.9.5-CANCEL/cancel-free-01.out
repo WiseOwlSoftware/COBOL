@@ -1,0 +1,30 @@
+*TEST pb154_cancel_scope
+F1=0001
+F2=0002
+F3=0003
+H=0001
+H=0002
+H=0003
+*TEST pb234_recursive_address_of_static
+ENTRY=ABCD D=1
+W=WXYZ
+INNER=WXYZ
+SAME
+ENTRY=WXYZ D=2
+W=WXYZ
+INNER=WXYZ
+SAME
+ENTRY=ABCD D=1
+W=WXYZ
+INNER=WXYZ
+SAME
+*TEST pb5847_cancel_implicit_close_status
+C 00
+A 10
+B 00
+C 00
+D 42
+E 42
+F 10
+G 00
+*DONE

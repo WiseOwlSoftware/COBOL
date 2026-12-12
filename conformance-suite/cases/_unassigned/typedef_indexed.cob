@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: typedef_indexed
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> A TYPEDEF whose OCCURS carries an INDEXED BY phrase, referenced ONCE (data-model D17). The clone drives the
       *> table through the (single) index-name; SET / subscripted store+read all work. Two references are legal too:

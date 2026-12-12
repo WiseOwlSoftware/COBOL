@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb72-move-alphabetic-to-numeric
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 14.9.25.3 SR10, Table 16: the ALPHABETIC row's Numeric and

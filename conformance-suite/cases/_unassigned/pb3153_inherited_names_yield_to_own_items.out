@@ -1,3 +1,4 @@
+*TEST pb3153_inherited_names_yield_to_own_items
 IN
 Y
 <
@@ -10,3 +11,4 @@ Z
 <
 EQ
 WROTE
+*DONE

@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4677_initial_cd_spaces
       *> rules: []
       *> accept: [85, 2002]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB4677 - ISO/IEC 1989:2002 A.1.2.3 GR6, GR28: when the MCS has not
       *> scheduled the run unit the INITIAL CD's symbolic names are spaces "prior to

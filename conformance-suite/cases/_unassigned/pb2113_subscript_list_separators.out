@@ -1,3 +1,4 @@
+*TEST pb2113_subscript_list_separators
 SPACE  23
 COMMA  23
 SEMI   23
@@ -11,3 +12,4 @@ BOTH   2
 ARGS   34
 SIGNED 02
 MINUS  01
+*DONE

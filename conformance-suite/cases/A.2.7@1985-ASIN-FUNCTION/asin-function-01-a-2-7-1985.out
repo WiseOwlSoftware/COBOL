@@ -1,0 +1,16 @@
+*TEST g85_f32_04
+ASIN(-1)=-1.5708
+ASIN(0.5)= 0.5236
+ASIN(0+1)= 1.5708
+*TEST g85_bf38_01
+ASIN(-1)   -1.570796
+ASIN(+1)    1.570796
+ASIN(0)     0.000000
+ASIN(0.5)   0.523599
+ASIN(-0.5) -0.523599
+*TEST 1989-GR-A_2_7_1-p1
+OK   ASIN value 1
+OK   ASIN value 2
+OK   ASIN in arithmetic expression
+PASS
+*DONE

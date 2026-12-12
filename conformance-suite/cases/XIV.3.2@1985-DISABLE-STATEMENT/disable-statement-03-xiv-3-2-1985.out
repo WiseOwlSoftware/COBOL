@@ -1,0 +1,8 @@
+*TEST 1985-GR-XIV_3_2_4-3
+DISABLE 00
+Q1 S1        0
+Q1 S2        1
+DISABLE 15
+ENABLE  00
+Q1 S1        1
+*DONE

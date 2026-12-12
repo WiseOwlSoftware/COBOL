@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb60-numvalc-edited-argument
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.68.3 r1: "Argument-1 shall be of CATEGORY alphanumeric or

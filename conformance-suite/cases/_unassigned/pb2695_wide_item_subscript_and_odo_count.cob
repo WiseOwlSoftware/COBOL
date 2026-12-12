@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2695_wide_item_subscript_and_odo_count
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB2695 - a subscript, or an OCCURS DEPENDING count, whose VALUE is past 64 bits is still the value the
       *> program holds (8.4.2.3.4 GR2): "If the value of the subscript is not a positive integer or is less than one

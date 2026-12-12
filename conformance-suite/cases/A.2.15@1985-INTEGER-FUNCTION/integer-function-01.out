@@ -1,0 +1,21 @@
+*TEST w85_l1_integer_floor_85
+I-M15=-02
+I-P15=+01
+I-ZRO=+00
+I-M10=-01
+I-P10=+01
+I-M05=-01
+I-M25=-01
+P-M15=-01
+P-P15=+01
+P-ZRO=+00
+P-M10=-01
+P-P10=+01
+P-M05=+00
+P-M25=+00
+*TEST 1989-GR-A_2_15_1-p1
+OK   INTEGER value 1
+OK   INTEGER value 2
+OK   INTEGER is an integer operand
+PASS
+*DONE

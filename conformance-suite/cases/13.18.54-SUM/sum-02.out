@@ -1,0 +1,24 @@
+*TEST pb5253_sum_counter_of_another_report
+DONE
+*TEST pb482_sum_addend_written_reference_85
+DIGITS=066066066055198
+NDIG=15
+*TEST pb5079-reset-higher-control
+OK
+*TEST pb5079-reset-own-control-legal
+OK
+*TEST pb5423_reset_on_qualified_control
+[A B         ]
+[B:   005    ]
+[A C         ]
+[B:   010    ]
+[A:   010    ]
+[X C         ]
+[B:   005    ]
+[X D         ]
+[B:   010    ]
+[A:   010    ]
+*TEST pb924_report_sum_paren_addend
+[DET]
+[0030  0033  0013  0030]
+*DONE

@@ -1,0 +1,29 @@
+*TEST pb1179_string_into_national_receiver
+A[AB-C....]
+B[AB-ZXX]
+C[..AB-C..] 07
+G[XY.][...]
+F[ ...]
+*TEST pb1179_string_receiver_arms
+A-OV[AB-] 04
+B-OV[...] 00
+C-NOV[.XY] 04
+D-OV[.XY] 04
+E[A2345]
+F[XYZQ........] 05
+G[UVWQ........] 05
+H1[CD]
+H2[CDEF]
+I[10100000]
+J[101000]
+*TEST pb871_dynamic_length_receivers
+UNS  [AB] 02 [,] 01
+UNS2 [ABCDEFGH] 08
+ACC  01
+ACC  06
+STR1 [XYCDEFGH] 08
+STR2 [XYZ] 03
+STR3 [XYZ Q] 05 06
+STR4 OVERFLOW
+STR4 [ABCDEFGH] 08
+*DONE

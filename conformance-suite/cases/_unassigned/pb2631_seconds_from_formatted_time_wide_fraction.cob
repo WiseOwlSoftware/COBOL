@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2631_seconds_from_formatted_time_wide_fraction
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 15.79.4 r1: SECONDS-FROM-FORMATTED-TIME returns ((H * 3600) + (M *
       *> 60) + S) for the time subfields of argument-2, and the fractional

@@ -1,0 +1,5 @@
+*TEST g2-local-storage-placement
+P=[PROG]
+F1=6 F2=6
+M1=4 M2=4
+*DONE

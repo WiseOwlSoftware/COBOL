@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb555-set-false-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB555 — arm: the EDITION EDGE below the introducing edition. The VALUE clause's

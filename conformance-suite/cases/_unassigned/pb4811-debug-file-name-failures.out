@@ -1,3 +1,4 @@
+*TEST pb4811-debug-file-name-failures
 OPEN INPUT SF, missing
   USE SF 35
   DBG [SF] [        ]
@@ -85,3 +86,4 @@ READ SF INTO X1, past the end
   DBG [SF] [        ]
   DBG [SF] [        ]
 END
+*DONE

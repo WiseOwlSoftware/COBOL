@@ -1,0 +1,6 @@
+*TEST pb1502_interface_inherits_legal
+SPEAK
+SPEAK
+KCL
+PING
+*DONE

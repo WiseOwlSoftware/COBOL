@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2729-float-significand-comma
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2729 - under DECIMAL-POINT IS COMMA the comma is the decimal point (12.3.7.4 GR14 a), and a

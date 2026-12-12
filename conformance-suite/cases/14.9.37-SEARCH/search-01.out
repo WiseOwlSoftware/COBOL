@@ -1,0 +1,47 @@
+*TEST l1_search_no_at_end_no_checking
+A1-AFTER
+A2-AFTER
+L23-EC[                               ]
+L23-DONE
+*TEST l1_search_when_comparison_rules
+N1=2
+A1=2
+K1=3
+K2=3
+*TEST l1_search_index_default
+G3=FOUND
+G3-IX1=4
+G3-IX2=5
+G3-IX3=3
+*TEST l1_search_varying_index_data_item
+L31A IX=4 D=5
+L31B IX=4 D=2
+*TEST l1_search_varying_integer_item
+L32A IX=4 N=13
+L32B IX=4 N=11
+*TEST l1_search_varying_other_table_index
+L42=FOUND
+L42-IX1=4
+L42-JX=6
+L42-IX2=5
+*TEST l1_search_varying_same_table_index
+L41=FOUND
+L41-IX2=4
+L41-IX1=5
+*TEST pb5121_search_index_below_table
+AT END
+*TEST pb5121_search_index_below_table_85
+FOUND AT 2
+*TEST pb5302_search_advance_below_table_85
+AT END
+*TEST l1_search_all_gr5_preconditions
+G5B-HIT=3
+G5B-D=R
+G5B-OX=2
+G5A-HIT=4
+G5A-V=Y
+*TEST l1_search_all_unsequenced_no_match
+G6=ATEND
+G6-EC=NO-MATCH
+G6-AFTER
+*DONE

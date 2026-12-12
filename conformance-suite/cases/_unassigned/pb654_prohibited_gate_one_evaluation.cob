@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb654_prohibited_gate_one_evaluation
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB654 at COBOL-2014 -- ONE INITIAL EVALUATION, AND ONE 14.7.4.3 r7 GATE OVER IT, FOR EVERY
       *> FIXED-SCALE RECEIVER CATEGORY. ROUNDED MODE IS is a COBOL-2014 introduction, so this is the earliest

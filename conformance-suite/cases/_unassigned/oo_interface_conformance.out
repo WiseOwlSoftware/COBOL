@@ -1,2 +1,4 @@
+*TEST oo_interface_conformance
 OUT=0007
 OUT=0014
+*DONE

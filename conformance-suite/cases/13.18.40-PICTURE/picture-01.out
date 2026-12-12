@@ -1,0 +1,39 @@
+*TEST pb4233_picture_string_then_separator_period
+1.25
+ABC
+3.50
+OK
+*TEST pb5213_picture_is_written_once
+WXYZ|  7|5
+*TEST pb535_picture_category_size_85
+S01=[ABCDEF] T01=[EF]
+S02=[ABCDEF] T02=[EF]
+S03=[ABCD] T03=[CD]
+S04=[ABCDEFG] T04=[FG]
+S05=[ABCDEFG] T05=[FG]
+S06=[ABCDE] T06=[DE]
+S07=[ABCDE] T07=[DE]
+S08=[ABCDE] T08=[DE]
+S09=[ABCDEFG] T09=[FG]
+S10=[ABCDEFGHIJK] T10=[JK]
+*TEST l1_picture_alphabetic_only_a
+A1=[ZZZ] S1=[Z] X1=[STU] M1=[VW7]
+A2=[ZZZ] S2=[Z] X2=[###] M2=[###]
+*TEST pb490_simple_insertion_strings_85
+SL12=[   12] ZE12=[   12] BE12=[   12]
+CO12=[    12] ST12=[***12]
+SL00=[     ] ST00=[*****]
+LD0=[0  1] LDS=[/  1] LDC=[,  1]
+PS5=[    +5] PZ5=[    +5] CS5=[    $5] MS5=[     5]
+PSN5=[    -5] MSN5=[    -5]
+PS123=[  +123] CS123=[  $123]
+*TEST pb527_picture_placement
+G=[QRS42WXYZ] L=9
+R=[QRS42WXYZ] L=9
+E=[HELLO]
+N88=T
+*TEST pb528_picture_composition_comma_85
+M01=[1.234.567,89]
+M02=[     1.234,50]
+M03=[12,34]
+*DONE

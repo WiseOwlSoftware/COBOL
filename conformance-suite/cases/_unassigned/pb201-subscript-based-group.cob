@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb201-subscript-based-group
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The SECOND shape kb/Work PB201 names, and the one that proved the defect

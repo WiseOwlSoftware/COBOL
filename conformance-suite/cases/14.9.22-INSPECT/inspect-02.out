@@ -1,0 +1,52 @@
+*TEST pb1128_inspect_signed_sign_retained
+S1=000-
+S2=-000
+S3=000+
+S4=017-
+S5=00}
+*TEST pb5184_replacing_function_once
+PATTERN 3 XZXB
+REPLACEMENT 3 AAAB
+*TEST pb4115_inspect_function_evaluated_once
+F1 3A1A1A
+F2 1X
+F3 4B
+D2 4A1A1A
+*TEST l1c14_inspect_backward_after
+K1=07
+K2=03
+K3=00
+K4=02
+K5=ABAB**XY
+K6=XYY
+K7=XBCXBC
+*TEST l1p5_inspect_before_regions
+R1=05
+R2=05
+R3=05
+R4=03
+R5=07
+R6=[XXXA]
+R7=02 02
+R8=02
+*TEST pb5120_before_after_intersection
+CROSSED  0
+CROSSED-BA  0
+REPLACED AYAAXAA
+CONVERTED AYAAXAA
+REPEATED  0
+ORDERED  2
+CHARACTERS  0
+CHARS-REPLACED BXAYBZ
+*TEST pb3665_inspect_function_usage_controls
+L1 [   1]
+L2 [abxcb]
+L3 [XYxZY]
+*TEST pb5646-inspect-national-group-operand
+03
+*TEST pb5735-inspect-national-group-every-operand-position
+XYCXYC
+XYCXYC
+02
+ABCAQC
+*DONE

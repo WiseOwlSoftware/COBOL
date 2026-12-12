@@ -1,0 +1,32 @@
+*TEST g2-occurs-fmt3-report
+[AAA AAA AAA]
+[ BB BB BB]
+[DD]
+[DD]
+[CCC CCC]
+[CCC CCC CCC CCC]
+*TEST g2occ01_cd_record_occurs
+G1=[PQRSTU] G2=[  A BC] G3=[2350]
+LEN T1 2 G1 6 G2 6 G3 4
+*TEST g2002u-occ-cd-index-range
+LOW BODIES=3 AT-4 EC=N
+HIGH BODIES=3 AT10 EC=N
+RANGE=EC-RANGE-INDEX
+OUT BODIES=2 EC=Y
+*TEST g2002u-occ-cd-odo-group-length
+A-RECV [AB---]
+A-SEND [AB      ] LEN 02
+A-ZERO [        ] LEN 00
+B-RECV N2=3 [3ABC]
+B-SEND [1A      ] LEN 02
+N-RECV [AB---   ]
+N-SEND [AB-     ] LEN 03
+BIT-RECV EQ
+BIT-SEND LEN 03
+STRONG SN=2 LEN 03
+STRONG SN=4 LEN 05
+*TEST g2-occurs-cd-qualified-names
+LEN T 3 T1 3
+E AT 2
+E1 AT 3
+*DONE

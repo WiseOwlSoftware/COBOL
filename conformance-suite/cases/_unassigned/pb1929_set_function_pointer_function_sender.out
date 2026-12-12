@@ -1,1 +1,3 @@
+*TEST pb1929_set_function_pointer_function_sender
 FP-SAME
+*DONE

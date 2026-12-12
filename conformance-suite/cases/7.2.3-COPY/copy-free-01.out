@@ -1,0 +1,14 @@
+*TEST pb1670_replacing_partial_word_copy_replace
+[ONE]
+[TWO]
+[THREE]
+[RA]
+[RB]
+*TEST gl2m2_copy_resultant_spacing
+A=[ABC] LEN=03
+B=123.456 LEN=06
+P=WXYZ
+S=42
+*TEST copy_nested_five_levels
+L5
+*DONE

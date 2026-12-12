@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb449-set-up-by-non-index-receiver
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 14.9.39.2 Format 2 prints SET { index-name-3 } ... { UP BY | DOWN BY } arithmetic-expression-2, and

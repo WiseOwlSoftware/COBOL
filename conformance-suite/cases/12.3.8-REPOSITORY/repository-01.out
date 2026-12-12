@@ -1,0 +1,21 @@
+*TEST pb1017_repository_identical_repeats
+MAX 5
+*TEST pb1084_repository_self_function_specifier
+FACT5=0120
+ALIAS=1000
+*TEST pb1083_all_intrinsic_edition_names
+123
+*TEST pb3121_containing_definition_scope
+MAIN-OK
+INNER-NULL
+N=3
+N=3
+N=3
+NR-EXC
+*TEST l1c24_repository_self_class_specifier
+OTHER-CLASS-WHO
+SELF-CLASS-WHO
+*TEST l1c24_repository_self_interface_specifier
+PEER-CALLED
+HELLO-FROM-FACTORY
+*DONE

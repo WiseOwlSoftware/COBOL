@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4855-debug-whole-table-search
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB4855. X3.23-1985 USE FOR DEBUGGING general rule 5 d:
       *> an ALL REFERENCES OF section runs after "any other COBOL

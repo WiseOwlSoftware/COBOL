@@ -1,0 +1,8 @@
+*TEST pb829_identification_header_optional
+PB829IN INNER
+PB829IH OUTER
+*TEST pb829_closed_formats_legal
+AMT=#12.34
+CLASS-OK
+PB829-LEGAL-FORMATS-OK
+*DONE

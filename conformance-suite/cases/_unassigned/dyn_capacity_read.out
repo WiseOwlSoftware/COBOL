@@ -1,3 +1,5 @@
+*TEST dyn_capacity_read
 CAP=[  3]
 EQ3 OK
 DBL=0006
+*DONE

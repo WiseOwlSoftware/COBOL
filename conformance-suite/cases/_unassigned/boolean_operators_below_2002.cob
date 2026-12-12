@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: boolean_operators_below_2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The boolean operators B-AND/B-OR/B-XOR/B-NOT (ISO §2023:8.7.2/§2023:8.8.2) are a COBOL-2002 introduction. Residue

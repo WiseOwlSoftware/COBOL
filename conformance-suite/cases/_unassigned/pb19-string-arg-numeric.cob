@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb19-string-arg-numeric
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> PB19 - LOWER-CASE's argument rule (15.57.3 r1) requires class alphabetic, alphanumeric, or national, and was enforced NOWHERE: the

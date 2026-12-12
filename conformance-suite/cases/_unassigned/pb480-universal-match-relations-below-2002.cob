@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb480-universal-match-relations-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB480 - the NEGATIVE twin of conformance-suite/cases/9.3.6-Method-invocation/pb480_universal_match_relations (and of

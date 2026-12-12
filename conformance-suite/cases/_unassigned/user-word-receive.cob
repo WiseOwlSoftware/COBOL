@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: user-word-receive
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> RECEIVE (the STATEMENT is §2023:14.9.31; this fixture is about the WORD) is NON-MONOTONIC across the

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: signed_float_literal_argument
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work R17 (ledger F12) - a SIGNED floating-point literal is one argument, in both spellings.
       *> ISO/IEC 1989:2023 8.3.3.3.3 r2: "The literal to the left of the 'E' represents the significand.

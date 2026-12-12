@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb271_float_receiver_overflow
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB271 — the STORE BEHAVIOUR of a MOVE past a float receiver's range, with EC-DATA-OVERFLOW
       *> checking OFF (the default: §2023:14.6.13.1.1 — "By default, checking is not enabled for any exception

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3165-method-condition-name-hides-object-data-name
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3165 review R2-1 sibling arm (SymbolTable.TryResolve). ISO 11.7.4 GR5: a word

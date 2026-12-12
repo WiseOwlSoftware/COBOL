@@ -1,0 +1,5 @@
+*TEST g2-exit-raising-active-class-factory
+BEFORE
+CAUGHT=EC-OO-EXCEPTION
+AFTER
+*DONE

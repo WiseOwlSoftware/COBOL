@@ -1,0 +1,50 @@
+*TEST pb1470_relation_of_two_literals_runs
+T01 Y
+T02 Y
+T03 N
+T04 Y
+T05 Y
+T06 Y
+T07 Y
+T08 N
+T09 0
+*TEST l1c32_relation_alphabetic_alphanumeric
+R2-1 T
+R2-2 T
+R2-3 F
+R2-4 T
+R3-1 T
+R3-2 T
+R3-3 T
+R3-4 T
+R3-5 T
+R3-6 F
+R3-7 T
+R3-8 F
+R7-1 T
+R7-2 T
+R7-3 T
+R7-4 T
+*TEST pb3691_relation_function_operands
+01 EQ
+02 EQ
+03 EQ
+04 LT
+05 EQ
+06 EQ
+07 EQ
+08 EQ
+09 NOT-EQ
+*TEST pb5106-numeric-with-group-1985
+U1 EQUAL
+U2 NOT EQUAL
+U3 NOT EQUAL
+U4 EQUAL
+U5 NOT EQUAL
+U6 NOT EQUAL
+U7 OUT
+*TEST pb5132-numeric-embedded-sign-with-group-1985
+E1 NOT EQUAL
+E2 NOT EQUAL
+E3 EQUAL
+*DONE

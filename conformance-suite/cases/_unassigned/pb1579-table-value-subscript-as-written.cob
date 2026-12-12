@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1579-table-value-subscript-as-written
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> A FORMAT 2 VALUE SUBSCRIPT BEYOND THE HOST RANGE IS QUOTED AS WRITTEN

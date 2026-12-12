@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb481-record-key-refmod
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB481 - ISO 12.4.5.12.2 prints RECORD KEY IS data-name-1, and 8.4.3.3.3's NOTE: "where data-name-n

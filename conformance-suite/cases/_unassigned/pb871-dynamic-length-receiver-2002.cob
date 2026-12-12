@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb871-dynamic-length-receiver-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB871 - the edition floor under conformance:cases/14.9.43-STRING/pb871_dynamic_length_receivers. A

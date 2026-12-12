@@ -1,0 +1,50 @@
+*TEST pb1295_report_sum_groups_then_reset_rounded
+LINE 01 [05  ]
+LINE 02 [10  ]
+*TEST pb1296_sum_counter_digits_85
+LINE  1 [DET                          ]
+LINE  2 [DET                          ]
+LINE  3 [120 120 $120 0,120 0120 12 0|]
+*TEST pb1297_sum_reset_level_upon_85
+R-A
+LINE 01 [1 01 01 02]
+LINE 02 [1 03 03 04]
+LINE 03 [2 03 06 06]
+LINE 04 [2 07 10 08]
+R-B
+LINE 01 [DET       ]
+LINE 02 [DET       ]
+LINE 03 [DET       ]
+LINE 05 [PT=04     ]
+(page)
+LINE 01 [DET       ]
+LINE 02 [DET       ]
+LINE 05 [PT=01     ]
+*TEST pb5643_sum_size_error_raise_time
+GEN1 DONE
+RAISED 1
+*TEST pb5248_sum_size_error_presentation
+LINE  1 DIGIT
+LINE  2 DIGIT
+LINE  3 SPACE
+*TEST pb5249_generate_report_name_sum_upon
+AFTER GEN R1 UP= 001.5 ALL= 003.0
+AFTER GEN DE1 UP= 001.0 ALL= 002.0
+*TEST pb5337_generate_report_name_sums_detail_entry
+AFTER GEN R1 SD= 003.0
+AFTER GEN DE1 SD= 004.0
+*TEST pb883_report_sum_expression
+[DET]
+[0011  0040  0002  0001]
+*TEST pb5022_report_sum_crossfoot_same_group
+LINE  1 [2          ]
+LINE  2 [2          ]
+LINE  3 [04  06  010]
+*TEST pb5046_report_sum_in_detail
+LINE 01 [2   02     ]
+LINE 02 [2   02     ]
+*TEST pb5047_report_sum_names_source_entry
+LINE 01 [2          ]
+LINE 02 [2          ]
+LINE 03 [04         ]
+*DONE

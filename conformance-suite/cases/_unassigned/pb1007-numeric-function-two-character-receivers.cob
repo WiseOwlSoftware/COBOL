@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1007-numeric-function-two-character-receivers
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1007. The multi-receiver MOVE materializes a function-identifier into a 15.4

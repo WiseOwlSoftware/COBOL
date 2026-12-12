@@ -1,0 +1,12 @@
+*TEST pb5162_ord_numeric_edited_85
+ 56
+ 43
+ 33
+*TEST g85_bf03_08
+ORD-C=    1
+ORD-B=    2
+ORD-A=    3
+ORD-D=   69
+*TEST 1989-GR-A_2_31_1-p1
+S21ORD OK
+*DONE

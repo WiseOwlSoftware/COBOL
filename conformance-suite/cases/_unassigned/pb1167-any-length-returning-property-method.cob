@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1167-any-length-returning-property-method
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.18.2.3 SR2 (cite.py --check 13.18.2.3 "The ANY LENGTH clause may be specified only in an

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1784-class-inherits-into-cycle
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1784 - ISO/IEC 1989:2023 section 11.3.3 SR4: "Object-class-name-2 shall not inherit from

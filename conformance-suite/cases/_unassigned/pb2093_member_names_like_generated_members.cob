@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2093_member_names_like_generated_members
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2093 - a data-name spelled like a member the compiler's own C# carries is legal COBOL.
       *> RULE: ISO 8.4.2.1, "In order to use a resource, a statement shall contain a reference that uniquely

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2840-invoke-literal-final-sigma-is-another-word-at-2023
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2840 - at 2023 FINAL SIGMA and SIGMA are two words (Annex

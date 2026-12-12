@@ -1,0 +1,30 @@
+*TEST pb3365_search_nested_dynamic_property
+P1 FOUND 4
+P2 FOUND 4 T=1
+P2 END T=2
+P3 FOUND 4 T=1
+P3 END T=2
+P4 FOUND 4
+*TEST pb3365_search_nested_dynamic_table
+S1 FOUND 3 J=2
+S2 FOUND 3
+S3 FOUND 4
+S4 END
+S5 END
+S6 FOUND 4
+S7 END
+S8 FOUND
+S8 FOUND3 3
+S9 FOUND 4 T=+3
+S9 END T=+1
+S10 FOUND 4 T=+3
+S10 END T=+2
+*TEST pb445_search_all_format2_legal
+A 3 ccc
+B 2 bbb
+C 4 ddd
+D 5 eee
+E 3 vwx
+F 2 stu
+G NONE
+*DONE

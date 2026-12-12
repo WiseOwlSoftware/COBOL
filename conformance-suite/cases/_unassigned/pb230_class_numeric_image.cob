@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb230_class_numeric_image
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB230 - ISO 8.8.4.4.4 GR3 n)1: the NUMERIC class condition over a numeric item whose storage is a
       *> CHARACTER WINDOW (a REDEFINES view), keyed on the item's USAGE.  A native-carrier numeric leaf folds to

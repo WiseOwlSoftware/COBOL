@@ -1,4 +1,6 @@
+*TEST l1_search_varying_unsuccessful_step
 UA=ATEND
 UA-N=25
 UB=ATEND
 UB-D=6
+*DONE

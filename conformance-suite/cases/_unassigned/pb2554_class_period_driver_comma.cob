@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2554_class_period_driver_comma
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2554 - the mirror of pb2554_class_comma_driver_period:
       *> the CLASS is compiled WITHOUT DECIMAL-POINT IS COMMA and the

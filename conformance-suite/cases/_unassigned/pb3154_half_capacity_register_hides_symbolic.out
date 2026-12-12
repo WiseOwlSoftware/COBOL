@@ -1,4 +1,6 @@
+*TEST pb3154_half_capacity_register_hides_symbolic
 A1 003
 A2 004
 B1 003
 B2 C
+*DONE

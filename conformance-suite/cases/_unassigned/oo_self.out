@@ -1,1 +1,3 @@
+*TEST oo_self
 N=2
+*DONE

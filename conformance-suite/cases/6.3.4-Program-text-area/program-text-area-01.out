@@ -1,0 +1,6 @@
+*TEST l1c11_program_text_all_spaces
+A=[ABC]
+B=[12]
+SUM=[15]
+BLANKS-OK
+*DONE

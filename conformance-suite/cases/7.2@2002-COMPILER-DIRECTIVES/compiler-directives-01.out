@@ -1,0 +1,20 @@
+*TEST g2dir01_every_directive_spacing
+A
+IF1-TRUE
+IF2-FALSE
+EV1-TWO
+EV2-OTHER
+2
+*TEST g2cd06_directive_lines_not_replaced
+W1-TEXT-1
+W1-DIR-KEPT
+W1-DNW-UNDEF
+L3-TEXT-NEW
+L3-DIR-KEPT
+R-TEXT-3
+R-DIR-KEPT
+*TEST g2cd01_one_line_directives
+A
+B
+IF-ONE
+*DONE

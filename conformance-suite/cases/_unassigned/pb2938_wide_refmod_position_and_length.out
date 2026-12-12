@@ -1,3 +1,4 @@
+*TEST pb2938_wide_refmod_position_and_length
 X(K:1)    Y=B
 CAUGHT=EC-BOUND-REF-MOD
 X(A:1)    Y=. (unchanged)
@@ -13,3 +14,4 @@ CAUGHT=EC-BOUND-REF-MOD
 X(10**20+1:1) Y=. (unchanged)
 CAUGHT=EC-BOUND-REF-MOD
 X(A:1)    X=ABCDEFGHIJ (unchanged)
+*DONE

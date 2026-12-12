@@ -1,3 +1,4 @@
+*TEST pb1556_elementary_record_area_2014
 FN ABC
 FU 789
 FU 789
@@ -5,3 +6,4 @@ FB 1010011101
 FF 2.5
 FF 2.5
 GF 1.5
+*DONE

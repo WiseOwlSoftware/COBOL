@@ -1,1 +1,3 @@
+*TEST dyn_declare
 DECLARED OK
+*DONE

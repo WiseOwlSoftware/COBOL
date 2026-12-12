@@ -1,0 +1,9 @@
+*TEST 1985-GR-XIV_2_2_4-5
+00 [FIRST     ] [A           ] [B           ]
+00 [SECOND    ] [A           ] [B           ]
+NO DATA
+[A           ] [B           ]
+*TEST 1985-GR-XIV_2_2_4-6
+QUEUE NAMES SPACES
+DATE 123456
+*DONE

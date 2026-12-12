@@ -1,0 +1,48 @@
+*TEST pb1276_record_contains_sizes_file
+W1=00
+W2=00
+R2=[ABCDEFGHIJ]
+R2=[KLMNOPQRST]
+RECORDS= 2 FS=10
+R1=[ABCDEFGHIJ]
+R1=[KLMNOPQRST]
+OUT=[AAAA111111tail-one  ]
+OUT=[BBBB222222tail-two  ]
+*TEST pb5785_read_into_varying_depending_larger
+FS=00 DR=15 W=[ABCDEFGHIJKLMNO     ] R10=[ABCDEFGHIJ]
+*TEST l1c23_record_format3_variable
+WA 00
+WB 00
+G 00 L= 5 [ABCDE]
+G 00 L=10 [FGHIJKLMNO]
+G 10
+*TEST pb5197_record_contains_range_binds_2002
+WRITE 2 UNDER 3 TO 5 44
+WRITE 4 UNDER 3 TO 5 00
+WRITE 6 UNDER 3 TO 5 44
+G 00 L=04 [4444]
+G 10
+*TEST pb3256_fd_record_size_redefiners_add_nothing
+R1 00 12AB
+R2 04 56
+AT END 10
+DECL 46
+R4 46
+*TEST pb322_release_short_record_fixed_sd
+1 [AAAAZZZZZZ]
+1 [BBBBYYYYYY]
+1 [DDDDDDDDDD]
+2 [AAAAZZZZZZ]
+2 [BBBBYYYYYY]
+2 [DDDDDDDDDD]
+3 [CCCCQQQQQQ]
+*TEST pb5785_read_into_record_clause_larger
+FS=00 W=[ABCDEFGHIJKL] RR=[ABCDE]
+*TEST pb5785_read_into_record_clause_short_final
+1 FS=00 W=[ABCDEFGHIJKL]
+2 FS=04 W=[MNOPQRS     ]
+3 FS=10
+*TEST pb5785_relative_read_return_into_larger
+REL FS=00 W=[ABCDEFGHIJKL]
+RET W=[ABCDEFGHIJKL]
+*DONE

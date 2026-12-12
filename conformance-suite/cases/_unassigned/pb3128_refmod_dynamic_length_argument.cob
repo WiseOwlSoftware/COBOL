@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3128_refmod_dynamic_length_argument
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3128 - a REFERENCE-MODIFIED slice of a DYNAMIC LENGTH item is a legal argument whose
       *> extent is known only at run time. 8.5.1.10.4: "A dynamic-length elementary item that is used as

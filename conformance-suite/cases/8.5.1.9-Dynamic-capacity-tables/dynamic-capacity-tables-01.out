@@ -1,0 +1,8 @@
+*TEST l1c06_dyn_table_unlimited_capacity
+INIT=[0]
+GROW=[100000]
+E100000=007
+SET=[250000]
+E250000=005
+KEEP=007
+*DONE

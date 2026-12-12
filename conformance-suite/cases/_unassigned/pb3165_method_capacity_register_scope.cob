@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3165_method_capacity_register_scope
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3165 - a method's named OCCURS DYNAMIC CAPACITY register is a name of the METHOD.
       *> ISO 13.18.38.3 SR30: data-name-3 "shall not be defined elsewhere in the source element" and "shall

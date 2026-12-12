@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb451-classname-sender-active-class-receiver
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO §2023:14.9.39.3 syntax rule 14: "If the data item referenced by identifier-3 is

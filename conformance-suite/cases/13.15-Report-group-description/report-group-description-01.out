@@ -1,0 +1,19 @@
+*TEST l1c27_report_group_level1_extent
+|C
+| D
+|A B
+|C
+| D
+*TEST pb5079-format-2-no-optional-clause-legal
+OK
+*TEST pb5079-format-2-without-format-3-legal
+OK
+*TEST pb5079-usage-on-unprinted-format-3-legal
+OK
+*TEST pb1226_report_filler_entry_name
+LINE 01 [HDR     ]
+LINE 02 [        ]
+LINE 03 [A XYZ   ]
+*TEST pb5316-level-01-format-3-clauses-legal
+OK
+*DONE

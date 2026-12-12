@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3153-contained-program-paragraph-spells-an-inherited-class-it-uses
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3153 - ISO 8.3.2.2: "Within a source element, a given

@@ -1,10 +1,13 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4677_mcs_key_85
       *> rules: []
       *> accept: [85]
       *> files: [mcs.json]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4677 - the COBOL-85 KEY phrase of ENABLE and DISABLE, the password
       *> CCVS-85 CM102M tests: a wrong key is status 40 and takes no action, so the

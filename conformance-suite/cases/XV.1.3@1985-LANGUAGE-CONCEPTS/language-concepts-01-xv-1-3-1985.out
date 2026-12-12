@@ -1,0 +1,9 @@
+*TEST 1985-GR-XV_1_3_2-p1
+D2 [P2                            ]
+P2
+D1 [P1                            ]
+P1
+*TEST 1985-GR-XV_1_3_4-p2
+P1
+W 5
+*DONE

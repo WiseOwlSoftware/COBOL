@@ -1,0 +1,29 @@
+*TEST ec_storage_not_avail
+OK LEN=03 EC[                               ]
+FRAC LEN=00 EC[EC-STORAGE-NOT-AVAIL           ]
+NEG LEN=00 EC[EC-STORAGE-NOT-AVAIL           ]
+CLAMP LEN=05 EC[EC-STORAGE-NOT-AVAIL           ]
+*TEST pb461_all_literal_value_categories
+A=[ABAB]
+A-TRUE
+B=[ABABA]
+B-TRUE
+C=[1010]
+C-TRUE
+D=[10101]
+D-TRUE
+E=[    ]
+E-TRUE
+*TEST pb450_set_condition_mixed_groups
+P=Y Q=N
+P-ON=yes
+Q-ON=no
+P2=Y Q2=Y
+DONE
+*TEST oo_universal
+I-AM-A
+I-AM-B
+R=0012 N=0006
+*TEST oo_set_self_interface
+PONG
+*DONE

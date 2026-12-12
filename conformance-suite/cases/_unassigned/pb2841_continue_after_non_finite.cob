@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2841_continue_after_non_finite
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2841 - CONTINUE AFTER with an interval that is not a finite number.
       *> ISO 14.9.9.4 GR1: "If arithmetic-expression-1 evaluates to a value that is less than zero, ...

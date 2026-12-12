@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4237-debug-all-identifier-removed-2002
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> The REFERENCES-OF-less spelling of the X3.23-1985 debug operand (ALL identifier-1, ALL OF

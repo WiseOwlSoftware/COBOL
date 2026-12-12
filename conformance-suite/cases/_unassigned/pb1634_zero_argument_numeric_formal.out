@@ -1,5 +1,7 @@
+*TEST pb1634_zero_argument_numeric_formal
 VALUE 0000
 VALUE 0000
 CONTENT 0000
 PACKED 000.00
 VALUE 0000
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb758-invoke-end-invoke-after-returning
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB758 / decision R58 - END-INVOKE is NOT COBOL, so `INVOKE ... END-INVOKE` is a plain syntax error.

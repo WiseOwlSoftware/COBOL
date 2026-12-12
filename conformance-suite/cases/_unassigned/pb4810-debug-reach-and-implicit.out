@@ -1,3 +1,4 @@
+*TEST pb4810-debug-reach-and-implicit
 A1: K = 1 jumps
   DB0
 A2: K = 9 falls through
@@ -26,3 +27,4 @@ F: unused DEBUG-SUB-1
   DBZ [     ]
   SPACES
 END
+*DONE

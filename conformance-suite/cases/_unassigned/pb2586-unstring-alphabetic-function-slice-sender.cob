@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2586-unstring-alphabetic-function-slice-sender
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 14.9.48.3 SR2 (kb/Work PB2586, review R1-1): FUNCTION CONCAT over arguments that are all

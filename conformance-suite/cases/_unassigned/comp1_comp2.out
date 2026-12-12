@@ -1,2 +1,4 @@
+*TEST comp1_comp2
 C1=0021
 C2=0401
+*DONE

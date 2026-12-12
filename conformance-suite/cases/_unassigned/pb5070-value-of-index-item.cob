@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5070-value-of-index-item
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB5070 - 1985:VII.3.9.3 SR1: data-name-1 cannot "be an item described with the USAGE IS INDEX clause".

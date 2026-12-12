@@ -1,0 +1,65 @@
+*TEST l1c26_relational_operator_spellings
+GT >                       TFF
+GT IS >                    TFF
+GT GREATER THAN            TFF
+GT IS GREATER              TFF
+LT <                       FFT
+LT IS <                    FFT
+LT LESS THAN               FFT
+LT IS LESS                 FFT
+EQ =                       FTF
+EQ IS =                    FTF
+EQ EQUAL TO                FTF
+EQ IS EQUAL                FTF
+NE NOT =                   TFT
+NE IS NOT =                TFT
+NE NOT EQUAL               TFT
+NE IS NOT EQUAL TO         TFT
+LE <=                      FTT
+LE IS <=                   FTT
+LE LESS THAN OR EQUAL TO   FTT
+LE IS LESS OR EQUAL        FTT
+AB > X AND < 9             TFF
+AB = X OR > X              TTF
+*TEST pb1034_printed_relational_operator_set
+01T
+02F
+03T
+04F
+05F
+06T
+07F
+08T
+09F
+10T
+11F
+12T
+13T
+14T
+15F
+16F
+17T
+18T
+19T
+20T
+21F
+22T
+*TEST l1_perform_until_condition_forms
+SR7-COMPLEX=3
+SR7-ABBREV=1
+SR7-ABBNOT=2
+SR7-CONDNM=1
+SR7-SIGN-T=0
+SR7-SIGN-F=3
+SR7-CLASS =1
+SR7-ARITH =4
+SR7-NESTED=2
+SR7-COND-2=02
+*TEST pb333_start_general_relation_operators
+AB02|00
+AB02|00
+AB02|00
+CD03|00
+CD03|00
+CD03|00
+*DONE

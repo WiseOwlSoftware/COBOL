@@ -1,0 +1,27 @@
+*TEST l1c03_cobol_words_case_insensitive
+EQ-1
+EQ-2
+7 OK
+*TEST pb4281_respelled_division_is_not_a_comment_entry
+IN-REMARKS
+IN-SECURITY
+*TEST pb4281_respelled_division_paragraph_is_read_by_copy_and_replace
+7
+7
+*TEST pb4281_unrelated_cobol_words_directive_keeps_remarks_paragraph_in_the_stages
+7
+7
+*TEST l1c03_cobol_words_directing_unaffected
+COPIED
+REPLACED
+DIRECTIVE IF TRUE
+STATEMENT IF
+END
+*TEST pb4488_cobol_words_directing_statements_precede_the_directive
+R
+LIBRARY
+A
+Z
+REPLACED
+CCB
+*DONE

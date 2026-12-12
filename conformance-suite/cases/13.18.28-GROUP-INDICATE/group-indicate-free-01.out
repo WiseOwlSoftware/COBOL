@@ -1,0 +1,21 @@
+*TEST pb1244_group_indicate_per_detail_group
+[AAAAA DA]
+[BBBBB]
+[DB BBBBB 2]
+[ DA]
+[BBBBB]
+[DB 4]
+[DB BBBBB 5]
+[AAAAA DA]
+[BBBBB]
+[PAGE]
+[AAAAA DA]
+[BBBBB]
+[DB BBBBB 8]
+[DB 9]
+*TEST pb1652_group_indicate_suppressed_generate
+[ 2]
+[ 3]
+[ 5]
+[ 6]
+*DONE

@@ -1,0 +1,4 @@
+*TEST pb5612_sort_fatal_io_propagates_2002
+MAIN START
+MAIN CAUGHT EC-I-O-PERMANENT-ERROR
+*DONE

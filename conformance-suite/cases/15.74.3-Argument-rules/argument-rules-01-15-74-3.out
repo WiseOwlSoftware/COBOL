@@ -1,0 +1,5 @@
+*TEST pb1000_present_value_rate_near_minus_one
+SCALAR=100.0000
+ALL=100.0000
+ALLTAIL=100.0000
+*DONE

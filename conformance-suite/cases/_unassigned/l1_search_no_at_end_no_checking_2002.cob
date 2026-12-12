@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: l1_search_no_at_end_no_checking_2002
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.37.4 GR1b 3 — "If the AT END phrase is not
       *> specified and neither exception condition was raised because

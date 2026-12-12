@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb653-nested-float-rounded-mode-below-2014
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB653 / PB654 -- THE EDITION EDGE of the two 2014 positives. The ROUNDED MODE IS phrase is a

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3287-address-of-index-name
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3287 - ISO 8.4.3.11.3 SR1: identifier-1 "shall reference a data item defined in the file section,

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb177-redefines-vl-group-subject
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.18.44.3 SR17: "Neither data-name-2 nor the subject of the entry shall be a variable-length

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: udf_exit_function
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> Pre-2023 EXIT FUNCTION (introduced 2002 with user-defined functions, REMOVED 2023 - Annex E.2
       *> :49036; the exit-function-window row): inside a function definition it is the function-return

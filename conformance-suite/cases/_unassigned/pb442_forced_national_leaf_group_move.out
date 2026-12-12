@@ -1,6 +1,8 @@
+*TEST pb442_forced_national_leaf_group_move
 XB1=555 XB2=222
 XR=XS
 XA1=777 XA2=666
 NA2=789
 NB2=321
 NA2=322
+*DONE

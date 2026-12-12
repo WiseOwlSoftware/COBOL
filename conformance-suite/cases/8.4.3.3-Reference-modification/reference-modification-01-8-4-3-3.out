@@ -1,0 +1,59 @@
+*TEST pb297_figurative_refmod_relation
+T01=Y
+T02=Y
+T03=Y
+T04=Y
+T05=Y
+T06=Y
+T07=Y
+T08=N
+T09=Y
+T10=Y
+T11=N
+T12=Y
+T13=Y
+T14=Y
+T15=N
+T16=N
+T17=Y
+T18=Y
+T19=Y
+T20=Y
+T21=N
+T22=Y
+T23=Y
+T24=Y
+T25=Y
+T26=N
+*TEST pb1380_renames_ref_mod
+A1=[BC1     ]
+A2=[123     ]
+A3=[C123P   ]
+A4=[23      ]
+A5=[QR      ]
+A6=EQ
+B1=[AXY123PQRS]
+B2=[923]
+B3=[AXY928-*=S]
+B4=[-Z=S]
+B5=[AXY928-Z  ]
+*TEST pb6351_intrinsic_result_ref_mod_bounds
+FGHIJ
+a
+ 1
+*TEST pb3960_figurative_zero_refmod_position
+BC
+BC
+B
+D
+ABC
+*TEST pb5780_refmod_numeric_compares_as_characters
+RM=5 NO
+RM2=5 NO
+RM>5 NO
+RM=X3 NO
+RM=ZERO NO
+RM=LIT YES
+RM=N3 YES
+EV OTHER
+*DONE

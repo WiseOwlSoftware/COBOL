@@ -1,0 +1,8 @@
+*TEST pb1549_set_program_address_fatal_resume
+PQ=SET
+NF-HANDLED
+PP=NULL
+EC1=EC-PROGRAM-NOT-FOUND
+NF-HANDLED
+AT-M-AFTER
+*DONE

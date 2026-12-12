@@ -1,0 +1,41 @@
+*TEST 1985-FMT-VI_5_8_2
+CC
+2
+TWO
+DD10
+TRI
+H:AaBbCcDdEe|
+d
+H:AaBb|
+Bb
+*TEST 1985-GR-VI_5_8_4-2
+ABC
+C
+[VWXY]
+X IS AN OCCURRENCE
+[VW]
+X NOT AN OCCURRENCE
+*TEST 1985-GR-VI_5_8_4-3
+[3ABC  ]
+[VW   ]
+*TEST pb5776_string_odo_group_receiver_maximum_length
+A NO OVERFLOW
+A H=[5ab***] PTR= 4
+B OVERFLOW
+B H=[5abcde] PTR= 7
+*TEST 1985-GR-VI_5_8_4-4
+FOUND 1
+FOUND 3
+FOUND 6
+FOUND 7
+NOT FOUND
+*TEST w85_1985-SR-VI_5_8_3-legal
+FOUND B
+COUNT 3
+NOT FOUND
+*TEST g85_f08_01
+REC=[H:A1aB2bC3c         ]
+T-GRP2=[2b]
+NXT=[NEXT]
+REC2=[H:A1aB2b            ]
+*DONE

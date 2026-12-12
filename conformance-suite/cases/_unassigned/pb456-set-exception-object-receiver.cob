@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb456-set-exception-object-receiver
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 8.4.3.6.3 SR1 - "EXCEPTION-OBJECT shall not be specified as a receiving operand." The predefined

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb695_code_set_for_omitted
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> !! THE CODE-SET CLAUSE'S OPTIONAL WORDS, OMITTED (kb/Work PB695 family 2).
       *> ISO 13.18.13.2, read off the printed page (PDF p414 / folio 384). The whole general format

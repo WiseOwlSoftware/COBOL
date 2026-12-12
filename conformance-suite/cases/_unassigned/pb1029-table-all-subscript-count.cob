@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1029-table-all-subscript-count
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1029 - ISO 8.4.2.3.3 SR3: "the number of subscripts shall equal the number of OCCURS

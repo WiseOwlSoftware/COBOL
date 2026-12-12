@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb172_sole_function_operand
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB172 - THE REGRESSION FLOOR FOR THE RE-ATTEMPTED WIDENING. ISO
       *> 15.2: a function's type is the class and category of its result item, and

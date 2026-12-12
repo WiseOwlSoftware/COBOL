@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb390-alter-unknown-destination
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB390 - ALTER's SECOND procedure-name, the arm that used to be silent. ALTER is ANSI

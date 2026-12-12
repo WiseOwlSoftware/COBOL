@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: unqualified-ambiguous-name
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work R33 - 8.4.2.2.1: "Qualification of a user-defined name is required unless ...

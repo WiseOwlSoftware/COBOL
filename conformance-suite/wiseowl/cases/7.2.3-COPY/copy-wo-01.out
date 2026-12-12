@@ -1,0 +1,7 @@
+*TEST pb1355_library_text_literal
+[TXT]
+*TEST pb1355_library_text_located
+[CPY]
+[LIB]
+[CBL]
+*DONE

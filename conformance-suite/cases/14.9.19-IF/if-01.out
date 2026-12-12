@@ -1,0 +1,28 @@
+*TEST l1_if_format1_arms
+GR1-T1
+GR1-T2
+GR1-C=1
+GR2-E1
+GR2-E2
+GR2-C=1
+*TEST l1_if_format2_arms
+GR3-T1
+GR3-C=1
+GR5-E1
+GR5-E2
+GR5-C=1
+GR7-C=0
+*TEST pb414_next_sentence_last_sentence_inline
+GR4-IT 1
+GR6-IT 1
+CTL-IT 1
+CTL-SENT2
+END
+*TEST l1_if_else_next_sentence_omissible
+W-FALSE-NEXT
+O-FALSE-NEXT
+W-TRUE-THEN
+W-TRUE-NEXT
+O-TRUE-THEN
+O-TRUE-NEXT
+*DONE

@@ -1,0 +1,23 @@
+*TEST g2_unstring_overflow_conditions
+A0 OVF 00 00 [####]
+A11 OVF 11 00 [####]
+A10 NOOVF 11 01 [G   ]
+B OVF 07 02 [AB  ][CD  ]
+B2 NOOVF 07 02 [AB  ][CD  ]
+B3 NOOVF 06 02 [AB  ][CD  ]
+*TEST pb5816_unstring_zero_length_sender_terminates
+A X=[QQQ] P=01
+C X=[QQQ]
+B OVERFLOW
+B X=[QQQ] P=02
+*TEST pb5615-alphabetic-operands-2002
+NOT-FOUND
+NO  |UCHPG
+1
+*TEST g2_unstring_receiving_operands
+U1 [ABC ][,][03]
+U2 [DE  ][;][02]
+U3 [FGH ][ ][03]
+U4 [ABC ][03][DE  ][;][FGH ]
+C1 [AB  ][,][02][CDE ][03]
+*DONE

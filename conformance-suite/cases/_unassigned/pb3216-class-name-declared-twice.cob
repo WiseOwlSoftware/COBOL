@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3216-class-name-declared-twice
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB3216 - ISO 8.4.2.1 as in pb3216-alphabet-name-declared-twice: a class-name cannot be qualified, so

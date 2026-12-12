@@ -1,4 +1,6 @@
+*TEST pb2502_renames_sort_key
 dd AAaaa eeee
 bb AAaaa dddd
 cc MMmmm dddd
 aa ZZzzz dddd
+*DONE

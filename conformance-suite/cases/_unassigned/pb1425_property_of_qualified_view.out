@@ -1,4 +1,6 @@
+*TEST pb1425_property_of_qualified_view
 UNIV 00007
 BASE 00007
 CALC 00008
 SET 00042
+*DONE

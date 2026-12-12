@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb712-write-two-advancing-operands
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO §2023:14.9.51.2 Format 1 prints ONE `ADVANCING` and ONE operand. MEASURED off the PDF (page 815, printed

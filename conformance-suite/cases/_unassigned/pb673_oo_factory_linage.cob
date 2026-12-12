@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb673_oo_factory_linage
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 1989:2002/2023 §2023:13.18.34.4 GR6 - THE LINAGE OPERAND VALUES REACH A CLASS'S FILE TOO. The rule is
       *> written over "the indicated statement" and its file, with no exemption for the runtime element that

@@ -1,0 +1,10 @@
+*TEST pb5102_dynamic_at_end_implies_next
+ALPHA
+BRAVO
+EOF
+*TEST pb5525_dynamic_not_at_end_implies_next
+ALPHA
+NEXT BRAVO
+AAAA
+NEXT BBBB 0002
+*DONE

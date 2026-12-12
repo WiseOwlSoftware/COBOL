@@ -1,0 +1,15 @@
+*TEST g85_bf11_05
+N=0072
+J=[  AB]
+E=[  5]
+G1=P G2=QR
+*TEST pb5870_renames_same_word_two_items_85
+QQ=ABCDEF
+*TEST 1985-SR-VI_5_11_3-5
+CCDD
+*TEST g85_bf10_05
+RN1=CDEF
+RN2=EF
+RN3=ABCD
+REC=ABWXYZGH
+*DONE

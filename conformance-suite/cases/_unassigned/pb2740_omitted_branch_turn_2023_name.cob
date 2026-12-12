@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2740_omitted_branch_turn_2023_name
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 7.3.25.3 SR2 + 7.2.1 (cite.py --check 7.3.25.3 "Exception-name-1 shall be one of the exception names listed in 14.6.13.1" -> OK;
       *> cite.py --check 7.2.1 "syntactically correct in the initial source text and library text" -> OK): the TURN directive in the

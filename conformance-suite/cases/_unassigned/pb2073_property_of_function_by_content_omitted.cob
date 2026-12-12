@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2073_property_of_function_by_content_omitted
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2073 - ISO 14.9.4.3 SR20's carve-out for an object property whose object is a FUNCTION-IDENTIFIER.
       *>

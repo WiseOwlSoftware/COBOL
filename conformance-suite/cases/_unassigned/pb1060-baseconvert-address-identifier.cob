@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1060-baseconvert-address-identifier
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> Train 1021 review finding C-2 (kb/Work PB1060) - ISO/IEC 1989:2023 15.12.3 r1: "Argument-1 is the

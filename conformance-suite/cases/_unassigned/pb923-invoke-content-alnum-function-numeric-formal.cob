@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb923-invoke-content-alnum-function-numeric-formal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB923 — the refusing half. 14.8.2.3.3 rule 2 a): "If the formal parameter is numeric, the conformance

@@ -1,6 +1,8 @@
+*TEST pb2690_fixed_table_formal_grows_dynamic_argument_invoke
 SC=aqr 3
 ST=a 1
 NE=3
 N1=abcd
 N2=ef
 N3=YX
+*DONE

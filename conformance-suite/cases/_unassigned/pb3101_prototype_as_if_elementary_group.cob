@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3101_prototype_as_if_elementary_group
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3101 - the prototype signature comparison asks the ONE
       *> pair-mode relation (ActivationSignature.SignatureDifference).

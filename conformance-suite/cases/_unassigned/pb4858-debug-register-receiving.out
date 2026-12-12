@@ -1,3 +1,4 @@
+*TEST pb4858-debug-register-receiving
 ABCD
 [ABCD]
 [ZBCD]
@@ -5,3 +6,4 @@ ABCD
 [AB    ]
 [0005 ]
 [XXX]XXXXXX
+*DONE

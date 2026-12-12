@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1402-extended-letter-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 8.3.2.1 / 8.1.3.2 GR4 (kb/Work PB1402): extended letters are a COBOL 2002 introduction - the

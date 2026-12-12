@@ -1,0 +1,11 @@
+*TEST pb5073_index_name_twice_qualified
+.B.
+..C
+*TEST pb1456_other_report_counters_85
+R1
+[01 00]
+[40 02]
+R2
+[01 01]
+[40 02]
+*DONE

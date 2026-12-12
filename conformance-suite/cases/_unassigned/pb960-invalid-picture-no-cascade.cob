@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb960-invalid-picture-no-cascade
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB960 - AN INVALID PICTURE IS DIAGNOSED AT ITS DECLARATION, AND ONLY THERE.

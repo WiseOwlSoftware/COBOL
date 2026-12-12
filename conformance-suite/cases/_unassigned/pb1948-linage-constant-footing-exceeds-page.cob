@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1948-linage-constant-footing-exceeds-page
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB1948 - ISO 13.18.34.3 SR3: "Integer-2 shall not be greater than integer-1." LINAGE IS KL LINES WITH

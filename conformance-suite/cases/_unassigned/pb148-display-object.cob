@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb148-display-object
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO 14.9.11.3 SR1: identifier-1 shall not reference a data item

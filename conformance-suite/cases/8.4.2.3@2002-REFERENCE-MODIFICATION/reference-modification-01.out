@@ -1,0 +1,9 @@
+*TEST g2rfm01_refmod_cd_numeric_display_and_national
+MC [456][23456]
+TL [00][42]
+MV [XY3456]
+DC [00][12]
+NE [3.50]
+NA [89]
+NM [Z89]
+*DONE

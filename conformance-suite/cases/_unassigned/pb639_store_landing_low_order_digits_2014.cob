@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb639_store_landing_low_order_digits_2014
       *> rules: []
       *> accept: [2014]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB639 - the INLINE arithmetic / MOVE store aligned the value to
       *> the receiver's scale with the WRAPPING CobolNum.Rescale, so a

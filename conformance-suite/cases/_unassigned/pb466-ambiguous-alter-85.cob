@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb466-ambiguous-alter-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB466 - the ALTER operand positions, at the only edition that still has them (ALTER and the

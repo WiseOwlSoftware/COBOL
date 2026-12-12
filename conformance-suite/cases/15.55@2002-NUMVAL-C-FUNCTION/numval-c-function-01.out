@@ -1,0 +1,8 @@
+*TEST g2-numval-c-alphanumeric-or-national
+AN=+1234.50
+NA=-0003.25
+GRP=-0007.00
+ALIT=+0012.50
+NLIT=-0000.75
+CD=+0098.10
+*DONE

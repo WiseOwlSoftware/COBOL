@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1408_universal_address_of_subordinate_group
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1408 + PB480 (train 1021) - "the type of identifier-1" in an
       *> ADDRESS OF argument crossing a UNIVERSAL dispatch. 8.4.3.11.4 GR2:

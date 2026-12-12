@@ -1,3 +1,4 @@
+*TEST pb4855-debug-whole-table-search
 A: SEARCH ALL T
 FOUND B
   DBT T  [     ] [ABC   ]
@@ -11,3 +12,4 @@ E: SEARCH W
 FOUND E
   DBW [AAAAA] [GGGGGHHHHH]
 END
+*DONE

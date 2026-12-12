@@ -1,0 +1,13 @@
+*TEST g2002_boolean_literal_forms
+1[1010][1]
+2[10100101][00001111]
+3[1][10][1]
+*TEST g2002_boolean_literal_class
+R1 EQUAL
+R2 EQUAL
+R3 UNEQUAL
+L1 003
+L2 004
+V1 1010
+M1 1100
+*DONE

@@ -1,0 +1,20 @@
+*TEST g2-usage-cd-comp-abbreviation
+LEN SAME
+IMAGE SAME
+C1=-0005
+C2=-0005
+IMAGE SAME
+*TEST pb5604-output-cd-pointer-records
+BX=WXYZ
+ALLOC OK
+AX=ABCDEFGH
+SUB CALLED
+SAY
+SAY
+DONE
+*TEST g2002-cd-index-data-item-contexts
+SET OK
+REL OK
+FOUND C
+VARY OK
+*DONE

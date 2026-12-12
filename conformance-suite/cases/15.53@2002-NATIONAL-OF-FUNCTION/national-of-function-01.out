@@ -1,0 +1,8 @@
+*TEST g2-national-of-argument-2-national-one-char
+ITEM=[xY1-]
+LIT=[ABC ]
+REFMOD=[xY1-]
+LEN=07
+SAME=T
+XY=T
+*DONE

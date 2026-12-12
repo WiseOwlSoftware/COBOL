@@ -1,0 +1,7 @@
+*TEST 1985-SR-IV_7_4-p6
+ABCDEFGHIJ YES
+*TEST pb5924-level-number-indentation-85
+ABCDE
+*TEST pb5924-declaratives-own-lines-85
+DECL
+*DONE

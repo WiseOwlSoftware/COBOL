@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1674_global_capacity_register
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1674 - a GLOBAL record's OCCURS DYNAMIC CAPACITY register is a global name.
       *> ISO 13.18.38.3 SR30: data-name-3 "shall be treated as though implicitly defined at the same

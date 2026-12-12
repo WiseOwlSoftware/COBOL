@@ -1,0 +1,6 @@
+*TEST pb4432_qualified_condition_name_beside_own_capacity_register
+NOT
+COND
+*TEST pb163_global_local_storage
+SEES=0007
+*DONE

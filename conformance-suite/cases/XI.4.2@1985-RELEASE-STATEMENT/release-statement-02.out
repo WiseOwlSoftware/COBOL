@@ -1,0 +1,17 @@
+*TEST 1985-GR-XI_4_2_4-3
+AAA11
+ZZZ99
+*TEST w85_l1_release_from_sender_available
+SEND1=[BBBbbbbb]
+SEND2=[AAAaaaaa]
+SORTED=[AAAaaaaa]
+SORTED=[BBBbbbbb]
+SEND3=[AAAaaaaa]
+DONE
+*TEST pb5572_release_in_declarative_of_input_procedure_85
+AAA
+DDD
+*TEST pb5768_release_in_debugging_declarative_85
+R DDD
+R ZZZ
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2839_hyphen_underscore_distinct_names
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2839 - A-B and A_B are two COBOL words, so two methods,
       *> two properties and two formals named by them are two of each.

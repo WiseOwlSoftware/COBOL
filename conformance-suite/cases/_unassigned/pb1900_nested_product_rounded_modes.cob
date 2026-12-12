@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1900_nested_product_rounded_modes
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1900 - the ROUNDED MODE of the final transfer sees the EXACT value of a nested native product
       *>   difference (14.7.4.3; the ROUNDED MODE IS phrase is a 2014 feature).  U = 10**10+10**-10, V = 10**10+3*10**-10,

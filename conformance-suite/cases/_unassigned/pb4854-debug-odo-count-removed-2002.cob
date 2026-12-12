@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4854-debug-odo-count-removed-2002
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB4854, refused at the later editions: ISO/IEC 1989:2002 deleted the USE FOR DEBUGGING facility (COBOL0902), so the

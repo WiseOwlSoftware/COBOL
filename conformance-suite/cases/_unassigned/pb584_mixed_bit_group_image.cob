@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb584_mixed_bit_group_image
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB584 - A MIXED BIT/CHARACTER GROUP'S COMPILE-TIME IMAGE IS COMPOSED BY 8.5.1.6.3's RUNS,
       *> not member by member, and the SEED a REDEFINES alias starts from is the same composition the run-time

@@ -1,4 +1,6 @@
+*TEST pb695_initialize_optional_words
 G1=ZZAB
 N1=00
 X1=[   ]
 DONE
+*DONE

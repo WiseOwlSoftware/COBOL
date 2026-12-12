@@ -1,0 +1,11 @@
+*TEST io_status_04
+S1=[00] R=[AAAAABBBBB]
+S2=[04] R=[CCCCC]
+S3=EOF
+L1=[00] R=[DDDDDDDDDD]
+L2=[04] R=[EEEEE]
+L3=EOF
+*TEST delete_file_absent
+NOEXC
+ST=05
+*DONE

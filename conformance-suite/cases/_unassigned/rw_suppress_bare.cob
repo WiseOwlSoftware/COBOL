@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: rw_suppress_bare
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 5.2.3 — PRINTING is printed WITHOUT an underline in the 14.9.45.2 general format (measured on
       *> page 795: SUPPRESS carries an underline rule of 45.3 pt, PRINTING carries none), so it is an OPTIONAL

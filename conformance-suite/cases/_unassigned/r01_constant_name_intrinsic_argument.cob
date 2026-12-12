@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: r01_constant_name_intrinsic_argument
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 13.10.4 GR1: "the effect of specifying constant-name-1 in other than
       *> this entry is as if literal-1 ... were written where constant-name-1 is

@@ -1,0 +1,29 @@
+*TEST pb1382_successful_read_raises_io_warning_for_the_use_declarative
+DECL 06 EC-I-O-WARNING
+AFTER 06
+*TEST pb1365_turn_checking_implied_on
+HANDLED=EC-BOUND-SUBSCRIPT
+AFTER
+*TEST pb1365_turn_checking_location_optional_with
+HANDLED=EC-BOUND-SUBSCRIPT
+AFTER
+*TEST pb1365_turn_checking_with_location_implied_on
+HANDLED=EC-BOUND-SUBSCRIPT
+AFTER
+*TEST pb1381_turn_at_procedure_header
+A EXC [EC-PROGRAM-ARG-MISMATCH        ]
+IN-B
+B OK
+HANDLED=EC-OO-UNIVERSAL
+C AFTER
+*TEST exception_statement_ambient
+S1=[SEARCH                                                         ]
+S2=[R14ECSTMT; MAIN-P; 34]
+C1=[                                                               ]
+C2=[ ]
+T1=[CONTINUE                                                       ]
+T2=[R14ECSTMT; MAIN-P; 40]
+*TEST pb595_turn_inside_format3_perform
+L1=WHEN
+L2=CONTINUED
+*DONE

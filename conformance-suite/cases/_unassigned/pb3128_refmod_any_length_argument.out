@@ -1,3 +1,4 @@
+*TEST pb3128_refmod_any_length_argument
 TG:ABCD|
 la=wxyzEFGHIJ
 TG:yzEF|
@@ -8,3 +9,4 @@ x1=xCDEF |x2=xCDEF |
 TG:CDEF|
 la=ABwxyzGHIJ
 g=ABwxyzGHIJ
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1784-interface-inherits-unresolved-twice
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1784 - ISO/IEC 1989:2023 section 11.6.3 SR6: "A given interface-name shall not appear

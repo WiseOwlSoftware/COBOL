@@ -1,2 +1,4 @@
+*TEST dyn_search
 FOUND VALUE=030 POS=03
 NF-99
+*DONE

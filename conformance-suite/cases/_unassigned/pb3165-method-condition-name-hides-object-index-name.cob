@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3165-method-condition-name-hides-object-index-name
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3165 review R2-1 (SymbolTable.IndexCandidates, in SymbolTable.IndexNames.cs). ISO 11.7.4 GR5: "The declaration

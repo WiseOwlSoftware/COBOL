@@ -1,0 +1,15 @@
+*TEST 1985-FMT-XIII_2_4_2
+SHARED AREA
+DONE
+*TEST 1985-GR-XIII_2_4_1-p1
+REC=HELLO
+RPT OK
+*TEST 1985-GR-XIII_2_4_4-1
+DONE
+*TEST pb5479_extend_report_file_on_multiple_file_reel_85
+OPEN OUTPUT 00
+OPEN EXTEND 00
+CLOSE 00
+*TEST pb5250_same_sort_area_report_file_85
+PB5250A OK
+*DONE

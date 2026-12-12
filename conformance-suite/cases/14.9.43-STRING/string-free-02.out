@@ -1,0 +1,10 @@
+*TEST pb4089_string_into_numeric_display
+A[AB3456]
+B[12CD56] 5
+C[AB3456+]
+D[123456-]
+E[123500]
+F[1234/ZZ34/1234]
+G[AB34]
+H[XY34/XY34]
+*DONE

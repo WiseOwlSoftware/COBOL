@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4854-debug-odo-count-is-implicit
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB4854. X3.23-1985 USE FOR DEBUGGING general rule 5: an
       *> ALL REFERENCES OF section runs "for every statement that

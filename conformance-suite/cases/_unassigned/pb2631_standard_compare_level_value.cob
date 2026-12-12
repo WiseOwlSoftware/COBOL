@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2631_standard_compare_level_value
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 15.85.3 r6: "Argument-4, if specified, shall be a positive nonzero integer." 15.85.4 r1: "If
       *> argument-4 is unspecified, the highest level defined in the ordering table is used for the comparison."

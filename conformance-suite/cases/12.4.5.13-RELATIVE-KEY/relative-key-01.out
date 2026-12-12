@@ -1,0 +1,13 @@
+*TEST pb4305_relative_key_clause_alone_2002
+OK
+*TEST l1_read_relative_key_moved
+K1=00 0001 R001
+K2=00 0002 R002
+K3=00 0003 R003
+K4-ATEND=10
+K4=10 9999
+*TEST pb5801_relative_key_level66
+RANDOM THREE
+NEXT 001 ONE
+NEXT 003 THREE
+*DONE

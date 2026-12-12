@@ -1,0 +1,6 @@
+*TEST l1c08_nonfatal_enabled_no_handler
+T=ABCD P=05
+ST=EC-OVERFLOW-STRING
+AFTER-RAISE
+ST=EC-USER-GOON
+*DONE

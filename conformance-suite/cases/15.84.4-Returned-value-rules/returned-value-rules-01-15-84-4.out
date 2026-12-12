@@ -1,0 +1,8 @@
+*TEST float_intrinsic
+SQRT=1.4142135623730951
+DIV=3.3333333333333335
+*TEST pb6266_unsigned_wide_scaled_float_arguments
+SQRT    1.50
+ATAN    0.00
+ANNUITY 0.25
+*DONE

@@ -1,1 +1,3 @@
+*TEST pb5642-composite-leaves-out-float-literal-2014
 X=000000000000000002.2345678901234
+*DONE

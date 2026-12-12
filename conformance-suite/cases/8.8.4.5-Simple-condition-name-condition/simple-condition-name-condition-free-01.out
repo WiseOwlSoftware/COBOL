@@ -1,0 +1,16 @@
+*TEST pb728_condition_name_group_subject_class
+N-GRP=F
+N-ELM=F
+A-GRP=T
+A-ELM=T
+B-GRP=T
+B-ELM=T
+BA-GRP=T
+BA-ELM=T
+NA-GRP=T
+NA-ELM=T
+SN-GRP=T
+SA-GRP=T
+SB-GRP=T
+SB-ALL=F
+*DONE

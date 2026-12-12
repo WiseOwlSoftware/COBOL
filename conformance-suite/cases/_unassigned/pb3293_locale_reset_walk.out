@@ -1,3 +1,5 @@
+*TEST pb3293_locale_reset_walk
 P-QI < P-SAN=Y
 P-SAN < P-YI=Y
 P-QI < P-YI=Y
+*DONE

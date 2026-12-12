@@ -1,0 +1,14 @@
+*TEST g2src01_source_cd_compute_and_operands
+[002 001 016 015 015.55]
+[002 001 018 017 017.55]
+[AAA BBB]
+[AAA BBB]
+[CCC DDD]
+[CCC DDD]
+[CCC DDD]
+[008 009]
+[AAA BBB]
+*TEST g2src04_source_suppressed_before_printed
+[AAA]
+[CCC]
+*DONE

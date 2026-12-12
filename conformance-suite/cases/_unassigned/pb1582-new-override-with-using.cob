@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1582-new-override-with-using
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1582 - an override shall conform to the method it overrides.  ISO/IEC 1989:2023 section 11.7.3 SR3:

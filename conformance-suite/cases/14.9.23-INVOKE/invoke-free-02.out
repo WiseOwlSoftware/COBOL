@@ -1,0 +1,20 @@
+*TEST pb6353_unchecked_oo_method_raises_no_condition
+BEFORE CALL
+*TEST oo_method_args
+A1=0010
+A2=0100
+A1=0015
+*TEST pb1136_invoke_null_receiver
+HANDLED=EC-OO-NULL
+AFTER1
+HANDLED=EC-OO-NULL
+W=KEEP X=ABC
+EVALUATED
+HANDLED=EC-OO-NULL
+AFTER2
+*TEST pb5640-invoke-bit-refmod-data-length-2023
+COMPILED
+*TEST message-tag-invoke-by-value
+CALLEE NULL
+BACK
+*DONE

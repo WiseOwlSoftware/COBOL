@@ -1,3 +1,5 @@
+*TEST pb1938_through_alias_vlg_element_moves
 L1=2 [CD][34.0078.00][EF]
 L2=[ABXY34007800UV]
 L3=2 [a][h][2.04.0][h][6.08.0][z]
+*DONE

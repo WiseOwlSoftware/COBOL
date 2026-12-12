@@ -1,10 +1,13 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: cc_in_copy
 *> rules: []
 *> accept: [2023]
 *> files: [cc_in_copy_data.cpy]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
        >>DEFINE XMODE AS 2
        IDENTIFICATION DIVISION.

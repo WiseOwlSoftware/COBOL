@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1425_property_of_function_refmod
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1425 - identifier Format 7 whose identifier-3 is a function-identifier with arguments, followed
       *> by a reference modifier: NM OF FUNCTION F (5) (2:3).

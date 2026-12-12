@@ -1,3 +1,4 @@
+*TEST pb244_vlg_cell_odo_and_dynamic
 A1=[habcxy] 000000006
 A2=[habcxyz] 000000007
 A3=[habcx] 000000005
@@ -9,3 +10,4 @@ S=[habcxy] 000000006
 C1=[hZZx98] 3
 S=[hZZx98] 000000006
 C2=[hZZx98] 3
+*DONE

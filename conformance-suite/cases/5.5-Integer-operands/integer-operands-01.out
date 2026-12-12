@@ -1,0 +1,8 @@
+*TEST pb859_integer_n_zero_permitted
+N=0
+T=AB
+LC-OPEN= 1
+LC-ADV0= 1
+LC-ADV2= 3
+DONE
+*DONE

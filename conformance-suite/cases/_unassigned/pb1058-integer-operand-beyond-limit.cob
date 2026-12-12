@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1058-integer-operand-beyond-limit
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> AN INTEGER-N BEYOND THE IMPLEMENTATION LIMIT (kb/Work PB1058). WiseOwl COBOL

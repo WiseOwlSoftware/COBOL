@@ -1,0 +1,42 @@
+*TEST 1985-SR-IV_4_2_1-2
+SUM  12
+A=  1
+*TEST pb5867_picture_separator_85
+A=ABC B= 12 C=CD D= 7
+E=,005 F= 4 G=1,234
+I=55
+*TEST pb5793_list_separator_where_space
+S1=Y
+S2=Y
+S3=Y
+S4=X
+F1=04
+F2=04
+F3=05
+F4=04
+F5=04
+F6=04
+R1=YZ
+R2=XY
+Q1=7
+Q2=Z
+Q3=Z
+Q4=Z
+Q5=03
+*TEST 1985-SR-IV_4_2_1-4
+N= 9
+*TEST g85_f03_01
+AAA
+BBB
+CCC
+PQR
+PQR
+[AB  ]
+[  CD]
+ 1,234.50
+  7
+A,B.C;D(E)F==G
+*TEST 1985-SR-IV_4_2_1-8
+A B
+CD E
+*DONE

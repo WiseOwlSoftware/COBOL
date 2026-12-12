@@ -1,0 +1,21 @@
+*TEST pb505_table_value_subordinate_odometer
+1[AB|CD|AB]
+2[123|456]
+3[AB/CD|AB/CD]
+*TEST pb553_table_value_signed_subscript
+1[ABAB]
+2[XYXY]
+3[121212]
+*TEST pb3997_value_binary_usage_band_edges_2002
+C-LO OK
+C-HI OK
+C-UHI OK
+S-LO OK
+S-UHI OK
+L-LO OK
+L-UHI OK
+D-LO OK
+D-HI OK
+D-UHI OK
+C-AT-EDGE OK
+*DONE

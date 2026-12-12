@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: move-national-to-an
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 14.9.25.3 Table 16: MOVE national -> alphanumeric is invalid (National row, AN column = No);

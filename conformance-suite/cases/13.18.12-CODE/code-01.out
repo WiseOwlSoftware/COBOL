@@ -1,0 +1,20 @@
+*TEST pb5788_code_record_is_code_alone
+[AB]
+SHORT
+*TEST pb5078-code-identifier-legal
+OK
+*TEST pb5078-code-one-character-legal
+OK
+*TEST pb5475_code_all_symbolic_character
+HELLO
+*TEST pb5475_code_figurative_constant
+HELLO
+*TEST pb1129_rd_code_literal
+[A1HELLO 1   ]
+[A1HELLO 2   ]
+*TEST pb1050_reports_share_file
+[A-AAA 1     ]
+[B-BBB 1     ]
+[B-BBB 2     ]
+[A-AAA 2     ]
+*DONE

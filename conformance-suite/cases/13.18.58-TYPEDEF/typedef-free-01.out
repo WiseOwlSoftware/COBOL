@@ -1,0 +1,23 @@
+*TEST pb1304_typedef_renames
+XY--
+zYPQ
+[zY][PQ]
+1234[12][34]
+[abc][dd ]
+abdd
+*TEST typedef_88
+DOOR OPEN
+GATE CLOSED
+DOOR NOT CLOSED
+*TEST pb1303_global_typedef_inherited
+O=GL7
+M=GL7
+M88
+L=MID GL
+S=5
+*TEST pb3682_global_typedef_picture_less_group_usage
+11
+07
+*TEST pb1302_forward_type_and_same_as
+PQS/UVW
+*DONE

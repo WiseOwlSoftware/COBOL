@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: cobol_words_intrinsic
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
        >>COBOL-WORDS EQUATE "MAX" WITH "LARGEST"
        IDENTIFICATION DIVISION.

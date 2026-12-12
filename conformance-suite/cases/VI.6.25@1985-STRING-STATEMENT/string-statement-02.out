@@ -1,0 +1,15 @@
+*TEST 1985-GR-VI_6_25_4-11
+AB
+DONE
+*TEST g85_bf02_03
+S1 [AB CD*******]
+S2 [XYQR********]
+S3 [AB**********]
+S4 [AB|12*******]
+S5 [A B"C0D*****]
+S6A [ABCD]
+S6B [WXAB]
+S7 [12XY567890AB]  5
+*TEST 1985-GR-VI_6_25_4-3
+AB0CD-----
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb172-subscript-alphanumeric-function
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.2: a function's type is the class and category of the temporary

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb923_invoke_content_function_identifier
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB923 — ISO 8.4.3.1.2 Format 1 makes a function-identifier an IDENTIFIER, and 15.2 lets a
       *> function "be used anywhere a sending data item of that class and category may be specified", so

@@ -1,0 +1,4 @@
+*TEST g2-format-any-order-data-omitted
+F1 HELLO -012 -0345
+F2 0042 ABC
+*DONE

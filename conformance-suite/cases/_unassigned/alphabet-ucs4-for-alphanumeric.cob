@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: alphabet-ucs4-for-alphanumeric
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 1989:2023 12.3.7.2 - UCS-4/UTF-8/UTF-16 name NATIONAL coded character sets and appear only

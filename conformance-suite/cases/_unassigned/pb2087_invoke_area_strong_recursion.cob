@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2087_invoke_area_strong_recursion
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2087 (the INVOKE arm, its last three shapes) - ISO
       *> 1989:2023 14.2.3 GR8: "If the argument is passed by reference,

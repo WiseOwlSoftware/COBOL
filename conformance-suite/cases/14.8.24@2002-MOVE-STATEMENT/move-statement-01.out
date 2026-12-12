@@ -1,0 +1,37 @@
+*TEST g2mov20_national_edited_sender_multi_receiver
+1 [C D  ][C D  ]
+2 [A B  ][A B  ]
+3 [C D  ][C  ]
+*TEST g2mov18_cd_de_editing
+D1 CE1=[   123] W5=00123
+D2 CE2=[1,234]
+D3 CN=01234
+D4 TL=0567
+D5 CX=[ 1,234]
+D6 CS=[-012.50] WS5=-01250
+D7 WX7=[-012.50]
+*TEST pb5677_figurative_digit_to_noninteger_2002
+NV=55500 NE=[555.00] NEB=[$55.00]
+NS=55500+ NI=555 NP=555.00 NB=555.00
+*TEST g2mov13_figurative_category_numeric
+1 N=000 NS=+000 NE=[  0.00]
+2 NN=000 NNE=[  0.00]
+3 ZERO-NUMERIC
+4 N=555 NI=[555]
+5 NN=555 NNI=[777]
+6 N=012 X3=[12 ] NN=034 Y3=101
+7 ACCEPTED
+*TEST g2mov19_cd_move_corresponding
+M1 [ABC ] 00012 55 ## # 77
+M1S ABC012XY77
+M2 [hi   ] 0034 78
+M3 [ABC  ] 0012 77
+*TEST g2mov01_cd_move_operands
+1 SQ=[QUEUE-A     ]
+2 W-A=[QUEUE-A     ] SQ=[QUEUE-A     ]
+3 IA=[ABCDE] W-5=[ABCDE]
+4 TL=0042 IN4=0042
+5 OB=0000 OB2=1111
+6 W-B=1111 OB2=1111
+7 SQ=[XY          ] W-A=[XY          ]
+*DONE

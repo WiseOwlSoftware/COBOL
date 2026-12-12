@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: user-word-end-receive
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> END-RECEIVE is reserved at 85 and 2002 (the communication facility, obsolete at 2002: the

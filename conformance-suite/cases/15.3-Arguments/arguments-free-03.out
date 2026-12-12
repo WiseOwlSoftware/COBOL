@@ -1,0 +1,29 @@
+*TEST pb4635_parenthesized_boolean_argument
+BARE=000010
+ITEM=000010
+NESTED=000010
+BIT=000006
+SUBSCRIPTED=000003
+FUNCTION=000002
+LITERAL=000009
+AND=000010
+*TEST pb123_exception_file_global_fd
+EF OK
+LC OK
+*TEST pb63_exception_file_select_names
+FS=[10]
+ARG=[10MixedExtF]
+ARGN=[10MixedExtF] 011
+FS1=[42] FS2=[47]
+EFC=[42Closed]
+EFR=[47Readf]
+EFU=[  ]
+NFC=[42Closed]
+NFU=[  ]
+NOARG=[10MixedExtF]
+NOARGN=[10MixedExtF]
+*TEST pb124_always_integral_zoo
+DIV2 OK
+CANC OK
+NET0 OK
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1007-invoke-content-numeric-function-alnum-formal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1007 - the refusing half. 14.8.2.3.3 2) d) makes a BY CONTENT argument for a

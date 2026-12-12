@@ -1,5 +1,7 @@
+*TEST pb845_national_bit_user_words
 A
 B2
 I2
 CLASS TRUE
 M
+*DONE

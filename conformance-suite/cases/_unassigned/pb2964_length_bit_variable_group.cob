@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2964_length_bit_variable_group
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2964 + PB2498 - FUNCTION LENGTH and BYTE-LENGTH of a
       *> VARIABLE-LENGTH GROUP THAT ALSO HOLDS USAGE BIT ITEMS.

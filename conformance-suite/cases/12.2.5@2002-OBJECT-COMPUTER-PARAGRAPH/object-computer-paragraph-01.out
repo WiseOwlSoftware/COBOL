@@ -1,0 +1,38 @@
+*TEST g2obj01_object_computer_contained
+L0-REL=REV
+L0-88=REV
+L0-UP=TR
+L1-REL=REV
+L1-88=REV
+L1-UP=TR
+L2-REL=REV
+L2-88=REV
+L2-UP=TR
+*TEST g2obj03_collating_relation_88_control
+WS-REL=REV
+WS-EQ=REV
+CD-REL=REV
+NAT-REL=REV
+WS-88=REV
+CD-88=REV
+CTL-GEN-A
+CTL-GEN-X
+CTL-GEN-B
+CTL-BREAK
+CTL-TERM
+CTL-BREAK
+*TEST g2obj04_collating_locale
+LOC-REL=LOC
+LOC-88=LOC
+*TEST g2obj02_classification_cd_record
+CD-UP=TR
+CD-LO=TR
+CD-ALPHA=yes
+CD-LOWER=yes
+CD-UPPER=yes
+WS-UP=TR
+WS-LO=TR
+WS-ALPHA=yes
+WS-LOWER=yes
+WS-UPPER=yes
+*DONE

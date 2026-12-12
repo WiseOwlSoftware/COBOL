@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb194_standard_mode_algebraic_range
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB194 - ARITHMETIC IS STANDARD (the COBOL-2002 mode, obsolete 2014, removed 2023) routes to
       *> the SAME SDIDI decimal engine as STANDARD-DECIMAL: its standard intermediate data item for every

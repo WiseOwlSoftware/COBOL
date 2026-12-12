@@ -1,3 +1,4 @@
+*TEST pb1114_invoke_float_formal_landing_checked
 C1
 EC=EC-SIZE-TRUNCATION
 C2
@@ -7,3 +8,4 @@ S=IN-RANGE
 C4
 S=MAX-FINITE
 C5
+*DONE

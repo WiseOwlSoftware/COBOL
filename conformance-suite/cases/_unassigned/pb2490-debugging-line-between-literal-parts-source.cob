@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2490-debugging-line-between-literal-parts-source
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB2490 - the SOURCE-COMPUTER paragraph below says WITH DEBUGGING MODE, so the debugging

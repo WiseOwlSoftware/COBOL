@@ -1,0 +1,4 @@
+*TEST pb6399-algebraic-float-edited-no-range-rule-2002
+H=+9.99E+999
+L=-9.99E+999
+*DONE

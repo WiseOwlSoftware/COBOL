@@ -1,0 +1,5 @@
+*TEST l1p5_interface_inherits_multiple
+SPEAK
+STEPS=42
+JUMP
+*DONE

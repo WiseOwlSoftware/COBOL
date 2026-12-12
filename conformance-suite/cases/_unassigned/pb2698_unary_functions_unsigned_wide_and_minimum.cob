@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2698_unary_functions_unsigned_wide_and_minimum
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2698 - the unary exact functions ABS, SIGN, INTEGER,
       *>   INTEGER-PART and FRACTION-PART over the two 16-byte binary

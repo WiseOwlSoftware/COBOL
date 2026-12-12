@@ -1,0 +1,9 @@
+*TEST l1_iofd_national_literal_arg1
+ANUM-LITERAL=0143951
+NAT-LITERAL=0143951
+*TEST pb4507_iofd_function_identifier_argument_2
+ITEM=0145792
+UPPER=0145792
+TRIM=0143951
+REFMOD=0145792
+*DONE

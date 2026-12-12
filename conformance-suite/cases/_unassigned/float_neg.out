@@ -1,3 +1,5 @@
+*TEST float_neg
 A=-1500
 B=0.025
 C=0010
+*DONE

@@ -1,0 +1,7 @@
+*TEST g2-rgd-elementary-clauses
+RF 07 20
+[DE A 03]
+[DE   04]
+[D2]
+[TOT 07 20]
+*DONE

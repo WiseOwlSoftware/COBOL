@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb885_report_depending_qualified
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> A REPORT-WRITER OCCURS ... DEPENDING ON OPERAND IS A QUALIFIED-DATA-NAME, AND IT IS BOUND AS WRITTEN
       *> (kb/Work PB885). ISO/IEC 1989:2023 §2023:13.18.38.2 Format 3 prints DEPENDING ON data-name-1, and

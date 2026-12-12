@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: declined_ec_flow_sibling_still_legal
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> THE COMPLEMENT OF THE COBOL1710 TABLE (feedback_measure_the_selectors_complement): the refusal
       *> is keyed to EC-FLOW-APPLY-COMMIT / EC-FLOW-COMMIT / EC-FLOW-ROLLBACK, the three names Annex A.4.3

@@ -1,4 +1,6 @@
+*TEST pb244_vlg_receiving_odo_count
 A=[3abcxqr]
 B=[3abcxyz]
 C=[3abcxqr]
 D=[abcppxqr]
+*DONE

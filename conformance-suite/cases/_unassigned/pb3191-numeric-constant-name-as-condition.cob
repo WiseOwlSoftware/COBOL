@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3191-numeric-constant-name-as-condition
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> A constant-name is the literal it substitutes (13.10.4 GR1; 13.10.3 SR1: a single numeric literal operand is a

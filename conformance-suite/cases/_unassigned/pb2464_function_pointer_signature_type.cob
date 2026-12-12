@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2464_function_pointer_signature_type
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2464 - what a FUNCTION-POINTER may CONTAIN is fixed by
       *> its prototype's SIGNATURE, and the SET relation asks that

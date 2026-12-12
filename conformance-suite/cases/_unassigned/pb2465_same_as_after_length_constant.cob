@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2465_same_as_after_length_constant
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2465 (train 1047 review): a constant's length phrase completes its operand's description
       *> AHEAD of the pipeline (ISO §2023:13.10.4: BYTE-LENGTH OF E is E's completed size, 6 under GROUP-USAGE

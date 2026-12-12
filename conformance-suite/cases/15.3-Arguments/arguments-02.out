@@ -1,0 +1,29 @@
+*TEST pb5832_scaled_integral_shapes
+   3
+   3
+   3
+   1
+   4
+   1
+*TEST pb5886-argument-2-quotient
+RAISED
+DONE
+*TEST pb5886-char-quotient
+RAISED
+DONE
+*TEST pb5886-integer-function-fraction-factor
+RAISED
+DONE
+*TEST pb5886-integer-function-quotient
+RAISED
+DONE
+*TEST pb5886-item-quotients
+                 3
+*TEST pb5886-numeric-function-terms
+                 1
+*TEST pb5886-power-shapes
+                 4
+*TEST pb5886-quotient-of-integer-functions
+RAISED
+DONE
+*DONE

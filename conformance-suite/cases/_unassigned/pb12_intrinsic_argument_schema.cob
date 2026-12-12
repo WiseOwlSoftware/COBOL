@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb12_intrinsic_argument_schema
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> THE PER-POSITION ARGUMENT SCHEMA (fix-queue PB12/PB30/PB31).
       *>

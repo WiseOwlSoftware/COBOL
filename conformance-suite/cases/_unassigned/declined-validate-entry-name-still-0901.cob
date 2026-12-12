@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: declined-validate-entry-name-still-0901
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> THE FUNNEL GUARD, not a decline. VersionConformancePass.IsProvableUserWordPosition treats the data

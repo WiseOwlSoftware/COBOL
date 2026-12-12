@@ -1,0 +1,13 @@
+*TEST pb374_ec_mcs_names_raise
+DECLARATIVE EC-MCS-INVALID-TAG
+AFTER RAISE
+WHEN EC-MCS-MESSAGE-LENGTH
+DONE
+*TEST pb6298_raise_fatal_unchecked_raises_no_condition
+BEFORE CALL
+*TEST l1c23_raise_identifier_sending
+EO-IS-SELF
+EO-STILL-SELF
+O-INTACT
+BACK
+*DONE

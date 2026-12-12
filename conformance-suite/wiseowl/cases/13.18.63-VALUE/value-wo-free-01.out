@@ -1,0 +1,26 @@
+*TEST pb563-validate-value-format5-no-connective
+YES
+*TEST pb586_level88_range_boundaries
+LOW=Y
+HIGH=Y
+ZERO=YY
+TOP=Y
+*TEST pb4113_value_comp5_container_range
+A1 OK
+A2 OK
+A3 OK
+A4 OK
+A5 OK
+A6 OK
+A7 OK
+A8 OK
+A9 OK
+BIG OK
+PEAK OK
+FALSE OK
+E1 OK
+*TEST pb556_condition_formats_stay_legal_at_88
+X-LOW-TRUE
+X-HIGH-FALSE
+Y-SET-TRUE
+*DONE

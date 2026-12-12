@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5642-composite-counts-float-literal-2002
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB5642. §2002:14.6.6 SR2a lets the composite of operands of ADD, DIVIDE, MULTIPLY and SUBTRACT

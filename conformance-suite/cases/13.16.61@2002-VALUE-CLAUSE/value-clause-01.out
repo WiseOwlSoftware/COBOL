@@ -1,0 +1,73 @@
+*TEST g2-value-ws-float-table
+FS=[ 25.00]
+FX=[125.00]
+FT1=[ 15.00]
+FT2=[ 25.00]
+FT3=[ 15.00]
+FR=RANGE
+TE=[PPQ]
+C=[AABB]
+*TEST g2-value-cd-record-table
+TA=[ACCB]
+RC=[AABB]
+E=[ABAB]
+F1=[ 15.00]
+TF1=[ 25.00]
+TF2=[ 35.00]
+FC=HALF
+*TEST g2-value-cd-condition-name
+S2-NEG TRUE
+S2-NEG FALSE
+S2=[999-]
+B1-ZERO TRUE
+B1-SEVEN FALSE
+B1-ZERO FALSE
+B1-SEVEN TRUE
+*TEST g2-value-report-suppress
+[GGG PPP 1]
+[        2]
+[    PPP 1]
+*TEST g2-value-file-table-initialize
+BEFORE=[zzzzz]
+AFTER=[ACCCE]
+*TEST g2-value-linkage-initialize
+ON ENTRY=[...999...]
+AFTER INITIALIZE=[ABC123XYX]
+CALLER AFTER=[ABC123XYX]
+*TEST g2-value-ext-based-initialize
+X-INIT=[AABB]
+B-ALLOC=[AABB  ]
+B-INIT=[AABB]
+*TEST g2-value-cd-initial-image
+N1=1200
+N3=0012
+N2=0150
+E1=[001.50] E3=[ABCD ] E4=[007]
+E2=1.00
+BL=10
+B1=[000000] B2=[000.00] J1=[AB   ]
+T1=PPQ
+T4=ABA
+T5=MNM
+T6=ABC
+IX=3
+OD=ZZZZZ
+C1 5 FALSE
+C1 1 TRUE
+C1 3 TRUE
+C1 4 FALSE
+C1 FALSE=50
+A1 AB IN
+A1 AA IN
+A1 AZ IN
+A1 BA OUT
+AFTER-INIT A1=AB E3=[ABCD ] J1=[AB   ] B2=[000.00] N2=0150
+*TEST g2-value-ws-report-no-editing
+WJ1=[AB  ] WB1=[000] WE1=[ABCD ]
+WS1-OK TRUE
+WB=[000000] WZ=[000000]
+WJ=[AB  AB  ] WE=[ABCD ABCD ]
+WN1=0150
+WN2=0150
+RPT=[AB     0000  ABCDE  007]
+*DONE

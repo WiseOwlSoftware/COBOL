@@ -1,0 +1,16 @@
+*TEST l1c01_move_implied_point
+A [  123]
+B [  987]
+C [ 0]
+D [345]
+E [  7]
+F [1 23]
+*TEST l1c01_move_edited_truncation
+A [345.67]
+B [  1.9]
+C [0003.50]
+D [   3.50]
+E [$345]
+F [1,234.56]
+G [   $12.30]
+*DONE

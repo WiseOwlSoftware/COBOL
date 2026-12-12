@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1653_national_group_view
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1653 - a NATIONAL GROUP that REDEFINES another item (a Tier-B window over the class's one
       *> byte backing) is the elementary national item of its as-if PICTURE N(m) everywhere, exactly as the same

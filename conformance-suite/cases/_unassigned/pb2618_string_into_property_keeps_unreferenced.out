@@ -1,4 +1,6 @@
+*TEST pb2618_string_into_property_keeps_unreferenced
 1 [QBCDEF]/[ABCDEF]
 2 [QBXYEF]
 3 [QBXYMN] P=7
 4 [QRSYMN]
+*DONE

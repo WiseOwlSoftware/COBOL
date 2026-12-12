@@ -1,0 +1,17 @@
+*TEST g2002-record-formats-accepted
+F1 [AAAA] F2 [BBBB]
+F3 03 [CCC]
+F6 05 [FFFFF] F5 [EEE]
+F4 [DD] F8 [HH]
+S1 YYY
+S1 ZZZ
+SV AA 02
+SV BBBB 04
+*TEST g2-record-varying-unstated-max
+W10=00
+W25=00
+W26=44
+*TEST g2-record-contains-odo-maximum
+F=00 [10ABCDEFGHIJ]
+G=00 WL=0005 [HELLO]
+*DONE

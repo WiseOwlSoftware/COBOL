@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2589_repository_function_keyword_omitted
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2589 - the REPOSITORY FUNCTION entry is a COBOL-2002
       *> introduction (12.3.8.2 intrinsic-function-specifier), and it is the

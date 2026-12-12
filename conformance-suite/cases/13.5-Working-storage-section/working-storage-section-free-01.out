@@ -1,0 +1,19 @@
+*TEST pb1309_working_storage_four_entry_kinds
+007 42 AB WXY HI
+*TEST recursive_ws
+D3 WS=01 LS=08
+D2 WS=02 LS=07
+D1 WS=03 LS=06
+R1 WS=03 LS=06
+R2 WS=03 LS=07
+R3 WS=03 LS=08
+D1 WS=01 LS=06
+R1 WS=01 LS=06
+U1=0001
+U2=0002
+U3=0013
+*TEST pb1308_method_storage_is_local_or_object
+OBJ=01 LOC=01
+OBJ=02 LOC=01
+OBJ=01 LOC=01
+*DONE

@@ -1,0 +1,43 @@
+*TEST pb920_false_value_cross_class_distinct
+XT=[ 10.00]
+XT-ON=yes
+XF=[ 11.00]
+XF-ON=no
+YT=[ 10.00]
+YF=[  0.00]
+YF-ON=no
+NT=[005]
+NF=[007]
+NF-ON=no
+AT=[ABC]
+AF=[ZZZ]
+AF-ON=no
+DONE
+*TEST pb555_typedef_condition_clone
+HI0=yes
+G1A=A
+HI1=no
+G1B=Z
+HI2=yes
+DONE
+*TEST pb555_value_false_phrase
+ON0=yes
+ST1=8
+ON1=no
+ST2=1
+ON2=yes
+ST3=2
+BAND3=yes
+ST4=9
+BAND4=no
+HG0=yes
+GR1=F
+HG1=no
+GR2=A
+HG2=yes
+DONE
+*TEST pb3567_value_signed_literal_numeric_edited_2023
+P1=[+0005] P2=[-0005]
+M1=[ 0005] M2=[-0005]
+C1=[0005  ] C2=[0005CR]
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1668-and-truth-word
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1668, the combined-condition twin of pb1668-if-truth-word. ISO 1989:2023 8.8.4.9: a complex

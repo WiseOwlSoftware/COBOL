@@ -1,8 +1,10 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1496_lone_cr_is_a_character
 *> rules: [GR-6.5-9, DOC-A.1-156]
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO/IEC 1989:2023 6.1 3) b): the implementor specifies the control characters that
@@ -21,4 +23,5 @@ PROCEDURE DIVISION.
     *> a commentDISPLAY "HIDDEN".
     IF F(2:1) = X"0D" DISPLAY "CR-KEPT" END-IF.
     DISPLAY "END".
-    STOP RUN.
+    GOBACK.
+END PROGRAM PB1496CR.

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: level88-boolean-value-alnum
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 13.18.63 SR4: an alphanumeric conditional variable takes alphanumeric literals - a boolean

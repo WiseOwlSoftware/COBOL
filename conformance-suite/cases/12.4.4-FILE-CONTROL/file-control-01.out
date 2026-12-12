@@ -1,0 +1,6 @@
+*TEST l1c10_file_control_no_entries
+FC-EMPTY=OK
+*TEST l1c10_file_control_two_entries
+F1=AAAA
+F2=BBBB
+*DONE

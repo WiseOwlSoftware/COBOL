@@ -1,0 +1,38 @@
+*TEST g2-sort-use-not-normal
+L1-USE=35
+L1-LANDED
+L2-OUT=Y
+L2-OUT=Z
+L2-AFTER
+DONE
+*TEST pb5760-release-resume-ends-sort
+DECL EC-SORT-MERGE-RELEASE
+END
+*TEST g2-sort-key-significance
+T1 A2B2A1B1
+T2 A2A1B2B1
+T3 A1B1A2B2
+T4 A1A2B1B2
+F1 A2
+F1 B2
+F1 A1
+F1 B1
+F2 A2
+F2 A1
+F2 B2
+F2 B1
+*TEST pb5612_nested_sort_in_input_procedure_fatal_2002
+BEFORE-INNER
+*TEST g2-sort-placement-permitted
+DECL ABC
+AFTER ABC
+OUT=A
+OUT=B
+DONE
+*TEST pb5641_table_sort_nested_subject_all
+CBADEF
+ABCDEF
+*TEST g2-sort-table-cd-occurs-key
+SORTED=ABC
+SORTED=RQP
+*DONE

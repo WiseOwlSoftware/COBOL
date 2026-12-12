@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb60-numvalc-currency-content
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.68.3 r2: argument-2 "shall not contain any of the digits 0

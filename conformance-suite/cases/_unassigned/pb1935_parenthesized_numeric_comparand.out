@@ -1,3 +1,4 @@
+*TEST pb1935_parenthesized_numeric_comparand
 P1 T
 P2 T
 P3 T
@@ -10,3 +11,4 @@ P9 T
 P10 T
 P11 T
 P12 T
+*DONE

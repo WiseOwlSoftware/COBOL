@@ -1,4 +1,6 @@
+*TEST pb5989-logop-spaced-runs-85
 BOTH
 NOT-B3
 EITHER
 PAREN-NOT
+*DONE

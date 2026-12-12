@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3268_function_value_pi_and_wide_integers
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3268 - the 2002 additions to the multi-receiver / EVALUATE one-evaluation rule
       *> (the 85 golden pb3268_function_value_one_evaluation carries the rule and its citations: ISO 14.9.25.4

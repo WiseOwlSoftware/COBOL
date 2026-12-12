@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1572_bit_group_redefines_offsets
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1572 - a bit GROUP that continues a bit run is placed at its predecessor's next bit, and
       *> the first member INSIDE it starts at the group's OWN bit, in a record that is viewed through a

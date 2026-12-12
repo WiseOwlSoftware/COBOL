@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: w73d2-pb1119-propagate-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The REJECT half of conformance:cases/7.3.21-PROPAGATE/w73d2_pb1119_propagate_on

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb4_hex_literal_value
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB4 - a HEXADECIMAL literal is an ALPHANUMERIC literal (ISO 8.3.3.2: "each pair of hexadecimal
       *> digits represents a single character"), so every position that accepts an alphanumeric literal

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: external_relative_key_below
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB5069 - the RELATIVE KEY item of an external file connector is an external data

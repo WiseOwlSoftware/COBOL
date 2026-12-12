@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1060-convert-any-address-identifier
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> Train 1021 review finding C-2 (kb/Work PB1060) - ISO/IEC 1989:2023 15.19.3 r7: "When the

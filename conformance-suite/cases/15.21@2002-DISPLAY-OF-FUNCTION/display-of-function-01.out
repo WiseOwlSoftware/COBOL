@@ -1,0 +1,16 @@
+*TEST g2dof01-argument-class-national
+NAT=[ABC     ]
+NAT-ED=[X Y     ]
+NUM-ED=[ 12.5   ]
+LEN-NUM-ED=05
+NAT-GRP=[GHI     ]
+NAT-LIT=[LIT     ]
+NAT-FN=[FN      ]
+*TEST g2-display-of-substitution-argument
+SX=[ABC]
+SA=[ABC]
+SL=[ABC]
+LEN=003
+WX=KEPT
+WXEQ=SAME
+*DONE

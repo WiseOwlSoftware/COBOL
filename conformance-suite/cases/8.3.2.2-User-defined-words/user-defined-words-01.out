@@ -1,0 +1,16 @@
+*TEST l1c06_entry_convention_oo
+BASE-HI
+BASE-HI
+DER-EXTRA
+IF-PING
+MAIN-END
+*TEST l1c03_level_number_as_procedure_name
+01 RAN X=1
+01 RAN X=2
+77 RAN N=1 X-TWO
+END
+*TEST pb990_user_word_types_one_per_word
+OK
+*TEST pb1403_letterless_words_by_type
+AB
+*DONE

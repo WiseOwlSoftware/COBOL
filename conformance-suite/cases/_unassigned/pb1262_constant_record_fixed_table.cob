@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1262_constant_record_fixed_table
 *> rules: [SR-13.18.38.3-19]
 *> accept: [2014, 2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1262 - A FORMAT 1 (FIXED) TABLE AND A PLAIN GROUP STAY LEGAL UNDER A CONSTANT RECORD, next to the
       *> refusals pb1262-constant-record-* (13.18.38.3 SR19, SR23, SR33 bar the DEPENDING and DYNAMIC formats only).

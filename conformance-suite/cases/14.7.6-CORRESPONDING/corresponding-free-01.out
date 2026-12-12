@@ -1,0 +1,15 @@
+*TEST message-tag-move-corresponding
+5
+TAG NULL
+*TEST pb391_corresponding_rule2_rule4_categories
+NA2=[XYZ]
+BO2=[1010]
+NB2=[0000]
+NV2=[QQQ]
+MM2=[AAA]
+MP2=[AAA]
+PK2=[NULL]
+*TEST pb1111_corresponding_unique_name_counts_ineligible_namesakes
+5004
+6
+*DONE

@@ -1,0 +1,8 @@
+*TEST pb5316_level_49_format_3
+[-03]
+*TEST pb5426-four-hierarchic-levels-legal
+DONE
+*TEST pb1288_report_entry_placement
+LINE  1 [A      ab ]
+LINE  2 [ L        ]
+*DONE

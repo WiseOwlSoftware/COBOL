@@ -1,0 +1,7 @@
+*TEST pb929_set_sr10_interface_receiver_senders
+PING-C
+NULLOK
+*TEST l1_set_sr12c2_self_conformance
+BASE
+DERIVED
+*DONE

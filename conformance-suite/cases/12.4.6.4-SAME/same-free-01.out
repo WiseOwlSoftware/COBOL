@@ -1,0 +1,4 @@
+*TEST pb5025_files_named_apply_commit
+A=PB5025 C=PB5025
+READ C=PB5025
+*DONE

@@ -1,0 +1,52 @@
+*TEST w85_pb1247_line_placement_unpaged_85
+LC  4
+LINE  1 [       ]
+LINE  2 [       ]
+LINE  3 [RHEAD  ]
+LINE  4 [ABC XYZ]
+LINE  5 [ABC XYZ]
+LINE  6 [       ]
+LINE  7 [RFOOT  ]
+*TEST g85_f29_02
+LC  4
+LC 10
+LC 13
+LINE  4 [R3                     ]
+LINE  5 [ABS5                   ]
+LINE  8 [ABS8                   ]
+LINE 10 [REL2               SAME]
+LINE 13 [R3                     ]
+*TEST g85_bf36_07
+G1 LINE-COUNTER  3
+G2 LINE-COUNTER  7
+G3 LINE-COUNTER  8
+PAGE 1 LINE  1 [PH1 ]
+PAGE 1 LINE  3 [A1  ]
+PAGE 1 LINE 11 [PF1 ]
+PAGE 2 LINE  1 [PH2 ]
+PAGE 2 LINE  6 [N2  ]
+PAGE 2 LINE  7 [n2  ]
+PAGE 2 LINE  8 [A3  ]
+PAGE 2 LINE 11 [PF2 ]
+PAGE 3 LINE  4 [RF3 ]
+*TEST pb5252_line_and_next_group_three_digits
+DONE
+*TEST g85_f30_03
+G1 PC 1 LC   3
+G2 PC 1 LC   6
+T  PC 1 LC   7
+[L1]
+[L2]
+[L1]
+[L2]
+[RF]
+*TEST g85_f30_04
+G1 PC 1 LC   6
+G2 PC 2 LC   6
+[N1]
+[N2]
+[N3]
+[N1]
+[N2]
+[N3]
+*DONE

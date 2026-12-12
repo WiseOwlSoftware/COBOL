@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4858-debug-counter-qualified
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB4858, review round 1 R1-1. X3.23-1985 USE FOR
       *> DEBUGGING general rule 13 (XV.3.2.4): DEBUG-NAME holds the

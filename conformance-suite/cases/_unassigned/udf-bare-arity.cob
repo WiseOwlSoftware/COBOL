@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: udf-bare-arity
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work R35's other verdict: a BARE reference to a REPOSITORY-declared TWO-argument function

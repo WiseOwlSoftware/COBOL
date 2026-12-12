@@ -1,0 +1,8 @@
+*TEST pb165_content_conformance
+N1=000042
+S=[AB    ]
+S=[007   ]
+S=[ZQ    ]
+V1=0055
+Y1=[AB ] LEN=000000003
+*DONE

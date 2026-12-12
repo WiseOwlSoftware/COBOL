@@ -1,2 +1,4 @@
+*TEST pb643_report_file_connector_properties
 SHARE 00
 CODE EBCDIC
+*DONE

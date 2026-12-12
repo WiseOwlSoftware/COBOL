@@ -1,0 +1,98 @@
+*TEST pb957_next_group_forms
+LINE 01 [RH  ]
+LINE 02 [    ]
+LINE 03 [PH 1]
+LINE 04 [    ]
+LINE 05 [A05 ]
+LINE 06 [    ]
+LINE 07 [    ]
+LINE 08 [B08 ]
+LINE 09 [    ]
+LINE 10 [    ]
+LINE 11 [C11 ]
+LINE 12 [    ]
+LINE 13 [A13 ]
+LINE 14 [    ]
+LINE 15 [    ]
+LINE 16 [    ]
+LINE 17 [PF 1]
+---- PAGE ----
+LINE 01 [PH 2]
+LINE 02 [    ]
+LINE 03 [    ]
+LINE 04 [    ]
+LINE 05 [D05 ]
+LINE 06 [    ]
+LINE 07 [    ]
+LINE 08 [    ]
+LINE 09 [    ]
+LINE 10 [    ]
+LINE 11 [    ]
+LINE 12 [    ]
+LINE 13 [    ]
+LINE 14 [    ]
+LINE 15 [    ]
+LINE 16 [    ]
+LINE 17 [PF 2]
+---- PAGE ----
+LINE 01 [PH 1]
+LINE 02 [    ]
+LINE 03 [    ]
+LINE 04 [    ]
+LINE 05 [A05 ]
+LINE 06 [    ]
+LINE 07 [    ]
+LINE 08 [E08 ]
+LINE 09 [    ]
+LINE 10 [    ]
+LINE 11 [    ]
+LINE 12 [    ]
+LINE 13 [    ]
+LINE 14 [    ]
+LINE 15 [    ]
+LINE 16 [    ]
+LINE 17 [PF 1]
+---- PAGE ----
+LINE 01 [PH 2]
+LINE 02 [    ]
+LINE 03 [    ]
+LINE 04 [    ]
+LINE 05 [    ]
+LINE 06 [    ]
+LINE 07 [B07 ]
+LINE 08 [    ]
+LINE 09 [    ]
+LINE 10 [    ]
+LINE 11 [    ]
+LINE 12 [    ]
+LINE 13 [    ]
+LINE 14 [    ]
+LINE 15 [    ]
+LINE 16 [    ]
+LINE 17 [PF 2]
+LINE 18 [    ]
+LINE 19 [RF  ]
+*TEST pb1247_line_placement_unpaged_85
+LC  4
+LINE  1 [       ]
+LINE  2 [       ]
+LINE  3 [RHEAD  ]
+LINE  4 [ABC XYZ]
+LINE  5 [ABC XYZ]
+LINE  6 [       ]
+LINE  7 [RFOOT  ]
+*TEST l1m8_counters_dummy_suppressed
+S0  LC= 0 PC= 1
+S1  LC= 2 PC= 1
+S2  LC= 2 PC= 1
+S3  LC= 2 PC= 1
+S4  LC= 7 PC= 1
+S5  LC= 7 PC= 1
+S6  LC= 7 PC= 1
+S7  LC= 2 PC= 2
+S8  LC= 9 PC= 2
+S9  LC= 9 PC= 2
+S10 LC= 9 PC= 2
+S11 LC= 2 PC= 3
+END
+*DONE

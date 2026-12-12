@@ -1,0 +1,10 @@
+*TEST 1985-GR-XIV_3_4_4-1-repeated-destination
+PURGE 00 00
+AGAIN 70 44
+COUNT      2
+MESSAGE    2 [BB****]
+MESSAGE    2 [BB****]
+NO DATA
+*TEST 1985-GR-XIV_3_4_4-1
+PURGE DONE
+*DONE

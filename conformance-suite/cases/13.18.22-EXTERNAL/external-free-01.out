@@ -1,0 +1,24 @@
+*TEST l1_cancel_external_unchanged
+SUBSEES=[ALPHA] CTR=1
+AFTCALL=[OMEGA]
+AFTCANC=[OMEGA]
+SUBSEES=[OMEGA] CTR=1
+AFTRECL=[OMEGA]
+*TEST typedef_external
+SUB=[HELLO][123]
+MAIN=[HELLO][456]
+*TEST pb1236_external_value_literal_case_is_significant
+A CONFLICT
+B SUB-RAN
+*TEST message-tag-external
+EXT NULL
+SHARED NULL
+*TEST pb1026_external_out_of_line_records
+B1 [ABCHELLO] [DYNREC] [007XYZZ]
+B2 SET
+A1 [ABCWORLD!] [B-SIDE] [007LONGERZZ]
+A2 NULL
+A3 0009
+A4 [0123456789] [0123456789] [012][34567][89]
+A5 [PQRab42] 0007
+*DONE

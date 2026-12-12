@@ -1,0 +1,11 @@
+*TEST pb1012_strong_type_override_factory
+FGOT=ABCD
+FRET=WXYZ
+BGOT=PQRS 123.45
+SRET=OVERRD
+*TEST pb4442_override_pointer_same_prototype_two_type_names
+override formal null
+override returning
+*TEST l1c05_oo_returning_only_same_class
+SPEAK-L1C05RX
+*DONE

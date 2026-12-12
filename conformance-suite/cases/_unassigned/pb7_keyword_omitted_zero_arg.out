@@ -1,3 +1,5 @@
+*TEST pb7_keyword_omitted_zero_arg
 021
 PI-IN-RANGE
 E-IN-RANGE
+*DONE

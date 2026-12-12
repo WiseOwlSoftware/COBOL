@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb725-push-pop-display-below-2023
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> >>PUSH (ISO 7.3.22), >>POP (ISO 7.3.20) and >>DISPLAY (ISO 7.3.12) are COBOL-2023

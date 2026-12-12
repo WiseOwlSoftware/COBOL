@@ -1,0 +1,21 @@
+*TEST pb917_clause_lists_repeat_where_printed
+OK
+*TEST pb501_condition_name_entry_format
+SEVEN=T
+RANGE=T
+LIST=T
+GAB=T
+N= 7
+*TEST pb515_index_item_without_value
+I=C
+AB=A E
+*TEST pb5708-any-length-value-2014
+L1=[XYZ]
+L1=[A  ]
+WA=[A  ]
+*TEST l1_renames_through_thru
+R1=[ABCD]
+R2=[ABCD]
+R1=[WXYZ]
+C=[EF]
+*DONE

@@ -1,3 +1,4 @@
+*TEST pb2695_wide_item_subscript_and_odo_count
 EL(K)  I=2
 CAUGHT=EC-BOUND-SUBSCRIPT
 EL(A)  I=9 (unchanged)
@@ -7,3 +8,4 @@ CAUGHT=EC-BOUND-SUBSCRIPT
 EL(S)  I=9 (unchanged)
 CAUGHT=EC-BOUND-ODO
 ODE(1) I=9 (unchanged)
+*DONE

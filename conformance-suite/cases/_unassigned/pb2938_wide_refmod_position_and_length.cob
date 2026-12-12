@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2938_wide_refmod_position_and_length
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB2938 - a reference-modifier leftmost-position or length whose
       *> VALUE is past 32 or 64 bits is still the value the program

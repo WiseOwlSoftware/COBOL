@@ -1,0 +1,49 @@
+*TEST pb1412_evaluate_boolean_expression_subject
+EV1-Y
+EV2-Y
+EV3-N
+*TEST boolean_shift
+SL3=0000
+SR3=0001
+SLC=0110
+SRC=1001
+SL1=1000
+*TEST pb1412_shift_only_boolean_conditions
+Y1
+N2
+T1
+T5
+F3
+T4
+T6
+N7
+Y8
+N9
+Y10
+*TEST pb1412_evaluate_boolean_expression_operands
+O1-Y
+O2-Y
+B2-Y
+C3-Y
+D1-Y
+D2-Y
+E2-Y
+F2-F
+G1-T
+H2-1
+I1-Y
+J1-Y
+K1-Y
+L1-Y
+*TEST pb1465_boolean_paren_after_operator
+C1 T
+C2 F
+C3 F
+C4 T
+C5 T
+C6 T
+K1 1
+K2 0
+K3 1
+K4 1
+*DONE

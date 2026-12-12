@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2739_data_name_ending_id_then_copy
       *> rules: []
       *> accept: [85]
       *> files: [PB2739ID.cpy]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB2739 - a data name that merely ENDS in -ID (CUSTOMER-ID)
       *> is not a PROGRAM-ID / CLASS-ID / ... paragraph header, so a MOVE

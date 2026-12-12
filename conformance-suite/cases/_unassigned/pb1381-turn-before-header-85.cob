@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1381-turn-before-header-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO §2023:7.3.25 - the >>TURN directive is a COBOL-2002 introduction,

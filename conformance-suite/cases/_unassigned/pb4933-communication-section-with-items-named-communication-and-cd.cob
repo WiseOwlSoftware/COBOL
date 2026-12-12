@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4933-communication-section-with-items-named-communication-and-cd
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB4933 - at COBOL-2014 and 2023, where 8.9 leaves COMMUNICATION and CD free, data

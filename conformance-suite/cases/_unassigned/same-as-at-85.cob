@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: same-as-at-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 1989:2023 13.18.49 - the SAME AS clause is a COBOL-2002 introduction (the TYPEDEF-family

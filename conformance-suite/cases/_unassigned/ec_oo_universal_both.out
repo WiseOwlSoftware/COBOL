@@ -1,2 +1,4 @@
-HANDLED=EC-OO-UNIVERSAL                
+*TEST ec_oo_universal_both
+HANDLED=EC-OO-UNIVERSAL
 AFTER
+*DONE

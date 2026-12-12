@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3153_own_item_hides_switch_condition
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB3153 (review w1085d R1-1) - a SPECIAL-NAMES
       *>   switch-status condition-name a containing program declares,

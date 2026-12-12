@@ -1,0 +1,11 @@
+*TEST 1985-GR-XIV_3_2_4-4
+DISABLE 00
+QA           1
+QB           0
+DISABLE 15
+ENABLE  00
+QA           2
+QB           1
+*TEST 1985-GR-XIV_3_2_4-5
+DISABLED
+*DONE

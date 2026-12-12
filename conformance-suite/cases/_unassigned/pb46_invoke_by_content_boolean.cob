@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb46_invoke_by_content_boolean
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 14.9.23.2 — the INVOKE general format's BY CONTENT branch admits
       *> `arithmetic-expression-1 | boolean-expression-1 | identifier-5 |

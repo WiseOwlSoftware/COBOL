@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1943-sum-counter-ref-mod-of-ref-mod
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1943 - ISO 8.4.3.3.3 SR3: "Identifier-1 shall not be a reference-modification format identifier."

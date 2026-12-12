@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2641_signed_minimum_to_float
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2641 - 14.6.8.3 GR2: the algebraic value of a numeric operand is converted to a floating-point
       *> receiving item "in a manner consistent with the specifications of ISO/IEC 60559".  The lowest algebraic

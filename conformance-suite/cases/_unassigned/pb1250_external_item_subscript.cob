@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1250_external_item_subscript
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> ISO 8.4.2.3.4 GR1 b): "If arithmetic-expression-1 is specified, the subscript is the
       *>   result of the evaluation of arithmetic-expression-1."  8.8.1.1: an arithmetic

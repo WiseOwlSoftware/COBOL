@@ -1,2 +1,4 @@
+*TEST stepd_fd_multi01_comp
 A=000000005 000000211 xyz
 B=000000005 000000211 xyz 00
+*DONE

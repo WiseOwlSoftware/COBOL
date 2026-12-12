@@ -1,0 +1,21 @@
+*TEST l1c03_report_column_absent_not_printed
+LINE 01 [ONE TWO ]
+LINE 02 [        ]
+LINE 03 [        ]
+LINE 04 [THREE   ]
+*TEST l1c03_report_column_synonyms_printable_size
+LINE 01 [A B C D E F             ]
+LINE 02 [01234|-012|- 12.34|ABC| ]
+LINE 03 [PQ  |                   ]
+*TEST pb1221_report_keyword_prefixes
+LINE 01 [A B CD E FGH I J]
+LINE 02 [XYZ UVW         ]
+LINE 03 [ K              ]
+LINE 04 [  L             ]
+LINE 05 [   M            ]
+LINE 06 [    N           ]
+LINE 07 [     O          ]
+LINE 08 [      P         ]
+*TEST pb5251_group_indicate_items_out_of_column_order
+DONE
+*DONE

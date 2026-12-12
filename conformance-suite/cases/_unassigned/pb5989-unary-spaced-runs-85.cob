@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5989-unary-spaced-runs-85
       *> rules: []
       *> accept: [85, 2002, 2014, 2023]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB5989. §1985:VI.6.2.2 (cite.py: OK): "must be preceded by a space and followed by a space".
       *> Each unary operator set off by spaces, next to parentheses, compiles.

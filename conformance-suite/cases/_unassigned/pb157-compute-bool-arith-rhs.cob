@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb157-compute-bool-arith-rhs
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO 14.9.8 Format 2 / 8.8.2: a boolean receiver takes a

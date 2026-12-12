@@ -1,0 +1,29 @@
+*TEST g2-fmt-cd-record-data-clauses
+J1=[   AB] J2=[ZABCD]
+RN1=[   ABZABCD]
+T1 FOUND AT 2
+R2=1235 RN2=1235
+GB=10100110
+GBLEN=08
+GNLEN=02
+SA=QQ07
+SALEN=04
+Q1LEN=02
+Q2LEN=06
+RN3=[125XYZ]
+C1-ONE
+T2 FOUND AT 2
+WE FOUND AT 3
+WD FOUND AT 2
+WODOLEN=02
+WODOLEN=03
+*TEST g2-lvl-cd-records
+LEN R1 23 R2 03 R3 04
+R2=[ABC] F1=[ABCDE] R3=[ABCD]
+R1=[XY DEFGHIJ             ]
+R3=[XY D]
+*TEST g2-lvl-rd-groups-own-area
+[AAAAA     ]
+[BBB       ]
+[AAAAA     ]
+*DONE

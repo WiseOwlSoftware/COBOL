@@ -1,0 +1,4 @@
+*TEST ca36_search_range_dispatch
+DECL-RAN
+AFTER-SEARCH
+*DONE

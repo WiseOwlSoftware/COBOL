@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb866-float-edited-char1-in-exponent
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB866 - an IS-form character-1 is admitted in the SIGNIFICAND only: 13.18.40.5

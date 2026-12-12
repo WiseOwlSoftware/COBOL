@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1942-currency-numeric-constant
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1942 - a constant-name stands for its literal (13.10.3 SR2; 13.10.4 GR1 "as if literal-1 ...

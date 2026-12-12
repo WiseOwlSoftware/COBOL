@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb68-boolean-function-vs-alphanumeric-literal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 8.8.4.2.2 (Format 2) / 8.8.4.2.3 SR2/SR3 (Format 1): a boolean operand may be compared only with another

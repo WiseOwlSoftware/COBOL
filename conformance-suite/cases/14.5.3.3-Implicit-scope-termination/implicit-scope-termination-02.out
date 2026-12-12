@@ -1,0 +1,25 @@
+*TEST pb3830_call_on_overflow_2023
+F=O
+*TEST pb3830_compute_zero_size_error
+1 F=N X=0000
+2 F=N X=0000
+3 F=N X=0000
+4 F=Z X=0000
+*TEST pb3830_phrase_association
+1 B=9 F=- S2=AB
+2 C=1 F=N
+3 D=1 G=-
+4 D=2 G=-
+5 D=3 G=-
+6 D=3 G=W
+7 C=1 F=N
+8 B=6 F=N
+*TEST pb3830_phrase_format_selectors
+1 F=N
+2 F=N
+3 F=N
+*TEST pb3830_phrase_format_selectors_2002
+1 F=N
+2 F=N
+3 F=N N=1
+*DONE

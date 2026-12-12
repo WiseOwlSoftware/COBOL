@@ -1,0 +1,5 @@
+*TEST pb5924-paren-nested-conditions-85
+T1
+F2
+T3
+*DONE

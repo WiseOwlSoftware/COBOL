@@ -1,2 +1,4 @@
+*TEST typedef_nested_strong
 S1=[0012][0034]
 SAME
+*DONE

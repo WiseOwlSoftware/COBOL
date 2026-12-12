@@ -1,2 +1,4 @@
+*TEST pb1705_debugging_line_paragraph
 A
 DEBUG-PARAGRAPH
+*DONE

@@ -1,0 +1,26 @@
+*TEST pb344_use_mode_read_exception_2023
+DECL-OUT
+R1=47
+DECL-IN
+R2=10
+DECL-IN
+R3=46
+DECL-IN
+R4=35
+*TEST l1_use_sr14_bare_name_repeated
+R1=REC-ONE  ST1=00
+H1 S: EC-I-O-AT-END
+AFTER ST1=10
+WHICH=1
+*TEST l1_use_sr14_pair_twice_one_statement
+R1=REC-ONE  ST1=00
+S: EC-I-O-AT-END
+DECL 1 ST1=10
+AFTER ST1=10
+HITS=1
+*TEST pb365_use_eo_interface_two_pass
+CLASS-CY
+AFTER-1
+IFACE
+AFTER-2
+*DONE

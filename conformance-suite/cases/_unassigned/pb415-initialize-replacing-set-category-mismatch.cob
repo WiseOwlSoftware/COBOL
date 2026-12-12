@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb415-initialize-replacing-set-category-mismatch
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB415 — ISO 14.9.20.3 SR4: "For each of the categories data-pointer, function-pointer,

@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb158-stacked-bnot
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO 8.8.2 Table 4, row B-NOT x column B-NOT = '-'. THE SAME

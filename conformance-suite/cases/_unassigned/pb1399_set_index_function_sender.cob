@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1399_set_index_function_sender
       *> rules: []
       *> accept: [2002, 2014, 2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> At COBOL-85 a function is no SET sender: 1985 VI.6.23.3 SR2 asks an
       *> index data item or an integer item, and ISO/IEC 1989:2002 Annex

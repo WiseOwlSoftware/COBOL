@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb157-compute-group-receiver
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO 14.9.8.3 SR2: a boolean COMPUTE receiver shall be an

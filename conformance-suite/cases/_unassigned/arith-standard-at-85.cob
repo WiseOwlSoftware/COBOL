@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: arith-standard-at-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 11.9.5 / Annex E.2 item 21: ARITHMETIC IS STANDARD is a COBOL-2002 introduction (the 2002

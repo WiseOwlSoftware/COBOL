@@ -1,0 +1,6 @@
+*TEST pb5166-linage-counter-own-entries-2002
+01
+*TEST pb5787-linage-counter-nearest-container-2002
+B UNQ=04
+D UNQ=04
+*DONE

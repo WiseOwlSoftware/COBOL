@@ -1,4 +1,6 @@
+*TEST pb1399_set_index_function_sender
 A=G
 B=C
 C=G
 D=C
+*DONE

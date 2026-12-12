@@ -1,0 +1,9 @@
+*TEST pb1120_handled_warning_by_use_declarative_skips_not_invalid_key
+NOTINV1 00
+DECL 02
+AFTER 02
+*TEST pb1120_unhandled_warning_still_runs_not_invalid_key
+NOTINV1 00
+NOTINV2 02
+AFTER 02 EC-I-O-WARNING
+*DONE

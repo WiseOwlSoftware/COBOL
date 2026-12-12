@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2507_function_result_decimal_comma_native
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2507, the native-arithmetic and folded lanes (the base
       *> cases are 85/pb2507_function_result_decimal_comma).  DISPLAY of a

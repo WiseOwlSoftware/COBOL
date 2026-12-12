@@ -1,0 +1,65 @@
+*TEST g2-arg-alphabetic-alphanumeric
+AL1 HELLO
+AL2 05 03
+AL3 cba
+AL4 olleh
+AL5 WORLD
+AL6 3 OK
+AN1 abcd
+AN2 ab-1
+AN3 03 ABC cBa
+AN4 1 1
+*TEST g2-arg-object
+OB1 OK
+OB2 OK
+OB3 OK
+*TEST g2-arg-boolean
+BO1 010
+BO2 005
+BO3 002
+BO4 014
+BO5 012
+BO6 005
+BO7 012
+BO8 008
+BO9 008 241
+BO10 004 003
+*TEST g2-arg-index-pointer
+IX1 3 OK
+IX2 1 1 03
+IX3 OK
+PT1 OK
+*TEST pb5575-std-arith-argument-rules
+A1
+  RAISED
+A2 OK
+N1 OK
+AN
+  RAISED
+ID
+  RAISED
+LG OK
+MX OK
+MN OK
+MD
+  RAISED
+Y1
+  RAISED
+Y2
+  RAISED
+Y3
+  RAISED
+Y4
+  RAISED
+Y5 OK
+SC
+  RAISED
+IB OK
+DONE
+*TEST g2-arg-keyword-locale
+KW1 1234.50
+KW2 00 01
+KW3 1234.00 1234.00
+KW4 00
+LC1 = =
+*DONE

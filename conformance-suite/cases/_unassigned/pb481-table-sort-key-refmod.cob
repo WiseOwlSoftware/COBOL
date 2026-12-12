@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb481-table-sort-key-refmod
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB481 - ISO 14.9.40.2 Format 2 (the table SORT, a 2002 introduction) prints KEY [ data-name-1 ] ...;

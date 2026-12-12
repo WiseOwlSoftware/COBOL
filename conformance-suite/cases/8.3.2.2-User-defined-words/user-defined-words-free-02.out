@@ -1,0 +1,18 @@
+*TEST pb974_repository_as_phrase
+100
+555
+SPOKEN
+042
+5
+*TEST pb511_external_as_name
+1[HELLO]
+2[MAINWROTE1]
+3[WORLD]
+4[SUBWROTE12]
+*TEST pb303_as_externalized_name_2014
+CALLEE-VIA-AS-LITERAL
+FN=1989
+*TEST pb303_as_module_name_and_invoke
+CUR=[PB303MO   ]
+METHOD-VIA-AS-LITERAL
+*DONE

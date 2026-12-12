@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2094_vlg_formal_shares_argument_area
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2094 - a VARIABLE-LENGTH group formal (a dynamic-length
       *> item or a dynamic-capacity table subordinate) occupies its

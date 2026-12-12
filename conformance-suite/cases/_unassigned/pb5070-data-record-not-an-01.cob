@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5070-data-record-not-an-01
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB5070 - 1985:VII.3.5.3 SR1: "Data-name-1 is the name of a data record and must have an 01 level-number

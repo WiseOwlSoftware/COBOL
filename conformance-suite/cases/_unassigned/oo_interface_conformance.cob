@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: oo_interface_conformance
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 1989:2023 §2023:4.2.2 (conformance checking, the interface leg) via §2023:14.9.23.3 SR4e + §2023:14.8.2 STRICT:
       *> an INVOKE through an INTERFACE-typed receiver resolves the method over the interface's prototype

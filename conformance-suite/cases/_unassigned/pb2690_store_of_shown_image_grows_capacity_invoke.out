@@ -1,3 +1,4 @@
+*TEST pb2690_store_of_shown_image_grows_capacity_invoke
 SA=[ab ab ab] 3
 VF=[ab ab ab] 3
 UN=[ab ab ab] 3
@@ -10,3 +11,4 @@ TO=1
 NW=1 000000004
 NU=1 000000004
 NX=2 000000002
+*DONE

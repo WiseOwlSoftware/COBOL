@@ -1,4 +1,6 @@
+*TEST pb1705_debugging_lines_compiled
 A
 DEBUG LIVE
 LINE TWO
 B
+*DONE

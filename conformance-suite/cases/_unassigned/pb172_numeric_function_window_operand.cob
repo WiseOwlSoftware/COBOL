@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb172_numeric_function_window_operand
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB172 - the OTHER half of the regression floor: widening the
       *> 8.8.1.1 intrinsic screen to the index-name window contexts must not

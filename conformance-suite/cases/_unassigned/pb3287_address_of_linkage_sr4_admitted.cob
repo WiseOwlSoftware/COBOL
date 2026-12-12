@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3287_address_of_linkage_sr4_admitted
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3287 - ADDRESS OF a LINKAGE item the procedure division MAY reference.
       *> ISO 8.4.3.11.3 SR1 admits a data item of the linkage section as identifier-1, and 13.7.3 SR4 says which linkage

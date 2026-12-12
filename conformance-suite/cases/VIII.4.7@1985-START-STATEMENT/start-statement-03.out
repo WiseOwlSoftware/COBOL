@@ -1,0 +1,8 @@
+*TEST 1985-SR-VIII_4_7_3-2
+REC02
+   3
+*TEST g85_bf10_09
+NLT 2 -> R2 RK= 2
+EQ 3  -> R3 RK= 3
+GT 3  -> INVALID
+*DONE

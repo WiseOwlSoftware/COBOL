@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2965_sdidi_equivalent_expression_functions_round_wide_argument
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2965 - the functions whose returned value is an
       *>   equivalent arithmetic expression read a wide binary

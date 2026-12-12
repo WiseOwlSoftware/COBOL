@@ -1,2 +1,4 @@
+*TEST oo_universal_inherit
 HELLO-FROM-BASE
 DERIVED-VOICE
+*DONE

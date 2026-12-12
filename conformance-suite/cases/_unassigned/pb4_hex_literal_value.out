@@ -1,3 +1,4 @@
+*TEST pb4_hex_literal_value
 AB
 AAAA
 ABAB
@@ -6,3 +7,4 @@ CD-FALSE
 AB
 AA
 XYZ
+*DONE

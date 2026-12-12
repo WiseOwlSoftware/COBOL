@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb19-boolean-arg-alphanumeric
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> PB19 - INTEGER-OF-BOOLEAN's argument rule (15.45.3 r1) requires class boolean, and was enforced NOWHERE: the

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: xor_below_2023
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The logical XOR / EXCLUSIVE-OR operator (ISO §2023:8.8.4.9) is a COBOL-2023 introduction. Residue migration #1

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3219_decimal_point_comma_sr12_point_2023
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3219 - ISO 1989:2023 13.18.40.3 SR13: "When the DECIMAL-POINT IS COMMA clause is specified, the
       *> symbol comma is the decimal separator and the symbol period is the grouping separator. The rules for the

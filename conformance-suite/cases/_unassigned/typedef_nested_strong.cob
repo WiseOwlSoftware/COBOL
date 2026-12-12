@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: typedef_nested_strong
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> Nested STRONG TYPEDEF (data-model D17; review DEVLOG 664 fixes #5/#6). A strong type referenced INSIDE another
       *> strong type (13.18.57.3 SR6 second arm) is legal; a nested strong subgroup is the SAME type as a standalone

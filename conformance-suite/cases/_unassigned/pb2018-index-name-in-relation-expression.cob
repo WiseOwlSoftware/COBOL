@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2018-index-name-in-relation-expression
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2018 - 13.18.38.3 SR7 admits an index-name "as an operand in a relation condition", and

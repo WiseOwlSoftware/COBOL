@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb244-pointer-group-transfer-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB244 - the edition floor under conformance:cases/14.9.11-DISPLAY/pb244_pointer_group_transfer. The strongly-

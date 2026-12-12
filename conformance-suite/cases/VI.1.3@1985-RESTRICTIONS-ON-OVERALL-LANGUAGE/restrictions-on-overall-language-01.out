@@ -1,0 +1,17 @@
+*TEST 1985-SR-VI_1_3_1-p1
+BCD|E|XY
+*TEST pb5924-fifty-qualifiers-85
+F-C TRUE
+G-C FALSE
+*TEST 1985-SR-VI_1_3_3-p1
+[0 ] ["] [ABAB] [00]
+B1=BANG
+B2=ALL BANG
+*TEST 1985-SR-VI_1_3_4-p1
+1 2 3 4 5 6 7
+*TEST 1985-SR-VI_1_3_5-p1
+ABC 3
+*TEST pb5924-broken-word-literal-picture-85
+123450
+124684
+*DONE

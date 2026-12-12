@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb230_zero_length_boolean_operand
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB230 L4 (split from conformance:cases/14.6.13.2-Incompatible-data/pb230_incompatible_boolean_sending by kb/Work PB1707) - ISO 14.6.13.2
       *> rule 1, the BOOLEAN sibling of rule 2: a boolean sending item whose content would evaluate to false in a

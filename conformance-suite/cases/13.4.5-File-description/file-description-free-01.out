@@ -1,0 +1,33 @@
+*TEST l1_external_fd_agreement
+SUB LC=0003
+SUB ZLC=0003
+MAIN LC=0004
+Y1=AAAA
+Y2=BBBB
+Y3=CCCC
+EOF
+*TEST l1_external_fd_report_agreement
+MAIN-GEN
+SUB-DONE
+E-DONE
+*TEST l1_fd_clauses_any_order
+LC=0003
+R1=ABCD
+R2=WXYZ
+EOF
+Q1=QRST
+RPT-DONE
+*TEST pb345_record_less_fd_area_2023
+OPEN=00
+R1=00 [ABCDEFGHIJKLMNOPQRST]
+R2=00 [12345]
+R3=10
+U1=42
+RD1=47
+OO=00
+CL=00
+U2=00
+RD2=23
+*TEST pb1238_line_sequential_varying
+[ABC]
+*DONE

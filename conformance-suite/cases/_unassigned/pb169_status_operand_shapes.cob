@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb169_status_operand_shapes
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB169 - the STOP RUN / GOBACK termination-status operand is
       *> {identifier-1 | literal-1} (ISO 14.9.42.2), NOT arithmetic-expression-1,

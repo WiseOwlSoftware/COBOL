@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb177-redefines-dynamic-subordinate
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The OTHER side of the COBOL1525 -> COBOL1698 RECODE, which had no witness at all: a REDEFINES

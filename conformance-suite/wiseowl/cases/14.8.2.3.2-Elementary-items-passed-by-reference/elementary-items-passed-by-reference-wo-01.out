@@ -1,0 +1,5 @@
+*TEST pb2103_structure_compared_by_definition
+   P2103DQ GOT HELLO
+01 SAME LAYOUT OK WORLD
+02 OTHER LAYOUT EXC
+*DONE

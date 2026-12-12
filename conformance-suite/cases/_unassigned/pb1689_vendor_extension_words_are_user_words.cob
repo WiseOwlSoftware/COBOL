@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1689_vendor_extension_words_are_user_words
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1689 (owner 2026-09-29: follow ISO) - ISO 8.9 reserves none of CHANNEL, GENERIC, PACKED,
       *>   END-INVOKE, END-MERGE, END-METHOD, END-SORT and GnuCOBOL 3.2 has no entry for them, so

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb978-report-control-ambiguous
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB978 - ISO 8.4.2.2.3 SR1 over a report description's CONTROL operand: K OF G names

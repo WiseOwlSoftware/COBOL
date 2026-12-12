@@ -1,4 +1,6 @@
+*TEST pb4677_user_words_from_2014
 ABCDEFGH
 IJKLM
 NO
 F
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1398-length-of-arithmetic-expression
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.50.3 r1: "Argument-1 shall be an alphanumeric, national, or boolean literal; a data item of any

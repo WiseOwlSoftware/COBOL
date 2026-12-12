@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3101-override-group-for-elementary-formal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3101 - pair mode asks the ONE description relation, the OVERRIDE lane (11.7.3 SR9 through

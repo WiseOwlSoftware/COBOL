@@ -1,0 +1,13 @@
+*TEST pb4865_perform_varying_user_function_integer_operand
+BY 01
+BY 03
+BY 05
+AFTER 01 02
+AFTER 01 03
+AFTER 02 02
+AFTER 02 03
+*TEST pb434_until_exit_unbarred
+TIMES 0002
+UNTIL 0032
+VARYING 0003 0232
+*DONE

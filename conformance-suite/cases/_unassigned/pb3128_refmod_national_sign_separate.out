@@ -1,5 +1,7 @@
+*TEST pb3128_refmod_national_sign_separate
 5|000000005
 0012    |0012    |
 0012-   |
 12-     |
 LEAD-SIGN|TRAIL-SIGN
+*DONE

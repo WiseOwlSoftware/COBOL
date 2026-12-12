@@ -1,0 +1,16 @@
+*TEST pb695_value_false_optional_words
+BARE1=yes
+RANGE1=no
+ORDER1=yes
+BARE3=no
+RANGE3=yes
+DONE
+*TEST pb506_report_operand_lists_2002
+GEN-1
+GEN-2
+DONE
+*TEST pb506_report_operand_lists_2014
+GEN-1
+GEN-2
+DONE
+*DONE

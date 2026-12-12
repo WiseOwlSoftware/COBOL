@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1643_display_literal_comma_constant_invoke
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1643, the 2002 forms of the literal image. ISO
       *> 14.9.11.4 GR1 leaves the conversion of a literal to the device

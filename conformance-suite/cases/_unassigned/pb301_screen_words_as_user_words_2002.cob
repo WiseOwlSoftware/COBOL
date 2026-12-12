@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb301_screen_words_as_user_words_2002
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB301 - the COBOL-2002 leg of the screen-word rule. ISO 8.9 adds COL, COLS, COLUMNS,
       *> CRT, CURSOR and SCREEN at this edition (the reservation gate withdraws them here - the negative

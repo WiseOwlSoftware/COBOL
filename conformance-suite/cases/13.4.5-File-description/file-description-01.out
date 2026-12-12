@@ -1,0 +1,14 @@
+*TEST l1c11_linage_counter_external_global
+MAIN GF=   3 XF=   2
+CG GF=   3
+CG GF=   4
+MAIN GF=   4
+CX XF=   2
+CX XF=   3
+MAIN XF=   3
+*TEST pb1238_fd_formats_admitted
+REL-REC-03
+*TEST pb1171_report_file_legal_references
+OPENED
+CLOSED WORLD
+*DONE

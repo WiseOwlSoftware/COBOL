@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1418_call_content_figurative_fill
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1418 (the CALL arm of the shared argument crossing) -
       *> a figurative constant or ALL literal passed BY CONTENT to a

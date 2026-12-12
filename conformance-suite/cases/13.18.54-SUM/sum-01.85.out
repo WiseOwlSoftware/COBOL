@@ -1,0 +1,5 @@
+*TEST pb5248_sum_size_error_presentation
+LINE  1 DIGIT
+LINE  2 DIGIT
+LINE  3 DIGIT
+*DONE

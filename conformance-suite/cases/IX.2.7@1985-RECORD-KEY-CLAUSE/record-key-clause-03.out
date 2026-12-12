@@ -1,0 +1,20 @@
+*TEST pb6682_prime_key_within_record_contains_minimum
+KE AB KE 1 X
+LF CD LF 9 YZ
+*TEST pb6770_prime_key_at_smallest_record_under_record_contains
+KEY01 SHORTKEY01
+KEY02 ZZZZZKEY02
+*TEST pb6827_prime_key_in_odo_record_minimum_under_record_contains
+A AAAAA XXXXX
+B BBBBB YYYYY
+*TEST pb6827_prime_key_past_odo_record_minimum_written_at_x
+W1 00
+W2 00
+W3 INVALID 22
+R1 00 BBBBB  1 YYYYY KEY02
+RW1 00
+RW2 INVALID 23
+R2 INVALID 23
+R3 00 AAAAA XXXXX KEY01
+R4 00 DDDDD YYYYY KEY02
+*DONE

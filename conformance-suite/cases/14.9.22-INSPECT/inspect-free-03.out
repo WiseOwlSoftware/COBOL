@@ -1,0 +1,9 @@
+*TEST pb1127_inspect_constant_name_operands
+T=04
+R=ZZXZZ
+C=AAXAA
+R2=AQQAA
+B=02
+N=02
+BZ=02
+*DONE

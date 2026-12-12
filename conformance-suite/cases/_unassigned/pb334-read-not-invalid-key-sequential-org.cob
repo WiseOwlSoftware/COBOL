@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb334-read-not-invalid-key-sequential-org
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB334 — the INVALID KEY bracket belongs to READ FORMAT 2 (14.9.30.2). On a file with

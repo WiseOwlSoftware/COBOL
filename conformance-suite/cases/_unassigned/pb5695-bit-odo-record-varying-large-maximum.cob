@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5695-bit-odo-record-varying-large-maximum
       *> rules: []
       *> accept: [2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5695 review R2-2. A record of a USAGE BIT item and an
       *> OCCURS DEPENDING table, in a file whose RECORD VARYING maximum is

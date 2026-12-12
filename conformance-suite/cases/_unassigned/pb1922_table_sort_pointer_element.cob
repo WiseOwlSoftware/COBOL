@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1922_table_sort_pointer_element
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1922 - THE FORMAT-2 TABLE SORT OF A BASED TABLE WHOSE ELEMENT HOLDS A POINTER.
       *>

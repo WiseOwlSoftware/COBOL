@@ -1,0 +1,6 @@
+*TEST udf_bare_zero_arg
+0042
+*TEST pb411_goback_status_operand_and_method_arm
+IN-METHOD
+AFTER-INVOKE
+*DONE

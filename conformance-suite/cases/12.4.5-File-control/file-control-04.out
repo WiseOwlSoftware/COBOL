@@ -1,0 +1,6 @@
+*TEST pb829_assign_device_class
+F3=[DISKREC1] F4=[PRINTREC]
+*TEST pb6993_assign_using_subscripted
+OPEN 00
+READ 00 SECOND
+*DONE

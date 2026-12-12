@@ -1,0 +1,6 @@
+*TEST l1c08_end_marker_closes_unit
+D X=DDDD
+E X=EEEE
+F X=FFFF
+C X=OUTER
+*DONE

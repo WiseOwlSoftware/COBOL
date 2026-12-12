@@ -1,6 +1,8 @@
+*TEST pb2745_statement_context_scope
 S S=[                               ]
 S L=[ ]
 M S=[                               ]
 M L=[ ]
 M S=[MOVE                           ]
 M L=[PB2745M; MAIN-P OF MAIN-S; 58]
+*DONE

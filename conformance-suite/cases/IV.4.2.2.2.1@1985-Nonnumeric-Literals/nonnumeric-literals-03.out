@@ -1,0 +1,10 @@
+*TEST 1985-SR-IV_4_2_2_2_1_2-1
+abc@#%&!?[]
+*TEST g85_f03_03
+A"B
+["]
+[X"Y]
+[AB  ]
+DOUBLED EQUAL
+DELIMITERS NOT IN VALUE
+*DONE

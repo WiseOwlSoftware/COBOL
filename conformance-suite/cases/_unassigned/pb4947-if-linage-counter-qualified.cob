@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb4947-if-linage-counter-qualified
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB4947: a counter register is no condition. 8.4.3.14.4 GR1 / 8.4.3.15.4 GR1 make it "a temporary unsigned

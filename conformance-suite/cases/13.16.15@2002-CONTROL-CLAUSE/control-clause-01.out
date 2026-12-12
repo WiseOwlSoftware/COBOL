@@ -1,0 +1,54 @@
+*TEST g2-control-forms-cd
+A:AAAA XX11
+A:AAAA XX22
+A:CF-B XX33
+A:AAAA YY33
+A:CF-B YY33
+A:CF-A AAAA
+A:BBBB YY33
+A:CF-B YY33
+A:CF-A BBBB
+B:AA11
+B:AA22
+B:CF AA33
+B:BB33
+B:BB44
+B:CF BB55
+B:FIN BB55
+C:CH P
+C:D P
+C:CH Q
+C:D Q
+C:D Q
+C:CH R
+C:D R
+*TEST g2ctl01_hierarchy_order_cd_control
+R1 01 [HA  ]
+R1 02 [HB  ]
+R1 03 [D1X ]
+R1 04 [FB  ]
+R1 05 [HB  ]
+R1 06 [D1Y ]
+R1 07 [FB  ]
+R1 08 [FA  ]
+R1 09 [HA  ]
+R1 10 [HB  ]
+R1 11 [D2Y ]
+R1 12 [D2Y ]
+R1 13 [FB  ]
+R1 14 [FA  ]
+R2 01 [HB  ]
+R2 02 [HA  ]
+R2 03 [D1X ]
+R2 04 [FA  ]
+R2 05 [FB  ]
+R2 06 [HB  ]
+R2 07 [HA  ]
+R2 08 [D1Y ]
+R2 09 [FA  ]
+R2 10 [HA  ]
+R2 11 [D2Y ]
+R2 12 [D2Y ]
+R2 13 [FA  ]
+R2 14 [FB  ]
+*DONE

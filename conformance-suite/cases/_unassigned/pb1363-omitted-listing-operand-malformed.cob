@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1363-omitted-listing-operand-malformed
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> 7.2.1 requires compiler directives to be syntactically correct in the initial source text, and the false path of an

@@ -1,0 +1,28 @@
+*TEST pb1947_report_constant_operands
+LINE 01 [            ]
+LINE 02 [            ]
+LINE 03 [    5  AB   ]
+LINE 04 [ZZ          ]
+LINE 05 [            ]
+LINE 06 [            ]
+LINE 07 [7     7     ]
+*TEST pb780_constant_names_literal_operands
+T=ZABA
+U=PQQS
+R=BBBAAA
+*TEST pb780_constant_names_name_programs
+IN SUB
+IN SUB
+IN SUB
+IN NESTED
+IN GREET
+[QHELLO]
+*TEST pb780_constant_names_slot_witnesses
+K2=AAA
+NX=NAT
+Q=1
+M=14
+R=AAAAAA
+LV=0007
+IN ENTRY
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1425_property_of_qualified_view
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1425 - identifier Format 7 whose identifier-3 is the object-view of a QUALIFIED data item:
       *> P OF A OF G AS C.

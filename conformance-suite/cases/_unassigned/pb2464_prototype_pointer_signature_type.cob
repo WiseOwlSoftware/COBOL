@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2464_prototype_pointer_signature_type
 *> rules: []
 *> accept: [2014, 2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2464 - what a restricted PROGRAM-POINTER may CONTAIN
       *> is fixed by its prototype's SIGNATURE, and the SET relation asks

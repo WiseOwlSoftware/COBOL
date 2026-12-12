@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1913_debugging_lines_in_open_regions
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB1913, owner decisions R56 and R61 - the COBOL-85
       *> debug module (ISO 12.3.5.4 GR1 scopes WITH DEBUGGING MODE to the

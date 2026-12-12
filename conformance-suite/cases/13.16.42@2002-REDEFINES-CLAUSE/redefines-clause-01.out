@@ -1,0 +1,7 @@
+*TEST g2-redefines-cd-entry-rules
+C1=0013
+C1S2=13
+QR=ABCD
+T2=7856
+AR=12 BR=34
+*DONE

@@ -1,6 +1,8 @@
+*TEST pb4759_debug_cd_name_triggers
 CD CIN   [SEGQ        ]
 COUNT 000001
 WITHDATA
 CD CIN   [SEGQ        ]
 NODATA
 CD COUT  [00010001000L]
+*DONE

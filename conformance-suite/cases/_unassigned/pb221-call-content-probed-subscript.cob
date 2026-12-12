@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb221-call-content-probed-subscript
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 8.4.2.3.2 makes a subscript arithmetic-expression-1 and 8.8.1.1

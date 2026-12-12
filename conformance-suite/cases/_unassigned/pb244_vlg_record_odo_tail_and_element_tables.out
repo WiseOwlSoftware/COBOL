@@ -1,5 +1,7 @@
+*TEST pb244_vlg_record_odo_tail_and_element_tables
 Q=[2abcxy] 2
 Q=[3depqr] 3
 Q=[1m] 1
 E=[Hab1c2]
 E=[K7xyz8]
+*DONE

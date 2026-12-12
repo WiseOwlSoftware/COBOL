@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2690_store_of_shown_image_grows_capacity_call
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2690 - A BY REFERENCE FORMAL'S FIXED TABLE STORED PAST THE
       *> CAPACITY OF THE ARGUMENT'S DYNAMIC-CAPACITY TABLE RAISES THE CAPACITY

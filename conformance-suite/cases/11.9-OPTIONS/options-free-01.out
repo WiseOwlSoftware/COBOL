@@ -1,0 +1,18 @@
+*TEST pb1508_options_printed_sequence
+B=1 W=[ZZZZ]
+*TEST pb2296_method_options_arithmetic_reaches_body
+M1 SQRT2 OK
+*TEST pb60_nested_configuration_inheritance
+NV=       123,450000
+NVP=         0,000000
+ED=#1.234,50
+CLASS=YES
+PCS=REV
+SW=ON
+ARITH=         2,000000
+ARITH2=         1,999999
+*TEST pb1508_options_period_bracket
+P: EMPTY OPTIONS WITH ITS PERIOD
+Q: THE PERIOD ON ITS OWN LINE
+R: W=0.2
+*DONE

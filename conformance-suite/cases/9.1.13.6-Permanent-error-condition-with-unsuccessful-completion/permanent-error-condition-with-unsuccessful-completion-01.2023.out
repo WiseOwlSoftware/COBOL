@@ -1,0 +1,6 @@
+*TEST pb5811_read_odo_past_maximum_by_edition
+SEQ1 34
+SEQ2 34
+REL1 34
+REL2 34
+*DONE

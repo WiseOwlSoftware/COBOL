@@ -1,0 +1,25 @@
+*TEST 1985-GR-IV_6_4_1_2-p2
+D-A
+D-B
+E0
+S-A
+S-B
+L-A
+SEC OK
+*TEST 1985-GR-IV_6_4_1_2-p3
+D-B
+P-A1 P-A2
+S2-A
+L-A
+PARA OK
+*TEST pb5924-declaratives-first-85
+MAIN
+*TEST 1985-SR-IV_6_4_1_2-p1
+S1-P
+S2-P
+S1-P
+S1-Q
+S2-P
+S2-Q
+NAMES OK
+*DONE

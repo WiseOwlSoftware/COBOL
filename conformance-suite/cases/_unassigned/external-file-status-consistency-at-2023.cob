@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: external-file-status-consistency-at-2023
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> VCR 18 (ISO 12.4.5.3 GR1(i); 14.8.4.2; Annex E.2 item 12): at >=2023 all corresponding

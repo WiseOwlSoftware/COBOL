@@ -1,7 +1,0 @@
-AC=[abcdef] 6
-BC=[abcdef] 6
-CG=[efgh] 4
-BG=[abcdefghij] 10
-CX=[efg] 3
-A=[1234] C=[56] G1=[78] G2=[  ]
-C=[XY] G1=[Z8] AC=[1234XY]

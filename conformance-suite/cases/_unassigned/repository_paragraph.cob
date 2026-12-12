@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: repository_paragraph
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 12.3.8 — the REPOSITORY paragraph is accepted (FUNCTION ALL INTRINSIC specifier).
        IDENTIFICATION DIVISION.

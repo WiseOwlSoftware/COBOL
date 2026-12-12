@@ -1,0 +1,25 @@
+*TEST g2sum02_sum_counter_digits_sign
+[DET]
+[DET]
+[02 10 10   10     1,00 2.4]
+*TEST g2sum04_sum_absent_addend_present_when_odo
+LINE 01 [02    02 02 02      ]
+LINE 02 [07 07 07            ]
+LINE 03 [04    04 04         ]
+LINE 04 [013 007 013 006 002 ]
+*TEST g2sum01_sum_cd_addends_timing
+[005 2]
+[DL2]
+[003 2]
+[A=015 B=007 C=030 D=014]
+[E=008 F=004 G=036 H=016]
+[Z=015]
+*TEST g2sum07_sum_repository_intrinsic_unprefixed
+[0111 0111 0006 0110 1001 Y   Z 110]
+*TEST g2sum03_sum_rolled_detail_page_footing
+[03]
+[04]
+[007]
+[05]
+[012]
+*DONE

@@ -1,0 +1,12 @@
+*TEST pb4283-bare-verb-header-where-the-word-is-not-reserved
+A
+*TEST pb4359_numval_c_anycase_free_word_85
+BYANY OK
+BYLOC OK
+*TEST pb4933_free_header_words_are_user_words_85
+AAAA
+*TEST pb4958_key_named_typedef_is_a_user_word_85
+2
+*TEST pb5848-sr1-copy-text-name-ordinary
+TXT
+*DONE

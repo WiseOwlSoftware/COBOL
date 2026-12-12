@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb42_power_and_decimal_subscript
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.8.1.1 + 8.3.2.4.2 + 8.4.2.3.2 - EXPONENTIATION and a DECIMAL
       *> LITERAL are ordinary arithmetic, so both are legal in a subscript and in a

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4677_user_words_from_2014
       *> rules: []
       *> accept: [2014, 2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4677 - ISO 8.9 does not reserve the communication facility's words
       *> from 2014, so each new lexer token is an ordinary user-defined word there:

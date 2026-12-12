@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb695_options_and_set_optional_words
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> !! THE OPTIONS INITIALIZE CLAUSE AND SET FORMATS 7 AND 16 WITH THEIR OPTIONAL WORDS OMITTED
       *> (kb/Work PB695). Three printed formats, three words the grammar demanded that the standard

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: udf_inline_expression
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.4.3 / 15 — user-defined function invoked INSIDE a larger expression (general inline form):
       *> COMPUTE WS-R = FUNCTION DOUBLER(WS-X) + 1  ->  21*2 + 1 = 43.

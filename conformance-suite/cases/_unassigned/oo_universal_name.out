@@ -1,3 +1,5 @@
+*TEST oo_universal_name
 I-AM-A
 I-AM-B
 R=0012 N=0006
+*DONE

@@ -1,0 +1,12 @@
+*TEST l1c15_initial_container_resets_nested
+PASS 1
+E M= 1
+E FS=00
+F I= 1
+PASS 2
+E M= 1
+E FS=00
+F I= 1
+G K= 1
+G K= 2
+*DONE

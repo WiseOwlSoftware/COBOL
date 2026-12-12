@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1401-numeric-function-alphabetic
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 1989:2023 8.8.4.4.3 SR4: "ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, or class-name-1 shall

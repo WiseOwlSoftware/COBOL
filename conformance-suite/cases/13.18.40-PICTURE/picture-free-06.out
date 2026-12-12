@@ -1,0 +1,15 @@
+*TEST pb778_editing_literal_positions
+[12:34]
+[12 34]
+[12-/34]
+[12<>34]
+[12/34]
+[123CR]
+[123DB]
+[AB"CD]
+*TEST pb492_national_edited_editing
+NET=[AB:CD]
+NETM=[A-B C]
+NET2=[AB/CD]
+EQ=YES
+*DONE

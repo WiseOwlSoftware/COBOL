@@ -1,3 +1,4 @@
+*TEST pb2163_unsigned_wide_into_edited
 C-E  [                        12345.00]
 C-E2 SIZE
 C-E2 [   9]
@@ -17,3 +18,4 @@ X-F  [+3.4028E+38]
 Y-E SIZE
 Y-E  [                            0.00]
 Z-E  [20938463463374607431768211455.00]
+*DONE

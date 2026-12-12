@@ -1,0 +1,10 @@
+*TEST pb764_format_keywords_not_names
+GOT 7
+FORMAT KEYWORDS OK
+*TEST pb65_repository_r5_intrinsic_names
+T1 SQRT(2) data-name=7
+T2 MOD data-name=4
+T3 FUNCTION SQRT(16)=4
+T4 HIGHEST-ALGEBRAIC(A1)= 000999.000
+T5 LOWEST-ALGEBRAIC(A1)=-000999.000
+*DONE

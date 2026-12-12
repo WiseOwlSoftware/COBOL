@@ -1,0 +1,5 @@
+*TEST 1985-GR-XIV_3_6_4-2
+DEVICE  5 [HELLO     ]
+DEVICE  3 [BYE       ]
+DEVICE  4 [ABCD      ]
+*DONE

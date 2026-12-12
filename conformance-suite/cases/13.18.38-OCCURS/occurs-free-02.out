@@ -1,0 +1,44 @@
+*TEST dyn_capacity_bounds
+OVER=[   9]
+*TEST dyn_initialized
+R1=[----][07]
+R2=[ABCD][99]
+R3=[----][07]
+*TEST pb459_set_index_range_ec
+RANGE=EC-RANGE-INDEX
+AFTER=+9223372036854775801
+*TEST pb846_sort_table_occurs_keys
+S=12345
+M=B1B2B3A1A2A3
+X=A3A2A1B3B2B1
+*TEST ec_bound_odo_below_min
+HANDLED=EC-BOUND-ODO
+AFTER
+*TEST pb5605-fd-second-record-odo-bound-2023
+RAISED EC-BOUND-ODO
+RAISED EC-BOUND-ODO
+3 B
+4 CNT=02
+*TEST w70c_pb1268_ec_bound_odo_element_reference
+RAISED EC-BOUND-ODO
+RAISED EC-BOUND-ODO
+RAISED EC-BOUND-ODO
+4 B
+5 CNT=03
+*TEST pb202_odo_refmod_national_group
+R1=cddd
+R2=5XYZXYZXYZfffggg
+*TEST pb943_group_sender_conversions
+L1NAT=YES
+L1ALN=YES
+L2IMG=YES
+L3AED=[  /  ]
+L3BIT=[000]
+L4A0=[000]
+L4N0=YES
+L4A1=[1  ]
+L5NUM=012
+L5NED=YES
+L6BIT=[010]
+L6NAT=YES
+*DONE

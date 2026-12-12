@@ -1,0 +1,5 @@
+*TEST 1985-GR-XIV_2_2_4-11
+1 [HELLO*****]    5
+2 [ABCDEFGHIJ]   10
+3 [KLMNO*****]    5
+*DONE

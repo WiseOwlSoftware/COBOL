@@ -1,5 +1,7 @@
+*TEST pb761_national_through_range
 V01=Y
 V02=Y
 V03=Y
 V04=N
 V05=N
+*DONE

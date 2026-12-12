@@ -1,3 +1,4 @@
+*TEST pb695_delete_file_not_exception_bare
 EXC1
 ST1=41
 NOEXC2
@@ -5,3 +6,4 @@ ST2=00
 NOEXC3
 ST3=05
 DONE
+*DONE

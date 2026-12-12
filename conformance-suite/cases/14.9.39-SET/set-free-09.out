@@ -1,0 +1,4 @@
+*TEST pb6356-set-condition-false-with-false-phrase
+TRUE=1
+FALSE=0
+*DONE

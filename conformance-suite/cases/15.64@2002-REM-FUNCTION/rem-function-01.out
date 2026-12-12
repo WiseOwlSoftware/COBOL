@@ -1,0 +1,10 @@
+*TEST g2-rem-class-numeric-shapes
+LIT=+003.00
+NEG1=-003.00
+NEG2=+003.00
+SCALE=+001.50
+PACK=-000.50
+EXPR=+001.00
+NAT=+004.00
+CD=+002.00
+*DONE

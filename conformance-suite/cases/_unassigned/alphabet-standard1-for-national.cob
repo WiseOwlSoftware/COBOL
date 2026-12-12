@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: alphabet-standard1-for-national
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 1989:2023 12.3.7.2 - STANDARD-1/STANDARD-2 name the ISO/IEC 646 ALPHANUMERIC coded character

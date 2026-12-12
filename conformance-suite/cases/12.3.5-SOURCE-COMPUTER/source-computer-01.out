@@ -1,0 +1,16 @@
+*TEST pb5795_computer_name_spelled_as_device_name
+RAN
+*TEST pb5884_computer_name_spelled_as_assign_name
+RAN
+*TEST pb830_computer_paragraph_clauses_85
+PB830C85 REVERSED
+*TEST pb3370_computer_paragraph_second_period
+P3370PS REVERSED
+*TEST pb1088_dbg_contained
+OUTER
+N=MAIN                          C=START PROGRAM
+N=P-IN                          C=START PROGRAM
+INNER
+*TEST pb5170_lone_second_period_2002
+K
+*DONE

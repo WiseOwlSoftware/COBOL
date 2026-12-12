@@ -1,0 +1,5 @@
+*TEST pb5643_sum_size_error_raise_time
+GEN1 DONE
+GEN2 DONE
+RAISED 1
+*DONE

@@ -1,0 +1,36 @@
+*TEST 1985-FMT-XII_3_2
+ONE
+TWO
+RAW
+*TEST 1985-GR-XII_3_4-10
+A  BC
+A  BC
+A  BC
+A  BC
+A  BC
+A  BC
+A  BC
+*TEST pb5313-replace-introduced-line-in-area-a
+A
+B
+D
+C
+*TEST 1985-GR-XII_3_4-11
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBBBBBBB
+*TEST pb5382-replace-debugging-introduced-lines
+1
+ONE
+THREE
+*TEST pb5382-replace-match-crossing-debugging-lines
+S0
+S1
+R2
+S2
+*TEST pb5503-replace-literal-tab-area-a
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+*TEST pb5887-replace-pseudo-text-debugging-line
+S1
+S2
+S3
+N=1
+*DONE

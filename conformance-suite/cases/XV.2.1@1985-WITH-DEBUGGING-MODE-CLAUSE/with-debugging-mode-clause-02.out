@@ -1,0 +1,13 @@
+*TEST 1985-GR-XV_2_1_3-1
+DEBUG A
+MAIN
+DEBUG B
+NEXT
+*TEST 1985-GR-XV_2_1_3-2
+MAIN
+*TEST pb5291_debug_section_is_comment_without_mode_85
+P1 A
+MAIN DBG-P
+*TEST pb5588_floating_text_in_debugging_comment_85
+MAIN
+*DONE

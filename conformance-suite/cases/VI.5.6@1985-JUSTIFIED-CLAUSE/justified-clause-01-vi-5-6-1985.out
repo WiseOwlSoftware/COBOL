@@ -1,0 +1,7 @@
+*TEST g85_f07_03
+[    AB]
+[CDEFGH]
+[    ABCDEFGH]
+*TEST pb5850-report-element-justified
+RAN
+*DONE

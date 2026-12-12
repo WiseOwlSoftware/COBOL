@@ -1,0 +1,6 @@
+*TEST pb393_corresponding_odo_group
+S=   7
+A=  10
+M=   3
+Q=[QQ]
+*DONE

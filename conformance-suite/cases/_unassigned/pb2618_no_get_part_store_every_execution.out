@@ -1,4 +1,6 @@
+*TEST pb2618_no_get_part_store_every_execution
 1 [ABCDEF]
 1 [  AB  ]
 2 [Q     ]
 2 [  Q   ]
+*DONE

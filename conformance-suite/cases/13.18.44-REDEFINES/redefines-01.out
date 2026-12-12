@@ -1,0 +1,35 @@
+*TEST pb1279_redefines_within_occurs
+L1=wxyz|wxyz
+L2=ab 12 ab12 wxyz
+L3=wx01wx01wx01wx02wx02ab02
+L4a=wx02
+L4b=wx02 wx
+L5=X
+L6=[    ][  ]
+L7=123456|  |
+L8=    ZZ
+L9a=abab
+L9b=07 7
+*TEST redef_sign_views
+FA NOT NUMERIC
+FS IS -3
+GA NOT NUMERIC
+GS IS -3
+GA NUMERIC
+GS IS 3
+*TEST pb4265_csharp_keyword_data_names
+1234 56
+VIEWS-OK
+1235 57
+GLOBAL-OK
+790
+*TEST pb2518_redefines_only_redefinitions_between
+L1=AB CD
+L2=AB yes
+L3=YZ no Z
+L4a=xy x
+L4b=pq p
+*TEST pb1281_redefines_data_name_2_bare
+ab 13 ab13
+CD
+*DONE

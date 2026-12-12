@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb133_returning_pointer
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB133 wave B - ISO 14.2.3 GR7 over POINTER carriers: a program-pointer and a data-pointer
       *> RETURNING item each deliver through their own typed lane (the old ABI had numeric/string lanes

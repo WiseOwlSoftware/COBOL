@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb712-write-before-after-below-2023
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> The PRINTED spelling of the combination — one ADVANCING, one operand, both words (ISO §2023:14.9.51.2

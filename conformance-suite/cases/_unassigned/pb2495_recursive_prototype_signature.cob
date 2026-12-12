@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2495_recursive_prototype_signature
       *> rules: []
       *> accept: [2014, 2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2495, PB4491 - "the same signature" over prototypes
       *> whose formals are restricted program-pointers. 8.13 (cite.py

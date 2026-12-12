@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2757_medium_bytes_not_bom_sniffed
       *> rules: []
       *> accept: [2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2757 -- a sequential file's medium is read as BYTES,
       *> never sniffed for a Unicode byte-order mark.

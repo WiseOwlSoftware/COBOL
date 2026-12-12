@@ -1,0 +1,12 @@
+*TEST g85_f04_06
+A 56
+B 34
+C 56XY
+D 1234
+*TEST 1985-SR-IV_4_3_8_1-3
+AAA
+BBB
+*TEST 1985-SR-IV_4_3_8_1-3-redefines-unqualified
+AB
+CD
+*DONE

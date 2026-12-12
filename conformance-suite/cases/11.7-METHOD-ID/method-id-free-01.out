@@ -1,0 +1,24 @@
+*TEST oo_property_methods
+ACCESSORS-OK 00007
+*TEST oo_override_final
+WOOF
+HELLO-KEEPER
+*TEST oo_hello
+HELLO, WORLD!
+*TEST pb3192_method_constant_length_scope
+A 5
+B 6
+C 3
+*TEST pb3192_method_typedef_scope
+A1 ABCD
+A2 OBJ
+A3 QQ
+A4 ABCDE
+B1 AB
+B2 OBJ 7 OB
+*TEST pb1449_interface_property
+A=00100
+A=00042
+B=00007
+B=00021
+*DONE

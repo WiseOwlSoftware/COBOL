@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: typedef_weak_group
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> TYPEDEF weak GROUP TYPE (data-model D17; ISO 13.18.58 / 13.18.57, COBOL-2002). Two items reference the same
       *> group type declaration FEATURE; each gets an INDEPENDENT clone of the subtree (its own KIND/CNT storage,

@@ -1,7 +1,0 @@
-DISABLE 00
-QA           1
-QB           0
-DISABLE 15
-ENABLE  00
-QA           2
-QB           1

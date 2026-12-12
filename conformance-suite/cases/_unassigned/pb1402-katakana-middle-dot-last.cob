@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1402-katakana-middle-dot-last
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> Annex B.3 item 3 (kb/Work PB1402): from COBOL 2023 U+30FB KATAKANA MIDDLE DOT is permitted only inside

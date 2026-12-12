@@ -1,0 +1,6 @@
+*TEST select_when_record_name_write_by_edition
+WRITE Z 45
+WRITE B 00
+READ 1 00 B
+READ 2 10
+*DONE

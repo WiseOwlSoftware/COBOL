@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb54_keyword_omitted_figurative_zero_argument
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.4.3.2 SR2: a function reference written WITHOUT the FUNCTION
       *> keyword is the same reference as one written with it. 8.8.1.1 admits

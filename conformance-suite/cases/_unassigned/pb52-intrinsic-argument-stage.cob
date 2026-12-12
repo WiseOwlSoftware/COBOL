@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb52-intrinsic-argument-stage
 *> rules: [AR-15.84.3-1]
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.84.3 r1: "Argument-1 shall be of class numeric." A figurative

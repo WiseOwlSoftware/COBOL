@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1948_dynamic_length_limit_constant
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1948 - DYNAMIC LENGTH ... LIMIT IS integer-1 (ISO 13.18.19.2) names an integer-n, so an
       *>   integer constant-name stands there (13.10.3 SR2; 5.5 1); 13.10.4 GR1: "as if literal-1 ... were

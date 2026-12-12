@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: oo_crossing_byte_form_window
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB187 -- a float / binary formal that is a WINDOW (a member of a REDEFINES class) crosses an OO
       *> method boundary with its plain twin on the other side: the invoker's argument, the interface prototype,

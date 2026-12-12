@@ -1,0 +1,13 @@
+*TEST pb3686_returning_external_prototype_pointer
+dyn exc EC-PROGRAM-ARG-MISMATCH
+unrestricted exc EC-PROGRAM-ARG-MISMATCH
+*TEST pb3162_external_prototype_pointer_set_and_pass
+set ok
+in sub
+content ok
+unrestricted exc EC-PROGRAM-ARG-MISMATCH
+*TEST pb6342_restricted_address_content_value_unrestricted_formal
+content: SET
+value: SET
+restricted: SET
+*DONE

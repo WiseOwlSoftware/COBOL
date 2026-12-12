@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb732_value_word_substitutions
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB732 POSITIVE TWIN — every word spelling a VALUE literal position DOES admit, so the
 *> literal-position screen that closed PB732 (a word that is neither a constant-name nor a

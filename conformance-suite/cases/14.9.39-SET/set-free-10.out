@@ -1,0 +1,4 @@
+*TEST pb456_set_sender_selected_formats
+LK=ABCD
+U=OBJ
+*DONE

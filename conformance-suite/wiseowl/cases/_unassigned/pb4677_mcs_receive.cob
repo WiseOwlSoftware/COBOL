@@ -1,10 +1,13 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4677_mcs_receive
       *> rules: []
       *> accept: [85, 2002]
       *> files: [mcs.json]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4677 - the RECEIVE and ACCEPT MESSAGE COUNT statements
       *> over this implementation's MCS (mcs.json beside this program).

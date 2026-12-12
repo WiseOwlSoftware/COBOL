@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb492-move-national-edited-to-alphanumeric
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO 1989:2023 14.9.25.3 SR10 and Table 16, NATIONAL-EDITED row:

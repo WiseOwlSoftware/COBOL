@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2588-as-numeric-constant
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2588 - ISO 13.10.3 SR2 lets constant-name-1 stand only where a format

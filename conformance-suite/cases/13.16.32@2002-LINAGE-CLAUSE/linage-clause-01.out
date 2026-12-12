@@ -1,0 +1,8 @@
+*TEST g2-linage-qualified-operands
+MAXLC=03
+EOP-SEEN=Y
+*TEST pb5658_linage_subscripted
+LC=3
+EOP-2
+LC=4
+*DONE

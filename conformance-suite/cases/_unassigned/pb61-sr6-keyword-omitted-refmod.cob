@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb61-sr6-keyword-omitted-refmod
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 8.4.3.2.3 SR6: "If a function's definition permits arguments and a left parenthesis immediately

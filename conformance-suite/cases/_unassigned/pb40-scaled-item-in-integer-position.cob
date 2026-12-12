@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb40-scaled-item-in-integer-position
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.3 type 6 (Integer): "An arithmetic expression that will always

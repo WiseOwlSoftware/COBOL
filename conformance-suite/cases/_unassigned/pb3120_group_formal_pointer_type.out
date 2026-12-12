@@ -1,2 +1,4 @@
+*TEST pb3120_group_formal_pointer_type
 PX NULL
 set ok
+*DONE

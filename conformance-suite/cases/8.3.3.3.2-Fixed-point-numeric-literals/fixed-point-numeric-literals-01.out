@@ -1,0 +1,27 @@
+*TEST pb5529_literal_capacity_value_clause
+1234567890123456789
+1234567890123456789012345678901
+*TEST pb1445_signed_literal_forms
+-5
+ 4
+    -3.00
+    -5.00
+EQ
+   -10.00
+*TEST pb1445_signed_literal_leftmost_sign
+-005
+ 007
+-003
+EQ
+ 010
+C-NEG
+*TEST pb1446_comma_point_literal_value_and_size
+-000,50
++123,45
+-002,50
++011,50
+0,5 IN LIST
+1 IN LIST
+1,5 NOT IN LIST
+-000000000000000012
+*DONE

@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4810-debug-reach-and-implicit
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB4810, review round 2. X3.23-1985 USE FOR DEBUGGING
       *> general rule 5 d: an ALL REFERENCES OF section runs after "any

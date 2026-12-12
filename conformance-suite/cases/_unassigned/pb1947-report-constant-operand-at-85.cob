@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1947-report-constant-operand-at-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB1947 - ISO 13.10.3 SR2: a constant-name may stand wherever a format specifies a literal,

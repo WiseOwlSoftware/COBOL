@@ -1,1 +1,3 @@
+*TEST external_type_decl
 ABCD
+*DONE

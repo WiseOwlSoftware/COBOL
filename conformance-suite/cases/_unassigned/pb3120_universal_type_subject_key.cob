@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3120_universal_type_subject_key
 *> rules: []
 *> accept: [2014, 2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3120, review finding R1-1 - the universal-dispatch key
       *> of a strongly-typed record that holds a pointer restricted to

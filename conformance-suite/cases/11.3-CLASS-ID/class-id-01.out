@@ -1,0 +1,30 @@
+*TEST pb1086_inherited_factory_data_is_distinct
+CNT=102
+CNT=101
+*TEST pb1086_inherited_factory_file_is_distinct
+OPEN 00
+OPEN 00
+WRITE 00
+WRITE 00
+CLOSE 00
+CLOSE 00
+READ 00 BASE-REC
+READ 00 SUB-REC
+*TEST pb6969_class_reference_holds_subclass_object
+C-SHOW
+C-SHOW
+C-SHOW
+SAME-D
+SAME-U
+SAME-I
+C-SHOW
+C-SHOW
+C-SHOW
+*TEST oo-inherits-diamond
+B SEES X1
+C SEES X1
+A-M1-FINAL
+C WHO DIAMC
+*TEST pb1505_final_method_through_intermediates
+W-M1-FINAL
+*DONE

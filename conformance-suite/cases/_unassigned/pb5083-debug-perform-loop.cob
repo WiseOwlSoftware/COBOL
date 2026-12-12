@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5083-debug-perform-loop
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB5083. X3.23-1985 USE FOR DEBUGGING general rule 20: "If
       *> the transfer of control from the control mechanism associated with

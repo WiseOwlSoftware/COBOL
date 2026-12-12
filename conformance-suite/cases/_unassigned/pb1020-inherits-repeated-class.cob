@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1020-inherits-repeated-class
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1020 - ISO/IEC 1989:2023 section 11.3.3 SR7: "A given class name shall not appear more than once in an

@@ -1,0 +1,13 @@
+*TEST pb5108_function_placement_85_legal
+N   6
+T
+ABCD
+*TEST pb5108_numeric_function_as_identifier
+N   2
+ADD  14
+SUB  12
+MUL  36
+DIV  12
+TIMES   2
+VARY   2
+*DONE

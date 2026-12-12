@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: external_relative_key_consistency
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. XRKCPA.
@@ -22,6 +25,7 @@
        01 RELKEY IS EXTERNAL PIC 9(4).
        PROCEDURE DIVISION.
        MAIN-A.
+           DISPLAY "OK"
            STOP RUN.
        END PROGRAM XRKCPA.
        IDENTIFICATION DIVISION.

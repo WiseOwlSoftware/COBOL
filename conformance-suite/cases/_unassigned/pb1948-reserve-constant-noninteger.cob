@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1948-reserve-constant-noninteger
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB1948 - ISO 13.10.3 SR2: "If constant-name-1 is an integer, it may also be used to specify

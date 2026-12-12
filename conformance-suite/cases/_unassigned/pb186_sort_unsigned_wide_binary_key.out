@@ -1,3 +1,4 @@
+*TEST pb186_sort_unsigned_wide_binary_key
 ASCENDING
 SEV
 HI8
@@ -6,3 +7,4 @@ DESCENDING
 ALL
 HI8
 SEV
+*DONE

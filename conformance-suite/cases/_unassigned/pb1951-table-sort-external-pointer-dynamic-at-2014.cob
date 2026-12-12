@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1951-table-sort-external-pointer-dynamic-at-2014
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1951 -- the Format-2 table SORT of an EXTERNAL table whose element holds a

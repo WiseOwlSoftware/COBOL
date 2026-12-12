@@ -1,0 +1,19 @@
+*TEST pb5603-send-identifier-formats
+S1 00
+S2 00
+S3 00
+MESSAGE 0006 [ABCDEF    ]
+MESSAGE 0003 [GHI       ]
+*TEST g2idf02_address_identifier_formats
+DA-EQ
+DA-NE
+L1=ABCD
+IN-SUB
+IN-SUB
+PP-SET
+*TEST g2idf01_function_identifier_sending
+WRITE-FROM=ABCDEFGH
+INIT-BY=ABCDEFGH
+INSPECT-TALLY=002
+RELEASE-FROM=abcdefgh
+*DONE

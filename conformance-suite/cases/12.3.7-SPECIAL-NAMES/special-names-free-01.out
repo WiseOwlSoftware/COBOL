@@ -1,0 +1,20 @@
+*TEST pb716_class_for_position
+D1-HEXA=YES
+D2-HEXA=NO
+D1-HEXU=YES
+*TEST pb2727_paragraph_single_period
+CLASS OK
+SYMBOLIC A
+ABC
+cba
+*TEST pb64t1_locale_scope_and_return
+OUTER-1=>
+INNER=<
+OUTER-2=<
+OUTER-3=>
+*TEST pb64t6_locale_edit_dpc
+[      +$    1,234.50]
+DPC OK
+*TEST pb490_simple_insertion_comma_mode
+G=[    12,34] GS=[   12] GF=[   $12,34]
+*DONE

@@ -1,1 +1,3 @@
+*TEST pb4363_debug_qualified_procedure
 HITS=1
+*DONE

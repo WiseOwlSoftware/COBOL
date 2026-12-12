@@ -1,0 +1,9 @@
+*TEST pb5924-linkage-77-required-clauses-85
+123   7
+*TEST 1985-SR-X_4_1_1-p3
+L-C NEG
+L-J=[AB  ]
+L-Z=[   ]
+L-G=-007
+L-I=2
+*DONE

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5989-operator-spacing-later-editions-run
       *> rules: []
       *> accept: [2002, 2014, 2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5989. The spacing sentences of §1985:VI.6.2.2 (unary operator and parenthesis),
       *> §1985:VI.6.3.1.1 (relational operator) and §1985:VI.6.3.2 (logical operators) have no counterpart in

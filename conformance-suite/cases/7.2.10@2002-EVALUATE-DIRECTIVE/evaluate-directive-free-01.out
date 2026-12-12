@@ -1,0 +1,16 @@
+*TEST g2ev20_arith_operand_formation
+A-STD-ZERO
+B-THRU-ONE
+C-AFTER
+D-OTHER
+E-TRUE
+*TEST g2ev21_cce_formation_truth
+S1-ALNUM-NE
+S2-NOTB0
+S3-DEFINED
+S4-COMPLEX
+G-STD-ONE
+H-AFTER
+I-OTHER
+J-TRUE
+*DONE

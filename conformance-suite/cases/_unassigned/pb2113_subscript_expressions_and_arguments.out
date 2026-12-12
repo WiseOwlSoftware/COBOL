@@ -1,3 +1,4 @@
+*TEST pb2113_subscript_expressions_and_arguments
 ANNEX1 41
 ANNEX2 E7
 SIGNED 21
@@ -7,3 +8,4 @@ MIN    02
 NESTED 22
 RESULT B
 ALL    20
+*DONE

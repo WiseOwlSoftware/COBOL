@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb66-float-edited-at-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 1989:2023 13.18.40.4 GR13 b) - the floating-point numeric-edited PICTURE (the symbol E) is a

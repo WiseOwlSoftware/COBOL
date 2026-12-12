@@ -1,0 +1,6 @@
+*TEST l1_national_of_argument_classes
+ALPHABETIC=ABC
+ALPHALEN=3
+ALPHANUM=XYZ
+ANUMLEN=3
+*DONE

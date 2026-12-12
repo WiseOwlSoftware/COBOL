@@ -1,0 +1,15 @@
+*TEST l1_write_from_national_fn
+W1 00
+W2 00
+R1 [AB  ] 00
+R2 [CD  ] 00
+*TEST write_before_and_after
+OPEN LC=001
+PAIR LC=004
+REVERSED LC=006
+BEFORE-ONLY LC=009
+PAIR ON LINE=001
+AFTER ON LINE=003
+EOP
+EOP LC=001
+*DONE

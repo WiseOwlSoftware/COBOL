@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb244_vlg_display_odo_and_element_tables
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB244 shape (b) - DISPLAY of a VARIABLE-LENGTH GROUP that
       *> combines two variable-length mechanisms, and of one whose dynamic-length

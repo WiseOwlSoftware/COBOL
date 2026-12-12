@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2734_parenthesized_condition_figurative_zero
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       * kb/Work PB2734 - a grouping parenthesis around a CONDITION is
       * not an arithmetic context, so a ZERO beside it keeps its

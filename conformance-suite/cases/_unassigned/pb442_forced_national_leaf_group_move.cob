@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb442_forced_national_leaf_group_move
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB442 - a numeric item of USAGE NATIONAL that a figurative fill or a reference-modified
       *> store forces to its character image (MoveBinder's two carriage marks) still moves through a

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1901_convert_any_pointer_strong_group
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1901 sibling sweep -- CONVERT's ANY source-format over a strongly-typed group with a USAGE POINTER leaf.
       *> 15.19.3 r7 (cite.py --check 15.19.3 OK): an ANY source takes the operand's raw STORAGE; 15.3 item 2 treats a

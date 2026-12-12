@@ -1,0 +1,43 @@
+*TEST pb1227_constant_byte_length
+K1=4 K2=6 K3=4 K4=6 K5=13 K6=4
+BUF=6 LK=5 LT=AB
+*TEST pb2465_constant_length_completed_description
+KP=3 3
+KV=8 8 KVL=4 4
+KG=6 6 B=6
+KI=5 5
+KS=4 4
+KW=4 4 A=4
+KS3=3 3 C=3
+*TEST constant_entry
+K-MAX=5
+EXPR=17
+FRAC=0.25
+STR=NIL
+CAT=ABCD
+TWICE=10
+LEN=7
+TXT=NIL
+SUM=015
+LAST=5
+88-HIT
+REL-GT
+FCOMP=2.00
+*TEST pb1230_constant_literal_as_written
++5
++5
+1,5
+1,5
+1,5
+3,0
+2
+ABC
+Z
+EQ
+*TEST pb1226_constant_length_report_item
+KL=5 KW=5 KN=6 KF=5
+*TEST pb1213_varlen_neighbours
+K=5 3 14 6 8
+F=6 8
+BF=ABC12
+*DONE

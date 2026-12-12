@@ -1,2 +1,4 @@
+*TEST pb194_standard_mode_algebraic_range
 HI=999E+999
 LO=-999E+999
+*DONE

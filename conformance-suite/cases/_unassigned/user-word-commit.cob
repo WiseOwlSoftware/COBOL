@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: user-word-commit
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> (kb/Work PB137: the REFERENCE position is now structurally unparseable at 2023 - the reservation-

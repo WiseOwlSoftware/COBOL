@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1781-universal-group-crossing-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1781 - the NEGATIVE twin of conformance-suite/cases/_unassigned/pb1781_universal_group_crossing.

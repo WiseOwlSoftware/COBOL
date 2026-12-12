@@ -1,6 +1,8 @@
+*TEST pb1940_strong_objref_group_content_returning
 C-IN:SET/ABC
 C-AFTER:SET/ABC
 R:SET/RET
 F:SET/FUN
 P-IN:SET/pq
 P-AFTER:SET
+*DONE

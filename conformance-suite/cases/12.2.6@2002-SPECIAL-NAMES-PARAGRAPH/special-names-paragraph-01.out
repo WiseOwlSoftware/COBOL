@@ -1,0 +1,32 @@
+*TEST g2002_special_names_full_format
+AMT [EUR012,50]
+HEXD YES
+NATD YES
+DIGX 5 YES
+DIGX A NO
+STAR [*]
+SW1 ONE-OF
+DONE
+*TEST g2002_special_names_reach_contained_program
+SYM=B
+CLASS-YES
+ALPHA-YES
+AMT [EUR012.50]
+SW1-ONE
+J-SYM=B
+*TEST g2002_currency_string_and_symbol
+G-UP [EUR012.50]
+G-LO [EUR012.50]
+U-UP [u012.50]
+U-LO [u012.50]
+N=12.50
+Z=[  12.50]
+*TEST g2spn01_locale_order_literal_classes
+EQ==
+LEN=1
+*TEST g2002-default-currency-sign-national-edited
+NC5=$1.25
+DC5=$1.25
+*TEST g2002_feature_mnemonic_send_and_write
+WRITE-OK
+*DONE

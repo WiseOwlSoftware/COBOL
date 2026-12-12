@@ -1,5 +1,7 @@
+*TEST pb177_method_group_boundary
 X=OK
 C=OK
 P=OK
 F=OK
 I=1
+*DONE

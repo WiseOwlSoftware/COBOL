@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2697_set_pointer_start_trailing_p
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2697 - a TRAILING-P amount counts by its VALUE in the two COBOL-2002 consumers of
       *> the SET-family amount landing: SET pointer UP/DOWN BY and START ... WITH LENGTH.

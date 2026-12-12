@@ -1,3 +1,5 @@
+*TEST float_88
 HALF
 IN
 OUT2
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: a42-screen-global
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.18.27 - the GLOBAL clause of a screen description entry

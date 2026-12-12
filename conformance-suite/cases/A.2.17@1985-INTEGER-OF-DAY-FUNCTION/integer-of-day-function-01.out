@@ -1,0 +1,20 @@
+*TEST 1989-AR-A_2_17_3-1
+      1
+    366
+*TEST g85_f36_02
+   1461
+ 145791
+ 141561
+      1
+     59
+*TEST 1989-GR-A_2_17_1-p1
+OK   INTEGER-OF-DAY value 1
+OK   INTEGER-OF-DAY value 2
+OK   INTEGER-OF-DAY is an integer operand
+PASS
+*TEST 1989-RV-A_2_17_4-1
+      1
+    365
+    366
+   1155
+*DONE

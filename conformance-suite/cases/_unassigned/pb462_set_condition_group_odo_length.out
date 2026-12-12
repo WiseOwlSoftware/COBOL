@@ -1,3 +1,5 @@
+*TEST pb462_set_condition_group_odo_length
 LEN3[ABC]
 LEN0[ZZZ]
 LEN5[ABCDE]
+*DONE

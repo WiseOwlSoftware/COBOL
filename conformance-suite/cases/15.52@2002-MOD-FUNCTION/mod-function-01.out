@@ -1,0 +1,10 @@
+*TEST g2-mod-integer-arguments
+M1=+1
+M2=+4
+M3=-4
+M4=-1
+M5=+4
+M6=+9
+M7=+2
+M8=+0
+*DONE

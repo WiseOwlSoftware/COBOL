@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1913_debugging_lines_in_open_regions_comment
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB1913, owner decisions R56 and R61 - the twin of
       *> pb1913_debugging_lines_in_open_regions WITHOUT the

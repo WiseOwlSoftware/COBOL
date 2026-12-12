@@ -1,0 +1,17 @@
+*TEST l1c12_hex_national_no_character
+LEN:1 2
+ORD:55297 65536 00066
+ORD:55297 56321
+GT
+[�]
+NO-EC
+*TEST l1c19_national_literal_quotes_class
+Q1=A"B 3
+Q2=A'B 3
+Q3=A"B 3
+Q4=A''B 4
+Q5=" 1
+V1=a'b 3
+X1=AB 2
+CAT=Y
+*DONE

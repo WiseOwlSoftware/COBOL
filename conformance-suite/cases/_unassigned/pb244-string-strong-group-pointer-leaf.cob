@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb244-string-strong-group-pointer-leaf
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 14.9.43.3 SR1 (kb/Work PB244): "all identifiers, except identifier-4, shall be described implicitly or

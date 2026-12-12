@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb894-prototype-contained
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO 10.6.1: a program-definition contains only

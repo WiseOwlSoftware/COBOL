@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2463_call_object_reference_set_conformance
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2463 (sibling arms) - a Format-1 CALL whose program
       *> is located at run time checks an OBJECT REFERENCE argument and

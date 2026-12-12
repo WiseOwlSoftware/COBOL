@@ -1,0 +1,62 @@
+*TEST pb1908_string_overlap_delimiter
+D1 [x12defghijkl]
+D2 [;ab.......]
+D3 [ab1.......]
+*TEST pb1908_string_overlap_function
+F1 [xyABCDEF]
+F2 [z12Z34....]
+F3 [ab-ABC-...]
+*TEST pb1908_string_overlap_linkage
+K1 OVERFLOW
+K1 REC=[XYXYCDEFGHIJ]
+K2 REC=[q12def]
+*TEST pb1908_string_overlap_pointer
+P1 [05YZcdefghij] P=05
+P2 [..07cd..] P=07
+P3 [05ABefgh] P=05
+*TEST pb1908_string_overlap_sender
+S1 [XYXYXYGHIJKL]
+S2 [123123ZZZ]
+S3 OVERFLOW
+S3 [999934]
+S4 OVERFLOW
+S4 [ababBBBB]
+S5 [ABABCDEFIJKL] P=09
+*TEST pb1908_string_function_order
+F1 STRING UPPER-CASE(WX(1:L)) INTO T(I)
+  EC-BOUND-REF-MOD
+F2 STRING UPPER-CASE(LK-X(1:L)) INTO T(I)
+  EC-BOUND-REF-MOD
+F3 STRING LK-X(1:L) INTO T(I)
+  EC-BOUND-REF-MOD
+F4 STRING UPPER-CASE(WX)(1:L) INTO T(I)
+  EC-BOUND-REF-MOD
+F5 STRING LK-X DELIMITED BY UPPER-CASE(LK-X(1:L))
+  EC-BOUND-REF-MOD
+F6 STRING XY UPPER-CASE(LK-X(1:L)) INTO WR
+  EC-BOUND-REF-MOD
+  WR=[........]
+F7 STRING XY UPPER-CASE(WX)(1:L) INTO WR
+  EC-BOUND-REF-MOD
+  WR=[........]
+V [ABC ] [xABC]
+*TEST pb3228_string_group_usage_controls
+L1 [ABCD    ]
+L2 national group sent
+*TEST pb3665_string_function_usage_controls
+L1 [HELLO   ]
+L2 [abHELLO ]
+L3 [hello   ]
+L4 [he      ]
+*TEST pb6073-string-alphabetic-sender
+ABC--
+*TEST pb664_string_operand_screen
+L1=[AB                            ]    3
+L2=[123                           ]
+L3=[XYZ9                          ]
+L4=[ 42                           ]
+L5=[AB  ][C   ]
+*TEST l1c31_string_operand_roles
+T1 SND=ABCD RCV=ABCDXY--
+T2 SND=ABCD RCV=ABCDXY--
+*DONE

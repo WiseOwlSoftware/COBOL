@@ -1,0 +1,6 @@
+*TEST pb3253_record_contains_bits_beside_dynamic
+W1 00
+W2 00
+R1 101 011 D=[HELLO] 00
+R2 000 110 D=[] 00
+*DONE

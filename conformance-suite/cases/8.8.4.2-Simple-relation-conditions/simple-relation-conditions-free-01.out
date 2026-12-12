@@ -1,0 +1,58 @@
+*TEST float_compare
+EQ
+GT
+*TEST strong_group_element_order
+F1 LT
+F3 GT
+S1 LT
+M1 LT
+M2 LT
+M3 LT
+M4 NE
+M5 EQ
+M6 LE
+M7 LE
+M8 EQ
+P1 EQ
+P2 NE
+O1 LT
+O2 EQ
+O3 GT
+*TEST variable_length_group_relation
+D1 EQ
+D2 LT
+D3 GT
+D4 NE
+D5 LT
+T1 EQ
+T2 LT
+T3 GT
+T4 LT
+*TEST boolean_ops
+AND=0100
+OR=1101
+XOR=1001
+NOT=0011
+NEST=0110
+ALL=1100
+REL-EQ=YES
+REL-NE=NO
+F-ON
+G-OFF
+FG-OR-ON
+FG-AND-OFF
+NOT-G-ON
+*TEST l1c32_relation_national_mixed
+R5-1 T
+R5-2 T
+R5-3 T
+R5-4 T
+R5-5 T
+R5-6 F
+R7-1 T
+R7-2 T
+R7-3 T
+R7-4 T
+R7-5 T
+R7-6 F
+*DONE

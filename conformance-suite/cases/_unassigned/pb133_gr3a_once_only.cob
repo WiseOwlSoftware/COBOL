@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb133_gr3a_once_only
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB133 wave B - ISO 14.9.4.4 GR3a: "item identification is done ... at the beginning of
       *> the execution of the CALL statement", and 14.2.3 GR8 fixes each BY REFERENCE argument's storage

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3158-call-bit-unaligned-after-aligned
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 14.9.4.3 SR6: a BY REFERENCE bit item shall be described such that it is aligned on a byte

@@ -1,0 +1,25 @@
+*TEST pb1112_active_class_override
+B-M
+A-M
+*TEST pb1497_active_class_inherited_method
+IN-M
+*TEST pb1497_interface_active_class_prototype
+IN-M
+IN-M
+IN-M
+*TEST oo_interface_covariant
+WOOF
+*TEST pb1498_self_referencing_returning
+S-NEXT
+C-NEXT
+*TEST pb1499_interface_return_covariance
+K-SHOW
+K-SHOW
+K-SHOW
+C4-SHOW
+K-SHOW
+K-SHOW
+K-SHOW
+O4-SHOW
+K-SHOW
+*DONE

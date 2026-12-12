@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2292-class-id-class-condition-keyword
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2292. A class-name is a user-defined word (ISO 8.3.2.2)

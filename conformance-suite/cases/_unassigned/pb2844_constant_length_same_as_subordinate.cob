@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2844_constant_length_same_as_subordinate
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2844 - a constant's LENGTH OF operand may name a subordinate that a SAME AS clause
       *> supplies (ISO 13.18.49.4 GR2 a): "the subject of the entry is a group whose subordinate elements

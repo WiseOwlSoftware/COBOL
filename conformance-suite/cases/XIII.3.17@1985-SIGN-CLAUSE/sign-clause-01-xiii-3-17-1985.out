@@ -1,0 +1,8 @@
+*TEST pb6842_report_default_operational_sign_85
+TOT=-010
+NEGATIVE
+*TEST g85_f08_09
+IMG=[-00507+|    ]
+*TEST pb5790-report-sign-separate-blank-when-zero-85
+RAN
+*DONE

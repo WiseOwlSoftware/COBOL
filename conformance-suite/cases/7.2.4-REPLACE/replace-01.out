@@ -1,0 +1,28 @@
+*TEST l1c24_replace_source_text_is_cc_group
+BASE-REPLACE-KEPT
+TRUE-PATH-REPLACE
+COPY-TEXT-REPLACED
+AFTER-COPY-REPLACING
+*TEST l1c24_replace_free_form_result
+LONG-PSEUDO-TEXT-2-WORD-0123456789ABCDEF|TAIL-OF-THE-ORIGINAL-LINE-ENDING-AT-COLUMN-72|
+MULTI-LINE
+A  B   C
+*TEST pb1357_replace_also_last
+[X1-X2-]
+[AAX2-]
+[AABB]
+[CCBB]
+[AABB]
+[AAX2-]
+[X1-CC]
+[X1-X2-]
+[X1-X2-]
+*TEST pb5277_replace_scope_compilation_group
+A
+A
+*TEST pb1358_replace_anywhere
+[START]
+[AAA]
+[B-C]
+[Y]
+*DONE

@@ -1,0 +1,5 @@
+*TEST pb1305_report_varying_standard_decimal
+RAISED EC-REPORT-VARYING
+AFTER DET-B
+LINE 01 [3 5 7]
+*DONE

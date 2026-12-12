@@ -1,0 +1,28 @@
+*TEST l1_trim_leading_trailing_multi_arg2
+L1 OK
+T1 OK
+L2 OK
+T2 OK
+L3 OK
+T3 OK
+L4 OK
+*TEST pb117_trim_sequential
+SEQ OK
+LEAD OK
+NOTE OK
+ORDER OK
+SPACE OK
+*TEST l1_trim_zero_length_result
+ALLSP=00
+LEAD=00
+TRAIL=00
+ALLA2=00
+ZEROL=00
+CTRL=02
+*TEST l1_trim_zero_length_result_2014
+ALLSP=00
+LEAD=00
+TRAIL=00
+ZEROL=00
+CTRL=02
+*DONE

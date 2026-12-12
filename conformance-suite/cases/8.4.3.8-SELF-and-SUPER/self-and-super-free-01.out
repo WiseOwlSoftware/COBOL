@@ -1,0 +1,21 @@
+*TEST l1c28_self_super_invoking_object
+C.M
+B.M
+A.M
+C.WHO
+A.M
+A.WHO
+CNT=1
+CNT=2
+CNT=3
+*TEST oo_self_polymorphic
+DESCRIBING:
+WOOF
+*TEST pb1551_receiving_identifier_routes
+SAME
+ABCD
+EQ
+0002
+SUB
+NUL
+*DONE

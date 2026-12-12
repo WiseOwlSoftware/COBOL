@@ -1,4 +1,6 @@
+*TEST pb3232_sum_counter_qualified_beside_data_item
 DATA-ITEM=07
 COUNTER=11
 DATA-ITEM-AFTER-MOVE=05
 COUNTER-AGAIN=11
+*DONE

@@ -1,0 +1,18 @@
+*TEST g2mul03_rounded_each_format
+M1 OK 11 13
+M2 OK 08 07
+M2R SE 9
+M1S SE 9
+*TEST g2mul11_native_product_operands
+F1 A=0042 B=0010 C=-3.75
+F2 A=0126 B=0030
+F3 CN=00042 TL=0010
+G1 A=0036
+G1 B=0072 WE=[ 72.00] A=0036 M=2
+G2 CP=0035 CQ=[  35] CN=00007 TL=0005
+*TEST g2mul01_cd_giving
+1 TL=0042
+2 OD=[  36]
+3 OC=0025 OD=[  25]
+4 MC=000084
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb4298_floating_debugging_free
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
 >>SOURCE FORMAT FREE
 *> kb/Work PB4298 - the FLOATING debugging indicator >>D of ISO/IEC 1989:2002

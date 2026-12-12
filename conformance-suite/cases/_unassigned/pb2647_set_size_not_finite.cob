@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2647_set_size_not_finite
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2647 - SET SIZE (COBOL-2023) with an amount that is not a finite number.
       *> ISO 14.9.39.4 GR37: "If arithmetic-expression-5 does not evaluate to a nonnegative number,

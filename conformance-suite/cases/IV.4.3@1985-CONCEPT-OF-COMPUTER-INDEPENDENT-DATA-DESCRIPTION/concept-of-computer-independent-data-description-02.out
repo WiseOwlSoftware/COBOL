@@ -1,0 +1,8 @@
+*TEST 1985-GR-IV_4_3_8-p4
+B=123
+C1=   4
+C123=   0
+B2=121
+*TEST pb5924-uniq-ref-qualified-85
+G1=1 G2=2
+*DONE

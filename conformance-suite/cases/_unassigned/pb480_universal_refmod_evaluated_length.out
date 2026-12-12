@@ -1,3 +1,4 @@
+*TEST pb480_universal_refmod_evaluated_length
 TG:ABCD
 x=wxyzEFGHIJ
 TG:ABCD
@@ -7,3 +8,4 @@ x=ABwxyzGHIJ
 HANDLED=EC-OO-UNIVERSAL
 x=ABCDEFGHIJ
 END
+*DONE

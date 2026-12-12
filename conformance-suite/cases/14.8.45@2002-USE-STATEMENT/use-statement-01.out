@@ -1,0 +1,18 @@
+*TEST g2_use_ec_synonym
+EC-FORM [EC-SIZE-TRUNCATION             ]
+AFTER-1
+LONG-FORM [EC-SIZE-ZERO-DIVIDE            ]
+AFTER-2
+*TEST g2_use_file_phrase_ec_i_o
+OK
+*TEST g2use01-eo-interface-in-repository
+IFACE-1
+AFTER-1
+IFACE-2
+AFTER-2
+*TEST g2_use_declarative_references
+START
+D1 ENTERED
+D1-NOTE
+ND-P
+*DONE

@@ -1,0 +1,20 @@
+*TEST l1_subtract_format1_initial_evaluation
+SUM A=096.50 B=196.50
+ONCE C=  9
+OVR E=  0 F=  5
+MIN H=-006
+*TEST l1_subtract_format1_standard_decimal
+SUM A=096.50 B=196.50
+ONCE C=009
+OVR E=000 F=005
+MIN H=-006
+*TEST pb228_subtract_standard_decimal_order
+FROM   R=0.0008
+GIVING G=0.0008
+*TEST l1_subtract_giving_resultant_categories
+G=0019
+NE=[  19]
+*TEST l1_subtract_corr_word_equivalence
+LONG= 713
+SHORT= 713
+*DONE

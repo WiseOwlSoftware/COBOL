@@ -1,1 +1,3 @@
+*TEST oo_object_file
 GOT=HELLO OBJECT
+*DONE

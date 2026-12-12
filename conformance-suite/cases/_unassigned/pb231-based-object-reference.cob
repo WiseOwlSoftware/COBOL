@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb231-based-object-reference
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO 13.18.5.3 SR1: "The subject of the entry shall not be of

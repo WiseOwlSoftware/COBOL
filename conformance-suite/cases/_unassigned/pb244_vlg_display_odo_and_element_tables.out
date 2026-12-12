@@ -1,3 +1,4 @@
+*TEST pb244_vlg_display_odo_and_element_tables
 A1=[Habcxy] 000000006
 A2=[Habcxyz] 000000007
 A3=[Habcx] 000000005
@@ -8,3 +9,4 @@ B3 EQ
 B4 NE
 C1=[qPPm] 000000004
 C2=[qPPmno] 000000006
+*DONE

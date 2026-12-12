@@ -1,5 +1,7 @@
+*TEST udf_nested_args
 T=0010
 N=0008
 I=0006
 M=0010
 A=0005
+*DONE

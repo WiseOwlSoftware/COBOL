@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1523_global_linkage_redefiner
       *> rules: []
       *> accept: [2002, 2014, 2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 13.18.27.4 GR3 + 13.18.27.3 SR1 b): a GLOBAL REDEFINES entry in the
       *>   LINKAGE SECTION whose original is a USING formal.

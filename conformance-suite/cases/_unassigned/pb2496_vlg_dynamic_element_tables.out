@@ -1,3 +1,4 @@
+*TEST pb2496_vlg_dynamic_element_tables
 A1=3 [hab1 cde3zz]
 A2=3 [hab1 cde3zz]
 A3=EQ
@@ -18,3 +19,4 @@ E1=[wa12b3]
 E2=EQ
 E2=GT
 E3=[wa12b39]
+*DONE

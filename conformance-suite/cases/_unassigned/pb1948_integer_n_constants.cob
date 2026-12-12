@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1948_integer_n_constants
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1948 - ISO 13.10.3 SR2: "Except in a compiler directive, constant-name-1 may be used
       *>   anywhere that a format specifies a literal of the class and category of constant-name-1."

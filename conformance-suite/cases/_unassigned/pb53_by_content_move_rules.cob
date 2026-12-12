@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb53_by_content_move_rules
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 14.8.2.3.3 rule 2d: a BY CONTENT argument whose formal is not
       *> numeric, not an index item and not ANY LENGTH conforms by "the same

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1015-range-in-alphabet-85
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1015 - the THROUGH range's [ IN alphabet-name-1 ] phrase is a COBOL-2002 addition

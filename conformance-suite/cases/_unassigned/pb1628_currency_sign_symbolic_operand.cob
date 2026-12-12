@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1628_currency_sign_symbolic_operand
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1628 - CURRENCY SIGN literal-7 may be a concatenation
       *> expression whose operand is a symbolic-character declared in the

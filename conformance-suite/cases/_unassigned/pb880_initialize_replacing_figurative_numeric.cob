@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb880_initialize_replacing_figurative_numeric
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> ISO 1989:2023 14.9.20.4 GR4: "Otherwise, the implicit statement is: MOVE sending-operand TO
       *> receiving-operand." INITIALIZE G REPLACING NUMERIC DATA BY ALL "X" is therefore MOVE ALL "X" TO N

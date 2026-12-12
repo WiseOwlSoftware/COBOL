@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2918_sdidi_lift_of_wide_binary_container
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2918 - a 16-byte binary container value past the
       *>   standard-decimal intermediate data item's 34 digits.

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3165-method-data-name-hides-object-condition-name
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3165 review R2-1 sibling arm (SymbolTable.TryResolveCondition). ISO 11.7.4 GR5:

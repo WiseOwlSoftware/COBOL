@@ -1,0 +1,28 @@
+*TEST pb201_position_operand_carriers
+FLOATLONG=C
+FLOATSHORT=B
+WIDE=D
+ULONG=A
+REFMODFLOAT=CD
+REFMODWIDE=DE
+*TEST pb136_subscript_expressions
+N2=77
+TS=66
+Q-LENIENT=88
+*TEST pb50_figurative_zero_position_expressions
+1=[aaaa]
+2=[bbbb]
+3=[bbbb]
+4=[cccc]
+5=[BCD ]
+6=[BCD ]
+7=[BCD ]
+*TEST pb6662_binary_capacity_subscript_past_long
+HANDLED=EC-BOUND-SUBSCRIPT
+AFTER
+*TEST ec_bound_subscript
+HANDLED=EC-BOUND-SUBSCRIPT
+AFTER
+*TEST pb1016_constant_length_subscripts
+K1=4 K2=8 K3=4 K4=24
+*DONE

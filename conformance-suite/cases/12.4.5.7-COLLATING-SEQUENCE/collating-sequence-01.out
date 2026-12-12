@@ -1,0 +1,5 @@
+*TEST l1c03_file_collating_native_default
+KF PRIME Z/A M/Z A/M
+KF ALT   Z/A A/M M/Z
+NF PRIME A/M M/Z Z/A
+*DONE

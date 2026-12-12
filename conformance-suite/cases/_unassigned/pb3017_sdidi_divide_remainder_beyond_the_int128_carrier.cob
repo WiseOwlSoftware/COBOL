@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3017_sdidi_divide_remainder_beyond_the_int128_carrier
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3017 - DIVIDE ... GIVING ... REMAINDER under ARITHMETIC IS
       *>   STANDARD-DECIMAL forms its quotient, its subsidiary quotient and

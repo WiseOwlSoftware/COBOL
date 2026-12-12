@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1705_debugging_lines_per_unit
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB1705 (owner decision R56), PB1088 - the clause
       *> belongs to a SOURCE UNIT. ISO 12.3.5.4 GR1: all clauses of

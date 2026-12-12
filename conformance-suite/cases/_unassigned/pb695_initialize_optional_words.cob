@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb695_initialize_optional_words
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> !! THE INITIALIZE STATEMENT'S OPTIONAL WORDS, OMITTED (kb/Work PB695 family 2).
       *> ISO 14.9.20.2, read off the printed page (PDF p667 / folio 637). The statement's underlines fall

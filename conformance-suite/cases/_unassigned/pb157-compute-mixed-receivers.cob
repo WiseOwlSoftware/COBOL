@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb157-compute-mixed-receivers
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> ISO 14.9.8.3 SR1/SR2: COMPUTE's receivers are all numeric

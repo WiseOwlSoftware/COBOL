@@ -1,4 +1,6 @@
+*TEST pb449_set_format_selection_receiving_list
 F1=2 E=BB
 F2=5 E=EE
 IDXD=5 E=EE
 MIX=3 E=CC
+*DONE

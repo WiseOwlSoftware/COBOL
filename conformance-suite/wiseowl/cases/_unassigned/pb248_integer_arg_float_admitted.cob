@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb248_integer_arg_float_admitted
 *> rules: [AR-15.100.3-2, AR-15.90.3-1, AR-15.91.3-1]
 *> accept: [2002, 2014, 2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB248 - THE ADMITTED HALF of the ISO 15.3 type-6 floating-point arms, pinned so the screen cannot
 *> be widened into a rejecter of legal source (the PB1 failure mode arrived at from the opposite direction).

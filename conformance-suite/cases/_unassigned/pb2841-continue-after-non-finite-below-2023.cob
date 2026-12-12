@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2841-continue-after-non-finite-below-2023
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2841 - the CONTINUE AFTER ... SECONDS phrase is a COBOL-2023 addition (ISO 14.9.9.2 general

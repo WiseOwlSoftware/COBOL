@@ -1,0 +1,7 @@
+*TEST pb120_when_compiled_contained
+SAME OK
+NUM OK
+YEAR OK
+MONTH OK
+TZ OK
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1941_constant_length_report_ahead
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1941 - a constant's LENGTH OF / BYTE-LENGTH OF may measure an elementary report item (13.10.3
       *> SR11: "Data-name-1 and data-name-2, if defined in the report section, shall reference elementary report

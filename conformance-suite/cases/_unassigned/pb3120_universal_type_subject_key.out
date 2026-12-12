@@ -1,3 +1,5 @@
+*TEST pb3120_universal_type_subject_key
 TR:REACHED
 HANDLED=EC-OO-METHOD
 END
+*DONE

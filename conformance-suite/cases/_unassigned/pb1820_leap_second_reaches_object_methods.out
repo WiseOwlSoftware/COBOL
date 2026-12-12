@@ -1,1 +1,3 @@
+*TEST pb1820_leap_second_reaches_object_methods
 M 086400.00
+*DONE

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: date_window_below_2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO §2023:15.100 YEAR-TO-YYYY / §2023:15.23 DATE-TO-YYYYMMDD / §2023:15.25 DAY-TO-YYYYDDD / §2023:15.80

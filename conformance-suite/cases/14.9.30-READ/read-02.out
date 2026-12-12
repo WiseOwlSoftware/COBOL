@@ -1,0 +1,53 @@
+*TEST pb6527_read_previous_after_start_seq
+START LAST 00
+PREV 00 R5
+PREV 00 R4
+FIRST PREV 00 R1
+NEXT 00 R2
+PREV 00 R1
+AT END 10
+LAST NEXT 00 R5
+AT END 10
+INVALID 23
+EMPTY PREV 46
+*TEST l1_read_at_end_ec
+R1=00
+R2=10
+EC=EC-I-O-AT-END
+AFTER=EC-I-O-AT-END
+*TEST l1_read_at_end_transfer
+A1=00 AAAA
+A2-ATEND=10
+A2=10
+DF=46
+A3=46
+B1=00 BBBB
+DG=10
+B2=10
+*TEST pb5076_sequential_read_without_at_end_covered_by_use
+FIRST ABCD 00 0
+SECOND 10 1
+*TEST pb5413_use_extend_covers_sequential_access_file
+EXTEND 21 1
+*TEST pb5076_keyed_statements_without_phrases_covered_by_use_io
+READ B2y2
+NEXT B2QQ
+NEXT C3z3
+FS 00
+*TEST pb2693_dup_orders_survive_close
+RW=02
+A1: 02 01
+A2: 01 02
+*TEST pb5117_random_read_dup_status
+READ ALT AA 0001AA 00
+READ NEXT 0002AA 02
+READ NEXT 0003AA 00
+READ ALT BB 0004BB 00
+READ PRIME 0001 0001AA 00
+*TEST pb5117_random_read_dup_status_1985
+READ ALT AA 0001AA 02
+READ NEXT 0002AA 02
+READ NEXT 0003AA 00
+READ ALT BB 0004BB 00
+READ PRIME 0001 0001AA 00
+*DONE

@@ -1,3 +1,4 @@
+*TEST pb2513_cf_absolute_at_or_page_limit
 LINE 01 [PG  ]
 LINE 02 [Y=1 ]
 LINE 03 [M=1 ]
@@ -19,3 +20,4 @@ LINE 02 [Y=1 ]
 LINE 03 [M=2 ]
 LINE 04 [TM2 ]
 LINE 05 [TY1 ]
+*DONE

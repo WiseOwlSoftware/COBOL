@@ -1,0 +1,35 @@
+*TEST typedef_same_as
+W0=[001.50]
+W1=[002.25]
+A=[0042][ALICE ]
+N=[0007][DEEP  ][Z]
+T1=[0008][BOB   ]
+T2=[0009][CAROL ]
+SAME-EQ
+SAME-LT
+*TEST pb3682_same_as_after_length_constant
+11
+SAME
+*TEST pb3682_same_as_picture_less_group_usage
+11
+*TEST w66g_pb1300_type_same_as_composition
+X=[HELLO]
+Y=[WORLD]
+S=[WORLD]
+W=[Q   ] LEN 4
+V=[ABCD] LEN 4
+R=[XY7] LEN 3
+W2=[QR] LEN 2
+SA 2
+E 6 ES 3
+NS 4
+*TEST pb3682_same_as_leaf_under_group_usage
+07
+05
+*TEST pb889_type_to_optional_word
+LEN-TO=8
+LEN-NOTO=8
+LEN-SAME=4
+LEN-OUTER=24
+V=ABCDEFGHIJKL
+*DONE

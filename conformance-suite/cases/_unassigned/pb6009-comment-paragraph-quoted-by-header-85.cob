@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb6009-comment-paragraph-quoted-by-header-85
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB6009 - §1985:VI.3.2 prints AUTHOR before DATE-WRITTEN; the refusal

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: l1_float_binary_default_endianness
       *> rules: []
       *> accept: [2023]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 11.9.8.3 SR1 FLOAT-BINARY clause - the DEFAULT endianness
       *> of the standard binary floating-point usages (Annex A.1 item

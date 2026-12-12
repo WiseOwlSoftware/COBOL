@@ -1,8 +1,0 @@
-set ok
-in sub
-ref same ok
-in sub
-content ok
-in M
-HANDLED=EC-OO-UNIVERSAL
-done

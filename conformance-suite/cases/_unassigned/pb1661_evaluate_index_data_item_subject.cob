@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1661_evaluate_index_data_item_subject
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1661 - ISO 14.9.13.4 GR3 a): the selection subject is "assigned
       *>   the value and class of the data item"; 8.8.4.2.13 3) compares an

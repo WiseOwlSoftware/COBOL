@@ -1,0 +1,9 @@
+*TEST pb5924-page-counter-range-85
+A      1
+B 999999
+C 999999
+*TEST pb5924-line-counter-range-85
+A      0
+B    999
+C 999999
+*DONE

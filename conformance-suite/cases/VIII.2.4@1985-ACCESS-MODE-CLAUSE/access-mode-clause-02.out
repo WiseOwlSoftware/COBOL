@@ -1,0 +1,6 @@
+*TEST pb5888-external-relative-key-groups-differ-85
+B[SECOND-REC] KEY[   2]
+*TEST pb6741-external-relative-key-under-redefines-85
+W 00
+KEY=3
+*DONE

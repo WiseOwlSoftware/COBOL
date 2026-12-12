@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1368_constant_from_variable_categories
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1368 / PB1228 - CONSTANT ... FROM a compilation variable of each literal category, under
       *> DECIMAL-POINT IS COMMA (ISO 13.10, 2002). 13.10.4 GR2: "the class and category of constant-name-1 is the

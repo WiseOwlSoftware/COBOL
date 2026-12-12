@@ -1,0 +1,34 @@
+*TEST pb892_operand_activation_resume
+DECL-Z 1
+AFTER-1
+DECL-Z 2
+X2=05
+DECL-C 3
+X3=08
+DECL-Z 4
+AFTER-4
+DECL-Z 5
+AFTER-5
+DECL-Z 6
+IN-6
+DECL-Z 6
+IN-6
+AFTER-6
+DECL-Z 7
+AT-R-SEVEN
+DECL-Z 8
+AFTER-8
+*TEST goback_status
+STATUS PHRASE OK
+*TEST pb4361_goback_returning_scaled_operand
+RAN
+*TEST pb4335_goback_returning_no_header_item
+MAIN BEFORE
+SUB
+MAIN AFTER
+*TEST goback_raising_main
+BEFORE
+*TEST any_length_function
+F3=03
+F8=08
+*DONE

@@ -1,6 +1,8 @@
+*TEST pb2096_global_formal_forward_area
 LD-1R=0007
 N=0007
 LE-A=ABXY
 LE-B=QR/ST
 G=QRST
 LQ-OMITTED
+*DONE

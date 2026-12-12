@@ -1,0 +1,12 @@
+*TEST conditional_compilation
+DEBUG-ON
+*TEST pb1006_source_format_in_false_path
+L1 TEXT-1
+L2 TEXT-2
+L3 FREE
+*TEST pb3245_unterminated_literal_in_omitted_text
+OK
+*TEST pb1363_conditional_compilation_structure_legal
+W1
+NESTED-IF
+*DONE

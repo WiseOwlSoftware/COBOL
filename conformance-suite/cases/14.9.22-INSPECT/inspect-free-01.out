@@ -1,0 +1,40 @@
+*TEST pb1125_inspect_tallying_next_counter_extent
+T1 2 100
+T2 2 1
+T3 3 10000
+T4 2
+*TEST pb1126_inspect_size_ec
+E1=EC-RANGE-INSPECT-SIZE
+E2=EC-RANGE-INSPECT-SIZE
+E3=EC-RANGE-INSPECT-SIZE
+E4=X  X
+*TEST pb1152_inspect_backward_leftmost_match_at_current_position
+E1T=110
+E1R=ABABBCXY
+E2T=004
+E2R=AVDBABC
+E3T=100
+E3R=BCABCXYD
+E4=11
+E5=ABX**
+E6=XYCAB
+E7=XYY
+*TEST pb2004_dyn_element_character_channels
+N1=-000
+N2=000-
+N3=-000 -000
+N4=0000000002 017-
+M=[A B]
+C=[Q Z]
+R=[1X3]
+*TEST pb1128_inspect_identifier1_class_store
+N1=ZZZZZ
+N2=QBQCQ
+N3=5ZZZAA
+N4=ABXYY
+N5=02
+N6=QQQDEF QRQDEF
+N7=X  X
+N8=000def
+N9=7
+*DONE

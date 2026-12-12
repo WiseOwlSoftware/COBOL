@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3158_aligned_in_mid_byte_bit_group
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3158 - an ALIGNED item (and every bit item that 8.5.1.6.3
       *> puts at "the first bit position of the first available byte") inside a

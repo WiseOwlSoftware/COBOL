@@ -1,0 +1,32 @@
+*TEST pb523_linage_margins_on_the_medium
+A01=[    ]
+A02=[    ]
+A03=[    ]
+A04=[    ]
+A05=[AAAA]
+A06=[    ]
+A07=[    ]
+A08=[    ]
+A09=[    ]
+A10=[    ]
+A11=[BBBB]
+A12=[CCCC]
+B01=[    ]
+B02=[    ]
+B03=[    ]
+B04=[    ]
+B05=[AAAA]
+B06=[    ]
+B07=[    ]
+B08=[    ]
+B09=[    ]
+B10=[    ]
+B11=[BBBB]
+B12=[CCCC]
+*TEST pb526_linage_ec_checking
+EC-USE FS=90 LC=000 ST=EC-I-O-LINAGE
+C-OPEN FS=90
+EC-USE FS=90 LC=000 ST=EC-I-O-LINAGE
+C-W1 FS=90
+C-CLOSE FS=00
+*DONE

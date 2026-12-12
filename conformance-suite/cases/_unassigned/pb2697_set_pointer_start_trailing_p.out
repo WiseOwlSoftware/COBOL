@@ -1,4 +1,6 @@
+*TEST pb2697_set_pointer_start_trailing_p
 UP=[U]
 DOWN=[K]
 L40=INVALID 23
 L20=OK 00
+*DONE

@@ -1,0 +1,19 @@
+*TEST pb1089_currency_literal7_class_pairings
+EN=[EUR1.50] UD=[USD1.50] DD=[$1.50]
+*TEST pb101_standard_compare
+L1AA==
+L1AC==
+L2AA==
+L2AC=<
+L3AA=<
+L3HY==
+L4HY=<
+OMHY=<
+EQ==
+GT=>
+RES=<
+TRAIL==
+SPCS==
+LEN=1
+DEF=<
+*DONE

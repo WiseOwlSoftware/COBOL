@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3220_editing_for_fixed_occurrences_size_2023
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3220 - ISO 1989:2023 13.18.40.4 GR14, the 'es' entry: "If character-1 is a simple insertion
       *> symbol or a fixed insertion symbol, the size of literal-1 is counted in the size of the item. ... For

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1572-bit-group-redefines-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1572 - the NEGATIVE twin of conformance-suite/cases/_unassigned/pb1572_bit_group_redefines_offsets.

@@ -1,2 +1,4 @@
+*TEST pb922_exception_object_user_word_85
 W85-RECV=ABCD
 W85-SEND=ABCD
+*DONE

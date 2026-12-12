@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb758-merge-end-merge-is-not-a-terminator
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB758 - END-MERGE is NOT COBOL, so `MERGE ... GIVING OUT1 END-MERGE` names a second

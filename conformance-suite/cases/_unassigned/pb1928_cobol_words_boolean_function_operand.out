@@ -1,5 +1,7 @@
+*TEST pb1928_cobol_words_boolean_function_operand
 C1 T
 C2 T
 C3 T
 C4 T
 C5 F
+*DONE

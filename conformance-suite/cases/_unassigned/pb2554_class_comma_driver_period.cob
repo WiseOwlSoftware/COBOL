@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2554_class_comma_driver_period
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2554 - an INVOKE formal's PICTURE is edited under the
       *> DECIMAL-POINT mode of the source element that DESCRIBES it.

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb695_object_computer_optional_words
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> !! THE OBJECT-COMPUTER PARAGRAPH WITH EVERY OPTIONAL WORD OF BOTH ITS CLAUSES OMITTED (PB695).
       *> ISO 12.3.6.2 prints

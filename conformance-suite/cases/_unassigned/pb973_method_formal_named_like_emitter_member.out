@@ -1,3 +1,5 @@
+*TEST pb973_method_formal_named_like_emitter_member
 W=008
 C=020
 TOTAL=020
+*DONE

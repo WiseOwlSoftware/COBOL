@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb615_unreadable_argument_carrier
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB615 - a SUPPLIED argument whose carrier the formal
       *> cannot read is a CONFORMANCE VIOLATION, not an omitted argument.

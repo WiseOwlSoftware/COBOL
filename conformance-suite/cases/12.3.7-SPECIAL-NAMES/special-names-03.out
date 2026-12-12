@@ -1,0 +1,30 @@
+*TEST pb5595-currency-hexadecimal-literal-7-bare-2002
+[ @12.50]
+*TEST l1_picture_currency_equivalent
+MIX=[ W12]
+UPP=[ W12]
+*TEST pb5707-currency-picture-symbol-literal-8-repeated
+[ USD12.50]
+*TEST pb6162_currency_case_partners_distinct_2002
+LO=[EUR1.50]
+UP=[USD1.50]
+*TEST pb5647-currency-bare-long-s-85
+X=[ſ12.50]
+*TEST pb5595-currency-hexadecimal-string-digits-2014
+[122.50]
+*TEST l1c30_alphabet_named_locale_format_order
+ORD-C=00001
+ORD-Q=00002
+ORD-M=00003
+ORD-H=00004
+Q-LT-M=Y
+LOC Na-LT-NB=Y
+NAT Na-LT-NB=N
+NAT ORD-NA=00066
+*TEST pb5595-currency-hexadecimal-literal-8-2002
+[EUR12.50]
+*TEST pb5707-currency-picture-symbol-national-literal-8
+[ USD12.50]
+*TEST pb5647-currency-picture-symbol-long-s-2002
+X=[EUR12.50]
+*DONE

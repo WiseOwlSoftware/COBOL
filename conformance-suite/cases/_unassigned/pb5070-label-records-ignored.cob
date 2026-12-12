@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5070-label-records-ignored
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       *> kb/Work PB5070 - 1985:VII.3.6.2: LABEL {RECORD IS | RECORDS ARE} {STANDARD | OMITTED}; IGNORED is neither option

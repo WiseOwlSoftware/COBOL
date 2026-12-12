@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb3102_set_entry_not_found_declared
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB3102 (review finding R1-1) - SET program-pointer TO
       *> ENTRY that cannot locate its program DECLARES the fatal

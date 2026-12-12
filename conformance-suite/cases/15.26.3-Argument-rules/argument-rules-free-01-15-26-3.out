@@ -1,0 +1,6 @@
+*TEST pb59_operand_category_total
+MR=A
+MG=WXYZ
+NG=ABCD
+SP=0033
+*DONE

@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb845_unnamed_usage_entry
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB845 and PB2501. ISO 13.16.3 SR4: "If no entry-name
       *> clause is specified, it is as though the filler format of the

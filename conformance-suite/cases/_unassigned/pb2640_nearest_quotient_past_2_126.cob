@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2640_nearest_quotient_past_2_126
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2640 - 14.7.4.3 GR4/GR5/GR6: a NEAREST-* ROUNDED phrase rounds the quotient to the nearest
       *> representable value.  The quotient of the statements below is 9.025E37 / 9.409E37 = 0.95920...: the dividend

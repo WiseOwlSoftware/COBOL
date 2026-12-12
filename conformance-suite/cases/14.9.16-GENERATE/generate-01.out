@@ -1,0 +1,18 @@
+*TEST l1c12_generate_detail_and_summary
+[CH1]
+[DE1]
+[CF]
+[CH2]
+[DE2]
+[CF]
+*TEST pb1131_control_break_collating_85
+A = B UNDER SEQ-AB
+[DE A  ]
+[DE B  ]
+[CF A 2]
+[DE C  ]
+[DE C  ]
+[CF C 2]
+*TEST pb5078-generate-report-two-details-legal
+OK
+*DONE

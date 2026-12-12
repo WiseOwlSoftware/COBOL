@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb695_special_names_for_omitted
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> !! THE SPECIAL-NAMES PARAGRAPH'S POST-85 OPTIONAL WORDS, OMITTED (kb/Work PB695).
       *> Companion to conformance-suite/cases/_unassigned/pb695_special_names_optional_words.cob, which covers the

@@ -1,3 +1,5 @@
+*TEST oo_method_renames
 BOTH=ABCDEF
 JUSTA=ABC
 REC=XYZDEF
+*DONE

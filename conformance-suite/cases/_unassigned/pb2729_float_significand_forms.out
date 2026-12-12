@@ -1,3 +1,5 @@
+*TEST pb2729_float_significand_forms
 00105
 002.5
 00005
+*DONE

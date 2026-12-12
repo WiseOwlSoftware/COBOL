@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb300_padding_user_word
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.9 - the word PADDING as a USER-DEFINED word (kb/Work PB300).
       *> PADDING is a lexer token because the ANSI X3.23-1985 file-control PADDING

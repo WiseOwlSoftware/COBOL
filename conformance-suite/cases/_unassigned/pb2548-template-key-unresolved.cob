@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2548-template-key-unresolved
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2548 - an UNUSED TYPEDEF template. ISO 13.18.38.3 SR3 (cite.py OK): "The first specification of

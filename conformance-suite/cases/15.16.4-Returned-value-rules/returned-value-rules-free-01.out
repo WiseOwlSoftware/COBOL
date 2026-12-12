@@ -1,0 +1,7 @@
+*TEST char_national
+C1=A
+EQ=YES
+LEN=01
+WIDE=YES
+ORD=19991
+*DONE

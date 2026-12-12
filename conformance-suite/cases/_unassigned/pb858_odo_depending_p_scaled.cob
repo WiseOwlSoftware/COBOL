@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb858_odo_depending_p_scaled
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> A TRAILING-P OCCURS DEPENDING ON OBJECT IS AN INTEGER (train 1021 review).
       *> ISO/IEC 1989:2023 §2023:13.18.38.3 SR17: "Data-name-1 shall describe an integer";

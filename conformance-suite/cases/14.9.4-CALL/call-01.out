@@ -1,0 +1,29 @@
+*TEST pb4509_call_containing_program_by_name
+PPNA N=1
+IN PPNB
+PPNA N=2
+PPNB DONE
+PPNA END N=2
+*TEST pb6608_pointer_call_outermost
+OUTERMOST PB6608W
+CONTAINED PB6608W
+OUTERMOST PB6608W
+*TEST pb2659_call_resources_recursion
+ON EXCEPTION EC-PROGRAM-RESOURCES
+DEPTH OVER 50000
+UNWOUND
+*TEST pb131_gr5_transitivity
+A=   1 B=   2 C=  13 D=  14
+*TEST pb5129_call_by_content_function_identifier
+[ABCD][dcba]
+[abcd][ABCD]
+WS-A [abcd]
+*TEST pb3227_contained_own_name_shares_storage
+B: 5678
+INNER AFTER: 5678
+AFTER: 5678
+*TEST pb5240_call_function_program_pointer
+PCFPB CALL 1
+PCFPB CALL 2
+PCFP DONE
+*DONE

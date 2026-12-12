@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: external-relative-key-consistency-at-2023
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> VCR 31 (ISO 12.4.5.3 GR1(h); 14.8.4.2; Annex E.2 item 24): at >=2023 all corresponding

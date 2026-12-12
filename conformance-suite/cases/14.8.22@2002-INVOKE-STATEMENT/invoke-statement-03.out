@@ -1,0 +1,8 @@
+*TEST g2inv01-cd-identifier-2-and-single-identifier-args
+1=HI
+2=HI
+3=0008
+4=XYZ
+5=0009
+6=AB
+*DONE

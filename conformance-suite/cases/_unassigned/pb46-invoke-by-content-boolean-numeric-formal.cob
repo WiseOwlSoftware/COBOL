@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb46-invoke-by-content-boolean-numeric-formal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 14.8.2.3.3 rule 2d: a BY CONTENT argument whose formal parameter is

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3167_bit_odo_tail_in_variable_length_group
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3167 review R1-1 - a bit OCCURS DEPENDING table whose
       *> occurrences stride whole bytes but which begins in the middle of a

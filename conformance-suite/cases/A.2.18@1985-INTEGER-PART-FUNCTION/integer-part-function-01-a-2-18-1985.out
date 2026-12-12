@@ -1,0 +1,13 @@
+*TEST g85_bf38_04
+IP(+1.5)     001
+IP(-1.5)    -001
+IP(COMP 42)  042
+IP(-7.9)    -007
+IP(P+2.25)   003
+IP(0)        000
+*TEST 1989-GR-A_2_18_1-p1
+OK   INTEGER-PART value 1
+OK   INTEGER-PART value 2
+OK   INTEGER-PART is an integer operand
+PASS
+*DONE

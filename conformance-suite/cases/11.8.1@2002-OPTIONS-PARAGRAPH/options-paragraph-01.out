@@ -1,0 +1,5 @@
+*TEST g2opt01-options-arithmetic-standard
+S=25
+N=07
+E=3
+*DONE

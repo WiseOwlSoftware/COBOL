@@ -1,2 +1,4 @@
+*TEST typedef_odo
 T1=<3ABC>
 T2=<1Z>
+*DONE

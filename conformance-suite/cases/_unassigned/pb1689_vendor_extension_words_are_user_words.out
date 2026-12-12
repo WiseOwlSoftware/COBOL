@@ -1,3 +1,5 @@
+*TEST pb1689_vendor_extension_words_are_user_words
 1234567
 8
 PARA
+*DONE

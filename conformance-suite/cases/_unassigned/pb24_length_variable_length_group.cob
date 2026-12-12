@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb24_length_variable_length_group
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> A VARIABLE-LENGTH GROUP'S LENGTH IS 15.50.4 RULE 7's SUM, AND IT IS A RUNTIME VALUE.
       *> r7: the value returned is the sum of (a) the lengths of all subordinate non-variable-length data items,

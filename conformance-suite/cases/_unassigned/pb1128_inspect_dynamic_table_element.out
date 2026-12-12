@@ -1,3 +1,5 @@
+*TEST pb1128_inspect_dynamic_table_element
 X=-107
 Y=107
 D=138
+*DONE

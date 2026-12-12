@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb443-search-identifier-1-ambiguous-unqualified
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> kb/Work PB443 - ISO 8.4.2.2.1: "Qualification of a user-defined name is required unless ... no other

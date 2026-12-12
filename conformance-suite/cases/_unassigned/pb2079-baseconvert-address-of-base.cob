@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2079-baseconvert-address-of-base
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2079 - ISO/IEC 1989:2023 15.12.3 r1: argument-3 shall be a numeric integer literal or data

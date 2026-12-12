@@ -1,0 +1,18 @@
+*TEST 1985-FMT-VI_6_23_2
+ 5
+ 4
+ 1
+ 4
+1R
+ON
+OFF
+*TEST g85_bf11_03
+S=b L=BBB
+S=d L=DDD
+S=c L=BBB
+*TEST 1985-GR-VI_6_23_4-2
+C
+C
+E
+A
+*DONE

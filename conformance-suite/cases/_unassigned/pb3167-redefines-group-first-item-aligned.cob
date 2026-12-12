@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3167-redefines-group-first-item-aligned
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.18.44.3 SR15: the required alignment of the subject of a

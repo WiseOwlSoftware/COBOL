@@ -1,0 +1,9 @@
+*TEST 1985-GR-VII_4_3_4-26-use-85
+USE F1 35
+*TEST pb5200_use_mode_of_open_refused_closed_with_lock_38
+USE OUTPUT 38
+OPEN OUTPUT 38
+USE INPUT 38
+OPEN INPUT 38
+READ 47
+*DONE

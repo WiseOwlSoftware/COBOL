@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: user-word-validate
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> VALIDATE (the STATEMENT is §2023:14.9.50; this fixture is about the WORD) is a USER WORD at COBOL-85 and

@@ -1,3 +1,4 @@
+*TEST pb2734_parenthesized_condition_figurative_zero
 A1 EQUAL
 A2 EQUAL
 A3 EQUAL
@@ -8,3 +9,4 @@ A7 ZERO
 A8 0
 A9 005
 A10 EQUAL
+*DONE

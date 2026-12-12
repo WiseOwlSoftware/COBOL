@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2618_no_get_part_store_every_execution
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2618, DETERMINATION D-PROP1 (docs/CONFORMANCE.md): a property reference that a statement stores
       *> only IN PART (STRING's identifier-3, ISO 14.9.43.4 GR7; a reference-modified receiver, 8.4.3.3.4 GR5) runs

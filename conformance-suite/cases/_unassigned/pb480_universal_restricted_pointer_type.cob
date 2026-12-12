@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb480_universal_restricted_pointer_type
 *> rules: []
 *> accept: [2014, 2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB480 (train 1021 review D finding 2) - a RESTRICTED data-pointer crossing a UNIVERSAL
       *> dispatch is restricted to a TYPE, and two type declarations of one type-name in two source

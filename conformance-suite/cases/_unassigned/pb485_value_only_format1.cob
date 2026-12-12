@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb485_value_only_format1
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> PENDING -- ISO 13.16.3 SR9: "The PICTURE clause may be omitted for
       *> an elementary item when an alphanumeric, boolean, or national

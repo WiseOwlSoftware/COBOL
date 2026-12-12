@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb59-national-of-refmod-substitution
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> PB59 / AR-15.66.3-2 - a two-position REF-MOD view as argument-2 must draw

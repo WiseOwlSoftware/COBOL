@@ -1,0 +1,16 @@
+*TEST pb145_round_away
+TIE=3
+TIE2=2
+L36=235
+SUB=2
+*TEST pb145_round_trunc
+TIE=2
+TIE2=1
+L36=234
+SUB=1
+*TEST pb145_round_even
+TIE=2
+TIE2=2
+L36=235
+SUB=2
+*DONE

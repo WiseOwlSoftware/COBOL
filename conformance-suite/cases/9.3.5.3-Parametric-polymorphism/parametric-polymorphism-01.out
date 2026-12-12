@@ -1,0 +1,4 @@
+*TEST l1c21_method_name_signature
+M2 GOT 2
+M1 GOT 1
+*DONE

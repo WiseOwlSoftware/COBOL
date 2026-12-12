@@ -1,5 +1,7 @@
+*TEST pb480_universal_restricted_pointer_type
 HANDLED=EC-OO-METHOD
 HANDLED=EC-OO-METHOD
 TR:REACHED
 TR:REACHED
 END
+*DONE

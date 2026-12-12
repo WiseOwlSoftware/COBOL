@@ -1,0 +1,24 @@
+*TEST pb6019_argument_breach_text_85
+CHAR A
+BEFORE
+*TEST g85_f06_09
+CHAR(1)=M
+CHAR(2)=D
+CHAR(3)=W
+ORD(Q)=        1
+ORD(C)=        2
+TOP POSITION > 3 YES
+CHAR(TOP)=HIGH-VALUE YES
+*TEST g85_f34_02
+CHAR-LIT=Q
+CHAR-ID=R
+CHAR-EXPR=S
+*TEST 1989-GR-A_2_9_1-p1
+OK   CHAR(66) is A in the native sequence
+OK   CHAR is one character
+OK   CHAR is an alphanumeric sending item
+OK   ORD of CHAR
+PASS
+*TEST 1989-RV-A_2_9_4-1
+Z
+*DONE

@@ -1,0 +1,15 @@
+*TEST l1c20_capacity_register_set_and_read
+CAP0=02
+CAP1=04
+CAP2=06
+CAP3=08
+CAP4=03
+CAP5=05
+EQ5
+E1=123
+*TEST pb5192_occurs_between_key_and_subject_2002
+FOUND B
+*TEST pb1263_occurs_key_items_admitted
+FOUND B
+FOUND 1
+*DONE

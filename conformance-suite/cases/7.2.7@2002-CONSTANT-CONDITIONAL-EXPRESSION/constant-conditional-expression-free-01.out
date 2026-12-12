@@ -1,0 +1,5 @@
+*TEST g2cce10_arith_standard_range
+IF-ZERO
+IF-31-NINES
+WHEN-99
+*DONE

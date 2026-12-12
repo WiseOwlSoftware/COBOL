@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb177-redefines-dynamic-object
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 13.18.44.3 SR5 SENTENCE 1 again, on the OTHER OCCURS format: OCCURS DYNAMIC is Format 4 OF THE

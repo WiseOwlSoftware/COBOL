@@ -1,0 +1,7 @@
+*TEST g2-rg-implied-picture
+[ABCDEFGH101XYZ      ]
+*TEST g2-rgd-next-group-level-1
+LC 05
+LC 09
+LC 10
+*DONE

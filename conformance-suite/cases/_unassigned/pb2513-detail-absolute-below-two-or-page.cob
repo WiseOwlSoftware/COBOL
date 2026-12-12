@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2513-detail-absolute-below-two-or-page
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2513 - ISO 13.18.35.3 SR6 c): "Any absolute report lines shall be defined in such a way that no

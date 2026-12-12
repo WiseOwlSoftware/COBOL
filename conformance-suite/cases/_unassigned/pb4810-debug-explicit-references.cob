@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb4810-debug-explicit-references
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB4810. X3.23-1985 USE FOR DEBUGGING general rule 5: the
       *> section runs for "any other COBOL statement that explicitly

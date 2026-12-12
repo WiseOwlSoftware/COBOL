@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2967_float_result_wide_binary_receiver_size_error
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2967 - a binary64 result too large for ANY container is a SIZE ERROR in a 16-byte COMP-5 receiver.
       *>

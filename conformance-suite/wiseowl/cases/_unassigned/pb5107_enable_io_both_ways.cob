@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5107_enable_io_both_ways
       *> rules: []
       *> accept: [85, 2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5107 - §1985:XIV.3.3.4 GR4: ENABLE I-O TERMINAL activates the
       *> logical path between the terminal and the program, both ways. Until then

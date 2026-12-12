@@ -1,0 +1,5 @@
+*TEST pb508_blank_when_zero_national
+N=[     ] D=[     ]
+N=[00012]
+O=[00012]
+*DONE

@@ -1,0 +1,14 @@
+*TEST pb457_capacity_register_qualified
+INIT=[  2]
+TO=[  7]
+UP=[  9]
+DOWN=[  2]
+SUM=[  3]
+COND=YES
+*TEST dyn_capacity_set
+INIT=[  2]
+TO=[  7]
+UP=[  9]
+DOWN=[  6]
+CLAMP=[  2]
+*DONE

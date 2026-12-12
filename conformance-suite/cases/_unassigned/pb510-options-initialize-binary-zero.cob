@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb510-options-initialize-binary-zero
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 11.9.10.2 prints the INITIALIZE clause's fills as the KEYWORDS "BINARY ZEROES", "HIGH-VALUES",

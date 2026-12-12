@@ -1,5 +1,7 @@
+*TEST pb2087_vlg_returning_cell_receiver
 LF=[ghkl ij]
 SG=[tuvwxyz]
 VG=[qq][mno][ij] VCAP=0000000003
 VG2=[mn][opq][rs] VCAP=0000000003
 TOUCH tuvwxyz
+*DONE

@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: declined_rw_present_varying_control
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> THE POSITIVE CONTROL FOR THE SHARED-CLAUSE SPLIT. PRESENT WHEN (ISO 13.18.41) and VARYING
       *> (13.18.64) are listed BOTH by Annex A.4.14 (items 5 and 8 - DECLINED) and by Annex A.4.11 (items 14

@@ -1,3 +1,4 @@
+*TEST pb1040_activation_mismatch_every_lane
 NAME-MISMATCH
 PTR-MISMATCH
 IN-ONE
@@ -6,3 +7,4 @@ IN-ONE
 OK-PTR
 RET-MISMATCH
 R=[#####]
+*DONE

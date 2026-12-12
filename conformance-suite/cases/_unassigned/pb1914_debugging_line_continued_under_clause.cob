@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1914_debugging_line_continued_under_clause
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB1914 - the continuation of a DEBUGGING line belongs to it. With WITH DEBUGGING MODE the
       *> debugging line is source (docs/CONFORMANCE.md D-DEBUG), so the continuation line after it continues

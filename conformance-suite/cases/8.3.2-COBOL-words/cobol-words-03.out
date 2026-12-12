@@ -1,0 +1,30 @@
+*TEST pb4297_1985_words_user_defined_from_2002
+ABCDEFGHIJKLMNOPQ
+*TEST pb4297_communication_user_defined_from_2014
+COMM
+*TEST pb4297_infinity_words_user_defined
+NP
+*TEST pb655_post85_words_user_words
+G=1 NU TD
+S=PQR
+C=Y
+*TEST pb656_directive_words_as_user_words
+CBL 3 P LS
+42 1 F
+CK=7
+DEFINED
+*TEST pb2721_context_word_user_word_slots
+TYPE=007 WXYZ
+FN=6
+IX=ZQZ
+*TEST pb655_context_sensitive_user_words
+S=SG RC CY
+Q=CY
+P=P1P2 Y=2
+*TEST l1c03_system_name_as_user_word
+MBSOC1S1
+VIA OUTDEV
+VIA CONSOLE
+PARA SYSIN
+XY
+*DONE

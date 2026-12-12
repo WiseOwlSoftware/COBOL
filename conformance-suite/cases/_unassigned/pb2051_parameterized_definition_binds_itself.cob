@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2051_parameterized_definition_binds_itself
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2051 -- a PARAMETERIZED class or interface definition binds AS ITSELF, so every rule of its
       *> own data division, environment division and method headers is asked of it whether or not anything

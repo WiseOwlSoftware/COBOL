@@ -1,0 +1,4 @@
+*TEST pb725_directive_facility
+N=3
+THREE
+*DONE

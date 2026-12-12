@@ -1,3 +1,4 @@
+*TEST pb4856-debug-evaluate-consecutive-when
 A: first phrase selects
 ARM
 B: second phrase evaluated
@@ -9,3 +10,4 @@ D: first phrase names D
 ARM
   DB0
 END
+*DONE

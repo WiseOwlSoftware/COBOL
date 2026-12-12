@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb909-entry-statement
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> ISO/IEC 1989 defines no ENTRY statement at any edition - a secondary entry point is a vendor extension,

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb725-directive-facility-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The ISO 7.3 compiler-directive FACILITY is a COBOL-2002 introduction - COBOL-85

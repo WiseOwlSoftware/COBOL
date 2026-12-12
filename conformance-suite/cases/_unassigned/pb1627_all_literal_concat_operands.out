@@ -1,3 +1,4 @@
+*TEST pb1627_all_literal_concat_operands
 T1 [AQAQAQA]
 T2 [A A A A]
 T3 [QRQRQRQ]
@@ -7,3 +8,4 @@ T6 [AQAQAQ][QRQRQ]
 T7 [SR0SR]
 T8 [101010]
 T9 EQ
+*DONE

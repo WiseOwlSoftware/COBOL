@@ -1,0 +1,190 @@
+*TEST pb2103_program_of_85_through_prototype
+LEGACY 0041
+W-N=0042
+*TEST pb2103_repo13_across_repository
+F=0201
+H=0101
+*TEST pb2103_function_word_in_repository
+W=0101
+*TEST pb2104_expansion_method_with_literal_argument
+N 042
+*TEST pb4650_unused_actual_expansion_is_one_class
+N=001
+N=002
+N=003
+*TEST pb2104_expansion_is_one_class_across_groups
+BOX 007
+02 CONFORMS
+*TEST pb4456_expansion_literals_at_every_column
+a
+xya b
+'""ab"
+abca"bAab
+x'y"xya bx
+""
+xabc
+ab"AB"a
+Aab'xa
+xya bxabca"b
+AB
+a"bA
+"ax'y"
+'xa'""
+xabca"bAab
+x'y
+ab'x
+"xya b
+'""ab"AB
+a"bAab'xa
+xy
+a'
+a bxabc
+ab"AB"ax'y
+ab'xa'""
+x
+""ab"
+abca"bA
+"ax'y"xy
+a'""ab"AB
+a"b
+AB"a
+Aab'x
+"xya bx
+""ab"AB"ax'y
+ab
+x'y"
+'xa'
+a bxabca"b
+AB"ax'y"xy
+a
+xya b
+'""ab"
+abca"bAab
+x'y"xya bx
+""
+xabc
+ab"AB"a
+Aab'xa
+xya bxabca"b
+AB
+a"bA
+"ax'y"
+'xa'""
+xabca"bAab
+x'y
+ab'x
+"xya b
+'""ab"AB
+a"bAab'xa
+xy
+a'
+a bxabc
+ab"AB"ax'y
+ab'xa'""
+x
+""ab"
+abca"bA
+"ax'y"xy
+a'""ab"AB
+a"b
+AB"a
+Aab'x
+"xya bx
+""ab"AB"ax'y
+ab
+x'y"
+'xa'
+a bxabca"b
+AB"ax'y"xy
+a
+xya b
+'""ab"
+abca"bAab
+x'y"xya bx
+""
+xabc
+ab"AB"a
+Aab'xa
+xya bxabca"b
+AB
+a"bA
+"ax'y"
+'xa'""
+xabca"bAab
+x'y
+ab'x
+"xya b
+'""ab"AB
+a"bAab'xa
+xy
+a'
+a bxabc
+ab"AB"ax'y
+ab'xa'""
+x
+""ab"
+abca"bA
+"ax'y"xy
+a'""ab"AB
+a"b
+AB"a
+Aab'x
+"xya bx
+""ab"AB"ax'y
+ab
+x'y"
+'xa'
+a bxabca"b
+AB"ax'y"xy
+a
+xya b
+'""ab"
+abca"bAab
+x'y"xya bx
+""
+xabc
+ab"AB"a
+Aab'xa
+xya bxabca"b
+AB
+a"bA
+"ax'y"
+'xa'""
+xabca"bAab
+x'y
+ab'x
+"xya b
+'""ab"AB
+a"bAab'xa
+xy
+a'
+a bxabc
+ab"AB"ax'y
+ab'xa'""
+x
+""ab"
+abca"bA
+"ax'y"xy
+a'""ab"AB
+a"b
+AB"a
+Aab'x
+"xya bx
+""ab"AB"ax'y
+ab
+x'y"
+'xa'
+a bxabca"b
+AB"ax'y"xy
+a
+xya b
+'""ab"
+abca"bAab
+x'y"xya bx
+""
+xabc
+ab"AB"a
+Aab'xa
+xya bxabca"b
+BOX 042
+*DONE

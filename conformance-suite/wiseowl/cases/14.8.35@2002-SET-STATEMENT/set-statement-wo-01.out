@@ -1,0 +1,5 @@
+*TEST set-index-outside-table-unchecked
+A=11
+B=31
+C=00
+*DONE

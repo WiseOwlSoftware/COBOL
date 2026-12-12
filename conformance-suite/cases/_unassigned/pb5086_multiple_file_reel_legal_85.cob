@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb5086_multiple_file_reel_legal_85
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> kb/Work PB5086 - the X3.23-1985 multiple file reel rules, from
       *> the legal side. The MULTIPLE FILE TAPE clause is the source

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2770-search-all-end-search-no-when
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB2770: SEARCH ALL with no WHEN phrase. ISO §2023:14.9.37.2 Format 2 (all) writes its

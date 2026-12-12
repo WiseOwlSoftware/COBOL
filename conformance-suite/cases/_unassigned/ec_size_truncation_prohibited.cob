@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: ec_size_truncation_prohibited
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> EC-SIZE-TRUNCATION (ISO 14.7.5 / VCR row 53): ROUNDED MODE IS
       *> PROHIBITED raises EC-SIZE-TRUNCATION (fatal) when the scaled result

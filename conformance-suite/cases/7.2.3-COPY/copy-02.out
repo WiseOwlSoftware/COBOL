@@ -1,0 +1,11 @@
+*TEST pb6963-pseudo-text-2-separator-space-2002
+[AC]
+[XYZ]
+[A-C]
+<AC>
+<A-C>
+*TEST pb1353_replacing_operands_legal
+[A==B]
+[ZZ]
+[]
+*DONE

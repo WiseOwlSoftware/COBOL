@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb1688-fixed-form-diagnostic-column
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
 000100 IDENTIFICATION DIVISION.

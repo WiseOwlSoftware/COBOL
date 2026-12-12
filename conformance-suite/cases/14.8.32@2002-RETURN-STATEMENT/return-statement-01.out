@@ -1,0 +1,7 @@
+*TEST g2ret01_return_into_cd_items_2002
+G BBBB
+A DDDD
+END1
+N 0042
+END2
+*DONE

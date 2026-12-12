@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb510-sign-condition-zeroes
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 8.8.4.7.2 prints the sign condition as "IS [NOT] { POSITIVE | NEGATIVE | ZERO }" with ZERO

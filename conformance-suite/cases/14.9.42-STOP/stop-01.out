@@ -1,0 +1,6 @@
+*TEST l1c30_stop_run_from_called_program
+MAIN-BEFORE
+SUB-BEFORE
+*TEST pb5892_status_p_scaled_integer
+ADMITTED
+*DONE

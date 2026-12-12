@@ -1,8 +1,11 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: l1_initiate_multi_each_report_85
       *> rules: []
       *> accept: [85]
-      *> source-format: fixed
+      *> main: yes
       *>---
       *> ISO §2023:14.9.21.4 GR1c — INITIATE sets each named report's
       *> PAGE-COUNTER to 1. GR1: "The INITIATE statement performs the

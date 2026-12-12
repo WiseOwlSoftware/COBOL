@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: index-name-arithmetic
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work R29 - 13.18.38.3 r7's closed context list admits an index-name only in a subscript,

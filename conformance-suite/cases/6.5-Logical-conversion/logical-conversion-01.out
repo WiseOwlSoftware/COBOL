@@ -1,0 +1,21 @@
+*TEST pb3245_free_segment_hands_on_its_division
+IN-REMARKS
+*TEST pb1361_directive_in_format_in_effect
+FIXED-PART-1
+FREE-PART
+FIXED-PART-2
+*TEST pb4412-blank-debugging-line-before-first-when
+OK
+*TEST pb1494_comment_entry_in_copybook
+OK
+*TEST pb1494_remarks_paragraph_in_copybook
+IN-REMARKS
+*TEST pb1758_comment_entry_multiline
+OK
+*TEST pb4241_copy_operand_names_division
+OK
+*TEST pb4241_omitted_branch_division_header
+IN-REMARKS
+*TEST pb4241_selected_branch_division_header
+IN-REMARKS
+*DONE

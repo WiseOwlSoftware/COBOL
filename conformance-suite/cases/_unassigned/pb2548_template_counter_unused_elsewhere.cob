@@ -1,9 +1,12 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2548_template_counter_unused_elsewhere
       *> rules: []
       *> accept: [2002]
-      *> source-format: fixed
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2548 (train 1055 review) - an UNUSED TYPEDEF template
       *> whose OCCURS DEPENDING ON counter the declaration does not

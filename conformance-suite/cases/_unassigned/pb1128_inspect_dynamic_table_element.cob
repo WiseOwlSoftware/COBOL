@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1128_inspect_dynamic_table_element
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1128 (train 1018 lander review) - ISO 14.9.22.4 GR4 d): "If identifier-1 is a signed
       *>   numeric item, the original value of the sign is retained upon completion of the INSPECT

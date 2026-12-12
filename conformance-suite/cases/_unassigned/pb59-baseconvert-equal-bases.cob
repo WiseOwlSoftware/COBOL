@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb59-baseconvert-equal-bases
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> ISO 15.12.3 r1: argument-2 and argument-3 shall be "... with UNEQUAL

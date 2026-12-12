@@ -1,0 +1,51 @@
+*TEST g2exi01_exit_simple_perform_procedure
+LOOP 1
+LOOP 3
+AFTER-LOOP 4
+PARA IN
+P-A
+THRU BACK
+FELL INTO P-NEXT
+SECTION IN
+SECTION BACK
+*TEST pb5715_exit_program_global_declarative_range
+IN-DECL 10
+IN-EXIT-P
+FLOW EC-FLOW-GLOBAL-EXIT
+*TEST pb5715_exit_program_main_global_declarative_is_continue
+IN-DECL 10
+IN-EXIT-P
+AFTER-EXIT
+BACK-IN-DECL
+AFTER-READ 10
+*TEST g2_exit_program_main_is_continue
+A
+B
+C
+*TEST g2exi02_exit_program_called
+C=1
+R=11 S=5 K=7
+C=1
+DECL-IX
+R=22
+DONE
+*TEST g2exi03_exit_method_returning
+M=04
+W=08
+NR-IN
+NR-BACK
+*TEST g2-exit-function-result
+R1=07
+R2=08
+R3=08
+R4=00
+DONE
+*TEST g2_exit_alone_in_paragraph
+P1
+S2-A
+S3-B
+DONE
+*TEST g2_exit_section_in_section
+IN-S1
+BACK
+*DONE

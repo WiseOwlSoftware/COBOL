@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: reverse_national_result_to_an
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
 *> CA25 (CONFORMANCE-FIX-QUEUE): FUNCTION UPPER-CASE/LOWER-CASE/REVERSE over a NATIONAL argument returns a NATIONAL

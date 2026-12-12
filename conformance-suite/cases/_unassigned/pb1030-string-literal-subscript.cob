@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1030-string-literal-subscript
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1030 - ISO 8.4.2.3.2: a subscript is ALL, an arithmetic expression, or an

@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb590-boolean-class-condition-below-2002
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> The BOOLEAN class condition (ISO 8.8.4.4.2 / 8.8.4.4.4 GR3 e) arrives with boolean data at

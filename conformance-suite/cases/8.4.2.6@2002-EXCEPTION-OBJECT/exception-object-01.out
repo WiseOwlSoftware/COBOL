@@ -1,0 +1,8 @@
+*TEST g2exo01_exception_object_after_exit_method_and_function_raising
+START-NULL
+DECL-E
+AFTER-E
+DECL-F
+V=7
+AFTER-F
+*DONE

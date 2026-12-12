@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1114_invoke_float_formal_landing_checked
 *> rules: []
 *> accept: [2023]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1114 - the INVOKE lane of pb1114_call_float_formal_landing_checked.
       *> 14.8.2.3.3 2) a) (a method is one of rule 2's activated elements) and 14.2.3 GR9 make a

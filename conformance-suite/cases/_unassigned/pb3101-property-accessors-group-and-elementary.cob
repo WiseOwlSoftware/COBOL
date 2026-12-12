@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3101-property-accessors-group-and-elementary
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3101 - pair mode asks the ONE description relation, the PROPERTY lane (8.4.3.9.3 SR7). The get

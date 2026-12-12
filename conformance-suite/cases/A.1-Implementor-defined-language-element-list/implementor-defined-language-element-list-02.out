@@ -1,0 +1,25 @@
+*TEST l1_margin_r_program_text_area
+IN-AREA
+STILL-IN
+AT-COL-72
+T=[abcdefghij]
+*TEST pb2555_text_past_margin_r_is_ignored
+A
+*TEST pb4412-past-margin-r-in-debugging-line
+OK
+*TEST pb4412-past-margin-r-in-omitted-branch
+OK
+*TEST pb4999-token-cut-at-margin-r
+1
+*TEST pb5024-comment-entry-cut-at-margin-r
+OK
+*TEST pb2556_report_line_refusal_line_sequential
+OPEN FS=00
+GEN1 FS=00
+GEN2 FS=00
+GEN3 FS=00
+CLOSE FS=00
+[A1B       ]
+[          ]
+[C3D       ]
+*DONE

@@ -1,0 +1,6 @@
+*TEST pb6329_evaluate_sign_numeric_subjects
+A NEG
+B ZERO
+C POS
+D NOTZERO
+*DONE

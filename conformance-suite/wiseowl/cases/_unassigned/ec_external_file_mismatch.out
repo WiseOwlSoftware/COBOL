@@ -1,2 +1,4 @@
+*TEST ec_external_file_mismatch
 SUB=[EC-EXTERNAL-FILE-MISMATCH      ]
 DONE
+*DONE

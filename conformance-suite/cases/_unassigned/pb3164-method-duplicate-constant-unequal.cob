@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3164-method-duplicate-constant-unequal
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB3164 - ISO 13.10.3 SR9: "If constant-name-1 duplicates

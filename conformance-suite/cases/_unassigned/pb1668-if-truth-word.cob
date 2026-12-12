@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb1668-if-truth-word
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB1668. ISO 1989:2023 8.8.4.2.1 - "The simple conditions are the relation, boolean, class,

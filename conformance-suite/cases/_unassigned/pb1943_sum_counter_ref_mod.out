@@ -1,2 +1,4 @@
+*TEST pb1943_sum_counter_ref_mod
 A=[12] B=[23] C=[123]
 D=[0034] E=[3D]
+*DONE

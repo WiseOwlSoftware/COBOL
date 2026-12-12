@@ -1,6 +1,0 @@
-SEND 5 STATUS 00
-SEND 10 STATUS 00
-SEND 1 STATUS 00
-1 [HELLO*****]    5
-2 [HELLOWORLD]   10
-3 [H*********]    1

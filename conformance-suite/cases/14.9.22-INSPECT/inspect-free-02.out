@@ -1,0 +1,16 @@
+*TEST pb1124_inspect_leading_anchor_at_first_eligible_cycle
+T1 01 00
+T2 YAAB
+T3 01 00
+T4 aBBC
+T5 02
+T6 02
+T7 ZZXA
+*TEST pb3665_inspect_omitted_keyword_function_controls
+M1 [0003]
+M2 [0001]
+M3 [abxcb]
+*TEST pb856_inspect_national_identifier_operands
+CT=003 CB=001
+NR=[BBBBB] NC=[ZBZBZ]
+*DONE

@@ -1,1 +1,3 @@
+*TEST pb880_move_corresponding_zero_length_pair
 N=[   ] C=[AB]
+*DONE

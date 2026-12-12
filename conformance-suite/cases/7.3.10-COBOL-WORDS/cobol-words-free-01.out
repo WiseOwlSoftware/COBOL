@@ -1,0 +1,18 @@
+*TEST cobol_words_equate
+EQUATE WORKS
+*TEST pb4572_cobol_words_synonym_of_comma_is_the_decimal_point_word
+1,50
+*TEST pb1372_cobol_words_lexer_keywords
+007
+PPP
+ABC
+*TEST pb1372_cobol_words_substitute_keyword_omitted
+06
+07
+*TEST pb4572_cobol_words_synonym_of_symbol_is_the_currency_picture_word
+FU=[USD5.25]
+*TEST pb4572_cobol_words_synonym_of_exception_object_is_the_register
+EXO NULL
+EO NULL
+SAME
+*DONE

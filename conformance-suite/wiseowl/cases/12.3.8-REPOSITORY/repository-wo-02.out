@@ -1,0 +1,16 @@
+*TEST pb2104_expand_skeleton_from_repository
+BOX 042
+*TEST pb7011_skeleton_reads_its_definitions_define
+K 5
+*TEST pb2104_import_class_under_another_word
+01 BALANCE 0050
+   P2104SB BALANCE 0050
+02 CONFORMS
+*TEST pb2104_import_interface_and_property
+01 IMPORTED WOOF
+02 OWN      MEOW
+03 PROPERTY 00007
+*TEST pb2103_prototype_group_split_across_units
+A=07 B=XY
+W-A=12 W-B=ZZ
+*DONE

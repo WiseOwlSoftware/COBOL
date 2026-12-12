@@ -1,3 +1,4 @@
+*TEST pb1951_table_sort_external_pointer_dynamic_table
 before
 key 3 capacity 2
 key 1 capacity 1
@@ -9,3 +10,4 @@ after
 key 1 capacity 1
 key 2 capacity 0
 key 3 capacity 2
+*DONE

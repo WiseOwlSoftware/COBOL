@@ -1,7 +1,9 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb353-read-previous-unbindable-file-names-its-edition
 *> rules: []
-*> source-format: free
 *> portable: unverified
 *>---
       *> kb/Work PB353. An edition gate keyed on a BOUND NODE'S SHAPE is silently un-gated on every path

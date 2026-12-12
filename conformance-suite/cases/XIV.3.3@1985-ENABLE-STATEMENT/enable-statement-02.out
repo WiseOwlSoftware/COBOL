@@ -1,0 +1,8 @@
+*TEST 1985-GR-XIV_3_3_4-1
+SEND    10 2
+COUNT        0
+ENABLE  00
+COUNT        1
+ENABLE  15 5
+COUNT        1
+*DONE

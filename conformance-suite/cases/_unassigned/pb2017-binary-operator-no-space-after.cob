@@ -1,7 +1,9 @@
-      *>--- conformance-case
+      *>--- conformance-file
+      *> source-format: fixed
+      *>---
+      *>--- test
       *> id: pb2017-binary-operator-no-space-after
       *> rules: []
-      *> source-format: fixed
       *> portable: unverified
       *>---
       * kb/Work PB2017 - ISO 8.7.1: the BINARY minus of A -1 has a

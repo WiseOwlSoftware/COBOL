@@ -1,0 +1,17 @@
+*TEST pb1146_procedure_division_formats
+S-LEAD
+S-PARA
+Q-LEAD
+Q-PARA
+T-PARA
+*TEST pb4230_section_owns_its_paragraphs
+A-S  111
+B-S 1000
+A-S  100
+*TEST pb4305_declarative_sentence_before_first_paragraph_2002
+D1 35
+DONE
+*TEST pb4305_sentences_before_first_paragraph_2002
+X
+Y
+*DONE

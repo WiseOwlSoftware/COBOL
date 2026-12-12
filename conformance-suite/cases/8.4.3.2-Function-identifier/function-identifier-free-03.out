@@ -1,0 +1,22 @@
+*TEST pb1115_function_objref_conforming
+T=OBJ
+U=OBJ
+O=NULL
+*TEST pb969_empty_argument_list
+Z1=000000077
+Z2=000000077
+Z3=000000077
+C=20
+M=5
+*TEST pb969_function_pointer_empty_arguments
+P1=000000077
+P2=000000077
+*TEST pb847_function_pointer_call
+A=000000010
+B=000000015
+C=IF
+D=3
+Z=000000077
+H: EC-FUNCTION-PTR-NULL
+AFTER
+*DONE

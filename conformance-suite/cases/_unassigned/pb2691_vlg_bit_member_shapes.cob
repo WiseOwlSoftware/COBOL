@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb2691_vlg_bit_member_shapes
 *> rules: []
 *> accept: [2014]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2691 - VARIABLE-LENGTH GROUPS WITH USAGE BIT MEMBERS, as
       *> whole-group MOVE and comparison operands of DIFFERENT shapes.

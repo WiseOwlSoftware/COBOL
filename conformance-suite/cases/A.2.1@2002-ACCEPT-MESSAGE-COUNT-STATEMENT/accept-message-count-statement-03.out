@@ -1,0 +1,7 @@
+*TEST g2002-amc-status-and-count
+Q1    00 000002
+Q1    00 000001
+NOQ   20 777777
+Q2 SX 20 777777
+Q2 S1 00 000000
+*DONE

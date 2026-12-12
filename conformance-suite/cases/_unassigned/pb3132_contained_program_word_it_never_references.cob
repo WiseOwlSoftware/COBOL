@@ -1,9 +1,12 @@
-*>--- conformance-case
+*>--- conformance-file
+*> source-format: free
+*>---
+*>--- test
 *> id: pb3132_contained_program_word_it_never_references
 *> rules: []
 *> accept: [2002]
-*> source-format: free
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3132 (branch review R4-1, wave 1074) - the legal half
       *>   of the contained-program arm. ISO 8.3.2.2: "Within a source

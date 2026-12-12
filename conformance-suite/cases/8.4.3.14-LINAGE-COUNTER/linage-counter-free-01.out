@@ -1,0 +1,4 @@
+*TEST pb1153_counter_register_byte_length
+LNC-BYTES=2
+PC-BYTES=4
+*DONE

@@ -1,3 +1,4 @@
+*TEST pb638_unsigned_wide_item_as_integer_argument
 1-INTEGER-OF-DATE-19
   000154557
 2-INTEGER-OF-DATE-31
@@ -8,3 +9,4 @@
   A
 5-PAST-THE-LONG-RANGE
   CAUGHT
+*DONE

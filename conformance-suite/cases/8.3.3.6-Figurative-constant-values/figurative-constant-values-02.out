@@ -1,0 +1,27 @@
+*TEST pb1544_literal_alias_arguments
+V1 [AAA]
+V2 [Q  ]
+C1 [Q  ]
+C2 [AAA]
+C3 [AAA]
+F1 066
+I1 03
+*TEST pb1415_all_zero_numeric_85
+  0
+V7 ZERO
+C4 TRUE
+  5
+NOT POS
+  0
+*TEST pb3846_all_zero_in_expression_85
+   1
+   2
+   3
+   4
+   0
+   1
+   6
+EQ
+BC
+C TRUE
+*DONE

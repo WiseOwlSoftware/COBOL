@@ -1,0 +1,40 @@
+*TEST g2-goback-raise-resume-formats
+BACK 1
+DECL EC [EC-SIZE-OVERFLOW               ]
+BACK 2
+DECL OBJ another
+BACK 3
+DECL EC [EC-SIZE-OVERFLOW               ]
+BACK 4
+DECL EC [EC-SIZE-OVERFLOW               ]
+BACK 5
+DECL EC [EC-SIZE-OVERFLOW               ]
+AFTER RAISE EC
+DECL OBJ main's
+AFTER RAISE OBJ
+DECL EC [EC-SIZE-OVERFLOW               ]
+RESUMED AT PROC 2
+DECL EC [EC-SIZE-OVERFLOW               ]
+RESUMED AT PROC 1
+*TEST g2-goback-called-as-exit-program
+AFTER-1 7
+AFTER-2 42
+IN-SUB3
+CAUGHT-IN-CALLER
+AFTER-3
+*TEST pb5715_goback_in_function_global_declarative_range
+IN-DECL 10
+IN-GB-P
+FLOW EC-FLOW-GLOBAL-EXIT
+*TEST g2_goback_in_method
+IN-M1
+AFTER-M1
+AFTER-M3 R=042
+IN-M2
+DECL EC-SIZE-OVERFLOW
+AFTER-M2
+*TEST g2_goback_global_declarative_range
+IN-DECL 10
+IN-GB-P
+FLOW EC-FLOW-GLOBAL-GOBACK
+*DONE

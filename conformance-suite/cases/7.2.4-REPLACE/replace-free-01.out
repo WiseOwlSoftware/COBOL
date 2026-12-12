@@ -1,0 +1,5 @@
+*TEST replace_partial_pseudo_text
+AB
+CD
+EF
+*DONE
