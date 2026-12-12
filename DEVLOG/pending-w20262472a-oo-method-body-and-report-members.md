@@ -36,3 +36,9 @@ deleted, not kept beside the nodes.
 **Tests.** EmittedCSharpSnapshotTests 14/14 (no re-record); Unit drift, report, OO and method filter 32163/32166 before the
 `GlobalReportScopeTests` update, then that class 29/29; the activation and text-asserting unit classes 144/144;
 ReportWriterConformanceTests 25/25; RepoDrift 343/343; the hatch ratchet 2/2; inventory drift 22/22; code reads GREEN.
+
+**Code reads.** The gate's CODE READ LANDING audit owed a re-read of the three 1985 reads whose code-location named
+`EmitSelectors` (1985-FMT-X.5.6.2, 1985-SR-X.5.6.3-1, 1985-GR-X.5.6.4-1). Their probes and refutations, re-run at `--std 85` on
+this build, print what they recorded; `code_reads.py import --replace` re-sites them at `SelectorBody` (3 confirmed), and a
+stale `ReportWriter.cs#RunBeforeReporting` site now names `ReportGroupPresentation.cs`. The reader and the refuter were one
+agent here (a workflow implementer has no subagent), so the re-read leans on the conversion oracle's identical IL.
