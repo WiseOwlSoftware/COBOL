@@ -1,0 +1,50 @@
+[
+ {
+  "line": 70,
+  "citation": "§2023:14.6.13.1.4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 70,
+  "citation": "§2023:9.1.14 item 2",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.14 item 2: the catalog holds that item as the numbered rule GR2 of 9.1.14: cite §2023:9.1.14 GR2"
+ },
+ {
+  "line": 116,
+  "citation": "§2023:14.9.33.4 GR2",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text stands in a message string this run does not rewrite"
+ },
+ {
+  "line": 279,
+  "citation": "§2023:14.6.13.1.3 item 8",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:14.6.13.1.3 item 8: the catalog holds that item as the numbered rule GR8 of 14.6.13.1.3: cite §2023:14.6.13.1.3 GR8"
+ },
+ {
+  "line": 287,
+  "citation": "§2023:14.6.13.1.3 item 8",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:14.6.13.1.3 item 8: the catalog holds that item as the numbered rule GR8 of 14.6.13.1.3: cite §2023:14.6.13.1.3 GR8"
+ },
+ {
+  "line": 302,
+  "citation": "§2023:14.9.49.4 GR4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 459,
+  "citation": "§2023:9.1.13.5",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 472,
+  "citation": "§2023:14.6.13.1.4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ }
+]

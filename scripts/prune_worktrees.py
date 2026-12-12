@@ -213,6 +213,9 @@ import git_batch  # noqa: E402  (scripts/: THE batched git reads, one process fo
 import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of main)
 from devlog import ENTRY_NAME, PENDING_NAME  # noqa: E402  (scripts/: THE names of a DEVLOG entry, stamped and pending)
 from worktree_lease import HOLD, LOCK_KINDS, LOCK_PID, Lease, live_lock, lock_kind  # noqa: E402,F401  (scripts/: THE classification of a worktree lock)
+import settle  # noqa: E402  (scripts/: THE settlers, whose files a mechanical commit may change, kb/Work PB7083)
+#: The paths the settlers own: a commit that changes only these is mechanical (`mechanical`).
+SETTLED_PATHS = tuple(w for s in settle.SETTLERS for w in s.writes)
 from git_batch import Ancestry  # noqa: E402
 import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
 import queue_facts  # noqa: E402  (THE reader of GitHub's facts about the open pull requests and the merge queue)
@@ -727,7 +730,9 @@ def mechanical(commits: list[str], graph: Ancestry, repo=REPO, *, findings: bool
     git_merge.is_clean_merge, PB5110),
     or a REGISTER-ONLY commit: one that changes only DEVLOG/ and `kb/Work/` notes (`register_path`: an entry, its
     stamp, a note's text or frontmatter). `findings`: the commits follow a FINDINGS stamp, so a
-    register-only commit is mechanical only when it is the DEVLOG number stamp (`stamp_only`). Parents
+    register-only commit is mechanical only when it is the DEVLOG number stamp (`stamp_only`). A SETTLED commit, one
+    that changes only the files the settlers own (settle.SETTLERS, kb/Work PB7083: what the merged tree alone
+    determines), is mechanical in both readings. Parents
     and trees come from the graph; every one-parent commit's files from ONE `git diff-tree --stdin`
     (git_batch.diff_names); a merge costs its one `git merge-tree`.
    """
@@ -739,6 +744,8 @@ def mechanical(commits: list[str], graph: Ancestry, repo=REPO, *, findings: bool
     singles = [c for c in commits if len(graph.parents(c)) == 1]
     for c, paths in zip(singles, git_batch.diff_names(repo, [(c, graph.parents(c)[0]) for c in singles])):
         if paths and all(register_path(p) for p in paths) and (not findings or stamp_only(paths)):
+            out.add(c)
+        elif paths and all(settle.owned(p, SETTLED_PATHS) for p in paths):
             out.add(c)
     return out
 
@@ -1959,6 +1966,7 @@ def self_test() -> int:
                      ('unreviewed', 'src/N.cs'), ('review-findings', 'src/O.cs'), ('reviewed-moved', 'src/S.cs'),
                      ('pred', 'src/T.cs'), ('fnd-pred', 'src/W.cs'), ('reviewed-stamped', 'src/Y.cs'),
                      ('reviewed-noted', 'src/Y2.cs'), ('reviewed-noted-src', 'src/Y3.cs'),
+                     ('reviewed-settled', 'src/Y4.cs'),
                      # a FINDINGS stamp at a head the branch moved past (its answers committed after
                      # the review), and one followed only by the DEVLOG stamp
                      ('findings-moved', 'src/FM.cs'), ('findings-stamped', 'src/FS.cs'), ('findings-resumed', 'src/FR.cs'),
@@ -2051,6 +2059,13 @@ def self_test() -> int:
         scratch.write({'kb/Work/PB9102.md': 'a note\n', 'src/Y3b.cs': 'class NotedSrcX {}\n'})
         scratch.git('add', 'kb/Work/PB9102.md', 'src/Y3b.cs')
         scratch.git('commit', '-q', '-m', 'a note and a source file')
+        # CLEAN at a head, then the settlers' one commit (kb/Work PB7083): it changes only the files a settler owns,
+        # so it is mechanical and the branch stays reviewed
+        settled_at = scratch.git('rev-parse', 'reviewed-settled')
+        scratch.git('switch', '-q', 'reviewed-settled')
+        scratch.write({SETTLED_PATHS[0] + 'src/Y4.cs.json': '[]\n'})
+        scratch.git('add', SETTLED_PATHS[0])
+        scratch.git('commit', '-q', '-m', 'settle: citation-baseline')
         fmoved_at = scratch.git('rev-parse', 'findings-moved')
         scratch.git('switch', '-q', 'findings-moved')
         commit('src/FM.cs', 'class FindingsMovedX { int R1_1Answered; }\n', 'review R1-1: answered after the review')
@@ -2287,6 +2302,8 @@ def self_test() -> int:
                                           f'**Review:** CLEAN w9989a-review-r1 {noted_at[:12]}\n', 10),
                 ('w9989b-PB63-report.md', f'Status: DONE\nBranch: reviewed-noted-src\nHEAD: {scratch.git("rev-parse", "reviewed-noted-src")}\n'
                                           f'**Review:** CLEAN w9989b-review-r1 {noted_src_at[:12]}\n', 10),
+                ('w9989c-PB9201-report.md', f'Status: DONE\nBranch: reviewed-settled\nHEAD: {scratch.git("rev-parse", "reviewed-settled")}\n'
+                                          f'**Review:** CLEAN w9989c-review-r1 {settled_at[:12]}\n', 10),
                 # rewritten for the answers committed after the FINDINGS review (the report covers the
                 # tip, the stamp does not), and a FINDINGS stamp followed only by the DEVLOG stamp (it still covers)
                 ('w9992a-PB50-report.md', f'Status: DONE\nBranch: findings-moved\nHEAD: {tips["findings-moved"]}\n'
@@ -2474,7 +2491,7 @@ def self_test() -> int:
                 'unreviewed': 'WAITING FOR REVIEW', 'review-findings': 'DECISION', 'reviewed-moved': 'WAITING FOR REVIEW',
                 'pred': 'IN FLIGHT', 'succ': 'WAITING TO LAND', 'fnd-pred': 'IN FLIGHT', 'fnd-fix': 'WAITING TO LAND',
                 'reviewed-stamped': 'WAITING TO LAND', 'reviewed-noted': 'WAITING TO LAND',
-                'reviewed-noted-src': 'WAITING FOR REVIEW',
+                'reviewed-noted-src': 'WAITING FOR REVIEW', 'reviewed-settled': 'WAITING TO LAND',
                 'lane-stopped': 'STOPPED', 'lane-pred': 'IN FLIGHT', 'lane-free': 'WAITING TO LAND',
                 'lane-done': 'ENQUEUED', 'lane-running': 'WAITING TO LAND', 'discharged': 'WAITING TO LAND',
                 'discharged-empty': 'DECISION', 'no-head': 'WAITING TO LAND', 'no-head-bare': 'DECISION',
@@ -3042,8 +3059,8 @@ def self_test() -> int:
         check([r['report']['path'] for r in printed['rows']] == ['w1a-PB4-report.md', 'w1a-PB3-report.md']
               and printed['landing_order'] == ['b3', 'b5'],
               f'--json prints each row with its report path as a string (kb/Work PB4055): {printed["rows"][:1]}')
-        check(verdict(list(rows.values())).startswith('=== BRANCH LIFECYCLE: 96 · 27 in flight · 8 waiting for review · '
-                                                      '14 waiting to land · 1 stopped · 2 enqueued · 0 not queued · '
+        check(verdict(list(rows.values())).startswith('=== BRANCH LIFECYCLE: 97 · 27 in flight · 8 waiting for review · '
+                                                      '15 waiting to land · 1 stopped · 2 enqueued · 0 not queued · '
                                                       '0 bounced · 13 landed'),
               f'verdict line: {verdict(list(rows.values()))}')
         # the pure rule: a lock with no pid is honoured; a ledger slug matches only at a word boundary
