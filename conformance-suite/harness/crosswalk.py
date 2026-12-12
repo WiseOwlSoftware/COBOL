@@ -40,9 +40,11 @@ begin or continue a word of the cited section's subject. A unit is
 A flag unit maps through Appendix C.1: the catalog marks each obsolete row `obsolete: C.1(n)`, and the flagged statement
 names the element n. An element with one row maps to it; one with several is `ambiguous`.
 
-`unmet(edition)` is the NIST term of `suite_status.py`: the units neither dispositioned nor subsumed (`open`, an
-`unenumerated` site, and a `rows` unit with a row no cleared test, determination or derivation witnesses: row level
-only, since the coverage points are PB6050's).
+`unmet(edition)` is the NIST term of `suite_status.py`: the units that need an authored witness (`open`, an
+`unenumerated` site, and a `rows` unit with an observable row no cleared test, determination or derivation witnesses: row
+level only, since the coverage points are PB6050's). `awaiting(edition)` is the status line's own term for the `rows`
+units whose only unmet rows are documented non-support: no test can be authored for them, so they are not in `unmet`, and
+the suite is not COMPLETE while one remains.
 """
 from __future__ import annotations
 
@@ -792,6 +794,15 @@ def unmet(edition: str) -> int:
     import obligations
     facts, _, _ = obligations.facts_of_repository(EDITION)
     return authoring_owed(owed(load_crosswalk(CROSSWALK, read_programs()), {f.rule_id: f.witness for f in facts}))
+
+
+def awaiting(edition: str) -> int:
+    """The `awaiting` term of the status line: the units that wait for an implementation of a documented non-support row."""
+    if str(edition) != EDITION:
+        raise CrosswalkError(f"the crosswalk maps NIST CCVS85 and no edition but {EDITION} (asked for {edition})")
+    import obligations
+    facts, _, _ = obligations.facts_of_repository(EDITION)
+    return owed(load_crosswalk(CROSSWALK, read_programs()), {f.rule_id: f.witness for f in facts})["awaiting"]
 
 
 def summary(crosswalk: dict[str, dict[str, Any]]) -> dict[str, int]:
