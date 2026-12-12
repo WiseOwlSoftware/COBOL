@@ -1624,7 +1624,6 @@ static WiseOwl.Cobol.Runtime.CobolStandardData.Characters(string! displayImage, 
 static WiseOwl.Cobol.Runtime.CobolStandardData.Image(string! storage, WiseOwl.Cobol.Runtime.StandardDataPart![]! parts) -> string!
 static WiseOwl.Cobol.Runtime.CobolTable.AllImage(System.Func<long[]!, long>![]! counts, System.Func<long[]!, string!>! element) -> string!
 static WiseOwl.Cobol.Runtime.CobolTable.OdoExtentTrimmed(WiseOwl.Cobol.Runtime.Occurrence count, int min, int max, int fixedUnits, int strideUnits, int trailingUnits) -> int
-static WiseOwl.Cobol.Runtime.CobolTable.RequireOccurrences(long count) -> void
 static WiseOwl.Cobol.Runtime.CobolTable.Subscript(WiseOwl.Cobol.Runtime.Occurrence occurrence, long highest) -> long
 static WiseOwl.Cobol.Runtime.CobolTable.Subscript(WiseOwl.Cobol.Runtime.Occurrence occurrence, long highest, WiseOwl.Cobol.Runtime.Occurrence depending, int min, int max) -> long
 static WiseOwl.Cobol.Runtime.CobolTiming.Interval(System.Int128 unscaled, int scale) -> long
@@ -1704,10 +1703,10 @@ static WiseOwl.Cobol.Runtime.ExternalizedNames.FormInEdition(string? value, int 
 static WiseOwl.Cobol.Runtime.FloatResultant.FromExact(WiseOwl.Cobol.Runtime.CobolExact v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single) -> double
 static WiseOwl.Cobol.Runtime.FloatResultant.FromExactOrRaise(WiseOwl.Cobol.Runtime.CobolExact v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single) -> double
 static WiseOwl.Cobol.Runtime.FloatResultant.TryFromExact(WiseOwl.Cobol.Runtime.CobolExact v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, out double landed) -> bool
-static WiseOwl.Cobol.Runtime.FunctionValueField.Max(params WiseOwl.Cobol.Runtime.FunctionValueField[]! arguments) -> WiseOwl.Cobol.Runtime.FunctionValueField
-static WiseOwl.Cobol.Runtime.FunctionValueField.Median(WiseOwl.Cobol.Runtime.CobolRounding mode, params WiseOwl.Cobol.Runtime.FunctionValueField[]! arguments) -> WiseOwl.Cobol.Runtime.FunctionValueField
-static WiseOwl.Cobol.Runtime.FunctionValueField.MedianStandard(WiseOwl.Cobol.Runtime.CobolRounding mode, params WiseOwl.Cobol.Runtime.FunctionValueField[]! arguments) -> WiseOwl.Cobol.Runtime.FunctionValueField
-static WiseOwl.Cobol.Runtime.FunctionValueField.Min(params WiseOwl.Cobol.Runtime.FunctionValueField[]! arguments) -> WiseOwl.Cobol.Runtime.FunctionValueField
+static WiseOwl.Cobol.Runtime.FunctionValueField.Max(params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.FunctionValueField> arguments) -> WiseOwl.Cobol.Runtime.FunctionValueField
+static WiseOwl.Cobol.Runtime.FunctionValueField.Median(WiseOwl.Cobol.Runtime.CobolRounding mode, params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.FunctionValueField> arguments) -> WiseOwl.Cobol.Runtime.FunctionValueField
+static WiseOwl.Cobol.Runtime.FunctionValueField.MedianStandard(WiseOwl.Cobol.Runtime.CobolRounding mode, params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.FunctionValueField> arguments) -> WiseOwl.Cobol.Runtime.FunctionValueField
+static WiseOwl.Cobol.Runtime.FunctionValueField.Min(params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.FunctionValueField> arguments) -> WiseOwl.Cobol.Runtime.FunctionValueField
 static WiseOwl.Cobol.Runtime.FunctionValueField.OfBinary64(double value, WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.FunctionValueField
 static WiseOwl.Cobol.Runtime.FunctionValueField.OfDigits(WiseOwl.Cobol.Runtime.CobolDec value, int digits) -> WiseOwl.Cobol.Runtime.FunctionValueField
 static WiseOwl.Cobol.Runtime.FunctionValueField.OfExact(WiseOwl.Cobol.Runtime.CobolExact value, WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.FunctionValueField
@@ -1785,6 +1784,7 @@ static WiseOwl.Cobol.Runtime.IO.ReportLinePlacement.FirstLine(WiseOwl.Cobol.Runt
 static WiseOwl.Cobol.Runtime.IO.ReportLinePlacement.RelativeOperand(WiseOwl.Cobol.Runtime.IO.ReportLineKind kind, int value, int relativeBase) -> int
 static WiseOwl.Cobol.Runtime.IO.ReportLinePlacement.SubsequentLine(WiseOwl.Cobol.Runtime.IO.ReportLineKind kind, int value, int relativeBase, long previous, long anchor) -> long
 static WiseOwl.Cobol.Runtime.IO.StartKeyLength.OfDec(WiseOwl.Cobol.Runtime.CobolDec value, int unitWidth) -> WiseOwl.Cobol.Runtime.IO.StartKeyLength
+static WiseOwl.Cobol.Runtime.IntrinsicArguments.RequireOccurrences(long count) -> void
 static WiseOwl.Cobol.Runtime.LocaleState.UserDefaultNow.get -> string!
 static WiseOwl.Cobol.Runtime.ManagedPointer<T>.OverStorage(System.Func<T>! get, System.Action<T, WiseOwl.Cobol.Runtime.ReceivingReferences?>! store) -> WiseOwl.Cobol.Runtime.ManagedPointer<T>!
 static WiseOwl.Cobol.Runtime.MessageOutcome.operator !=(WiseOwl.Cobol.Runtime.MessageOutcome left, WiseOwl.Cobol.Runtime.MessageOutcome right) -> bool
