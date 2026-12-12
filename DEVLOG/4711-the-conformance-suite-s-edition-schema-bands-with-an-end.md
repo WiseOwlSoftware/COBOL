@@ -1,4 +1,4 @@
-## The conformance suite's edition schema: bands with an end, qualified ids, per-edition clauses and `{from: <edition>}` (kb/Work PB4683, slice S5)
+## Entry 4711 — 2026-12-12 11:15 PST — The conformance suite's edition schema: bands with an end, qualified ids, per-edition clauses and `{from: <edition>}` (kb/Work PB4683, slice S5)
 
 **What it is.** Slice S5 of `docs/rearchitecture/DESIGN-conformance-suite.md` section 3.5, built from the design. Four mechanisms, each with one definition.
 
@@ -51,3 +51,4 @@ are `kb/Work/PB4689/2026-12-12-s10-sizing-after-s5.md`.
 
 **Verdicts.** `python scripts/self_tests.py --only` over the seven touched self-tests GREEN; `dotnet test tests/WiseOwl.Cobol.Tests.RepoDrift
 --filter SpecTraceabilityInventoryDriftTests` Passed 22 of 22; `generate.py --check` GREEN over 11,988 tests, 2,430 in the suites.
+
