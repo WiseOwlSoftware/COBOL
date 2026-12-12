@@ -237,7 +237,7 @@ internal sealed class SidecarRegionLocks : RegionLocks
                 }
                 if (reusedInPlace && !_lastLookSawOwn)
                 {
-                    // A toggling holder was taken again in place, but its file is no longer listed under its name (an operator moved
+                    // A toggling holder was taken again in place, but its file is not listed under its name (an operator moved
                     // or removed it): its hold is invisible to every other holder, so it is no hold. Publish a fresh one.
                     holder!.Dispose();
                     continue;

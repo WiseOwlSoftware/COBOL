@@ -231,7 +231,7 @@ public sealed class SequentialEntryMutexParkingTests : SequentialCommitControlHa
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>⛔ THE CONTENDED RESOURCE OF PB6964, HELD DETERMINISTICALLY: a handle open on the byte's file that admits no rename
+    /// <summary>⛔ THE CONTENDED RESOURCE OF THE KILLED GATE PROGRAMS, HELD DETERMINISTICALLY: a handle open on the byte's file that admits no rename
     /// (every share mode but Delete), as a scanner or an indexer holds a freshly written file. A statement that parks the byte by
     /// renaming its file meets it twice per record; a statement that gives the byte back in place never asks the host to rename, so the
     /// writer goes on, the file keeps its name, and nobody was waited for. (A rename on a host that does not toggle is the arm this
