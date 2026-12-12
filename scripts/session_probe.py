@@ -152,6 +152,13 @@ def stops() -> list[str]:
     return py("scripts/orchestrator/coord.py", "stops").lines
 
 
+def restarts() -> list[str]:
+    """Each host restart of the last three days, its cause, and the sessions it killed that nobody resumed: a restart ends
+    every agent at once and leaves no report, so the first session after it must read it here (kb/Work PB7036). The rule
+    and the ⛔ live in host_restarts.py."""
+    return py("scripts/host_restarts.py").lines
+
+
 # ── 2. Diagnostic band ──────────────────────────────────────────────────────────────────────────────────────────────────
 def diag() -> list[str]:
     """The next-free rule (the CEILING of the src scan, the catalog scan and every code already reserved for an in-flight
@@ -383,6 +390,7 @@ SECTIONS: list[tuple[str, Section]] = [
     ("tree", tree_state),
     ("mailbox", mailbox),
     ("stops", stops),
+    ("restarts", restarts),
     ("memory index", memory_index),
     ("diag", diag),
     ("VCR", vcr),
