@@ -174,7 +174,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcEmitter ec, Sequential
         return b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, RuntimeApi.ReportEngineField(report.CsIndex), RuntimeRefs.Types.CobolReport, false)));
     }
 
-    /// <summary>An OPEN's or a CLOSE's mode scope (§2023:14.9.49.4 GR6 b)–e)): <paramref name="begin"/>, then a <c>try</c> holding <paramref name="body"/>, then
+    /// <summary>An OPEN's or a CLOSE's mode scope (§2023:14.9.49.4 GR6, its items b) to e)): <paramref name="begin"/>, then a <c>try</c> holding <paramref name="body"/>, then
     /// <c>CobolFile.EndModeScope</c> in its <c>finally</c>.</summary>
     private static ImmutableArray<EmitStmt> ModeScope(EmitBuilder b, ModuleType? self, FileModel file, EmitExpr begin, ImmutableArray<EmitStmt> body) =>
         [b.Do(begin), b.Try(b.Block(body), [], b.Block(b.Do(b.Call(RuntimeRefs.CobolFile.EndModeScope, null, UseTierEmitter.FileKey(b, file, self)))))];
