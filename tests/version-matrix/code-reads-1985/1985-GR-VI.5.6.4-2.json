@@ -2,69 +2,57 @@
  "rule-id": "1985-GR-VI.5.6.4-2",
  "rule-digest": "77e63b4a0068",
  "read": {
-  "pin": "ddc9094478b54eb314ab64c16f941265100712e0",
-  "slice": "1985-pb6849-c",
+  "pin": "52352165cad92cb804bfd8029035ca01c4396362",
+  "slice": "1985-reread-c",
   "sources": {
-   "reader": "5c6ec838b420b9ffe7a4737af2eeb06d87d77be9fced566ce63dc94dc15b6ab6",
-   "refuter": "aeb0d1d120a515884c2e7f9ee1efa3e47779c2ebb3380a82554703e8cdcfe371"
+   "reader": "79c2e27c429c7c404e5677d3ad1e032aa0cb505d5128e7dcc6c7750ff0faf55a",
+   "refuter": "17094d53929e96674e783ff1c5038825923fb846bc0ffb0330487dbb4fe4d8e9"
   },
   "imported": {
-   "reader": "b583fbd19798e76db173b82d4c480731f2b9d161726ab50c286367dfbf796188",
-   "refuter": "d0611d91da8f45c86a8a67740241089603c5c5f8e706cffb8fa258ac1c7b0892"
+   "reader": "ca369c2fee3cd82dfbc9cf5ac22f88c4dac84c084a6c78b0baa962a3b2d532ed",
+   "refuter": "ada1f9b7bce90d89639f889bbd20c6bec81744232f9563ee4f3ffd6060f653fb"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.5.6.4-2",
   "verdict": "CONFORMS",
-  "requirement": "At 85, a receiving elementary item without JUSTIFIED takes the standard alignment rules of IV.4.3.6: decimal-point alignment for numeric and numeric-edited items, and for alphanumeric, alphanumeric-edited and alphabetic items left alignment with space fill or truncation on the right, for every statement that stores by MOVE rules (MOVE, VALUE, UNSTRING INTO, ACCEPT FROM, reference-modified receivers).",
-  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#ConvertSource; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#CharacterStore; src/WiseOwl.Cobol.Lowering/Verbs/ReceivingStore.cs#Characters; src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs#StrStoreAligned; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Store",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#AllLiteralNumber",
-    "switches": "DialectBehavior.FillNumberSpansReceiverDigits: the value a digit fill sends to a numeric or numeric-edited receiver (see 1985-GR-IV.4.3.6-1); not the character-receiver alignment",
-    "same-arm-as-latest": false
-   }
-  ],
-  "edition-search": "grep IsCobol85|DialectBehavior|DialectLevel in ReceivingStore.cs, CobolString.cs, RuntimeApi.cs (StrStoreAligned) and MoveEmitter.cs: the character-receiver store (left alignment, space fill, right truncation, JUSTIFIED absent) consults no edition; the numeric half's switches are recorded under 1985-GR-IV.4.3.6-1 and -2.",
+  "requirement": "At 85 a receiver without JUSTIFIED follows the standard alignment rules: alphanumeric, alphabetic and alphanumeric-edited left-aligned with right space fill or right truncation; numeric and numeric-edited aligned by decimal point.",
+  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#ConvertSource; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#CharacterStore; src/WiseOwl.Cobol.Lowering/Verbs/ReceivingStore.cs#Characters; src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs#StrStoreAligned; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Store",
+  "edition-consulted": [],
+  "edition-search": "grep -nE 'Edition|CobolVersion|DialectLevel|DialectBehavior' over the store path (ReceivingStore, RuntimeApi.StrStoreAligned, CobolString.Store): none",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: l1c16_justified_spellings covers alphanumeric and alphabetic receivers with the clause omitted (left alignment, right fill and truncation); not exercised: alphanumeric-edited receivers, VALUE initialization, numeric and numeric-edited senders into character receivers, ODO and reference-modified receivers, figurative/ALL fills, UNSTRING INTO and ACCEPT FROM; the numeric/numeric-edited receivers are recorded under 1985-GR-IV.4.3.6-1/-2",
+  "witnesses-cover": "part: no witnesses supplied; probes cover alphanumeric, alphabetic, numeric-integer and SIGN SEPARATE senders, group sender, and the numeric/numeric-edited alignments of IV.4.3.6",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/justom2.cob",
-    "printed": "A [AB   ] B [ABC] C [AB C ] D [AB CD] E [XY   ] F [ABCDE] G [AB    ] [Q   ] H [012  ] I [  7] L [ABABA] M [   ] P [A0BC] Q [123] R [123]",
-    "expected": "left alignment with space fill or right truncation for X, A, alphanumeric-edited XXBXX and X0XX receivers, VALUE literals, an integer numeric sender (digits unsigned, 012), a numeric-edited sender, ALL \"AB\" and SPACES"
+    "file": "E:/COBOL-coord/scratch/op1985/c/reread/probes/src/jus.cob",
+    "printed": "o A4[ABCD] p A4[AB  ] q A6[123   ] r A6[045   ] s AA[PQ  ] t A6[GH12  ]",
+    "expected": "left alignment, right truncation, right space fill; a sign-separate sender drops its sign"
    },
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/justom2.cob",
-    "printed": "J [Z   ] K [12PQ  78]",
-    "expected": "an ODO element and a reference-modified receiver W(3:4) are left aligned with space fill inside their own positions"
+    "file": "E:/COBOL-coord/scratch/op1985/c/reread/probes/src/jus.cob",
+    "printed": "l J4[QM Q] (ref-modified receiver aligned left)",
+    "expected": "left alignment"
    },
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/justom2.cob",
-    "printed": "N [AB   ] [CDE] O [    ]",
-    "expected": "UNSTRING INTO and ACCEPT FROM DATE store by the MOVE rules: left aligned, space fill, right truncation"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-pb6849/out/work-1985-pb6849-c/justom.cob",
-    "printed": "COBOL1740 VALUE literal exceeds the PICTURE (VI.5.15.3 SR3); COBOL0819 noninteger numeric to alphanumeric refused (VI.6.19.4 GR3c)",
-    "expected": "the two illegal forms in the first draft were refused at compile time"
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/op1985/c/reread/probes/src/aln.cob",
+    "printed": "a N5[345.67] b N3[001] l E1[345.67] m E2[   .05]",
+    "expected": "decimal-point alignment"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.5.6.4 GR2",
-    "check": "OK  §1985:VI.5.6.4 GR2  (5.6.4 General Rules)  the text is in GR2"
+    "check": "OK  §1985:VI.5.6.4 GR2  the text is in GR2"
    },
    {
     "cite": "§1985:IV.4.3.6 GR3",
-    "check": "OK  §1985:IV.4.3.6 GR3  (4.3.6 Standard Alignment Rules)  the text is in GR3"
+    "check": "OK  §1985:IV.4.3.6 GR3  the text is in GR3"
    }
   ],
-  "notes": "The rule delegates to IV.4.3.6; its numeric and numeric-edited halves are probed under 1985-GR-IV.4.3.6-1 and -2 (align1, align2, edit1), all conforming, and the character half here. No edition switch reaches the character store.",
+  "notes": "The non-justified arm of the one alignment dispatch (StrStoreAligned to CobolString.Store without justifiedRight) and the numeric arms of ConvertSource. No edition consulted; all probes matched.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -77,8 +65,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.5.6.4-2",
   "refutation": "UPHELD",
-  "classes": "a,c,d",
-  "evidence": "Read §1985:VI.5.6.4 GR2, IV.4.3.6 GR3, and IV.4.3.8.4.4 GR5: a reference-modified item is elementary WITHOUT the JUSTIFIED clause, so it takes standard alignment even when its base item is JUSTIFIED. Probe src/ju.cob (runs/ju-003): 'AB' into J1(2:4) of a JUSTIFIED RIGHT item lands left aligned (*AB  *). 'ABCDEFGH' into J2(1:3) is ABC. A JUSTIFIED table element TJ(K)(1:3) gets 'Q  ', left aligned. SRC(3:K) into J2(K:3) gives ACD. XX/XX/XX gets AB/CD/EF and AB/  /  . X(2)BX(2) gets AB C. Alphabetic AABA gets 'XY  ' and 'PQ R'. Group receivers get 'Z   ' and ABCD. Integer 007 into XX/XX/XX is 00/7 /  . A noninteger numeric into a reference-modified alphanumeric-edited item is refused (COBOL0819, §1985:VI.6.19.4 GR3c), which agrees with GR5 giving it category alphanumeric. cite.py: OK §1985:VI.5.6.4 GR2 (the text is in GR2); OK §1985:IV.4.3.8.4.4 GR5 (the text is in GR5).",
+  "classes": "a,c,d,f",
+  "evidence": "al2-002 v [12000 ] (99PPP into X(6): left-aligned, P digits counted as zeros, §1985:VI.6.19.4 GR4a); a/b (a group into a numeric item is left-aligned as alphanumeric). vl1-001 d [1200  ]. fz1-002 j/k (alphanumeric-edited X0X/X). od1-001 d (ODO group). The numeric and numeric-edited arms are covered under IV.4.3.6-1 and -2 above. Refusals: rf1-001 MOVE of the noninteger VP and of 1.5 to X(5) gives COBOL0819 (GR3c). The store path consults no edition. cite.py: OK §1985:VI.5.6.4 GR2 'the standard rules for aligning data within an elementary item apply'.",
   "edition-sites-missed": [],
   "corrected": ""
  }
