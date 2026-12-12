@@ -34,6 +34,7 @@
       *> rules: [2002-SR-10.5.2-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:10.5.2 SR3 - "If a compilation group contains both a
       *> function definition and a function prototype definition with
@@ -82,7 +83,7 @@
        PROCEDURE DIVISION.
            MOVE FUNCTION G2FN01 (W-X) TO W-R.
            DISPLAY "R=" W-R.
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2CG01.
       *>--- test
       *> id: g2-cg-method-cd-factory
@@ -156,6 +157,7 @@
       *> rules: [2002-SR-10.5.2-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:10.5.2 SR6 - "Compiler directives may appear in a structured
       *> compilation group as specified in 7.2, Compiler directives." The
@@ -193,5 +195,5 @@
            DISPLAY "Y=" Y
        >>FLAG-NATIVE-ARITHMETIC OFF
            DISPLAY "OK"
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2CGFD.

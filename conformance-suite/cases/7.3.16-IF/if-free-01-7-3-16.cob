@@ -57,6 +57,7 @@
 *> rules: [GR-7.3.16.4-2, FMT-7.3.16.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 7.3.11 / 7.3.16 — conditional compilation: >>DEFINE + >>IF/>>ELSE/>>END-IF defined-condition.
        IDENTIFICATION DIVISION.
@@ -69,8 +70,7 @@
 >>ELSE
            DISPLAY "DEBUG-OFF".
 >>END-IF
-           GOBACK.
-END PROGRAM CCTEST.
+           STOP RUN.
 *>--- test
 *> id: pb1006-source-format-false-path-below-2002
 *> rules: [GR-7.3.16.4-2, GR-7.3.16.4-3]
@@ -146,6 +146,7 @@ DISPLAY "L3 FREE"
 *> rules: [GR-7.3.16.4-3]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB3245 - ISO 7.3.16.4 3): "If constant-conditional-expression-1
 *> evaluates to FALSE, all lines of text-2 are included in the resultant
@@ -164,8 +165,7 @@ PROCEDURE DIVISION.
 >>ELSE
     DISPLAY "OK".
 >>END-IF
-    GOBACK.
-END PROGRAM PB3245OMIT.
+    STOP RUN.
 *>--- test
 *> id: pb806-else-trailing-word-in-omitted-branch
 *> rules: [SR-7.3.16.3-3, SR-7.3.16.3-4, FMT-7.3.16.2]
@@ -189,6 +189,7 @@ END PROGRAM PB3245OMIT.
 *> rules: [SR-7.3.16.3-7, FMT-7.3.13.2, FMT-7.3.16.2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 7.3.16.2 / 7.3.13.2 general formats (kb/Work PB1363): IF [ELSE] END-IF and
       *> EVALUATE WHEN... [WHEN OTHER] END-EVALUATE nest freely, and the phrase directives may carry an inline comment
@@ -219,8 +220,7 @@ END PROGRAM PB3245OMIT.
            DISPLAY "NO".
        >>END-EVALUATE
        >>END-IF
-           GOBACK.
-END PROGRAM PB1363OK.
+           STOP RUN.
 *>--- test
 *> id: pb1363-else-twice
 *> rules: [SR-7.3.16.3-7, FMT-7.3.16.2]

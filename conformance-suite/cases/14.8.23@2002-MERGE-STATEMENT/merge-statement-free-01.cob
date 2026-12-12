@@ -6,6 +6,7 @@
 *> rules: [2002-GR-14.8.23.3-12]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB5612 (VCR row 7.133). §2002:14.8.23.3 GR12 (cite.py --check): "If the file is in an open mode, the EC-SORT-MERGE-FILE-OPEN exception condition is set to exist and the execution of the MERGE statement terminates".
 *> Here the MERGE names MO1, the GIVING file, while the program holds it open. EC-SORT-MERGE-FILE-OPEN is Fatal (Table 14) and
@@ -51,13 +52,13 @@ MAIN1.
     OPEN OUTPUT MO1
     MERGE SW ASCENDING KEY SR USING MI1 MI2 GIVING MO1
     DISPLAY "AFTER MERGE"
-    GOBACK.
-END PROGRAM PB5612MG2.
+    STOP RUN.
 *>--- test
 *> id: pb5612_merge_using_open_fatal_2002
 *> rules: [2002-GR-14.8.23.3-7]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB5612 (VCR row 7.133). §2002:14.8.23.3 GR7 (cite.py --check): "shall not be in the open mode, otherwise the EC-SORT-MERGE-FILE-OPEN exception condition is set to exist and the execution of the MERGE statement terminates".
 *> Here the MERGE names MI1, a USING file, while the program holds it open. EC-SORT-MERGE-FILE-OPEN is Fatal (Table 14) and
@@ -103,13 +104,13 @@ MAIN1.
     OPEN INPUT MI1
     MERGE SW ASCENDING KEY SR USING MI1 MI2 GIVING MO1
     DISPLAY "AFTER MERGE"
-    GOBACK.
-END PROGRAM PB5612MU2.
+    STOP RUN.
 *>--- test
 *> id: pb5612_merge_in_output_procedure_fatal_2002
 *> rules: [2002-GR-14.8.23.3-8]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB5612 (VCR row 7.133). §2002:14.8.23.3 GR8 (cite.py --check): "The range of the output procedure shall
 *> not cause the execution of any MERGE, RELEASE, or the file format of the SORT statement"; violated, "the
@@ -148,10 +149,9 @@ MAIN.
     OPEN OUTPUT MI2 MOVE "0002" TO M2R WRITE M2R CLOSE MI2
     MERGE SW ASCENDING KEY SR USING MI1 MI2 OUTPUT PROCEDURE IS OP
     DISPLAY "AFTER MERGE"
-    GOBACK.
+    STOP RUN.
 OP.
     RETURN SW AT END DISPLAY "END" END-RETURN
     DISPLAY "IN OP " SR
     MERGE SW2 ASCENDING KEY SR2 USING MI1 MI2 GIVING MO1
     DISPLAY "AFTER INNER MERGE [" FUNCTION EXCEPTION-STATUS "]".
-END PROGRAM PB5612MOP2.

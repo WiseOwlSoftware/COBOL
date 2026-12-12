@@ -120,6 +120,7 @@
 *> rules: [SR-13.18.14.3-8, GR-13.18.14.4-4, GR-13.18.14.4-5, GR-13.18.35.4-2, GR-13.18.41.4-3, GR-14.9.46.4-5]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-REPORT-COLUMN-OVERLAP CHECKING ON
        >>TURN EC-REPORT-PAGE-LIMIT CHECKING ON
@@ -348,7 +349,7 @@
            END-PERFORM.
            CLOSE CHW.
            PERFORM END-FILE.
-           GOBACK.
+           STOP RUN.
        TAKE-BYTE.
            IF WS-B = X"0A"
                PERFORM SHOW-LINE
@@ -382,12 +383,12 @@
            END-IF.
            MOVE 0 TO WS-LN.
            MOVE "N" TO WS-EOF.
-END PROGRAM PB1188T.
 *>--- test
 *> id: pb1059_page_columns_width
 *> rules: [SR-13.18.14.3-8, GR-13.18.14.4-5, GR-13.18.39.4-2, GR-13.18.39.4-5, FMT-13.18.39.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-REPORT-PAGE-WIDTH CHECKING ON
        IDENTIFICATION DIVISION.
@@ -473,7 +474,7 @@ END PROGRAM PB1188T.
            IF WS-I > 0
                PERFORM SHOW-LINE
            END-IF.
-           GOBACK.
+           STOP RUN.
        TAKE-BYTE.
            EVALUATE TRUE
                WHEN WS-BYTE = X"0A"
@@ -495,7 +496,6 @@ END PROGRAM PB1188T.
            DISPLAY "LINE " WS-LN " [" WS-LINE(1:14) "]".
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.
-END PROGRAM PB1059W.
 *>--- test
 *> id: pb1220-column-alignment-relative
 *> rules: [SR-13.18.14.3-9]

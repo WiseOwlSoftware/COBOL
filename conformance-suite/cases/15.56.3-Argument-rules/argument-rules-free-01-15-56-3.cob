@@ -6,6 +6,7 @@
 *> rules: [AR-15.56.3-2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 15.3 item 14 - "If the evaluation of an argument results in an
       *> incorrect value for that argument or for the returned value according to
@@ -83,5 +84,4 @@
                EXIT PERFORM
            END-PERFORM.
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM PB26ECEVERY.
+           STOP RUN.

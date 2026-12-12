@@ -91,6 +91,7 @@
       *> rules: [2002-GR-14.8.44.3-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5816 - §2002:14.8.44.3 GR2: "If the data item referenced by identifier-1 is a zero-length item, execution of the
       *> UNSTRING statement terminates immediately" (§2023:14.9.48.4 GR2 the same), ahead of GR15a's overflow test, so legs A and
@@ -123,8 +124,7 @@
                NOT ON OVERFLOW DISPLAY "B NO OVERFLOW"
            END-UNSTRING.
            DISPLAY "B X=[" WX "] P=" WP.
-           GOBACK.
-       END PROGRAM PB5816B.
+           STOP RUN.
       *>--- test
       *> id: pb5615-alphabetic-operands-2002
       *> rules: [2002-SR-14.8.4.2-1, 2002-SR-14.8.44.2-2, 2002-AR-15.75.2-1]

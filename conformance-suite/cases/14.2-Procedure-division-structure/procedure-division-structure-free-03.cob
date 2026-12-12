@@ -650,6 +650,7 @@
 *> rules: [GR-14.2.3-9, GR-14.2.3-10]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB640 - the ACTIVATING element performs the GR9/GR10 argument crossing, so a
       *> BY CONTENT / BY VALUE numeric argument that overflows its formal's description raises
@@ -715,7 +716,7 @@
            DISPLAY "A5"
            CALL "PB640CD02" AS NESTED USING BY VALUE 123456789012345678
            DISPLAY "A6"
-           GOBACK.
+           STOP RUN.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB640CB02.
@@ -764,6 +765,7 @@
 *> rules: [GR-14.2.3-9, GR-14.2.3-10]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB640 - the ACTIVATING element performs the GR9/GR10 argument crossing, so a
       *> BY CONTENT / BY VALUE numeric argument that overflows its formal's description raises
@@ -829,7 +831,7 @@
            DISPLAY "A5"
            CALL "PB640CD14" AS NESTED USING BY VALUE 123456789012345678
            DISPLAY "A6"
-           GOBACK.
+           STOP RUN.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB640CB14.
@@ -878,6 +880,7 @@
 *> rules: [GR-14.2.3-9, GR-14.2.3-10]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB640 - the ACTIVATING element performs the GR9/GR10 argument crossing, so a
       *> BY CONTENT / BY VALUE numeric argument that overflows its formal's description raises
@@ -943,7 +946,7 @@
            DISPLAY "A5"
            CALL "PB640CD23" AS NESTED USING BY VALUE 123456789012345678
            DISPLAY "A6"
-           GOBACK.
+           STOP RUN.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB640CB23.
@@ -992,6 +995,7 @@
 *> rules: [GR-14.2.3-9, GR-14.2.3-10]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB640 - the INVOKE lane of the SAME rule. ISO 14.2.3 GR9's second branch names
       *> "a method" alongside the prototyped/NESTED program, so a BY CONTENT / BY VALUE argument
@@ -1049,7 +1053,7 @@
            DISPLAY "B4"
            INVOKE OBJ "WIDE" USING BY CONTENT FITS
            DISPLAY "B5"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB640IA23.
 
        IDENTIFICATION DIVISION.

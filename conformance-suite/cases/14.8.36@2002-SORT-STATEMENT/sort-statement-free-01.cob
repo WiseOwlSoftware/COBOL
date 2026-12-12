@@ -135,6 +135,7 @@ END PROGRAM PB5578SW.
 *> rules: [2002-GR-14.8.36.3-8]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB5612 (VCR row 7.133).  §2002:14.8.36.3 GR8a (cite.py --check): "If the file referenced by file-name-2 is in an
       *> open mode when this phase commences, the EC-SORT-MERGE-FILE-OPEN exception condition is set to exist and the
@@ -174,8 +175,7 @@ END PROGRAM PB5578SW.
            SORT SF ON ASCENDING KEY SF-REC
                INPUT PROCEDURE IS FEED GIVING G-OUT.
            DISPLAY "AFTER-SORT GS=" GS.
-           GOBACK.
+           STOP RUN.
        FEED.
            MOVE "QQQ" TO SF-REC.
            RELEASE SF-REC.
-END PROGRAM PB5612SFO2.

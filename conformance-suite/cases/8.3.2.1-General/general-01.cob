@@ -24,6 +24,7 @@
       *> id: pb4359_numval_c_anycase_free_word_85
       *> rules: [SR-8.3.2.1-1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> ANYCASE AND LOCALE ARE USER-DEFINED WORDS AT COBOL-85 (kb/Work PB4359, review round 1). Both are reserved
       *> words only from 2002 (8.9; reserved-words.json r85 false), and 8.3.2.1 rule 1 forbids a RESERVED word as a
@@ -58,8 +59,7 @@
               MOVE R TO R-E
               DISPLAY "BYLOC BAD " R-E
            END-IF
-           EXIT PROGRAM.
-       END PROGRAM PB4359FRE.
+           STOP RUN.
       *>--- test
       *> id: pb4933_free_header_words_are_user_words_85
       *> rules: [SR-8.3.2.1-1]

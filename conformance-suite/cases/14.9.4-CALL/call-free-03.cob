@@ -2,340 +2,6 @@
 *> source-format: free
 *>---
 *>--- test
-*> id: pb133_arg_mismatch_lenient
-*> rules: [GR-14.9.4.4-3]
-*> accept: [2023]
-*> portable: unverified
-*>---
-      *> kb/Work PB133 wave C2b - the GR3d gate's LENIENT half: with checking NOT enabled (14.6.13.1.1),
-      *> the same one-argument call to a two-formal program PROCEEDS - the missing trailing argument
-      *> behaves as OMITTED (the documented posture; the design doc's "a missing parameter behaves as
-      *> omitted"), so the callee runs and its reference to L-B reads the benign lenient zero.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. AM1.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 W-A PIC 9(4) VALUE 5.
-       PROCEDURE DIVISION.
-       MAIN.
-           CALL "AM1S" USING W-A
-           GOBACK.
-       END PROGRAM AM1.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. AM1S.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 L-A PIC 9(4).
-       01 L-B PIC 9(4).
-       PROCEDURE DIVISION USING L-A L-B.
-       P.
-           DISPLAY "S-RAN B=" L-B
-           GOBACK.
-       END PROGRAM AM1S.
-*>--- test
-*> id: pb5762-call-by-reference-subscript-bound-2023
-*> rules: [GR-14.9.4.4-3]
-*> accept: [2023]
-*> portable: unverified
-*>---
-      *> kb/Work PB5762 - EC-BOUND-SUBSCRIPT AT A TABLE ELEMENT PASSED BY REFERENCE.
-      *> §2023:14.9.4.4 GR3: "If an exception condition exists, no program is called and execution proceeds as specified in
-      *> general rule 3g" (cite.py --check validated), and §2023:8.4.2.3.4 GR2 (--check validated) makes a subscript greater than the
-      *> highest permissible occurrence number the EC-BOUND-SUBSCRIPT condition. A table whose element is an argument
-      *> BY REFERENCE with a variable subscript is held in cell storage, and a reference to any element of it locates the
-      *> element by a window, not by the table accessor; the subscript's range test is owed there as at every other
-      *> reference. >>TURN is COBOL-2002 (§2023:7.3.25); the refusal at 85 is pinned by pb5762-call-by-reference-subscript-below-2002.
-      *>
-      *> WHY EACH LEG CAN FAIL (before PB5762 the window carried no range test, so legs 1 and 2 raised nothing):
-      *>   1  IX = 4 (> 3): MOVE T(IX) TO A4        -> DECL-BOUND, then "M1 END"
-      *>   2  IX = 4: CALL ... USING T(IX)         -> DECL-BOUND, the callee is NOT called, then "M2 END"
-      *>   3  IX = 2 (in range): the same CALL     -> the callee runs on T(2) = "BBBB", then "M3 END"
-       >>TURN EC-BOUND-SUBSCRIPT CHECKING ON
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB5762B.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 TBL.
-          05 T PIC X(4) OCCURS 3 TIMES.
-       01 IX PIC 9 VALUE 4.
-       01 A4 PIC X(4) VALUE "ARG4".
-       PROCEDURE DIVISION.
-       DECLARATIVES.
-       D-BOUND SECTION.
-           USE AFTER EXCEPTION CONDITION EC-BOUND-SUBSCRIPT.
-       D-BOUND-P.
-           DISPLAY "DECL-BOUND [" FUNCTION EXCEPTION-STATUS "]"
-           RESUME AT NEXT STATEMENT.
-       END DECLARATIVES.
-       MAIN SECTION.
-       M-P.
-           MOVE "BBBB" TO T(2)
-           MOVE T(IX) TO A4
-           DISPLAY "M1 END"
-           CALL "PB5762BS" USING T(IX)
-           DISPLAY "M2 END"
-           MOVE 2 TO IX
-           CALL "PB5762BS" USING T(IX)
-           DISPLAY "M3 END"
-           GOBACK.
-       END PROGRAM PB5762B.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB5762BS.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 L4 PIC X(4).
-       PROCEDURE DIVISION USING L4.
-           DISPLAY "S RAN [" L4 "]"
-           GOBACK.
-       END PROGRAM PB5762BS.
-*>--- test
-*> id: pb606-call-not-on-propagated-below-2002
-*> rules: [GR-14.9.4.4-3]
-*> portable: unverified
-*>---
-      *> The REJECT half of conformance:cases/14.9.4-CALL/pb606_call_not_on_propagated
-      *> (kb/Work PB606). ISO 14.9.4.4 GR3 i)'s "if an exception condition
-      *> is propagated from the called program" needs the GOBACK RAISING
-      *> phrase (14.9.18) and USE AFTER EXCEPTION CONDITION - ISO/IEC
-      *> 1989:2002 introductions. At COBOL-85 this source does not describe
-      *> a program, so the compiler refuses the first construct the edition
-      *> does not have with COBOL0900 rather than running NOT ON
-      *> EXCEPTION over a dropped condition.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB606N85.
-       PROCEDURE DIVISION.
-       MAIN-P.
-           CALL "PB606N85S"
-               NOT ON EXCEPTION DISPLAY "NOT-ON"
-           END-CALL.
-           STOP RUN.
-       END PROGRAM PB606N85.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB606N85S.
-       PROCEDURE DIVISION RAISING EC-USER-PB6N.
-       S-P.
-           GOBACK RAISING EXCEPTION EC-USER-PB6N.
-       END PROGRAM PB606N85S.
-*>--- test
-*> id: pb606_call_not_on_propagated
-*> rules: [GR-14.9.4.4-3]
-*> accept: [2002]
-*> portable: unverified
-*>---
-      *> kb/Work PB606 - ISO 14.9.4.4 GR3 i): "If an exception condition
-      *> is propagated from the called program, execution continues as
-      *> specified in 14.6.13.1, Exception conditions; otherwise, control
-      *> is transferred to the end of the CALL statement or, if the NOT ON
-      *> EXCEPTION phrase is specified, to imperative-statement-2". The
-      *> two outcomes are ALTERNATIVES: a propagated condition never also
-      *> runs NOT ON EXCEPTION, and 14.6.13.1.4 3) says the same for a
-      *> nonfatal condition whose declarative completes normally.
-      *> 14.9.18.4 GR1 b) raises the propagated condition in the activator
-      *> only if checking for it is enabled THERE, so EC-USER-PB6B (never
-      *> turned on) propagates nothing and NOT ON EXCEPTION runs.
-      *>
-      *> C1 EC-USER-PB6A, declarative RESUMEs AT NEXT STATEMENT -> DECL-A
-      *> C2 EC-USER-PB6C, declarative completes normally      -> DECL-C
-      *> C3 EC-USER-PB6B, checking not enabled -> NOT ON runs  -> NOT-ON-3
-      *> C4 a plain GOBACK, nothing propagated -> NOT ON runs  -> NOT-ON-4
-      *> C5 ON and NOT ON both written, C1's callee -> neither phrase runs
-      >>TURN EC-USER-PB6A CHECKING ON
-      >>TURN EC-USER-PB6C CHECKING ON
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB606M.
-       PROCEDURE DIVISION.
-       DECLARATIVES.
-       DA SECTION.
-           USE AFTER EXCEPTION CONDITION EC-USER-PB6A.
-       DA-P.
-           DISPLAY "DECL-A".
-           RESUME AT NEXT STATEMENT.
-       DC SECTION.
-           USE AFTER EXCEPTION CONDITION EC-USER-PB6C.
-       DC-P.
-           DISPLAY "DECL-C".
-       END DECLARATIVES.
-       MAIN SECTION.
-       MAIN-P.
-           CALL "PB606A"
-               NOT ON EXCEPTION DISPLAY "NOT-ON-1"
-           END-CALL.
-           DISPLAY "AFTER-1".
-           CALL "PB606C"
-               NOT ON EXCEPTION DISPLAY "NOT-ON-2"
-           END-CALL.
-           DISPLAY "AFTER-2".
-           CALL "PB606B"
-               NOT ON EXCEPTION DISPLAY "NOT-ON-3"
-           END-CALL.
-           DISPLAY "AFTER-3".
-           CALL "PB606N"
-               NOT ON EXCEPTION DISPLAY "NOT-ON-4"
-           END-CALL.
-           DISPLAY "AFTER-4".
-           CALL "PB606A"
-               ON EXCEPTION DISPLAY "ON-5"
-               NOT ON EXCEPTION DISPLAY "NOT-ON-5"
-           END-CALL.
-           DISPLAY "AFTER-5".
-           GOBACK.
-       END PROGRAM PB606M.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB606A.
-       PROCEDURE DIVISION RAISING EC-USER-PB6A.
-       A-P.
-           GOBACK RAISING EXCEPTION EC-USER-PB6A.
-       END PROGRAM PB606A.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB606B.
-       PROCEDURE DIVISION RAISING EC-USER-PB6B.
-       B-P.
-           GOBACK RAISING EXCEPTION EC-USER-PB6B.
-       END PROGRAM PB606B.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB606C.
-       PROCEDURE DIVISION RAISING EC-USER-PB6C.
-       C-P.
-           GOBACK RAISING EXCEPTION EC-USER-PB6C.
-       END PROGRAM PB606C.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB606N.
-       PROCEDURE DIVISION.
-       N-P.
-           GOBACK.
-       END PROGRAM PB606N.
-*>--- test
-*> id: pb165_dynamic_length_boundary
-*> rules: [GR-14.9.4.4-3, GR-14.9.4.4-6]
-*> accept: [2023]
-*> portable: unverified
-*>---
-      *> kb/Work PB165 - a DYNAMIC LENGTH formal parameter across the activation boundary, the THIRD length
-      *> regime (13.18.19: "the length of the data item defined by the entry can vary. The minimum length of
-      *> the data item is zero"; 13.18.19.3 SR1 pins its PICTURE at exactly ONE 'X' or 'N' symbol).
-      *>   REF  14.2.3 GR8 - "the activated runtime element operates as if the formal parameter occupies the
-      *>        same storage area as the argument": the callee sees the argument's CURRENT 7 characters, and
-      *>        its own MOVE of a 2-character value leaves the caller's item at length 2 (no padding -
-      *>        8.5.1.10.4 / 13.18.19.4 GR1).
-      *>   CON  14.2.3 GR9's SECOND regime - for a NESTED call the allocated record is "a dynamic-length
-      *>        elementary item of the same category and described with the same dynamic-length-structure-name
-      *>        as the formal parameter", with the argument as the sending operand of a MOVE: the 7-character
-      *>        argument arrives whole, and the callee's store does NOT reach the caller.
-      *> Measured before PB165: BOTH printed length 1 and a single character, because the formal-carrier width
-      *> dispatch had an ANY LENGTH arm and a fixed arm and no DYNAMIC LENGTH arm - so it took the fixed arm at
-      *> the item's PICTURE length, which SR1 guarantees is 1.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB165D.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 D PIC X DYNAMIC LENGTH.
-       PROCEDURE DIVISION.
-       MAIN.
-           MOVE "ABCDEFG" TO D
-           CALL "PB165DR" AS NESTED USING D
-           DISPLAY "REF-AFTER=[" D "] LEN=" FUNCTION LENGTH(D)
-           MOVE "ABCDEFG" TO D
-           CALL "PB165DC" AS NESTED USING BY CONTENT D
-           DISPLAY "CON-AFTER=[" D "] LEN=" FUNCTION LENGTH(D)
-           GOBACK.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB165DR.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LD PIC X DYNAMIC LENGTH.
-       PROCEDURE DIVISION USING LD.
-       M1.
-           DISPLAY "REF-IN=[" LD "] LEN=" FUNCTION LENGTH(LD)
-           MOVE "ZY" TO LD
-           GOBACK.
-       END PROGRAM PB165DR.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB165DC.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LE PIC X DYNAMIC LENGTH.
-       PROCEDURE DIVISION USING LE.
-       M2.
-           DISPLAY "CON-IN=[" LE "] LEN=" FUNCTION LENGTH(LE)
-           MOVE "QP" TO LE
-           GOBACK.
-       END PROGRAM PB165DC.
-       END PROGRAM PB165D.
-*>--- test
-*> id: pb165_returning_wide_carrier
-*> rules: [GR-14.9.4.4-4]
-*> accept: [2002]
-*> portable: unverified
-*>---
-      *> kb/Work PB165 closing GR-14.9.4.4-4 - ISO 14.9.4.4 GR4: "If a RETURNING phrase is specified, the
-      *> result of the activated program is placed into identifier-3." The delivery has to be TOTAL over the
-      *> carriers this compiler emits. Measured before PB165: the character-shaped delivery leg stored only
-      *> into a string carrier or, via long.TryParse, a long one - so a result reaching a PIC 9(30)
-      *> identifier-3 (an Int128/UInt128 carrier, i.e. EVERY receiver past 18 digits) was DISCARDED with no
-      *> store and no diagnostic; R kept its previous value 7. Here the pair is a DYNAMIC (Format 1) CALL,
-      *> where no bind-time 14.8.3 screen exists, and the callee's returning item is category alphanumeric
-      *> while identifier-3 is category numeric - a pair 14.8.3.3 declares non-conforming, which 14.9.4.4 GR3d
-      *> makes EC-PROGRAM-ARG-MISMATCH when checking is enabled in both elements. It is NOT enabled here, so
-      *> the call proceeds; what GR4 forbids is the result not arriving at all. The digit image "000123" is
-      *> what the receiver would have seen had the pair conformed by length, and that is what it receives.
-      *> W pins the same GR4 sentence on the CONFORMING wide pair, so the golden fails if the total delivery
-      *> were "fixed" by breaking the identical-description case. P pins GR4 over a USAGE POINTER returning
-      *> item - the carrier whose missing StoreReturn leg was a raw Roslyn CS1503 on conforming source before
-      *> kb/Work PB133 wave B, and which the totality rule now keeps loud rather than lost if it regresses.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB165R.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 R PIC 9(30) VALUE 7.
-       01 W PIC 9(30) VALUE 0.
-       01 P USAGE POINTER.
-       01 T PIC X(4) VALUE "TGT".
-       PROCEDURE DIVISION.
-       MAIN.
-           CALL "PB165RC" RETURNING R
-           DISPLAY "R=" R
-           CALL "PB165RW" RETURNING W
-           DISPLAY "W=" W
-           SET P TO ADDRESS OF T
-           CALL "PB165RP" RETURNING P
-           IF P = NULL
-             DISPLAY "P=NULL"
-           ELSE
-             DISPLAY "P=NOT-NULL"
-           END-IF
-           GOBACK.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB165RC.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LR PIC X(6).
-       PROCEDURE DIVISION RETURNING LR.
-       M1.
-           MOVE "000123" TO LR
-           GOBACK.
-       END PROGRAM PB165RC.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB165RW.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LW PIC 9(30).
-       PROCEDURE DIVISION RETURNING LW.
-       M2.
-           MOVE 123456789012345678901234567890 TO LW
-           GOBACK.
-       END PROGRAM PB165RW.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB165RP.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LP USAGE POINTER.
-       PROCEDURE DIVISION RETURNING LP.
-       M3.
-           SET LP TO NULL
-           GOBACK.
-       END PROGRAM PB165RP.
-       END PROGRAM PB165R.
-*>--- test
 *> id: pb962_returning_content_transfer
 *> rules: [GR-14.9.4.4-4]
 *> accept: [2002]
@@ -436,6 +102,7 @@
 *> rules: [GR-14.9.4.4-5, GR-14.9.4.4-8, GR-14.9.4.4-9, GR-14.2.3-8]
 *> accept: [2002, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3227. ISO 14.9.4.4 GR5 ("Both the BY CONTENT and BY REFERENCE phrases are transitive across the
       *> parameters that follow them") is printed under FORMAT 1. In Format 2, GR9 decides an argument written without
@@ -484,7 +151,7 @@
            MOVE 1234 TO NUM
            CALL PB3227PRO USING BY CONTENT N NUM NUM
            DISPLAY "AFTER 4: " NUM
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3227VAL.
        DATA DIVISION.
@@ -655,3 +322,295 @@ PROCEDURE DIVISION USING LX LB.
     GOBACK.
 END PROGRAM PB3760KX.
 END PROGRAM PB3760K.
+*>--- test
+*> id: pb3760_parenthesized_literal_group_formal_refused
+*> rules: [GR-14.9.4.4-8]
+*> portable: unverified
+*>---
+*> kb/Work PB3760. (3) is an arithmetic expression, not "merely ... a single identifier or literal":
+*>   cite.py --check 14.9.4.4 "An argument that consists merely of a single identifier or literal is regarded as an identifier or literal rather than an arithmetic or boolean expression"
+*>   -> OK  14.9.4.4 8)  (General rules)
+*>   cite.py --check 8.8.1.1 "an arithmetic expression enclosed in parentheses"
+*>   -> OK  8.8.1.1  (General)
+*> Opposite a group formal, BY CONTENT asks the MOVE question with the argument as the sending operand:
+*>   cite.py --check 14.8.2.2 "If the argument is passed by content, the conformance rules are the same as for a MOVE statement with the argument as the sending operand"
+*>   -> OK  14.8.2.2 2)  (Group items)
+*> and an arithmetic expression is no MOVE sender, so the CALL is refused (COBOL1688), as (N) and (N + 1) are
+*> (kb/Work PB3678). BY CONTENT 3 and BY CONTENT -3 conform (a literal is a MOVE sender; its sign is part of it,
+*> 8.3.3.3.2 rule 2), which pb3570_numeric_literal_group_formal witnesses. The expression binder drops grouping
+*> parentheses, so the argument used to be taken for the literal 3 and the group formal stored it.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB3760A.
+PROCEDURE DIVISION.
+MAIN.
+    CALL "PB3760AX" AS NESTED USING BY CONTENT (3)
+    STOP RUN.
+
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB3760AX.
+DATA DIVISION.
+LINKAGE SECTION.
+01 LX.
+   05 LXA PIC X(6).
+PROCEDURE DIVISION USING LX.
+    GOBACK.
+END PROGRAM PB3760AX.
+END PROGRAM PB3760A.
+*>--- test
+*> id: pb3760_literal_and_expression_arguments_below_2002
+*> rules: [GR-14.9.4.4-8, GR-14.9.4.4-9]
+*> portable: unverified
+*>---
+*> kb/Work PB3760, the negative of pb3760_literal_and_expression_arguments: the program-prototype format of CALL
+*> (the AS phrase, ISO 14.9.4.2 Format 2) and its BY VALUE phrase are COBOL-2002 introductions, so the program is
+*> refused at COBOL-85 by name (COBOL0900) and accepted from 2002 on.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB3760E.
+PROCEDURE DIVISION.
+MAIN.
+    CALL "PB3760EV" AS NESTED USING BY VALUE (3)
+    STOP RUN.
+
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB3760EV.
+DATA DIVISION.
+LINKAGE SECTION.
+01 LV PIC S9V9(4) BINARY.
+PROCEDURE DIVISION USING BY VALUE LV.
+    GOBACK.
+END PROGRAM PB3760EV.
+END PROGRAM PB3760E.
+*>--- test
+*> id: pb613-bare-literal-by-value-formal
+*> rules: [GR-14.9.4.4-8, GR-14.9.4.4-9]
+*> portable: unverified
+*>---
+      *> kb/Work PB613 / PB3101 - the keyword-less "AB" reaches a boolean node on the LATER argument's
+      *> B-AND, and 14.9.4.4 GR8 makes it literal-2 all the same. Its formal X is BY VALUE, so GR9 b)
+      *> assumes BY VALUE, and 14.9.4.3 SR23 then requires a numeric literal: refused, naming SR23. The
+      *> boolean arm used to hand the literal its mode without asking SR23.
+      *> cite.py --check 14.9.4.3 "If literal-2 or its corresponding formal parameter is specified with the
+      *>   BY VALUE phrase, literal-2 shall be a numeric literal" -> OK 14.9.4.3 23)
+      *> cite.py --check 14.9.4.4 "When the BY VALUE phrase is specified or implied for the corresponding
+      *>   formal parameter, BY VALUE is assumed" -> OK 14.9.4.4 9) b)
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. N613V.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 B1 PIC 1(4) VALUE B"1100".
+       01 B2 PIC 1(4) VALUE B"1010".
+       PROCEDURE DIVISION.
+           CALL "S613W" AS NESTED USING "AB" B1 B-AND B2
+           GOBACK.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S613W.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 X PIC 9(4) BINARY.
+       01 Y PIC 1(4).
+       PROCEDURE DIVISION USING BY VALUE X BY REFERENCE Y.
+           DISPLAY "X=" X " Y=" Y
+           GOBACK.
+       END PROGRAM S613W.
+       END PROGRAM N613V.
+*>--- test
+*> id: pb3760_grouped_argument_before_boolean_argument
+*> rules: [GR-14.9.4.4-8, GR-14.9.4.4-9, GR-14.9.23.4-4, GR-14.9.23.4-6]
+*> accept: [2002, 2014, 2023]
+*> portable: unverified
+*>---
+*> kb/Work PB3760 review R1-1. A parenthesized argument is an arithmetic expression whatever a LATER argument holds:
+*>   cite.py --check 14.9.4.4 "An argument that consists merely of a single identifier or literal is regarded as an identifier or literal rather than an arithmetic or boolean expression"
+*>   -> OK  14.9.4.4 8)  (General rules); INVOKE's 14.9.23.4 4) is the same sentence
+*>   cite.py --check 8.8.1.1 "an arithmetic expression enclosed in parentheses" -> OK  8.8.1.1
+*> so (N) and ((N)) are not identifier-2, never meet syntax rule 3, and are passed BY CONTENT:
+*>   cite.py --check 14.9.4.4 "if the argument does not meet the requirements of Syntax rule 3, BY CONTENT is assumed"
+*>   -> OK  14.9.4.4 9) a) 2.
+*>   cite.py --check 14.9.23.4 "if the argument does not meet the requirements of Syntax rules 9 and 10, BY CONTENT is assumed"
+*>   -> OK  14.9.23.4 6) a) 2.
+*> The callee's MOVE 77 into its formal therefore never reaches N, which stays 05. The bare N is identifier-2, meets
+*> syntax rule 3 and is passed BY REFERENCE (9) a) 1.), so that callee's store does reach N (77). Each argument list
+*> ends in B1V B-AND B2V, whose B-AND sends the parser's boolean look-ahead over the WHOLE statement, so the first
+*> argument is parsed in a boolean-expression node: the grouping parentheses there were unwrapped, (N) was taken for
+*> the identifier N and passed BY REFERENCE, and N became 77.
+*>   C:1  CALL USING (N) B1V B-AND B2V             -> N [05], N AFTER 05
+*>   C:2  CALL USING ((N)) B1V B-AND B2V           -> N [05], N AFTER 05
+*>   C:3  CALL USING N B1V B-AND B2V               -> N [05], N AFTER 77
+*>   I:1  INVOKE USING (N) B1V B-AND B2V           -> M [05], N AFTER 05
+*>   I:2  INVOKE USING N B1V B-AND B2V             -> M [05], N AFTER 77
+IDENTIFICATION DIVISION.
+CLASS-ID. PB3760GK INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY. CLASS BASE CLASS PB3760GK.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+IDENTIFICATION DIVISION.
+METHOD-ID. MN.
+DATA DIVISION.
+LINKAGE SECTION.
+01 LN PIC 99.
+01 LB PIC 1(4) USAGE BIT.
+PROCEDURE DIVISION USING LN LB.
+    DISPLAY "M [" LN "]"
+    MOVE 77 TO LN
+    GOBACK.
+END METHOD MN.
+END OBJECT.
+END CLASS PB3760GK.
+
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB3760G.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS PB3760GK.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 O USAGE OBJECT REFERENCE PB3760GK.
+01 N PIC 99 VALUE 5.
+01 B1V PIC 1(4) USAGE BIT VALUE B"1010".
+01 B2V PIC 1(4) USAGE BIT VALUE B"0110".
+PROCEDURE DIVISION.
+MAIN.
+    CALL "PB3760GX" AS NESTED USING (N) B1V B-AND B2V
+    DISPLAY "N AFTER " N
+    CALL "PB3760GX" AS NESTED USING ((N)) B1V B-AND B2V
+    DISPLAY "N AFTER " N
+    CALL "PB3760GX" AS NESTED USING N B1V B-AND B2V
+    DISPLAY "N AFTER " N
+    MOVE 5 TO N
+    INVOKE PB3760GK "NEW" RETURNING O
+    INVOKE O "MN" USING (N) B1V B-AND B2V
+    DISPLAY "N AFTER " N
+    INVOKE O "MN" USING N B1V B-AND B2V
+    DISPLAY "N AFTER " N
+    GOBACK.
+
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB3760GX.
+DATA DIVISION.
+LINKAGE SECTION.
+01 LN PIC 99.
+01 LB PIC 1(4) USAGE BIT.
+PROCEDURE DIVISION USING LN LB.
+    DISPLAY "N [" LN "]"
+    MOVE 77 TO LN
+    GOBACK.
+END PROGRAM PB3760GX.
+END PROGRAM PB3760G.
+*>--- test
+*> id: pb3760_literal_and_expression_arguments
+*> rules: [GR-14.9.4.4-8, GR-14.9.4.4-9, GR-8.4.3.2.4-5]
+*> accept: [2002, 2014, 2023]
+*> portable: unverified
+*>---
+*> kb/Work PB3760: every lane tells a written literal from a parenthesized one by what was WRITTEN, and an
+*> arithmetic expression is accepted wherever a numeric formal takes one. Opposite a numeric formal BY CONTENT or
+*> BY VALUE the argument is a COMPUTE sender either way:
+*>   cite.py --check 14.8.2.3.3 "the conformance rules are the same as for a COMPUTE statement"
+*>   -> OK  14.8.2.3.3 2) a)  (Elementary items passed by content or by value)
+*> so the values below are the arguments' values; only a group formal refuses the expression
+*> (pb3760_parenthesized_literal_group_formal_refused and its INVOKE and function siblings).
+*>   V:1  BY VALUE -1.5E-3: ONE floating-point literal, its sign the leftmost character (8.3.3.3.2 rule 2;
+*>        cite.py --check 8.3.3.3.2 "If a sign is used, it shall appear as the leftmost character of the literal"
+*>        -> OK), into PIC S9V9(4) BINARY                                               -> V -0.0015
+*>   V:2  BY VALUE (3): an expression, its value 3                                      -> V  3.0000
+*>   V:3  keyword-less (7), the formal BY VALUE: GR9 b) assumes BY VALUE
+*>        (cite.py --check 14.9.4.4 "When the BY VALUE phrase is specified or implied for the corresponding formal parameter, BY VALUE is assumed"
+*>        -> OK  14.9.4.4 9) b)); it used to be taken BY CONTENT and refused COBOL1687 -> V  7.0000
+*>   V:4  BY VALUE - 5: the sign is separated, so a unary minus applied to 5           -> V -5.0000
+*>   C:1  BY CONTENT (3) into PIC 9                                                     -> C 3
+*>   F:1  FUNCTION PB3760DF((3)): an arithmetic expression, so BY CONTENT (8.4.3.2.4 GR5 b),
+*>        cite.py --check 8.4.3.2.4 "argument-1 is a literal, an arithmetic expression" -> OK  8.4.3.2.4 5))
+*>        into PIC 9                                                                    -> F 3
+*> The BY VALUE formal's value is shown through a numeric-edited item (PIC -9.9999), whose sign position is a
+*> space for a positive value.
+IDENTIFICATION DIVISION.
+FUNCTION-ID. PB3760DF.
+DATA DIVISION.
+LINKAGE SECTION.
+01 LF PIC 9.
+01 LR PIC 9.
+PROCEDURE DIVISION USING LF RETURNING LR.
+    DISPLAY "F " LF
+    MOVE 1 TO LR
+    GOBACK.
+END FUNCTION PB3760DF.
+
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB3760D.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    FUNCTION PB3760DF.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 R PIC 9.
+PROCEDURE DIVISION.
+MAIN.
+    CALL "PB3760DV" AS NESTED USING BY VALUE -1.5E-3
+    CALL "PB3760DV" AS NESTED USING BY VALUE (3)
+    CALL "PB3760DV" AS NESTED USING (7)
+    CALL "PB3760DV" AS NESTED USING BY VALUE - 5
+    CALL "PB3760DC" AS NESTED USING BY CONTENT (3)
+    MOVE FUNCTION PB3760DF((3)) TO R
+    GOBACK.
+
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB3760DV.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 E PIC -9.9999.
+LINKAGE SECTION.
+01 LV PIC S9V9(4) BINARY.
+PROCEDURE DIVISION USING BY VALUE LV.
+    MOVE LV TO E
+    DISPLAY "V " E
+    GOBACK.
+END PROGRAM PB3760DV.
+
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB3760DC.
+DATA DIVISION.
+LINKAGE SECTION.
+01 LC PIC 9.
+PROCEDURE DIVISION USING LC.
+    DISPLAY "C " LC
+    GOBACK.
+END PROGRAM PB3760DC.
+END PROGRAM PB3760D.
+*>--- test
+*> id: pb3227_format2_keywordless_85
+*> rules: [GR-14.9.4.4-9]
+*> portable: unverified
+*>---
+      *> kb/Work PB3227, the edition below pb3227_format2_keywordless_shares_storage. ISO 14.9.4.4 GR9 decides a
+      *> keyword-less argument of a Format-2 CALL from its corresponding formal; COBOL-85 has one CALL format, with
+      *> neither the AS phrase nor BY VALUE, so the program that leg 1 of that test writes is refused at 85
+      *> by the construct it lacks.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB3227M85.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N PIC 9(4) BINARY VALUE 7.
+       01 NUM PIC 9(4) VALUE 1234.
+       PROCEDURE DIVISION.
+           CALL "PB3227V85" AS NESTED USING BY VALUE N NUM NUM
+           DISPLAY "AFTER 1: " NUM
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB3227V85.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 V PIC 9(4) BINARY.
+       01 A PIC 9(4).
+       01 AX REDEFINES A PIC X(4).
+       01 B PIC 9(4).
+       PROCEDURE DIVISION USING BY VALUE V BY REFERENCE A B.
+           MOVE "5678" TO AX
+           DISPLAY "B 1: " B
+           GOBACK.
+       END PROGRAM PB3227V85.
+       END PROGRAM PB3227M85.

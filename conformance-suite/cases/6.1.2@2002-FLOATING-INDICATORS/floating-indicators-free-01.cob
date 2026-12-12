@@ -6,6 +6,7 @@
 *> rules: [2002-SR-6.1.2.1-7]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 >>SOURCE FORMAT FREE
 *> §2002:6.1.2.1 SR7 - "A floating debugging indicator may be preceded
@@ -28,5 +29,4 @@ P1.
 >>D DISPLAY "D-ZERO".
           >>D DISPLAY "D-SPACES".
     DISPLAY "AFTER".
-    GOBACK.
-END PROGRAM G2FDI02.
+    STOP RUN.

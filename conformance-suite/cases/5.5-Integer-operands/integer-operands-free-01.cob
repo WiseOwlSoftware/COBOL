@@ -6,6 +6,7 @@
 *> rules: [GR-5.5-3, DOC-A.1-124]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1890 - a subscript or reference-modifier bound that is an
       *> EXPRESSION (or a floating-point item) is tested for integrality on the
@@ -70,13 +71,13 @@
            DISPLAY "EXPR-SUB-INT=" R.
            MOVE W (1 + 2 / 2:2) TO U.
            DISPLAY "EXPR-RM-INT=[" U "]".
-           GOBACK.
-END PROGRAM PB1890EXACT.
+           STOP RUN.
 *>--- test
 *> id: pb1890_position_expression_standard_decimal
 *> rules: [GR-5.5-3, DOC-A.1-124]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1890, the STANDARD-ARITHMETIC arm. ISO 5.5 3) b): under
       *> standard-decimal arithmetic an integer operand "shall be equal to a
@@ -117,8 +118,7 @@ END PROGRAM PB1890EXACT.
            DISPLAY "SD-SUB-DIV=" R.
            MOVE T (6 / 3 + 1) TO R.
            DISPLAY "SD-SUB-LIT=" R.
-           GOBACK.
-END PROGRAM PB1890SD.
+           STOP RUN.
 *>--- test
 *> id: pb6021-integer-n-signed
 *> rules: [SR-5.5-1]

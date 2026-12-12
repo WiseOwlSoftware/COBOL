@@ -6,6 +6,7 @@
       *> rules: [GR-9.1.14-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:9.1.14 1) — invalid key: I-O status set and, if enabled,
       *>   EC-I-O-INVALID-KEY set to exist
@@ -89,8 +90,7 @@
            READ F-IX.
            DISPLAY "AFTER-READ".
            CLOSE F-IX.
-           GOBACK.
-       END PROGRAM L1C11K.
+           STOP RUN.
       *>--- test
       *> id: l1c11_invalid_key_no_phrase_no_use
       *> rules: [GR-9.1.14-1, GR-9.1.14-4]
@@ -214,6 +214,7 @@
       *> rules: [GR-9.1.14-2, GR-9.1.14-3, GR-9.1.14-L2.1, GR-9.1.14-L2.2, GR-14.9.10.4-11]
       *> accept: [85, 2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 14.9.10.4 GR11 - transfer of control after a DELETE RECORD
       *> depends on the presence or absence of the optional INVALID KEY
@@ -306,5 +307,4 @@
            END-DELETE
            DISPLAY "E=" WS-ST
            CLOSE F
-           EXIT PROGRAM.
-       END PROGRAM L1DEL04.
+           STOP RUN.

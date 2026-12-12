@@ -49,6 +49,7 @@
       *> id: l1c17_separator_spaces
       *> rules: [SR-8.3.5-1, SR-8.3.5-9, 1985-SR-IV.4.2.1-1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> ISO §2023:8.3.5 1) and 9) — space separators; literal delimiters
       *> 1) "The COBOL character space is a separator. Anywhere a space
@@ -134,8 +135,7 @@
            REPLACE == XXQ == BY == DISPLAY ==.
            XXQ "RP=OK".
            REPLACE OFF.
-           EXIT PROGRAM.
-       END PROGRAM L1C17F.
+           STOP RUN.
       *>--- test
       *> id: pb5793_list_separator_where_space_2023
       *> rules: [SR-8.3.5-2]
@@ -403,6 +403,7 @@
       *> id: l1c17_parentheses_balanced
       *> rules: [SR-8.3.5-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> ISO §2023:8.3.5 SR4 — parentheses: separators, balanced, delimiting
       *> "Except when appearing in a picture character-string, the
@@ -474,13 +475,13 @@
            REPLACE ==ZZ(== BY ==DISPLAY ==.
            ZZ( "PT=OK".
            REPLACE OFF.
-           EXIT PROGRAM.
-       END PROGRAM L1C17G.
+           STOP RUN.
       *>--- test
       *> id: pb5160_apostrophe_quotation_symbol
       *> rules: [SR-8.3.5-5]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5160 - the apostrophe as the quotation symbol, at its
       *> introducing edition, COBOL-2002 (constructs
@@ -537,5 +538,4 @@
            IF V = 'AB' DISPLAY "EQ" END-IF
            DISPLAY "[" 'QQ' "]"
            DISPLAY "[" Y "]"
-           GOBACK.
-       END PROGRAM PB5160APOS.
+           STOP RUN.

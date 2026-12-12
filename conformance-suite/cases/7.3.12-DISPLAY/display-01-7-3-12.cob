@@ -6,6 +6,7 @@
       *> rules: [FMT-7.3.12.2, DOC-A.1-53]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB807 + PB1538 - ISO 7.3.12.2: the operands of the
       *> DISPLAY directive repeat - an arithmetic expression, a boolean
@@ -28,8 +29,7 @@
 001000 >>DISPLAY "both" UPON CONSOLE LISTING
 001100 PROCEDURE DIVISION.
 001200     DISPLAY "DISPLAY-DIRECTIVE-RUN".
-001300     GOBACK.
-       END PROGRAM PB807A.
+001300     STOP RUN.
       *>--- test
       *> id: pb807-display-directive-upon-listing-twice
       *> rules: [FMT-7.3.12.2, DOC-A.1-54]

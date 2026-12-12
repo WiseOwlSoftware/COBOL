@@ -99,6 +99,7 @@
 *> rules: [SR-14.9.40.3-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1139 - THE FORMAT-2 TABLE SORT IS NOT SUBJECT TO SORT SR3.
       *>   cite.py --check 14.9.40.3 "A SORT statement shall not appear in imperative-statement-1 of an
@@ -139,7 +140,7 @@
            SORT SW ASCENDING KEY SR
                INPUT PROCEDURE IS LOADIT
                OUTPUT PROCEDURE IS SHOWIT
-           GOBACK.
+           STOP RUN.
        LOADIT SECTION.
        L1.
            MOVE "321" TO TBL
@@ -159,7 +160,6 @@
                DISPLAY SR
                RETURN SW AT END MOVE "Y" TO EOF-FLAG END-RETURN
            END-PERFORM.
-END PROGRAM PB1139TL.
 *>--- test
 *> id: pb995-sort-record-size-using-giving
 *> rules: [SR-14.9.40.3-5, SR-14.9.40.3-11]

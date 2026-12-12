@@ -6,6 +6,7 @@
 *> rules: [SR-14.9.24.3-1]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1139 - THE EDITION SPLIT OF MERGE'S SORT/MERGE-PROCEDURE BAN: COBOL-2014 STILL ALLOWS IT (compile-only).
       *>   cite.py --check E.2 "A MERGE statement is now prohibited in an output procedure of another MERGE statement"
@@ -44,11 +45,10 @@
                INPUT PROCEDURE IS LOADIT
                GIVING F3
            DISPLAY "OK"
-           GOBACK.
+           STOP RUN.
        LOADIT SECTION.
        L1.
            MERGE SW2 ASCENDING KEY SK2 USING F1 F2 GIVING F3.
-END PROGRAM PB1139M14.
 *>--- test
 *> id: pb6393-merge-in-refused-sort-input-procedure
 *> rules: [SR-14.9.24.3-1]

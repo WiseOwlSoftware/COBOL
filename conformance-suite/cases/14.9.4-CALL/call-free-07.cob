@@ -2,184 +2,6 @@
 *> source-format: free
 *>---
 *>--- test
-*> id: pb132-call-byvalue-implied-class
-*> rules: [SR-14.9.4.3-22]
-*> portable: unverified
-*>---
-      *> ISO 14.9.4.3 SR22's OTHER arm: "identifier-4 OR ITS CORRESPONDING FORMAL PARAMETER is specified
-      *> with a BY VALUE phrase" - the keyword-less argument's formal is BY VALUE (GR9 b), so the class
-      *> screen applies to the alphanumeric argument even though no BY VALUE is written (kb/Work PB132).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB132N9.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 AX PIC X(4) VALUE "ABCD".
-       PROCEDURE DIVISION.
-       MAIN.
-           CALL "S1" AS NESTED USING AX
-           STOP RUN.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. S1.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LV PIC 9(4) USAGE BINARY.
-       PROCEDURE DIVISION USING BY VALUE LV.
-       P.
-           GOBACK.
-       END PROGRAM S1.
-       END PROGRAM PB132N9.
-*>--- test
-*> id: pb132-call-byvalue-index-name
-*> rules: [SR-14.9.4.3-22]
-*> portable: unverified
-*>---
-      *> ISO 14.9.4.3 SR22: a BY VALUE operand shall be of class numeric, object, or pointer. An
-      *> index-name is class index (8.5.2.1 Table 2's own row) - it bound to BoundIndexRef and slipped
-      *> the screen's BoundNumRef guard (kb/Work PB132).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB132N8.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 T.
-          02 E PIC X OCCURS 3 INDEXED BY IX.
-       PROCEDURE DIVISION.
-       MAIN.
-           CALL "S1" AS NESTED USING BY VALUE IX
-           STOP RUN.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. S1.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LV PIC 9(9) USAGE BINARY.
-       PROCEDURE DIVISION USING BY VALUE LV.
-       P.
-           GOBACK.
-       END PROGRAM S1.
-       END PROGRAM PB132N8.
-*>--- test
-*> id: pb4431-call-by-value-operand-quoted-as-written
-*> rules: [SR-14.9.4.3-22]
-*> portable: unverified
-*>---
-      *> kb/Work PB4431 - ISO 14.9.4.3 SR22: "If identifier-4 or its corresponding formal parameter is specified with a
-      *> BY VALUE phrase, identifier-4 shall be of class numeric, object, or pointer." A PIC X(4) item written
-      *> qualified (A OF G) is refused, and the diagnostic quotes the operand as the program wrote it, qualifier and
-      *> spaces included: 'A OF G'. Fails if the CALL is accepted, or the operand is quoted glued ('AOFG').
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB4431EXPL.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 G.
-          05 A PIC X(4).
-          05 N PIC 9(4).
-       PROCEDURE DIVISION.
-       MAIN.
-           CALL "S1" AS NESTED USING BY VALUE A OF G
-           STOP RUN.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. S1.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LV PIC 9(4) USAGE BINARY.
-       PROCEDURE DIVISION USING BY VALUE LV.
-       P.
-           GOBACK.
-       END PROGRAM S1.
-       END PROGRAM PB4431EXPL.
-*>--- test
-*> id: pb4431-call-implied-by-value-operand-quoted-as-written
-*> rules: [SR-14.9.4.3-22]
-*> portable: unverified
-*>---
-      *> kb/Work PB4431 - ISO 14.9.4.3 SR22's other arm: "identifier-4 or its corresponding formal parameter is specified
-      *> with a BY VALUE phrase" - the keyword-less qualified argument (A OF G) meets a BY VALUE formal, so it is screened
-      *> for class and refused (alphanumeric), and the diagnostic quotes it as written: 'A OF G'. Fails if the CALL is
-      *> accepted, or the operand is quoted glued ('AOFG').
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB4431BARE.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 G.
-          05 A PIC X(4).
-          05 N PIC 9(4).
-       PROCEDURE DIVISION.
-       MAIN.
-           CALL "S1" AS NESTED USING A OF G
-           STOP RUN.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. S1.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LV PIC 9(4) USAGE BINARY.
-       PROCEDURE DIVISION USING BY VALUE LV.
-       P.
-           GOBACK.
-       END PROGRAM S1.
-       END PROGRAM PB4431BARE.
-*>--- test
-*> id: pb6-call-by-value-alphanumeric
-*> rules: [SR-14.9.4.3-22]
-*> portable: unverified
-*>---
-*> ISO 14.9.4.3 SR22 - "If identifier-4 or its corresponding formal parameter is specified with a BY VALUE
-*> phrase, identifier-4 shall be of class numeric, object, or pointer." GnuCOBOL accepts an alphanumeric
-*> operand as an extension and silently assumes BY CONTENT - a DIFFERENT passing mode from the one written.
-*> Surfaced by the pre-merge differential: this was already rejected, but by DA6's 8.8.1.1 ARITHMETIC screen,
-*> because the grammar production is named arithmeticExpression. Right verdict, wrong rule quoted.
-*> (BY VALUE is a COBOL-2002 introduction, so 85 rejects this earlier for a different reason.)
-*> PROG2 is CONTAINED because AS NESTED requires it - 14.9.4.3 SR15 sentence 2 fires first otherwise (PB131).
-IDENTIFICATION DIVISION.
-PROGRAM-ID. NEGPB6BYVALUE.
-DATA DIVISION.
-WORKING-STORAGE SECTION.
-01 X PIC X(4).
-PROCEDURE DIVISION.
-MAIN.
-    CALL "PROG2" AS NESTED USING BY VALUE X END-CALL.
-    STOP RUN.
-IDENTIFICATION DIVISION.
-PROGRAM-ID. PROG2.
-DATA DIVISION.
-LINKAGE SECTION.
-01 L-X PIC X(4).
-PROCEDURE DIVISION USING L-X.
-P.
-    EXIT PROGRAM.
-END PROGRAM PROG2.
-END PROGRAM NEGPB6BYVALUE.
-*>--- test
-*> id: pb238-by-value-formal-derived-literal
-*> rules: [SR-14.9.4.3-23]
-*> portable: unverified
-*>---
-*> ISO 14.9.4.3 SR23's SECOND subject (kb/Work PB238): "...or its corresponding formal parameter is
-*> specified with the BY VALUE phrase". Here the argument carries NO phrase at all - 14.9.4.4 GR9 b)
-*> derives BY VALUE from the corresponding formal - so SR23 governs a literal-2 the source never marked.
-*> This leg was doubly unreachable before PB238: the bare literal arm hard-coded BY CONTENT (the VALUE
-*> outcome happened by the copy-out skip, not by GR9 b)'s mechanism), and nothing consulted the formal's
-*> declared mode. The constant-name spelling is the same rule: 13.10.4 GR1 makes K substitute the
-*> alphanumeric literal "XY" and GR2 gives it that literal's class, so SR23 screens the SUBSTITUTED
-*> literal, never the name.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB238N2.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 K CONSTANT AS "XY".
-       PROCEDURE DIVISION.
-       MAIN.
-           CALL "PB238N2S" AS NESTED USING K
-           STOP RUN.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB238N2S.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 LX PIC S9(4).
-       PROCEDURE DIVISION USING BY VALUE LX.
-       M1.
-           GOBACK.
-       END PROGRAM PB238N2S.
-       END PROGRAM PB238N2.
-*>--- test
 *> id: pb238-by-value-nonnumeric-literal
 *> rules: [SR-14.9.4.3-23]
 *> portable: unverified
@@ -420,3 +242,322 @@ END PROGRAM NEGPB6BYVALUE.
            GOBACK.
        END PROGRAM PB239NCI.
        END PROGRAM PB239NC.
+*>--- test
+*> id: pb128-call-constant-by-reference
+*> rules: [SR-14.9.4.3-5]
+*> portable: unverified
+*>---
+      *> ISO 13.18.15.3 SR2: no part of a CONSTANT RECORD may be a receiving operand. CALL BY REFERENCE
+      *> arguments bypassed the receiving chokepoint via a direct resolve, so the callee could silently
+      *> overwrite a structured constant (kb/Work PB128; batch 8's SR-14.9.4.3-5 find).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB128NG.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 K CONSTANT RECORD.
+          05 KA PIC X(4) VALUE "AAAA".
+       PROCEDURE DIVISION.
+       MAIN.
+           CALL "SUB" USING BY REFERENCE KA
+           STOP RUN.
+*>--- test
+*> id: pb258_call_address_identifier_sending
+*> rules: [SR-14.9.4.3-5]
+*> accept: [2002]
+*> portable: unverified
+*> main: yes
+*>---
+      *> kb/Work PB258 - inventory row SR-14.9.4.3-5, the exception arm.
+      *> ISO 14.9.4.3 SR5: "If the BY REFERENCE phrase is specified or
+      *> implied for an identifier-2 and identifier-2 is not an
+      *> address-identifier, it is a receiving operand." SR4: "... or if
+      *> identifier-2 is an address-identifier, identifier-2 is a sending
+      *> operand." The exception is load-bearing: 8.4.3.11.3 SR5 and
+      *> 8.4.3.13.3 SR4 say of each address-identifier "This identifier
+      *> format shall not be specified as a receiving operand", and Annex
+      *> D.6.5.6.4: "it will never be updated even when passed by
+      *> reference. It behaves like being passed by content."
+      *>
+      *> THE DISCRIMINATING CASE: in ONE statement, an address-identifier
+      *> and an ordinary identifier-2, both BY REFERENCE (specified, then
+      *> implied). Each callee stores into BOTH formals. The ordinary
+      *> identifier-2 is receiving (14.2.3 GR8: the formal "occupies the
+      *> same storage area as the argument"), so its store reaches the
+      *> caller; the address-identifier is sending, so its store does not.
+      *> In Format 2 the ordinary identifier-2 is itself a POINTER (SR10,
+      *> the class-pointer ban, is a FORMAT 1 rule), so the two arguments
+      *> share their class and differ ONLY in being an address-identifier.
+      *>
+      *> EXPECTED VALUES, DERIVED FROM THE RULES:
+      *>  1. Format 1, BY REFERENCE ADDRESS OF R N. 8.4.3.11.4 GR1: the
+      *>     pointer "contains the address of identifier-1", so LR=HEL and
+      *>     the MOVE through it lands in R: R=XYZLO. The callee's ADD 5
+      *>     reaches N (receiving): N=0015.
+      *>  2. Format 1 again, bare: 14.9.4.4 GR5 assumes BY REFERENCE. The
+      *>     first call's SET LA TO NULL did not reach anything (sending),
+      *>     so the address is live: LR=XYZ; N receives again: N=0020.
+      *>  3. Format 2 data arm, BY REFERENCE ADDRESS OF R, BY REFERENCE P
+      *>     with P set to ADDRESS OF R: PA>XYZLO, PP>XYZLO. The callee
+      *>     nulls both formals; P received the store: P=NULL.
+      *>  4. Format 2 bare (14.9.4.4 GR9 a)1: an argument meeting SR3 is
+      *>     BY REFERENCE), P NOT reset: PA>XYZLO (the address-identifier
+      *>     is fresh) while PP=NULL (the store of call 3 persisted).
+      *>  5. Format 2 program arm, the same shape over PROGRAM-POINTERs:
+      *>     the address of PB258TG and Q set to it. Call 5: both
+      *>     activate it (TARGET CALLED twice), the callee nulls both
+      *>     formals, Q=NULL. Call 6, bare, Q not reset: the
+      *>     address-identifier activates PB258TG (TARGET CALLED) and
+      *>     QP=NULL.
+      *> Below 2002 every address-identifier operand is refused by the
+      *> edition gate: conformance:cases/14.9.4-CALL/pb239-call-address-identifier-at-85.
+      *> 12.3.8.4 GR10 a)/b): each Format-2 callee is given a program
+      *> prototype definition ahead of every other unit (10.6.2 SR1).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB258PR IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 PA USAGE POINTER.
+       01 PP USAGE POINTER.
+       PROCEDURE DIVISION USING BY REFERENCE PA PP.
+       END PROGRAM PB258PR.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB258PQ IS PROTOTYPE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 QA USAGE PROGRAM-POINTER.
+       01 QP USAGE PROGRAM-POINTER.
+       PROCEDURE DIVISION USING BY REFERENCE QA QP.
+       END PROGRAM PB258PQ.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB258MN.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           PROGRAM PB258PR
+           PROGRAM PB258PQ.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 R PIC X(5) VALUE "HELLO".
+       01 N PIC 9(4) VALUE 10.
+       01 P USAGE POINTER.
+       01 Q USAGE PROGRAM-POINTER.
+       PROCEDURE DIVISION.
+       MAIN.
+           CALL "PB258F1" USING BY REFERENCE ADDRESS OF R N
+           DISPLAY "R=" R " N=" N
+           CALL "PB258F1" USING ADDRESS OF R N
+           DISPLAY "R=" R " N=" N
+           SET P TO ADDRESS OF R
+           CALL PB258PR USING BY REFERENCE ADDRESS OF R
+                              BY REFERENCE P
+           IF P = NULL DISPLAY "P=NULL" ELSE DISPLAY "P=SET" END-IF
+           CALL PB258PR USING ADDRESS OF R P
+           SET Q TO ADDRESS OF PROGRAM "PB258TG"
+           CALL PB258PQ USING BY REFERENCE
+                              ADDRESS OF PROGRAM "PB258TG"
+                              BY REFERENCE Q
+           IF Q = NULL DISPLAY "Q=NULL" ELSE DISPLAY "Q=SET" END-IF
+           CALL PB258PQ USING ADDRESS OF PROGRAM "PB258TG" Q
+           STOP RUN.
+       END PROGRAM PB258MN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB258F1.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LA USAGE POINTER.
+       01 LN PIC 9(4).
+       01 LR PIC X(3) BASED.
+       PROCEDURE DIVISION USING LA LN.
+       MAIN.
+           IF LA = NULL
+               DISPLAY "LA=NULL"
+           ELSE
+               SET ADDRESS OF LR TO LA
+               DISPLAY "LR=" LR
+               MOVE "XYZ" TO LR
+           END-IF
+           SET LA TO NULL
+           ADD 5 TO LN
+           GOBACK.
+       END PROGRAM PB258F1.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB258PR.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 PA USAGE POINTER.
+       01 PP USAGE POINTER.
+       01 LR PIC X(5) BASED.
+       PROCEDURE DIVISION USING BY REFERENCE PA PP.
+       MAIN.
+           IF PA = NULL
+               DISPLAY "PA=NULL"
+           ELSE
+               SET ADDRESS OF LR TO PA
+               DISPLAY "PA>" LR
+           END-IF
+           IF PP = NULL
+               DISPLAY "PP=NULL"
+           ELSE
+               SET ADDRESS OF LR TO PP
+               DISPLAY "PP>" LR
+           END-IF
+           SET PA TO NULL
+           SET PP TO NULL
+           GOBACK.
+       END PROGRAM PB258PR.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB258PQ.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 QA USAGE PROGRAM-POINTER.
+       01 QP USAGE PROGRAM-POINTER.
+       PROCEDURE DIVISION USING BY REFERENCE QA QP.
+       MAIN.
+           IF QA = NULL
+               DISPLAY "QA=NULL"
+           ELSE
+               CALL QA
+           END-IF
+           IF QP = NULL
+               DISPLAY "QP=NULL"
+           ELSE
+               CALL QP
+           END-IF
+           SET QA TO NULL
+           SET QP TO NULL
+           GOBACK.
+       END PROGRAM PB258PQ.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB258TG.
+       PROCEDURE DIVISION.
+       MAIN.
+           DISPLAY "TARGET CALLED"
+           GOBACK.
+       END PROGRAM PB258TG.
+*>--- test
+*> id: call_by_reference_wide_comp5
+*> rules: [SR-14.9.4.3-5, GR-14.9.4.4-5]
+*> accept: [2023]
+*> portable: unverified
+*>---
+      *> kb/Work R12 - a native fixed-point leaf crosses the CALL boundary in a cell of its OWN carrier
+      *> type, so a BinaryCapacity item's full container range survives BY REFERENCE aliasing.
+      *> Derived from ISO/IEC 1989:2023:
+      *>   14.2.3 GR8 - "the activated runtime element operates as if the formal parameter occupies the
+      *>                same storage area as the argument": the callee's ADD is visible to the caller, and
+      *>                a container-range value (CONFORMANCE.md DOC-A.1-208, the R10 ownership decision) must cross
+      *>                whole. Before R12 the wide/unsigned tiers rode a half-implemented string crossing:
+      *>                the generated C# did not compile for BY REFERENCE, and BY CONTENT truncated to the
+      *>                picture-digit image.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R12MAIN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W18 PIC 9(18) COMP-5.
+       01 W19 PIC 9(19) COMP-5.
+       01 BIG PIC 9(20).
+       PROCEDURE DIVISION.
+      *> The 8-byte unsigned container max (2^64-1) survives the round trip untouched.
+           MOVE FUNCTION HIGHEST-ALGEBRAIC(W18) TO W18.
+           CALL "R12ECHO" USING W18.
+           MOVE W18 TO BIG.
+           DISPLAY "W18-AFTER=" BIG.
+      *> The 16-byte tier: the callee's ADD 1 reaches the caller's storage (GR8 aliasing).
+           MOVE 5 TO W19.
+           CALL "R12ADD1" USING W19.
+           DISPLAY "W19-AFTER=" W19.
+           GOBACK.
+       END PROGRAM R12MAIN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R12ECHO.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L18 PIC 9(18) COMP-5.
+       PROCEDURE DIVISION USING L18.
+           GOBACK.
+       END PROGRAM R12ECHO.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. R12ADD1.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L19 PIC 9(19) COMP-5.
+       PROCEDURE DIVISION USING L19.
+           ADD 1 TO L19.
+           GOBACK.
+       END PROGRAM R12ADD1.
+*>--- test
+*> id: pb132-call-bit-unaligned
+*> rules: [SR-14.9.4.3-6]
+*> portable: unverified
+*>---
+      *> ISO 14.9.4.3 SR6: a BY REFERENCE bit item shall be described such that it is aligned on a byte
+      *> boundary. B follows a same-level 3-bit item (8.5.1.6.3 rule 1 - it SHARES the byte), so it starts
+      *> at bit 3 (kb/Work PB132; the 8.5.1.6.3 cursor walk is the one law - BitLayout.StartBitWithin).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB132N6.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 G.
+          02 A PIC 1(3) USAGE BIT.
+          02 B PIC 1(5) USAGE BIT.
+       PROCEDURE DIVISION.
+       MAIN.
+           CALL "SUB" USING B
+           STOP RUN.
+*>--- test
+*> id: pb132-call-bit-variable-subscript
+*> rules: [SR-14.9.4.3-6]
+*> portable: unverified
+*>---
+      *> ISO 14.9.4.3 SR6 (second clause): a BY REFERENCE bit item's subscripts shall consist of only
+      *> fixed-point numeric literals or all-literal arithmetic expressions without exponentiation - a
+      *> variable subscript leaves the referenced address unprovable at compile time.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB132N7.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 T.
+          02 BT PIC 1(8) USAGE BIT OCCURS 3.
+       01 I PIC 9 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN.
+           CALL "SUB" USING BT(I)
+           STOP RUN.
+*>--- test
+*> id: pb132_bit_byref_aligned
+*> rules: [SR-14.9.4.3-6]
+*> accept: [2023]
+*> portable: unverified
+*>---
+      *> kb/Work PB132 - ISO 14.9.4.3 SR6's LEGAL side: a byte-aligned bit item (B8 starts the record;
+      *> BT's 8-bit stride keeps every occurrence aligned, so the constant-subscripted BT(2) is provable
+      *> at bit 8) passes BY REFERENCE, and 14.2.3 GR8 makes the callee's store visible to the caller.
+      *> Derived: the callee moves B"01011110" through the reference formal into each argument.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB132BA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 G.
+          02 B8 PIC 1(8) USAGE BIT.
+       01 T.
+          02 BT PIC 1(8) USAGE BIT OCCURS 3.
+       PROCEDURE DIVISION.
+       MAIN.
+           MOVE B"10100001" TO B8
+           MOVE B"11111111" TO BT(2)
+           CALL "PB132BS" AS NESTED USING B8
+           CALL "PB132BS" AS NESTED USING BT(2)
+           DISPLAY "B8=" B8
+           DISPLAY "BT2=" BT(2)
+           GOBACK.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB132BS.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LB PIC 1(8) USAGE BIT.
+       PROCEDURE DIVISION USING LB.
+       P.
+           MOVE B"01011110" TO LB
+           GOBACK.
+       END PROGRAM PB132BS.
+       END PROGRAM PB132BA.

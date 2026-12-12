@@ -6,6 +6,7 @@
 *> rules: [GR-14.9.18.4-1, GR-14.9.40.4-17]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3246 - the order of two effects of ONE activation's return.
       *> ISO 14.9.18.4 GR1 b): "If the RAISING phrase is specified, an
@@ -115,7 +116,7 @@ M1.
     DISPLAY "INVOKE-MC"
     INVOKE O "MC"
     DISPLAY "AFTER-INVOKE-MC"
-    GOBACK.
+    STOP RUN.
 IP1 SECTION.
 IP1A.
     DISPLAY "IP1-CALLING-B"
@@ -705,6 +706,7 @@ END PROGRAM PB714SRO.
 *> rules: [GR-14.9.40.4-15]
 *> accept: [2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB5612, VCR row 7.133 (DialectBehavior.SortMergeStatementDisposesItsFatalConditions).
       *> 2023 -- §2023:14.6.13.1.3 GR2 (cite.py --check): "If the executed statement is a MERGE or SORT
@@ -738,7 +740,7 @@ END PROGRAM PB714SRO.
            DISPLAY "MAIN START"
            CALL "PB5612PS"
            DISPLAY "MAIN AFTER"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB5612PM.
       >>PROPAGATE ON
        IDENTIFICATION DIVISION.
@@ -773,6 +775,7 @@ END PROGRAM PB714SRO.
 *> rules: [GR-14.9.40.4-15]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB5612, VCR row 7.133 (DialectBehavior.SortMergeStatementDisposesItsFatalConditions).
       *> 2023 -- §2023:14.6.13.1.3 GR2 (cite.py --check): "If the executed statement is a MERGE or SORT
@@ -814,11 +817,10 @@ END PROGRAM PB714SRO.
                INPUT PROCEDURE IS FEED
                GIVING BAD-N.
            DISPLAY "AFTER BN-ST=" BN-ST.
-           GOBACK.
+           STOP RUN.
        FEED.
            MOVE "Z" TO SRT-REC RELEASE SRT-REC.
            MOVE "Y" TO SRT-REC RELEASE SRT-REC.
-END PROGRAM PB5612SIO.
 *>--- test
 *> id: pb714_sort_giving_open_status
 *> rules: [GR-14.9.40.4-15]
@@ -961,6 +963,7 @@ END PROGRAM PB714SGO.
 *> rules: [GR-14.9.40.4-15]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB994 - THE EXECUTED WITNESS FOR THE SUCCESSFUL AS-IF WRITE'S EC-I-O-WARNING HOOK OF A SORT GIVING
       *> FILE (kb/Work PB749 emitted the hook; no sequential GIVING file can produce a nonzero successful status).
@@ -1013,7 +1016,7 @@ END PROGRAM PB714SGO.
                INPUT PROCEDURE FEED
                GIVING IXG.
            DISPLAY "AFTER G=" GS
-           GOBACK.
+           STOP RUN.
        FEED SECTION.
        FEED-P.
            MOVE "C3y" TO SRT-REC
@@ -1022,7 +1025,6 @@ END PROGRAM PB714SGO.
            RELEASE SRT-REC
            MOVE "B2x" TO SRT-REC
            RELEASE SRT-REC.
-END PROGRAM PB994IOW.
 *>--- test
 *> id: w70c_pb1174_table_sort_dynamic_capacity
 *> rules: [GR-14.9.40.4-18, GR-14.9.40.4-20]
@@ -1068,6 +1070,7 @@ END PROGRAM W70CDYNSRT.
 *> rules: [GR-14.9.40.4-18, GR-14.9.40.4-20, GR-14.9.40.4-24]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1174 — THE FORMAT-2 TABLE SORT SORTS THE TABLE'S CURRENT OCCURRENCES, NOT ITS PHYSICAL ARRAY.
       *>
@@ -1124,16 +1127,16 @@ END PROGRAM W70CDYNSRT.
            MOVE 7 TO N
            SORT ITM ASCENDING
            PERFORM SHOW
-           GOBACK.
+           STOP RUN.
        SHOW.
            MOVE 5 TO N
            DISPLAY ITM(1) " " ITM(2) " " ITM(3) " " ITM(4) " " ITM(5).
-END PROGRAM W70CPB1174.
 *>--- test
 *> id: pb2849_table_sort_carrier_odo_subject
 *> rules: [GR-14.9.40.4-18, GR-14.9.40.4-20, GR-14.9.40.4-24, GR-13.18.38.4-7]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2849 - THE FORMAT-2 TABLE SORT OF AN OCCURS DEPENDING TABLE WHOSE ELEMENTS ARE VARIABLE-LENGTH
       *> CARRIERS, ON ITS SUCCESS PATH AND ON ITS EC-BOUND-ODO EXCEPTION PATH.
@@ -1220,7 +1223,7 @@ END PROGRAM W70CPB1174.
            SORT E DESCENDING KEY EK
            DISPLAY "after N=7"
            PERFORM SHOW
-           GOBACK.
+           STOP RUN.
        SHOW.
            MOVE N TO SAVED-N
            MOVE 3 TO N
@@ -1228,7 +1231,6 @@ END PROGRAM W70CPB1174.
                DISPLAY "E(" I ") len " FUNCTION LENGTH(E(I)) " " E(I)
            END-PERFORM
            MOVE SAVED-N TO N.
-END PROGRAM PB2849OD.
 *>--- test
 *> id: pb1055_table_sort_nested_dynamic
 *> rules: [GR-14.9.40.4-18, GR-14.9.40.4-24]

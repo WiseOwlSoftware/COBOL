@@ -5,6 +5,7 @@
       *> id: pb5241_cancel_main_program_active
       *> rules: [GR-14.9.5.4-5]
       *> accept: [2002, 2014, 2023]
+      *> main: yes
       *>---
        >>TURN EC-PROGRAM-CANCEL-ACTIVE CHECKING ON
       *> 14.9.5.4 GR5: "The program to be canceled shall not be in the
@@ -42,7 +43,7 @@
            MOVE M TO MX
            DISPLAY "AFTER-SELF-CANCEL M=" MX
            CALL "PB5241B"
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5241B.
        DATA DIVISION.
@@ -62,6 +63,7 @@
       *> rules: [GR-14.9.5.4-5, DOC-A.1-18]
       *> accept: [2002, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
        >>TURN EC-PROGRAM-CANCEL-ACTIVE CHECKING ON
        IDENTIFICATION DIVISION.
@@ -75,7 +77,7 @@
        MAIN.
            CALL "A154"
            CALL "A154"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB154CA.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. A154.
@@ -117,6 +119,7 @@
       *> rules: [GR-14.9.5.4-9]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5685 - §2002:14.8.5.3 GR9 (§2023:14.9.5.4 GR9): "During
       *> execution of a CANCEL statement, an implicit CLOSE statement without
@@ -161,7 +164,7 @@
            READ M1
            DISPLAY "M1=" MS1 " " MR1
            CLOSE M1
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5685S.
        ENVIRONMENT DIVISION.
@@ -202,6 +205,7 @@
       *> rules: [GR-14.9.5.4-9]
       *> accept: [2002, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5685 (review R1-1) - §2023:14.9.5.4 GR9 (§2002:14.8.5.3 GR9):
       *> during execution of a CANCEL statement an implicit CLOSE is executed
@@ -246,7 +250,7 @@
            READ M1
            DISPLAY "M1=" MS1 " " MR1
            CLOSE M1
-           GOBACK.
+           STOP RUN.
        >>TURN EC-REPORT-NOT-TERMINATED CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB568CS.
@@ -288,6 +292,7 @@
       *> rules: [GR-14.9.5.4-9]
       *> accept: [2002, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5685 (review R1-1) - §2023:14.9.5.4 GR9 (§2002:14.8.5.3 GR9):
       *> during execution of a CANCEL statement an implicit CLOSE is executed
@@ -331,7 +336,7 @@
            READ M1
            DISPLAY "M1=" MS1 " " MR1
            CLOSE M1
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB568OS.
        ENVIRONMENT DIVISION.
@@ -372,6 +377,7 @@
       *> rules: [GR-14.9.5.4-9]
       *> accept: [2002, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5685 (review R1-1) - §2023:14.9.5.4 GR9 (§2002:14.8.5.3 GR9):
       *> during execution of a CANCEL statement an implicit CLOSE is executed
@@ -429,7 +435,7 @@
            READ M1
            DISPLAY "M1=" MS1 " " MR1
            CLOSE M1
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB568DS.
        ENVIRONMENT DIVISION.
@@ -480,6 +486,7 @@
       *> rules: [GR-14.9.5.4-9]
       *> accept: [2002, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5685 (review R1-1) - §2023:14.9.5.4 GR9 (§2002:14.8.5.3 GR9):
       *> during execution of a CANCEL statement an implicit CLOSE is executed
@@ -539,7 +546,7 @@
            READ M1
            DISPLAY "M1=" MS1 " " MR1
            CLOSE M1
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB568RS.
        ENVIRONMENT DIVISION.
@@ -590,6 +597,7 @@
       *> rules: [GR-14.9.5.4-9]
       *> accept: [2002, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5685 (review R1-1) - §2023:14.9.5.4 GR9 (§2002:14.8.5.3 GR9):
       *> during execution of a CANCEL statement an implicit CLOSE is executed
@@ -634,7 +642,7 @@
            READ M1
            DISPLAY "M1=" MS1 " " MR1
            CLOSE M1
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB568TS.
        ENVIRONMENT DIVISION.

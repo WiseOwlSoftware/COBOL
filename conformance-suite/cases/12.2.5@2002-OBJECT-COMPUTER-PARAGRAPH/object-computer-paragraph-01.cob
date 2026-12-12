@@ -6,6 +6,7 @@
       *> rules: [2002-GR-12.2.5.3-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:12.2.5.3 GR1 - "All clauses of the OBJECT-COMPUTER
       *> paragraph apply to the source unit in which they are
@@ -63,7 +64,7 @@
            IF S(1:1) = "I" DISPLAY "L0-UP=NAT"
            ELSE DISPLAY "L0-UP=TR".
            CALL "G2OBJ1A".
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2OBJ1A.
        DATA DIVISION.
@@ -228,6 +229,7 @@
       *> rules: [2002-GR-12.2.5.3-11]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:12.2.5.3 GR11, last sentence - "When alphabet-name-1 or
       *> alphabet-name-2, or both, is associated with a locale, locale
@@ -268,13 +270,13 @@
            ELSE DISPLAY "LOC-REL=NAT" END-IF
            IF W-IN-AC DISPLAY "LOC-88=LOC"
            ELSE DISPLAY "LOC-88=NAT" END-IF
-           GOBACK.
-       END PROGRAM G2OBJ04.
+           STOP RUN.
       *>--- test
       *> id: g2obj02_classification_cd_record
       *> rules: [2002-GR-12.2.5.3-7]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:12.2.5.3 GR7 - "When the CHARACTER CLASSIFICATION clause
       *> is specified, the cultural convention specification LC_CTYPE
@@ -363,5 +365,4 @@
            MOVE "İ" TO W-K
            IF W-K IS ALPHABETIC-UPPER DISPLAY "WS-UPPER=yes"
            ELSE DISPLAY "WS-UPPER=no" END-IF
-           GOBACK.
-       END PROGRAM G2OBJ02.
+           STOP RUN.

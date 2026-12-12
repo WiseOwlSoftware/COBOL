@@ -144,6 +144,7 @@ END PROGRAM PB141RS.
 *> rules: [GR-14.9.33.4-2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB367b - RESUME OUT OF A DECLARATIVE ENTERED FROM A RUNTIME RAISE SITE.
       *> The companion of conformance:cases/14.9.49-USE/pb367b_nonfatal_runtime_dispatch: there the declaratives
@@ -210,8 +211,7 @@ END PROGRAM PB141RS.
            DISPLAY "BO-NOT-REACHED".
        RESUMED-P.
            DISPLAY "RESUMED-AT".
-           GOBACK.
-END PROGRAM PB367BNFR.
+           STOP RUN.
 *>--- test
 *> id: pb892-performed-declarative-resume-below-2002
 *> rules: [GR-14.9.33.4-2]
@@ -262,6 +262,7 @@ END PROGRAM PB367BNFR.
 *> rules: [GR-14.9.33.4-2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB892 - RESUME in a declarative that a PERFORM in the
       *> NONDECLARATIVE portion executed (ISO 14.9.49.3 SR4 admits the
@@ -313,18 +314,18 @@ END PROGRAM PB367BNFR.
            DISPLAY "AFTER-SECTION " K.
            PERFORM HZ-P.
            DISPLAY "NOT-REACHED".
-           GOBACK.
+           STOP RUN.
        TAIL-P.
            DISPLAY "TAIL " K.
            RAISE EXCEPTION EC-USER-RZ.
            DISPLAY "AFTER-RAISE " K.
-           GOBACK.
-END PROGRAM PB892PR.
+           STOP RUN.
 *>--- test
 *> id: pb1148_resume_at_paragraph_after_perform_exit
 *> rules: [GR-14.9.33.4-3]
 *> accept: [2002, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1148 - ISO 14.9.33.4 GR3: "If procedure-name-1 is specified,
       *>   control is transferred to procedure-name-1 as if a GO TO
@@ -361,14 +362,13 @@ END PROGRAM PB892PR.
        MAIN-P.
            PERFORM P1
            DISPLAY "BACK"
-           GOBACK.
+           STOP RUN.
        P1.
            DISPLAY "P1"
            MOVE T (IDX) TO R.
        NEXT-P.
            DISPLAY "NEXT-P"
-           GOBACK.
-END PROGRAM PB1148R.
+           STOP RUN.
 *>--- test
 *> id: pb1160-resume-in-global-declarative
 *> rules: [SR-14.9.33.3-2]

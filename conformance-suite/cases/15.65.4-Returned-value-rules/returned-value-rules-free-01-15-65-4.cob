@@ -6,6 +6,7 @@
 *> rules: [RV-15.65.4-1, RV-15.65.4-4, RV-15.65.4-5, RV-15.65.4-6, RV-15.65.4-9, DOC-A.1-135, DOC-A.1-136, DOC-A.1-137]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB63 - FUNCTION MODULE-NAME's returned value (15.65.4): r1 "an alphanumeric dynamic length elementary
       *> item with no trailing spaces, except that in a COBOL main program with the ACTIVATING keyword a
@@ -40,7 +41,7 @@
                    FUNCTION LENGTH(FUNCTION MODULE-NAME(STACK))
            CALL "PB63MNINR"
            INVOKE PB63MNCLS "SHOW"
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB63MNINR.
        PROCEDURE DIVISION.
@@ -85,6 +86,7 @@
 *> rules: [RV-15.65.4-7, RV-15.65.4-8]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:15.65 FUNCTION MODULE-NAME — the running COBOL hierarchy. CURRENT (r7) = the outermost program of
       *> the running compilation unit; ACTIVATING (r5) = the activator, a single space in the main program;
@@ -106,7 +108,7 @@
            DISPLAY "M-TOP=[" WS-NAME "]".
            CALL "NESTPROG".
            CALL "SUBMOD".
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NESTPROG.
        DATA DIVISION.

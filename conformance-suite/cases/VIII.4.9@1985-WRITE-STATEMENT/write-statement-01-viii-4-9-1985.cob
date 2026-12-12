@@ -114,6 +114,7 @@
       *> id: 1985-GR-VIII_4_9_4-10
       *> rules: [1985-GR-VIII.4.9.4-10]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.9.4 GR10 (THE WRITE STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -151,12 +152,12 @@
            END-WRITE
            DISPLAY "AFTER 2".
            CLOSE REL-FILE.
-           EXIT PROGRAM.
-       END PROGRAM ENDWRT.
+           STOP RUN.
       *>--- test
       *> id: g85_bf02_06
       *> rules: [1985-GR-VIII.4.9.4-10]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.9.4 GR10 - END-WRITE ends a relative-file WRITE: the
       *> DISPLAY after it runs after NOT INVALID KEY ran (A) and after
@@ -211,12 +212,12 @@
            END-IF
            DISPLAY "C-END".
            CLOSE WR-FILE.
-           EXIT PROGRAM.
-       END PROGRAM G85BF0206.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VIII_4_9_4-11
       *> rules: [1985-GR-VIII.4.9.4-11]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.9.4 GR11 (THE WRITE STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -360,12 +361,12 @@
            READ DYN-C RECORD INVALID KEY DISPLAY "F6 INVALID KEY".
            DISPLAY "F6 " FS " " DC-REC.
            CLOSE DYN-C.
-           EXIT PROGRAM.
-       END PROGRAM R85WR11.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VIII_4_9_4-12
       *> rules: [1985-GR-VIII.4.9.4-12]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.9.4 GR12 (THE WRITE STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -466,12 +467,12 @@
            DISPLAY "S3 " RK-S-E " " SQ-REC.
            READ SEQ-F RECORD AT END DISPLAY "S4 AT END".
            CLOSE SEQ-F.
-           EXIT PROGRAM.
-       END PROGRAM R85WR12.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VIII_4_9_4-14
       *> rules: [1985-GR-VIII.4.9.4-14]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.9.4 GR14 (THE WRITE STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -581,11 +582,48 @@
                DISPLAY "D11 NOT INVALID KEY " FS
            END-WRITE.
            CLOSE DYN-F.
-           EXIT PROGRAM.
+           STOP RUN.
        WRITE-ONE.
            ADD 1 TO WS-N.
            MOVE WS-N TO SQ-REC.
            WRITE SQ-REC INVALID KEY
            MOVE WS-N TO WS-N-E
            DISPLAY "C INVALID KEY AT " WS-N-E.
-       END PROGRAM R85WR14.
+      *>--- test
+      *> id: 1985-GR-VIII_4_9_4-3
+      *> rules: [1985-GR-VIII.4.9.4-3]
+      *> accept: [85]
+      *>---
+      *> §1985:VIII.4.9.4 GR3 (THE WRITE STATEMENT). An output test: the
+      *> program must translate and run at 85 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the confirmation pass's redraft (WRONG original) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WRFROM.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RFILE ASSIGN TO RELFILE
+               ORGANIZATION IS RELATIVE
+               ACCESS MODE IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  RFILE
+           LABEL RECORDS ARE STANDARD.
+       01  RREC PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  WSRC PIC X(5) VALUE "ABCDE".
+       PROCEDURE DIVISION.
+       P1.
+           OPEN OUTPUT RFILE.
+           MOVE "ZZZZZZZZZZ" TO RREC.
+           WRITE RREC FROM WSRC
+               INVALID KEY DISPLAY "WRITE FAILED".
+           CLOSE RFILE.
+           OPEN INPUT RFILE.
+           READ RFILE AT END DISPLAY "EOF".
+           DISPLAY "[" RREC "]".
+           CLOSE RFILE.
+           EXIT PROGRAM.
+       END PROGRAM WRFROM.

@@ -493,6 +493,7 @@
       *> rules: [2002-GR-14.8.23.3-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.23.3 GR6 -- USING records out of KEY order: "the
       *> EC-SORT-MERGE-SEQUENCE exception condition is set to exist,
@@ -589,15 +590,15 @@
            DISPLAY "MAS=" MAS.
            CLOSE M-B.
            DISPLAY "MBS=" MBS.
-           GOBACK.
+           STOP RUN.
        OUT-C.
            CONTINUE.
-       END PROGRAM G2MRGS6.
       *>--- test
       *> id: pb5612_merge_sequence_normal_completion_2002
       *> rules: [2002-GR-14.8.23.3-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5612 (VCR row 7.133); the repro of the golden-2002-9
       *> integrator (the kb/Work PB5612 addendum of 2026-11-15).
@@ -673,8 +674,7 @@
            DISPLAY "MBS=" MBS.
            CLOSE G-OUT.
            DISPLAY "GOS=" GOS.
-           GOBACK.
-       END PROGRAM PB5612MS2.
+           STOP RUN.
       *>--- test
       *> id: g2mrg01-merge-anywhere-but-declaratives
       *> rules: [2002-SR-14.8.23.2-1]

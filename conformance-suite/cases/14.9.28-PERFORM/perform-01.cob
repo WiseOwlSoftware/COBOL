@@ -496,6 +496,7 @@
       *> rules: [GR-14.9.28.4-14]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1066 (the SOURCE FORMAT half) - the implicit PUSH ALL
       *> and POP ALL that 14.9.28.4 GR14 places around an exception-
@@ -567,13 +568,13 @@ WHEN EC-OVERFLOW-STRING
 DISPLAY "H3"
 END-PERFORM
 DISPLAY "L3 FREE-AFTER".
-GOBACK.
-       END PROGRAM PB1066SF1.
+STOP RUN.
       *>--- test
       *> id: pb2723_when_exception_both_modes_open_mode_runs
       *> rules: [GR-14.9.28.4-17, GR-14.9.49.4-3, GR-14.9.49.4-6]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2723 review finding R1-1. A WHEN EXCEPTION INPUT | OUTPUT | I-O | EXTEND
       *> phrase is matched by the rules of the USE statement (§2023:14.9.28.4 GR17: "The rules
@@ -646,5 +647,4 @@ GOBACK.
                RESUME NEXT STATEMENT
            END-PERFORM
            CLOSE F
-           GOBACK.
-       END PROGRAM PB2723WB.
+           STOP RUN.

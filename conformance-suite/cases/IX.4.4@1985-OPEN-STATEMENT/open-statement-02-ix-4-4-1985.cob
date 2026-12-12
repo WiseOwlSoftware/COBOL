@@ -318,6 +318,7 @@
       *> id: g85_bf24_03
       *> rules: [1985-GR-IX.4.4.4-2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.4.4.4 GR2 - "If the file connector associated with
       *> file-name is an external file connector, there is only one
@@ -365,7 +366,7 @@
            MOVE "K001" TO XF-KEY.
            READ XF INVALID KEY DISPLAY "K001-ABSENT".
            CLOSE XF.
-           EXIT PROGRAM.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF2403S.
        ENVIRONMENT DIVISION.

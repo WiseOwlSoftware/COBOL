@@ -359,6 +359,7 @@
       *> id: pb5575-std-arith-argument-rules
       *> rules: [2002-AR-15.2-5, 2002-AR-15.2-9, 2002-AR-15.8.2-2, 2002-AR-15.37.2-1, 2002-AR-15.43.2-2, 2002-RV-15.47.3-2, 2002-RV-15.51.3-2, 2002-AR-15.52.2-2, 2002-AR-15.81.2-1, 2002-AR-15.81.2-2, 2002-AR-15.81.2-4, 2002-AR-15.81.2-6, 2002-RV-15.81.3-2, 2002-AR-15.69.2-5, 2002-RV-15.35.3-1]
       *> accept: [2002]
+      *> main: yes
       *>---
       *> kb/Work PB5575 - under ARITHMETIC IS STANDARD an argument that is
       *> an arithmetic expression is the value of that expression in the
@@ -478,13 +479,13 @@
            COMPUTE V = FUNCTION INTEGER-OF-BOOLEAN (BB) - C * 1000
            IF V = 0 DISPLAY "IB OK" ELSE DISPLAY "IB BAD" END-IF
            DISPLAY "DONE"
-           GOBACK.
-       END PROGRAM PB5575AR.
+           STOP RUN.
       *>--- test
       *> id: g2-arg-keyword-locale
       *> rules: [2002-AR-15.2-6, 2002-AR-15.2-7]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:15.2 AR6 - "A keyword shall be specified in accordance
       *> with the function definition": the 2002 keyword arguments are
@@ -536,5 +537,4 @@
            DISPLAY "KW4 " N2A
            DISPLAY "LC1 " FUNCTION LOCALE-COMPARE("abc" "abc  " LOC1)
                    " " FUNCTION LOCALE-COMPARE(X-ABC "abc" LOC1)
-           GOBACK.
-       END PROGRAM G2ARG04.
+           STOP RUN.

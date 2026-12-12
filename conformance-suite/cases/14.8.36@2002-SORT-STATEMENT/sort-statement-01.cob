@@ -6,6 +6,7 @@
       *> rules: [2002-GR-14.8.36.3-16]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
        >>TURN EC-SORT-MERGE-ACTIVE CHECKING ON
       *> §2002:14.8.36.3 GR16 - "If a USE procedure invoked while a
@@ -73,7 +74,7 @@
                OUTPUT PROCEDURE IS OUT-ALL.
            DISPLAY "L2-AFTER".
            DISPLAY "DONE".
-           GOBACK.
+           STOP RUN.
        IN-OPEN-S SECTION.
        IN-OPEN.
            MOVE "B" TO SR.
@@ -96,12 +97,12 @@
                    NOT AT END DISPLAY LEG "-OUT=" SR
                END-RETURN
            END-PERFORM.
-       END PROGRAM G2SRT16.
       *>--- test
       *> id: pb5760-release-resume-ends-sort
       *> rules: [2002-GR-14.8.36.3-16, 2002-GR-13.16.41.3-14]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
        >>TURN EC-SORT-MERGE CHECKING ON
       *> §2002:14.8.36.3 GR16 - "If a USE procedure invoked while a
@@ -143,7 +144,7 @@
            SORT S3 ON ASCENDING KEY R3-H
                INPUT PROCEDURE IS FEED OUTPUT PROCEDURE IS DRAIN.
            DISPLAY "END".
-           GOBACK.
+           STOP RUN.
        FEED.
            MOVE "BBBBB" TO R3. MOVE 9 TO VLEN.
            RELEASE R3.
@@ -158,7 +159,6 @@
                NOT AT END DISPLAY "RET [" R3 "] L=" VLEN
              END-RETURN
            END-PERFORM.
-       END PROGRAM PB5760A.
       *>--- test
       *> id: g2-sort-key-significance
       *> rules: [2002-GR-14.8.36.3-2]
@@ -250,6 +250,7 @@
       *> rules: [2002-GR-14.8.36.3-9]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5612 (VCR row 7.133). §2002:14.8.36.3 GR9 (cite.py --check): "If the range of the input procedure
       *> causes the execution of any MERGE, RETURN, or format 1 SORT statements, the EC-SORT-MERGE-ACTIVE exception
@@ -281,7 +282,7 @@
                INPUT PROCEDURE IS IN-P
                OUTPUT PROCEDURE IS OUT-P.
            DISPLAY "AFTER-OUTER".
-           GOBACK.
+           STOP RUN.
        IN-P SECTION.
        IN-1.
            MOVE "B" TO SR.
@@ -303,12 +304,12 @@
        OUT2-1.
            RETURN SW2 AT END DISPLAY "EOF2" NOT AT END DISPLAY "O2=" SR2
            END-RETURN.
-       END PROGRAM PB5612NS2.
       *>--- test
       *> id: g2-sort-placement-permitted
       *> rules: [2002-SR-14.8.36.2-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
        >>TURN EC-USER-G2S1 EC-SORT-MERGE-ACTIVE CHECKING ON
       *> §2002:14.8.36.2 SR1 - "A SORT statement may appear anywhere
@@ -381,7 +382,7 @@
                INPUT PROCEDURE IS IN-P
                OUTPUT PROCEDURE IS OUT-P.
            DISPLAY "DONE".
-           GOBACK.
+           STOP RUN.
        IN-P SECTION.
        IN-1.
            MOVE "B" TO SR.
@@ -402,7 +403,6 @@
            IF NEVER = "Y"
                SORT SW2 DESCENDING KEY SR2 USING F1 GIVING F3
            END-IF.
-       END PROGRAM G2SRT03.
       *>--- test
       *> id: pb5641_table_sort_nested_subject_all
       *> rules: [2002-SR-14.8.36.2-13]

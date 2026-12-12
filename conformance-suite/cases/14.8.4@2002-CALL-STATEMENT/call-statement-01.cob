@@ -6,6 +6,7 @@
       *> rules: [2002-FMT-14.8.4.1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.4.1 - the three 2002 CALL formats: Format 1
       *> (on-overflow, the form 2023 removed: "ON OVERFLOW is an archaic
@@ -133,7 +134,7 @@
            END-CALL
            DISPLAY "10 R=" R
            CALL G2CFQ USING BY CONTENT A + 4 END-CALL
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CFN.
        DATA DIVISION.
@@ -276,6 +277,7 @@
       *> rules: [2002-GR-14.8.4.3-10]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.4.3 GR10 -- "Control is transferred to the called
       *> program in a manner consistent with the entry convention
@@ -327,7 +329,7 @@
                ON EXCEPTION DISPLAY "NF"
            END-CALL
            DISPLAY "P2 WN=" WN " WR=" WR
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2C4M.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2C4S.
@@ -498,6 +500,7 @@
       *> rules: [2002-GR-14.8.4.3-7]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5714. §2002:14.8.4.3 GR7: "If the NESTED phrase is
       *> not specified, program-prototype-name-1, or the program
@@ -543,7 +546,7 @@
            SET PA TO ADDRESS OF PROGRAM G2RPAA
            CALL PA AS G2RPAB USING WS-N
            DISPLAY "N=" WS-N
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2RPAM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2RPAA.

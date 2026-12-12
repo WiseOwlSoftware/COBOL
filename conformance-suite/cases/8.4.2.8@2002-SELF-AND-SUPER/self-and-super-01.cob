@@ -248,6 +248,7 @@
       *> rules: [2002-SR-8.4.2.8.2-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:8.4.2.8.2 SR1 - "This identifier format may be specified
       *> only in a method definition." The granted form: SELF and SUPER
@@ -281,7 +282,7 @@
        MAIN-PARA.
            INVOKE G2SASC "NEW" RETURNING C.
            INVOKE C "SHOWME" USING BY CONTENT C.
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2SAS01.
 
        IDENTIFICATION DIVISION.

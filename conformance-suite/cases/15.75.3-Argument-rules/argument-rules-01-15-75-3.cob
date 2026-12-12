@@ -6,6 +6,7 @@
       *> rules: [AR-15.75.3-4]
       *> accept: [85, 2002, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:15.75.3 AR4 — RANDOM's UNSEEDED FIRST reference in the run
       *> unit: "If the first reference to this function in the run unit
@@ -99,5 +100,5 @@
            ELSE
                DISPLAY "R3-RESEED=VARIES"
            END-IF
-           EXIT PROGRAM.
+           STOP RUN.
        END PROGRAM L1RND01.

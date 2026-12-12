@@ -93,6 +93,7 @@
 *> rules: [GR-9.3.6-L3.4]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1063 -- ISO 14.8.2.3.3 2): "If the formal parameter is
       *> of class pointer or an object reference described without the
@@ -190,7 +191,7 @@
            INVOKE O "MR" USING BY CONTENT DP
            INVOKE O "MR" USING BY CONTENT NULL
            INVOKE O "MQ" USING BY CONTENT PR
-           GOBACK.
+           STOP RUN.
        END PROGRAM P1063M.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P1063T.

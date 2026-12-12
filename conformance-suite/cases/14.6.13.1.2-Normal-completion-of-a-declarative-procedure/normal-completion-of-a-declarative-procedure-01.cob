@@ -6,6 +6,7 @@
       *> rules: [GR-14.6.13.1.2-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.6.13.1.2 GR2 — a declarative whose indirectly activated
       *> element terminates the run unit does not complete normally
@@ -54,7 +55,7 @@
            DISPLAY "BEFORE".
            RAISE EXCEPTION EC-USER-STOPIT.
            DISPLAY "AFTER-RAISE".
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1C08L.
 
        IDENTIFICATION DIVISION.
@@ -72,5 +73,5 @@
        PROCEDURE DIVISION.
        N-MAIN.
            DISPLAY "N-STOPS".
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1C08N.

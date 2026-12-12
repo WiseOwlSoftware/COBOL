@@ -6,6 +6,7 @@
 *> rules: [GR-14.9.21.4-3, SR-14.9.27.3-1, GR-14.9.27.4-7, GR-14.9.46.4-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.21.4 GR3: "The INITIATE statement does not open any file connector with which report-name-1
       *> is associated. Therefore, the INITIATE statement may be executed only if the corresponding file
@@ -96,5 +97,4 @@
                END-READ
            END-PERFORM.
            CLOSE RBACK.
-           GOBACK.
-END PROGRAM PB326FMODE.
+           STOP RUN.

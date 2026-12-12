@@ -193,6 +193,7 @@ END PROGRAM PB1075QK.
 *> rules: [GR-12.4.5.7.4-1, GR-14.9.27.4-10, GR-12.3.7.4-7]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3331 (review w1123b R1-1) — an indexed file's key collating sequence is a FIXED FILE ATTRIBUTE
       *> (ISO §2023:12.4.5.7.4 GR1: "Each collating sequence is a fixed file attribute and the collating sequence is set
@@ -291,7 +292,7 @@ END PROGRAM PB1075QK.
            PERFORM WALK
            DISPLAY "M " LINE-OUT(1:P - 2)
            CLOSE F
-           GOBACK.
+           STOP RUN.
        WALK.
            MOVE "n " TO K
            START F KEY IS NOT LESS THAN K
@@ -309,7 +310,6 @@ END PROGRAM PB1075QK.
                NOT AT END MOVE "N" TO BRANCH
            END-READ
            DISPLAY "E " FS BRANCH.
-END PROGRAM PB3331LK.
 *>--- test
 *> id: file_collating_seq
 *> rules: [GR-12.4.5.7.4-2, GR-12.4.5.12.4-1, GR-14.9.30.4-13, GR-14.9.41.4-16, GR-14.9.41.4-17]

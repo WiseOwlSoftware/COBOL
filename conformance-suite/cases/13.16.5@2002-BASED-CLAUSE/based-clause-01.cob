@@ -6,6 +6,7 @@
       *> rules: [2002-GR-13.16.5.3-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:13.16.5.3 GR3 - "If the subject of the entry or any item
       *> subordinate to it is referenced directly or indirectly while
@@ -75,13 +76,13 @@
            SET ADDRESS OF B TO ADDRESS OF W4
            MOVE B1 TO W2
            DISPLAY "N=" N " W2=[" W2 "]"
-           GOBACK.
-       END PROGRAM G2BAS01.
+           STOP RUN.
       *>--- test
       *> id: g2-based-invalid-address
       *> rules: [2002-GR-13.16.5.3-4]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:13.16.5.3 GR4 - "If the subject of the entry is
       *> referenced while its address is not NULL and not a valid
@@ -148,7 +149,7 @@
            SET ADDRESS OF B TO ADDRESS OF OWN
            MOVE B TO W4
            DISPLAY "N=" N " OWN=[" W4 "]"
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2BAS02.
 
        IDENTIFICATION DIVISION.

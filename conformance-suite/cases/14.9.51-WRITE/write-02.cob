@@ -129,6 +129,7 @@
       *> rules: [GR-14.9.51.4-29, GR-14.9.51.4-33, DOC-A.1-105, DOC-A.1-107]
       *> accept: [85, 2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB6842: NOT PORTABLE. The key the test writes is outside the file's boundaries only where the
       *> implementor's largest relative record number says so (PB6900, PB6903); the status the program then reads is the
@@ -213,13 +214,13 @@
            CLOSE RV.
            MOVE UC TO UC-E
            DISPLAY "UC=" UC-E.
-           EXIT PROGRAM.
-       END PROGRAM PB5125C.
+           STOP RUN.
       *>--- test
       *> id: pb5125_relative_write_key_range_file_status_2002
       *> rules: [GR-14.9.51.4-29, GR-14.9.51.4-33, DOC-A.1-107]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5125 - at COBOL-2002, a random WRITE of a relative file whose key is outside the file's boundaries,
       *> written with neither an INVALID KEY phrase nor a USE AFTER EXCEPTION procedure: the FILE STATUS item alone carries
@@ -275,8 +276,7 @@
            READ RV.
            DISPLAY "READ5=" FS " " RVR.
            CLOSE RV.
-           GOBACK.
-       END PROGRAM PB5125D.
+           STOP RUN.
       *>--- test
       *> id: pb5125_relative_write_key_range_pre2014
       *> rules: [GR-14.9.51.4-29, GR-14.9.51.4-33, DOC-A.1-107]
@@ -597,6 +597,7 @@
       *> id: l1c37_indexed_dup_prime_key
       *> rules: [GR-14.9.51.4-36, 1985-GR-IX.4.9.4-12]
       *> accept: [85]
+      *> main: yes
       *>---
       *> ISO §2023:14.9.51.4 GR36 — a WRITE whose prime record key equals an
       *>   existing record's prime key is refused ('22', INVALID KEY)
@@ -665,12 +666,12 @@
                NOT INVALID KEY DISPLAY "R " PK " " ID1
            END-READ
            CLOSE IXF
-           EXIT PROGRAM.
-       END PROGRAM L1C37E.
+           STOP RUN.
       *>--- test
       *> id: l1c38_write_key_any_order
       *> rules: [GR-14.9.51.4-37, GR-14.9.51.4-39, 1985-GR-IX.4.9.4-13, 1985-GR-IX.4.9.4-15]
       *> accept: [85]
+      *> main: yes
       *>---
       *> ISO §2023:14.9.51.4 37) 39) — key set before WRITE; any order
       *> RULE 37): "The data item specified as the prime record key
@@ -830,7 +831,7 @@
            WRITE S-REC INVALID KEY DISPLAY "S2 IK" END-WRITE
            DISPLAY "S2 " FSS
            CLOSE FILE-S
-           EXIT PROGRAM.
+           STOP RUN.
        READ-R.
            MOVE WS-KEY TO RK
            READ FILE-R
@@ -843,7 +844,6 @@
                INVALID KEY DISPLAY WS-KEY " IK " FSD
                NOT INVALID KEY DISPLAY WS-KEY " " DDATA " " FSD
            END-READ.
-       END PROGRAM L1C38A.
       *>--- test
       *> id: l1c37_write_same_record_area
       *> rules: [GR-14.9.51.4-4, GR-14.9.51.4-9]

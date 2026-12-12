@@ -308,6 +308,7 @@ END PROGRAM V56.
 *> rules: [GR-8.8.1.5.2-1, GR-8.8.1.5.2-2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       >>TURN EC-SIZE-TRUNCATION EC-SIZE-UNDERFLOW CHECKING ON
        IDENTIFICATION DIVISION.
@@ -333,13 +334,13 @@ END PROGRAM V56.
            COMPUTE Q = (1.5E-6000 / 1.0E+176) * 1.0E+6144 * 1.0E+32
                ON SIZE ERROR DISPLAY "SUB=" FUNCTION EXCEPTION-STATUS
            END-COMPUTE
-           GOBACK.
-END PROGRAM PB145RP.
+           STOP RUN.
 *>--- test
 *> id: pb75_sdidi_overflow_outside_arithmetic
 *> rules: [GR-8.8.1.5.2-2, GR-14.6.13.1.3-4, GR-14.6.13.1.3-5, GR-14.7.5-2, GR-14.7.5-7, GR-14.7.5-L3.3, DOC-A.1-70]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB75 - a size error raised OUTSIDE an arithmetic statement is the fatal exception condition 14.7.5's
       *> no-phrase rules name, not a raw CLR crash. 14.7.5: the size error condition "may occur as a result of ...
@@ -392,13 +393,13 @@ END PROGRAM PB145RP.
                NOT ON SIZE ERROR DISPLAY "NOSIZE"
            END-COMPUTE.
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM PB75SDOVF.
+           STOP RUN.
 *>--- test
 *> id: pb145_pow_range
 *> rules: [GR-8.8.1.5.2-2, GR-8.8.1.5.4-2, GR-8.8.1.5.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       >>TURN EC-SIZE-UNDERFLOW EC-SIZE-OVERFLOW CHECKING ON
        IDENTIFICATION DIVISION.
@@ -465,13 +466,13 @@ END PROGRAM PB75SDOVF.
            COMPUTE R2 = 0.9999999999999999 ** 1.0E+25
                ON SIZE ERROR DISPLAY "SATUND=" FUNCTION EXCEPTION-STATUS
            END-COMPUTE
-           GOBACK.
-END PROGRAM PB145PR.
+           STOP RUN.
 *>--- test
 *> id: pb74_sdidi_intermediate_prohibited_ec
 *> rules: [GR-8.8.1.5.2-3, GR-14.7.5-8]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB74 (sweep) - INTERMEDIATE ROUNDING IS PROHIBITED under STANDARD-DECIMAL: 11.9.11.2 r3d - "If the
       *> PROHIBITED phrase is specified and an intermediate value cannot be represented exactly in SDIDI
@@ -498,5 +499,5 @@ END PROGRAM PB145PR.
                ON SIZE ERROR DISPLAY "EXACT=" FUNCTION EXCEPTION-STATUS
                NOT ON SIZE ERROR DISPLAY "EXACT=NOSE X=" WS-X
            END-COMPUTE.
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB74SDINTPROH.

@@ -480,6 +480,7 @@
 *> rules: [GR-8.4.3.4.4-2, GR-14.9.18.4-1, GR-14.9.33.4-2]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB892 - the INLINE-INVOCATION and OBJECT-PROPERTY arms of
       *> the operand-activation rule, and the EC-FUNCTION-NOT-FOUND arm of
@@ -552,7 +553,7 @@
                DISPLAY "BODY-5"
            END-PERFORM.
            DISPLAY "AFTER-5".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB892I.
        IDENTIFICATION DIVISION.
        CLASS-ID. PB892K INHERITS FROM BASE.

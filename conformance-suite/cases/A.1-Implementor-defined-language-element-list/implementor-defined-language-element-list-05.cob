@@ -171,6 +171,7 @@
       *> rules: [DOC-A.1-95, DOC-A.1-96, GR-8.3.3.2.4-5]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:8.3.3.2.4 GR5 — hex alphanumeric literal: the DOCUMENTED
       *>   no-corresponding-character result
@@ -256,13 +257,13 @@
            ELSE
                DISPLAY "EC:" FUNCTION EXCEPTION-STATUS
            END-IF.
-           GOBACK.
-       END PROGRAM L1C12L.
+           STOP RUN.
       *>--- test
       *> id: l1_dns_a1_99_ec_imp_level2_valid
       *> rules: [DOC-A.1-99, DOC-A.1-100]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.6.13.1.1 — the level-2 name EC-IMP stays valid when
       *> no EC-IMP-suffix is provided (Annex A.1 item 99, Not provided):
@@ -307,5 +308,4 @@
        M-PARA.
        >>TURN EC-IMP CHECKING ON
            DISPLAY "EC-IMP-L2=OK".
-           GOBACK.
-       END PROGRAM L1DNS99P.
+           STOP RUN.

@@ -294,6 +294,7 @@
       *> rules: [2002-GR-14.8.29.3-18]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.29.3 GR18 - the record a sequential READ selects
       *> from the file position indicator (FPI). Pins:
@@ -419,8 +420,7 @@
            READ FI NEXT AT END MOVE "Y" TO AE END-READ.
            DISPLAY "NOP " S5 " " S4 " " AE.
            CLOSE FI.
-           GOBACK.
-       END PROGRAM G2RD18.
+           STOP RUN.
       *>--- test
       *> id: g2_read_at_end_transfer
       *> rules: [2002-GR-14.8.29.3-21]
@@ -494,6 +494,7 @@
       *> rules: [2002-GR-14.8.29.3-7]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.29.3 GR7 - "If record locking is enabled for the
       *> file connector referenced by file-name-1 and the record
@@ -583,8 +584,7 @@
            DISPLAY "R5=" ST2.
            CLOSE F1.
            CLOSE F2.
-           GOBACK.
-       END PROGRAM G2RD07.
+           STOP RUN.
       *>--- test
       *> id: g2rd01_read_into_own_record_area
       *> rules: [2002-SR-14.8.29.2-2]

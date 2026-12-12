@@ -486,6 +486,7 @@
       *> id: 1985-SR-VIII_4_2_3-1
       *> rules: [1985-SR-VIII.4.2.3-1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.2.3 SR1 (THE CLOSE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -524,13 +525,13 @@
            WRITE REL-REC INVALID KEY DISPLAY "BADKEY".
            CLOSE SEQ-FILE REL-FILE.
            DISPLAY "CLOSED".
-           EXIT PROGRAM.
-       END PROGRAM CLSMIX.
+           STOP RUN.
       *>--- test
       *> id: g85_bf18_05
       *> rules: [1985-SR-VIII.4.2.3-1, 1985-GR-VIII.4.2.4-7]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §1985:VIII.4.2.3 SR1 - "The files referenced in the CLOSE
       *> statement need not all have the same organization or access."
@@ -660,5 +661,4 @@
            CLOSE FA FRR.
            MOVE "99" TO STA ST2 ST3.
            CLOSE FRD FA.
-           EXIT PROGRAM.
-       END PROGRAM G85BF1805.
+           STOP RUN.

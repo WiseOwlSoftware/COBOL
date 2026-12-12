@@ -6,6 +6,7 @@
 *> rules: [GR-6.1-1, SR-6.2.3.2-4, GR-6.5-4, GR-6.5-8, SR-7.2.4.3-8]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 >>SOURCE FORMAT FREE
 *> kb/Work PB1359 - the FLOATING literal continuation indicator, free form (6.4.2: 'When such a
@@ -43,8 +44,7 @@ PROCEDURE DIVISION.
         "RLD" TO W-A==.
     XX1.
     DISPLAY "[" W-A "]".
-    GOBACK.
-END PROGRAM PB1359FR.
+    STOP RUN.
 *>--- test
 *> id: pb1496-free-form-line-256
 *> rules: [SR-6.1-3, DOC-A.1-157]

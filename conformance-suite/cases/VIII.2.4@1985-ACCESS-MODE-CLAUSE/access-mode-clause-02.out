@@ -1,6 +1,10 @@
-*TEST pb5888-external-relative-key-groups-differ-85
-B[SECOND-REC] KEY[   2]
-*TEST pb6741-external-relative-key-under-redefines-85
-W 00
-KEY=3
+*TEST g85_f23_01
+W3 00
+R3 00 THREE
+R7 INVALID
+R7 23
+*TEST pb5801_relative_key_level66_85
+RANDOM THREE
+NEXT   1 ONE
+NEXT   3 THREE
 *DONE

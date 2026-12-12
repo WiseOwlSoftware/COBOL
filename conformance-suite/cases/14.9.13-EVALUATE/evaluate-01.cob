@@ -416,6 +416,7 @@
       *> rules: [GR-14.9.13.4-3, GR-14.9.25.4-1]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB394 - THE SENDING VALUE IS EVALUATED ONCE. Two verbs, one rule, and every expected line
       *> below is derived from the rule text, never from a run.
@@ -618,13 +619,13 @@
            ELSE
               DISPLAY "GR3-COUNT=MANY"
            END-IF
-           EXIT PROGRAM.
-       END PROGRAM PB394SEND85.
+           STOP RUN.
       *>--- test
       *> id: pb5183_unreached_object_not_evaluated
       *> rules: [GR-14.9.13.4-4]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5183. §2023:14.9.13.4 GR4: the WHEN phrases are
       *> analyzed in turn, and "If the result of the analysis is false
@@ -684,12 +685,11 @@
                    DISPLAY "WRONG"
            END-EVALUATE.
            PERFORM CHECK-PARA.
-           GOBACK.
+           STOP RUN.
        CHECK-PARA.
            COMPUTE R2 = FUNCTION RANDOM.
            IF R1 = R2 DISPLAY "EVALUATED"
            ELSE DISPLAY "SKIPPED".
-       END PROGRAM PB5183B.
       *>--- test
       *> id: pb2722_evaluate_object_not_ownership
       *> rules: [GR-14.9.13.4-4, FMT-14.9.13.2]

@@ -6,6 +6,7 @@
 *> rules: [GR-14.6.13.1.5-2, SR-14.9.49.3-15, GR-14.9.49.4-14, RV-15.33.3-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OOEC1.
@@ -37,7 +38,7 @@
            INVOKE CSUB1 "NEW" RETURNING E.
            RAISE E.
            DISPLAY "AFTER-RAISE".
-           GOBACK.
+           STOP RUN.
        END PROGRAM OOEC1.
 
        IDENTIFICATION DIVISION.
@@ -64,6 +65,7 @@
 *> rules: [GR-14.6.13.1.5-L2.1, GR-14.6.13.1.5-L2.4]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1121 - the two checks on the exception-OBJECT
       *> propagation boundary.
@@ -140,7 +142,7 @@
            CALL "PB1121Z"
            CALL "PB1121W"
            DISPLAY "MAIN-END"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1121M.
 
        >>TURN EC-OO-EXCEPTION CHECKING ON

@@ -30,6 +30,7 @@
       *> rules: [1985-SR-XII.2.3-3]
       *> accept: [85]
       *> files: [PB5803L.cpy]
+      *> main: yes
       *>---
       *> kb/Work PB5803. §1985:XII.2.3 SR3: "Pseudo-text-1 must contain one or
       *> more text words" (cite.py --check: OK). COBOL-85 has no compiler
@@ -51,13 +52,13 @@
            >>XYZ
            == BY ==MOVE "LIB" TO W==.
            DISPLAY "[" W "]".
-           EXIT PROGRAM.
-       END PROGRAM PB5803C.
+           STOP RUN.
       *>--- test
       *> id: pb6963-pseudo-text-2-separator-space
       *> rules: [1985-SR-XII.2.3-4]
       *> accept: [85]
       *> files: [PB6963LB.cpy]
+      *> main: yes
       *>---
       *> kb/Work PB6963 - the separator space of pseudo-text-2 is placed.
       *> §1985:XII.2.3 SR4 (cite.py --check: OK) "Pseudo-text-2 may
@@ -94,8 +95,7 @@
                    ==(5)== BY == "-" ==.
            DISPLAY "<" AB(4)C ">".
            DISPLAY "<" AB(5)C ">".
-           EXIT PROGRAM.
-       END PROGRAM PB6963SP.
+           STOP RUN.
       *>--- test
       *> id: g85_f28_01
       *> rules: [1985-SR-XII.2.3-5]

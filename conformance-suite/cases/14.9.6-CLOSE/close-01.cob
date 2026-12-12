@@ -97,6 +97,7 @@
       *> rules: [GR-14.9.6.4-5, GR-14.9.6.4-10]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
        >>TURN EC-REPORT-NOT-TERMINATED CHECKING ON
       *> kb/Work PB893 - ISO 14.9.6.4 GR5: "If any report is in the
@@ -161,8 +162,7 @@
            DISPLAY "REOPEN RPT=" WS-ST
            CLOSE RPT OTH
            DISPLAY "END ST=" WS-ST " OS=" WS-OS
-           GOBACK.
-       END PROGRAM PB893CR.
+           STOP RUN.
       *>--- test
       *> id: pb1154-close-multi-in-f3
       *> rules: [SR-14.9.6.3-3]

@@ -6,6 +6,7 @@
       *> rules: [1985-GR-VII.2.12.4-1, 1985-GR-VII.2.12.4-2]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5198 - the integer-1 RECORDS form of the X3.23-1985
       *> RERUN clause (§1985:VII.2.12.4 GR2d, the one form WiseOwl
@@ -112,5 +113,4 @@
                END-READ
            END-PERFORM.
            CLOSE DEVB.
-           EXIT PROGRAM.
-       END PROGRAM PB5198A.
+           STOP RUN.

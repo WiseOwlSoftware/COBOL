@@ -6,6 +6,7 @@
 *> rules: [DOC-A.1-105, GR-14.9.51.4-11]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 1989:2023 §2023:9.1.13.1: a permanent error "remains in effect for all subsequent input-output operations on the
       *> file unless an implementor-defined technique is invoked" (Annex A.1 item 105; this processor's technique is CLOSE,
@@ -127,8 +128,7 @@
            WRITE HR WITH LOCK.
            DISPLAY "H-DONE".
            CLOSE H.
-           GOBACK.
-END PROGRAM PB1880WL.
+           STOP RUN.
 *>--- test
 *> id: pb1189-advancing-mnemonic-lines
 *> rules: [FMT-14.9.51.2]
@@ -295,6 +295,7 @@ END PROGRAM PB1880WL.
 *> rules: [FMT-14.9.51.2, SR-14.9.51.3-7, GR-14.9.51.4-8]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB5579 - WRITE FILE file-name-1 FROM ... on an INDEXED and a RELATIVE file, the printed Format 2
 *> (random) of §2002:14.8.47.1 and §2023:14.9.51.2, which carries the same `{ record-name-1 | FILE file-name-1 }`
@@ -369,8 +370,7 @@ MAIN.
     READ FR.
     DISPLAY "FR read " FS " " RR.
     CLOSE FR.
-    GOBACK.
-END PROGRAM PB5579WI.
+    STOP RUN.
 *>--- test
 *> id: pb5579_write_file_sequential
 *> rules: [FMT-14.9.51.2, SR-14.9.51.3-7, SR-14.9.51.3-10, GR-14.9.51.4-8, SR-13.4.5.3-3, SR-14.9.51.3-1]

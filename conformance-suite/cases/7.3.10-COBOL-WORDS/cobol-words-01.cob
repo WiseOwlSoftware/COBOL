@@ -6,6 +6,7 @@
       *> rules: [GR-7.3.10.4-1]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.10.4 GR1 — COBOL-WORDS literals, and the equated and
       *> substituted words, are case-insensitive
@@ -57,8 +58,7 @@
            PUTVAL 7 TO ADD.
            Putval "OK" TO MOVE.
            SHOW ADD " " MOVE.
-           GOBACK.
-       END PROGRAM L1C03C.
+           STOP RUN.
       *>--- test
       *> id: pb4281_respelled_division_below_2023
       *> rules: [GR-7.3.10.4-2]
@@ -83,6 +83,7 @@
       *> accept: [2023]
       *> files: [PB4281CB.cpy]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 1989:2023 7.3.10.4 GR2: a word that EQUATE makes a synonym
       *> "may be used in any syntax requiring the use of" the reserved
@@ -108,16 +109,16 @@
 000500 MAIN-PARA.
 000600     PERFORM REMARKS.
 000700     PERFORM SECURITY.
-000800     GOBACK.
+000800     STOP RUN.
 000900 REMARKS. DISPLAY "IN-REMARKS".
 001000 COPY PB4281CB.
-       END PROGRAM PB4281EQ.
       *>--- test
       *> id: pb4281_respelled_division_paragraph_is_read_by_copy_and_replace
       *> rules: [GR-7.3.10.4-2, GR-7.2.4.4-2]
       *> accept: [2023]
       *> files: [PB4281RC.cpy]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 1989:2023 7.3.10.4 2): DIV, made a synonym for DIVISION by
       *> the directive, "may be used in any syntax requiring the use of"
@@ -148,17 +149,17 @@
 000800 REPLACE ==PB4281-LIMIT== BY ==7==.
 000900 MAIN-PARA.
 001000     PERFORM REMARKS.
-001100     GOBACK.
+001100     STOP RUN.
 001200 REMARKS.
 001300     DISPLAY PB4281-LIMIT.
 001400     COPY PB4281RC.
-       END PROGRAM PB4281F.
       *>--- test
       *> id: pb4281_unrelated_cobol_words_directive_keeps_remarks_paragraph_in_the_stages
       *> rules: [GR-7.3.10.4-2, GR-7.2.4.4-2]
       *> accept: [2023]
       *> files: [PB4281UB.cpy]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 1989:2023 7.3.10.4 2): the word SHOW, made a synonym for
       *> DISPLAY by the directive, "may be used in any syntax requiring
@@ -190,17 +191,17 @@
 000800 REPLACE ==PB4281-LIMIT== BY ==7==.
 000900 MAIN-PARA.
 001000     PERFORM REMARKS.
-001100     GOBACK.
+001100     STOP RUN.
 001200 REMARKS.
 001300     SHOW PB4281-LIMIT.
 001400     COPY PB4281UB.
-       END PROGRAM PB4281U.
       *>--- test
       *> id: l1c03_cobol_words_directing_unaffected
       *> rules: [GR-7.3.10.4-6]
       *> accept: [2023]
       *> files: [l1c03_cwbook.cpy]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.10.4 GR6 — COBOL-WORDS does not reach the compiler
       *> directing statements (COPY, REPLACE) or compiler directives
@@ -274,14 +275,14 @@ MAIN-P.
 >>END-IF
     WHENIF 1 = 1 DISPLAY "STATEMENT IF".
     DISPLAY "END".
-    GOBACK.
-       END PROGRAM L1C03D.
+    STOP RUN.
       *>--- test
       *> id: pb4488_cobol_words_directing_statements_precede_the_directive
       *> rules: [GR-7.3.10.4-6, GR-7.3.10.4-2, GR-7.3.10.4-4, GR-7.3.10.4-5]
       *> accept: [2023]
       *> files: [PB4488RS.cpy, PB4488SH.cpy]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 1989:2023 7.3.10.4 GR6 (kb/Work PB4488): "6) A COBOL-WORDS
       *> directive does not affect any Compiler directing statements or
@@ -357,5 +358,4 @@ MAIN-P.
 002200     REPLACE OFF.
 002300     INSPECT W RPLG ALL "A" BYX "C".
 002400     SHOW W.
-002500     GOBACK.
-       END PROGRAM PB4488A.
+002500     STOP RUN.

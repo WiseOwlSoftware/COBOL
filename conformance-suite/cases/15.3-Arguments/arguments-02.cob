@@ -144,6 +144,7 @@
       *> rules: [AR-15.3-6]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5886 refused FUNCTION ORD (A) / 4 as MOD's
       *> argument-2.
@@ -188,13 +189,13 @@
        MAIN-PARA.
            COMPUTE R = FUNCTION MOD (7, FUNCTION ORD (A) / 4).
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5886E.
+           STOP RUN.
       *>--- test
       *> id: pb5886-char-quotient
       *> rules: [AR-15.3-6]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5886 refused FUNCTION ORD (A) / 2 as CHAR's
       *> argument.
@@ -239,13 +240,13 @@
        MAIN-PARA.
            MOVE FUNCTION CHAR (FUNCTION ORD (A) / 2) TO C.
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5886F.
+           STOP RUN.
       *>--- test
       *> id: pb5886-integer-function-fraction-factor
       *> rules: [AR-15.3-6]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5886 refused FUNCTION MOD (N 3) * 0.5.
       *>
@@ -288,13 +289,13 @@
        MAIN-PARA.
            COMPUTE R = FUNCTION FACTORIAL (FUNCTION MOD (N 3) * 0.5).
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5886B.
+           STOP RUN.
       *>--- test
       *> id: pb5886-integer-function-quotient
       *> rules: [AR-15.3-6]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5886 refused FUNCTION ORD (A) / 2 as FACTORIAL's
       *> argument.
@@ -338,8 +339,7 @@
        MAIN-PARA.
            COMPUTE R = FUNCTION FACTORIAL (FUNCTION ORD (A) / 2).
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5886A.
+           STOP RUN.
       *>--- test
       *> id: pb5886-item-quotients
       *> rules: [AR-15.3-6]
@@ -447,6 +447,7 @@
       *> rules: [AR-15.3-6]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5886 refused FUNCTION INTEGER (N) / FUNCTION
       *> INTEGER (M).
@@ -492,5 +493,4 @@
            COMPUTE R = FUNCTION FACTORIAL (FUNCTION INTEGER (N)
                / FUNCTION INTEGER (M)).
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5886C.
+           STOP RUN.

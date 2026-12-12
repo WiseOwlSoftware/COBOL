@@ -6,6 +6,7 @@
       *> rules: [GR-7.3.25.4-3, GR-7.3.25.4-4]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.25.4 GR4 — EC-I-O-WARNING only explicitly on/off
       *> GR4: "The exception-name EC-I-O-WARNING may be turned on only
@@ -118,13 +119,13 @@
            END-PERFORM.
            DISPLAY "Q3 FS=" FS " [" FUNCTION EXCEPTION-STATUS "]".
            CLOSE F2.
-           GOBACK.
-       END PROGRAM L1C33E.
+           STOP RUN.
       *>--- test
       *> id: pb963_turn_file_name_arms
       *> rules: [GR-7.3.25.4-3, GR-7.3.25.4-5, GR-7.3.25.4-6, GR-7.3.25.4-8]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB963 - >>TURN file-name-1, both arms (ISO 7.3.25.4)
       *> GR6: "if file-name-1 is specified, checking is enabled only for
@@ -273,13 +274,13 @@
            READ F2 AT END
                DISPLAY "8 F2 [" FUNCTION EXCEPTION-STATUS "]".
            CLOSE F1 F2.
-           GOBACK.
-       END PROGRAM PB963A.
+           STOP RUN.
       *>--- test
       *> id: l1c33_turn_level2_file_name
       *> rules: [GR-7.3.25.4-3, GR-7.3.25.4-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.25.4 GR3 — level-2 EC-I-O + file-name-1
       *> "With the exception of EC-I-O-WARNING, if exception-name-1 is
@@ -335,13 +336,13 @@
                  DISPLAY "F1 AT END [" FUNCTION EXCEPTION-STATUS "]"
            END-READ.
            CLOSE F1 F2.
-           GOBACK.
-       END PROGRAM L1C33D.
+           STOP RUN.
       *>--- test
       *> id: l1c33_turn_within_statement
       *> rules: [GR-7.3.25.4-5]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.25.4 GR5 — TURN inside a statement: not its phrases
       *> "If specified within a statement, the TURN directive does not
@@ -393,13 +394,13 @@
                END-ADD
            END-ADD.
            DISPLAY "A=" A " B=" B.
-           GOBACK.
-       END PROGRAM L1C33F.
+           STOP RUN.
       *>--- test
       *> id: turn-location-unspecified
       *> rules: [GR-7.3.25.4-7, RV-15.30.3-1, DOC-A.1-204]
       *> accept: [2002, 2014, 2023]
       *> implementor-defined: [204]
+      *> main: yes
       *> constructs: [turn-directive-2002]
       *>---
       *> ISO 7.3.25.4 GR 7: "If the LOCATION phrase is not specified,
@@ -430,13 +431,13 @@
            ELSE
                DISPLAY "LOCATION AVAILABLE"
            END-IF
-           GOBACK.
-       END PROGRAM CSTLOCU.
+           STOP RUN.
       *>--- test
       *> id: l1_exception_no_location_arms
       *> rules: [GR-7.3.25.4-7, RV-15.30.3-1, RV-15.31.3-1, RV-15.32.3-1, DOC-A.1-139, DOC-A.1-204]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:15.30.3 RV1 / §2023:15.31.3 RV1 / §2023:15.32.3 RV1 - the NO-LOCATION
       *> arm, on BOTH of the enabling mechanisms the antecedent names:
@@ -512,13 +513,13 @@
            DISPLAY "B-NL="
                FUNCTION LENGTH(FUNCTION EXCEPTION-LOCATION-N).
            DISPLAY "B-T=[" FUNCTION EXCEPTION-STATEMENT "]".
-           GOBACK.
-       END PROGRAM L1ECNL01.
+           STOP RUN.
       *>--- test
       *> id: pb5703_turn_exception_name_2014_set
       *> rules: [SR-7.3.25.3-2]
       *> accept: [2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5703 - exception-name-1 shall be one of the names the
       *> edition's own exception-conditions clause lists. §2002:14.5.12.1
@@ -538,13 +539,13 @@
        PROGRAM-ID. PB5703TN.
        PROCEDURE DIVISION.
            DISPLAY "A".
-           GOBACK.
-       END PROGRAM PB5703TN.
+           STOP RUN.
       *>--- test
       *> id: pb5725_turn_name_with_two_files
       *> rules: [SR-7.3.25.3-3]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5725 - what "specified more than once" means in a
       *> TURN directive is the edition's. §2023:7.3.25.3 SR3: "No
@@ -574,13 +575,13 @@
        01 R2 PIC X(4).
        PROCEDURE DIVISION.
            DISPLAY "OK".
-           GOBACK.
-       END PROGRAM PB5725TF.
+           STOP RUN.
       *>--- test
       *> id: pb5599_turn_file_name_flag_85
       *> rules: [SR-7.3.3-6, SR-7.3.25.3-1]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5599 - FLAG-85 is a compiler-directive word of
       *> §2002:8.12 and §2014:8.12 only, so after EC-I-O it is not
@@ -596,13 +597,13 @@
        PROCEDURE DIVISION.
        >>TURN EC-I-O FLAG-85 CHECKING ON
            DISPLAY "A".
-           GOBACK.
-       END PROGRAM PB5599TF.
+           STOP RUN.
       *>--- test
       *> id: pb5599_turn_file_name_push
       *> rules: [SR-7.3.3-6, SR-7.3.25.3-1]
       *> accept: [2002, 2014]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5599 - a user-defined word that duplicates a
       *> compiler-directive word is interpreted as that word rather than
@@ -619,5 +620,4 @@
        PROCEDURE DIVISION.
        >>TURN EC-I-O PUSH CHECKING ON
            DISPLAY "A".
-           GOBACK.
-       END PROGRAM PB5599TP.
+           STOP RUN.

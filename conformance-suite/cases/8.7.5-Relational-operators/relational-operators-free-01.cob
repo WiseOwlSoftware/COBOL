@@ -73,6 +73,7 @@
 *> rules: [FMT-8.7.5.1, SR-8.7.5.2-11]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1034, the compile-time lane. ISO 1989:2023 7.3.8.2 SR1 a): a constant-conditional relation "shall
       *> be formed according to the rules in 8.8.4.2" - its operators are 8.8.4.2.2 Format 1's (rendered page PDF
@@ -114,8 +115,7 @@
        >>IF 5 NOT < 3
            DISPLAY "C8".
        >>END-IF
-           GOBACK.
-END PROGRAM PB1034CCEP.
+           STOP RUN.
 *>--- test
 *> id: pb1034_is_not_equal_symbol
 *> rules: [FMT-8.7.5.1, SR-8.7.5.2-11]

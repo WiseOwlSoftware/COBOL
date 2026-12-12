@@ -6,6 +6,7 @@
 *> rules: [2002-AR-15.65.2-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB5622 - §2002:15.65.2 AR1 "Argument-1 shall be of class alphabetic, alphanumeric, or national and
       *> shall be at least one character position in length." §2002:15.2 AR13 makes an incorrect argument value set
@@ -36,7 +37,7 @@
            MOVE "ABC" TO V
            DISPLAY "REVERSE-THREE=[" FUNCTION REVERSE(V) "]"
            CALL "PB5622RV2ON"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB5622RV2.
 
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON

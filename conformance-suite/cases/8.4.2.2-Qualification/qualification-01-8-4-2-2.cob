@@ -36,6 +36,7 @@
       *> id: pb3347_inherited_switch_condition_name_yields
       *> rules: [SR-8.4.2.2.1-1]
       *> accept: [85, 2002, 2014, 2023]
+      *> main: yes
       *>---
       *> kb/Work PB3347. 8.4.6.1: "each source element may use identical user-defined words to name items independent
       *> of the use of these user-defined words by other source elements", and a reference to a name a CONTAINING
@@ -58,7 +59,7 @@
        PROCEDURE DIVISION.
        MAIN.
            CALL "PB3347INNER".
-           EXIT PROGRAM.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3347INNER.
        DATA DIVISION.

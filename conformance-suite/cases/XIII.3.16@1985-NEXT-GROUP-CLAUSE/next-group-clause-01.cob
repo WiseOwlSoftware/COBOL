@@ -423,6 +423,7 @@
       *> id: pb6025_relative_next_group_past_page_limit_85
       *> rules: [1985-SR-XIII.3.16.3-2, 1985-GR-XIII.3.10.8-6, 1985-GR-XIII.3.10.8-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB6025. ANSI X3.23-1985 bounds a relative NEXT GROUP
       *> integer only by 1985:XIII.3.16.3 SR2, "Integer-1 and integer-2
@@ -480,8 +481,7 @@
            DISPLAY "LC2 " W-LC-E " PC2 " W-PC-E.
            TERMINATE R1.
            CLOSE PRTF.
-           EXIT PROGRAM.
-       END PROGRAM PB6025A.
+           STOP RUN.
       *>--- test
       *> id: g85_f01_06
       *> rules: [1985-SR-XIII.3.16.3-3]

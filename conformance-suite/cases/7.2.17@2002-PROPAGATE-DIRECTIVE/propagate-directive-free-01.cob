@@ -6,6 +6,7 @@
 *> rules: [2002-GR-7.2.17.3-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB5612 (VCR row 7.133).  §2002:7.2.17.3 GR1 (cite.py --check): "When the ON phrase is specified or implied, automatic
       *> propagation of exception conditions becomes enabled for functions, methods, and programs that follow in the compilation
@@ -29,7 +30,7 @@
            DISPLAY "MAIN START"
            CALL "PB5612PS2"
            DISPLAY "MAIN AFTER"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB5612PM2.
       >>PROPAGATE ON
        IDENTIFICATION DIVISION.

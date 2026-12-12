@@ -23,4 +23,17 @@ IKF2=23
 NX=00    3 F003    1
 *TEST pb5857-external-relative-key-same-positions-85
 B[SECOND-REC] KEY[   2]
+*TEST pb5888-external-relative-key-groups-differ-85
+B[SECOND-REC] KEY[   2]
+*TEST pb6741-external-relative-key-under-redefines-85
+W 00
+KEY=3
+*TEST pb6771-external-relative-key-other-name-85
+B[SECOND-REC] KEY[   2]
+*TEST pb6771-external-relative-key-redefines-85
+B[SECOND-REC] KEY[   2]
+*TEST 1985-SR-VIII_2_4_3-1
+HELLO
+   1
+   9
 *DONE

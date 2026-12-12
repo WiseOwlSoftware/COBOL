@@ -6,6 +6,7 @@
 *> rules: [GR-7.3.18.3-1, GR-7.3.19.4-3, DOC-A.1-117, DOC-A.1-200]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB725P02.
@@ -46,5 +47,4 @@
        >>WHEN OTHER
            DISPLAY "OTHER"
        >>END-EVALUATE
-           GOBACK.
-END PROGRAM PB725P02.
+           STOP RUN.

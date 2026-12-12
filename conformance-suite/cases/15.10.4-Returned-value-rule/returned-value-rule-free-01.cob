@@ -6,6 +6,7 @@
 *> rules: [RV-15.10.4-1, RV-15.11.4-1, RV-15.75.4-1, FMT-15.10.2, FMT-15.11.2, GR-14.7.4.3-2, GR-14.7.4.3-4, GR-14.9.8.4-2]
 *> accept: [2002, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> A function whose returned-value rule bounds its value, landed in a fixed-point receiver with and
       *> without ROUNDED, beside an unbounded one (SQRT).
@@ -83,5 +84,4 @@
                IF RND NOT < 1 ADD 1 TO HITS END-IF
            END-PERFORM
            DISPLAY "GE1HITS=" HITS
-           GOBACK.
-END PROGRAM PB65BOUNDLANDING.
+           STOP RUN.

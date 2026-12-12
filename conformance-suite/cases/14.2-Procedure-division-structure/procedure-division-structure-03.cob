@@ -682,6 +682,7 @@
       *> rules: [GR-14.2.3-9]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2587 - ISO 14.2.3 GR9, second regime: for "a program
       *> for which there is a program-specifier in the REPOSITORY
@@ -858,7 +859,7 @@
            INVOKE O "MA" USING BY CONTENT SPACE
            CALL "P2587U" USING BY CONTENT SN
            DISPLAY "F:J=[" FUNCTION P2587F("AB") "]"
-           GOBACK.
+           STOP RUN.
        END PROGRAM P2587M.
 
        IDENTIFICATION DIVISION.
@@ -1032,6 +1033,7 @@
       *> rules: [GR-14.2.3-9, GR-14.2.3-10]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2549 - a CALL whose activating element holds no
       *> signature of the activated program lands each BY CONTENT and
@@ -1124,7 +1126,7 @@
            CALL P2549V4 USING BY VALUE D4
            CALL "P2549K"
            CALL "P2549E"
-           GOBACK.
+           STOP RUN.
        END PROGRAM P2549M.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P2549N3.

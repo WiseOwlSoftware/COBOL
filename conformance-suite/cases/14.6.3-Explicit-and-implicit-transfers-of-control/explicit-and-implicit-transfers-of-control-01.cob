@@ -256,6 +256,7 @@
       *> id: l1_transfer_of_control_implicit
       *> rules: [GR-14.6.3-3]
       *> accept: [85, 2002, 2014, 2023]
+      *> main: yes
       *>---
       *> ISO §2023:14.6.3 GR3 — explicit/implicit transfer of control: empty procedures, EXIT PROGRAM, implicit GOBACK
       *> RULE (§2023:14.6.3, cite.py OK, the paragraphs of item 3) pinned here):

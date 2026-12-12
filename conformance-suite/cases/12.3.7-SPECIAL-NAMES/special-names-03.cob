@@ -269,6 +269,7 @@
       *> rules: [SR-12.3.7.3-23]
       *> accept: [2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5595 - the currency string X"3132" (the digits 12) in hexadecimal format. §2002:12.2.6.2 SR20b (cite.py
       *> --check "§2002:12.2.6.2 SR20" with the quotation "may consist of any characters from the computer's coded
@@ -288,13 +289,13 @@
        MAIN-P.
            MOVE 2.5 TO E1
            DISPLAY "[" E1 "]"
-           GOBACK.
-       END PROGRAM PB5595H.
+           STOP RUN.
       *>--- test
       *> id: l1c30_alphabet_named_locale_format_order
       *> rules: [SR-12.3.7.3-24, GR-12.3.7.4-7]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:12.3.7.4 GR7d.2, e), k) 1.-2. — alphabet operands
       *> CLAUSE ORDER (kb/Work PB1558; lane misc-p30): §2023:5.2.1 - clauses
@@ -390,7 +391,7 @@
                DISPLAY "LOC Na-LT-NB=N"
            END-IF
            CALL "L1C30G"
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1C30F.
 
        IDENTIFICATION DIVISION.

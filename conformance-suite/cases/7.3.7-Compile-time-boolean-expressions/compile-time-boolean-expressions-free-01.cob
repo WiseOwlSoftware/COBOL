@@ -27,6 +27,7 @@
 *> rules: [SR-7.3.7.2-1, GR-7.3.7.3-1, SR-8.8.2-5, SR-8.8.2-6]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:8.8.2 boolean-expression FORMATION and EVALUATION, in BOTH lanes — the compile-time boolean
       *> expression (§2023:7.3.7.2 SR1: "Compile-time boolean expressions shall be formed in accordance with 8.8.2";
@@ -134,5 +135,4 @@
            DISPLAY "RT8=" R.
            COMPUTE N2 = FUNCTION INTEGER-OF-BOOLEAN((B"1010")).
            DISPLAY "RT9=" N2.
-           GOBACK.
-END PROGRAM W66BXF.
+           STOP RUN.

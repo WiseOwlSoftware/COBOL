@@ -6,6 +6,7 @@
       *> rules: [AR-15.3-6]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5886 refused FUNCTION ORD (A) / 2 as RANDOM's
       *> seed.
@@ -48,13 +49,13 @@
        MAIN-PARA.
            COMPUTE R = FUNCTION RANDOM (FUNCTION ORD (A) / 2) * 1000.
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5886G.
+           STOP RUN.
       *>--- test
       *> id: pb5886-standard-decimal-intermediate
       *> rules: [AR-15.3-6]
       *> accept: [2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5886 refused B27 / 0.0001 / 16384 * 16384 * 0.0001
       *> under STANDARD-DECIMAL.
@@ -104,13 +105,13 @@
            COMPUTE R = FUNCTION MOD
                (B27 / 0.0001 / 16384 * 16384 * 0.0001, 1000).
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5886L.
+           STOP RUN.
       *>--- test
       *> id: pb5886-standard-decimal-power
       *> rules: [AR-15.3-6]
       *> accept: [2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5886 refused the same expression to the power 1
       *> under STANDARD-DECIMAL.
@@ -157,8 +158,7 @@
            COMPUTE R = FUNCTION MOD
                ((B27 / 0.0001 / 16384 * 16384 * 0.0001) ** 1, 1000).
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5886N.
+           STOP RUN.
       *>--- test
       *> id: pb5886_integer_term_shapes
       *> rules: [AR-15.3-6]
@@ -354,6 +354,7 @@
       *> rules: [AR-15.3-6]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5889 - from COBOL-2002 an integer argument the
       *> screen neither proves nor refutes is accepted, and a value
@@ -396,13 +397,13 @@
            MOVE "B" TO A.
            COMPUTE R = FUNCTION MOD (FUNCTION ORD (A) / 2, 7).
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5889C.
+           STOP RUN.
       *>--- test
       *> id: pb5891-impure-identity
       *> rules: [AR-15.3-6]
       *> accept: [2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5891 refused FUNCTION RANDOM - FUNCTION RANDOM +
       *> 1.
@@ -442,13 +443,13 @@
            COMPUTE R = FUNCTION MOD
                (FUNCTION RANDOM - FUNCTION RANDOM + 1, 7).
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5891A2.
+           STOP RUN.
       *>--- test
       *> id: pb5891-sdidi-lane-identity
       *> rules: [AR-15.3-6]
       *> accept: [2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5891 refused an identity whose cancelled SQRT pair
       *> puts the sum on the SDIDI.
@@ -497,8 +498,7 @@
            COMPUTE R = FUNCTION MOD ((Y * 100 - (FUNCTION SQRT (N)
                - FUNCTION SQRT (N) + X * 10.25)) * 4, 1000).
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5891C.
+           STOP RUN.
       *>--- test
       *> id: pb5891-standard-binary-argument
       *> rules: [AR-15.3-6]
@@ -532,6 +532,7 @@
       *> rules: [AR-15.3-6]
       *> accept: [2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5891 refused T (I) * (T (J) + 1) / 2.
       *>
@@ -580,13 +581,13 @@
            MOVE 0 TO T (2).
            COMPUTE R = FUNCTION FACTORIAL (T (I) * (T (J) + 1) / 2).
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5891E.
+           STOP RUN.
       *>--- test
       *> id: pb5891-wide-exponent-power
       *> rules: [AR-15.3-6]
       *> accept: [2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5891 refused 1 ** (X * X), a power with a wide
       *> exponent, in a sum on the SDIDI.
@@ -634,5 +635,4 @@
            COMPUTE R = FUNCTION MOD ((Y * 100 - (1 ** (X * X) - 1
                + X * 10.25)) * 4, 1000).
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5891H.
+           STOP RUN.

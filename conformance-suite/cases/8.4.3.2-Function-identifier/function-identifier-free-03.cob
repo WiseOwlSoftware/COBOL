@@ -331,6 +331,7 @@
 *> rules: [SR-8.4.3.2.3-2, FMT-8.4.3.2.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.4.3.2.2 prints the function-identifier as
       *>     [ FUNCTION ] { function-pointer-name-1 | function-prototype-name-1 | intrinsic-function-name-1 }
@@ -385,7 +386,7 @@
            DISPLAY "C=" C
            COMPUTE N = MAX(RANDOM() 5 3)
            DISPLAY "M=" N
-           GOBACK.
+           STOP RUN.
        END PROGRAM W51P969.
 *>--- test
 *> id: pb969_function_pointer_empty_arguments
@@ -434,6 +435,7 @@
 *> rules: [SR-8.4.3.2.3-4, SR-8.4.3.2.3-5, GR-8.4.3.2.4-4]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 §2023:8.4.3.2 — a function-identifier written with FUNCTION-POINTER-NAME-1, the consumer
       *> SET Format 8 (kb/Work PB452) landed without. kb/Work PB847.
@@ -545,7 +547,7 @@
            SET FP TO NULL
            COMPUTE R = FP(5)
            DISPLAY "AFTER"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB847FP.
 *>--- test
 *> id: pb847-function-pointer-no-parentheses

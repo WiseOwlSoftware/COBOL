@@ -5,6 +5,7 @@
       *> id: g85_bf38_03
       *> rules: [1989-AR-A.2.35.3-1, 1989-RV-A.2.35.4-1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1989:A.2.35.3 AR1 - argument-1 zero (literal) and a positive
       *> integer (literal 17, identifier 32767) are accepted and used as
@@ -51,18 +52,18 @@
            PERFORM P-NEXT 100 TIMES.
            MOVE BAD TO BAD-E
            DISPLAY "OUT OF RANGE " BAD-E.
-           EXIT PROGRAM.
+           STOP RUN.
        P-NEXT.
            COMPUTE R = FUNCTION RANDOM.
            PERFORM P-CHECK.
        P-CHECK.
            IF R < 0 OR R NOT < 1
                ADD 1 TO BAD.
-       END PROGRAM G85BF3803.
       *>--- test
       *> id: g85_f38_07
       *> rules: [1989-AR-A.2.35.3-2, 1989-RV-A.2.35.4-2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1989:A.2.35.3 AR2 - a later reference with argument-1
       *> starts a new sequence; §1989:A.2.35.4 RV2 - one seed always
@@ -108,12 +109,12 @@
                DISPLAY "R2 SEED 17 RESTARTED SAME"
            ELSE
                DISPLAY "R2 SEED 17 RESTARTED DIFFERENT".
-           EXIT PROGRAM.
-       END PROGRAM G85F3807.
+           STOP RUN.
       *>--- test
       *> id: g85_bf42_04
       *> rules: [1989-AR-A.2.35.3-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1989:A.2.35.3 AR4 - subsequent references without argument-1
       *> return the next number in the CURRENT sequence. With AR2 (a
@@ -163,8 +164,7 @@
                DISPLAY "SEED 8 NEXT 1 SAME"
            ELSE
                DISPLAY "SEED 8 NEXT 1 DIFFERS".
-           EXIT PROGRAM.
-       END PROGRAM G85BF4204.
+           STOP RUN.
       *>--- test
       *> id: 1989-FMT-A_2_35_2
       *> rules: [1989-FMT-A.2.35.2]
@@ -189,6 +189,7 @@
       *> id: 1989-GR-A_2_35_1-p1
       *> rules: [1989-GR-A.2.35.1-p1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1989:A.2.35.1 p1 (THE RANDOM FUNCTION). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -220,12 +221,12 @@
                DISPLAY "BAD RND3" MOVE 1 TO E.
            COMPUTE W = FUNCTION RANDOM + 0.
            IF E = 0 DISPLAY "S21RND OK" ELSE DISPLAY "S21RND FAIL".
-           EXIT PROGRAM.
-       END PROGRAM S21RND.
+           STOP RUN.
       *>--- test
       *> id: g85_f39_01
       *> rules: [1989-RV-A.2.35.4-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1989:A.2.35.4 RV3 - the seeds 0 through 32767 are inside the
       *> subset of argument-1 values "that will yield distinct
@@ -268,7 +269,7 @@
                COMPUTE J = I + 1
                PERFORM COMPARE-PAIR UNTIL J > 4
            END-PERFORM.
-           EXIT PROGRAM.
+           STOP RUN.
        COMPARE-PAIR.
            MOVE "N" TO DIFF-FLAG.
            PERFORM VARYING K FROM 1 BY 1 UNTIL K > 3
@@ -288,4 +289,3 @@
                    " SAME"
            END-IF.
            ADD 1 TO J.
-       END PROGRAM G85F3901.

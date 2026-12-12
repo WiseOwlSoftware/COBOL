@@ -5,6 +5,7 @@
       *> id: 1985-GR-IX_1_1-p1
       *> rules: [1985-GR-IX.1.1-p1, 1985-GR-IX.1.2-p1, 1985-GR-IX.1.2-p2, 1985-GR-IX.1.3.1-p1, 1985-GR-IX.1.3.2-p1, 1985-GR-IX.1.3.3-p1, 1985-GR-IX.1.3.4-p1, 1985-GR-IX.1.3.4-p2, 1985-GR-IX.1.3.4-p5, 1985-GR-IX.1.3.5-p1, 1985-GR-IX.1.3.5-p2, 1985-GR-IX.1.3.5-p3, 1985-GR-IX.1.3.6-p1, 1985-GR-IX.2.3.1-p1, 1985-GR-IX.2.8.1-p1, 1985-GR-IX.3.2.1-p1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.1.1 p1; §1985:IX.1.2 p1; §1985:IX.1.2 p2;
       *> §1985:IX.1.3.1 p1; §1985:IX.1.3.2 p1; §1985:IX.1.3.3 p1;
@@ -119,5 +120,4 @@
            MOVE "0002" TO K.
            READ IX INVALID KEY DISPLAY "DELETED " FS.
            CLOSE IX.
-           EXIT PROGRAM.
-       END PROGRAM P02IDX.
+           STOP RUN.

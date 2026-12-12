@@ -160,6 +160,7 @@
       *> rules: [SR-14.9.49.3-11]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5424 - 1985:XIII.3.20.3 SR5, last sentence: "In page heading and page footing report groups, SOURCE clauses
       *> and USE statements must not reference control data-names." (cite.py: OK). COBOL-2002 and later carry no such rule, so
@@ -201,8 +202,7 @@
            TERMINATE RPT.
            CLOSE RPT-FILE.
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5424PL.
+           STOP RUN.
       *>--- test
       *> id: pb5424-use-group-of-control-in-footing
       *> rules: [SR-14.9.49.3-11]

@@ -5,6 +5,7 @@
       *> id: pb3212-external-fd-item-relative-key
       *> rules: [GR-13.18.22.4-4, GR-12.4.5.3-1]
       *> accept: [85, 2002, 2014, 2023]
+      *> main: yes
       *>---
       *> kb/Work PB3212 - ISO 2023 13.18.22.4 GR4 b): "If the EXTERNAL
       *> clause is specified in a file description entry ... b) the data
@@ -55,12 +56,12 @@
            READ REL-FILE INVALID KEY DISPLAY "READ 2 INVALID".
            DISPLAY REL-REC
            CLOSE REL-FILE
-           EXIT PROGRAM.
-       END PROGRAM PB3212A.
+           STOP RUN.
       *>--- test
       *> id: pb3212-external-fd-key-invalid-key
       *> rules: [GR-13.18.22.4-4, GR-12.4.5.3-1, GR-14.9.30.4-29]
       *> accept: [85, 2002, 2014, 2023]
+      *> main: yes
       *>---
       *> kb/Work PB3212 review R1-1 (c), the exception path of
       *> conformance:pb3212-external-fd-item-relative-key. RK is an
@@ -116,8 +117,7 @@
                INVALID KEY DISPLAY "READ 2 INVALID " FS
                NOT INVALID KEY DISPLAY "READ 2 " REL-REC " " FS.
            CLOSE REL-FILE
-           EXIT PROGRAM.
-       END PROGRAM PB3212I.
+           STOP RUN.
       *>--- test
       *> id: pb231-external-pointer-item
       *> rules: [SR-13.18.22.3-4]

@@ -178,6 +178,7 @@
 *> rules: [SR-12.3.8.3-15]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:12.3.8.3 SR15 — a program-specifier naming its own or a
       *> containing program definition is ignored

@@ -831,7 +831,7 @@ COBOL1501 not-an-intrinsic :126 · **COBOL1502 introduced-later** :140 (also TRI
 - The COBOL0844 guard rejects only FUNCTION CHAR given a national argument (§2023:15.15.3 AR1 category violation, pointing the user at CHAR-NATIONAL); it is not a 'not yet implemented' stage, so the doc's Step 3 'remove the 0844 guard' instruction does not apply.
 - IntrinsicRenderer refs drifted: the Deferred loud guards are at :52-53 (RenderNum, doc says :45) and :272-273 (RenderString, doc :245); the NumvalC render arm is at :144-149 (doc :124-128).
 - The provisional-window comment is at IntrinsicCatalog.cs:58-61 (doc cites :50-52).
-- SMALLEST-ALGEBRAIC's value golden ALREADY EXISTS: conformance-suite/cases/15.83.4-Returned-value-rules/smallest_algebraic.cob/.out — the doc's Step 7 'add its golden' is partially satisfied; what is genuinely missing is the window-enforcement negative row (no smallest-algebraic-at-2014 file exists; tests/conformance/negative has no *algebraic* or *locale* rows).
+- SMALLEST-ALGEBRAIC's value golden ALREADY EXISTS: conformance-suite/cases/15.83.4-Returned-value-rules/returned-value-rules-free-01-15-83-4.cob/.out — the doc's Step 7 'add its golden' is partially satisfied; what is genuinely missing is the window-enforcement negative row (no smallest-algebraic-at-2014 file exists; tests/conformance/negative has no *algebraic* or *locale* rows).
 - Step 8's sketch uses 'data.Edition.Error(...)' — the actual binder API is ctx.Edition.Error(code, message) (BinderContext, see IntrinsicBinder throughout).
 - Step 2's renderer note ('render BooleanOfInteger through the string/boolean channel') under-states the work: IntrinsicSig.ResultCategory currently maps Boolean → PicCategory.Numeric by explicit design comment ('Boolean-type rows are all Deferred; they fall to Numeric unchanged'), StrArgVisitor's nested-intrinsic arm only accepts Alphanumeric/National results, Visit(BoundBoolOperand) is loud, and ConditionBinder's §2023:8.8.2 boolean-operand whitelist has no intrinsic arm — a Boolean-result promotion touches all four seams, not just a renderer arm.
 - Doc §3.2/Step 7: 'RecordLayout/PicInfo.StorageWidth byte geometry' — PicInfo.StorageWidth returns 0 for DISPLAY/national usages (it exists only for packed/binary/COMP-5/BINARY-CHAR..DOUBLE), so a BYTE-LENGTH fold must compose bytes itself (ImageWidth×1 display, ×2 national per D-N1, StorageWidth for binary/packed); also note the related staged CONSTANT…AS BYTE-LENGTH OF leg (DiagnosticCatalog 'constant-byte-length') that expects the §2023:15.14 authority to land ONCE.
@@ -1298,7 +1298,7 @@ public static long IntegerOfBoolean(string boolean)
 unit-style golden if in doubt; the corpus golden stays within 8 bits.)
 
 ## 5. Corpus (files pre-authored in this scratchpad dir)
-- `conformance-suite/cases/15.2-Types-of-functions/intrinsics_boolean_conv.cob` + `.out` (copy from here) + `"intrinsics_boolean_conv"`
+- `conformance-suite/cases/15.2-Types-of-functions/types-of-functions-free-01.cob` + `.out` (copy from here) + `"intrinsics_boolean_conv"`
   into `tests/conformance/2002/manifest.json` "enabled".
 - Legacy exclusion SAME COMMIT: `("2002", "intrinsics_boolean_conv")` + comment into `GreenfieldOnly`,
   `legacy-integration-tests/ConformanceTests.cs` (legacy has no boolean functions).
@@ -1329,7 +1329,7 @@ unit-style golden if in doubt; the corpus golden stays within 8 bits.)
 - Ref-mod over bit items: unproven on the greenfield — kept OUT of the Step-2 golden (T3 uses the whole item).
 - DISPLAY FUNCTION <numeric-result> is LOUD by design — goldens COMPUTE/MOVE into a PIC receiver first.
 
-### Pre-authored golden `conformance-suite/cases/15.2-Types-of-functions/intrinsics_boolean_conv.cob`
+### Pre-authored golden `conformance-suite/cases/15.2-Types-of-functions/types-of-functions-free-01.cob`
 
 ```cobol
       *> ISO §2023:15.13 BOOLEAN-OF-INTEGER / §2023:15.45 INTEGER-OF-BOOLEAN — the boolean-conversion pair (P11 Step 2).

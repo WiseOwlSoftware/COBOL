@@ -107,6 +107,7 @@
       *> rules: [SR-14.9.28.3-16]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.28.3 SR16 — "If file-name-2 is specified,
       *> exception-name-2 shall begin with the COBOL characters
@@ -170,8 +171,7 @@
                DISPLAY "SR16-PREFIX-OK"
            END-PERFORM.
            DISPLAY "SR16-AFTER".
-           GOBACK.
-       END PROGRAM L1PFS16.
+           STOP RUN.
       *>--- test
       *> id: pb212-perform-varying-alphanumeric
       *> rules: [SR-14.9.28.3-2]

@@ -5,6 +5,7 @@
       *> id: 1985-SR-IX_4_1-p1
       *> rules: [1985-SR-IX.4.1-p1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.4.1 p1 (PROCEDURE DIVISION IN THE INDEXED I-O MODULE).
       *> An output test: the program must translate and run at 85 and
@@ -47,5 +48,4 @@
            READ IX.
            DISPLAY "DONE".
            CLOSE IX.
-           EXIT PROGRAM.
-       END PROGRAM P03CTL.
+           STOP RUN.

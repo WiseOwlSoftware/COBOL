@@ -6,6 +6,7 @@
       *> rules: [2002-GR-13.9.3-1, 2002-SR-13.9.2-9, 2002-SR-13.9.2-11]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> Constant entries written in the COMMUNICATION SECTION after a
       *> CD entry, where the 2002 data division format places them
@@ -97,8 +98,7 @@
            DISPLAY "KD=" W-N
            MOVE KE TO W-N
            DISPLAY "KE=" W-N
-           GOBACK.
-       END PROGRAM G2CNP01.
+           STOP RUN.
       *>--- test
       *> id: g2con01_cd_constant_entries
       *> rules: [2002-SR-13.9.2-1, 2002-SR-13.9.2-4, 2002-SR-13.9.2-5]
@@ -246,6 +246,7 @@
       *> rules: [2002-SR-13.9.2-2, 2002-SR-13.9.2-7, 2002-GR-13.9.3-2, 2002-GR-13.9.3-4, 2002-GR-13.9.3-5, 2002-GR-13.9.3-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> Every constant entry below is written in the COMMUNICATION
       *> SECTION after a CD entry, a position the 2002 data division
@@ -387,8 +388,7 @@
            MOVE KS TO B1
            MOVE KC TO B2
            DISPLAY "CDREC=[" CDREC "]"
-           GOBACK.
-       END PROGRAM G2CON07.
+           STOP RUN.
       *>--- test
       *> id: pb5709-constant-length-data-name-subscript
       *> rules: [2002-SR-13.9.2-3, 2002-GR-13.9.3-3, 2002-GR-13.9.3-5, 2002-GR-13.9.3-6]

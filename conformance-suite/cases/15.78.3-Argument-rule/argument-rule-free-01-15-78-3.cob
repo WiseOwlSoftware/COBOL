@@ -6,6 +6,7 @@
 *> rules: [AR-15.78.3-1, AR-15.97.3-1, AR-15.57.3-1]
 *> accept: [2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB5622 - §2023:15.78.3 AR1 (REVERSE), §2023:15.97.3 AR1 (UPPER-CASE), §2023:15.57.3 AR1 (LOWER-CASE):
       *> "Argument-1 shall be of class alphabetic, alphanumeric, or national and shall be at least one character
@@ -46,7 +47,7 @@
            MOVE "ABC" TO V
            DISPLAY "LOWER-CASE-THREE=[" FUNCTION LOWER-CASE(V) "]"
            CALL "PB5622CR3ON"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB5622CR3.
 
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON

@@ -301,6 +301,7 @@
       *> rules: [GR-14.9.2.4-5, GR-14.9.44.4-5]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB229 - every implied statement of ADD / SUBTRACT
       *>   CORRESPONDING is a separate statement, so a size error in
@@ -392,11 +393,10 @@
            END-SUBTRACT
            DISPLAY "B=" B OF G6
            IF A OF G6 = -1.0E308 DISPLAY "A UNCHANGED" END-IF
-           GOBACK.
+           STOP RUN.
        SHOW-G2.
            DISPLAY "B=" B OF G2 " C=" C OF G2
            IF A OF G2 = 1.0E308 DISPLAY "A UNCHANGED" END-IF.
-       END PROGRAM PB229CORRSIZE.
       *>--- test
       *> id: phrase_order_arithmetic
       *> rules: [GR-14.9.2.4-6, GR-14.9.8.4-2, GR-14.9.26.4-4, FMT-14.9.2.2, FMT-14.9.8.2, FMT-14.9.12.2, FMT-14.9.26.2, FMT-14.9.44.2]

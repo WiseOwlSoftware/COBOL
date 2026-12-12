@@ -161,6 +161,7 @@ MAIN.
 *> rules: [SR-14.9.30.3-3, SR-14.9.30.3-10, SR-14.9.30.3-11, SR-14.9.30.3-12, FMT-14.9.30.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB331LKB.
@@ -251,8 +252,7 @@ MAIN.
                NOT AT END DISPLAY "S2=" SQ-REC "|" SQ-ST
            END-READ.
            CLOSE SQF.
-           GOBACK.
-END PROGRAM PB331LKB.
+           STOP RUN.
 *>--- test
 *> id: read-auto-with-lock
 *> rules: [SR-14.9.30.3-4]
@@ -387,6 +387,7 @@ MAIN.
 *> rules: [SR-14.9.30.3-9, GR-14.9.30.4-19, GR-14.9.30.4-22]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB340ADX.
@@ -547,13 +548,13 @@ MAIN.
            END-READ.
            CLOSE F-A. CLOSE F-B. CLOSE F-C.
            CLOSE F-D. CLOSE F-E. CLOSE F-F.
-           GOBACK.
-END PROGRAM PB340ADX.
+           STOP RUN.
 *>--- test
 *> id: pb340_advancing_on_lock_relative
 *> rules: [SR-14.9.30.3-9, GR-14.9.30.4-19, GR-14.9.30.4-22]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB340ADR.
@@ -716,5 +717,4 @@ END PROGRAM PB340ADX.
            END-READ.
            CLOSE F-A. CLOSE F-B. CLOSE F-C.
            CLOSE F-D. CLOSE F-E. CLOSE F-F.
-           GOBACK.
-END PROGRAM PB340ADR.
+           STOP RUN.

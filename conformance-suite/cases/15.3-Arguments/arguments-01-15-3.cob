@@ -59,6 +59,7 @@
       *> rules: [AR-15.3-6]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5208 refused N ** 0.5.
       *>
@@ -101,8 +102,7 @@
        MAIN-PARA.
            COMPUTE R = FUNCTION FACTORIAL (N ** 0.5).
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5208NB.
+           STOP RUN.
       *>--- test
       *> id: pb5208-power-negative-exponent
       *> rules: [AR-15.3-6]
@@ -266,6 +266,7 @@
       *> rules: [AR-15.3-6]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5832 refused FUNCTION SQRT (N) + 1 as DATE-OF-
       *> INTEGER's argument.
@@ -309,13 +310,13 @@
        MAIN-PARA.
            COMPUTE R = FUNCTION DATE-OF-INTEGER (FUNCTION SQRT (N) + 1).
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5832D.
+           STOP RUN.
       *>--- test
       *> id: pb5832-day-of-integer-function-term
       *> rules: [AR-15.3-6]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5832 refused FUNCTION SQRT (N) + 1 as DAY-OF-
       *> INTEGER's argument.
@@ -359,8 +360,7 @@
        MAIN-PARA.
            COMPUTE R = FUNCTION DAY-OF-INTEGER (FUNCTION SQRT (N) + 1).
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5832Y.
+           STOP RUN.
       *>--- test
       *> id: pb5832-item-quotient
       *> rules: [AR-15.3-6]
@@ -393,6 +393,7 @@
       *> rules: [AR-15.3-6]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5832 refused FUNCTION MEAN (A, 0) + 1.
       *>
@@ -435,13 +436,13 @@
        MAIN-PARA.
            COMPUTE R = FUNCTION MOD (FUNCTION MEAN (A, 0) + 1, 3).
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5832M.
+           STOP RUN.
       *>--- test
       *> id: pb5832-numeric-function-term
       *> rules: [AR-15.3-6]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5832 refused FUNCTION SQRT (N) + 64 as CHAR's
       *> argument.
@@ -484,5 +485,4 @@
        MAIN-PARA.
            MOVE FUNCTION CHAR (FUNCTION SQRT (N) + 64) TO C.
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM PB5832F.
+           STOP RUN.

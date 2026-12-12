@@ -94,6 +94,7 @@
       *> rules: [DOC-A.1-101, GR-14.9.23.4-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.23.4 GR2b — a non-COBOL method is never invoked:
       *> the universal-receiver arm of the DOC-A.1-101 determination.
@@ -153,7 +154,7 @@
            INVOKE L1IV101V "NEW" RETURNING U
            INVOKE U "ToString"
            DISPLAY "AFTER"
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1IV101U.
        IDENTIFICATION DIVISION.
        CLASS-ID. L1IV101V INHERITS FROM BASE.
@@ -485,6 +486,7 @@
       *> rules: [DOC-A.1-116]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2671 - an OMITTED formal read with no checking
       *> enabled reads its CATEGORY-DEFAULT value, the value the same
@@ -572,7 +574,7 @@
            DISPLAY "CARRIER FORMALS"
            CALL "PB2671OB" AS PB2671OB USING OMITTED OMITTED OMITTED
                OMITTED OMITTED OMITTED OMITTED OMITTED
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB2671OM.
 
        IDENTIFICATION DIVISION.
@@ -656,6 +658,7 @@
       *> rules: [DOC-A.1-126, DOC-A.1-127]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:12.3.6.4 GR2 — computer-name-1 identifies NO equipment
       *> configuration (Annex A.1 item 127, optional): DOC-A.1-127.
@@ -864,7 +867,7 @@
            ELSE
                DISPLAY "CONTROL=DIFFER"
            END-IF
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1OCW01.
       *> Leg (d) — a DIFFERENTLY SPELLED computer-name.
        IDENTIFICATION DIVISION.
@@ -1082,6 +1085,7 @@
       *> rules: [DOC-A.1-132]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> docs/CONFORMANCE.md DOC-A.1-132 - ISO 15.65.4 1): MODULE-NAME
       *> returns a dynamic-length elementary item, and the
@@ -1125,7 +1129,6 @@
                DISPLAY "EC=[" FUNCTION EXCEPTION-STATUS "]"
            END-IF
            GOBACK.
-       END PROGRAM DOCA1132MODULENAMESTACKDEEPRCS.
       *>--- test
       *> id: pb2659-call-resources-below-2002
       *> rules: [DOC-A.1-14]

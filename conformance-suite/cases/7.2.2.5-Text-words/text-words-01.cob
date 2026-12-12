@@ -6,6 +6,7 @@
       *> rules: [GR-7.2.2.5-1, GR-7.2.2.5-2, GR-7.2.2.5-3, GR-7.2.3.4-6, GR-7.2.3.4-9, GR-7.2.4.4-2, GR-7.2.4.4-8, 1985-GR-III.2-L4.2, 1985-GR-XII.2.4-8, 1985-GR-XII.3.4-1, 1985-GR-XII.3.4-9]
       *> accept: [85]
       *> files: [pb1350cb.cpy]
+      *> main: yes
       *>---
       *> kb/Work PB1350 / PB1351 / PB1354 - COPY REPLACING and REPLACE
       *> match over ISO 7.2.2.5 TEXT-WORDS, compared per 7.2.4.4 8) c)
@@ -76,14 +77,14 @@
            DISPLAY "[" "abc" "]"
            DISPLAY "[" "ABC" "]"
            DISPLAY "[" CB-V "]"
-           EXIT PROGRAM.
-       END PROGRAM PB1350TW85.
+           STOP RUN.
       *>--- test
       *> id: pb1354_copy_header_2002
       *> rules: [GR-7.2.2.5-2, GR-7.2.3.4-8, GR-7.2.3.4-9, GR-7.2.4.4-8, FMT-7.2.3.2, SR-7.2.3.3-5]
       *> accept: [2002]
       *> files: [pb1354cb.cpy]
       *> portable: unverified
+      *> main: yes
       *> constructs: [copy-literal-name-2002, copy-suppress-2002]
       *>---
       *> kb/Work PB1354 / PB1350 - the COPY statement is PARSED in its
@@ -136,8 +137,7 @@
            DISPLAY "[" H1 "]"
            DISPLAY "[" C1 "]"
            DISPLAY "[" C2 "]"
-           GOBACK.
-       END PROGRAM PB1354HDR02.
+           STOP RUN.
       *>--- test
       *> id: pb5608-copy-pseudo-text-coded-set-character-accepted
       *> rules: [GR-7.2.2.5-3]

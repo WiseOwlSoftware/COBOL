@@ -109,6 +109,7 @@ END PROGRAM PB324DY.
 *> rules: [GR-9.1.13.6-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 1989:2023 §2023:9.1.13.6 item 4 b) - I-O status '34' for a READ of a record made variable by OCCURS DEPENDING ON.
       *> "I-O status = 34, A permanent error exists because of a boundary violation: ... b) A READ statement is
@@ -253,13 +254,13 @@ END PROGRAM PB324DY.
            DISPLAY "SORT2 2=" CHK-R.
            CLOSE CHK.
            DELETE FILE SOUT.
-           GOBACK.
-END PROGRAM PB1513OD.
+           STOP RUN.
 *>--- test
 *> id: pb1880_odo_read_34_exception_paths
 *> rules: [GR-9.1.13.6-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 1989:2023 §2023:9.1.13.6 item 4 b): the '34' of a READ whose OCCURS DEPENDING ON item makes the record too long,
       *> through every way a program can be equipped (or not) to see it. The record is a 2-byte header plus a table of
@@ -427,8 +428,7 @@ END PROGRAM PB1513OD.
            READ EN AT END DISPLAY "EN AT END" NOT AT END DISPLAY "EN2 NAE" END-READ.
            DISPLAY "NOT REACHED".
            CLOSE EN.
-           GOBACK.
-END PROGRAM PB1880EX.
+           STOP RUN.
 *>--- test
 *> id: pb1880_odo_read_bit_table
 *> rules: [GR-9.1.13.6-4]

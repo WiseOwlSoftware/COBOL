@@ -33,6 +33,7 @@
       *> id: 1985-GR-III_2-L4_1
       *> rules: [1985-GR-III.2-L4.1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:III.2 GRL4.1 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -56,13 +57,13 @@
            DISPLAY "[" W-A "]".
            IF W-A = "PQR" DISPLAY "PICPAREN PASS"
                ELSE DISPLAY "PICPAREN FAIL".
-           EXIT PROGRAM.
-       END PROGRAM PICPAREN.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-III_2-L4_3
       *> rules: [1985-GR-III.2-L4.3, 1985-GR-III.2-p316]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB6904: NOT PORTABLE. The test DISPLAYs a numeric item
       *> as it is, and "Any conversion of data required between
@@ -102,8 +103,7 @@
 001900     DISPLAY "A=" W-A " B=" W-B.
 002000     IF W-A = 2 AND W-B = 2 DISPLAY "TEXTWRD2 PASS"
 002100         ELSE DISPLAY "TEXTWRD2 FAIL".
-002200     EXIT PROGRAM.
-       END PROGRAM TEXTWRD2.
+002200     STOP RUN.
       *>--- test
       *> id: 1985-GR-III_2-T7_1
       *> rules: [1985-GR-III.2-T7.1, 1985-GR-III.2-T7.2, 1985-GR-III.2-T7.3, 1985-GR-III.2-T7.4, 1985-GR-III.2-T7.5, 1985-GR-III.2-p249, 1985-GR-III.2-p270, 1985-GR-III.2-p296]

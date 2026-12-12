@@ -6,6 +6,7 @@
       *> rules: [FMT-11.5.2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:11.5.2 Format 2 — prototype WITH AS literal-1, IS optional
       *>
@@ -71,7 +72,7 @@
            DISPLAY "SQ=" WS-R.
            COMPUTE WS-R = FUNCTION L1C10CU(WS-N).
            DISPLAY "CU=" WS-R.
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1C10F.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. L1C10SQ AS "L1C10SQX".

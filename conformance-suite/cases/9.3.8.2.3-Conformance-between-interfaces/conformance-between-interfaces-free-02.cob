@@ -58,6 +58,7 @@
 *> rules: [GR-9.3.8.2.3-9, SR-11.7.3-9]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB972 - ISO 9.3.8.2.3 rule 9, the CONFORMING shapes.
       *> "If the RAISING phrase is specified in the procedure division
@@ -232,5 +233,5 @@
            INVOKE WI "W5"
            INVOKE PB972SUB "NEW" RETURNING WB
            INVOKE WB "M"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB972MAIN.

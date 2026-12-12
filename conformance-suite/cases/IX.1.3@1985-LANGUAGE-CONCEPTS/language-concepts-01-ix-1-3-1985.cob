@@ -5,6 +5,7 @@
       *> id: pb5924-idx-prime-key-unique-unchanged-85
       *> rules: [1985-GR-IX.1.3.1-p2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB5924. §1985:IX.1.3.1 (cite.py: OK): "The prime record key of each record in the file must be unique"
       *> A duplicate prime key WRITE is an invalid key (22); a REWRITE whose prime
@@ -68,8 +69,7 @@
            DISPLAY "REC " IKEY " " IDATA.
            READ IFILE AT END DISPLAY "EOF " WS-STAT END-READ.
            CLOSE IFILE.
-           EXIT PROGRAM.
-       END PROGRAM IDXPRI2.
+           STOP RUN.
       *>--- test
       *> id: g85_bf18_06
       *> rules: [1985-GR-IX.1.3.4-1]
@@ -933,6 +933,7 @@
       *> rules: [1985-GR-IX.1.3.4-L2.4, 1985-GR-VIII.1.3.4-L2.4, 1985-GR-VII.1.3.5-L2.3, 1985-GR-VIII.4.2.4-2, 1985-GR-IX.4.2.4-2, 1985-GR-VII.4.2.4-3]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5210 -- at COBOL-85 a CLOSE WITH LOCK locks the
       *> PHYSICAL FILE, not the file-name. §1985:II.2: "The terms file
@@ -1052,5 +1053,4 @@
            DISPLAY "IDX OPEN OUTPUT I2 " ST.
            OPEN I-O I2.
            DISPLAY "IDX OPEN I-O I2 " ST.
-           EXIT PROGRAM.
-       END PROGRAM PB5210P.
+           STOP RUN.

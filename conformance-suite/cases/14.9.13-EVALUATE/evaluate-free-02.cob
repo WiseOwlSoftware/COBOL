@@ -6,6 +6,7 @@
 *> rules: [GR-14.9.13.4-3, GR-14.9.25.4-1]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB394 - THE SENDING VALUE IS EVALUATED ONCE. Two verbs, one rule, and every expected line
       *> below is derived from the rule text, never from a run.
@@ -193,8 +194,7 @@
            ELSE
               DISPLAY "GR3-COUNT=MANY"
            END-IF
-           GOBACK.
-END PROGRAM PB394SEND14.
+           STOP RUN.
 *>--- test
 *> id: pb3974_expression_subject_frozen_past_carrier
 *> rules: [GR-14.9.13.4-3, GR-8.4.3.2.4-2]
@@ -264,6 +264,7 @@ END PROGRAM PB394SEND14.
 *> rules: [GR-14.9.13.4-4]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB6228 - an EVALUATE selection object is evaluated only when its WHEN phrase is analyzed
       *> (14.9.13.4 GR4: the pairs of a WHEN phrase are analyzed left to right; cite.py --check "14.9.13.4 GR4" OK).
@@ -294,8 +295,7 @@ END PROGRAM PB394SEND14.
            COMPUTE R2 = FUNCTION RANDOM (7).
            COMPUTE R2 = FUNCTION RANDOM.
            IF R1 = R2 DISPLAY "UNTOUCHED" ELSE DISPLAY "HOISTED".
-           GOBACK.
-END PROGRAM PB6228A.
+           STOP RUN.
 *>--- test
 *> id: pb6228_bare_condition_object_subscript_refused_85
 *> rules: [GR-14.9.13.4-4]

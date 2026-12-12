@@ -7,6 +7,7 @@
       *> accept: [2023]
       *> requires: [A.3-4]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 14.9.38.4 GR5: "Message-server-name-1 or literal-1 identify a message server run unit. If such a run
       *> unit is not identified, the EC-MCS-NO-SERVER exception condition is set to exist, and the execution of the
@@ -43,14 +44,14 @@
                NOT ON EXCEPTION DISPLAY "LEG2 OK"
            END-SEND.
            IF MT = NULL DISPLAY "LEG2 TAG=NULL" END-IF.
-           GOBACK.
-       END PROGRAM SNDNOSRV.
+           STOP RUN.
       *>--- test
       *> id: send-response-no-requester
       *> rules: [GR-14.9.38.4-3, GR-14.9.38.4-7]
       *> accept: [2023]
       *> requires: [A.3-4]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 14.9.38.4 GR7: "Data-name-2 shall contain a message tag that identifies a requestor run unit that was
       *> received by the current run unit via a RECEIVE statement and has not yet been responded to by a SEND
@@ -76,14 +77,14 @@
                    FUNCTION EXCEPTION-STATUS)
                NOT ON EXCEPTION DISPLAY "OK"
            END-SEND.
-           GOBACK.
-       END PROGRAM SNDNOREQ.
+           STOP RUN.
       *>--- test
       *> id: send-group-holding-tag
       *> rules: [GR-14.9.38.4-4, GR-14.9.38.4-5, GR-14.9.38.4-6]
       *> accept: [2023]
       *> requires: [A.3-4]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 14.9.38.3 SR3 lists the clauses the data description entries of identifier-1 or of any item subordinate to it shall not
       *> contain (ANY LENGTH, BASED, DYNAMIC-LENGTH, OBJECT-REFERENCE, OCCURS DEPENDING ON outside identifier-1, POINTER,
@@ -118,14 +119,14 @@
                NOT ON EXCEPTION DISPLAY "OK"
            END-SEND.
            IF MT = NULL DISPLAY "MT=NULL" END-IF.
-           GOBACK.
-       END PROGRAM SNDGRPTG.
+           STOP RUN.
       *>--- test
       *> id: send-var-group-holding-tag
       *> rules: [GR-14.9.38.4-4, GR-14.9.38.4-5, GR-14.9.38.4-6]
       *> accept: [2023]
       *> requires: [A.3-4]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 14.9.38.3 SR3 lists the clauses the data description entries of identifier-1 or of any item subordinate to it shall not
       *> contain (ANY LENGTH, BASED, DYNAMIC-LENGTH, OBJECT-REFERENCE, OCCURS DEPENDING ON outside identifier-1, POINTER,
@@ -157,5 +158,4 @@
                NOT ON EXCEPTION DISPLAY "OK"
            END-SEND.
            IF MT = NULL DISPLAY "MT=NULL" END-IF.
-           GOBACK.
-       END PROGRAM SNDVGRTG.
+           STOP RUN.

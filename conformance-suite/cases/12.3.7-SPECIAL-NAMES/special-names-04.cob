@@ -108,6 +108,7 @@
       *> rules: [SR-13.10.3-2, GR-13.10.4-1, SR-12.3.7.3-10, GR-12.3.7.4-5, SR-8.3.2.1-4, DOC-A.1-181]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2500 lead B - a word that is BOTH a declared
       *> constant-name and an implementor system-name, written where the
@@ -153,5 +154,4 @@
            DISPLAY "LK=[" FUNCTION LOCALE-DATE(W-D LK) "]".
            DISPLAY "LF=[" FUNCTION LOCALE-DATE(W-D LF) "]".
            DISPLAY "LW=[" FUNCTION LOCALE-DATE(W-D LW) "]".
-           GOBACK.
-       END PROGRAM PB2500LC.
+           STOP RUN.

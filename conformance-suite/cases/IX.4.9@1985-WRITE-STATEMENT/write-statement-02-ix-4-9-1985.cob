@@ -2,342 +2,298 @@
       *> source-format: fixed
       *>---
       *>--- test
-      *> id: 1985-GR-IX_4_9_4-10
-      *> rules: [1985-GR-IX.4.9.4-10]
+      *> id: 1985-GR-IX_4_9_4-9
+      *> rules: [1985-GR-IX.4.9.4-9]
       *> accept: [85]
       *>---
-      *> §1985:IX.4.9.4 GR10 (THE WRITE STATEMENT). An output test: the
+      *> §1985:IX.4.9.4 GR9 (THE WRITE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
+      *> from the confirmation pass's redraft (WEAK original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. ENDWRT.
-000300 ENVIRONMENT DIVISION.
-000400 INPUT-OUTPUT SECTION.
-000500 FILE-CONTROL.
-000600     SELECT IDX-FILE ASSIGN TO IDXFILE
-000700         ORGANIZATION IS INDEXED
-000800         ACCESS MODE IS RANDOM
-000900         RECORD KEY IS IDX-KEY.
-001000 DATA DIVISION.
-001100 FILE SECTION.
-001200 FD  IDX-FILE
-001300     LABEL RECORDS ARE STANDARD.
-001400 01  IDX-REC.
-001500     05 IDX-KEY  PIC X(4).
-001600     05 IDX-DATA PIC X(10).
-001700 PROCEDURE DIVISION.
-001800 MAIN-PARA.
-001900     OPEN OUTPUT IDX-FILE.
-002000     MOVE "0001" TO IDX-KEY.
-002100     MOVE "FIRST" TO IDX-DATA.
-002200     WRITE IDX-REC
-002300         INVALID KEY DISPLAY "INVALID 1"
-002400     END-WRITE
-002500     DISPLAY "NEXT 1".
-002600     MOVE "0001" TO IDX-KEY.
-002700     MOVE "SECOND" TO IDX-DATA.
-002800     WRITE IDX-REC
-002900         INVALID KEY DISPLAY "INVALID 2"
-003000     END-WRITE
-003100     DISPLAY "NEXT 2".
-003200     CLOSE IDX-FILE.
-003300     EXIT PROGRAM.
-       END PROGRAM ENDWRT.
-      *>--- test
-      *> id: g85_bf02_07
-      *> rules: [1985-GR-IX.4.9.4-10]
-      *> accept: [85]
-      *>---
-      *> §1985:IX.4.9.4 GR10 - END-WRITE ends an indexed-file WRITE: the
-      *> DISPLAY after it runs after NOT INVALID KEY ran (A) and after
-      *> INVALID KEY ran (B, a duplicate prime record key:
-      *> §1985:IX.4.9.4 GR17b), and inside an IF the statement after
-      *> END-WRITE belongs to the IF and ELSE pairs with the IF (C).
-      *> Without the scope end, B-AFTER would be part of the INVALID KEY
-      *> imperative and C-IN-IF part of it too; a missing line fails.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. G85BF0207.
+       PROGRAM-ID. NIKTEST.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT WR-FILE ASSIGN TO BF02IDX
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS RANDOM
-               RECORD KEY IS WR-KEY.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  WR-FILE
-           LABEL RECORDS ARE STANDARD.
-       01  WR-REC.
-           05  WR-KEY   PIC X(4).
-           05  WR-DATA  PIC X(8).
-       WORKING-STORAGE SECTION.
-       01  WS-FLAG  PIC X VALUE "Y".
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT WR-FILE.
-           MOVE "0001" TO WR-KEY.
-           MOVE "FIRST" TO WR-DATA.
-           WRITE WR-REC
-               INVALID KEY DISPLAY "A-INVALID"
-               NOT INVALID KEY DISPLAY "A-WRITTEN"
-           END-WRITE
-           DISPLAY "A-AFTER".
-           MOVE "AGAIN" TO WR-DATA.
-           WRITE WR-REC
-               INVALID KEY DISPLAY "B-INVALID"
-               NOT INVALID KEY DISPLAY "B-WRITTEN"
-           END-WRITE
-           DISPLAY "B-AFTER".
-           MOVE "0002" TO WR-KEY.
-           MOVE "SECOND" TO WR-DATA.
-           IF WS-FLAG = "Y"
-               WRITE WR-REC
-                   INVALID KEY DISPLAY "C-INVALID"
-               END-WRITE
-               DISPLAY "C-IN-IF"
-           ELSE
-               DISPLAY "C-ELSE"
-           END-IF
-           DISPLAY "C-END".
-           CLOSE WR-FILE.
-           EXIT PROGRAM.
-       END PROGRAM G85BF0207.
-      *>--- test
-      *> id: g85_f25_05
-      *> rules: [1985-GR-IX.4.9.4-14]
-      *> accept: [85]
-      *>---
-      *> §1985:IX.4.9.4 GR14 - in sequential access mode records are
-      *> released in ascending prime key order: in OUTPUT, K001 and
-      *> K003 succeed, K002 (below K003) is refused with the invalid
-      *> key condition (GR17a) and status 21 (§1985:IX.1.3.4, the
-      *> ascending sequence requirement violated), and K004 then
-      *> succeeds. In EXTEND (GR14's level-2 sentence) the first record
-      *> must exceed the highest key in the file (K004): K002 is
-      *> refused with 21, K005 and K006 succeed. The final listing
-      *> shows only the released records. Fails if an out-of-order
-      *> record is accepted or an in-order one refused.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. G85F2505.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT IX-FILE ASSIGN TO F2505IX
+           SELECT IDX-FILE ASSIGN TO IDXFILE
                ORGANIZATION IS INDEXED
                ACCESS MODE IS SEQUENTIAL
-               RECORD KEY IS IX-KEY
-               FILE STATUS IS WS-STAT.
+               RECORD KEY IS IDX-KEY
+               FILE STATUS IS WS-STATUS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IDX-FILE
+           LABEL RECORDS ARE STANDARD.
+       01  IDX-REC.
+           05  IDX-KEY  PIC X(4).
+           05  IDX-DATA PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  WS-STATUS PIC XX VALUE "99".
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       ERR-SEC SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON IDX-FILE.
+       ERR-PARA.
+           DISPLAY "USE " WS-STATUS.
+       END DECLARATIVES.
+       MAIN-SEC SECTION.
+       MAIN-PARA.
+           OPEN OUTPUT IDX-FILE.
+           MOVE "0002" TO IDX-KEY.
+           MOVE "DATA" TO IDX-DATA.
+           WRITE IDX-REC
+               INVALID KEY DISPLAY "1 INVALID " WS-STATUS
+               NOT INVALID KEY DISPLAY "1 VALID " WS-STATUS.
+           DISPLAY "1 END".
+           MOVE "0001" TO IDX-KEY.
+           WRITE IDX-REC
+               INVALID KEY DISPLAY "2 INVALID " WS-STATUS
+               NOT INVALID KEY DISPLAY "2 VALID " WS-STATUS.
+           DISPLAY "2 END".
+           MOVE "0003" TO IDX-KEY.
+           WRITE IDX-REC
+               INVALID KEY DISPLAY "3 INVALID " WS-STATUS.
+           DISPLAY "3 END " WS-STATUS.
+           MOVE "0001" TO IDX-KEY.
+           WRITE IDX-REC
+               NOT INVALID KEY DISPLAY "4 VALID " WS-STATUS.
+           DISPLAY "4 END".
+           CLOSE IDX-FILE.
+           EXIT PROGRAM.
+       END PROGRAM NIKTEST.
+      *>--- test
+      *> id: 1985-SR-IX_4_9_3-1
+      *> rules: [1985-SR-IX.4.9.3-1]
+      *> portable: unverified
+      *>---
+      *> §1985:IX.4.9.3 SR1 (THE WRITE STATEMENT). A refusal: the rule
+      *> forbids line 22 of the program below, and WiseOwl refuses it at
+      *> 85 with COBOL6827 there; a compiler that accepts it fails.
+      *> Placed from written and run by the 1985 audit's drafts pass (a
+      *> draft that mismatched on an older build, re-run to MATCH with
+      *> its expectation unchanged, witnesses-85g) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WRTIDX.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IFILE ASSIGN TO DISK1
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS SEQUENTIAL
+               RECORD KEY IS IREC-KEY.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IFILE
+           LABEL RECORDS ARE STANDARD.
+       01  IREC.
+           05 IREC-KEY  PIC X(4).
+           05 IREC-DATA PIC X(6).
+       WORKING-STORAGE SECTION.
+       01  WREC PIC X(10) VALUE "0001ABCDEF".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT IFILE.
+           WRITE IREC FROM IREC
+               INVALID KEY DISPLAY "BAD KEY".
+           CLOSE IFILE.
+           STOP RUN.
+      *>--- test
+      *> id: pb6752-idx-write-rewrite-status
+      *> rules: [1985-SR-IX.4.9.3-2]
+      *> accept: [85]
+      *>---
+      *> kb/Work PB6752 - a contained program WRITEs and REWRITEs a
+      *> global-name record of an INDEXED file (FD without GLOBAL)
+      *> whose FILE STATUS XST is the container's ordinary item. The
+      *> RECORD KEY and ALTERNATE RECORD KEY lie inside the global
+      *> record. §1985:IX.4.9.3 SR2 asks only that record-name-1 be a
+      *> logical record of the file; §1985:X.4.6.4 GR2 lets the
+      *> contained program reference it.
+      *> Expected, by the rules: WRITE of keys A01 and B02 -> 00; WRITE
+      *> of key A01 again (prime key already present) -> 22 and INVALID
+      *> KEY runs; REWRITE of the record last read (A01) -> 00.
+      *> Each leg fails if the compiler crashes (no place for XST) or
+      *> the status of the contained statement is not stored.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB6752X.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT XF ASSIGN TO "pb6752x.dat" ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC RECORD KEY IS XKEY
+               ALTERNATE RECORD KEY IS XALT WITH DUPLICATES
+               FILE STATUS IS XST.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  XF.
+       01  XREC IS GLOBAL.
+           05 XKEY PIC X(3).
+           05 XALT PIC X(2).
+           05 XDAT PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  XST PIC XX.
+       01  STAGE PIC X(10) IS GLOBAL.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT XF.
+           MOVE "A01xxfirst" TO STAGE.
+           CALL "PB6752XW".
+           DISPLAY "W1 " XST.
+           MOVE "B02yysecnd" TO STAGE.
+           CALL "PB6752XW".
+           DISPLAY "W2 " XST.
+           MOVE "A01zzagain" TO STAGE.
+           CALL "PB6752XW".
+           DISPLAY "W3 " XST.
+           CLOSE XF.
+           OPEN I-O XF.
+           MOVE "A01" TO XKEY.
+           READ XF INVALID KEY DISPLAY "INV".
+           CALL "PB6752XR".
+           DISPLAY "R1 " XST.
+           MOVE "A01" TO XKEY.
+           READ XF INVALID KEY DISPLAY "INV".
+           DISPLAY "[" XREC "]".
+           MOVE "B02" TO XKEY.
+           READ XF INVALID KEY DISPLAY "INV".
+           DISPLAY "[" XREC "]".
+           CLOSE XF.
+           EXIT PROGRAM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB6752XW.
+       PROCEDURE DIVISION.
+       WR-PARA.
+           MOVE STAGE TO XREC.
+           WRITE XREC INVALID KEY DISPLAY "WINV".
+           EXIT PROGRAM.
+       END PROGRAM PB6752XW.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB6752XR.
+       PROCEDURE DIVISION.
+       RW-PARA.
+           MOVE "chgd!" TO XDAT.
+           REWRITE XREC INVALID KEY DISPLAY "RINV".
+           EXIT PROGRAM.
+       END PROGRAM PB6752XR.
+       END PROGRAM PB6752X.
+      *>--- test
+      *> id: pb6854-idx-key-in-non-global-record-85
+      *> rules: [1985-SR-IX.4.9.3-2]
+      *> accept: [85]
+      *>---
+      *> kb/Work PB6854 (PB6752's witness gap 2) - a contained program WRITEs a
+      *> record that is a global name (its own GLOBAL clause) of an INDEXED
+      *> file whose FD has no GLOBAL clause. The RECORD KEY and the ALTERNATE
+      *> RECORD KEY are described in KREC, a SECOND 01 of the same FD that is
+      *> NOT global and LONGER than XREC (12 bytes against 10). "When the
+      *> logical records of a file are described with more than one record
+      *> description, these records automatically share the same record area
+      *> in storage" (§1985:IX.4.5.4 GR6, cite.py --check OK), so the keys of
+      *> the record written through XREC are the bytes KREC names, and the
+      *> contained program's WRITE reads them without naming KREC; KREC is
+      *> the largest record, the one that describes the file's record area.
+      *> §1985:IX.4.9.3 SR2: record-name-1 is a logical record of the file;
+      *> §1985:X.4.6.4 GR2: a contained program "may reference that name
+      *> without describing it again"; no 1985 rule asks the FD or every
+      *> record of it to be GLOBAL.
+      *> Expected, by the rules: WRITE of "A01xxfirst" and "B02yysecnd" -> 00;
+      *> a second WRITE of key A01 -> 22 (prime key already present) with
+      *> INVALID KEY run; READ by the prime key B02 returns "secnd" in the
+      *> data part (its first five positions: the record written is the 10
+      *> positions of XREC, §1985:IX.4.5.4 GR6 leaves the rest of the area
+      *> undefined), READ by the alternate key "xx" returns the A01 record.
+      *> A compiler that gives the contained program no place for KREC's
+      *> items crashes, or writes records with no key bytes (every WRITE
+      *> would then be the same key and the second would be 22).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB6854K.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT XF ASSIGN TO "pb6854k.dat" ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC RECORD KEY IS XKEY
+               ALTERNATE RECORD KEY IS XALT WITH DUPLICATES
+               FILE STATUS IS XST.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  XF.
+       01  KREC.
+           05 XKEY PIC X(3).
+           05 XALT PIC X(2).
+           05 XDAT PIC X(7).
+       01  XREC IS GLOBAL PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  XST PIC XX.
+       01  STAGE PIC X(10) IS GLOBAL.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT XF.
+           MOVE "A01xxfirst" TO STAGE.
+           MOVE "ZZ" TO XST.
+           CALL "PB6854KW".
+           DISPLAY "W1 " XST.
+           MOVE "B02yysecnd" TO STAGE.
+           MOVE "ZZ" TO XST.
+           CALL "PB6854KW".
+           DISPLAY "W2 " XST.
+           MOVE "A01zzagain" TO STAGE.
+           MOVE "ZZ" TO XST.
+           CALL "PB6854KW".
+           DISPLAY "W3 " XST.
+           CLOSE XF.
+           OPEN INPUT XF.
+           MOVE "B02" TO XKEY.
+           READ XF INVALID KEY DISPLAY "INV".
+           DISPLAY "K[" XDAT(1:5) "]".
+           MOVE "xx" TO XALT.
+           READ XF KEY IS XALT INVALID KEY DISPLAY "INV".
+           DISPLAY "A[" XKEY "]".
+           CLOSE XF.
+           EXIT PROGRAM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB6854KW.
+       PROCEDURE DIVISION.
+       WR-PARA.
+           MOVE STAGE TO XREC.
+           WRITE XREC INVALID KEY DISPLAY "WINV".
+           EXIT PROGRAM.
+       END PROGRAM PB6854KW.
+       END PROGRAM PB6854K.
+      *>--- test
+      *> id: 1985-SR-IX_4_9_3-3
+      *> rules: [1985-SR-IX.4.9.3-3]
+      *> portable: unverified
+      *>---
+      *> §1985:IX.4.9.3 SR3 (THE WRITE STATEMENT). A refusal: the rule
+      *> forbids line 22 of the program below, and WiseOwl refuses it at
+      *> 85 with COBOL6826 there; a compiler that accepts it fails.
+      *> Placed from written and run by the 1985 audit's drafts pass (a
+      *> draft that mismatched on an older build, re-run to MATCH with
+      *> its expectation unchanged, witnesses-85g) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. WRTIX.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IX-FILE ASSIGN TO IXF
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS SEQUENTIAL
+               RECORD KEY IS IX-KEY.
        DATA DIVISION.
        FILE SECTION.
        FD  IX-FILE
            LABEL RECORDS ARE STANDARD.
        01  IX-REC.
-           05 IX-KEY   PIC X(4).
-           05 IX-DATA  PIC X(6).
-       WORKING-STORAGE SECTION.
-       01  WS-STAT PIC XX.
-       01  WS-EOF  PIC X VALUE "N".
-       01  WS-KEY  PIC X(4).
+           05 IX-KEY PIC X(4).
+           05 IX-DATA PIC X(10).
        PROCEDURE DIVISION.
-       P1.
+       MAIN-PARA.
            OPEN OUTPUT IX-FILE.
-           MOVE "K001" TO IX-KEY WS-KEY.
-           MOVE "VAL001" TO IX-DATA.
-           WRITE IX-REC
-               INVALID KEY DISPLAY "W " WS-KEY " IK " WS-STAT
-               NOT INVALID KEY DISPLAY "W " WS-KEY " OK " WS-STAT
-           END-WRITE.
-           MOVE "K003" TO IX-KEY WS-KEY.
-           MOVE "VAL003" TO IX-DATA.
-           WRITE IX-REC
-               INVALID KEY DISPLAY "W " WS-KEY " IK " WS-STAT
-               NOT INVALID KEY DISPLAY "W " WS-KEY " OK " WS-STAT
-           END-WRITE.
-           MOVE "K002" TO IX-KEY WS-KEY.
-           MOVE "VAL002" TO IX-DATA.
-           WRITE IX-REC
-               INVALID KEY DISPLAY "W " WS-KEY " IK " WS-STAT
-               NOT INVALID KEY DISPLAY "W " WS-KEY " OK " WS-STAT
-           END-WRITE.
-           MOVE "K004" TO IX-KEY WS-KEY.
-           MOVE "VAL004" TO IX-DATA.
-           WRITE IX-REC
-               INVALID KEY DISPLAY "W " WS-KEY " IK " WS-STAT
-               NOT INVALID KEY DISPLAY "W " WS-KEY " OK " WS-STAT
-           END-WRITE.
+           MOVE "0001" TO IX-KEY.
+           MOVE "DATA" TO IX-DATA.
+           WRITE IX-REC.
            CLOSE IX-FILE.
-           OPEN EXTEND IX-FILE.
-           MOVE "K002" TO IX-KEY WS-KEY.
-           MOVE "VAL002" TO IX-DATA.
-           WRITE IX-REC
-               INVALID KEY DISPLAY "E " WS-KEY " IK " WS-STAT
-               NOT INVALID KEY DISPLAY "E " WS-KEY " OK " WS-STAT
-           END-WRITE.
-           MOVE "K005" TO IX-KEY WS-KEY.
-           MOVE "VAL005" TO IX-DATA.
-           WRITE IX-REC
-               INVALID KEY DISPLAY "E " WS-KEY " IK " WS-STAT
-               NOT INVALID KEY DISPLAY "E " WS-KEY " OK " WS-STAT
-           END-WRITE.
-           MOVE "K006" TO IX-KEY WS-KEY.
-           MOVE "VAL006" TO IX-DATA.
-           WRITE IX-REC
-               INVALID KEY DISPLAY "E " WS-KEY " IK " WS-STAT
-               NOT INVALID KEY DISPLAY "E " WS-KEY " OK " WS-STAT
-           END-WRITE.
-           CLOSE IX-FILE.
-           OPEN INPUT IX-FILE.
-           MOVE "N" TO WS-EOF.
-           PERFORM UNTIL WS-EOF = "Y"
-               READ IX-FILE
-                   AT END DISPLAY "EOF"
-                          MOVE "Y" TO WS-EOF
-                   NOT AT END DISPLAY "REC " IX-REC
-               END-READ
-           END-PERFORM.
-           CLOSE IX-FILE.
-           EXIT PROGRAM.
-       END PROGRAM G85F2505.
-      *>--- test
-      *> id: g85_f16_08
-      *> rules: [1985-GR-IX.4.9.4-17, 1985-GR-IX.4.9.4-18]
-      *> accept: [85]
-      *>---
-      *> §1985:IX.4.9.4 GR17 - the invalid key condition of WRITE:
-      *>  SQ21  a. sequential access, open OUTPUT, A001 is not greater
-      *>        than the previous key A002 (21);
-      *>  EX21  a. the same in the extend mode: A001 is not greater
-      *>        than A002 (21), while A003 then succeeds;
-      *>  D22PO b. open OUTPUT, the prime key K001 already exists (22);
-      *>  D22PI b. the same with the file open I-O (22);
-      *>  D22AO c. open OUTPUT, the alternate key X001 (no DUPLICATES)
-      *>        already exists (22);
-      *>  D22AI c. the same with the file open I-O (22).
-      *>  Item d (the externally defined boundary) is the host's file
-      *>  size; a run that reaches it is not made here.
-      *> §1985:IX.4.9.4 GR18 - each of those WRITEs is unsuccessful
-      *> (CHK: only A002, A003 and K001X001 are in the files), the
-      *> record area keeps what the program put there (AREA lines),
-      *> the I-O status shows the cause, and control goes by the
-      *> invalid key rules: with INVALID KEY that branch runs (IK)
-      *> and the USE procedure does not (§1985:IX.1.3.5 GR2); NOPH
-      *> has no INVALID KEY phrase (§1985:IX.1.3.5 GR3), so
-      *> the USE procedure runs (USE 22) and
-      *> control returns to the next statement.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. G85F1608.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT SQF ASSIGN TO "g85f1608s.dat"
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS SEQUENTIAL
-               RECORD KEY IS SQ-KEY
-               FILE STATUS IS FS.
-           SELECT DYNF ASSIGN TO "g85f1608d.dat"
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS DYNAMIC
-               RECORD KEY IS DY-KEY
-               ALTERNATE RECORD KEY IS DY-ALT
-               FILE STATUS IS FS2.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  SQF
-           LABEL RECORDS ARE STANDARD.
-       01  SQREC.
-           05 SQ-KEY           PIC X(4).
-           05 SQ-DATA          PIC X(6).
-       FD  DYNF
-           LABEL RECORDS ARE STANDARD.
-       01  DYREC.
-           05 DY-KEY           PIC X(4).
-           05 DY-ALT           PIC X(4).
-       WORKING-STORAGE SECTION.
-       01  FS                  PIC XX.
-       01  FS2                 PIC XX.
-       01  BR                  PIC X(3).
-       PROCEDURE DIVISION.
-       DECLARATIVES.
-       D-DY SECTION.
-           USE AFTER STANDARD ERROR PROCEDURE ON DYNF.
-       D-DY-P.
-           DISPLAY "USE " FS2.
-       END DECLARATIVES.
-       MAIN-LOGIC SECTION.
-       M-SEQ.
-           OPEN OUTPUT SQF.
-           MOVE "A002TWO" TO SQREC.
-           PERFORM W-SQ.
-           DISPLAY "W1 " FS " " BR.
-           MOVE "A001ONE" TO SQREC.
-           PERFORM W-SQ.
-           DISPLAY "SQ21 " FS " " BR.
-           DISPLAY "AREA " SQREC.
-           CLOSE SQF.
-           OPEN EXTEND SQF.
-           DISPLAY "OPEN-EXT " FS.
-           MOVE "A001EXT" TO SQREC.
-           PERFORM W-SQ.
-           DISPLAY "EX21 " FS " " BR.
-           DISPLAY "AREA " SQREC.
-           MOVE "A003THREE" TO SQREC.
-           PERFORM W-SQ.
-           DISPLAY "W2 " FS " " BR.
-           CLOSE SQF.
-       M-DYN.
-           OPEN OUTPUT DYNF.
-           MOVE "K001X001" TO DYREC.
-           PERFORM W-DY.
-           DISPLAY "W3 " FS2 " " BR.
-           MOVE "K001X002" TO DYREC.
-           PERFORM W-DY.
-           DISPLAY "D22PO " FS2 " " BR.
-           DISPLAY "AREA " DYREC.
-           MOVE "K002X001" TO DYREC.
-           PERFORM W-DY.
-           DISPLAY "D22AO " FS2 " " BR.
-           DISPLAY "AREA " DYREC.
-           CLOSE DYNF.
-           OPEN I-O DYNF.
-           MOVE "K001X009" TO DYREC.
-           PERFORM W-DY.
-           DISPLAY "D22PI " FS2 " " BR.
-           MOVE "K003X001" TO DYREC.
-           PERFORM W-DY.
-           DISPLAY "D22AI " FS2 " " BR.
-           MOVE "K001X008" TO DYREC.
-           WRITE DYREC.
-           DISPLAY "NOPH " FS2.
-           DISPLAY "AREA " DYREC.
-           CLOSE DYNF.
-       M-CHK.
-           OPEN INPUT SQF.
-           PERFORM 3 TIMES
-               READ SQF AT END DISPLAY "CHK AT END " FS
-                   NOT AT END DISPLAY "CHK " SQREC
-               END-READ
-           END-PERFORM.
-           CLOSE SQF.
-           OPEN INPUT DYNF.
-           PERFORM 2 TIMES
-               READ DYNF NEXT RECORD
-                   AT END DISPLAY "CHK AT END " FS2
-                   NOT AT END DISPLAY "CHK " DYREC
-               END-READ
-           END-PERFORM.
-           CLOSE DYNF.
-           EXIT PROGRAM.
-       W-SQ.
-           MOVE "NO" TO BR.
-           WRITE SQREC INVALID KEY MOVE "IK" TO BR
-               NOT INVALID KEY MOVE "NIK" TO BR
-           END-WRITE.
-       W-DY.
-           MOVE "NO" TO BR.
-           WRITE DYREC INVALID KEY MOVE "IK" TO BR
-               NOT INVALID KEY MOVE "NIK" TO BR
-           END-WRITE.
-       END PROGRAM G85F1608.
+           STOP RUN.

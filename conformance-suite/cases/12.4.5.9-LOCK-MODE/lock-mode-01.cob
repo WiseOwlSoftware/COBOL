@@ -6,6 +6,7 @@
       *> rules: [GR-12.4.5.9.4-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:12.4.5.9.4 GR1b.2 — clause-less connector sets no lock
       *> RULE §2023:12.4.5.9.4 GR1 (cite.py --check 12.4.5.9.4 OK, 1) b) 2.):
@@ -143,13 +144,13 @@
            DISPLAY "M2=" STE.
            CLOSE FM.
            CLOSE FE.
-           GOBACK.
-       END PROGRAM GN1LKD01.
+           STOP RUN.
       *>--- test
       *> id: l1_lock_mode_omitted_sets_no_lock
       *> rules: [GR-12.4.5.9.4-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:12.4.5.9.4 GR1 a) and b) 1. — LOCK MODE omitted: a
       *> SHARING clause, or an OPEN SHARING phrase, sets no record lock.
@@ -308,13 +309,13 @@
            DISPLAY "C2=" STE.
            CLOSE FC.
            CLOSE FE.
-           GOBACK.
-       END PROGRAM L1LKM01.
+           STOP RUN.
       *>--- test
       *> id: l1c17_lock_mode_no_other_inert
       *> rules: [GR-12.4.5.9.4-3, GR-12.4.5.9.4-8]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:12.4.5.9.4 GR3 — NO OTHER makes LOCK MODE inert; GR8
       *> GR3: "If a physical file is open in the sharing with no other
@@ -464,13 +465,13 @@
            DISPLAY "ALLOTHER-OK=" OK-C " LAST=" LAST-C.
            CLOSE FO.
            CLOSE FC.
-           GOBACK.
-       END PROGRAM L1C17C.
+           STOP RUN.
       *>--- test
       *> id: l1_read_lock_mode_governs
       *> rules: [GR-12.4.5.9.4-4, GR-14.9.30.4-7, GR-14.9.30.4-11, GR-9.1.16-p1, GR-9.1.16-p2]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.30.4 GR7 — "Whether record locking is in effect is
       *> determined by the rules specified in 12.4.5.9, LOCK MODE
@@ -609,13 +610,13 @@
            DISPLAY "R4=" ST4.
            CLOSE F3.
            CLOSE F4.
-           GOBACK.
-       END PROGRAM L1RD07A.
+           STOP RUN.
       *>--- test
       *> id: l1c17_lock_mode_manual_explicit_only
       *> rules: [GR-12.4.5.9.4-5, GR-9.1.16-p1, GR-9.1.16-p3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:12.4.5.9.4 GR5 — MANUAL: locks only on explicit LOCK
       *> "If the MANUAL phrase is specified, the lock mode is manual.
@@ -735,8 +736,7 @@
            DISPLAY "A-READ6=" ST-A.
            CLOSE FB.
            CLOSE FA.
-           GOBACK.
-       END PROGRAM L1C17B.
+           STOP RUN.
       *>--- test
       *> id: pb338_read_releases_prior_lock
       *> rules: [GR-12.4.5.9.4-6, GR-14.9.30.4-11, GR-9.1.16-p2]

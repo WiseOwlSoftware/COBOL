@@ -63,6 +63,7 @@
       *> rules: [1985-GR-IV.4.3.8.3.4-1, 1985-GR-IV.4.3.8.3.4-2]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
       *> collating sequence (FUNCTION MAX) and fixes none: without a
@@ -158,8 +159,7 @@
            ELSE
                DISPLAY "ORDER=OTHER"
            END-IF.
-           EXIT PROGRAM.
-       END PROGRAM G85BF0403.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-IV_4_3_8_3_3-1
       *> rules: [1985-SR-IV.4.3.8.3.3-1]

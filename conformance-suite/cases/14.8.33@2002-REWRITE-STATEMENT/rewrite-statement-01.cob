@@ -123,6 +123,7 @@
       *> rules: [2002-GR-14.8.33.3-5]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.33.3 GR5 - "The logical record released by a
       *>   successful execution of the REWRITE statement is no longer
@@ -213,8 +214,7 @@
            REWRITE K1-REC INVALID KEY DISPLAY "K1-RW-INV" END-REWRITE.
            DISPLAY "K1 [" K1-REC "] [" K2-REC "]".
            CLOSE K1.
-           GOBACK.
-       END PROGRAM G2RW06.
+           STOP RUN.
       *>--- test
       *> id: g2rw07_from_move_then_rewrite
       *> rules: [2002-GR-14.8.33.3-6, 2002-GR-14.8.33.3-7]

@@ -254,6 +254,7 @@
       *> rules: [1985-GR-VII.1.3.5-5, 1985-GR-VII.3.7.4-7]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB7007 - what follows a WRITE ADVANCING PAGE that found
       *> a LINAGE operand at zero, at 1985.
@@ -340,8 +341,7 @@
            DISPLAY "W7 " ST " " LC.
            CLOSE F1.
            DISPLAY "C1 " ST.
-           EXIT PROGRAM.
-       END PROGRAM PB7007A.
+           STOP RUN.
       *>--- test
       *> id: w85_pb523_linage_margins_on_the_medium_85
       *> rules: [1985-GR-VII.3.7.4-1, 1985-GR-VII.3.7.4-10]

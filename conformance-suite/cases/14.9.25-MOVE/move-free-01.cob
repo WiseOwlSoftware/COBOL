@@ -206,6 +206,7 @@ END PROGRAM PB2746LANES.
 *> rules: [GR-14.9.25.4-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.25.4 GR1 writes a MOVE with several receiving
       *> operands out as an equivalence - "MOVE a (b) TO b, c (b)" is
@@ -431,8 +432,7 @@ END PROGRAM PB2746LANES.
            IF XB = XBQ AND YB = 0 DISPLAY "B XB YB INTEGER EQUAL " XB
                        ELSE DISPLAY "B XB YB INTEGER DIFFER " XB " " YB
            END-IF
-           GOBACK.
-END PROGRAM PB370FD.
+           STOP RUN.
 *>--- test
 *> id: pb886-bit-refmod-below-2002
 *> rules: [GR-14.9.25.4-1]

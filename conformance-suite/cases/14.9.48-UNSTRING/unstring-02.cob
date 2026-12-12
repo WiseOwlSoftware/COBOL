@@ -514,6 +514,7 @@
       *> rules: [SR-14.9.48.3-2]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4305 - 14.9.48.3 SR2 asks only the category of
       *>   identifier-1, which may be reference modified (2002 Annex
@@ -531,8 +532,7 @@
        MAIN-P.
            UNSTRING S (1:5) DELIMITED BY "," INTO A B
            DISPLAY A B
-           GOBACK.
-       END PROGRAM PB4305US.
+           STOP RUN.
       *>--- test
       *> id: pb5194-unstring-function-sender-reference-modified-at-85
       *> rules: [SR-14.9.48.3-2]

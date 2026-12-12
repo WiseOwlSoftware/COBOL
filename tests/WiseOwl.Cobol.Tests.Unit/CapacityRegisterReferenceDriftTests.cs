@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>CapacityRegisters</c> lookup added beside the one in <c>CapacityRegisterNames.CapacityRegisterNamed</c>, or a fault member
 /// added without a diagnostic, both look exactly like the working compiler until the one program that hits them.
 /// The behavioural half lives in the conformance corpus —
-/// <c>conformance-suite/cases/14.9.39-SET/pb457_capacity_register_qualified.cob</c> and the three negatives
+/// <c>conformance-suite/cases/14.9.39-SET/set-free-07.cob</c> and the three negatives
 /// <c>pb457-capacity-register-subscripted</c> / <c>-under-table</c> / <c>-bad-qualifier</c>, and for the method
 /// scope <c>conformance-suite/cases/_unassigned/pb3165_method_capacity_register_scope.cob</c>.</para>
 /// <para><b>A tree-wide sweep</b> (at every gate): the one-lookup scan reads all of <c>src</c>, so a second

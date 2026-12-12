@@ -6,6 +6,7 @@
       *> rules: [2002-FMT-13.16.58.1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:13.16.58.1 general format - [USAGE IS] BINARY,
       *> BINARY-CHAR / -SHORT / -LONG / -DOUBLE [SIGNED | UNSIGNED], BIT,
@@ -148,7 +149,7 @@
            SET U20 TO U22.
            INVOKE U21 "HELLO".
            INVOKE U22 "MK".
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2USG07.
        IDENTIFICATION DIVISION.
        CLASS-ID. G2USGC INHERITS FROM BASE.

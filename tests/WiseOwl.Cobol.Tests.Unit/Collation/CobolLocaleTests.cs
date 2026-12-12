@@ -182,7 +182,7 @@ public sealed class CobolLocaleTests
             {
                 ru.Locale.Set(LocaleCategory.All, "");
                 // The T4 golden's TIME-US observable, byte-for-byte: a PLAIN U+0020 before the designator, whatever
-                // the host ICU's CLDR vintage says (the golden conformance-suite/cases/14.6.6-Locale-identification/pb64t4_locale_functions.out
+                // the host ICU's CLDR vintage says (the golden conformance-suite/cases/14.6.6-Locale-identification/locale-identification-free-01.out
                 // pins the same bytes at the corpus level).
                 Assert.Equal("1:05:09 PM", CobolLocale.Time("130509", "en-US"));
             });

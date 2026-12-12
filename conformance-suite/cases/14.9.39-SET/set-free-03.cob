@@ -6,6 +6,7 @@
 *> rules: [GR-14.9.39.4-37, GR-14.9.39.4-38]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> SET [SIZE OF] dynamic-length-item TO arithmetic-expression-5 (ISO §2023:14.9.39 Format 16, COBOL-2023): the
       *> nonfatal EC-STORAGE-NOT-AVAIL condition. GR37 — a value that does not evaluate to a nonnegative number sets
@@ -46,8 +47,7 @@
            SET SIZE OF WS-D TO WS-BIG.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
            DISPLAY "CLAMP LEN=" WS-N " EC[" FUNCTION EXCEPTION-STATUS "]".
-           GOBACK.
-END PROGRAM EC-STORAGE.
+           STOP RUN.
 *>--- test
 *> id: pb463-set-size-below-2023
 *> rules: [GR-14.9.39.4-38]

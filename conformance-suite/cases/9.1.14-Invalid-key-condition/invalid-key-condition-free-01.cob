@@ -6,6 +6,7 @@
 *> rules: [GR-9.1.14-L2.2, GR-14.6.13.1.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1120 - ISO 14.6.13.1.4 3): the second WRITE completes with status 02 (duplicate alternate
       *>   key), EC-I-O-WARNING is on, the USE declarative runs, and "the imperative-statement in
@@ -53,13 +54,13 @@
            END-WRITE
            DISPLAY "AFTER " FS
            CLOSE F
-           GOBACK.
-END PROGRAM PB1120A.
+           STOP RUN.
 *>--- test
 *> id: pb1120_unhandled_warning_still_runs_not_invalid_key
 *> rules: [GR-9.1.14-L2.2, GR-14.6.13.1.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1120 control - with EC-I-O-WARNING on but NO handler (no declarative, no WHEN) the 02
       *>   is only recorded (EXCEPTION-STATUS) and the NOT INVALID KEY phrase runs as usual: the gate
@@ -99,5 +100,4 @@ END PROGRAM PB1120A.
            END-WRITE
            DISPLAY "AFTER " FS " " FUNCTION EXCEPTION-STATUS
            CLOSE F
-           GOBACK.
-END PROGRAM PB1120C.
+           STOP RUN.

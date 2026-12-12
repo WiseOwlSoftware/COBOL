@@ -6,6 +6,7 @@
 *> rules: [GR-9.1.13.8-1, GR-14.9.10.4-4, GR-14.9.10.4-6, GR-14.9.10.4-10, GR-14.9.47.4-1, DOC-A.1-109, GR-9.1.16-p4]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FSMUTP10FL.
@@ -86,13 +87,13 @@
            REWRITE P-REC. DISPLAY "REWP51=" P-ST.
            CLOSE F-P.
            CLOSE F-Q.
-           GOBACK.
-END PROGRAM FSMUTP10FL.
+           STOP RUN.
 *>--- test
 *> id: pb346_read_retry_record_conflict_2023
 *> rules: [GR-9.1.13.8-2, GR-14.9.30.4-9]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB346RTY.
@@ -280,7 +281,7 @@ END PROGRAM FSMUTP10FL.
            DISPLAY "S1FREE=" SB-ST " " SB-REC
            CLOSE SA
            CLOSE SB
-           GOBACK.
+           STOP RUN.
        SEED-FILES.
            OPEN OUTPUT RA
            MOVE 1 TO RA-RRN
@@ -296,4 +297,3 @@ END PROGRAM FSMUTP10FL.
            MOVE "SREC2" TO SA-REC
            WRITE SA-REC
            CLOSE SA.
-END PROGRAM PB346RTY.

@@ -79,6 +79,7 @@
 *> rules: [GR-8.5.3.1-2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1475 -- §2023:8.5.3.1 type-declaration equivalence reads
       *> the LOCALE phrase by its EXTERNAL IDENTIFICATION, never by the
@@ -133,7 +134,7 @@
        PROCEDURE DIVISION.
            CALL W66GLS USING A.
            DISPLAY "G=" G OF A.
-           GOBACK.
+           STOP RUN.
        END PROGRAM W66GLC.
 
        IDENTIFICATION DIVISION.

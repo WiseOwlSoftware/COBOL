@@ -2,240 +2,6 @@
       *> source-format: fixed
       *>---
       *>--- test
-      *> id: pb5427-external-record-name-shared-legal
-      *> rules: [1985-SR-IV.4.3.8.1-4]
-      *> accept: [85]
-      *>---
-      *> kb/Work PB5427 - the LEGAL side of the EXTERNAL half of §1985:IV.4.3.8.1 SR4 (cite.py: OK on "the same data-name must
-      *>   not be used as the name of an external record and as the name of any other external data item described in any
-      *>   program contained within or containing the program which describes that external data record"). The rule bars
-      *>   one name for an external record AND for another external data item; two programs that each describe the external
-      *>   record EXR describe ONE record, the sharing the EXTERNAL clause is for, so the name is the record's alone.
-      *>   DERIVATION: SHARE5427 moves "Q" to EXR and calls the contained SHARE5427I; its EXR is the same external record
-      *>   (§2023:8.6.3: the external attribute makes the record one item of the run unit), so it displays "Q".
-      *>   conformance:pb5427-external-record-name-reused-nested is the refused side.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. SHARE5427.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  EXR EXTERNAL PIC X.
-       PROCEDURE DIVISION.
-       P1.
-           MOVE "Q" TO EXR.
-           CALL "SHARE5427I".
-           EXIT PROGRAM.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. SHARE5427I.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  EXR EXTERNAL PIC X.
-       PROCEDURE DIVISION.
-       Q1.
-           DISPLAY EXR.
-           EXIT PROGRAM.
-       END PROGRAM SHARE5427I.
-       END PROGRAM SHARE5427.
-      *>--- test
-      *> id: pb5972-condition-data-name-one-set-85
-      *> rules: [1985-SR-IV.4.3.8.1-L2.1]
-      *> accept: [85]
-      *>---
-      *> kb/Work PB5972. §1985:IV.4.2.2.1.1 (cite.py: OK) groups the
-      *> user-defined words into disjoint sets, the fourth
-      *> "condition-names, data-names, and record-names", and "all
-      *> user-defined words within a given disjoint set must be
-      *> unique, except as specified in the rules for uniqueness of
-      *> reference"; §1985:IV.4.3.8.1 SRL2.1 (cite.py: OK): "For each
-      *> nonunique user-defined name that is explicitly referenced,
-      *> uniqueness must be established through a sequence of
-      *> qualifiers which precludes any ambiguity of reference."
-      *> The level-88 X under F of R1 and the data item X of R2 are
-      *> one name of one set, legal because every reference below
-      *> qualifies it to one of them: X OF F and X IN R1 reach the
-      *> level-88 alone (F is 1, so the condition is true twice), X
-      *> OF R2 the data item alone (7). A compiler that refuses the
-      *> pair at declaration (two types of user-defined word) fails
-      *> at translation; one that binds X OF R2 to the level-88's
-      *> variable shows 1.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB5972A.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  R1.
-           05  F           PIC 9 VALUE 1.
-               88  X       VALUE 1.
-       01  R2.
-           05  X           PIC 9 VALUE 7.
-       01  X-E1 PIC X.
-       PROCEDURE DIVISION.
-       MAIN-1.
-           IF X OF F
-           DISPLAY "COND".
-           IF X IN R1
-           DISPLAY "COND2".
-           MOVE X OF R2 TO X-E1
-           DISPLAY X-E1.
-           EXIT PROGRAM.
-       END PROGRAM PB5972A.
-      *>--- test
-      *> id: pb5972-condition-name-unqualified-85
-      *> rules: [1985-SR-IV.4.3.8.1-L2.1]
-      *> portable: unverified
-      *>---
-      *> kb/Work PB5972. §1985:IV.4.2.2.1.1 (cite.py: OK) puts
-      *> "condition-names, data-names, and record-names" in one
-      *> disjoint set, and §1985:IV.4.3.8.1 SRL2.1 (cite.py: OK):
-      *> "For each nonunique user-defined name that is explicitly
-      *> referenced, uniqueness must be established through a
-      *> sequence of qualifiers which precludes any ambiguity of
-      *> reference." IF X in a condition position names neither the
-      *> level-88 X nor the data item X uniquely, so it is refused
-      *> (COBOL1639). A compiler that resolves X in the
-      *> condition-names alone compiles it and shows COND.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB5972B.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  R1.
-           05  F           PIC 9 VALUE 1.
-               88  X       VALUE 1.
-       01  R2.
-           05  X           PIC 9 VALUE 7.
-       PROCEDURE DIVISION.
-       MAIN-1.
-           IF X DISPLAY "COND".
-           STOP RUN.
-      *>--- test
-      *> id: pb5972-data-name-unqualified-85
-      *> rules: [1985-SR-IV.4.3.8.1-L2.1]
-      *> portable: unverified
-      *>---
-      *> kb/Work PB5972. §1985:IV.4.2.2.1.1 (cite.py: OK) puts
-      *> "condition-names, data-names, and record-names" in one
-      *> disjoint set, and §1985:IV.4.3.8.1 SRL2.1 (cite.py: OK):
-      *> "For each nonunique user-defined name that is explicitly
-      *> referenced, uniqueness must be established through a
-      *> sequence of qualifiers which precludes any ambiguity of
-      *> reference." DISPLAY X names neither the data item X nor the
-      *> level-88 X uniquely, so it is refused (COBOL1639). A
-      *> compiler that resolves X in the data-names alone compiles
-      *> it and shows 7.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB5972C.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  R1.
-           05  F           PIC 9 VALUE 1.
-               88  X       VALUE 1.
-       01  R2.
-           05  X           PIC 9 VALUE 7.
-       PROCEDURE DIVISION.
-       MAIN-1.
-           DISPLAY X.
-           STOP RUN.
-      *>--- test
-      *> id: pb5972-switch-condition-data-name-85
-      *> rules: [1985-SR-IV.4.3.8.1-L2.1]
-      *> portable: unverified
-      *>---
-      *> kb/Work PB5972. §1985:IV.4.2.2.1.1 (cite.py: OK) puts
-      *> "condition-names, data-names, and record-names" in one
-      *> disjoint set, the switch-status condition-name SWON of
-      *> SPECIAL-NAMES among them, and §1985:IV.4.3.8.1 SRL2.1
-      *> (cite.py: OK): "For each nonunique user-defined name that is
-      *> explicitly referenced, uniqueness must be established
-      *> through a sequence of qualifiers which precludes any
-      *> ambiguity of reference." DISPLAY SWON OF R1 reaches the data
-      *> item alone and is legal; the unqualified DISPLAY SWON names
-      *> the data item and the switch's condition-name alike, so it
-      *> is refused (COBOL1639). A compiler that resolves SWON in the
-      *> data-names alone compiles it and shows 1.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB5972D.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           SWITCH-1 IS SW1 ON STATUS IS SWON.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  R1.
-           05  SWON        PIC 9 VALUE 1.
-       PROCEDURE DIVISION.
-       MAIN-1.
-           DISPLAY SWON OF R1.
-           DISPLAY SWON.
-           STOP RUN.
-      *>--- test
-      *> id: pb6497-switch-condition-77-item-85
-      *> rules: [1985-SR-IV.4.3.8.1-L2.1]
-      *> portable: unverified
-      *>---
-      *> kb/Work PB6497. §1985:IV.4.2.2.1.1 (cite.py: OK) puts "condition-names, data-names, and record-names" in one
-      *> disjoint set and §1985:IV.4.2.2.1.1.1 lets a condition-name be defined in SPECIAL-NAMES; §1985:IV.4.3.8.1 SRL2.1
-      *> (cite.py: OK) requires qualification of a nonunique name, which a switch condition-name cannot take.
-      *> The same over a level-77 item, with the NOT of an OFF STATUS name: refused (COBOL1639).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB6497B.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           SWITCH-1 ON STATUS IS SW-ON OFF STATUS IS SW-OFF.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       77  SW-OFF          PIC 9 VALUE 1.
-       PROCEDURE DIVISION.
-       MAIN-P.
-           IF NOT SW-OFF DISPLAY "ON" ELSE DISPLAY "OFF".
-           STOP RUN.
-      *>--- test
-      *> id: pb6497-switch-condition-item-qualified-85
-      *> rules: [1985-SR-IV.4.3.8.1-L2.1]
-      *> accept: [85]
-      *>---
-      *> kb/Work PB6497. §1985:IV.4.3.8.1 SRL2.1 (cite.py: OK) asks qualification only of a nonunique name that is
-      *> explicitly referenced. SW-ON is a switch condition-name and a data item, and the data item is referenced
-      *> only as SW-ON OF R1, which its qualifier makes unique; no bare SW-ON is written, so the program is legal
-      *> and shows the item's value 1.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB6497C.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           SWITCH-1 ON STATUS IS SW-ON.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  R1.
-           05  SW-ON       PIC 9 VALUE 1.
-       01  SW-ON-E1 PIC X.
-       PROCEDURE DIVISION.
-       MAIN-P.
-           MOVE SW-ON OF R1 TO SW-ON-E1
-           DISPLAY SW-ON-E1.
-           EXIT PROGRAM.
-       END PROGRAM PB6497C.
-      *>--- test
-      *> id: pb6498-paragraph-in-both-duplicated-sections-85
-      *> rules: [1985-SR-IV.4.3.8.1-L2.1]
-      *>---
-      *> §1985:IV.4.3.8.1 SRL2.1: "uniqueness must be established through a sequence of qualifiers which
-      *> precludes any ambiguity of reference"; SRL2.2: "A name can be qualified even though it does not
-      *> need qualification". S1 is declared twice and P2 lies in BOTH sections named S1,
-      *> so P2 OF S1 is a nonunique paragraph reference
-      *> and no qualifier separates the two: refused, naming the paragraph reference.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB6498D.
-       PROCEDURE DIVISION.
-       S0 SECTION.
-       P0.
-           PERFORM P2 OF S1.
-           STOP RUN.
-       S1 SECTION.
-       P2.
-           DISPLAY "S1 P2".
-       S1 SECTION.
-       P2.
-           DISPLAY "S1B P2".
-      *>--- test
       *> id: pb6498-reference-to-duplicated-section-name-85
       *> rules: [1985-SR-IV.4.3.8.1-L2.1]
       *>---
@@ -354,3 +120,371 @@
            DISPLAY "S1B P3".
            EXIT PROGRAM.
        END PROGRAM PB6498G.
+      *>--- test
+      *> id: pb6498-perform-paragraph-of-duplicated-section-85
+      *> rules: [1985-SR-IV.4.3.8.1-L2.1, 1985-SR-IV.4.3.8.1-L2.2]
+      *> accept: [85]
+      *>---
+      *> §1985:IV.4.3.8.1 SRL2.1: "uniqueness must be established through a sequence of qualifiers which
+      *> precludes any ambiguity of reference"; SRL2.2: "A name can be qualified even though it does not
+      *> need qualification". S1 is declared twice and P2 lies in only one of them, so the reference 
+      *> P2 OF S1 identifies one paragraph and PERFORM runs it (alone and as a THRU range).
+      *> Expected output computed from the rule: S1 P2, S1B P3, then P2 THRU P4 of the first S1.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB6498P.
+       PROCEDURE DIVISION.
+       S0 SECTION.
+       P0.
+           PERFORM P2 OF S1.
+           PERFORM P3 OF S1.
+           PERFORM P2 OF S1 THRU P4 OF S1.
+           EXIT PROGRAM.
+       S1 SECTION.
+       P2.
+           DISPLAY "S1 P2".
+       P4.
+           DISPLAY "S1 P4".
+       S1 SECTION.
+       P3.
+           DISPLAY "S1B P3".
+       END PROGRAM PB6498P.
+      *>--- test
+      *> id: 1985-SR-IV_4_3_8_1-L2_6
+      *> rules: [1985-SR-IV.4.3.8.1-L2.6]
+      *>---
+      *> §1985:IV.4.3.8.1 SRL2.6: "If explicitly referenced, a
+      *> paragraph-name must not be duplicated within a section." P1 is
+      *> declared twice in section S1 (lines 20 and 22) and PERFORM P1
+      *> on line 18 references it, so the program is refused; the
+      *> message names both declarations at the lines that hold the
+      *> paragraph-names, not at their first statements (kb/Work
+      *> PB5091).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. N5091DP.
+       PROCEDURE DIVISION.
+       S1 SECTION.
+       P0.
+           PERFORM P1.
+           STOP RUN.
+       P1.
+           DISPLAY "A".
+       P1.
+           DISPLAY "B".
+      *>--- test
+      *> id: 1985-SR-IV_4_3_8_1-L2_8
+      *> rules: [1985-SR-IV.4.3.8.1-L2.8]
+      *> portable: unverified
+      *>---
+      *> §1985:IV.4.3.8.1 SRL2.8 (Uniqueness of Reference). A refusal:
+      *> the rule forbids line 17 of the program below, and WiseOwl
+      *> refuses it at 85 with COBOL5997 there; a compiler that accepts
+      *> it fails. Placed from the audit's draft, confirmed by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LCQUAL.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PFILE1 ASSIGN TO PRINTA.
+           SELECT PFILE2 ASSIGN TO PRINTB.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PFILE1 LINAGE IS 20 LINES.
+       01  P1-REC PIC X(20).
+       FD  PFILE2 LINAGE IS 30 LINES.
+       01  P2-REC PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT PFILE1 PFILE2.
+           DISPLAY LINAGE-COUNTER.
+           CLOSE PFILE1 PFILE2.
+           STOP RUN.
+      *>--- test
+      *> id: pb5166-linage-counter-own-entries-1985
+      *> rules: [1985-SR-IV.4.3.8.1-L2.8]
+      *> accept: [85]
+      *>---
+      *> §1985:IV.4.3.8.1 SRL2.8: LINAGE-COUNTER is qualified only "if
+      *> more than one file description entry containing a LINAGE clause
+      *> has been specified in the source program". LCIN specifies one
+      *> (PFILE2); the GLOBAL LINAGE file of LCOUT belongs to the
+      *> containing program (§1985:X.1.3.8: each program's reference is
+      *> to the object that program describes). So the unqualified
+      *> reference is legal at 85 and is PFILE2's register: after OPEN
+      *> OUTPUT it holds 1, displayed as the PIC 9(n) register "01".
+      *> Fails if the resolver counts the container's GLOBAL file too
+      *> (COBOL5997 at 85). From 2014 the visible count applies and the
+      *> program is refused (pb5166-linage-counter-visible-files-2014).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5166A.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PFILE1 ASSIGN TO "PB5166A1.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PFILE1 IS GLOBAL LINAGE IS 20 LINES.
+       01  P1-REC PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL "PB5166B".
+           EXIT PROGRAM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5166B.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PFILE2 ASSIGN TO "PB5166A2.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PFILE2 LINAGE IS 30 LINES.
+       01  P2-REC PIC X(20).
+       WORKING-STORAGE SECTION.
+       01  LINAGE-COUNTER-E PIC Z9.
+       PROCEDURE DIVISION.
+       IN-PARA.
+           OPEN OUTPUT PFILE2.
+           MOVE LINAGE-COUNTER TO LINAGE-COUNTER-E
+           DISPLAY LINAGE-COUNTER-E.
+           CLOSE PFILE2.
+           EXIT PROGRAM.
+       END PROGRAM PB5166B.
+       END PROGRAM PB5166A.
+      *>--- test
+      *> id: pb5787-linage-counter-nearest-container-1985
+      *> rules: [1985-SR-IV.4.3.8.1-L2.8]
+      *> accept: [85]
+      *>---
+      *> The contained program P5787D has no LINAGE file of its own, and its
+      *> containers P5787A and P5787B each declare a GLOBAL LINAGE file (AF, BF).
+      *> §1985:IV.4.3.8.1 SRL2.8 qualifies LINAGE-COUNTER only "if more than one
+      *> file description entry containing a LINAGE clause has been specified in
+      *> the source program"; each GLOBAL file's counter is a global name
+      *> (§1985:X.4.2.4 GR1) and a reference is to "The object in program A if
+      *> the name is declared in program A" (§1985:X.1.3.8.2 GR3b.1), so
+      *> P5787D's unqualified reference is the counter of the NEAREST
+      *> container's file, BF (B's own reference is BF's too): BF is
+      *> opened (1) and written three times, so both DISPLAYs show " 4".
+      *> AF, written once, would show "02".
+      *> Fails if the resolver counts every visible LINAGE file (COBOL5997).
+      *> From 2014 the visible count applies (pb5787-linage-counter-nearest-container-2014).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P5787A.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT AF ASSIGN TO "P5787AAF.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD AF IS GLOBAL LINAGE IS 10 LINES.
+       01 AR PIC X(4).
+       PROCEDURE DIVISION.
+       PA.
+           OPEN OUTPUT AF.
+           MOVE "AAAA" TO AR. WRITE AR.
+           CALL "P5787B".
+           CLOSE AF.
+           EXIT PROGRAM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P5787B.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT BF ASSIGN TO "P5787BBF.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD BF IS GLOBAL LINAGE IS 20 LINES.
+       01 BR PIC X(4).
+       WORKING-STORAGE SECTION.
+       01  LINAGE-COUNTER-E PIC Z9.
+       PROCEDURE DIVISION.
+       PB.
+           OPEN OUTPUT BF.
+           MOVE "BBBB" TO BR. WRITE BR. WRITE BR. WRITE BR.
+           MOVE LINAGE-COUNTER TO LINAGE-COUNTER-E
+           DISPLAY "B UNQ=" LINAGE-COUNTER-E.
+           CALL "P5787D".
+           CLOSE BF.
+           EXIT PROGRAM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P5787D.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  LINAGE-COUNTER-E PIC Z9.
+       PROCEDURE DIVISION.
+       PD.
+           MOVE LINAGE-COUNTER TO LINAGE-COUNTER-E
+           DISPLAY "D UNQ=" LINAGE-COUNTER-E.
+           EXIT PROGRAM.
+       END PROGRAM P5787D.
+       END PROGRAM P5787B.
+       END PROGRAM P5787A.
+      *>--- test
+      *> id: pb5800_line_counter_contained_report_85
+      *> rules: [1985-SR-IV.4.3.8.1-L2.9]
+      *> accept: [85]
+      *>---
+      *> kb/Work PB5800. §1985:IV.4.3.8.1 SRL2.9: LINE-COUNTER must be
+      *> qualified "if more than one report description entry is
+      *> specified in the source program"; the text does not say
+      *> whether a contained program's report descriptions count
+      *> against its container. The determination D-85-COUNTER-QUAL
+      *> (docs/conformance/3/) counts per program: the report
+      *> description of the contained program PB5800C1IN is not counted
+      *> against PB5800C1, so the container's unqualified LINE-COUNTER
+      *> refers to its one report R1 and compiles. One GENERATE of the
+      *> detail LINE PLUS 1 on a fresh page leaves R1's LINE-COUNTER at
+      *> 1, so the line is OUTER 01. A compiler that counted the
+      *> contained report would refuse the reference and print nothing.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5800C1.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT P1 ASSIGN TO "pb5800a.txt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  P1 REPORT IS R1.
+       WORKING-STORAGE SECTION.
+       01  W PIC 99.
+       01  W-E PIC Z9.
+       REPORT SECTION.
+       RD  R1 PAGE LIMIT IS 30 LINES.
+       01  D1 TYPE DETAIL LINE PLUS 1.
+           02  COLUMN 1 PIC X VALUE "A".
+       PROCEDURE DIVISION.
+       MAIN.
+           OPEN OUTPUT P1.
+           INITIATE R1.
+           GENERATE D1.
+           MOVE LINE-COUNTER TO W.
+           MOVE W TO W-E
+           DISPLAY "OUTER " W-E.
+           CALL "PB5800C1IN".
+           TERMINATE R1.
+           CLOSE P1.
+           EXIT PROGRAM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5800C1IN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT P2 ASSIGN TO "pb5800b.txt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  P2 REPORT IS R2.
+       REPORT SECTION.
+       RD  R2 PAGE LIMIT IS 30 LINES.
+       01  D2 TYPE DETAIL LINE PLUS 1.
+           02  COLUMN 1 PIC X VALUE "B".
+       PROCEDURE DIVISION.
+       IN-P.
+           OPEN OUTPUT P2.
+           INITIATE R2.
+           GENERATE D2.
+           TERMINATE R2.
+           CLOSE P2.
+           EXIT PROGRAM.
+       END PROGRAM PB5800C1IN.
+       END PROGRAM PB5800C1.
+      *>--- test
+      *> id: pb5800_line_counter_own_report_over_global_85
+      *> rules: [1985-SR-IV.4.3.8.1-L2.9]
+      *> accept: [85]
+      *> main: yes
+      *>---
+      *> kb/Work PB5800. §1985:IV.4.3.8.1 SRL2.9 asks for qualification
+      *> "if more than one report description entry is specified in the
+      *> source program", and with a GLOBAL report "the special
+      *> registers LINE-COUNTER and PAGE-COUNTER are global names"
+      *> (§1985:X.4.4.4 GR1). The determination D-85-COUNTER-QUAL
+      *> (docs/conformance/3/): a container's GLOBAL report is not
+      *> counted against a contained program that describes a report
+      *> of its own, so PB5800C2IN's unqualified LINE-COUNTER refers to
+      *> its own R2 and compiles. Three GENERATEs of the detail LINE
+      *> PLUS 1 leave R2's LINE-COUNTER at 3 (IN1 03); R1, generated
+      *> once by the container, holds 1, read through the qualified
+      *> LINE-COUNTER OF R1 (IN2 01). A compiler that counted the
+      *> GLOBAL report would refuse the unqualified reference; one that
+      *> resolved it to R1 would print IN1 01.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5800C2.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT P1 ASSIGN TO "pb5800c.txt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  P1 IS GLOBAL REPORT IS R1.
+       WORKING-STORAGE SECTION.
+       01  W PIC 99.
+       REPORT SECTION.
+       RD  R1 IS GLOBAL PAGE LIMIT IS 30 LINES.
+       01  D1 TYPE DETAIL LINE PLUS 1.
+           02  COLUMN 1 PIC 99 SOURCE LINE-COUNTER.
+       PROCEDURE DIVISION.
+       MAIN.
+           OPEN OUTPUT P1.
+           INITIATE R1.
+           GENERATE D1.
+           CALL "PB5800C2IN".
+           TERMINATE R1.
+           CLOSE P1.
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5800C2IN.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT P2 ASSIGN TO "pb5800d.txt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  P2 REPORT IS R2.
+       WORKING-STORAGE SECTION.
+       01  W2 PIC 99.
+       01  W2-E PIC Z9.
+       REPORT SECTION.
+       RD  R2 PAGE LIMIT IS 30 LINES.
+       01  D2 TYPE DETAIL LINE PLUS 1.
+           02  COLUMN 1 PIC 99 SOURCE LINE-COUNTER.
+       PROCEDURE DIVISION.
+       IN-P.
+           OPEN OUTPUT P2.
+           INITIATE R2.
+           GENERATE D2.
+           GENERATE D2.
+           GENERATE D2.
+           MOVE LINE-COUNTER TO W2.
+           MOVE W2 TO W2-E
+           DISPLAY "IN1 " W2-E.
+           MOVE LINE-COUNTER OF R1 TO W2.
+           MOVE W2 TO W2-E
+           DISPLAY "IN2 " W2-E.
+           TERMINATE R2.
+           CLOSE P2.
+           EXIT PROGRAM.
+       END PROGRAM PB5800C2IN.
+       END PROGRAM PB5800C2.
+      *>--- test
+      *> id: 1985-SR-IV_4_3_8_1-p2
+      *> rules: [1985-SR-IV.4.3.8.1-p2]
+      *> accept: [85]
+      *>---
+      *> §1985:IV.4.3.8.1 p2 (Uniqueness of Reference). An output test:
+      *> the program must translate and run at 85 and DISPLAY exactly
+      *> the lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by the PB5453 reader of
+      *> lineage-reads-1985/s-05.json by scripts/spec/place_witnesses.py
+      *> (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. UNIQREFC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  DUP-NAME PIC X VALUE "A" GLOBAL.
+       01  GRP.
+           02  OTHER-NAME PIC X VALUE "B".
+       PROCEDURE DIVISION.
+       P1.
+           DISPLAY DUP-NAME GRP.
+           EXIT PROGRAM.
+       END PROGRAM UNIQREFC.

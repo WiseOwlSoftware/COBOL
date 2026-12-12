@@ -81,6 +81,7 @@
       *> id: 1985-GR-VIII_1_3_5-3
       *> rules: [1985-GR-VIII.1.3.5-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.1.3.5 GR3 (LANGUAGE CONCEPTS.). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -125,8 +126,7 @@
            READ RELFIL.
            DISPLAY "AFTER " FS.
            CLOSE RELFIL.
-           EXIT PROGRAM.
-       END PROGRAM RELIK.
+           STOP RUN.
       *>--- test
       *> id: pb6888-rel-exception-not-invalid-key-85
       *> rules: [1985-GR-VIII.1.3.5-L2.1]

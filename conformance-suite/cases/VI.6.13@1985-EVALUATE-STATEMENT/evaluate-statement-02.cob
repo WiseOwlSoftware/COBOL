@@ -34,6 +34,7 @@
       *> id: pb5183_every_object_evaluated_85
       *> rules: [1985-GR-VI.6.13.4-1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB5183. §1985:VI.6.13.4 GR1: "The execution of the
       *> EVALUATE statement operates as if each selection subject and
@@ -99,9 +100,8 @@
                    DISPLAY "WRONG"
            END-EVALUATE.
            PERFORM CHECK-PARA.
-           EXIT PROGRAM.
+           STOP RUN.
        CHECK-PARA.
            COMPUTE R2 = FUNCTION RANDOM.
            IF R1 = R2 DISPLAY "EVALUATED"
            ELSE DISPLAY "SKIPPED".
-       END PROGRAM PB5183A.

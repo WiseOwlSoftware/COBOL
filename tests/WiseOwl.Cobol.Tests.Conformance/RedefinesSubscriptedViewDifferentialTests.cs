@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// its occurrences end-to-end in the ONE backing; an inner REDEFINES starts at its target's first position and
 /// adds no width; a sibling table contributes width × OCCURS), plus NEXT SENTENCE in an IF's THEN phrase
 /// (§2023:14.9.19.4 GR4 — the ELSE-phrase rule GR6 is exercised by the spec-derived golden
-/// conformance-suite/cases/14.9.19-IF/pb414_next_sentence_last_sentence_inline.cob, not here). Pinned to the
+/// conformance-suite/cases/14.9.19-IF/if-01.cob, not here). Pinned to the
 /// former legacy engine (NIST-85 green over the REDEFINES table series) — a regression net, never a rule's witness.
 /// </summary>
 public sealed class RedefinesSubscriptedViewDifferentialTests
@@ -93,7 +93,7 @@ public sealed class RedefinesSubscriptedViewDifferentialTests
     /// DESIGN-frontend-grammar §3.11 determination), and in the second the condition is FALSE, so GR5 ignores the THEN phrase and the ELSE arm
     /// runs. The IF branches are both exercised; the NEXT SENTENCE PLACEMENT is one arm, and the other —
     /// NEXT SENTENCE in an ELSE phrase, §2023:14.9.19.4 GR6 — is measured by the spec-derived golden
-    /// conformance-suite/cases/14.9.19-IF/pb414_next_sentence_last_sentence_inline.cob. Compiled at COBOL-2002:
+    /// conformance-suite/cases/14.9.19-IF/if-01.cob. Compiled at COBOL-2002:
     /// at COBOL-85 an IF with END-IF may not have the NEXT SENTENCE phrase (§1985:VI.6.16.3 SR3, COBOL7486).</summary>
     [Fact]
     public void NextSentence_SkipsTrailOfOwnSentence()

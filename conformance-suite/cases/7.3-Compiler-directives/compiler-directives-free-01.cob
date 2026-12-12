@@ -6,6 +6,7 @@
 *> rules: [GR-7.3.4-3, SR-7.3.20.3-3, GR-7.3.20.4-1, GR-7.3.20.4-2, GR-7.3.20.4-3, SR-7.3.22.3-3, GR-7.3.22.4-1, GR-7.3.22.4-2, GR-7.3.22.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB941 - >>PUSH (7.3.22) and >>POP (7.3.20) SAVE AND RESTORE directive
       *> state. Before PB941 both were parsed, screened and discarded, so every leg below
@@ -119,8 +120,7 @@
     DISPLAY "L6 FREE-SEGMENT"
        >>POP SOURCE
 000100     DISPLAY "L6 S=FIXED"                                         PB941ID 
-           GOBACK.
-END PROGRAM PB941PP23.
+           STOP RUN.
 *>--- test
 *> id: pb1361-directive-after-program-text
 *> rules: [SR-7.3.3-2]
@@ -141,6 +141,7 @@ PROCEDURE DIVISION.
 *> rules: [SR-7.3.3-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1365 - ISO 7.3.3 SR3: a directive may be followed by an optional
       *>   inline comment; only OTHER words after CHECKING ON|OFF [WITH
@@ -154,8 +155,7 @@ PROCEDURE DIVISION.
        PROGRAM-ID. PB1365P.
        PROCEDURE DIVISION.
            DISPLAY "TURN-OK"
-           GOBACK.
-END PROGRAM PB1365P.
+           STOP RUN.
 *>--- test
 *> id: pb794-source-format-unknown
 *> rules: [SR-7.3.3-3, FMT-7.3.24.2]

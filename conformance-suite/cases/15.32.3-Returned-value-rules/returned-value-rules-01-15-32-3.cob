@@ -6,6 +6,7 @@
       *> rules: [RV-15.32.3-2, RV-15.32.3-3, RV-15.33.3-1]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:15.32.3 RV3 - "The names of the statements are given in
       *> Table 12, Procedural statements, in the column labeled
@@ -83,11 +84,10 @@
            MOVE WS-E (WS-I) TO WS-R.
            GO P-A P-B DEPENDING ON WS-E (WS-I).
            DISPLAY "AFTER".
-           GOBACK.
+           STOP RUN.
        P-A.
            DISPLAY "P-A".
-           GOBACK.
+           STOP RUN.
        P-B.
            DISPLAY "P-B".
-           GOBACK.
-       END PROGRAM L1ESTB12.
+           STOP RUN.

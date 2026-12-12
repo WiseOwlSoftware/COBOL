@@ -6,6 +6,7 @@
 *> rules: [AR-15.75.3-2, RV-15.75.4-1, RV-15.75.4-3]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB636 — ISO §2023:15.75 RANDOM's SEED is a TOTAL argument, and this program pins the half
       *> that had no coverage: a seed past the 64-bit window, WITH EC-ARGUMENT-FUNCTION CHECKING ON.
@@ -122,13 +123,14 @@
            ELSE
                DISPLAY "T6=BAD"
            END-IF
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB636RND.
 *>--- test
 *> id: pb1_intrinsic_formats
 *> rules: [AR-15.75.3-5, FMT-15.71.2, FMT-15.72.2, FMT-15.74.2]
 *> accept: [2002, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> The §15 GENERAL FORMATS of ORD-MAX, ORD-MIN and PRESENT-VALUE, plus RANDOM's sequence rules.
       *> These rows stood as CONFORMS-but-untested because the only tests touching them were NIST goldens,
@@ -171,5 +173,4 @@
            COMPUTE A = FUNCTION RANDOM(7)
            COMPUTE C = FUNCTION RANDOM
            IF B = C DISPLAY "SEED-REPRODUCES" ELSE DISPLAY "SEED-VARIES" END-IF
-           GOBACK.
-END PROGRAM PB1FORMATS.
+           STOP RUN.

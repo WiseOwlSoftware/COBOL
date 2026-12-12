@@ -6,6 +6,7 @@
       *> rules: [2002-FMT-14.8.5.1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.5.1 - CANCEL takes identifier-1, literal-1 or
       *> program-prototype-name-1, repeated ("..."). One CANCEL statement
@@ -57,7 +58,7 @@
            CALL "G2CN6A"
            CALL "G2CN6B"
            CALL G2CN6C
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2CN6M.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CN6A.
@@ -410,6 +411,7 @@
       *> rules: [2002-GR-14.8.5.3-9]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5685 - §2002:14.8.5.3 GR9 (§2023:14.9.5.4 GR9): "During
       *> execution of a CANCEL statement, an implicit CLOSE statement without
@@ -454,7 +456,7 @@
            READ M1
            DISPLAY "M1=" MS1 " " MR1
            CLOSE M1
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CNR7S.
        ENVIRONMENT DIVISION.

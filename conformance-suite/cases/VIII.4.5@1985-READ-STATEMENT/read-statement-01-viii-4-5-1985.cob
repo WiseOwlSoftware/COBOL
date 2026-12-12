@@ -85,6 +85,7 @@
       *> rules: [1985-GR-VIII.4.5.4-1]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §1985:VIII.4.5.4 GR1 - a READ of a relative file executes only
       *> on a file open in the input or I-O mode: "The file referenced
@@ -171,8 +172,7 @@
            READ K INVALID KEY DISPLAY "K-RINV" END-READ
            DISPLAY "K-IO-READ=" ST-K " " K-REC
            CLOSE K
-           EXIT PROGRAM.
-       END PROGRAM G85F2005.
+           STOP RUN.
       *>--- test
       *> id: g85_f20_05-use-85
       *> rules: [1985-GR-VIII.4.5.4-1]

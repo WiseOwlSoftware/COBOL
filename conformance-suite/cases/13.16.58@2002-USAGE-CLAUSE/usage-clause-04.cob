@@ -87,6 +87,7 @@
       *> rules: [2002-SR-13.16.58.2-7, 2002-SR-13.16.58.2-8, 2002-GR-13.16.58.3-15, 2002-GR-13.16.58.3-16, 2002-SR-14.8.3.2-3, 2002-SR-14.8.35.2-17, 2002-SR-14.8.35.2-20, 2002-SR-14.8.35.2-26, 2002-SR-14.8.35.2-27, 2002-SR-14.8.28.2-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5604 - records after an OUTPUT CD are ordinary record
       *> description entries that implicitly redefine the CD's record
@@ -136,7 +137,7 @@
            SET CP TO LOCALE LC_ALL.
            SET LOCALE LC_ALL TO CP.
            DISPLAY "DONE".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB5604A.
 
        IDENTIFICATION DIVISION.

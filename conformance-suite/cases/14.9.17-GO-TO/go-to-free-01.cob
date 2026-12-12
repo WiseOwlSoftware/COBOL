@@ -79,6 +79,7 @@ PARA-B.
 *> rules: [GR-14.9.17.4-2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.17.4 GR2 (GO TO, Format 2), whole: "If the value of identifier-1 is 1, 2, …, or n, control is
       *> transferred to the first statement of the procedure named by procedure-name-1, procedure-name-2, …, or
@@ -144,14 +145,13 @@ PARA-B.
            DISPLAY "SEL=[" W-X "]"
            GO TO P-A3 P-B3 DEPENDING ON W-N
            DISPLAY "AFTER-RESUME"
-           GOBACK.
+           STOP RUN.
        P-A3.
            DISPLAY "A3".
-           GOBACK.
+           STOP RUN.
        P-B3.
            DISPLAY "B3".
-           GOBACK.
-END PROGRAM PB395GOTODEP.
+           STOP RUN.
 *>--- test
 *> id: pb210-go-to-depending-noninteger
 *> rules: [SR-14.9.17.3-1]

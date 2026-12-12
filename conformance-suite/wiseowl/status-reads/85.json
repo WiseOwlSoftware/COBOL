@@ -3875,8 +3875,7 @@
   },
   "pb5800_line_counter_own_report_over_global_85": {
    "inputs": "007edec130ca",
-   "verdict": "unrun",
-   "why": "it did not translate (exit 65): pb5800_line_counter_own_report_over_global_85.cob(5,20): error COBOL5563: the literal \"*TEST pb5800_line_count\u2026bal_85\"\" is not closed \u2014 its line ends before the closing quotation mark (\"), and no continuation line continues it. \u00a71985:IV.7.2.2: \"if the continued line contains a nonnumeric literal without closing quotation mark, the first nonblank character in area B of the continuation line must be"
+   "verdict": "none"
   },
   "pb5801_control_level66_85": {
    "inputs": "1171193d9b75",
@@ -3976,8 +3975,7 @@
   },
   "pb5888-external-relative-key-groups-differ-85": {
    "inputs": "06843ef0382d",
-   "verdict": "unrun",
-   "why": "it did not translate (exit 65): pb5888-external-relative-key-groups-differ-85.cob(5,20): error COBOL5563: the literal \"*TEST pb5888-external-r\u2026fer-85\"\" is not closed \u2014 its line ends before the closing quotation mark (\"), and no continuation line continues it. \u00a71985:IV.7.2.2: \"if the continued line contains a nonnumeric literal without closing quotation mark, the first nonblank character in area B of the continuation line must be"
+   "verdict": "none"
   },
   "pb5890_corresponding_initialize_keep_control_85": {
    "inputs": "02ecd67b4fad",
@@ -4001,8 +3999,7 @@
   },
   "pb5914_line_delimited_advancing_keeps_size_85": {
    "inputs": "c824c905fa5b",
-   "verdict": "unrun",
-   "why": "it did not translate (exit 65): pb5914_line_delimited_advancing_keeps_size_85.cob(5,20): error COBOL5563: the literal \"*TEST pb5914_line_delim\u2026ize_85\"\" is not closed \u2014 its line ends before the closing quotation mark (\"), and no continuation line continues it. \u00a71985:IV.7.2.2: \"if the continued line contains a nonnumeric literal without closing quotation mark, the first nonblank character in area B of the continuation line must be"
+   "verdict": "none"
   },
   "pb5924-declaratives-first-85": {
    "inputs": "36ccd9dbf0d7",
@@ -4082,8 +4079,7 @@
   },
   "pb6025_relative_next_group_past_page_limit_85": {
    "inputs": "a1cb8bf0b82a",
-   "verdict": "unrun",
-   "why": "it did not translate (exit 65): pb6025_relative_next_group_past_page_limit_85.cob(5,20): error COBOL5563: the literal \"*TEST pb6025_relative_n\u2026mit_85\"\" is not closed \u2014 its line ends before the closing quotation mark (\"), and no continuation line continues it. \u00a71985:IV.7.2.2: \"if the continued line contains a nonnumeric literal without closing quotation mark, the first nonblank character in area B of the continuation line must be"
+   "verdict": "none"
   },
   "pb602_start_key_identity": {
    "inputs": "f89395b237bb",
@@ -4207,8 +4203,7 @@
   },
   "pb6966_rewrite_fixed_file_shorter_description": {
    "inputs": "a2534f1b0872",
-   "verdict": "unrun",
-   "why": "it did not translate (exit 65): pb6966_rewrite_fixed_file_shorter_description.cob(5,20): error COBOL5563: the literal \"*TEST pb6966_rewrite_fi\u2026iption\"\" is not closed \u2014 its line ends before the closing quotation mark (\"), and no continuation line continues it. \u00a71985:IV.7.2.2: \"if the continued line contains a nonnumeric literal without closing quotation mark, the first nonblank character in area B of the continuation line must be"
+   "verdict": "none"
   },
   "pb7008_page_heading_after_report_heading_85": {
    "inputs": "68e794d723e0",

@@ -6,6 +6,7 @@
       *> rules: [GR-9.1.13.2-1, GR-9.1.13.7-7, GR-9.1.13.7-8, GR-9.1.13.7-9, GR-14.9.27.4-8, GR-14.9.35.4-1, GR-14.9.35.4-3, GR-14.9.41.4-1]
       *> accept: [2002, 2023]
       *> portable: unverified
+      *> main: yes
       *> constructs: [start-first-last-2002]
       *>---
       *> ISO §2023:14.9.27.4 GR8 — "In Table 20, Permissible I-O statements
@@ -319,8 +320,7 @@
            DELETE RV RECORD
            DISPLAY "RV-IO-D=" ST-D
            CLOSE RV
-           GOBACK.
-       END PROGRAM L1TB20A.
+           STOP RUN.
       *>--- test
       *> id: l1_rewrite_alt_key_order
       *> rules: [GR-9.1.13.2-2, GR-14.9.30.4-26, GR-14.9.30.4-32, GR-14.9.35.4-24]
@@ -1465,6 +1465,7 @@
       *> rules: [GR-9.1.13.2-6, GR-14.9.49.4-3, GR-14.9.6.4-1, GR-14.9.6.4-3, GR-7.3.25.4-4, DOC-A.1-103]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
        >>TURN EC-I-O-WARNING CHECKING ON
        IDENTIFICATION DIVISION.
@@ -1564,5 +1565,4 @@
            OPEN INPUT G
            CLOSE G
            DISPLAY "G-PLAIN W=" WS-W
-           GOBACK.
-       END PROGRAM PB1515EW.
+           STOP RUN.

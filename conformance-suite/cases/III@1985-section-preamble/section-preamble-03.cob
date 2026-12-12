@@ -219,6 +219,7 @@
       *> id: 1985-GR-III_2-p148
       *> rules: [1985-GR-III.2-p148]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:III.2 p148 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -283,8 +284,7 @@
            ELSE
                MOVE HITS TO HITS-E
                DISPLAY "P148 FAIL " HITS-E.
-           EXIT PROGRAM.
-       END PROGRAM P148.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-III_2-p151
       *> rules: [1985-GR-III.2-p151]

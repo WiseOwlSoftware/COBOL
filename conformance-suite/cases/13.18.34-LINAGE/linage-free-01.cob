@@ -231,6 +231,7 @@ END PROGRAM PB523M.
 *> rules: [GR-13.18.34.4-6]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:13.18.34.4 GR6b 2 with CHECKING FOR EC-I-O-LINAGE ENABLED
       *> — the half of kb/Work PB526 that the format-1 twin
@@ -331,8 +332,7 @@ END PROGRAM PB523M.
            DISPLAY "C-W1 FS=" FS-C.
            CLOSE LPC.
            DISPLAY "C-CLOSE FS=" FS-C.
-           GOBACK.
-END PROGRAM PB526ECK.
+           STOP RUN.
 *>--- test
 *> id: pb489-linage-counter-receiving
 *> rules: [GR-13.18.34.4-7]

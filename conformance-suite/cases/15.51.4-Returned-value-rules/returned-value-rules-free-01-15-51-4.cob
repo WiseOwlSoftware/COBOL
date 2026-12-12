@@ -26,6 +26,7 @@
 *> rules: [RV-15.51.4-3, RV-15.51.4-5]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB107 (kb/Work): the UTS #35 collation settings the locale facility's collation engine implements, reached from
       *> COBOL through the BCP 47 -u- keys of a locale-name. Implementor content (the order of a locale is the CLDR data
@@ -71,5 +72,4 @@
            DISPLAY "KANA-3=" FUNCTION LOCALE-COMPARE("ぁ" "ァ" JA3)
            DISPLAY "KANA-4=" FUNCTION LOCALE-COMPARE("ぁ" "ァ" JA4)
            DISPLAY "KANA-4-BACK=" FUNCTION LOCALE-COMPARE("ァ" "ぁ" JA4)
-           GOBACK.
-END PROGRAM PB107LC.
+           STOP RUN.

@@ -6,6 +6,7 @@
 *> rules: [FMT-14.9.49.2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> !! AFTER IS AN OPTIONAL WORD OF USE FORMAT 3 TOO (kb/Work PB332).
       *> ISO 14.9.49.2 Format 3 prints `USE AFTER { EXCEPTION CONDITION | EC } ...` with USE,
@@ -59,13 +60,13 @@
            DISPLAY "AFTER-1=[" WS-Y "]".
            MOVE T (IDX) TO R.
            DISPLAY "AFTER-2=[" R "]".
-           GOBACK.
-END PROGRAM PB332UEC.
+           STOP RUN.
 *>--- test
 *> id: pb326_flow_report_cross_report
 *> rules: [GR-14.9.49.4-1, GR-14.9.49.4-10]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.49.4 GR10 — THE SCOPE OF "the range of a declarative procedure".  GR10 attaches no element
       *> qualifier to the range, where its nearest neighbour §2023:14.9.18.4 GR6 attaches one explicitly for
@@ -159,13 +160,13 @@ END PROGRAM PB332UEC.
                END-READ
            END-PERFORM.
            CLOSE RBACK.
-           GOBACK.
-END PROGRAM PB326XREP.
+           STOP RUN.
 *>--- test
 *> id: pb326_ec_flow_report
 *> rules: [GR-14.9.49.4-10]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.49.4 GR10: "If a GENERATE, INITIATE, or TERMINATE statement is executed within the range of
       *> a declarative procedure whose USE statement contains the BEFORE REPORTING phrase, the EC-FLOW-REPORT
@@ -249,8 +250,7 @@ END PROGRAM PB326XREP.
                END-READ
            END-PERFORM.
            CLOSE RBACK.
-           GOBACK.
-END PROGRAM PB326FLOW.
+           STOP RUN.
 *>--- test
 *> id: pb366-use-exception-object-85
 *> rules: [GR-14.9.49.4-14]
@@ -465,6 +465,7 @@ END PROGRAM PB326FLOW.
 *> rules: [GR-14.9.49.4-2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.49.4 GR2 (ALL FORMATS) — "During the execution of a
       *> USE procedure, if a statement raises an exception condition
@@ -541,13 +542,13 @@ END PROGRAM PB326FLOW.
        MAIN-P.
            OPEN INPUT F1.
            DISPLAY "AFTER FS=" FS1.
-           GOBACK.
-END PROGRAM PB368FU.
+           STOP RUN.
 *>--- test
 *> id: pb367b_nonfatal_runtime_dispatch
 *> rules: [GR-14.9.49.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB367b - AN ENABLED NONFATAL CONDITION RAISED AT A RUNTIME SITE SELECTS ITS USE
       *> DECLARATIVE. Every condition below is detected inside the runtime, not by a guard the emitter
@@ -643,13 +644,13 @@ END PROGRAM PB368FU.
            MOVE FUNCTION DISPLAY-OF (FUNCTION CHAR-NATIONAL (353)) TO WS-X.
            MOVE FUNCTION CONVERT (WS-X ANUM ANUM HEX) TO WS-H.
            DISPLAY "DC-HEX=" WS-H " EC[" FUNCTION EXCEPTION-STATUS "]".
-           GOBACK.
-END PROGRAM PB367BNFD.
+           STOP RUN.
 *>--- test
 *> id: pb367b_use_selection_tiers
 *> rules: [GR-14.9.49.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB367b - THE 14.9.49.4 GR3 SELECTION TIERS, AND TIER ORDER BEATING SOURCE ORDER.
       *> GR3: "A declarative is selected for execution by analyzing the USE statements in the source element in
@@ -771,13 +772,13 @@ END PROGRAM PB367BNFD.
            MOVE 22 TO WS-E (5).
            DISPLAY "AFTER-BO=" WS-E (5).
            IF INV-RANGE DISPLAY "RI-TRUE" ELSE DISPLAY "RI-FALSE" END-IF.
-           GOBACK.
-END PROGRAM PB367BTIER.
+           STOP RUN.
 *>--- test
 *> id: pb367_use_procedure_is_the_section_ec_io
 *> rules: [GR-14.9.49.4-3, GR-14.9.49.4-12]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB367 - the EC-I-O arm. USE format 3 whose exception-name BEGINS WITH EC-I-O is selected
       *> and returned through a DIFFERENT generated selector than the format-1 file/mode one and than the
@@ -828,7 +829,7 @@ END PROGRAM PB367BTIER.
            EXIT SECTION.
        D1-TAIL.
            DISPLAY "IO-TAIL-MUST-NOT-RUN".
-           GOBACK.
+           STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
@@ -840,8 +841,7 @@ END PROGRAM PB367BTIER.
            READ F1.
            DISPLAY "AFTER-READ FS=" FS1.
            CLOSE F1.
-           GOBACK.
-END PROGRAM PB367EIO.
+           STOP RUN.
 *>--- test
 *> id: pb344_use_mode_read_exception_2002
 *> rules: [GR-14.9.49.4-6, DOC-A.1-218]

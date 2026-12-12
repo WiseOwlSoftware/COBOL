@@ -176,6 +176,7 @@
       *> id: pb6842_synchronized_items_keep_their_values_85
       *> rules: [1985-FMT-VI.5.13.2, 1985-GR-VI.5.13.4-1, 1985-GR-VI.5.13.4-2, 1985-GR-VI.5.13.4-8]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB6842, the portable witness of g85_f09_02. §1985:VI.5.13.2: the format {SYNCHRONIZED | SYNC}
       *> [LEFT | RIGHT]; §1985:VI.5.13.3 SR2 (cite.py OK): "SYNC is an abbreviation for SYNCHRONIZED". GN is
@@ -238,8 +239,7 @@
               DISPLAY "SYNC-RECORD-DAMAGED"
            END-IF
            CLOSE SF
-           EXIT PROGRAM.
-       END PROGRAM PB6842E.
+           STOP RUN.
       *>--- test
       *> id: g85_bf12_02
       *> rules: [1985-GR-VI.5.13.4-10]

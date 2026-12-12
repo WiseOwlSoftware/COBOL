@@ -78,6 +78,7 @@ END PROGRAM PB989N2.
 *> rules: [GR-12.3.8.4-11, GR-13.7.4-4]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:11.5 Format 2 / §2023:10.6 / §2023:12.3.8 — a FUNCTION-ID … IS PROTOTYPE signature-only unit
       *> (LINKAGE-only data + a header-only PROCEDURE DIVISION, §2023:10.6.2 SR4) precedes the caller (SR1); the
@@ -106,7 +107,7 @@ END PROGRAM PB989N2.
        MAIN.
            COMPUTE WS-R = FUNCTION SQUARER(WS-N).
            DISPLAY "P=" WS-R.
-           GOBACK.
+           STOP RUN.
        END PROGRAM UPROTO.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. SQUARER.
@@ -339,6 +340,7 @@ END PROGRAM PB924SFA.
 *> rules: [GR-12.3.8.4-14]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
        >>COBOL-WORDS UNDEFINE "SQRT"
        >>COBOL-WORDS EQUATE "PI" WITH "MYPI"
@@ -379,8 +381,7 @@ END PROGRAM PB924SFA.
            ELSE
                DISPLAY "EULER WRONG"
            END-IF
-           GOBACK.
-END PROGRAM PB1083CW.
+           STOP RUN.
 *>--- test
 *> id: pb759-expands-parameter-count
 *> rules: [GR-12.3.8.4-5]

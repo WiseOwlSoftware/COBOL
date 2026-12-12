@@ -1,5 +1,0 @@
-*TEST pb5768_release_in_declarative_performed_io_85
-OPEN 35
-R DDD
-R ZZZ
-*DONE

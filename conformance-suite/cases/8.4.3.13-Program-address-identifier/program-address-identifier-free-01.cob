@@ -6,6 +6,7 @@
 *> rules: [GR-8.4.3.13.4-1, GR-13.18.60.4-24, FMT-8.4.3.13.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB989 - ISO 12.3.8.4 GR10 a): the details come from a program definition specified PREVIOUSLY in the
       *> compilation group; a definition that follows the REPOSITORY entry is not one. The callee below is therefore
@@ -60,7 +61,7 @@
            CALL PP
            SET PP TO ADDRESS OF PROGRAM PB549P
            CALL PP
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB549M.
 
        IDENTIFICATION DIVISION.
@@ -218,6 +219,7 @@
 *> rules: [GR-8.4.3.13.4-3]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:8.4.3.13.4 GR3 — ADDRESS OF PROGRAM program-prototype-name-1 has the characteristics of a
       *> program-pointer RESTRICTED to that prototype, so it may be SET into a restricted program-pointer.
@@ -274,7 +276,7 @@
                DISPLAY "RP-UNSET"
            END-IF
            CALL RP USING X1
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1M7PPM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1M7PPD AS "L1M7PPA".
@@ -291,6 +293,7 @@
 *> rules: [GR-8.4.3.13.4-4]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1453 - an ADDRESS OF PROGRAM operand raises the fatal
       *> EC-PROGRAM-NOT-FOUND wherever the operand is written: in a
@@ -405,7 +408,7 @@
                RETURNING WS-R
            DISPLAY "INV-MISS " WS-R
            DISPLAY "EC2=" FUNCTION EXCEPTION-STATUS
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1453A.
        IDENTIFICATION DIVISION.
        CLASS-ID. PB1453K INHERITS FROM BASE.
@@ -432,6 +435,7 @@
 *> rules: [GR-8.4.3.13.4-4, SR-14.9.4.3-3, SR-14.9.4.3-4, FMT-14.9.4.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB239 - an ADDRESS-IDENTIFIER as a CALL argument. ISO
       *> 14.9.4.3 SR3: "Identifier-2 shall reference an address-identifier
@@ -501,7 +505,7 @@
            CALL "PB239PP" USING BY CONTENT ADDRESS OF PROGRAM "PB239NO"
            CALL "PB239AD" USING BY CONTENT N
            DISPLAY "N=" N
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB239MN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB239SB.
@@ -566,6 +570,7 @@
 *> rules: [GR-8.4.3.13.4-4, SR-14.9.4.3-4]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB239 - a PROGRAM-ADDRESS-IDENTIFIER argument that cannot
       *> be located, with EC-PROGRAM-NOT-FOUND checking ENABLED. 8.4.3.13.4
@@ -590,7 +595,7 @@
                ON EXCEPTION DISPLAY "EXC"
                NOT ON EXCEPTION DISPLAY "NOEXC"
            END-CALL
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB239NF.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB239PQ.

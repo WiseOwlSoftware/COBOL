@@ -295,6 +295,7 @@
       *> rules: [1989-GR-A.2.4-p1, 1989-GR-A.2.4-p2, 1989-GR-A.2.4-p3]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
       *> collating sequence (FUNCTION CHAR/MIN/ORD) and fixes none:
@@ -397,8 +398,7 @@
                MOVE WS-OK TO WS-OK-E
                DISPLAY "FN-TABLE FAIL " WS-OK-E
            END-IF.
-           EXIT PROGRAM.
-       END PROGRAM G3FNTAB.
+           STOP RUN.
       *>--- test
       *> id: 1989-GR-A_2_4-p5
       *> rules: [1989-GR-A.2.4-p5]

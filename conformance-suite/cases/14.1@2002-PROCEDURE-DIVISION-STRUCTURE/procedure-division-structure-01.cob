@@ -337,6 +337,7 @@
       *> rules: [2002-SR-14.1.2-7]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.1.2 SR7 - "Exception-name-1 shall be a level-3
       *>   exception-name for EC-USER." The ACCEPTED arm: a procedure
@@ -389,7 +390,7 @@
        M-P.
            CALL "G2PDR1S"
            DISPLAY "AFTER"
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2PDR1M.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2PDR1S.

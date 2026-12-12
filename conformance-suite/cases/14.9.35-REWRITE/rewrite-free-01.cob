@@ -123,6 +123,7 @@ END PROGRAM PB5579RW.
 *> rules: [GR-14.9.35.4-14]
 *> accept: [2002, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> AT 2002 (the same program and .out, judged on the 2002 text):
       *>   §2002:14.8.33.3 GR14 "If the execution of the REWRITE
@@ -346,8 +347,7 @@ END PROGRAM PB5579RW.
            DISPLAY "L6 FILE " W1 " " W2.
            CLOSE Z.
            DISPLAY "END".
-           GOBACK.
-END PROGRAM L1M8RU.
+           STOP RUN.
 *>--- test
 *> id: pb1168_ls_rewrite_gr17
 *> rules: [GR-14.9.35.4-14, GR-14.9.35.4-17]
@@ -1544,6 +1544,7 @@ END PROGRAM PB753RDC.
 *> rules: [GR-14.9.35.4-6, GR-14.9.51.4-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 1989:2023 §2023:14.9.51.4 GR4 (WRITE) and §2023:14.9.35.4 GR6 (REWRITE) on the KEYED organizations - the twin of
       *> pb1195_released_record_also_available_out_of_line, which pins the sequential and sort arms.
@@ -1607,8 +1608,7 @@ END PROGRAM PB753RDC.
            DISPLAY "KRW2 [" K1-DYN "]".
            CLOSE K2.
            CLOSE K1.
-           GOBACK.
-END PROGRAM PB1195KY.
+           STOP RUN.
 *>--- test
 *> id: pb2650_from_literal
 *> rules: [GR-14.9.35.4-7, FMT-14.9.32.2, FMT-14.9.35.2, FMT-14.9.51.2]
@@ -1695,6 +1695,7 @@ END PROGRAM PB2650P.
 *> rules: [GR-14.9.35.4-9, GR-14.9.35.4-16, GR-14.9.35.4-21]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB5579 - the exception paths of REWRITE FILE file-name-1 FROM identifier-1 (I11): the operand IS the implicit record
 *> (§2023:14.9.35.4 GR9), so its own byte count decides the status.
@@ -1764,8 +1765,7 @@ MAIN.
         NOT INVALID KEY DISPLAY "R2 rewritten " FS
     END-REWRITE.
     CLOSE R.
-    GOBACK.
-END PROGRAM PB5579RX.
+    STOP RUN.
 *>--- test
 *> id: pb347-rewrite-refmod-record
 *> rules: [SR-14.9.35.3-1]

@@ -385,7 +385,7 @@ gate) → commit + push + a DEVLOG entry.
 - **Conformance, the name-level half** `tests/conformance/2023/pb250_cobol_words_phrase_word_{equate,undefine}.cob`
   (a §15 phrase word the lexer does not tokenize, both directions),
   `conformance-suite/cases/_unassigned/pb250_cobol_words_multi_spelling.cob` (UNDEFINE "ZERO" leaves ZEROS/ZEROES reserved),
-  and `conformance-suite/cases/15.94-TEST-NUMVAL-C/pb250-cobol-words-undefined-keyword-syntax-withdrawn.cob` (GR3: the withdrawn
+  and `conformance-suite/cases/15.94-TEST-NUMVAL-C/test-numval-c-free-01.cob` (GR3: the withdrawn
   syntax is not available).
 
 > **Not conflated:** `tests/version-matrix/cobol-words.json` + `scripts/gen-cobol-words.ps1` are the STATIC

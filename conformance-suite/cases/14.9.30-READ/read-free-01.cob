@@ -284,6 +284,7 @@ MAIN.
 *> rules: [GR-14.9.30.4-10]
 *> accept: [2002, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.30.4 GR10 a) and d) on the FORMAT-2 (random) READ —
       *> "If the record operation conflict condition exists as a result
@@ -425,7 +426,7 @@ MAIN.
            PERFORM LEG-INDEXED.
            PERFORM SEED-RELATIVE.
            PERFORM LEG-RELATIVE.
-           GOBACK.
+           STOP RUN.
 
        SEED-INDEXED.
            OPEN OUTPUT SEED-I.
@@ -486,7 +487,6 @@ MAIN.
            DISPLAY "R-N2=" STRB " RK=" KRB.
            CLOSE RA.
            CLOSE RB.
-END PROGRAM PB338RND.
 *>--- test
 *> id: file-record-pointer-refused-85
 *> rules: [GR-14.9.30.4-13, GR-13.18.60.4-23]
@@ -642,6 +642,7 @@ END PROGRAM FILERECPTRKEYED.
 *> rules: [GR-14.9.30.4-13, GR-13.18.60.4-9, GR-13.18.60.4-23, GR-13.18.60.4-24, GR-13.18.5.4-4, DOC-A.1-212, DOC-A.1-216]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB4838 - a FILE record (FD) whose record is a strongly-typed group holding a data-pointer, a program-pointer and
       *> a message-tag leaf (13.18.60.3 SR14 admits all of them only in a strongly-typed group).
@@ -783,7 +784,7 @@ END PROGRAM FILERECPTRKEYED.
            DISPLAY BX
            DISPLAY "DONE"
            CLOSE XF
-           GOBACK.
+           STOP RUN.
        END PROGRAM FILERECPTR.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TARGETPROG.

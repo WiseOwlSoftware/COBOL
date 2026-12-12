@@ -6,6 +6,7 @@
 *> rules: [RV-15.28.4-2, FMT-15.28.2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> FUNCTION EXCEPTION-FILE(file-connector-name) — the COBOL-2023 file-connector
       *> argument form (ISO §2023:15.28.4 RV2; Annex E.3.3 item 25). It reports the NAMED
@@ -41,5 +42,4 @@
            DISPLAY "INF=[" FUNCTION EXCEPTION-FILE(INF) "]".
            DISPLAY "UNU=[" FUNCTION EXCEPTION-FILE(UNUSED) "]".
            CLOSE INF.
-           GOBACK.
-END PROGRAM EXC-FILE-ARG.
+           STOP RUN.

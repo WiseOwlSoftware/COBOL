@@ -67,6 +67,7 @@
 *> rules: [GR-13.18.43.4-14, GR-13.18.43.4-19, GR-14.6.13.1.3-2, GR-14.9.24.4-6, GR-14.9.24.4-7, GR-14.9.24.4-8, GR-14.9.24.4-12, GR-14.9.40.4-9, GR-14.9.40.4-10, GR-14.9.40.4-12, GR-14.9.40.4-13]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1036 -- the sort-merge STATEMENT exception conditions, CHECKED.
       *> ISO 14.9.40.4 GR9 a)/c): "If the file referenced by file-name-2 [-3] is in an
@@ -233,7 +234,7 @@
            SORT SF ON ASCENDING KEY SF-REC
                USING U-MISS OUTPUT PROCEDURE IS OUT-C.
            DISPLAY "H US=" US.
-           GOBACK.
+           STOP RUN.
        FEED-A.
            MOVE "QQQ" TO SF-REC.
            RELEASE SF-REC.
@@ -258,7 +259,6 @@
        INNER-E.
            SORT S2 ON ASCENDING KEY S2-REC
                INPUT PROCEDURE IS FEED-2 OUTPUT PROCEDURE IS OUT-C.
-END PROGRAM PB1036SM.
 *>--- test
 *> id: pb1276_varying_unstated_max_dynamic
 *> rules: [GR-13.18.43.4-5, GR-13.18.43.4-10]

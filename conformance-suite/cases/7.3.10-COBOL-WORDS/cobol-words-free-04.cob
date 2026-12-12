@@ -21,6 +21,7 @@
 *> rules: [SR-7.3.10.3-3, GR-7.3.10.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> ISO/IEC 1989:2023 7.3.10.3 SR3 (cite.py --check 7.3.10.3 "The content of literal-1, literal-3, and literal-4 shall be a
 *> reserved word, a context-sensitive word, or an intrinsic function name" -> OK 3)) with 4.2.10 3) and 8.3.2.1 1): COMP-3 is a
@@ -37,13 +38,13 @@
        01 A PIC S9(5) USAGE COMPUTATIONAL-3 VALUE 12.
        PROCEDURE DIVISION.
            DISPLAY COMP-3 " " A " " FUNCTION BYTE-LENGTH(A).
-           GOBACK.
-END PROGRAM PB4239E2.
+           STOP RUN.
 *>--- test
 *> id: pb4239_cobol_words_undefine_json_is_a_data_name
 *> rules: [SR-7.3.10.3-3, GR-7.3.10.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> ISO/IEC 1989:2023 7.3.10.3 SR3 (cite.py --check 7.3.10.3 "The content of literal-1, literal-3, and literal-4 shall be a
 *> reserved word, a context-sensitive word, or an intrinsic function name" -> OK 3)): JSON is a reserved word of this
@@ -61,13 +62,13 @@ END PROGRAM PB4239E2.
        01 JSON PIC X VALUE "J".
        PROCEDURE DIVISION.
            DISPLAY JSON.
-           GOBACK.
-END PROGRAM PB4239E1.
+           STOP RUN.
 *>--- test
 *> id: pb4239_cobol_words_substitute_comp_3
 *> rules: [SR-7.3.10.3-3, GR-7.3.10.4-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> ISO/IEC 1989:2023 7.3.10.3 SR3 (cite.py --check 7.3.10.3 "The content of literal-1, literal-3, and literal-4 shall be a
 *> reserved word, a context-sensitive word, or an intrinsic function name" -> OK 3)) with 4.2.10 3) and 8.3.2.1 1): COMP-3 is a
@@ -85,13 +86,13 @@ END PROGRAM PB4239E1.
        01 A PIC S9(5) USAGE PACK3 VALUE 12.
        PROCEDURE DIVISION.
            DISPLAY COMP-3 " " A " " FUNCTION BYTE-LENGTH(A).
-           GOBACK.
-END PROGRAM PB4239E3.
+           STOP RUN.
 *>--- test
 *> id: pb4239_cobol_words_substitute_json_is_a_data_name
 *> rules: [SR-7.3.10.3-3, GR-7.3.10.4-4, SR-7.3.10.3-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> ISO/IEC 1989:2023 7.3.10.4 GR4 (cite.py --check 7.3.10.4 "the content of literal-4 shall no longer be a reserved word, a
 *> context-sensitive word, nor an intrinsic function name within this compilation group" -> OK 4)): SUBSTITUTE "JSON" BY "JSN"
@@ -106,8 +107,7 @@ END PROGRAM PB4239E3.
        01 JSON PIC X VALUE "D".
        PROCEDURE DIVISION.
            DISPLAY JSON.
-           GOBACK.
-END PROGRAM PB4239E8.
+           STOP RUN.
 *>--- test
 *> id: pb1373-cobol-words-fresh-word-too-long
 *> rules: [SR-7.3.10.3-4]

@@ -43,6 +43,7 @@
 *> rules: [SR-7.3.8.2-1, GR-7.3.8.3-1, SR-8.8.4.12.1-1, SR-8.8.4.12.1-2, GR-8.8.4.12.4-1, FMT-8.8.4.11.2, FMT-8.8.4.12.2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:8.8.4.12 ABBREVIATED COMBINED RELATION CONDITIONS after the COBOL-2023 EXCLUSIVE-OR / XOR
       *> connective (kb/Work PB1390, PB1371, PB1392). §2023:8.8.4.12.2 lists AND, OR, EXCLUSIVE-OR and XOR as the
@@ -266,5 +267,4 @@
        >>ELSE
            DISPLAY "K5 FALSE"
        >>END-IF
-           GOBACK.
-END PROGRAM W68ABX.
+           STOP RUN.

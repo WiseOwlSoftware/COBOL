@@ -248,6 +248,7 @@ END PROGRAM PB316OPNGRP.
 *> rules: [GR-14.9.27.4-23, DOC-A.1-131]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB322CLR.
@@ -324,8 +325,7 @@ END PROGRAM PB316OPNGRP.
            MOVE 1 TO B-KEY. READ F-B.
            DISPLAY "AFTER=" B-ST " " B-REC.
            CLOSE F-A. CLOSE F-B.
-           GOBACK.
-END PROGRAM PB322CLR.
+           STOP RUN.
 *>--- test
 *> id: pb322_default_sharing_by_open_mode
 *> rules: [GR-14.9.27.4-4, GR-14.9.27.4-18, GR-14.9.27.4-23, DOC-A.1-77, DOC-A.1-131]

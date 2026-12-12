@@ -6,6 +6,7 @@
       *> rules: [SR-7.3.19.3-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.19.3 SR1 — PAGE comment-text-1 may hold any character
       *> "Comment-text-1 may contain any character in the compile-time
@@ -41,8 +42,8 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "BEFORE PAGE"
-       >>PAGE <>\|~`^{}[]@#%&!?$ abc ÀéüßñÆ 漢字 GOBACK. >>TURN x
+       >>PAGE <>\|~`^{}[]@#%&!?$ abc ÀéüßñÆ 漢字 STOP RUN. >>TURN x
        >>PAGE
            DISPLAY "AFTER PAGE"
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1C21A.

@@ -6,6 +6,7 @@
       *> rules: [1989-AR-A.2.9.3-2]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
       *> collating sequence (FUNCTION CHAR) and fixes none: without a
@@ -50,8 +51,7 @@
            DISPLAY "BEFORE".
            MOVE FUNCTION CHAR (N - 1) TO C.
            DISPLAY "AFTER " C.
-           EXIT PROGRAM.
-       END PROGRAM PB6019C.
+           STOP RUN.
       *>--- test
       *> id: g85_f06_09
       *> rules: [1989-AR-A.2.9.3-2, 1989-RV-A.2.9.4-1]

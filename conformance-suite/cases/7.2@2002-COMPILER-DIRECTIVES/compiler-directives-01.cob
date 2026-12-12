@@ -27,6 +27,7 @@
       *> rules: [2002-FMT-7.2.1, 2002-SR-7.2.2-5]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.1 - the general format of a compiler directive is
       *>   ">>compiler-instruction", and compiler-instruction "is
@@ -122,14 +123,14 @@
            >> END-EVALUATE
            >>LISTING OFF
            DISPLAY N
-           GOBACK.
-       END PROGRAM G2DIR01.
+           STOP RUN.
       *>--- test
       *> id: g2cd06_directive_lines_not_replaced
       *> rules: [2002-GR-7.2.3-1]
       *> accept: [2002]
       *> files: [G2CDW.cpy, G2CDL.cpy]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.3 GR1 - "A compiler directive line is not affected by
       *>   the replacing action of a COPY statement or a REPLACE
@@ -195,8 +196,7 @@
        >>ELSE
            DISPLAY "R-DIR-REPLACED"
        >>END-IF
-           GOBACK.
-       END PROGRAM G2CD06.
+           STOP RUN.
       *>--- test
       *> id: g2cd02_flag85_continued_refused
       *> rules: [2002-SR-7.2.2-1]
@@ -246,6 +246,7 @@
       *> rules: [2002-SR-7.2.2-1, 2002-SR-7.2.2-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.2 SR1 - "A compiler directive shall be specified on
       *>   one line, except for the EVALUATE and the IF directives for
@@ -287,8 +288,7 @@
        >>ELSE
            DISPLAY "IF-BAD"
        >>END-IF
-           GOBACK.
-       END PROGRAM G2CD01.
+           STOP RUN.
       *>--- test
       *> id: g2cd04_flag85_after_text_refused
       *> rules: [2002-SR-7.2.2-2]

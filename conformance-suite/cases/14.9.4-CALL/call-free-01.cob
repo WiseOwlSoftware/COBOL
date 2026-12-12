@@ -158,6 +158,7 @@
 *> rules: [FMT-14.9.4.2, GR-14.9.4.4-11]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 14.9.4.2 Format 2 (program-prototype) prints `[ BY REFERENCE ]
       *> { identifier-2 | OMITTED }`, bare or under BY REFERENCE: the control for the
@@ -191,7 +192,7 @@
            CALL "PB3996CE" AS PB3996CE USING W OMITTED
            CALL "PB3996CE" AS PB3996CE USING BY REFERENCE W BY REFERENCE OMITTED
            CALL "PB3996CE" AS PB3996CE USING W W
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB3996OK.
 
        IDENTIFICATION DIVISION.
@@ -215,6 +216,7 @@
 *> rules: [GR-14.2.3-8, GR-14.9.4.4-3]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB4768 - a formal passed on BY REFERENCE through a deep recursion is the SAME storage at every level.
       *> Derived from ISO/IEC 1989:2023:
@@ -250,7 +252,7 @@
            DISPLAY "BACK X=" XN
            CALL "CBRP-DPC" USING XC
            DISPLAY "BACK X=" XC
-           GOBACK.
+           STOP RUN.
        END PROGRAM CBRP-DRV.
 
        >>TURN EC-PROGRAM CHECKING ON
@@ -405,6 +407,7 @@
 *> rules: [GR-14.9.4.4-1, GR-14.9.23.4-1, RV-15.65.4-4, RV-15.65.4-7, RV-15.65.4-9]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 15.65.4 r5 - "If the ACTIVATING keyword is specified and the function
       *> is in a COBOL main program, then the returned value shall be a single
@@ -469,7 +472,7 @@
            DISPLAY "AFTER-STACK=[" FUNCTION MODULE-NAME(STACK) "]".
            CALL "PB36MNSUB".
            CALL "PB36MNREC".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB36MODNAME.
 
        IDENTIFICATION DIVISION.

@@ -473,6 +473,7 @@
       *> rules: [1985-GR-XV.3.2.4-12, 1985-GR-XV.3.2.4-16]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5633. DEBUG-LINE when the subject is a section of
       *> no paragraphs (§1985:IV.6.4.1.2: "zero, one, or more
@@ -514,8 +515,7 @@
        S3 SECTION.
        P3.
            DISPLAY "P3".
-           EXIT PROGRAM.
-       END PROGRAM PB5633DL.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-XV_3_2_4-13
       *> rules: [1985-GR-XV.3.2.4-13]

@@ -765,6 +765,7 @@ END PROGRAM PB3760C.
 *> rules: [GR-8.4.3.2.4-6]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1422 - the evaluation of a user-defined function's
       *> arguments precedes its activation, and an exception condition
@@ -821,13 +822,13 @@ END PROGRAM PB3760C.
            MOVE 3 TO WB
            COMPUTE R = FUNCTION PB1422FACT(WA / WB)
            DISPLAY "R=" R
-           GOBACK.
-END PROGRAM PB1422FARG.
+           STOP RUN.
 *>--- test
 *> id: pb971_function_arg_omitted
 *> rules: [GR-8.4.3.2.4-8]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB971 - ISO 8.4.3.2.4 GR8: "If a parameter for which the
       *> omitted-argument condition is true is referenced in an activated
@@ -886,7 +887,7 @@ END PROGRAM PB1422FARG.
            DISPLAY "W=[" W "]"
            MOVE FUNCTION P971FN(WA, WG) TO W
            DISPLAY "W=[" W "]"
-           GOBACK.
+           STOP RUN.
        END PROGRAM P971FM.
 *>--- test
 *> id: pb10-inspect-fn-replacing

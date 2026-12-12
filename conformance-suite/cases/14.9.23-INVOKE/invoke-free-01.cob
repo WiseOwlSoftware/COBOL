@@ -292,6 +292,7 @@ END PROGRAM PB3760B.
 *> rules: [GR-14.9.23.4-5]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.23.4 GR5: "If identifier-1 is null, the EC-OO-NULL exception condition is set to exist and
       *> execution of the INVOKE statement is terminated." Table 13: Fatal, so the USE declarative runs and
@@ -326,7 +327,7 @@ END PROGRAM PB3760B.
        MAIN-P.
            INVOKE O "PING".
            DISPLAY "AFTER".
-           GOBACK.
+           STOP RUN.
        END PROGRAM ECOONULL.
 
        IDENTIFICATION DIVISION.
@@ -346,6 +347,7 @@ END PROGRAM PB3760B.
 *> rules: [GR-14.9.23.4-5]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB6353 - an INVOKE on a null object reference whose EC-OO-NULL checking is NOT
       *> enabled raises no exception condition, so the ACTIVATING element, which has checking
@@ -380,7 +382,7 @@ END PROGRAM PB3760B.
            DISPLAY "BEFORE CALL"
            CALL "P6353SUB"
            DISPLAY "AFTER CALL"
-           GOBACK.
+           STOP RUN.
        END PROGRAM P6353MAIN.
 
        >>TURN EC-OO-NULL CHECKING OFF
@@ -642,6 +644,7 @@ END PROGRAM PB1135.
 *> rules: [GR-14.9.23.4-7]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB480 - a VARIABLE-LENGTH group and a FIXED-LENGTH group crossing an INVOKE through a UNIVERSAL
       *> object reference. 9.3.6 match rule 3 e) lists clauses a group carries none of, so the two groups MATCH;
@@ -695,7 +698,7 @@ END PROGRAM PB1135.
            INVOKE U "TV" USING FG
            DISPLAY "FG=" FG
            DISPLAY "END".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB480V.
 
        IDENTIFICATION DIVISION.
@@ -781,6 +784,7 @@ END PROGRAM PB1135.
 *> rules: [GR-14.9.23.4-7]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1138 - a METHOD activation checks external items (ISO 14.9.23.4
       *> GR7 d): 14.8.4.3 -> 13.18.22 GR6, EC-EXTERNAL-FORMAT-CONFLICT). The program
@@ -831,7 +835,7 @@ END PROGRAM PB1135.
            DISPLAY "NOT-IN-METHOD".
            INVOKE O2 "PEEK".
            DISPLAY "AFTER".
-           GOBACK.
+           STOP RUN.
        END PROGRAM W68RP2.
        IDENTIFICATION DIVISION.
        CLASS-ID. W68RC1 INHERITS FROM BASE.

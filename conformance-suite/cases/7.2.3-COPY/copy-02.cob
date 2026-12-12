@@ -6,6 +6,7 @@
       *> rules: [SR-7.2.3.3-4, SR-7.2.4.3-4]
       *> accept: [2002, 2014, 2023]
       *> files: [PB6963L2.cpy]
+      *> main: yes
       *>---
       *> kb/Work PB6963 - the separator space of pseudo-text-2 is placed.
       *> §1985:XII.2.3 SR4 (cite.py --check: OK) "Pseudo-text-2 may
@@ -42,8 +43,7 @@
                    ==(5)== BY == "-" ==.
            DISPLAY "<" AB(4)C ">".
            DISPLAY "<" AB(5)C ">".
-           GOBACK.
-       END PROGRAM PB6963S2.
+           STOP RUN.
       *>--- test
       *> id: pb1353-copy-operand-content
       *> rules: [SR-7.2.3.3-6]
@@ -65,6 +65,7 @@
       *> id: pb1353_replacing_operands_legal
       *> rules: [SR-7.2.3.3-7, SR-7.2.4.3-4, 1985-SR-XII.2.3-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB1353 - the operand rules REJECT only what they name;
       *> the legal operand forms stay legal. RULES (cite.py --check):
@@ -93,5 +94,4 @@
            DISPLAY "[" XX1 "]".
            DISPLAY "[" XX2, XX3 "]".
            DISPLAY "[" XX4 "]".
-           EXIT PROGRAM.
-       END PROGRAM PB1353OK85.
+           STOP RUN.

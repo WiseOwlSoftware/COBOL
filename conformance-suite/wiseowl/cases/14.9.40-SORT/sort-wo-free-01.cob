@@ -113,6 +113,7 @@ END PROGRAM PB1571STRAYUNCHK.
 *> rules: [GR-14.9.40.4-10, GR-14.9.40.4-13, GR-14.9.32.4-1, GR-14.9.34.4-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1571 -- which exception condition a RETURN executed in the range of
       *> an input procedure, and a RELEASE or a format 1 SORT executed in the range of
@@ -221,7 +222,7 @@ END PROGRAM PB1571STRAYUNCHK.
            SORT SF ON ASCENDING KEY SF-REC
                INPUT PROCEDURE IS IN-8 OUTPUT PROCEDURE IS OUT-8.
            DISPLAY "DONE".
-           GOBACK.
+           STOP RUN.
        IN-1.
            MOVE "BBB" TO SF-REC.
            RELEASE SF-REC.
@@ -310,4 +311,3 @@ END PROGRAM PB1571STRAYUNCHK.
        STRAY-REL-FLOW.
            MOVE "ZZZ" TO SF-REC.
            RELEASE SF-REC.
-END PROGRAM PB1571ACTFLOW.

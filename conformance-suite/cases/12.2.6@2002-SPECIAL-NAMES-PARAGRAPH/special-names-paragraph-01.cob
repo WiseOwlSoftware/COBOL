@@ -31,6 +31,7 @@
       *> rules: [2002-FMT-12.2.6.1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:12.2.6.1 - the 2002 general format of the SPECIAL-NAMES
       *> paragraph, written with its clauses in the order the 2002 format
@@ -100,8 +101,7 @@
            ELSE
                DISPLAY "SW1 BOTH-OR-NEITHER".
            DISPLAY "DONE" UPON CONS.
-           GOBACK.
-       END PROGRAM G2SPN08.
+           STOP RUN.
       *>--- test
       *> id: g2002_special_names_reach_contained_program
       *> rules: [2002-GR-12.2.6.3-1]
@@ -270,6 +270,7 @@
       *> rules: [2002-SR-12.2.6.2-10]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:12.2.6.2 SR10 - literal-4 (LOCALE) and literal-9 (ORDER
       *> TABLE) of the classes the rule names are accepted and work.
@@ -317,8 +318,7 @@
            MOVE FUNCTION LENGTH(FUNCTION STANDARD-COMPARE("a" "b" OT1))
              TO LEN-R.
            DISPLAY "LEN=" LEN-R.
-           GOBACK.
-       END PROGRAM G2SPN01.
+           STOP RUN.
       *>--- test
       *> id: g2spn02-locale-literal-numeric
       *> rules: [2002-SR-12.2.6.2-10]

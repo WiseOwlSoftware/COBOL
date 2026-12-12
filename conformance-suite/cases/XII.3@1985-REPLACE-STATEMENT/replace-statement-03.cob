@@ -43,6 +43,7 @@
       *> id: pb5803-replace-pseudo-text-1-line-initial-gt-at-85
       *> rules: [1985-SR-XII.3.3-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB5803. §1985:XII.3.3 SR3: "Pseudo-text-1 must contain one or
       *> more text words" (cite.py --check: OK). COBOL-85 has no compiler
@@ -69,12 +70,12 @@
        P1.
            >>XYZ
            DISPLAY "[" W "]".
-           EXIT PROGRAM.
-       END PROGRAM PB5803A.
+           STOP RUN.
       *>--- test
       *> id: pb5803-replace-pseudo-text-1-line-initial-gt-source-at-85
       *> rules: [1985-SR-XII.3.3-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB5803. §1985:XII.3.3 SR3: "Pseudo-text-1 must contain one or
       *> more text words" (cite.py --check: OK). COBOL-85 has no compiler
@@ -96,12 +97,12 @@
            == BY ==MOVE "HIT" TO W==.
        P1.
            DISPLAY "[" W "]".
-           EXIT PROGRAM.
-       END PROGRAM PB5803D.
+           STOP RUN.
       *>--- test
       *> id: pb5803-replace-pseudo-text-2-line-initial-gt-at-85
       *> rules: [1985-SR-XII.3.3-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB5803. §1985:XII.3.3 SR4: "Pseudo-text-2 may contain zero,
       *> one, or more text words" (cite.py --check: OK). COBOL-85 has no
@@ -122,12 +123,12 @@
            ==.
        P1.
            DISPLAY "[" W "]".
-           EXIT PROGRAM.
-       END PROGRAM PB5803B.
+           STOP RUN.
       *>--- test
       *> id: g85_f28_02
       *> rules: [1985-SR-XII.3.3-5]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.3 SR5 - character-strings within pseudo-text-1 and
       *> pseudo-text-2 of REPLACE are continued: words, a numeric literal
@@ -165,12 +166,12 @@
            SET-NUM.
            MOVE WS-NUM TO WS-NUM-E
            DISPLAY "[" WS-RESULT "]" WS-NUM-E.
-           EXIT PROGRAM.
-       END PROGRAM G85F2802.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-XII_3_3-6
       *> rules: [1985-SR-XII.3.3-6]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.3 SR6 (THE REPLACE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -209,12 +210,12 @@
       -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
       -    """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
       -    """""""""""""""""""""""""""""".
-           EXIT PROGRAM.
-       END PROGRAM RPLTST.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-XII_3_3-7
       *> rules: [1985-SR-XII.3.3-7]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.3 SR7: "Pseudo-text-1 must not consist entirely of
       *> a separator comma or a separator semicolon." The legal form:
@@ -231,8 +232,7 @@
        REPLACE ==ALPHA, BETA== BY ==DISPLAY "REPLACED"==.
            ALPHA, BETA.
        REPLACE OFF.
-           EXIT PROGRAM.
-       END PROGRAM PB3178SR1237.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-XII_3_3-8
       *> rules: [1985-SR-XII.3.3-8]

@@ -224,6 +224,7 @@
 *> rules: [2002-GR-14.8.22.3-7]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB5686 - at COBOL-2002 an INVOKE through a UNIVERSAL object reference binds the method by its NAME.
       *> 9.3.5: "if a method with the method-name specified in the invocation is defined in the class of the object,
@@ -332,7 +333,7 @@
            INVOKE U "TN"
            INVOKE U "NOSUCH"
            DISPLAY "END".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB5686A.
 
        IDENTIFICATION DIVISION.

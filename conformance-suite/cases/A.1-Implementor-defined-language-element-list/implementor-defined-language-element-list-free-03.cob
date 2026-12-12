@@ -2,61 +2,11 @@
 *> source-format: free
 *>---
 *>--- test
-*> id: l1_encoding_per_file_bom
-*> rules: [DOC-A.1-26, DOC-A.1-25, GR-8.1.3.2-1, GR-8.1.3.2-2]
-*> accept: [2002, 2023]
-*> files: [L1ENC16L.cpy, L1ENC16B.cpy, L1ENC32L.cpy, L1ENC32B.cpy, L1ENC8B.cpy]
-*> portable: unverified
-*>---
-      *> ISO §2023:8.1.3.2 GR2 (Annex A.1 item 26) — more than one encoding in
-      *> one compilation group: the documented method is PER FILE, by
-      *> byte-order mark, with no control functions.
-      *>   cite.py --check 8.1.3.2 "If more than one encoding is permitted
-      *>     in a single compilation group, the implementor shall specify
-      *>     the control functions or other methods used for
-      *>     distinguishing between encodings." -> OK 8.1.3.2 2)
-      *> THE DETERMINATION PINNED (docs/CONFORMANCE.md DOC-A.1-26): every
-      *> file of a compilation group - the source file and each library
-      *> text a COPY brings in - is decoded independently; a file that
-      *> begins with a byte-order mark is read in the encoding the mark
-      *> names (UTF-8 EF BB BF, UTF-16 LE FF FE / BE FE FF, UTF-32); a
-      *> file with no mark is read as UTF-8; the mark is not source text.
-      *> THIS FILE is UTF-8 with NO byte-order mark. Its five sibling
-      *> library texts each carry a mark and one 01 entry:
-      *>   L1ENC16L.cpy  UTF-16LE + BOM   01 V16L PIC X(3) VALUE "O€K".
-      *>   L1ENC16B.cpy  UTF-16BE + BOM   01 V16B PIC X(3) VALUE "AéB".
-      *>   L1ENC32L.cpy  UTF-32LE + BOM   01 V32L PIC X(3) VALUE "Ω€Z".
-      *>   L1ENC32B.cpy  UTF-32BE + BOM   01 V32B PIC X(3) VALUE "ÆØÅ".
-      *>   L1ENC8B.cpy   UTF-8    + BOM   01 V8B  PIC X(3) VALUE "äöü".
-      *> DERIVATION of the one .out line: each file decoded in its own
-      *> mark's encoding yields exactly the characters written above, and
-      *> every one of them is a single character position of the UTF-16
-      *> repertoire (DOC-A.1-25), so each PIC X(3) holds its literal
-      *> exactly; V8N is this file's own no-BOM UTF-8 literal. A file
-      *> decoded in the WRONG encoding cannot produce these values (a
-      *> UTF-16/32 file read as UTF-8 is NUL-riddled and does not even
-      *> parse), and a BOM read as text would be a stray character ahead
-      *> of the level number. DISPLAY separates the six values with "|".
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. L1ENC01.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       COPY L1ENC16L.
-       COPY L1ENC16B.
-       COPY L1ENC32L.
-       COPY L1ENC32B.
-       COPY L1ENC8B.
-       01 V8N PIC X(3) VALUE "é€!".
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           DISPLAY V16L "|" V16B "|" V32L "|" V32B "|" V8B "|" V8N.
-           GOBACK.
-END PROGRAM L1ENC01.
-*>--- test
 *> id: pb1537_figurative_literal_clauses
 *> rules: [DOC-A.1-42, DOC-A.1-181]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1537 - ISO 12.3.7.3 SR11 bars ONE kind of figurative constant from literal-4 and literal-9:
       *> "Literal-1, literal-2, literal-3, literal-4, literal-5, literal-6, and literal-9 shall specify neither a
@@ -100,8 +50,7 @@ END PROGRAM L1ENC01.
            DISPLAY "R=[" R "]".
            SET LOCALE LC_COLLATE TO XX
            DISPLAY "AFTER".
-           GOBACK.
-END PROGRAM PB1537FIG.
+           STOP RUN.
 *>--- test
 *> id: delete_file
 *> rules: [DOC-A.1-51]
@@ -140,6 +89,7 @@ END PROGRAM DELFILE.
 *> rules: [DOC-A.1-63]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1053 - a record whose dynamic-length members sit on
       *> BOTH sides of a fixed member (and side by side) round-trips
@@ -311,7 +261,7 @@ END PROGRAM DELFILE.
                END-READ
            END-PERFORM.
            CLOSE GF.
-           GOBACK.
+           STOP RUN.
        P-IN.
            MOVE "S" TO SA. MOVE 40 TO SK. MOVE "SSSSS" TO SC.
            RELEASE SR.
@@ -324,7 +274,6 @@ END PROGRAM DELFILE.
                NOT AT END DISPLAY "SRT " SK " [" SA "] [" SC "]"
                END-RETURN
            END-PERFORM.
-END PROGRAM PB1053-BOTH-SIDES.
 *>--- test
 *> id: pb3441_dynamic_national_member_record
 *> rules: [DOC-A.1-63]
@@ -493,6 +442,7 @@ END PROGRAM PB1053-BOTH-SIDES.
 *> rules: [DOC-A.1-69]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.6.13.1.3 GR8 / A.1 item 69 — fatal ECs detected at run time, code always produced
       *> RULE (§2023:14.6.13.1.3 GR8, last paragraph; cite.py OK): "If checking
@@ -601,13 +551,13 @@ END PROGRAM PB1053-BOTH-SIDES.
            COMPUTE V = FUNCTION SQRT (-1).
            DISPLAY "V=" V.
            DISPLAY "UNCHECKED-DONE".
-           GOBACK.
-END PROGRAM L1FECRT.
+           STOP RUN.
 *>--- test
 *> id: w59h_non_cobol_function_not_found
 *> rules: [DOC-A.1-88]
 *> accept: [2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1536 Q1 / R43 item 3, kb/Work PB5703 - Annex A.1 item 88 is
       *> CONDITIONALLY REQUIRED on support for non-COBOL functions, and
@@ -656,7 +606,7 @@ END PROGRAM L1FECRT.
        M-P.
            MOVE FUNCTION W59HFN TO Y
            DISPLAY "Y=" Y
-           GOBACK.
+           STOP RUN.
        END PROGRAM W59HFNF.
 *>--- test
 *> id: l1_argument_default_boolean_length
@@ -751,6 +701,7 @@ END PROGRAM L1ADBOOLEN.
 *> rules: [DOC-A.1-90]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 15.3 rule 14 - the result when a function's ARGUMENT rules are
       *> violated and checking for EC-ARGUMENT-FUNCTION is not enabled - at
@@ -904,13 +855,13 @@ END PROGRAM L1ADBOOLEN.
            MOVE FUNCTION LOCALE-DATE(W-DBAD FR) TO W-ON
        >>TURN EC-ARGUMENT-FUNCTION CHECKING OFF
            DISPLAY "ON=[" W-ON "]"
-           GOBACK.
-END PROGRAM PB470LOCSB.
+           STOP RUN.
 *>--- test
 *> id: pb470_locale_argument_substitute_2002
 *> rules: [DOC-A.1-90]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> The COBOL-2002 half of kb/Work PB470's witness. LOCALE-DATE and
       *> LOCALE-TIME are 2002 additions (Annex A.4.9 items 3 and 4); their
@@ -975,5 +926,58 @@ END PROGRAM PB470LOCSB.
            MOVE FUNCTION LENGTH(
                FUNCTION LOCALE-TIME(W-TRANGE FR)) TO W-LEN
            DISPLAY "TRANGELEN=" W-LEN
-           GOBACK.
-END PROGRAM PB470LOC02.
+           STOP RUN.
+*>--- test
+*> id: pb547_redefines_national_view_of_wide_character
+*> rules: [GR-8.1.2-1, GR-13.18.60.4-7, DOC-A.1-31, DOC-A.1-33, DOC-A.1-46]
+*> accept: [2002, 2014, 2023]
+*> portable: unverified
+*> main: yes
+*>---
+      *> ISO/IEC 1989:2023 §2023:8.1.2 GR1: "The number of bytes used in the memory of the computer to represent characters in
+      *> the alphanumeric coded character set shall be the same for all characters in that coded character set", and
+      *> §2023:13.18.44.4 GR1: a REDEFINES entry's storage association is ONE storage area, so the national item N1 below
+      *> reads the very bytes of the alphanumeric item A1 (§2023:13.18.60.4 GR7 / GR8: one byte per DISPLAY position, two per
+      *> NATIONAL position, UTF-16BE).
+      *>
+      *> The determination (docs/CONFORMANCE.md DOC-A.1-31, -33, -46; kb/Work PB547): an alphanumeric position holds any
+      *> UTF-16 code unit in memory; at an in-memory byte channel a code unit with no one-byte image (above U+00FF, other
+      *> than HIGH-VALUE, which is the byte 0xFF) is the byte '?' (0x3F) and EC-DATA-CONVERSION is set, "visible under
+      *> checking and never silent" — the disposition decided for CONVERT's byte legs, applied to the storage image
+      *> every view reads. Before PB547 the national view read the euro (U+20AC) as its low-order byte 0xAC, so N1 held
+      *> U+AC41 and a write back through N1 turned the euro into U+00AC, with no condition.
+      *>
+      *> Why each leg can fail:
+      *>  CTL-A  - "ABCD" are bytes 41 42 43 44: N1 is U+4142 U+4344 (ORD 16707, 17221) and nothing is raised.
+      *>  CTL-HV - HIGH-VALUES is the byte 0xFF (§2023:8.3.3.6.4 GR6 with the storage-byte law): N1 is U+FFFF U+FFFF (ORD 65536
+      *>           twice) and nothing is raised — a character WITH a byte image never trips the condition.
+      *>  EURO-N - A1 = euro + "ABC": the euro's byte is 3F, so N1(1) is U+3F41 (ORD 16194) not U+AC41 (ORD 44098), and
+      *>           N1(2) is U+4243 (ORD 16964); EC-DATA-CONVERSION is the last exception.
+      *>  EURO-W - writing N1 back (MOVE SAVEN TO N1) stores the bytes it read: A1 is "?ABC", the euro's image, and no
+      *>           longer the unrelated U+00AC "¬" the defect stored.
+identification division.
+program-id. PB547NV.
+data division.
+working-storage section.
+01 g1.
+   05 a1 pic x(4).
+01 r1 redefines g1.
+   05 n1 pic n(2).
+01 saven pic n(2).
+procedure division.
+main.
+>>TURN EC-DATA-CONVERSION CHECKING ON
+    move "ABCD" to a1
+    move n1 to saven
+    display "CTL-A " function ord(saven(1:1)) " " function ord(saven(2:1))
+    move high-values to a1
+    move n1 to saven
+    display "CTL-HV " function ord(saven(1:1)) " " function ord(saven(2:1))
+    display "EC0=[" function exception-status "]"
+    move "€ABC" to a1
+    move n1 to saven
+    display "EURO-N " function ord(saven(1:1)) " " function ord(saven(2:1))
+    display "EC1=[" function exception-status "]"
+    move saven to n1
+    display "EURO-W [" a1 "]"
+    stop run.

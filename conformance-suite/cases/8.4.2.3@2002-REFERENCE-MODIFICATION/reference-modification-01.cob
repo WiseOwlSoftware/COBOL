@@ -6,6 +6,7 @@
       *> rules: [2002-GR-8.4.2.3.3-2, 2002-GR-8.4.2.3.3-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:8.4.2.3.3 GR2 - an item "explicitly or implicitly described
       *> as usage DISPLAY and its category is other than alphanumeric" is
@@ -65,5 +66,4 @@
            DISPLAY "NA [" ONUM(2:2) "]".
            MOVE N"Z" TO ONUM(1:1).
            DISPLAY "NM [" ONUM(1:3) "]".
-           GOBACK.
-       END PROGRAM G2RFM01.
+           STOP RUN.

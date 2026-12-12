@@ -351,6 +351,7 @@
       *> rules: [AR-15.3-6, AR-15.36.3-1, AR-15.64.3-1, AR-15.75.3-2, AR-15.15.3-1]
       *> accept: [85, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5891 - an integer argument that is an integer by
       *> its value, not by the shape of its terms, is legal source
@@ -422,8 +423,7 @@
            COMPUTE R = FUNCTION FACTORIAL (T (I) * (T (I) + 1) / 2).
            MOVE R TO R-E
            DISPLAY "TTRI " R-E.
-           EXIT PROGRAM.
-       END PROGRAM PB5891A.
+           STOP RUN.
       *>--- test
       *> id: pb5886-product-quotient
       *> rules: [AR-15.3-6, AR-15.64.3-1]
@@ -461,6 +461,7 @@
       *> rules: [AR-15.3-6, AR-15.64.3-1]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5889 - at COBOL-85 an integer argument the screen
       *> neither proves nor refutes is accepted, and a value that is
@@ -501,5 +502,4 @@
            COMPUTE R = FUNCTION MOD (FUNCTION ORD (A) / 2, 7).
            MOVE R TO R-E
            DISPLAY "AFTER " R-E.
-           EXIT PROGRAM.
-       END PROGRAM PB5889T.
+           STOP RUN.

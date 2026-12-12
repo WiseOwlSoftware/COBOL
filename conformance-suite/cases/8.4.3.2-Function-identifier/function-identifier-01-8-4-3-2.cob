@@ -6,6 +6,7 @@
       *> rules: [FMT-8.4.3.2.2, SR-8.4.3.2.3-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5163: an empty argument list after the word FUNCTION
       *> and a function name is a COBOL-2002 form. ISO/IEC 1989:2002
@@ -35,8 +36,7 @@
            IF R1 = R2 DISPLAY "SAME" ELSE DISPLAY "DIFFERENT".
            COMPUTE N = FUNCTION LENGTH (FUNCTION CURRENT-DATE ()).
            DISPLAY N.
-           GOBACK.
-       END PROGRAM PB5163A.
+           STOP RUN.
       *>--- test
       *> id: pb5893_argument_fixed_receiver_85
       *> rules: [GR-8.4.3.2.4-2]
@@ -99,6 +99,7 @@
       *> rules: [GR-8.4.3.2.4-2]
       *> accept: [2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5893 - a function argument's evaluation technique
       *> is decided by the argument, never by the statement's
@@ -249,8 +250,7 @@
            DISPLAY "SUMF2 " F2
            COMPUTE FS = FUNCTION ABS (FUNCTION SUM (FH, A / 3) * 3)
            DISPLAY "SUMFE " FS
-           GOBACK.
-       END PROGRAM PB5893A.
+           STOP RUN.
       *>--- test
       *> id: pb5781_argument_after_non_table_name
       *> rules: [GR-8.8.1.2-5, SR-8.4.2.3.3-2, SR-8.4.3.2.3-8]

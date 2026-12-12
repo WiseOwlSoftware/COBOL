@@ -321,6 +321,7 @@
       *> rules: [GR-9.3.8.2.3-3, GR-9.3.8.2.3-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4442 - 9.3.8.2.3 rule 3 (cite.py --check 9.3.8.2.3
       *> -> OK 9.3.8.2.3 3)): the formal of the method in interface-1
@@ -426,7 +427,7 @@
            INVOKE OVSUB "NEW" RETURNING O
            INVOKE O "M1" USING BY CONTENT A
            INVOKE O "M2" RETURNING R
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB4442OK.
       *>--- test
       *> id: l1c05-oo-returning-absent-in-impl

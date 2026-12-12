@@ -6,6 +6,7 @@
       *> rules: [2002-RV-15.78.3-4]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:15.78.3 RV4 - "If there is no corresponding uppercase letter
       *>   for a given lowercase letter, that letter is unchanged in the
@@ -51,7 +52,7 @@
            MOVE FUNCTION LENGTH(FUNCTION UPPER-CASE(NU)) TO L
            DISPLAY "NONE-LEN=" L
            CALL "G2UPR01B"
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2UPR01.
 
        IDENTIFICATION DIVISION.

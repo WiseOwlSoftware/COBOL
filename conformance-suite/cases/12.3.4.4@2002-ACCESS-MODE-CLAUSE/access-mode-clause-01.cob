@@ -6,6 +6,7 @@
       *> rules: [2002-GR-12.3.4.4.3-2, 2002-GR-12.3.4.4.3-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:12.3.4.4.3 GR2 and GR3, the arms whose key data item is
       *> a subscripted data-name (legal at 2002: §2002:12.3.4.12.2 SR1
@@ -96,8 +97,7 @@
            MOVE 3 TO RK(1). MOVE 1 TO RK(2). MOVE 3 TO RK(3).
            READ RLF INVALID KEY DISPLAY "INV1" END-READ.
            CLOSE RLF.
-           GOBACK.
-       END PROGRAM G2ACC03.
+           STOP RUN.
       *>--- test
       *> id: g2acc01_merge_giving_random
       *> rules: [2002-SR-12.3.4.4.2-1]

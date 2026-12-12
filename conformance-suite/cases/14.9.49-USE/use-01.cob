@@ -431,6 +431,7 @@
       *> rules: [GR-14.9.49.4-11]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB3261. ISO §2023:14.9.49.4 GR11: "The exception condition
       *> that is used to determine which USE statement to select is the
@@ -544,8 +545,7 @@
            DISPLAY "V [" T(J) "] [" G(J) "] [" T(K) "] "
                N(J) " " N(K)
            DISPLAY "END"
-           GOBACK.
-       END PROGRAM PB3261SF.
+           STOP RUN.
       *>--- test
       *> id: pb370_exception_object_identity
       *> rules: [GR-14.9.49.4-15]

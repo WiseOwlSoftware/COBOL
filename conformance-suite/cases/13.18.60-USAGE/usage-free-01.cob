@@ -28,6 +28,7 @@
 *> rules: [FMT-13.18.60.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 §2023:13.18.60.2 with §2023:8.10 and §2023:8.3.2.1 SR3 — a TO-less pointer operand spelled with a
       *> SCREEN attribute word is the operand in a data description entry. kb/Work PB4235.
@@ -114,7 +115,7 @@
                DISPLAY "BELL-DIFF"
            END-IF
            CALL PB2 USING WS-N
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB4235PO.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BELL.
@@ -130,6 +131,7 @@
 *> rules: [FMT-13.18.60.2]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 §2023:13.18.60.2 — TO is an OPTIONAL word in all three pointer usages. kb/Work PB848.
       *>
@@ -228,7 +230,7 @@
                DISPLAY "PP-DIFF"
            END-IF
            CALL PP2 USING WS-N
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB848PU.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PBT848.

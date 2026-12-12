@@ -7,6 +7,7 @@
       *> accept: [2002]
       *> files: [G2CRMI.cpy]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.1.2.3 GR10 - the matching items not exercised by
       *> g2-copy-replacing-text-word-literal (items a, b LEADING and
@@ -78,8 +79,7 @@
                 "L2" BY "r2" =="Q'R"== BY =="qr"==
                 LEADING ==LX== BY ==LA== TRAILING ==TX== BY ==TB==
                 ==K5 K6== BY =="kk"==.
-           GOBACK.
-       END PROGRAM G2CPY16.
+           STOP RUN.
       *>--- test
       *> id: g2-copy-replacing-over-nested-copy-refused
       *> rules: [2002-GR-7.1.2.3-11]

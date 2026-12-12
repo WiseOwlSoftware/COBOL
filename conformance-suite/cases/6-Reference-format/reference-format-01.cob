@@ -6,6 +6,7 @@
       *> rules: [GR-6.1-1, SR-6.2.3.2-4, SR-6.3.4-2, SR-6.3.5-2, GR-6.5-4, GR-6.5-8, SR-7.2.3.3-8, SR-7.2.4.3-8]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1359 - the FLOATING literal continuation indicator,
       *> fixed form. THE RULES (each run through cite.py --check):
@@ -54,13 +55,13 @@
 002400         "RLD" TO W-A==.
 002500     XX1.
 002600     DISPLAY "[" W-A "]".
-002700     GOBACK.
-       END PROGRAM PB1359FX.
+002700     STOP RUN.
       *>--- test
       *> id: pb1493_floating_comment_fixed
       *> rules: [GR-6.1-2, SR-6.2.3.2-1, SR-6.3.4-1, GR-6.5-2, GR-6.5-3, SR-8.3.2.4.2-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1493 (+ PB1491 rule 3) - the floating comment
       *>   indicator is recognized in ONE place, the §2023:6.5 logical
@@ -104,8 +105,7 @@
 001800     DISPLAY "[" W-L "]".
 001900     DISPLAY "[" W-C "]".
 002000     DISPLAY "[" W-D "]". *> "an unbalanced quote
-002100     GOBACK.
-       END PROGRAM PB1493FX.
+002100     STOP RUN.
       *>--- test
       *> id: pb1491_continued_literal_logical_line
       *> rules: [GR-6.1-2, SR-6.3.4-1, SR-6.3.5-1, SR-6.3.5-2, GR-6.5-2, GR-6.5-6]

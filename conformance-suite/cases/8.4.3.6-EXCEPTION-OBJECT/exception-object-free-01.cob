@@ -6,6 +6,7 @@
 *> rules: [GR-8.4.3.6.4-1, GR-8.4.3.6.4-2, GR-14.9.29.4-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:8.4.3.6.4 GR1 + GR2 — EXCEPTION-OBJECT is the CURRENT
       *>   exception object (null when none), ONE instance per run unit
@@ -146,7 +147,7 @@
            ELSE
                DISPLAY "OFF-NOT-NULL"
            END-IF
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1G2M04.
 
        IDENTIFICATION DIVISION.

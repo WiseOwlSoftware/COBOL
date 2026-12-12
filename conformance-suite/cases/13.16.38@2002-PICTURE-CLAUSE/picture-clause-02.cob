@@ -109,6 +109,7 @@
       *> rules: [2002-SR-13.16.38.2-16, 2002-SR-13.16.38.2-17, 2002-SR-13.16.38.2-18, 2002-SR-13.16.38.2-26, 2002-SR-13.16.38.2-27, 2002-SR-13.16.38.2-28, 2002-SR-13.16.38.2-29, 2002-SR-13.16.38.2-30, 2002-SR-13.16.38.2-31]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> The PICTURE syntax rules of §2002:13.16.38.2 reach a record
       *> description entry written after an OUTPUT CD entry, an
@@ -197,8 +198,7 @@
            DISPLAY "L2LEN=" WLEN
            MOVE 0 TO L3
            DISPLAY "L3=[" L3 "]"
-           GOBACK.
-       END PROGRAM G2P3OK.
+           STOP RUN.
       *>--- test
       *> id: g2002-pic-cd-sr17-z-and-star
       *> rules: [2002-SR-13.16.38.2-17]

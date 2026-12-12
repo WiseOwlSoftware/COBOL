@@ -87,6 +87,7 @@
       *> rules: [SR-7.3.8.2-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.8.2 SR2 — an arithmetic expression in a >>IF cce is a
       *>   §2023:7.3.6 expression
@@ -133,8 +134,7 @@
        >>ELSE
            DISPLAY "A4-FALSE".
        >>END-IF
-           GOBACK.
-       END PROGRAM L1C05D.
+           STOP RUN.
       *>--- test
       *> id: l1c05-cce-boolean-alnum-operand
       *> rules: [SR-7.3.8.2-3]
@@ -193,6 +193,7 @@
       *> rules: [SR-7.3.8.2-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.8.2 SR3 — a boolean expression in a >>IF cce is a
       *>   §2023:7.3.7 expression
@@ -254,5 +255,4 @@
        >>ELSE
            DISPLAY "B5-FALSE".
        >>END-IF
-           GOBACK.
-       END PROGRAM L1C05H.
+           STOP RUN.

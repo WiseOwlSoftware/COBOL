@@ -5,6 +5,7 @@
       *> id: 1985-GR-VI_7_2-p3
       *> rules: [1985-GR-VI.7.2-p3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VI.7.2 p3 (DEBUGGING IN THE NUCLEUS MODULE). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -26,8 +27,7 @@
            DISPLAY "START".
       D    DISPLAY "DEBUG LINE COMPILED".
            DISPLAY "END".
-           EXIT PROGRAM.
-       END PROGRAM P03RPL.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VI_7_3-p1
       *> rules: [1985-GR-VI.7.3-p1]

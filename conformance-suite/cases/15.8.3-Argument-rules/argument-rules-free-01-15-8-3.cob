@@ -6,6 +6,7 @@
 *> rules: [AR-15.8.3-2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:15.8.3 AR2 — ACOS argument-1 VALUE domain: the closed interval [-1, +1] is admitted at
       *> BOTH endpoints, and a value outside it sets the EC-ARGUMENT-FUNCTION exception condition.
@@ -121,8 +122,7 @@
            MOVE -1.000000001 TO W-A.
            COMPUTE W-R = FUNCTION ACOS(W-A).
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM L1ACOSDOM.
+           STOP RUN.
 *>--- test
 *> id: pb952-argument-domain-checking-at-85
 *> rules: [AR-15.8.3-2, AR-15.10.3-2]
@@ -150,6 +150,7 @@ END PROGRAM L1ACOSDOM.
 *> rules: [AR-15.8.3-2, AR-15.10.3-2, AR-15.74.3-2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 1989:2023 15.3 rule 14 - "If the evaluation of an argument results in an incorrect value for
       *> that argument ... the EC-ARGUMENT-FUNCTION exception condition is set to exist" - over the seven
@@ -241,5 +242,4 @@ END PROGRAM L1ACOSDOM.
            DISPLAY "PRESENT-VALUE-ALL-INSIDE".
            COMPUTE W-F = FUNCTION PRESENT-VALUE(PR(ALL)).
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM PB952DOMAIN.
+           STOP RUN.

@@ -6,6 +6,7 @@
 *> rules: [GR-14.7.8-1, GR-14.7.8-2, GR-14.9.13.4-2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> EC-RANGE-INVALID IS KEYED ON A THROUGH RANGE'S CLASS, NOT ON ITS OPERANDS' WRITTEN FORM.
       *> ISO 14.7.8 THROUGH phrase opens "This specification applies to THROUGH phrases specified in the VALUE
@@ -67,8 +68,7 @@
                WHEN OTHER          DISPLAY "IDINV-OUT"
            END-EVALUATE.
            DISPLAY "D[" FUNCTION EXCEPTION-STATUS "]".
-           GOBACK.
-END PROGRAM PB401-RNG-CLS.
+           STOP RUN.
 *>--- test
 *> id: pb401-evaluate-range-alphabet-numeric-ends
 *> rules: [GR-14.7.8-2]

@@ -5,6 +5,7 @@
       *> id: pb5575_standard_rounded_truncation_is_a_phrase
       *> rules: [GR-14.7.4.3-2]
       *> accept: [2014]
+      *> main: yes
       *>---
       *> kb/Work PB5575 - under ARITHMETIC IS STANDARD (2014) the 31-digit
       *> rounding of a final transfer belongs only to a resultant "for which
@@ -63,7 +64,7 @@
            IF F OF G3 = 1.000000000000000000000000000001
                DISPLAY "T3N OK" ELSE DISPLAY "T3N BAD" END-IF
            CALL "PB5575RD"
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5575RD.
        OPTIONS.
@@ -89,6 +90,7 @@
       *> rules: [GR-14.7.4.3-2, GR-14.7.4.3-3, GR-14.7.4.3-4, GR-14.7.4.3-6, GR-14.7.4.3-7, GR-14.7.4.3-8, GR-14.7.4.3-9, GR-14.7.4.3-10, GR-14.7.5-8, GR-14.7.5-L3.5]
       *> accept: [2014]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1196 + PB1147 - the ROUNDED phrase and the size error
       *> condition on a FLOATING-POINT resultant identifier.
@@ -198,8 +200,7 @@
        >>TURN EC-SIZE CHECKING OFF
            COMPUTE F1 ROUNDED MODE IS PROHIBITED = 0.1
            MOVE F1 TO W DISPLAY "F1 UNCHECKED      " W
-           GOBACK.
-       END PROGRAM PB1196FLTRND14.
+           STOP RUN.
       *>--- test
       *> id: pb3990_prohibited_unchecked_keeps_the_resultant
       *> rules: [GR-14.7.4.3-7, GR-14.7.5-L3.4, GR-14.9.12.4-6, DOC-A.1-70, GR-14.7.5-L3.5]

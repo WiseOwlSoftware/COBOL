@@ -54,6 +54,7 @@
 *> rules: [AR-15.3-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB123 — FUNCTION EXCEPTION-FILE naming a CONTAINER's GLOBAL FD from a contained program.
       *> ISO 13.18.30: the file-name of a GLOBAL FD is a global name, visible in every directly/indirectly
@@ -79,7 +80,7 @@
        PROCEDURE DIVISION.
        MAIN.
            CALL "PB123IN"
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB123IN.
        DATA DIVISION.
@@ -196,6 +197,7 @@
 *> rules: [AR-15.3-4, AR-15.28.3-1, RV-15.28.4-1, RV-15.28.4-2, AR-15.29.3-1, RV-15.29.4-1, RV-15.29.4-2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB63 - FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N: the SELECT-spelled name and the "attempted access"
       *> rule. 15.28.4 r2 (the file-connector-name form): a) two alphanumeric spaces while the connector "has
@@ -263,7 +265,7 @@
            DISPLAY "NOARG=[" FUNCTION EXCEPTION-FILE "]"
            DISPLAY "NOARGN=[" FUNCTION DISPLAY-OF(FUNCTION EXCEPTION-FILE-N) "]"
            CLOSE MixedExtF
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB63EXCFILE.
 *>--- test
 *> id: intrinsic-index-argument

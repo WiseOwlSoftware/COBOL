@@ -429,6 +429,7 @@
       *> rules: [GR-14.9.35.4-10]
       *> accept: [2014]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.35.4 GR10 — after REWRITE ... FROM identifier-1 the
       *> content of identifier-1 (not in the rewrite file's records) is
@@ -501,13 +502,13 @@
            MOVE 2 TO R-KEY. READ R-FILE.
            DISPLAY "[" R-REC "]".
            CLOSE R-FILE.
-           GOBACK.
-       END PROGRAM L1C25F.
+           STOP RUN.
       *>--- test
       *> id: l1c25_rewrite_record_lock_release
       *> rules: [GR-14.9.35.4-12]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.35.4 GR12 — REWRITE record-lock release/set rules
       *> (single locking a) 1. and a) 2., multiple locking b), c)).
@@ -713,8 +714,7 @@
            MOVE 4 TO Q-KEY. READ Q-FILE.
            DISPLAY "S8 Q4=" Q-ST " " Q-REC.
            CLOSE Q-FILE.
-           GOBACK.
-       END PROGRAM L1C25G.
+           STOP RUN.
       *>--- test
       *> id: l1c25_rewrite_position_unaffected
       *> rules: [GR-14.9.35.4-13]
@@ -869,6 +869,7 @@
       *> id: pb1907_keyed_rewrite_past_record
       *> rules: [GR-14.9.35.4-15, GR-14.9.51.4-13]
       *> accept: [85, 2002]
+      *> main: yes
       *>---
       *> kb/Work PB1907 - ISO 14.9.51.4 GR13 and 14.9.35.4 GR15 (Annex A.2
       *> items 64 and 49): when the number of bytes to be written is greater
@@ -1020,8 +1021,7 @@
            DISPLAY "V1 READ2=" VF-ST " LEN=" VF-LEN-E
                    " [" VF-LONG (1:VF-LEN) "]"
            CLOSE VF
-           EXIT PROGRAM.
-       END PROGRAM PB1907KR.
+           STOP RUN.
       *>--- test
       *> id: pb6966_rewrite_fixed_file_shorter_description_2002
       *> rules: [GR-14.9.35.4-16]
@@ -1097,6 +1097,7 @@
       *> id: l1c25_rewrite_length_differs
       *> rules: [GR-14.9.35.4-18, 1985-GR-VIII.4.6.4-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> ISO §2023:14.9.35.4 GR18 — a REWRITE of a relative or indexed file
       *> may replace a record with one of a different length.
@@ -1223,5 +1224,4 @@
            MOVE X-LN TO X-LN-E
            DISPLAY "IDX2 LN=" X-LN-E " " X-REC(1:X-LN).
            CLOSE R-FILE X-FILE.
-           EXIT PROGRAM.
-       END PROGRAM L1C25E.
+           STOP RUN.

@@ -6,6 +6,7 @@
 *> rules: [GR-9.1.13.9-1, GR-14.9.27.4-22, GR-14.9.47.4-1, FMT-14.9.47.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FILESHARE.
@@ -74,8 +75,7 @@
            CLOSE F-B.
            OPEN I-O SHARING WITH NO OTHER F-B. DISPLAY "EXCL=" B-ST.
            CLOSE F-A.
-           GOBACK.
-END PROGRAM FILESHARE.
+           STOP RUN.
 *>--- test
 *> id: delete_file_sharing
 *> rules: [GR-9.1.13.9-2, GR-14.9.10.4-15, DOC-A.1-51, DOC-A.1-166, GR-14.9.10.4-14]

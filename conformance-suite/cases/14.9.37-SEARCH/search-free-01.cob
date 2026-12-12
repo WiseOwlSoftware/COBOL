@@ -257,6 +257,7 @@
 *> rules: [GR-14.9.37.4-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       >>TURN EC-RANGE CHECKING ON
       *> CA36 (CONFORMANCE-FIX-QUEUE): with EC-RANGE checking ON, a SEARCH that ends unsuccessfully and has NO AT END
@@ -287,5 +288,4 @@
            SET IX TO 1
            SEARCH E WHEN E(IX) = 9 CONTINUE END-SEARCH
            DISPLAY "AFTER-SEARCH"
-           GOBACK.
-END PROGRAM CA36.
+           STOP RUN.

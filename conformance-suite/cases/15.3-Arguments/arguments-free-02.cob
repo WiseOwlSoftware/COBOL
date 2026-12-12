@@ -103,6 +103,7 @@
 *> rules: [AR-15.3-14]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> §2023:15.3 AR14 (cite.py --check passed): "If the evaluation of an argument results in an incorrect value for that
       *> argument or for the returned value according to the rules specified in the function definition and no exception
@@ -194,8 +195,7 @@
            DISPLAY "10-CANCEL-TARGET".
            CANCEL FUNCTION CHAR(W-Z).
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM PB6328OPS.
+           STOP RUN.
 *>--- test
 *> id: pb6328_ec_argument_function_every_operand_position_below_2002
 *> rules: [AR-15.3-14]
@@ -255,6 +255,7 @@ END PROGRAM PB6328OPS.
 *> rules: [AR-15.3-14, GR-14.9.16.4-1, GR-14.9.46.4-3, GR-13.18.53.4-2, GR-13.18.54.4-3, GR-13.18.41.4-2, GR-13.18.12.4-3]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> §2023:15.3 AR14 (cite.py --check passed): "If the evaluation of an argument results in an incorrect value for that
       *> argument or for the returned value according to the rules specified in the function definition and no exception
@@ -379,8 +380,7 @@ END PROGRAM PB6328OPS.
            TERMINATE R-1 R-2 R-3 R-5 R-6 R-7 R-8.
            CLOSE P1 P2 P3 P4 P5 P6 P7 P8.
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM PB6349RO.
+           STOP RUN.
 *>--- test
 *> id: pb58-max-strong
 *> rules: [AR-15.3-2]

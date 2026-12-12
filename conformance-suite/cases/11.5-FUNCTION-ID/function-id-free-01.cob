@@ -65,6 +65,7 @@
 *> rules: [GR-11.5.4-2, GR-12.3.8.4-11]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB989 - ISO 12.3.8.4 GR11 + 11.5.4 GR2: a function PROTOTYPE named by a REPOSITORY entry activates the
       *> function whose EXTERNALIZED name is the prototype's literal-1, and a function DEFINITION that merely shares the
@@ -117,7 +118,7 @@
            DISPLAY "W=" WS-R.
            COMPUTE WS-R = FUNCTION PB989V(WS-N).
            DISPLAY "V=" WS-R.
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB989M1.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. PB989W.

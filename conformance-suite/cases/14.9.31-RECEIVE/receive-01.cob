@@ -7,6 +7,7 @@
       *> accept: [2023]
       *> requires: [A.3-4]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 14.9.31.4 GR1 a): "If the content of data-name-1 is the value NULL before the execution of the RECEIVE
       *> statement, the RECEIVE statement is waiting for any requestor run unit to send a message to the current run
@@ -35,5 +36,4 @@
            END-RECEIVE.
            DISPLAY "BUF=" BUF " LEN=" LEN.
            IF RT = NULL DISPLAY "TAG=NULL" END-IF.
-           GOBACK.
-       END PROGRAM RCVNOREQ.
+           STOP RUN.

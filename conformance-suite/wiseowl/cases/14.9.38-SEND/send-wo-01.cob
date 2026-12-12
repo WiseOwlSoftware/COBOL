@@ -76,6 +76,7 @@
       *> rules: [FMT-14.9.38.2, SR-14.9.38.3-1, SR-14.9.38.3-3, SR-14.9.38.3-4]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> The legal side of SEND's syntax rules (ISO 14.9.38.3), each leg a statement the screens must NOT refuse:
       *>   SR1  literal-1 is an alphanumeric literal (leg 1) or a national literal (leg 2).
@@ -121,8 +122,7 @@
            END-SEND.
            IF MT = NULL DISPLAY "MT=NULL" END-IF.
            IF MT2 = NULL DISPLAY "MT2=NULL" END-IF.
-           GOBACK.
-       END PROGRAM PB4743S1.
+           STOP RUN.
       *>--- test
       *> id: pb4090-send-format1-server-name-returning
       *> rules: [FMT-14.9.38.2, SR-14.9.38.3-2]

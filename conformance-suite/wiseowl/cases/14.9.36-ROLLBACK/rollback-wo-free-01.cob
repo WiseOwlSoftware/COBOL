@@ -6,6 +6,7 @@
 *> rules: [GR-14.9.36.4-2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB3338: EC-FLOW-ROLLBACK is ACCEPTED as an operand of the TURN directive and of a USE declarative. The
 *> name was refused while the commit and rollback facility was declined (Annex A.4.3 item 3, COBOL1710); the
@@ -24,8 +25,7 @@
        MAIN SECTION.
        M-PARA.
            DISPLAY "ACCEPTED".
-           GOBACK.
-END PROGRAM DCLECFR.
+           STOP RUN.
 *>--- test
 *> id: pb3697_rollback_restores_boolean_item_verbatim
 *> rules: [GR-14.9.36.4-3]

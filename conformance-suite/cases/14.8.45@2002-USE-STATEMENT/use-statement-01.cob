@@ -6,6 +6,7 @@
       *> rules: [2002-SR-14.8.45.2-12]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.45.2 SR12 - "EC is synonymous with EXCEPTION
       *>   CONDITION." D1 is written USE AFTER EC, D2 USE AFTER EXCEPTION
@@ -46,13 +47,13 @@
            DISPLAY "AFTER-1"
            COMPUTE Q = 5 / N
            DISPLAY "AFTER-2"
-           GOBACK.
-       END PROGRAM G2USE02.
+           STOP RUN.
       *>--- test
       *> id: g2_use_file_phrase_ec_i_o
       *> rules: [2002-SR-14.8.45.2-13]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.45.2 SR13 - "Exception-name-2 shall be an
       *>   exception-name beginning with 'EC-I-O'." The legal form: the
@@ -89,8 +90,7 @@
        M SECTION.
        M1.
            DISPLAY "OK"
-           GOBACK.
-       END PROGRAM G2USE03.
+           STOP RUN.
       *>--- test
       *> id: g2_use_file_phrase_not_ec_i_o
       *> rules: [2002-SR-14.8.45.2-13]
@@ -255,6 +255,7 @@
       *> rules: [2002-SR-14.8.45.2-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.45.2 SR3 - "Within a declarative procedure, there
       *>   shall be no reference to any nondeclarative procedures except
@@ -299,8 +300,7 @@
            DISPLAY "START"
            COMPUTE Q = 5 / N
            DISPLAY "AFTER-COMPUTE"
-           GOBACK.
+           STOP RUN.
        ND-P.
            DISPLAY "ND-P"
-           GOBACK.
-       END PROGRAM G2USE01.
+           STOP RUN.

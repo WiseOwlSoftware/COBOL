@@ -6,6 +6,7 @@
 *> rules: [GR-14.6.6-1, GR-14.6.6-3, GR-14.9.39.4-22, GR-14.9.39.4-23, GR-14.9.39.4-25]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 14.9.39 Format 11 (set-locale) — `SET LOCALE {category… | USER-DEFAULT} TO {locale-name | USER-DEFAULT |
       *> SYSTEM-DEFAULT}` over the run unit's ONE locale state (8.2.1; 14.6.6) — increment T1 of
@@ -70,15 +71,15 @@
            SET LOCALE LC_TIME TO ES
            PERFORM CMP
            DISPLAY "GR25=" VERDICT
-           GOBACK.
+           STOP RUN.
        CMP.
            IF A < B MOVE "<" TO VERDICT ELSE MOVE ">" TO VERDICT END-IF.
-END PROGRAM PB64T1CATS.
 *>--- test
 *> id: pb64t1_ec_locale_missing
 *> rules: [GR-14.6.6-4, GR-14.9.39.4-24]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 14.9.39.4 GR24 — "If the locale specified by locale-name-1 is not available, the EC-LOCALE-MISSING
       *> exception condition is set to exist" — and 8.2.1 / 12.3.7.4 GR5 for a NAMED IS LOCALE collating sequence whose
@@ -132,13 +133,13 @@ END PROGRAM PB64T1CATS.
            DISPLAY "NAMED=" VERDICT
            SET LOCALE LC_COLLATE TO ES
            DISPLAY "GOOD=done"
-           GOBACK.
-END PROGRAM PB64T1MISS.
+           STOP RUN.
 *>--- test
 *> id: pb64t1_sort_locale_snapshot
 *> rules: [GR-14.6.6-5, SR-14.9.34.3-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 14.6.6 r5 — "For a SORT or MERGE statement specifying an alphabet-name associated with a locale in the
       *> COLLATING SEQUENCE phrase, category LC_COLLATE in the associated locale is used for that statement. A locale
@@ -179,7 +180,7 @@ END PROGRAM PB64T1MISS.
                COLLATING SEQUENCE IS CUR
                INPUT PROCEDURE IS FEED
                OUTPUT PROCEDURE IS DRAIN
-           GOBACK.
+           STOP RUN.
        FEED.
            MOVE "nz" TO SORT-REC  RELEASE SORT-REC
            SET LOCALE LC_COLLATE TO ES
@@ -196,12 +197,12 @@ END PROGRAM PB64T1MISS.
            IF SORT-REC = "nz" DISPLAY "PASS" PASS "=nz"
            ELSE IF SORT-REC = "na" DISPLAY "PASS" PASS "=na"
            ELSE DISPLAY "PASS" PASS "=n-tilde-u" END-IF END-IF.
-END PROGRAM PB64T1SNAP.
 *>--- test
 *> id: pb64t4_locale_functions
 *> rules: [GR-14.6.6-7, GR-14.6.6-8, AR-15.3-8, AR-15.51.3-1, RV-15.51.4-2, RV-15.51.4-3, RV-15.51.4-4, RV-15.51.4-5, AR-15.52.3-2, RV-15.52.4-1, RV-15.52.4-2, RV-15.52.4-3, AR-15.53.3-3, RV-15.53.4-2, RV-15.53.4-3, RV-15.54.4-2, RV-15.54.4-3, FMT-15.51.2, FMT-15.52.2, FMT-15.53.2, FMT-15.54.2]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 15.51 LOCALE-COMPARE, 15.52 LOCALE-DATE, 15.53 LOCALE-TIME, 15.54 LOCALE-TIME-FROM-SECONDS — increment T4 of
       *> docs/rearchitecture/DESIGN-locale-facility.md (kb/Work PB64; Annex A.4.9 items 2–5). A 2014 golden because
@@ -304,5 +305,4 @@ END PROGRAM PB64T1SNAP.
            DISPLAY "MISSING=" R
            MOVE FUNCTION LOCALE-DATE("20261399") TO S
            DISPLAY "ARG=[" FUNCTION TRIM(S) "]"
-           GOBACK.
-END PROGRAM PB64T4FN.
+           STOP RUN.

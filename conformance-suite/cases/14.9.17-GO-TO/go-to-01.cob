@@ -551,6 +551,7 @@
       *> id: pb2610_go_to_before_conditional
       *> rules: [SR-14.9.17.3-2, SR-14.9.42.3-1, 1985-SR-VI.6.15.3-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB2610 - a Format 1 GO TO (and a STOP RUN) written directly before a CONDITIONAL statement is the
       *> last statement of its consecutive sequence of imperative statements, so it is legal. The rules carry no
@@ -635,9 +636,8 @@
            END-IF.
        P-STOP.
            DISPLAY "STOP"
-           EXIT PROGRAM
+           STOP RUN
            IF N = 1 DISPLAY "STOP-MUST-NOT".
-       END PROGRAM PB2610GOCOND85.
       *>--- test
       *> id: pb1154-goto-in-f3-when
       *> rules: [SR-14.9.17.3-3]

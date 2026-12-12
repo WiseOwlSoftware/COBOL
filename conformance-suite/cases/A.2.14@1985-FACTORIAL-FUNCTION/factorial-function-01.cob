@@ -6,6 +6,7 @@
       *> rules: [1989-AR-A.2.14.3-1, 1989-AR-A.2.40.3-2]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB6019 - at COBOL-85 an intrinsic argument whose
       *> value breaks its function's argument rules terminates the
@@ -45,8 +46,7 @@
            COMPUTE R = FUNCTION FACTORIAL (N - 5).
            MOVE R TO R-E
            DISPLAY "AFTER " R-E.
-           EXIT PROGRAM.
-       END PROGRAM PB6019F.
+           STOP RUN.
       *>--- test
       *> id: g85_f36_01
       *> rules: [1989-AR-A.2.14.3-1, 1989-FMT-A.2.14.2, 1989-RV-A.2.14.4-1, 1989-RV-A.2.14.4-2]

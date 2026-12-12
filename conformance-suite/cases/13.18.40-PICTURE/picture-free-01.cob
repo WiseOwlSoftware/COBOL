@@ -909,6 +909,7 @@ END PROGRAM PB492NE2.
 *> rules: [GR-13.18.40.4-16, GR-13.18.40.5-11, GR-14.6.6-6, FMT-13.18.40.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB64 T6 smoke — PICTURE format 2 end to end (ISO 13.18.40.2; kb/Work PB64 T6). P edits under the NAMED
       *> locale en-US (all-ASCII output: currency "$", decimal ".", grouping "," by threes, negative convention
@@ -951,13 +952,13 @@ END PROGRAM PB492NE2.
            ELSE
                DISPLAY "CURRENT LOCALE BAD " FUNCTION ORD(Q(1:1))
            END-IF
-           GOBACK.
-END PROGRAM PB64T6SM.
+           STOP RUN.
 *>--- test
 *> id: pb64t6_locale_edit_rules
 *> rules: [GR-13.18.40.4-17, GR-13.18.40.4-18, GR-13.18.40.5-9, GR-13.18.40.5-10, GR-13.18.40.5-12, GR-13.18.40.5-13, GR-13.18.40.5-15]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB64 T6 — the format-2 editing rules battery (ISO 13.18.40.5 r14/r15, 13.18.40.4 GR16-GR18) under the
       *> NAMED locale en-US (all-ASCII: currency "$", decimal ".", grouping "," by threes, negative convention
@@ -1012,8 +1013,7 @@ END PROGRAM PB64T6SM.
            DISPLAY "[" D "]"
            MOVE 1234567 TO E
            DISPLAY "[" E "]"
-           GOBACK.
-END PROGRAM PB64T6ER.
+           STOP RUN.
 *>--- test
 *> id: pb535_picture_category_size_2023
 *> rules: [GR-13.18.40.4-3, GR-13.18.40.4-4, GR-13.18.40.4-6, GR-13.18.40.4-11]

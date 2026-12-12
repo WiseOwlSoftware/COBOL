@@ -407,6 +407,7 @@
       *> rules: [GR-14.9.41.4-11, GR-14.9.41.4-12, GR-9.1.14-1, GR-9.1.14-2, GR-9.1.14-3, GR-9.1.13.7-7]
       *> accept: [2002, 2023]
       *> portable: unverified
+      *> main: yes
       *> constructs: [start-first-last-2002]
       *>---
       *> kb/Work PB870 - START FIRST and START LAST on a RELATIVE file
@@ -504,13 +505,13 @@
            DISPLAY "K4 BEFORE"
            START FG LAST
            DISPLAY "K4 AFTER " ST-G
-           GOBACK.
-       END PROGRAM PB870ECK.
+           STOP RUN.
       *>--- test
       *> id: pb870_start_first_last_relative_nofs_nouse
       *> rules: [GR-14.9.41.4-11, GR-14.9.41.4-12, GR-9.1.14-2, GR-9.1.14-4, GR-9.1.13.7-7]
       *> accept: [2002, 2023]
       *> portable: unverified
+      *> main: yes
       *> constructs: [start-first-last-2002]
       *>---
       *> kb/Work PB870 - START FIRST and START LAST on a RELATIVE file
@@ -573,8 +574,7 @@
            DISPLAY "U4 BEFORE"
            START FN LAST
            DISPLAY "U4 AFTER"
-           GOBACK.
-       END PROGRAM PB870NFS.
+           STOP RUN.
       *>--- test
       *> id: pb355_start_length_national_past_operand
       *> rules: [GR-14.9.41.4-13, GR-14.9.41.4-17]

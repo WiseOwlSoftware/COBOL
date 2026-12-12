@@ -143,6 +143,7 @@ END PROGRAM L1USE5A.
 *> rules: [SR-14.9.49.3-5]
 *> accept: [2002, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.49.3 SR5 — "The files implicitly or explicitly referenced in the USE statement
       *> need not all have the same organization or access." The rule is headed FORMATS 1 AND 3;
@@ -266,8 +267,7 @@ END PROGRAM L1USE5A.
            CLOSE F4
            DISPLAY "F4-IDX=" ST4
            DISPLAY "DONE"
-           GOBACK.
-END PROGRAM L1USE5B.
+           STOP RUN.
 *>--- test
 *> id: l1_use_error_exception_synonym
 *> rules: [SR-14.9.49.3-6]

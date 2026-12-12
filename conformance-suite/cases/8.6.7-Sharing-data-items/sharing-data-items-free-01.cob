@@ -6,6 +6,7 @@
 *> rules: [GR-8.6.7-1, GR-13.18.22.4-6, GR-14.9.4.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> EC-EXTERNAL-FORMAT-CONFLICT (ISO §2023:14.8.4.3 / §2023:13.18.22.4 GR6; raise point §2023:14.9.4.4
       *> GR3e; VCR 15). MAIN describes external record XFC-SHARED as 4 bytes, the CALLed
@@ -41,7 +42,7 @@
                    DISPLAY "GOOD-OK"
            END-CALL
            DISPLAY "CELL2=[" XFC-A "]"
-           GOBACK.
+           STOP RUN.
        END PROGRAM XFCMAIN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. XFCBAD.

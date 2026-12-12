@@ -6,6 +6,7 @@
 *> rules: [GR-14.9.16.4-7, GR-14.9.21.4-2, GR-14.9.21.4-4, GR-14.9.46.4-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> The two report-state preconditions of the RWCS verbs, both catalogued names with no raise site before
       *> kb/Work PB326 (the same shape as EC-REPORT-FILE-MODE — one funnel now serves all four).
@@ -95,8 +96,7 @@
                END-READ
            END-PERFORM.
            CLOSE RBACK.
-           GOBACK.
-END PROGRAM PB326ACTINACT.
+           STOP RUN.
 *>--- test
 *> id: l1-generate-report-name-no-control
 *> rules: [SR-14.9.16.3-2]

@@ -276,6 +276,7 @@ END PROGRAM PB109CC.
 *> rules: [GR-8.8.4.4.4-3, GR-12.3.6.4-5, GR-12.3.6.4-7]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 1989:2023 12.3.6.4 GR5 establishes TWO character classifications - a)-e) the ALPHANUMERIC one,
       *> f)-j) the NATIONAL one - and GR7 names their consumers: a) "the uppercase and lowercase mappings of
@@ -339,13 +340,13 @@ END PROGRAM PB109CC.
            MOVE FUNCTION LOWER-CASE(XEU) TO XR
            MOVE FUNCTION ORD(XR(1:1)) TO K
            DISPLAY "LO-XE=" K
-           GOBACK.
-END PROGRAM PB760CLASSIFYNG.
+           STOP RUN.
 *>--- test
 *> id: pb64t5_classification_unavailable
 *> rules: [GR-8.8.4.4.4-3, GR-14.6.6-2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.2.1 — "If the locale is not found during an operation requiring a locale, the EC-LOCALE-MISSING exception
       *> condition is set to exist and the operation is unsuccessful" — for a CHARACTER CLASSIFICATION (12.3.6.4 GR5 a)
@@ -399,13 +400,13 @@ END PROGRAM PB760CLASSIFYNG.
            DISPLAY "ON-ALPHA=" VERDICT
            MOVE FUNCTION UPPER-CASE("i") TO S
            DISPLAY "ON-UP=" S
-           GOBACK.
-END PROGRAM PB64T5MISS.
+           STOP RUN.
 *>--- test
 *> id: pb64t5_character_classification
 *> rules: [GR-8.8.4.4.4-3, SR-12.3.6.3-3, GR-12.3.6.4-5, GR-12.3.6.4-7, GR-14.6.6-2, RV-15.57.4-3, RV-15.57.4-5, RV-15.57.4-6, RV-15.97.4-1, RV-15.97.4-3, RV-15.97.4-5, RV-15.97.4-6, FMT-12.3.6.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 12.3.6 OBJECT-COMPUTER CHARACTER CLASSIFICATION (Annex A.4.9 item 7) with its two consumers (12.3.6.4 GR7):
       *> the UPPER-CASE / LOWER-CASE case mapping (15.97.4 r3 / 15.57.4 r3 — without a LOCALE phrase, the classification
@@ -461,8 +462,7 @@ END PROGRAM PB64T5MISS.
            IF UPCASE IS ALPHABETIC-UPPER DISPLAY "UPPER-TR=yes" ELSE DISPLAY "UPPER-TR=no" END-IF
            IF LOCASE IS ALPHABETIC-LOWER DISPLAY "LOWER-TR=yes" ELSE DISPLAY "LOWER-TR=no" END-IF
            IF LOCASE IS ALPHABETIC-UPPER DISPLAY "UPPER-LO=yes" ELSE DISPLAY "UPPER-LO=no" END-IF
-           GOBACK.
-END PROGRAM PB64T5CC.
+           STOP RUN.
 *>--- test
 *> id: message-tag-refused-class-condition
 *> rules: [SR-8.8.4.4.3-1]

@@ -6,6 +6,7 @@
 *> rules: [GR-13.18.46.4-2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-REPORT-NOT-TERMINATED CHECKING ON
        IDENTIFICATION DIVISION.
@@ -46,5 +47,4 @@
            TERMINATE R-A
            CLOSE RPT
            DISPLAY "CLOSE=" WS-ST " ES=" FUNCTION EXCEPTION-STATUS
-           GOBACK.
-END PROGRAM PB1050CL.
+           STOP RUN.

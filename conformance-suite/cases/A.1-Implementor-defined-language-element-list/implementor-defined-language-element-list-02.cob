@@ -158,6 +158,7 @@
       *> rules: [DOC-A.1-158]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO/IEC 1989:2023 7.3.16.4 GR 3: the constant-conditional-expression is FALSE (TRACING is not
       *> defined), so all lines of text-1 are omitted from the resultant text. The line inside the branch
@@ -172,8 +173,7 @@
                                                                         DISPLAY "TRACE"
        >>END-IF
            DISPLAY "OK".
-           GOBACK.
-       END PROGRAM PB4412A1.
+           STOP RUN.
       *>--- test
       *> id: pb4412-vanished-statement-beside-debugging-line
       *> rules: [DOC-A.1-158]

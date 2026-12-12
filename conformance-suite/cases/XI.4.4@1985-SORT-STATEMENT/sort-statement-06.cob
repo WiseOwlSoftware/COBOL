@@ -60,6 +60,7 @@
       *> rules: [1985-GR-XI.4.4.4-7, 1985-SR-XI.4.2.3-2, 1985-SR-X.4.6.3-1, 1985-GR-X.4.6.4-2]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5628 - at COBOL-85 a RELEASE in a contained program that a CALL in the input procedure
       *> activates is in the input procedure's range, and a contained program may name a GLOBAL record of a
@@ -109,7 +110,7 @@
            READ OUT-F AT END DISPLAY "NO RECORD".
            DISPLAY "W " OUT-R.
            CLOSE OUT-F.
-           EXIT PROGRAM.
+           STOP RUN.
        IN-P SECTION.
        I1. MOVE "ZZZ" TO REC-A. RELEASE REC-A.
            CALL "P2N".

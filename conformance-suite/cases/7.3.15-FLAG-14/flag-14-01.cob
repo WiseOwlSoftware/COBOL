@@ -6,6 +6,7 @@
       *> rules: [GR-7.3.15.4-4, GR-13.18.57.4-1]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB6715 - §2023:13.18.57.4 GR1 (cite.py --check: OK): "The effect of the TYPE clause is as though the
       *> data description identified by type-name-1 had been coded in place of the TYPE clause". So E, typed by the
@@ -24,5 +25,4 @@
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "[" E "]"
-           GOBACK.
-       END PROGRAM PB6715A.
+           STOP RUN.

@@ -178,6 +178,7 @@
       *> rules: [SR-14.2.2-4]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.2.2 SR4 — RETURNING in a program definition, a program
       *> prototype and a method definition, each delivering its value.
@@ -243,7 +244,7 @@
            MOVE 0 TO W-R
            MOVE L1C22K :: "TWICE" (W-K) TO W-R
            DISPLAY "R4=" W-R
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1C22A.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C22B.

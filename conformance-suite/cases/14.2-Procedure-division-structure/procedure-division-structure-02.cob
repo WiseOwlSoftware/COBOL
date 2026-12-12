@@ -117,6 +117,7 @@
       *> id: pb5084_independent_segment_called_last_used_85
       *> rules: [FMT-14.2.1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB5084 - 1985 XVI.1.4.3 resets an independent segment
       *>   on a transfer "from a segment with a different
@@ -135,7 +136,7 @@
        M-1.
            CALL "PB5084IN".
            CALL "PB5084IN".
-           EXIT PROGRAM.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5084IN.
        PROCEDURE DIVISION.

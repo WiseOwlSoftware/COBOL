@@ -6,6 +6,7 @@
       *> rules: [2002-AR-15.41.2-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:15.41.2 AR1 - "Argument-1 shall be of class alphanumeric or
       *>   national and shall be 8 character positions in length." Every
@@ -67,8 +68,7 @@
            DISPLAY "NAT-LIT=[" S "]"
            MOVE FUNCTION LOCALE-DATE(DNZ FR) TO S
            DISPLAY "NAT-NE=[" S "]"
-           GOBACK.
-       END PROGRAM G2LDT02.
+           STOP RUN.
       *>--- test
       *> id: g2ldt03-argument-numeric-national
       *> rules: [2002-AR-15.41.2-1]
@@ -128,6 +128,7 @@
       *> rules: [2002-AR-15.41.2-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5615 - §2002:15.41.2 AR1: "Argument-1 shall be of class
       *>   alphanumeric or national and shall be 8 character positions
@@ -155,13 +156,13 @@
        MAIN-P.
            MOVE FUNCTION LOCALE-DATE(D FR) TO S
            DISPLAY "DATE-FR=[" S "]"
-           GOBACK.
-       END PROGRAM PB5615LD.
+           STOP RUN.
       *>--- test
       *> id: g2002-locale-date-function
       *> rules: [2002-AR-15.41.2-3, 2002-RV-15.41.3-1, 2002-RV-15.41.3-2, 2002-RV-15.41.3-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:15.41.2 AR3 - locale-name-1 is associated with a locale in
       *>   SPECIAL-NAMES (FR, GER, USA, XX); each use below is ACCEPTED
@@ -239,5 +240,4 @@
            DISPLAY "CUR-DE=[" S "]"
            MOVE FUNCTION LOCALE-DATE(D XX) TO S
            DISPLAY "AFTER-MISSING"
-           GOBACK.
-       END PROGRAM G2LDT01.
+           STOP RUN.

@@ -117,6 +117,7 @@ end program pb3562fv.
 *> rules: [GR-14.9.25.4-6]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> EC-DATA-OVERFLOW (ISO §2023:14.9.25.4 GR6d.4.a; Table 13 Fatal): "If the algebraic value of the sending
       *> operand is farther from zero than is permitted by the usage specifications of the receiving data item,
@@ -174,8 +175,7 @@ end program pb3562fv.
            DISPLAY "R7-B64-UNDERFLOW".
            MOVE 1.0E-400 TO WS-B64.
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM EC-DOVF.
+           STOP RUN.
 *>--- test
 *> id: pb2639_binary_minvalue_unsigned_magnitude
 *> rules: [GR-14.9.25.4-6]
@@ -294,6 +294,7 @@ END PROGRAM PB426W2002.
 *> rules: [GR-14.9.25.4-6]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.25.4 GR6d 1 — THE POSITIVE CONTROL FOR THE ALPHANUMERIC SENDER'S EXCEPTION CONDITION,
       *> at the earliest edition that has the checking model it needs (>>TURN is COBOL-2002, §2023:7.3.25 —
@@ -345,8 +346,7 @@ END PROGRAM PB426W2002.
            ELSE
                DISPLAY "4-STATUS=" FUNCTION EXCEPTION-STATUS
            END-IF
-           GOBACK.
-END PROGRAM PB426E2002.
+           STOP RUN.
 *>--- test
 *> id: pb844-ec-data-incompatible-turn-below-2002
 *> rules: [GR-14.9.25.4-6]

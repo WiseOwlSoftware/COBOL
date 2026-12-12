@@ -6,6 +6,7 @@
 *> rules: [GR-13.18.64.4-5, FMT-13.18.64.2]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-REPORT-VARYING CHECKING ON
       *> kb/Work PB1305 - the standard-decimal lane of a report VARYING
@@ -92,7 +93,7 @@
            IF WS-I > 0
                PERFORM SHOW-LINE
            END-IF.
-           GOBACK.
+           STOP RUN.
        TAKE-BYTE.
            IF CHK-REC = X"0A"
                PERFORM SHOW-LINE
@@ -109,7 +110,6 @@
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.
-END PROGRAM PB1305S.
 *>--- test
 *> id: report-varying-no-repetition
 *> rules: [SR-13.18.64.3-1]

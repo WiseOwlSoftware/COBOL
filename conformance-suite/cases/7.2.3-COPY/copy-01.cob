@@ -203,6 +203,7 @@
       *> accept: [2002]
       *> files: [pb1352c.cpy, pb1352d.cpy, pb1352a.cpy, pb1352b.cpy]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1352 - a compiler directive line is not text for
       *> COPY REPLACING or REPLACE: it is never rewritten, it is a
@@ -254,13 +255,13 @@
            SHOW-IT
        >>TURN EC-ALL CHECKING OFF
            NOW
-           GOBACK.
-       END PROGRAM PB1352DIR02.
+           STOP RUN.
       *>--- test
       *> id: pb6963-partial-word-2-spaced
       *> rules: [GR-7.2.3.4-9, GR-7.2.4.4-8]
       *> accept: [2002, 2014, 2023]
       *> files: [PB6963L3.cpy]
+      *> main: yes
       *>---
       *> kb/Work PB6963 - partial-word-2 written with a separator space
       *> beside each delimiter places no space: it replaces characters
@@ -305,8 +306,7 @@
            DISPLAY "[" DD "]".
            DISPLAY "<" XX-TWO ">".
            DISPLAY "<" CC-ID ">".
-           GOBACK.
-       END PROGRAM PB6963S3.
+           STOP RUN.
       *>--- test
       *> id: pb4176-copy-literal-not-closed
       *> rules: [SR-6.3.5-1, FMT-7.2.3.2]

@@ -24,6 +24,7 @@
       *> rules: [2002-AR-15.62.2-1, 2002-AR-15.62.2-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:15.62.2 AR1 - "Argument-1 shall be of class numeric."
       *> §2002:15.62.2 AR2 - "If argument-1 is specified, it shall be
@@ -137,8 +138,7 @@
            MOVE SPACES TO ES
            COMPUTE R1 = FUNCTION RANDOM(W-NEG)
            DISPLAY "NEG=" W-RAISED " " ES
-           GOBACK.
-       END PROGRAM G2RND02.
+           STOP RUN.
       *>--- test
       *> id: g2rnd04-random-noninteger-seed
       *> rules: [2002-AR-15.62.2-2]
@@ -166,6 +166,7 @@
       *> rules: [2002-AR-15.62.2-3, 2002-RV-15.62.3-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:15.62 RANDOM, judged on the 2002 text at --std 2002. No
       *> pseudo-random value is displayed (the values are the
@@ -246,5 +247,4 @@
               END-IF
            END-PERFORM
            DISPLAY "RESEED-0-500-MISMATCH=" BAD
-           GOBACK.
-       END PROGRAM G2RND01.
+           STOP RUN.

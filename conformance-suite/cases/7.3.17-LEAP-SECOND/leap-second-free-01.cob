@@ -6,6 +6,7 @@
 *> rules: [GR-7.3.17.4-1, AR-15.40.3-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:15.40.3 AR4 - "Argument-3 shall be a value in standard numeric
       *> time form." §2023:15.5.5 IS that form: "A value in standard numeric time
@@ -77,13 +78,13 @@
       *> The form has a FLOOR as well as a ceiling.
            DISPLAY "5-BELOW-THE-FLOOR"
            MOVE FUNCTION FORMATTED-DATETIME("YYYYMMDDThhmmss" D -1) TO R
-           GOBACK.
-END PROGRAM L1FDT04.
+           STOP RUN.
 *>--- test
 *> id: pb1379_time_form_floor_float_carriers_on
 *> rules: [GR-7.3.17.4-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
        >>LEAP-SECOND ON
       *> kb/Work PB1379 (row GR-7.3.17.4-4) - 7.3.17.4 GR4: with LEAP-SECOND ON "a standard numeric time
@@ -146,13 +147,13 @@ END PROGRAM L1FDT04.
            DISPLAY "8-LOCALE-TIME-OF-THE-LAST-ORDINARY-SECOND"
            MOVE FUNCTION LOCALE-TIME-FROM-SECONDS(86399 GER) TO R
            DISPLAY "  " FUNCTION TRIM(R)
-           GOBACK.
-END PROGRAM PB1379FLN.
+           STOP RUN.
 *>--- test
 *> id: pb65_leap_second_on
 *> rules: [GR-7.3.17.4-4, GR-7.3.17.4-6, AR-15.79.3-4, RV-15.92.4-1, DOC-A.1-112]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
        >>LEAP-SECOND ON
       *> kb/Work PB65 (AR-15.79.3-4). ISO §2023:7.3.17.4 GR4: with LEAP-SECOND ON
@@ -192,13 +193,13 @@ END PROGRAM PB1379FLN.
            DISPLAY "T7 CD(1 86400)=" C.
            MOVE FUNCTION FORMATTED-DATETIME("YYYYMMDDThhmmss", 1, 86400) TO S.
            DISPLAY "T8 FDT(1 86400)=" S.
-           GOBACK.
-END PROGRAM PB65LEAPON.
+           STOP RUN.
 *>--- test
 *> id: pb1379_time_form_floor_float_carriers_off
 *> rules: [GR-7.3.17.4-5]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1379 (rows GR-7.3.17.4-5, and GR-7.3.17.4-4 in the sibling program) - 7.3.17.4 GR5: with
       *>   LEAP-SECOND OFF (the implied default) "a standard numeric time form value shall be greater
@@ -255,13 +256,13 @@ END PROGRAM PB65LEAPON.
            DISPLAY "8-A-FRACTIONAL-FLOAT-IS-IN-THE-FORM"
            MOVE FUNCTION FORMATTED-TIME("hhmmss" FRC) TO R
            DISPLAY "  " R
-           GOBACK.
-END PROGRAM PB1379FLO.
+           STOP RUN.
 *>--- test
 *> id: pb1379_time_form_floor_sdidi_carrier
 *> rules: [GR-7.3.17.4-5]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1379 - the SDIDI carrier of the floor.  Under ARITHMETIC IS STANDARD-DECIMAL a seconds
       *>   argument written as an arithmetic expression is an SDIDI intermediate, landed at 18 fraction
@@ -303,13 +304,13 @@ END PROGRAM PB1379FLO.
            DISPLAY "  " R
            DISPLAY "4-86400-IS-OUT-UNDER-OFF"
            MOVE FUNCTION FORMATTED-TIME("hhmmss" Z + 86400) TO R
-           GOBACK.
-END PROGRAM PB1379SDI.
+           STOP RUN.
 *>--- test
 *> id: pb65_leap_second_off
 *> rules: [GR-7.3.17.4-5, GR-7.3.17.4-7, AR-15.79.3-4, RV-15.92.4-1, DOC-A.1-112]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
        >>LEAP-SECOND OFF
       *> kb/Work PB65 — the OFF twin of pb65_leap_second_on (§2023:7.3.17.4 GR1: OFF
@@ -339,13 +340,13 @@ END PROGRAM PB1379SDI.
            DISPLAY "T6 FT(86399)=[" S "]".
            COMPUTE C = FUNCTION COMBINED-DATETIME(1, 86400).
            DISPLAY "T7 CD(1 86400)=" C.
-           GOBACK.
-END PROGRAM PB65LEAPOFF.
+           STOP RUN.
 *>--- test
 *> id: pb1378_leap_second_between_units
 *> rules: [SR-7.3.17.3-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 7.3.17.3 SR1 (cite.py --check 7.3.17.3 "The LEAP-SECOND directive shall not be specified within a compilation
       *> unit." -> OK 1)): the directive below is written BETWEEN two sibling compilation units - after END PROGRAM PB1378A and before
@@ -364,7 +365,7 @@ END PROGRAM PB65LEAPOFF.
                ("hhmmss", "235960").
            DISPLAY "A SFFT(235960)=" R.
            CALL "PB1378B".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1378A.
        >>LEAP-SECOND ON
        IDENTIFICATION DIVISION.

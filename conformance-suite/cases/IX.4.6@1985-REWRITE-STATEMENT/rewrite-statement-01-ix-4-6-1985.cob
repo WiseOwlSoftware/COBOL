@@ -5,6 +5,7 @@
       *> id: 1985-FMT-IX_4_6_2
       *> rules: [1985-FMT-IX.4.6.2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.4.6.2 (THE REWRITE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -55,12 +56,12 @@
            READ IFILE INVALID KEY DISPLAY "READ FAILED".
            DISPLAY "DATA=" IDATA.
            CLOSE IFILE.
-           EXIT PROGRAM.
-       END PROGRAM RWTEST.
+           STOP RUN.
       *>--- test
       *> id: l1c26_rewrite_relative_invalid_key-indexed-use-85
       *> rules: [1985-GR-IX.4.6.4-10]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.4.6.4 GR10: "Transfer of control following the
       *> successful or unsuccessful execution of the REWRITE operation
@@ -160,8 +161,7 @@
            READ IXF.
            DISPLAY "R2 ST=" ST " " IX-REC.
            CLOSE IXF.
-           EXIT PROGRAM.
-       END PROGRAM PB688818.
+           STOP RUN.
       *>--- test
       *> id: l1c26_rewrite_relative_invalid_key-bounds-use-85
       *> rules: [1985-GR-IX.4.6.4-12]
@@ -584,6 +584,7 @@
       *> id: g85_bf07_09
       *> rules: [1985-GR-IX.4.6.4-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.4.6.4 GR4 (Indexed I-O REWRITE) - "The logical record
       *> released by a successful execution of the REWRITE statement is
@@ -647,12 +648,12 @@
            READ XA INVALID KEY DISPLAY "R INVALID".
            DISPLAY "FIL=" XA-REC.
            CLOSE XA.
-           EXIT PROGRAM.
-       END PROGRAM G85BF0709.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-IX_4_6_4-5
       *> rules: [1985-GR-IX.4.6.4-5]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.4.6.4 GR5 (THE REWRITE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -726,5 +727,193 @@
            READ IX-FILE INVALID KEY DISPLAY "R3 INVALID KEY".
            DISPLAY "0003 IS " IX-REC "|".
            CLOSE IX-FILE.
+           STOP RUN.
+      *>--- test
+      *> id: 1985-GR-IX_4_6_4-6
+      *> rules: [1985-GR-IX.4.6.4-6]
+      *> accept: [85]
+      *>---
+      *> §1985:IX.4.6.4 GR6 (THE REWRITE STATEMENT). An output test: the
+      *> program must translate and run at 85 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from the confirmation pass's redraft (WRONG original) by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RWTEST.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IX-FILE ASSIGN TO IXDISK
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS SEQUENTIAL
+               RECORD KEY IS IX-KEY.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IX-FILE
+           LABEL RECORDS ARE STANDARD.
+       01  IX-REC.
+           05  IX-KEY  PIC X(4).
+           05  IX-DATA PIC X(6).
+       WORKING-STORAGE SECTION.
+       01  WS-REC.
+           05  WS-KEY  PIC X(4).
+           05  WS-DATA PIC X(6).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT IX-FILE.
+           MOVE "K001" TO IX-KEY.
+           MOVE "OLDVAL" TO IX-DATA.
+           WRITE IX-REC INVALID KEY DISPLAY "WRITE FAILED".
+           CLOSE IX-FILE.
+           OPEN I-O IX-FILE.
+           READ IX-FILE AT END DISPLAY "EOF".
+           MOVE "K001" TO WS-KEY.
+           MOVE "NEWVAL" TO WS-DATA.
+           REWRITE IX-REC FROM WS-REC
+               INVALID KEY DISPLAY "REWRITE FAILED".
+           DISPLAY WS-REC.
+           CLOSE IX-FILE.
+           OPEN INPUT IX-FILE.
+           READ IX-FILE AT END DISPLAY "EOF".
+           DISPLAY IX-KEY " " IX-DATA.
+           CLOSE IX-FILE.
            EXIT PROGRAM.
-       END PROGRAM IXREWR.
+       END PROGRAM RWTEST.
+      *>--- test
+      *> id: g85_bf26_07
+      *> rules: [1985-GR-IX.4.6.4-8]
+      *> accept: [85]
+      *> portable: unverified
+      *> main: yes
+      *>---
+      *> §1985:IX.4.6.4 GR8 - every REWRITE of an indexed file updates
+      *> its I-O status. A 99 planted before each leg becomes 00 for a
+      *> successful random REWRITE (RW1), 23 for the REWRITE of an
+      *> absent key (RW2; §1985:IX.1.3.4, I-O Status = 23) and 49 for
+      *> a REWRITE while the file is open INPUT (RW3; §1985:IX.1.3.4,
+      *> I-O Status = 49), which also runs the USE procedure; WiseOwl
+      *> COBOL continues after the critical status
+      *> (docs/conformance/3.5, kb/Work PB5591). RD1 shows the
+      *> successful REWRITE replaced the record.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. G85BF2607.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IX-FILE ASSIGN TO "bf2607.dat"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS RANDOM
+               RECORD KEY IS IX-KEY
+               FILE STATUS IS WS-STAT.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IX-FILE.
+       01  IX-REC.
+           05  IX-KEY  PIC X(4).
+           05  IX-DATA PIC X(6).
+       WORKING-STORAGE SECTION.
+       01  WS-STAT PIC XX VALUE "??".
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       IX-ERR SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON IX-FILE.
+       IX-ERR-1.
+           DISPLAY "USE " WS-STAT.
+       END DECLARATIVES.
+       MAIN-1 SECTION.
+       P-1.
+           OPEN OUTPUT IX-FILE.
+           MOVE "K001" TO IX-KEY.
+           MOVE "DATA01" TO IX-DATA.
+           WRITE IX-REC.
+           MOVE "K002" TO IX-KEY.
+           MOVE "DATA02" TO IX-DATA.
+           WRITE IX-REC.
+           CLOSE IX-FILE.
+           OPEN I-O IX-FILE.
+           MOVE "K001" TO IX-KEY.
+           MOVE "NEW-01" TO IX-DATA.
+           MOVE "99" TO WS-STAT.
+           REWRITE IX-REC INVALID KEY DISPLAY "RW1 INV " WS-STAT.
+           DISPLAY "RW1 " WS-STAT.
+           MOVE "K005" TO IX-KEY.
+           MOVE "99" TO WS-STAT.
+           REWRITE IX-REC INVALID KEY DISPLAY "RW2 INV " WS-STAT.
+           DISPLAY "RW2 " WS-STAT.
+           CLOSE IX-FILE.
+           OPEN INPUT IX-FILE.
+           MOVE "K001" TO IX-KEY.
+           READ IX-FILE INVALID KEY DISPLAY "RD1 INV " WS-STAT.
+           DISPLAY "RD1 " IX-DATA.
+           MOVE "99" TO WS-STAT.
+           REWRITE IX-REC INVALID KEY DISPLAY "RW3 INV " WS-STAT.
+           DISPLAY "RW3 " WS-STAT.
+           CLOSE IX-FILE.
+           STOP RUN.
+      *>--- test
+      *> id: g85_bf26_07-use-85
+      *> rules: [1985-GR-IX.4.6.4-8]
+      *> accept: [85]
+      *> main: yes
+      *>---
+      *> §1985:IX.4.6.4 GR8: "The execution of the REWRITE statement
+      *> causes the value of the I-O status of the file-name associated
+      *> with record-name-1 to be updated." §1985:IX.1.3.4 p3: "any
+      *> that begin with the digit 3 or 4" A REWRITE sets the I-O
+      *> status (00), the record read back is the one rewritten, and a
+      *> REWRITE on a file open for input ends with status 49
+      *> (§1985:IX.1.3.4 GRL2.5h). A use-ends-run test (kb/Work
+      *> PB6888): the one critical status is shown inside the USE
+      *> procedure, which ends the run unit with STOP RUN, so what the
+      *> implementor does after a critical status (§1985:IX.1.3.4)
+      *> decides nothing.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB688822.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IX-FILE ASSIGN TO "bf2607.dat"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS RANDOM
+               RECORD KEY IS IX-KEY
+               FILE STATUS IS WS-STAT.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  IX-FILE.
+       01  IX-REC.
+           05  IX-KEY  PIC X(4).
+           05  IX-DATA PIC X(6).
+       WORKING-STORAGE SECTION.
+       01  WS-STAT PIC XX VALUE "??".
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       IX-ERR SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON IX-FILE.
+       IX-ERR-1.
+           DISPLAY "USE " WS-STAT.
+           STOP RUN.
+       END DECLARATIVES.
+       MAIN-1 SECTION.
+       P-1.
+           OPEN OUTPUT IX-FILE.
+           MOVE "K001" TO IX-KEY.
+           MOVE "DATA01" TO IX-DATA.
+           WRITE IX-REC.
+           MOVE "K002" TO IX-KEY.
+           MOVE "DATA02" TO IX-DATA.
+           WRITE IX-REC.
+           CLOSE IX-FILE.
+           OPEN I-O IX-FILE.
+           MOVE "K001" TO IX-KEY.
+           MOVE "NEW-01" TO IX-DATA.
+           MOVE "99" TO WS-STAT.
+           REWRITE IX-REC INVALID KEY DISPLAY "RW1 INV " WS-STAT.
+           DISPLAY "RW1 " WS-STAT.
+           CLOSE IX-FILE.
+           OPEN INPUT IX-FILE.
+           MOVE "K001" TO IX-KEY.
+           READ IX-FILE INVALID KEY DISPLAY "RD1 INV " WS-STAT.
+           DISPLAY "RD1 " IX-DATA.
+           MOVE "99" TO WS-STAT.
+           REWRITE IX-REC INVALID KEY DISPLAY "RW3 INV " WS-STAT.
+           STOP RUN.

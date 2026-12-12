@@ -6,6 +6,7 @@
       *> rules: [2002-GR-7.2.9.3-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.9.3 GR2 - "Following a DEFINE directive in which the
       *>   OFF phrase is specified, compilation-variable-name-1 shall not
@@ -67,13 +68,13 @@
        >>IF G2W = "XY"
            DISPLAY "OVERRIDE-XY"
        >>END-IF
-           GOBACK.
-       END PROGRAM G2DF02.
+           STOP RUN.
       *>--- test
       *> id: g2df04_parameter_environment
       *> rules: [2002-GR-7.2.9.3-4]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.9.3 GR4 - "If the PARAMETER phrase is specified, the
       *>   value referenced by compilation-variable-name-1 is obtained
@@ -128,13 +129,13 @@
        >>ELSE
            DISPLAY "OVERRIDE-BAD-STILL-DEFINED"
        >>END-IF
-           GOBACK.
-       END PROGRAM G2DF04.
+           STOP RUN.
       *>--- test
       *> id: g2df05_single_numeric_literal
       *> rules: [2002-GR-7.2.9.3-5]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.9.3 GR5 - "If the operand of the DEFINE directive
       *>   consists of a single numeric literal, that operand is treated
@@ -182,8 +183,7 @@
        >>IF G2Z = -2
            DISPLAY "SIGNED-BAD-TRUNCATED"
        >>END-IF
-           GOBACK.
-       END PROGRAM G2DF05.
+           STOP RUN.
       *>--- test
       *> id: g2def02_exponentiation_refused
       *> rules: [2002-SR-7.2.9.2-3]

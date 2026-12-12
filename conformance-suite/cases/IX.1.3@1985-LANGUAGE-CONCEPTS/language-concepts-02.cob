@@ -67,6 +67,7 @@
       *> id: 1985-GR-IX_1_3_4-L2_6
       *> rules: [1985-GR-IX.1.3.4-L2.6]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.1.3.4 GRL2.6 (LANGUAGE CONCEPTS). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -106,8 +107,7 @@
                INVALID KEY CONTINUE.
            DISPLAY IX-STAT.
            CLOSE IX-FILE.
-           EXIT PROGRAM.
-       END PROGRAM IXSTAT.
+           STOP RUN.
       *>--- test
       *> id: pb5924-io-critical-file-status-continues-85
       *> rules: [1985-GR-IX.1.3.4-p3]

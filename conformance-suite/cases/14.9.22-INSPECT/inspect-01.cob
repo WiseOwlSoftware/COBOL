@@ -513,6 +513,7 @@
       *> rules: [GR-14.9.22.4-19]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5119 review R1-1 - every FORM of a format 3 INSPECT's identifier-1 whose identification reads an
       *> OCCURS DEPENDING ON object that its own TALLYING counter changes, not only the plain occurs-depending group
@@ -583,8 +584,7 @@
                REPLACING CHARACTERS BY "Z".
            DISPLAY "L6 " N.
            MOVE 3 TO N. DISPLAY "L6 " R2.
-           GOBACK.
-       END PROGRAM PB5119FORMS.
+           STOP RUN.
       *>--- test
       *> id: pb5119_format3_odo_forms_1985
       *> rules: [GR-14.9.22.4-19]

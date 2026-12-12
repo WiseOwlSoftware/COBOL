@@ -282,6 +282,7 @@
       *> rules: [SR-10.6.2-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4491 - a prototype and its definition whose pointer
       *> formals name ONE prototype have the same signature, however
@@ -340,7 +341,7 @@
        MAIN-P.
            SET A TO NULL
            CALL PX USING A
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB4491M.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PX.

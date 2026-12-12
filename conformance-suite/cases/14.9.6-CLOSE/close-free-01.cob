@@ -44,6 +44,7 @@ END PROGRAM PB140CL.
 *> rules: [GR-14.9.6.4-5]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-REPORT-NOT-TERMINATED CHECKING ON
        IDENTIFICATION DIVISION.
@@ -74,13 +75,13 @@ END PROGRAM PB140CL.
            INITIATE R-1
            CLOSE RPT
            DISPLAY "CLOSE=" WS-ST " ES=" FUNCTION EXCEPTION-STATUS
-           GOBACK.
-END PROGRAM PB141RT.
+           STOP RUN.
 *>--- test
 *> id: pb3102_report_not_terminated_with_location
 *> rules: [GR-14.9.6.4-5]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3102 - ISO 14.9.6.4 GR5: closing a report file while an associated report is INITIATEd and not
       *> TERMINATEd completes the CLOSE and sets EC-REPORT-NOT-TERMINATED to exist (nonfatal). With the LOCATION
@@ -121,8 +122,7 @@ END PROGRAM PB141RT.
            DISPLAY "ES=[" FUNCTION EXCEPTION-STATUS "]"
            DISPLAY "STMT=[" FUNCTION EXCEPTION-STATEMENT "]"
            DISPLAY "LOC=[" FUNCTION EXCEPTION-LOCATION "]"
-           GOBACK.
-END PROGRAM PB3102RT.
+           STOP RUN.
 *>--- test
 *> id: pb235_close_unit_locks
 *> rules: [GR-14.9.6.4-9, DOC-A.1-24, GR-9.1.16-p5]

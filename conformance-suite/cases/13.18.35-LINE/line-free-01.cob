@@ -98,6 +98,7 @@ END PROGRAM PB4109L1.
 *> rules: [GR-13.18.35.4-3, GR-13.18.54.4-2, GR-13.18.54.4-4, GR-14.9.16.4-8, GR-14.9.21.4-1, GR-14.9.46.4-5]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-REPORT-LINE-OVERLAP CHECKING ON
       *> kb/Work PB1130 - the report engine's two missing exception
@@ -243,7 +244,7 @@ END PROGRAM PB4109L1.
            END-PERFORM.
            CLOSE CHO.
            PERFORM END-FILE.
-           GOBACK.
+           STOP RUN.
        TAKE-BYTE.
            IF WS-C = X"0A"
                PERFORM SHOW-LINE
@@ -265,7 +266,6 @@ END PROGRAM PB4109L1.
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.
-END PROGRAM PB1130SO.
 *>--- test
 *> id: pb3964-report-plus-symbol-85
 *> rules: [SR-13.18.35.3-1]

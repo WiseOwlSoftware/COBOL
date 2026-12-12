@@ -6,6 +6,7 @@
       *> rules: [2002-FMT-13.16.27.1, 2002-FMT-13.16.30.1, 2002-FMT-13.16.31.1, 2002-FMT-13.16.36.1, 2002-FMT-13.16.38.1, 2002-FMT-13.16.42.1, 2002-FMT-13.16.43.1, 2002-FMT-13.16.47.1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> The general formats of eight data description clauses written
       *> in a record description entry after an OUTPUT CD entry. At
@@ -148,8 +149,7 @@
            MOVE 3 TO WN
            MOVE FUNCTION LENGTH(WODO) TO WLEN
            DISPLAY "WODOLEN=" WLEN
-           GOBACK.
-       END PROGRAM G2FMT01.
+           STOP RUN.
       *>--- test
       *> id: g2-lvl-cd-first-entry-not-01
       *> rules: [2002-GR-13.16.31.3-1]

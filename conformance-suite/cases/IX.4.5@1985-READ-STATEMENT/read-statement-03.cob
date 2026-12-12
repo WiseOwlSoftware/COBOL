@@ -345,6 +345,7 @@
       *> id: g85_f21_05
       *> rules: [1985-SR-IX.4.5.3-3, 1985-SR-IX.4.5.3-4, 1985-SR-IX.4.5.3-6, 1985-GR-IX.4.5.4-19]
       *> accept: [85]
+      *> main: yes
       *>---
       *> One indexed file, G85F2105.DAT (prime key cols 1-2, alternate
       *> key cols 3-5), under three file-names, one per access mode,
@@ -467,8 +468,7 @@
            END-READ.
            CLOSE IXD.
            DISPLAY "WS-DUP " WS-DUP.
-           EXIT PROGRAM.
-       END PROGRAM G85F2105.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-IX_4_5_3-4
       *> rules: [1985-SR-IX.4.5.3-4]

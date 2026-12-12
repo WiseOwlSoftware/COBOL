@@ -6,6 +6,7 @@
 *> rules: [2002-GR-13.16.36.3-7]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB5605 - EC-BOUND-ODO AT A REFERENCE THROUGH THE SECOND RECORD OF AN FD.
       *> RULE (2002): "If the value of the data item does not fall within the specified bounds, the EC-BOUND-ODO exception condition is set to exist"
@@ -59,8 +60,7 @@
            MOVE 3 TO N
            DISPLAY "3 " UX(2)
            DISPLAY "4 CNT=" CNT
-           GOBACK.
-END PROGRAM PB5605F02.
+           STOP RUN.
 *>--- test
 *> id: pb5605-fd-second-record-odo-bound-below-2002
 *> rules: [2002-GR-13.16.36.3-7]

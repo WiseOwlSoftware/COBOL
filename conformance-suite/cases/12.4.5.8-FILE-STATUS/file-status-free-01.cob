@@ -6,6 +6,7 @@
 *> rules: [GR-12.4.5.8.4-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB749 - THE AS-IF READ AND WRITE OF A SORT/MERGE TRANSFER
       *> SET THE I-O STATUS, UPDATE THE FILE STATUS ITEM AND RAISE
@@ -91,7 +92,7 @@
                INPUT PROCEDURE FEED
                GIVING GF.
            DISPLAY "B AFTER G=" GS
-           GOBACK.
+           STOP RUN.
        SHOW SECTION.
        SHOW-P.
            PERFORM 2 TIMES
@@ -105,7 +106,6 @@
            RELEASE SRG-REC
            MOVE "2AA" TO SRG-REC
            RELEASE SRG-REC.
-END PROGRAM PB749SORT.
 *>--- test
 *> id: pb1080-file-status-item-shape
 *> rules: [SR-12.4.5.8.3-1, SR-12.4.5.8.3-2]

@@ -67,6 +67,7 @@ END PROGRAM PB33NUMVALC.
 *> rules: [AR-15.68.3-5, RV-15.68.4-3, AR-15.94.3-1, RV-15.94.4-1, FMT-15.94.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB64 T6 — the NUMVAL-C / TEST-NUMVAL-C LOCALE arm (ISO 15.68.3 r5, 15.68.4 r1-r3, 15.94.4; A.4.9 item
       *> 12). The CURRENT locale is the harness-pinned INVARIANT (currency U+00A4, decimal '.', grouping ',',
@@ -117,8 +118,7 @@ END PROGRAM PB33NUMVALC.
            IF T = 1 DISPLAY "CASE OK" ELSE DISPLAY "CASE BAD " T END-IF
            COMPUTE R = FUNCTION NUMVAL-C("1.23" LOCALE XX)
            DISPLAY "MISSING DONE"
-           GOBACK.
-END PROGRAM PB64T6NV.
+           STOP RUN.
 *>--- test
 *> id: l1_numval_family_cap_discriminators
 *> rules: [AR-15.68.3-6, AR-15.69.3-2]

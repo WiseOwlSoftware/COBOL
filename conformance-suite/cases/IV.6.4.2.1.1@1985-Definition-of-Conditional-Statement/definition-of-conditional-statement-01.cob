@@ -43,6 +43,7 @@
       *> id: 1985-GR-IV_6_4_2_1_1_1-2
       *> rules: [1985-GR-IV.6.4.2.1.1.1-2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IV.6.4.2.1.1.1 GR2 (Definition of Conditional Statement).
       *> An output test: the program must translate and run at 85 and
@@ -85,8 +86,7 @@
                NOT INVALID KEY DISPLAY "FOUND"
            END-READ.
            CLOSE REL-FILE.
-           EXIT PROGRAM.
-       END PROGRAM CONDINV.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-IV_6_4_2_1_1_1-3
       *> rules: [1985-GR-IV.6.4.2.1.1.1-3]

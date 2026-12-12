@@ -54,6 +54,7 @@
       *> id: pb3133_object_computer_clauses_in_sequence_85
       *> rules: [FMT-12.3.6.2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB3133 - the COBOL-85 OBJECT-COMPUTER paragraph prints
       *>   computer-name, then MEMORY SIZE, PROGRAM COLLATING SEQUENCE
@@ -79,8 +80,7 @@
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "PB3133 OBJECT-COMPUTER CLAUSES IN SEQUENCE".
-           EXIT PROGRAM.
-       END PROGRAM PB3133P.
+           STOP RUN.
       *>--- test
       *> id: pb3373-object-computer-literal-clause
       *> rules: [FMT-12.3.6.2]

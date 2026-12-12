@@ -79,6 +79,7 @@
       *> rules: [SR-14.9.22.3-4]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 14.9.22.3 SR4, the legal neighbour of
       *> pb5646-inspect-national-group-literal: a national group
@@ -97,8 +98,7 @@
        MAIN-PARA.
            INSPECT NG TALLYING C1 FOR ALL N"A".
            DISPLAY C1.
-           GOBACK.
-       END PROGRAM PB5646C.
+           STOP RUN.
       *>--- test
       *> id: pb1127-inspect-index-item-tally-counter
       *> rules: [SR-14.9.22.3-5]

@@ -73,6 +73,7 @@
 *> rules: [GR-14.9.30.4-28]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB344 — the ISO edition the compilation targets reaches the file connectors and the
       *> generated USE-declarative selector.  Until PB344 no edition reached either, so the 2023 rules
@@ -214,13 +215,13 @@
                INVALID KEY DISPLAY "C5=INVKEY|" OR-ST
            END-READ
            CLOSE OPTR
-           GOBACK.
-END PROGRAM PB344K02.
+           STOP RUN.
 *>--- test
 *> id: pb344_use_mode_invalid_key_2014
 *> rules: [GR-14.9.30.4-28]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB344 — the ISO edition the compilation targets reaches the file connectors and the
       *> generated USE-declarative selector.  Until PB344 no edition reached either, so the 2023 rules
@@ -362,13 +363,13 @@ END PROGRAM PB344K02.
                INVALID KEY DISPLAY "C5=INVKEY|" OR-ST
            END-READ
            CLOSE OPTR
-           GOBACK.
-END PROGRAM PB344K14.
+           STOP RUN.
 *>--- test
 *> id: pb346_read_retry_record_conflict_2014
 *> rules: [GR-14.9.30.4-9]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB346RT4.
@@ -563,7 +564,7 @@ END PROGRAM PB344K14.
            DISPLAY "S1FREE=" SB-ST " " SB-REC
            CLOSE SA
            CLOSE SB
-           GOBACK.
+           STOP RUN.
        SEED-FILES.
            OPEN OUTPUT RA
            MOVE 1 TO RA-RRN
@@ -579,7 +580,6 @@ END PROGRAM PB344K14.
            MOVE "SREC2" TO SA-REC
            WRITE SA-REC
            CLOSE SA.
-END PROGRAM PB346RT4.
 *>--- test
 *> id: pb337-read-into-not-admissible
 *> rules: [SR-14.9.30.3-1]

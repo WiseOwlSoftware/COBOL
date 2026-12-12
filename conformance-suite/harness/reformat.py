@@ -47,6 +47,7 @@ HARNESS = Path(__file__).resolve().parent
 sys.path.insert(0, str(HARNESS))
 
 import cobol_source as cobol  # noqa: E402  (this directory's: THE reader of the program text, its tokens and comments)
+import casefile  # noqa: E402  (this directory's: the case file's blocks)
 import generate  # noqa: E402  (THE reader of a case's header, its editions and its refusal entry)
 sys.path.append(str(HARNESS.parents[1] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
@@ -245,18 +246,17 @@ def _wrap(code: str, col: int, path: str, number: int) -> list[tuple[int, int, i
 
 
 def convert_text(text: str, path: str, reserved: dict[str, frozenset[str]], editions: list[str],
-                 division: str | None = None, header: bool = True) -> Converted:
-    """`text`, a free-form case (with its metadata block when `header`) or library text, in fixed form (module
-    docstring), or a `Refused`."""
+                 division: str | None = None, case_file: bool = True) -> Converted:
+    """`text`, a free-form case file (its blocks are comment lines, which move to column 7 with the rest; `case_file`)
+    or a library text, in fixed form (module docstring), or a `Refused`."""
     lines = text.split("\n")
     end = 0
-    if header:
-        h, problems = generate.read_header(text)
-        if h is None or problems:
-            raise Refused(UNREADABLE, path, problems[0][0] if problems else 1, "its metadata block does not read")
-        if h.fields.get("source-format") != "free" or h.source_format_seen != "free":
-            raise Refused(NOT_FREE, path, h.lines.get("source-format", 1), "the case is not in free form")
-        end = h.end_line
+    if case_file:
+        parsed, problems = casefile.read_file(text)
+        if parsed is None or problems:
+            raise Refused(UNREADABLE, path, problems[0][0] if problems else 1, "its blocks do not read")
+        if parsed.source_format != "free" or parsed.block.form != "free":
+            raise Refused(NOT_FREE, path, parsed.block.lines.get("source-format", 1), "the case file is not in free form")
     codes = {}
     for n, raw in enumerate(lines, start=1):
         if "\t" in raw:
@@ -315,7 +315,7 @@ def convert_text(text: str, path: str, reserved: dict[str, frozenset[str]], edit
             out.append(line.rstrip())
         moved[n] = segs
     new = "\n".join(out)
-    if header:
+    if case_file:
         new = re.sub(r"(?m)^(\s*\*>\s*source-format:\s*)free\s*$", r"\1fixed", new, count=1)
     if _tokens(new, "fixed") != _tokens(text, "free"):
         raise Refused(ROUND_TRIP, path, 1, "the fixed-form text's tokens are not the original's")
@@ -336,7 +336,7 @@ def convert_text(text: str, path: str, reserved: dict[str, frozenset[str]], edit
 class Plan:
     """A case's conversion, ready to write: each file's new text, and its refusal entry's new text (or None)."""
     files: dict[Path, str]
-    entry: tuple[Path, str] | None
+    entries: list[tuple[Path, str]]
 
 
 def _editions_written_for(fields: dict, entry: dict | None, order: list[str]) -> list[str]:
@@ -349,43 +349,69 @@ def _editions_written_for(fields: dict, entry: dict | None, order: list[str]) ->
     return [e for e in later if e in runs] or later
 
 
+def _declared_by(cob: Path) -> set[str]:
+    """The library texts the tests of the case file `cob` declare (a file that does not read declares none)."""
+    parsed, _ = casefile.read_file(cob.read_bytes().decode("utf-8"))
+    return {n for t in (parsed.tests if parsed else []) for n in t.block.fields.get("files") or []}
+
+
 def plan_case(cob: Path, suite: Path = generate.SUITE, reserved: dict[str, frozenset[str]] | None = None,
               order: list[str] | None = None) -> Plan:
-    """The conversion of the case `cob` and the library texts it copies, or a `Refused`; nothing is written."""
+    """The conversion of the case file `cob` (every test of it, with the file block) and the library texts its tests copy, or
+    a `Refused`; nothing is written. A refusal entry of a test of the file has its positions moved with the test's text."""
     rel = cob.relative_to(suite).as_posix()
     text = cob.read_bytes().decode("utf-8")
-    h, _ = generate.read_header(text)
-    if h is None:
-        raise Refused(UNREADABLE, rel, 1, "no metadata block")
+    parsed, problems = casefile.read_file(text)
+    if parsed is None or problems:
+        raise Refused(UNREADABLE, rel, problems[0][0] if problems else 1, "its blocks do not read")
     order = order or generate.inventory_schema.load_schema().editions
     reserved = reserved or generate.reserved_words()
-    test_id = h.fields.get("id", cob.stem)
-    entry_path = suite / generate.sidecar_path(generate.DIAGNOSTICS_DIR, test_id)
-    entry = json.loads(entry_path.read_text(encoding="utf-8")) if entry_path.is_file() else None
-    editions = _editions_written_for(h.fields, entry, order)
-    case = convert_text(text, rel, reserved, editions)
+    entries: dict[str, tuple[Path, dict]] = {}
+    editions: set[str] = set()
+    for test in parsed.tests:
+        fields = test.block.fields
+        entry_path = suite / generate.sidecar_path(generate.DIAGNOSTICS_DIR, fields["id"])
+        entry = json.loads(entry_path.read_text(encoding="utf-8")) if entry_path.is_file() else None
+        if entry is not None:
+            entries[fields["id"]] = (entry_path, entry)
+        editions |= set(_editions_written_for(fields, entry, order))
+    editions_in_order = [e for e in order if e in editions]
+    case = convert_text(text, rel, reserved, editions_in_order)
     files = {cob: case.text}
-    for name, division in _libraries(text, rel, h.fields.get("files") or [], cob.parent).items():
+    declared = {name: test.block.fields["id"] for test in parsed.tests for name in test.block.fields.get("files") or []}
+    for name, division in _libraries(text, rel, list(declared), cob.parent).items():
         lib = cob.parent / name
-        others = [p for p in cob.parent.glob("*.cob") if p != cob and name in (generate.read_header(
-            p.read_bytes().decode("utf-8"))[0] or generate.Header({}, {}, "", 0)).fields.get("files", [])]
+        others = [p for p in cob.parent.glob("*.cob") if p != cob and name in _declared_by(p)]
         if others:
             raise Refused(LIBRARY, rel, 1, f"the library text {name} is also declared by {others[0].name}")
-        files[lib] = convert_text(cobol.decode(lib.read_bytes()), f"{rel}:{name}", reserved, editions, division,
-                                  header=False).text
-    new_entry = None
-    if entry is not None:
+        files[lib] = convert_text(cobol.decode(lib.read_bytes()), f"{rel}:{name}", reserved, editions_in_order, division,
+                                  case_file=False).text
+    new_entries: list[tuple[Path, str]] = []
+    for test in parsed.tests:
+        found = entries.get(test.block.fields["id"])
+        if found is None:
+            continue
+        entry_path, entry = found
+        first = test.first   # the test's text starts here in the file; a refusal entry's positions are relative to it
+        new_first = case.position(first, 1)[0]
+
+        def moved_position(m: re.Match[str]) -> str:
+            line, col = case.position(first - 1 + int(m["line"]), int(m["col"]))
+            return f"({line - new_first + 1},{col})"
+
+        def moved_line(m: re.Match[str]) -> str:
+            return f"at line {case.position(first - 1 + int(m['line']), 1)[0] - new_first + 1}"
+
         expect = entry["expect"]
-        moved = _POSITION.sub(lambda m: "({},{})".format(*case.position(int(m["line"]), int(m["col"]))), expect)
-        moved = _AT_LINE.sub(lambda m: f"at line {case.position(int(m['line']), 1)[0]}", moved)
+        moved = _AT_LINE.sub(moved_line, _POSITION.sub(moved_position, expect))
         if moved != expect:
             raw = entry_path.read_text(encoding="utf-8")
-            text = raw.replace(json.dumps(expect, ensure_ascii=False)[1:-1], json.dumps(moved, ensure_ascii=False)[1:-1], 1)
-            if json.loads(text).get("expect") != moved:
+            new_text = raw.replace(json.dumps(expect, ensure_ascii=False)[1:-1], json.dumps(moved, ensure_ascii=False)[1:-1], 1)
+            if json.loads(new_text).get("expect") != moved:
                 raise Refused(UNREADABLE, rel, 1, f"its refusal entry {entry_path.name} does not spell its expectation "
                                                   "as written here, so the moved position cannot be written into it")
-            new_entry = (entry_path, text)
-    return Plan(files, new_entry)
+            new_entries.append((entry_path, new_text))
+    return Plan(files, new_entries)
 
 
 def _libraries(text: str, rel: str, declared: list[str], folder: Path) -> dict[str, str]:
@@ -421,8 +447,8 @@ def write(plan: Plan) -> None:
     """Write a plan's files (LF line endings, UTF-8, as read)."""
     for path, text in plan.files.items():
         path.write_text(text, encoding="utf-8", newline="")
-    if plan.entry is not None:
-        plan.entry[0].write_text(plan.entry[1], encoding="utf-8", newline="")
+    for path, text in plan.entries:
+        path.write_text(text, encoding="utf-8", newline="")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -445,7 +471,7 @@ def main(argv: list[str] | None = None) -> int:
         done += 1
         print(f"{'would convert' if a.dry_run else 'converted'} {cob.as_posix()}"
               + (f" (and {len(plan.files) - 1} library text(s))" if len(plan.files) > 1 else "")
-              + (" (its refusal entry's position moved)" if plan.entry else ""))
+              + (f" (the position of {len(plan.entries)} refusal entr{'y' if len(plan.entries) == 1 else 'ies'} moved)" if plan.entries else ""))
     print(f"reformat: {done} converted{' (dry run)' if a.dry_run else ''}, {sum(refused.values())} refused {refused}")
     return 1 if refused else 0
 

@@ -6,6 +6,7 @@
       *> rules: [1985-GR-XII.1.1-p1, 1985-GR-XII.1.2-p1, 1985-GR-XII.1.2-p2]
       *> accept: [85]
       *> files: [S17PAR.cpy, S17TXT.cpy]
+      *> main: yes
       *>---
       *> kb/Work PB6904: portable. The group of words that COPY REPLACING
       *> replaces is an alphanumeric PIC XX item holding "07" (it was a
@@ -51,5 +52,4 @@
                    ==ALONE-WORD== BY =="ALONE DONE"==.
            COPY S17PAR.
            DISPLAY ALONE-WORD.
-           EXIT PROGRAM.
-       END PROGRAM CR85.
+           STOP RUN.

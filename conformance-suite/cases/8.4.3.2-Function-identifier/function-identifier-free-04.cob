@@ -304,6 +304,7 @@ MAIN-PARA.
 *> rules: [SR-8.4.3.2.3-9, GR-8.4.3.2.4-7, SR-8.8.4.8.3-1, GR-8.8.4.8.4-1, GR-8.8.4.8.4-2, SR-14.9.23.3-18, GR-14.9.23.4-9]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB757 -- the OMITTED argument and the OPTIONAL formal on the METHOD, CALL and FUNCTION arms
       *> of the one omitted-argument model.  ISO 14.9.23.2 prints the INVOKE USING operand as
@@ -387,7 +388,7 @@ MAIN-PARA.
            DISPLAY "F(W4 OMITTED)=" FUNCTION PB757F(W4 OMITTED).
            DISPLAY "F(W4)=" FUNCTION PB757F(W4).
            DISPLAY "F(W4 W4)=" FUNCTION PB757F(W4 W4).
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB757M.
 
        IDENTIFICATION DIVISION.

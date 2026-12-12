@@ -425,6 +425,7 @@
       *> id: g85_bf15_02
       *> rules: [1985-GR-VI.6.3.4-1, 1985-GR-VI.6.3.4-2, 1985-GR-VI.6.3.4-p1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VI.6.3.4 GR1 - connected conditions of a level are
       *> evaluated left to right and evaluation stops once the truth
@@ -525,14 +526,13 @@
                MOVE "FALSE" TO TV.
            PERFORM CHECK-SEQ.
            DISPLAY "L7 " TV " SEQ=" SQ.
-           EXIT PROGRAM.
+           STOP RUN.
        CHECK-SEQ.
            COMPUTE R-GOT = FUNCTION RANDOM.
            IF R-GOT = R-REF
                MOVE "5" TO SQ
            ELSE
                MOVE "X" TO SQ.
-       END PROGRAM G85BF1502.
       *>--- test
       *> id: pb5924-logop-space-required-85
       *> rules: [1985-SR-VI.6.3.2-p3]

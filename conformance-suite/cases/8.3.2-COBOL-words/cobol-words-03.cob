@@ -221,6 +221,7 @@
       *> rules: [SR-8.3.2.1-2]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB656 - ISO 8.3.2.1 2): "Compiler-directive words,
       *>   except those that are also reserved words, may be used as
@@ -264,8 +265,7 @@
        >>IF PB656V = 5
            DISPLAY "DEFINED"
        >>END-IF
-           GOBACK.
-       END PROGRAM PB656DW.
+           STOP RUN.
       *>--- test
       *> id: pb2721_context_word_user_word_slots
       *> rules: [SR-8.3.2.1-3]

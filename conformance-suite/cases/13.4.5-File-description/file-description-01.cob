@@ -255,6 +255,7 @@
       *> id: pb1238_fd_formats_admitted
       *> rules: [SR-13.4.5.3-5, SR-13.4.5.3-7, FMT-13.4.5.2, 1985-SR-X.4.2.3-1, 1985-SR-X.4.2.3-2, 1985-SR-XIII.2.3.3-2, 1985-SR-XIII.3.2.3-1, 1985-SR-XIII.3.2.3-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> EVERY CLAUSE A FILE DESCRIPTION FORMAT PRINTS IS ADMITTED IN IT (kb/Work PB1238).
       *> ISO/IEC 1989:2023 §2023:13.4.5.3 SR5: "Format 1 is the file description entry for a
@@ -302,8 +303,7 @@
            READ RL INVALID KEY CONTINUE END-READ
            DISPLAY RL-REC
            CLOSE RL
-           EXIT PROGRAM.
-       END PROGRAM PB1238FA.
+           STOP RUN.
       *>--- test
       *> id: pb1171_report_file_legal_references
       *> rules: [SR-13.4.5.3-8, SR-13.4.5.3-9, SR-13.18.46.3-3]

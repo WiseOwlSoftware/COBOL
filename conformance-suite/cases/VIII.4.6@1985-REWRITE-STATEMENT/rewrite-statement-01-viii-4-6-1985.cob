@@ -5,6 +5,7 @@
       *> id: 1985-FMT-VIII_4_6_2
       *> rules: [1985-FMT-VIII.4.6.2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.6.2 (THE REWRITE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -49,8 +50,7 @@
            READ REL-FILE INVALID KEY DISPLAY "READ FAILED".
            DISPLAY REL-REC.
            CLOSE REL-FILE.
-           EXIT PROGRAM.
-       END PROGRAM RWTEST.
+           STOP RUN.
       *>--- test
       *> id: l1c26_rewrite_relative_invalid_key-use-85
       *> rules: [1985-GR-VIII.4.6.4-10, 1985-GR-VIII.4.6.4-12]
@@ -472,6 +472,7 @@
       *> id: g85_bf07_08
       *> rules: [1985-GR-VIII.4.6.4-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.6.4 GR4 (Relative I-O REWRITE) - "The logical
       *> record released by a successful execution of the REWRITE
@@ -538,8 +539,7 @@
            READ RA INVALID KEY DISPLAY "R INVALID".
            DISPLAY "FIL=" RA-REC.
            CLOSE RA.
-           EXIT PROGRAM.
-       END PROGRAM G85BF0708.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VIII_4_6_4-5
       *> rules: [1985-GR-VIII.4.6.4-5]
@@ -665,6 +665,7 @@
       *> rules: [1985-GR-VIII.4.6.4-8, 1985-GR-VIII.4.6.4-13]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §1985:VIII.4.6.4 GR13 - in the random access mode REWRITE
       *> replaces the record the relative key names, with no READ
@@ -741,12 +742,12 @@
            REWRITE REL-REC.
            DISPLAY "RW-IN " WS-STAT.
            CLOSE REL-FILE.
-           EXIT PROGRAM.
-       END PROGRAM G85BF2603.
+           STOP RUN.
       *>--- test
       *> id: g85_bf27_02
       *> rules: [1985-GR-VIII.4.6.4-9]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.6.4 GR9 - "The execution of the REWRITE statement
       *> releases a logical record to the operating system." A relative
@@ -817,8 +818,7 @@
            READ RL-FILE INVALID KEY DISPLAY "BAD READ 2".
            DISPLAY "REOPEN=" RL-REC.
            CLOSE RL-FILE.
-           EXIT PROGRAM.
-       END PROGRAM G85BF2702.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-VIII_4_6_3-1
       *> rules: [1985-SR-VIII.4.6.3-1]

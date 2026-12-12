@@ -6,6 +6,7 @@
       *> rules: [2002-GR-7.1.3.3-9, 2002-SR-7.1.3.2-10]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.1.3.3 GR9 "The text produced as a result of processing
       *> a REPLACE statement shall not contain a COPY statement, a
@@ -40,13 +41,13 @@
            DISPLAY TAGA.
            TAGB
            DISPLAY "Z".
-           GOBACK.
-       END PROGRAM G2RPL08.
+           STOP RUN.
       *>--- test
       *> id: g2-replace-debugging-line-no-mode
       *> rules: [2002-SR-7.1.3.2-1, 2002-SR-7.1.3.2-3, 2002-SR-7.1.3.2-5, 2002-SR-7.1.3.2-10]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> No WITH DEBUGGING MODE. §2002:6.2.3: the program-text area of
       *> a line whose indicator area holds a debugging indicator holds
@@ -99,13 +100,13 @@
            DISPLAY GGX.
            REPLACE OFF.
            DISPLAY "END".
-           GOBACK.
-       END PROGRAM G2RPL01.
+           STOP RUN.
       *>--- test
       *> id: g2-replace-debugging-line-matching-no-mode
       *> rules: [2002-SR-7.1.3.2-10, 2002-GR-7.1.3.3-8, 2002-GR-7.1.3.3-11]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> No WITH DEBUGGING MODE. §2002:6.2.7 "After all COPY and
       *> REPLACE statements have been processed, a debugging line has
@@ -144,13 +145,13 @@
       D    "L3"
            "L4"
            "Z".
-           GOBACK.
-       END PROGRAM G2RPL06.
+           STOP RUN.
       *>--- test
       *> id: g2-replace-debugging-line-matching-mode
       *> rules: [2002-SR-7.1.3.2-10, 2002-GR-7.1.3.3-8, 2002-GR-7.1.3.3-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> WITH DEBUGGING MODE: every D line is compiled, so no leg
       *> depends on where replaced text is placed (§2002:H.2 "The
@@ -196,8 +197,7 @@
       D    "L6"
            "Z".
       D    DISPLAY YY-VAL.
-           GOBACK.
-       END PROGRAM G2RPL07.
+           STOP RUN.
       *>--- test
       *> id: g2-replace-pseudo-text-directive-line-refused
       *> rules: [2002-SR-7.1.3.2-11]
@@ -229,6 +229,7 @@
       *> rules: [2002-SR-7.1.3.2-4, 2002-SR-7.1.3.2-10, 2002-SR-7.1.3.2-11]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> WITH DEBUGGING MODE: §2002:12.2.4.3 GR4 "all debugging lines
       *> are compiled as if the debugging indicator was replaced by
@@ -275,8 +276,7 @@
            ==.
            XYZ
            DISPLAY "END".
-           GOBACK.
-       END PROGRAM G2RPL02.
+           STOP RUN.
       *>--- test
       *> id: g2-replace-debugging-line-partial-word-1-refused
       *> rules: [2002-SR-7.1.3.2-5]
@@ -332,6 +332,7 @@
       *> rules: [2002-SR-7.1.3.2-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.1.3.2 SR6 - "Partial-word-2 shall consist of zero or
       *> one text-word"; §2002:7.1.1.4 - a text-word is "any other
@@ -348,13 +349,13 @@
        MAIN-P.
            REPLACE LEADING ==XX== BY ==YZ==.
            DISPLAY XX1.
-           GOBACK.
-       END PROGRAM PB5608A.
+           STOP RUN.
       *>--- test
       *> id: g2-replace-pseudo-text-continuation
       *> rules: [2002-SR-7.1.3.2-8]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.1.3.2 SR8 - "Character-strings within pseudo-text-1 and
       *> pseudo-text-2 may be continued in accordance with the rules of
@@ -394,13 +395,13 @@
            INSPECT OUT2 TALLYING N FOR CHARACTERS BEFORE "ACED".
            ADD 4 TO N.
            DISPLAY "[" OUT2(1:N) "] " N.
-           GOBACK.
-       END PROGRAM G2RPL05.
+           STOP RUN.
       *>--- test
       *> id: pb5700-replace-pseudo-text-word-322-accepted
       *> rules: [2002-SR-7.1.3.2-9]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.1.3.2 SR9 - "The length of a text-word within
       *> pseudo-text shall be from 1 through 322 characters".
@@ -423,8 +424,7 @@
       -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"== BY ==ZZ2==.
            DISPLAY "OK" ZZ1.
-           GOBACK.
-       END PROGRAM PB5700D.
+           STOP RUN.
       *>--- test
       *> id: pb5700-replace-pseudo-text-word-323-refused
       *> rules: [2002-SR-7.1.3.2-9]

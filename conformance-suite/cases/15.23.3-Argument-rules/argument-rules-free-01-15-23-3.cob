@@ -195,6 +195,7 @@ END PROGRAM PB65DATE.
 *> rules: [AR-15.23.3-6, AR-15.25.3-6]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:15.23.3 AR6 / §2023:15.25.3 AR6 — the SUM WINDOW of the two composite windowing functions, with an
       *> EXPLICIT argument-3 chosen FAR FROM THE EXECUTION YEAR on both bounds (kb/Work PB311).
@@ -296,5 +297,5 @@ END PROGRAM PB65DATE.
            COMPUTE R = FUNCTION DAY-TO-YYYYDDD(85365 8300 1700)
            IF R = 9985365
                DISPLAY "  UNTOUCHED" ELSE DISPLAY "  STORED " R END-IF
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB311R6.

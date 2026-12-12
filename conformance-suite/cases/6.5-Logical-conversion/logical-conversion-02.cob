@@ -28,6 +28,7 @@
       *> rules: [GR-6.5-5]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 1989:2023 7.3.13.3 SR5/SR6: >>WHEN OTHER is the phrase whose
       *> selection object is the word OTHER, specified entirely on its
@@ -48,14 +49,13 @@
 000400 PROCEDURE DIVISION.
 000500 MAIN-PARA.
 000600     PERFORM REMARKS.
-000700     GOBACK.
+000700     STOP RUN.
 000800 >>EVALUATE 1
 000900 >>WHEN OTHERV
 001000 IDENTIFICATION DIVISION.
 001100 >>END-EVALUATE
 001200 REMARKS.
 001300     DISPLAY "IN-REMARKS".
-       END PROGRAM PB4241WO.
       *>--- test
       *> id: pb4241_when_other_word_is_not_the_default_at_85
       *> rules: [GR-6.5-5]
@@ -115,6 +115,7 @@
       *> rules: [GR-6.5-5]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 1989:2023 6.5: "Source text and library text in fixed-form
       *> reference format are logically converted to free-form reference
@@ -144,14 +145,13 @@
 000600 PROCEDURE DIVISION.
 000700 MAIN-PARA.
 000800     PERFORM AUTHOR.
-000900     GOBACK.
+000900     STOP RUN.
 001000 >>WHEN OTHER
 001100 ID DIVISION.
 001200 >>END-EVALUATE
 001300 AUTHOR.
 001400     DISPLAY "IN-AUTHOR-ONE".
 001500     DISPLAY "IN-AUTHOR-TWO".
-       END PROGRAM PB4281G.
       *>--- test
       *> id: pb4281_disagreeing_branches_paragraph_after_group_at_85
       *> rules: [GR-6.5-5]
@@ -183,6 +183,7 @@
       *> accept: [2002, 2014, 2023]
       *> files: [PB4281RB.cpy]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 1989:2023 6.5: the logical conversion happens "before the
       *> application of replacing and conditional compilation actions",
@@ -213,14 +214,13 @@
 001000 REPLACE ==PB4281-LIMIT== BY ==7==.
 001100 MAIN-PARA.
 001200     PERFORM REMARKS.
-001300     GOBACK.
+001300     STOP RUN.
 001400 >>WHEN OTHER
 001500 ID DIVISION.
 001600 >>END-EVALUATE
 001700 REMARKS.
 001800     DISPLAY PB4281-LIMIT.
 001900     COPY PB4281RB.
-       END PROGRAM PB4281R.
       *>--- test
       *> id: pb4487_library_text_copied_twice_is_decided_per_inclusion
       *> rules: [GR-6.5-5]

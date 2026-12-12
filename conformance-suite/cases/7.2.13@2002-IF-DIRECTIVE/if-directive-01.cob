@@ -7,6 +7,7 @@
       *> accept: [2002]
       *> files: [g2ifd1a.cpy]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.13.3 GR1 - "Text-1 and text-2 are not part of the IF
       *>   compiler directive line. Any text words in text-1 or text-2
@@ -67,13 +68,13 @@
            DISPLAY "R-LIT"
        >>END-IF
            REPLACE OFF.
-           GOBACK.
-       END PROGRAM G2IFD1.
+           STOP RUN.
       *>--- test
       *> id: g2if06_text_debugging_lines
       *> rules: [2002-SR-7.2.13.2-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.13.2 SR6 - "Text-1 and text-2 may be any kind of
       *>   source lines, including compiler directives. Text-1 and
@@ -130,5 +131,4 @@
        >>D DISPLAY "IF2-T2-FLOAT"
            DISPLAY "IF2-T2-SRC"
        >>END-IF
-           GOBACK.
-       END PROGRAM G2IF06.
+           STOP RUN.

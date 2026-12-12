@@ -34,6 +34,7 @@
 *> rules: [GR-7.3.10.4-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
        >>COBOL-WORDS SUBSTITUTE "DISPLAY" BY "SHOW"
        IDENTIFICATION DIVISION.
@@ -44,13 +45,13 @@
        PROCEDURE DIVISION.
        MAIN.
            SHOW DISPLAY.
-           GOBACK.
-END PROGRAM CWSU.
+           STOP RUN.
 *>--- test
 *> id: pb1372_cobol_words_substitute_keyword_functions
 *> rules: [GR-7.3.10.4-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1372 - ISO 1989:2023 7.3.10.4 GR4: SUBSTITUTE literal-4 BY literal-5 makes literal-5 usable
       *> wherever literal-4 is documented - PICTURE, the SIGN clause, and the intrinsic functions SUM, LENGTH,
@@ -81,8 +82,7 @@ END PROGRAM CWSU.
            DISPLAY S.
            IF FUNCTION RND(5) < 1 MOVE "Y" TO R END-IF.
            DISPLAY R.
-           GOBACK.
-END PROGRAM PB1372B.
+           STOP RUN.
 *>--- test
 *> id: pb4309-cobol-words-substitute-intrinsic-name
 *> rules: [GR-7.3.10.4-4]
@@ -157,6 +157,7 @@ PROCEDURE DIVISION.
 *> rules: [GR-7.3.10.4-4, GR-12.3.7.4-14]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> ISO 1989:2023 7.3.10.4 GR4 (kb/Work PB4573): "When the SUBSTITUTE option is specified, the COBOL word that is the
 *> content of literal-5 shall be used in any syntax where the COBOL word that is the content of literal-4 is
@@ -183,13 +184,13 @@ PROCEDURE DIVISION.
        01 DP PIC 9,99 VALUE 1,5.
        PROCEDURE DIVISION.
            DISPLAY DP
-           GOBACK.
-END PROGRAM PB4573SC.
+           STOP RUN.
 *>--- test
 *> id: pb4589_cobol_words_substitute_synonym_of_commit_is_the_commit_statement
 *> rules: [GR-7.3.10.4-4, GR-14.9.7.4-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> ISO 1989:2023 7.3.10.4 GR4 (kb/Work PB4589): "When the SUBSTITUTE option is specified, the COBOL word that is the
 *> content of literal-5 shall be used in any syntax where the COBOL word that is the content of literal-4 is
@@ -212,13 +213,13 @@ WORKING-STORAGE SECTION.
 PROCEDURE DIVISION.
     DISPLAY "A" CMT.
     DISPLAY COMMIT
-    GOBACK.
-END PROGRAM PB4589CM.
+    STOP RUN.
 *>--- test
 *> id: pb4573_cobol_words_substitute_symbol_is_the_currency_picture_word
 *> rules: [GR-7.3.10.4-4, SR-12.3.7.3-23]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> ISO 1989:2023 7.3.10.4 GR4 (kb/Work PB4573): "When the SUBSTITUTE option is specified, the COBOL word that is the
 *> content of literal-5 shall be used in any syntax where the COBOL word that is the content of literal-4 is
@@ -248,8 +249,7 @@ END PROGRAM PB4589CM.
        PROCEDURE DIVISION.
            MOVE 5.25 TO FU
            DISPLAY "FU=[" FU "]"
-           GOBACK.
-END PROGRAM PB4573SY.
+           STOP RUN.
 *>--- test
 *> id: pb4239-cobol-words-substitute-synonym-of-extension-word-is-reserved
 *> rules: [GR-7.3.10.4-4, SR-7.3.10.3-4]

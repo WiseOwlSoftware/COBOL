@@ -84,6 +84,7 @@
       *> rules: [1985-GR-VIII.4.5.4-4, 1985-GR-VIII.4.5.4-13]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       * §1985:VIII.4.5.4 GR4 - how the file position indicator picks the
       * record a format 1 READ makes available, every branch:
@@ -238,8 +239,7 @@
                NOT AT END
                DISPLAY "O1 READ " FS-O.
            CLOSE RO.
-           EXIT PROGRAM.
-       END PROGRAM G85BF2902.
+           STOP RUN.
       *>--- test
       *> id: g85_f24_01
       *> rules: [1985-GR-VIII.4.5.4-5]
@@ -427,6 +427,7 @@
       *> id: g85_bf25_08
       *> rules: [1985-GR-VIII.4.5.4-8]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.5.4 GR8 - READ ... INTO on a relative file is the
       *> READ followed by a MOVE of the current record.
@@ -544,8 +545,7 @@
            READ R-S INTO W-KEEP AT END DISPLAY "D-END=" S-ST.
            DISPLAY "D=[" W-KEEP "]".
            CLOSE R-S.
-           EXIT PROGRAM.
-       END PROGRAM G85BF2508.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-VIII_4_5_3-1
       *> rules: [1985-SR-VIII.4.5.3-1]
@@ -619,6 +619,7 @@
       *> id: g85_f21_03
       *> rules: [1985-SR-VIII.4.5.3-2, 1985-SR-VIII.4.5.3-4, 1985-GR-VIII.4.5.4-2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> One relative file, G85F2103.DAT, under three file-names, one
       *> for each access mode, opened one at a time.
@@ -714,8 +715,7 @@
                NOT INVALID KEY DISPLAY "D1 " REL-D-REC " " WS-STAT
            END-READ.
            CLOSE REL-D.
-           EXIT PROGRAM.
-       END PROGRAM G85F2103.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-VIII_4_5_3-3
       *> rules: [1985-SR-VIII.4.5.3-3]

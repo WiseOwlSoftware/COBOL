@@ -135,6 +135,7 @@
 *> rules: [GR-14.8.2.3.2-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB4740 review R1-5 - D-MCS-ARG (docs/CONFORMANCE.md): a message-tag argument conforms to a message-tag
       *> formal and to no other class. 14.8.2.3.2 rule 4 sends the pair that names a message tag to the rules the standard
@@ -162,7 +163,7 @@
                ON EXCEPTION DISPLAY "MISMATCH-CAUGHT"
                NOT ON EXCEPTION DISPLAY "NOT-EXC"
            END-CALL
-           GOBACK.
+           STOP RUN.
        END PROGRAM MTARGMAIN.
 
        IDENTIFICATION DIVISION.
@@ -484,6 +485,7 @@
 *> rules: [GR-14.8.2.3.2-4, GR-14.8.2.3.3-2, SR-14.9.39.3-22]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB4107 - two relations over restricted program-pointers, each where the standard asks it.
       *> 14.8.2.3.2: "If either is a restricted pointer, both shall be restricted and of the same type."
@@ -634,6 +636,7 @@
 *> rules: [GR-14.8.2.3.2-4, GR-14.9.23.4-7]
 *> accept: [2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2985 (review finding R1-2: the formal half of the returning-item rule) - an ACTIVE-CLASS FORMAL
       *> parameter handed an argument through a UNIVERSAL invocation (a method invoked through an object reference
@@ -719,7 +722,7 @@
            MOVE "t08" TO TAG
            INVOKE U "FA" USING UG
            DISPLAY "END".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB2985F.
 
        IDENTIFICATION DIVISION.

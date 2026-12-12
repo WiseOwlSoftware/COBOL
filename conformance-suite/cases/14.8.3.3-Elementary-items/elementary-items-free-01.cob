@@ -472,6 +472,7 @@ END PROGRAM N6718MAIN.
 *> rules: [GR-14.8.3.3-2, GR-14.9.23.4-7]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2985 - an ACTIVE-CLASS returning item delivered through a UNIVERSAL invocation (a method
       *> invoked through an object reference described with no class).
@@ -593,7 +594,7 @@ END PROGRAM N6718MAIN.
            >>TURN EC-OO CHECKING ON
            IF OP = NULL DISPLAY TAG " NULL" ELSE DISPLAY TAG " delivered" END-IF
            DISPLAY "END".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB2985M.
 
        IDENTIFICATION DIVISION.

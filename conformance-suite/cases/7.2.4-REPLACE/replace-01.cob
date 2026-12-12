@@ -27,6 +27,7 @@
       *> accept: [2002]
       *> files: [l1c24ca.cpy]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.2.4.4 GR1 — REPLACE acts on the conditionally-processed
       *> compilation group (after >>IF selection and COPY REPLACING)
@@ -85,12 +86,12 @@
            DISPLAY TAGB.
            COPY l1c24ca.
            COPY l1c24ca REPLACING ==CPWORD== BY ==MIDWORD==.
-           GOBACK.
-       END PROGRAM L1C24I.
+           STOP RUN.
       *>--- test
       *> id: l1c24_replace_free_form_result
       *> rules: [GR-7.2.4.4-10]
       *> accept: [85]
+      *> main: yes
       *>---
       *> ISO §2023:7.2.4.4 GR10 — REPLACE result is free-form text; spaces
       *> only where they already exist
@@ -137,13 +138,13 @@
            DISPLAY LW "|TAIL-OF-THE-ORIGINAL-LINE-ENDING-AT-COLUMN-72|".
            DISPLAY MLT.
            DISPLAY SPW.
-           EXIT PROGRAM.
-       END PROGRAM L1C24J.
+           STOP RUN.
       *>--- test
       *> id: pb1357_replace_also_last
       *> rules: [GR-7.2.4.4-4, GR-7.2.4.4-5, GR-7.2.4.4-6, GR-7.2.4.4-7, FMT-7.2.4.2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1357 - the REPLACE statement's states (ISO 7.2.4.4
       *> GR4-GR7): an active statement, a last-in first-out queue of
@@ -205,13 +206,13 @@
            REPLACE OFF.
            REPLACE LAST OFF.
            DISPLAY "[" XX1 XX2 "]".
-           GOBACK.
-       END PROGRAM PB1357RAL02.
+           STOP RUN.
       *>--- test
       *> id: pb5277_replace_scope_compilation_group
       *> rules: [GR-7.2.4.4-5]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.1.3.3 GR5 (cite.py --check: OK): "A REPLACE statement that is
       *> placed in the active state remains active until it is placed in the
@@ -227,7 +228,7 @@
        MAIN-P.
            DISPLAY TAG.
            CALL "SC44B".
-           GOBACK.
+           STOP RUN.
        END PROGRAM SC44A.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SC44B.
@@ -241,6 +242,7 @@
       *> rules: [SR-7.2.4.3-1]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1358 - a REPLACE statement is recognized wherever the
       *> character-string REPLACE is a text-word, not only as the first
@@ -268,8 +270,7 @@
            DISPLAY "[" XX1 "]".
            DISPLAY "[" REPLACE ==XX2== BY =="B-C"==. XX2 "]".
            DISPLAY "[" REPLACE-FLAG "]".
-           GOBACK.
-       END PROGRAM PB1358RA85.
+           STOP RUN.
       *>--- test
       *> id: pb1353-source-format-in-replace-pseudo-text
       *> rules: [SR-7.2.4.3-10, SR-7.3.3-8]

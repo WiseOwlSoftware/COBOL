@@ -6,6 +6,7 @@
       *> rules: [GR-14.9.21.4-5]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.21.4 GR5 — multi-name INITIATE order, RESUME NEXT
       *> GR5: "The results of executing an INITIATE statement in which
@@ -119,8 +120,7 @@
            DISPLAY "AFTER A=" W-A " B=" W-B " C=" W-C.
            TERMINATE R-A R-B R-C.
            CLOSE RPTA RPTB RPTC.
-           GOBACK.
-       END PROGRAM L1INIR.
+           STOP RUN.
       *>--- test
       *> id: pb5080-contained-report-local-fd-85
       *> rules: [SR-14.9.21.3-1]

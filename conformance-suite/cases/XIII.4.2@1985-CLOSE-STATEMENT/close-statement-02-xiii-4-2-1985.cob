@@ -320,6 +320,7 @@
       *> id: 1985-SR-XIII_4_2_3-1
       *> rules: [1985-SR-XIII.4.2.3-1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XIII.4.2.3 SR1 (THE CLOSE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -356,13 +357,13 @@
            TERMINATE RPT.
            CLOSE RPT-FILE REL-FILE.
            DISPLAY "CLOSED BOTH".
-           EXIT PROGRAM.
-       END PROGRAM CLSMIX.
+           STOP RUN.
       *>--- test
       *> id: g85_bf18_09
       *> rules: [1985-SR-XIII.4.2.3-1, 1985-GR-XIII.4.2.4-7]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §1985:XIII.4.2.3 SR1 - "The files referenced in the CLOSE
       *> statement need not all have the same organization or access."
@@ -479,5 +480,4 @@
            CLOSE FA PA.
            MOVE "99" TO STA ST1 ST2.
            CLOSE PB FA.
-           EXIT PROGRAM.
-       END PROGRAM G85BF1809.
+           STOP RUN.

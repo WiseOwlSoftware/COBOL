@@ -23,6 +23,7 @@ MAIN-PARA.
 *> rules: [2002-GR-7.2.5.2-1, 2002-SR-7.2.9.2-2, 2002-GR-7.2.9.3-3, 2002-GR-7.2.10.3-4, 2002-GR-7.2.13.3-2, 2002-GR-7.2.13.3-3, 2002-GR-13.9.3-3]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB5575. §2002:7.2.5.2 GR1: "Standard arithmetic shall be used for all arithmetic operations", so a
 *> compile-time arithmetic expression (a constant entry, a DEFINE or an IF directive) runs on the 2002 standard
@@ -98,5 +99,4 @@ MAIN-PARA.
     DISPLAY "EVAL-EXPR-OTHER"
 >>END-EVALUATE
     DISPLAY "W1=" W1
-    GOBACK.
-END PROGRAM PB5575C.
+    STOP RUN.

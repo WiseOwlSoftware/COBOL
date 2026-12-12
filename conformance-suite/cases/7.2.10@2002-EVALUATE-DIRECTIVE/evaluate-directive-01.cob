@@ -7,6 +7,7 @@
       *> accept: [2002]
       *> files: [g2ev01cb.cpy]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.10.3 GR1 - "Any text words in text-1 or text-2 that
       *>   do not form a compiler directive line are subject to the
@@ -47,13 +48,13 @@
                                    OLDWD BY NEWWD
                                    OLDA OF OLDG BY NEWA OF NEWG
                                    "OLD-DLINE" BY "GR1-DLINE-OK".
-           GOBACK.
-       END PROGRAM G2EV01.
+           STOP RUN.
       *>--- test
       *> id: g2ev05_other_debugging_lines
       *> rules: [2002-GR-7.2.10.3-5, 2002-GR-7.2.10.3-9, 2002-GR-7.2.10.3-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.10.3 GR5 (format 1) and GR9 (format 2) - "If no WHEN
       *>   phrase evaluates to TRUE, all lines of text-2 associated with
@@ -102,13 +103,13 @@
       D    DISPLAY "F2-OTH-DLINE"
            DISPLAY "F2-OTH-SRC"
        >>END-EVALUATE
-           GOBACK.
-       END PROGRAM G2EV05.
+           STOP RUN.
       *>--- test
       *> id: g2ev08_text_debugging_lines
       *> rules: [2002-SR-7.2.10.2-8]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.10.2 SR8 - "Text-1 and text-2 may be any kind of
       *>   source lines, including compiler directives. Text-1 and
@@ -176,5 +177,4 @@
        >>WHEN OTHER
       D    DISPLAY "EV3-OTH-DLINE-BAD"
        >>END-EVALUATE
-           GOBACK.
-       END PROGRAM G2EV08.
+           STOP RUN.

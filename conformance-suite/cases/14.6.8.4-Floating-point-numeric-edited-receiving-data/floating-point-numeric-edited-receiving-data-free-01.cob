@@ -6,6 +6,7 @@
 *> rules: [GR-14.2.3-9, GR-14.6.8.4-1, GR-14.9.25.4-1]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1606 (review round 1, finding R1-1) - 14.2.3 GR9: for a program with a program-specifier in the
       *> REPOSITORY paragraph of the activating runtime element, a BY CONTENT argument is moved into a record of the
@@ -70,7 +71,7 @@ MAIN.
     CALL PB1606P USING BY CONTENT FUNCTION SQRT (X)
     CALL PB1606P USING BY CONTENT FH
     CALL PB1606P USING BY CONTENT F3
-    GOBACK.
+    STOP RUN.
 END PROGRAM PB1606M.
 
 IDENTIFICATION DIVISION.

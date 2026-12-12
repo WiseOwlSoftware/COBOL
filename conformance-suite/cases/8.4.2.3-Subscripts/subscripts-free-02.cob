@@ -172,6 +172,7 @@ END PROGRAM PB50FIGZERO.
 *> rules: [GR-8.4.2.3.4-2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:8.4.2.3.4 GR2: "The value of a subscript shall be a positive integer. … If the value of the
       *> subscript is not a positive integer or is less than one or is greater than the highest permissible
@@ -206,13 +207,13 @@ END PROGRAM PB50FIGZERO.
        MAIN-P.
            MOVE T (A * B * C + D) TO R.
            DISPLAY "AFTER".
-           GOBACK.
-END PROGRAM PB6662SUB.
+           STOP RUN.
 *>--- test
 *> id: ec_bound_subscript
 *> rules: [GR-8.4.2.3.4-2, GR-14.6.13.1.3-5]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:8.4.2.3.4 GR2: "The value of a subscript shall be a positive integer. … If the value of the
       *> subscript is not a positive integer or is less than one or is greater than the highest permissible
@@ -244,8 +245,7 @@ END PROGRAM PB6662SUB.
        MAIN-P.
            MOVE T (IDX) TO R.
            DISPLAY "AFTER".
-           GOBACK.
-END PROGRAM ECBSUB.
+           STOP RUN.
 *>--- test
 *> id: pb1016-constant-length-subscript-on-non-table
 *> rules: [SR-8.4.2.3.3-2]

@@ -6,6 +6,7 @@
       *> rules: [GR-14.9.46.4-4]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.46.4 GR4 — RESUME NEXT: next implicit TERMINATE
       *> GR4 sentence 2: "If an implicit TERMINATE statement results in
@@ -97,8 +98,7 @@
            TERMINATE R-C R-B R-A.
            DISPLAY "AFTER".
            CLOSE RPTA RPTB RPTC.
-           GOBACK.
-       END PROGRAM L1C33B.
+           STOP RUN.
       *>--- test
       *> id: l1c33_terminate_multi_order_no_close
       *> rules: [GR-14.9.46.4-4, GR-14.9.46.4-6, FMT-14.9.46.2]
@@ -235,6 +235,7 @@
       *> rules: [SR-14.9.46.3-3]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.46.3 SR3 — single-name TERMINATEs, exception PERFORM
       *> "A TERMINATE statement that specifies more than one report-name
@@ -303,5 +304,4 @@
            END-PERFORM.
            CLOSE RPTA RPTB.
            DISPLAY "OK".
-           GOBACK.
-       END PROGRAM L1C33C.
+           STOP RUN.

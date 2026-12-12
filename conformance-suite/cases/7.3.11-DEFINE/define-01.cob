@@ -6,6 +6,7 @@
       *> rules: [GR-7.3.11.4-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.11.4 GR3 DEFINE directive — OVERRIDE unconditionally
       *>   rebinds the compilation variable
@@ -81,13 +82,13 @@
        >>ELSE
            DISPLAY "D W=OTHER".
        >>END-IF
-           GOBACK.
-       END PROGRAM L1C06A.
+           STOP RUN.
       *>--- test
       *> id: l1c06_define_literal_categories
       *> rules: [GR-7.3.11.4-8]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.11.4 GR8 DEFINE directive — literal-1 of every
       *>   category is what the name references
@@ -175,13 +176,13 @@
        >>ELSE
            DISPLAY "HEX-WRONG".
        >>END-IF
-           GOBACK.
-       END PROGRAM L1C06B.
+           STOP RUN.
       *>--- test
       *> id: pb5599_define_name_flag_85
       *> rules: [SR-7.3.11.3-1]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5599 - FLAG-85 is a compiler-directive word of
       *> §2002:8.12 and §2014:8.12 and of no later list: §2023:8.12 drops
@@ -198,13 +199,13 @@
        >>IF FLAG-85 = 1
            DISPLAY "FLAG-85".
        >>END-IF
-           GOBACK.
-       END PROGRAM PB5599F8.
+           STOP RUN.
       *>--- test
       *> id: pb5599_define_name_push
       *> rules: [SR-7.3.11.3-1]
       *> accept: [2002, 2014]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5599 - the compiler-directive words are an edition's
       *> own list. §2002:8.12 and §2014:8.12 do not print PUSH or EQUATE
@@ -226,13 +227,13 @@
        >>IF EQUATE = 2
            DISPLAY "EQUATE".
        >>END-IF
-           GOBACK.
-       END PROGRAM PB5599PU.
+           STOP RUN.
       *>--- test
       *> id: pb5703_define_name_2014_exception_name
       *> rules: [SR-7.3.11.3-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5703 - §2002:8.12 reserves in compiler directives the
       *> exception-names of §2002:14.5.12.1 only. EC-FLOW-SEARCH is on
@@ -249,8 +250,7 @@
        >>IF EC-FLOW-SEARCH = 1
            DISPLAY "A".
        >>END-IF
-           GOBACK.
-       END PROGRAM PB5703DF.
+           STOP RUN.
       *>--- test
       *> id: l1c06-define-boolean-numeric-operand
       *> rules: [SR-7.3.11.3-4]
@@ -287,6 +287,7 @@
       *> rules: [SR-7.3.11.3-4, GR-7.3.11.4-7]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5601 - a boolean EXPRESSION as the DEFINE operand.
       *> §2023:7.3.11.2 prints boolean-expression-1 beside arithmetic-
@@ -309,5 +310,4 @@
        >>IF W = B"1010"
            DISPLAY "W".
        >>END-IF
-           GOBACK.
-       END PROGRAM PB5601OK.
+           STOP RUN.

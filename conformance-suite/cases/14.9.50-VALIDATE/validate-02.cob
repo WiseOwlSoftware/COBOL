@@ -2,161 +2,6 @@
       *> source-format: fixed
       *>---
       *>--- test
-      *> id: pb5577-validate-content-when-once
-      *> rules: [GR-14.9.50.4-6, GR-8.4.3.2.4-1]
-      *> accept: [2002, 2014, 2023]
-      *> portable: unverified
-      *>---
-      *> ISO §2023:14.9.50 VALIDATE (§2002:14.8.46), its content
-      *> validation stage over more than one content-validation entry
-      *> with a WHEN phrase. Each entry's condition-1 decides once per
-      *> check whether the entry applies (§2002:13.16.61.3 GR22), and a
-      *> function in it is activated when the condition is evaluated
-      *> (§2023:8.4.3.2.4 GR1). TRACE displays its argument, so the
-      *> output counts the activations: each WHEN's function runs ONCE
-      *> per check, in entry order, whatever the shape of the check.
-      *>   A  two VALID entries, both with WHEN, value in the first set
-      *>   B  two INVALID entries, both with WHEN, value in neither set
-      *>   C  a VALID entry with no WHEN beside one with WHEN
-      *>   D  two VALID entries, both with WHEN, value in neither set:
-      *>      both apply, so EC-VALIDATE-CONTENT
-      *> Expected: CHECK 1 2 3 4 5 6 7, each once, and one exception,
-      *> after D's two checks.
-       IDENTIFICATION DIVISION.
-       FUNCTION-ID. TRACE.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01  TAG           PIC X.
-       01  RES           PIC 9.
-       PROCEDURE DIVISION USING TAG RETURNING RES.
-           DISPLAY "CHECK " TAG
-           MOVE 1 TO RES
-           GOBACK.
-       END FUNCTION TRACE.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB5577W.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           FUNCTION TRACE.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  G.
-           05  A         PIC X VALUE "A".
-               88  VALUE "A" VALID WHEN FUNCTION TRACE("1") = 1.
-               88  VALUE "Z" VALID WHEN FUNCTION TRACE("2") = 1.
-           05  B         PIC X VALUE "B".
-               88  VALUE "X" INVALID WHEN FUNCTION TRACE("3") = 1.
-               88  VALUE "Y" INVALID WHEN FUNCTION TRACE("4") = 1.
-           05  C         PIC X VALUE "C".
-               88  VALUE "C" VALID.
-               88  VALUE "D" VALID WHEN FUNCTION TRACE("5") = 1.
-       01  G2.
-           05  D         PIC X VALUE "Q".
-               88  VALUE "A" VALID WHEN FUNCTION TRACE("6") = 1.
-               88  VALUE "Z" VALID WHEN FUNCTION TRACE("7") = 1.
-       PROCEDURE DIVISION.
-       DECLARATIVES.
-       D-CONTENT SECTION.
-           USE AFTER EXCEPTION CONDITION EC-VALIDATE-CONTENT.
-       D-C.
-           DISPLAY "  EC-VALIDATE-CONTENT".
-       END DECLARATIVES.
-       MAIN SECTION.
-       M-PARA.
-           >>TURN EC-VALIDATE CHECKING ON
-           DISPLAY "1 valid"
-           VALIDATE G
-           DISPLAY "2 invalid"
-           VALIDATE G2
-           GOBACK.
-       END PROGRAM PB5577W.
-      *>--- test
-      *> id: pb5577-validate-destination-overlap
-      *> rules: [GR-14.9.50.4-9]
-      *> portable: unverified
-      *>---
-      *> ISO §2023:14.9.50.4 GR9 (ISO/IEC 1989:2002 §14.8.46.3 GR9): "The
-      *> data item referenced by identifier-1 shall not contain or overlap
-      *> any data item specified in a DESTINATION clause contained in or
-      *> subordinate to the description of identifier-1." OV-A's
-      *> DESTINATION names OV-B, which the operand OV-REC contains:
-      *> COBOL9098 (kb/Work PB5577).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB5577DO.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 OV-REC.
-          05 OV-A     PIC X DESTINATION OV-B.
-          05 OV-B     PIC X.
-       PROCEDURE DIVISION.
-           VALIDATE OV-REC
-           STOP RUN.
-      *>--- test
-      *> id: pb5577-validate-same-occurrence
-      *> rules: [GR-14.9.50.4-9]
-      *> portable: unverified
-      *>---
-      *> ISO §2023:14.9.50.4 GR9 (ISO/IEC 1989:2002 §14.8.46.3 GR9): "The
-      *> data item referenced by identifier-1 shall not contain or overlap
-      *> any data item specified in a DESTINATION clause contained in or
-      *> subordinate to the description of identifier-1." A's DESTINATION
-      *> names B OF ENT(2), which the operand ENT(2) contains: COBOL9098
-      *> (kb/Work PB5577 review R1-2; the other occurrence is legal,
-      *> pb5577-validate-other-occurrence).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB5577SO.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 TBL.
-          05 ENT OCCURS 3.
-             10 A       PIC 9 DESTINATION B OF ENT(2).
-             10 B       PIC 9.
-       PROCEDURE DIVISION.
-           VALIDATE ENT(2)
-           STOP RUN.
-      *>--- test
-      *> id: pb5577-validate-other-occurrence
-      *> rules: [GR-14.9.50.4-9, GR-14.9.50.4-10]
-      *> accept: [2002, 2014, 2023]
-      *> portable: unverified
-      *>---
-      *> ISO §2023:14.9.50.4 GR9 and GR10 (ISO/IEC 1989:2002 §14.8.46.3
-      *> GR9, GR10) speak of "the data item referenced by identifier-1",
-      *> the occurrence the operand's subscript names. VALIDATE ENT(2)
-      *> distributes A to B OF ENT(1) and takes C's default from C OF
-      *> ENT(1): neither lies in ENT(2), so the statement is legal
-      *> (kb/Work PB5577 review R1-2). A DESTINATION whose subscript is a
-      *> run-time quantity (Y OF E2(IX)) is not refused: it overlaps the
-      *> operand only for some values, and here IX names the other one.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB5577OO.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 OUT1          PIC 9 VALUE 0.
-       01 TBL.
-          05 ENT OCCURS 3.
-             10 A       PIC 9 DESTINATION B OF ENT(1).
-             10 B       PIC 9.
-             10 C       PIC 9 DEFAULT C OF ENT(1) DESTINATION OUT1.
-       01 IX            PIC 9 VALUE 1.
-       01 T2.
-          05 E2 OCCURS 2.
-             10 X       PIC 9 DESTINATION Y OF E2(IX).
-             10 Y       PIC 9.
-       PROCEDURE DIVISION.
-           MOVE "123456789" TO TBL
-           VALIDATE ENT(2)
-           DISPLAY TBL " " OUT1
-           MOVE "78 " TO ENT(3)
-           VALIDATE ENT(3)
-           DISPLAY TBL " " OUT1
-           MOVE "1234" TO T2
-           VALIDATE E2(2)
-           DISPLAY T2
-           GOBACK.
-       END PROGRAM PB5577OO.
-      *>--- test
       *> id: pb3568-validate-ref-modified-operand
       *> rules: [SR-14.9.50.3-1]
       *> portable: unverified
@@ -349,4 +194,82 @@
        PROCEDURE DIVISION.
        MAIN-P.
            VALIDATE WS-P.
+           STOP RUN.
+      *>--- test
+      *> id: pb3568-validate-66-level-operand
+      *> rules: [SR-14.9.50.3-4]
+      *> portable: unverified
+      *>---
+      *> A 66-level entry (RENAMES): VALIDATE R. Expected: COBOL4779.
+      *> ISO §2023:14.9.50.3 SR4 - "Identifier-1 shall not reference a 66-level entry."
+      *>   cite.py: OK  §2023:14.9.50.3 SR4  (Syntax rules)
+      *> The VALIDATE statement is implemented (kb/Work PB5577) and its syntax rules are the statement's own: the operand of
+      *> the statement is an identifier (kb/Work PB3568). The statement is the only violation; the program is
+      *> otherwise legal. VALIDATE exists from COBOL-2002; at --std 85 it is a user word, so no 85 refusal is named.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB3568G.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 G.
+          05 G1 PIC X(3).
+       66 R RENAMES G1.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           VALIDATE R.
+           STOP RUN.
+      *>--- test
+      *> id: pb3568-validate-any-length-operand
+      *> rules: [SR-14.9.50.3-5]
+      *> portable: unverified
+      *>---
+      *> An item described with the ANY LENGTH clause (a linkage item of a CONTAINED program, where §2023:13.18.2.3 SR2
+      *> admits the clause): VALIDATE K. Expected: COBOL4779.
+      *> ISO §2023:14.9.50.3 SR5 - "Identifier-1 shall not be described with the ANY LENGTH clause."
+      *>   cite.py: OK  §2023:14.9.50.3 SR5  (Syntax rules)
+      *> The VALIDATE statement is implemented (kb/Work PB5577) and its syntax rules are the statement's own: the operand of
+      *> the statement is an identifier (kb/Work PB3568). The statement is the only violation; the program is
+      *> otherwise legal. VALIDATE exists from COBOL-2002; at --std 85 it is a user word, so no 85 refusal is named.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB3568H.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           CALL "PB3568HI" USING "A".
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB3568HI.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 K PIC X ANY LENGTH.
+       PROCEDURE DIVISION USING K.
+       INNER-P.
+           VALIDATE K.
+           GOBACK.
+       END PROGRAM PB3568HI.
+       END PROGRAM PB3568H.
+      *>--- test
+      *> id: pb1154-validate-multi-in-f3
+      *> rules: [SR-14.9.50.3-6]
+      *> portable: unverified
+      *>---
+      *> ISO §2023:14.9.50.3 SR6 — "A VALIDATE statement that specifies more than one
+      *> identifier shall not be specified in an exception-checking PERFORM
+      *> statement." VALIDATE N M names two identifiers.
+      *>   cite.py: OK  §2023:14.9.50.3 SR6  (Syntax rules)
+      *> The statement is the only violation; the program is otherwise legal.
+      *> Expected: COBOL1607, positioned at the offending statement (kb/Work PB1154).
+      *> ONLY 2023 is named: the exception-checking PERFORM is new in
+      *> COBOL-2023 (Annex E.3.3 item 36).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB1154D.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N PIC 9 VALUE 0.
+       01 M PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           PERFORM
+               VALIDATE N M
+           WHEN EC-SIZE
+               DISPLAY "A"
+           END-PERFORM.
            STOP RUN.

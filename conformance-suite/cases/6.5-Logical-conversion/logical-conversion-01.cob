@@ -55,6 +55,7 @@ SEQ009     GOBACK.
       *> rules: [GR-6.5-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO/IEC 1989:2023 6.5 GR 2: "If the line is a comment line or a blank line, that line is logically
       *> discarded." A line whose only character is the debugging indicator D in position 7 holds nothing in
@@ -72,8 +73,7 @@ SEQ009     GOBACK.
        >>WHEN OTHER
            DISPLAY "OK"
        >>END-EVALUATE
-           GOBACK.
-       END PROGRAM PB4412A3.
+           STOP RUN.
       *>--- test
       *> id: pb1494_comment_entry_in_copybook
       *> rules: [GR-6.5-5]
@@ -175,6 +175,7 @@ SEQ009     GOBACK.
       *> rules: [GR-6.5-5]
       *> accept: [85]
       *> files: [PB4241RO.cpy, PB4241RP.cpy]
+      *> main: yes
       *>---
       *> kb/Work PB4241 - the operands of a COPY or REPLACE statement are
       *> words to match or to write, not text that stands in a division
@@ -202,13 +203,13 @@ SEQ009     GOBACK.
 000900 PROCEDURE DIVISION.
 001000 MAIN-PARA.
 001100     DISPLAY "OK".
-001200     EXIT PROGRAM.
-       END PROGRAM PB4241ROP.
+001200     STOP RUN.
       *>--- test
       *> id: pb4241_omitted_branch_division_header
       *> rules: [GR-6.5-5]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 1989:2023 6.5: "Source text and library text in fixed-form
       *> reference format are logically converted to free-form reference
@@ -228,13 +229,12 @@ SEQ009     GOBACK.
 000300 PROCEDURE DIVISION.
 000400 MAIN-PARA.
 000500     PERFORM REMARKS.
-000600     GOBACK.
+000600     STOP RUN.
 000700 >>IF PB4241-NEVER IS DEFINED
 000800 IDENTIFICATION DIVISION.
 000900 >>END-IF
 001000 REMARKS.
 001100     DISPLAY "IN-REMARKS".
-       END PROGRAM PB4241OB.
       *>--- test
       *> id: pb4241_omitted_branch_division_header_at_85
       *> rules: [GR-6.5-5]
@@ -261,6 +261,7 @@ SEQ009     GOBACK.
       *> rules: [GR-6.5-5]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 1989:2023 6.5: "Source text and library text in fixed-form
       *> reference format are logically converted to free-form reference
@@ -283,8 +284,7 @@ SEQ009     GOBACK.
 000500 PROCEDURE DIVISION.
 000600 MAIN-PARA.
 000700     PERFORM REMARKS.
-000800     GOBACK.
+000800     STOP RUN.
 000900 >>END-IF
 001000 REMARKS.
 001100     DISPLAY "IN-REMARKS".
-       END PROGRAM PB4241SB.

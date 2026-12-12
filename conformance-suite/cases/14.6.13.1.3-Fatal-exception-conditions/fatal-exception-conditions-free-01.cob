@@ -6,6 +6,7 @@
 *> rules: [GR-14.6.13.1.3-1, GR-14.6.13.1.3-8, GR-14.9.10.4-20]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3542 (its sibling arm, found on the way) - a fatal condition that the statement's
       *> own conditional phrase processes runs no item 8 ROLLBACK:
@@ -66,13 +67,13 @@
                NOT INVALID KEY DISPLAY "RECORD 2=" RREC
            END-READ
            CLOSE RELF
-           GOBACK.
-END PROGRAM P3542OE.
+           STOP RUN.
 *>--- test
 *> id: pb233_call_exception_partition
 *> rules: [GR-14.6.13.1.3-1, GR-14.9.4.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB233 - ISO 14.9.4.4 GR3h routes a FAILED ACTIVATION three ways, and the emitted CALL used
       *> to conflate the three facts the routing turns on. This golden pins the clean-running arms; the
@@ -154,7 +155,7 @@ END PROGRAM P3542OE.
       *> D - a user-function locate miss reaches ITS declarative (8.4.3.2.4 GR6f).
            MOVE FUNCTION PB233ABSENTFN(W-X) TO W-R.
            DISPLAY "D-AFTER".
-           GOBACK.
+           STOP RUN.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB233OK.
@@ -169,6 +170,7 @@ END PROGRAM P3542OE.
 *> rules: [GR-14.6.13.1.3-2, GR-14.6.13.1.3-8, GR-14.9.40.4-12]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3544 - a fatal status on a SORT's USING file runs no item 8 ROLLBACK:
       *>   cite.py: OK 14.6.13.1.3 2) "If the executed statement is a MERGE or SORT statement, then
@@ -238,13 +240,13 @@ END PROGRAM P3542OE.
                NOT INVALID KEY DISPLAY "RECORD 2=" RREC
            END-READ
            CLOSE RELF
-           GOBACK.
-END PROGRAM P3544SU.
+           STOP RUN.
 *>--- test
 *> id: pb3542_item8_asked_at_the_raise
 *> rules: [GR-14.6.13.1.3-3, GR-14.6.13.1.3-8]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3542 (its sibling, found on the way) - ISO 14.6.13.1.3 item 8 turns on the
       *> condition that was RAISED, not on the file's status after the declarative:
@@ -309,13 +311,13 @@ END PROGRAM P3544SU.
                NOT INVALID KEY DISPLAY "RECORD 2=" RREC
            END-READ
            CLOSE RELF
-           GOBACK.
-END PROGRAM P3542AR.
+           STOP RUN.
 *>--- test
 *> id: pb3542_item8_before_resume_at_procedure
 *> rules: [GR-14.6.13.1.3-3, GR-14.6.13.1.3-8]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3542 - ISO 14.6.13.1.3 item 8's ROLLBACK runs AFTER the file's declarative and
       *> BEFORE the RESUME it ends in transfers control:
@@ -385,13 +387,13 @@ END PROGRAM P3542AR.
                NOT INVALID KEY DISPLAY "RECORD 2=" RREC
            END-READ
            CLOSE RELF
-           GOBACK.
-END PROGRAM P3542RA.
+           STOP RUN.
 *>--- test
 *> id: pb3543_item8_not_after_a_when_phrase
 *> rules: [GR-14.6.13.1.3-4, GR-14.6.13.1.3-8, GR-14.9.28.4-14]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3543 - a WHEN phrase of an exception-checking PERFORM that ends in RESUME runs no
       *> item 8 ROLLBACK:
@@ -456,13 +458,13 @@ END PROGRAM P3542RA.
                NOT INVALID KEY DISPLAY "RECORD 2=" RREC
            END-READ
            CLOSE RELF
-           GOBACK.
-END PROGRAM P3543WN.
+           STOP RUN.
 *>--- test
 *> id: f3_perform_handler_turn_off_all
 *> rules: [GR-14.6.13.1.3-4, GR-14.9.28.4-14]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.28.4 GR14 (Format 3 PERFORM): "An implicit PUSH ALL followed by TURN OFF ALL is assumed at
       *> the END of imperative-statement-1. Immediately preceding the END PERFORM phrase, there is an implicit
@@ -506,13 +508,13 @@ END PROGRAM P3543WN.
                DISPLAY "FINALLY-DONE"
            END-PERFORM.
            DISPLAY "AFTER".
-           GOBACK.
-END PROGRAM F3TOFFALL.
+           STOP RUN.
 *>--- test
 *> id: ec_data_not_finite
 *> rules: [GR-14.6.13.1.3-5]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> EC-DATA-NOT-FINITE (ISO §2023:14.6.13.2 GR3, spec :24571; Table 13 Fatal): a standard-float SENDING operand
       *> whose content is NaN or ±Infinity is referenced. Raised at BOTH float read chokepoints — the numeric-value
@@ -562,13 +564,13 @@ END PROGRAM F3TOFFALL.
            DISPLAY "R3".
            MOVE WS-INF TO WS-S.
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM EC-DNF.
+           STOP RUN.
 *>--- test
 *> id: pb3543_item8_not_with_checking_enabled
 *> rules: [GR-14.6.13.1.3-5, GR-14.6.13.1.3-8]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3543 - ISO 14.6.13.1.3 item 8's ROLLBACK is the CHECKING-NOT-ENABLED arm:
       *>   cite.py: OK 14.6.13.1.3 8) "If checking for the exception condition is not enabled, the
@@ -634,5 +636,4 @@ END PROGRAM EC-DNF.
                NOT INVALID KEY DISPLAY "RECORD 2=" RREC
            END-READ
            CLOSE RELF
-           GOBACK.
-END PROGRAM P3543CE.
+           STOP RUN.

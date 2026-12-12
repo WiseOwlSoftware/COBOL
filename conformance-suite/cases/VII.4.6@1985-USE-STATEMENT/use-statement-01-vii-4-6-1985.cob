@@ -646,6 +646,7 @@
       *> id: g85_bf28_01
       *> rules: [1985-SR-VII.4.6.3-5, 1985-SR-VII.4.6.3-6, 1985-GR-VII.4.6.4-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.4.6.3 SR5 - mixed organization in one USE
       *> §1985:VII.4.6.3 SR6 - each mode phrase once in DECLARATIVES
@@ -876,5 +877,4 @@
            DISPLAY "COUNTS FILES " N-FILES-E " INPUT " N-IN-E " I-O "
                N-IO-E
                " OUTPUT " N-OUT-E " EXTEND " N-EXT-E.
-           EXIT PROGRAM.
-       END PROGRAM G85BF2801.
+           STOP RUN.

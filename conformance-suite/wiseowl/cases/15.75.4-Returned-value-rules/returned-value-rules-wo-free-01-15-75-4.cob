@@ -6,6 +6,7 @@
 *> rules: [GR-14.7.4.3-2, GR-14.7.4.3-3, GR-14.7.4.3-4, GR-14.7.4.3-5, GR-14.7.4.3-6, GR-14.7.4.3-8, GR-14.7.4.3-9, GR-14.7.4.3-10, GR-14.9.8.4-2, GR-14.7.5-3, RV-15.75.4-1, RV-15.75.4-2, RV-15.42.4-1]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB3829 (the WiseOwl half of 14.7.4-ROUNDED/pb3829_rounded_bounded_function_modes): RANDOM and
 *> FRACTION-PART of a FLOAT-LONG item return implementor-defined values (15.75.4 2) "For a given seed value on a
@@ -223,5 +224,4 @@ PROCEDURE DIVISION.
            MOVE 0 TO V4
            COMPUTE V4 ROUNDED = FUNCTION RANDOM(97090)
            DISPLAY "V4 RANDM RND  NO PHRASE " V4
-           GOBACK.
-END PROGRAM PB3829RANDFRAC.
+           STOP RUN.

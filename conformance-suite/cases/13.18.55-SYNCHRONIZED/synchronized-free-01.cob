@@ -6,6 +6,7 @@
 *> rules: [GR-13.18.55.4-1, GR-8.5.3.1-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB539 - a SYNCHRONIZED clause written on a group is the clause of each subordinate elementary item.
       *> 13.18.55.4 GR1: "When this clause is specified for a group item, it is treated as though it had instead been
@@ -61,7 +62,7 @@
            CALL P539S USING A B.
            DISPLAY "B1=" B1 OF A " B2=" B2 OF B.
            DISPLAY "G539=" G539.
-           GOBACK.
+           STOP RUN.
        END PROGRAM P539.
 
        IDENTIFICATION DIVISION.

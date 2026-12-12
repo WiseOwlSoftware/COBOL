@@ -342,6 +342,7 @@ END PROGRAM PB6292LEGAL.
 *> rules: [GR-8.4.2.3.4-1, DOC-A.1-124]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.4.2.3.4 GR1b / 8.4.3.3.4 rule 5)c - THE INTEGRALITY RULE, which is
       *> the reason the two positions carry an exception condition rather than a
@@ -403,8 +404,7 @@ END PROGRAM PB6292LEGAL.
       *> 4 - a non-integer FUNCTION ref-mod leftmost-position.
            MOVE W-A (FUNCTION SQRT(2):2) TO W-U.
            DISPLAY "AFTER-RM-FUNC=[" W-U "]".
-           GOBACK.
-END PROGRAM PB41NOTINT.
+           STOP RUN.
 *>--- test
 *> id: pb170_position_operand_legal_shapes
 *> rules: [GR-8.4.2.3.4-1, FMT-8.4.2.3.2]

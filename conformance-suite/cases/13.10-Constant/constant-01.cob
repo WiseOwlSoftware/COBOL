@@ -138,6 +138,7 @@
       *> rules: [SR-13.10.3-2]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB780 - literal-1 of the OPTIONS INITIALIZE clause
       *>   written as a constant-name, in every source element that
@@ -243,7 +244,7 @@
            INVOKE PB780OC "NEW" RETURNING O1
            INVOKE O1 "M1"
            INVOKE O1 "M2"
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB780OI.
        OPTIONS.

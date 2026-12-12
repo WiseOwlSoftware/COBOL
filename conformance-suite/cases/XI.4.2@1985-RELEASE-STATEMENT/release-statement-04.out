@@ -1,5 +1,11 @@
-*TEST pb5768_release_in_declarative_open_mode_use_85
-OPEN 35
+*TEST pb5768_release_in_declarative_reached_by_call_85
+SUB 35
 R DDD
 R ZZZ
+*TEST pb5104_release_return_in_performed_range_85
+AAA
+BBB
+CCC
+*TEST pb5104_release_return_through_goto_85
+BBB
 *DONE

@@ -38,6 +38,7 @@ END PROGRAM DF1.
 *> rules: [GR-14.9.10.4-14, GR-14.6.13.1.4-2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB3237 - ISO 14.9.10.4 GR14: DELETE FILE of an absent file is SUCCESSFUL and sets '05'
       *>   (EC-I-O-WARNING, 9.1.13.1). The exception-checking PERFORM's WHEN EC-I-O-WARNING handles
@@ -71,13 +72,13 @@ END PROGRAM DF1.
                DISPLAY "WHEN " FS1
            END-PERFORM
            DISPLAY "AFTER DELETE FS=" FS1
-           GOBACK.
-END PROGRAM PB3237B.
+           STOP RUN.
 *>--- test
 *> id: pb3237_delete_file_handled_warning_by_use_declarative_skips_not_on_exception
 *> rules: [GR-14.9.10.4-14, GR-14.6.13.1.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB3237 - ISO 14.9.10.4 GR14: DELETE FILE of an absent file is SUCCESSFUL and sets '05'
       *>   (EC-I-O-WARNING, 9.1.13.1). With that checking on, 14.6.13.1.4 3): the USE declarative
@@ -115,13 +116,13 @@ END PROGRAM PB3237B.
                NOT ON EXCEPTION DISPLAY "NOT ON EXCEPTION RAN FS=" FS1
            END-DELETE
            DISPLAY "AFTER DELETE FS=" FS1
-           GOBACK.
-END PROGRAM PB3237A.
+           STOP RUN.
 *>--- test
 *> id: pb3237_delete_file_unhandled_warning_runs_not_on_exception
 *> rules: [GR-14.9.10.4-14, GR-14.6.13.1.4-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB3237 control - ISO 14.9.10.4 GR14: DELETE FILE of an absent file is SUCCESSFUL ('05').
       *>   With EC-I-O-WARNING checking on but NO handler (no declarative, no WHEN), 14.6.13.1.4 4):
@@ -150,13 +151,13 @@ END PROGRAM PB3237A.
                NOT ON EXCEPTION DISPLAY "NOT ON EXCEPTION RAN FS=" FS1
            END-DELETE
            DISPLAY "AFTER DELETE FS=" FS1
-           GOBACK.
-END PROGRAM PB3237C.
+           STOP RUN.
 *>--- test
 *> id: pb142_retry_conflict_class_ec
 *> rules: [GR-14.9.10.4-15, GR-14.9.27.4-24, DOC-A.1-109]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-I-O CHECKING ON
        IDENTIFICATION DIVISION.
@@ -227,13 +228,13 @@ END PROGRAM PB3237C.
            CLOSE F-A
            DELETE FILE F-B
            DISPLAY "CLEANUP=" B-ST
-           GOBACK.
-END PROGRAM PB142RCE.
+           STOP RUN.
 *>--- test
 *> id: pb141_delete_file_ec
 *> rules: [GR-14.9.10.4-20]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-I-O CHECKING ON
        IDENTIFICATION DIVISION.
@@ -263,13 +264,13 @@ END PROGRAM PB142RCE.
                    DISPLAY "EXC=" WS-ST " ES=" FUNCTION EXCEPTION-STATUS
            END-DELETE
            CLOSE F
-           GOBACK.
-END PROGRAM PB141DE.
+           STOP RUN.
 *>--- test
 *> id: pb143_shared_visibility
 *> rules: [GR-14.9.10.4-5]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB143SV.
@@ -354,8 +355,7 @@ END PROGRAM PB141DE.
            READ F-P INVALID KEY CONTINUE END-READ
            DISPLAY "DUR3=" P-ST " REC=" P-REC
            CLOSE F-P
-           GOBACK.
-END PROGRAM PB143SV.
+           STOP RUN.
 *>--- test
 *> id: pb142_retry_open_sharing
 *> rules: [GR-14.9.10.4-6, GR-14.9.27.4-24, DOC-A.1-109]

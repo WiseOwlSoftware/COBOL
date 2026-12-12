@@ -27,6 +27,7 @@
       *> rules: [2002-AR-15.8.2-1, 2002-AR-15.8.2-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
       *> §2002:15.8.2 AR1 - "Argument-1 shall be of class numeric."
@@ -107,8 +108,7 @@
            COMPUTE R ROUNDED = FUNCTION ANNUITY(0.1 W-K)
            DISPLAY "C2-AFTER"
            DISPLAY "EC-COUNT=" W-EC
-           GOBACK.
-       END PROGRAM G2ANN01.
+           STOP RUN.
       *>--- test
       *> id: g2-annuity-arg2-noninteger-refused
       *> rules: [2002-AR-15.8.2-3]

@@ -253,6 +253,7 @@
       *> rules: [2002-GR-14.8.22.3-5]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.22.3 GR5 - "If identifier-1 is null, the EC-OO-NULL
       *> exception condition is set to exist and execution of the
@@ -310,7 +311,7 @@
            INVOKE G2INV43C "NEW" RETURNING OR1.
            INVOKE OR1 "PING" RETURNING R.
            DISPLAY "AFTER3 R=" R.
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2INV43.
 
        IDENTIFICATION DIVISION.

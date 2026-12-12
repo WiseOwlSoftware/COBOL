@@ -145,6 +145,7 @@ END PROGRAM L1FDT02.
 *> rules: [AR-15.40.3-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:15.40.3 AR3 - "Argument-2 shall be a value in integer date
       *> form." §2023:15.5.2 IS that form: "A value in integer date form is a
@@ -208,13 +209,13 @@ END PROGRAM L1FDT02.
            DISPLAY "5-ONE-PAST-THE-CEILING"
            MOVE FUNCTION FORMATTED-DATETIME("YYYYMMDDThhmmss" 3067672 S)
                TO R
-           GOBACK.
-END PROGRAM L1FDT03.
+           STOP RUN.
 *>--- test
 *> id: l1_formatted_datetime_offset_magnitude
 *> rules: [AR-15.40.3-5, AR-15.40.3-6]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:15.40.3 AR5 — FORMATTED-DATETIME's argument-4 MAGNITUDE bound, both arms.
       *> "Argument-4 is an integer specifying the offset from UTC expressed in minutes. If argument-4 is
@@ -293,7 +294,7 @@ END PROGRAM L1FDT03.
                "YYYY-MM-DDThh:mm:ss+hh:mm", WS-ID, WS-SEC, -1440) TO P25.
            DISPLAY "6-RECEIVER-UNTOUCHED".
            DISPLAY "  [" P25 "]".
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1FDTOFF.
 *>--- test
 *> id: l1-formatted-datetime-offset-local-format

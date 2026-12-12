@@ -6,6 +6,7 @@
       *> rules: [2002-SR-6.1.2.1-1, 2002-SR-6.1.2.1-2, 2002-SR-6.1.2.1-4]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> Floating indicators on 2002 debugging lines, WITH DEBUGGING
       *> MODE. A debugging line's program-text area may hold comments
@@ -48,8 +49,7 @@
       D    IF WB = B"10"-
            "01" DISPLAY "B-OK" ELSE DISPLAY "B-BAD" END-IF
            DISPLAY "MAIN".
-           GOBACK.
-       END PROGRAM G2FI01.
+           STOP RUN.
       *>--- test
       *> id: g2002-fi-debug-comment-after-continuation
       *> rules: [2002-SR-6.1.2.1-2]
@@ -98,6 +98,7 @@
       *> rules: [2002-SR-6.1.2.1-4]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> The same text as g2002_fi_debug_lines_on WITHOUT DEBUGGING
       *> MODE. §2002:6.2.7 "a debugging line has the characteristics of
@@ -130,8 +131,7 @@
       D    IF WB = B"10"-
            "01" DISPLAY "B-OK" ELSE DISPLAY "B-BAD" END-IF
            DISPLAY "MAIN".
-           GOBACK.
-       END PROGRAM G2FI02.
+           STOP RUN.
       *>--- test
       *> id: g2002-fi-debug-floating-on-fixed-continuation
       *> rules: [2002-SR-6.1.2.1-5]
@@ -160,6 +160,7 @@
       *> rules: [2002-SR-6.1.2.1-7]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:6.1.2.1 SR7 - "A floating debugging indicator may be
       *> preceded on a line only by zero or more space characters": the
@@ -185,8 +186,7 @@
        >>D DISPLAY "D-ZERO".
                     >>D DISPLAY "D-SPACES".
            DISPLAY "AFTER".
-           GOBACK.
-       END PROGRAM G2FDI01.
+           STOP RUN.
       *>--- test
       *> id: g2-floating-debugging-indicator-after-text-refused
       *> rules: [2002-SR-6.1.2.1-7]

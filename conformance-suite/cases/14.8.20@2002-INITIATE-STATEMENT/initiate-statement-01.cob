@@ -6,6 +6,7 @@
       *> rules: [2002-GR-14.8.20.3-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.20.3 GR3 - "the INITIATE statement may be executed
       *> only if the corresponding file connector is open in the extend
@@ -102,8 +103,7 @@
            TERMINATE R-FM.
            CLOSE RPT.
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM G2INIT01.
+           STOP RUN.
       *>--- test
       *> id: g2-initiate-not-a-report
       *> rules: [2002-SR-14.8.20.2-1]
@@ -129,6 +129,7 @@
       *> rules: [2002-SR-14.8.20.2-1, 2002-GR-14.8.20.3-2, 2002-GR-14.8.20.3-4]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.20.2 SR1 - "Report-name-1 shall be defined by a
       *>   report description entry in the report section." R-ACT is an
@@ -237,7 +238,7 @@
            TERMINATE R-ACT.
            CLOSE RPT.
            DISPLAY "DONE".
-           GOBACK.
+           STOP RUN.
        SHOW-STATE.
            MOVE S-CTR TO WS-S.
            MOVE LINE-COUNTER OF R-ACT TO WS-LC.

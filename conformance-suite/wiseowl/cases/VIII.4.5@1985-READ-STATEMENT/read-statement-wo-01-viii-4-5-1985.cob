@@ -6,6 +6,7 @@
       *> rules: [1985-SR-VIII.4.5.3-5, 1985-SR-VIII.4.3.3-2, 1985-SR-VIII.4.6.3-4, 1985-SR-VIII.4.7.3-3]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5591 - a LATITUDE CHOICE (docs/CONFORMANCE.md 3.5).
       *> The relative READ, DELETE, REWRITE and START each need their
@@ -67,5 +68,4 @@
            WRITE RREC.
            DISPLAY "WRITE " FS.
            CLOSE RLF.
-           EXIT PROGRAM.
-       END PROGRAM P5591D.
+           STOP RUN.

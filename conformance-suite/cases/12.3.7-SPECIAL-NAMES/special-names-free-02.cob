@@ -6,6 +6,7 @@
 *> rules: [GR-12.3.7.4-17, RV-15.85.4-2, DOC-A.1-42]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 15.85.4 rule 2: "If the cultural ordering table is not available on the processor, or the specified
       *> ordering level is not available, or the level number specified by argument-4 is not defined in the
@@ -49,8 +50,7 @@
            MOVE FUNCTION STANDARD-COMPARE("a" "b" BADT) TO R.
            DISPLAY "R=[" R "]".
            DISPLAY "AFTER".
-           GOBACK.
-END PROGRAM PB101ECORD.
+           STOP RUN.
 *>--- test
 *> id: pb3441_dynamic_length_structure_national_member
 *> rules: [GR-12.3.7.4-18, GR-12.3.7.4-19, DOC-A.1-63]
@@ -242,6 +242,7 @@ END PROGRAM PB101ECORD.
 *> rules: [GR-12.3.7.4-5, GR-14.9.39.4-24, RV-15.51.4-3]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2763. ISO §2023:12.3.7.4 GR5 — "The implementor specifies the allowable external-locale-names
       *> and the allowable content of literal-4"; WiseOwl COBOL's specification is DESIGN-locale-facility
@@ -291,8 +292,7 @@ END PROGRAM PB101ECORD.
            DISPLAY "TRAD=" R
            MOVE FUNCTION LOCALE-COMPARE("ch" "cz" MD) TO R
            DISPLAY "MODERN=" R
-           GOBACK.
-END PROGRAM PB2763MOD.
+           STOP RUN.
 *>--- test
 *> id: pb100-picture-locale-format-2
 *> rules: [GR-12.3.7.4-5, SR-13.18.40.3-34]

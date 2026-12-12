@@ -25,6 +25,7 @@
       *> id: allocate-standard-sdidi-amount
       *> rules: [GR-14.9.3.4-1, GR-14.9.3.4-5]
       *> accept: [2002]
+      *> main: yes
       *>---
       *> ALLOCATE arithmetic-expression-1 CHARACTERS under ARITHMETIC IS
       *> STANDARD (kb/Work PB5619). The count is a standard intermediate
@@ -72,8 +73,7 @@
            ALLOCATE 10 ** 40 CHARACTERS RETURNING P.
            IF P = NULL DISPLAY "T2 NULL" ELSE DISPLAY "T2 CELL"
            END-IF.
-           GOBACK.
-       END PROGRAM ALLOCSD.
+           STOP RUN.
       *>--- test
       *> id: pb231_national_byte_window
       *> rules: [GR-14.9.3.4-3]

@@ -107,6 +107,7 @@
       *> rules: [SR-7.3.3-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO/IEC 1989:2023 7.3.3 SR3 (fixed-form): "a compiler directive shall be written in the program-text area and may be
       *> followed only by space characters and an optional inline comment" (cite.py --check 7.3.3 "When the reference format is
@@ -142,8 +143,7 @@
        MAIN-P.
            MOVE T (IDX) TO R.
            DISPLAY "AFTER".
-           GOBACK.
-       END PROGRAM PB1365PT.
+           STOP RUN.
       *>--- test
       *> id: pb5599_directive_word_as_data_name
       *> rules: [SR-7.3.3-7]

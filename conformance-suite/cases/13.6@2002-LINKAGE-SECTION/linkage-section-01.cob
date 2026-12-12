@@ -128,6 +128,7 @@
       *> rules: [2002-SR-13.6.2-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:13.6.2 SR1 - "The linkage section may be specified in a
       *> program definition, function definition, method definition,
@@ -199,7 +200,7 @@
            INVOKE G2LK01C "NEW" RETURNING O.
            INVOKE O "TRIPLE" USING X RETURNING Y.
            DISPLAY "M=" Y.
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2LK01.
 
        IDENTIFICATION DIVISION.

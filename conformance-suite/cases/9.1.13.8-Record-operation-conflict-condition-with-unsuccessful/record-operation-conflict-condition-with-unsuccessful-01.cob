@@ -6,6 +6,7 @@
       *> rules: [GR-9.1.13.8-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:9.1.13.8 GR3 — I-O status 53: the run unit's record-lock
       *> maximum (255, CONFORMANCE.md DOC-A.1-154) is reached.
@@ -366,8 +367,7 @@
            CLOSE C01.
            READ C18 WITH LOCK.
            DISPLAY "AFTER-CLOSE=" S18.
-           GOBACK.
-       END PROGRAM L1C13A.
+           STOP RUN.
       *>--- test
       *> id: pb338_read_lock_limit_position
       *> rules: [GR-9.1.13.8-4, GR-12.4.5.9.4-7, GR-14.9.30.4-18, DOC-A.1-155]

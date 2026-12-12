@@ -148,6 +148,7 @@
       *> rules: [1985-GR-VIII.4.4.4-19]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §1985:VIII.4.4.4 GR19 (THE OPEN STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -240,8 +241,7 @@
            DISPLAY "OPEN INPUT RA LOCKED STATUS " A-STATUS.
            MOVE USE-COUNT TO USE-COUNT-E
            DISPLAY "USE ON RA-FILE RAN " USE-COUNT-E " TIMES".
-           EXIT PROGRAM.
-       END PROGRAM W85C8.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VIII_4_4_4-19-use-85
       *> rules: [1985-GR-VIII.4.4.4-19]
@@ -305,6 +305,7 @@
       *> id: g85_bf24_02
       *> rules: [1985-GR-VIII.4.4.4-2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.4.4 GR2 - "If the file connector associated with
       *> file-name is an external file connector, there is only one
@@ -350,7 +351,7 @@
            READ RLF INVALID KEY DISPLAY "R2-INVALID".
            DISPLAY "R2=" RLF-REC.
            CLOSE RLF.
-           EXIT PROGRAM.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF2402S.
        ENVIRONMENT DIVISION.
@@ -573,6 +574,7 @@
       *> rules: [1985-GR-VIII.4.4.4-4]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §1985:VIII.4.4.4 GR4 - "An OPEN statement must be successfully
       *> executed prior to the execution of any of the permissible
@@ -783,8 +785,7 @@
            WRITE N-REC INVALID KEY DISPLAY "N-WINV" END-WRITE
            DISPLAY "N-INPUT-WRITE=" ST-N
            CLOSE N
-           EXIT PROGRAM.
-       END PROGRAM G85F2004.
+           STOP RUN.
       *>--- test
       *> id: g85_f20_04-use-85
       *> rules: [1985-GR-VIII.4.4.4-4]

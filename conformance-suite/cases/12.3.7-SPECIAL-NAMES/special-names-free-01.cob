@@ -257,6 +257,7 @@ END PROGRAM P2727MN.
 *> rules: [GR-12.3.7.4-1, GR-14.6.6-9]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 12.3.7.4 GR1 — "All clauses specified in the SPECIAL-NAMES paragraph of a source unit that contains other
       *> source units apply to each directly or indirectly contained source unit" (locale-names and alphabets reach the
@@ -297,7 +298,7 @@ END PROGRAM P2727MN.
            SET LOCALE LC_COLLATE TO USER-DEFAULT
            PERFORM CMP
            DISPLAY "OUTER-3=" VERDICT
-           GOBACK.
+           STOP RUN.
        CMP.
            IF A < B MOVE "<" TO VERDICT ELSE MOVE ">" TO VERDICT END-IF.
 
@@ -321,6 +322,7 @@ END PROGRAM P2727MN.
 *> rules: [GR-12.3.7.4-14]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB64 T6 — DECIMAL-POINT IS COMMA is INERT for format-2 editing (ISO 12.3.7.4 GR14: "The DECIMAL-POINT IS
       *> COMMA clause has no effect on the editing or de-editing of a data item described with the locale format
@@ -351,8 +353,7 @@ END PROGRAM P2727MN.
            ELSE
                DISPLAY "DPC BAD " N
            END-IF
-           GOBACK.
-END PROGRAM PB64T6DP.
+           STOP RUN.
 *>--- test
 *> id: pb490_simple_insertion_comma_mode
 *> rules: [GR-12.3.7.4-14, GR-13.18.40.5-3, GR-13.18.40.5-6, GR-13.18.40.5-7]

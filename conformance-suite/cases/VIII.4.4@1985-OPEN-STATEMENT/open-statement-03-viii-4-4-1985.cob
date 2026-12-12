@@ -99,6 +99,7 @@
       *> id: g85_bf23_03
       *> rules: [1985-SR-VIII.4.4.3-2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.4.3 SR2 - "The files referenced in the OPEN statement need not
       *> all have the same organization or access." (Relative I-O module)
@@ -185,5 +186,4 @@
            READ FX NEXT RECORD AT END DISPLAY "XEOF".
            DISPLAY "XREC=" X-REC.
            CLOSE FQ FR FX.
-           EXIT PROGRAM.
-       END PROGRAM G85BF2303.
+           STOP RUN.

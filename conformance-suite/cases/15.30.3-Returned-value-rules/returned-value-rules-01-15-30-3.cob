@@ -7,6 +7,7 @@
       *> accept: [2002, 2023]
       *> files: [pb82loc_data.cpy, pb82loc_proc.cpy]
       *> portable: unverified
+      *> main: yes
       *>---
       * PB82 - FUNCTION EXCEPTION-LOCATION's third part (15.30.3 r2b3,
       * "an implementor-defined identifier of the source line that
@@ -50,5 +51,4 @@
            RAISE EXCEPTION EC-USER-L.
            DISPLAY "B=[" FUNCTION EXCEPTION-LOCATION "]".
        COPY "pb82loc_proc.cpy".
-           GOBACK.
-       END PROGRAM PB82LOC.
+           STOP RUN.

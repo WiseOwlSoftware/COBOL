@@ -6,6 +6,7 @@
       *> rules: [2002-GR-14.8.24.3-1, GR-14.9.25.4-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5678. §2002:14.8.24.3 GR1 - "Literal-1 or the
       *>   content of the data item referenced by identifier-1 is
@@ -43,8 +44,7 @@
            DISPLAY "2 [" RX "][" RX2 "]"
            MOVE SNE TO RN RNE
            DISPLAY "3 [" RN "][" RNE "]"
-           GOBACK.
-       END PROGRAM G2MOV20.
+           STOP RUN.
       *>--- test
       *> id: g2mov18_cd_de_editing
       *> rules: [2002-GR-14.8.24.3-3]

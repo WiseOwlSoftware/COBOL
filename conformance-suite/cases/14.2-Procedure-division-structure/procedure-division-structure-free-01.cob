@@ -235,6 +235,7 @@
 *> rules: [GR-14.2.3-10]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB640 - the INVOKE lane of the SAME rule. ISO 14.2.3 GR9's second branch names
       *> "a method" alongside the prototyped/NESTED program, so a BY CONTENT / BY VALUE argument
@@ -292,7 +293,7 @@
            DISPLAY "B4"
            INVOKE OBJ "WIDE" USING BY CONTENT FITS
            DISPLAY "B5"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB640IA02.
 
        IDENTIFICATION DIVISION.
@@ -333,6 +334,7 @@
 *> rules: [GR-14.2.3-10]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB640 - the INVOKE lane of the SAME rule. ISO 14.2.3 GR9's second branch names
       *> "a method" alongside the prototyped/NESTED program, so a BY CONTENT / BY VALUE argument
@@ -390,7 +392,7 @@
            DISPLAY "B4"
            INVOKE OBJ "WIDE" USING BY CONTENT FITS
            DISPLAY "B5"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB640IA14.
 
        IDENTIFICATION DIVISION.

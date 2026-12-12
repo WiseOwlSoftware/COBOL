@@ -6,6 +6,7 @@
       *> rules: [GR-14.9.15.4-1, GR-14.9.15.4-2, FMT-14.9.15.2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.15 FREE — format, GR1 a) b) c) and GR2 order/resume
       *>
@@ -126,5 +127,4 @@
            IF P = NULL MOVE "NULL" TO T2.
            DISPLAY "S3 Q=" T1 " P=" T2.
            DISPLAY "END K=" K.
-           GOBACK.
-       END PROGRAM L1C10E.
+           STOP RUN.

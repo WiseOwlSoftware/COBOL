@@ -228,6 +228,7 @@ END PROGRAM PB183PLACEOK.
 *> rules: [SR-13.18.60.3-14]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3129 - where a pointer-class TYPE entry may stand, and the
       *> group that holds one crossing a CALL through a prototype pair.
@@ -292,7 +293,7 @@ END PROGRAM PB183PLACEOK.
            MOVE "INN" TO S-X IN G
            CALL PB3129PX USING G
            DISPLAY "AFTER " S-X IN G
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB3129M.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3129PX.

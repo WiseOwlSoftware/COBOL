@@ -6,6 +6,7 @@
       *> rules: [2002-GR-14.8.47.3-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.47.3 GR1 - "If the access mode of the write file is
       *> sequential, the open mode of the write file connector shall be
@@ -72,8 +73,7 @@
            DISPLAY "IDXRND-I-O " FS CLOSE IXF
            OPEN INPUT IXF MOVE "K003" TO IK WRITE IXR
            DISPLAY "IDXRND-INPUT " FS CLOSE IXF
-           GOBACK.
-       END PROGRAM G2WR02.
+           STOP RUN.
       *>--- test
       *> id: g2_write_sequential_successor
       *> rules: [2002-GR-14.8.47.3-16, 2002-GR-14.8.47.3-17]
@@ -557,6 +557,7 @@
       *> rules: [2002-GR-14.8.47.3-26]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.47.3 GR26 - WRITE to a relative file opened EXTEND:
       *>   the first record gets the highest existing relative record
@@ -652,13 +653,13 @@
            END-PERFORM
            DISPLAY "END"
            CLOSE FX
-           GOBACK.
-       END PROGRAM G2WREX01.
+           STOP RUN.
       *>--- test
       *> id: g2_write_relative_io_insert
       *> rules: [2002-GR-14.8.47.3-28]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.47.3 GR28 - "When a relative file is opened in the
       *> I-O mode and the access mode is random or dynamic, records are
@@ -722,8 +723,7 @@
                END-READ
            END-PERFORM
            CLOSE RRF
-           GOBACK.
-       END PROGRAM G2WR04.
+           STOP RUN.
       *>--- test
       *> id: g2_write_indexed_keys
       *> rules: [2002-GR-14.8.47.3-30, 2002-GR-14.8.47.3-32]
@@ -867,6 +867,7 @@
       *> rules: [2002-SR-14.8.47.2-21]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.47.2 SR21 - "If automatic locking has been specified
       *> for the write file, neither the WITH LOCK phrase nor the WITH NO
@@ -918,8 +919,7 @@
            READ RLF INVALID KEY DISPLAY "R2 INVALID" END-READ
            DISPLAY "R2 " FS " " R-REC
            CLOSE RLF
-           GOBACK.
-       END PROGRAM G2WR21R.
+           STOP RUN.
       *>--- test
       *> id: g2_write_sequential_lock_phrase_automatic_neg
       *> rules: [2002-SR-14.8.47.2-21]

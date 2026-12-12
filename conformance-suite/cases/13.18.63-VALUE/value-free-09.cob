@@ -228,6 +228,7 @@ MAIN.
 *> rules: [SR-13.18.63.3-6, GR-13.18.63.4-19, GR-14.9.39.4-7]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB560 - the NUMERIC-EDITED legs of the ONE level-88 VALUE recipe. IN THE 2023 CORPUS because a
       *> numeric-literal VALUE for a numeric-edited item is itself a COBOL-2023 introduction (Annex E.3.3 item
@@ -290,8 +291,7 @@ MAIN.
            SET D-TEN TO TRUE
            DISPLAY "D=[" WS-D "]"
            IF D-TEN DISPLAY "D-TRUE" ELSE DISPLAY "D-FALSE" END-IF
-           GOBACK.
-END PROGRAM PB560-COND-VALUE-2023.
+           STOP RUN.
 *>--- test
 *> id: pb1722-table-value-overwritten-literal-class
 *> rules: [SR-13.18.63.3-7]

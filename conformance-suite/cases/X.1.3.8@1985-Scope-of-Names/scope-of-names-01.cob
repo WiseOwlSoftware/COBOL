@@ -189,6 +189,7 @@
       *> id: pb5973-hidden-global-names-qualify-counters-85
       *> rules: [1985-GR-X.1.3.8.2-1, 1985-GR-X.1.3.8.2-2, 1985-GR-X.1.3.8.2-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB5973 review R1-1. §1985:X.1.3.8.2 GR1 (cite.py: OK):
       *> over program B's names and its containers' global names "the
@@ -237,7 +238,7 @@
            CALL "P73QI"
            TERMINATE R1
            CLOSE RPF LF
-           EXIT PROGRAM.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P73QI.
        DATA DIVISION.

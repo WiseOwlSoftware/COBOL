@@ -88,6 +88,7 @@
       *> rules: [DOC-A.1-123, GR-8.8.1.2-1]
       *> accept: [2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> Accepted from 2014 (kb/Work PB5613): a literal here has a significand of more than 31 digits or an exponent of four
       *> digits, which §2002:8.3.1.2.2.2 refuses at 2002 (31 digits, a maximum of three exponent digits).
@@ -151,8 +152,7 @@
            DISPLAY "E36  " E36
            COMPUTE E36R ROUNDED = A * A / D
            DISPLAY "E36R " E36R
-           GOBACK.
-       END PROGRAM PB4975WIDEQUOT.
+           STOP RUN.
       *>--- test
       *> id: pb4975_float_edited_wide_significand_quotient_85
       *> rules: [DOC-A.1-123, GR-8.8.1.2-1]

@@ -63,6 +63,7 @@ END PROGRAM PB1148.
 *> rules: [GR-14.6.3-1, GR-14.9.49.4-3, GR-14.9.49.4-7, GR-14.9.49.4-13]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB367 - A USE PROCEDURE IS THE WHOLE REMAINDER OF ITS DECLARATIVE SECTION.
       *> Both declaratives below are written in the shape that used to truncate them: named
@@ -155,7 +156,7 @@ END PROGRAM PB1148.
            EXIT SECTION.
        D1-TAIL.
            DISPLAY "F1-TAIL-MUST-NOT-RUN".
-           GOBACK.
+           STOP RUN.
        D2 SECTION.
            USE AFTER EC EC-BOUND-SUBSCRIPT.
        D2-P1.
@@ -169,7 +170,7 @@ END PROGRAM PB1148.
            RESUME AT NEXT STATEMENT.
        D2-TAIL.
            DISPLAY "F3-TAIL-MUST-NOT-RUN".
-           GOBACK.
+           STOP RUN.
        D3 SECTION.
            USE AFTER EC EC-USER-DEMO.
        D3-P1.
@@ -182,7 +183,7 @@ END PROGRAM PB1148.
            EXIT SECTION.
        D3-TAIL.
            DISPLAY "NF-TAIL-MUST-NOT-RUN".
-           GOBACK.
+           STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
@@ -198,13 +199,13 @@ END PROGRAM PB1148.
            DISPLAY "AFTER-SUB R=" R.
            RAISE EXCEPTION EC-USER-DEMO.
            DISPLAY "AFTER-RAISE".
-           GOBACK.
-END PROGRAM PB367USE.
+           STOP RUN.
 *>--- test
 *> id: pb3511_implicit_goback_before_f3_handlers
 *> rules: [GR-14.6.3-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB3511 - the implicit GOBACK past the last paragraph of a program that
       *>   also holds an exception-checking PERFORM (format 3, COBOL 2023): the
@@ -235,7 +236,7 @@ END PROGRAM PB367USE.
            WHEN EC-ALL
                DISPLAY "F3-WHEN"
            END-PERFORM
-           GOBACK.
+           STOP RUN.
        P1.
            DISPLAY "P1"
            GO TO P3.
@@ -243,7 +244,6 @@ END PROGRAM PB367USE.
            DISPLAY "P2".
        P3.
            DISPLAY "P3".
-END PROGRAM PB3511F3.
 *>--- test
 *> id: pb3511_implicit_goback_called_program
 *> rules: [GR-14.6.3-3, GR-14.9.18.4-2]

@@ -348,6 +348,7 @@
       *> id: g85_x37
       *> rules: [1985-GR-IV.6.4.2.1.1-2, 1985-GR-IV.6.4.2.1.1.1-1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IV.6.4.2.1.1 GR2 (1985-GR-IV.6.4.2.1.1-2) and
       *> §1985:IV.6.4.2.1.1.1 GR1 (1985-GR-IV.6.4.2.1.1.1-1). An output
@@ -411,8 +412,7 @@
            END-PERFORM.
            CLOSE SF XF.
            DISPLAY "END".
-           EXIT PROGRAM.
-       END PROGRAM G85X37.
+           STOP RUN.
       *>--- test
       *> id: g85_x10
       *> rules: [1985-GR-IV.6.4.2.1.1-2, 1985-GR-IV.6.4.2.1.1.1-2]

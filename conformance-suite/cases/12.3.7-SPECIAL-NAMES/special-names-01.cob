@@ -542,6 +542,7 @@
       *> rules: [GR-12.3.7.4-19]
       *> accept: [2014]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1094 - every organization and the sort carry a
       *> record whose dynamic-length members name a DYNAMIC LENGTH
@@ -720,7 +721,7 @@
            CLOSE GV.
            SORT SF ON DESCENDING KEY SK INPUT PROCEDURE IS FEED
                OUTPUT PROCEDURE IS DRAIN.
-           GOBACK.
+           STOP RUN.
        FEED SECTION.
        FEED-PARA.
            OPEN INPUT SQ.
@@ -746,7 +747,6 @@
                        DISPLAY "RETURN " SK " [" SA "] [" SC "]"
                END-RETURN
            END-PERFORM.
-       END PROGRAM PB1094-ORGS.
       *>--- test
       *> id: pb1094_dynamic_length_structure_record_size
       *> rules: [GR-12.3.7.4-19]

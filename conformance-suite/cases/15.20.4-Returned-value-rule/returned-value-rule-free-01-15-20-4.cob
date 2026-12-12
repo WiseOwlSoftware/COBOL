@@ -56,6 +56,7 @@ END PROGRAM PB1041EXACT02.
 *> rules: [RV-15.20.4-1, RV-15.55.4-1, RV-15.56.4-1, RV-15.82.4-1, RV-15.84.4-4, RV-15.89.4-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB999 - LOG, LOG10, SQRT, SIN, COS and TAN of a LEGAL argument outside binary64's range.
       *> A floating-point literal product is carried on the standard-decimal intermediate, whose range
@@ -135,7 +136,7 @@ END PROGRAM PB1041EXACT02.
            COMPUTE W-T = FUNCTION COS(W-N)
            DISPLAY "COSS=" W-T
            CALL "PB999LOGTRIGON"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB999LOGTRIG.
 
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON

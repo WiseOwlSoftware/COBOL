@@ -680,6 +680,7 @@ END PROGRAM PB678SORTNAT.
 *> rules: [GR-14.9.24.4-7]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB5612, VCR row 7.133 (DialectBehavior.SortMergeStatementDisposesItsFatalConditions).
       *> 2023 -- §2023:14.6.13.1.3 GR2 (cite.py --check): "If the executed statement is a MERGE or SORT
@@ -734,8 +735,7 @@ END PROGRAM PB678SORTNAT.
            MERGE S2 ON ASCENDING KEY S2-REC
                USING M-A M-B GIVING G-O.
            DISPLAY "AFTER MERGE".
-           GOBACK.
-END PROGRAM PB5612MFO.
+           STOP RUN.
 *>--- test
 *> id: pb714_merge_using_sharing_read_only
 *> rules: [GR-14.9.24.4-7, GR-14.9.24.4-12]

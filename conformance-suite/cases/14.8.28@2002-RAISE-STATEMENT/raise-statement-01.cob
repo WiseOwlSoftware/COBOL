@@ -6,6 +6,7 @@
       *> rules: [2002-GR-14.8.28.3-1, 2002-GR-14.8.28.3-2, 2002-GR-14.8.28.3-3, 2002-SR-14.8.28.2-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.28.2 SR2 - "Identifier-1 shall be an object
       *>   reference": OA, OA2, OB are object references of classes
@@ -129,7 +130,7 @@
            RAISE OB
            DISPLAY "R3"
            DISPLAY "D=" D " H=" H
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2RAI01.
 
        IDENTIFICATION DIVISION.

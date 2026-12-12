@@ -6,6 +6,7 @@
 *> rules: [2002-SR-7.2.9.2-3, 2002-GR-7.2.9.3-6]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 *> §2002:7.2.9.2 SR3 - "Arithmetic-expression-1 shall be formed in accordance with 7.2.5": the limit is
 *>   the standard intermediate data item (§2002:7.2.5.1 SR1c; §2002:8.8.1.3.1.1 "inclusive, with a
@@ -79,5 +80,4 @@ MAIN-PARA.
 >>WHEN OTHER
     DISPLAY "EV-X2-OTHER"
 >>END-EVALUATE
-    GOBACK.
-END PROGRAM G2DEF01.
+    STOP RUN.

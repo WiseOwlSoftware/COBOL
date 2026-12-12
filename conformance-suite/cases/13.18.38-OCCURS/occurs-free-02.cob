@@ -70,6 +70,7 @@ END PROGRAM DYN-INITIALIZED.
 *> rules: [GR-13.18.38.4-2, GR-14.9.39.4-2, GR-14.9.39.4-4, DOC-A.1-128]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB459 - the EDITION leg: EC-RANGE-INDEX and the SET amount guards are not a 2023 feature.
       *>
@@ -117,8 +118,7 @@ END PROGRAM DYN-INITIALIZED.
            SET IX UP BY 100.
            SET N TO IX.
            DISPLAY "AFTER=" N.
-           GOBACK.
-END PROGRAM PB459SETIX02.
+           STOP RUN.
 *>--- test
 *> id: pb846_sort_table_occurs_keys
 *> rules: [GR-13.18.38.4-3, SR-14.9.40.3-15, GR-14.9.40.4-18, GR-14.9.40.4-19, GR-14.9.40.4-21, GR-14.9.40.4-22]
@@ -172,6 +172,7 @@ END PROGRAM PB846ST.
 *> rules: [GR-13.18.38.4-7]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:13.18.38.4 GR7: "At the time the subject of entry is referenced … the value of the data item
       *> referenced by data-name-1 shall fall within the bounds from integer-1 through integer-2. If the value
@@ -205,13 +206,13 @@ END PROGRAM PB846ST.
        MAIN-P.
            MOVE G TO IMG.
            DISPLAY "AFTER".
-           GOBACK.
-END PROGRAM ECODOMIN.
+           STOP RUN.
 *>--- test
 *> id: pb5605-fd-second-record-odo-bound-2023
 *> rules: [GR-13.18.38.4-7]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB5605 - EC-BOUND-ODO AT A REFERENCE THROUGH THE SECOND RECORD OF AN FD.
       *> RULE (2023): "If the value of the data item does not fall within the specified bounds, the EC-BOUND-ODO exception condition is set to exist"
@@ -265,8 +266,7 @@ END PROGRAM ECODOMIN.
            MOVE 3 TO N
            DISPLAY "3 " UX(2)
            DISPLAY "4 CNT=" CNT
-           GOBACK.
-END PROGRAM PB5605F23.
+           STOP RUN.
 *>--- test
 *> id: w70c-pb1268-turn-bound-odo-below-2002
 *> rules: [GR-13.18.38.4-7]
@@ -298,6 +298,7 @@ END PROGRAM PB5605F23.
 *> rules: [GR-13.18.38.4-7]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1268 — EC-BOUND-ODO AT EVERY REFERENCE §2023:13.18.38.4 GR7 NAMES: the subject of the entry, an item
       *> subordinate to it, and an item superordinate to it.
@@ -350,8 +351,7 @@ END PROGRAM PB5605F23.
            MOVE 3 TO N
            DISPLAY "4 " TX(2)
            DISPLAY "5 CNT=" CNT
-           GOBACK.
-END PROGRAM W70CPB1268.
+           STOP RUN.
 *>--- test
 *> id: pb202_odo_refmod_national_group
 *> rules: [GR-13.18.38.4-8]

@@ -224,6 +224,7 @@ END PROGRAM PB541RNI.
 *> rules: [GR-13.18.14.4-5, SR-13.18.39.3-2, GR-13.18.39.4-5, FMT-13.18.39.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-REPORT-PAGE-WIDTH CHECKING ON
        IDENTIFICATION DIVISION.
@@ -305,7 +306,7 @@ END PROGRAM PB541RNI.
            IF WS-I > 0
                PERFORM SHOW-LINE
            END-IF.
-           GOBACK.
+           STOP RUN.
        TAKE-BYTE.
            EVALUATE TRUE
                WHEN WS-BYTE = X"0A"
@@ -327,7 +328,6 @@ END PROGRAM PB541RNI.
            DISPLAY "LINE " WS-LN " [" WS-LINE(1:10) "]".
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.
-END PROGRAM PB1059O.
 *>--- test
 *> id: pb1220-column-alignment-left-of-line
 *> rules: [GR-13.18.14.4-6]

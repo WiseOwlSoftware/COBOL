@@ -6,6 +6,7 @@
 *> rules: [RV-15.31.3-1, FMT-15.29.2, FMT-15.31.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 15.29 EXCEPTION-FILE-N / 15.31 EXCEPTION-LOCATION-N — the national twins of the
       *> last-exception interrogation functions (P10 Step-11 EC-N wave; the only -N EC twins the
@@ -65,5 +66,4 @@
            READ TF.
            DISPLAY "AFTER".
            CLOSE TF.
-           GOBACK.
-END PROGRAM ECFNP10EN.
+           STOP RUN.

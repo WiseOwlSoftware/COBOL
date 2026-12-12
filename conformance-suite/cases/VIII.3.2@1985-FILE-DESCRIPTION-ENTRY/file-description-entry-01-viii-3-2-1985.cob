@@ -44,6 +44,7 @@
       *> id: g85_f17_05
       *> rules: [1985-GR-VIII.3.2.4-1, 1985-GR-VIII.3.2.4-2, 1985-GR-VIII.3.2.4-5]
       *> accept: [85]
+      *> main: yes
       *>---
       *> Two relative files. §1985:VIII.3.2.4 GR1 - each FD associates its
       *> file-name with its own connector: line READ RA 1 shows RA's record
@@ -116,8 +117,7 @@
            MOVE RB-LEN TO RB-LEN-E
            DISPLAY "READ RB 1 " RB-SHORT " LEN " RB-LEN-E.
            CLOSE RA RB.
-           EXIT PROGRAM.
-       END PROGRAM G85F1705.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VIII_3_2_4-3
       *> rules: [1985-GR-VIII.3.2.4-3]

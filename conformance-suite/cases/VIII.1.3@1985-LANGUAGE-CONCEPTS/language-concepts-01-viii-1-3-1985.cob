@@ -242,6 +242,7 @@
       *> id: 1985-GR-VIII_1_3_1-p3
       *> rules: [1985-GR-VIII.1.3.1-p3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.1.3.1 p3 (LANGUAGE CONCEPTS.). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -297,8 +298,7 @@
            ELSE
                DISPLAY "RELVAR FAIL"
            END-IF.
-           EXIT PROGRAM.
-       END PROGRAM RELVAR.
+           STOP RUN.
       *>--- test
       *> id: g85_bf18_04
       *> rules: [1985-GR-VIII.1.3.4-1, 1985-GR-VIII.1.3.4-L2.1]
@@ -419,6 +419,7 @@
       *> id: g85_bf29_01
       *> rules: [1985-GR-VIII.1.3.4-2, 1985-GR-VIII.1.3.4-L2.2]
       *> accept: [85]
+      *> main: yes
       *>---
       * §1985:VIII.1.3.4 GR2 - "A sequential READ statement was
       * unsuccessfully executed as a result of an at end condition": each
@@ -528,8 +529,7 @@
                NOT AT END
                DISPLAY "O1 READ " FS-O.
            CLOSE RO.
-           EXIT PROGRAM.
-       END PROGRAM G85BF2901.
+           STOP RUN.
       *>--- test
       *> id: g85_bf26_02
       *> rules: [1985-GR-VIII.1.3.4-3, 1985-GR-VIII.1.3.5-1]
@@ -964,6 +964,7 @@
       *> id: 1985-GR-VIII_1_3_4-6
       *> rules: [1985-GR-VIII.1.3.4-6]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.1.3.4 GR6 (LANGUAGE CONCEPTS.). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -1001,12 +1002,12 @@
            READ REL-FILE INVALID KEY DISPLAY "NOT FOUND".
            DISPLAY "READ " WS-STAT.
            CLOSE REL-FILE.
-           EXIT PROGRAM.
-       END PROGRAM RELST.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VIII_1_3_4-L2_3
       *> rules: [1985-GR-VIII.1.3.4-L2.3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.1.3.4 GRL2.3 (LANGUAGE CONCEPTS.). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -1085,7 +1086,7 @@
            CLOSE RLS.
            MOVE CNT TO CNT-E
            DISPLAY "S OK " CNT-E.
-           EXIT PROGRAM.
+           STOP RUN.
        WRITE-RLS.
            ADD 1 TO N.
            MOVE "CCCC" TO RSR.
@@ -1093,4 +1094,3 @@
            MOVE N TO N-E
            DISPLAY "S" N-E " INVALID " FS3.
            IF FS3 = "00" ADD 1 TO CNT.
-       END PROGRAM RELIKY.

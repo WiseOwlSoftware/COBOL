@@ -1,1 +1,1 @@
-{"refuse-at": ["85"], "expect": "(18,39): error COBOL0900: a STRING statement with the DELIMITED phrase omitted"}
+{"refuse-at": ["85"], "expect": "(12,39): error COBOL0900: a STRING statement with the DELIMITED phrase omitted"}

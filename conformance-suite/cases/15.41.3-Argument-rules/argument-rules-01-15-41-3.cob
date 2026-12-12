@@ -122,6 +122,7 @@
       *> rules: [AR-15.41.3-3]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:15.41.3 AR3 — argument-2 outside standard numeric time form
       *> RAISES EC-ARGUMENT-FUNCTION, at BOTH ends of the interval.
@@ -191,8 +192,7 @@
            MOVE FUNCTION FORMATTED-TIME("hhmmss" 86400) TO P6.
            DISPLAY "5-RECEIVER-UNTOUCHED".
            DISPLAY "  [" P6 "]".
-           GOBACK.
-       END PROGRAM L1FT03.
+           STOP RUN.
       *>--- test
       *> id: l1_formatted_time_offset_normalization
       *> rules: [AR-15.41.3-6, RV-15.41.4-2, RV-15.41.4-3]

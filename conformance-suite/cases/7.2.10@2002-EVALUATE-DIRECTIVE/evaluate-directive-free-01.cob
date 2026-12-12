@@ -37,6 +37,7 @@ PROCEDURE DIVISION.
 *> rules: [2002-SR-7.2.10.2-14, 2002-GR-7.2.10.3-6, 2002-GR-7.2.10.3-4, 2002-GR-7.2.10.3-5]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 *> §2002:7.2.10.2 SR14 - "Arithmetic-expression-1, arithmetic-expression-2, and arithmetic-expression-3 shall be
 *>   formed in accordance with 7.2.5, Compile-time arithmetic expressions." 2002 7.2.5 admits any fixed-point numeric
@@ -104,8 +105,7 @@ MAIN-PARA.
 >>WHEN 4 THROUGH 6
     DISPLAY "E-TRUE"
 >>END-EVALUATE
-    GOBACK.
-END PROGRAM G2EVDA.
+    STOP RUN.
 *>--- test
 *> id: g2ev21n1_cce_not_equal_symbol_refused
 *> rules: [2002-SR-7.2.10.2-16]
@@ -171,6 +171,7 @@ PROCEDURE DIVISION.
 *> rules: [2002-SR-7.2.10.2-16, 2002-GR-7.2.10.3-8, 2002-GR-7.2.10.3-10, 2002-GR-7.2.10.3-9]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 *> §2002:7.2.10.2 SR16 - "Constant-conditional-expression-1 shall be formed in accordance with 7.2.7, Constant
 *>   conditional expression." Legs S1-S4 write each 2002 7.2.7.1 SR1 form: a) a relation of literals or arithmetic
@@ -260,5 +261,4 @@ MAIN-PARA.
 >>WHEN 2 = 2
     DISPLAY "J-TRUE"
 >>END-EVALUATE
-    GOBACK.
-END PROGRAM G2EVDT.
+    STOP RUN.

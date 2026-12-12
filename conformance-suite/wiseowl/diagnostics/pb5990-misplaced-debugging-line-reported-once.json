@@ -1,1 +1,1 @@
-{"refuse-at": ["85"], "expect": "(16,8): error COBOL7060"}
+{"refuse-at": ["85"], "expect": "(10,8): error COBOL7060"}

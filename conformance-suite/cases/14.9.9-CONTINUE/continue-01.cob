@@ -25,6 +25,7 @@
       *> rules: [SR-14.9.9.3-2]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB241 - ISO 14.9.9.3 SR2: "If the AFTER phrase is not
       *> specified, then the statement is processed as if an AFTER
@@ -111,7 +112,7 @@
            WHEN EC-CONTINUE-LESS-THAN-ZERO
                DISPLAY "3 CONTROL HANDLED"
            END-PERFORM.
-           GOBACK.
+           STOP RUN.
        SAVE-T.
            MOVE FUNCTION EXCEPTION-STATUS TO S-STATUS.
            MOVE FUNCTION EXCEPTION-STATEMENT TO S-STMT.
@@ -120,4 +121,3 @@
            MOVE FUNCTION EXCEPTION-STATUS TO N-STATUS.
            MOVE FUNCTION EXCEPTION-STATEMENT TO N-STMT.
            MOVE FUNCTION EXCEPTION-LOCATION TO N-LOC.
-       END PROGRAM PB241CEQ.

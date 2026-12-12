@@ -116,6 +116,7 @@
       *> rules: [SR-14.9.27.3-4]
       *> accept: [2002, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.27.3 SR4 — "The files referenced in the OPEN
       *> statement need not all have the same organization or access."
@@ -202,8 +203,7 @@
            READ FX NEXT AT END CONTINUE END-READ
            DISPLAY "XREC=" X-KEY X-VAL
            CLOSE FQ FR FX
-           GOBACK.
-       END PROGRAM L1OPN03.
+           STOP RUN.
       *>--- test
       *> id: pb317-open-norewind-relative
       *> rules: [SR-14.9.27.3-5]

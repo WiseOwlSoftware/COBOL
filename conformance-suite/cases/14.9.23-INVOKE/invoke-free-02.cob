@@ -6,6 +6,7 @@
 *> rules: [GR-14.9.23.4-7, DOC-A.1-102]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB6353 - an INVOKE of a method no class provides, whose EC-OO-METHOD checking is NOT
       *> enabled raises no exception condition, so the ACTIVATING element, which has checking
@@ -40,7 +41,7 @@
            DISPLAY "BEFORE CALL"
            CALL "P6353MSUB"
            DISPLAY "AFTER CALL"
-           GOBACK.
+           STOP RUN.
        END PROGRAM P6353MMAIN.
 
        >>TURN EC-OO-METHOD CHECKING OFF
@@ -200,6 +201,7 @@
 *> rules: [SR-14.9.23.3-1, SR-8.4.3.7.3-2, GR-14.9.23.4-5]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 1989:2023 §2023:14.9.23 — the predefined NULL as INVOKE's identifier-1 (kb/Work PB1136).
       *>   SR1: "Identifier-1 shall be an object reference."
@@ -257,7 +259,7 @@
            INVOKE PB1136NC "NEW" RETURNING O.
            INVOKE NULL "PING" USING BY CONTENT O :: "GETV".
            DISPLAY "AFTER2".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1136NR.
 
        IDENTIFICATION DIVISION.

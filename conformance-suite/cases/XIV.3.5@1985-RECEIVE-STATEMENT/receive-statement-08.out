@@ -1,16 +1,6 @@
-*TEST 1985-GR-XIV_3_5_4-7
-MESSAGE    5 2 [AAAAA*****]
-MESSAGE    5 2 [BBBBB*****]
-SEGMENT    2 1 [CC********]
-SEGMENT    2 2 [DD********]
-SEGMENT RELEASED 00
-NO DATA
-MESSAGE RELEASED 00
-SEGMENT    2 1 [EE********]
-SEGMENT    2 2 [FF********]
-*TEST 1985-GR-XIV_3_5_4-8
-PASS
-*TEST 1985-GR-XIV_3_5_4-9
-**********
-STATUS 20
+*TEST pb5278_receive_send_any_category_85
+NUMERIC 00    5 12345
+SHORT    2 12999
+EDITED [  7*******]
+ALPHABETIC [WXYZ  ]
 *DONE

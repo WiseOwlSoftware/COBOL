@@ -6,6 +6,7 @@
 *> rules: [SR-8.3.2.1-1]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB764 - a general-format KEYWORD with no lexer token is a
       *> USE of that word (ISO 5.2.2 "Keywords are reserved words or
@@ -47,7 +48,7 @@
            SET LOCALE LC_ALL TO SAVED
            CALL "PB764IN" AS NESTED USING BY CONTENT N
            DISPLAY "FORMAT KEYWORDS OK"
-           GOBACK.
+           STOP RUN.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB764IN.

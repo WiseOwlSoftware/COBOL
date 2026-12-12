@@ -27,6 +27,7 @@
 *> rules: [GR-7.3.23.3-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1380 - the REF-MOD-ZERO-LENGTH directive (ISO 7.3.23)
       *> over a reference-modified level-66 RENAMES entry, in all three
@@ -95,13 +96,13 @@
            MOVE S (1:N) TO T.
            DISPLAY "Z8".
            MOVE RN (1:N) TO T.
-           GOBACK.
-END PROGRAM PB1380-RENAMES-ZL.
+           STOP RUN.
 *>--- test
 *> id: pb1004_gr14_implicit_push_pop_all
 *> rules: [GR-7.3.23.3-1, GR-14.9.28.4-14]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1004 - the implicit PUSH ALL / POP ALL that 14.9.28.4 GR14
       *> places around an exception-checking PERFORM's handlers saves and
@@ -196,13 +197,13 @@ END PROGRAM PB1380-RENAMES-ZL.
            MOVE 0 TO OVF
            STRING "ABCDEFG" DELIMITED BY SIZE INTO WS-D
            DISPLAY "L3 OVF=" OVF
-           GOBACK.
-END PROGRAM PB1004G14.
+           STOP RUN.
 *>--- test
 *> id: ref_mod_zero_length
 *> rules: [GR-7.3.23.3-1, GR-8.4.3.3.4-5]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> REF-MOD-ZERO-LENGTH directive (ISO/IEC 1989:2023 §2023:7.3.23; §2023:8.4.3.3.4 GR5c;
       *> Annex E.3.3 item 23). When the directive is ON a reference-modification result
@@ -244,5 +245,4 @@ END PROGRAM PB1004G14.
            DISPLAY "S2=" FUNCTION EXCEPTION-STATUS.
            MOVE WS-X (7:2) TO WS-Z.
            DISPLAY "Z=[" WS-Z "]".
-           GOBACK.
-END PROGRAM REFMOD-ZL.
+           STOP RUN.

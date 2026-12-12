@@ -6,6 +6,7 @@
       *> rules: [2002-GR-13.16.38.3-1, 2002-GR-13.16.38.3-2, 2002-GR-13.16.38.3-3, 2002-GR-13.16.38.3-6, 2002-GR-13.16.38.4-14, 2002-GR-13.16.38.4-15]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> Every item below is a record description entry under an OUTPUT
       *> CD, which implicitly redefines the CD's record area
@@ -143,8 +144,7 @@
            DISPLAY "GR15 LZ=[" LZ "]"
            MOVE 0.05 TO LA
            DISPLAY "GR15 LA=[" LA "]"
-           GOBACK.
-       END PROGRAM G2PIC38A.
+           STOP RUN.
       *>--- test
       *> id: g2002-pic-float-edited-exponent-4-refused
       *> rules: [2002-GR-13.16.38.3-12]
@@ -206,6 +206,7 @@
       *> rules: [2002-GR-13.16.38.3-17, 2002-GR-13.16.38.4-11]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> Every PICTURE ... LOCALE item below is a record description
       *> entry under an OUTPUT CD, which may implicitly redefine the
@@ -288,13 +289,13 @@
            MOVE LC1 TO WS
            MOVE WS TO WSHOW
            DISPLAY "CURRENT BACK=" WSHOW
-           GOBACK.
-       END PROGRAM G2PICLC.
+           STOP RUN.
       *>--- test
       *> id: g2pic01_cd_record_picture
       *> rules: [2002-GR-13.16.38.3-4, 2002-GR-13.16.38.3-5, 2002-GR-13.16.38.3-8, 2002-GR-13.16.38.3-9, 2002-GR-13.16.38.3-15, 2002-GR-13.16.38.4-8, 2002-GR-13.16.38.4-10, 2002-GR-13.16.38.4-12]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> PICTURE on items of a record description entry that follows
       *> a CD entry (§2002:A.1.1); the CD facility draws the obsolete
@@ -389,8 +390,7 @@
            DISPLAY "A1=[" A1 "] X1=[" X1 "] B1=[" B1 "] N1=[" N1
                    "] K1=[" K1 "]"
            DISPLAY "E1=[" E1 "] L4=[" L4 "]"
-           GOBACK.
-       END PROGRAM G2PIC01.
+           STOP RUN.
       *>--- test
       *> id: g2-pic38-cd-editing
       *> rules: [2002-GR-13.16.38.4-1, 2002-GR-13.16.38.4-2, 2002-GR-13.16.38.4-3, 2002-GR-13.16.38.4-4, 2002-GR-13.16.38.4-6, 2002-GR-13.16.38.4-7]
@@ -505,6 +505,7 @@
       *> rules: [2002-GR-13.16.38.4-13, 2002-GR-13.16.38.4-14]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:13.16.38.3 GR17 - a currency string is included only when
       *>   the picture carries the currency symbol; a locale-edited
@@ -533,8 +534,7 @@
            MOVE -1234.5 TO L7
            MOVE 1234.5 TO L8
            DISPLAY "L5=[" L5 "] L7=[" L7 "] L8=[" L8 "]"
-           GOBACK.
-       END PROGRAM PB5650A.
+           STOP RUN.
       *>--- test
       *> id: g2002-pic-cd-sr1-group-picture
       *> rules: [2002-SR-13.16.38.2-1]

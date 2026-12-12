@@ -6,6 +6,7 @@
 *> rules: [RV-15.30.3-2, RV-15.31.3-2, FMT-15.30.2, FMT-15.31.2, FMT-15.32.2, FMT-15.33.2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB63 - FUNCTION EXCEPTION-LOCATION / -N (15.30.3 r2b / 15.31.3 r2b): three parts. 1. "The name of the
       *> runtime element as specified in the FUNCTION-ID, METHOD-ID, or PROGRAM-ID paragraph of the function,
@@ -65,7 +66,7 @@
            DISPLAY "TALLY=" WS-N.
            INITIALIZE WS-D REPLACING ALPHANUMERIC DATA BY FUNCTION EXCEPTION-STATUS.
            DISPLAY "INI=[" WS-D "]".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB63LOC.
        IDENTIFICATION DIVISION.
        CLASS-ID. PB63LOCCL.

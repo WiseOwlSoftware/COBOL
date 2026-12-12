@@ -6,6 +6,7 @@
       *> rules: [1985-GR-IV.6.4.2.2.1-p1]
       *> accept: [85]
       *> files: [P05CPY]
+      *> main: yes
       *>---
       *> §1985:IV.6.4.2.2.1 p1 (Compiler Directing Statements and
       *> Compiler Directing Sentences). An output test: the program must
@@ -28,8 +29,7 @@
            REPLACE OFF.
            COPY P05CPY.
            DISPLAY "DONE".
-           EXIT PROGRAM.
-       END PROGRAM P05DIR.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-IV_6_4_2_2_2-p1
       *> rules: [1985-SR-IV.6.4.2.2.2-p1]

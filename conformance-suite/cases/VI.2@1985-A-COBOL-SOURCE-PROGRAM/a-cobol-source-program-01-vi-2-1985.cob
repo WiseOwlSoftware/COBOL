@@ -6,6 +6,7 @@
       *> rules: [1985-GR-VI.2.2-p2, 1985-SR-VI.2.2-p1]
       *> accept: [85]
       *> files: [ORDCPY]
+      *> main: yes
       *>---
       *> §1985:VI.2.2 p2; §1985:VI.2.2 p1 (A COBOL SOURCE PROGRAM). An
       *> output test: the program must translate and run at 85 and
@@ -28,7 +29,7 @@
        P1.
            DISPLAY WORDX WITH NO ADVANCING.
            CALL "ORD2".
-           EXIT PROGRAM.
+           STOP RUN.
        END PROGRAM ORD1.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ORD2.
@@ -36,4 +37,3 @@
        P1.
            DISPLAY " TWO".
            EXIT PROGRAM.
-       END PROGRAM ORD2.

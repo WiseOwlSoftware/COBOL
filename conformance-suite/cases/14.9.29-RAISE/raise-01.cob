@@ -6,6 +6,7 @@
       *> rules: [GR-14.9.29.4-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB867 - RAISE EXCEPTION of a condition whose checking
       *> is NOT enabled raises nothing: no declarative runs, the last
@@ -96,7 +97,7 @@
        >>TURN EC-USER-PB867 CHECKING OFF
            RAISE EXCEPTION EC-USER-PB867
            DISPLAY "C4 [" FUNCTION EXCEPTION-STATUS "]"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB867M.
 
        IDENTIFICATION DIVISION.

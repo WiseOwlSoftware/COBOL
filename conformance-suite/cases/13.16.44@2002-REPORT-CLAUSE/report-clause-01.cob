@@ -6,6 +6,7 @@
       *> rules: [2002-SR-13.16.44.2-2, 2002-GR-13.16.44.3-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:13.16.44.2 SR2 - "Each report-name-1 may appear in only one
       *> REPORT clause." The granted form: R-A and R-B appear in the
@@ -84,8 +85,7 @@
            TERMINATE R-A
            CLOSE RPT-A
            DISPLAY "CLOSE-A=" ST-A " ES=[" FUNCTION EXCEPTION-STATUS "]"
-           GOBACK.
-       END PROGRAM G2RPT01.
+           STOP RUN.
       *>--- test
       *> id: g2-report-clause-file-references
       *> rules: [2002-SR-13.16.44.2-3]

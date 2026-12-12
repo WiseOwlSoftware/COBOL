@@ -2,224 +2,6 @@
 *> source-format: free
 *>---
 *>--- test
-*> id: doc_a1_17_call_other_effects_2002
-*> rules: [DOC-A.1-17]
-*> accept: [2002, 2014]
-*> portable: unverified
-*>---
-      *> ISO §2023:14.9.4.4 GR3h.2 (Annex A.1 item 17) - the other effects
-      *> of a CALL that was not successful, whose condition is handled by
-      *> exception processing (checking enabled, no ON EXCEPTION phrase).
-      *>   cite.py --check 14.9.4.4 "any applicable exception processing
-      *>     statements are executed. If control is returned from these
-      *>     statements, control is then transferred to the end of the
-      *>     CALL statement." -> OK 3) h) 2.
-      *>   cite.py --check 14.9.4.4 "All other effects of the CALL
-      *>     statement are defined by the implementor." -> OK 3) h) 2.
-      *> THE DETERMINATION PINNED (docs/CONFORMANCE.md DOC-A.1-17): none
-      *> beyond the transfer of control. No program is activated, every
-      *> USING argument and the RETURNING item keep the values they held
-      *> before the CALL, NOT ON EXCEPTION is not executed, and the last
-      *> exception status names the condition. This case drives every
-      *> condition GR3 h) 2. reaches for a CALL in 2002 and 2014: the five
-      *> EC-PROGRAM conditions. EC-EXTERNAL is a 2023 name; its arm is in
-      *> the 2023 twin, doc_a1_17_call_other_effects.
-      *> Each declarative ends with RESUME AT NEXT STATEMENT (§2023:14.9.33.4
-      *> GR2), so control returns from it. Without RESUME a fatal
-      *> condition's declarative has no next executable statement and
-      *> the run unit ends abnormally (cite.py --check 14.6.3 "In the
-      *> declarative section for a fatal exception condition, there is
-      *> no next executable statement" -> OK 3)).
-      *> DERIVATION of every .out line:
-      *>   A117OK-RAN / NOT-ON-EXCEPTION / CONTROL X=ZZZZ R=0009
-      *>       control: a conforming CALL activates A117OK, which stores
-      *>       into both, and NOT ON EXCEPTION runs (GR3 i)). So the
-      *>       "X=ABCD R=1234" lines below are not a CALL that does nothing.
-      *>   DECL EC-PROGRAM-NOT-FOUND / NOT-FOUND X=ABCD R=1234
-      *>       no program A117NOPE (GR3 b)); the declarative runs, then
-      *>       the end of the CALL: X and R untouched, no NOT ON EXCEPTION.
-      *>       EXCEPTION-STATUS is 31 characters, left-justified (15.33.3;
-      *>       the runner trims the trailing spaces; cite.py --check
-      *>       14.6.13.1.1 "the last exception status is set to indicate
-      *>       that exception condition" -> OK).
-      *>   DECL EC-PROGRAM-PTR-NULL / PTR-NULL X=ABCD R=1234
-      *>       cite.py --check 14.9.4.4 "the EC-PROGRAM-PTR-NULL exception
-      *>       condition is set to exist" -> OK 3).
-      *>   DECL EC-PROGRAM-ARG-MISMATCH / ARG-MISMATCH X=ABCD R=1234
-      *>       one argument against A117AM's two required formals;
-      *>       cite.py --check 14.9.4.4 "the EC-PROGRAM-ARG-MISMATCH
-      *>       exception condition is set to exist if checking for it is
-      *>       enabled in both the activated program and activating runtime
-      *>       element" -> OK 3) d). A117AM-RAN is not displayed.
-      *>   DECL EC-PROGRAM-RESOURCES / RESOURCES X=ABCD
-      *>       NOT-ON-EXCEPTION=NO  ACTIVATED=NO
-      *>       the recursive A117DP calls itself until an activation's
-      *>       stack reserve is not left (GR3 c); the one resource checked,
-      *>       docs/CONFORMANCE.md DOC-A.1-14). At the failing level its
-      *>       own declarative runs once; afterwards the argument LX holds
-      *>       ABCD, NOE was not set and no entry was counted. (NOE is
-      *>       PIC X(3), hence the two spaces.) Each level passes its own
-      *>       LOCAL-STORAGE item, not its formal: a formal passed on by
-      *>       reference through every level is kb/Work PB4768.
-      *>   RESOURCES-RETURNED X=ABCD
-      *>       every level above the failing one returned normally.
-      *>   DECL EC-PROGRAM-RECURSIVE-CALL / RECURSIVE-CALL X=ABCD R=1234
-      *>       A117RB calls the active, non-recursive A117M (cite.py
-      *>       --check 14.9.4.4 "If the program being called is in the
-      *>       active state and that program does not have the recursive
-      *>       attribute, the EC-PROGRAM-RECURSIVE-CALL exception condition
-      *>       is set to exist" -> OK 3) f)); A117RB's own declarative runs
-      *>       and A117M is not re-entered.
-      *>   END EC-PROGRAM-RECURSIVE-CALL
-      *>       back in A117M the last exception status, which is the run
-      *>       unit's (cite.py --check 14.6.13.1.1 "a last exception status
-      *>       exists for the entire run unit" -> OK), still names the last
-      *>       condition: A117RB's successful return does not reset it.
-       >>TURN EC-PROGRAM CHECKING ON
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. A117M.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 X PIC X(4).
-       01 R PIC 9(4).
-       01 PP USAGE PROGRAM-POINTER.
-       PROCEDURE DIVISION.
-       DECLARATIVES.
-       H-PROG SECTION.
-           USE AFTER EXCEPTION CONDITION EC-PROGRAM.
-       H-PROG-P.
-           DISPLAY "DECL " FUNCTION EXCEPTION-STATUS.
-           RESUME AT NEXT STATEMENT.
-       END DECLARATIVES.
-       MAIN SECTION.
-       M.
-           MOVE "ABCD" TO X MOVE 1234 TO R
-           CALL "A117OK" USING X RETURNING R
-               NOT ON EXCEPTION DISPLAY "NOT-ON-EXCEPTION"
-           END-CALL
-           DISPLAY "CONTROL X=" X " R=" R
-           MOVE "ABCD" TO X MOVE 1234 TO R
-           CALL "A117NOPE" USING X RETURNING R
-               NOT ON EXCEPTION DISPLAY "NOT-ON-EXCEPTION"
-           END-CALL
-           DISPLAY "NOT-FOUND X=" X " R=" R
-           MOVE "ABCD" TO X MOVE 1234 TO R
-           SET PP TO NULL
-           CALL PP USING X RETURNING R
-               NOT ON EXCEPTION DISPLAY "NOT-ON-EXCEPTION"
-           END-CALL
-           DISPLAY "PTR-NULL X=" X " R=" R
-           MOVE "ABCD" TO X MOVE 1234 TO R
-           CALL "A117AM" USING X RETURNING R
-               NOT ON EXCEPTION DISPLAY "NOT-ON-EXCEPTION"
-           END-CALL
-           DISPLAY "ARG-MISMATCH X=" X " R=" R
-           MOVE "ABCD" TO X
-           CALL "A117DP" USING X
-           DISPLAY "RESOURCES-RETURNED X=" X
-           CALL "A117RB"
-           DISPLAY "END " FUNCTION EXCEPTION-STATUS
-           GOBACK.
-       END PROGRAM A117M.
-
-       >>TURN EC-PROGRAM CHECKING ON
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. A117OK.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       LINKAGE SECTION.
-       01 L-A PIC X(4).
-       01 L-R PIC 9(4).
-       PROCEDURE DIVISION USING L-A RETURNING L-R.
-       P.
-           DISPLAY "A117OK-RAN"
-           MOVE "ZZZZ" TO L-A MOVE 9 TO L-R
-           GOBACK.
-       END PROGRAM A117OK.
-
-       >>TURN EC-PROGRAM CHECKING ON
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. A117AM.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 L-A PIC X(4).
-       01 L-B PIC X(4).
-       01 L-R PIC 9(4).
-       PROCEDURE DIVISION USING L-A L-B RETURNING L-R.
-       P.
-           DISPLAY "A117AM-RAN"
-           MOVE "ZZZZ" TO L-A MOVE 9 TO L-R
-           GOBACK.
-       END PROGRAM A117AM.
-
-       >>TURN EC-PROGRAM CHECKING ON
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. A117RB.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 X PIC X(4) VALUE "ABCD".
-       01 R PIC 9(4) VALUE 1234.
-       PROCEDURE DIVISION.
-       DECLARATIVES.
-       H-RB SECTION.
-           USE AFTER EXCEPTION CONDITION EC-PROGRAM.
-       H-RB-P.
-           DISPLAY "DECL " FUNCTION EXCEPTION-STATUS.
-           RESUME AT NEXT STATEMENT.
-       END DECLARATIVES.
-       MAIN SECTION.
-       P.
-           CALL "A117M" USING X RETURNING R
-               NOT ON EXCEPTION DISPLAY "NOT-ON-EXCEPTION"
-           END-CALL
-           DISPLAY "RECURSIVE-CALL X=" X " R=" R
-           GOBACK.
-       END PROGRAM A117RB.
-
-       >>TURN EC-PROGRAM CHECKING ON
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. A117DP RECURSIVE.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 ENTRIES    PIC 9(9) VALUE 0.
-       01 FAIL-DEPTH PIC 9(9) VALUE 0.
-       01 DEPTH      PIC 9(9) VALUE 0.
-       LOCAL-STORAGE SECTION.
-       01 MY-DEPTH   PIC 9(9).
-       01 PRE-ENTRIES PIC 9(9).
-       01 NOE        PIC X(3) VALUE "NO".
-       01 LX         PIC X(4) VALUE "ABCD".
-       LINKAGE SECTION.
-       01 L-A PIC X(4).
-       PROCEDURE DIVISION USING L-A.
-       DECLARATIVES.
-       H-DP SECTION.
-           USE AFTER EXCEPTION CONDITION EC-PROGRAM-RESOURCES.
-       H-DP-P.
-           DISPLAY "DECL " FUNCTION EXCEPTION-STATUS
-           MOVE DEPTH TO FAIL-DEPTH
-           RESUME AT NEXT STATEMENT.
-       END DECLARATIVES.
-       MAIN SECTION.
-       P.
-           ADD 1 TO ENTRIES ADD 1 TO DEPTH
-           MOVE DEPTH TO MY-DEPTH
-           MOVE ENTRIES TO PRE-ENTRIES
-           CALL "A117DP" USING LX
-               NOT ON EXCEPTION MOVE "YES" TO NOE
-           END-CALL
-           IF MY-DEPTH = FAIL-DEPTH
-               IF ENTRIES = PRE-ENTRIES
-                   DISPLAY "RESOURCES X=" LX " NOT-ON-EXCEPTION=" NOE
-                       " ACTIVATED=NO"
-               ELSE
-                   DISPLAY "RESOURCES ACTIVATED=YES"
-               END-IF
-           END-IF
-           SUBTRACT 1 FROM DEPTH
-           GOBACK.
-       END PROGRAM A117DP.
-*>--- test
 *> id: pb69_native_power_past_the_carrier
 *> rules: [DOC-A.1-179]
 *> accept: [2023]
@@ -316,6 +98,7 @@
 *> rules: [DOC-A.1-201]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1522 -- the ORDER of the REPLACE statement and the expansion of a parameterized class.
       *> ISO 7.1: "The manner and time of expansion of parameterized classes and parameterized interfaces is
@@ -454,7 +237,7 @@
            INVOKE HB "SHOW-IT".
            INVOKE HB "SETFIX" USING T.
            INVOKE HB "SHOW-FIX".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1522M.
 *>--- test
 *> id: l1_time_fraction_max_digits
@@ -989,3 +772,54 @@ END PROGRAM L1LAT101.
        PROCEDURE DIVISION.
        MAIN-PARA.
            STOP RUN.
+*>--- test
+*> id: l1_encoding_per_file_bom
+*> rules: [DOC-A.1-26, DOC-A.1-25, GR-8.1.3.2-1, GR-8.1.3.2-2]
+*> accept: [2002, 2023]
+*> files: [L1ENC16L.cpy, L1ENC16B.cpy, L1ENC32L.cpy, L1ENC32B.cpy, L1ENC8B.cpy]
+*> portable: unverified
+*>---
+      *> ISO §2023:8.1.3.2 GR2 (Annex A.1 item 26) — more than one encoding in
+      *> one compilation group: the documented method is PER FILE, by
+      *> byte-order mark, with no control functions.
+      *>   cite.py --check 8.1.3.2 "If more than one encoding is permitted
+      *>     in a single compilation group, the implementor shall specify
+      *>     the control functions or other methods used for
+      *>     distinguishing between encodings." -> OK 8.1.3.2 2)
+      *> THE DETERMINATION PINNED (docs/CONFORMANCE.md DOC-A.1-26): every
+      *> file of a compilation group - the source file and each library
+      *> text a COPY brings in - is decoded independently; a file that
+      *> begins with a byte-order mark is read in the encoding the mark
+      *> names (UTF-8 EF BB BF, UTF-16 LE FF FE / BE FE FF, UTF-32); a
+      *> file with no mark is read as UTF-8; the mark is not source text.
+      *> THIS FILE is UTF-8 with NO byte-order mark. Its five sibling
+      *> library texts each carry a mark and one 01 entry:
+      *>   L1ENC16L.cpy  UTF-16LE + BOM   01 V16L PIC X(3) VALUE "O€K".
+      *>   L1ENC16B.cpy  UTF-16BE + BOM   01 V16B PIC X(3) VALUE "AéB".
+      *>   L1ENC32L.cpy  UTF-32LE + BOM   01 V32L PIC X(3) VALUE "Ω€Z".
+      *>   L1ENC32B.cpy  UTF-32BE + BOM   01 V32B PIC X(3) VALUE "ÆØÅ".
+      *>   L1ENC8B.cpy   UTF-8    + BOM   01 V8B  PIC X(3) VALUE "äöü".
+      *> DERIVATION of the one .out line: each file decoded in its own
+      *> mark's encoding yields exactly the characters written above, and
+      *> every one of them is a single character position of the UTF-16
+      *> repertoire (DOC-A.1-25), so each PIC X(3) holds its literal
+      *> exactly; V8N is this file's own no-BOM UTF-8 literal. A file
+      *> decoded in the WRONG encoding cannot produce these values (a
+      *> UTF-16/32 file read as UTF-8 is NUL-riddled and does not even
+      *> parse), and a BOM read as text would be a stray character ahead
+      *> of the level number. DISPLAY separates the six values with "|".
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. L1ENC01.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY L1ENC16L.
+       COPY L1ENC16B.
+       COPY L1ENC32L.
+       COPY L1ENC32B.
+       COPY L1ENC8B.
+       01 V8N PIC X(3) VALUE "é€!".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY V16L "|" V16B "|" V32L "|" V32B "|" V8B "|" V8N.
+           GOBACK.
+END PROGRAM L1ENC01.

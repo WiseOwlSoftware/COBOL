@@ -157,6 +157,7 @@
       *> rules: [2002-GR-13.16.36.3-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:13.16.36.3 GR2 - the implementor's index range "shall
       *> include at least the value corresponding to the occurrence
@@ -236,8 +237,7 @@
                ADD 1 TO BODIES
            END-PERFORM
            DISPLAY "OUT BODIES=" BODIES " EC=" EC-SEEN
-           GOBACK.
-       END PROGRAM G2OCIXR.
+           STOP RUN.
       *>--- test
       *> id: g2002u-occ-cd-odo-group-length
       *> rules: [2002-GR-13.16.36.3-8]

@@ -762,6 +762,7 @@
       *> rules: [1985-SR-VII.4.2.3-1, 1985-GR-VII.4.2.4-8]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §1985:VII.4.2.3 SR1 - "The files referenced in the CLOSE
       *> statement need not all have the same organization or access."
@@ -873,5 +874,4 @@
            CLOSE FA S1.
            MOVE "99" TO STA ST1 ST2.
            CLOSE S2 FA.
-           EXIT PROGRAM.
-       END PROGRAM G85BF1802.
+           STOP RUN.

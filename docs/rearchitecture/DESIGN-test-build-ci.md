@@ -3210,7 +3210,7 @@ place in `WorkerPool.request`, before the compile is handed to the worker.
 
 ### 3.19 THE COMPILER PROCESS IS PRECOMPILED — every `cobol` start runs ReadyToRun assemblies, dynamic PGO off (owner decision)
 
-**Measured (`conformance-suite/cases/A.2.10@1985-COS-FUNCTION/g85_f34_03.cob`, 40 lines, Debug `cobol.exe`, `--std 85 --listing off`, median of 5):**
+**Measured (`conformance-suite/cases/A.2.10@1985-COS-FUNCTION/cos-function-01-a-2-10-1985.cob`, 40 lines, Debug `cobol.exe`, `--std 85 --listing off`, median of 5):**
 a cold compile cost **4.1 s CPU** (4.2 s wall quiet); the same program compiled a second time in the same process cost 0.45 s, so
 ~3.7 s was a per-process cost. Process start (`cobol --version`) is 0.09 s. Sampling the cold process (dotnet-trace, thread-time): the
 main thread spent ~2.2 s in Roslyn (JIT of `Microsoft.CodeAnalysis*`, which ship as IL), ~0.8 s in the ANTLR parse (JIT of the

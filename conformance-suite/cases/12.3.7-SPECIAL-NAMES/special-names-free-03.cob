@@ -6,6 +6,7 @@
 *> rules: [GR-12.3.7.4-7, GR-14.6.6-4]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB101 (kb/Work): `ALPHABET name IS LOCALE` (ISO 1989:2023 12.3.7.2, no locale-name-2 = the locale CURRENT
       *> at each use, 12.3.7.4 GR7e) as the PROGRAM COLLATING SEQUENCE. Alphanumeric relation conditions become
@@ -57,8 +58,7 @@
            MOVE FUNCTION ORD("b") TO W-O3.
            IF W-O1 < W-O2 AND W-O2 < W-O3 DISPLAY "ORD a < A < b" ELSE DISPLAY "ORD order unexpected" END-IF.
            IF FUNCTION CHAR(FUNCTION ORD("Q")) = "Q" DISPLAY "CHAR round-trip OK" ELSE DISPLAY "CHAR round-trip FAILED" END-IF.
-           GOBACK.
-END PROGRAM PB101LC.
+           STOP RUN.
 *>--- test
 *> id: ca26_char_unicode_pcs
 *> rules: [GR-12.3.7.4-7, RV-15.15.4-1, RV-15.70.4-1, FMT-15.70.2]

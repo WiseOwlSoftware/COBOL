@@ -316,6 +316,7 @@
       *> rules: [GR-14.9.49.4-11, GR-14.9.43.4-10]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB1908 review R1-1/R1-2 -- a STRING's FUNCTION operand is
       *> identified in statement order whether or not its argument
@@ -355,7 +356,7 @@
        01 X  PIC X(8) VALUE "abcdefgh".
        PROCEDURE DIVISION.
            CALL "PB1908FOS" USING X
-           GOBACK.
+           STOP RUN.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1908FOS.

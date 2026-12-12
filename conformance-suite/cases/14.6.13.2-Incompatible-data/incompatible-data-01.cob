@@ -6,6 +6,7 @@
       *> rules: [GR-14.6.13.2-3]
       *> accept: [2014]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.6.13.2 GR3 — EC-DATA-NOT-FINITE for a STANDARD float
       *> sending operand, and its class/sign/same-usage-MOVE exemptions
@@ -110,8 +111,7 @@
            DISPLAY "M3".
            COMPUTE N = FN + 1.
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM L1C08K.
+           STOP RUN.
       *>--- test
       *> id: pb6042_standard_float_argument_below_2014
       *> rules: [GR-14.6.13.2-3]
@@ -136,6 +136,7 @@
       *> rules: [GR-14.6.13.2-3, RV-15.59.4-1, AR-15.84.3-2]
       *> accept: [2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> KB/WORK PB6042: A NAN ARGUMENT OF A FUNCTION IS A VALUE, NOT AN
       *> ARGUMENT-DOMAIN BREACH, UNLESS THE FUNCTION HAS A VALUE DOMAIN.
@@ -227,8 +228,7 @@
            COMPUTE S = FUNCTION ACOS (2).
            PERFORM CHECKED-P.
            DISPLAY "DONE".
-           GOBACK.
+           STOP RUN.
        >>TURN EC-DATA-NOT-FINITE CHECKING ON
        CHECKED-P.
            COMPUTE S = FUNCTION MAX (X Y).
-       END PROGRAM PB6042NAN.

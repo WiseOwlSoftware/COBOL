@@ -556,6 +556,7 @@
       *> rules: [GR-13.18.64.4-3, GR-13.18.64.4-5, FMT-13.18.64.2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
        >>TURN EC-REPORT-VARYING CHECKING ON
       *> kb/Work PB1305 - a report VARYING clause whose FROM / BY is an
@@ -664,7 +665,7 @@
            IF WS-I > 0
                PERFORM SHOW-LINE
            END-IF.
-           GOBACK.
+           STOP RUN.
        TAKE-BYTE.
            IF CHK-REC = X"0A"
                PERFORM SHOW-LINE
@@ -681,7 +682,6 @@
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.
-       END PROGRAM PB1305V.
       *>--- test
       *> id: pb5624-present-when-ancestor-names-subordinate-counter
       *> rules: [SR-13.18.64.3-2]
@@ -723,6 +723,7 @@
       *> rules: [SR-13.18.64.3-2, GR-13.18.27.4-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB3766, review finding R2-1. A contained program's report VARYING counter is not "defined
       *> elsewhere in the source element" because its container defines a GLOBAL data-name of the same spelling.
@@ -746,7 +747,7 @@
        PROCEDURE DIVISION.
            CALL "PB3766RI"
            DISPLAY "OUTER K=" K
-           GOBACK.
+           STOP RUN.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3766RI.

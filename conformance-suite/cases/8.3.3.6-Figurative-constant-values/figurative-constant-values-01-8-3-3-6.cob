@@ -542,6 +542,7 @@
       *> rules: [GR-8.3.3.6.4-6]
       *> accept: [85, 2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB6842: NOT PORTABLE. The test pins WiseOwl's HIGH-VALUE (U+FFFF) and the bytes a record carries for it.
       *> HIGH-VALUE is "the character that has the highest ordinal position in the program collating sequence"
@@ -667,8 +668,7 @@
            IF IREC = HIGH-VALUES DISPLAY "IX-K=" FS " HV"
            ELSE DISPLAY "IX-K=" FS " NOT-HV".
            CLOSE IX.
-           EXIT PROGRAM.
-       END PROGRAM PB1759RT.
+           STOP RUN.
       *>--- test
       *> id: pb1759_high_value_is_the_highest_native_character
       *> rules: [GR-8.3.3.6.4-6, GR-12.3.7.4-10]
@@ -794,6 +794,7 @@
       *> id: pb3962_figurative_zero_before_a_signed_literal
       *> rules: [SR-8.3.3.3.2-2, GR-8.3.3.6.4-4, SR-8.3.3.6.3-1]
       *> accept: [85, 2002, 2014, 2023]
+      *> main: yes
       *>---
       *> A FIGURATIVE ZERO FOLLOWED BY A SIGNED NUMERIC LITERAL, IN AN
       *> OPERAND LIST THAT IS NOT AN ARITHMETIC EXPRESSION (kb/Work
@@ -852,5 +853,4 @@
            COMPUTE X = ZERO - 1
            MOVE X TO X-E
            DISPLAY X-E
-           EXIT PROGRAM.
-       END PROGRAM PB3962A.
+           STOP RUN.

@@ -6,6 +6,7 @@
       *> rules: [GR-14.6.8.4-1, GR-14.7.4.3-3, GR-14.7.4.3-4, GR-14.7.4.3-5, GR-14.7.4.3-6, GR-14.7.4.3-7, GR-14.7.4.3-8, GR-14.7.4.3-9, GR-14.7.4.3-10, GR-14.7.5-3, GR-14.7.5-4]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2638 - an ARITHMETIC store into a FLOATING-POINT
       *>   numeric-edited receiver obeys the receiver's ROUNDED [MODE].
@@ -123,5 +124,4 @@
                ON SIZE ERROR
                    DISPLAY "14 EC=" FUNCTION EXCEPTION-STATUS
            END-COMPUTE.
-           GOBACK.
-       END PROGRAM PB2638FE.
+           STOP RUN.

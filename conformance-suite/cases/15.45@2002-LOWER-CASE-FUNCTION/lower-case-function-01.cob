@@ -6,6 +6,7 @@
       *> rules: [2002-RV-15.45.3-4]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:15.45.3 RV4 - "If there is no corresponding lowercase letter
       *>   for a given uppercase letter, that letter is unchanged in the
@@ -49,7 +50,7 @@
            MOVE FUNCTION LENGTH(FUNCTION LOWER-CASE(NU)) TO L
            DISPLAY "NONE-LEN=" L
            CALL "G2LWR01B"
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2LWR01.
 
        IDENTIFICATION DIVISION.

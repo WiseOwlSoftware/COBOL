@@ -6,6 +6,7 @@
       *> rules: [2002-AR-15.40.2-3, 2002-AR-15.40.2-4, 2002-RV-15.40.3-1, 2002-RV-15.40.3-2, 2002-RV-15.40.3-3, 2002-RV-15.40.3-4, 2002-RV-15.40.3-5, 2002-RV-15.40.3-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:15.40 LOCALE-COMPARE, judged on the 2002 text at --std 2002.
       *> §2002:15.40.2 AR4 - USA, DAN and XX are locale-names associated
@@ -114,8 +115,7 @@
            DISPLAY "BEFORE-MISSING"
            MOVE FUNCTION LOCALE-COMPARE(X3 X3 XX) TO C
            DISPLAY "AFTER-MISSING"
-           GOBACK.
-       END PROGRAM G2LC01.
+           STOP RUN.
       *>--- test
       *> id: g2lc02-locale-name-undeclared
       *> rules: [2002-AR-15.40.2-4]

@@ -71,6 +71,7 @@
       *> id: pb5924-pseudo-delimiter-one-line-85
       *> rules: [1985-SR-IV.7.2.2-p4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB5924. §1985:IV.7.2.2 (cite.py: OK):
       *> "Both characters composing the separator"
@@ -82,8 +83,7 @@
                                                               REPLACE ==
            AAA== BY =="OK"==.
            DISPLAY AAA.
-           EXIT PROGRAM.
-       END PROGRAM EQEQL.
+           STOP RUN.
       *>--- test
       *> id: pb5924-pseudo-delimiter-split-85
       *> rules: [1985-SR-IV.7.2.2-p4]
@@ -133,6 +133,7 @@
       *> id: 1985-SR-IV_7_2_5-p1
       *> rules: [1985-SR-IV.7.2.5-p1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IV.7.2.5 p1 (REFERENCE FORMAT REPRESENTATION). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -159,12 +160,12 @@
        P2. DISPLAY W-Y==.
            SHOW-IT.
        PARA-TWO.
-           EXIT PROGRAM.
-       END PROGRAM P11PTA.
+           STOP RUN.
       *>--- test
       *> id: pb5924-pseudo-text-continuation-85
       *> rules: [1985-SR-IV.7.2.5-p1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB5924. §1985:IV.7.2.5 (cite.py: OK):
       *> "the normal rules for continuation of lines apply"
@@ -181,8 +182,7 @@
                                                          ==DISPLAY WS-AB
       -    CD==.
            SHOW-IT.
-           EXIT PROGRAM.
-       END PROGRAM PSCL.
+           STOP RUN.
       *>--- test
       *> id: pb5924-pseudo-text-continuation-area-a-85
       *> rules: [1985-SR-IV.7.2.5-p1]

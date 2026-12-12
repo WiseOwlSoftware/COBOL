@@ -67,6 +67,7 @@ STOP RUN.
 *> rules: [GR-14.9.28.4-14]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.28.4 GR14 (Format 3 PERFORM), last two sentences: "An implicit PUSH ALL followed by TURN OFF
       *> ALL is assumed at the end of imperative-statement-1. Immediately preceding the END PERFORM phrase, there
@@ -118,8 +119,7 @@ STOP RUN.
            MOVE 5 TO N.
            ADD 9 TO N.
            DISPLAY "AFTER-PERFORM".
-           GOBACK.
-END PROGRAM PB441GR14WIN.
+           STOP RUN.
 *>--- test
 *> id: pb6260-f3-when-other-unenabled-io-below-2023
 *> rules: [GR-14.9.28.4-14, GR-14.9.28.4-17]
@@ -148,6 +148,7 @@ END PROGRAM PB441GR14WIN.
 *> rules: [GR-14.9.28.4-14, GR-14.9.28.4-17]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB6260 (review R1-1) - the sibling arms of pb6260_f3_when_other_skips_unenabled_io: an
       *> INVALID KEY status (23) and a permanent-error status (35) whose checking is NOT enabled are never offered
@@ -251,13 +252,13 @@ END PROGRAM PB441GR14WIN.
                DISPLAY "OTHER-4"
            END-PERFORM
            DISPLAY "AFTER-4 " NF-ST
-           GOBACK.
-END PROGRAM PB6260FIK.
+           STOP RUN.
 *>--- test
 *> id: pb6260_f3_when_other_skips_unenabled_io
 *> rules: [GR-14.9.28.4-14, GR-14.9.28.4-17]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB6260 - an input-output condition whose checking is NOT enabled is never offered to the WHEN
       *> phrases of an exception-checking PERFORM, WHEN OTHER included; it reaches only the USE declaratives.
@@ -339,8 +340,7 @@ END PROGRAM PB6260FIK.
                DISPLAY "WHEN-ATEND-C"
            END-PERFORM
            CLOSE F.
-           GOBACK.
-END PROGRAM PB6260UNEN.
+           STOP RUN.
 *>--- test
 *> id: pb434-finally-transfer-out
 *> rules: [GR-14.9.28.4-16]
@@ -380,6 +380,7 @@ END PROGRAM PB6260UNEN.
 *> rules: [GR-14.9.28.4-16]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB434 - ISO/IEC 1989:2023 14.9.28.4 GR16 bans a transfer of control OUT of an exception-
       *> checking PERFORM from its FINALLY phrase (imperative-statement-5): "There shall be no statements that
@@ -421,7 +422,7 @@ END PROGRAM PB6260UNEN.
                DISPLAY "FIN-SKIPPED"
            END-PERFORM
            DISPLAY "DONE"
-           GOBACK.
+           STOP RUN.
        SUB-P.
            ADD 1 TO N
            GO TO SUB-X.
@@ -429,7 +430,6 @@ END PROGRAM PB6260UNEN.
            ADD 5 TO N.
        SUB-X.
            EXIT.
-END PROGRAM PB434FA.
 *>--- test
 *> id: pb438-f3-when-other-below-2023
 *> rules: [GR-14.9.28.4-18]
@@ -456,6 +456,7 @@ END PROGRAM PB434FA.
 *> rules: [GR-14.9.28.4-18, GR-14.9.28.4-19, GR-14.9.28.4-20]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB438 - where control goes after WHEN OTHER's imperative-statement-3 (docs/CONFORMANCE.md §3,
       *> "where control goes after WHEN OTHER's imperative-statement-3").
@@ -512,13 +513,13 @@ END PROGRAM PB434FA.
                DISPLAY "COMMON-2"
            END-PERFORM.
            DISPLAY "DONE-2".
-           GOBACK.
-END PROGRAM PB438OTH.
+           STOP RUN.
 *>--- test
 *> id: ec_range_perform_varying
 *> rules: [GR-14.9.28.4-3]
 *> accept: [2002, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> EC-RANGE-PERFORM-VARYING (ISO §2023:14.9.28.4 GR3, spec :29222; Table 13 Fatal): when a PERFORM VARYING/AFTER
       *> initializes an INDEX-NAME from an IDENTIFIER FROM operand whose value is NOT POSITIVE (<= 0). NARROW — only
@@ -600,8 +601,7 @@ END PROGRAM PB438OTH.
                CONTINUE
            END-PERFORM.
            DISPLAY "P8-DONE".
-           GOBACK.
-END PROGRAM EC-RNG-PV.
+           STOP RUN.
 *>--- test
 *> id: pb440_perform_test_after_empty
 *> rules: [GR-14.9.28.4-4, GR-14.9.28.4-13]

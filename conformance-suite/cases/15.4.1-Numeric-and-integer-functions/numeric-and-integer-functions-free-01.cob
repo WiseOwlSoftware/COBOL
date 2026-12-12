@@ -662,6 +662,7 @@ END PROGRAM PB13QUANT.
 *> rules: [RV-15.4.1-1, AR-15.17.3-2, RV-15.17.4-1]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB620 — ISO §2023:15.17 COMBINED-DATETIME under a STANDARD arithmetic mode: the function EQUALS
       *> its own equivalent arithmetic expression whatever CARRIER argument-2 arrives on.
@@ -747,5 +748,5 @@ END PROGRAM PB13QUANT.
            MOVE 9 TO WS-B
            COMPUTE WS-B = FUNCTION COMBINED-DATETIME(1, WS-BAD + 0)
            DISPLAY "G2=" WS-B
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB620CDT.

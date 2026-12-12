@@ -6,6 +6,7 @@
 *> rules: [GR-14.6.13.1.2-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1122 - §2023:14.6.13.1.2 GR1: a declarative does not complete
       *> normally when "a fatal exception occurs within the scope of the
@@ -184,7 +185,7 @@
                USING SRC-A SRC-B GIVING BAD-G OUT-G.
            DISPLAY "L4-AFTER=" BG-ST.
            PERFORM SHOW-OUT.
-           GOBACK.
+           STOP RUN.
        UTIL-SECT SECTION.
        SEED-OUT.
            OPEN OUTPUT OUT-G.
@@ -200,7 +201,6 @@
                END-READ
            END-PERFORM.
            CLOSE OUT-G.
-END PROGRAM PB1122MRG.
 *>--- test
 *> id: pb367b_sort_use_not_normal
 *> rules: [GR-14.6.13.1.2-1, GR-14.9.40.4-12, GR-14.9.40.4-17, GR-14.9.49.4-7, GR-14.9.49.4-12]

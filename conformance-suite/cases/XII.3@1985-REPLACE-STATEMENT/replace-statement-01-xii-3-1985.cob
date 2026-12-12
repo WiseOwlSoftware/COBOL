@@ -5,6 +5,7 @@
       *> id: 1985-FMT-XII_3_2
       *> rules: [1985-FMT-XII.3.2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.2 (THE REPLACE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -26,8 +27,7 @@
            DISPLAY WS-A.
            DISPLAY WS-B.
            DISPLAY AAA.
-           EXIT PROGRAM.
-       END PROGRAM REPL1.
+           STOP RUN.
       *>--- test
       *> id: pb5608-replace-text-word-non-cobol-character-refused-85
       *> rules: [1985-FMT-XII.3.2]
@@ -77,6 +77,7 @@
       *> id: 1985-GR-XII_3_4-10
       *> rules: [1985-GR-XII.3.4-10]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.4 GR10 (THE REPLACE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -92,12 +93,12 @@
                    "A  B" "C"==.
        P1.
            SHOW-IT SHOW-IT SHOW-IT SHOW-IT SHOW-IT SHOW-IT SHOW-IT.
-           EXIT PROGRAM.
-       END PROGRAM REPL10.
+           STOP RUN.
       *>--- test
       *> id: pb5313-replace-introduced-line-in-area-a
       *> rules: [1985-GR-XII.3.4-10]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.4 GR10 (cite.py --check: OK): text words a REPLACE
       *> inserts "are placed in the source program according to the rules
@@ -120,12 +121,12 @@
            DISPLAY "A".
            XXX
            DISPLAY "C".
-           EXIT PROGRAM.
-       END PROGRAM PB5313R.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-XII_3_4-11
       *> rules: [1985-GR-XII.3.4-11]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.4 GR11 (THE REPLACE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -140,12 +141,12 @@
 000600-    "BBBBBBBBBBBBBBBBBBBBBB"==.
 000700 MAIN-PARA.
 000800     DISPLAY XLIT.
-000900     EXIT PROGRAM.
-       END PROGRAM REPL11.
+000900     STOP RUN.
       *>--- test
       *> id: pb5382-replace-debugging-introduced-lines
       *> rules: [1985-GR-XII.3.4-11]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.4 GR11 (cite.py --check: OK): "the indicator area of the
       *> introduced lines contains the same character as the line on which the
@@ -187,8 +188,7 @@
            MOVE WS-N TO WS-N-E
            DISPLAY WS-N-E.
            YSTMT DISPLAY "THREE".
-           EXIT PROGRAM.
-       END PROGRAM PB5382R.
+           STOP RUN.
       *>--- test
       *> id: pb5382-replace-literal-on-debugging-line
       *> rules: [1985-GR-XII.3.4-11]
@@ -216,6 +216,7 @@
       *> id: pb5382-replace-match-crossing-debugging-lines
       *> rules: [1985-GR-XII.3.4-11]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.4 GR11 decides the indicator of the INTRODUCED lines only
       *> (from the line the replaced text begins on); the text after the
@@ -243,12 +244,12 @@
            PP
       D    QQ DISPLAY "D1".
            DISPLAY "S2".
-           EXIT PROGRAM.
-       END PROGRAM PB5382C.
+           STOP RUN.
       *>--- test
       *> id: pb5503-replace-literal-tab-area-a
       *> rules: [1985-GR-XII.3.4-11]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.4 GR11 (cite.py --check: OK): "If replacement requires the
       *> continued literal to be continued on a debugging line, the program is
@@ -270,8 +271,7 @@
       -    "AA"==.
        MAIN-PARA.
       D    DISPLAY XLIT.
-           EXIT PROGRAM.
-       END PROGRAM PB5503A.
+           STOP RUN.
       *>--- test
       *> id: pb5503-replace-literal-tab-area-b
       *> rules: [1985-GR-XII.3.4-11]
@@ -301,6 +301,7 @@
       *> id: pb5887-replace-pseudo-text-debugging-line
       *> rules: [1985-GR-XII.3.4-11]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB5887. Whether a line written as a debugging line in
       *> REPLACE pseudo-text-2 stays one the 1985 text leaves open:
@@ -344,5 +345,4 @@
            ONLYD
            MOVE WS-N TO WS-N-E
            DISPLAY "N=" WS-N-E.
-           EXIT PROGRAM.
-       END PROGRAM PB5887R.
+           STOP RUN.

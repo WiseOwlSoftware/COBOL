@@ -239,6 +239,7 @@
       *> id: pb6966_rewrite_fixed_file_shorter_description
       *> rules: [1985-GR-VII.3.8.4-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB6966 - a sequential REWRITE through a record
       *> description shorter than integer-1 of a Format 1 RECORD clause.
@@ -303,8 +304,7 @@
            READ F1 AT END DISPLAY "EOF" END-READ
            DISPLAY "[" C1 "]"
            CLOSE F1
-           EXIT PROGRAM.
-       END PROGRAM PB6966RW.
+           STOP RUN.
       *>--- test
       *> id: g85_f18_02-fa05-use-85
       *> rules: [1985-GR-VII.3.8.4-5]

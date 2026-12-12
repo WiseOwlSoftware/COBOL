@@ -137,6 +137,7 @@ END PROGRAM PB15RT.
 *> rules: [AR-15.39.3-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:15.39.3 AR3 — "Argument-2 shall be a value in integer date form": the FULL interval, both ends and
       *> both directions of the violation, for FORMATTED-DATE.
@@ -207,5 +208,5 @@ END PROGRAM PB15RT.
       *> The receiver still holds step 2's value: no raising call stored anything.
            DISPLAY "7-RECEIVER-UNTOUCHED".
            DISPLAY "  " W-R.
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1FDIDF1.

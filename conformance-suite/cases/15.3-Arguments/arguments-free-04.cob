@@ -191,6 +191,7 @@
 *> rules: [AR-15.3-6]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB4757 refused S2 + FUNCTION ABS (- S2), an integer
       *> only by ABS's meaning.
@@ -235,13 +236,13 @@
        MAIN-PARA.
            COMPUTE T = FUNCTION FACTORIAL (S2 + FUNCTION ABS (- S2))
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM NEGPB4757ABSNEG.
+           STOP RUN.
 *>--- test
 *> id: pb4757-abs-signed-sum-non-integral
 *> rules: [AR-15.3-6]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB4757 refused S2 + FUNCTION ABS (S2) over a signed
       *> S2.
@@ -286,13 +287,13 @@ END PROGRAM NEGPB4757ABSNEG.
        MAIN-PARA.
            COMPUTE T = FUNCTION FACTORIAL (S2 + FUNCTION ABS (S2))
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM NEGPB4757ABSSGN.
+           STOP RUN.
 *>--- test
 *> id: pb4757-abs-unsigned-sum-non-integral
 *> rules: [AR-15.3-6]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB4757 refused S2 + FUNCTION ABS (S2) over an
       *> unsigned S2.
@@ -337,8 +338,7 @@ END PROGRAM NEGPB4757ABSSGN.
        MAIN-PARA.
            COMPUTE T = FUNCTION FACTORIAL (S2 + FUNCTION ABS (S2))
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM NEGPB4757ABSSUM.
+           STOP RUN.
 *>--- test
 *> id: pb4758_abs_literal_quotient_value
 *> rules: [AR-15.3-6]
@@ -440,6 +440,7 @@ END PROGRAM PB4794POWNEG.
 *> rules: [AR-15.3-6]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB4795 refused S2 + FUNCTION ABS (S2 + 1).
       *>
@@ -483,5 +484,4 @@ END PROGRAM PB4794POWNEG.
        MAIN-PARA.
            COMPUTE T = FUNCTION FACTORIAL (S2 + FUNCTION ABS (S2 + 1))
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM NEGPB4795ABSSUM.
+           STOP RUN.

@@ -862,6 +862,9 @@ def _check_case_files(reader: Reader) -> None:
         for case in tests:
             if not case.accept or case.main:
                 continue   # a test that is never run or runs alone (`main: yes`) shares no run unit with the rest of the file
+            if case.alone is not None:
+                reader.refuse(path, case.line, f"{case.test_id}: {case.alone}, so it cannot share a run with the other "
+                                               f"tests of its file: mark it `main: yes` (§3 \"What runs alone\")")
             if case.entry is None:
                 reader.refuse(path, case.line, f"{case.test_id}: no program definition that is not a prototype, so the "
                                                f"driver has nothing to CALL (§3)")
@@ -1168,7 +1171,7 @@ def _check_flag(reader: Reader, case: Case, known: list[str], windows: dict[str,
 
 def _check_outputs(reader: Reader, case: Case) -> None:
     """One expected section for each accepted edition and each value of its A.1 items; none no edition uses, none equal to
-    the section it narrows, and none empty for a main program (a run that never started would print nothing, and a test under the driver is told
+    the section it narrows, and not all empty for a main program (a run that never started would print nothing, and a test under the driver is told
     by its header, §3 "Labelled output")."""
     inputs = reader.inputs
     rel = case.path
@@ -1191,8 +1194,8 @@ def _check_outputs(reader: Reader, case: Case) -> None:
                                               f"{case.path.stem}{named}.out or {case.path.stem}.{e}{named}.out")
             else:
                 used.add(found)
-                if case.main and not case.sections[found].strip():
-                    reader.refuse(case.outputs[found], 1, f"the expected output of {case.test_id}, a main program, is "
+                if case.main and not any(text.strip() for text in case.sections.values()):
+                    reader.refuse(case.outputs[found], 1, f"every expected output of {case.test_id}, a main program, is "
                                                           f"empty: it displays a line, so a run that never started cannot "
                                                           f"pass (§3); a test under the driver is told by its header")
     for key in sorted(set(case.outputs) - used, key=lambda k: (k[0] or "", k[1])):
@@ -2653,6 +2656,9 @@ def self_test() -> int:
         ("a STOP RUN in a test under the driver",
          {"cases/1.1.1-Rule/st.cob": case_file(block("st-a") + unit("SA", stop="           STOP RUN.")),
           "cases/1.1.1-Rule/st.out": out_file(("st-a", "OK ABC  0\n"))}, "a STOP statement in a test that is not marked"),
+        ("a test that holds a compiler directive and is not marked main",
+         {"cases/1.1.1-Rule/dir.cob": case_file(block("dir-a") + ['       >>SET SOURCEFORMAT "FIXED"'] + unit("DIA")),
+          "cases/1.1.1-Rule/dir.out": out_file(("dir-a", "OK ABC  0\n"))}, "mark it `main: yes`"),
         ("a unit with no END marker",
          {"cases/1.1.1-Rule/un.cob": case_file(block("un-a") + unit("UA", end=False)),
           "cases/1.1.1-Rule/un.out": out_file(("un-a", "OK ABC  0\n"))}, "source unit(s) with no END marker"),

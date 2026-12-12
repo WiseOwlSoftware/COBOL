@@ -348,6 +348,7 @@
       *> id: pb5069_external_entries_agree
       *> rules: [GR-12.4.5.3-1]
       *> accept: [85, 2002, 2014, 2023]
+      *> main: yes
       *>---
       *> kb/Work PB5069 - every edition requires the file control entries of the run unit that describe one external
       *> file connector to agree, and the RELATIVE KEY item to be the same external data item (1985:VIII.2.3.4 GR1,
@@ -373,7 +374,7 @@
        MAIN-PARA.
            DISPLAY "A".
            CALL "PB5069B".
-           EXIT PROGRAM.
+           STOP RUN.
        END PROGRAM PB5069A.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5069B.
@@ -396,3 +397,176 @@
            DISPLAY "B".
            EXIT PROGRAM.
        END PROGRAM PB5069B.
+      *>--- test
+      *> id: pb5069_external_padding_agrees
+      *> rules: [GR-12.4.5.3-1]
+      *> accept: [85, 2002]
+      *>---
+      *> kb/Work PB5069 - 1985:VII.2.7.4 GR6: "all PADDING CHARACTER clauses in the run unit which are associated with that
+      *> file connector must have the same specifications. If data-name-1 is specified, it must reference an external data
+      *> item." (2002:12.3.4.3 GR1 h)). Both entries name EXT-PAD, an EXTERNAL one-character item. The clause is deleted
+      *> from 2014. A, then B.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5069F.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT EXT-FILE ASSIGN TO "PB5069X.DAT"
+               PADDING CHARACTER IS EXT-PAD.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  EXT-FILE IS EXTERNAL.
+       01  EXT-REC PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  EXT-PAD IS EXTERNAL PIC X.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "A".
+           CALL "PB5069G".
+           EXIT PROGRAM.
+       END PROGRAM PB5069F.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5069G.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT EXT-FILE ASSIGN TO "PB5069X.DAT"
+               PADDING CHARACTER IS EXT-PAD.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  EXT-FILE IS EXTERNAL.
+       01  EXT-REC PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  EXT-PAD IS EXTERNAL PIC X.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "B".
+           EXIT PROGRAM.
+       END PROGRAM PB5069G.
+      *>--- test
+      *> id: pb5733_external_alternate_keys_agree
+      *> rules: [GR-12.4.5.3-1]
+      *> accept: [85, 2002, 2014, 2023]
+      *>---
+      *> kb/Work PB5733 - 2023:12.4.5.3 GR1: "all file control entries in the run unit that reference this file
+      *> connector shall have" the same data description entry and relative location for each alternate record key and
+      *> the same number of alternate record keys (1985:IX.2.5.4 GR5; 2002:12.3.4.3 GR1). Two programs describe one
+      *> EXTERNAL indexed file with the same TWO alternate keys, one WITH DUPLICATES. The file connector is one, so it
+      *> has two alternate keys, not four: B's OPEN INPUT succeeds and a READ by the SECOND alternate key
+      *> A2 finds record 2 through the one set of keys. A run that registered the keys again ends the run unit
+      *> with status 39 on that OPEN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5733A.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT XF ASSIGN TO "PB5733X.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS K1
+               ALTERNATE RECORD KEY IS A1 WITH DUPLICATES
+               ALTERNATE RECORD KEY IS A2.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  XF IS EXTERNAL.
+       01  R1.
+           05  K1 PIC X(2).
+           05  A1 PIC X(2).
+           05  A2 PIC X(2).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT XF.
+           MOVE "01AAXX" TO R1.
+           WRITE R1 INVALID KEY DISPLAY "W1".
+           MOVE "02AAYY" TO R1.
+           WRITE R1 INVALID KEY DISPLAY "W2".
+           CLOSE XF.
+           DISPLAY "A DONE".
+           CALL "PB5733B".
+           EXIT PROGRAM.
+       END PROGRAM PB5733A.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5733B.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT XF ASSIGN TO "PB5733X.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS K1
+               ALTERNATE RECORD KEY IS A1 WITH DUPLICATES
+               ALTERNATE RECORD KEY IS A2.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  XF IS EXTERNAL.
+       01  R1.
+           05  K1 PIC X(2).
+           05  A1 PIC X(2).
+           05  A2 PIC X(2).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN INPUT XF.
+           MOVE "YY" TO A2.
+           READ XF KEY IS A2 INVALID KEY DISPLAY "NOTFOUND".
+           DISPLAY R1.
+           CLOSE XF.
+           EXIT PROGRAM.
+       END PROGRAM PB5733B.
+      *>--- test
+      *> id: pb5857-external-file-status-other-positions
+      *> rules: [GR-12.4.5.3-1]
+      *> portable: unverified
+      *>---
+      *> kb/Work PB5857 (the FILE STATUS arm of the same identity).
+      *> §2023:14.8.4.2: "For each external file connector, the file
+      *> status, linage and relative key data items shall be external
+      *> data items and shall refer to the same corresponding storage in
+      *> each runtime element for which the file connector is used."
+      *> EXT-FS is positions 1-2 of the external record EXT-STAT in
+      *> PB5857E and positions 3-4 in PB5857F: the same name, other
+      *> storage, so the two FILE STATUS items are not the same
+      *> corresponding external data item and the program is refused with
+      *> COBOL1573. A compiler that compares the names alone accepts it.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5857E.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT EXT-SEQ ASSIGN TO "pb5857fs.dat"
+               FILE STATUS IS EXT-FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  EXT-SEQ IS EXTERNAL.
+       01  EXT-REC PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  EXT-STAT IS EXTERNAL.
+           05  EXT-FS  PIC XX.
+           05  FILLER  PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT EXT-SEQ.
+           CLOSE EXT-SEQ.
+           CALL "PB5857F".
+           STOP RUN.
+       END PROGRAM PB5857E.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5857F.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT EXT-SEQ ASSIGN TO "pb5857fs.dat"
+               FILE STATUS IS EXT-FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  EXT-SEQ IS EXTERNAL.
+       01  EXT-REC PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  EXT-STAT IS EXTERNAL.
+           05  FILLER  PIC XX.
+           05  EXT-FS  PIC XX.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN INPUT EXT-SEQ.
+           CLOSE EXT-SEQ.
+           GOBACK.
+       END PROGRAM PB5857F.

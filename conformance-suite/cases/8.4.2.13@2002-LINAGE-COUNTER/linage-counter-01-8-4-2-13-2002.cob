@@ -86,6 +86,7 @@
       *> rules: [2002-SR-8.4.2.13.2-1, 2002-SR-8.4.2.13.2-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:8.4.2.13.2 SR1 - "LINAGE-COUNTER may be referenced only in
       *> procedure division statements." The granted form: LINAGE-COUNTER
@@ -147,8 +148,7 @@
                AFTER ADVANCING LINAGE-COUNTER LINES.
            DISPLAY "SENT".
            CLOSE LPF.
-           GOBACK.
-       END PROGRAM G2LCT01.
+           STOP RUN.
       *>--- test
       *> id: g2lct02-linage-counter-move-receiving
       *> rules: [2002-SR-8.4.2.13.2-2]

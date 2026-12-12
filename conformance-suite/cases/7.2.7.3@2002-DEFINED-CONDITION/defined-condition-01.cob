@@ -6,6 +6,7 @@
       *> rules: [2002-GR-7.2.7.3.3-1, 2002-GR-7.2.7.3.3-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.7.3.3 GR1 - "A defined condition using the IS DEFINED
       *>   syntax evaluates TRUE if compilation-variable-name-1 is
@@ -93,5 +94,4 @@
        >>ELSE
            DISPLAY "D4-BAD"
        >>END-IF
-           GOBACK.
-       END PROGRAM G2DC01.
+           STOP RUN.

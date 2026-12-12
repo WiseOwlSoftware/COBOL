@@ -6,6 +6,7 @@
 *> rules: [GR-8.8.4.13-1, GR-14.9.33.4-2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1432 - a step that evaluates an OPERAND (a function activation, or the
       *> temporary a function-bearing subscript is stored in) belongs to the statement it was
@@ -81,7 +82,7 @@
            IF WS-A = 0 OR EL(FUNCTION INTEGER(ONE / Z)) = 1
                DISPLAY "C-T" ELSE DISPLAY "C-F" END-IF.
            DISPLAY "AFTER-C".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1432OER.
 
 *>--- test

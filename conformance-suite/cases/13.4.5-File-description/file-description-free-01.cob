@@ -509,6 +509,7 @@
 *> rules: [SR-13.4.5.3-3, SR-13.4.5.3-7, GR-13.4.5.4-1, SR-13.18.43.3-1, GR-14.9.30.4-6, GR-14.9.47.4-2, GR-14.9.47.4-3]
 *> accept: [2002, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 §2023:13.4.5.3 SR3 -- "When no record description entries are
       *> specified: a) a RECORD clause shall be specified in the file description entry,
@@ -638,8 +639,7 @@
            END-READ
            DISPLAY "RD2=" FS-RL
            CLOSE RLF
-           GOBACK.
-END PROGRAM PB345RA.
+           STOP RUN.
 *>--- test
 *> id: pb1238-line-sequential-record-contains
 *> rules: [SR-13.4.5.3-4]

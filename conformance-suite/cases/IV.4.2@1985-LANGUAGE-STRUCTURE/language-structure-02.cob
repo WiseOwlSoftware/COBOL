@@ -28,6 +28,7 @@
       *> id: 1985-SR-IV_4_2_1-p1
       *> rules: [1985-SR-IV.4.2.1-p1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IV.4.2.1 p1 (LANGUAGE STRUCTURE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -63,8 +64,7 @@
            ELSE
                MOVE C TO C-E
                DISPLAY "SEP-BAD " C-E " " R.
-           EXIT PROGRAM.
-       END PROGRAM G1SEP.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-IV_4_2_2-p1
       *> rules: [1985-SR-IV.4.2.2-p1]

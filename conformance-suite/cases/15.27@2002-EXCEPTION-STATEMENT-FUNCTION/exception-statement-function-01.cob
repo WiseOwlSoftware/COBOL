@@ -6,6 +6,7 @@
       *> rules: [2002-RV-15.27.2-1, 2002-RV-15.27.2-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:15.27.2 RV1 - "the returned value is 31 spaces" (no
       *> exception raised, so no location was saved); RV2 - "the returned
@@ -33,5 +34,4 @@
            END-STRING.
            DISPLAY "A-TL=" FUNCTION LENGTH(FUNCTION EXCEPTION-STATEMENT).
            DISPLAY "A-T=[" FUNCTION EXCEPTION-STATEMENT "]".
-           GOBACK.
-       END PROGRAM G2-EXC-STMT-31.
+           STOP RUN.

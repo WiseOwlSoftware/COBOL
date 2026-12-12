@@ -6,6 +6,7 @@
       *> rules: [2002-GR-12.2.4.3-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:12.2.4.3 GR1 - "All clauses of the SOURCE-COMPUTER
       *> paragraph apply to the source unit in which they are
@@ -51,7 +52,7 @@
            DISPLAY "OUTER".
       D    DISPLAY "OUTER-DEBUG".
            CALL "G2SRC1A".
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2SRC1A.
        PROCEDURE DIVISION.
@@ -187,6 +188,7 @@
       *> accept: [2002]
       *> files: [G2DBG01C.cpy]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:12.2.4.3 GR4 - "If the DEBUGGING MODE clause is
       *> specified in a source unit, all debugging lines are compiled
@@ -238,13 +240,13 @@
       D    ADD 1 TO CNT
            DISPLAY "CNT " CNT
            COPY G2DBG01C.
-           GOBACK.
-       END PROGRAM G2DBG01.
+           STOP RUN.
       *>--- test
       *> id: g2002_debugging_lines_are_comments
       *> rules: [2002-GR-12.2.4.3-5]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:12.2.4.3 GR5 - "If the DEBUGGING MODE clause is not
       *> specified in a source unit and the source unit is not contained
@@ -285,7 +287,7 @@
            CALL "G2DBG01I".
            DISPLAY "OUTER-2".
            DISPLAY "DBG-COUNT=" DBG-COUNT.
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2DBG01I.
        PROCEDURE DIVISION.

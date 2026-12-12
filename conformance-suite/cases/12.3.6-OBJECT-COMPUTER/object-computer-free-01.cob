@@ -127,6 +127,7 @@
 *> rules: [GR-12.3.6.4-12, SR-12.3.7.3-24, GR-12.3.7.4-5, GR-14.6.6-4, GR-14.6.6-5, DOC-A.1-181]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 12.3.7.2 — the SPECIAL-NAMES LOCALE clause, `LOCALE locale-name-1 IS {external-locale-name-1 | literal-4}`,
       *> and the NAMED form of the ALPHABET LOCALE phrase, `ALPHABET a IS LOCALE locale-name-2` (12.3.7.3 SR24) —
@@ -194,7 +195,7 @@
            SET LOCALE LC_COLLATE TO USER-DEFAULT
            PERFORM CMP
            DISPLAY "BACK=" VERDICT
-           GOBACK.
+           STOP RUN.
        CMP.
            IF A < B MOVE "<" TO VERDICT ELSE MOVE ">" TO VERDICT END-IF.
        FEED.
@@ -212,7 +213,6 @@
            IF SORT-REC = "zebra" DISPLAY "NAMED=zebra"
            ELSE IF SORT-REC = "apple" DISPLAY "NAMED=apple"
            ELSE DISPLAY "NAMED=o-umlaut-re" END-IF END-IF.
-END PROGRAM PB64T1DECL.
 *>--- test
 *> id: pb678_table_sort_key_class
 *> rules: [GR-12.3.6.4-13, GR-14.9.40.4-5]
@@ -456,6 +456,7 @@ END PROGRAM PB77MOVE.
 *> rules: [GR-12.3.6.4-5, GR-12.3.6.4-6, GR-12.3.6.4-7, GR-12.3.6.4-8, GR-14.6.6-2, RV-15.57.4-2, RV-15.57.4-3, RV-15.57.4-4, AR-15.97.3-1, RV-15.97.4-1, RV-15.97.4-2, RV-15.97.4-3, RV-15.97.4-4, FMT-12.3.6.2, FMT-15.57.2, FMT-15.97.2, DOC-A.1-35]
 *> accept: [2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 15.97 UPPER-CASE / 15.57 LOWER-CASE with the LOCALE phrase (15.97.4 r2 / 15.57.4 r2 — Annex A.4.9 items 13 /
       *> 6), the implementor's correspondence when no locale is in effect (r4), and CHARACTER CLASSIFICATION IS LOCALE —
@@ -507,7 +508,7 @@ END PROGRAM PB77MOVE.
            MOVE FUNCTION ORD(S(1:1)) TO N
            DISPLAY "OUTER-2=" N
            CALL "PB64T5PL"
-           GOBACK.
+           STOP RUN.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB64T5IN.
@@ -542,6 +543,7 @@ END PROGRAM PB77MOVE.
 *> rules: [GR-12.3.6.4-8, GR-12.3.6.4-11, GR-14.6.6-2]
 *> accept: [2002, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 11.3 / 12.3.6: a CLASS-ID's ENVIRONMENT DIVISION — its OBJECT-COMPUTER paragraph's PROGRAM COLLATING SEQUENCE
       *> and CHARACTER CLASSIFICATION clauses — applies to the class's METHODS, each of which is a runtime element
@@ -578,7 +580,7 @@ END PROGRAM PB77MOVE.
            DISPLAY "CLS-REL=" S
            IF "A" < "B" MOVE "LT" TO S ELSE MOVE "GT" TO S END-IF
            DISPLAY "PRG-REL=" S
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB111MAIN.
 
        IDENTIFICATION DIVISION.

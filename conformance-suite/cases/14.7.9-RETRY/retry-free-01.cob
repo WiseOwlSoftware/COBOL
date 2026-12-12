@@ -142,6 +142,7 @@ END PROGRAM L1M8RF.
 *> rules: [GR-14.7.9.3-1, GR-14.7.9.3-2, GR-14.9.17.4-2, GR-14.9.43.4-4]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> AN INTEGER OPERAND IS CARRIED AT ITS FULL VALUE (kb/Work PB1033).
       *> An integer data item or literal holds up to 31 digits, and every
@@ -221,7 +222,7 @@ END PROGRAM L1M8RF.
            DISPLAY "GOTO-WRONG".
        P1.
            DISPLAY "GOTO-P1-WRONG".
-           GOBACK.
+           STOP RUN.
        P2.
            DISPLAY "GOTO-P2".
            DISPLAY "START=[" X(S:1) "]".
@@ -257,8 +258,7 @@ END PROGRAM L1M8RF.
                OPEN INPUT RETRY FOR 4294967297 SECONDS F
                WRITE R AFTER ADVANCING 4294967297 LINES
            END-IF.
-           GOBACK.
-END PROGRAM PB1033FV.
+           STOP RUN.
 *>--- test
 *> id: pb3340_retry_forever_own_run_unit_hold
 *> rules: [GR-14.7.9.3-3, GR-14.7.9.3-4, GR-14.9.7.4-4]

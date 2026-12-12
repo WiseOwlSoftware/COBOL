@@ -24,6 +24,7 @@
 *> rules: [FMT-7.3.14.2]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1374 - the printed defaults of the FLAG-02 directive's two pairs of braces.
       *>
@@ -55,5 +56,4 @@
        01 R PIC 9 VALUE 5.
        PROCEDURE DIVISION.
            DISPLAY R.
-           GOBACK.
-END PROGRAM PB1374F02.
+           STOP RUN.

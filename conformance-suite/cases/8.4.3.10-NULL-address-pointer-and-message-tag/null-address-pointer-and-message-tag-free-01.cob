@@ -6,6 +6,7 @@
 *> rules: [GR-8.4.3.10.4-2, SR-8.4.3.12.3-1, SR-8.4.3.12.3-3, GR-8.4.3.12.4-1, GR-8.4.3.12.4-2, GR-8.4.3.12.4-4, GR-14.9.39.4-14, GR-14.9.39.4-15, DOC-A.1-125, DOC-A.1-174, DOC-A.1-210]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 §2023:8.4.3.12.4 GR1a — the ADDRESS OF FUNCTION *identifier-1* form, whose operand's
       *> CONTENT names the function at RUN time — with both run-time screens the compile-time SR20 compare
@@ -104,7 +105,7 @@
            ELSE
                DISPLAY "C-CHANGED"
            END-IF
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB452FA.
 *>--- test
 *> id: pb452_set_function_pointer

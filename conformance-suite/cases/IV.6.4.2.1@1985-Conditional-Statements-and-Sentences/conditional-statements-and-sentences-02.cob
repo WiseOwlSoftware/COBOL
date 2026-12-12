@@ -5,6 +5,7 @@
       *> id: 1985-GR-IV_6_4_2_1_1-3
       *> rules: [1985-GR-IV.6.4.2.1.1-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IV.6.4.2.1.1 GR3 (Conditional Statements and Sentences).
       *> An output test: the program must translate and run at 85 and
@@ -40,8 +41,7 @@
                NOT INVALID KEY DISPLAY "OK2" DISPLAY "OK2B".
            DISPLAY "END".
            CLOSE IFILE.
-           EXIT PROGRAM.
-       END PROGRAM CONDWR.
+           STOP RUN.
       *>--- test
       *> id: g85_x12
       *> rules: [1985-GR-IV.6.4.2.1.1-3, 1985-GR-IV.6.4.2.1.1.1-2]
@@ -224,6 +224,7 @@
       *> id: g85_x38
       *> rules: [1985-GR-IV.6.4.2.1.1-3, 1985-GR-IV.6.4.2.1.1.1-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IV.6.4.2.1.1 GR3 (1985-GR-IV.6.4.2.1.1-3) and
       *> §1985:IV.6.4.2.1.1.1 GR3 (1985-GR-IV.6.4.2.1.1.1-3). An output
@@ -285,12 +286,12 @@
            END-PERFORM.
            CLOSE XF PRTF.
            DISPLAY "END".
-           EXIT PROGRAM.
-       END PROGRAM G85X38.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-IV_6_4_2_1_1-4
       *> rules: [1985-GR-IV.6.4.2.1.1-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IV.6.4.2.1.1 GR4 (Conditional Statements and Sentences).
       *> An output test: the program must translate and run at 85 and
@@ -333,8 +334,7 @@
                NOT INVALID KEY DISPLAY "VALID"
            END-DELETE.
            CLOSE REL-FILE.
-           EXIT PROGRAM.
-       END PROGRAM CONDDEL.
+           STOP RUN.
       *>--- test
       *> id: g85_x16
       *> rules: [1985-GR-IV.6.4.2.1.1-4, 1985-GR-IV.6.4.2.1.1.1-2]

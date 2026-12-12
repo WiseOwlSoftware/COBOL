@@ -5,6 +5,7 @@
       *> id: 1985-FMT-VIII_4_3_2
       *> rules: [1985-FMT-VIII.4.3.2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.3.2 (THE DELETE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -47,8 +48,7 @@
                NOT INVALID KEY DISPLAY "DELETED"
            END-DELETE.
            CLOSE REL-FILE.
-           EXIT PROGRAM.
-       END PROGRAM DELTST.
+           STOP RUN.
       *>--- test
       *> id: pb5933-delete-sequential-file-85
       *> rules: [1985-FMT-VIII.4.3.2]
@@ -458,6 +458,7 @@
       *> id: g85_f23_03
       *> rules: [1985-GR-VIII.4.3.4-3, 1985-GR-VIII.4.3.4-7]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.3.4 GR3 - random (RND-FILE) and dynamic (DYN-FILE)
       *> access: DELETE removes the record whose relative record number
@@ -561,8 +562,7 @@
            READ DYN-FILE INVALID KEY DISPLAY "Q2 INVALID".
            DISPLAY "Q2 " FS " " DYN-REC "|".
            CLOSE DYN-FILE.
-           EXIT PROGRAM.
-       END PROGRAM G85F2303.
+           STOP RUN.
       *>--- test
       *> id: g85_bf31_01
       *> rules: [1985-GR-VIII.4.3.4-4]
@@ -650,6 +650,7 @@
       *> id: g85_f21_02
       *> rules: [1985-GR-VIII.4.3.4-9]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.3.4 GR9 - "The END-DELETE phrase delimits the
       *> scope of the DELETE statement": a relative file in random
@@ -718,8 +719,7 @@
                NOT INVALID KEY DISPLAY "R3 " RELF-REC
            END-READ.
            CLOSE RELF.
-           EXIT PROGRAM.
-       END PROGRAM G85F2102.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-VIII_4_3_3-2
       *> rules: [1985-SR-VIII.4.3.3-2]

@@ -75,6 +75,7 @@
       *> rules: [GR-14.9.11.4-1]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
        >>REF-MOD-ZERO-LENGTH ON
        IDENTIFICATION DIVISION.
@@ -94,8 +95,7 @@
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "[" "" G WS-A(1:0) "]"
-           GOBACK.
-       END PROGRAM PB148ZL.
+           STOP RUN.
       *>--- test
       *> id: l1_display_transfer_size
       *> rules: [GR-14.9.11.4-2, GR-14.9.11.4-5, DOC-A.1-58]

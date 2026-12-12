@@ -6,6 +6,7 @@
 *> rules: [AR-15.9.3-2, AR-15.74.3-2, AR-15.75.3-2, DOC-A.1-90]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:15.9.3 AR2/r3, §2023:15.74.3 AR2, §2023:15.75.3 AR2 — the financial/random argument-domain guards
       *> (fix-queue PB65). A negative ANNUITY rate, a PRESENT-VALUE rate ≤ −1, and a negative RANDOM
@@ -29,13 +30,13 @@
            DISPLAY "RD-NEG=" RR
            COMPUTE R = FUNCTION ANNUITY(0, 4)
            DISPLAY "AN-OK =" R
-           GOBACK.
-END PROGRAM PB65DOM.
+           STOP RUN.
 *>--- test
 *> id: pb637_annuity_total_periods
 *> rules: [AR-15.9.3-3, RV-15.9.4-1]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB637 — ISO §2023:15.9 ANNUITY's argument-2 is a TOTAL integer argument, witnessed under
       *> ARITHMETIC IS STANDARD-DECIMAL with EC-ARGUMENT-FUNCTION CHECKING ON, for a count past the 64-bit window.
@@ -153,7 +154,7 @@ END PROGRAM PB65DOM.
                NOT ON SIZE ERROR
                    DISPLAY "T7=VALUE"
            END-COMPUTE
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB637ANN.
 *>--- test
 *> id: pb637_annuity_total_periods_unchecked

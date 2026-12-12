@@ -7,6 +7,7 @@
       *> accept: [2002]
       *> files: [l1c07cb.cpy]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.13.4 GR1 — text words inside EVALUATE directive text
       *> are subject to COPY and REPLACE matching and replacing.
@@ -42,13 +43,13 @@
            REPLACE ==FOOTAG== BY =="OMITTED-REPLACE"==.
        >>END-EVALUATE
            DISPLAY FOOTAG.
-           GOBACK.
-       END PROGRAM L1C07C.
+           STOP RUN.
       *>--- test
       *> id: l1c07_evaldir_numeric_literal_operand
       *> rules: [GR-7.3.13.4-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.13.4 GR2 — a single numeric literal operand of the
       *> EVALUATE directive is a literal (keeps its fraction), not an
@@ -129,13 +130,13 @@
        >>WHEN OTHER
            DISPLAY "F-WRONG-OTHER".
        >>END-EVALUATE
-           GOBACK.
-       END PROGRAM L1C07D.
+           STOP RUN.
       *>--- test
       *> id: l1c07_evaldir_boolean_operands
       *> rules: [GR-7.3.13.4-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.13.4 GR3 — boolean-expression subject and object of
       *> the EVALUATE directive are evaluated per 7.3.7 (-> 8.8.2).
@@ -202,13 +203,13 @@
        >>WHEN OTHER
            DISPLAY "E-WRONG-OTHER".
        >>END-EVALUATE
-           GOBACK.
-       END PROGRAM L1C07E.
+           STOP RUN.
       *>--- test
       *> id: l1c07_evaldir_fmt1_other_nomatch
       *> rules: [GR-7.3.13.4-5, GR-7.3.13.4-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.13.4 GR5 GR6 — format 1 EVALUATE directive with no
       *> TRUE WHEN: WHEN OTHER text-2 included; with no WHEN OTHER,
@@ -255,13 +256,13 @@
            DISPLAY "B-WRONG-2".
        >>END-EVALUATE
            DISPLAY "B-AFTER-NO-OTHER".
-           GOBACK.
-       END PROGRAM L1C07F.
+           STOP RUN.
       *>--- test
       *> id: l1c07_evaldir_alnum_equality
       *> rules: [GR-7.3.13.4-7]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.13.4 GR7 — alphanumeric / national literal subject of
       *> the EVALUATE directive: binary per-character equality, and
@@ -311,13 +312,13 @@
        >>WHEN OTHER
            DISPLAY "C-WRONG-OTHER".
        >>END-EVALUATE
-           GOBACK.
-       END PROGRAM L1C07G.
+           STOP RUN.
       *>--- test
       *> id: l1c07_evaldir_fmt2_truth
       *> rules: [GR-7.3.13.4-8, GR-7.3.13.4-9, GR-7.3.13.4-10]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.13.4 GR8 GR9 GR10 — format 2 (EVALUATE TRUE)
       *> directive: first TRUE WHEN only; WHEN OTHER when none; nothing
@@ -386,13 +387,13 @@
            DISPLAY "C-WRONG-NOT-3".
        >>END-EVALUATE
            DISPLAY "C-AFTER-NO-OTHER".
-           GOBACK.
-       END PROGRAM L1C07H.
+           STOP RUN.
       *>--- test
       *> id: l1c07_evaldir_thru_through
       *> rules: [SR-7.3.13.3-13]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.13.3 SR13 — EVALUATE directive: THRU and THROUGH are
       *> equivalent spellings of the range phrase.
@@ -444,8 +445,7 @@
        >>WHEN OTHER
            DISPLAY "D2".
        >>END-EVALUATE
-           GOBACK.
-       END PROGRAM L1C07B.
+           STOP RUN.
       *>--- test
       *> id: pb5736-evaluate-when-trailing-semicolon
       *> rules: [SR-7.3.13.3-4]

@@ -398,6 +398,7 @@
 *> rules: [SR-14.9.20.3-4, GR-14.9.20.4-4, GR-14.9.20.4-6, GR-13.18.60.4-25, SR-14.9.39.3-22]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3817 - INITIALIZE ... REPLACING PROGRAM-POINTER DATA BY identifier-2 stores identifier-2 into
       *> every program-pointer of identifier-1, and each store is "SET receiving-operand TO sending-operand"
@@ -459,7 +460,7 @@
            INITIALIZE GP REPLACING PROGRAM-POINTER DATA BY RP1
            IF GT-U OF GP = RP1 AND GT-R OF GP = RP1 THEN DISPLAY "GRP-BOTH" ELSE DISPLAY "GRP-DIFF" END-IF
            CALL GT-R OF GP USING WS-N
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB3817OK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PBT3817.

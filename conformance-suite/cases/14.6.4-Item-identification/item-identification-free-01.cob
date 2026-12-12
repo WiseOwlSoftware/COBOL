@@ -6,6 +6,7 @@
 *> rules: [GR-14.6.4-1]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1123 / GR-14.6.4-1 - ISO 14.6.4 lists "1) locale identification" first in the item identification of an
       *>   identifier, and 14.6.6 r6 says what that identification yields for an edited item: "For a data item
@@ -57,7 +58,7 @@
            DISPLAY "L1=" FUNCTION TRIM(A(1))
            MOVE N TO A(FUNCTION PB1123SWLOC)
            DISPLAY "L2=" FUNCTION TRIM(A(1))
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1123LOC.
 *>--- test
 *> id: l1_item_ident_oo_before_refmod

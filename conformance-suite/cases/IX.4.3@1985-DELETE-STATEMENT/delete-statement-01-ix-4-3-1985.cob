@@ -5,6 +5,7 @@
       *> id: 1985-FMT-IX_4_3_2
       *> rules: [1985-FMT-IX.4.3.2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.4.3.2 (THE DELETE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -55,13 +56,13 @@
                NOT INVALID KEY DISPLAY "READ1 FOUND"
            END-READ.
            CLOSE IDX-FILE.
-           EXIT PROGRAM.
-       END PROGRAM DELTST.
+           STOP RUN.
       *>--- test
       *> id: g85_bf30_04
       *> rules: [1985-GR-IX.4.3.4-1, 1985-GR-IX.4.3.4-3, 1985-GR-IX.4.3.4-5, 1985-GR-IX.4.3.4-6]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> Indexed I-O DELETE (§1985:IX.4.3).
       *> §1985:IX.4.3.4 GR1 - the file "must be open in the I-O mode at
@@ -222,8 +223,7 @@
            OPEN INPUT R.
            MOVE "K01" TO R-KEY.
            DELETE R RECORD INVALID KEY DISPLAY "R49-IK".
-           EXIT PROGRAM.
-       END PROGRAM G85BF3004.
+           STOP RUN.
       *>--- test
       *> id: g85_bf30_04-use-85
       *> rules: [1985-GR-IX.4.3.4-1, 1985-GR-IX.4.3.4-3, 1985-GR-IX.4.3.4-5, 1985-GR-IX.4.3.4-6]
@@ -612,6 +612,7 @@
       *> id: g85_f23_04
       *> rules: [1985-GR-IX.4.3.4-7]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.4.3.4 GR7 - DELETE updates the I-O status of an
       *> indexed file: FS is set to 99 before each DELETE and must read
@@ -672,12 +673,12 @@
            READ IDX-FILE INVALID KEY DISPLAY "R1 INVALID".
            DISPLAY "R1 " FS " " IDX-DATA "|".
            CLOSE IDX-FILE.
-           EXIT PROGRAM.
-       END PROGRAM G85F2304.
+           STOP RUN.
       *>--- test
       *> id: g85_f21_04
       *> rules: [1985-GR-IX.4.3.4-9]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.4.3.4 GR9 - "The END-DELETE phrase delimits the scope
       *> of the DELETE statement": an indexed file in random access
@@ -746,8 +747,7 @@
                NOT INVALID KEY DISPLAY "R3 " IXF-DATA
            END-READ.
            CLOSE IXF.
-           EXIT PROGRAM.
-       END PROGRAM G85F2104.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-IX_4_3_3-2
       *> rules: [1985-SR-IX.4.3.3-2]

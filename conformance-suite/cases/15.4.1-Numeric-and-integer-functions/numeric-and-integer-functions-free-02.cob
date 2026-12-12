@@ -489,6 +489,7 @@ END PROGRAM PB4750EXACTPAST.
 *> rules: [RV-15.4.1-2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB251 (row RV-15.4.1-2) - an implementor-defined ARGUMENT flows into the enclosing equivalent
       *> arithmetic expression UNCHANGED, and the enclosing function's own rule then applies to it.
@@ -554,7 +555,7 @@ END PROGRAM PB4750EXACTPAST.
            ELSE
                DISPLAY "SPM=" S
            END-IF.
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB251IDARG.
 *>--- test
 *> id: pb252_mod_rem_standard_decimal

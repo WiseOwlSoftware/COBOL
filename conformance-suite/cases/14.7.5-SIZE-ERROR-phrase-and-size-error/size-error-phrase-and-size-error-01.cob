@@ -6,6 +6,7 @@
       *> rules: [GR-14.7.5-3, GR-14.7.5-4, GR-7.3.25.4-6, DOC-A.1-179, DOC-A.1-70]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB4092 and PB4093 - checking for ONE EC-SIZE name is checking
       *> for that name, never for the family.
@@ -126,13 +127,13 @@
            MOVE 12 TO WS-STEP.
            IF WS-D * WS-D > 0 DISPLAY "T" ELSE DISPLAY "F".
        >>TURN EC-SIZE CHECKING OFF
-           GOBACK.
-       END PROGRAM PB4092PN.
+           STOP RUN.
       *>--- test
       *> id: pb639_store_landing_low_order_digits_2023
       *> rules: [GR-14.7.5-3, GR-14.7.5-L3.4]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB639 - the INLINE arithmetic / MOVE store aligned the value to
       *> the receiver's scale with the WRAPPING CobolNum.Rescale, so a
@@ -234,13 +235,14 @@
                NOT ON SIZE ERROR DISPLAY "ECST=NOSE"
            END-COMPUTE.
        >>TURN EC-SIZE CHECKING OFF
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB639STORE23.
       *>--- test
       *> id: pb4093_truncation_not_enabled_stores_low_order_digits
       *> rules: [GR-14.7.5-4, GR-14.6.13.1.3-8, GR-7.3.25.4-6, DOC-A.1-70]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB4093 - a result further from zero than its resultant
       *> identifier permits, while checking for EC-SIZE-TRUNCATION is
@@ -391,8 +393,7 @@
            DIVIDE WS-F1 BY WS-F2 GIVING WS-V REMAINDER WS-R.
            DISPLAY "V=" WS-V.
        >>TURN EC-SIZE-TRUNCATION CHECKING OFF
-           GOBACK.
-       END PROGRAM PB4093LO.
+           STOP RUN.
       *>--- test
       *> id: pb4623_function_overflow_below_2002
       *> rules: [GR-14.7.5-L2.1]
@@ -417,6 +418,7 @@
       *> rules: [GR-14.7.5-L2.1, GR-14.7.5-L3.2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1581 + PB1147 - the size error condition on the
       *> native binary64 intermediate. An expression with a floating-
@@ -526,18 +528,18 @@
            IF FL / FZ > 1 DISPLAY "  TRUE" ELSE DISPLAY "  FALSE"
            END-IF
            DISPLAY "END"
-           GOBACK.
+           STOP RUN.
        SE.
            DISPLAY TAG " SIZE ERROR F=" F " "
                FUNCTION EXCEPTION-STATUS.
        NS.
            DISPLAY TAG " NOT ON SIZE ERROR F=" F.
-       END PROGRAM PB1581BIN64RNG02.
       *>--- test
       *> id: pb4623_function_overflow_alone_and_beside_operator
       *> rules: [GR-14.7.5-L2.1, GR-14.7.5-L3.2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4623 - a function's returned value that leaves the
       *> binary64 range is ONE condition whether it is the whole
@@ -586,13 +588,13 @@
            DISPLAY "NO PHRASE BESIDE"
            COMPUTE R = 0 + FUNCTION EXP10 (400)
            DISPLAY "R=" R
-           GOBACK.
-       END PROGRAM PB4623FNOVF.
+           STOP RUN.
       *>--- test
       *> id: pb3869_not_size_error_alone
       *> rules: [GR-14.7.5-L2.3, GR-14.7.5-L3.4]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB3869 (retired) - an arithmetic statement written with ONLY a
       *> NOT ON SIZE ERROR phrase, checking not enabled.
@@ -757,13 +759,14 @@
            COMPUTE RD2 = FUNCTION RANDOM.
            IF RR = RS AND RD1 = RD2 MOVE "Y" TO OKAY.
            DISPLAY "RAND OKAY=" OKAY.
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB3869NOTONLY.
       *>--- test
       *> id: pb639_store_landing_low_order_digits_2002
       *> rules: [GR-14.7.5-L3.4]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB639 - the INLINE arithmetic / MOVE store aligned the value to
       *> the receiver's scale with the WRAPPING CobolNum.Rescale, so a
@@ -865,7 +868,7 @@
                NOT ON SIZE ERROR DISPLAY "ECST=NOSE"
            END-COMPUTE.
        >>TURN EC-SIZE CHECKING OFF
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB639STORE02.
       *>--- test
       *> id: pb4092-turn-size-per-name-85

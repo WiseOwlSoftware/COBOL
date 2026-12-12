@@ -264,6 +264,7 @@ END PROGRAM PB344R23.
 *> rules: [SR-14.9.49.3-14]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.49.3 SR14 - "The same pair of exception-name-2 and file-name-2 shall not be
       *> specified in more than one USE statement within the same procedure division." The rule
@@ -349,13 +350,13 @@ END PROGRAM PB344R23.
            DISPLAY "AFTER ST1=" ST1
            CLOSE F1
            DISPLAY "WHICH=" WHICH
-           GOBACK.
-END PROGRAM L1S14P2.
+           STOP RUN.
 *>--- test
 *> id: l1_use_sr14_pair_twice_one_statement
 *> rules: [SR-14.9.49.3-14]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.49.3 SR14 - "The same pair of exception-name-2 and file-name-2 shall not be
       *> specified in more than one USE statement within the same procedure division." The
@@ -435,8 +436,7 @@ END PROGRAM L1S14P2.
            DISPLAY "AFTER ST1=" ST1
            CLOSE F1
            DISPLAY "HITS=" HITS
-           GOBACK.
-END PROGRAM L1S14P1.
+           STOP RUN.
 *>--- test
 *> id: pb365-use-eo-not-in-repository
 *> rules: [SR-14.9.49.3-16, SR-14.9.49.3-17]

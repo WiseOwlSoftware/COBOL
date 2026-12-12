@@ -137,6 +137,7 @@ END PROGRAM TYPEDEF-EXT-SUB-P10TS.
 *> rules: [GR-13.18.22.4-6]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1236 - ISO 13.18.22.4 GR6 via 14.8.4.3: "the VALUE clause
       *>   specification, if any, for each record name" of the source
@@ -189,7 +190,7 @@ END PROGRAM TYPEDEF-EXT-SUB-P10TS.
                    DISPLAY "B OTHER"
                END-IF
            END-IF
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1236.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1236A.

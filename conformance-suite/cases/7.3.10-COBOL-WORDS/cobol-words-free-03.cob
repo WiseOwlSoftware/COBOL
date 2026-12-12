@@ -178,6 +178,7 @@ MAIN-P.
 *> rules: [SR-7.3.10.3-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> ISO 1989:2023 7.3.10.3 SR1 - a >>COBOL-WORDS directive before the first IDENTIFICATION DIVISION is
 *> legal, the header words being separated by a run of spaces (kb/Work PB6439).
@@ -187,13 +188,13 @@ MAIN-P.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "PB6439B".
-           GOBACK.
-END PROGRAM PB6439B.
+           STOP RUN.
 *>--- test
 *> id: pb1373_cobol_words_separators_header_populations
 *> rules: [SR-7.3.10.3-1, SR-7.3.10.3-4, FMT-7.3.10.2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1373 (and PB2003) - ISO/IEC 1989:2023 7.3.10 COBOL-WORDS, read as the standard writes it.
       *> (1) 8.3.5 2): "The COBOL characters comma and semicolon, immediately followed by a space, are separators that
@@ -222,8 +223,7 @@ END PROGRAM PB6439B.
        PROGRAM-ID. PB1373SEPARATORS.
        PROCEDURE DIVISION.
            SHOW "PB1373 OK"
-           GOBACK.
-END PROGRAM PB1373SEPARATORS.
+           STOP RUN.
 *>--- test
 *> id: pb1373-cobol-words-unterminated-literal
 *> rules: [SR-7.3.10.3-2]

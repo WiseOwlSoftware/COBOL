@@ -238,6 +238,7 @@
       *> rules: [GR-13.18.53.4-2, GR-14.7.4.3-7, GR-13.18.53.4-4, DOC-A.1-70]
       *> accept: [2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB3990 (review finding R1-1) - ROUNDED MODE IS PROHIBITED in a
       *> report SOURCE clause, whose implicit COMPUTE has no SIZE ERROR
@@ -332,7 +333,7 @@
            END-PERFORM.
            CLOSE CHK.
            PERFORM SHOW-LINE.
-           GOBACK.
+           STOP RUN.
        TAKE-BYTE.
            IF CHK-REC = SYM-X0A
                PERFORM SHOW-LINE
@@ -348,12 +349,12 @@
                MOVE SPACES TO WS-LINE
                MOVE 0 TO WS-I
            END-IF.
-       END PROGRAM PB3990RP.
       *>--- test
       *> id: pb4031_report_source_prohibited_checked
       *> rules: [GR-13.18.53.4-2, GR-14.7.4.3-7, GR-7.3.25.4-6, DOC-A.1-70]
       *> accept: [2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB4031 - ROUNDED MODE IS PROHIBITED in a report SOURCE clause
       *> under the EC-SIZE-TRUNCATION checking of the statement that
@@ -454,7 +455,7 @@
            END-PERFORM.
            CLOSE CHK.
            PERFORM SHOW-LINE.
-           GOBACK.
+           STOP RUN.
        TAKE-BYTE.
            IF CHK-REC = SYM-X0A
                PERFORM SHOW-LINE
@@ -470,12 +471,12 @@
                MOVE SPACES TO WS-LINE
                MOVE 0 TO WS-I
            END-IF.
-       END PROGRAM PB4031RP.
       *>--- test
       *> id: pb4031_report_source_size_checking
       *> rules: [GR-13.18.53.4-2, GR-7.3.25.4-6, GR-14.7.5-4, GR-14.7.5-3, DOC-A.1-70]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB4031 - a report SOURCE expression's implicit COMPUTE under the
       *> EC-SIZE-TRUNCATION checking of the statement that PRINTS it.
@@ -609,7 +610,7 @@
            CLOSE CHK.
            PERFORM SHOW-LINE.
            DISPLAY "RAISED " WS-RAISED " TIMES".
-           GOBACK.
+           STOP RUN.
        TAKE-BYTE.
            IF CHK-REC = SYM-X0A
                PERFORM SHOW-LINE
@@ -625,7 +626,6 @@
                MOVE SPACES TO WS-LINE
                MOVE 0 TO WS-I
            END-IF.
-       END PROGRAM PB4031RS.
       *>--- test
       *> id: pb1294_report_rolled_unprintable_source
       *> rules: [GR-13.18.53.4-3, GR-13.18.54.4-6]
@@ -732,6 +732,7 @@
       *> rules: [GR-14.7.5-3, GR-14.7.5-4, GR-7.3.25.4-6, GR-13.18.53.4-2, GR-13.18.41.4-2, DOC-A.1-70]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB4092 - the report compose takes the PRESENTING statement's
       *> EC-SIZE enablement PER NAME (the sibling of
@@ -851,7 +852,7 @@
            CLOSE CHK.
            PERFORM SHOW-LINE.
            DISPLAY "RAISED " WS-RAISED " TIMES".
-           GOBACK.
+           STOP RUN.
        TAKE-BYTE.
            IF CHK-REC = SYM-X0A
                PERFORM SHOW-LINE
@@ -867,12 +868,12 @@
                MOVE SPACES TO WS-LINE
                MOVE 0 TO WS-I
            END-IF.
-       END PROGRAM PB4092RC.
       *>--- test
       *> id: pb4031_report_overflow_checking
       *> rules: [GR-14.7.5-3, GR-7.3.25.4-6, GR-13.18.53.4-2, GR-13.18.41.4-2, GR-13.18.64.4-3, DOC-A.1-70]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB4031 (review finding R1-1) - the report compose's arithmetic
       *> under EC-SIZE-OVERFLOW checking alone, enabled at the GENERATE
@@ -1002,7 +1003,7 @@
            CLOSE CHK.
            PERFORM SHOW-LINE.
            DISPLAY "RAISED " WS-RAISED " TIMES".
-           GOBACK.
+           STOP RUN.
        TAKE-BYTE.
            IF CHK-REC = SYM-X0A
                PERFORM SHOW-LINE
@@ -1018,7 +1019,6 @@
                MOVE SPACES TO WS-LINE
                MOVE 0 TO WS-I
            END-IF.
-       END PROGRAM PB4031RO.
       *>--- test
       *> id: pb4031-report-turn-size-85
       *> rules: [GR-7.3.25.4-6, GR-13.18.53.4-2]

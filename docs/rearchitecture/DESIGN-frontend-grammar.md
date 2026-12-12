@@ -2396,7 +2396,7 @@ join the table the same way, which is the table doing its job: a tenth format is
 grammar is missing, and only THEN close the list. Doing (3) before (1) and (2) rejects legal source that is
 silently accepted today, which is strictly worse than the defect — the ALIGNED trap in reverse. Each
 site's rendered clause list, with its PDF page and printed folio, is recorded in a comment above its alternative
-list in the `.g4`, and `conformance-suite/cases/11.2-Identification-division-structure/pb829_closed_formats_legal.cob` writes a LEGAL clause in every
+list in the `.g4`, and `conformance-suite/cases/11.2-Identification-division-structure/identification-division-structure-free-01.cob` writes a LEGAL clause in every
 newly-closed format as the standing witness that the rendering was right.
 
 **What is NOT this mechanism, and is deliberately still open.**

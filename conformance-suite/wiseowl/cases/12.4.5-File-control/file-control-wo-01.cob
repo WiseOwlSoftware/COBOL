@@ -6,6 +6,7 @@
       *> rules: [SR-12.4.5.2-8, SR-12.4.5.2-9, GR-12.4.5.3-5, GR-12.4.5.3-7, GR-12.4.5.3-8, GR-12.4.5.3-9, SR-12.4.5.6.3-2, SR-12.4.5.12.3-2]
       *> accept: [85, 2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO 1989:2023 12.4.5 - the LEGAL twin of the pb742-* / pb743-* negatives, and the
       *> over-rejection guard on the two rules they add (kb/Work PB742, PB743). Every shape the new
@@ -129,7 +130,7 @@
                INPUT PROCEDURE IS FEED
                OUTPUT PROCEDURE IS DRAIN.
            DISPLAY "DONE".
-           EXIT PROGRAM.
+           STOP RUN.
        FEED.
            MOVE 2 TO SR-K MOVE "BBB" TO SR-T RELEASE SR-REC.
            MOVE 1 TO SR-K MOVE "AAA" TO SR-T RELEASE SR-REC.
@@ -140,4 +141,3 @@
                    NOT AT END DISPLAY "S=" SR-K " " SR-T
                END-RETURN
            END-PERFORM.
-       END PROGRAM PB742LEGALFORMATS85.

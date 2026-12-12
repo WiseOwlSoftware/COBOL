@@ -6,6 +6,7 @@
 *> rules: [AR-15.17.3-1, AR-15.17.3-2]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB620 — ISO §2023:15.17 COMBINED-DATETIME under NATIVE arithmetic: the twin of
       *> conformance:cases/15.4.1-Numeric-and-integer-functions/pb620_combined_datetime_eae, and the only place the THIRD carrier is reachable.
@@ -88,7 +89,7 @@
            ELSE
                DISPLAY "G4=BAD"
            END-IF
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB620CAR.
 *>--- test
 *> id: pb65_wide_values

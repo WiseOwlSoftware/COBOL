@@ -6,6 +6,7 @@
 *> rules: [GR-14.9.9.4-2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.9.4 2 — "Implicit CONTINUE statements shall be processed as if AFTER ZERO SECONDS were
       *> specified."  WHAT THAT MEANS, derived from §2023:14.9.9.4 1 with arithmetic-expression-1 = 0:
@@ -55,12 +56,11 @@
            DISPLAY "EXITPFM=" L1C-I.
            PERFORM L1C-EXITP.
            DISPLAY "SILENT =[" FUNCTION EXCEPTION-STATUS "]".
-           GOBACK.
+           STOP RUN.
        L1C-EXITP.
            DISPLAY "EXITPAR=BEFORE".
            EXIT PARAGRAPH.
            DISPLAY "EXITPAR=NOT-REACHED".
-END PROGRAM L1CTI01.
 *>--- test
 *> id: altkey_suppress_when
 *> rules: [SR-14.9.9.3-1, GR-14.9.41.4-16, GR-14.9.41.4-17]
@@ -133,6 +133,7 @@ END PROGRAM ALTSUPWHEN.
 *> rules: [SR-14.9.9.3-1, GR-14.9.9.4-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB138 - CONTINUE AFTER whole. (1) The 14.6.13.1.4 nonfatal DISPATCH: a negative interval
       *> under CHECKING ON runs the matching USE declarative - BOTH handler lines print (the old site
@@ -163,13 +164,13 @@ END PROGRAM ALTSUPWHEN.
            DISPLAY "AFTER-NEG"
            CONTINUE AFTER W-FRAC SECONDS
            DISPLAY "AFTER-FRAC"
-           GOBACK.
-END PROGRAM CA1.
+           STOP RUN.
 *>--- test
 *> id: ec_range_search
 *> rules: [SR-14.9.9.3-1, SR-14.9.9.3-2, GR-14.9.37.4-4, GR-14.9.37.4-9]
 *> accept: [2002, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> EC-RANGE-SEARCH-INDEX / EC-RANGE-SEARCH-NO-MATCH (ISO §2023:14.9.37.4 GR4 and GR9; §2023:14.6.13.1.6 Nonfatal). A serial
       *> SEARCH whose INITIAL index is < 1 or > the highest permissible occurrence sets SEARCH-INDEX (GR4 — this also
@@ -225,13 +226,13 @@ END PROGRAM CA1.
                WHEN WS-K (KX) = 9 CONTINUE
            END-SEARCH.
            DISPLAY "ALL-NM[" FUNCTION EXCEPTION-STATUS "]".
-           GOBACK.
-END PROGRAM EC-RNG-SR.
+           STOP RUN.
 *>--- test
 *> id: continue_after
 *> rules: [SR-14.9.9.3-2, GR-14.9.9.4-1, FMT-14.9.9.2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> CONTINUE AFTER arithmetic-expression SECONDS (ISO §2023:14.9.9, COBOL-2023): a timed pause. A negative interval
       *> is forced to 0 (GR1a) and, when EC-CONTINUE-LESS-THAN-ZERO checking is enabled, sets that nonfatal
@@ -249,5 +250,4 @@ END PROGRAM EC-RNG-SR.
            DISPLAY "B".
            CONTINUE AFTER WS-N SECONDS.
            DISPLAY "EC=" FUNCTION EXCEPTION-STATUS.
-           GOBACK.
-END PROGRAM CONT-AFTER.
+           STOP RUN.

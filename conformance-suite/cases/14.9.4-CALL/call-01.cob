@@ -182,6 +182,7 @@
       *> rules: [GR-14.9.4.4-3, DOC-A.1-14]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB2659 - ISO 14.9.4.4 GR3 c): "If the program is
       *> located but the resources necessary to execute the program
@@ -237,7 +238,6 @@
                DISPLAY "UNWOUND"
            END-IF
            GOBACK.
-       END PROGRAM PB2659RES.
       *>--- test
       *> id: pb131_gr5_transitivity
       *> rules: [GR-14.9.4.4-5, 1985-GR-X.5.2.4-12]

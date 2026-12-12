@@ -166,6 +166,7 @@
 *> rules: [GR-8.3.2.2-L4.1, GR-8.3.2.2-L4.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1405 - ISO §2023:8.3.2.2 1): when an INVOKE statement
       *> references a method-name using a universal object reference and
@@ -213,7 +214,7 @@
            MOVE "M2" TO NM.
            INVOKE U NM.
            DISPLAY "DONE".
-           GOBACK.
+           STOP RUN.
        END PROGRAM W67QXN.
 
        IDENTIFICATION DIVISION.
@@ -240,6 +241,7 @@
 *> rules: [GR-8.3.2.2-L4.2, DOC-A.1-68]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB661 - ISO §2023:8.3.2.2, the INVOKE method-name mapping
       *> under a class whose entry convention is STATED, through both
@@ -300,7 +302,7 @@
            INVOKE U "mixedext".
            INVOKE U "M2".
            DISPLAY "DONE".
-           GOBACK.
+           STOP RUN.
        END PROGRAM W1095GM.
 
        IDENTIFICATION DIVISION.
@@ -325,6 +327,7 @@
 *> rules: [GR-8.3.2.2-L5.1, SR-12.3.8.3-14, GR-12.3.8.4-2, GR-12.3.8.4-10, GR-14.2.3-6, SR-14.9.4.3-16, GR-14.9.4.4-7, GR-14.9.4.4-9, SR-14.9.5.3-3, GR-14.9.5.4-1, FMT-12.3.8.2, FMT-14.9.5.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 §2023:12.3.8.2 program-specifier + §2023:14.9.4 CALL Format 2 + §2023:14.9.5 CANCEL
       *> ------------------------------------------------------------------------------------
@@ -388,7 +391,7 @@
            CALL PB237ADD USING WS-N
            DISPLAY "CALL-3 =" WS-N
            CALL "PB237IN" AS NESTED
-           GOBACK.
+           STOP RUN.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB237IN.

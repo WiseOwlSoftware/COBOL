@@ -6,6 +6,7 @@
       *> rules: [2002-GR-14.8.42.3-1, 2002-GR-14.8.42.3-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.42.3 GR1 - TERMINATE of an inactive report
       *> "If the report is not in the active state, the
@@ -125,8 +126,7 @@
            TERMINATE R-A.
            DISPLAY "END".
            CLOSE RFA RFB.
-           GOBACK.
-       END PROGRAM G2TRM01.
+           STOP RUN.
       *>--- test
       *> id: g2-terminate-operand-not-a-report
       *> rules: [2002-SR-14.8.42.2-1]

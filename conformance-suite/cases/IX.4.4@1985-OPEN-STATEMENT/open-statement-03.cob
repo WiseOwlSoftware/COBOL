@@ -202,6 +202,7 @@
       *> id: g85_bf24_09
       *> rules: [1985-GR-IX.4.4.4-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.4.4.4 GR4 - "An OPEN statement must be successfully
       *> executed prior to the execution of any of the permissible
@@ -406,8 +407,7 @@
            DISPLAY "V-FINAL=" XV-REC.
            READ XV NEXT RECORD AT END DISPLAY "V-EOF".
            CLOSE XV.
-           EXIT PROGRAM.
-       END PROGRAM G85BF2409.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-IX_4_4_4-5
       *> rules: [1985-GR-IX.4.4.4-5]

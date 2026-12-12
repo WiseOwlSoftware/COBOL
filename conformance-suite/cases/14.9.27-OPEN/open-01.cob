@@ -382,6 +382,7 @@
       *> rules: [GR-14.9.27.4-25]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.27.4 GR25: "If the execution of the OPEN statement is
       *> unsuccessful, the file is not affected and the following
@@ -463,11 +464,10 @@
                OPEN INPUT FN
            WHEN EC-I-O-PERMANENT-ERROR
                DISPLAY "WHEN " STN " " FUNCTION EXCEPTION-STATUS
-               GOBACK
+               STOP RUN
            END-PERFORM
            DISPLAY "L3 NOT REACHED"
-           GOBACK.
-       END PROGRAM PB370OU.
+           STOP RUN.
       *>--- test
       *> id: pb327_national_fd_record
       *> rules: [GR-14.9.27.4-5]
@@ -659,6 +659,7 @@
       *> rules: [GR-14.9.27.4-8, GR-14.9.35.4-3, GR-14.9.41.4-1]
       *> accept: [2002, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.27.4 GR8 — "In Table 20, Permissible I-O statements
       *> by access mode and open mode, 'X' at an intersection indicates
@@ -897,8 +898,7 @@
            DELETE XV RECORD
            DISPLAY "XV-IO-D=" ST-V
            CLOSE XV
-           GOBACK.
-       END PROGRAM L1TB20B.
+           STOP RUN.
       *>--- test
       *> id: pb325-start-random-access
       *> rules: [GR-14.9.27.4-8, SR-14.9.41.3-1]

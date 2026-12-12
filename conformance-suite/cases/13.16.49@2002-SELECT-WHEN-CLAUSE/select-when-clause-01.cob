@@ -6,6 +6,7 @@
       *> rules: [2002-GR-13.16.49.3-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:13.16.49.3 GR2 - "SELECT WHEN clauses of record
       *>   description entries specified in the working-storage
@@ -94,7 +95,7 @@
            CLOSE F
            CALL "G2SW02S" USING WS-REC
            DISPLAY "A " WS-REC
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2SW02S.
        DATA DIVISION.

@@ -50,6 +50,7 @@
       *> id: pb5466-debugging-line-no-mode-parses-both-ways
       *> rules: [1985-GR-VI.4.3.4-4, 1985-SR-VI.7.3-p5]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VI.7.3: "The content of a debugging line must be such
       *> that a syntactically correct program is formed with or without
@@ -72,8 +73,7 @@
            DISPLAY "END".
       D    DISPLAY
       D        "DEBUG TWO".
-           EXIT PROGRAM.
-       END PROGRAM PB5466C.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VI_4_3_4-5
       *> rules: [1985-GR-VI.4.3.4-5]

@@ -6,6 +6,7 @@
       *> rules: [GR-14.9.10.4-1, GR-14.9.35.4-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1194 - a REWRITE or DELETE RECORD through a file
       *> connector that is not open in the I-O mode answers '49' even
@@ -109,8 +110,7 @@
            DELETE RA.
            DISPLAY "REL-DELETE-NOT-OPEN=" STRA.
            CLOSE RB.
-           GOBACK.
-       END PROGRAM W73BPB1194.
+           STOP RUN.
       *>--- test
       *> id: pb5076-delete-without-invalid-key-85
       *> rules: [GR-14.9.10.4-3]
@@ -146,6 +146,7 @@
       *> rules: [GR-14.9.10.4-7]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB242 - ISO §2023:14.9.10.4 GR7 on an INDEXED file, under
       *> LOCK MODE IS AUTOMATIC, through BOTH ways a DELETE identifies
@@ -276,13 +277,13 @@
            MOVE "K001" TO Q-K. READ Q-FILE.
            DISPLAY "S3 Q1=" Q-ST " " Q-REC.
            CLOSE W-FILE Q-FILE.
-           GOBACK.
-       END PROGRAM PB242X.
+           STOP RUN.
       *>--- test
       *> id: pb242_delete_record_lock_release
       *> rules: [GR-14.9.10.4-7]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB242 - ISO §2023:14.9.10.4 GR7, the DELETE RECORD
       *> record-lock release rules, observed end to end through a
@@ -544,8 +545,7 @@
            MOVE 5 TO Q-KEY. READ Q-FILE.
            DISPLAY "S7 Q5=" Q-ST " " Q-REC.
            CLOSE Q-FILE.
-           GOBACK.
-       END PROGRAM PB242D.
+           STOP RUN.
       *>--- test
       *> id: l1_delete_record_area_unchanged
       *> rules: [GR-14.9.10.4-8]

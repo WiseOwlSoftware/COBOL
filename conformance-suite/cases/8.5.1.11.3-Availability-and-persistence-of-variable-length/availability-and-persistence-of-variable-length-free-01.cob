@@ -94,6 +94,7 @@
 *> rules: [GR-8.5.1.11.3-5]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 8.5.1.11.3 5) - a fatal exception that is RESUMEd leaves
       *> the program's variable-length items as they were
@@ -160,8 +161,7 @@
            DISPLAY "CAP=" N " " TE (1) TE (2).
            MOVE FUNCTION LENGTH (D) TO N.
            DISPLAY "D=[" D "] " N.
-           GOBACK.
-END PROGRAM L1VL5F.
+           STOP RUN.
 *>--- test
 *> id: l1_vldi_reduce_regrow
 *> rules: [GR-8.5.1.11.3-6, GR-8.5.1.11.3-7]

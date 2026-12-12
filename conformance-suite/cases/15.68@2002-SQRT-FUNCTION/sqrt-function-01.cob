@@ -24,6 +24,7 @@
       *> rules: [2002-AR-15.68.2-1, 2002-AR-15.68.2-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:15.68.2 AR1 - "Argument-1 shall be of class numeric."
       *> §2002:15.68.2 AR2 - "The value of argument-1 shall be zero or
@@ -103,5 +104,4 @@
            MOVE SPACES TO ES
            COMPUTE R ROUNDED = FUNCTION SQRT(W-NEG)
            DISPLAY "NEG=" W-RAISED " " ES
-           GOBACK.
-       END PROGRAM G2SQR01.
+           STOP RUN.

@@ -413,6 +413,7 @@
       *> rules: [1985-GR-IX.2.3.4-2]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB6904: NOT PORTABLE. The program reads a place in the
       *> collating sequence (FUNCTION ORD) and fixes none: without a
@@ -476,17 +477,17 @@
            DISPLAY "READ=" FS " " D1(1:4).
            PERFORM P2 VARYING I FROM 1 BY 1 UNTIL I > 7.
            CLOSE F1.
-           EXIT PROGRAM.
+           STOP RUN.
        P2.
            COMPUTE N5 = FUNCTION ORD(D1(I:1)).
            MOVE I TO I-E
            MOVE N5 TO N5-E
            DISPLAY "ORD-" I-E "=" N5-E.
-       END PROGRAM G85BF0307.
       *>--- test
       *> id: 1985-GR-IX_2_3_4-3
       *> rules: [1985-GR-IX.2.3.4-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.2.3.4 GR3 (THE FILE CONTROL ENTRY). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -534,11 +535,10 @@
            OPEN INPUT IN-FILE.
            PERFORM READ-PARA UNTIL EOF-FLAG = "Y".
            CLOSE IN-FILE.
-           EXIT PROGRAM.
+           STOP RUN.
        READ-PARA.
            READ IN-FILE AT END MOVE "Y" TO EOF-FLAG.
            IF EOF-FLAG = "N" DISPLAY IN-DATA.
-       END PROGRAM IXSEQ.
       *>--- test
       *> id: g85_bf19_03
       *> rules: [1985-GR-IX.2.3.4-4]

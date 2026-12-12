@@ -156,6 +156,7 @@ END PROGRAM PB45SENDOPS.
 *> rules: [GR-14.9.2.4-6]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB230 - ISO 14.7.6 last paragraph: "For any statement with the CORRESPONDING phrase, if any of the
       *> implied statements would set the EC-DATA-INCOMPATIBLE exception condition to exist, the
@@ -213,8 +214,7 @@ END PROGRAM PB45SENDOPS.
            MOVE "001002003" TO X1.
            ADD CORRESPONDING G1 TO G2.
            DISPLAY "   A2=" A OF G2 " B2=" B OF G2 " C2=" C OF G2.
-           GOBACK.
-END PROGRAM PB230CORR.
+           STOP RUN.
 *>--- test
 *> id: ca6_binary_operand_composite
 *> rules: [SR-14.9.2.3-1, GR-14.9.2.4-1, GR-14.9.2.4-4]

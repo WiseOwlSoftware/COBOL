@@ -14,7 +14,8 @@ T = selftest_cases.subject(__file__)   # conformance-suite/harness/reformat.py
 G = T.generate
 RESERVED = G.reserved_words()
 LATER = ["2002", "2014", "2023"]
-HEAD = "*>--- conformance-case\n*> id: {id}\n*> rules: [SR-1.1-1]\n*> source-format: free\n*> portable: unverified\n*>---\n"
+HEAD = ("*>--- conformance-file\n*> source-format: free\n*>---\n"
+        "*>--- test\n*> id: {id}\n*> rules: [SR-1.1-1]\n*> portable: unverified\n*>---\n")
 
 
 def _convert(body, **kw):
@@ -96,16 +97,16 @@ FIXED = """\
 
 def case_00_the_1985_layout_of_every_line_kind(expect):
     got = _convert(PROGRAM)
-    head, _, body = got.text.partition("      *>---\n")
-    expect.equal("the header moves to column 7 and says fixed; nothing else in it changes", head,
-                 "".join("      " + line + "\n" for line in HEAD.format(id="t").replace("free", "fixed").splitlines()[:-1]))
+    head, _, body = got.text.rpartition("      *>---\n")
+    expect.equal("the blocks move to column 7 and the file block says fixed; nothing else in them changes", head + "      *>---\n",
+                 "".join("      " + line + "\n" for line in HEAD.format(id="t").replace("free", "fixed").splitlines()))
     expect.equal("§1985:IV.7: headers, paragraph-names, FD and 01/77 in area A; sentences, entries and continued lines in "
                  "area B; a data entry keeps its own column right of margin A; a comment line's asterisk in column 7",
                  body, FIXED)
     expect("the converted text's tokens are the original's, comments aside",
            T._tokens(got.text, "fixed") == T._tokens(HEAD.format(id="t") + PROGRAM, "free"))
     already = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P2.\n       PROCEDURE DIVISION.\n           STOP RUN.\n"
-    expect.equal("a free-form text already in fixed columns keeps them", _convert(already).text.partition("*>---\n")[2],
+    expect.equal("a free-form text already in fixed columns keeps them", _convert(already).text.rpartition("*>---\n")[2],
                  already)
     misplaced = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P2.\n       PROCEDURE DIVISION.\n       MAIN.\n" \
                 "       STOP RUN.\n"
@@ -116,7 +117,7 @@ def case_00_the_1985_layout_of_every_line_kind(expect):
 def case_01_an_inline_comment_and_a_marked_line(expect):
     body = ("IDENTIFICATION DIVISION.\nPROGRAM-ID. P3.\nPROCEDURE DIVISION.\n    DISPLAY \"*> no comment\" *> why\n"
             "    STOP RUN. *> <<\n")
-    got = _convert(body).text.partition("*>---\n")[2]
+    got = _convert(body).text.rpartition("*>---\n")[2]
     expect.equal("an inline comment becomes a comment line before its line, and a literal's `*>` stays in the literal; "
                  "the free mark `*> <<` becomes `<<` in the sequence number area",
                  got, "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P3.\n       PROCEDURE DIVISION.\n"
@@ -128,7 +129,7 @@ def case_02_a_line_past_margin_r_is_rewrapped_between_separators(expect):
     two = "    MOVE 1 TO N. MOVE 2 TO N. MOVE 3 TO N. MOVE 4 TO N. MOVE 5 TO N. MOVE 6 TO NN.\n"
     body = "IDENTIFICATION DIVISION.\nPROGRAM-ID. P4.\nPROCEDURE DIVISION.\n" + long_statement + two
     got = _convert(body)
-    lines = got.text.split("\n")[6:]
+    lines = got.text.split("\n")[8:]
     expect("every line ends by column 72", all(len(x) <= 72 for x in lines))
     expect.equal("a continued phrase goes to area B four columns in; a line with a sentence boundary late enough breaks "
                  "there, the new sentence at the line's own column", lines[3:],
@@ -137,7 +138,7 @@ def case_02_a_line_past_margin_r_is_rewrapped_between_separators(expect):
                   "           MOVE 1 TO N. MOVE 2 TO N. MOVE 3 TO N. MOVE 4 TO N.",
                   "           MOVE 5 TO N. MOVE 6 TO NN.", ""])
     expect.equal("a position moves with its text: the line's start, and a column inside its second part",
-                 (got.position(10, 5), got.position(10, 5 + long_statement.index('"B') - 4)), ((10, 12), (11, 24)))
+                 (got.position(12, 5), got.position(12, 5 + long_statement.index('"B') - 4)), ((12, 12), (13, 24)))
 
 
 def case_03_each_refusal_names_its_kind_and_line(expect):
@@ -197,20 +198,20 @@ def _suite(files):
 def case_04_a_case_with_its_library_text_and_its_refusal_entry(expect):
     prog = ("IDENTIFICATION DIVISION.\nPROGRAM-ID. P6.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\nCOPY LIB1.\n"
             "PROCEDURE DIVISION.\n    DISPLAY X *> moved\n    MOVE 1 TO Y.\n")
-    head = HEAD.format(id="c6").replace("*> source-format", "*> files: [LIB1.cpy]\n*> source-format")
+    head = HEAD.format(id="c6").replace("*> portable", "*> files: [LIB1.cpy]\n*> portable")
     root = _suite({"cases/1.1-X/c6.cob": head + prog, "cases/1.1-X/LIB1.cpy": "01 X PIC 9.\n01 Y PIC 9.\n",
-                   "wiseowl/diagnostics/c6.json": json.dumps({"refuse-at": ["85", "2002"], "expect": "(14,5): error COBOL1"})})
+                   "wiseowl/diagnostics/c6.json": json.dumps({"refuse-at": ["85", "2002"], "expect": "(7,5): error COBOL1"})})
     plan = T.plan_case(root / "cases/1.1-X/c6.cob", suite=root)
     expect.equal("the library text is converted with the case, in the division it is copied into",
                  plan.files[root / "cases/1.1-X/LIB1.cpy"], "       01 X PIC 9.\n       01 Y PIC 9.\n")
     expect.equal("the refusal entry's position moves with its text (a comment line inserted before it, the line to "
-                 "area B)", json.loads(plan.entry[1])["expect"], "(15,12): error COBOL1")
+                 "area B)", json.loads(plan.entries[0][1])["expect"], "(8,12): error COBOL1")
     T.write(plan)
-    expect("written in place: the case reads as fixed form", G.read_header(
-        (root / "cases/1.1-X/c6.cob").read_text(encoding="utf-8"))[0].fields["source-format"] == "fixed")
+    expect("written in place: the case file reads as fixed form", G.casefile.read_file(
+        (root / "cases/1.1-X/c6.cob").read_text(encoding="utf-8"))[0].source_format == "fixed")
     shared = _suite({"cases/1.1-X/c6.cob": head + prog, "cases/1.1-X/LIB1.cpy": "01 X PIC 9.\n",
-                     "cases/1.1-X/c7.cob": HEAD.format(id="c7").replace("*> source-format",
-                                                                        "*> files: [LIB1.cpy]\n*> source-format")})
+                     "cases/1.1-X/c7.cob": HEAD.format(id="c7").replace("*> portable",
+                                                                        "*> files: [LIB1.cpy]\n*> portable")})
     try:
         T.plan_case(shared / "cases/1.1-X/c6.cob", suite=shared)
         expect("a library text another case declares is refused", False)

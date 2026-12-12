@@ -2,431 +2,294 @@
       *> source-format: fixed
       *>---
       *>--- test
-      *> id: g85_bf25_05-use-85
-      *> rules: [1985-GR-IX.2.7.4-2]
-      *> accept: [85]
-      *>---
-      *> §1985:IX.2.7.4 GR2: "The data description of data-name-1 as
-      *> well as its relative location within a record must be the same
-      *> as that used when the file was created." The file is created
-      *> with the prime key at positions 3-6; a second file-name that
-      *> describes the key the same way at the same place opens (00)
-      *> and a random READ finds the record written with that key. What
-      *> an OPEN does with a differing key is the implementor's to
-      *> validate (§1985:IX.4.4.4 GR8, status 39), so the test pins no
-      *> refusal. No status is critical.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB688805.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT IX-MAKE ASSIGN TO "g85bf2505.dat"
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS RANDOM
-               RECORD KEY IS MK-KEY
-               FILE STATUS IS MK-ST.
-           SELECT IX-SAME ASSIGN TO "g85bf2505.dat"
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS RANDOM
-               RECORD KEY IS SM-KEY
-               FILE STATUS IS SM-ST.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  IX-MAKE.
-       01  MK-REC.
-           05 MK-PFX  PIC X(2).
-           05 MK-KEY  PIC X(4).
-           05 MK-DATA PIC X(14).
-       FD  IX-SAME.
-       01  SM-REC.
-           05 SM-A    PIC X.
-           05 SM-B    PIC X.
-           05 SM-KEY  PIC X(4).
-           05 SM-REST PIC X(14).
-       WORKING-STORAGE SECTION.
-       01  MK-ST PIC XX.
-       01  SM-ST PIC XX.
-       PROCEDURE DIVISION.
-       P1.
-           OPEN OUTPUT IX-MAKE.
-           MOVE "AA" TO MK-PFX.
-           MOVE "K001" TO MK-KEY.
-           MOVE "ONE" TO MK-DATA.
-           WRITE MK-REC INVALID KEY DISPLAY "S1-W1-INVALID".
-           DISPLAY "S1-W1=" MK-ST.
-           MOVE "BB" TO MK-PFX.
-           MOVE "K002" TO MK-KEY.
-           MOVE "TWO" TO MK-DATA.
-           WRITE MK-REC INVALID KEY DISPLAY "S1-W2-INVALID".
-           DISPLAY "S1-W2=" MK-ST.
-           MOVE "CC" TO MK-PFX.
-           MOVE "K003" TO MK-KEY.
-           MOVE "THREE" TO MK-DATA.
-           WRITE MK-REC INVALID KEY DISPLAY "S1-W3-INVALID".
-           DISPLAY "S1-W3=" MK-ST.
-           CLOSE IX-MAKE.
-           OPEN INPUT IX-SAME.
-           DISPLAY "S2-OPEN=" SM-ST.
-           MOVE "K002" TO SM-KEY.
-           READ IX-SAME INVALID KEY DISPLAY "S2-INVALID".
-           DISPLAY "S2-READ=" SM-ST " [" SM-REC "]".
-           CLOSE IX-SAME.
-           OPEN INPUT IX-MAKE.
-           DISPLAY "S3-OPEN=" MK-ST.
-           MOVE "K003" TO MK-KEY.
-           READ IX-MAKE INVALID KEY DISPLAY "S3-INVALID".
-           DISPLAY "S3-READ=" MK-ST " [" MK-REC "]".
-           CLOSE IX-MAKE.
-           EXIT PROGRAM.
-       END PROGRAM PB688805.
-      *>--- test
-      *> id: 1985-SR-IX_2_7_3-1
-      *> rules: [1985-SR-IX.2.7.3-1]
-      *> accept: [85]
-      *>---
-      *> §1985:IX.2.7.3 SR1 (THE RECORD KEY CLAUSE). An output test: the
-      *> program must translate and run at 85 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. RKQUAL.
-000300 ENVIRONMENT DIVISION.
-000400 INPUT-OUTPUT SECTION.
-000500 FILE-CONTROL.
-000600     SELECT IDX-FILE ASSIGN TO IDXFILE
-000700         ORGANIZATION IS INDEXED
-000800         ACCESS MODE IS RANDOM
-000900         RECORD KEY IS IDX-KEY OF IDX-REC.
-001000 DATA DIVISION.
-001100 FILE SECTION.
-001200 FD  IDX-FILE
-001300     LABEL RECORDS ARE STANDARD.
-001400 01  IDX-REC.
-001500     05  IDX-KEY      PIC X(4).
-001600     05  IDX-DATA     PIC X(5).
-001700 WORKING-STORAGE SECTION.
-001800 01  WS-REC.
-001900     05  IDX-KEY      PIC X(4) VALUE "ZZZZ".
-002000 PROCEDURE DIVISION.
-002100 MAIN-PARA.
-002200     OPEN OUTPUT IDX-FILE.
-002300     MOVE "K001" TO IDX-KEY OF IDX-REC.
-002400     MOVE "HELLO" TO IDX-DATA.
-002500     WRITE IDX-REC INVALID KEY DISPLAY "WRITE FAILED".
-002600     CLOSE IDX-FILE.
-002700     OPEN INPUT IDX-FILE.
-002800     MOVE "K001" TO IDX-KEY OF IDX-REC.
-002900     READ IDX-FILE INVALID KEY DISPLAY "READ FAILED".
-003000     DISPLAY IDX-DATA.
-003100     DISPLAY IDX-KEY OF WS-REC.
-003200     CLOSE IDX-FILE.
-003300     EXIT PROGRAM.
-       END PROGRAM RKQUAL.
-      *>--- test
-      *> id: pb5566-record-key-ambiguous
-      *> rules: [1985-SR-IX.2.7.3-1]
-      *>---
-      *> kb/Work PB5566. §1985:IX.2.7.3 SR1 (cite.py: OK): "Data-name-1
-      *> may be qualified." §1985:IV.4.3.8.1 SR3 requires qualification
-      *> for each user-defined name explicitly referenced, and
-      *> §2023:8.4.2.2.3 SR1 (cite.py: OK) requires that "uniqueness
-      *> shall be established through a sequence of qualifiers". K is
-      *> declared in the file's record and again in working storage, so
-      *> the unqualified RECORD KEY K names two items. The key's
-      *> SR2 (the key lies in the file's record) is a constraint on the
-      *> item, not a way to pick between two. A refusal at every
-      *> edition: a compiler that quietly takes the record's K fails.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB5566A.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT F ASSIGN TO "PB5566A.dat" ORGANIZATION INDEXED
-               RECORD KEY IS K.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  F.
-       01  FR.
-           05 K PIC XX.
-       WORKING-STORAGE SECTION.
-       01  K PIC XX.
-       PROCEDURE DIVISION.
-       P0.
-           OPEN OUTPUT F.
-           CLOSE F.
-           DISPLAY "RK"
-           STOP RUN.
-      *>--- test
-      *> id: g85_bf21_09
-      *> rules: [1985-SR-IX.2.7.3-1, 1985-GR-IX.2.7.4-3]
-      *> accept: [85]
-      *>---
-      *> §1985:IX.2.7.3 SR1 - data-name-1 of the RECORD KEY clause may
-      *> be qualified: R-KEY is also declared in WORKING-STORAGE, so
-      *> RECORD KEY IS R-KEY OF REC-A names the record's item; the
-      *> working-storage R-KEY holds "9999", so a key bound to it makes
-      *> every WRITE after the first a duplicate ("W" lines) and the
-      *> keyed READs fail.
-      *> §1985:IX.2.7.4 GR3 - the key is described only in REC-A; the
-      *> same character positions in REC-B (B-ID) are implicitly the
-      *> prime key for REC-B: records written through REC-B are keyed by
-      *> B-ID (the "RD" and "SEQ" lines), and a REC-B write repeating an
-      *> existing B-ID is a duplicate prime key (status 22).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. G85BF2109.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT IDX-F ASSIGN TO "BF2109.DAT"
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS DYNAMIC
-               RECORD KEY IS R-KEY OF REC-A
-               FILE STATUS IS WS-FS.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  IDX-F.
-       01  REC-A.
-           05  R-KEY            PIC X(4).
-           05  R-DATA           PIC X(6).
-       01  REC-B.
-           05  B-ID             PIC X(4).
-           05  B-TXT            PIC X(6).
-       WORKING-STORAGE SECTION.
-       01  WS-FS                PIC XX.
-       01  WS-AREA.
-           05  R-KEY            PIC X(4) VALUE "9999".
-       01  WS-EOF               PIC X VALUE "N".
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT IDX-F.
-           MOVE "0003" TO R-KEY OF REC-A.
-           MOVE "A-WROT" TO R-DATA.
-           WRITE REC-A INVALID KEY DISPLAY "W3 INVALID".
-           DISPLAY "W 0003 " WS-FS.
-           MOVE "0001" TO B-ID.
-           MOVE "B-WROT" TO B-TXT.
-           WRITE REC-B INVALID KEY DISPLAY "W1 INVALID".
-           DISPLAY "W 0001 " WS-FS.
-           MOVE "0002" TO B-ID.
-           MOVE "B-TWO" TO B-TXT.
-           WRITE REC-B INVALID KEY DISPLAY "W2 INVALID".
-           DISPLAY "W 0002 " WS-FS.
-           MOVE "0001" TO B-ID.
-           MOVE "B-DUP" TO B-TXT.
-           WRITE REC-B INVALID KEY DISPLAY "W1 DUP INVALID " WS-FS.
-           CLOSE IDX-F.
-           OPEN INPUT IDX-F.
-           MOVE "0002" TO R-KEY OF REC-A.
-           READ IDX-F INVALID KEY DISPLAY "RD 0002 INVALID".
-           DISPLAY "RD 0002 [" B-TXT "]".
-           MOVE "0001" TO R-KEY OF REC-A.
-           READ IDX-F INVALID KEY DISPLAY "RD 0001 INVALID".
-           DISPLAY "RD 0001 [" R-DATA "]".
-           CLOSE IDX-F.
-           OPEN INPUT IDX-F.
-           PERFORM READ-SEQ UNTIL WS-EOF = "Y".
-           CLOSE IDX-F.
-           DISPLAY "WS R-KEY " R-KEY OF WS-AREA.
-           EXIT PROGRAM.
-       READ-SEQ.
-           READ IDX-F NEXT
-               AT END
-                   MOVE "Y" TO WS-EOF
-                   DISPLAY "SEQ END"
-               NOT AT END
-                   DISPLAY "SEQ " B-ID " [" B-TXT "]"
-           END-READ.
-       END PROGRAM G85BF2109.
-      *>--- test
-      *> id: 1985-SR-IX_2_7_3-2
-      *> rules: [1985-SR-IX.2.7.3-2]
-      *> portable: unverified
-      *>---
-      *> §1985:IX.2.7.3 SR2 (THE RECORD KEY CLAUSE). A refusal: the rule
-      *> forbids line 9 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL0863 there; a compiler that accepts it fails.
-      *> Placed from written and run by the triage of the drafts that
-      *> did not match (a suspect draft corrected) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. RKTEST.
-000300 ENVIRONMENT DIVISION.
-000400 INPUT-OUTPUT SECTION.
-000500 FILE-CONTROL.
-000600     SELECT IFILE ASSIGN TO DISK1
-000700         ORGANIZATION IS INDEXED
-000800         ACCESS MODE IS SEQUENTIAL
-000900         RECORD KEY IS REC-KEY.
-001000 DATA DIVISION.
-001100 FILE SECTION.
-001200 FD  IFILE
-001300     LABEL RECORDS ARE STANDARD.
-001400 01  IREC.
-001500     05  REC-KEY  PIC 9(5).
-001600     05  REC-DATA PIC X(20).
-001700 PROCEDURE DIVISION.
-001800 MAIN-PARA.
-001900     DISPLAY "DONE".
-002000     STOP RUN.
-      *>--- test
-      *> id: pb5361-record-key-sum-counter-85
-      *> rules: [1985-SR-IX.2.7.3-2]
-      *>---
-      *> kb/Work PB5361. §1985:IX.2.7.3 SR2 (cite.py: OK): "Data-name-1
-      *> must reference a data item of the category alphanumeric within
-      *> a record description entry associated with the file-name to
-      *> which the RECORD KEY clause is subordinate." At COBOL-85 a sum
-      *> counter is a data-name wherever it is written (§1985:XIII.3.9.3
-      *> SR10d), so RECORD KEY IS KTOT names the counter, which lies in
-      *> no record of PFILE and is numeric: SR2 is the rule it breaks.
-      *> The refusal must name that 1985 rule, never the 2023 section
-      *> rule (§2023:13.8.6.2.3) COBOL-85 does not have. A refusal at
-      *> 85: a compiler that accepts it fails, and one that cites a 2023
-      *> clause fails the expect text.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB5361C.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT RFILE ASSIGN TO "pb5361c.txt".
-           SELECT PFILE ASSIGN TO "pb5361cp.txt" ORGANIZATION INDEXED
-               ACCESS MODE SEQUENTIAL RECORD KEY IS KTOT.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  RFILE REPORT IS RPT.
-       FD  PFILE.
-       01  PREC PIC X(10).
-       WORKING-STORAGE SECTION.
-       01  W-V PIC 9 VALUE 2.
-       REPORT SECTION.
-       RD  RPT CONTROLS ARE FINAL PAGE LIMIT 20 LINES.
-       01  DET TYPE DETAIL LINE PLUS 1.
-           05  COLUMN 1 PIC 9 SOURCE W-V.
-       01  CFG TYPE CONTROL FOOTING FINAL LINE PLUS 1.
-           05  KTOT COLUMN 1 PIC 9(3) SUM W-V.
-       PROCEDURE DIVISION.
-       MAIN.
-           STOP RUN.
-      *>--- test
-      *> id: 1985-SR-IX_2_7_3-3
-      *> rules: [1985-SR-IX.2.7.3-3, 2002-SR-12.3.4.12.2-3]
-      *> portable: unverified
-      *>---
-      *> §1985:IX.2.7.3 SR3 (THE RECORD KEY CLAUSE). A refusal: Data-name-1
-      *> must not reference a group item that contains a variable
-      *> occurrence data item, and line 9 below names the group IG, which
-      *> holds an OCCURS DEPENDING ON table. WiseOwl refuses it at 85
-      *> and 2002 with COBOL0863 (kb/Work PB5445); a compiler that accepts
-      *> it fails. COBOL-2002 states the same refusal as §2002:12.3.4.12.2 SR3:
-      *> a group holding a variable-table OCCURS is a variable-length data
-      *> item (§2002:13.16.36.3 GR8). 2014 and 2023 narrow that term, so
-      *> the program translates there.
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. RKODO.
-000300 ENVIRONMENT DIVISION.
-000400 INPUT-OUTPUT SECTION.
-000500 FILE-CONTROL.
-000600     SELECT IXF ASSIGN TO "RKODO.DAT"
-000700         ORGANIZATION IS INDEXED
-000800         ACCESS MODE IS DYNAMIC
-000900           RECORD KEY IS IG.
-001000 DATA DIVISION.
-001100 FILE SECTION.
-001200 FD  IXF.
-001300 01  IXR.
-001400     05  IK PIC X(3).
-001500     05  IA PIC X(2).
-001600     05  IG.
-001700         10  IGN PIC 9.
-001800         10  IGT PIC X OCCURS 1 TO 5 TIMES DEPENDING ON IGN.
-001900 PROCEDURE DIVISION.
-002000 MAIN-PARA.
-002100     OPEN OUTPUT IXF.
-002200     CLOSE IXF.
-002300     DISPLAY "DONE".
-002400     STOP RUN.
-      *>--- test
-      *> id: pb5731_indexed_key_format3_odo_minimum_at_maximum
+      *> id: pb6682_prime_key_within_record_contains_minimum
       *> rules: [1985-SR-IX.2.7.3-4]
       *> accept: [85]
+      *> main: yes
       *>---
-      *> kb/Work PB5731, review R1-1. §1985:IX.2.7.3 SR4 (cite.py OK: "where
-      *> x equals the minimum record size specified for the file") reads the
-      *> file's minimum record size, and §1985:VII.3.8.4 GR15 sizes a format
-      *> 3 record at the MAXIMUM of its variable length items: R1 = 1 + 5 = 6
-      *> characters, R2 = 7, so x = 6 and the key RK at positions 3 to 4
-      *> is within it. Written RA=AB RK=KE RC=XYZ, read back by key.
+      *> kb/Work PB6682, the accepted side of pb6682_prime_key_past_record_contains_minimum.
+      *> §1985:IX.2.7.3 SR4 (cite.py OK) measures the prime record key against the minimum
+      *> record size specified for the file, and §1985:VII.3.8.4 GR14 (cite.py OK) makes that
+      *> integer-4 of RECORD CONTAINS integer-4 TO integer-5: here 6. The key KK at positions
+      *> 3 to 4 is within it, so a record of 6 characters (R1 with N = 1, written at its own
+      *> size, DOC-A.1-148) and one of 14 (N = 9) each hold their key, and a READ by either key
+      *> finds its record. Written KE with N = 1 and LF with N = 9, read back by key.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB5731IK.
+       PROGRAM-ID. PB6682KW.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IX ASSIGN TO IXFILE
                ORGANIZATION IS INDEXED
                ACCESS MODE IS RANDOM
-               RECORD KEY IS RK.
-       DATA DIVISION.
-       FILE SECTION.
-       FD  IX RECORD CONTAINS 6 TO 7 CHARACTERS.
-       01  R1.
-           05  RN PIC 9.
-           05  RT PIC X OCCURS 1 TO 5 TIMES DEPENDING ON RN.
-       01  R2.
-           05  RA PIC XX.
-           05  RK PIC XX.
-           05  RC PIC XXX.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT IX.
-           MOVE "ABKEXYZ" TO R2.
-           WRITE R2 INVALID KEY DISPLAY "WRITE FAILED".
-           CLOSE IX.
-           OPEN INPUT IX.
-           MOVE "KE" TO RK.
-           READ IX INVALID KEY DISPLAY "READ FAILED".
-           DISPLAY RA RK RC.
-           CLOSE IX.
-           EXIT PROGRAM.
-       END PROGRAM PB5731IK.
-      *>--- test
-      *> id: pb6682_prime_key_past_record_contains_minimum
-      *> rules: [1985-SR-IX.2.7.3-4]
-      *>---
-      *> kb/Work PB6682. §1985:IX.2.7.3 SR4 (cite.py OK): "If the indexed file
-      *> contains variable length records, the prime record key must be
-      *> contained within the first x character positions of the record,
-      *> where x equals the minimum record size specified for the file."
-      *> §1985:VII.3.8.4 GR14 (cite.py OK): for format 3 "integer-4 and
-      *> integer-5 refer to the minimum number of characters in the smallest
-      *> size data record and the maximum number of characters in the
-      *> largest size data record", so x is integer-4 = 6 and the key K2 at
-      *> positions 7 to 10 of R2 is past it: a WRITE of R1 with N = 1 is 6
-      *> characters, holds no K2 and would be lost to a READ by its key.
-      *> Refused with COBOL0863 at every edition (the 2023 arm, 12.4.5.12.3
-      *> SR4, reads the same integer).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB6682KP.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT IX ASSIGN TO IXFILE
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS RANDOM
-               RECORD KEY IS K2.
+               RECORD KEY IS KK.
        DATA DIVISION.
        FILE SECTION.
        FD  IX RECORD CONTAINS 6 TO 14 CHARACTERS.
        01  R1.
-           05  K1 PIC X(4).
+           05  A  PIC XX.
+           05  KK PIC XX.
            05  N  PIC 9.
            05  T  PIC X OCCURS 1 TO 9 TIMES DEPENDING ON N.
-       01  R2.
-           05  FILLER PIC XX.
-           05  K3 PIC X(4).
-           05  K2 PIC X(4).
+       WORKING-STORAGE SECTION.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IX.
+           MOVE "AB" TO A.
+           MOVE "KE" TO KK.
+           MOVE 1 TO N.
+           MOVE "X" TO T (1).
+           WRITE R1 INVALID KEY DISPLAY "WRITE 1 FAILED".
+           MOVE "CD" TO A.
+           MOVE "LF" TO KK.
+           MOVE 9 TO N.
+           MOVE "Y" TO T (1).
+           MOVE "Z" TO T (9).
+           WRITE R1 INVALID KEY DISPLAY "WRITE 2 FAILED".
+           CLOSE IX.
+           OPEN INPUT IX.
+           MOVE "KE" TO KK.
+           READ IX INVALID KEY DISPLAY "READ KE FAILED".
+           MOVE N TO N-E
+           DISPLAY "KE " A " " KK " " N-E " " T (1).
+           MOVE "LF" TO KK.
+           READ IX INVALID KEY DISPLAY "READ LF FAILED".
+           MOVE N TO N-E
+           DISPLAY "LF " A " " KK " " N-E " " T (1) T (9).
            CLOSE IX.
            STOP RUN.
+      *>--- test
+      *> id: pb6770_prime_key_at_smallest_record_under_record_contains
+      *> rules: [1985-SR-IX.2.7.3-4]
+      *> accept: [85]
+      *> main: yes
+      *>---
+      *> kb/Work PB6770, the accepted side of
+      *> pb6770_prime_key_past_smallest_record_under_record_contains.
+      *> §1985:IX.2.7.3 SR4 (cite.py OK) measures the prime record key
+      *> against the minimum record size specified for the file, and under
+      *> §1985:VII.3.8.4 GR14 (cite.py OK) "the size of each data record is
+      *> completely defined in the record description entry": the smaller of
+      *> integer-4 (30) and the smallest record described (R1, 10), 10. FK at
+      *> positions 6 to 10 ends exactly at it, so R1 written at its own 10
+      *> characters and R2 at its 50 each hold their key, and a READ by
+      *> either key finds its record.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB6770KW.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F ASSIGN TO "PB6770KW.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS RANDOM
+               RECORD KEY IS FK.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  F RECORD CONTAINS 30 TO 50 CHARACTERS.
+       01  R1.
+           05  R1A PIC X(5).
+           05  R1K PIC X(5).
+       01  R2.
+           05  FILLER PIC X(5).
+           05  FK PIC X(5).
+           05  FT PIC X(40).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT F.
+           MOVE "SHORT" TO R1A.
+           MOVE "KEY01" TO R1K.
+           WRITE R1 INVALID KEY DISPLAY "WRITE 1 FAILED".
+           MOVE ALL "Z" TO R2.
+           MOVE "KEY02" TO FK.
+           WRITE R2 INVALID KEY DISPLAY "WRITE 2 FAILED".
+           CLOSE F.
+           OPEN INPUT F.
+           MOVE "KEY01" TO FK.
+           READ F INVALID KEY DISPLAY "READ KEY01 FAILED".
+           DISPLAY "KEY01 " R1.
+           MOVE "KEY02" TO FK.
+           READ F INVALID KEY DISPLAY "READ KEY02 FAILED".
+           DISPLAY "KEY02 " R1.
+           CLOSE F.
+           STOP RUN.
+      *>--- test
+      *> id: pb6770_prime_key_past_smallest_record_under_record_contains
+      *> rules: [1985-SR-IX.2.7.3-4]
+      *>---
+      *> kb/Work PB6770. §1985:IX.2.7.3 SR4 (cite.py OK): "where x equals
+      *> the minimum record size specified for the file". §1985:VII.3.8.4
+      *> GR14 (cite.py OK): "the size of each data record is completely
+      *> defined in the record description entry", and no 1985 rule refuses
+      *> a WRITE shorter than integer-4, so R1 is written at its own 10
+      *> characters: the minimum specified for the file is the smaller of
+      *> integer-4 (30) and the smallest record described (10), 10. FK at
+      *> positions 21 to 25 of R2 is past it (two different R1 records
+      *> would carry no key, the second a duplicate of the first). Refused
+      *> with COBOL0863 at 85.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB6770PK.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F ASSIGN TO "PB6770PK.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS FK.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  F RECORD CONTAINS 30 TO 50 CHARACTERS.
+       01  R1 PIC X(10).
+       01  R2.
+           05  FILLER PIC X(20).
+           05  FK PIC X(5).
+           05  FT PIC X(25).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT F.
+           CLOSE F.
+           STOP RUN.
+      *>--- test
+      *> id: pb6827_prime_key_in_odo_record_minimum_under_record_contains
+      *> rules: [1985-SR-IX.2.7.3-4]
+      *> accept: [85]
+      *>---
+      *> kb/Work PB6827. RECORD CONTAINS 57 TO 60 over R1 (X(5), N, a table
+      *> OCCURS 1 TO 10 DEPENDING ON N). §1985:VII.3.8.4 GR15 (cite.py OK)
+      *> sizes R1 at 57 with the table at its maximum (kb/Work PB5731), so the
+      *> minimum record size of §1985:IX.2.7.3 SR4 is 57. FK at positions 1
+      *> to 5 lies within every record, also within R1 at N = 1: two
+      *> different keys are two records, and a READ by either finds its own.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB6827KW.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F ASSIGN TO "PB6827KW.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS FK.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  F RECORD CONTAINS 57 TO 60 CHARACTERS.
+       01  R1.
+           05  FK PIC X(5).
+           05  N PIC 99.
+           05  T PIC X(5) OCCURS 1 TO 10 DEPENDING ON N.
+       01  R2.
+           05  FILLER PIC X(5).
+           05  FILLER PIC X(55).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT F.
+           MOVE "AAAAA" TO FK.
+           MOVE 1 TO N.
+           MOVE "XXXXX" TO T (1).
+           WRITE R1 INVALID KEY DISPLAY "WRITE 1 FAILED".
+           MOVE "BBBBB" TO FK.
+           MOVE "YYYYY" TO T (1).
+           WRITE R1 INVALID KEY DISPLAY "WRITE 2 FAILED".
+           CLOSE F.
+           OPEN INPUT F.
+           MOVE "AAAAA" TO FK.
+           READ F INVALID KEY DISPLAY "READ AAAAA FAILED".
+           DISPLAY "A " FK " " T (1).
+           MOVE "BBBBB" TO FK.
+           READ F INVALID KEY DISPLAY "READ BBBBB FAILED".
+           DISPLAY "B " FK " " T (1).
+           CLOSE F.
+           EXIT PROGRAM.
+       END PROGRAM PB6827KW.
+      *>--- test
+      *> id: pb6827_prime_key_past_odo_record_minimum_written_at_x
+      *> rules: [1985-SR-IX.2.7.3-4]
+      *> accept: [85]
+      *>---
+      *> kb/Work PB6827. RECORD CONTAINS 57 TO 60 over R1 (X(5), N, a table
+      *> OCCURS 1 TO 10 DEPENDING ON N) and R2 (60, the prime key FK at
+      *> positions 20 to 24). §1985:VII.3.8.4 GR15 sizes R1 at 57 (its table
+      *> at its maximum, kb/Work PB5731), so the minimum record size of
+      *> §1985:IX.2.7.3 SR4 is 57 and FK is legal. R1 at N = 1 has 12
+      *> characters, yet §1985:IX.4.9.4 GR11 keys the record by "the contents
+      *> of the record keys", which GR13 has the program set before the WRITE:
+      *> the WRITE sends R1 no shorter than 57, the record area's content past
+      *> its 12 characters (FK among it), so every WRITE is keyed by the FK
+      *> the program set. All cite.py --check OK.
+      *> DERIVATION: KEY01 and KEY02 are distinct prime keys, both 00 (GR12);
+      *> a third WRITE of KEY01 is the invalid key condition, 22
+      *> (§1985:IX.1.3.4, the INVALID KEY phrase runs after the status is set,
+      *> §1985:IX.1.3.5). READ KEY02 finds BBBBB  1 YYYYY. A REWRITE of it
+      *> at N = 1 (FK still KEY02) is 00; a REWRITE and a READ of the absent
+      *> KEY09 are 23. READ KEY01 and KEY02 give their own records.
+      *> Fails if: W2 answers 22 or a READ answers 23 for KEY01 or KEY02 (the
+      *> record keyed by spaces), or the program is refused with COBOL0863.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB6827PK.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F ASSIGN TO "PB6827PK.DAT"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS FK
+               FILE STATUS IS FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  F RECORD CONTAINS 57 TO 60 CHARACTERS.
+       01  R1.
+           05  XX PIC X(5).
+           05  N PIC 99.
+           05  T PIC X(5) OCCURS 1 TO 10 DEPENDING ON N.
+       01  R2.
+           05  FILLER PIC X(19).
+           05  FK PIC X(5).
+           05  FILLER PIC X(36).
+       WORKING-STORAGE SECTION.
+       01  FS PIC XX.
+       01  N-E PIC Z9.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN OUTPUT F.
+           MOVE SPACES TO R2.
+           MOVE "KEY01" TO FK.
+           MOVE "AAAAA" TO XX.
+           MOVE 1 TO N.
+           MOVE "XXXXX" TO T (1).
+           WRITE R1 INVALID KEY DISPLAY "W1 INVALID".
+           DISPLAY "W1 " FS.
+           MOVE SPACES TO R2.
+           MOVE "KEY02" TO FK.
+           MOVE "BBBBB" TO XX.
+           MOVE 1 TO N.
+           MOVE "YYYYY" TO T (1).
+           WRITE R1 INVALID KEY DISPLAY "W2 INVALID".
+           DISPLAY "W2 " FS.
+           MOVE SPACES TO R2.
+           MOVE "KEY01" TO FK.
+           MOVE "CCCCC" TO XX.
+           MOVE 1 TO N.
+           MOVE "ZZZZZ" TO T (1).
+           WRITE R1 INVALID KEY DISPLAY "W3 INVALID " FS.
+           CLOSE F.
+           OPEN I-O F.
+           MOVE "KEY02" TO FK.
+           READ F INVALID KEY DISPLAY "R1 INVALID".
+           MOVE N TO N-E
+           DISPLAY "R1 " FS " " XX " " N-E " " T (1) " " FK.
+           MOVE "DDDDD" TO XX.
+           MOVE 1 TO N.
+           REWRITE R1 INVALID KEY DISPLAY "RW1 INVALID".
+           DISPLAY "RW1 " FS.
+           MOVE "KEY09" TO FK.
+           REWRITE R1 INVALID KEY DISPLAY "RW2 INVALID " FS.
+           MOVE "KEY09" TO FK.
+           READ F INVALID KEY DISPLAY "R2 INVALID " FS.
+           MOVE "KEY01" TO FK.
+           READ F INVALID KEY DISPLAY "R3 INVALID".
+           DISPLAY "R3 " FS " " XX " " T (1) " " FK.
+           MOVE "KEY02" TO FK.
+           READ F INVALID KEY DISPLAY "R4 INVALID".
+           DISPLAY "R4 " FS " " XX " " T (1) " " FK.
+           CLOSE F.
+           EXIT PROGRAM.
+       END PROGRAM PB6827PK.

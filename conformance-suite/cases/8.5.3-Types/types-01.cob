@@ -97,6 +97,7 @@
       *> rules: [GR-8.5.3.1-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:8.5.3.1 exception 1) — currency symbols match by
       *>   currency STRING
@@ -176,7 +177,7 @@
        PROCEDURE DIVISION.
            CALL L1C34HS USING A.
            DISPLAY "A=[" A "]".
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1C34H.
 
        IDENTIFICATION DIVISION.
@@ -267,6 +268,7 @@
       *> rules: [GR-8.5.3.1-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB6663. §2023:8.5.3.1 exception 1: currency symbols
       *> match iff their currency strings are the same. The prototype
@@ -304,7 +306,7 @@
        PROCEDURE DIVISION.
            CALL PB6663MS USING A.
            DISPLAY "A=[" A "]".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB6663M.
 
        IDENTIFICATION DIVISION.

@@ -191,6 +191,7 @@
       *> rules: [2002-GR-14.8.15.3-7]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.15.3 GR7 - "The report associated with data-name-1
       *>   or report-name-1 shall be in the active state. If it is not,
@@ -255,8 +256,7 @@
            DISPLAY "G4"
            CLOSE RPTF
            DISPLAY "K=" K
-           GOBACK.
-       END PROGRAM G2GEN07.
+           STOP RUN.
       *>--- test
       *> id: g2-generate-non-detail-group
       *> rules: [2002-SR-14.8.15.2-1]

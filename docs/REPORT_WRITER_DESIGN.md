@@ -984,7 +984,7 @@ deep-dive table points here.
   §2023:14.9.27.3 SR1 → COBOL2371 — with the follow-on EC-REPORT-INACTIVE proving that
   GR3's "no action is taken" left the report inactive); `2023/pb326_ec_report_active_inactive` (GR2's "no other
   effect" witnessed by a SUM counter that keeps its total across a refused second INITIATE).
-- Corpus golden `conformance-suite/cases/13.18.14-COLUMN/rw_present_when.cob` (+`.out`, byte-exact, verified by RUNNING): the
+- Corpus golden `conformance-suite/cases/13.18.14-COLUMN/column-free-01.cob` (+`.out`, byte-exact, verified by RUNNING): the
   PRESENT WHEN line collapse across a present and an absent presentation (the relative TAIL line re-anchors on
   LINE-COUNTER, §2023:13.18.41.4 GR2b), field-level suppression within a present line, and `COLUMNS ARE 12 16 20 …
   VARYING RV-IDX FROM WS-SEQ BY 2` with the counter as SOURCE (per-presentation FROM). Negatives:

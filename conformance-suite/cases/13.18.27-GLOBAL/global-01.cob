@@ -137,6 +137,7 @@
       *> rules: [GR-13.18.27.4-1, GR-13.18.27.4-2, SR-12.4.5.8.3-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB3766, review finding R1-1 (the data-item arm of the report case). The data-names of a
       *> container's GLOBAL items are visible to the programs it contains, in the clauses of their own DATA
@@ -167,7 +168,7 @@
        PROCEDURE DIVISION.
            CALL "PB3766GI"
            DISPLAY "GS=" GS
-           GOBACK.
+           STOP RUN.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3766GI.
@@ -195,6 +196,7 @@
       *> rules: [GR-13.18.27.4-1, GR-13.18.27.4-2, SR-12.4.5.8.3-2]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4199, the siblings of pb3766-contained-clauses-name-global-data-item. ISO/IEC 1989:2023 13.18.27.4 GR1: "A
       *> constant-name, data-name, file-name, report-name, or screen-name described using a GLOBAL clause is a global name",
@@ -221,7 +223,7 @@
        PROCEDURE DIVISION.
            CALL "PB4199I"
            DISPLAY "GS=" GS
-           GOBACK.
+           STOP RUN.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4199I.
@@ -502,6 +504,7 @@
       *> rules: [GR-13.18.27.4-2, GR-12.4.5.13.4-2, GR-14.9.51.4-29, GR-14.9.30.4-25, GR-13.18.43.4-13, GR-13.18.43.4-14, GR-13.18.43.4-15, GR-13.18.34.4-6, GR-14.9.40.4-15]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4454. A program CONTAINED in the one that describes a
       *> GLOBAL file runs input-output statements on that file whose
@@ -730,7 +733,7 @@
                DISPLAY ROUT-REC " " OUT-KEY
            END-PERFORM
            CLOSE ROUT
-           GOBACK.
+           STOP RUN.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4454I.
@@ -821,6 +824,7 @@
       *> rules: [GR-13.18.27.4-2, GR-12.4.5.13.4-2, GR-14.9.51.4-29, GR-14.9.51.4-32]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB4454, review round 1 R1-1. The file clause operands of
       *> a GLOBAL file sit under a level-01 entry that has no data-name:
@@ -904,7 +908,7 @@
            CALL "INNERS"
            DISPLAY "SFS=" SFS
            CLOSE SFL
-           GOBACK.
+           STOP RUN.
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INNERG.

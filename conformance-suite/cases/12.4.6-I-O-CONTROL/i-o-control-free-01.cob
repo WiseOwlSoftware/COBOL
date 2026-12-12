@@ -33,6 +33,7 @@
 *> rules: [GR-12.4.6.3.4-2, GR-14.9.36.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB3338 - ISO 12.4.6.3.4 GR2: "If the same file connector is specified in more than one runtime element within
 *> the run unit, then all or none of the runtime elements shall have an associated APPLY COMMIT clause in effect for that
@@ -82,7 +83,7 @@
                NOT INVALID KEY DISPLAY "RECORD 1=" RREC
            END-READ
            CLOSE RELF
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB3338G2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3338G2B.
@@ -110,6 +111,7 @@
 *> rules: [GR-12.4.6.3.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB3338, review finding w1154a R1-2 - the COMPILED path of ISO 12.4.6.3.4 GR3: "If a runtime element that
 *> contains an APPLY COMMIT clause is attempted to be activated under the control of a recursive runtime element, then
@@ -141,7 +143,7 @@
       >>TURN EC-FLOW-APPLY-COMMIT CHECKING OFF
            CALL "PB3338RB"
            DISPLAY "END"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB3338RA.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3338RB.
@@ -215,6 +217,7 @@
 *> rules: [GR-12.4.6.3.4-3, GR-9.1.18.7-p1, SR-9.1.18.6-p1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB3540 - the activation arm of 12.4.6.3.4 GR3 for a METHOD: "If a runtime element that contains an APPLY
 *> COMMIT clause is attempted to be activated under the control of a recursive runtime element, then the EC-FLOW-APPLY
@@ -246,7 +249,7 @@
            INVOKE PB3540A "NEW" RETURNING O
            INVOKE O "DOWORK"
            DISPLAY "END"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB3540M.
 
        IDENTIFICATION DIVISION.
@@ -298,6 +301,7 @@
 *> rules: [GR-12.4.6.3.4-4, GR-12.4.6.3.4-5]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB3338, review finding w1154a R1-2 - the COMPILED path of ISO 12.4.6.3.4 GR4: "If a runtime element that
 *> contains an APPLY COMMIT clause is attempted to be invoked under the control of a file sort or a merge, then the
@@ -346,7 +350,7 @@
                OUTPUT PROCEDURE OP
            DISPLAY "AFTER SORT"
            CALL "PB3338SB"
-           GOBACK.
+           STOP RUN.
        IP SECTION.
        IP-1.
       >>TURN EC-FLOW-APPLY-COMMIT CHECKING OFF

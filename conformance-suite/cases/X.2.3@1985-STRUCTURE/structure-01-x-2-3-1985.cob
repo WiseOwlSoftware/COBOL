@@ -31,6 +31,7 @@
       *> id: pb5239_contained_without_procedure_division
       *> rules: [1985-FMT-X.2.3.1, 1985-GR-X.2.3.3-1]
       *> accept: [85]
+      *> main: yes
       *>---
       * X3.23-1985 X 2.3.1 prints a source program as identification-
       * division [ environment-division ] [ data-division ]

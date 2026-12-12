@@ -175,6 +175,7 @@
       *> id: g85_bf10_10
       *> rules: [1985-GR-VIII.4.8.4-1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.8.4 GR1 - "Declarative procedures may be included in any
       *> COBOL source program irrespective of whether the program contains or is
@@ -240,7 +241,7 @@
            CALL "G85BF1010I".
            CALL "G85BF1010S".
            DISPLAY "MAIN END".
-           EXIT PROGRAM.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF1010I.
        ENVIRONMENT DIVISION.
@@ -634,6 +635,7 @@
       *> id: g85_bf27_05
       *> rules: [1985-SR-VIII.4.8.3-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.8.3 SR4 - "The words ERROR and EXCEPTION are
       *> synonymous and may be used interchangeably." Two relative files
@@ -712,12 +714,12 @@
            DISPLAY "AFTER-F2=" ST2.
            CLOSE F1 F2.
            DISPLAY "DONE".
-           EXIT PROGRAM.
-       END PROGRAM G85BF2705.
+           STOP RUN.
       *>--- test
       *> id: g85_bf28_02
       *> rules: [1985-SR-VIII.4.8.3-5, 1985-SR-VIII.4.8.3-6, 1985-GR-VIII.4.8.4-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.4.8.3 SR5 - mixed organization in one USE
       *> §1985:VIII.4.8.3 SR6 - each mode phrase once in DECLARATIVES
@@ -947,5 +949,4 @@
            DISPLAY "COUNTS FILES " N-FILES-E " INPUT " N-IN-E " I-O "
                N-IO-E
                " OUTPUT " N-OUT-E " EXTEND " N-EXT-E.
-           EXIT PROGRAM.
-       END PROGRAM G85BF2802.
+           STOP RUN.

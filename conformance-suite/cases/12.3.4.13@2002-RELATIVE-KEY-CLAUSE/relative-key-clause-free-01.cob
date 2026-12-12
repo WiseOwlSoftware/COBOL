@@ -126,6 +126,7 @@
 *> rules: [2002-SR-12.3.4.13.2-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB6860. §2002:5.1.3 reads the RELATIVE KEY data-name-n as "User-defined word, including qualification and
       *> subscription if needed" (§2002:12.3.4.13.2 SR1 adds only that it may be qualified), so EXT-T(2) is the table element at
@@ -158,7 +159,7 @@
            WRITE EXT-REC INVALID KEY DISPLAY "BADW3".
            CLOSE EXT-REL.
            CALL "PB6860N1B".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB6860N1A.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6860N1B.

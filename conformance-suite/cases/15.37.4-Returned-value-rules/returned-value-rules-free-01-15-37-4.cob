@@ -211,6 +211,7 @@
 *> rules: [RV-15.37.4-5]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:15.37.4 RV5 — "If argument-1 or argument-2 is of zero length, the function shall
       *> return zero." — plus the degenerate reach of rule 3 ("If no match is found, the function
@@ -315,5 +316,5 @@
       *> argument-1 can equal argument-2 and no match is found.
            MOVE FUNCTION FIND-STRING(ND H) TO P.
            DISPLAY "NDLONG=" P.
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1FSZERO.

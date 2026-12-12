@@ -75,6 +75,7 @@ END PROGRAM PB32DECARG.
 *> rules: [RV-15.81.4-1, FMT-15.81.2]
 *> accept: [2002, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB9 - the FOUR intrinsic function names that are ALSO reserved words, in the KEYWORD-OMITTED form.
       *> 8.4.3.2.3 SR2 lets the word FUNCTION be omitted for any intrinsic the REPOSITORY declares. 8.9 lists
@@ -131,5 +132,4 @@ END PROGRAM PB32DECARG.
       *> SIGN IS LEADING SEPARATE is declared on N above and prints with its separate sign below.
            MOVE -7 TO N
            DISPLAY "SIGNCLAUSE=" N
-           GOBACK.
-END PROGRAM PB9RESERVEDFN.
+           STOP RUN.

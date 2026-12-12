@@ -6,6 +6,7 @@
       *> rules: [GR-9.1.13.6-4]
       *> accept: [85, 2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       * §2023:9.1.13.6 GR4b is a 2023 condition: I-O status 34 for a READ
       * of a record whose OCCURS DEPENDING ON item makes it longer than
@@ -80,13 +81,13 @@
            READ ODR INVALID KEY CONTINUE.
            DISPLAY "REL2 " FS.
            CLOSE ODR.
-           EXIT PROGRAM.
-       END PROGRAM PB5811ED.
+           STOP RUN.
       *>--- test
       *> id: pb5815_print_file_open_no_use_no_status
       *> rules: [GR-9.1.13.6-6, GR-14.9.27.4-16, GR-14.9.27.4-4]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5815 - the exception path of the print file's OPEN
       *> 37 with neither a USE declarative nor a FILE STATUS item. A
@@ -118,8 +119,7 @@
            DISPLAY "BEFORE OPEN".
            OPEN INPUT PA.
            DISPLAY "AFTER OPEN".
-           GOBACK.
-       END PROGRAM PB5815NS.
+           STOP RUN.
       *>--- test
       *> id: pb5815_print_file_open_use_declarative
       *> rules: [GR-9.1.13.6-6, GR-14.9.27.4-16, GR-14.9.27.4-4]

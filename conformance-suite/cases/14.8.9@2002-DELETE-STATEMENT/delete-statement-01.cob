@@ -6,6 +6,7 @@
       *> rules: [2002-FMT-14.8.9.1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.9.1 -- "DELETE file-name-1 RECORD [ retry-phrase ]"
       *> with the choice-bracketed INVALID KEY / NOT INVALID KEY
@@ -132,5 +133,4 @@
                INVALID KEY DISPLAY "D10 INV " U
            END-DELETE
            CLOSE RR
-           GOBACK.
-       END PROGRAM G2DEL1.
+           STOP RUN.

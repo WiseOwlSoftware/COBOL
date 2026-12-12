@@ -6,6 +6,7 @@
       *> rules: [2002-GR-7.2.19.3-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.19.3 GR1 - "The default TURN directive is '>>TURN
       *>   EC-ALL CHECKING OFF'." §2002:14.5.12.1: "By default, checking
@@ -67,13 +68,13 @@
            STRING "ABCDEFG" DELIMITED BY SIZE INTO W-DST
            END-STRING
            DISPLAY "ENABLED HIT=" W-HIT
-           GOBACK.
-       END PROGRAM G2TN01.
+           STOP RUN.
       *>--- test
       *> id: g2trn02_ec_all
       *> rules: [2002-GR-7.2.19.3-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.19.3 GR2 - "If exception-name-1 EC-ALL is specified,
       *>   the effect is as if the same TURN directive were specified
@@ -129,7 +130,7 @@
            USE AFTER EXCEPTION CONDITION EC-BOUND.
        B1.
            DISPLAY "3 BOUND [" FUNCTION EXCEPTION-STATUS "]".
-           GOBACK.
+           STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.
        M1.
@@ -149,13 +150,13 @@
            CLOSE F1.
            MOVE "Z" TO E(I).
            DISPLAY "NOT REACHED".
-           GOBACK.
-       END PROGRAM G2TRN02.
+           STOP RUN.
       *>--- test
       *> id: g2trn04_on_enables_following
       *> rules: [2002-GR-7.2.19.3-4]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.19.3 GR4 - TURN ... CHECKING ON: enables checking for
       *>   the statements that follow; "if file-name-1 is specified,
@@ -266,13 +267,13 @@
                DISPLAY "7 F2 [" FUNCTION EXCEPTION-STATUS "]"
            END-READ.
            CLOSE F1 F2.
-           GOBACK.
-       END PROGRAM G2TRN04.
+           STOP RUN.
       *>--- test
       *> id: g2tn05_with_location
       *> rules: [2002-GR-7.2.19.3-5]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.19.3 GR5 - "If the LOCATION phrase is specified, all
       *>   information necessary to identify a source statement for the
@@ -337,13 +338,13 @@
            END-IF
            MOVE FUNCTION EXCEPTION-STATEMENT TO W-STMT
            DISPLAY "T=[" W-STMT "]"
-           GOBACK.
-       END PROGRAM G2TN05.
+           STOP RUN.
       *>--- test
       *> id: g2trn06_off_disables_following
       *> rules: [2002-GR-7.2.19.3-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.19.3 GR6 - TURN ... CHECKING OFF: checking "is
       *>   disabled for all procedure division statements and procedure
@@ -442,8 +443,7 @@
                DISPLAY "5 F2 [" FUNCTION EXCEPTION-STATUS "]"
            END-READ.
            CLOSE F1 F2.
-           GOBACK.
-       END PROGRAM G2TRN06.
+           STOP RUN.
       *>--- test
       *> id: pb5725-turn-exception-name-repeated
       *> rules: [2002-SR-7.2.19.2-3]
@@ -507,6 +507,7 @@
       *> rules: [2002-SR-7.2.19.2-5]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.19.2 SR5 - "If file-name-1 is specified,
       *>   exception-name-1 shall begin with the COBOL characters
@@ -536,8 +537,7 @@
        >>TURN EC-I-O-AT-END F1 F2 CHECKING ON
        M1.
            DISPLAY "COMPILED".
-           GOBACK.
-       END PROGRAM G2TN03.
+           STOP RUN.
       *>--- test
       *> id: g2tn04_file_name_needs_ec_i_o
       *> rules: [2002-SR-7.2.19.2-5]

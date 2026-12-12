@@ -6,6 +6,7 @@
       *> rules: [2002-SR-12.3.4.13.2-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:12.3.4.13.2 SR1 - "Data-name-1 may be qualified."
       *>   cite.py --check "§2002:12.3.4.13.2 SR1" -> OK
@@ -82,5 +83,4 @@
            READ RL INVALID KEY MOVE "INV" TO INV END-READ
            DISPLAY "R3 " RFS " " INV
            CLOSE RL
-           GOBACK.
-       END PROGRAM G2RKQ01.
+           STOP RUN.

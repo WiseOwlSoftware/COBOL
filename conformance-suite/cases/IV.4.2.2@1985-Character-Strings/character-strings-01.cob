@@ -68,6 +68,7 @@
       *> id: g85_f03_02
       *> rules: [1985-SR-IV.4.2.2.1-2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IV.4.2.2.1 SR2 - LENGTH, RANDOM and SUM are each a
       *> function-name; RANDOM is also the reserved word of ACCESS MODE
@@ -124,8 +125,7 @@
            READ RFILE INVALID KEY DISPLAY "READ INVALID".
            DISPLAY R-REC.
            CLOSE RFILE.
-           EXIT PROGRAM.
-       END PROGRAM G85F0302.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-IV_4_2_2_1-p1
       *> rules: [1985-SR-IV.4.2.2.1-p1]

@@ -72,6 +72,7 @@
 *> rules: [FMT-7.3.13.2, FMT-7.3.16.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 7.2.1 (kb/Work PB1363): compiler directives shall be syntactically correct in the initial source
       *> text, including the false path of an IF directive; a LEGAL directive there is accepted and has no effect. With
@@ -104,13 +105,13 @@
        >>END-IF
        >>END-IF
            DISPLAY "A".
-           GOBACK.
-END PROGRAM PB1363OM.
+           STOP RUN.
 *>--- test
 *> id: directive_expressions
 *> rules: [SR-7.3.13.3-1, SR-7.3.13.3-10, GR-7.3.13.4-4]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:7.3.6 / §2023:7.3.7 / §2023:7.3.8 (ledger C2) — compile-time EXPRESSION evaluation in conditional-compilation
       *> directives. >>DEFINE now EVALUATES a MULTI-TOKEN arithmetic operand (was silently bound to its first
@@ -138,8 +139,7 @@ END PROGRAM PB1363OM.
       >>WHEN OTHER
            DISPLAY "HIGH".
       >>END-EVALUATE
-           GOBACK.
-END PROGRAM CCEXPR.
+           STOP RUN.
 *>--- test
 *> id: pb1364-when-after-match-category-mismatch
 *> rules: [SR-7.3.13.3-11]

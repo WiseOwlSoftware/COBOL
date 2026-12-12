@@ -263,6 +263,7 @@
       *> id: g85_bf21_07
       *> rules: [1985-GR-IX.2.3.4-8]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.2.3.4 GR8 - the ACCESS MODE, ALTERNATE RECORD KEY,
       *> ORGANIZATION IS INDEXED and RECORD KEY clauses of the indexed
@@ -358,7 +359,7 @@
                INVALID KEY DISPLAY "RND Z99 INVALID"
            END-READ.
            CLOSE F-RND.
-           EXIT PROGRAM.
+           STOP RUN.
        READ-SEQ.
            READ F-SEQ
                AT END
@@ -375,4 +376,3 @@
                NOT AT END
                    DISPLAY "DYN NEXT " D-KEY " " D-ALT " [" D-DATA "]"
            END-READ.
-       END PROGRAM G85BF2107.

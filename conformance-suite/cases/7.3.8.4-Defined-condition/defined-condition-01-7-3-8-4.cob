@@ -6,6 +6,7 @@
       *> rules: [SR-7.3.8.4.3-1]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5599 - a compilation-variable-name shall not be a
       *> compiler-directive word of the edition. §2002:8.12 and §2014:8.12
@@ -23,5 +24,4 @@
        >>ELSE
            DISPLAY "B".
        >>END-IF
-           GOBACK.
-       END PROGRAM PB5703DC.
+           STOP RUN.

@@ -358,6 +358,7 @@ MAIN.
 *> rules: [SR-13.18.60.3-19, GR-13.18.60.4-25, SR-14.9.39.3-22]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 §2023:13.18.60.4 GR25 + §2023:13.18.60.3 SR19 + §2023:14.9.39.3 SR22 — the RESTRICTED
       *> program-pointer, declared the one way the standard allows and assigned the one way SR22 allows.
@@ -431,7 +432,7 @@ MAIN.
                DISPLAY "PP-NOTNULL"
            END-IF
            CALL PP2 USING WS-N
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB817PP.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PBT817.

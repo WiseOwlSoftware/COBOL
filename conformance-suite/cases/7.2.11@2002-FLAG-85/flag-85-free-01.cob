@@ -6,6 +6,7 @@
 *> rules: [2002-FMT-7.2.11.1, 2002-SR-7.2.11.2-1, 2002-GR-7.2.11.3-1, 2002-GR-7.2.11.3-2, 2002-GR-7.2.11.3-3, 2002-GR-7.2.11.3-4, 2002-GR-7.2.11.3-5, 2002-GR-7.2.3-4]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB5600. The FLAG-85 directive of §2002:7.2.11 is a real directive: its general format prints
 *> `>> FLAG-85 { ALL | |option ...| } { ON | OFF }` with ALL and ON NOT underlined, so each is an optional word and the
@@ -41,8 +42,7 @@ MAIN-PARA.
 >>FLAG-85 OFF
 >>FLAG-85
     DISPLAY X
-    GOBACK.
-END PROGRAM PB5600F85.
+    STOP RUN.
 *>--- test
 *> id: pb5600-flag85-trailing-text
 *> rules: [2002-FMT-7.2.11.1, 2002-SR-7.2.2-4]
@@ -64,6 +64,7 @@ PROCEDURE DIVISION.
 *> rules: [2002-GR-7.2.11.3-1, 2002-GR-7.2.11.3-2, 2002-GR-7.2.11.3-4]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB5745. §2002:7.2.11.3 GR4 b flags a CORRESPONDING statement "if subscripting with other than a constant is
 *> specified on any of the operands". §2002:13.9.2 SR2 lets a constant-name stand "anywhere that a format specifies a
@@ -87,5 +88,4 @@ MAIN-PARA.
 >>FLAG-85 CORRESPONDING ON
     MOVE CORRESPONDING E1 (K) TO E2 (1)
     DISPLAY A OF E2 (1)
-    GOBACK.
-END PROGRAM PB5745CS.
+    STOP RUN.

@@ -120,6 +120,7 @@
 *> rules: [GR-14.9.28.4-1, GR-14.9.28.4-17]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB442 - the scope of an exception-checking PERFORM's WHEN phrase: DYNAMIC within the
       *> activation, and bounded by it (docs/CONFORMANCE.md §3 D-F3S).
@@ -177,7 +178,7 @@
                DISPLAY "Q3-WHEN"
            END-PERFORM
            DISPLAY "DONE"
-           GOBACK.
+           STOP RUN.
        Q1-SUB.
            DISPLAY "Q1-SUB"
            RAISE EXCEPTION EC-USER-PBFOURA
@@ -394,6 +395,7 @@ END PROGRAM PB437WINDOWS.
 *> rules: [GR-14.9.28.4-14]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1066 - the implicit PUSH ALL / POP ALL that 14.9.28.4 GR14
       *> places around an exception-checking PERFORM's handlers also saves
@@ -476,5 +478,4 @@ END PROGRAM PB437WINDOWS.
        >>ELSE
            DISPLAY "L3 WW-UNDEFINED"
        >>END-IF
-           GOBACK.
-END PROGRAM PB1066G14.
+           STOP RUN.

@@ -135,6 +135,7 @@
       *> rules: [GR-14.9.34.4-1, GR-14.9.34.4-3, GR-14.9.34.4-5]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB722 (campaign PB3353): RETURN ... INTO's OWN exception
       *> conditions, with a USE declarative.  ISO §2023:14.9.34.4 GR1: "A
@@ -208,7 +209,7 @@
                INPUT PROCEDURE IS IN-ONE
                OUTPUT PROCEDURE IS OUT-D.
            DISPLAY "DONE R=[" WS-J12 "]".
-           GOBACK.
+           STOP RUN.
        IN-ONE SECTION.
        IN-ONE-P.
            MOVE 8 TO WS-SLEN.
@@ -230,12 +231,12 @@
                NOT AT END DISPLAY "D3-NOTATEND"
            END-RETURN.
            DISPLAY "D3-AFTER R=[" WS-J12 "]".
-       END PROGRAM PB722R2.
       *>--- test
       *> id: pb722_return_into_unsuccessful
       *> rules: [GR-14.9.34.4-4, GR-14.9.34.4-5]
       *> accept: [2002, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB722 (campaign PB3353: the abnormal path of RETURN ... INTO).
       *> ISO §2023:14.9.34.4 GR5b: "The implied MOVE statement does not occur
@@ -324,7 +325,7 @@
            DISPLAY WS-LEG "-SORT-END".
            MOVE TE (IDX) TO WS-T.
            DISPLAY "DONE".
-           GOBACK.
+           STOP RUN.
        IN-ONE SECTION.
        IN-ONE-P.
            MOVE 8 TO WS-SLEN.
@@ -353,7 +354,6 @@
                AT END DISPLAY WS-LEG "-ATEND"
            END-RETURN.
            DISPLAY WS-LEG "-RETURNED".
-       END PROGRAM PB722R1.
       *>--- test
       *> id: pb5077-return-into-own-record-area
       *> rules: [GR-14.9.34.4-5]

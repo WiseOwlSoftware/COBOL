@@ -151,6 +151,7 @@ END PROGRAM PB11FMTGRAM.
 *> rules: [GR-15.3.3.6.1-3, AR-15.48.3-4, AR-15.48.3-5, RV-15.48.4-1, AR-15.79.3-5, RV-15.92.4-1, FMT-15.92.2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 15.5.2 - "A value in integer date form ... shall be greater than zero
       *> and shall be less than or equal to the value of FUNCTION INTEGER-OF-DATE
@@ -279,5 +280,4 @@ END PROGRAM PB11FMTGRAM.
            MOVE FUNCTION SECONDS-FROM-FORMATTED-TIME("YYYYMMDDThhmmss.ss+hhmm"
                "19950215T05142781+0500") TO W-F.
            DISPLAY "  " W-F.
-           GOBACK.
-END PROGRAM PB23WEEKMAX.
+           STOP RUN.

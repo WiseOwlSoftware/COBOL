@@ -6,6 +6,7 @@
       *> rules: [GR-8.1.3.2-3, GR-8.1.3.2-4]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1965 - a COBOL word is keyed by the ONE Annex C fold
       *> (ISO 8.1.3.2 GR3 and GR4 b)), never by the host's upper-casing.
@@ -40,7 +41,7 @@
            INVOKE PB1965CL "NEW" RETURNING O.
            INVOKE O "Xς".
            INVOKE O "Xσ".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1965M.
 
        IDENTIFICATION DIVISION.

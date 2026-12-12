@@ -580,6 +580,7 @@
       *> id: pb5241_cancel_main_program_85
       *> rules: [1985-GR-X.5.3.4-8, 1985-GR-X.5.3.4-5]
       *> accept: [85]
+      *> main: yes
       *>---
       *> 1985 X.5.3.4 GR5 forbids a CANCEL that refers "directly or
       *> indirectly to any program that has been called and has not
@@ -608,7 +609,7 @@
            MOVE M TO MX.
            DISPLAY "AFTER-SELF-CANCEL M=" MX.
            CALL "PB5241S".
-           EXIT PROGRAM.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5241S.
        DATA DIVISION.

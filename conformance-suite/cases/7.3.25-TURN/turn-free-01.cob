@@ -19,6 +19,7 @@
 *> rules: [GR-7.3.25.4-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1382 - ISO 9.1.13.1: a successful completion with an I-O status other than 00 is
       *>   EC-I-O-WARNING; with it turned on explicitly (7.3.25.4 GR4) a USE declarative for it
@@ -65,13 +66,13 @@
            END-READ
            DISPLAY "AFTER " FS
            CLOSE F2
-           GOBACK.
-END PROGRAM PB1382P.
+           STOP RUN.
 *>--- test
 *> id: pb1365_turn_checking_implied_on
 *> rules: [GR-7.3.25.4-6, FMT-7.3.25.2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 7.3.25.2 general format, printed diagram (PDF page 115, rendered): CHECKING { ON [ WITH LOCATION ] | OFF } with
       *> ONLY OFF and LOCATION underlined - ON and WITH are optional words (5.2.3), so the ON alternative may be omitted; 7.3.25.4 GR6:
@@ -100,13 +101,13 @@ END PROGRAM PB1382P.
        MAIN-P.
            MOVE T (IDX) TO R.
            DISPLAY "AFTER".
-           GOBACK.
-END PROGRAM PB1365OK1.
+           STOP RUN.
 *>--- test
 *> id: pb1365_turn_checking_location_optional_with
 *> rules: [GR-7.3.25.4-6, FMT-7.3.25.2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 7.3.25.2 general format, printed diagram (PDF page 115, rendered): CHECKING { ON [ WITH LOCATION ] | OFF } with
       *> ONLY OFF and LOCATION underlined - ON and WITH are optional words (5.2.3), so the ON alternative may be omitted; 7.3.25.4 GR6:
@@ -135,13 +136,13 @@ END PROGRAM PB1365OK1.
        MAIN-P.
            MOVE T (IDX) TO R.
            DISPLAY "AFTER".
-           GOBACK.
-END PROGRAM PB1365OK3.
+           STOP RUN.
 *>--- test
 *> id: pb1365_turn_checking_with_location_implied_on
 *> rules: [GR-7.3.25.4-6, FMT-7.3.25.2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 7.3.25.2 general format, printed diagram (PDF page 115, rendered): CHECKING { ON [ WITH LOCATION ] | OFF } with
       *> ONLY OFF and LOCATION underlined - ON and WITH are optional words (5.2.3), so the ON alternative may be omitted; 7.3.25.4 GR6:
@@ -170,13 +171,13 @@ END PROGRAM PB1365OK3.
        MAIN-P.
            MOVE T (IDX) TO R.
            DISPLAY "AFTER".
-           GOBACK.
-END PROGRAM PB1365OK2.
+           STOP RUN.
 *>--- test
 *> id: pb1381_turn_at_procedure_header
 *> rules: [GR-7.3.25.4-6, GR-7.3.25.4-8]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:7.3.25.4 GR6/GR8 - a >>TURN written between an activated
       *> element's DATA DIVISION and its PROCEDURE DIVISION header
@@ -290,7 +291,7 @@ END PROGRAM PB1365OK2.
            SET O TO C
            INVOKE O "TAKE" RETURNING W
            DISPLAY "C AFTER"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1381P.
        >>TURN EC-ALL CHECKING OFF
        IDENTIFICATION DIVISION.
@@ -375,6 +376,7 @@ END PROGRAM PB1365OK2.
 *> rules: [GR-7.3.25.4-7, GR-14.6.13.1.3-4, GR-14.9.9.4-1, RV-15.30.3-1, RV-15.32.3-1, RV-15.32.3-2, DOC-A.1-139, DOC-A.1-204]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 >>TURN EC-RANGE-SEARCH-NO-MATCH CHECKING ON WITH LOCATION
 >>TURN EC-SIZE-TRUNCATION CHECKING ON
@@ -410,8 +412,7 @@ END PROGRAM PB1365OK2.
            PERFORM WITH LOCATION CONTINUE AFTER NEG SECONDS WHEN EC-CONTINUE-LESS-THAN-ZERO CONTINUE END-PERFORM.
            DISPLAY "T1=[" FUNCTION EXCEPTION-STATEMENT "]".
            DISPLAY "T2=[" FUNCTION EXCEPTION-LOCATION "]".
-           GOBACK.
-END PROGRAM R14ECSTMT.
+           STOP RUN.
 *>--- test
 *> id: pb2740-omitted-branch-turn-name-below-2023
 *> rules: [SR-7.3.25.3-2]
@@ -456,6 +457,7 @@ END PROGRAM R14ECSTMT.
 *> rules: [SR-7.3.25.3-5]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:7.3.25.3 SR5, whole: "A TURN directive shall not be specified within an exception processing
       *> PERFORM statement." Owner decision D20 (2026-07-19) settles the treatment: a FLAT ban — the whole
@@ -492,5 +494,4 @@ END PROGRAM R14ECSTMT.
                DISPLAY "L1=WHEN"
            END-PERFORM.
            DISPLAY "L2=CONTINUED".
-           GOBACK.
-END PROGRAM PB595TURNINF3.
+           STOP RUN.

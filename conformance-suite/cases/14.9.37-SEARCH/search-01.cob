@@ -6,6 +6,7 @@
       *> rules: [GR-14.9.37.4-1]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.37.4 GR1b 3 — "If the AT END phrase is not
       *> specified and neither exception condition was raised because
@@ -63,8 +64,7 @@
            DISPLAY "A2-AFTER".
            DISPLAY "L23-EC[" FUNCTION EXCEPTION-STATUS "]".
            DISPLAY "L23-DONE".
-           GOBACK.
-       END PROGRAM L1SRNC23.
+           STOP RUN.
       *>--- test
       *> id: l1_search_when_comparison_rules
       *> rules: [GR-14.9.37.4-2]
@@ -710,6 +710,7 @@
       *> rules: [GR-14.9.37.4-6]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.37.4 GR6b — "If no such setting of the search index
       *> exists, the final setting of the search index is undefined, the
@@ -756,5 +757,4 @@
                DISPLAY "G6-EC=OTHER"
            END-IF.
            DISPLAY "G6-AFTER".
-           GOBACK.
-       END PROGRAM L1SRA6.
+           STOP RUN.

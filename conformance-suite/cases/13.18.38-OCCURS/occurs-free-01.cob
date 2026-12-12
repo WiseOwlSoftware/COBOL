@@ -184,6 +184,7 @@ MAIN-P.
 *> rules: [GR-13.18.38.4-14]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1268 — EC-BOUND-SUBSCRIPT ON A DYNAMIC-CAPACITY TABLE'S ELEMENT REFERENCES.
       *>
@@ -233,8 +234,7 @@ MAIN-P.
            MOVE "W" TO R(3)
            DISPLAY "4 [" R(3) "] " RCAP
            DISPLAY "5 CNT=" CNT
-           GOBACK.
-END PROGRAM W70CDYNSUB.
+           STOP RUN.
 *>--- test
 *> id: pb1267_dyn_initialized_seed
 *> rules: [GR-13.18.38.4-14, GR-13.18.38.4-18, DOC-A.1-61]

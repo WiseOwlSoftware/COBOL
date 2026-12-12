@@ -6,6 +6,7 @@
 *> rules: [GR-14.7.5-2, GR-14.7.5-3, GR-14.7.5-5, GR-14.7.5-L3.2, DOC-A.1-179]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB91 - a NATIVE (Int128-carrier) intermediate that overflows, or a zero divisor, in a NON-arithmetic context
       *> under >>TURN EC-SIZE checking is the size error condition 14.7.5's no-phrase rule 3 names ("if an arithmetic
@@ -70,13 +71,13 @@
            IF A * A > 5 DISPLAY "EXACT-GT" ELSE DISPLAY "EXACT-LE" END-IF.
            DISPLAY "R8".
            IF FUNCTION ABS(A) * FUNCTION ABS(A) > 5 DISPLAY "UNBOUNDED-GT" ELSE DISPLAY "UNBOUNDED-LE" END-IF.
-           GOBACK.
-END PROGRAM PB91NOVF.
+           STOP RUN.
 *>--- test
 *> id: pb74_sdidi_store_size_error
 *> rules: [GR-14.7.5-3, GR-14.7.5-7]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB74 - the SDIDI final transfer under ON SIZE ERROR / EC-SIZE checking (ISO 14.7.5). Case 3: "if,
       *> after radix point alignment and any applicable rounding specifications, the result of an arithmetic
@@ -140,7 +141,7 @@ END PROGRAM PB91NOVF.
                ON SIZE ERROR DISPLAY "ECOV=" FUNCTION EXCEPTION-STATUS
                NOT ON SIZE ERROR DISPLAY "ECOV=NOSE"
            END-COMPUTE.
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB74SDSTORE.
 *>--- test
 *> id: highest_algebraic_comp5_unsigned

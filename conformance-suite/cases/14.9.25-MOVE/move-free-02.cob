@@ -6,6 +6,7 @@
 *> rules: [GR-14.9.25.4-1, GR-14.9.49.4-11]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.49.4 GR11: "The exception condition that is used to
       *> determine which USE statement to select is the first one that
@@ -136,8 +137,7 @@
            MOVE N (I) TO O (1)
            DISPLAY "CONTROL T (2) = " T (2) " N (2) = " N (2)
                " O (1) = " O (1)
-           GOBACK.
-END PROGRAM PB370MF.
+           STOP RUN.
 *>--- test
 *> id: l1_move_overlap_same_entry
 *> rules: [GR-14.9.25.4-10]

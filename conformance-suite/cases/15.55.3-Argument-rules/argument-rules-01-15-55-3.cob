@@ -42,6 +42,7 @@
       *> rules: [AR-15.55.3-2]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:15.55.3 AR2 — LOG's argument-VALUE rule, both branches
       *> "The value of argument-1 shall be greater than zero."
@@ -113,5 +114,4 @@
                DISPLAY "  LOGSMALL=NONNEGATIVE"
            END-IF.
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM L1LOGDOM.
+           STOP RUN.

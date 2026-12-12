@@ -7,6 +7,7 @@
 *> accept: [2002]
 *> files: [pb1670cb.cpy]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1670 - the LEADING / TRAILING partial-word phrases of
       *> COPY ... REPLACING (7.2.3.2) and of the format 1 REPLACE
@@ -54,8 +55,7 @@
            DISPLAY "[" C1-THREE-SFX "]"
            DISPLAY "[" D-ALPHA "]"
            DISPLAY "[" BETA-E "]"
-           GOBACK.
-END PROGRAM PB1670PW.
+           STOP RUN.
 *>--- test
 *> id: pb1355-library-text-not-found
 *> rules: [GR-7.2.3.4-1, DOC-A.1-40]

@@ -67,6 +67,7 @@
 *> rules: [GR-13.7.4-3]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2087 - ISO 1989:2023 14.2.3 GR8: "If the argument is
       *> passed by reference, the activated runtime element operates as if
@@ -148,7 +149,7 @@
            MOVE "PX" TO PX OF PREC
            CALL "P2087PT" AS NESTED USING PREC
            DISPLAY "PT AFTER " PX OF PREC
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P2087PT.
        DATA DIVISION.
@@ -604,6 +605,7 @@ END PROGRAM PB499-BY-SECTION-2002.
 *> rules: [SR-13.7.3-2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1115, row SR-13.7.3-2 -- ISO 13.7.3 SR2: "The
       *> description of the formal parameters and the returning item that
@@ -655,7 +657,7 @@ END PROGRAM PB499-BY-SECTION-2002.
        MAIN-PARA.
            CALL P1GQ USING W-G
            DISPLAY "W-A=" W-A " W-B=" W-B
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1G.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P1GQDEF AS "P1GQ".

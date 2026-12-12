@@ -137,6 +137,7 @@
       *> rules: [GR-14.9.12.4-6, GR-14.9.12.4-7, DOC-A.1-70, DOC-A.1-123]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> PB4640 - DIVIDE ... GIVING identifier-3 REMAINDER identifier-4
       *> under NATIVE arithmetic when the QUOTIENT has more than 34
@@ -241,8 +242,7 @@
            DISPLAY "FITQ   " E31
            MOVE R31 TO E1
            DISPLAY "FITR   " E1
-           GOBACK.
-       END PROGRAM PB4640REMQUOT.
+           STOP RUN.
       *>--- test
       *> id: pb155-add-edited-operand
       *> rules: [SR-14.9.12.3-1]

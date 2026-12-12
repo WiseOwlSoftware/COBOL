@@ -6,6 +6,7 @@
 *> rules: [GR-7.3.12.4-1, GR-7.3.12.4-2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB725P23.
@@ -37,5 +38,4 @@
        >>PUSH ALL
        >>POP ALL
            DISPLAY "B=" W-N
-           GOBACK.
-END PROGRAM PB725P23.
+           STOP RUN.

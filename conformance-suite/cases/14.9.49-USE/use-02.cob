@@ -552,6 +552,7 @@
       *> id: pb367_use_procedure_is_the_section_85
       *> rules: [GR-14.9.49.4-7, 1985-GR-VIII.4.8.4-6, 1985-GR-IX.4.8.4-6, 1985-GR-XIII.4.8.4-6]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB367 - a USE procedure is the whole remainder of its declarative section, at
       *> --std 85. The full derivation is in tests/conformance/2023/pb367_use_procedure_is_the_
@@ -613,8 +614,7 @@
            READ F1.
            DISPLAY "AFTER-READ FS=" FS1.
            CLOSE F1.
-           EXIT PROGRAM.
-       END PROGRAM PB367USE85.
+           STOP RUN.
       *>--- test
       *> id: pb5127_detail_use_computes_source_before_rolled_addition
       *> rules: [GR-14.9.49.4-9, GR-13.18.54.4-7]

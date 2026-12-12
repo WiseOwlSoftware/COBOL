@@ -6,6 +6,7 @@
       *> rules: [GR-7.3.21.4-1, GR-7.3.21.4-2, GR-7.3.21.4-3, GR-14.6.13.1.3-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1119 - >>PROPAGATE ON makes an unhandled FATAL
       *> exception condition propagate to the activating element.
@@ -53,7 +54,7 @@
            DISPLAY "A AFTER C".
            CALL "W73D2PE".
            DISPLAY "A AFTER E".
-           GOBACK.
+           STOP RUN.
        END PROGRAM W73D2PA.
        >>PROPAGATE ON
        IDENTIFICATION DIVISION.
@@ -114,6 +115,7 @@
       *> rules: [GR-7.3.21.4-4]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.21.4 GR4 — no PROPAGATE directive: nothing propagates
       *> "The default for a compilation group is PROPAGATE OFF."
@@ -180,7 +182,7 @@
            DISPLAY "H CALLS I"
            CALL "L1C21I"
            DISPLAY "H AFTER CALL"
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1C21H.
 
        IDENTIFICATION DIVISION.

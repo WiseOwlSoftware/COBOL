@@ -573,6 +573,7 @@
       *> rules: [SR-13.18.35.3-6]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5079 - 1985:XIII.3.15.3 SR9: "The first LINE NUMBER clause specified within a PAGE FOOTING report group must be an
       *> absolute LINE NUMBER clause." (cite.py: OK). FOOT is a page footing whose only LINE clause is LINE NUMBER IS PLUS 1. COBOL-2002
@@ -597,8 +598,7 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "OK"
-           GOBACK.
-       END PROGRAM PB5079AL.
+           STOP RUN.
       *>--- test
       *> id: pb1270_report_page_region_boundaries
       *> rules: [SR-13.18.35.3-6, SR-13.18.39.3-5, SR-13.18.39.3-6, GR-13.18.39.4-1, GR-13.18.39.4-4, GR-13.18.57.4-7, GR-13.18.57.4-8, 1985-SR-XIII.3.8.3-3, 1985-SR-XIII.3.8.3-4, 1985-SR-XIII.3.8.3-5, 1985-SR-XIII.3.8.3-6, 1985-SR-XIII.3.8.3-7, 1985-GR-XIII.3.8.4-4, 1985-GR-XIII.3.10.2-p4, 1985-GR-XIII.3.10.6-1, 1985-GR-XIII.3.10.9-1, 1985-GR-XIII.3.10.9-2]

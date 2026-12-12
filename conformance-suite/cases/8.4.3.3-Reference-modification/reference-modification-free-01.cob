@@ -476,6 +476,7 @@ END PROGRAM PB546P.
 *> rules: [GR-8.4.3.3.4-4, GR-8.4.3.3.4-5]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> EC-BOUND-REF-MOD (ISO §2023:8.4.3.3.4, spec :7089; Table 13 Fatal): a reference
       *> modification whose leftmost-position or length is out of range — here
@@ -505,8 +506,7 @@ END PROGRAM PB546P.
        MAIN-P.
            MOVE WS-X (7:2) TO WS-Y.
            DISPLAY "Y=[" WS-Y "]".
-           GOBACK.
-END PROGRAM EC-BOUND-RM.
+           STOP RUN.
 *>--- test
 *> id: pb6298_turn_checking_refused_at_85
 *> rules: [GR-8.4.3.3.4-5]
@@ -529,6 +529,7 @@ END PROGRAM EC-BOUND-RM.
 *> rules: [GR-8.4.3.3.4-5]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB6298 - a violation whose checking is NOT enabled raises no exception condition,
       *> so an ENCLOSING or ACTIVATING element that has checking enabled never sees one.
@@ -569,7 +570,7 @@ END PROGRAM EC-BOUND-RM.
            DISPLAY "BEFORE CALL"
            CALL "P6298SUB" USING WS(1:N)
            DISPLAY "AFTER CALL"
-           GOBACK.
+           STOP RUN.
        END PROGRAM P6298MAIN.
 
        >>TURN EC-BOUND-REF-MOD CHECKING OFF

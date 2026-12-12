@@ -36,6 +36,7 @@
       *> rules: [2002-FMT-12.3.4.1, 2002-FMT-12.3.4.10.1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:12.3.4.1 - the four general formats of the file control
       *> entry (indexed, relative, sequential, sort-merge), ending "where
@@ -227,7 +228,7 @@
            SORT SF ON ASCENDING KEY SF-REC
                INPUT PROCEDURE IS REL-P
                OUTPUT PROCEDURE IS RET-P.
-           GOBACK.
+           STOP RUN.
        REL-P.
            MOVE "PEAR" TO SF-REC. RELEASE SF-REC.
            MOVE "APPLE" TO SF-REC. RELEASE SF-REC.
@@ -240,7 +241,6 @@
                    NOT AT END DISPLAY "SF " SF-REC
                END-RETURN
            END-PERFORM.
-       END PROGRAM G2FC01.
       *>--- test
       *> id: g2ext01_external_entries_own_status
       *> rules: [2002-GR-12.3.4.3-1]
@@ -732,6 +732,7 @@
       *> rules: [2002-SR-12.3.4.2-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:12.3.4.2 SR1 - SELECT first, the clauses after it in any
       *> order, including the 2002 Format 3 PADDING CHARACTER clause.
@@ -866,8 +867,7 @@
            READ FR INVALID KEY DISPLAY "FR=MISS" END-READ.
            DISPLAY "FR=" RR.
            CLOSE FR.
-           GOBACK.
-       END PROGRAM G2FCE01.
+           STOP RUN.
       *>--- test
       *> id: g2fce02-select-not-first
       *> rules: [2002-SR-12.3.4.2-1]

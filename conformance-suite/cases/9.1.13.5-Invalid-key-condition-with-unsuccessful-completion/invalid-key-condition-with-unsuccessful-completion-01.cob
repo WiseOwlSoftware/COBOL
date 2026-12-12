@@ -173,6 +173,7 @@
       *> id: pb344_use_mode_invalid_key_2023
       *> rules: [GR-9.1.13.5-2, GR-9.1.13.5-3, GR-14.9.30.4-28, GR-14.9.49.4-6]
       *> accept: [85, 2002, 2014, 2023]
+      *> main: yes
       *>---
       *> kb/Work PB344 — the ISO edition the compilation targets reaches the file connectors and the
       *> generated USE-declarative selector.  Until PB344 no edition reached either, so the 2023 rules
@@ -314,8 +315,7 @@
                INVALID KEY DISPLAY "C5=INVKEY|" OR-ST
            END-READ
            CLOSE OPTR
-           EXIT PROGRAM.
-       END PROGRAM PB344K23.
+           STOP RUN.
       *>--- test
       *> id: l1_start_indexed_invalid_key
       *> rules: [GR-9.1.13.5-3, GR-14.9.41.4-17]
@@ -584,6 +584,7 @@
       *> rules: [GR-9.1.13.5-4, GR-14.9.51.4-29, GR-14.9.51.4-33, DOC-A.1-107]
       *> accept: [85, 2002]
       *> portable: unverified
+      *> main: yes
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1192IB.
@@ -702,5 +703,4 @@
            READ RV NEXT RECORD AT END DISPLAY "READ3 AT END".
            DISPLAY "READ3=" FS.
            CLOSE RV.
-           EXIT PROGRAM.
-       END PROGRAM PB1192IB.
+           STOP RUN.

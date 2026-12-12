@@ -718,6 +718,7 @@
       *> id: g85_bf23_02
       *> rules: [1985-SR-VII.4.3.3-4]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VII.4.3.3 SR4 - "The files referenced in the OPEN statement need not
       *> all have the same organization or access." (Sequential I-O module)
@@ -804,5 +805,4 @@
            READ FX INVALID KEY DISPLAY "XINV".
            DISPLAY "XREC=" X-REC.
            CLOSE FQ FR FX.
-           EXIT PROGRAM.
-       END PROGRAM G85BF2302.
+           STOP RUN.

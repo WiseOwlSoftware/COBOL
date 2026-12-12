@@ -615,6 +615,7 @@ END CLASS CCALCIN.
 *> rules: [SR-14.9.23.3-5, GR-14.8.2.3.3-2, SR-14.9.39.3-22]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB6342 - the INVOKE twin of pb6342_restricted_address_content_value_unrestricted_formal: the INVOKE
       *> argument lane hands the passing mode to the same program-pointer store predicate the CALL lane asks.
@@ -687,7 +688,7 @@ END CLASS CCALCIN.
            INVOKE PB6342K "NEW" RETURNING O
            INVOKE O "MC" USING BY CONTENT ADDRESS OF PROGRAM PBT6342I
            INVOKE O "MV" USING ADDRESS OF PROGRAM PBT6342I
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB6342I.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PBT6342I.

@@ -334,6 +334,7 @@
       *> rules: [SR-12.3.8.3-15]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB3121 - a program-prototype-name in scope with no
       *> REPOSITORY entry: 8.4.6.8 (cite.py --check 8.4.6.8 -> OK)
@@ -399,7 +400,7 @@
            END-IF
            CALL "RSELF"
            CALL "NRSELF"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB3121M.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RSELF RECURSIVE.

@@ -6,6 +6,7 @@
 *> rules: [GR-14.9.7.4-1, GR-14.9.36.4-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB259, PB3338 - COMMIT and ROLLBACK under an active RECURSIVE runtime element with NO active APPLY
 *> COMMIT clause.
@@ -27,7 +28,7 @@
            CALL 'PB259RSB'.
            MOVE FUNCTION EXCEPTION-STATUS TO WS-ST.
            DISPLAY 'BACK ST=[' WS-ST ']'.
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB259REC.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB259RSB.
@@ -48,6 +49,7 @@
 *> rules: [GR-14.9.7.4-1, GR-14.9.36.4-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB259, PB3338 - COMMIT and ROLLBACK under an active SORT with NO active APPLY COMMIT clause.
 *> ISO 14.9.7.4 GR1 and 14.9.36.4 GR1: "If this statement is executed when there is no active APPLY COMMIT clause,
@@ -78,7 +80,7 @@
                INPUT PROCEDURE IS FEED
                OUTPUT PROCEDURE IS DRAIN.
            DISPLAY 'SORTED'.
-           GOBACK.
+           STOP RUN.
        FEED.
            MOVE 'BBBB' TO SR.
            RELEASE SR.
@@ -100,12 +102,12 @@
            ROLLBACK.
            MOVE FUNCTION EXCEPTION-STATUS TO WS-ST.
            DISPLAY 'ROLLBACK ST=[' WS-ST ']'.
-END PROGRAM PB259SRT.
 *>--- test
 *> id: declined-ec-flow-commit-turn
 *> rules: [GR-14.9.7.4-2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB3338: EC-FLOW-COMMIT in the TURN compiler directive is ACCEPTED. The name was refused while the
 *> commit and rollback facility was declined (Annex A.4.3 item 3, COBOL1710); the facility is now provided
@@ -116,5 +118,4 @@ END PROGRAM PB259SRT.
        PROCEDURE DIVISION.
        >>TURN EC-FLOW-COMMIT CHECKING ON
            DISPLAY "ACCEPTED".
-           GOBACK.
-END PROGRAM DCLECFT.
+           STOP RUN.

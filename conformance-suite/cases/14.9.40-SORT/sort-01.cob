@@ -696,6 +696,7 @@
       *> rules: [GR-14.9.40.4-17]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
        >>TURN EC-BOUND-SUBSCRIPT EC-SORT-MERGE-ACTIVE CHECKING ON
       *> kb/Work PB1177 - 14.9.40.4 GR17: "If a USE procedure invoked
@@ -909,7 +910,7 @@
                INPUT PROCEDURE IS IN-Z
                OUTPUT PROCEDURE IS OUT-ALL.
            DISPLAY "DONE".
-           GOBACK.
+           STOP RUN.
        IN-OK-S SECTION.
        IN-OK.
            MOVE "B" TO SW-REC.
@@ -975,7 +976,6 @@
                AT END DISPLAY LEG "-OUT-AT-END"
                NOT AT END DISPLAY LEG "-OUT=" SW-KEY
            END-RETURN.
-       END PROGRAM PB1177SRT.
       *>--- test
       *> id: pb704_sort_duplicates_in_order_85
       *> rules: [GR-14.9.40.4-3]

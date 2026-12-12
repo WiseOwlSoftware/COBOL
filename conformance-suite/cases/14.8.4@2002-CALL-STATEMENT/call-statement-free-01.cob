@@ -6,6 +6,7 @@
 *> rules: [2002-GR-14.8.4.3-12]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB5623 - §2002:14.8.4.3 GR12: "If a parameter for which the omitted-argument condition is true is
       *> referenced in a called program, except as an argument or in the omitted-argument condition, the
@@ -51,7 +52,7 @@
            DISPLAY "SUPPLIED:"
            CALL "Q5623C" AS Q5623C USING MX MRX MG
            DISPLAY "RX=" MRX " G2=" MG2
-           GOBACK.
+           STOP RUN.
        END PROGRAM Q5623M.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. Q5623C.
@@ -191,6 +192,7 @@
 *> rules: [2002-GR-14.8.4.3-3]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB5762 - EC-BOUND-SUBSCRIPT AT A TABLE ELEMENT PASSED BY REFERENCE.
       *> §2002:14.8.4.3 GR3a: "If an exception condition exists, no program is called and execution proceeds as specified in
@@ -231,7 +233,7 @@
            MOVE 2 TO IX
            CALL "PB5762AS" USING T(IX)
            DISPLAY "M3 END"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB5762A.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5762AS.

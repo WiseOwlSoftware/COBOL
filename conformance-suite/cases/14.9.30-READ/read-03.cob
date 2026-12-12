@@ -5,6 +5,7 @@
       *> id: pb344_use_mode_invalid_key_85
       *> rules: [GR-14.9.30.4-28, 1985-GR-VIII.4.5.4-9, 1985-GR-IX.4.5.4-9]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB344 — the ISO edition the compilation targets reaches the file connectors and the
       *> generated USE-declarative selector.  Until PB344 no edition reached either, so the 2023 rules
@@ -146,8 +147,7 @@
                INVALID KEY DISPLAY "C5=INVKEY|" OR-ST
            END-READ
            CLOSE OPTR
-           EXIT PROGRAM.
-       END PROGRAM PB344K85.
+           STOP RUN.
       *>--- test
       *> id: pb370_read_relative_invalid_key
       *> rules: [GR-14.9.30.4-29]
@@ -370,6 +370,7 @@
       *> rules: [GR-14.9.30.4-4, GR-14.9.30.4-5]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.30.4 GR5 — "If the execution of a READ statement with
       *> the INTO phrase is unsuccessful, the content of the data item
@@ -453,8 +454,7 @@
       *> The declarative is still armed - a direct reference fires it.
            MOVE TE (IDX) TO WS-T.
            DISPLAY "DONE".
-           GOBACK.
-       END PROGRAM L1RD05A.
+           STOP RUN.
       *>--- test
       *> id: pb5077_from_into_outside_the_record_area
       *> rules: [GR-14.9.30.4-4, GR-14.9.51.4-5, GR-14.9.35.4-7, GR-14.9.32.4-4, GR-14.9.34.4-5]
@@ -534,6 +534,7 @@
       *> rules: [GR-14.9.30.4-8]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.30.4 GR8 — "If record locking is enabled for the file
       *> connector referenced by file-name-1 and the record identified
@@ -633,8 +634,7 @@
            DISPLAY "R5=" ST2.
            CLOSE F1.
            CLOSE F2.
-           GOBACK.
-       END PROGRAM L1RD08A.
+           STOP RUN.
       *>--- test
       *> id: pb5211-read-into-edited-refmod
       *> rules: [SR-14.9.30.3-1]

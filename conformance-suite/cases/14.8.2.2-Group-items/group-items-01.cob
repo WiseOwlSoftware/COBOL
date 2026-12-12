@@ -5,6 +5,7 @@
       *> id: pb5335_alias_group_argument_length
       *> rules: [SR-14.8.2.2-1, GR-13.18.45.4-1]
       *> accept: [2002, 2014, 2023]
+      *> main: yes
       *>---
        >>TURN EC-PROGRAM-ARG-MISMATCH CHECKING ON
       *> 13.18.45.4 GR1: "When the THROUGH phrase is not specified, all
@@ -49,7 +50,7 @@
            CALL WS-EIGHT USING GT
            CALL WS-EIGHT USING GT-ALIAS
            DISPLAY "END"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB5335M.
        >>TURN EC-PROGRAM-ARG-MISMATCH CHECKING ON
        IDENTIFICATION DIVISION.
@@ -305,6 +306,7 @@
       *> id: pb3139_strong_vlg_pointer_call
       *> rules: [SR-14.8.2.2-2, GR-14.9.25.4-9]
       *> accept: [2014, 2023]
+      *> main: yes
       *>---
       *> kb/Work PB3139 - a STRONGLY-TYPED VARIABLE-LENGTH group whose
       *> members include POINTER leaves (one in a dynamic-capacity
@@ -437,7 +439,7 @@
            MOVE TC OF F2 TO K
            SET ADDRESS OF B TO TT-P OF F2 (1)
            DISPLAY "FUN [" TA OF F2 "] " K " " TT-X OF F2 (1) " " B
-           GOBACK.
+           STOP RUN.
        END PROGRAM P3139A.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P3139S.

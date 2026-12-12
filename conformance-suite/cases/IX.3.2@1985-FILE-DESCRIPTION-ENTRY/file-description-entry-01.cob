@@ -47,6 +47,7 @@
       *> id: g85_f17_08
       *> rules: [1985-GR-IX.3.2.4-1, 1985-GR-IX.3.2.4-2, 1985-GR-IX.3.2.4-5]
       *> accept: [85]
+      *> main: yes
       *>---
       *> Two indexed files. §1985:IX.3.2.4 GR1 - each FD associates its
       *> file-name with its own connector: line READ XA K001 shows XA's
@@ -120,8 +121,7 @@
            MOVE XB-LEN TO XB-LEN-E
            DISPLAY "READ XB K001 " XB-SHORT " LEN " XB-LEN-E.
            CLOSE XA XB.
-           EXIT PROGRAM.
-       END PROGRAM G85F1708.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-IX_3_2_4-3
       *> rules: [1985-GR-IX.3.2.4-3]

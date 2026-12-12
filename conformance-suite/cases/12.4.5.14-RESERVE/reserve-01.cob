@@ -128,6 +128,7 @@
       *> id: pb643_reserve_areas_all_organizations
       *> rules: [GR-12.4.5.14.3-1, 1985-GR-VII.2.9.3-1, 1985-GR-IX.2.3.4-6]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB643 - RESERVE integer-1 AREAS on every organization:
       *> the areas are allocated (sequential: the connector's reader and
@@ -290,5 +291,4 @@
            CLOSE CHK-F
            MOVE N TO N-E
            DISPLAY "RPT " N-E
-           EXIT PROGRAM.
-       END PROGRAM PB643ORG.
+           STOP RUN.

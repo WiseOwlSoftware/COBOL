@@ -302,6 +302,7 @@ MAIN-P.
 *> rules: [GR-14.9.13.4-3, GR-14.9.13.4-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB6232 - EVERY SELECTION SUBJECT IS EVALUATED AT THE BEGINNING OF THE EVALUATE STATEMENT.
       *>
@@ -355,13 +356,13 @@ MAIN-P.
               WHEN OTHER DISPLAY "3 O" WITH NO ADVANCING
            END-EVALUATE
            DISPLAY " CNT=" CNT
-           GOBACK.
-END PROGRAM PB6232EVL.
+           STOP RUN.
 *>--- test
 *> id: pb394_sending_value_evaluated_once_2023
 *> rules: [GR-14.9.13.4-3, GR-14.9.13.4-4, GR-14.9.25.4-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB394 - THE SENDING VALUE IS EVALUATED ONCE. Two verbs, one rule, and every expected line
       *> below is derived from the rule text, never from a run.
@@ -549,13 +550,13 @@ END PROGRAM PB6232EVL.
            ELSE
               DISPLAY "GR3-COUNT=MANY"
            END-IF
-           GOBACK.
-END PROGRAM PB394SEND23.
+           STOP RUN.
 *>--- test
 *> id: pb394_sending_value_evaluated_once_2002
 *> rules: [GR-14.9.13.4-3, GR-14.9.25.4-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB394 - THE SENDING VALUE IS EVALUATED ONCE. Two verbs, one rule, and every expected line
       *> below is derived from the rule text, never from a run.
@@ -743,5 +744,4 @@ END PROGRAM PB394SEND23.
            ELSE
               DISPLAY "GR3-COUNT=MANY"
            END-IF
-           GOBACK.
-END PROGRAM PB394SEND02.
+           STOP RUN.

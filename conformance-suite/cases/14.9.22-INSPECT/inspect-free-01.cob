@@ -174,6 +174,7 @@ END PROGRAM PB1125.
 *> rules: [GR-14.9.22.4-14, GR-14.9.22.4-15, GR-14.9.22.4-22]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1126 - ISO 14.9.22.4 GR14, GR15 and GR22 SET EC-RANGE-INSPECT-SIZE.
       *> The exception-condition mechanism (and with it >>TURN, 7.3.25) arrives in 2002, so this is the
@@ -232,8 +233,7 @@ END PROGRAM PB1125.
            MOVE "E4" TO TAG
            INSPECT S4 REPLACING ALL P2 BY SPACES
            DISPLAY "E4=" S4
-           GOBACK.
-END PROGRAM PB1126INSZ.
+           STOP RUN.
 *>--- test
 *> id: pb1152_inspect_backward_leftmost_match_at_current_position
 *> rules: [GR-14.9.22.4-3, GR-14.9.22.4-8, GR-14.9.22.4-9, GR-14.9.22.4-17]

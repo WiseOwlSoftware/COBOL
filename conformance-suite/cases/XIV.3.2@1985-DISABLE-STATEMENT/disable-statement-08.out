@@ -1,9 +1,7 @@
-*TEST 1985-GR-XIV_3_2_4-7
-D1 BAD  40
-D1 SEND 00
-D1 GOOD 00
-D1 SEND 10 2
-D2 BAD  40
-D2 GOOD 00
-D2 GOOD 15
+*TEST pb5287_key_matches_password_with_trailing_space
+D1 AB+SP 00
+D1 AB    15
+D3 KEYX  00
+Q1 SPACE 00
+D1 XY    40
 *DONE

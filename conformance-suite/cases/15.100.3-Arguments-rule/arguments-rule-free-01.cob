@@ -6,6 +6,7 @@
 *> rules: [AR-15.100.3-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 15.100.3 r1 - YEAR-TO-YYYY argument-1's VALUE domain, both arms. The row AR-15.100.3-1 was held
       *> at PARTIAL by two things: the integer-ness half (kb/Work PB248 - a floating-point argument-1 passed
@@ -72,8 +73,7 @@
            MOVE -1 TO W-A.
            COMPUTE W-R = FUNCTION YEAR-TO-YYYY(W-A, 50, 2000).
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM PB248Y2YDOMAIN.
+           STOP RUN.
 *>--- test
 *> id: pb58-yeartoyyyy-frac
 *> rules: [AR-15.100.3-2]
@@ -150,6 +150,7 @@ END PROGRAM PB248Y2YDOMAIN.
 *> rules: [AR-15.100.3-3, AR-15.100.3-6, RV-15.100.4-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:15.100.3 AR3, §2023:15.100.3 AR6 and §2023:15.100.4 RV1 — YEAR-TO-YYYY's omitted-argument-2 default, the
       *> window its two arguments' SUM has to fall in, and the maximum-year that sum IS.
@@ -251,7 +252,7 @@ END PROGRAM PB248Y2YDOMAIN.
            COMPUTE R = FUNCTION YEAR-TO-YYYY(98 -15 2008)
            IF R = 1898
                DISPLAY "NOTE1 OK" ELSE DISPLAY "NOTE1 BAD " R END-IF
-           GOBACK.
+           STOP RUN.
        SLIDE-P.
            IF FUNCTION MOD(MX 100) >= A1
                COMPUTE EXPV = A1 + 100 * FUNCTION INTEGER(MX / 100)

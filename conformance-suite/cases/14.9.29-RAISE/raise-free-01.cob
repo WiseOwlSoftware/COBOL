@@ -6,6 +6,7 @@
 *> rules: [GR-14.9.29.4-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB374, PB4744 - the asynchronous messaging facility's
       *> exception-names are ordinary 2023 level-3 names (Table 13,
@@ -38,8 +39,7 @@
                    FUNCTION TRIM (FUNCTION EXCEPTION-STATUS)
            END-PERFORM.
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM PB374EC.
+           STOP RUN.
 *>--- test
 *> id: pb6298-raise-fatal-unchecked-below-2002
 *> rules: [GR-14.9.29.4-1]
@@ -91,6 +91,7 @@ END PROGRAM PB374EC.
 *> rules: [GR-14.9.29.4-1, GR-14.6.13.1.3-8]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB6298 (review R1-1) - the RAISE arm of
       *> pb6298_unchecked_abort_raises_no_condition: a RAISE of a FATAL
@@ -129,7 +130,7 @@ END PROGRAM PB374EC.
            DISPLAY "BEFORE CALL"
            CALL "P6298RSUB"
            DISPLAY "AFTER CALL"
-           GOBACK.
+           STOP RUN.
        END PROGRAM P6298RMAIN.
 
        >>TURN EC-BOUND-REF-MOD CHECKING OFF

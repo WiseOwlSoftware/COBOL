@@ -57,6 +57,7 @@
       *> rules: [GR-8.3.3.5.4-5, DOC-A.1-97, DOC-A.1-98]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:8.3.3.5.4 GR5 — hex national literal: the DOCUMENTED
       *>   no-corresponding-character result
@@ -147,8 +148,7 @@
            ELSE
                DISPLAY "EC:" FUNCTION EXCEPTION-STATUS
            END-IF.
-           GOBACK.
-       END PROGRAM L1C12M.
+           STOP RUN.
       *>--- test
       *> id: l1c19_national_literal_quotes_class
       *> rules: [SR-8.3.3.5.3-3, GR-8.3.3.5.4-2]

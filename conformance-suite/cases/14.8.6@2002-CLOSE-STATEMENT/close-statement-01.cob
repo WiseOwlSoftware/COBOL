@@ -402,6 +402,7 @@
       *> rules: [2002-GR-14.8.6.3-5]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
        >>TURN EC-REPORT-NOT-TERMINATED CHECKING ON
       *> §2002:14.8.6.3 GR5 -- "If any report is in the active state,
@@ -455,8 +456,7 @@
            DISPLAY "CLOSE=" WS-ST " ES=" WS-ES "|"
            OPEN OUTPUT RPT
            DISPLAY "REOPEN=" WS-ST
-           GOBACK.
-       END PROGRAM G2L2M.
+           STOP RUN.
       *>--- test
       *> id: g2clo06_absent_optional_lock
       *> rules: [2002-GR-14.8.6.3-6]

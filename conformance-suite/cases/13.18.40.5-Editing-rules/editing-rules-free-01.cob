@@ -6,6 +6,7 @@
 *> rules: [GR-13.18.40.5-14]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB64 T6 — EC-LOCALE-SIZE, the condition's FIRST raise site (ISO 13.18.40.5 r14 b: "If any truncated
       *> character is neither a zero nor a space caused by a suppressed zero, the EC-LOCALE-SIZE exception
@@ -48,8 +49,7 @@
            DISPLAY "SILENT2=[" C11 "]"
            MOVE 1234.50 TO C10
            DISPLAY "AFTER2=[" C10 "]"
-           GOBACK.
-END PROGRAM PB64T6SZ.
+           STOP RUN.
 *>--- test
 *> id: pb4514-deedit-embedded-char1-at-85
 *> rules: [GR-13.18.40.5-6]

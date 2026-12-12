@@ -1,13 +1,22 @@
-*TEST pb5427-external-record-name-shared-legal
-Q
-*TEST pb5972-condition-data-name-one-set-85
-COND
-COND2
-7
-*TEST pb6497-switch-condition-item-qualified-85
-1
 *TEST pb6498-goto-alter-paragraph-of-duplicated-section-85
 S1 P2
 S1 P4
 S1B P3
+*TEST pb6498-perform-paragraph-of-duplicated-section-85
+S1 P2
+S1B P3
+S1 P2
+S1 P4
+*TEST pb5166-linage-counter-own-entries-1985
+ 1
+*TEST pb5787-linage-counter-nearest-container-1985
+B UNQ= 4
+D UNQ= 4
+*TEST pb5800_line_counter_contained_report_85
+OUTER  1
+*TEST pb5800_line_counter_own_report_over_global_85
+IN1  3
+IN2  1
+*TEST 1985-SR-IV_4_3_8_1-p2
+AB
 *DONE

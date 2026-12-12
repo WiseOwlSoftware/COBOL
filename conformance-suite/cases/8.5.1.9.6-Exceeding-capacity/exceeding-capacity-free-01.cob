@@ -6,6 +6,7 @@
 *> rules: [GR-8.5.1.9.6-1, GR-13.18.38.4-14, GR-13.18.38.4-17]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       >>TURN EC-BOUND-OVERFLOW CHECKING ON
       *> kb/Work PB1269 - EC-BOUND-OVERFLOW on the implicit growth of a dynamic-capacity table, handled by a
@@ -41,13 +42,13 @@
            DISPLAY "E6=" WS-E (6).
            MOVE 33 TO WS-E (7).
            DISPLAY "CAP=" WS-CAP " N=" N " E7=" WS-E (7).
-           GOBACK.
-END PROGRAM PB1269-DYN-OVERFLOW-RESUME.
+           STOP RUN.
 *>--- test
 *> id: ec_bound_overflow
 *> rules: [GR-8.5.1.9.6-1, GR-13.18.38.4-17]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> EC-BOUND-OVERFLOW (ISO §2023:8.5.1.9.6 GR1; Table 13 Nonfatal): a dynamic-capacity
       *> table (OCCURS DYNAMIC, §2023:8.5.1.9 — COBOL-2014) whose IMPLICIT growth (a receiving
@@ -77,13 +78,13 @@ END PROGRAM PB1269-DYN-OVERFLOW-RESUME.
       *> grow 5 -> 7: already exceeded before an implicit change -> GR1 no exception.
            MOVE 33 TO WS-E (7).
            DISPLAY "S3=" FUNCTION EXCEPTION-STATUS.
-           GOBACK.
-END PROGRAM EC-BOUND-OVF.
+           STOP RUN.
 *>--- test
 *> id: pb1144_dyn_move_recreate
 *> rules: [GR-8.5.1.9.6-1, GR-14.6.9.2-2, DOC-A.1-61]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       >>TURN EC-BOUND-OVERFLOW CHECKING ON
       >>TURN EC-BOUND-SET CHECKING ON
@@ -143,13 +144,13 @@ END PROGRAM EC-BOUND-OVF.
            SET LAST EXCEPTION TO OFF.
            MOVE S TO R.
            DISPLAY "C3=[" FUNCTION EXCEPTION-STATUS "]".
-           GOBACK.
-END PROGRAM PB1144-DYN-MOVE-RECREATE.
+           STOP RUN.
 *>--- test
 *> id: pb463_dyn_implementor_maximum
 *> rules: [GR-8.5.1.9.6-2, GR-14.9.39.4-38, DOC-A.1-60, DOC-A.1-62]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> The MAXIMUM SIZE of a dynamic-length elementary item written with NO LIMIT phrase (ISO 8.5.1.10.1 -
       *> "The maximum size of a dynamic-length elementary item is smallest of:" "the value declared in the LIMIT
@@ -200,5 +201,4 @@ END PROGRAM PB1144-DYN-MOVE-RECREATE.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
            DISPLAY "NEG LEN=" WS-N " EC[" FUNCTION EXCEPTION-STATUS "]".
            >>TURN EC-STORAGE-NOT-AVAIL CHECKING OFF
-           GOBACK.
-END PROGRAM PB463-DYN-MAX.
+           STOP RUN.

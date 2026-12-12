@@ -6,6 +6,7 @@
 *> rules: [GR-7.2.4.4-3]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work R36 - the ISO partial-word replacement subset, pinned: 7.2.2's REPLACE with
       *> LEADING/TRAILING PSEUDO-TEXT operands - replace, the trailing form, and delete (empty
@@ -26,8 +27,7 @@
            DISPLAY NEW-VAR1
            DISPLAY VAR2-NXT
            DISPLAY VAR3.
-           GOBACK.
-END PROGRAM R36PSEUDO.
+           STOP RUN.
 *>--- test
 *> id: pb1356-replace-produces-comment
 *> rules: [GR-7.2.4.4-9]

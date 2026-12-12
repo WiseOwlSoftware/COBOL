@@ -400,6 +400,7 @@
       *> rules: [GR-13.18.54.4-3]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5643 - when a size error in a SUM addition raises EC-REPORT-SUM-SIZE. §2023:13.18.54.4 GR3 (cite.py: OK; the 2014 text,
       *> 13.18.54.3 GR3, the same): "Each addition is tested for size error; if a size error occurs, the EC-REPORT-SUM-SIZE exception
@@ -450,8 +451,7 @@
            TERMINATE R.
            DISPLAY "TERM DONE"
            CLOSE PRT.
-           GOBACK.
-       END PROGRAM PB5643T.
+           STOP RUN.
       *>--- test
       *> id: pb5248_sum_size_error_presentation
       *> rules: [GR-13.18.54.4-4]
@@ -594,6 +594,7 @@
       *> rules: [GR-14.9.16.4-2, GR-13.18.54.4-7]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5337 - the sole detail a GENERATE report-name PROCESSES adds its entries into the SUM counters that name them.
       *> §2023:14.9.16.4 GR2 (cite.py: OK): summary reporting is "the same processing as for a GENERATE data-name statement for the
@@ -647,8 +648,7 @@
            DISPLAY "AFTER GEN DE1 SD=" WS-D.
            TERMINATE R1.
            CLOSE PRT.
-           GOBACK.
-       END PROGRAM PB5337D.
+           STOP RUN.
       *>--- test
       *> id: pb883_report_sum_expression
       *> rules: [SR-13.18.54.3-1, SR-13.18.54.3-6, GR-13.18.54.4-1, GR-13.18.54.4-3, GR-13.18.54.4-7, GR-13.18.54.4-9]

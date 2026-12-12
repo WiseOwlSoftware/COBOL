@@ -106,7 +106,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // ⛔ SR12's SECOND HALF IS CHECKED, NOT ASSUMED. Its "not reference-modified" half does not hold
         // structurally: reference modification does not resolve only over
         // elementary character items — a group item IS reference-modifiable and has its own
-        // golden (conformance-suite/cases/8.4.3.3-Reference-modification/pb70_group_reference_modification.cob). Unchecked,
+        // golden (conformance-suite/cases/8.4.3.3-Reference-modification/reference-modification-free-02.cob). Unchecked,
         // the shape would be refused only by an accident of CorrOperand.Create's default arm, under a storage-shape
         // message naming neither the rule nor reference modification — and, since that factory switches on
         // Place.Undecorated, not refused at all, so `MOVE CORRESPONDING

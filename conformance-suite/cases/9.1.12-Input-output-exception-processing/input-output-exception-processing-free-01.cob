@@ -6,6 +6,7 @@
 *> rules: [GR-9.1.12-1, GR-14.9.28.4-17]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB442 - an I-O statement in a paragraph PERFORMed from an exception-checking PERFORM's
       *> imperative-statement-1: the WHEN phrase selects its condition exactly when the condition is
@@ -74,7 +75,7 @@
                DISPLAY "Q2-WHEN " F-ST
            END-PERFORM
            CLOSE F
-           GOBACK.
+           STOP RUN.
        RD-A.
            READ F
            DISPLAY "RD-A-AFTER".
@@ -82,12 +83,12 @@
        RD-B.
            READ F
            DISPLAY "RD-B-AFTER".
-END PROGRAM PB442IOEN.
 *>--- test
 *> id: pb442_f3_when_method_scope
 *> rules: [GR-9.1.12-1, GR-14.9.28.4-17]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB442 - an exception-checking PERFORM's WHEN phrase never selects a condition raised in
       *> a METHOD it INVOKEs, whatever the method contains (docs/CONFORMANCE.md §3 D-F3S).
@@ -127,7 +128,7 @@ END PROGRAM PB442IOEN.
                DISPLAY "DRV-WHEN-LEAK"
            END-PERFORM
            DISPLAY "DRV-DONE"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB442MDRV.
        >>TURN EC-I-O CHECKING ON
        IDENTIFICATION DIVISION.
@@ -177,6 +178,7 @@ END PROGRAM PB442IOEN.
 *> rules: [GR-9.1.12-1, GR-9.1.12-2, GR-14.9.49.4-6]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB344 — the ISO edition the compilation targets reaches the file connectors and the
       *> generated USE-declarative selector.  Until PB344 no edition reached either, so the 2023 rules
@@ -246,5 +248,4 @@ END PROGRAM PB442IOEN.
                RESUME NEXT STATEMENT
            END-PERFORM
            CLOSE F
-           GOBACK.
-END PROGRAM PB344F23.
+           STOP RUN.

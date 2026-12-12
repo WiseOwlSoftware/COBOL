@@ -1,6 +1,0 @@
-*TEST pb5278_receive_send_any_category_85
-NUMERIC 00    5 12345
-SHORT    2 12999
-EDITED [  7*******]
-ALPHABETIC [WXYZ  ]
-*DONE

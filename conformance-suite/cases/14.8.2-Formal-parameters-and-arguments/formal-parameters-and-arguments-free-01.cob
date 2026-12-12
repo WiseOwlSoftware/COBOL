@@ -54,6 +54,7 @@
 *> rules: [SR-14.9.39.3-22, GR-14.8.2.3.2-4, GR-14.8.3.3-2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3686, re-verdicted by kb/Work PB4107 - a CALL's RETURNING item compares two restricted
       *> program-pointers by their USAGE clauses, never by the SET relation's signature: the TO phrase is compared by the
@@ -129,6 +130,7 @@
 *> rules: [SR-14.9.39.3-22, GR-14.8.2.3.3-2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3162 - a SET of one restricted program-pointer into another and the BY CONTENT passing of the same
       *> pointer to a formal of the receiver's type answer the same question (the SET's), so they give the same answer.
@@ -266,6 +268,7 @@
 *> rules: [SR-14.9.39.3-22, GR-14.8.2.3.3-2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB6342 - a program-address-identifier naming a program-prototype (8.4.3.13.4 GR3) is a program-pointer
       *> RESTRICTED to it, and passing it BY CONTENT or BY VALUE is the SET the standard names, so only SR22's condition
@@ -304,7 +307,7 @@
                ADDRESS OF PROGRAM PBT6342P
            CALL "PB6342R" AS NESTED USING BY CONTENT
                ADDRESS OF PROGRAM PBT6342P
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6342U.
        DATA DIVISION.

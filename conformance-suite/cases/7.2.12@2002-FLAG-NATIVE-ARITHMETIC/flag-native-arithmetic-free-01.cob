@@ -6,6 +6,7 @@
 *> rules: [2002-FMT-7.2.12.1, 2002-SR-7.2.12.2-1, 2002-GR-7.2.12.3-1, 2002-GR-7.2.12.3-2, 2002-GR-7.2.12.3-3, 2002-GR-7.2.3-4]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB5600. The FLAG-NATIVE-ARITHMETIC directive of §2002:7.2.12 prints `>> FLAG-NATIVE-ARITHMETIC { ON | OFF }`
 *> (ON not underlined, hence optional and the default of its braces, §2002:5.1.5.2), may be written only between
@@ -33,8 +34,7 @@ MAIN-PARA.
     ADD 1 TO R
     DISPLAY R
 >>FLAG-NATIVE-ARITHMETIC
-    GOBACK.
-END PROGRAM PB5600FN.
+    STOP RUN.
 *>--- test
 *> id: pb5600-flag-native-arithmetic-option-word
 *> rules: [2002-FMT-7.2.12.1, 2002-SR-7.2.2-4]
@@ -55,6 +55,7 @@ PROCEDURE DIVISION.
 *> rules: [2002-GR-7.2.12.3-1, 2002-GR-7.2.12.3-2, 2002-GR-7.2.12.3-3]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB5744. §2002:7.2.12.3 GR2 enables flagging of "any operation that uses or has the potential to use native
 *> arithmetic" while standard arithmetic is in effect. Two operations of that kind are not statements: a numeric function
@@ -80,5 +81,4 @@ MAIN-PARA.
     IF B = -3
         DISPLAY "EQ"
     END-IF
-    GOBACK.
-END PROGRAM PB5744FN.
+    STOP RUN.

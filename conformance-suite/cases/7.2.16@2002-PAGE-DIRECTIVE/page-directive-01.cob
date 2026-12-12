@@ -6,6 +6,7 @@
       *> rules: [2002-SR-7.2.16.2-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.16.2 SR2 - "Comment-text-1 is not checked
       *>   syntactically." Each >>PAGE below carries comment-text-1
@@ -32,9 +33,8 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "ONE"
-       >>PAGE ))) +-*/ $%& END-IF ELSE GOBACK. COPY NOSUCH.
+       >>PAGE ))) +-*/ $%& END-IF ELSE STOP RUN. COPY NOSUCH.
            DISPLAY "TWO"
        >>PAGE
            DISPLAY "THREE"
-           GOBACK.
-       END PROGRAM G2PG01.
+           STOP RUN.

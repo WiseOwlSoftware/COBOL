@@ -6,6 +6,7 @@
       *> rules: [2002-GR-7.2.7.2-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.7.2 GR2 - "For a simple relation condition where the
       *>   operands are not numeric or boolean, no collating sequence is
@@ -87,13 +88,13 @@
        >>ELSE
            DISPLAY "VAR-EQ-BAD"
        >>END-IF
-           GOBACK.
-       END PROGRAM G2CCE01.
+           STOP RUN.
       *>--- test
       *> id: g2cce01_permitted_forms
       *> rules: [2002-SR-7.2.7.1-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.7.1 SR1 - a constant conditional expression "shall be
       *>   one of the following": a) a relation condition of literals,
@@ -189,8 +190,7 @@
            >>ELSE
            DISPLAY "R12-FALSE"
            >>END-IF
-           GOBACK.
-       END PROGRAM G2CCE09.
+           STOP RUN.
       *>--- test
       *> id: g2cce02_alnum_not_equal_sign_refused
       *> rules: [2002-SR-7.2.7.1-1]

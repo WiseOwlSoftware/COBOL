@@ -28,6 +28,7 @@
 *> rules: [SR-10.7.3-1, SR-10.7.3-2, SR-10.7.3-3, SR-10.7.3-4, SR-10.7.3-5, SR-10.7.3-6, SR-10.7.3-7, SR-10.7.3-8, SR-10.7.3-9, FMT-10.7.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB988 -- every end-marker alternative of ISO 10.7.2,
       *> each written the way 10.7.3 permits.  The names are COBOL words,
@@ -99,7 +100,7 @@
            INVOKE PB988C "MAKE" RETURNING O.
            DISPLAY "V=" V OF O.
            CALL "PB988L".
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB988N.
        PROCEDURE DIVISION.
@@ -161,4 +162,3 @@
        LMAIN.
            DISPLAY "LAST".
            GOBACK.
-END PROGRAM PB988L.

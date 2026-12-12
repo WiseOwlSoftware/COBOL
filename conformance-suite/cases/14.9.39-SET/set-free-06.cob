@@ -145,6 +145,7 @@ END PROGRAM PB3224N4.
 *> rules: [SR-14.9.39.3-20, GR-8.4.3.12.4-3]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
 *> ISO §2023:14.9.39.3 SR20 over a receiving LIST - identifier-12 is written `{ identifier-12 } ...`, so the last
 *> sentence applies to each receiver and WHERE one stands decides nothing:
@@ -200,7 +201,7 @@ MAIN.
     SET FPD FPE TO ADDRESS OF FUNCTION NSDBL
     IF FPD NOT = NULL DISPLAY "FPD-SET2" END-IF
     IF FPE NOT = NULL DISPLAY "FPE-SET2" END-IF
-    GOBACK.
+    STOP RUN.
 END PROGRAM PB3224FM.
 *>--- test
 *> id: pb449-set-mixed-program-pointer-receivers
@@ -385,6 +386,7 @@ END PROGRAM PB3224FM.
 *> rules: [SR-14.9.39.3-22, GR-8.4.3.13.4-3]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.39.3 SR22 over a receiving LIST - identifier-7 is written `{ identifier-7 } ...`, and the rule's
       *> condition is each receiver's own restriction, so WHERE a restricted receiver stands in the list decides
@@ -439,7 +441,7 @@ END PROGRAM PB3224FM.
            IF RP NOT = NULL DISPLAY "RP-SET2" END-IF
            CALL UPP USING X1
            CALL RP USING X1
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB3224M.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3224D AS "PB3224A".

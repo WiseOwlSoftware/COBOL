@@ -5,6 +5,7 @@
       *> id: 1985-GR-XII_3_4-2
       *> rules: [1985-GR-XII.3.4-2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.4 GR2 (THE REPLACE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -24,12 +25,12 @@
            DISPLAY MSG-A.
            REPLACE OFF.
            DISPLAY MSG-A.
-           EXIT PROGRAM.
-       END PROGRAM REPTEST.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-XII_3_4-3
       *> rules: [1985-GR-XII.3.4-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.4 GR3 (THE REPLACE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -47,8 +48,7 @@
            DISPLAY VAL.
            REPLACE OFF.
            DISPLAY VAL.
-           EXIT PROGRAM.
-       END PROGRAM REPTST.
+           STOP RUN.
       *>--- test
       *> id: pb5277-replace-scope-ended
       *> rules: [1985-GR-XII.3.4-3]
@@ -79,6 +79,7 @@
       *> id: pb5277-replace-scope-separately-compiled
       *> rules: [1985-GR-XII.3.4-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.4 GR3 (cite.py --check: OK): "A given occurrence of the
       *> REPLACE statement is in effect from the point at which it is specified
@@ -101,7 +102,7 @@
            DISPLAY TAG.
            CALL "SC34N".
            CALL "SC34B".
-           EXIT PROGRAM.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SC34N.
        PROCEDURE DIVISION.
@@ -125,6 +126,7 @@
       *> rules: [1985-GR-XII.3.4-4]
       *> accept: [85]
       *> files: [G85F28CA.cpy]
+      *> main: yes
       *>---
       *> §1985:XII.3.4 GR4 - REPLACE statements are processed after the
       *> COPY statements. cite.py --check "§1985:XII.3.4 GR4" "Any
@@ -149,8 +151,7 @@
                    ==MIDWORD== BY =="AFTER-COPY-REPLACING"==.
            COPY G85F28CA.
            COPY G85F28CA REPLACING ==CPWORD== BY ==MIDWORD==.
-           EXIT PROGRAM.
-       END PROGRAM G85F2803.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-XII_3_4-5
       *> rules: [1985-GR-XII.3.4-5]
@@ -175,6 +176,7 @@
       *> id: 1985-GR-XII_3_4-6
       *> rules: [1985-GR-XII.3.4-6]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.4 GR6 (THE REPLACE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -193,12 +195,12 @@
 000900     ADD 1;   TO    W-A.
            MOVE W-A TO W-A-E
 001000     DISPLAY W-A-E.
-001100     EXIT PROGRAM.
-       END PROGRAM RPLCMP.
+001100     STOP RUN.
       *>--- test
       *> id: 1985-GR-XII_3_4-7
       *> rules: [1985-GR-XII.3.4-7]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.4 GR7 (THE REPLACE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -216,12 +218,12 @@
       * THIS COMMENT LINE LIES INSIDE THE MATCHED TEXT
 
            "A".
-           EXIT PROGRAM.
-       END PROGRAM RPLTEST.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-XII_3_4-8
       *> rules: [1985-GR-XII.3.4-8]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.4 GR8 (THE REPLACE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -241,12 +243,12 @@
 001000     MOVE 1 TO X.
            MOVE X TO X-E
 001100     DISPLAY X-E.
-001200     EXIT PROGRAM.
-       END PROGRAM REPDBG.
+001200     STOP RUN.
       *>--- test
       *> id: 1985-SR-XII_3_3-1
       *> rules: [1985-SR-XII.3.3-1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:XII.3.3 SR1 (cite.py --check: OK): "A REPLACE statement may occur
       *> anywhere in the source program where a character-string may occur. It
@@ -265,7 +267,7 @@
        MAIN-P.
            DISPLAY AAA.
            CALL "R331B".
-           EXIT PROGRAM.
+           STOP RUN.
        END PROGRAM R331A.
        REPLACE ==AAA== BY =="TWO"==.
        IDENTIFICATION DIVISION.
@@ -298,6 +300,7 @@
       *> rules: [1985-SR-XII.3.3-1]
       *> accept: [85]
       *> files: [PB5422LB.cpy]
+      *> main: yes
       *>---
       *> §1985:XII.3.3 SR1 (cite.py --check: OK): a REPLACE statement "must be
       *> preceded by a separator period except when it is the first statement in
@@ -321,5 +324,4 @@
            DISPLAY "Y".
       D    REPLACE ==BB== BY =="DBG"==.
            DISPLAY BB.
-           EXIT PROGRAM.
-       END PROGRAM PB5422A.
+           STOP RUN.

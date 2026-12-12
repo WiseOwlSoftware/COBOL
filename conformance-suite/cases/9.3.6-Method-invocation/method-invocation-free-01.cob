@@ -379,6 +379,7 @@
 *> rules: [GR-9.3.6-L2.1, GR-9.3.6-L2.2, GR-9.3.6-L3.5]
 *> accept: [2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1051 -- a BY VALUE method formal and a UNIVERSAL object reference.
       *> ISO 14.9.23.3 SR6 (cite.py --check 14.9.23.3 "If identifier-1 references a universal object reference,
@@ -416,7 +417,7 @@
            DISPLAY "AFTER-BYVAL".
            INVOKE U "BYREF" USING N.
            DISPLAY "AFTER-BYREF".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1051U.
 
        IDENTIFICATION DIVISION.
@@ -512,6 +513,7 @@
 *> rules: [GR-9.3.6-L2.6, GR-9.3.6-L3.1, GR-9.3.6-L3.3]
 *> accept: [2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1500 - ISO §2023:9.3.6 METHOD RESOLUTION through a universal
       *> object reference. The match rules are conditions of resolution:
@@ -569,7 +571,7 @@
            INVOKE U "T" USING N3.
            DISPLAY "AFTER-INHERITED".
            INVOKE U "T" USING N3 X3.
-           GOBACK.
+           STOP RUN.
        END PROGRAM W67QNM.
 
        IDENTIFICATION DIVISION.
@@ -616,6 +618,7 @@
 *> rules: [GR-9.3.6-L2.6, GR-9.3.6-L3.6, GR-9.3.6-L3.7, SR-14.9.25.3-10]
 *> accept: [2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2076 - 9.3.6 match rules 6 and 7 for the RETURNING
       *> item of an INVOKE through a UNIVERSAL object reference. Rule 7
@@ -715,7 +718,7 @@
            DISPLAY "ix=ok"
            INVOKE U "RI" RETURNING N8
            DISPLAY "END".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB2076M.
 
        IDENTIFICATION DIVISION.
@@ -769,6 +772,7 @@
 *> rules: [GR-9.3.6-L3.3]
 *> accept: [2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1112 (universal leg) / PB480 - an ACTIVE-CLASS formal reached through a UNIVERSAL object
       *> reference. 9.3.6 match rule 3 d) 4.: "If the parameter in the invoked method is described with the
@@ -826,7 +830,7 @@
            INVOKE UC "TF" USING FC
            INVOKE UC "TF" USING UC
            DISPLAY "END".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1112U.
 
        IDENTIFICATION DIVISION.
@@ -956,6 +960,7 @@
 *> rules: [GR-9.3.6-L3.3, GR-14.9.23.4-7]
 *> accept: [2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB480, PB5686 - the 2014 and 2023 answer; COBOL-2002 binds by the method-name (9.3.5 of 2002) and has its own
       *> golden, 14.8.22@2002-INVOKE-STATEMENT/pb5686_universal_name_binding.
@@ -1060,7 +1065,7 @@
            IF R = U DISPLAY "SAME" ELSE DISPLAY "OTHER" END-IF
            INVOKE U "NEW" USING X RETURNING R
            DISPLAY "END".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB480A.
 
        IDENTIFICATION DIVISION.

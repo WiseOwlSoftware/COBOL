@@ -55,6 +55,7 @@
 *> rules: [FMT-15.94.2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB250 - >>COBOL-WORDS reaches a keyword the lexer does NOT tokenize.
       *> ANYCASE is an ISO 8.9 RESERVED word, yet CobolExpressions.g4 leaves it a plain IDENTIFIER so the
@@ -87,13 +88,13 @@
       *> leaves literal-1 reserved (GR2 says nothing about removing it), so ANYCASE still works here.
            MOVE FUNCTION TEST-NUMVAL-C(S "USD" ANYCASE) TO T
            DISPLAY "CANON=" T
-           GOBACK.
-END PROGRAM PB250CWA.
+           STOP RUN.
 *>--- test
 *> id: pb250_cobol_words_phrase_word_undefine
 *> rules: [FMT-15.94.2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB250 - the other direction. 7.3.10.4 GR3: an UNDEFINE'd word "shall no longer be
       *> reserved or restricted in any way, and may be used as a user-defined intrinsic name, data-name or
@@ -125,13 +126,13 @@ END PROGRAM PB250CWA.
                DISPLAY "VALUE BAD"
            END-IF
            DISPLAY "ITEM=" ANYCASE
-           GOBACK.
-END PROGRAM PB250CWU.
+           STOP RUN.
 *>--- test
 *> id: pb250_test_numvalc_remaining_shapes
 *> rules: [FMT-15.94.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB250 - the three TEST-NUMVAL-C shapes the FMT-15.94.2 inventory row recorded as still
       *> owed. 15.94.2's general format is `FUNCTION TEST-NUMVAL-C ( argument-1 [ LOCALE [ locale-name-1 ]
@@ -169,5 +170,4 @@ END PROGRAM PB250CWU.
       *> call returns 1 (the 'u' is the first character in error), and NUMVAL-C with ANYCASE returns 1234.56.
            MOVE FUNCTION TEST-NUMVAL-C("usd1,234.56" LOCALE US ANYCASE) TO T
            IF T = 0 DISPLAY "LOCNAMECASE OK" ELSE DISPLAY "LOCNAMECASE BAD " T END-IF
-           GOBACK.
-END PROGRAM PB250SHP.
+           STOP RUN.

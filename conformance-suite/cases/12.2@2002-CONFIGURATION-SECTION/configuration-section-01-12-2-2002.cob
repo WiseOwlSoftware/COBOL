@@ -6,6 +6,7 @@
       *> rules: [2002-GR-12.2.3-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:12.2.3 GR1 - "The entries explicitly or implicitly
       *> specified in the configuration section of a source unit that
@@ -56,7 +57,7 @@
            DISPLAY "OUTER"
       D    DISPLAY "OUTER DEBUG"
            CALL "G2CFG02I"
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CFG02I.
        DATA DIVISION.

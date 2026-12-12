@@ -92,6 +92,7 @@
 *> rules: [FMT-7.3.11.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 7.3.11.2 general format (kb/Work PB1367):
       *>   >>DEFINE compilation-variable-name-1 [AS] { { literal | arithmetic-expression | boolean-expression |
@@ -153,8 +154,7 @@
        >>IF PB1367UNSET2 IS NOT DEFINED
            DISPLAY "P2".
        >>END-IF
-           GOBACK.
-END PROGRAM PB1367OK.
+           STOP RUN.
 *>--- test
 *> id: pb3119-define-refused-then-referenced
 *> rules: [FMT-7.3.11.2]
@@ -197,6 +197,7 @@ MAIN.
 *> rules: [GR-7.3.11.4-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1368 - the compilation-variable table read OUTSIDE conditional compilation (ISO 7.3.11.4 GR1,
       *> 2023): "compilation-variable-name-1 may be used in the compilation group in any compiler directive where a
@@ -223,8 +224,7 @@ MAIN.
        01 CV1 CONSTANT FROM V.
        PROCEDURE DIVISION.
            SHOW "CV1=" CV1 " CV2=" CV2
-           GOBACK.
-END PROGRAM PB1368TIMELINE.
+           STOP RUN.
 *>--- test
 *> id: pb1368-constant-from-defined-later
 *> rules: [GR-7.3.11.4-1, SR-13.10.3-8]
@@ -245,6 +245,7 @@ END PROGRAM PB1368TIMELINE.
 *> rules: [GR-7.3.11.4-1, SR-8.3.2.2-1, GR-13.10.4-1, GR-13.10.4-2, FMT-13.10.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1368 / PB1228 - CONSTANT ... FROM compilation-variable-name-1 (ISO 13.10, 2002).
       *> 7.3.11.4 GR1: "In text that follows a DEFINE directive specifying compilation-variable-name-1 without the
@@ -289,5 +290,4 @@ END PROGRAM PB1368TIMELINE.
            COMPUTE R2 = CR * 2
            DISPLAY "CN=" CN " CA=" CA " CE=" CE " J=" J " CQ=" CQ
            DISPLAY "CT=" CT " CU=" CU " W=" W " R2=" R2
-           GOBACK.
-END PROGRAM PB1368CFROM.
+           STOP RUN.

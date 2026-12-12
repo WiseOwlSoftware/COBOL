@@ -6,6 +6,7 @@
 *> rules: [GR-7.3.10.4-2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
        >>COBOL-WORDS EQUATE "DISPLAY" WITH "SHOW"
        IDENTIFICATION DIVISION.
@@ -13,8 +14,7 @@
        PROCEDURE DIVISION.
        MAIN.
            SHOW "EQUATE WORKS".
-           GOBACK.
-END PROGRAM CWEQ.
+           STOP RUN.
 *>--- test
 *> id: pb4573-cobol-words-synonym-of-display-is-no-operand-word
 *> rules: [GR-7.3.10.4-2]
@@ -43,6 +43,7 @@ END PROGRAM CWEQ.
 *> rules: [GR-7.3.10.4-2, GR-12.3.7.4-14]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> ISO 1989:2023 7.3.10.4 GR2 (kb/Work PB4572): "When the EQUATE option is specified, the COBOL word that is the
 *> content of literal-2 shall be treated as a synonym for the COBOL word that is the content of literal-1, and may
@@ -73,13 +74,13 @@ END PROGRAM CWEQ.
        01 DP PIC 9,99 VALUE 1,5.
        PROCEDURE DIVISION.
            DISPLAY DP
-           GOBACK.
-END PROGRAM PB4572DP.
+           STOP RUN.
 *>--- test
 *> id: pb1372_cobol_words_lexer_keywords
 *> rules: [GR-7.3.10.4-2, GR-7.3.10.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1372 - ISO 1989:2023 7.3.10.4 GR2 and GR3: a synonym of PIC and a synonym of FUNCTION
       *> work wherever the keyword is required, and an UNDEFINEd PICTURE is a data-name.
@@ -98,13 +99,13 @@ END PROGRAM PB4572DP.
            DISPLAY X.
            DISPLAY PICTURE.
            DISPLAY FN UPPER-CASE(Y).
-           GOBACK.
-END PROGRAM PB1372A.
+           STOP RUN.
 *>--- test
 *> id: pb1372_cobol_words_substitute_keyword_omitted
 *> rules: [GR-7.3.10.4-2, GR-7.3.10.4-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB1372 - ISO 1989:2023 7.3.10.4 GR4 with 8.4.3.2.3 SR2: a SUBSTITUTE literal-5 for an intrinsic function whose name
       *> is a reserved word names that function in the REPOSITORY paragraph and, with FUNCTION omitted, in a reference.
@@ -128,13 +129,13 @@ END PROGRAM PB1372A.
            DISPLAY T.
            MOVE LEN(W) TO N.
            DISPLAY N.
-           GOBACK.
-END PROGRAM PB1372C.
+           STOP RUN.
 *>--- test
 *> id: pb4572_cobol_words_synonym_of_symbol_is_the_currency_picture_word
 *> rules: [GR-7.3.10.4-2, SR-12.3.7.3-23]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> ISO 1989:2023 7.3.10.4 GR2 (kb/Work PB4572): "When the EQUATE option is specified, the COBOL word that is the
 *> content of literal-2 shall be treated as a synonym for the COBOL word that is the content of literal-1, and may
@@ -165,8 +166,7 @@ END PROGRAM PB1372C.
        PROCEDURE DIVISION.
            MOVE 5.25 TO FU
            DISPLAY "FU=[" FU "]"
-           GOBACK.
-END PROGRAM PB4572SY.
+           STOP RUN.
 *>--- test
 *> id: pb4239-cobol-words-synonym-of-extension-word-is-reserved
 *> rules: [GR-7.3.10.4-2, SR-7.3.10.3-4]
@@ -216,6 +216,7 @@ END PROGRAM PB4572SY.
 *> rules: [GR-7.3.10.4-2, SR-8.4.3.6.3-2, GR-8.4.3.6.4-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> ISO 1989:2023 7.3.10.4 GR2 (kb/Work PB4572): "When the EQUATE option is specified, the COBOL word that is the
 *> content of literal-2 shall be treated as a synonym for the COBOL word that is the content of literal-1, and may
@@ -251,8 +252,7 @@ END PROGRAM PB4572SY.
            IF EXO = EXCEPTION-OBJECT
               DISPLAY "SAME"
            END-IF
-           GOBACK.
-END PROGRAM PB4572EO.
+           STOP RUN.
 *>--- test
 *> id: pb1372-cobol-words-undefined-picture-syntax-withdrawn
 *> rules: [GR-7.3.10.4-3]

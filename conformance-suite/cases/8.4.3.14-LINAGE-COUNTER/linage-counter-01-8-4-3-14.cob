@@ -113,6 +113,7 @@
       *> rules: [GR-8.4.3.14.4-2, GR-13.18.34.4-7, GR-14.9.51.4-27]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
        >>TURN EC-I-O-EOP-OVERFLOW CHECKING ON
       *> kb/Work PB578 -- the implicit-increment sentence of ISO
@@ -233,8 +234,7 @@
            MOVE LINAGE-COUNTER OF LPB TO LB.
            DISPLAY "B-W2 FS=" FS-B " LC=" LB.
            CLOSE LPB.
-           GOBACK.
-       END PROGRAM PB578EOV.
+           STOP RUN.
       *>--- test
       *> id: pb578_advancing_page_overflow_85
       *> rules: [GR-8.4.3.14.4-2, GR-13.18.34.4-7, GR-14.9.51.4-28]

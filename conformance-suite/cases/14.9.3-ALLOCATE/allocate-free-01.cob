@@ -6,6 +6,7 @@
 *> rules: [GR-14.9.3.4-1, GR-14.9.3.4-2, GR-14.9.3.4-4, GR-14.9.3.4-5]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-STORAGE-NOT-AVAIL CHECKING ON
        IDENTIFICATION DIVISION.
@@ -41,8 +42,7 @@
            END-IF
            ALLOCATE 0 CHARACTERS RETURNING P
            IF P = NULL DISPLAY "ZERO=NULL" END-IF
-           GOBACK.
-END PROGRAM PB151AL.
+           STOP RUN.
 *>--- test
 *> id: pointer_alloc
 *> rules: [GR-14.9.3.4-3, GR-14.9.3.4-4, FMT-14.9.3.2, SR-14.9.3.3-2]

@@ -112,6 +112,7 @@
 *> accept: [2002]
 *> files: [w59hcb.cpy]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1536 Q1 / R43 item 3 - Annex A.1 item 200 (the STAGE of
       *> processing the LISTING and PAGE directives and the SUPPRESS phrase
@@ -154,8 +155,7 @@
            ADD 1 TO N
            DISPLAY "V=" W-V
            DISPLAY "N=" N
-           GOBACK.
-END PROGRAM W59HLIST.
+           STOP RUN.
 *>--- test
 *> id: pb1531-ec-imp-suffix-raise
 *> rules: [DOC-A.1-99]

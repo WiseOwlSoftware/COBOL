@@ -217,6 +217,7 @@
       *> id: g85_f03_01
       *> rules: [1985-SR-IV.4.2.1-6, 1985-SR-IV.4.2.1-8, 1985-SR-IV.4.2.1-9]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IV.4.2.1 SR6 - pseudo-text delimiters as separators: each
       *> opening == is preceded by a space, each closing == is followed by
@@ -264,8 +265,7 @@
            MOVE SEMI-N TO SEMI-N-E
            DISPLAY SEMI-N-E.
            DISPLAY "A,B.C;D(E)F==G".
-           EXIT PROGRAM.
-       END PROGRAM G85F0301.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-IV_4_2_1-8
       *> rules: [1985-SR-IV.4.2.1-8]

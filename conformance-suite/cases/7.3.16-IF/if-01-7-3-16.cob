@@ -70,6 +70,7 @@
       *> rules: [SR-7.3.16.3-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.3 SR3 - a compiler directive "may be followed only by
       *>   space characters and an optional inline comment". So the >>IF
@@ -84,8 +85,7 @@
        >>ELSE
            DISPLAY "B".
        >>END-IF
-           GOBACK.
-       END PROGRAM PB5736OK.
+           STOP RUN.
       *>--- test
       *> id: pb5736-if-directive-trailing-semicolon
       *> rules: [SR-7.3.16.3-2]
@@ -113,6 +113,7 @@
       *> rules: [SR-7.3.16.3-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.16.3 SR6 — multi-line text-1/text-2 holding directives
       *> "Text-1 and text-2 may be any kind of source lines, including
@@ -206,5 +207,4 @@
        >>IF INNER = 5
            DISPLAY "INNER-IS-5"
        >>END-IF
-           GOBACK.
-       END PROGRAM L1C13B.
+           STOP RUN.

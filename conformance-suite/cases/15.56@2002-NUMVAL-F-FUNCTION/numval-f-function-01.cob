@@ -5,6 +5,7 @@
       *> id: pb5719_numval_f_three_exponent_digits
       *> rules: [2002-AR-15.56.2-1, 2002-RV-15.77.3-1]
       *> accept: [2002]
+      *> main: yes
       *>---
       *> kb/Work PB5719 - a NUMVAL-F exponent has one to three digits at
       *> 2002:
@@ -61,7 +62,7 @@
            COMPUTE R = FUNCTION NUMVAL-F("1.5E+0002")
            CALL "PB5719STD"
            DISPLAY "DONE"
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5719STD.
        OPTIONS.

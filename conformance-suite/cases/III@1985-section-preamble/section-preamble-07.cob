@@ -239,6 +239,7 @@
       *> id: 1985-SR-III_2-p295
       *> rules: [1985-SR-III.2-p295]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:III.2 p295 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -253,8 +254,7 @@
        PROCEDURE DIVISION.
        P1.
            DISPLAY WHO.
-           EXIT PROGRAM.
-       END PROGRAM SRCRP85.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-III_2-p44
       *> rules: [1985-SR-III.2-p44]

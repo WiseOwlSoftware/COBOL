@@ -75,6 +75,7 @@ END PROGRAM CM1.
 *> rules: [GR-14.9.7.4-2, GR-14.9.36.4-2, GR-9.1.18.7-p2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB3338 - the recursion arm of ISO 14.9.7.4 GR2: "If this statement is attempted to be executed under the
 *> control of a recursive runtime element or a file SORT or MERGE statement, then the exception condition
@@ -133,7 +134,7 @@ END PROGRAM CM1.
                NOT INVALID KEY DISPLAY "RECORD 1=" RREC
            END-READ
            CLOSE RELF
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB3338RM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3338RR RECURSIVE.
@@ -162,6 +163,7 @@ END PROGRAM CM1.
 *> rules: [GR-14.9.7.4-2, GR-14.9.36.4-2, GR-9.1.18.7-p2, SR-9.1.18.6-p1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB3540 - the recursion arm of 14.9.7.4 GR2 for a METHOD: "If this statement is attempted to be executed under
 *> the control of a recursive runtime element or a file SORT or MERGE statement, then the exception condition
@@ -229,7 +231,7 @@ END PROGRAM CM1.
                NOT INVALID KEY DISPLAY "RECORD 1=" RREC
            END-READ
            CLOSE RELF
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB3540M.
 
        IDENTIFICATION DIVISION.
@@ -271,6 +273,7 @@ END PROGRAM CM1.
 *> rules: [GR-14.9.7.4-2, GR-9.1.18.7-p2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB3540 - the same recursion arm of 14.9.7.4 GR2 as pb3540_commit_rollback_under_method, reached through a
 *> FACTORY method and with checking off: "If this statement is attempted to be executed under the control of a
@@ -321,7 +324,7 @@ END PROGRAM CM1.
                NOT INVALID KEY DISPLAY "RECORD 1=" RREC
            END-READ
            CLOSE RELF
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB3540F.
 
        IDENTIFICATION DIVISION.
@@ -354,6 +357,7 @@ END PROGRAM CM1.
 *> rules: [GR-14.9.7.4-3, GR-12.4.6.3.4-5, GR-14.9.36.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB3541 - a file connector leaves commit control when the last APPLY COMMIT clause naming it is deactivated.
 *> ISO 14.9.7.4 GR3: "The COMMIT statement also deactivates any APPLY COMMIT clauses in exited initial programs and
@@ -387,7 +391,7 @@ END PROGRAM CM1.
            DISPLAY "AFTER ROLLBACK WS-X=" WS-X
            MOVE "R" TO WS-OP
            CALL "PB3541T" USING WS-OP
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB3541M.
 
        IDENTIFICATION DIVISION.

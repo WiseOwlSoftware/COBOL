@@ -1,47 +1,3 @@
-*TEST pb6771-external-relative-key-redefines
-B[SECOND-REC] KEY[   2]
-*TEST l1c11_key_native_collating_default
-PCS aa<11=Y
-PRIME 11 BB ZZ aa
-ALT aa 11 ZZ BB
-*TEST l1c11_key_native_national_default
-PRIME B1
-PRIME a1
-PRIME f1
-PRIME é1
-ALT   a1
-ALT   é1
-ALT   B1
-ALT   f1
-*TEST l1c12_access_mode_sequential_default
-SQ:S2
-SQ:S1
-SQ:S0
-RL:R2 02
-RL:R5 05
-RL:R9 09
-RL:END
-IX:A3
-IX:B2
-IX:C1
-IX:C1
-IX:B2
-IX:A3
-IY:00 21
-*TEST l1c12_access_mode_random_dynamic
-SQ:Q1
-SQ:Q2
-RLR:R9 00
-RLR:INV 23
-IXR:B2 00
-IXR:INV 23
-IXD:W 00 00 00
-IXD:B2
-IXD:C1
-IXD:END
-RLD:R2  2
-RLD:R5  5
-RLD:R9  9
 *TEST l1c11_select_clause_any_order
 IX-OPEN=00
 IX-W2=00
@@ -68,4 +24,6 @@ S=2
 *TEST w73b_pb1077_select_scope_per_program
 INNER-READ=INNER
 OUTER-READ=OUTER
+*TEST pb829_assign_device_class
+F3=[DISKREC1] F4=[PRINTREC]
 *DONE

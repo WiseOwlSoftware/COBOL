@@ -491,6 +491,7 @@
       *> id: 1985-GR-III_2-p321
       *> rules: [1985-GR-III.2-p321]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:III.2 p321 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -541,8 +542,7 @@
                ELSE
                MOVE W-OK TO W-OK-E
                DISPLAY "UNSUCC FAIL " W-OK-E.
-           EXIT PROGRAM.
-       END PROGRAM UNSUCC.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-III_2-p323
       *> rules: [1985-GR-III.2-p323]

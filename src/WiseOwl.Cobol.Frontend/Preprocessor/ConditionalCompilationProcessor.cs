@@ -963,7 +963,7 @@ public static partial class ConditionalCompilationProcessor
     /// <para>⛔ CA1508 IS A FALSE POSITIVE HERE: it reads the third SR12 term, <c>hi.Category !=
     /// CtCategory.Numeric</c>, as always false, but <c>&gt;&gt;WHEN 2 THRU "Z"</c> reaches it with a numeric subject and
     /// object and an alphanumeric object-3, and only that term refuses the range (the pb1364 negative golden,
-    /// conformance-suite/cases/7.3.13-EVALUATE/pb1364-when-after-match-through-non-numeric.cob). The analyzer's code fix
+    /// conformance-suite/cases/7.3.13-EVALUATE/evaluate-free-01-7-3-13.cob). The analyzer's code fix
     /// would delete a spec rule; the solution turns the rule off for this guard idiom
     /// (WiseOwl.Cobol.globalconfig).</para></summary>
     private static bool MatchWhen(CtValue? subject, string whenText, CompileTimeExpressionEvaluator evaluator,

@@ -507,6 +507,7 @@
       *> id: l1c28_same_area_mixed_org
       *> rules: [SR-12.4.6.4.3-4, GR-12.4.6.4.4-1, 1985-SR-VII.2.13.3-4, 1985-GR-VII.2.13.4-1, 1985-GR-IX.2.8.3-2, 1985-SR-XI.2.5.3-6, 1985-GR-XIII.2.4.4-2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> ISO §2023:12.4.6.4.3 SR4 / §2023:12.4.6.4.4 GR1 — one file-area SAME
       *> clause over SEQUENTIAL, RELATIVE and INDEXED files with three
@@ -613,8 +614,7 @@
            READ FI NEXT RECORD AT END CONTINUE END-READ
            DISPLAY "FI " FI-K " " FI-D " " ST-I
            CLOSE FI
-           EXIT PROGRAM.
-       END PROGRAM L1C28A.
+           STOP RUN.
       *>--- test
       *> id: pb5250-same-sort-area-report-file
       *> rules: [SR-12.4.6.4.3-5]

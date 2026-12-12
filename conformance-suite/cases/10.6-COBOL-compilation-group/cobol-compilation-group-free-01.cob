@@ -105,6 +105,7 @@
 *> rules: [SR-10.6.2-1, SR-10.6.2-2, GR-11.10.4-6, SR-12.3.8.3-14, GR-12.3.8.4-10, FMT-11.10.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB894 -- ISO 11.10.2 Format 2, the program prototype
       *> definition, at its introducing edition (2002, with the
@@ -161,7 +162,7 @@
            DISPLAY "R=" W-R
            CALL PGPR USING W-M
            DISPLAY "N=" W-M
-           GOBACK.
+           STOP RUN.
        END PROGRAM PGPA.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PGPQDEF AS "PGPQX".
@@ -215,6 +216,7 @@
 *> rules: [SR-10.6.2-4]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB5706. A program prototype's SPECIAL-NAMES paragraph may
       *> hold "only" the clauses §2002:10.5.2 SR5c and §2014:10.6.2 SR4c
@@ -237,7 +239,7 @@
        PROGRAM-ID. PRALM.
        PROCEDURE DIVISION.
            DISPLAY "OK".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PRALM.
 *>--- test
 *> id: pb894-program-prototype-body
@@ -327,6 +329,7 @@
 *> rules: [SR-10.6.2-5, AR-15.84.3-2, RV-15.84.4-4]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB246 - FUNCTION SQRT on the NATIVE carrier: ISO 15.84.4 r4 and 15.84.3 r2, the two rules that
       *> meet on the one body and neither of which was implemented there.
@@ -376,7 +379,7 @@
            COMPUTE W-F = FUNCTION SQRT(W-N)
            DISPLAY "SQN=" W-F
            CALL "PB246SQRTON"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB246SQRTABS.
 
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON

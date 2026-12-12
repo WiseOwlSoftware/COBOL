@@ -6,6 +6,7 @@
 *> rules: [AR-15.3-6]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB4795 refused S2 + FUNCTION MAX (S2).
       *>
@@ -48,13 +49,13 @@
        MAIN-PARA.
            COMPUTE T = FUNCTION FACTORIAL (S2 + FUNCTION MAX (S2))
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM NEGPB4795MAX.
+           STOP RUN.
 *>--- test
 *> id: pb4796-abs-signed-difference-non-integral
 *> rules: [AR-15.3-6]
 *> accept: [2002, 2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB4796 refused G2 - FUNCTION ABS (G2) over a signed
       *> G2.
@@ -99,8 +100,7 @@ END PROGRAM NEGPB4795MAX.
        MAIN-PARA.
            COMPUTE T = FUNCTION FACTORIAL (G2 - FUNCTION ABS (G2))
            DISPLAY "DONE".
-           GOBACK.
-END PROGRAM NEGPB4796SGNDIFF.
+           STOP RUN.
 *>--- test
 *> id: pb58-char-fraction
 *> rules: [AR-15.3-6]

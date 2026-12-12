@@ -444,6 +444,7 @@
       *> id: pb5415_debug_start_program_first_execution_85
       *> rules: [1985-GR-XV.3.2.4-16]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB5415. §1985:XV.3.2.4 GR16: DEBUG-CONTENTS holds
       *> 'START PROGRAM' when "the first execution of the first
@@ -466,7 +467,7 @@
            CALL "PB5415S".
            CANCEL "PB5415S".
            CALL "PB5415S".
-           EXIT PROGRAM.
+           STOP RUN.
        END PROGRAM PB5415M.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5415S.

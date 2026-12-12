@@ -229,6 +229,7 @@ END PROGRAM PB415CATSET.
 *> rules: [GR-14.9.20.4-3]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB419 - the PER-IMPLICIT-STATEMENT RESUMPTION BOUNDARY of a multi-operand INITIALIZE.
       *>
@@ -305,8 +306,7 @@ END PROGRAM PB415CATSET.
            MOVE 777 TO A1.
            INITIALIZE EN (BADX).
            DISPLAY "D=" D " " A1.
-           GOBACK.
-END PROGRAM PB419INIRES02.
+           STOP RUN.
 *>--- test
 *> id: pb420-initialize-float-to-value-85
 *> rules: [GR-14.9.20.4-4]

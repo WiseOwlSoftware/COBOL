@@ -6,6 +6,7 @@
 *> rules: [RV-15.90.4-1, RV-15.91.4-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB254 — ISO §2023:15.90 TEST-DATE-YYYYMMDD / §2023:15.91 TEST-DAY-YYYYDDD are TOTAL over the
       *> integers, and this program pins the half that had no coverage: r1a's UPPER bound, on every
@@ -98,7 +99,7 @@
            DISPLAY "U5=" R2
            COMPUTE R2 = FUNCTION TEST-DAY-YYYYDDD(P18 * 100 + 62)
            DISPLAY "U6=" R2
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB254TOT.
 *>--- test
 *> id: intrinsics_test_validators

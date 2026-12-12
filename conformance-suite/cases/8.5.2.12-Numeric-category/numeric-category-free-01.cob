@@ -55,6 +55,7 @@ END PROGRAM W59NUMCAT.
 *> rules: [GR-8.5.2.12-3, GR-8.5.2.12-4, GR-8.5.2.12-5, GR-8.5.2.12-6, GR-8.5.2.12-7, GR-8.8.4.4.4-3]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1401 / PB1466 - the class conditions over a COMPUTED category-numeric operand.
       *> ISO 1989:2023 8.5.2.12 items 3-7: "Each of the following is a data item of category
@@ -163,5 +164,4 @@ END PROGRAM W59NUMCAT.
                DISPLAY "RND-NUM T" ELSE DISPLAY "RND-NUM F" END-IF
            COMPUTE RX = FUNCTION RANDOM
            IF RX = R3 DISPLAY "RND-SEQ T" ELSE DISPLAY "RND-SEQ F" END-IF
-           GOBACK.
-END PROGRAM PB1401CNC.
+           STOP RUN.

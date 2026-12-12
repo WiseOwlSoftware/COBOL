@@ -101,6 +101,7 @@
       *> rules: [2002-GR-14.8.26.3-24]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5210 -- from COBOL-2002 a CLOSE WITH LOCK locks the
       *> FILE CONNECTOR. §2002:14.8.26.3 GR24 (§2014:14.9.26.3 GR24):
@@ -198,8 +199,7 @@
            READ I2 INVALID KEY CONTINUE END-READ.
            DISPLAY "IDX READ I2 " ST " " K2.
            CLOSE I2.
-           GOBACK.
-       END PROGRAM PB5210C.
+           STOP RUN.
       *>--- test
       *> id: pb6522_cancel_new_connector_not_locked
       *> rules: [2002-GR-14.8.26.3-24, 2002-GR-14.8.5.3-3]
@@ -269,6 +269,7 @@
       *> rules: [2002-GR-14.8.26.3-25]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.26.3 GR25 - "If the execution of the OPEN statement is
       *> unsuccessful, the physical file is not affected and the following
@@ -370,13 +371,13 @@
            READ G AT END MOVE "EOF" TO G-REC END-READ
            DISPLAY "G3=" GS
            CLOSE G
-           GOBACK.
-       END PROGRAM G2OPN07.
+           STOP RUN.
       *>--- test
       *> id: g2002_open_not_open_connector
       *> rules: [2002-GR-14.8.26.3-4]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.26.3 GR4 - "When a file connector is not open, no
       *> statement shall be executed that references the associated
@@ -507,13 +508,13 @@
            READ F AT END MOVE "EOF" TO F-REC END-READ
            DISPLAY "F3=" ST " USE=" WS-USE
            CLOSE F
-           GOBACK.
-       END PROGRAM G2OPN04.
+           STOP RUN.
       *>--- test
       *> id: g2002_open_report_before_initiate
       *> rules: [2002-GR-14.8.26.3-5]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.26.3 GR5 - "The OPEN statement for a report file
       *> connector shall be executed before the execution of an INITIATE
@@ -608,13 +609,13 @@
            TERMINATE R-FM
            CLOSE RPT
            DISPLAY "DONE"
-           GOBACK.
-       END PROGRAM G2OPN05.
+           STOP RUN.
       *>--- test
       *> id: g2002_open_table21_indexed
       *> rules: [2002-GR-14.8.26.3-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.26.3 GR6 - "For a given file connector, an OPEN
       *> statement shall be successfully executed prior to the execution
@@ -867,13 +868,13 @@
            DELETE XV RECORD
            DISPLAY "XV-IO-D=" ST-V
            CLOSE XV
-           GOBACK.
-       END PROGRAM G2OPN6B.
+           STOP RUN.
       *>--- test
       *> id: g2002_open_table21_seq_relative
       *> rules: [2002-GR-14.8.26.3-6]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.26.3 GR6 - "For a given file connector, an OPEN
       *> statement shall be successfully executed prior to the execution
@@ -1194,8 +1195,7 @@
            DELETE RV RECORD
            DISPLAY "RV-IO-D=" ST-D
            CLOSE RV
-           GOBACK.
-       END PROGRAM G2OPN6A.
+           STOP RUN.
       *>--- test
       *> id: g2002_open_norewind_indexed_refused
       *> rules: [2002-SR-14.8.26.2-4]

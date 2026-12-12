@@ -877,7 +877,7 @@ per-operand EC-STORAGE-NOT-ALLOC block: a `-2` there falls into the next operand
 statement. What the series adds for them is the same boundary for a condition that UNWINDS to the statement
 guard. INITIALIZE, INITIATE and TERMINATE had NO per-operand dispatch at all, and that is where the defect was
 measured: `INITIALIZE EN (BADX) A1 A2` with a declarative resuming NEXT STATEMENT left `A1` and `A2` at their
-declared values — a silent wrong answer (`conformance-suite/cases/14.9.20-INITIALIZE/pb419_initialize_resume_boundary.cob` pins all
+declared values — a silent wrong answer (`conformance-suite/cases/14.9.20-INITIALIZE/initialize-free-01-14-9-20.cob` pins all
 four legs; `ImplicitStatementSeriesDriftTests` re-derives the verb census FROM the spec so an eighth verb, or an
 implementation of the declined VALIDATE facility, cannot join without joining the mechanism).
 

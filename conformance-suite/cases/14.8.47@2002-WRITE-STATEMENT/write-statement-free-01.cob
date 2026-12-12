@@ -52,6 +52,7 @@ END PROGRAM F44a.
 *> rules: [2002-GR-14.8.47.3-4, 2002-GR-14.8.47.3-7, 2002-GR-14.8.33.3-19]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB5579 - plain WRITE and REWRITE rules of a RELATIVE file at COBOL-2002, each read from the 2002 text
 *> (cite.py --check, each OK):
@@ -181,8 +182,7 @@ MAIN.
     DISPLAY "L2 " LB-REC " " FS-LB
     CLOSE LB
     CLOSE LA
-    GOBACK.
-END PROGRAM PB5579RW.
+    STOP RUN.
 *>--- test
 *> id: pb5620-write-2002-order-advancing-page
 *> rules: [2002-SR-14.8.47.2-17]
@@ -386,6 +386,7 @@ END PROGRAM PB5620A.
 *> rules: [2002-SR-14.8.47.2-3, 2002-GR-14.8.47.3-5]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB5579 - (the 2002 twin of pb5579_write_file_indexed_relative: one program, the 2002 rules it witnesses) - WRITE FILE file-name-1 FROM ... on an INDEXED and a RELATIVE file, the printed Format 2
 *> (random) of §2002:14.8.47.1 and §2023:14.9.51.2, which carries the same `{ record-name-1 | FILE file-name-1 }`
@@ -460,8 +461,7 @@ MAIN.
     READ FR.
     DISPLAY "FR read " FS " " RR.
     CLOSE FR.
-    GOBACK.
-END PROGRAM PB5579V2.
+    STOP RUN.
 *>--- test
 *> id: pb5620-write-lock-after-invalid-key
 *> rules: [2002-SR-14.8.47.2-3, SR-14.9.51.3-3]

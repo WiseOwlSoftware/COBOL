@@ -5,6 +5,7 @@
       *> id: 1985-FMT-X_4_2_2
       *> rules: [1985-FMT-X.4.2.2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:X.4.2.2 (THE FILE DESCRIPTION ENTRY IN THE INTER-PROGRAM
       *> COMMUNICATION MODULE). An output test: the program must
@@ -58,7 +59,7 @@
            TERMINATE RPT-1.
            CLOSE RPT-FILE.
            DISPLAY "REPORT WRITTEN".
-           EXIT PROGRAM.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FDSUB.
        ENVIRONMENT DIVISION.

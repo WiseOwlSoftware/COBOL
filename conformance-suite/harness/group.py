@@ -23,6 +23,7 @@ that keep its bytes still match. The tool refuses a tree already in the new form
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from dataclasses import dataclass, field
@@ -59,6 +60,8 @@ class Legacy:
     outputs: dict[tuple[str | None, tuple[tuple[int, str], ...]], str] = field(default_factory=dict)
     main: bool = False
     why_main: str | None = None
+    #: The lines of the old header: a position in the test's refusal entry counted them, the test's text does not.
+    header_lines: int = 0
 
     @property
     def id(self) -> str:
@@ -79,7 +82,7 @@ def read_legacy(path: Path) -> Legacy:
     block = casefile._read_block([line.rstrip("\r") for line in lines], 0, LEGACY_FIELDS, problems, "test")
     if block is None or problems:
         raise ValueError(f"{path}: {problems}")
-    return Legacy(path, block.fields, form, "\n".join(lines[block.end_line:]))
+    return Legacy(path, block.fields, form, "\n".join(lines[block.end_line:]), header_lines=block.end_line)
 
 
 def read_outputs(test: Legacy, folder: Path, editions: tuple[str, ...] = EDITIONS) -> None:
@@ -236,12 +239,36 @@ def classify(test: Legacy, tree: Path, folder: str, main_ids: set[str]) -> None:
         test.main, test.why_main = True, "its clause is the end of the run unit"
     elif "build" in test.fields or "servers" in test.fields:
         test.main, test.why_main = True, "a multi-unit WiseOwl test"
+    elif (why := alone_why(test)) is not None:
+        test.main, test.why_main = True, why
     else:
         new, why = returns_to_driver(test.text, test.fmt, "85" in test.fields.get("accept", []))
         if new is None:
             test.main, test.why_main = True, why
         else:
             test.text = new
+
+
+def alone_why(test: Legacy) -> str | None:
+    """Why the test cannot share a run with another (§3 "What runs alone"): what `casefile.runs_alone_why` finds, and a
+    prototype, which must precede every other source unit of a compilation group (§2023:11.10.2), the driver among them."""
+    tokens = cobol.tokenize(cobol.read_lines(test.text, test.fmt))
+    if why := casefile.runs_alone_why(tokens):
+        return why
+    if any(t.kind == cobol.WORD and t.upper == "PROTOTYPE" for t in tokens):
+        return "it holds a prototype, which precedes every other source unit of a compilation group"
+    return None
+
+
+_POSITION = re.compile(r"\((?P<line>\d+),(?P<col>\d+)\)")
+_AT_LINE = re.compile(r"\bat line (?P<line>\d+)")
+
+
+def shift_positions(expect: str, header_lines: int) -> str:
+    """`expect`, a refusal's expected text, with each source position it names counted from the test's own first line:
+    the old file's lines began with the header (`(line,col)` and `at line N`)."""
+    expect = _POSITION.sub(lambda m: f"({int(m['line']) - header_lines},{m['col']})", expect)
+    return _AT_LINE.sub(lambda m: f"at line {int(m['line']) - header_lines}", expect)
 
 
 _ENDS_RUN = re.compile(r"^(\s+)(STOP\s+RUN|GOBACK|EXIT\s+PROGRAM)\s*\.?\s*$", re.IGNORECASE)
@@ -307,6 +334,15 @@ def migrate(suite: Path, main_ids: set[str], dry_run: bool = False) -> dict[str,
             if dry_run:
                 continue
             for test in tests:
+                entry = suite / "wiseowl" / "diagnostics" / f"{test.id}.json"
+                if entry.is_file():
+                    raw = entry.read_text(encoding="utf-8")
+                    expect = json.loads(raw).get("expect", "")
+                    moved = shift_positions(expect, test.header_lines)
+                    if moved != expect:
+                        entry.write_text(raw.replace(json.dumps(expect, ensure_ascii=False)[1:-1],
+                                                     json.dumps(moved, ensure_ascii=False)[1:-1], 1),
+                                         encoding="utf-8", newline="")
                 test.path.unlink()
                 for out in folder.glob(test.id + ".*out"):
                     parts = out.name[len(test.id):-len(".out")]

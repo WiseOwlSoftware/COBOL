@@ -6,6 +6,7 @@
       *> rules: [GR-14.9.28.4-17, GR-14.9.49.4-6]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5825 review finding R1-1. A WHEN EXCEPTION INPUT | OUTPUT | I-O | EXTEND phrase
       *> is matched by the rules of the USE statement (§2023:14.9.28.4 GR17: "The rules for
@@ -49,13 +50,13 @@
                RESUME NEXT STATEMENT
            END-PERFORM
            CLOSE F
-           GOBACK.
-       END PROGRAM PB5825WE.
+           STOP RUN.
       *>--- test
       *> id: l1_perform_f3_turn_after_end_perform
       *> rules: [GR-14.9.28.4-22]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.28.4 GR22 — what checking survives an
       *> exception-checking (Format 3) PERFORM. Three sentences, and
@@ -154,8 +155,7 @@
            END-PERFORM.
            STRING "ABCDEFG" DELIMITED BY SIZE INTO WS-D.
            DISPLAY "A-AFTER=[" FUNCTION EXCEPTION-STATUS "]".
-           GOBACK.
-       END PROGRAM L1PFG22.
+           STOP RUN.
       *>--- test
       *> id: pb440_perform_range_composition
       *> rules: [GR-14.9.28.4-4, GR-14.9.28.4-5, GR-14.9.28.4-6, GR-14.9.28.4-8, GR-14.9.28.4-9]
@@ -832,6 +832,7 @@
       *> rules: [SR-14.9.28.3-14]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.28.3 SR14 — "If file-name-1 or file-name-2 is
       *> specified in a WHEN phrase, it shall not be specified more
@@ -885,5 +886,4 @@
                DISPLAY "SR14-LICENSED"
            END-PERFORM.
            DISPLAY "SR14-AFTER".
-           GOBACK.
-       END PROGRAM L1PFS14.
+           STOP RUN.

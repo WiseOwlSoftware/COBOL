@@ -225,6 +225,7 @@
       *> rules: [GR-14.9.24.4-6]
       *> accept: [2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2023:14.9.24.4 GR6 -- USING records out of KEY order: "the
       *> EC-SORT-MERGE-SEQUENCE exception condition is set to exist,
@@ -321,10 +322,9 @@
            DISPLAY "MAS=" MAS.
            CLOSE M-B.
            DISPLAY "MBS=" MBS.
-           GOBACK.
+           STOP RUN.
        OUT-C.
            CONTINUE.
-       END PROGRAM G2MRGS6B.
       *>--- test
       *> id: pb2700_sort_merge_missing_using_covered
       *> rules: [GR-14.9.24.4-7, GR-14.9.40.4-12, DOC-A.1-103]
@@ -468,6 +468,7 @@
       *> rules: [SR-14.9.24.3-11, SR-14.9.40.3-10]
       *> accept: [85, 2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB1139 - THE LEGAL SPELLINGS NEXT TO THE SAME-CLAUSE RULES COMPILE (compile-only; the refusals are the
       *> negatives pb1139-sort-same-sort-area, -sort-giving-same-area, -merge-same-area, -merge-same-record-area).
@@ -513,8 +514,7 @@
            MERGE SW ASCENDING KEY SK USING F1 F4 GIVING F2 F3
            SORT SW ASCENDING KEY SK USING F2 GIVING F3
            DISPLAY "OK"
-           EXIT PROGRAM.
-       END PROGRAM PB1139OK.
+           STOP RUN.
       *>--- test
       *> id: pb994_sort_merge_keyed_using_giving
       *> rules: [SR-14.9.24.3-13, GR-14.9.24.4-12, SR-14.9.40.3-9, SR-14.9.40.3-12, GR-14.9.40.4-15, FMT-14.9.40.2, 1985-SR-XI.4.4.3-8]

@@ -38,6 +38,7 @@
       *> rules: [1985-GR-VIII.2.6.1-p1, 1985-GR-VIII.3.2.1-p1, 1985-GR-VIII.4.2.1-p1, 1985-GR-VIII.4.3.1-p1, 1985-GR-VIII.4.4.1-p1]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §1985:VIII.2.6.1 p1; §1985:VIII.3.2.1 p1; §1985:VIII.4.2.1 p1;
       *> §1985:VIII.4.3.1 p1; §1985:VIII.4.4.1 p1 (THE I-O-CONTROL
@@ -112,8 +113,7 @@
            DISPLAY "CLOSE-LOCK " FS.
            OPEN INPUT RELA.
            DISPLAY "REOPEN " FS.
-           EXIT PROGRAM.
-       END PROGRAM P01REL.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-VIII_2_6_1-p1-use-85
       *> rules: [1985-GR-VIII.2.6.1-p1, 1985-GR-VIII.3.2.1-p1, 1985-GR-VIII.4.2.1-p1, 1985-GR-VIII.4.3.1-p1, 1985-GR-VIII.4.4.1-p1]
@@ -256,6 +256,7 @@
       *> id: g85_bf07_07
       *> rules: [1985-GR-VIII.2.6.3-2]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:VIII.2.6.3 GR2 - "The SAME clause for the Relative I-O
       *> module is the same as the SAME clause for the Sequential I-O
@@ -333,5 +334,4 @@
            READ R3 INVALID KEY DISPLAY "R1 INVALID".
            DISPLAY "R1 [" R1-REC "]".
            CLOSE R1 R3.
-           EXIT PROGRAM.
-       END PROGRAM G85BF0707.
+           STOP RUN.

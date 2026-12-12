@@ -436,6 +436,7 @@
       *> id: 1985-GR-III_2-p229
       *> rules: [1985-GR-III.2-p229]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:III.2 p229 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -465,8 +466,7 @@
            ELSE
                MOVE N TO N-E
                DISPLAY "P229 FAIL " N-E.
-           EXIT PROGRAM.
-       END PROGRAM P229PSTX.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-III_2-p235
       *> rules: [1985-GR-III.2-p235, 1985-GR-III.2-p291, 1985-GR-III.2-p303, 1985-GR-III.2-p314, 1985-GR-III.2-p38, 1985-GR-III.2-p78]

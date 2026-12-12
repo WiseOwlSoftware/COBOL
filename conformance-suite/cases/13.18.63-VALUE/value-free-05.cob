@@ -310,6 +310,7 @@ END PROGRAM PB551CRPOS.
 *> rules: [SR-13.18.63.3-26, GR-14.7.8-1, GR-14.7.8-2, GR-14.9.13.4-2, GR-14.9.13.4-4, RV-15.33.3-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> EC-RANGE-INVALID (ISO §2023:14.7.8 GR2 (THROUGH phrase), spec :24863; Table 13 Nonfatal): an alphanumeric or
       *> national THRU range whose starting value collates AFTER its ending value (an inverted range) — in a level-88
@@ -355,13 +356,13 @@ END PROGRAM PB551CRPOS.
                WHEN OTHER        DISPLAY "EVAL-OTHER"
            END-EVALUATE.
            DISPLAY "IEV[" FUNCTION EXCEPTION-STATUS "]".
-           GOBACK.
-END PROGRAM EC-RNG-IV.
+           STOP RUN.
 *>--- test
 *> id: pb502_value_range_in_alphabet
 *> rules: [SR-13.18.63.3-26, SR-13.18.63.3-31, GR-13.18.63.4-18, FMT-13.18.63.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 13.18.63.2 format 3's trailing `[ IN alphabet-name-1 ]` over a level-88 condition-name VALUE
       *> range. 13.18.63.4 GR18 defers the whole question: "The manner of determining the range of values
@@ -438,5 +439,4 @@ END PROGRAM EC-RNG-IV.
            IF A-MULTI DISPLAY "D=T" ELSE DISPLAY "D=F" END-IF
            IF A-ORDER DISPLAY "E=T" ELSE DISPLAY "E=F" END-IF
            DISPLAY "EXC-STATUS=" FUNCTION EXCEPTION-STATUS
-           GOBACK.
-END PROGRAM PB502VALRNGALPH.
+           STOP RUN.

@@ -5,6 +5,7 @@
       *> id: pb5718_numval_family_31_digits_standard
       *> rules: [2002-AR-15.54.2-1, 2002-AR-15.54.2-2, 2002-AR-15.55.2-7, 2002-AR-15.56.2-2, 2002-RV-15.75.3-1, 2002-RV-15.76.3-1]
       *> accept: [2002]
+      *> main: yes
       *>---
       *> kb/Work PB5718 - under ARITHMETIC IS STANDARD the NUMVAL family
       *> takes at most 31 digits, as under native arithmetic. 2002 has one
@@ -76,5 +77,4 @@
            DISPLAY "V4"
            COMPUTE R = FUNCTION NUMVAL-F(F32)
            DISPLAY "DONE"
-           GOBACK.
-       END PROGRAM PB5718STD.
+           STOP RUN.

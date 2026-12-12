@@ -6,6 +6,7 @@
       *> rules: [2002-GR-14.8.14.3-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.14.3 GR2 - "If more than one data-name-1 is
       *>   specified in a FREE statement, the result of executing this
@@ -90,8 +91,7 @@
            MOVE "LIVE" TO T1
            IF P2 = NULL MOVE "NULL" TO T1 END-IF
            DISPLAY "F2 P2=" T1 " K=" K
-           GOBACK.
-       END PROGRAM G2FRE01.
+           STOP RUN.
       *>--- test
       *> id: g2-free-non-data-pointer
       *> rules: [2002-SR-14.8.14.2-1]

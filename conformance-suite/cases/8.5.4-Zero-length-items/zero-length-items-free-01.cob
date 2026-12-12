@@ -354,6 +354,7 @@ END PROGRAM PB721-ZERO-LEN.
 *> rules: [GR-8.5.4-6, GR-8.5.4-9, GR-14.9.25.4-1, GR-14.9.25.4-2, GR-14.9.25.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO/IEC 1989:2023 §2023:14.9.25.4 GR1's zero-length-ITEM clause, asked of the two sending shapes whose
       *> LENGTH is not a stable field read (kb/Work PB425). GR1 is CONDITIONAL — "If identifier-1 IS a
@@ -412,8 +413,7 @@ END PROGRAM PB721-ZERO-LEN.
            DISPLAY "FN-NUM=[" R-FRAC "]".
            MOVE FUNCTION TRIM(W-BLANK) TO R-NUM.
            DISPLAY "FN-ZL=[" R-NUM "]".
-           GOBACK.
-END PROGRAM PB425-ZERO-LEN-SENDER-SHAPES.
+           STOP RUN.
 *>--- test
 *> id: pb35_zero_length_literal_legal_forms
 *> rules: [GR-8.5.4-8]

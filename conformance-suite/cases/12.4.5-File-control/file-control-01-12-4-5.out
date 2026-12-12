@@ -7,4 +7,10 @@ SORT=C
 *TEST pb5069_external_entries_agree
 A
 B
+*TEST pb5069_external_padding_agrees
+A
+B
+*TEST pb5733_external_alternate_keys_agree
+A DONE
+02AAYY
 *DONE

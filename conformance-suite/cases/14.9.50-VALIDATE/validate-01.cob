@@ -6,6 +6,7 @@
       *> rules: [FMT-13.18.11.2, SR-13.18.11.3-1, GR-13.18.11.4-1, GR-13.18.11.4-2, GR-13.18.11.4-3, GR-13.18.11.4-4, FMT-13.18.63.2, SR-13.18.63.3-36, SR-13.18.63.3-39, GR-13.18.63.4-24, GR-13.18.63.4-25, GR-13.18.63.4-26, GR-13.18.63.4-27, GR-13.18.63.4-28, GR-13.18.63.4-29, GR-13.16.4-4, SR-14.9.50.3-3, GR-14.9.50.4-1, GR-14.9.50.4-4, GR-14.9.50.4-5, GR-14.9.50.4-6, GR-14.9.50.4-7, GR-14.9.50.4-8, GR-14.9.50.4-9, GR-14.9.50.4-10, GR-13.18.40.4-15, GR-13.18.60.4-3, DOC-A.1-86]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.50 VALIDATE (§2002:14.8.46, a required element
       *> at 2002), its CONTENT VALIDATION stage: the CLASS clause
@@ -128,8 +129,7 @@
            DISPLAY "12 checking off"
            VALIDATE REC
            DISPLAY "done"
-           GOBACK.
-       END PROGRAM PB5577C.
+           STOP RUN.
       *>--- test
       *> id: pb3148-validate-statement-below-2002
       *> rules: [FMT-14.9.50.2]
@@ -181,6 +181,7 @@
       *> rules: [GR-14.9.50.4-2, GR-14.9.50.4-3, GR-14.9.50.4-5, GR-14.9.50.4-6, GR-14.9.50.4-7, DOC-A.1-86, FMT-14.9.50.2, GR-13.18.40.4-15, GR-13.18.40.4-19, GR-13.18.60.4-3, GR-14.9.50.4-1, GR-14.9.50.4-10, GR-14.9.50.4-4, GR-14.9.50.4-8, GR-14.9.50.4-9, SR-14.9.50.3-3]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.50 VALIDATE (ISO/IEC 1989:2002 §14.8.46, where the facility is a required element), the FORMAT
       *> VALIDATION stage and the error indication that follows it.
@@ -253,13 +254,13 @@
            DISPLAY "checking off"
            VALIDATE REC-A
            DISPLAY "done"
-           GOBACK.
-       END PROGRAM PB5577A.
+           STOP RUN.
       *>--- test
       *> id: pb5577-validate-redefines-boolean
       *> rules: [GR-14.9.50.4-2, GR-14.9.50.4-6, FMT-14.9.50.2, GR-13.18.44.4-3]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO/IEC 1989:2002 §13.16.42.3 GR3 (REDEFINES clause): "If a REDEFINES clause is specified in the data description entry for a
       *> data item subordinate to the operand of a VALIDATE statement, each definition is used by the VALIDATE statement independently
@@ -300,13 +301,13 @@
            MOVE "AB2" TO R
            VALIDATE R
            DISPLAY "done"
-           GOBACK.
-       END PROGRAM PB5577B.
+           STOP RUN.
       *>--- test
       *> id: pb5577-validate-no-checked-element
       *> rules: [GR-14.9.50.4-4]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.50.4 GR4: each stage is executed in order; an operand none of whose elements has a stage-one check
       *> (all alphanumeric) leaves every stage with nothing to do, so the statement compiles, raises nothing and execution
@@ -323,13 +324,13 @@
            MOVE "ABC" TO REC-X
            VALIDATE REC-X
            DISPLAY "after " REC-X
-           GOBACK.
-       END PROGRAM PB5577N.
+           STOP RUN.
       *>--- test
       *> id: pb5577-validate-content-order
       *> rules: [GR-14.9.50.4-4, GR-14.9.50.4-6, GR-14.9.50.4-7, GR-13.18.63.4-24, GR-8.4.3.2.4-1]
       *> accept: [2002, 2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.50 VALIDATE (§2002:14.8.46), the ORDER of its
       *> content validation stage. §2002:14.8.46.3 GR6c: "If both a
@@ -422,7 +423,7 @@
            DISPLAY "2 after stage two"
            VALIDATE G2
            DISPLAY "RCV " RCV
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB5577O.
       *>--- test
       *> id: pb5577-validate-edited-operand-unbuilt
@@ -443,3 +444,159 @@
        MAIN-P.
            VALIDATE REC-E.
            STOP RUN.
+      *>--- test
+      *> id: pb5577-validate-content-when-once
+      *> rules: [GR-14.9.50.4-6, GR-8.4.3.2.4-1]
+      *> accept: [2002, 2014, 2023]
+      *> portable: unverified
+      *> main: yes
+      *>---
+      *> ISO §2023:14.9.50 VALIDATE (§2002:14.8.46), its content
+      *> validation stage over more than one content-validation entry
+      *> with a WHEN phrase. Each entry's condition-1 decides once per
+      *> check whether the entry applies (§2002:13.16.61.3 GR22), and a
+      *> function in it is activated when the condition is evaluated
+      *> (§2023:8.4.3.2.4 GR1). TRACE displays its argument, so the
+      *> output counts the activations: each WHEN's function runs ONCE
+      *> per check, in entry order, whatever the shape of the check.
+      *>   A  two VALID entries, both with WHEN, value in the first set
+      *>   B  two INVALID entries, both with WHEN, value in neither set
+      *>   C  a VALID entry with no WHEN beside one with WHEN
+      *>   D  two VALID entries, both with WHEN, value in neither set:
+      *>      both apply, so EC-VALIDATE-CONTENT
+      *> Expected: CHECK 1 2 3 4 5 6 7, each once, and one exception,
+      *> after D's two checks.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. TRACE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  TAG           PIC X.
+       01  RES           PIC 9.
+       PROCEDURE DIVISION USING TAG RETURNING RES.
+           DISPLAY "CHECK " TAG
+           MOVE 1 TO RES
+           GOBACK.
+       END FUNCTION TRACE.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5577W.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION TRACE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  G.
+           05  A         PIC X VALUE "A".
+               88  VALUE "A" VALID WHEN FUNCTION TRACE("1") = 1.
+               88  VALUE "Z" VALID WHEN FUNCTION TRACE("2") = 1.
+           05  B         PIC X VALUE "B".
+               88  VALUE "X" INVALID WHEN FUNCTION TRACE("3") = 1.
+               88  VALUE "Y" INVALID WHEN FUNCTION TRACE("4") = 1.
+           05  C         PIC X VALUE "C".
+               88  VALUE "C" VALID.
+               88  VALUE "D" VALID WHEN FUNCTION TRACE("5") = 1.
+       01  G2.
+           05  D         PIC X VALUE "Q".
+               88  VALUE "A" VALID WHEN FUNCTION TRACE("6") = 1.
+               88  VALUE "Z" VALID WHEN FUNCTION TRACE("7") = 1.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       D-CONTENT SECTION.
+           USE AFTER EXCEPTION CONDITION EC-VALIDATE-CONTENT.
+       D-C.
+           DISPLAY "  EC-VALIDATE-CONTENT".
+       END DECLARATIVES.
+       MAIN SECTION.
+       M-PARA.
+           >>TURN EC-VALIDATE CHECKING ON
+           DISPLAY "1 valid"
+           VALIDATE G
+           DISPLAY "2 invalid"
+           VALIDATE G2
+           STOP RUN.
+       END PROGRAM PB5577W.
+      *>--- test
+      *> id: pb5577-validate-destination-overlap
+      *> rules: [GR-14.9.50.4-9]
+      *> portable: unverified
+      *>---
+      *> ISO §2023:14.9.50.4 GR9 (ISO/IEC 1989:2002 §14.8.46.3 GR9): "The
+      *> data item referenced by identifier-1 shall not contain or overlap
+      *> any data item specified in a DESTINATION clause contained in or
+      *> subordinate to the description of identifier-1." OV-A's
+      *> DESTINATION names OV-B, which the operand OV-REC contains:
+      *> COBOL9098 (kb/Work PB5577).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5577DO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 OV-REC.
+          05 OV-A     PIC X DESTINATION OV-B.
+          05 OV-B     PIC X.
+       PROCEDURE DIVISION.
+           VALIDATE OV-REC
+           STOP RUN.
+      *>--- test
+      *> id: pb5577-validate-same-occurrence
+      *> rules: [GR-14.9.50.4-9]
+      *> portable: unverified
+      *>---
+      *> ISO §2023:14.9.50.4 GR9 (ISO/IEC 1989:2002 §14.8.46.3 GR9): "The
+      *> data item referenced by identifier-1 shall not contain or overlap
+      *> any data item specified in a DESTINATION clause contained in or
+      *> subordinate to the description of identifier-1." A's DESTINATION
+      *> names B OF ENT(2), which the operand ENT(2) contains: COBOL9098
+      *> (kb/Work PB5577 review R1-2; the other occurrence is legal,
+      *> pb5577-validate-other-occurrence).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5577SO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 TBL.
+          05 ENT OCCURS 3.
+             10 A       PIC 9 DESTINATION B OF ENT(2).
+             10 B       PIC 9.
+       PROCEDURE DIVISION.
+           VALIDATE ENT(2)
+           STOP RUN.
+      *>--- test
+      *> id: pb5577-validate-other-occurrence
+      *> rules: [GR-14.9.50.4-9, GR-14.9.50.4-10]
+      *> accept: [2002, 2014, 2023]
+      *> portable: unverified
+      *>---
+      *> ISO §2023:14.9.50.4 GR9 and GR10 (ISO/IEC 1989:2002 §14.8.46.3
+      *> GR9, GR10) speak of "the data item referenced by identifier-1",
+      *> the occurrence the operand's subscript names. VALIDATE ENT(2)
+      *> distributes A to B OF ENT(1) and takes C's default from C OF
+      *> ENT(1): neither lies in ENT(2), so the statement is legal
+      *> (kb/Work PB5577 review R1-2). A DESTINATION whose subscript is a
+      *> run-time quantity (Y OF E2(IX)) is not refused: it overlaps the
+      *> operand only for some values, and here IX names the other one.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB5577OO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 OUT1          PIC 9 VALUE 0.
+       01 TBL.
+          05 ENT OCCURS 3.
+             10 A       PIC 9 DESTINATION B OF ENT(1).
+             10 B       PIC 9.
+             10 C       PIC 9 DEFAULT C OF ENT(1) DESTINATION OUT1.
+       01 IX            PIC 9 VALUE 1.
+       01 T2.
+          05 E2 OCCURS 2.
+             10 X       PIC 9 DESTINATION Y OF E2(IX).
+             10 Y       PIC 9.
+       PROCEDURE DIVISION.
+           MOVE "123456789" TO TBL
+           VALIDATE ENT(2)
+           DISPLAY TBL " " OUT1
+           MOVE "78 " TO ENT(3)
+           VALIDATE ENT(3)
+           DISPLAY TBL " " OUT1
+           MOVE "1234" TO T2
+           VALIDATE E2(2)
+           DISPLAY T2
+           GOBACK.
+       END PROGRAM PB5577OO.

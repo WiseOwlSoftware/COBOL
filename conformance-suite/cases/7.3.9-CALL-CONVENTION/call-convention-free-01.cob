@@ -33,6 +33,7 @@
 *> rules: [GR-7.3.9.3-2, GR-8.3.2.2-L5.2, DOC-A.1-68]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1383 -- ISO 7.3.9.3 GR2 a): "When COBOL is specified,
       *> that program-name or method-name is treated as a COBOL word that
@@ -47,7 +48,7 @@
        PROCEDURE DIVISION.
            CALL "p1383s"
            DISPLAY "BACK"
-           GOBACK.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P1383S.
        PROCEDURE DIVISION.

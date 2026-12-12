@@ -6,6 +6,7 @@
 *> rules: [AR-15.64.3-2, AR-15.77.3-2]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:15.64.3 AR2 (MOD) and §2023:15.77.3 AR2 (REM) — "The value of argument-2 shall not be zero."
       *>
@@ -99,7 +100,7 @@
            MOVE FUNCTION REM(FA FZ) TO SR.
            CALL "L1MRZSD".
            DISPLAY "DONE".
-           GOBACK.
+           STOP RUN.
        END PROGRAM L1MODREMZ.
       *> The SDIDI carrier — the same rule, the same operand values, the same controls.
        IDENTIFICATION DIVISION.

@@ -6,6 +6,7 @@
       *> rules: [1985-SR-VIII.4.9.3-3]
       *> accept: [85]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB5591 - a LATITUDE CHOICE (docs/CONFORMANCE.md 3.5).
       *> "The INVALID KEY phrase must be specified if an applicable
@@ -58,5 +59,4 @@
            WRITE RREC.
            DISPLAY "AFTER WRITE " FS.
            CLOSE RLF.
-           EXIT PROGRAM.
-       END PROGRAM P5591E.
+           STOP RUN.

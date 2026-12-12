@@ -27,6 +27,7 @@
       *> id: set-pointer-by-standard-sdidi-amount
       *> rules: [2002-GR-14.8.35.3-16, 2002-GR-14.8.35.3-17]
       *> accept: [2002]
+      *> main: yes
       *>---
       *> SET pointer UP BY arithmetic-expression-3 under ARITHMETIC IS
       *> STANDARD (kb/Work PB5619). The amount is a standard
@@ -92,8 +93,7 @@
            SET P UP BY ONE + 2 / 2.
            IF P = Q DISPLAY "T3 AT-B3" ELSE DISPLAY "T3 ELSEWHERE"
            END-IF.
-           GOBACK.
-       END PROGRAM SETPTRSD.
+           STOP RUN.
       *>--- test
       *> id: set-index-outside-table-below-2002
       *> rules: [2002-GR-14.8.35.3-2]
@@ -148,6 +148,7 @@
       *> id: set-index-outside-table-checked
       *> rules: [2002-GR-14.8.35.3-2, 2002-GR-14.8.35.3-3]
       *> accept: [2002]
+      *> main: yes
       *>---
       *> SET index-name TO a value outside its table, and UP BY / DOWN BY
       *> past either end, with EC-BOUND-SUBSCRIPT checking enabled
@@ -220,13 +221,13 @@
            SET IX1 TO 8.
            SET IX2 TO IX1.
            SET N TO IX2. MOVE N TO NX. DISPLAY "J=" NX.
-           GOBACK.
-       END PROGRAM SETIXTBL.
+           STOP RUN.
       *>--- test
       *> id: g2-set-last-exception-off
       *> rules: [2002-GR-14.8.35.3-25]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.35.3 GR25 (Format 12, SET LAST EXCEPTION TO OFF) -
       *> "The predefined object reference EXCEPTION-OBJECT is set to
@@ -283,7 +284,7 @@
            IF R = NULL MOVE "NULL" TO Z ELSE MOVE "NONNULL" TO Z
            END-IF.
            DISPLAY "O4=" Z " S4=[" FUNCTION EXCEPTION-STATUS "]".
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2SET02.
        IDENTIFICATION DIVISION.
        CLASS-ID. CX INHERITS FROM BASE.
@@ -296,6 +297,7 @@
       *> id: set-index-by-standard-sdidi-amount
       *> rules: [2002-GR-14.8.35.3-3]
       *> accept: [2002]
+      *> main: yes
       *>---
       *> SET index-name UP BY arithmetic-expression-2 under ARITHMETIC IS
       *> STANDARD (kb/Work PB5619), the index sibling of
@@ -339,8 +341,7 @@
            DISPLAY "T1 " E (IX).
            SET IX UP BY ONE + 2 / 2.
            DISPLAY "T2 " E (IX).
-           GOBACK.
-       END PROGRAM SETIXSD.
+           STOP RUN.
       *>--- test
       *> id: g2set03-set-receiver-index-or-integer
       *> rules: [2002-SR-14.8.35.2-1]

@@ -96,6 +96,7 @@
       *> rules: [GR-14.9.30.4-24]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:14.9.30.4 GR24a — "The I-O status of the file connector
       *> associated with file-name-1 is set to '10' to indicate the at
@@ -150,8 +151,7 @@
       *> The condition is still the last one set after the statement.
            DISPLAY "AFTER=" FUNCTION EXCEPTION-STATUS.
            CLOSE F.
-           GOBACK.
-       END PROGRAM L1RD24B.
+           STOP RUN.
       *>--- test
       *> id: l1_read_at_end_transfer
       *> rules: [GR-14.9.30.4-24]

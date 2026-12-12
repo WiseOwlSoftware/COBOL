@@ -35,6 +35,7 @@
 *> rules: [GR-14.6.13.2-1, GR-14.6.13.2-2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1117 — ISO §2023:14.6.13.2 GR2 ON THE ITEM-IDENTIFICATION LANE: a numeric data item used as a
       *> SUBSCRIPT, a REFERENCE-MODIFICATION position, or the OCCURS DEPENDING object is a numeric SENDING item
@@ -117,13 +118,13 @@
            MOVE 20 TO NP
            DISPLAY "7 " TE(NP)
            DISPLAY "8 CNT=" CNT
-           GOBACK.
-END PROGRAM W70CPB1117.
+           STOP RUN.
 *>--- test
 *> id: pb230_incompatible_boolean_sending
 *> rules: [GR-14.6.13.2-1, GR-14.9.8.4-3]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB230 - ISO 14.6.13.2 rule 1, the BOOLEAN sibling of rule 2: "When the content of a boolean sending item
       *> is referenced during the execution of a statement and the content of that sending operand would evaluate
@@ -174,13 +175,13 @@ END PROGRAM W70CPB1117.
            DISPLAY "L3 B-NOT of the same operand".
            COMPUTE RB = B-NOT BB.
            DISPLAY "   RB=[" RB "]".
-           GOBACK.
-END PROGRAM PB230BOOLSEND.
+           STOP RUN.
 *>--- test
 *> id: pb230_incompatible_sending_sweep
 *> rules: [GR-14.6.13.2-2, GR-14.9.2.4-6, GR-14.9.8.4-1, GR-14.9.12.4-3]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB230 - ISO 14.6.13.2 rule 2: "When the content of a numeric sending item that is not described with a
       *> standard floating-point usage is referenced during the execution of a statement and the content of that
@@ -275,13 +276,13 @@ END PROGRAM PB230BOOLSEND.
            MOVE SRC TO TBL.
            SORT ELT ON ASCENDING KEY KY.
            DISPLAY "   sorted".
-           GOBACK.
-END PROGRAM PB230SWEEP.
+           STOP RUN.
 *>--- test
 *> id: pb835_numvalc_locale_grouping
 *> rules: [GR-14.6.13.2-4, AR-15.68.3-5, RV-15.94.4-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB835 - LC_MONETARY mon_grouping is ENFORCED, not only mon_thousands_sep's identity.
       *> ISO 15.68.3 r5b.6: "Argument-1 may contain one or more grouping separators in accordance with
@@ -360,13 +361,13 @@ END PROGRAM PB230SWEEP.
            MOVE "    $1234567" TO GX
            DISPLAY "DEEDIT UNGROUPED"
            MOVE E TO N
-           GOBACK.
-END PROGRAM PB835NG.
+           STOP RUN.
 *>--- test
 *> id: pb66_float_edited_algebraic_and_checking
 *> rules: [GR-14.6.13.2-4, GR-14.9.25.4-5, GR-14.9.25.4-6, RV-15.43.4-1, RV-15.58.4-1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> PB66 - HIGHEST-ALGEBRAIC / LOWEST-ALGEBRAIC of a floating-point numeric-edited argument (15.43.4 r1 /
       *> 15.58.4 r1: the value farthest from zero the data description permits - an all-nines significand at the
@@ -431,13 +432,13 @@ END PROGRAM PB835NG.
            MOVE "AB.CDE" TO XR2
            MOVE NE2 TO N2
            DISPLAY "after fixed incompatible [" N2 "] (unchanged)".
-           GOBACK.
-END PROGRAM PB66FA.
+           STOP RUN.
 *>--- test
 *> id: pb1118_dyn_length_agreement
 *> rules: [GR-14.6.13.2-5]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1118 - ISO 14.6.13.2 rule 5: "When the internal format of a dynamic-length
       *> elementary item is not correctly formed or does not agree with the corresponding DYNAMIC
@@ -473,7 +474,7 @@ END PROGRAM PB66FA.
            MOVE "ABCDEFGH" TO D.
            CALL "P1118C" USING D.
            DISPLAY "MAIN-AFTER".
-           GOBACK.
+           STOP RUN.
        END PROGRAM P1118A.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P1118B.
@@ -523,6 +524,7 @@ END PROGRAM PB66FA.
 *> rules: [GR-14.6.13.2-6]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1042 - ISO 14.6.13.2 rule 6: "When the internal format of a dynamic-capacity
       *> table, as defined by the implementor, is not correctly formed or does not agree with the
@@ -548,7 +550,7 @@ END PROGRAM PB66FA.
            CALL "PB1042GC"
            CALL "PB1042GD"
            DISPLAY "MAIN-AFTER " GC
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1042GA.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1042GB.
@@ -615,6 +617,7 @@ END PROGRAM PB66FA.
 *> rules: [GR-14.6.13.2-6]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB6017 - ISO 14.6.13.2 rule 6: "When the internal format of a dynamic-capacity
       *> table, as defined by the implementor, is not correctly formed or does not agree with the
@@ -645,7 +648,7 @@ END PROGRAM PB66FA.
            CALL "PB6017GC"
            CALL "PB6017GD"
            DISPLAY "MAIN-AFTER " GC
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB6017GA.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6017GB.

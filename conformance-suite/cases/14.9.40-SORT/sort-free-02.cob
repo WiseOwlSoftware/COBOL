@@ -409,6 +409,7 @@ END PROGRAM SORTSLOTS.
 *> rules: [GR-14.9.40.4-20, GR-14.9.40.4-24, GR-13.18.38.4-7]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB2849 - THE FORMAT-2 TABLE SORT OF A FIXED TABLE OF VARIABLE-LENGTH CARRIERS IN AN EXTERNAL RECORD
       *> THAT ALSO HOLDS AN OCCURS DEPENDING TABLE.
@@ -491,7 +492,7 @@ END PROGRAM SORTSLOTS.
            PERFORM SHOW-E
            MOVE 2 TO N
            DISPLAY "N " N " T " T(1) T(2)
-           GOBACK.
+           STOP RUN.
        SHOW.
            PERFORM SHOW-E
            DISPLAY "N " N " T " T(1) T(2).
@@ -499,7 +500,6 @@ END PROGRAM SORTSLOTS.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
                DISPLAY "E(" I ") len " FUNCTION LENGTH(E(I)) " " E(I)
            END-PERFORM.
-END PROGRAM PB2849BO.
 *>--- test
 *> id: sort_table_format2
 *> rules: [GR-14.9.40.4-23, GR-14.9.40.4-24]
@@ -818,6 +818,7 @@ END PROGRAM L1C29B.
 *> rules: [GR-14.9.40.4-9]
 *> accept: [2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB5612, VCR row 7.133 (DialectBehavior.SortMergeStatementDisposesItsFatalConditions).
       *> 2023 -- §2023:14.6.13.1.3 GR2 (cite.py --check): "If the executed statement is a MERGE or SORT
@@ -863,11 +864,10 @@ END PROGRAM L1C29B.
            SORT SF ON ASCENDING KEY SF-REC
                INPUT PROCEDURE IS FEED GIVING G-OUT.
            DISPLAY "AFTER-SORT GS=" GS.
-           GOBACK.
+           STOP RUN.
        FEED.
            MOVE "QQQ" TO SF-REC.
            RELEASE SF-REC.
-END PROGRAM PB5612SFO.
 *>--- test
 *> id: l1c29-sort-collating-for-alnum-national
 *> rules: [SR-14.9.40.3-1]

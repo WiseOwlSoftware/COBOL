@@ -6,6 +6,7 @@
 *> rules: [GR-14.9.39.4-19, GR-14.9.39.4-20, DOC-A.1-216]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB465 - SET pointer UP/DOWN BY states TWO rules over one statement, and they are two rules
       *> with two exception conditions. 14.9.39.4 GR19 tests the AMOUNT's value: "If arithmetic-expression-3
@@ -77,13 +78,13 @@
            SET P DOWN BY 2.
            SET ADDRESS OF W TO P.
            DISPLAY "D=[" W "]".
-           GOBACK.
-END PROGRAM PB465SETPTR02.
+           STOP RUN.
 *>--- test
 *> id: pb459_set_index_amount_ec
 *> rules: [GR-14.9.39.4-2, GR-14.9.39.4-3, GR-14.9.39.4-4, DOC-A.1-128]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB459 - the CHECKING-ON twin of pb459_set_index_amount_guards: the two conditions the SET
       *> amount rules name are now RAISED and reach a USE AFTER EXCEPTION CONDITION declarative.
@@ -152,13 +153,13 @@ END PROGRAM PB465SETPTR02.
            SET IX UP BY 100.
            SET N TO IX.
            DISPLAY "AFTER-RANGE=" N.
-           GOBACK.
-END PROGRAM PB459SETIXEC.
+           STOP RUN.
 *>--- test
 *> id: pb64t1_save_restore_locale
 *> rules: [GR-14.9.39.4-21, GR-14.9.39.4-22, GR-14.9.39.4-23, GR-14.9.39.4-26, GR-14.9.39.4-27]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO 14.9.39 Format 12 (save-locale) + Format 11 through the pointer — `SET identifier-11 TO LOCALE {LC_ALL |
       *> USER-DEFAULT}` (14.9.39.4 GR26/GR27) and `SET LOCALE category… TO identifier-10` (GR23a, GR21) — increment T1 of
@@ -242,15 +243,15 @@ END PROGRAM PB459SETIXEC.
            SET LOCALE LC_ALL TO PADDR
            PERFORM CMP
            DISPLAY "ADDR=" VERDICT
-           GOBACK.
+           STOP RUN.
        CMP.
            IF A < B MOVE "<" TO VERDICT ELSE MOVE ">" TO VERDICT END-IF.
-END PROGRAM PB64T1SAVE.
 *>--- test
 *> id: pb459_set_capacity_amount_guards
 *> rules: [GR-14.9.39.4-29]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB459 - SET Format 14's amount guard (OCCURS DYNAMIC, a COBOL-2014 feature).
       *>
@@ -313,13 +314,13 @@ END PROGRAM PB64T1SAVE.
            DISPLAY "CAP3=" CAP.
            SET CAP DOWN BY 2.
            DISPLAY "CAP4=" CAP.
-           GOBACK.
-END PROGRAM PB459SETCAPG.
+           STOP RUN.
 *>--- test
 *> id: pb460_ec_bound_set
 *> rules: [GR-14.9.39.4-30]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB460 - EC-BOUND-SET, the explicit-SET arm of a dynamic-capacity table's expected
       *> capacity, had NO raise site: FUNCTION EXCEPTION-STATUS stayed blank and a USE declarative never
@@ -383,13 +384,13 @@ END PROGRAM PB459SETCAPG.
            SET WS-CAP DOWN BY 100.
            DISPLAY "S6=" FUNCTION EXCEPTION-STATUS.
            DISPLAY "C6=" WS-CAP.
-           GOBACK.
-END PROGRAM PB460BSET.
+           STOP RUN.
 *>--- test
 *> id: ec_flow_search_set_capacity
 *> rules: [GR-14.9.39.4-31]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:14.9.39.4 GR31: "This statement shall not be executed during the execution of a SEARCH statement
       *> referring to the same table. If this rule is violated, the EC-FLOW-SEARCH exception condition is set to
@@ -432,8 +433,7 @@ END PROGRAM PB460BSET.
            ELSE
                DISPLAY "CAP-CHANGED"
            END-IF.
-           GOBACK.
-END PROGRAM ECFLOWS.
+           STOP RUN.
 *>--- test
 *> id: pb452-set-content-sign-required
 *> rules: [GR-14.9.39.4-32]
@@ -628,6 +628,7 @@ END PROGRAM PB452SETCONTENTSMALL23.
 *> rules: [GR-14.9.39.4-37]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB464 - SET [SIZE OF] data-name-3 TO arithmetic-expression-5 (ISO 14.9.39 Format 16, COBOL-2023)
       *> with a nonnegative amount that is NOT an integer.
@@ -704,5 +705,4 @@ END PROGRAM PB452SETCONTENTSMALL23.
            SET SIZE OF WS-D TO WS-M.
            MOVE FUNCTION LENGTH(WS-D) TO WS-N.
            DISPLAY "9.5 LEN=" WS-N " [" WS-D "] EC[" FUNCTION EXCEPTION-STATUS "]".
-           GOBACK.
-END PROGRAM PB464TRUNC.
+           STOP RUN.

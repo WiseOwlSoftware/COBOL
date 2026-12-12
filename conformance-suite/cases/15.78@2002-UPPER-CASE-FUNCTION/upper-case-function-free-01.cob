@@ -6,6 +6,7 @@
 *> rules: [2002-AR-15.78.2-1]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB5622 - §2002:15.78.2 AR1 "Argument-1 shall be of class alphabetic, alphanumeric, or national and
       *> shall be at least one character position in length" (UPPER-CASE; LOWER-CASE's argument rule is the same
@@ -42,7 +43,7 @@
            MOVE "ABC" TO V
            DISPLAY "LOWER-CASE-THREE=[" FUNCTION LOWER-CASE(V) "]"
            CALL "PB5622UL2ON"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB5622UL2.
 
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON

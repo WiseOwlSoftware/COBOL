@@ -37,6 +37,7 @@ END PROGRAM BASEDPTR.
 *> rules: [GR-13.18.5.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:13.18.5.4 GR3: "If the subject of the entry or any item subordinate to it is referenced directly
       *> or indirectly while its address is NULL, the EC-DATA-PTR-NULL exception condition is set to exist."
@@ -69,13 +70,13 @@ END PROGRAM BASEDPTR.
        MAIN-P.
            DISPLAY B.
            DISPLAY "AFTER".
-           GOBACK.
-END PROGRAM ECPTRNUL.
+           STOP RUN.
 *>--- test
 *> id: pb1216_ls_and_cancel_pointer_lifetime
 *> rules: [GR-13.18.5.4-4]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1216 - a data pointer into storage whose life has
       *> ENDED is not a valid address: a LOCAL-STORAGE item after its
@@ -136,7 +137,7 @@ END PROGRAM ECPTRNUL.
            SET ADDRESS OF B TO OWNP
            MOVE B TO W4
            DISPLAY "OWN [" W4 "]"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1216A.
 
        IDENTIFICATION DIVISION.
@@ -167,6 +168,7 @@ END PROGRAM ECPTRNUL.
 *> rules: [GR-13.18.5.4-4]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1216 - pointer lifetime for a METHOD: a method is a
       *> runtime element, so its LOCAL-STORAGE ends with the activation
@@ -216,7 +218,7 @@ END PROGRAM ECPTRNUL.
            MOVE "...." TO W4
            MOVE B TO W4
            DISPLAY "METHOD-WS [" W4 "]"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1216C.
        IDENTIFICATION DIVISION.
        CLASS-ID. PB1216K INHERITS FROM BASE.
@@ -256,6 +258,7 @@ END PROGRAM ECPTRNUL.
 *> rules: [GR-13.18.5.4-4]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1216 - pointer lifetime for RECURSIVE (static WS, per-
       *> activation LS) and INITIAL programs. Rules: §2023:13.18.5.4 GR4,
@@ -315,7 +318,7 @@ END PROGRAM ECPTRNUL.
            MOVE "...." TO W4
            MOVE B TO W4
            DISPLAY "REC-LS-RETURNED [" W4 "]"
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1216B.
 
        IDENTIFICATION DIVISION.

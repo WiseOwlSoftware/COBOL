@@ -6,6 +6,7 @@
       *> rules: [2002-GR-8.4.2.2.3-7]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:8.4.2.2.3 GR7 - "If a parameter for which the
       *>   omitted-argument condition is true is referenced in an
@@ -74,7 +75,7 @@
            DISPLAY "W=[" W "]"
            MOVE FUNCTION P6107FN(WA, WG) TO W
            DISPLAY "W=[" W "]"
-           GOBACK.
+           STOP RUN.
        END PROGRAM P6107FM.
       *>--- test
       *> id: pb6107_function_arg_omitted_name_refused_2002
@@ -228,6 +229,7 @@
       *> rules: [2002-SR-8.4.2.2.2-4]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:8.4.2.2.2 SR4 - "If a function's definition permits
       *> arguments and a left parenthesis immediately follows
@@ -265,8 +267,7 @@
            DISPLAY "L3 " N.
            MOVE FUNCTION MAX (FUNCTION RANDOM A B) TO N.
            DISPLAY "L4 " N.
-           GOBACK.
-       END PROGRAM G2FNI01.
+           STOP RUN.
       *>--- test
       *> id: g2fni02_argument_forms_and_passing_manner
       *> rules: [2002-SR-8.4.2.2.2-6, 2002-GR-8.4.2.2.3-4]

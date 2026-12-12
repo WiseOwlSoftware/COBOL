@@ -6,6 +6,7 @@
 *> rules: [GR-12.4.6.3.4-1, GR-14.9.7.4-3, GR-14.9.7.4-5, GR-14.9.36.4-3, DOC-A.1-28, FMT-12.4.6.3.2, GR-12.4.6.3.4-5, GR-14.9.36.4-7, GR-9.1.18.1-p1, GR-9.1.18.2-p1, GR-9.1.18.3-p1, GR-9.1.18.4-p1, SR-12.4.6.3.3-9]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB3338 - the APPLY COMMIT clause over a RELATIVE file and a data item. ISO 14.9.7.4 GR3: "The execution
 *> of the COMMIT statement permanently applies any changes made to the files specified in all the active APPLY
@@ -64,13 +65,13 @@
                NOT INVALID KEY DISPLAY "RECORD 1=" RREC
            END-READ
            CLOSE RELF
-           GOBACK.
-END PROGRAM PB3338AR.
+           STOP RUN.
 *>--- test
 *> id: pb3544_item8_rollback_in_merge_output_procedure_ec_flow
 *> rules: [GR-14.9.36.4-2, GR-14.6.13.1.3-5, GR-14.6.13.1.3-8]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3544 - the MERGE arm of item 8's ROLLBACK (wave 1156 A, review lead R1-2); the
       *> SORT input-procedure arm is pb3544_item8_rollback_in_sort_procedure_ec_flow:
@@ -154,16 +155,16 @@ END PROGRAM PB3338AR.
                USING IN1 IN2
                OUTPUT PROCEDURE IS OUT-P
            DISPLAY "AFTER MERGE COUNT=" WS-COUNT " FS=" FS
-           GOBACK.
+           STOP RUN.
        OUT-P.
            READ RELF
            DISPLAY "OUT-P COUNT=" WS-COUNT " FS=" FS.
-END PROGRAM P3544MR.
 *>--- test
 *> id: pb3544_item8_rollback_in_sort_procedure_ec_flow
 *> rules: [GR-14.9.36.4-2, GR-14.6.13.1.3-5, GR-14.6.13.1.3-8]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3544 - item 8's ROLLBACK is a ROLLBACK STATEMENT, so the ROLLBACK statement's
       *> GR2 holds for it:
@@ -234,16 +235,16 @@ END PROGRAM P3544MR.
                INPUT PROCEDURE IS IN-P
                GIVING OUTF
            DISPLAY "AFTER SORT COUNT=" WS-COUNT " FS=" FS
-           GOBACK.
+           STOP RUN.
        IN-P.
            READ RELF
            DISPLAY "IN-P COUNT=" WS-COUNT " FS=" FS.
-END PROGRAM P3544FR.
 *>--- test
 *> id: pb3544_item8_rollback_in_sort_procedure_unchecked
 *> rules: [GR-14.9.36.4-2, GR-14.6.13.1.3-8]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3544 - the checking-off half of pb3544_item8_rollback_in_sort_procedure_ec_flow:
       *>   cite.py: OK 14.6.13.1.3 8) "However, if there is a fatal exception condition for a file
@@ -312,16 +313,16 @@ END PROGRAM P3544FR.
                NOT INVALID KEY DISPLAY "RECORD 2=" RREC
            END-READ
            CLOSE RELF
-           GOBACK.
+           STOP RUN.
        IN-P.
            READ RELF
            DISPLAY "IN-P COUNT=" WS-COUNT " FS=" FS.
-END PROGRAM P3544FO.
 *>--- test
 *> id: pb3544_item8_rollback_under_recursive_element_unchecked
 *> rules: [GR-14.9.36.4-2, GR-14.6.13.1.3-8, GR-12.4.6.3.4-3]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB3544 - the RECURSION arm of item 8's ROLLBACK (wave 1156 A, review lead R1-2):
       *>   cite.py: OK 14.6.13.1.3 8) "However, if there is a fatal exception condition for a file
@@ -390,7 +391,7 @@ END PROGRAM P3544FO.
                NOT INVALID KEY DISPLAY "RECORD 2=" RREC
            END-READ
            CLOSE RELF
-           GOBACK.
+           STOP RUN.
        END PROGRAM P3544RU.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P3544RR RECURSIVE.
@@ -646,6 +647,7 @@ END PROGRAM PB3340SQ.
 *> rules: [GR-9.1.18.4-p1, GR-9.1.18.5-p1, GR-14.9.36.4-3, GR-14.9.7.4-3, GR-14.9.27.4-18, GR-14.9.10.4-15]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB3492 - a RELATIVE and an INDEXED file under an APPLY COMMIT clause, each replaced by an OPEN OUTPUT, removed
 *> by a DELETE FILE and created, since the last COMMIT. ISO 14.9.36.4 GR3: "All files and data-items referenced in active
@@ -809,7 +811,7 @@ END PROGRAM PB3340SQ.
            CLOSE X
            DISPLAY "CLOSE X AFTER ROLLBACK " XS
            PERFORM SHOW-FILES
-           GOBACK.
+           STOP RUN.
        SHOW-FILES.
            MOVE SPACES TO LINE-OUT
            MOVE 1 TO P
@@ -840,7 +842,6 @@ END PROGRAM PB3340SQ.
            END-PERFORM
            CLOSE X
            DISPLAY LINE-OUT.
-END PROGRAM PB3492KY.
 *>--- test
 *> id: pb812-rollback-in-inverted-sort-procedure
 *> rules: [SR-14.9.36.3-2, GR-14.9.36.4-2]

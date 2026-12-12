@@ -6,6 +6,7 @@
 *> rules: [GR-9.1.13.4-2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1516 -- the sequential-READ '14' test of a RELATIVE KEY
       *> that has no PICTURE, read in DIGITS.
@@ -83,5 +84,4 @@
            DISPLAY "RRN-1000 STATUS=" ST-R
            DISPLAY "AT-END=" AT-END
            CLOSE RR
-           GOBACK.
-END PROGRAM PB1516G.
+           STOP RUN.

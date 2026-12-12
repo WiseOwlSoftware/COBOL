@@ -791,6 +791,7 @@
       *> rules: [DOC-A.1-21]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:A.1 item 21 (§2023:15.15.4 RV2) — CHAR under an alphanumeric
       *> LOCALE sequence returns the documented member of a tied rank.
@@ -866,13 +867,13 @@
            MOVE FUNCTION CHAR(1) TO W-CH
            MOVE W-CODE TO W-OUT
            DISPLAY "C2=" W-OUT
-           GOBACK.
-       END PROGRAM L1C02G.
+           STOP RUN.
       *>--- test
       *> id: l1_char_national_locale_tie
       *> rules: [DOC-A.1-22]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> DEFECT REPRO for Annex A.1 item 22, NOT a golden to enable
       *> until docs/CONFORMANCE.md row 22 states the determination it
@@ -951,13 +952,13 @@
            MOVE FUNCTION DISPLAY-OF(N-X) TO A-X
            COMPUTE ORD-R = FUNCTION ORD(A-X)
            DISPLAY "TIE2=" ORD-R
-           GOBACK.
-       END PROGRAM L1CNLOC.
+           STOP RUN.
       *>--- test
       *> id: pb1543_nbsp_is_a_text_word_character
       *> rules: [DOC-A.1-23]
       *> accept: [2014, 2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> EDITIONS. The rules below are the 2023 ones (2014 alike,
       *> §2014:7.2.1.4 3)). Before 2014 a text-word is a sequence of
@@ -994,13 +995,13 @@
        MAIN-PARA.
            DISPLAY "[" P Q "]"
            DISPLAY "[" P Q "]"
-           GOBACK.
-       END PROGRAM PB1543NBSP85.
+           STOP RUN.
       *>--- test
       *> id: gl2m2_ct_arith_mode
       *> rules: [DOC-A.1-29, GR-7.3.6.3-2, SR-7.3.6.2-2]
       *> accept: [2023]
       *> portable: unverified
+      *> main: yes
       *>---
       *> ISO §2023:7.3.6.3 GR2 + §2023:7.3.6.2 SR2 (Annex A.1 item 29) — the
       *>   documented compile-time arithmetic mode and rounding
@@ -1089,8 +1090,7 @@
        >>ELSE
            DISPLAY "IF-D2-NOT-100"
        >>END-IF
-           GOBACK.
-       END PROGRAM L1G2M02.
+           STOP RUN.
       *>--- test
       *> id: gl2m2-ct-arith-intermediate-overflow
       *> rules: [DOC-A.1-29, SR-7.3.6.2-2]

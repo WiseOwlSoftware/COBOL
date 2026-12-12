@@ -6,6 +6,7 @@
       *> rules: [2002-SR-14.8.31.2-1]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:14.8.31.2 SR1 - "The RESUME statement may be specified
       *>   only in a declarative." The ACCEPTED leg: RESUME written in
@@ -39,8 +40,7 @@
        MAIN-P.
            RAISE EXCEPTION EC-USER-G2R.
            DISPLAY "AFTER".
-           GOBACK.
-       END PROGRAM G2RSM01.
+           STOP RUN.
       *>--- test
       *> id: g2rsm02-resume-outside-declarative-2002
       *> rules: [2002-SR-14.8.31.2-1]

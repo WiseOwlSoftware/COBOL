@@ -94,6 +94,7 @@
       *> id: 1985-GR-IX_1_3_5-1
       *> rules: [1985-GR-IX.1.3.5-1]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.1.3.5 GR1 (LANGUAGE CONCEPTS). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -131,8 +132,7 @@
            WRITE IREC INVALID KEY DISPLAY "DUP INVALID".
            DISPLAY FS1.
            CLOSE IFILE.
-           EXIT PROGRAM.
-       END PROGRAM IKEYST.
+           STOP RUN.
       *>--- test
       *> id: g85_bf26_06
       *> rules: [1985-GR-IX.1.3.5-1]
@@ -195,6 +195,7 @@
       *> id: 1985-GR-IX_1_3_5-3
       *> rules: [1985-GR-IX.1.3.5-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IX.1.3.5 GR3 (LANGUAGE CONCEPTS). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -241,8 +242,7 @@
            END-WRITE.
            DISPLAY "AFTER 2".
            CLOSE IFILE.
-           EXIT PROGRAM.
-       END PROGRAM IKTEST.
+           STOP RUN.
       *>--- test
       *> id: g85_f16_03-use-85
       *> rules: [1985-GR-IX.1.3.5-L2.1]

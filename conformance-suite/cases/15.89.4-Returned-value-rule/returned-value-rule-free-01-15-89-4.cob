@@ -6,6 +6,7 @@
 *> rules: [RV-15.89.4-1]
 *> accept: [2014]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB253 — under ARITHMETIC IS STANDARD-DECIMAL the PROSE float family's returned value is
       *> CONTAINED IN an SDIDI in EVERY reference context, not only when a fixed-point arithmetic receiver
@@ -105,8 +106,7 @@
            ELSE
                DISPLAY "RANDOM-CHANNELS-DIFFER " T1 " " T2
            END-IF
-           GOBACK.
-END PROGRAM PB253SD.
+           STOP RUN.
 *>--- test
 *> id: pb253_prose_float_sdidi_container_2023
 *> rules: [RV-15.89.4-1]

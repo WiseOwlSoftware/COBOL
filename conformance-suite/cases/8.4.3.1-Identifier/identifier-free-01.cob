@@ -234,6 +234,7 @@ END PROGRAM PB1407RM.
 *> rules: [SR-8.4.3.1.3-1, SR-8.4.3.1.3-6, GR-8.4.3.1.4-1, SR-8.4.3.5.3-1, GR-8.4.3.5.4-1, GR-8.4.3.5.4-2, GR-8.4.3.5.4-3, GR-8.4.3.5.4-4, GR-8.4.3.5.4-5, GR-8.4.3.5.4-6, GR-8.4.3.5.4-7, FMT-8.4.3.1.2, FMT-8.4.3.5.2, FMT-14.9.29.2]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> kb/Work PB1425 - the object-view, ISO 8.4.3.1.2 identifier Format 5 (8.4.3.5):
       *>   identifier-1 AS { [FACTORY OF] object-class-name-1 [ONLY] | interface-name-1 | UNIVERSAL }
@@ -338,7 +339,7 @@ END PROGRAM PB1407RM.
            DISPLAY "AFTER-GR6".
            SET OFA TO OFU AS FACTORY OF PB1425VA ONLY.
            DISPLAY "AFTER-GR5".
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB1425V.
 
        IDENTIFICATION DIVISION.

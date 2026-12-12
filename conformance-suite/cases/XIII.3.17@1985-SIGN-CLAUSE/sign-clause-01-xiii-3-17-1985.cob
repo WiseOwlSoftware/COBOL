@@ -246,6 +246,7 @@
       *> id: pb5790-report-sign-separate-blank-when-zero-85
       *> rules: [1985-SR-XIII.3.17.3-1, 1985-SR-XIII.3.9.3-11]
       *> accept: [85]
+      *> main: yes
       *> output-file: {name: pb5790r.txt, expected: pb5790-report-sign-separate-blank-when-zero-85.exp}
       *>---
       *> kb/Work PB5790. Table 1 of §1985:XIII.3.9.3 SR11 ("Table 1
@@ -291,8 +292,7 @@
            TERMINATE RPT.
            CLOSE PRTF.
            DISPLAY "RAN".
-           EXIT PROGRAM.
-       END PROGRAM PB5790R.
+           STOP RUN.
       *>--- test
       *> id: 1985-SR-XIII_3_17_3-2
       *> rules: [1985-SR-XIII.3.17.3-2]

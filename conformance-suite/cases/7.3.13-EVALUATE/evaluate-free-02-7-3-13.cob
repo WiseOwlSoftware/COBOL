@@ -97,6 +97,7 @@
 *> rules: [SR-7.3.13.3-8]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:7.3.13.3 SR8 — EVALUATE directive text-1 / text-2 holding
       *>   compiler directives and spanning several lines
@@ -227,8 +228,7 @@
        >>IF L1G2IN = 5
            DISPLAY "IN-IS-5"
        >>END-IF
-           GOBACK.
-END PROGRAM L1G2M03.
+           STOP RUN.
 *>--- test
 *> id: pb1363-evaluate-closed-in-library-text
 *> rules: [SR-7.3.13.3-9, FMT-7.3.13.2]

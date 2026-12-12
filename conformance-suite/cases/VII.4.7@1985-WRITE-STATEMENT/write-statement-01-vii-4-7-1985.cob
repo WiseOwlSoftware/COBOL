@@ -171,6 +171,7 @@
       *> id: pb5914_line_delimited_advancing_keeps_size_85
       *> rules: [1985-GR-VII.2.8.4-1, 1985-GR-VII.4.7.4-16]
       *> accept: [85]
+      *> main: yes
       *>---
       *> kb/Work PB5914 - a WRITE with an ADVANCING phrase (or, in a
       *> file that has one, a plain WRITE) to a file whose records the
@@ -238,7 +239,7 @@
            WRITE OREC BEFORE ADVANCING 1 LINE.
            CLOSE LW.
            PERFORM READ-BACK.
-           EXIT PROGRAM.
+           STOP RUN.
        READ-BACK.
            MOVE "N" TO EOFF.
            OPEN INPUT LR.
@@ -255,7 +256,6 @@
            CLOSE LR.
            MOVE N TO N-E
            DISPLAY "N " N-E.
-       END PROGRAM P5914A.
       *>--- test
       *> id: g85_f20_03
       *> rules: [1985-GR-VII.4.7.4-1]

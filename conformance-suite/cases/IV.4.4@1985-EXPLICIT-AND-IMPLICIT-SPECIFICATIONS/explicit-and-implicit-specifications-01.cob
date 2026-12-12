@@ -47,6 +47,7 @@
       *> id: 1985-GR-IV_4_4_2-3
       *> rules: [1985-GR-IV.4.4.2-3]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IV.4.4.2 GR3 (EXPLICIT AND IMPLICIT SPECIFICATIONS). An
       *> output test: the program must translate and run at 85 and
@@ -88,14 +89,13 @@
            GO TO P2.
        P2.
            DISPLAY "B".
-           EXIT PROGRAM.
+           STOP RUN.
        P3.
            DISPLAY "C".
            EXIT PROGRAM.
        P4.
            DISPLAY "D".
-           EXIT PROGRAM.
-       END PROGRAM XFERTST.
+           STOP RUN.
       *>--- test
       *> id: 1985-GR-IV_4_4_2-L2_2
       *> rules: [1985-GR-IV.4.4.2-L2.2]
@@ -203,6 +203,7 @@
       *> id: 1985-GR-IV_4_4_2-p1
       *> rules: [1985-GR-IV.4.4.2-p1, 1985-GR-IV.4.4.2-p4, 1985-GR-IV.4.4.2-p6]
       *> accept: [85]
+      *> main: yes
       *>---
       *> §1985:IV.4.4.2 p1; §1985:IV.4.4.2 p4; §1985:IV.4.4.2 p6
       *> (EXPLICIT AND IMPLICIT SPECIFICATIONS). An output test: the
@@ -243,7 +244,7 @@
            DISPLAY "BACK-FROM-NOPD".
            EXIT PROGRAM.
            DISPLAY "AFTER-EXIT-PROGRAM".
-           EXIT PROGRAM.
+           STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S05FEND.
        PROCEDURE DIVISION.

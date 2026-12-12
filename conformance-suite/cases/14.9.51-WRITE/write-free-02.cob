@@ -1203,6 +1203,7 @@ END PROGRAM PB964LSW.
 *> rules: [GR-14.9.51.4-27]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-I-O-EOP EC-I-O-EOP-OVERFLOW CHECKING ON
       *> kb/Work PB854 -- §2023:14.9.51.4 GR27c: the exception-checking
@@ -1260,13 +1261,13 @@ END PROGRAM PB964LSW.
            WRITE PREC FROM "L3"
            CLOSE PRTF
            DISPLAY "END"
-           GOBACK.
-END PROGRAM PB854WHN.
+           STOP RUN.
 *>--- test
 *> id: pb854_write_eop_exception_conditions
 *> rules: [GR-14.9.51.4-27]
 *> accept: [2002]
 *> portable: unverified
+*> main: yes
 *>---
        >>TURN EC-I-O-EOP EC-I-O-EOP-OVERFLOW CHECKING ON
       *> kb/Work PB854 -- §2023:14.9.51.4 GR27a's two exception conditions
@@ -1341,8 +1342,7 @@ END PROGRAM PB854WHN.
            WRITE PREC FROM "EOPPH" AT END-OF-PAGE
                DISPLAY "PHRASE " FUNCTION EXCEPTION-STATUS END-WRITE
            CLOSE PRTF
-           GOBACK.
-END PROGRAM PB854EOP.
+           STOP RUN.
 *>--- test
 *> id: l1_write_from_space
 *> rules: [GR-14.9.51.4-6]
@@ -1501,6 +1501,7 @@ END PROGRAM PB5579SA.
 *> rules: [GR-14.9.51.4-8, GR-14.9.51.4-14, GR-14.9.51.4-3]
 *> accept: [2014, 2023]
 *> portable: unverified
+*> main: yes
 *>---
 *> kb/Work PB5579 - the exception paths of WRITE FILE file-name-1 FROM { identifier-1 | literal-1 } (I11): the operand IS the
 *> implicit record (§2023:14.9.51.4 GR8), so its own length decides the status.
@@ -1572,5 +1573,4 @@ MAIN-P.
     READ Z INTO BUF.
     DISPLAY "[" BUF "]".
     CLOSE Z.
-    GOBACK.
-END PROGRAM PB5579WX.
+    STOP RUN.

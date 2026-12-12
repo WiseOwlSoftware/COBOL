@@ -6,6 +6,7 @@
       *> rules: [2002-GR-7.2.17.3-2]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> §2002:7.2.17.3 GR2 - under PROPAGATE ON, "any exception
       *>   condition raised and not handled by either an exception
@@ -63,7 +64,7 @@
            DISPLAY "A AFTER C".
            CALL "G2PRP1D".
            DISPLAY "A AFTER D".
-           GOBACK.
+           STOP RUN.
        END PROGRAM G2PRP1A.
        >>PROPAGATE ON
        IDENTIFICATION DIVISION.

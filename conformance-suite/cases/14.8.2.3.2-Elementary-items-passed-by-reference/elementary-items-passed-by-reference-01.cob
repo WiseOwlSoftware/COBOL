@@ -6,6 +6,7 @@
       *> rules: [GR-14.8.2.3.2-L2.1, GR-14.8.2.3.3-L2.1, SR-14.9.4.3-25]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB165 - a CALL whose activated program the activating
       *> element holds no signature for checks every argument against
@@ -197,7 +198,7 @@
                ON EXCEPTION DISPLAY "18 RET 94->94 EXC"
                NOT ON EXCEPTION DISPLAY "18 RET 94->94 OK " RN4
            END-CALL
-           GOBACK.
+           STOP RUN.
        END PROGRAM P165QM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P165Q4.
@@ -277,6 +278,7 @@
       *> rules: [GR-14.8.2.3.2-L2.1, GR-14.8.2.3.3-L2.1, SR-14.9.4.3-25, GR-14.9.4.4-3]
       *> accept: [2002]
       *> portable: unverified
+      *> main: yes
       *>---
       *> kb/Work PB165 - the DYNAMIC Format-1 CALL checks an argument
       *> against the activated program's formal parameter.
@@ -377,7 +379,7 @@
                ON EXCEPTION DISPLAY "13 X8->G8 REF EXC"
                NOT ON EXCEPTION DISPLAY "13 X8->G8 REF OK"
            END-CALL
-           GOBACK.
+           STOP RUN.
        END PROGRAM PB165DYN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB165OUT.

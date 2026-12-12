@@ -6,6 +6,7 @@
 *> rules: [GR-8.8.1.5.4-1, GR-8.8.1.5.4-4, GR-14.7.5-1, GR-14.7.5-L3.1]
 *> accept: [2023]
 *> portable: unverified
+*> main: yes
 *>---
       *> ISO §2023:8.8.1.5.4 1 and §2023:8.8.1.5.4 4 — exponentiation at a ZERO exponent under STANDARD-DECIMAL.
       *> ⚠ CLAUSE IDENTITY: §2023:8.8.1.4.4 (standard-BINARY exponentiation) carries rules 1 and 4 in VERBATIM the
@@ -99,8 +100,7 @@
                NOT ON SIZE ERROR DISPLAY "COMPLMT=NO-SIZE-ERROR"
            END-COMPUTE.
            DISPLAY "COMRECV=" L1P-K.
-           GOBACK.
-END PROGRAM L1SDP01.
+           STOP RUN.
 *>--- test
 *> id: pb167_sdidi_exponentiation
 *> rules: [GR-8.8.1.5.4-2, GR-8.8.1.5.4-3, RV-15.4.1-3]
