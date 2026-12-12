@@ -119,20 +119,26 @@ public sealed class SourceUnitFacts
     {
         CobolParserCore.ProgramUnitContext p => ProgramOrFunction(p.identificationDivision()),
         CobolParserCore.NestedProgramContext n => ProgramOrFunction(n.identificationDivision()),
-        CobolParserCore.ClassDefinitionContext c => (SourceUnitKind.Class, c.classIdParagraph()?.className(0)?.GetText()),
-        CobolParserCore.InterfaceDefinitionContext i => (SourceUnitKind.Interface, i.interfaceName(0)?.GetText()),
+        CobolParserCore.ClassDefinitionContext c => (SourceUnitKind.Class, Written(c.classIdParagraph()?.className(0))),
+        CobolParserCore.InterfaceDefinitionContext i => (SourceUnitKind.Interface, Written(i.interfaceName(0))),
         CobolParserCore.FactoryParagraphContext => (SourceUnitKind.Factory, "FACTORY"),
         CobolParserCore.ObjectParagraphContext => (SourceUnitKind.Object, "OBJECT"),
         CobolParserCore.MethodDefinitionContext m =>
-            (SourceUnitKind.Method, m.methodName(0)?.GetText() ?? m.methodPropertySelector()?.GetText()),
+            (SourceUnitKind.Method, Written(m.methodName(0)) ?? m.methodPropertySelector()?.GetText()),
         _ => (null, null),
     };
 
     private static (SourceUnitKind? Kind, string? Name) ProgramOrFunction(CobolParserCore.IdentificationDivisionContext? division)
     {
         var body = division?.identificationBody();
-        if (body?.programIdParagraph()?.programName() is { } program) return (SourceUnitKind.Program, program.GetText());
-        if (body?.functionIdParagraph()?.programName() is { } function) return (SourceUnitKind.Function, function.GetText());
+        if (body?.programIdParagraph()?.programName() is { } program) return (SourceUnitKind.Program, Written(program));
+        if (body?.functionIdParagraph()?.programName() is { } function) return (SourceUnitKind.Function, Written(function));
         return (null, null);
     }
+
+    /// <summary>A unit's name AS THE PROGRAMMER WROTE IT (<see cref="Common.CobolWordRule.WrittenSpelling(ParserRuleContext?, string)"/>):
+    /// the lexer's edition spelling of a word may hold a stand-in for a character the edition does not fold, and the page heading
+    /// and the program map print the written word.</summary>
+    private static string? Written(ParserRuleContext? name) =>
+        name is null ? null : Common.CobolWordRule.WrittenSpelling(name, name.GetText());
 }

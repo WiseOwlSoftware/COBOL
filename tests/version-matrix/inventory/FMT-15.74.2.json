@@ -8,5 +8,6 @@
  "notes": "15.74.2 FUNCTION PRESENT-VALUE ( argument-1 {argument-2} ... ) - both the one- and two-occurrence shapes exercised, with values from 15.74.4 r1 (rate 1.0: 100/2 = 50; 100/2 + 100/4 = 75), replacing a NIST-only cover.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:PRESENT-VALUE"
 }

@@ -8,5 +8,6 @@
  "notes": "Both legs of the format's optional [PHYSICAL] bracket pinned by pb24 (FIXPHYS/FIXPLAIN=0010, VARPHYS/VARPLAIN=0007, RMPHYS=0005); kb/Work PB4308 (2026-11-01): the bracket is a 2014 introduction (the printed 2002 format is ( argument-1 ); PHYSICAL is reserved from 2014) - the construct row length-physical-argument-2014, COBOL0900 at 85 and 2002 (pb4308-length-physical-below-2014), accepted from 2014 (pb4308_length_physical_2014); over-acceptance pinned by negative/pb24-length-two-operands; diagram re-read from PDF page 903 and identical to the transcription.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:LENGTH"
 }

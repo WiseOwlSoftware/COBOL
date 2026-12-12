@@ -8,5 +8,6 @@
  "notes": "'The ALIGNED clause may be specified only for a bit group item or an elementary bit data item.' The subject predicate is BitLayout.IsBitItem - the SAME predicate 8.5.1.6.3's layout walk uses, since the rule asks the same question in the same words, so the rule that decides whether ALIGNED is legal and the walk that implements it cannot disagree. Adjudicated in a POST-FOREST pass, not BindEntry, because a group becomes a bit group by 13.16.4 GR1 inheritance which UsageInheritancePass settles. A violation clears IsAligned so the item lays out by the default rules under an already-failed compile. COBOL1942. kb/Work PB487. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Aligned.cs#CheckAlignedClauses (the pass body moved from the DataBinder partial to its own IBindPass class under Binding/Passes (kb/Work PB2352, PB2353, PB2354))",
  "restricts": "yes",
  "restricts-by": "may be specified only",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:aligned-clause-2002"
 }
