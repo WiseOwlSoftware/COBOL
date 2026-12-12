@@ -721,13 +721,16 @@ only for a connector *"that is open"* (`CobolFile.IsOpen`, so a closed file keep
 passes no hook (*"Any USE procedures associated with any of these files are not executed"*). The status store
 matters because the item can outlive the program: a GLOBAL item of its container, an EXTERNAL item, an argument.
 The CANCEL's close is not a second, smaller close (`CobolFile.CloseIfOpen`, no status store), because the item
-would keep the last statement's '10' where '00' is due. `CloseSequenceDriftTests` keeps one sequence: no code-generator
-source but `EmitCloseStatement` renders `RuntimeApi.FileClose` or `FileBeginClose`. The emitted store into a
+would keep the last statement's '10' where '00' is due. The sequence is emit-tree nodes (kb/Work PB6975): `EmitCloseStatement`
+returns the scope's statements, a reach's USE hook a recorded run of its text inside the `try`, and `EmitImplicitClose` returns its
+guarded statement, which the program class's `CloseFiles` node holds. `CloseSequenceDriftTests` keeps one sequence: no code-generator
+source but `EmitCloseStatement` names the runtime's CLOSE entries (`RuntimeRefs.CobolFile.Close` and its written forms) or
+`BeginClose`, and only `EmitImplicitClose` names `IsOpen`. The emitted store into a
 container's GLOBAL item needs the instance's parent chain whole, so `ProgramTable.InstanceForClose` builds a
 transient container instance where a RECURSIVE container has none (`CancelCascadeOrderTests`). The run unit's own
 implicit CLOSE at STOP RUN stays `FileRegistry.CloseAll` (§2023:14.6.11 GR2: no program's status item is observable
-after it. The report-active check of the explicit CLOSE (§2023:14.9.6.4 GR5) is not part of the implicit CLOSE
-yet: which checking state governs a close a CANCEL executes in another program is an open question.
+after it. The implicit CLOSE reads the report-active state of §2023:14.9.6.4 GR5 before it closes and notes a completed close of a file
+with an active report (`ProgramRegistry.NoteReportNotTerminated`); the CANCEL that executed it raises the condition (docs/CONDITIONS_EXCEPTIONS_DESIGN.md).
 
 ### D26. The per-file-name TAPE PHRASE is ONE enum end to end, with a ROW per phrase — never a bool per phrase.
 

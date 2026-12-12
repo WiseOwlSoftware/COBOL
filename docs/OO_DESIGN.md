@@ -214,7 +214,7 @@ own seeded cell filled through the component carrier. A strongly-typed group wit
 formal, or a group claimed onto a cell because it is passed BY REFERENCE) the vector is composed and distributed member by
 member through `PlaceCursor` (`PlaceRenderer.GroupLeaves` / `WriteGroupLeaves`), in its record struct's field order, so
 the managed slots cross whole (no REDEFINES can sit inside such a type, §2023:13.18.44.3 SR14). The
-argument's storage is identified ONCE, when the statement begins (§2023:14.6.4 7; §2023:14.9.23.4 GR7a: `PlaceIdentification.Freeze`
+argument's storage is identified ONCE, when the statement begins (§2023:14.6.4 7; §2023:14.9.23.4 GR7a: the binder's identification point, `BoundIdentify`, built by `OoBinder.Identified`,
 holds a cell-backed class's `StorageCell` in a statement-local, so a recursive activation that re-seats a method's
 per-activation cell (LOCAL-STORAGE, §2023:8.6.4) or an area formal's data-address pointer cannot redirect a view that is still
 another activation's formal — the CALL lane shares the mechanism. So `INVOKE O "M" USING G G` gives the method two
