@@ -1772,7 +1772,9 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
   drift test. A compilation variable is POSITIONAL (§2023:7.3.11.4 GR1: a definition governs the "text that follows" it; GR2's OFF, GR3's
   OVERRIDE and a POP change it), and the recorded source holds no directive line, so the record (`RecordedVariables`, written by
   `CompileInputs.AtDefinition`) states the table at the first token and then every change inside the definition at the ordinal of the
-  token it precedes (`SkeletonText.Tokens`). An expansion's tokens carry that ordinal (`ExpansionToken.Ordinal`): a group that binds an
+  token it precedes (`SkeletonText.Tokens`). Each line states its name's VALUE as a literal, never the operand as written: a name
+  defined AS an arithmetic expression "references the resultant value" (§2023:7.3.11.4 GR6) of an expression whose operands may name
+  variables the record states at other values, so every line stands alone. An expansion's tokens carry that ordinal (`ExpansionToken.Ordinal`): a group that binds an
   expansion of a skeleton read from the repository reads a constant entry's FROM at its entry's ordinal (`CompilationVariableScope`), and
   the expansion's own compilation is given the changes back as directive lines at their places in its text.
   The importer re-parses the recorded source UNDER the recorded state (`FragmentParse.ParseTokens` takes it as an
