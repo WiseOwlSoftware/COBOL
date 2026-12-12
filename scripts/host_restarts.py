@@ -14,10 +14,13 @@ WHAT IT READS.
   cause is the restart that a process asked for (1074: the process, and its reason) or, when the shutdown was not clean
   (6008, or 41 Kernel-Power), "unexpected": a crash, a hang or lost power. The time the host went down is the request's
   time, else the event log service's stop (6006), else the boot itself.
-  THE WORK IT KILLED: every Claude transcript (`*.jsonl`, subagents included) of every account of
-  model_rules.json `accounts.list`, under this repository's project key, whose LAST write lies in the `KILLED_MINUTES`
-  before the host went down. A session resumed after the restart writes again, so the count is the sessions the restart
-  killed that nobody has resumed: what a restarting session must pick up.
+  THE WORK IT KILLED: every Claude session transcript (`<session uuid>.jsonl`, and a subagent's `agent-<id>.jsonl`; a
+  workflow's `journal.jsonl` is no session) of every account of model_rules.json `accounts.list`, under this repository's
+  project key, whose LAST write lies in the `KILLED_MINUTES` before the host went down and whose last turn had not
+  ended. A session whose last message ends its turn (an assistant reply that calls no tool, or the harness's answer to a
+  subagent's StructuredOutput call) was done or waiting for input, and the restart took nothing from it. A session
+  resumed after the restart writes again, so the count is the sessions the restart cut off mid-turn that nobody has
+  resumed: what a restarting session must pick up.
 
 A restart that killed a session prints ⛔, as does an unexpected one (the host itself failed); a quiet restart prints for
 information. On a host without the Windows System log the probe prints the boot time alone and says the causes were not
@@ -30,10 +33,11 @@ import dataclasses
 import datetime as dt
 import json
 import pathlib
+import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from typing import Iterable
+from typing import Callable, Iterable
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))                   # scripts/, for standard_streams
 sys.path.append(str(pathlib.Path(__file__).resolve().parent / "orchestrator"))  # coord, account
@@ -41,7 +45,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 #: How far back the probe looks. A restart on a Friday night must still show on Monday morning's first session.
 WINDOW_HOURS = 72
-#: A transcript last written this long before the host went down was a session running when it died.
+#: An unfinished transcript last written this long before the host went down was a session running when it died.
 KILLED_MINUTES = 15
 #: A shutdown request older than this before a boot belongs to no boot (the restart was cancelled, or the log lost it).
 REQUEST_MINUTES = 30
@@ -49,6 +53,12 @@ REQUEST_MINUTES = 30
 BOOT, CLEAN_STOP, REQUESTED, UNEXPECTED, KERNEL_POWER = 6005, 6006, 1074, 6008, 41
 EVENT_IDS = (BOOT, CLEAN_STOP, REQUESTED, UNEXPECTED, KERNEL_POWER)
 NS = {"e": "http://schemas.microsoft.com/win/2004/08/events/event"}
+#: A session transcript's file name: a session's uuid, or a subagent's `agent-<id>`.
+SESSION_FILE = re.compile(r"(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|agent-[0-9a-z]+)\.jsonl", re.I)
+#: The harness's answer to a subagent's StructuredOutput call: the subagent's last act, its result delivered.
+STRUCTURED_OUTPUT_DONE = "Structured output provided successfully"
+#: How much of a transcript's end is read to find its last message (one tool result can be long).
+TAIL_BYTES = 1 << 20
 
 
 @dataclasses.dataclass(frozen=True)
@@ -64,7 +74,7 @@ class Restart:
     down: dt.datetime
     cause: str                      # "<process> (<reason>)", or "unexpected (...)"
     unexpected: bool
-    killed: tuple[str, ...] = ()    # transcripts last written in the KILLED_MINUTES before `down`
+    killed: tuple[str, ...] = ()    # transcripts cut off mid-turn in the KILLED_MINUTES before `down`
 
     @property
     def alarm(self) -> bool:
@@ -124,10 +134,59 @@ def restarts(events: Iterable[Event]) -> list[Restart]:
     return out
 
 
+def turn_finished(records: Iterable[dict]) -> bool:
+    """Whether the last message of a transcript ends its turn: an assistant reply that calls no tool, or the harness's
+    answer to a subagent's StructuredOutput call. Anything else (a tool result the model had not yet answered, an
+    assistant message calling a tool, no message at all) is a turn a restart cut off."""
+    last = None
+    for rec in records:
+        if rec.get("type") in ("user", "assistant") and isinstance(rec.get("message"), dict):
+            last = rec
+    if last is None:
+        return False
+    content = last["message"].get("content")
+    blocks = [b for b in content if isinstance(b, dict)] if isinstance(content, list) else []
+    if last["type"] == "assistant":
+        return (last["message"].get("stop_reason") in ("end_turn", "stop_sequence")
+                and not any(b.get("type") == "tool_use" for b in blocks))
+    return any(b.get("type") == "tool_result" and b.get("content") == STRUCTURED_OUTPUT_DONE for b in blocks)
+
+
+def tail_records(path: pathlib.Path, size: int = TAIL_BYTES) -> list[dict]:
+    """The whole JSON records in the last `size` bytes of a transcript (a line the cut or a dying write left partial is
+    skipped)."""
+    with path.open("rb") as f:
+        f.seek(0, 2)
+        start = max(0, f.tell() - size)
+        f.seek(start)
+        lines = f.read().splitlines()
+    out = []
+    for raw in lines[1:] if start else lines:
+        try:
+            rec = json.loads(raw)
+        except ValueError:
+            continue
+        if isinstance(rec, dict):
+            out.append(rec)
+    return out
+
+
+def transcript_finished(path: pathlib.Path) -> bool:
+    """Whether the session of a transcript file had ended its last turn (an unreadable file reads as cut off: the probe
+    then names it, never hides it)."""
+    try:
+        return turn_finished(tail_records(path))
+    except OSError:
+        return False
+
+
 def transcripts(dirs: Iterable[pathlib.Path]) -> list[tuple[pathlib.Path, dt.datetime]]:
+    """Every session transcript under `dirs` (SESSION_FILE: a workflow's journal is no session) with its last write."""
     out = []
     for d in dirs:
         for p in d.rglob("*.jsonl") if d.is_dir() else ():
+            if not SESSION_FILE.fullmatch(p.name):
+                continue
             try:
                 out.append((p, dt.datetime.fromtimestamp(p.stat().st_mtime, dt.timezone.utc)))
             except OSError:
@@ -135,14 +194,17 @@ def transcripts(dirs: Iterable[pathlib.Path]) -> list[tuple[pathlib.Path, dt.dat
     return out
 
 
-def with_killed(found: list[Restart], written: list[tuple[pathlib.Path, dt.datetime]],
-                minutes: int = KILLED_MINUTES) -> list[Restart]:
-    """Each restart with the transcripts last written in the `minutes` before it went down, and after the boot before it:
-    a session the previous restart killed is that restart's, never counted twice."""
+def with_killed(found: list[Restart], written: list[tuple[pathlib.Path, dt.datetime]], minutes: int = KILLED_MINUTES,
+                finished: Callable[[pathlib.Path], bool] = transcript_finished) -> list[Restart]:
+    """Each restart with the transcripts last written in the `minutes` before it went down, and after the boot before it,
+    whose last turn had not ended: a session the previous restart killed is that restart's, never counted twice, and a
+    session whose last turn had ended was finished or waiting for input: no restart killed it. `finished` reads only the
+    transcripts inside a restart's window."""
     span, out, prev = dt.timedelta(minutes=minutes), [], None
     for r in found:
         start = max(r.down - span, prev) if prev else r.down - span
-        out.append(dataclasses.replace(r, killed=tuple(sorted(str(p) for p, at in written if start < at <= r.down))))
+        killed = sorted(str(p) for p, at in written if start < at <= r.down and not finished(p))
+        out.append(dataclasses.replace(r, killed=tuple(killed)))
         prev = r.booted
     return out
 
@@ -167,9 +229,9 @@ def render(found: list[Restart], hours: int = WINDOW_HOURS, minutes: int = KILLE
     lines = []
     for r in reversed(found):
         mark = "⛔ " if r.alarm else ""
-        killed = (f"; it killed {len(r.killed)} session(s) nobody resumed (transcripts last written in the {minutes} min "
+        killed = (f"; it killed {len(r.killed)} session(s) nobody resumed (transcripts cut off mid-turn in the {minutes} min "
                   f"before it, e.g. {pathlib.Path(r.killed[-1]).name}): their worktrees, WIP commits and checkpoints "
-                  f"survive; pick them up from there" if r.killed else "; no session was writing when it went down")
+                  f"survive; pick them up from there" if r.killed else "; no session was cut off mid-turn when it went down")
         lines.append(f"restart: {mark}down {local(r.down)}, up {local(r.booted)}: {r.cause}{killed}")
     return lines
 
