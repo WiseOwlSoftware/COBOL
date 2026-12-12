@@ -50,11 +50,11 @@ public sealed class PlaceTreeDriftTests(Xunit.Abstractions.ITestOutputHelper out
         """;
 
 
-    /// <summary>The fixed witness set: the conformance-suite cases (paths under <c>conformance-suite/cases</c>) <c>PlaceTreeWitnesses.txt</c> names, one per line. It does not move when the suite
+    /// <summary>The fixed witness set: the conformance-suite tests (ids) <c>PlaceTreeWitnesses.txt</c> names, one per line. It does not move when the suite
     /// grows; a case is added by a line, and a line whose case is gone fails the test. The census floors say when the set stopped witnessing.</summary>
     private static List<string> Witnesses() =>
         [.. File.ReadAllLines(TestRepo.At("tests", "WiseOwl.Cobol.Tests.Unit", "Lowering", "Tree", "PlaceTreeWitnesses.txt")).Where(l => l.Length > 0 && l[0] != '#')
-            .Select(l => TestRepo.At(["conformance-suite", "cases", .. l.Split('/')]))];
+            .Select(TestRepo.SuiteCase)];
 
     private static readonly ModuleType Self = new("PlaceTreeWitness");
 

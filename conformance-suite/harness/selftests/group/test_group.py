@@ -2,6 +2,7 @@
 """The one-time migration to case files (DESIGN-conformance-suite.md section 6 step 2): the return to the driver, the cut and the sections."""
 import sys
 import tempfile
+from pathlib import Path
 
 import selftest_cases
 from standard_streams import ensure_utf8
@@ -61,6 +62,30 @@ def case_00_group_holds(expect):
             check("a tree already in the new form is refused", False)
         except ValueError:
             pass
+
+
+def case_01_a_test_that_displays_nothing_displays_ok_first_and_the_edges_stay_main(expect):
+    def check(name, ok, got=None):
+        expect(name, ok, repr(got))
+
+    head = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ONE.\n       PROCEDURE DIVISION.\n"
+    test = Legacy(Path("one.cob"), {"accept": [2002]}, "fixed",
+                  head + "       MAIN.\n           MERGE SW USING F1 GIVING F2\n           STOP RUN.\n")
+    test.outputs = {(None, ()): ""}
+    check("the line is the first statement of the Procedure Division, past the paragraph name", give_a_line(test)
+          and test.text.split("\n")[4] == '           DISPLAY "OK"' and test.outputs[(None, ())] == "OK", test.text)
+    declaratives = Legacy(Path("two.cob"), {"accept": [2002]}, "fixed",
+                          head + "       DECLARATIVES.\n       D SECTION.\n           USE AFTER ERROR PROCEDURE ON F.\n"
+                          "       P.\n           CONTINUE.\n       END DECLARATIVES.\n       MAIN.\n           STOP RUN.\n")
+    declaratives.outputs = {(None, ()): ""}
+    check("declaratives at the head leave the place to the statement that ends the program",
+          give_a_line(declaratives) and declaratives.text.split("\n")[-3] == '           DISPLAY "OK"', declaratives.text)
+    with_status = head + "           STOP RUN WITH NORMAL STATUS 0.\n"
+    new, why = returns_to_driver(with_status, "fixed", False)
+    check("STOP RUN WITH a status keeps its test a main program", new is None and "WITH" in why, (new, why))
+    check("a source position of a refusal is counted from the test's own first line",
+          shift_positions("(24,12): error X; paragraph 'P' at line 21", 8) == "(16,12): error X; paragraph 'P' at line 13",
+          shift_positions("(24,12): error X; paragraph 'P' at line 21", 8))
 
 
 if __name__ == "__main__":

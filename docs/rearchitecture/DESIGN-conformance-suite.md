@@ -982,7 +982,7 @@ sections; `group.py` is the one migration (`--main <ids>` names the tests that k
 status read was `use-ends-run`, plus those `generate.py` refuses as unable to share a run: a directive, REPLACE, LOCALE,
 RANDOM, an exception condition or a prototype). The migration made 3,312 case files of 11,951 tests, 1,830 of them
 `main`; an old diagnosis file's `(line,col)` and `at line N` are counted from the test's own first line. The generator
-writes `programs/<id>.cob` (the driver and the test for a driven test, the test alone otherwise) and `expected/<id>.out`
+writes `programs/<id>/<id>.cob` with the library texts the test declares beside it (the driver and the test for a driven test, the test alone otherwise) and `expected/<id>.out`
 into the suites directory; a manifest path beginning `~/` is relative to that directory, and each entry carries `file`,
 `folder` and `driven`. In a fixed-form driver a long literal is continued as §2023:6.3.2 continues one. The `conformance:`
 refs of the inventory are `case-template` forms resolved by the test id in the folder's case files. A tool that

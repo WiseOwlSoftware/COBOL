@@ -11,7 +11,7 @@ literal that would pass column 72 is continued), the section splitter (a shared 
 Python's and `tests/_shared/DriverSections.cs` to the same answers), and what runs alone. `generate.py` reads case files,
 refuses the case-file faults (a shared outermost unit name or external file name, a STOP statement or a missing END
 marker in a test under the driver, a section with no test or an empty one, more than 25 tests), and writes
-`programs/<id>.cob` and `expected/<id>.out` into the suites directory; a manifest path beginning `~/` resolves against that
+`programs/<id>/<id>.cob` and `expected/<id>.out` into the suites directory; a manifest path beginning `~/` resolves against that
 directory and each entry carries `file`, `folder` and `driven`. `run.py` and the in-process runner judge a driven test
 on its section only ("the driver printed no section", "the run ended inside the test").
 

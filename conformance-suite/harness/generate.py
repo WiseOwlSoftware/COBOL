@@ -33,7 +33,7 @@ WHAT IT WRITES (build output, never committed; `.gitignore` names `conformance-s
   suites/wiseowl/manifest.json    everything WiseOwl COBOL runs: every test of both trees at every edition it names,
                                   portable or not, and `wiseowl/diagnostics/`'s refusals (§4).
   suites/completeness.json        the completeness report (below), which it also prints.
-  suites/programs/<id>.cob        each test's solo program: the driver and the test for a test under the driver (§3,
+  suites/programs/<id>/<id>.cob   each test's solo program: the driver and the test for a test under the driver (§3,
                                   `driven`), the test's text alone for a `main` test and for one never run (a manifest
                                   path under `~/` names a file here, never the suite's own).
   suites/expected/<id>[...].out   each expected section of an accepted test, the section alone.
@@ -1240,7 +1240,7 @@ def program_text(case: Case) -> str:
 
 
 def program_path(case: Case) -> str:
-    return f"{GENERATED}{PROGRAMS}/{case.test_id}.cob"
+    return f"{GENERATED}{PROGRAMS}/{case.test_id}/{case.test_id}.cob"
 
 
 def _expected_path(case: Case, found: tuple[str | None, tuple[tuple[int, str], ...]]) -> str:
@@ -1255,14 +1255,17 @@ def _found(case: Case, edition: str, key: tuple[tuple[int, str], ...]) -> tuple[
     return (edition, key) if (edition, key) in case.outputs else (None, key)
 
 
-def artifacts_of(cases: list[Case], inputs: Inputs) -> dict[str, str]:
-    """`{path under the output directory -> text}`: every generated file the manifests name (§4): each test's solo
-    program, and each expected section of an accepted test, the section alone (a driven test's runner finds it in the
-    run's output, §5)."""
-    out: dict[str, str] = {}
+def artifacts_of(cases: list[Case], inputs: Inputs, root: Path) -> dict[str, str | Path]:
+    """`{path under the output directory -> text, or the suite file to copy}`: every generated file the manifests name
+    (§4; `root` is the suite): each test's solo program with the library texts it declares beside it (a compile that reads the program where it
+    lies finds its COPY texts), and each expected section of an accepted test, the section alone (a driven test's runner
+    finds it in the run's output, §5)."""
+    out: dict[str, str | Path] = {}
     for case in cases:
         if case.accept or case.flag is not None or case.test_id in inputs.diagnostics:
             out[program_path(case)[len(GENERATED):]] = program_text(case)
+            for name in case.files:
+                out[f"{PROGRAMS}/{case.test_id}/{name}"] = root / case.path.parent / name
         values = [[(i, v) for v in inputs.implementor_defined[i]] for i in case.implementor_defined]
         for edition in case.accept:
             for combo in itertools.product(*values):
@@ -1271,12 +1274,15 @@ def artifacts_of(cases: list[Case], inputs: Inputs) -> dict[str, str]:
     return out
 
 
-def write_artifacts(out: Path, artifacts: dict[str, str]) -> None:
-    """Write `artifacts_of`'s files under `out`, the bytes of the text (a CR in a program stays)."""
+def write_artifacts(out: Path, artifacts: dict[str, str | Path]) -> None:
+    """Write `artifacts_of`'s files under `out`: the bytes of a text (a CR in a program stays), a file copied as it is."""
     for rel, text in artifacts.items():
         target = out / rel
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8", newline="")
+        if isinstance(text, Path):
+            shutil.copyfile(text, target)
+        else:
+            target.write_text(text, encoding="utf-8", newline="")
 
 
 def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
@@ -1573,7 +1579,7 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         return 1, reader
     if out is not None:
         written = manifests(reader.cases, inputs)
-        generated = artifacts_of(reader.cases, inputs)
+        generated = artifacts_of(reader.cases, inputs, reader.root)
         unusable = generated_output.prepare(out, (set(written) | {COMPLETENESS_NAME, PROGRAMS, EXPECTED}).__contains__)
         if unusable is not None:
             print(f"{VERDICT}RED — cannot write to {_posix(out)}: {unusable}; name a new directory, or one holding "
@@ -1854,6 +1860,9 @@ def self_test() -> int:
                   m2002["free-flag"]["line"] == 4 and m2002["free-flag"]["control"] == "free-test", m2002)
             check("arm: a test's declared files reach its entry",
                   m85["tests"][1]["files"] == ["cases/1.1.1-Rule/CPY1.cpy"], m85["tests"][1])
+            check("arm: the library text a test declares is written beside its generated program",
+                  (root / "suites/programs/copying/CPY1.cpy").read_bytes() == (root / "cases/1.1.1-Rule/CPY1.cpy").read_bytes()
+                  and (root / "suites/programs/copying/copying.cob").is_file())
             check("arm: an entry names its clause folder, and its words without the edition's reserved ones (a "
                   "copied library text's words included)",
                   m85["tests"][1]["clause"] == "1.1.1-Rule"
@@ -1898,7 +1907,7 @@ def self_test() -> int:
                   mw["diagnostics"]["flagged"]["expect"] == "X1", mw["diagnostics"])
             check("arm: ... each with what compiles the refused program: its source, reference format and files",
                   {k: mw["diagnostics"]["free-flag"][k] for k in ("source", "folder", "source-format", "files", "refuse-at")}
-                  == {"source": "~/programs/free-flag.cob", "folder": "cases/2.2.2-Free", "source-format": "free", "files": [],
+                  == {"source": "~/programs/free-flag/free-flag.cob", "folder": "cases/2.2.2-Free", "source-format": "free", "files": [],
                       "refuse-at": ["2002"]}, mw["diagnostics"]["free-flag"])
             check("arm: a test WiseOwl compiles with a warning carries it as `warns` on its own entry, at the edition named "
                   "(and no other test or edition has the key), and is no refusal",
@@ -2635,11 +2644,11 @@ def self_test() -> int:
             m85 = {t["id"]: t for t in json.loads((root / "suites/85/manifest.json").read_text(encoding="utf-8"))["tests"]}
             check("arm: a driven test's entry names its case file, its solo program and its section, and is driven",
                   {k: m23["drv-b"][k] for k in ("file", "source", "driven", "folder")}
-                  == {"file": "cases/1.1.1-Rule/drv.cob", "source": "~/programs/drv-b.cob", "driven": True,
+                  == {"file": "cases/1.1.1-Rule/drv.cob", "source": "~/programs/drv-b/drv-b.cob", "driven": True,
                       "folder": "cases/1.1.1-Rule"}
                   and m23["drv-b"]["expected-output"] == {"": "~/expected/drv-b.2023.out"}
                   and m85["drv-b"]["expected-output"] == {"": "~/expected/drv-b.out"}, m23["drv-b"])
-            program = (root / "suites/programs/drv-b.cob").read_text(encoding="utf-8")
+            program = (root / "suites/programs/drv-b/drv-b.cob").read_text(encoding="utf-8")
             check("arm: the solo program is the driver, which prints the test's header, CALLs its first program and prints the "
                   "end, then the test's text alone (not the other test of the file)",
                   'DISPLAY "*TEST drv-b"' in program and 'CALL "DB"' in program and 'DISPLAY "*DONE"' in program

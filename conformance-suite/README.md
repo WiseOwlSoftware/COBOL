@@ -58,7 +58,7 @@ condition, holds a prototype, or has a `build` or `servers` field is `main: yes`
 A test the standard requires a compiler to diagnose carries `flag: {kind, at}`, names its `control` (the same program
 without the violation) and marks the diagnosed line (`<<` opening the sequence number area in fixed form, a closing
 `*> <<` in free form); it is never driven. Every field, every expectation and the portability lint (what a portable test
-may DISPLAY) are in design §3. The generator writes each test as a program of its own in `suites/programs/<id>.cob`
+may DISPLAY) are in design §3. The generator writes each test as a program of its own in `suites/programs/<id>/<id>.cob` (the library texts it declares beside it)
 and its section in `suites/expected/`, so a runner stages one program per test; a driven test is judged on the section
 of the driver's output that its `*TEST` header opens.
 

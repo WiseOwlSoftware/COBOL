@@ -141,7 +141,7 @@ internal static class TestRepo
 
     /// <summary>The program of the conformance-suite test <paramref name="id"/>, wherever its case file files it
     /// (<c>conformance-suite/cases/&lt;clause&gt;/&lt;file&gt;.cob</c> or <c>wiseowl/cases/…</c>; a case file holds
-    /// several tests, DESIGN-conformance-suite.md §3): the test's own text, written once to a directory of its own under
+    /// several tests, DESIGN-conformance-suite.md §3): the test as a case file of its own (the file block, the test's block and its program), written once to a directory of its own under
     /// the system's temporary directory with the files its block declares, as the generator writes a test that runs
     /// alone. An id is unique across both trees and names no clause, so a test that moves to another clause or file keeps
     /// every reader that names it. An unknown id throws.</summary>
@@ -198,6 +198,12 @@ internal static class TestRepo
         {
             string[] lines = System.IO.File.ReadAllText(file).Split('\n');
             int n = 0;
+            int first = Array.FindIndex(lines, l => IsBlockOpen(l, "test"));
+            if (first < 0)
+            {
+                yield break;
+            }
+
             while (n < lines.Length)
             {
                 if (!IsBlockOpen(lines[n], "test"))
@@ -233,7 +239,8 @@ internal static class TestRepo
                 string[] declared = filesMatch.Success
                     ? filesMatch.Groups[1].Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     : [];
-                yield return new SuiteCaseSource(id, file, string.Join('\n', lines[n..end]), declared);
+                // The text a test is read as: the file block and the test's own block, then its program (a case file of one test).
+                yield return new SuiteCaseSource(id, file, string.Join('\n', [.. lines[..first], .. lines[open..end]]), declared);
             }
         }
 
@@ -248,15 +255,25 @@ internal static class TestRepo
                 System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(File)))[..12]);
             Directory.CreateDirectory(directory);
             string path = Path.Combine(directory, Id + ".cob");
-            System.IO.File.WriteAllText(path, _text);
+            Place(path, temporary => System.IO.File.WriteAllText(temporary, _text));
             foreach (string name in _declared)
             {
                 string target = Path.Combine(directory, name);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                System.IO.File.Copy(Path.Combine(Path.GetDirectoryName(File)!, name), target, overwrite: true);
+                string from = Path.Combine(Path.GetDirectoryName(File)!, name);
+                Place(target, temporary => System.IO.File.Copy(from, temporary, overwrite: true));
             }
 
             return _path = path;
+        }
+
+        /// <summary>Writes <paramref name="path"/> through a file of its own that is then moved over it, so a test host that
+        /// materializes the same test at the same time (another test project of the gate) never reads a half-written file.</summary>
+        private static void Place(string path, Action<string> write)
+        {
+            string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            write(temporary);
+            System.IO.File.Move(temporary, path, overwrite: true);
         }
 
         private static bool IsBlockOpen(string line, string kind)

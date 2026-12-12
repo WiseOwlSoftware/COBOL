@@ -98,6 +98,20 @@ def case_02_the_section_fixture_holds(expect):
         expect(c["name"], sections.get(c["id"]) == c["section"] and T.closed(lf, c["id"]) == c["closed"])
 
 
+def case_03_an_entry_program_without_a_procedure_division_runs_nothing(expect):
+    def runs(text):
+        return entry_runs(cobol.tokenize(cobol.read_lines(text, "fixed")))
+
+    outer = ("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OUTER.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n"
+             "       01 W PIC X.\n")
+    inner = ("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. INNER.\n       PROCEDURE DIVISION.\n       P.\n"
+             "           EXIT PROGRAM.\n       END PROGRAM INNER.\n       END PROGRAM OUTER.\n")
+    expect("a program that holds only a contained program's Procedure Division runs nothing", not runs(outer + inner))
+    expect("a program with a Procedure Division of its own runs", runs(
+        outer + "       PROCEDURE DIVISION.\n       P.\n           GOBACK.\n       END PROGRAM OUTER.\n"))
+    expect("a text with no program definition runs nothing", not runs("       DISPLAY 1.\n"))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

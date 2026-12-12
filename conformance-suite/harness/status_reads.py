@@ -135,7 +135,7 @@ def main(argv: list[str]) -> int:
     else:
         chosen = reads.population(cases, args.edition)
     with tempfile.TemporaryDirectory(prefix="status-reads-generated-") as generated:
-        generate.write_artifacts(Path(generated), generate.artifacts_of(cases, inputs))
+        generate.write_artifacts(Path(generated), generate.artifacts_of(cases, inputs, SUITE))
         tests = measure(SUITE, chosen, args.edition, cobol, args.jobs, lambda c: generate.entry_for(c, args.edition, inputs),
                         Path(generated))
     counts = {v: sum(1 for t in tests.values() if t["verdict"] == v) for v in reads.VERDICTS}
