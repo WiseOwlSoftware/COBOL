@@ -11,7 +11,7 @@
   (`§1985:VI.6.19.4 GR2`, OK), so each implied MOVE identifies its receiver at its own store, the reading D-CORR85 gives the same sentence
   shape of §1985:VI.6.19.4 GR1 for MOVE CORRESPONDING. The reading the other way, that GR2 says nothing of when identifier-1 is identified
   and §1985:IV.4.3.8 therefore freezes every identifier-1 at the statement's start (`2 abZdef`), was put forward by the refuter of the
-  code read of `1985-GR-IV.4.3.8.4.4-3` and is rejected by the adjudication in `kb/Work/PB6230/2026-12-11-adjudication-initialize-1985-identification-time.md`,
+  code read of `1985-GR-IV.4.3.8.4.4-3` and is rejected by the adjudication recorded on that read (an independent ruling),
   which also finds that GnuCOBOL 3.2 (`cobc -std=cobol85`) prints `2 aZcdef`, so even were the text silent CLAUDE.md rule 1 would hand the
   choice to the same output. From 2002 the text states it outright: `§2023:14.9.20.4 GR3` "the same as if a separate INITIALIZE statement
   had been written for each identifier-1" (OK), each implicit statement identifying its operands at its own start (`§2023:14.6.4 GR7`).
