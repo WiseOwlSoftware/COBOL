@@ -1086,7 +1086,7 @@ value of the typed RECORD KEY / RELATIVE KEY field.
 Variable-length REWRITE must equal the replaced length (status 44; remember last-read length); the read-position
 state machine (READ NEXT after AT END = 46; sequential REWRITE/DELETE without a preceding READ = 43; START =
 inclusive FPI); EXTERNAL FDs — **IMPLEMENTED (IC227A; §2023:13.18.22.4 GR4a/GR4b/GR5)**: the connector keys
-the run-unit registry by `"::EXT::" + externalized-name` (= the FD name, GR5) instead of the per-program
+the run-unit registry by `FileKeyBands.External` (`::EXT::`) + externalized-name (= the FD name, GR5; `FileConnectorKey.Qualify`) instead of the per-program
 `PROG::FILE` qualification, so every describer's verbs converge on ONE connector (`CobolFile.Register` keeps an
 existing `::EXT::` key — a later describer's activation never clobbers the live connector; CANCEL's `CloseFiles`
 skips external connectors, §2023:14.9.5.4 GR8/GR9), and the record area re-bases onto ONE run-unit `ExternalStore` cell
