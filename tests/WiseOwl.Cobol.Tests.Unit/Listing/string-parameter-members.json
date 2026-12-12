@@ -334,11 +334,11 @@
       "reason": "it builds a value that records the word as written (a descriptor, an analysis, a bound node) and resolves nothing"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.PtrBinder.AddressIdentifierOperand(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.AddressIdentifierContext, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.AddressIdentifierBinder.AddressIdentifierOperand(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.AddressIdentifierContext, string)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.PtrBinder.BindAddressIdentifier(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.AddressIdentifierContext, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.AddressIdentifierBinder.BindAddressIdentifier(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.AddressIdentifierContext, string)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
@@ -366,7 +366,11 @@
       "reason": "its string is a C# identifier the compiler mints or emits (a temporary's tag or prefix, a CLR or member name), never a COBOL word"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SetAddressBinder.BindProgramAddressOperand(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.ProgramAddressIdentifierContext, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.AddressIdentifierBinder.BindFunctionAddress(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.FunctionAddressIdentifierContext, string, out WiseOwl.Cobol.Compiler.Binding.RefResolution?)",
+      "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
+    },
+    {
+      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.AddressIdentifierBinder.BindProgramAddress(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.ProgramAddressIdentifierContext, string)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
