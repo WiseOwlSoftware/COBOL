@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1407. A bit item's subscripts and reference-modification leftmost position shall be literal (a: a data-name and an exponentiation are refused COBOL2786) and the item byte-aligned (b: a bit item starting at bit 3 is refused), through ParameterConformance.BitStartOf, the one static-start walk CALL SR6/SR8, INVOKE SR12 and the function-identifier SR14 already spend. A reference-modified operand is admitted (the wholesale refusal over-covered the ref-mod half of a): the golden takes ADDRESS OF BV(9:8), byte 1 of a 16-bit item.",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:address-identifier-2002"
 }

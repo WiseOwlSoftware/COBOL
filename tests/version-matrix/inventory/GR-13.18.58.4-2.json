@@ -5,5 +5,6 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RegisterTypeDecl",
  "test-ref": "conformance:cases/13.18.58-TYPEDEF/l1-typedef-name-no-storage",
  "editions": "2002,2014,2023",
- "notes": "§13.18.58.4 GR2 + §8.5.3.1 + §8.4.2.1: MOVE to a type-name identifies no storage, so it is rejected (COBOL1639); the typed item V in the same source is legal."
+ "notes": "§13.18.58.4 GR2 + §8.5.3.1 + §8.4.2.1: MOVE to a type-name identifies no storage, so it is rejected (COBOL1639); the typed item V in the same source is legal.",
+ "facility": "construct:typedef-def-2002"
 }
