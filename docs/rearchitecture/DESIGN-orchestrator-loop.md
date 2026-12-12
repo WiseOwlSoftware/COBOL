@@ -1254,7 +1254,10 @@ The plannable notes are exactly those `fix_clusters.py --json` lists over `clust
    planned twice), the frontier-model hold (item 9) and (c) below all read the planner's leads, never the open notes
    alone. (b) The half
    clusters, one finisher group each. (c) An `UNLANDED` branch whose commit subjects name an open note or a live
-   `FINDINGS` lead that no report covers; a branch that names one only a report already covers (a `FINDINGS`
+   `FINDINGS` lead that no report DECIDES. A newest report decides a note only when an arm above takes it (awaiting
+   landing, a finisher, a wait); a newest report on a landed or gone branch decides nothing (`plan_held` drops such a note from
+   `newest`), so a live branch whose commit subjects name the note owns it, whoever wrote the report and whether or not it has an
+   `account` field, and is never planned over as a fresh cluster; a branch that names one only a report already covers (a `FINDINGS`
    branch its review finisher's newer report superseded) is skipped, not listed for judgment. Each finisher's `pred` is a fixed paragraph naming the predecessor report, branch, worktree, head and the
    branch's class (cherry-pick if unlanded, orient from the report if landed). **A carried branch** is the exception:
    when another `DONE` report's branch, not on main, contains it (`branch_carrier`, `git merge-base --is-ancestor`: a
@@ -1451,7 +1454,8 @@ itself), ordered by the owner's `tier:` and by `blocked_by:`.
   routing, budget, trains, allocation and outputs.
 - **Dependencies become successors, or one group.** A group whose notes wait on notes planned in this wave is
   absorbed into the blocker's group when their claims share a member (`inflight.hold`, kb/Work PB4396: the combination
-  answers the blocked_by), and so is one whose blocker rides on a finished branch it continues. Otherwise it joins
+  answers the blocked_by), and so is one whose blocker rides on a finished branch it continues. A shared FILE never joins a
+  step to its blocker's group (a chain of steps over one file is one wave per step). Otherwise it joins
   the TAIL of the blocker group's successor chain (`after:`), so it starts once that chain's tail has returned
   (no review loop to wait for: the landing driver reviews it), merges that tail's branch and builds on it. Nothing in a
   dependency chain is held: its links are other files' steps, and each link reviewed CLEAN lands as it comes, its
