@@ -883,7 +883,7 @@ internal sealed record CompileState(int Edition /* Options.Edition.Year */, bool
     bool FlagExtensions, RepositoryNumericDisplay NumericDisplay /* Options.NumericDisplay: DISPLAY / ACCEPT's numeric form */,
     string CobolWordsMap /* >>COBOL-WORDS lines, BindSession.CobolWords */,
     string DirectiveFolds /* the >>TURN, >>PROPAGATE, >>REF-MOD-ZERO-LENGTH and >>LEAP-SECOND lines in force at the definition's first line */,
-    string CompilationVariables /* >>DEFINE lines as of the definition (BindSession.CompilationVariables): a constant's FROM */);
+    string CompilationVariables /* >>DEFINE lines in force at the definition's first line; a skeleton's adds each change inside it as "@k <directive line>", k the ordinal of the token it precedes (RecordedVariables): a constant's FROM */);
 internal sealed record DescriptionRecord(
     int Level, string? Name, string? RedefinesTarget, int? Occurs, OccursRecord? Table,
     bool Justified, bool BlankWhenZero, RepositorySynchronized Synchronized, bool Aligned, bool AlignedAsLevelOne, bool AnyLength, bool Based,
@@ -1768,7 +1768,13 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
   word its own REPOSITORY declares, resolved in the DEFINING group to an identity (so `CLASS NODE` inside the skeleton
   means the defining group's NODE wherever it is expanded); its `CompileState` (§6.1): edition, `--permissive`,
   `--sign-encoding`, `--flag-extensions`, the `CobolWordsMap`, the TURN/PROPAGATE/REF-MOD-ZERO-LENGTH folds at the
-  definition — every compile-time input that changes what the source means, kept exhaustive by the §6.1 drift test.
+  definition and its compilation variables — every compile-time input that changes what the source means, kept exhaustive by the §6.1
+  drift test. A compilation variable is POSITIONAL (§2023:7.3.11.4 GR1: a definition governs the "text that follows" it; GR2's OFF, GR3's
+  OVERRIDE and a POP change it), and the recorded source holds no directive line, so the record (`RecordedVariables`, written by
+  `CompileInputs.AtDefinition`) states the table at the first token and then every change inside the definition at the ordinal of the
+  token it precedes (`SkeletonText.Tokens`). An expansion's tokens carry that ordinal (`ExpansionToken.Ordinal`): a group that binds an
+  expansion of a skeleton read from the repository reads a constant entry's FROM at its entry's ordinal (`CompilationVariableScope`), and
+  the expansion's own compilation is given the changes back as directive lines at their places in its text.
   The importer re-parses the recorded source UNDER the recorded state (`FragmentParse.ParseTokens` takes it as an
   argument and the binder's option-dependent arms read it, not the importer's options), substitutes the ACTUALS'
   identities (not the importer's words) and binds the skeleton's own words to the recorded identities through a scope
