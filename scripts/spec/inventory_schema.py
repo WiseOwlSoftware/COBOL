@@ -1663,8 +1663,8 @@ class Schema:
         Legal is exactly `spell_editions` of the editions it names, NON-EMPTY when the schema's `required` says
         so, and a RUN of `values` (`band.contiguous`) that ENDS at the rule's `band_end`: the newest edition, or the
         edition its id is qualified with (kb/Work PB3173, S0b: every catalog rule is a rule of the newest standard's
-        text, so its band runs from the edition that introduced the rule through that one, with no gap; kb/Work
-        a rule the newest text lacks ends where the last text that prints it ends). A space, an out-of-order
+        text, so its band runs from the edition that introduced the rule through that one, with no gap; a rule the
+        newest text lacks ends where the last text that prints it ends). A space, an out-of-order
         list, a doubled separator, an unknown or a repeated edition, an empty field, and a band that stops early,
         starts after its end or skips an edition are each refused, naming the value to write where one follows from
         the value given. The C# battery gate's `BadEditions` (SpecTraceabilityInventoryDriftTests) evaluates the same

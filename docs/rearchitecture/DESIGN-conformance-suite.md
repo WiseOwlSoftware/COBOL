@@ -696,8 +696,7 @@ qualified id; a row adds a per-edition clause locator where its number differs; 
 `accept`, a flagged line's `at` and the WiseOwl layer take `{from: <edition>}`. Each is one definition:
 - **The band** (`inventory-schema.json` `editions.band`, `Schema.editions_error`, its C# twin `EditionsError` in
   SpecTraceabilityInventoryDriftTests): a run of editions with no gap that starts where the rule was introduced and ends
-  at the newest edition, or, for a rule the newest text lacks, at the edition its id is qualified with. This replaced
-  S0b's `run-through-last`, which allowed no end but the newest edition's.
+  at the newest edition, or, for a rule the newest text lacks, at the edition its id is qualified with.
 - **The qualified id** (`editions.qualifier`): `<kind>-<clause>-<n>@<edition>` with the edition one of 2002 or 2014, the
   held older texts that print a rule 2023 lacks (`Schema.rule_id_error`, asked by the validator of the band and by
   the generator for every id a test names). An `@2023` id is the unqualified id spelled twice and an `@85` id is a 1985
@@ -712,9 +711,7 @@ qualified id; a row adds a per-edition clause locator where its number differs; 
   A test header's `accept` and a flagged line's `at` take it, and so do a WiseOwl diagnosis's `refuse-at` and `warn-at`
   (`{"from": "2014"}`, read into the editions it names when `generate.py` loads `wiseowl/diagnostics/`, so no later reader
   sees the map). The generator refuses an `accept` or flag `at` list that is a run through the newest edition: it is
-  written `{from: <edition>}`. S5 respelled the 1,609 `accept` lists and the one flagged `at` that ran through 2023
-  (the count when S5 landed; the design's earlier 1,231 counted lists that name 2023); the status readings
-  (`wiseowl/status-reads/`) re-recorded 196 input digests, each of a test whose header changed; no verdict moved.
+  written `{from: <edition>}`.
 S7 respells the 3,370 diagnoses once, after S5b has moved them unchanged.
 
 **2027 enters from its text, not from the gate's reds**, since a 2027 change WiseOwl has not implemented leaves the old
