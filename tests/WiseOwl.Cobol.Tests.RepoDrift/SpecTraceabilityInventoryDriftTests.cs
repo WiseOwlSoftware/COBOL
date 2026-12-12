@@ -2046,7 +2046,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
 
     /// <summary>A row anchors the member's DECLARATION, not a call of it. <see cref="SymbolResolves"/> accepts any token of the file, so an
     /// anchor into a file that calls a member its sibling declares resolves while it names the caller. An anchor <c>dir/File.cs#Name</c>
-    /// whose file does not declare <c>Name</c> while another file of the same directory does is refused (kb/Work PB7020).</summary>
+    /// whose file does not declare <c>Name</c> while another file of the same directory does is refused; tests/doc-facts/anchored-callers-baseline.json holds the older ones.</summary>
     [Fact]
     public void NoCodeLocation_AnchorsACallOfAMemberDeclaredInASiblingFile()
     {
