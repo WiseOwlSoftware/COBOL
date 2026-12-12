@@ -81,7 +81,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
         _line = n.SourceLine;
         _identified = n.Identifications.ToDictionary<DebugIdentification, Place>(i => i.Written, (IEqualityComparer<Place>)ReferenceEqualityComparer.Instance!);
         // The references the fires describe are identified once, before anything of the statement runs (the binder's step, rendered).
-        if (n.Identify is { } identify) PlaceIdentification.Declare(ctx, Tree.EmitFamily.Debugging, identify);
+        if (n.Identify is { } identify) PlaceIdentification.Declare(ctx, Tree.EmitFamily.Debugging, identify, ctx.Writer.Line);
         var fires = n.Fires;
         var phraseIndices = fires.Where(f => f.Phrases is not null).SelectMany(f => f.Phrases!).Distinct().Order().ToList();
         var flags = PhraseFlags.None;

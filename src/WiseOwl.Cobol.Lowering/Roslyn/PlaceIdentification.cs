@@ -90,8 +90,8 @@ internal static class PlaceIdentification
     /// text would spell them, except that when the unit lowers a tree and <see cref="PlaceTree"/> builds the fragment, the declaration is a <see cref="LocalDecl"/> of
     /// <paramref name="family"/> and the local is declared to <see cref="PlaceTree"/>, so a place that names it (the debugging family's stores, which identify a
     /// receiver again into it: <see cref="IdentifyingLocal"/>) builds as nodes; any other fragment is the text declaration under the same name, and a place that names
-    /// it keeps its text.</summary>
-    public static void Declare(EmitContext ctx, EmitFamily family, BoundIdentify step)
+    /// it keeps its text, which <paramref name="writeText"/> (the caller's own line writer) records.</summary>
+    public static void Declare(EmitContext ctx, EmitFamily family, BoundIdentify step, Action<string> writeText)
     {
         foreach (var fragment in step.Fragments)
         {
@@ -109,7 +109,7 @@ internal static class PlaceIdentification
                 }
             }
             string text = fragment.Value is { } at ? PositionRenderer.Render(at) : PlaceRenderer.RootStorage(fragment.Cell!);
-            ctx.Writer.Line($"var {name} = {text};");
+            writeText($"var {name} = {text};");
         }
     }
 }
