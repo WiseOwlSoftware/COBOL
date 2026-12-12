@@ -8,5 +8,6 @@
  "notes": "Both arities of the general format, verified against the RENDERED folio 862 (clause_page.py 15.41.2 --render) and corroborated in prose by rules 5/6: T-B is the 2-argument shape, T-OFF the 3-argument one.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:FORMATTED-TIME"
 }

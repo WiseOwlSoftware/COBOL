@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1065. cite.py --check 7.3.14.3 'The FLAG-02 directive may be specified only between clauses in divisions other than the procedure division and only between statements in the procedure division' OK 1). Row data (directivePlacement: betweenClauses) judged by the pass the PUSH/POP ALL rule uses; a suppressible COBOL2344 warning (D20 / 4.2.2), witnessed by unit tests because the program still compiles.",
  "restricts": "yes",
  "restricts-by": "may be specified only",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:flag-02-directive-2014"
 }
