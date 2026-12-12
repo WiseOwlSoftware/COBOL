@@ -40,8 +40,12 @@ internal sealed class OperandIdentification(DataBinder data) : IIdentificationHo
     /// <summary>Queue the identification step before the statement being bound.</summary>
     public void Queue()
     {
-        if (_fragments.Count > 0) State.PendingPreOps.Add(new BoundIdentify(_fragments));
+        if (Step() is { } step) State.PendingPreOps.Add(step);
     }
+
+    /// <summary>The identification step itself, for a statement that places it where its own evaluation runs rather than ahead of the whole
+    /// statement (an object-property accessor's invocation, §2023:8.4.3.9.4 GR1); null when no operand had a run-time fragment.</summary>
+    public BoundIdentify? Step() => _fragments.Count > 0 ? new BoundIdentify(_fragments) : null;
 
     Position IIdentificationHoist.Hoist(Position position)
     {

@@ -1159,10 +1159,11 @@ is already that shape for MOVE CORRESPONDING; INITIALIZE's implicit statement an
 they move. The 1985 rule is pinned by the existing goldens; the move changes no 1985 behavior.
 
 **Where it stands.** STRING, UNSTRING, INSPECT (`StringUnstringBinder`, `InspectBinder`), CALL and a user-defined function's activation
-(`CallBinder.IdentifyAliasing`, called by `UdfBinder` too) and RECEIVE (`CommunicationBinder`) identify in the binder. INVOKE (`OoEmitter.IdentifyOperands`, over
-`BoundInvoke`'s construction sites in `OoBinder`), the debug triggers (`DebugTriggerEmitter.IdentifiedOnce` / `IdentifiedAtStore` / `IdentifyAgain`) and
-INITIALIZE (which asks the debug triggers for its re-identification) still identify at emit time, through `PlaceIdentification.Freeze`, `IdentifyInto` and
-`IdentifyAgain`; each moves in its own commit, proven neutral by `scripts/arch/compare_oracle.py`. A hoisted local's name is the backend's: the Roslyn backend
+(`CallBinder.IdentifyAliasing`, called by `UdfBinder` too), RECEIVE (`CommunicationBinder`) and INVOKE (`OoBinder.Identified` at the statement forms and the
+inline invocation, `OoBinder.IdentifiedSteps` at an object-property accessor's GET and SET, whose step sits where the accessor runs and is no operand evaluation)
+identify in the binder. The debug triggers (`DebugTriggerEmitter.IdentifiedOnce` / `IdentifiedAtStore` / `IdentifyAgain`) and INITIALIZE (which asks the debug
+triggers for its re-identification) still identify at emit time, through `PlaceIdentification.Freeze`, `IdentifyInto` and `IdentifyAgain`; each moves in its own commit,
+proven neutral by `scripts/arch/compare_oracle.py`. A hoisted local's name is the backend's: the Roslyn backend
 spells `__idn<serial>` (`LocalNames`), so a family's move renames the locals its statements hoist and nothing else.
 
 ## 4. Current → target module changes
