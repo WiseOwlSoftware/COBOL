@@ -372,6 +372,10 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static void RegisterRecordFormat(string name, RecordFormat format) => _reg.RegisterRecordFormat(name, format);
 
+    /// <summary>Name the record description entry the READ about to execute translates its record by (<see cref="FileRegistry.NameReadEntry"/>).</summary>
+    [GeneratedCodeCallable]
+    public static void NameReadEntry(string name, int entry) => _reg.NameReadEntry(name, entry);
+
     /// <summary>Whether the record description entry a file's SELECT WHEN clauses select for an image is national (<see cref="FileRegistry.SelectedRecordIsNational"/>).</summary>
     [GeneratedCodeCallable]
     public static bool SelectedRecordIsNational(string name, string internalImage) => _reg.SelectedRecordIsNational(name, internalImage);

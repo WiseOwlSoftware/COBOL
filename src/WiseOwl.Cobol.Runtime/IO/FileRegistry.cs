@@ -1378,6 +1378,14 @@ public sealed class FileRegistry
                 .Format = format;
     }
 
+    /// <summary>Name the entry the next READ of the file translates its record by: a file with a FORMAT clause and no record description entry formats each record by the
+    /// data description entry of the READ's INTO operand (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c1), which the program's statement tells the connector before it reads.
+    /// The statement that follows is the READ; a WRITE or REWRITE names its own through its call.</summary>
+    public void NameReadEntry(string name, int entry)
+    {
+        if (_files.TryGetValue(name, out var c)) c.NamedRecordEntry = entry;
+    }
+
     /// <summary>Whether the record description entry the file's SELECT WHEN clauses select for <paramref name="internalImage"/> is described as national
     /// (<see cref="RecordFormat.SelectedIsNational"/>): the space a short record of a SORT or MERGE transfer is filled with.</summary>
     public bool SelectedRecordIsNational(string name, string internalImage) =>

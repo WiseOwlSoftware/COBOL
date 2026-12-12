@@ -1859,6 +1859,10 @@ internal static class RuntimeApi
     public static string FileRegisterRecordFormat(string name, string format) =>
         $"{nameof(CobolFile)}.{nameof(CobolFile.RegisterRecordFormat)}({name}, {format})";
 
+    /// <summary>The call that names the record description entry the next READ translates its record by: <c>CobolFile.NameReadEntry</c>.</summary>
+    public static string FileNameReadEntry(string name, int entry) =>
+        $"{nameof(CobolFile)}.{nameof(CobolFile.NameReadEntry)}({name}, {entry})";
+
     /// <summary>The OPENING of the SELECT WHEN selector registration, <c>CobolFile.RegisterRecordSelector(name, lambdaHeader</c>: the lambda's
     /// body and closing <c>});</c> are written by the caller, which compiles the clauses' conditions into it.</summary>
     public static string FileRegisterRecordSelector(string name, string lambdaHeader) =>

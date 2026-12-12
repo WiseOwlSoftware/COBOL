@@ -186,6 +186,17 @@ public sealed class RecordFormat
         _codeSet = codeSetToNative is null ? null : new CodeSetConversion(codeSetToNative);
     }
 
+    /// <summary>The record format of a file with a FORMAT clause and no record description entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c; §2023:13.18.24.4 GR2c): the
+    /// entry a record is translated by is the data description entry of the READ INTO or WRITE FROM operand of the statement, so each statement names its entry
+    /// (<see cref="BySelectWhen"/> is not an answer here) and the file has no SELECT WHEN selector.</summary>
+    /// <param name="plans">One plan for each distinct operand entry of the program's statements that reference the file.</param>
+    [GeneratedCodeCallable]
+    public static RecordFormat ByStatementOperand(RecordFormatKinds kinds, RecordPlan[] plans, char[]? codeSetToNative = null) =>
+        new(kinds, plans, 0, codeSetToNative) { _byStatement = true };
+
+    /// <summary>Whether each statement names the entry it translates by (<see cref="ByStatementOperand"/>).</summary>
+    private bool _byStatement;
+
     /// <summary>Why an image could not be translated.</summary>
     public enum Failure
     {
@@ -209,7 +220,7 @@ public sealed class RecordFormat
     /// that writes it, with I-O status 45.</summary>
     public bool SelectedIsNational(string internalImage)
     {
-        int index = _plans.Length == 1 ? 0 : Select!(internalImage);
+        int index = _plans.Length == 1 ? 0 : _byStatement ? throw StatementEntryRequired() : Select!(internalImage);
         return index >= 0 && index < _plans.Length && _plans[index].National;
     }
 
@@ -237,6 +248,7 @@ public sealed class RecordFormat
         external = "";
         int index = 0;
         if (namedEntry != BySelectWhen) index = namedEntry;
+        else if (_byStatement && _plans.Length > 1) throw StatementEntryRequired();
         else if (_plans.Length > 1)
         {
             index = Select!(internalImage);
@@ -355,13 +367,17 @@ public sealed class RecordFormat
     /// clauses, restore its selected items and convert its display items (§2023:13.18.24.4 GR9; §2023:13.18.13.4 GR4, GR5 —
     /// code-set conversion first on input).</summary>
     /// <returns><see cref="Failure.None"/> and the internal image, or the reason there is none.</returns>
-    public Failure ToInternal(string external, out string internalImage)
+    /// <param name="namedEntry">The index of the record description entry the READ names (its INTO operand's, for a file with none of its own), or
+    /// <see cref="BySelectWhen"/>.</param>
+    public Failure ToInternal(string external, out string internalImage, int namedEntry = BySelectWhen)
     {
         internalImage = "";
         int index = 0;
         try
         {
-            if (_plans.Length > 1)
+            if (namedEntry != BySelectWhen) index = namedEntry;
+            else if (_byStatement && _plans.Length > 1) throw StatementEntryRequired();
+            else if (_plans.Length > 1)
             {
                 index = Select!(SelectorImage(external));
                 if (index < 0 || index >= _plans.Length) return Failure.NoRecordSelected;
@@ -384,6 +400,9 @@ public sealed class RecordFormat
         Decode(plan, external, stopAfterOffset: _selectorOffset, out string prefix);
         return prefix;
     }
+
+    private static InvalidOperationException StatementEntryRequired() =>
+        new("a file with no record description entry formats a record by the entry of its statement's operand: the statement named none");
 
     private Failure Decode(RecordPlan plan, string external, int stopAfterOffset, out string internalImage)
     {
