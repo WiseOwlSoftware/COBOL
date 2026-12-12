@@ -1,4 +1,4 @@
-## The review lane counts a finisher's work as published when origin holds it under later commits
+## Entry 4699 — 2026-12-11 23:55 PST — The review lane counts a finisher's work as published when origin holds it under later commits
 
 After the review lane's finisher for PB7017 ended, the landing lane merged main into the branch and stamped its DEVLOG
 entry, so origin stood two commits past the finisher's end head. The review lane read that relation correctly as
@@ -9,3 +9,4 @@ and UNKNOWN still hold. A new case of the review lane self-test fails without th
 The status line's NOT ON ORIGIN note read the same relation with its own copy of the published states, so it would
 have kept printing BEHIND as unpublished. Both now read one property, `Publication.published`, and a second self-test
 case checks the status line and that every state reads the same in both.
+
