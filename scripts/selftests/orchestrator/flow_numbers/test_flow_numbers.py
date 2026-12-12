@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -153,7 +154,7 @@ def case_050_the_full_reading_runs_the_planner_and_keeps_it_for_the_brief_line(e
     expect.equal("the brief reading is the kept one, two hours old, and ran no planner",
                  (brief["waiting"]["waiting"], brief["waiting"]["age_h"]), (6, 2.0))
     line = fn.brief_line(brief)
-    expect("the brief line carries all five figures and the reading's age", line.count("·") == 4 and "(2 h old)" in line)
+    expect("the brief line carries all seven figures and the reading's age", line.count("·") == 6 and "(2 h old)" in line)
 
 
 def case_060_the_planner_failing_is_unmeasured_with_its_last_line(expect):
@@ -181,6 +182,116 @@ def case_070_dollars_and_gate_minutes_per_landed_note_come_from_the_window_and_t
     r2 = fn.measure(7, NOW, w2["cdir"], w2["tele"], run=_run(), no_plan=True)
     expect("landings with no gate figure are UNMEASURED, not 0 minutes", fn.UNMEASURED in r2["per_landed_note"]["gate_min"])
     expect("the text report prints the UNMEASURED reason", any("UNMEASURED (none of the 1" in l for l in fn.render(r2)))
+
+
+def _report(root: Path, name: str, branch: str, status: str, head: str, mtime: float, sections: str = "") -> None:
+    p = root / "scratch" / "reports" / name
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(f"{status}\n**Status:** {status}.\n**account:** `operator`\n**Branch:** {branch} (pushed). **Head:** {head}\n\n"
+                 f"## {name.split('-')[1]} (landed)\n{sections}", encoding="utf-8", newline="\n")
+    os.utime(p, (mtime, mtime))
+
+
+def _never(branch: str, head: str | None) -> None:
+    return None
+
+
+T0 = NOW.timestamp() - 3 * 86400   # three days into the seven-day window
+HOUR = 3600
+SINCE = NOW - dt.timedelta(days=7)
+
+
+def _dup(root: Path, landed_at=_never) -> dict:
+    return fn.duplicate_figures(root / "scratch" / "reports", root, SINCE, ["PB1", "PB2", "PB3", "PB4"], fn.run_cmd, landed_at)
+
+
+def case_080_two_live_branches_on_one_note_are_duplicate_work_per_100_landed(expect):
+    root = scratch_dir("flow-dup-")
+    _report(root, "w20261211op8g-PB4683-report.md", "worktree-agent-afc4e6dd76d48f49d", "BLOCKED", "a" * 40, T0)
+    _report(root, "w20261212opf1-PB4683-report.md", "worktree-wf_b3f54030-54e-1", "DONE", "b" * 40, T0 + HOUR)
+    _report(root, "w20261212op2-PB4700-report.md", "solo", "DONE", "c" * 40, T0)
+    fig = _dup(root)
+    expect.equal("the PB4683 pair is one duplicate note of four landed: 25 per 100; the lone branch is not",
+                 (fig["notes"], fig["per_100_landed"], list(fig["branches"])), (1, 25.0, ["PB4683"]))
+    expect.equal("the later branch is the duplicate", fig["branches"]["PB4683"], ["worktree-wf_b3f54030-54e-1"])
+
+
+def case_081_a_note_continued_after_a_split_a_landing_or_a_declared_chain_is_not_duplicate(expect):
+    root = scratch_dir("flow-dup-cont-")
+    _report(root, "w20261211a-PB4701-report.md", "first", "SPLIT", "a" * 40, T0)
+    _report(root, "w20261211b-PB4701-report.md", "second", "DONE", "b" * 40, T0 + 2 * HOUR)
+    _report(root, "w20261211c-PB4702-report.md", "early", "DONE", "c" * 40, T0)
+    _report(root, "w20261211d-PB4702-report.md", "late", "DONE", "d" * 40, T0 + 2 * HOUR)
+    when = dt.datetime.fromtimestamp(T0 + HOUR, dt.timezone.utc)
+    landed = lambda branch, head: when if branch == "early" else None
+    _report(root, "w20261211e-PB4703-report.md", "old", "DONE", "e" * 40, T0)
+    _report(root, "w20261211f-PB4703-report.md", "new", "DONE", "f" * 40, T0 + 2 * HOUR)
+    coord.write_json(root / "inflight-groups.json", {"groups": [
+        {"wave": "20261211", "letter": "F", "slug": "w20261211f", "notes": ["PB4703"], "at": T0 + HOUR, "continues": ["old"]}]})
+    fig = _dup(root, landed)
+    expect.equal("a SPLIT predecessor, a predecessor merged before the new branch began, and a `continues` chain are continuation",
+                 (fig["notes"], fig["branches"]), (0, {}))
+    expect.equal("a predecessor merged AFTER the new branch began was live: duplicate",
+                 _dup(root, lambda b, h: dt.datetime.fromtimestamp(T0 + 3 * HOUR, dt.timezone.utc) if b == "early" else None)["notes"], 1)
+
+
+def case_082_a_group_listed_note_is_not_carried_and_a_section_is(expect):
+    root = scratch_dir("flow-dup-sec-")
+    _report(root, "w20261211g-PB4710-report.md", "one", "DONE", "a" * 40, T0, "## PB4711 (landed)\n## PB4712: not started\n")
+    _report(root, "w20261211h-PB4711-report.md", "two", "DONE", "b" * 40, T0 + HOUR)
+    _report(root, "w20261211i-PB4712-report.md", "three", "DONE", "c" * 40, T0 + HOUR)
+    expect.equal("PB4711 has a section on branch one and is the lead of two: duplicate; PB4712 was not started on one: not",
+                 list(_dup(root)["branches"]), ["PB4711"])
+    expect("no reports directory is UNMEASURED with its reason, not 0",
+           fn.UNMEASURED in fn.duplicate_figures(root / "none", root, SINCE, [], fn.run_cmd))
+    expect.equal("no landed note: the count stands, the per-100 figure says why it is absent",
+                 fn.duplicate_figures(root / "scratch" / "reports", root, SINCE, [], fn.run_cmd, _never)["per_100_reason"],
+                 "no note landed in the window")
+
+
+def _hist(root: Path, lane: str, events: list[dict], cycle: dict | None = None) -> None:
+    d = root / "train-lane" / lane
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "history.jsonl").write_text("\n".join(json.dumps(e) for e in events) + "\n", encoding="utf-8", newline="\n")
+    if cycle:
+        (d / "cycle.json").write_text(json.dumps(cycle), encoding="utf-8", newline="\n")
+
+
+def case_090_trains_with_no_outcome_are_counted_from_both_lanes_histories(expect):
+    root = scratch_dir("flow-trains-")
+    ev = lambda at, event, train, **kw: {"at": f"2026-12-{at}Z", "event": event, "train": train, **kw}
+    _hist(root, "mythos", [
+        ev("08T10:00:00", "built", "T1", members=["m"]), ev("08T10:20:00", "released", "T1"), ev("08T10:20:00", "finished", "T1", outcome="green"),
+        ev("08T11:00:00", "built", "T2", members=["m"]), ev("08T11:20:00", "red", "T2"), ev("08T11:21:00", "bisect", "T2", subset="T2-b1", members=["m"]),
+        ev("08T11:30:00", "finished", "T2", outcome="red"),
+        ev("08T12:00:00", "build-failed", "T3", why="no member merged: nothing to build"),
+        ev("08T13:00:00", "built", "T4", members=["m"]), ev("08T13:05:00", "no-verdict", "T4", why="NOT RUN"),
+        ev("09T19:00:00", "built", "T5", members=["m"]),
+        ev("01T10:00:00", "built", "OLD", members=["m"])],
+        cycle={"train": "T5"})
+    _hist(root, "operator", [ev("08T14:00:00", "built", "U1", members=["m"]), ev("08T14:30:00", "finished", "U1", outcome="green")])
+    fig = fn.train_figures(root, SINCE, NOW)
+    expect.equal("five trains in the window (OLD is before it; T5 is in flight): T3 built nothing and T4 has no verdict",
+                 (fig["built"], fig["no_outcome"], fig["build_failed"], fig["in_flight"]), (5, 2, 1, 1))
+    expect.equal("2 of 5 is 40 per 100; both lanes are read", (fig["per_100_built"], fig["lanes"]), (40.0, {"mythos": 4, "operator": 1}))
+    late = fn.train_figures(root, SINCE, NOW + dt.timedelta(hours=fn.IN_FLIGHT_MAX_H + 1))
+    expect.equal("the same train past IN_FLIGHT_MAX_H is a wedge: a train with no outcome", (late["no_outcome"], late["in_flight"]), (3, 0))
+    expect("no train-lane directory is UNMEASURED with its reason", fn.UNMEASURED in fn.train_figures(scratch_dir("flow-trains-none-"), SINCE, NOW))
+    (root / "train-lane" / "mythos" / "history.jsonl").write_text("{not json\n", encoding="utf-8", newline="\n")
+    expect("an unreadable history is UNMEASURED, not a zero", "unreadable" in fn.train_figures(root, SINCE, NOW)[fn.UNMEASURED])
+
+
+def case_091_the_merge_of_a_train_member_is_read_from_the_train_lanes_history(expect):
+    root = scratch_dir("flow-merge-")
+    _hist(root, "mythos", [{"at": "2026-12-08T10:00:00Z", "event": "built", "train": "T1", "members": ["m1", "m2"]},
+                           {"at": "2026-12-08T10:10:00Z", "event": "bisect", "train": "T1", "subset": "T1-b1", "members": ["m1"]}])
+    (root / "landing-measurements.jsonl").write_text(
+        json.dumps({"branch": "train-T1-b1", "merged": "2026-12-08T12:00:00Z"}) + "\n"
+        + json.dumps({"branch": "train-T1", "merged": "2026-12-08T13:00:00Z"}) + "\n"
+        + json.dumps({"branch": "solo", "merged": "2026-12-08T14:00:00Z"}) + "\n", encoding="utf-8", newline="\n")
+    m = fn.merge_times(root)
+    expect.equal("m1 merged with the earlier subset, m2 with the whole train, solo under its own name",
+                 {k: v.hour for k, v in m.items()}, {"m1": 12, "m2": 13, "solo": 14, "train-T1-b1": 12, "train-T1": 13})
 
 
 if __name__ == "__main__":
