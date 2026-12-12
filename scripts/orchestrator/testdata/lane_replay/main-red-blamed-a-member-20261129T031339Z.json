@@ -1,5 +1,5 @@
 {
-  "why": "Train 20261129T031339Z (account mythos, the measurement's mechanism C: a red common to unrelated trains): its gate failed RepoDrift BackendContractDriftTests.NoTextField_OnTheBackendInput_IsUnclassified at the PREFLIGHT, a pin that was red on main itself. The old search gated subset b1 = [worktree-wf_53280479-6a9-1] (RED, 1.2 min) and named that member, which had not caused it (kb/Work PB7077). Probed at the base first, the check fails there: MAIN RED, nobody named, no whole-population gate, and the line stops until main moves.",
+  "why": "Train 20261129T031339Z (account mythos, the measurement's mechanism C: a red common to unrelated trains): its gate failed RepoDrift BackendContractDriftTests.NoTextField_OnTheBackendInput_IsUnclassified at the PREFLIGHT, a pin that was red on main itself. The old search gated subset b1 = [worktree-wf_53280479-6a9-1] (RED, 1.2 min) and named that member, which had not caused it. Probed at the base first, the check fails there: MAIN RED, nobody named, no whole-population gate, and the line stops until main moves.",
   "train": "20261129T031339Z",
   "account": "mythos",
   "ready": [
