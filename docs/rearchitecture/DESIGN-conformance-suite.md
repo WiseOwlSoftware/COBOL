@@ -1638,7 +1638,12 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
 3. **Write what is missing**, only for a measured obligation. At 85 the method is the pilot's (kb/Work PB7023): a 1985 row owes
    its accepted test alone and runs at 85 alone, so its test is written from the rule's text with the expected result derived
    before anything runs, checked by a refuter, and run on both compilers; §6.1's authoring lane (S18), whose dossier is built
-   from the cross-edition slices, is the later editions' and no prerequisite of the 85 content.
+   from the cross-edition slices, is the later editions' and no prerequisite of the 85 content. Deriving the expected result
+   is part of WRITING a test and is never batched; everything after it is. A slice writes about ten tests, validates them as one
+   batch (the generator's check, both compilers, the recorded coverage and verdicts, the refuter), so a systematic error in its
+   clause family shows before it is copied; then it writes the rest of its rows and validates them as one batch, with one
+   refuter pass, one gate and one landing for the slice. The 85 tests depend on no compiler change in flight, so running them
+   one at a time buys nothing.
 4. **NIST-85 subsumed** (§6.3): the mechanical map's residue adjudicated with a refuter; then `tests/nist/`
    leaves the gate and the nightly guard.
 5. **The shipped shape**: case files (decision 17, S5b) over the 85 folders, held neutral by both compilers'
