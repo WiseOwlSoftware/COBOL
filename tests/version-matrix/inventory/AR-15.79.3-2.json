@@ -6,5 +6,6 @@
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
  "editions": "2014,2023",
  "notes": "Was DIVERGES. Rule 2 admits a time format OR a combined format. Same set-not-value correction as 15.48.3 r2.",
- "sets-exception": "no"
+ "sets-exception": "no",
+ "facility": "function:SECONDS-FROM-FORMATTED-TIME"
 }

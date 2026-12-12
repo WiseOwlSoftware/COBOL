@@ -8,5 +8,6 @@
  "notes": "kb/Work/PB759.md landed w46i3. An EXPANDS phrase in the REPOSITORY of a definition with a USING clause -> COBOL2239; the entry is inert (creates nothing).",
  "restricts": "yes",
  "restricts-by": "shall not",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:repository-paragraph-2002"
 }

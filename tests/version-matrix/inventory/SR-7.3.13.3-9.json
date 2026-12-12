@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1363. cite.py --check 7.3.13.3 'the phrases of a given EVALUATE directive shall all be specified in the same library text or all in source-text' OK 9).",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:evaluate-directive-2002"
 }
