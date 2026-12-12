@@ -22,3 +22,7 @@ The note closes; it claimed no inventory row (`closes_rows: []`, its reason reco
 **Self-review.** Architecture: one written-spelling reader (`CobolWordRule.WrittenSpelling`), one display property per model, the comparison
 spelling untouched for every lookup. Duplication: `SourceName` of a method reads `DisplayName`, no second copy. Performance: `WrittenSpelling`
 returns the word unread for a word of basic characters. Kept as found: `ReturningCircularity` prints the interface names it also compares.
+
+**The CIL admission census.** `BoundUnit.WrittenName` is a new public fact of the unit, so `CilAdmissionCensusDriftTests` pins it
+(`CilAdmissionCensusPins`). `CilLowering.Admit` states no rule for it, as for `Name` and `DeclaredAt`: it is the spelling a listing
+and a diagnostic print, and no back end reads it to decide what to emit.
