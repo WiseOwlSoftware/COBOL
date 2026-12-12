@@ -272,9 +272,10 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         if (advancing is not null) file.WrittenWithAdvancing = true;
         var fromMove = bindFrom();
         ScreenFormatFromOperand(file, fromMove, "WRITE");
+        int? writeEntry = NameFormatEntry(file, record, "WRITE");
         return new BoundWrite(file, record, fromMove,
             advancing, UnsupportedOrg(file, "WRITE"), atEop, notAtEop)
-        { Lock = wlock, Retry = wretry, InvalidKey = winvalid, FilePhrase = w.fileName() is not null };
+        { Lock = wlock, Retry = wretry, InvalidKey = winvalid, FilePhrase = w.fileName() is not null, FormatEntry = writeEntry };
     }
 
     public BoundStatement BindRead(Core.ReadStatementContext r)
@@ -287,6 +288,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         if (!file.IsSequential) return keyedIo.BindRead(r, file);   // relative/indexed READ F1/F2 (ISO 14.9.30; KeyedIo partial)
         // READ … INTO (§2023:14.9.30.4 GR4b) and the AT END imperatives bind once for every organization (ReadPhraseBinder).
         BoundMove? intoMove = readPhrases.BindInto(r, file);
+        int? readEntry = intoMove is { Targets: [var intoTarget, ..] } ? NameFormatEntry(file, intoTarget, "READ") : null;
         var (atEnd, notAtEnd) = readPhrases.BindAtEnd(r);
         // The READ lock phrases bind on the sequential organization too — §2023:14.9.30's GR7–GR12 lock rules are
         // ALL-FORMATS rules, and the sequential record's lock identity is its ordinal position (§2023:9.1.16).
@@ -329,6 +331,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         return new BoundRead(file, intoMove, atEnd, notAtEnd, UnsupportedOrg(file, "READ"))
         {
             Kind = previous ? ReadKind.Previous : ReadKind.Next,                          // §2023:14.9.30.4 GR19; SR8
+            FormatEntry = readEntry,                                                      // §2002:13.16.22.3 GR2 c1
             InvalidKey = invalid,                                                         // §2023:14.9.30.4 GR13c (permissive only)
             Locks = readPhrases.BindBrackets(r, file, retention),   // §2023:14.9.30.4 GR9, GR12 (SR3 → COBOL1818), GR22
         };
@@ -400,9 +403,10 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         }
         var rewriteFrom = bindFrom();
         ScreenFormatFromOperand(file, rewriteFrom, "REWRITE");
+        int? rewriteEntry = NameFormatEntry(file, record, "REWRITE");
         return new BoundRewrite(file, record, rewriteFrom,
             UnsupportedOrg(file, "REWRITE"))
-        { Lock = rlock, Retry = rretry, InvalidKey = rinvalid, FilePhrase = rw.fileName() is not null };
+        { Lock = rlock, Retry = rretry, InvalidKey = rinvalid, FilePhrase = rw.fileName() is not null, FormatEntry = rewriteEntry };
     }
 
     /// <summary>FORMAT clause SR2 and SR3 over the identifier of a FROM phrase: "The REDEFINES clause and the RENAMES clause shall not be
@@ -431,6 +435,37 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
                     + $"'{file.DisplayName}' has a FORMAT clause ({RecordFormatCitations.Format(level, "SR3")})");
             foreach (var child in d.Children) Walk(child);
         }
+    }
+
+    /// <summary>⛔ THE ITEMS A STATEMENT FORMATS WHEN THE FILE HAS NO RECORD DESCRIPTION ENTRY (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2c; §2023:13.18.24.4 GR2c): "the data
+    /// description entry of the identifier that is specified in the INTO phrase" of a READ, and of the identifier specified in the FROM phrase of a WRITE or REWRITE
+    /// (a literal's implicit description entry, GR2c3, is the held operand's: <see cref="MoveBinder.BindFilePhraseRecord"/>). The entry is recorded on the file
+    /// (<see cref="FileModel.StatementFormatEntries"/>) for the registration to plan, and refused by name when no plan describes it (COBOL7344).</summary>
+    private int? NameFormatEntry(FileModel file, Place operand, string verb)
+    {
+        if (!file.FormatsByStatementOperand) return null;
+        var edition = ctx.Edition;
+        string phrase = verb == "READ" ? "INTO" : "FROM";
+        string why = operand.DenotedItem is null
+            ? $"a reference-modified item has no data description entry of its own, only a part of the description of '{operand.Item.DisplayName}'"
+            : RecordPlans.UnplannableReason(operand.Item, file) is { } reason ? $"'{operand.Item.DisplayName}' {reason}" : "";
+        if (why.Length > 0)
+        {
+            edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
+                $"this {verb} names a {phrase} operand with no plan for the items to format, and file '{file.DisplayName}' has a FORMAT clause and no record description entry, "
+                + $"so the items are those of the {phrase} operand's entry ({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2c")}): {why}");
+            return null;
+        }
+        // The registration is the declaring program's alone: it cannot read the working-storage item of another program that a count outside the entry names.
+        if (file.IsGlobal && RecordPlans.Of(operand.Item).OutsideCount is { } outside)
+        {
+            edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
+                $"this {verb} names a {phrase} operand '{operand.Item.DisplayName}' holding an OCCURS DEPENDING ON table whose data item '{outside.DisplayName}' is outside the entry, and file "
+                + $"'{file.DisplayName}' is GLOBAL with a FORMAT clause and no record description entry: the file's one registration cannot read the item of another program "
+                + $"({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2c")})");
+            return null;
+        }
+        return file.StatementFormatEntryIndex(operand.Item);
     }
 
     /// <summary>The §2023:14.9.51.3 SR18 test — does this WRITE's print-control phrase name the PAGE operand?

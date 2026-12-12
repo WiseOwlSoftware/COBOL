@@ -192,7 +192,7 @@ public sealed class DirectiveStateStackTests
             >>IF V = 1
             AFTER-SAW-1
             >>END-IF
-            """, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+            """, TextStages.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
         Assert.Contains("INSIDE-SAW-2", text);
         Assert.Contains("AFTER-SAW-1", text);
     }
@@ -211,7 +211,7 @@ public sealed class DirectiveStateStackTests
             INSIDE
             >>POP LISTING
             AFTER
-            """, copy, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+            """, copy, TextStages.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
         Assert.Equal(
             [
                 new TextListingSwitch(TextListingSwitchCause.Directive, true, null, 1),
@@ -299,7 +299,7 @@ public sealed class DirectiveStateStackTests
             >>IF V = 1 AND W = 2
             BOTH-STILL-DEFINED
             >>END-IF
-            """, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+            """, TextStages.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
         Assert.Contains("BOTH-STILL-DEFINED", text);   // every instance of DEFINE stays in force (GR3)
     }
 
@@ -331,7 +331,7 @@ public sealed class DirectiveStateStackTests
             >>IF V = 3
             STILL-3
             >>END-IF
-            """, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+            """, TextStages.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
         Assert.Contains("STILL-3", text);
     }
 
@@ -396,7 +396,7 @@ public sealed class DirectiveStateStackTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
+            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 });
             var parsed = frontend.Parse(path, diags);
             var tree = parsed.Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));

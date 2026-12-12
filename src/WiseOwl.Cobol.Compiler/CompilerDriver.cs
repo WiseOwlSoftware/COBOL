@@ -254,7 +254,17 @@ public static class CompilerDriver
     /// no-work drift test reads): it records listing facts only when <paramref name="recordsListing"/>.</summary>
     internal static Frontend.Pipeline.FrontendDriver NewFrontend(Options options, Frontend.Common.CompilationInputs inputs, bool recordsListing)
     {
-        var frontend = new Frontend.Pipeline.FrontendDriver
+        // The implementor-defined DEFAULT COBOL LIBRARY (ISO §2023:7.2.3.4 GR3 — "the implementor defines the
+        // mechanism for identifying the default COBOL library"): in NIST mode it is the `copylib/` directory
+        // sibling to the source's directory, so the SM COPY suite resolves its K*/KP*/ALTLB texts.
+        // Appended AFTER caller-supplied paths so an explicit --copy outranks the convention.
+        var copyPaths = new List<string>(options.CopyPaths ?? []);
+        if (options.NistTestName is not null
+            && Path.GetDirectoryName(Path.GetFullPath(options.SourcePath)) is { } srcDir
+            && Path.GetFullPath(Path.Combine(srcDir, "..", "copylib")) is { } copylib
+            && inputs.DirectoryExists(copylib))
+            copyPaths.Add(copylib);
+        return new Frontend.Pipeline.FrontendDriver(new Frontend.Pipeline.FrontendOptions
         {
             Inputs = inputs,
             NistTestName = options.NistTestName,
@@ -263,19 +273,8 @@ public static class CompilerDriver
             Permissive = options.Edition.Permissive,
             InitialFormat = options.SourceFormat,   // §2023:7.3.24.3 GR2 fixed by default
             RecordsListing = recordsListing,   // DESIGN-listing.md section 9: no listing, no listing work
-        };
-        foreach (string dir in options.CopyPaths ?? [])
-            frontend.AddCopySearchPath(dir);
-        // The implementor-defined DEFAULT COBOL LIBRARY (ISO §2023:7.2.3.4 GR3 — "the implementor defines the
-        // mechanism for identifying the default COBOL library"): in NIST mode it is the `copylib/` directory
-        // sibling to the source's directory, so the SM COPY suite resolves its K*/KP*/ALTLB texts.
-        // Appended AFTER caller-supplied paths so an explicit --copy outranks the convention.
-        if (options.NistTestName is not null
-            && Path.GetDirectoryName(Path.GetFullPath(options.SourcePath)) is { } srcDir
-            && Path.GetFullPath(Path.Combine(srcDir, "..", "copylib")) is { } copylib
-            && inputs.DirectoryExists(copylib))
-            frontend.AddCopySearchPath(copylib);
-        return frontend;
+            CopySearchPaths = copyPaths,
+        });
     }
 
     /// <summary>The compilation itself, every return point of it; <paramref name="listing"/> collects the listing's facts, or is

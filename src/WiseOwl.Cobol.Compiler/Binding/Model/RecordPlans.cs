@@ -71,7 +71,7 @@ internal static class RecordPlans
         string countName = count.DisplayName;
         if (InTable(count))
             return $"holds the OCCURS DEPENDING ON table '{name}', whose DEPENDING ON data item '{countName}' is in a table";
-        if (!ReferenceEquals(Root(count), record))
+        if (!Within(count, record))
             return OutsideCountRefusal(table, count, file);
         if (KindOf(count) is not (RecordStepKind.Zoned or RecordStepKind.Numeric))
             return $"holds the OCCURS DEPENDING ON table '{name}', whose DEPENDING ON data item '{countName}' has a usage the record's translation reads no value from";
@@ -105,12 +105,21 @@ internal static class RecordPlans
         return item;
     }
 
-    /// <summary>The plan of one record description entry, whose image is <see cref="RecordLayout.PhysicalWidth"/> bytes.</summary>
+    /// <summary>Whether <paramref name="item"/> is <paramref name="entry"/> or lies beneath it.</summary>
+    private static bool Within(DataItem item, DataItem entry)
+    {
+        for (var d = item; d is not null; d = d.Parent) if (ReferenceEquals(d, entry)) return true;
+        return false;
+    }
+
+    /// <summary>The plan of one description entry, whose image is <see cref="RecordLayout.PhysicalWidth"/> bytes: a record description entry, or, for a file with no
+    /// record description entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2c), the data description entry of a READ INTO or WRITE FROM identifier, which may be any item
+    /// of its record: the offsets are the entry's own.</summary>
     public static RecordPlanModel Of(DataItem record)
     {
         var windows = new List<(long StartBit, long Bits, DataItem Leaf, PlanGuard? Guard)>();
         var occurrences = new List<(int Start, int End, PlanGuard Guard)>();
-        Collect(record, record, 0, null, windows, occurrences, new RecordOffsets());
+        CollectOne(record, record, 0, null, windows, occurrences, new RecordOffsets(record));
         // Memory order, then the order written (a stable sort over the depth-first walk).
         var ordered = windows.Select((w, i) => (w, i)).OrderBy(p => p.w.StartBit).ThenBy(p => p.i).Select(p => p.w).ToList();
 
@@ -146,7 +155,7 @@ internal static class RecordPlans
             at = first + length;
         }
         if (at < width) steps.Add(new PlanStep(RecordStepKind.Raw, at, width - at));
-        var outside = DataItem.SelfAndDescendantsOf(record).Select(d => d.OccursSpec).FirstOrDefault(o => o is { DependingOperand: not null, Depending: { } dep } && !ReferenceEquals(Root(dep), record))?.Depending;
+        var outside = DataItem.SelfAndDescendantsOf(record).Select(d => d.OccursSpec).FirstOrDefault(o => o is { DependingOperand: not null, Depending: { } dep } && !Within(dep, record))?.Depending;
         return new RecordPlanModel(width, Merge(Guarded(steps, occurrences)), outside);
     }
 
@@ -198,10 +207,10 @@ internal static class RecordPlans
                 if (table.spec is not null)
                 {
                     // The table lies outside every other (UnplannableReason), so no delta lies before its first occurrence: its offset is its own.
-                    occurrence = ReferenceEquals(Root(table.count), record)
-                        ? new PlanGuard(RecordLayout.OffsetInRootWithEveryIndexOne(table.count) ?? 0, table.count.ByteWidth, table.count.Pic!, table.spec.Min, occurs, k + 1)
+                    occurrence = Within(table.count, record)
+                        ? new PlanGuard(offsets.OffsetInEntry(table.count) ?? 0, table.count.ByteWidth, table.count.Pic!, table.spec.Min, occurs, k + 1)
                         : new PlanGuard(-1, 0, null, table.spec.Min, occurs, k + 1);
-                    int start = RecordLayout.OccurrenceAt(RecordLayout.OffsetInRootWithEveryIndexOne(item) ?? 0, k, RecordLayout.PhysicalOccurrenceWidth(item));
+                    int start = RecordLayout.OccurrenceAt(offsets.OffsetInEntry(item) ?? 0, k, RecordLayout.PhysicalOccurrenceWidth(item));
                     occurrences.Add((start, start + RecordLayout.PhysicalOccurrenceWidth(item), occurrence));
                 }
                 CollectOne(record, item, RecordLayout.Plus(bitDelta, RecordLayout.Product(k, stride)), occurrence, windows, occurrences, offsets);
@@ -220,7 +229,7 @@ internal static class RecordPlans
             // a run of bits included; any other record by the byte walk (an overlay the bit walk cannot place falls back to it).
             long start = record.HasBitDescendant ? BitLayout.StartBitOf(record, item) : -1;
             if (start < 0 && bit) return;   // a bit item the layout walk cannot place (reported where the layout is)
-            if (start < 0) start = RecordLayout.Product(offsets.OffsetInRootWithEveryIndexOne(item) ?? 0, BitLayout.BitsPerCharacter);
+            if (start < 0) start = RecordLayout.Product(offsets.OffsetInEntry(item) ?? 0, BitLayout.BitsPerCharacter);
             // Both walks answer the FIRST occurrence's place, so a table's later occurrences are all in the delta.
             windows.Add((RecordLayout.Plus(start, bitDelta), bit ? item.Pic!.Length : RecordLayout.Product(item.ByteWidth, BitLayout.BitsPerCharacter), item, guard));
             return;
