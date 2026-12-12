@@ -1054,7 +1054,7 @@
     {
       "from": "WiseOwl.Cobol.Compiler.Binding.Bound",
       "to": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs",
-      "uses": 33,
+      "uses": 31,
       "walkUses": 33,
       "removedBy": [
         "PB2347"
