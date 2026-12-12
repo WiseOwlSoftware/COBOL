@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cases of host_restarts.py: each boot is one restart with its cause and the time the host went down, a session killed by
 one restart is never counted again by the next, an unexpected shutdown alarms, and the printed lines say what to do.
-The events are the System log's own of 2026-12-12 (three Windows Update restarts), as `wevtutil qe /f:xml` printed them.
+The events are three Windows Update restarts in the shape `wevtutil qe /f:xml` prints them.
 Run: python scripts/self_tests.py --only scripts/selftests/host_restarts/test_host_restarts.py"""
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def _request(at: str, process: str, reason: str) -> str:
     return _event(1074, at, param1=f"{process} (COLOSSUS)", param3=reason, param5="restart")
 
 
-#: 2026-12-12 UTC, the night the 01:59 local restart killed the loop (09:59Z), then 02:02 (10:02Z) and 09:17 (17:17Z).
+#: Three restarts, in UTC: 09:59, 10:02 and 17:17 (01:59, 02:02 and 09:17 at UTC-8, as the case names read them).
 NIGHT = "".join([
     _request("2026-12-12T09:59:16.1234567Z", r"C:\WINDOWS\uus\AMD64\MoUsoCoreWorker.exe", "Operating System: Service pack (Planned)"),
     _event(6006, "2026-12-12T10:00:35.0000000Z"),
