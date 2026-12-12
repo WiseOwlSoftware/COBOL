@@ -192,6 +192,7 @@
     "WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.EmitOutOfLineInto(Place, string, string, bool)",
     "WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.EmitPlainIoCheck(string, string, bool, bool, string, bool)",
     "WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.EmitRead(BoundRead)",
+    "WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#ReadEmitter.EmitRecordLanding(FileModel, string, string, ReadEmitter.ReadVerdict)",
     "WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistrationEmitter.EmitRecordFormatRegistration(CodeWriter, FileModel)",
     "WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistrationEmitter.EmitRerunRegistration(CodeWriter, FileModel)",
     "WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistrationEmitter.EmitReserveRegistration(CodeWriter, FileModel)",
