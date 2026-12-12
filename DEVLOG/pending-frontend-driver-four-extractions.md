@@ -11,7 +11,7 @@ forwarded to a type that had left it.
 `CompilerDriver.NewFrontend` builds the NIST `copylib` entry before it constructs the driver, and the nine tests that added a directory
 afterwards pass it in the options. The 66 test files that wrote `new FrontendDriver { ... }` were rewritten by one pattern.
 
-**Drift tests and the inventory.** Nine source-reading drift tests that opened `FrontendDriver.cs` read the file that now holds the rule
+**Drift tests and the inventory.** Eight source-reading drift tests that opened `FrontendDriver.cs` read the file that now holds the rule
 (`CommentEntryResolutionOrderDriftTests`, `CobolSpaceDriftTests`, `LiteralScanDriftTests`, `LiteralScreenDriftTests`, `EditionReadDriftTests`,
 `PhysicalLinesDriftTests`, `DirectiveLinesDriftTests`, `InlineEditionComparisonDriftTests`). Preflight's `EveryCodeLocation_ResolvesInTheTree` named 16
 `code-location` entries of 12 inventory rows that cited a moved member; three `record_verdicts` batches (1985: 3 rows, 2002: 3, 2023: 6) retired each and
