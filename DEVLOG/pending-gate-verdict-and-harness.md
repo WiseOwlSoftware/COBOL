@@ -20,7 +20,8 @@ changes.
   check already used (`ProcessObservationDriftTests.FirstArgument`, extracted). An MSBuild evaluation (`-getProperty:`
   with no target) is no build.
 - The new assembly is added to the solution, the gate's solution filter, the weights file (the class's 64.4 s moved from
-  RepoDrift) and both CI shard jobs.
+  RepoDrift), both CI shard jobs, and a `build-graph` leg of `scripts/linux-gate.sh` (among its default legs, as CI's Linux
+  job runs it). The leg list in MANDATORY-PRACTICES I8 names it too.
 - What the self-review found and fixed:
   - With the target nearly always up to date, `_record_growth` would never sample a gate again, because any up-to-date
     target disqualified the sample. An exclusive target no longer counts.
