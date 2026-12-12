@@ -126,7 +126,7 @@ internal sealed class BindSession
         LeapSecond = LeapSecond.IsOnAt(firstLine),   // >>LEAP-SECOND ON at THIS element (§2023:7.3.17, §2023:7.3.4 GR5)
         // CONSTANT … FROM reads the >>DEFINE table at its own line (§2023:7.3.11.4 GR1): the group's, except for the text of a skeleton read
         // from the repository, which reads the table recorded at its definition
-        CompilationVariables = element.Expansion?.Variables ?? CompilationVariables,
+        CompilationVariables = element.Expansion?.Variables ?? CompilationVariableScope.OfGroup(CompilationVariables),
         OoRole = element.OoRole,
         CopyWords = element.CopyWords,
         UnitIsContained = element.IsContained,

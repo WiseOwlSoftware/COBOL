@@ -19,7 +19,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// <summary>THE AS AND FROM OPERANDS OF A CONSTANT ENTRY, EVALUATED (ISO §2023:13.10.4 GR1/GR2/GR4, one job of the
 /// constant-entry binder): AS literal-1 (a string literal, or ONE constant-name standing for its literal), AS
 /// arithmetic-expression-1 through the shared compile-time evaluator, and FROM compilation-variable-name-1 read in the
-/// &gt;&gt;DEFINE timeline at the entry's own line. The entry's declaration, its order and its cycles are
+/// &gt;&gt;DEFINE table where the entry stands (<see cref="CompilationVariableScope"/>). The entry's declaration, its order and its cycles are
 /// <see cref="ConstantEntryBinder"/>'s, which constructs this evaluator and asks it for an entry's value; a constant-name operand
 /// that re-enters an entry being evaluated is that binder's cycle to report (<paramref name="closesCycle"/>).</summary>
 internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Runtime.ParserRuleContext, bool> closesCycle,
@@ -39,7 +39,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
         SoleOperand.DataRef(operand) is { } word && !closesCycle(word) ? constantOf(word) : null;
 
     /// <summary>FROM compilation-variable-name-1. The name is read in the &gt;&gt;DEFINE
-    /// timeline AS OF THIS ENTRY'S LINE — §2023:7.3.11.4 GR1 scopes a definition to "text that follows a DEFINE directive
+    /// table WHERE THIS ENTRY STANDS (<paramref name="entryStart"/>, its first token; <see cref="CompilationVariableScope"/>) — §2023:7.3.11.4 GR1 scopes a definition to "text that follows a DEFINE directive
     /// specifying compilation-variable-name-1 without the OFF phrase", and the one place that may be used outside
     /// conditional compilation includes "a constant entry where the FROM phrase is specified":
     /// <list type="bullet">
@@ -56,10 +56,10 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
     /// processed before DECIMAL-POINT IS COMMA takes effect), so under the comma mode its decimal separator becomes the
     /// comma that writes the same value in this source unit.</summary>
     internal ConstantDef? BindConstantFrom(
-        string name, bool isGlobal, Core.CobolWordContext variable, int entryLine, string where)
+        string name, bool isGlobal, Core.CobolWordContext variable, Antlr4.Runtime.IToken entryStart, string where)
     {
         string word = variable.GetText();
-        if (owner.CompilationVariables.DefinitionAt(word, entryLine) is not { Value: { } value })
+        if (owner.CompilationVariables.DefinitionAt(word, entryStart) is not { Value: { } value })
         {
             owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: FROM '{word}' — compilation-variable-name-1 "
                 + "shall be a compilation-variable-name for which the defined condition is currently true (ISO §2023:13.10.3 "

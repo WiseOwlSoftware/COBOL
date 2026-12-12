@@ -103,4 +103,80 @@ public sealed class ExpansionCompilationVariablesTests
         }
         finally { ScratchDirectory.Remove(dir); }
     }
+
+    /// <summary>A skeleton whose OBJECT data reads XV before and after <paramref name="inside"/>, a run of directive lines written between
+    /// its constant entries: KA reads the 5 of the DEFINE before the definition, KB and KC are written after the directives.</summary>
+    private static string Positional(string inside, string kb, string kc) => $"""
+        >>DEFINE XV AS 5
+        IDENTIFICATION DIVISION.
+        CLASS-ID. HOLD INHERITS FROM BASE USING ELEM.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE
+            CLASS ELEM.
+        OBJECT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 KA CONSTANT FROM XV.
+        {inside}
+        01 KB CONSTANT {kb}.
+        {kc}
+        01 ITEM USAGE OBJECT REFERENCE ELEM.
+        PROCEDURE DIVISION.
+        METHOD-ID. SHOW-IT.
+        PROCEDURE DIVISION.
+            DISPLAY "KA " KA " KB " KB " KC " KC.
+        END METHOD SHOW-IT.
+        END OBJECT.
+        END CLASS HOLD.
+        """;
+
+    /// <summary>The directives inside the definition, what KB and KC are written as, and what the run displays: each constant entry reads
+    /// the value in force where it stands (§2023:7.3.11.4 GR1), after an OVERRIDE (GR3), an OFF (GR2) or a POP that restores the table a
+    /// PUSH saved (§2023:7.3.20.4 GR1).</summary>
+    public static TheoryData<string, string, string, string> PositionalCases => new()
+    {
+        { ">>DEFINE XV AS 7 OVERRIDE", "FROM XV", "01 KC CONSTANT FROM XV.", "KA 5 KB 7 KC 7" },
+        { ">>DEFINE XV OFF", "AS 7", "01 KC CONSTANT AS 8.", "KA 5 KB 7 KC 8" },
+        { ">>PUSH DEFINE\n>>DEFINE XV AS 7 OVERRIDE", "FROM XV", ">>POP DEFINE\n01 KC CONSTANT FROM XV.", "KA 5 KB 7 KC 5" },
+    };
+
+    [Theory]   // §2023:7.3.11.4 GR1/GR2/GR3, §2023:7.3.20.4 GR1
+    [MemberData(nameof(PositionalCases))]
+    public void AnImportedSkeleton_ReadsEachVariableWhereItsEntryStands(string inside, string kb, string kc, string expected)
+    {
+        string dir = ScratchDirectory.Create("expansion-variables-positional");
+        try
+        {
+            var lib = Compile(dir, "LIBX", Box + Positional(inside, kb, kc));
+            Assert.True(lib.Success, string.Join("\n", lib.Errors));
+            var r = Compile(dir, "CLIENT", Client("CLIENT", ""));
+            Assert.True(r.Success, string.Join("\n", r.Errors.Concat(r.Warnings)));
+            Assert.Equal(expected, Run(dir, "CLIENT"));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    [Theory]   // the same text expanded in the group that writes it, its expansion compiled in an assembly of its own or the group's
+    [MemberData(nameof(PositionalCases))]
+    public void AWrittenSkeleton_ReadsEachVariableWhereItsEntryStands(string inside, string kb, string kc, string expected)
+    {
+        string dir = ScratchDirectory.Create("expansion-variables-written");
+        try
+        {
+            var r = Compile(dir, "GROUP", Box + Positional(inside, kb, kc) + "\n" + Client("GROUP", ""));
+            Assert.True(r.Success, string.Join("\n", r.Errors.Concat(r.Warnings)));
+            Assert.Equal(expected, Run(dir, "GROUP"));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    private static string Run(string dir, string name)
+    {
+        var run = ProcessObserver.ObserveOrThrow(new ProcessStartInfo("dotnet", $"\"{Path.Combine(dir, name + ".dll")}\"") { WorkingDirectory = dir },
+            null, runDirectory: dir);
+        Assert.True(run.ExitCode == 0, run.Stderr);
+        return run.Stdout.ReplaceLineEndings("\n").TrimEnd('\n');
+    }
 }
