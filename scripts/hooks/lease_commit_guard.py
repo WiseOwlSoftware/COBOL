@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""git's `pre-commit` and `pre-merge-commit` hook (`.githooks/`, kb/Work PB7079): no commit in a worktree while a gate or a
+"""git's `pre-commit` and `pre-merge-commit` hook (`.githooks/`): no commit in a worktree while a gate or a
 landing holds its lease.
 
 A gate measures the tree at its head; a commit made beside it by another agent moves that head mid-gate and the gate ends

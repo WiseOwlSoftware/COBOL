@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """worktree_lease.py — THE ONE LOCK ON A LINKED WORKTREE: who works in it now (docs/rearchitecture/DESIGN-landing-pipeline.md
-section 9.1, kb/Work PB7079).
+section 9.1).
 
     python scripts/worktree_lease.py show <worktree>                       # the lock, its kind and whether it is alive
     python scripts/worktree_lease.py take <worktree> --why "<words>"       # a hand lease; prints its id (journaled as hand)
@@ -310,7 +310,7 @@ def take(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbe
 
 def release(worktree: str | pathlib.Path, lease_id: str) -> bool:
     """Give the lease back: write back the reason it nested over, else remove the lock. False (and nothing touched) when
-    the lock is no longer this lease (taken over as stale, or removed)."""
+    the lock holds another lease (taken over as stale) or none."""
     try:
         reason = read_reason(worktree)
     except NotLinked:

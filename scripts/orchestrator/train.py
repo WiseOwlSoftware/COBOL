@@ -723,7 +723,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     drop a red bisection also makes, so no later plan retakes the branch until a new report covers a new tip and the wave
     planner plans its finisher), the train is rebuilt from its base without it and the audits run again; then write the
     train's report; -> (the branch, the merged members, {dropped branch: why}). A red no member explains is left to the
-    gate. After the members merge clean, `settle(worktree)` (settle.run, kb/Work PB7083) recomputes what the merged tree
+    gate. After the members merge clean, `settle(worktree)` (settle.run) recomputes what the merged tree
     alone determines, as one mechanical commit, before the audits read it. The train lane's build
     (train_lane.real_effects) and the `build` verb both come here."""
     mark = mark or (lambda m, why: mark_red(m.report, why, AUDIT_RED_SECTION))

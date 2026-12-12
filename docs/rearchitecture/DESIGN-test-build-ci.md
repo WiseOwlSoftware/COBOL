@@ -2207,7 +2207,7 @@ equal). For each target the gate runs (not up to date at its key), one host per 
 (`<run>/preflight-<assembly>.txt`, `WISEOWL_COBOL_GATE_ONLY`) whose every line is a declared class followed by `.` and
 the listing's truncation mark: the retry hook's own rule for a listed name cut short (`GateOnly.CasesOf`, every case
 whose display name it begins) selects exactly that class's cases.
-**The drift stage joins it** (DESIGN-landing-pipeline.md §5.1, kb/Work PB7078): the gate first joins the listings it
+**The drift stage joins it** (DESIGN-landing-pipeline.md §5.1): the gate first joins the listings it
 started after the build (about 2 s each), and each assembly's preflight host also runs every class of its listing that
 `buildgraph.Graph.drift_stage` takes by rule (a name ending `DriftTests` or `RatchetTests`, and the classes
 `preflight.drift_stage` adds), so an assembly with no declared class gets a preflight host when it holds a drift class.
@@ -2291,7 +2291,7 @@ targeted-test helper, not a gate mode: the ONE SHAPE audit (§3.17.3) forbids a 
 carries nothing into a gate. The implementer runs it LAST, on the committed head, beside `gate.py --audits-only`
 (`cobol-implementer.md` rule 8, enforced by `check_practices.py`); the dispatch-spec and report templates name it.
 
-**It also runs the drift stage** (DESIGN-landing-pipeline.md §5.1, kb/Work PB7078). A census ratchet pins a count across the
+**It also runs the drift stage** (DESIGN-landing-pipeline.md §5.1). A census ratchet pins a count across the
 tree: throw arms, name comparisons outside the symbol table, unrooted qualified names, catalogued runtime members. It is not
 named for the code it counts, so a targeted filter chosen by topic never picks it, and it is too slow for the declared
 preflight's 16 s budget. A query over the diff's files (the governed query this replaced) still missed such classes when no

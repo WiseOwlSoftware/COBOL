@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of ready.py stamp (kb/Work PB7078): two GREEN verdicts at the report's clean HEAD write one `ready-check` line
+"""Cases of ready.py stamp (DESIGN-landing-pipeline.md section 5.1): two GREEN verdicts at the report's clean HEAD write one `ready-check` line
 that Report.stamped reads, a later stamp replaces it; a red check, a run that printed no verdict, a dirty tree, a head
 that is not the report's, or a report that is not READY writes nothing; a commit after the stamp leaves the report
 unstamped. The checks are planted runners, so no gate or preflight runs.
@@ -27,7 +27,7 @@ def _world(name: str, status: str = "READY"):
     head = repo.git("rev-parse", "HEAD")
     report = root / "w9990a-PB9990-report.md"
     report.write_text(f"# {status}\n\n**Status:** {status}\n**branch:** `w9990a-x` · **worktree:** `{repo.path}`\n"
-                      f"**base:** `{'0' * 12}` · **HEAD:** `{head[:12]}`\n\n## PB9990\n\nbody\n", encoding="utf-8")
+                      f"**base:** `{'0' * 12}` · **HEAD:** `{head[:12]}`\n\n## PB9990\n\nbody\n", encoding="utf-8", newline="\n")
     return repo, report
 
 
@@ -73,7 +73,7 @@ def case_b_a_red_or_missing_verdict_writes_nothing(expect):
 
 def case_c_only_a_clean_committed_ready_head_is_stamped(expect):
     repo, report = _world("dirty")
-    (repo.path / "b.txt").write_text("uncommitted\n", encoding="utf-8")
+    (repo.path / "b.txt").write_text("uncommitted\n", encoding="utf-8", newline="\n")
     ran = []
     try:
         rd.stamp(report, runner=_runner(ran=ran), say=lambda s: None)
@@ -103,7 +103,7 @@ def case_d_a_commit_after_the_stamp_unstamps_the_report(expect):
     repo.commit("after the stamp", {"d.txt": "d\n"})
     text = report.read_text(encoding="utf-8").replace(
         rd.reports.parse_report(report).head, repo.git("rev-parse", "HEAD")[:12], 1)
-    report.write_text(text, encoding="utf-8")
+    report.write_text(text, encoding="utf-8", newline="\n")
     r = rd.reports.parse_report(report)
     expect("the report's new HEAD is not the stamp's: unstamped", not r.stamped and r.ready_check is not None, r)
 
@@ -113,7 +113,7 @@ def case_e_the_tree_moving_during_the_checks_writes_nothing(expect):
 
     def runner(wt, argv):
         if "--audits-only" not in argv:
-            (repo.path / "late.txt").write_text("written while the preflight ran\n", encoding="utf-8")
+            (repo.path / "late.txt").write_text("written while the preflight ran\n", encoding="utf-8", newline="\n")
         return AUDITS_GREEN if "--audits-only" in argv else PREFLIGHT_GREEN
     before = report.read_text(encoding="utf-8")
     try:

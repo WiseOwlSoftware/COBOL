@@ -523,7 +523,7 @@ def file_findings(rel: str, lines: list[str], universe: set[str]) -> list[tuple[
 #: listed one that fails no more (repair it, then delete its entry: `--write-baseline` rewrites the file and refuses
 #: to ADD an entry). An entry is matched on its file, citation and kind (as a multiset), not its line: an edit above a
 #: listed citation moves it without making it new.
-#: THE REGISTRY SHAPE (kb/Work PB7083, DESIGN-landing-pipeline.md section 5.4): one file per source file,
+#: THE REGISTRY SHAPE (DESIGN-landing-pipeline.md section 5.4): one file per source file,
 #: `<RESOLVE_BASELINE>/<the source's repository path>.json`, a JSON list of that source's entries (line, citation, kind,
 #: reason), with no count beside them: two landings that touch different sources touch different files, and a count two
 #: branches both lower is a value plain git merges wrongly. A source with no entry has no file.
@@ -532,11 +532,11 @@ RESOLVE_BASELINE = REPO / "scripts" / "spec" / "data" / "cite-resolve-baseline"
 BASELINE_README = "README.md"
 BASELINE_README_TEXT = (
     "# The CITATIONS audit's debt baseline\n\n"
-    "DEBT (kb/Work PB5317, PB4976): every citation the one checker (`scripts/spec/cite.py resolve`) refuses, or whose\n"
+    "DEBT: every citation the one checker (`scripts/spec/cite.py resolve`) refuses, or whose\n"
     "designator is in no form the parser reads (designator-not-canonical), that the repository held when its arm landed.\n"
     "One file per source file, `<the source's repository path>.json`, lists that source's entries by line, citation,\n"
-    "failure kind and reason (kb/Work PB7083: no count beside the entries). The CITATIONS audit allows exactly these and\n"
-    "the baseline may only SHRINK: a new failure is RED, and so is an entry that no longer fails. Repair a citation, then\n"
+    "failure kind and reason (no count beside the entries, DESIGN-landing-pipeline.md section 5.4). The CITATIONS audit allows exactly these and\n"
+    "the baseline may only SHRINK: a new failure is RED, and so is an entry that now passes. Repair a citation, then\n"
     "rewrite the baseline with `python scripts/spec/audit_code_citations.py --write-baseline` (it refuses to add an\n"
     "entry); `scripts/settle.py` runs that rewrite after every clean merge.\n")
 #: The DEVLOG entries the sweep reads besides the gate's population (history, never gated: an entry is a record).

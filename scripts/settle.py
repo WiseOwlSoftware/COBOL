@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """settle.py — THE SETTLERS: after a merge git completed clean, recompute the pinned values that are a pure function of the
 merged tree and commit what changed as one mechanical commit (docs/rearchitecture/DESIGN-landing-pipeline.md section 5.3,
-kb/Work PB7083).
+DESIGN-landing-pipeline.md section 5.3).
 
     python scripts/settle.py [--worktree DIR]    # run every settler in the worktree; commit `settle: <names>` if any wrote
     python scripts/settle.py --list              # the table
 
-WHY. Some pinned values no branch can have measured: the citation baseline's entries that no longer fail on the merged
+WHY. Some pinned values no branch can have measured: the citation baseline's entries that pass on the merged
 tree. Two correct branches merge them clean into a wrong value (each removes the entries its own repair retired; each
 leaves the other's), and the next gate is red on a pin nobody mis-edited.
 

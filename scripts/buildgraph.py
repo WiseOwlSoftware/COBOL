@@ -464,7 +464,7 @@ class Graph:
         return {t.assembly: t.preflight for t in self.tests().values() if t.preflight}
 
     def drift_stage(self, listed: Mapping[str, Iterable[str]]) -> tuple[dict[str, tuple[str, ...]], list[str]]:
-        """THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1, kb/Work PB7078): (assembly -> its stage classes, the
+        """THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1): (assembly -> its stage classes, the
         classes left out as 'Class (why)'). `listed` is each assembly's classes as its built listing names them. A class is
         in the stage when its name, less a partition suffix `_P<n>`, ends `DriftTests` or `RatchetTests`, or when the
         targets file adds it (`drift_extra`). By rule, never by measurement: an unmeasured class runs. Only

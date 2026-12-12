@@ -410,7 +410,7 @@ class FakeHost(Host):
         self.cases_run += [f"{asm}: {n}" for n, _ in cases]
         red = (asm == "Conformance" and "red" in self.plant) or (
             stem != asm and "preflight-red" in self.plant and asm == "Characterization") or (
-            stem != asm and "drift-red" in self.plant and asm == "RepoDrift")   # a red drift-stage case (kb/Work PB7078)
+            stem != asm and "drift-red" in self.plant and asm == "RepoDrift")   # a red drift-stage case (DESIGN-landing-pipeline.md section 5.1)
         if red:
             cases[0] = (cases[0][0], ["Failed"])
         messages = self._exhaustion(asm)   # failed cases whose texts are the host's, or a genuine one

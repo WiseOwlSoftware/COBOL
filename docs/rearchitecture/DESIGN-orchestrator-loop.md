@@ -858,7 +858,7 @@ failed-checks bounce, a DEVLOG refusal) stay its step 4.
 `review_lane.py status` lists every run with its log and verdict.
 
 **The worktree lease.** A conflict or findings finisher writes in the branch's worktree, so `launch` takes the worktree's
-lease first (`scripts/worktree_lease.py`, DESIGN-landing-pipeline.md section 9.1, kb/Work PB7079): a `job` lease named by
+lease first (`scripts/worktree_lease.py`, DESIGN-landing-pipeline.md section 9.1): a `job` lease named by
 the run's id, whose heartbeat file the runner touches each poll. Another holder's live lease (an operator's agent, an
 implementer, a gate, a landing) starts no finisher and writes no record; the tick says `not started` with the holder. The
 run record carries the lease's id, the runner presents it to the agent (WISEOWL_COBOL_LEASE: the finisher's gate and

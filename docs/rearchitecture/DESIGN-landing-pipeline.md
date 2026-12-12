@@ -17,12 +17,12 @@ workstream (W1 to W11, section 12).
 | An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | W2 | designed |
 | Locate by probe with a base control; MAIN RED stops the line | 4 | W3 | designed |
 | Build-spawning tests run in their own keyed target, alone | 3.2 | W4 | designed |
-| The drift stage before the population; READY is a stamp | 5.1, 5.2 | W5 | built but `Report.ready` requiring the stamp and the lane's detached stamp (PB7078 addendum) |
+| The drift stage before the population; READY is a stamp | 5.1, 5.2 | W5 | built but `Report.ready` requiring the stamp and the lane's detached stamp |
 | The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | designed |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | W7 | designed |
-| Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | built but the edges ratchet's settler and the base-scoped growth audit (PB7083 addendum) |
+| Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | built but the edges ratchet's settler and the base-scoped growth audit |
 | Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | designed |
-| The worktree lease | 9.1 | W10 | built but the train lane's and the jobs' takes (W7, W9; PB7079 addendum) |
+| The worktree lease | 9.1 | W10 | built but the train lane's and the jobs' takes (W7, W9) |
 | The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | designed |
 
 ## 1. The measured basis

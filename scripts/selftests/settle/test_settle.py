@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of settle.py (kb/Work PB7083): after a planted clean merge the settler commits one `settle:` commit equal to a fresh
+"""Cases of settle.py (DESIGN-landing-pipeline.md section 5.3): after a planted clean merge the settler commits one `settle:` commit equal to a fresh
 computation on the merged tree; a second run changes nothing; a settler that writes outside its files, or fails, has its
 writes put back; a merge in progress or an uncommitted path refuses; the table may hold no settler that writes a source
 file or may grow.
@@ -105,7 +105,7 @@ def case_c_never_beside_a_conflict(expect):
     except st.SettleError as e:
         expect("a merge in progress (a conflict) refuses: a settler never resolves one", "merge in progress" in str(e))
     repo.git("merge", "--abort")
-    (repo.path / "src" / "a.txt").write_text("uncommitted\n")
+    (repo.path / "src" / "a.txt").write_text("uncommitted\n", newline="\n")
     try:
         st.run(repo.path, settlers=PLANTED, say=lambda s: None)
         expect("an uncommitted path refuses", False)

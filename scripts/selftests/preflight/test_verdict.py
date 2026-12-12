@@ -109,7 +109,7 @@ def case_06_the_declaration_is_the_targets_files_and_the_retry_file_names_whole_
 
 
 def case_07_the_drift_stage_is_every_drift_class_of_every_target_by_rule(expect):
-    """kb/Work PB7078: the drift stage is every listed class whose name (less a partition suffix) ends DriftTests or
+    """DESIGN-landing-pipeline.md section 5.1: the drift stage is every listed class whose name (less a partition suffix) ends DriftTests or
     RatchetTests, in every test target, and the classes the targets file adds; an unmeasured class runs (the rule reads
     the listing, never the weights); the excluded build-spawning class is left by name with why; the compile-through
     classes join only when the change reaches them; a listing that fails raises, never a smaller stage."""

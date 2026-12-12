@@ -231,8 +231,8 @@ import train  # noqa: E402  (the READY branches waiting for a train: the solo la
 import queue_facts  # noqa: E402  (THE reader of GitHub's facts about the open pull requests and the merge queue)
 import ruleset  # noqa: E402
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line)
-import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, kb/Work PB7079)
-import settle as settlers  # noqa: E402  (scripts/: THE settlers after a clean merge, kb/Work PB7083)
+import worktree_lease  # noqa: E402  (scripts/: THE worktree lease)
+import settle as settlers  # noqa: E402  (scripts/: THE settlers after a clean merge)
 from standard_streams import ensure_utf8  # noqa: E402
 
 EXIT_CONFLICT = 4
@@ -989,7 +989,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     """THE landing step (module doc); the collaborators are parameters so the self-test drives every exit arm.
     `lease`: the id of the worktree lease the landing runs under (`--lease`; else WISEOWL_COBOL_LEASE), which its own
     lease nests over (worktree_lease.hold). `settle(worktree)` runs the settlers after a merge of main git completed
-    clean (settle.run, kb/Work PB7083): their one mechanical commit rides the landing.
+    clean (settle.run): their one mechanical commit rides the landing.
     `waiting(branch, worktree)` is the READY branches waiting for a train that `branch` does not contain, and whether
     `branch` is itself a train (`train.waiting_for`); `solo` is the owner's stated exemption of a solo landing (step 0b);
     `inert(worktree, base, head)` whether the branch's change is inert, which lands alone (`train.inert_change`),
@@ -1043,7 +1043,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     wt = worktree or worktree_of(repo, branch)
 
     def settled(before: str) -> None:
-        """After a merge of main git completed clean and moved the head, the settlers (kb/Work PB7083): what the merged
+        """After a merge of main git completed clean and moved the head, the settlers (DESIGN-landing-pipeline.md section 5.3): what the merged
         tree alone determines is recomputed and committed; a settler that cannot run leaves the tree as merged, which
         the merge queue's gate judges."""
         if _git(wt, "rev-parse", "HEAD").stdout.strip() == before:
@@ -1079,7 +1079,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
             return end(EXIT_LAND_BUSY, f"REFUSED — another land of {branch} runs ({holder}): nothing ran and nothing is "
                                        "red; landed again once its lock is free")
         land_lock.append(lock)
-        # 0a. THE WORKTREE LEASE (kb/Work PB7079): the landing holds it while it merges, stamps and pushes, so no other
+        # 0a. THE WORKTREE LEASE (DESIGN-landing-pipeline.md section 9.1): the landing holds it while it merges, stamps and pushes, so no other
         # agent's commit races its merge (the commit guard refuses one) and no starter takes the worktree under it. Its
         # own merge and stamp commits present it (worktree_lease.Held sets WISEOWL_COBOL_LEASE). Another holder's live
         # lease is exit 13 like the land lock: nothing ran and nothing is red.
@@ -2069,7 +2069,7 @@ def self_test() -> int:
                and rc_dry_beside == 0 and rc_early == 2 and free_after,
                f"{rc_second} {second_line} {rc_dry_beside} {rc_early} {free_after} {notes}")
 
-        # THE WORKTREE LEASE (kb/Work PB7079): a landing in a worktree another holder's live lease holds (a lane's
+        # THE WORKTREE LEASE (DESIGN-landing-pipeline.md section 9.1): a landing in a worktree another holder's live lease holds (a lane's
         # finisher at work) is exit 13 and touches nothing; handed that lease, it nests over it and gives it back.
         stamped, notes[:] = [], []
         job = worktree_lease.take(lw, "job", "review-lane F1", "conflict finisher",
