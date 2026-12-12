@@ -1,4 +1,4 @@
-## PB6975: the implicit CLOSE and the OPEN/CLOSE mode scope as emit-tree nodes
+## Entry 4702 — 2026-12-12 00:29 PST — PB6975: the implicit CLOSE and the OPEN/CLOSE mode scope as emit-tree nodes
 
 **The mechanism.** The program class's `CloseFiles` (the implicit CLOSE of a CANCEL, §2023:14.9.5.4 GR9, which an INITIAL program's return
 also executes) held each file's close as a run of text, because `OpenCloseEmitter.EmitImplicitClose` wrote through
@@ -39,3 +39,4 @@ now names `EmitCloseStatement`.
 as `global::WiseOwl.Cobol.Runtime.IO.CobolFile`, and the oracle shows the IL is identical. Three 1985 rows (1985-FMT-IX.4.2.2,
 1985-GR-IX.4.2.4-2, 1985-GR-VIII.4.4.4-5) named `RuntimeApi.cs#FileClose`, so one `record_verdicts` batch retires that witness and names
 `OpenCloseEmitter.cs#EmitCloseStatement` in its place. It restates each row's prose and keeps every verdict CONFORMS (GAP 0 to 0).
+
