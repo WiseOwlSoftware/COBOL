@@ -466,14 +466,17 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
     /// slice of a usage bit item, whose positions are bits and whose class a FORMAT clause formats.</summary>
     private static DataItem? FormatEntryOf(Place operand)
     {
-        if (operand is not RefModPlace rm) return operand.DenotedItem;
-        var usage = ItemCategory.UsageOf(rm.Inner.Item) ?? Usage.Display;
-        if (usage is Usage.Bit) return null;
-        return new DataItem
+        if (operand is RefModPlace rm)
         {
-            Level = 1, CobolName = "__REFMOD-ENTRY", ClrName = "__refModEntry", IsDynamicLength = true,
-            Pic = new PicInfo(rm.Category, usage is Usage.National ? Usage.National : Usage.Display, Length: 0, Digits: 0, Scale: 0, Signed: false),
-        };
+            var usage = ItemCategory.UsageOf(rm.Inner.Item) ?? Usage.Display;
+            if (usage is Usage.Bit) return null;
+            return new DataItem
+            {
+                Level = 1, CobolName = "__REFMOD-ENTRY", ClrName = "__refModEntry", IsDynamicLength = true,
+                Pic = new PicInfo(rm.Category, usage is Usage.National ? Usage.National : Usage.Display, Length: 0, Digits: 0, Scale: 0, Signed: false),
+            };
+        }
+        return operand.DenotedItem;
     }
 
     /// <summary>The §2023:14.9.51.3 SR18 test — does this WRITE's print-control phrase name the PAGE operand?
