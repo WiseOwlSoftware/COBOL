@@ -287,10 +287,11 @@ internal sealed class LinkageBinder(DataBinder data)
             yield return new(cls.BackingClrName, CallBridgeKind.Backing, g);
             if (cls.IsCellBacked)
                 yield return new(cls.BackingCellClrName, CallBridgeKind.Cell, g);
-            // An AREA formal's carrier IS this pointer (LinkageFormal.IsArea), so the bridge names the formal too.
+            // An AREA formal's carrier IS this pointer (LinkageFormal.IsArea), so the bridge names the formal too: the one the class
+            // is laid over (RedefinesClass.AreaFormal).
             if (cls.BasedPointerField is { } addr)
                 yield return new(addr, CallBridgeKind.Address, null,
-                    _formals.FirstOrDefault(f => f.IsArea && f.CarrierField == addr));
+                    _formals.FirstOrDefault(f => f.IsArea && ReferenceEquals(f.Item, cls.AreaFormal)));
         }
         else
         {
