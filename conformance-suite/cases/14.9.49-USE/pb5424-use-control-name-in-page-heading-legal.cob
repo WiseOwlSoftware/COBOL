@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5424-use-control-name-in-page-heading-legal
       *> rules: [SR-14.9.49.3-11]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5120_before_after_intersection
       *> rules: [GR-14.9.22.4-9]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5120 - an INSPECT operand with BOTH a BEFORE and an AFTER phrase: where its BEFORE delimiter

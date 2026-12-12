@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4456_expansion_literals_at_every_column
       *> rules: [GR-6.5-8, SR-12.3.8.3-4, SR-12.3.8.3-6, GR-12.3.8.4-5, DOC-A.1-138]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> files: [pb4456_literal_run_lib.cbl]
       *> build: ["pb4456_literal_run_lib.cbl > P4456LIB", "{self}"]
       *> source-format: fixed

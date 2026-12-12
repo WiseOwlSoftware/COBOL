@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb326_flow_report_cross_report
 *> rules: [GR-14.9.49.4-1, GR-14.9.49.4-10]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

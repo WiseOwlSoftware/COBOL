@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5072_value_under_external_record_2002
       *> rules: [GR-13.18.63.4-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

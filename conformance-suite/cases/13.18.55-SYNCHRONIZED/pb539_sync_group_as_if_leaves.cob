@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb539_sync_group_as_if_leaves
 *> rules: [GR-13.18.55.4-1, GR-8.5.3.1-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c03_cobol_words_directing_unaffected
       *> rules: [GR-7.3.10.4-6]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> files: [l1c03_cwbook.cpy]
       *> source-format: fixed
       *> portable: unverified

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4621_deedit_char1_outside_floating_string
 *> rules: [GR-13.18.40.5-6, GR-14.9.25.4-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

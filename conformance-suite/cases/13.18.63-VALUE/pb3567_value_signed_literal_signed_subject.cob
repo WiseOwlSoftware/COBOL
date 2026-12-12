@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3567_value_signed_literal_signed_subject
       *> rules: [SR-13.18.63.3-3]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB3567 - the over-rejection guard for the SR3 sign

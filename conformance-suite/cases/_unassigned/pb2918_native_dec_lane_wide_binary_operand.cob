@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2918_native_dec_lane_wide_binary_operand
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

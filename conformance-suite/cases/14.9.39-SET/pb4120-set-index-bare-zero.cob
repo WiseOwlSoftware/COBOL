@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4120-set-index-bare-zero
       *> rules: [FMT-14.9.39.2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

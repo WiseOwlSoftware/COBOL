@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3340_retry_forever_own_run_unit_hold
 *> rules: [GR-14.7.9.3-3, GR-14.7.9.3-4, GR-14.9.7.4-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

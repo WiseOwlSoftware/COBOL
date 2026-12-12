@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5132-numeric-embedded-sign-with-group-1985
       *> rules: [GR-8.8.4.2.1-6]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---

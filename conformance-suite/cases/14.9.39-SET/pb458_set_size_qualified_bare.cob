@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb458_set_size_qualified_bare
 *> rules: [SR-14.9.39.3-33, GR-14.9.39.4-39]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

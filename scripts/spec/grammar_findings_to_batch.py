@@ -89,12 +89,12 @@ def convert(findings: list[dict], catalog: dict[str, dict], schema: Schema) -> t
             continue
         # The band itself is the one validator's question (named, a run through the newest edition: kb/Work
         # PB3173), asked here so a finding with no band is a problem the converter names, not a refused batch.
-        if err := schema.editions_error(editions):
-            problems.append(f"{where}: {err}")
-            continue
         for rid in ids:
             if rid not in catalog:
                 problems.append(f"{where}: rule-id {rid!r} is not in the catalog")
+                continue
+            if err := schema.editions_error(editions, rid):
+                problems.append(f"{where}: {err}")
                 continue
             kind = catalog[rid]["kind"]
             if kind not in GRAMMAR_KINDS:

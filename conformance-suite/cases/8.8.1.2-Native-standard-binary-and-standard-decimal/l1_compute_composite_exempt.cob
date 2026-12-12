@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_compute_composite_exempt
 *> rules: [GR-8.8.1.2-7]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

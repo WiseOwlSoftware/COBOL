@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4677_user_words_from_2014
       *> rules: []
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5888-external-relative-key-record-as-literal
       *> rules: [GR-12.4.5.3-1]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

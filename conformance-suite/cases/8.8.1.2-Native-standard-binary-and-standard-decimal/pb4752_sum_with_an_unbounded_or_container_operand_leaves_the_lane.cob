@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4752_sum_with_an_unbounded_or_container_operand_leaves_the_lane
       *> rules: [DOC-A.1-123, GR-8.8.1.2-6]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

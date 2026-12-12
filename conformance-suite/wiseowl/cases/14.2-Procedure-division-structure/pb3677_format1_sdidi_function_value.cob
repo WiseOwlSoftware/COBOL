@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3677_format1_sdidi_function_value
 *> rules: [GR-14.2.3-9, GR-14.9.25.4-4]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> files: [pb3677_n_callee.cbl]
 *> build: ["pb3677_n_callee.cbl > PB3677N", "{self}"]
 *> source-format: free

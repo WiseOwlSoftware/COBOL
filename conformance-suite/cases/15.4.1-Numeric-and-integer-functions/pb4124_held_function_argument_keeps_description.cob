@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4124_held_function_argument_keeps_description
 *> rules: [GR-8.4.3.2.4-2, RV-15.4.1-1, DOC-A.1-92]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

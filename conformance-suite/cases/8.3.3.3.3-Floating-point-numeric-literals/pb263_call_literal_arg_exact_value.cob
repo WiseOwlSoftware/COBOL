@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb263_call_literal_arg_exact_value
 *> rules: [GR-8.3.3.3.3-5]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

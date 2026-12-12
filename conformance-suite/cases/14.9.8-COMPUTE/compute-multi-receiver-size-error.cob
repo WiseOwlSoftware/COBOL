@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: compute-multi-receiver-size-error
       *> rules: [GR-14.9.8.4-2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO 14.9.8.4 GR 2: the value is stored "in conformance with

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3350_read_previous_varying_span
 *> rules: [GR-14.9.30.4-19, GR-14.9.30.4-21]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

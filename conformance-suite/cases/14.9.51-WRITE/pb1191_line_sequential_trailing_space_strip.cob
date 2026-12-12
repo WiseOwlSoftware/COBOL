@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1191_line_sequential_trailing_space_strip
 *> rules: [GR-14.9.51.4-21, GR-14.9.51.4-22]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

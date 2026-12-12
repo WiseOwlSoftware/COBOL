@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2586_unstring_sr2_category_operands
 *> rules: [SR-14.9.48.3-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

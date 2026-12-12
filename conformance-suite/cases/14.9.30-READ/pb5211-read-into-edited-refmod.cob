@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5211-read-into-edited-refmod
       *> rules: [SR-14.9.30.3-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5211, the admitted twin of pb5211-read-into-alphabetic-refmod. The FD has two record

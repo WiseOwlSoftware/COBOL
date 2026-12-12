@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3562_content_group_formal_usage_values
 *> rules: [GR-14.2.3-9, GR-14.9.25.4-4, RV-15.13.4-1]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> kb/Work PB3562. ISO 14.2.3 GR9, second regime: for "a program and the

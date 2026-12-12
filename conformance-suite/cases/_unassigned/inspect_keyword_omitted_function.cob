@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: inspect_keyword_omitted_function
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

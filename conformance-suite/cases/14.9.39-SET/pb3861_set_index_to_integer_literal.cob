@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3861_set_index_to_integer_literal
       *> rules: [FMT-14.9.39.2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB3861 - the positive control of

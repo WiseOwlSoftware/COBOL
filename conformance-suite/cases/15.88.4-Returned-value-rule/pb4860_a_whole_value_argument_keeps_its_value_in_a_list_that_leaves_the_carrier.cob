@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4860_a_whole_value_argument_keeps_its_value_in_a_list_that_leaves_the_carrier
       *> rules: [RV-15.88.4-1, RV-15.76.4-1, RV-15.62.4-1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

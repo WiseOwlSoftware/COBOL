@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_subtract_giving_resultant_categories
       *> rules: [SR-14.9.44.3-4]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

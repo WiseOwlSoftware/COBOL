@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5079-source-table-redefines-control-legal
       *> rules: [SR-13.18.53.3-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

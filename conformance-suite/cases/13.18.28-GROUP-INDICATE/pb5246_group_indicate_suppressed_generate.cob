@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5246_group_indicate_suppressed_generate
       *> rules: [GR-13.18.28.4-1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

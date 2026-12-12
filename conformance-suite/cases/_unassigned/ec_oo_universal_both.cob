@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: ec_oo_universal_both
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

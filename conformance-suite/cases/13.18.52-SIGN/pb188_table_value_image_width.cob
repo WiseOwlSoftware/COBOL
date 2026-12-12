@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb188_table_value_image_width
 *> rules: [GR-13.18.52.4-6, GR-13.18.63.4-12, GR-13.18.63.4-13]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

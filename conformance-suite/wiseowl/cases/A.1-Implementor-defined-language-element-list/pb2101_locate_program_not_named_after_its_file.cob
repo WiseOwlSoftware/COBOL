@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2101_locate_program_not_named_after_its_file
 *> rules: [DOC-A.1-14]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> files: [pb2101_callee_in_library.cbl]
 *> build: ["pb2101_callee_in_library.cbl > P2101LIB", "{self}"]
 *> source-format: free

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4635_parenthesized_boolean_argument
 *> rules: [AR-15.3-3, AR-15.45.3-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb32_exact_carrier_halving_boundary
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

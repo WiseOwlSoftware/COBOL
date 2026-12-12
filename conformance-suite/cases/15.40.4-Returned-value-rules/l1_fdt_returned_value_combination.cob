@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_fdt_returned_value_combination
 *> rules: [RV-15.40.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

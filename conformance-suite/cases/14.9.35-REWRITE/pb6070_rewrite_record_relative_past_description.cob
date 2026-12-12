@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6070_rewrite_record_relative_past_description
       *> rules: [GR-13.18.43.4-2, GR-14.9.33.4-2, GR-14.9.35.4-16, GR-14.9.35.4-18, GR-14.9.35.4-20]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *>---
       *> REWRITE of a record sequential and a relative record that the READ

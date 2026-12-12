@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3952_numval_f_exponent_sign_required
 *> rules: [AR-15.69.3-1, RV-15.95.4-1, DOC-A.1-90]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

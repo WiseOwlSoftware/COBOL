@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5612_merge_file_open_fatal_by_edition
 *> rules: [GR-14.9.24.4-7]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

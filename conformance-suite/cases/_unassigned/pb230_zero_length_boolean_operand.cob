@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb230_zero_length_boolean_operand
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

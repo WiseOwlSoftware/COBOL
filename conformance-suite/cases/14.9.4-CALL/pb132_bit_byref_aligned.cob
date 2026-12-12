@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb132_bit_byref_aligned
 *> rules: [SR-14.9.4.3-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

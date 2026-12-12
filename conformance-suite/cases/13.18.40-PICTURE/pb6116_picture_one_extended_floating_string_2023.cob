@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6116_picture_one_extended_floating_string_2023
 *> rules: [SR-13.18.40.3-27, GR-13.18.40.5-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

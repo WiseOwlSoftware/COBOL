@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: delete_file
 *> rules: [DOC-A.1-51]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

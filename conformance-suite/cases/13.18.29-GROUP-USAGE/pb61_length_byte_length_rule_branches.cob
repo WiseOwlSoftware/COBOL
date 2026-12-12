@@ -6,7 +6,7 @@
 *>    AR-15.50.3-1, RV-15.50.4-1, RV-15.50.4-2, RV-15.50.4-3,
 *>    RV-15.50.4-4, RV-15.50.4-6, RV-15.50.4-7, RV-15.50.4-8,
 *>    FMT-15.14.2, DOC-A.1-214, DOC-A.1-217]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb60_numvalf_native_channels
 *> rules: [GR-14.6.8.2-1, RV-15.69.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4305_unstring_sender_reference_modified_2002
       *> rules: [SR-14.9.48.3-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

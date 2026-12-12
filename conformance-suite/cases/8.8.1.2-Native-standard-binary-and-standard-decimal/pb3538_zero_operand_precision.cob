@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3538_zero_operand_precision
       *> rules: [GR-8.8.1.2-3, GR-11.9.11.2-1]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> kb/Work PB3538 branch review finding R5-1: a ZERO operand

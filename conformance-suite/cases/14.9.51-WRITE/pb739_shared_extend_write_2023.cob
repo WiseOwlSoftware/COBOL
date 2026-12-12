@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb739_shared_extend_write_2023
 *> rules: [GR-14.9.51.4-12, GR-14.9.51.4-19, GR-14.9.51.4-31]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

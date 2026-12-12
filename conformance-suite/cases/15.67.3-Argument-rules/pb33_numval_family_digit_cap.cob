@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb33_numval_family_digit_cap
 *> rules: [AR-15.67.3-3, AR-15.68.3-6, AR-15.69.3-2, RV-15.93.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

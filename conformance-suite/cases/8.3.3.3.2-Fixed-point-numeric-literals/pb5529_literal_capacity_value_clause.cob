@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5529_literal_capacity_value_clause
       *> rules: [GR-8.3.3.3.2-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

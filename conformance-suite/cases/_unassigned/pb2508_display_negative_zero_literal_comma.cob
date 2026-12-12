@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2508_display_negative_zero_literal_comma
       *> rules: []
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

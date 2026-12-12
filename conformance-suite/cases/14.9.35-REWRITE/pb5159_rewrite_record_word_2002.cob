@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5159_rewrite_record_word_2002
       *> rules: [FMT-14.9.35.2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

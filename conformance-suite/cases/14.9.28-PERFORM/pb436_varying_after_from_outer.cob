@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb436_varying_after_from_outer
       *> rules: [GR-14.9.28.4-13]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

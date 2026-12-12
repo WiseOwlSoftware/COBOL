@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2966_sdidi_unsigned_wide_operand_and_landing
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

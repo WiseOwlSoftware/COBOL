@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb17_function_subscript
 *> rules: [GR-8.8.4.13-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb695_delete_file_not_exception_bare
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

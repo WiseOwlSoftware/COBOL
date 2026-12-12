@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1195_released_record_also_available_out_of_line
 *> rules: [GR-14.9.32.4-3, GR-14.9.35.4-6, GR-14.9.51.4-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

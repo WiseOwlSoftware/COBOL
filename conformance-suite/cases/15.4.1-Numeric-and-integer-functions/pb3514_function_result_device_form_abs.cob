@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3514_function_result_device_form_abs
 *> rules: [GR-14.9.11.4-1, RV-15.4.1-L2.2, DOC-A.1-92, DOC-A.1-56]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

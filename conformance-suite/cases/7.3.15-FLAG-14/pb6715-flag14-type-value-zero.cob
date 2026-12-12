@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6715-flag14-type-value-zero
       *> rules: [GR-7.3.15.4-4, GR-13.18.57.4-1]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: move_numeric_edited_source
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

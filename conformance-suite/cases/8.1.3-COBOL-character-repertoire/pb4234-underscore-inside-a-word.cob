@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4234-underscore-inside-a-word
 *> rules: [GR-8.1.3.2-4]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

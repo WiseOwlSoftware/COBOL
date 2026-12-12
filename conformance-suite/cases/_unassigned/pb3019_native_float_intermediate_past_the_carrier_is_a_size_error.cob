@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3019_native_float_intermediate_past_the_carrier_is_a_size_error
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

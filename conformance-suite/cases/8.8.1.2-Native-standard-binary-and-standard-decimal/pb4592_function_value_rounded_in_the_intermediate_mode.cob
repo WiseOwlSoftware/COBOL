@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4592_function_value_rounded_in_the_intermediate_mode
 *> rules: [DOC-A.1-123, GR-8.8.1.2-6, RV-15.88.4-1, RV-15.76.4-1]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

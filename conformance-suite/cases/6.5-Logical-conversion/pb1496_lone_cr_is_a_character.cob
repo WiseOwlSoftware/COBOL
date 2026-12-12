@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1496_lone_cr_is_a_character
 *> rules: [GR-6.5-9, DOC-A.1-156]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3512_numeric_sender_national_slice
       *> rules: [GR-14.9.25.4-6, GR-8.4.3.3.4-6]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

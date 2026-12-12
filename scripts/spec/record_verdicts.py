@@ -436,7 +436,7 @@ def validate(records: list[tuple[pathlib.Path, int, dict]], schema, catalog: dic
         # The one validator of the field (`Schema.editions_error`): the one spelling, never
         # empty and a run through the newest edition (kb/Work PB3173). Asked of the row AS WRITTEN, like the
         # evidence rules above: a witness-only record restates no editions and keeps the row's.
-        if "editions" in fields and (err := schema.editions_error(after["editions"])):
+        if "editions" in fields and (err := schema.editions_error(after["editions"], rid)):
             bad.append(f"{where}: {err}")
 
         bad += _reference_errors(rec, where, schema)

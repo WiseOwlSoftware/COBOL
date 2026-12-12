@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: value_numeric_edited
 *> rules: [SR-13.18.63.3-11]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

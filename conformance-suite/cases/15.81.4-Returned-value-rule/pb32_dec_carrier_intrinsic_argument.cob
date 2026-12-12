@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb32_dec_carrier_intrinsic_argument
 *> rules: [RV-15.81.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3568-validate-legal-operands-inert
       *> rules: [SR-14.9.50.3-1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

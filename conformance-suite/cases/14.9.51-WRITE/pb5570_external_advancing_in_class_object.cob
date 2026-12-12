@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5570_external_advancing_in_class_object
       *> rules: [GR-14.9.51.4-25]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

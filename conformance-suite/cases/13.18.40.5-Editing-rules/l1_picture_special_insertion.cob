@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_picture_special_insertion
       *> rules: [GR-13.18.40.5-4]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.40.5 editing rule 4 PICTURE clause (special

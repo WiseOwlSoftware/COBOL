@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5801_linage_level66
       *> rules: [SR-13.18.34.3-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

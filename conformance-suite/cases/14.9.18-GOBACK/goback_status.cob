@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: goback_status
 *> rules: [GR-14.9.18.4-10]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

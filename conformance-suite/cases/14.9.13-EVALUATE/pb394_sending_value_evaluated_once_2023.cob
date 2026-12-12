@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb394_sending_value_evaluated_once_2023
 *> rules: [GR-14.9.13.4-3, GR-14.9.13.4-4, GR-14.9.25.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1114_invoke_float_formal_landing_checked
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb394_evaluate_function_subscript_subject_2023
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

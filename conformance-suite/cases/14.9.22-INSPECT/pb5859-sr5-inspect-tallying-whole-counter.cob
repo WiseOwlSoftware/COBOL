@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5859-sr5-inspect-tallying-whole-counter
       *> rules: [SR-14.9.22.3-5]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

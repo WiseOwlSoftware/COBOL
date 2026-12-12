@@ -38,10 +38,15 @@ A test is one COBOL program whose metadata block opens the file (design §3):
       *>--- conformance-case
       *> id: compute-multi-receiver-size-error
       *> rules: [GR-14.9.8.4-2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
 ```
+
+`accept` is the editions at which the test compiles and runs with its expected output: `{from: <edition>}` is that edition
+and every later one, so an edition added later inherits the test, and a list (`[2002, 2023]`) is any other set. The
+generator refuses a list that is a run through the newest edition: it is written `{from: <edition>}` (design §3.5). A
+flagged test's `at` and a WiseOwl diagnosis's `refuse-at` and `warn-at` take the same two forms.
 
 Its expected stdout is `<id>.out`, `<id>.<edition>.out` where the standard's behaviour differs by edition, and
 `<id>.<item>=<value>.out` for each value of an Annex A.1 item it names in `implementor-defined`. A test the standard

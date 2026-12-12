@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5076_keyed_statements_without_phrases_covered_by_use_io
       *> rules: [GR-14.9.30.4-24, GR-14.9.51.4-29, GR-14.9.35.4-19, GR-14.9.10.4-3, GR-14.9.41.4-5]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5076 - the LEGAL side of the keyed arms of the mandatory-phrase rule (1985:IX.4.5.3 SR7, IX.4.9.3 SR3, IX.4.6.3 SR3,

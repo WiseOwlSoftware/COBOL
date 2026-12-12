@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5386_read_into_subscript_after_read
       *> rules: [GR-14.9.30.4-4]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5386. READ ... INTO identifier-1 identifies

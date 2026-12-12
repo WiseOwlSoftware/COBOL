@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2647_set_size_not_finite
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

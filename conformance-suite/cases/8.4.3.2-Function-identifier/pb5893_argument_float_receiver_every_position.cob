@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5893_argument_float_receiver_every_position
       *> rules: [GR-8.4.3.2.4-2]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: select_when_code_set_rewrite
 *> rules: [GR-13.18.13.4-4, GR-13.18.13.4-6, GR-13.18.51.4-1]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> constructs: [select-when-clause-2002]
 *> source-format: free
 *> portable: unverified

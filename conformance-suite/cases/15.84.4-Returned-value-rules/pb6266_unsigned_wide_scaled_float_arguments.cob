@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6266_unsigned_wide_scaled_float_arguments
       *> rules: [RV-15.84.4-4, RV-15.9.4-1, RV-15.11.4-1]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

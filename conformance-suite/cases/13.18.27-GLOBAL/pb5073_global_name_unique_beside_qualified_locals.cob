@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5073_global_name_unique_beside_qualified_locals
       *> rules: [SR-13.18.27.3-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5073 - the LEGAL side of the global-name uniqueness rule. 1985:IV.4.3.8.1 and 2023:8.4.2.1 forbid one name for

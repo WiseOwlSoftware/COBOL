@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3492_keyed_file_replaced_or_removed
 *> rules: [GR-9.1.18.4-p1, GR-9.1.18.5-p1, GR-14.9.36.4-3, GR-14.9.7.4-3, GR-14.9.27.4-18, GR-14.9.10.4-15]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

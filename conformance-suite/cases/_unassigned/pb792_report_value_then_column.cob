@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb792_report_value_then_column
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

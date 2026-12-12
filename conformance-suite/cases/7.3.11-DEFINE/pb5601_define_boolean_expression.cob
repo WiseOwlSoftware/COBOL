@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5601_define_boolean_expression
       *> rules: [SR-7.3.11.3-4, GR-7.3.11.4-7]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

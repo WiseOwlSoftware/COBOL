@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb186_sort_unsigned_wide_binary_key
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

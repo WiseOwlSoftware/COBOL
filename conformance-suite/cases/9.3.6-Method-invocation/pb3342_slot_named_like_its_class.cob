@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3342_slot_named_like_its_class
       *> rules: [GR-9.3.6-1, SR-11.7.3-3]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> kb/Work PB3342 - a method spelled like a class (or interface)

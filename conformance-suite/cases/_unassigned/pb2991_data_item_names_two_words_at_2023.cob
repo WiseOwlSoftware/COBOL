@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2991_data_item_names_two_words_at_2023
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1p5_inspect_before_regions
       *> rules: [GR-14.9.22.4-9]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

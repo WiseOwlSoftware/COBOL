@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5108_function_placement_85_legal
       *> rules: [GR-15.2-1, GR-15.2-4]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5108 - the control of pb5108-numeric-function-as-

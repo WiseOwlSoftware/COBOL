@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: cobol_words_intrinsic
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb680_bit_record_area_line_sequential
 *> rules: [GR-13.18.60.4-5, GR-9.1.13.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

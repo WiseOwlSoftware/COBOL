@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5852_move_sign_of_numeric_value_2023
       *> rules: [GR-14.9.25.4-6]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

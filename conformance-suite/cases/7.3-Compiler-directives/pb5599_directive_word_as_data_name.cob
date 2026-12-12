@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5599_directive_word_as_data_name
       *> rules: [SR-7.3.3-7]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

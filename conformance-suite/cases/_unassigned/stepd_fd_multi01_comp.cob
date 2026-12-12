@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: stepd_fd_multi01_comp
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

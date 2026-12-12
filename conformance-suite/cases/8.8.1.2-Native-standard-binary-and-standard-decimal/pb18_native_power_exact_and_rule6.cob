@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb18_native_power_exact_and_rule6
 *> rules: [GR-8.8.1.2-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

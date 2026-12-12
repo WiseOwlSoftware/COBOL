@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5579_write_file_from_own_record
       *> rules: [GR-14.9.51.4-7]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3960_figurative_zero_refmod_position
       *> rules: [GR-8.4.3.3.4-5, SR-8.4.3.3.3-4]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> THE FIGURATIVE ZERO IN A REFERENCE-MODIFICATION POSITION IS THE

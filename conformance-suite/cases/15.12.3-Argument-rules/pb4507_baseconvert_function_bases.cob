@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4507_baseconvert_function_bases
 *> rules: [AR-15.12.3-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

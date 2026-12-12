@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3691_relation_national_function_controls
 *> rules: [GR-8.8.4.2.1-6]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

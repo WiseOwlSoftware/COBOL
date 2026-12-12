@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb45_function_in_when_object
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

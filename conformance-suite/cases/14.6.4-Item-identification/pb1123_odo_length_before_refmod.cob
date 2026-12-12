@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1123_odo_length_before_refmod
 *> rules: [GR-14.6.4-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

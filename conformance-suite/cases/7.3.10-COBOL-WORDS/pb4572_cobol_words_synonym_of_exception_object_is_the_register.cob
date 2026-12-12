@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4572_cobol_words_synonym_of_exception_object_is_the_register
 *> rules: [GR-7.3.10.4-2, SR-8.4.3.6.3-2, GR-8.4.3.6.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

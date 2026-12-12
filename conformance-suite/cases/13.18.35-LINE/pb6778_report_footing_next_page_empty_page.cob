@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6778_report_footing_next_page_empty_page
       *> rules: [GR-13.18.35.4-5]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB6778 - a report footing whose first LINE clause has

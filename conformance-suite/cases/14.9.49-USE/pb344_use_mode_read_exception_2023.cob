@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb344_use_mode_read_exception_2023
 *> rules: [GR-14.9.49.4-6, DOC-A.1-218]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

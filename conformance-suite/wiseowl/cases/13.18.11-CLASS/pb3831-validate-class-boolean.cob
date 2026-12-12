@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3831-validate-class-boolean
 *> rules: [FMT-13.18.11.2, SR-13.18.11.3-1, GR-13.18.11.4-1]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

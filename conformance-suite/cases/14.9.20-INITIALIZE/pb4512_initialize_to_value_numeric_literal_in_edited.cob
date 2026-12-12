@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4512_initialize_to_value_numeric_literal_in_edited
 *> rules: [GR-14.9.20.4-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

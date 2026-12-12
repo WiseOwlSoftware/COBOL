@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb749_sort_implicit_statement_status
 *> rules: [GR-12.4.5.8.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

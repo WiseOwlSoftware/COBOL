@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1233_constant_record_initialize_content
 *> rules: [GR-13.18.15.4-1]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6771-external-relative-key-redefines
       *> rules: [GR-12.4.5.3-1]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

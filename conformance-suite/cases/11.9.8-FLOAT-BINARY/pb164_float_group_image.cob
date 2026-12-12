@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb164_float_group_image
       *> rules: [SR-11.9.8.3-1, GR-14.9.11.4-4]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

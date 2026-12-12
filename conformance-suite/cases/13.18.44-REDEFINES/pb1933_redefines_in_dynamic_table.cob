@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1933_redefines_in_dynamic_table
 *> rules: [GR-13.18.44.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

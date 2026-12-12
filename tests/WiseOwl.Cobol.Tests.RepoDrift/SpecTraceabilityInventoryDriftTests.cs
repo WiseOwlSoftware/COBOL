@@ -151,10 +151,15 @@ public sealed class SpecTraceabilityInventoryDriftTests
         //: The editions, ascending: their order IS the order of the `editions` field's one spelling.
         string[] Editions,
         string EditionsSeparator,
-        //: The schema's `required` and `run-through-last` (kb/Work PB3173): a row names its band, and the band is
-        //: a run of `Editions` ending at the last one, every row being a rule of the newest standard's text.
+        //: The schema's `required` and `band` (kb/Work PB3173): a row names its band, and the band is a run of
+        //: `Editions` with no gap ending at the last one, or at the edition its rule id is qualified with (a rule
+        //: the newest standard's text lacks).
         bool EditionsRequired,
-        bool EditionsRunThroughLast,
+        bool BandContiguous,
+        bool BandEndsAtQualifier,
+        //: The schema's `qualifier`: the separator of an edition qualifier in a rule id, and the editions that may qualify.
+        string QualifierSeparator,
+        string[] QualifierEditions,
         Regex CodeLocationPattern,
         string CodeLocationSeparator,
         //: The schema's `notes.retired-witness-mark`: where a row's PROSE ends and the history the
@@ -250,7 +255,10 @@ public sealed class SpecTraceabilityInventoryDriftTests
             [.. editions.GetProperty("of").EnumerateArray().Select(x => x.GetProperty("spelling").GetString()!)],
             editions.GetProperty("separator").GetString()!,
             editions.GetProperty("required").GetBoolean(),
-            editions.GetProperty("run-through-last").GetBoolean(),
+            editions.GetProperty("band").GetProperty("contiguous").GetBoolean(),
+            editions.GetProperty("band").GetProperty("ends-at-qualifier").GetBoolean(),
+            editions.GetProperty("qualifier").GetProperty("separator").GetString()!,
+            [.. editions.GetProperty("qualifier").GetProperty("of").EnumerateArray().Select(x => x.GetString()!)],
             new Regex(loc.GetProperty("pattern").GetString()!, RegexOptions.Compiled),
             loc.GetProperty("separator").GetString()!,
             root.GetProperty("notes").GetProperty("retired-witness-mark").GetString()!,
@@ -907,19 +915,21 @@ public sealed class SpecTraceabilityInventoryDriftTests
 
     private static List<string> BadEditions(IEnumerable<TraceabilityInventory.Row> rows, Schema s) =>
         [.. from r in rows
-            let error = EditionsError(r.Editions, s)
+            let error = EditionsError(r.Editions, r.RuleId, s)
             where error is not null
             select $"{r.RuleId}: {error}"];
 
     /// <summary>
-    /// Why an <c>editions</c> field is not legal, or <see langword="null"/>: the C# twin of
-    /// <c>inventory_schema.Schema.editions_error</c>, read from the same schema entry (DESIGN-conformance-suite.md
-    /// §6 step 0). Legal is exactly the editions it names, each once, in the schema's
+    /// Why an <c>editions</c> field is not legal for rule <paramref name="ruleId"/>, or <see langword="null"/>: the C#
+    /// twin of <c>inventory_schema.Schema.editions_error</c>, read from the same schema entry
+    /// (DESIGN-conformance-suite.md section 3.5, §6 step 0). Legal is exactly the editions it names, each once, in the schema's
     /// ascending order, joined by its separator with no spaces; non-empty when the schema's <c>required</c> says
-    /// so, and a run of the editions ending at the last one when <c>run-through-last</c> says so (kb/Work PB3173).
+    /// so, and a run of the editions with no gap that ends at the rule's end when <c>band.contiguous</c> says so: the
+    /// last edition, or the edition the id is qualified with when <c>band.ends-at-qualifier</c> says so (kb/Work PB3173).
     /// </summary>
-    private static string? EditionsError(string value, Schema s)
+    private static string? EditionsError(string value, string ruleId, Schema s)
     {
+        if (RuleIdError(ruleId, s) is { } idError) return idError;
         if (value.Length == 0)
             return s.EditionsRequired
                 ? "editions is empty — every row names the editions its rule exists at, decided from the "
@@ -936,15 +946,45 @@ public sealed class SpecTraceabilityInventoryDriftTests
         if (value != spelled)
             return $"editions '{value}' is not the one spelling — write '{spelled}' (ascending, "
                    + $"'{s.EditionsSeparator}'-separated, no spaces: DESIGN-conformance-suite.md §6 step 0)";
-        if (!s.EditionsRunThroughLast) return null;
-        string first = given[0], last = s.Editions[^1];
-        string run = string.Join(s.EditionsSeparator, s.Editions[Array.IndexOf(s.Editions, first)..]);
+        if (!s.BandContiguous) return null;
+        string first = given[0], end = BandEnd(ruleId, s);
+        int from = Array.IndexOf(s.Editions, first), to = Array.IndexOf(s.Editions, end);
+        if (from > to) return $"editions '{value}' starts after {end}, where the band of {ruleId} ends";
+        string run = string.Join(s.EditionsSeparator, s.Editions[from..(to + 1)]);
         return value == run
             ? null
-            : $"editions '{value}' is not a run through {last} — a rule of the {last} text exists from its "
-              + $"introducing edition through {last} with no gap: write '{run}' if {first} introduced it "
+            : $"editions '{value}' is not a run through {end} — a rule of {end} exists from its "
+              + $"introducing edition through {end} with no gap: write '{run}' if {first} introduced it "
               + "(kb/Work PB3173)";
     }
+
+    /// <summary>
+    /// The edition a rule id is qualified with (<c>GR-A.2.5.3-4@2002</c> is <c>2002</c>), or <see langword="null"/>: the
+    /// twin of <c>Schema.qualifier_of</c>.
+    /// </summary>
+    private static string? QualifierOf(string ruleId, Schema s)
+    {
+        int at = ruleId.LastIndexOf(s.QualifierSeparator, StringComparison.Ordinal);
+        return at > 0 ? ruleId[(at + s.QualifierSeparator.Length)..] : null;
+    }
+
+    /// <summary>The twin of <c>Schema.rule_id_error</c>: a qualifier is one of the schema's qualifier editions, once.</summary>
+    private static string? RuleIdError(string ruleId, Schema s)
+    {
+        if (!ruleId.Contains(s.QualifierSeparator, StringComparison.Ordinal)) return null;
+        int at = ruleId.LastIndexOf(s.QualifierSeparator, StringComparison.Ordinal);
+        string baseId = ruleId[..at], qualifier = ruleId[(at + s.QualifierSeparator.Length)..];
+        if (baseId.Length == 0 || baseId.Contains(s.QualifierSeparator, StringComparison.Ordinal))
+            return $"rule id '{ruleId}' holds more than one '{s.QualifierSeparator}' qualifier or none of the id";
+        return s.QualifierEditions.Contains(qualifier)
+            ? null
+            : $"rule id '{ruleId}' is qualified with '{qualifier}': a qualifier names the held older text that "
+              + $"prints a rule the {s.Editions[^1]} text lacks, one of {string.Join(", ", s.QualifierEditions)}";
+    }
+
+    /// <summary>The twin of <c>Schema.band_end</c>: the rule's qualifier, or the newest edition.</summary>
+    private static string BandEnd(string ruleId, Schema s) =>
+        (s.BandEndsAtQualifier ? QualifierOf(ruleId, s) : null) ?? s.Editions[^1];
 
     /// <summary>The function section a clause 15 rule's section lies in: <c>15.7.3</c> → <c>15.7</c>, never
     /// <c>15.70</c>'s.</summary>
@@ -2255,6 +2295,22 @@ public sealed class SpecTraceabilityInventoryDriftTests
             Assert.Single(BadEditions([Base("X-5e") with { Editions = "2002,2014,2023,85" }], s)));
         Assert.Single(BadEditions([Base("X-5f") with { Editions = "85,,2002" }], s));
         Assert.Single(BadEditions([Base("X-5g") with { Editions = "2023,2023" }], s));
+        // A rule the newest text lacks: a qualified id, whose band ends at its qualifier.
+        Assert.Empty(BadEditions(
+            [Base("GR-A.2.5.3-4@2002") with { Editions = "85,2002" }, Base("GR-A.2.5.3-5@2002") with { Editions = "2002" },
+             Base("GR-7.3.12-1@2014") with { Editions = "2002,2014" }], s));
+        Assert.Contains("write '85,2002'",
+            Assert.Single(BadEditions([Base("GR-A.2.5.3-4@2002") with { Editions = "85,2002,2014,2023" }], s)));
+        Assert.Contains("starts after 2002",
+            Assert.Single(BadEditions([Base("GR-A.2.5.3-4@2002") with { Editions = "2014" }], s)));
+        Assert.Contains("write '85,2002,2014'",
+            Assert.Single(BadEditions([Base("GR-7.3.12-1@2014") with { Editions = "85,2014" }], s)));
+        Assert.Contains("is qualified with '2023'",
+            Assert.Single(BadEditions([Base("GR-14.9.8.4-2@2023") with { Editions = "2023" }], s)));
+        Assert.Contains("is qualified with '85'",
+            Assert.Single(BadEditions([Base("GR-14.9.8.4-2@85") with { Editions = "85" }], s)));
+        Assert.Contains("more than one",
+            Assert.Single(BadEditions([Base("GR-1-1@2002@2002") with { Editions = "2002" }], s)));
         Assert.Empty(BadEditions(
             [Base("X-5h") with { Editions = "85,2002,2014,2023" }, Base("X-5i") with { Editions = "2014,2023" },
              Base("X-5j") with { Editions = "2023" }], s));

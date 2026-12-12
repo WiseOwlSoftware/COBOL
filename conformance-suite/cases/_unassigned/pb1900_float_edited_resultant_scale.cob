@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1900_float_edited_resultant_scale
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

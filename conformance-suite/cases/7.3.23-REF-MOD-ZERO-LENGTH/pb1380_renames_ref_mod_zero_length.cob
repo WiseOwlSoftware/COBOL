@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1380_renames_ref_mod_zero_length
 *> rules: [GR-7.3.23.3-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

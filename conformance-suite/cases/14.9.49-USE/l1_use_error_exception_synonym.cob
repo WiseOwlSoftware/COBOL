@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_use_error_exception_synonym
 *> rules: [SR-14.9.49.3-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

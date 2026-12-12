@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1236_external_value_literal_case_is_significant
 *> rules: [GR-13.18.22.4-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

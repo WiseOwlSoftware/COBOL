@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb86_perform_times_function_count
 *> rules: [SR-14.9.28.3-2, GR-14.9.28.4-7, GR-15.2-5]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

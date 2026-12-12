@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5706-prototype-special-names-alphabet-2023
 *> rules: [SR-10.6.2-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

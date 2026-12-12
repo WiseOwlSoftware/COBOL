@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3538_chained_division_standard_decimal
       *> rules: [GR-8.8.1.2-3, GR-14.7.4.3-2, GR-8.8.1.5.2-1]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> kb/Work PB3538's chains under ARITHMETIC IS STANDARD-DECIMAL,

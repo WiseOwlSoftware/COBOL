@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4640_remainder_after_quotient_past_34_digits
       *> rules: [GR-14.9.12.4-6, GR-14.9.12.4-7, DOC-A.1-70, DOC-A.1-123]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

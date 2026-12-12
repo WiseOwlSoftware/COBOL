@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1910_value_all_literal_redefined_record
       *> rules: [GR-8.3.3.6.4-2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

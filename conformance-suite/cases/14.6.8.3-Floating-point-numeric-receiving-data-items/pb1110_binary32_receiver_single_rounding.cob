@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1110_binary32_receiver_single_rounding
       *> rules: [GR-14.6.8.3-2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

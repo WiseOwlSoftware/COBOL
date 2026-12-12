@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb530_picture_editing_order_2023
 *> rules: [SR-13.18.40.3-25, SR-13.18.40.3-26]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

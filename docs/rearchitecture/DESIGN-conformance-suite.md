@@ -668,11 +668,31 @@ and line locators:
   such as ALTER and ENTER) has no rule to catalogue: its obligations are NIST-85's units (§6.3), and its test names
   `construct:<id>`, allowed only for a construct marked `ruleText: none`.
 
-**The edition schema changes once, first** (S5): ids, rule ids and folders keep their 2023 numbers, a rule 2023 lacks
-taking a qualified id; a row adds a per-edition clause locator where its number differs; a band is a start and an
-optional end, replacing S0b's `run-through-last`; `accept`, a flagged line's `at` and the WiseOwl layer take `{from:
-<edition>}`. S5 respells the 1,231 `accept` lists that name 2023; S7 respells the 3,370 diagnoses once, after S5b has
-moved them unchanged.
+**The edition schema** (S5, built): ids, rule ids and folders keep their 2023 numbers, a rule 2023 lacks taking a
+qualified id; a row adds a per-edition clause locator where its number differs; a band is a start and an optional end;
+`accept`, a flagged line's `at` and the WiseOwl layer take `{from: <edition>}`. Each is one definition:
+- **The band** (`inventory-schema.json` `editions.band`, `Schema.editions_error`, its C# twin `EditionsError` in
+  SpecTraceabilityInventoryDriftTests): a run of editions with no gap that starts where the rule was introduced and ends
+  at the newest edition, or, for a rule the newest text lacks, at the edition its id is qualified with. This replaced
+  S0b's `run-through-last`, which allowed no end but the newest edition's.
+- **The qualified id** (`editions.qualifier`): `<kind>-<clause>-<n>@<edition>` with the edition one of 2002 or 2014, the
+  held older texts that print a rule 2023 lacks (`Schema.rule_id_error`, asked by the validator of the band and by
+  the generator for every id a test names). An `@2023` id is the unqualified id spelled twice and an `@85` id is a 1985
+  catalog rule's own `1985-` id spelled wrongly, so both are refused. Its test sits in `cases/<clause>@<edition>-<Name>/`,
+  like a 1985 rule's (`Inputs.folder_year`).
+- **The per-edition clause** (the row field `clause-at`, optional, every kind): `<edition>=<clause>` entries joined by `;`
+  where the clause number at an older edition differs from the row's `section` (`85=VI.6.18;2002=14.9.3`). Each edition is
+  in the row's band and not the newest, in ascending order, and each clause differs from the section
+  (`Schema.clause_at_error`, asked by the view as every row field is).
+- **The open-ended placement** (`Schema.expand_editions`, the one reader; `inventory_schema.spell_placement`, the one
+  writer): `{from: <edition>}` is that edition and every later one, so an edition added later inherits what it places.
+  A test header's `accept` and a flagged line's `at` take it, and so do a WiseOwl diagnosis's `refuse-at` and `warn-at`
+  (`{"from": "2014"}`, read into the editions it names when `generate.py` loads `wiseowl/diagnostics/`, so no later reader
+  sees the map). The generator refuses an `accept` or flag `at` list that is a run through the newest edition: it is
+  written `{from: <edition>}`. S5 respelled the 1,609 `accept` lists and the one flagged `at` that ran through 2023
+  (the count when S5 landed; the design's earlier 1,231 counted lists that name 2023); the status readings
+  (`wiseowl/status-reads/`) re-recorded 196 input digests, each of a test whose header changed; no verdict moved.
+S7 respells the 3,370 diagnoses once, after S5b has moved them unchanged.
 
 **2027 enters from its text, not from the gate's reds**, since a 2027 change WiseOwl has not implemented leaves the old
 section passing. CD 1.3 renumbers 167 of 588 clauses (`review-feasibility/cd13_new.py`). Once the text is transcribed,
@@ -1633,8 +1653,8 @@ wait on. No slice blocks another; the derived records every slice writes (`wiseo
 **At 85 the portable suite flags only obsolete elements and nonstandard extensions.** 1985 requires those two warning
 mechanisms (§1985:I.1.5.2.3, §1985:I.1.5.2.5.2) and no diagnosis of a syntax-rule violation, so a test of a violation at
 85 is judged at its site (§3.2) in a diagnosis layer reported apart and never a FAIL. Stage 0's tooling may change no
-test's expected behaviour. The 2002, 2014 and 2023 suites, and the slices only they need (S5, S10-S13, S20), are planned
-after the 85 suite, each from its own edition's catalog.
+test's expected behaviour. The 2002, 2014 and 2023 suites, and the slices only they need (S10-S13, S20; S5 is built), are
+planned after the 85 suite, each from its own edition's catalog.
 
 ## 9. Drift tests
 
@@ -1735,14 +1755,15 @@ mechanical map (S17's first half), the 1985 coverage-point catalog and its credi
 `specs/ANSI_COBOL_1985.md` (the text-layer diff). Stage 5 is S5b and S4. The slices below that revision 4 did not name
 are revision 3's, planned with the editions after 85.
 
-S0a-S2 and S9 (with the refuter, the 65 and the AR field) are built. S4, the release archives, waits until the owner
+S0a-S2, S5 and S9 (with the refuter, the 65 and the AR field) are built. S4, the release archives, waits until the owner
 chooses the license (kb/Work PB3159).
 
 **Filed from revision 3**, in this order; each owns one module or register. Each is blocked by the one before it except where revision 4 moved it: S8
- waits on the pilot, and S5, S5b and S10 on the 85 suite's content notes (§8; kb/Work PB7023 lists them): S5b is §8's Stage 5, the
-whole-tree migration that packages the 85 suite once its content stages are done, and S5 and S10 are cross-edition slices §8
-plans after the 85 suite (a 1985 row's test runs at 85 alone, §12), so S11 to S13, which wait on S10, follow it.
-- **S5 — the edition schema (§3.5).** Band start and optional end in schema, validator and C# twin; per-edition clause
+ waits on the pilot, and S5b and S10 on the 85 suite's content notes (§8; kb/Work PB7023 lists them): S5b is §8's Stage 5, the
+whole-tree migration that packages the 85 suite once its content stages are done, and S10 is a cross-edition slice §8
+plans after the 85 suite (a 1985 row's test runs at 85 alone, §12), so S11 to S13, which wait on S10, follow it. S5, the
+other cross-edition slice, is built.
+- **S5 — the edition schema (§3.5), built.** Band start and optional end in schema, validator and C# twin; per-edition clause
   locators; `@<edition>` ids and folders; `{from: <edition>}`.
 - **S8 — the free-to-fixed converter (§6).** `reformat.py`, ahead of S5b, which uses it. The converter exists
   (§3.6, kb/Work PB5754: built for the free-form cases 1985 rows name, its cases under `harness/selftests/reformat/`);

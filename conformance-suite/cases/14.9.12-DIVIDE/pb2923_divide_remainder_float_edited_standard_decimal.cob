@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2923_divide_remainder_float_edited_standard_decimal
 *> rules: [GR-14.9.12.4-5, GR-14.9.12.4-6, GR-14.9.12.4-7]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

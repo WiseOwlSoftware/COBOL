@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4764_length_of_variable_length_group_extreme
 *> rules: [AR-15.50.3-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

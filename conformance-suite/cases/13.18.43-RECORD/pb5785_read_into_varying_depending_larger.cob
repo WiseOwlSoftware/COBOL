@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5785_read_into_varying_depending_larger
       *> rules: [GR-13.18.43.4-16, GR-14.9.30.4-14, GR-9.1.13.2-3]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> READ ... INTO of a RECORD IS VARYING ... DEPENDING ON file whose record descriptions (6 and 10

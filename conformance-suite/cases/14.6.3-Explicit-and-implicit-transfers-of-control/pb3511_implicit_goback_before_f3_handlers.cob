@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3511_implicit_goback_before_f3_handlers
 *> rules: [GR-14.6.3-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

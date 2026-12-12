@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3149_ec_mcs_no_requester_table13
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

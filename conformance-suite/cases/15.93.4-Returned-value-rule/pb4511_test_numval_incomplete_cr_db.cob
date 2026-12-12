@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4511_test_numval_incomplete_cr_db
 *> rules: [RV-15.93.4-1]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

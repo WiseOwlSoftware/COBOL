@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2923_divide_remainder_float_usage
 *> rules: [GR-14.9.12.4-5, GR-14.9.12.4-6, GR-14.9.12.4-7]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

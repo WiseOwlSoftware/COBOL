@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_sign_signed_item_conversion
       *> rules: [GR-13.18.52.4-7]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.52.4 GR7 — a picture containing 'S' makes the item a

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5886_integer_term_shapes
       *> rules: [AR-15.3-6]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---

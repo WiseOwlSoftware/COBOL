@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1g4_leap_second_off_reported_seconds
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

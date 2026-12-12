@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb154_cancel_scope
 *> rules: [GR-14.9.5.4-2, GR-14.9.5.4-7, GR-14.9.5.4-10, GR-14.9.5.4-12]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,7 +2,7 @@
 *> id: pb4089_string_into_numeric_display
 *> rules: [SR-14.9.43.3-1, GR-14.9.43.4-3, GR-14.9.43.4-6,
 *>    GR-14.9.43.4-7]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

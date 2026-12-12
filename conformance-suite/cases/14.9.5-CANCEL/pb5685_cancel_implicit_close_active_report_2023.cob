@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5685_cancel_implicit_close_active_report_2023
       *> rules: [GR-14.9.5.4-9]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

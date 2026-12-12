@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_sin_format_value
       *> rules: [AR-15.82.3-1, RV-15.82.4-1, FMT-15.82.2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:15.82.2 general format and §2023:15.82.4 RV1 — SIN's shape and

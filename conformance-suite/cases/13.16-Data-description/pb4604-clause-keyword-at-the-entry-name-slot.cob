@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4604-clause-keyword-at-the-entry-name-slot
       *> rules: [SR-13.16.3-4]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB4604, the OVER-REJECTION GUARD for the entry-name slot.  A reserved word at the slot is refused as a

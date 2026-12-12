@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2698_unary_functions_unsigned_wide_and_minimum
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

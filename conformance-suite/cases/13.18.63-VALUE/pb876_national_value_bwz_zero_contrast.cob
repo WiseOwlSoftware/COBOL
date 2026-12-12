@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb876_national_value_bwz_zero_contrast
 *> rules: [GR-13.18.63.4-7, GR-13.18.63.4-8]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---
