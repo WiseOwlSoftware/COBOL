@@ -1436,7 +1436,7 @@ def case_078_computed_file_set_reads_a_note_s_addenda(expect):
         # index is never read (a fix-lane or sites-only note declares its sites without one)
         CDECL = declared_sets(TMP / "campaign", IndexPolicy(TMP / "no-cache", regenerate=False))
         copen, chalf, cdeps, cwait = campaign_clusters(view, cnotes, ctexts, RULES, fc, TMP / "campaign", CDECL)
-        # PB904 waits on PB901 (Alpha.cs) and PB902 (gamma.py): their clusters share no member and stay apart
+        # the dependent on the Alpha.cs note and the gamma.py note: their clusters share no member and stay apart
         expect.equal("campaign clusters by declared sites, one depth at a time; a dependent's blocker clusters stay apart",
               [(c["depth"], c["file"], [n["id"] for n in c["notes"]]) for c in copen],
               [(0, "scripts/gamma.py", ["PB902", "PB910"]), (0, "src/Lib/Alpha.cs", ["PB901"]), (0, "", ["PB906"]),
