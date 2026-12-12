@@ -183,7 +183,7 @@ public sealed class ExtractBoundaryDriftTests
         Assert.True(strays.Count == 0, "a sequential I-O emitter part holds another's work (kb/Work PB2326):\n" + string.Join("\n", strays));
     }
 
-    /// <summary>⛔ THE READ RECORD-LANDING PROTOCOL IS WRITTEN ONCE (kb/Work PB6323). The steps after a READ's physical retrieval, the
+    /// <summary>⛔ THE READ RECORD-LANDING PROTOCOL IS WRITTEN ONCE. The steps after a READ's physical retrieval, the
     /// §2023:9.1.13.6 item 4 b) '34' verdict on the landed record and the RELATIVE KEY store of the record number (§2023:14.9.30.4 GR25,
     /// §2023:14.9.51.4 GR29a), are <c>ReadEmitter</c>'s for the sequential READ, the keyed READ and WRITE, and the SORT/MERGE USING and GIVING
     /// transfers alike: no other emitter of the lowering asks the runtime for the verdict or the relative slot, so a step taught to one READ
