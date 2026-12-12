@@ -27,3 +27,15 @@ eleven other orchestrator functions still raising SystemExit off the lane's path
 stays `train.bisect_next`).
 
 Targeted tests: `=== SELF-TESTS: GREEN — 6 ran` over lane_replay, train_lane, train, landing_driver, owner and gate/test_hang.
+
+**PB7082.** The lanes measured themselves only through a one-off script over gate logs. The `gate-read` event now
+carries the gate record's failed and unjudged checks; a lane verb run by hand appends to `<coord>/landing/hand.jsonl`
+(the driver's `COBOL_LANE_ACTOR` marks its own runs). `lane_measure.py` is that measurement as a command: over the
+recorded logs, up to the train in flight at the export, it prints 204 trains built, 128 green, 73 red, 275 gates, 111.6
+gate-hours with 54.6 not green, and 65 subset gates, the PB7073 baseline. `lane_health.py` prints one line per account
+with thresholds in `model_rules.json` `lane_health`, and the session probe shows it as `lanes  :`. The two figures
+flow_numbers.py owns are read from its reading, never computed here.
+
+A replay incident joins the harness for the four trains of 12-11 and 12-12 that opened with every member conflicting
+with main and ended "nothing to build": now no train opens, each branch turns SPLIT, and the lane journal records each
+conflict.

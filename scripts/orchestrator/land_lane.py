@@ -1890,6 +1890,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.verb == "collect":
         return collect(cdir, a.branches)
+    if a.verb in ("rearm", "clear-halt"):
+        import lane_health  # noqa: PLC0415  (a lane verb run by hand is journaled: DESIGN-landing-pipeline.md 10)
+        lane_health.hand_event(cdir, f"land_lane.py {a.verb}" + (f" {a.branch}" if a.verb == "rearm" else ""))
     if a.verb == "rearm":
         return rearm(cdir, a.branch, a.why)
     if a.verb == "clear-halt":

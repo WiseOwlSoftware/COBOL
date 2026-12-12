@@ -156,12 +156,14 @@ class World:
         self.launches.append((wt, self.t))
         return 4000 + len(self.launches)
 
-    def _outcome(self, g: dict[str, Any], now: float) -> tuple[str, str]:
+    def _outcome(self, g: dict[str, Any], now: float) -> tuple[str, str, dict[str, list[str]]]:
         n = sum(1 for w, _ in self.launches if w == g["worktree"])     # the gate read is the worktree's latest
         key = f"{self.suffix(g['subject'])}#{max(n, 1)}"
         if key in self.verdicts:
-            return self.verdicts[key], f"planted {key}"
-        return ("RED", "run: RED") if set(g.get("members") or []) & self.red else ("GREEN", "run: GREEN")
+            return self.verdicts[key], f"planted {key}", {}
+        if set(g.get("members") or []) & self.red:
+            return "RED", "run: RED", {"failed": ["Unit RED"], "unjudged": []}
+        return "GREEN", "run: GREEN", {}
 
     def _release(self, sid: str) -> str:
         if sid not in self.released:
@@ -340,13 +342,28 @@ def sweep(root: pathlib.Path, kinds: Iterable[str] = KINDS, whens: Iterable[str]
     return runs, failures
 
 
+def no_train(w: World, exp: dict[str, Any]) -> list[str]:
+    """An incident whose every READY branch is stale against main: no train is planned, each branch's report turns
+    SPLIT, and the lane journal records each with its conflict (`stale`)."""
+    out = []
+    if trains := [s.train for s in ts.history(w.lane())]:
+        out.append(f"trains were planned ({trains}); a branch stale against main rides none")
+    if sorted(w.marked) != sorted(exp["stale"]):
+        out.append(f"marked SPLIT {sorted(w.marked)}, expected {sorted(exp['stale'])}")
+    got = {e["branch"]: e.get("conflict") for e in ts.lane_events(w.lane()) if e.get("event") == "stale"}
+    for branch, conflict in exp["stale"].items():
+        if conflict not in str(got.get(branch)):
+            out.append(f"{branch}: the lane journal records {got.get(branch)!r}, not its conflict {conflict!r}")
+    return out
+
+
 # ── the incidents ──────────────────────────────────────────────────────────────────────────────────────────────────
 def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
     """Replay one recorded incident (module doc) -> a line per expectation it fails."""
     spec = json.loads(path.read_text(encoding="utf-8"))
     w = World(root, spec["ready"], red=spec.get("red", ()), verdicts=spec.get("verdicts"),
               members=spec.get("members"), released=spec.get("released", ()), refuse_release=int(spec.get("refuse_release", 0)),
-              account=spec.get("account", "mythos"))
+              account=spec.get("account", "mythos"), stale=spec.get("stale"))
     for wt in spec.get("launched", []):
         w.launches.append((str(root / "wt" / wt), EPOCH - 1))
     t = EPOCH - 100
@@ -364,9 +381,11 @@ def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
         w.injection = Injection(crash["phase"], crash["effect"], crash["when"], crash["kind"], int(crash.get("times", 1)))
     w.run(int(spec.get("ticks", TICKS)))
     exp = spec["expect"]
+    out: list[str] = []
+    if exp.get("no_train"):
+        return [*out, *no_train(w, exp)]
     events = ts.read(ts.journal_path(w.lane(), spec["train"]))
     st = ts.fold(events)
-    out: list[str] = []
     if st is None or st.phase != exp["phase"]:
         out.append(f"train {spec['train']} ends {st.phase if st else 'unread'}, expected {exp['phase']}")
     if "outcome" in exp and (st is None or st.outcome != exp["outcome"]):

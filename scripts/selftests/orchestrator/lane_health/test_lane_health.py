@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Cases of lane_health.py over planted train journals: a healthy lane prints one plain line; each figure past its
+threshold prints ⛔ with the subject behind it; the two figures flow_numbers.py owns are read from its reading, never
+computed; a hand event is journaled only without the driver's actor mark.
+Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/lane_health/test_lane_health.py"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+import selftest_cases
+from scratch_repo import scratch_dir
+from standard_streams import ensure_utf8
+
+lh = selftest_cases.subject(__file__)   # scripts/orchestrator/lane_health.py
+import train_state as ts  # noqa: E402
+
+NOW = 1_797_000_000.0
+RULES = {"red_rate_pct": 15, "wasted_pct": 20, "faults_24h": 0, "stalled_min": 30, "hand_24h": 2}
+
+
+def _train(lane, tid, t, outcome="green", gate_class="GREEN", minutes=60.0, extra=()):
+    jp = ts.journal_path(lane, tid)
+    ts.append(jp, t, "planned", train=tid, members=[["b", "1" * 12]], base="b")
+    ts.append(jp, t + 1, "built", subject=tid, branch=f"train-{tid}", worktree="w", head="h", base="b", merged=["b"], dropped={})
+    ts.append(jp, t + 2, "gate-launched", subject=tid, **{"try": 1}, pid=1, launched=t + 2, worktree="w", head="h", members=["b"])
+    ts.append(jp, t + 3, "gate-read", subject=tid, **{"class": gate_class}, detail="d", minutes=minutes, members=["b"])
+    for k, (ev, fields) in enumerate(extra):
+        ts.append(jp, t + 4 + k, ev, **fields)
+    if outcome:
+        ts.append(jp, t + 50, "finished", outcome=outcome, bisect_gates=0, red=None)
+
+
+def _world(driver_age_s=60.0):
+    cdir = scratch_dir("lane-health-")
+    lane = cdir / "train-lane" / "mythos"
+    (cdir / "landing-driver").mkdir(parents=True)
+    (cdir / "landing-driver" / "run.json").write_text(
+        json.dumps({"at": ts.now_iso(NOW - driver_age_s).replace("Z", "+00:00")}), encoding="utf-8")
+    return cdir, lane
+
+
+def case_010_a_healthy_lane_prints_one_plain_line(expect):
+    cdir, lane = _world()
+    for k in range(10):
+        _train(lane, f"T{k}", NOW - 3600 * (k + 2))
+    got = lh.lines(cdir, NOW, RULES)
+    expect.equal("ten green trains: one line, no ⛔, its figures read from the journals",
+                 (len(got), got[0].startswith("mythos 7d: 10 trains, 0 red (0 %) · wasted 0.0 of 10.0 gate-h"), "⛔" in got[0],
+                  "driver ACT" in got[0]), (1, True, False, True))
+    expect("the two figures flow_numbers.py owns print UNMEASURED with no reading of them, never a computed 0",
+           "UNMEASURED trains with no outcome per 100 built" in got[0], got[0])
+    (cdir / lh.FLOW_CACHE).write_text(json.dumps({"trains_no_outcome": {"per_100_built": 3.0}, "duplicate_work": {"notes": 0}}), encoding="utf-8")
+    expect("with flow_numbers.py's reading they print its values",
+           "3.0 trains with no outcome per 100 built · 0 notes on two branches" in lh.lines(cdir, NOW, RULES)[0])
+
+
+def case_020_each_threshold_prints_its_stop_and_subject(expect):
+    cdir, lane = _world()
+    for k in range(4):
+        _train(lane, f"G{k}", NOW - 3600 * (k + 2))
+    _train(lane, "R1", NOW - 600 * 60, outcome="red", gate_class="RED", minutes=90)
+    _train(lane, "R2", NOW - 500 * 60, outcome="red", gate_class="RED", minutes=90)
+    _train(lane, "P1", NOW - 300 * 60, outcome=None, extra=[("fault", {"phase": "GREEN", "type": "TrainError", "text": "x"})] * 3
+           + [("parked", {"phase": "GREEN", "type": "TrainError", "text": "x", "errors": []})])
+    _train(lane, "H1", NOW - 200 * 60, outcome=None, gate_class="NONE",
+           extra=[("held", {"until": NOW, "why": "w"}), ("gate-launched", {"subject": "H1", "try": 1, "pid": 1, "launched": NOW,
+                                                                          "worktree": "w", "head": "h", "members": ["b"]}),
+                  ("gate-read", {"subject": "H1", "class": "NONE", "detail": "d", "minutes": 1, "members": ["b"]}),
+                  ("held", {"until": NOW + 3600, "why": "w"})])
+    jp = ts.journal_path(lane, "S1")                                     # an open train sitting in GREEN for 90 min
+    ts.append(jp, NOW - 100 * 60, "planned", train="S1", members=[["b", "1" * 12]], base="b")
+    ts.append(jp, NOW - 90 * 60, "gate-read", subject="S1", **{"class": "GREEN"}, detail="d", minutes=0, members=["b"])
+    for _ in range(3):
+        lh.hand_event(cdir, "train.py release T", NOW - 60)
+    line = lh.lines(cdir, NOW, RULES)[0]
+    for label, part in (("red rate", "red rate 22 % > 15 %"), ("wasted share", "gate-hours not green"), ("faults", "3 fault(s) in 24 h"),
+                        ("a parked train", "parked: P1"), ("a train held twice", "held twice: H1"),
+                        ("a stalled train", "stalled 90 min: S1 in GREEN"), ("hand events", "3 hand events in 24 h")):
+        expect(f"{label} past its threshold is named after the ⛔", line.startswith("⛔ ") and part in line, line)
+    cdir2, lane2 = _world(driver_age_s=3600)
+    jp = ts.journal_path(lane2, "S2")
+    ts.append(jp, NOW - 100 * 60, "planned", train="S2", members=[["b", "1" * 12]], base="b")
+    expect("a stopped driver while a train sits in a phase that acts is a stop",
+           "driver STOPPED" in lh.lines(cdir2, NOW, RULES)[0] and "while S2 in PLANNED" in lh.lines(cdir2, NOW, RULES)[0])
+
+
+def case_030_a_hand_event_is_journaled_only_without_the_drivers_mark(expect):
+    cdir = scratch_dir("lane-health-hand-")
+    saved = os.environ.pop(lh.ACTOR_ENV, None)
+    try:
+        lh.hand_event(cdir, "land_lane.py rearm b", NOW)
+        os.environ[lh.ACTOR_ENV] = "landing-driver"
+        lh.hand_event(cdir, "train.py record T", NOW)
+    finally:
+        os.environ.pop(lh.ACTOR_ENV, None)
+        if saved is not None:
+            os.environ[lh.ACTOR_ENV] = saved
+    rows = [json.loads(x) for x in (cdir / lh.HAND).read_text(encoding="utf-8").splitlines()]
+    expect.equal("the hand verb is journaled; the driver's own run of a verb is not",
+                 [r["command"] for r in rows], ["land_lane.py rearm b"])
+    expect.equal("and counted in the last 24 hours", lh.hand_count(cdir, NOW + 60), 1)
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(selftest_cases.run(sys.modules[__name__]))

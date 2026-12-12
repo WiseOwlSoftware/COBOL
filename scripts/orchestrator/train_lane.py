@@ -140,7 +140,7 @@ class Effects:
     record_built: Callable[[str, int, dict[str, Any]], None]      # (train id, N, the built record): landing_measure, an upsert
     launch: Callable[[str, pathlib.Path], int]                    # (worktree, log) -> the gate launcher's pid
     gate_since: Callable[[dict[str, Any], float], bool]           # a gate of {worktree, head} running, or recorded, since t
-    outcome: Callable[[dict[str, Any], float], tuple[str, str]]   # the gate -> (RUNNING|GREEN|RED|HUNG|NONE, detail)
+    outcome: Callable[[dict[str, Any], float], tuple[str, str, dict[str, list[str]]]]   # the gate -> (RUNNING|GREEN|RED|HUNG|NONE, detail, `checks`)
     hang: Callable[[dict[str, Any]], list[dict[str, Any]]]        # a HUNG gate's `hung` records
     release: Callable[[str], str]                                 # id -> the released report's name (ensure)
     shelve: Callable[[str, str], None]                            # (id, why): its pending report becomes .red (ensure)
@@ -363,7 +363,7 @@ def launch_gate(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say, k: int)
 def read_gate(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
     """GATING: the gate read back; RUNNING waits, anything else is `gate-read`."""
     g = st.gate or {}
-    state, detail = fx.outcome(g, fx.now())
+    state, detail, checks = fx.outcome(g, fx.now())
     if state == "RUNNING":
         say(f"train lane: {st.subject}: its gate runs ({detail})")
         return False
@@ -374,7 +374,7 @@ def read_gate(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
                  "paths": sorted({p for h in hangs for p in h.get("paths") or []})}
     _append(lane, st, fx, "gate-read", subject=st.subject, **{"class": state}, detail=detail,
             minutes=round((fx.now() - float(g.get("launched") or fx.now())) / 60, 1), members=g.get("members") or [],
-            **extra)
+            failed=checks.get("failed") or [], unjudged=checks.get("unjudged") or [], **extra)
     say(f"train lane: {st.subject}: {state} ({detail})" + (f" in {', '.join(extra['tests'])}" if extra else ""))
     return True
 
@@ -542,30 +542,40 @@ def launch_record(g: dict[str, Any], now: float) -> tuple[pathlib.Path, dict[str
     return None
 
 
-def gate_outcome(g: dict[str, Any], now: float) -> tuple[str, str]:
+def gate_checks(rec: dict[str, Any]) -> dict[str, list[str]]:
+    """What a gate record says failed (its `reasons`: an audit, a leg or a test) and what it could not judge (its
+    `unjudged` cases and hosts): the `gate-read` event's evidence (DESIGN-landing-pipeline.md section 10)."""
+    unjudged = rec.get("unjudged") or {}
+    return {"failed": [str(r) for r in rec.get("reasons") or []][:20],
+            "unjudged": sorted(str(k) for k in unjudged)[:20] if isinstance(unjudged, dict) else [str(u) for u in unjudged][:20]}
+
+
+def gate_outcome(g: dict[str, Any], now: float) -> tuple[str, str, dict[str, list[str]]]:
     """The train's gate, read back from the gate's own records: RUNNING while the worktree's gate lock is held or the
-    launch is young or its launcher lives; then this launch's newest record at the gated head, or NONE."""
+    launch is young or its launcher lives; then this launch's newest record at the gated head, or NONE; with the
+    record's `gate_checks`."""
     import enqueue  # noqa: PLC0415  (the gate lock's one reader: gate_busy)
     import gate_runs  # noqa: PLC0415  (scripts/: the run store)
     import gate_verdict  # noqa: PLC0415  (scripts/: the one reader of a verdict)
     from detached import pid_alive  # noqa: PLC0415
     wt = pathlib.Path(g["worktree"])
     if busy := enqueue.gate_busy(wt):
-        return "RUNNING", busy
+        return "RUNNING", busy, {}
     if (found := launch_record(g, now)) is not None:
         run, rec = found
         text = str(rec.get("verdict", ""))
         reading = gate_verdict.read_verdict(text)
+        checks = gate_checks(rec)
         if reading == gate_verdict.GREEN_READING:
-            return "GREEN", f"run {run.name}: {text[:120]}"
+            return "GREEN", f"run {run.name}: {text[:120]}", checks
         if reading == gate_verdict.RED_READING:
-            return "RED", f"run {run.name}: {text[:160]}"
+            return "RED", f"run {run.name}: {text[:160]}", checks
         if reading == gate_verdict.HUNG_READING:
-            return "HUNG", f"run {run.name}: {text[:200]}"
-        return "NONE", f"run {run.name} read {text[:120]}"
+            return "HUNG", f"run {run.name}: {text[:200]}", checks
+        return "NONE", f"run {run.name} read {text[:120]}", checks
     if now - float(g["launched"]) < START_GRACE_S or (isinstance(g.get("pid"), int) and pid_alive(g["pid"])):
-        return "RUNNING", "starting: no run record yet"
-    return "NONE", f"no gate record at {g['head'][:12]} in {wt / gate_runs.RUN_ROOT}"
+        return "RUNNING", "starting: no run record yet", {}
+    return "NONE", f"no gate record at {g['head'][:12]} in {wt / gate_runs.RUN_ROOT}", {}
 
 
 def gate_since(ref: dict[str, Any], since: float) -> bool:

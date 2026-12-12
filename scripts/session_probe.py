@@ -287,6 +287,12 @@ def flow() -> list[str]:
     return [f"flow : {l}" for l in py("scripts/orchestrator/flow_numbers.py", "--brief").lines]
 
 
+def lanes() -> list[str]:
+    """THE LANES' HEALTH (DESIGN-landing-pipeline.md section 10): one line per account from the train journals, ⛔ with the
+    subjects behind any figure past its `model_rules.json` `lane_health` threshold. The rule lives in lane_health.py."""
+    return [f"lanes  : {l}" for l in py("scripts/orchestrator/lane_health.py").lines]
+
+
 def ci_disabled() -> list[str]:
     """⛔ A DISABLED GATE MUST NOT BE INVISIBLE. Reported here because the probe is the one thing every session reads, and
     "CI is off" is exactly the kind of live state that rots into a false sense of coverage (feedback_green_gates_arent_
@@ -405,6 +411,7 @@ SECTIONS: list[tuple[str, Section]] = [
     ("slots", slots),
     ("growth", growth),
     ("flow", flow),
+    ("lanes", lanes),
     ("ci disabled", ci_disabled),
     ("ci main", ci_main),
     ("merge queue", merge_queue),

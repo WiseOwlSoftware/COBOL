@@ -13,7 +13,7 @@ workstream (W1 to W11, section 12).
 
 | Part | Section | Workstream | State |
 |---|---|---|---|
-| The lane journal, the lane-health line and the measurement | 10 | W1 | designed |
+| The lane journal, the lane-health line and the measurement | 10 | W1 | BUILT (`gate-read` checks, `hand.jsonl`, `lane_measure.py`, `lane_health.py`, the probe's `lanes  :`; the figures of W2 to W6, W10 and W11 arrive with their events) |
 | An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | W2 | designed |
 | Locate by probe with a base control; MAIN RED stops the line | 4 | W3 | designed |
 | Build-spawning tests run in their own keyed target, alone | 3.2 | W4 | designed |
@@ -529,10 +529,13 @@ merge queue bounced while the loop was stopped is seen by nobody.
   are events. A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py`,
   `land_lane.py rearm` or `clear-halt`, a hand lease) appends a `hand` event to `<coord>/landing/hand.jsonl`.
 - **`scripts/orchestrator/lane_measure.py`** is the measurement of kb/Work PB7073 as a command: it reads the journals
-  (and, for trains older than the journal, the gate logs) and prints the tables of section 1. Its self-test plants a
+  (and, for trains older than the journal, the retired `history.jsonl` with the gate logs) and prints the tables of
+  section 1. Over the recorded logs to the train in flight at the export it prints 204 trains built, 128 green, 73 red,
+  275 gates, 111.6 gate-hours (54.6 not green) and 65 subset gates: the baseline. Its self-test plants a
   world of journals and logs and holds the two readings equal.
 - **`scripts/orchestrator/lane_health.py`** prints one line per account for the last 24 hours and the last 7 days, and
-  `session_probe.py` shows it as `lanes  :` in every session:
+  `session_probe.py` shows it as `lanes  :` in every session (the figures whose events a later workstream adds, the
+  probes, the unobserved cases, MAIN RED, a bounce and the drift stage's wall time, join the line with those events):
 
   `lanes  : mythos 7d: 61 trains, 9 red (15 %) · wasted 6.1 of 31.0 gate-h (20 %) · 4 probes, 2 remainder gates · 5 unobserved · stalled max 38 min · 0 faults, 0 parked · 1 hand · 0 trains with no outcome per 100 built · 0 notes on two branches · driver ACT`
 
