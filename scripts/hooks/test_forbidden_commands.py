@@ -410,6 +410,42 @@ PS_CASES = [
     ("$t = [IO.File]::ReadAllText('tests/x.cs')", False),                                   # no location change
     ("Set-Location E:/w; Set-Content tests/x.cs 'y'", False),                                # a cmdlet resolves against $PWD
     ("Set-Location E:/w; Write-Output '[IO.File]::ReadAllText(x)'", False),                  # quoted text is text
+    # every path argument of a two-path method is judged (review R1-1): an absolute source with a relative destination
+    ('Set-Location E:/w; [IO.File]::Copy("E:/w/a","b")', True),
+    ('Set-Location E:/w; [IO.File]::Move("E:/w/a", "b")', True),
+    ("cd E:/w; [IO.File]::Copy('E:/x/gen.cs','tests/X.cs',$true)", True),
+    ("Set-Location E:/w; [IO.File]::Replace('E:/w/a', 'E:/w/b', 'b.bak')", True),
+    ("Set-Location E:/w; [IO.Directory]::Move('E:/w/a', 'b')", True),
+    ("Set-Location E:/w; [IO.File]::Copy('E:/w/a', (Join-Path $PWD 'b'), $true)", False),
+    ("Set-Location E:/w; [IO.File]::WriteAllText('E:/w/x.cs', $text, $enc)", False),       # only the path is a path
+    ("Set-Location E:/w; [IO.File]::CreateSymbolicLink('E:/w/l', 'rel/target')", False),  # a link target is stored as written
+    # the sibling spellings that resolve against the same process directory (review R1-2)
+    ('Set-Location E:/w; $x=[xml](Get-Content a.csproj); $x.Save("a.csproj")', True),
+    ("Set-Location E:/w; $x = [xml]::new(); $x.Load('a.props')", True),
+    ('Set-Location E:/w; New-Object System.IO.StreamWriter "out.txt"', True),
+    ("Set-Location E:/w; $s = New-Object -TypeName IO.FileStream -ArgumentList @('x.bin', 'Create')", True),
+    ("Set-Location E:/w; $r = New-Object System.IO.StreamReader('x.txt')", True),
+    ('Set-Location E:/w; [IO.Path]::GetFullPath("x.cs")', True),
+    ("Set-Location E:/w; [System.Xml.Linq.XDocument]::Load('a.csproj')", True),
+    ("Set-Location E:/w; [Xml.XmlWriter]::Create('out.xml')", True),
+    ("Set-Location E:/w; [IO.Compression.ZipFile]::ExtractToDirectory('E:/z.zip', 'out')", True),
+    ("Set-Location E:/w; [Reflection.Assembly]::LoadFrom('bin/x.dll')", True),
+    ("Set-Location E:/w; (Get-Item x.txt).MoveTo('y.txt')", True),
+    ("Set-Location E:/w; $x.Save((Join-Path $PWD 'a.csproj'))", False),
+    ("Set-Location E:/w; New-Object System.IO.StreamWriter 'E:/w/out.txt'", False),
+    ("Set-Location E:/w; [IO.Path]::GetFullPath('x.cs', $PWD.Path)", False),                # the base anchors it
+    ("Set-Location E:/w; [IO.Path]::Combine('a', 'b')", False),                             # string work, no file
+    ("Set-Location E:/w; $t.Replace('a', 'b')", False),                                     # a string method
+    # a process directory set before a later location change no longer follows it (review R1-3)
+    ("[Environment]::CurrentDirectory = $PWD.Path; Set-Location E:/w; [IO.File]::WriteAllText('x.cs','y')", True),
+    ("Set-Location E:/w; [Environment]::CurrentDirectory = $PWD.Path; Set-Location sub; [IO.File]::ReadAllText('x')",
+     True),
+    # the anchored spellings an agent writes (review R1-4)
+    ('Set-Location E:/w; [IO.File]::ReadAllText("$PWD/x.cs")', False),
+    ('Set-Location E:/w; [IO.File]::ReadAllText("${PWD}/x.cs")', False),
+    ("Set-Location E:/w; [IO.File]::ReadAllText((Get-Location).Path + '/x.cs')", False),
+    ("Set-Location E:/w; Get-ChildItem *.cs | ForEach-Object { [IO.File]::ReadAllText($_.FullName) }", False),
+    ("Set-Location E:/w; $f = Get-Item x.cs; [IO.File]::ReadAllText($f.FullName)", False),
     # 8. a kill by process name(MANDATORY-PRACTICES P18): the command that killed another gate's
     # compiles, each spelling of a name selection, and the kills of an agent's own pid that stay allowed
     ('Get-Process dotnet-stack,cobol -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; "ok"',
