@@ -501,7 +501,7 @@ internal static class RuntimeApi
     /// <summary>The floating-point numeric-edited form's UNCHECKED store — <c>CobolEdit.FormatFloatStore</c> over the
     /// sender's exact form, the significand's dropped digits rounded by <paramref name="mode"/>. The CALLER names
     /// the landing: a MOVE is TRUNCATION (§2023:14.6.8.4 GR2, <see cref="EditFormatFor"/>), and the
-    /// no-phrase arithmetic store and the report's rounded implicit COMPUTE (<c>MoveEmitter.ConvertSource</c>) are the
+    /// no-phrase arithmetic store and the report's rounded implicit COMPUTE (<c>ElementaryMoveConverter.ConvertSource</c>) are the
     /// receiver's §2023:14.7.4.3 mode, where an inexact PROHIBITED raises <see cref="CobolSizeError.ProhibitedInexact"/>
     /// (rule 7) for the caller's keep to catch.</summary>
     public static string EditFormatFloat(PicInfo pic, Emit.NumX value, CobolRounding mode, string cfgArgs)

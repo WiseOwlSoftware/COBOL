@@ -2190,8 +2190,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                     : a.ContentExpr is { } cexpr
                     // An arithmetic expression likewise: its VALUE is the numeric sender,
                     // so it crosses through the same receiving-category MOVE store, never as a digit image of its own.
-                    ? U.Move.ConvertSource(new BoundComputedOperand(cexpr), a.Formal)
-                    : U.Move.ConvertSource(new BoundNumericLiteral(a.NumericLiteral!), a.Formal));
+                    ? U.Converter.ConvertSource(new BoundComputedOperand(cexpr), a.Formal)
+                    : U.Converter.ConvertSource(new BoundNumericLiteral(a.NumericLiteral!), a.Formal));
             // The PICTURE-less carriers (object reference, data pointer, program pointer) cross VERBATIM: they
             // have no picture, no scale and no character image, so the crossing is a reference/handle copy and
             // never a numeric store. Pointer/ProgramPointer belong to this arm by the §2023:14.8.2.3.2 class-pointer
@@ -2503,7 +2503,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         // ⭐ THE CROSSING TAKES THE RECEIVING CATEGORY'S MOVE STORE, REACHED RATHER THAN RE-DERIVED
         // §2023:14.8.2.3.3 rule 2d makes a BY CONTENT crossing conform "as for a MOVE statement",
         // and the store discipline that rule implies already exists, written once, in
-        // <see cref="MoveEmitter.ConvertSource"/>: a BOOLEAN receiver pads and truncates in boolean ZEROS
+        // <see cref="ElementaryMoveConverter.ConvertSource"/>: a BOOLEAN receiver pads and truncates in boolean ZEROS
         // (§2023:14.6.8.6), an ALPHANUMERIC one in spaces, a NATIONAL one in national spaces, a numeric-EDITED one
         // EDITS into its mask (§2023:14.9.25.4 GR5).
         // ⛔ ONLY ALPHANUMERIC WAS HANDLED HERE, AND THAT WAS SAFE ONLY BECAUSE THE BINDER OVER-REJECTED. The
@@ -2516,7 +2516,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // what right-justifies a JUSTIFIED formal (§2023:14.9.25.4 GR6a) / §2023:14.6.8: a plain width
             // fit here left-justified `ABCD` in a PIC X(6) JUSTIFIED RIGHT method formal).
             ? ReceivingStore.Characters(a.Formal, read, $"{Math.Max(1, fp.Length)}")
-            : U.Move.ConvertSource(new BoundFieldOperand(sp), a.Formal);
+            : U.Converter.ConvertSource(new BoundFieldOperand(sp), a.Formal);
     }
 
 }

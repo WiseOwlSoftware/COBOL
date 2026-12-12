@@ -100,11 +100,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// FORMATTED-DATETIME, COMBINED-DATETIME).</summary>
     public bool LeapSecond { get; init; }
 
-    /// <summary>The group's <c>&gt;&gt;DEFINE</c> compilation-variable timeline (ISO §2023:7.3.11.4 GR1) — a
-    /// constant entry's FROM phrase reads it at the entry's own line (<c>BindConstantFrom</c>). Empty for direct test
+    /// <summary>The <c>&gt;&gt;DEFINE</c> compilation-variable table the element's text reads (ISO §2023:7.3.11.4 GR1) — a
+    /// constant entry's FROM phrase reads it where the entry stands (<c>BindConstantFrom</c>). None for direct test
     /// construction and for a group with no DEFINE.</summary>
-    public Frontend.Preprocessor.DirectiveTimeline<Frontend.Preprocessor.CompilationVariableEvent> CompilationVariables { get; init; } =
-        Frontend.Preprocessor.DirectiveTimeline<Frontend.Preprocessor.CompilationVariableEvent>.Empty;
+    internal CompilationVariableScope CompilationVariables { get; init; } = CompilationVariableScope.None;
 
     /// <summary>True when this binder binds a RECURSIVE-and-not-INITIAL PROGRAM unit or a FUNCTION unit
     /// (functions "are always recursive", ISO §2023:8.6.6 :8821 / §2023:9.4 :12529), contained programs or not — the

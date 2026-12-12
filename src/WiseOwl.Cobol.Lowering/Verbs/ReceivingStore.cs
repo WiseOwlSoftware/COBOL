@@ -36,7 +36,7 @@ internal static class ReceivingStore
             ? RuntimeApi.DynStore(sendingChars, target.DynMaxSize.ToString())
             // ⛔ A BOOLEAN receiver is never stored through here: the area a GR4 group move fits is decoded and converted
             // to boolean positions by StorageCharacters (D-B5), and an elementary character
-            // MOVE takes MoveEmitter.CharacterStore's StrStoreBoolean. The fit here pads with spaces and the
+            // MOVE takes ElementaryMoveConverter.CharacterStore's StrStoreBoolean. The fit here pads with spaces and the
             // conversion makes every space a boolean zero, which is the §2023:14.6.8.6 zero fill.
             : RuntimeApi.StrStoreAligned(sendingChars, width, target.Justified);
 

@@ -488,7 +488,7 @@ content-validation half is separately answered by the declined A.4.14 facility (
   ⛔ **The shape of the bug a staged-skeleton category produced is the reason this entry exists:**
   the analyzer RECOVERED the category to Alphanumeric and raised COBOL0899, so no such item could be defined
   at any edition — and every consumer that had grown an edited arm had grown only the ALPHANUMERIC half of it,
-  including two whole-width-fill guards in `MoveEmitter.ConvertSource` that sent a figurative or ALL-literal
+  including two whole-width-fill guards in `ElementaryMoveConverter.ConvertSource` that sent a figurative or ALL-literal
   source AROUND the editor instead of through it. Recognition also read the GR7/GR10 insertion set as a literal
   list that left out the declared EDITING character-1, so `PIC NNTNN EDITING "T" IS N":"` — a shape GR10 names
   outright — was refused as an invalid PICTURE. The set is now `CobolEdit.IsEditedCategorySymbol`, ONE definition
