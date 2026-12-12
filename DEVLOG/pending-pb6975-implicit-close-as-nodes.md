@@ -33,3 +33,9 @@ pin for the enum switch moved from RuntimeApi.cs to OpenCloseEmitter.cs. The rat
 **Docs.** FILES_DESIGN.md: the sequence is nodes, the drift test names the RuntimeRefs entries, and a stale sentence that said the implicit
 CLOSE lacks the GR5 report-active check now says it has it. DESIGN.md: the mode-scope paragraph named a nonexistent `EmitCloseScope`. It
 now names `EmitCloseStatement`.
+
+**Re-recorded and re-sited.** `tests/WiseOwl.Cobol.Tests.Characterization/Snapshots/char_seq_file.85.g.cs.txt` is re-recorded
+(`WISEOWL_COBOL_UPDATE_SNAPSHOTS`). The change is intended: the converted calls print through the C# printer, which spells the runtime type
+as `global::WiseOwl.Cobol.Runtime.IO.CobolFile`, and the oracle shows the IL is identical. Three 1985 rows (1985-FMT-IX.4.2.2,
+1985-GR-IX.4.2.4-2, 1985-GR-VIII.4.4.4-5) named `RuntimeApi.cs#FileClose`, so one `record_verdicts` batch retires that witness and names
+`OpenCloseEmitter.cs#EmitCloseStatement` in its place. It restates each row's prose and keeps every verdict CONFORMS (GAP 0 to 0).
