@@ -179,7 +179,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolWide SumWide(params ReadOnlySpan<CobolWide> xs)
     {
-        RequireArguments(xs.Length, "SUM");
+        IntrinsicArguments.RequireArguments(xs.Length, "SUM");
         CobolWide sum = default;
         foreach (CobolWide x in xs) sum = CobolWide.Add(sum, x);
         return sum;
@@ -189,7 +189,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolWide RangeWide(params ReadOnlySpan<CobolWide> xs)
     {
-        RequireArguments(xs.Length, "RANGE");
+        IntrinsicArguments.RequireArguments(xs.Length, "RANGE");
         return CobolWide.Sub(MaxWide(xs), MinWide(xs));
     }
 
@@ -202,7 +202,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec MeanWide(CobolRounding mode, int scale, params ReadOnlySpan<CobolWide> xs)
     {
-        RequireArguments(xs.Length, "MEAN");
+        IntrinsicArguments.RequireArguments(xs.Length, "MEAN");
         return SumWide(xs).QuotientDec(scale, xs.Length, mode);
     }
 
@@ -212,7 +212,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolWide MedianWide(params ReadOnlySpan<CobolWide> xs)
     {
-        RequireArguments(xs.Length, "MEDIAN");
+        IntrinsicArguments.RequireArguments(xs.Length, "MEDIAN");
         var sorted = xs.ToArray();
         Array.Sort(sorted, CompareAligned);
         int mid = sorted.Length / 2;
@@ -225,7 +225,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolWide MidrangeWide(params ReadOnlySpan<CobolWide> xs)
     {
-        RequireArguments(xs.Length, "MIDRANGE");
+        IntrinsicArguments.RequireArguments(xs.Length, "MIDRANGE");
         return CobolWide.Mul(CobolWide.Add(MaxWide(xs), MinWide(xs)), CobolWide.From(5));
     }
 }

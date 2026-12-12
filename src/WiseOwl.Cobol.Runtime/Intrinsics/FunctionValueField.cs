@@ -230,7 +230,7 @@ public readonly struct FunctionValueField
     [GeneratedCodeCallable]
     public static FunctionValueField Max(params FunctionValueField[] arguments)
     {
-        CobolIntrinsics.RequireArguments(arguments.Length, "MAX");   // an ALL subscript over no occurrence (§2023:15.3)
+        IntrinsicArguments.RequireArguments(arguments.Length, "MAX");   // an ALL subscript over no occurrence (§2023:15.3)
         FunctionValueField best = arguments[0];
         for (int i = 1; i < arguments.Length; i++)
             if (Compare(arguments[i], best) > 0) best = arguments[i];
@@ -241,7 +241,7 @@ public readonly struct FunctionValueField
     [GeneratedCodeCallable]
     public static FunctionValueField Min(params FunctionValueField[] arguments)
     {
-        CobolIntrinsics.RequireArguments(arguments.Length, "MIN");
+        IntrinsicArguments.RequireArguments(arguments.Length, "MIN");
         FunctionValueField best = arguments[0];
         for (int i = 1; i < arguments.Length; i++)
             if (Compare(arguments[i], best) < 0) best = arguments[i];
@@ -288,7 +288,7 @@ public readonly struct FunctionValueField
     /// <summary>The middle of the stable-sorted list (an odd count: <c>low</c>, and <c>even</c> is false) or its two middles.</summary>
     private static (FunctionValueField Low, FunctionValueField High, bool Even) MedianMiddles(FunctionValueField[] arguments)
     {
-        CobolIntrinsics.RequireArguments(arguments.Length, "MEDIAN");
+        IntrinsicArguments.RequireArguments(arguments.Length, "MEDIAN");
         var sorted = (FunctionValueField[])arguments.Clone();
         for (int i = 1; i < sorted.Length; i++)   // insertion sort: stable, and the lists are short
         {
