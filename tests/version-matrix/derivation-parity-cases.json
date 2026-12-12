@@ -286,11 +286,11 @@
            "derivation": "docs/CONFORMANCE.md#DRV-GR-14.9.5.4-11"},
    "state": "OK", "refusals": ["has-spec-derived-test"]},
 
-  {"name": "a NIST golden is corroboration, not an observable obligation — the derivation still stands",
+  {"name": "a characterization snapshot is corroboration, not an observable obligation — the derivation still stands",
    "row": {"rule-id": "GR-14.9.5.4-11", "section": "14.9.5.4", "kind": "GR", "ordinal": 11,
            "subject": "CANCEL statement", "verdict": "CONFORMS",
            "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallPointer",
-           "test-ref": "nist:IF128A", "derivation": "docs/CONFORMANCE.md#DRV-GR-14.9.5.4-11"},
+           "test-ref": "characterization:positive/char_arithmetic", "derivation": "docs/CONFORMANCE.md#DRV-GR-14.9.5.4-11"},
    "state": "OK", "refusals": []},
 
   {"name": "a derivation on a non-resolving verdict is refused",

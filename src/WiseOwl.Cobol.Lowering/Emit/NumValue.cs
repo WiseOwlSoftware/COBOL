@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Lowering.Verbs;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
@@ -34,6 +35,30 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
     /// <see cref="Widened"/> refuses: each consumer takes it on that lane's own member (<c>CobolNum.StoreU</c>, <c>CobolNum.RescaleStoreCapU</c>, <c>CobolNum.Widen</c>,
     /// a <c>UInt128</c> overload).</summary>
     public static bool IsUnsignedWide(EmitExpr value) => value.Type is PrimitiveType { Kind: Primitive.UInt128 };
+
+    /// <summary>⛔ THE ONE CROSSING DECODE AS NODES, <see cref="NumericRenderer.CarrierOfImage"/>'s twin: the native carrier of the elementary numeric <paramref name="item"/>
+    /// decoded from its storage image <paramref name="image"/> through the item's own profile, a copy of the content and never an arithmetic read. A fixed-point carrier is
+    /// <c>CobolNum.StoreImage(image, profile, default(carrier))</c>, the overload of the carrier's own type (<see cref="NumericMove.NativeCarrier"/>); a floating-point one is
+    /// <c>CobolNum.ParseImageSingle</c> or <c>ParseImageFloat</c> on its own binary32 or binary64 lane. Null, and the caller keeps its text, for an item stored as its image
+    /// (it has no native carrier), a carrier of no stated type and a profile the unit's class chain does not declare.</summary>
+    public static EmitExpr? CarrierOfImage(EmitBuilder b, PlaceTree places, EmitExpr image, DataItem item)
+    {
+        if (item is not { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.Numeric } pic } || !places.TryProfile(item, out var profile)) return null;
+        // a floating-point carrier's explicit cast, which rounds the decoded value to the carrier's precision (conv.r4 or conv.r8, as C# emits for the text's identity cast)
+        if (pic.IsFloat)
+            return b.Convert(b.Call(pic.IsSingle ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, image, profile),
+                CarrierTypes.Of(item.Carrier), ConversionKind.Identity);
+        if (NumericMove.NativeCarrier(item) is not { } carrier) return null;
+        var store = carrier.Kind switch
+        {
+            Primitive.Int64 => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_Int64,
+            Primitive.Int128 => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_Int128,
+            Primitive.UInt64 => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_UInt64,
+            Primitive.UInt128 => RuntimeRefs.CobolNum.StoreImage_String_RefNumProfile_UInt128,
+            _ => null,
+        };
+        return store is null ? null : b.Call(store, null, image, profile, b.Default(carrier));
+    }
 
     /// <summary>⛔ THE TREE'S ONE WINDOWED NUMERIC READER, the twin of <see cref="NumericRenderer.WindowedNum"/>'s fixed-point lanes: the value of an elementary
     /// fixed-point numeric item stored as its character image (<see cref="DataItem.StoreAsImage"/>), its image decoded through the item's own profile at its picture's

@@ -57,14 +57,14 @@ public sealed class AlphanumericMoveTests
         return (recorded, CSharpPrinter.Print(module));
     }
 
-    /// <summary>The seven MOVEs of the class and the two group MOVEs (<c>MOVE A TO G</c>, <c>MOVE G TO B</c>: kb/Work PB6873's <c>GroupMove</c>) are statement nodes of the MOVE
-    /// family, none of them holding a hole or text; the four others stay lines of text.</summary>
+    /// <summary>The seven MOVEs of the class, the two group MOVEs (<c>MOVE A TO G</c>, <c>MOVE G TO B</c>: kb/Work PB6873's <c>GroupMove</c>) and the store into a slice
+    /// (<c>MOVE A TO B(2:3)</c>, kb/Work PB6878) are statement nodes of the MOVE family, none of them holding a hole or text; the three others stay lines of text.</summary>
     [Fact]
     public void EveryMoveOfTheClass_IsOneMoveStatementNode_AndNoOtherMoveIs()
     {
         var (recorded, _) = Lower();
         var nodes = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin != EmitFamily.Termination).ToList();   // the closing STOP RUN is the termination family's (kb/Work PB6893)
-        Assert.Equal(9, nodes.Count);
+        Assert.Equal(10, nodes.Count);
         Assert.All(nodes, o => Assert.Equal(EmitFamily.Move, o.Node!.Origin));
         Assert.All(nodes, o => Assert.True(o.Holes.IsDefaultOrEmpty));
         string dump = string.Join("\n", nodes.Select(o => EmitTreeDump.Dump(o.Node!)));
@@ -87,6 +87,7 @@ public sealed class AlphanumericMoveTests
             "J = CobolString.Store(A, 4, true);",
             "CobolTable.At(T.TE, (Occurrence)((long)(2))) = CobolString.Store(A, 3);",
             "string __sending = CobolString.Store(CobolTable.At(T.TE, CobolPosition<PositionUse.Subscript>.Read(I, _P_",
+            "B = CobolString.SpliceInto(B, (Occurrence)((long)(2)), (Occurrence)((long)(3)), A);",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -108,8 +109,8 @@ public sealed class AlphanumericMoveTests
     }
 
     /// <summary>A numeric sender (§2023:14.9.25.4 GR6: its operational sign is not moved), a group sender or receiver (GR4: <c>GroupMove</c>'s nodes, kb/Work PB6873, which
-    /// print the same text), an edited receiver (GR6 editing) and a reference-modified sender or receiver (§2023:8.4.3.3.4 GR6) are not the class: each prints the text its
-    /// emitter writes.</summary>
+    /// print the same text), an edited receiver (GR6 editing) and a reference-modified sender (§2023:8.4.3.3.4 GR6) are not the class: each prints the text its emitter
+    /// writes.</summary>
     [Fact]
     public void TheOtherMoves_KeepTheirText()
     {
@@ -117,6 +118,54 @@ public sealed class AlphanumericMoveTests
         Assert.Contains("B = CobolString.Store(CobolNum.FormatUnsignedDisplay(N, 3), 8);", printed, StringComparison.Ordinal);
         Assert.Contains("G.FromImage(CobolString.Store(A, 2));", printed, StringComparison.Ordinal);
         Assert.Contains("B = CobolString.Store(G.AsImage(), 8);", printed, StringComparison.Ordinal);
+    }
+
+    private const string SliceSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. SMOVE.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 A PIC X(5) VALUE "HELLO".
+               01 B PIC X(8).
+               01 I PIC 9 VALUE 2.
+               01 K PIC 9 VALUE 3.
+               01 G.
+                  05 GA PIC X(2) VALUE "GG".
+               01 F PIC 1(6).
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE ALL "*" TO B(2:3).
+                   MOVE SPACE TO B(4:).
+                   MOVE "XY" TO B(I:K).
+                   MOVE G TO B(1:4).
+                   MOVE B"101" TO F(2:3).
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ A STORE INTO A REFERENCE-MODIFIED RECEIVER IS THE SLICE'S OWN SPLICE (kb/Work PB6878; §2023:8.4.3.3.4 GR5 and GR6): a figurative constant and an <c>ALL literal</c>
+    /// fill every position of the slice (§2023:8.3.3.6.4 GR2, the runtime's repetition over the slice's run-time length), a literal's characters are stored unfitted because
+    /// the splice is the §2023:14.6.8 alignment of the slice, a group sender's image lands in the slice's storage the same way (§2023:14.9.25.4 GR4), and a boolean slice takes
+    /// boolean positions padded with boolean zero (§2023:14.6.8.6). Each MOVE is one Move statement node with no hole and no text.</summary>
+    [Fact]
+    public void AStoreIntoASlice_IsTheSlicesSplice_AsAMoveStatementNode()
+    {
+        var module = EmitTreeLoweringTests.Lowered(SliceSource, 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.Equal(5, moves.Count);
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string[] expected =
+        [
+            "B = CobolString.SpliceInto(B, (Occurrence)((long)(2)), (Occurrence)((long)(3)), \"*\", ' ', false, true);",
+            "B = CobolString.SpliceInto(B, (Occurrence)((long)(4)), (Occurrence)((long)(",
+            "\" \", ' ', false, true);",
+            "B = CobolString.SpliceInto(B, CobolPosition<PositionUse.RefMod>.Read(I, _P_",
+            "B = CobolString.SpliceInto(B, (Occurrence)((long)(1)), (Occurrence)((long)(4)), G.AsImage());",
+            "F = CobolString.SpliceInto(F, (Occurrence)((long)(2)), (Occurrence)((long)(3)), CobolBool.FromCharacters(\"101\"), '0');",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
     }
 
     private const string NationalSource = """

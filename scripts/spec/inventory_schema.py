@@ -1682,6 +1682,8 @@ def self_test() -> int:
             check(f"the writer refuses {name}", False, got)
         except ValueError:
             check(f"the writer refuses {name}", True, None)
+    got = witness_shape_error("test-ref", "nist:IF128A", s)
+    check("a NIST program is no test-ref form: the crosswalk is the one NIST map", got is not None and "unknown form 'nist'" in got, got)
     print("=== inventory_schema --self-test: " + ("ALL GREEN" if not rc else "FAILED") + " ===")
     return rc
 
