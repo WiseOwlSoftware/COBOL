@@ -1814,6 +1814,35 @@ def collect(cdir: pathlib.Path, branches: list[str], say: Say = print) -> int:
     return 1 if missing else 0
 
 
+def queued_ids(cdir: pathlib.Path) -> list[str]:
+    """The attempts `agent_work` reports as "landed by the lane, leads and records to complete": each branch's latest
+    attempt that queued its pull request (DONE) and that no enqueue unit has collected, by attempt id."""
+    return [a["id"] for a, c in view(cdir).latest if c == DONE and not a.get("collected")]
+
+
+def snapshot(cdir: pathlib.Path, out: pathlib.Path) -> int:
+    """Write `queued_ids` to `out` (next_unit.py, as it chooses an enqueue unit) and return how many it names."""
+    ids = queued_ids(cdir)
+    coord.write_json(out, {"queued": ids})
+    return len(ids)
+
+
+def collect_snapshot(cdir: pathlib.Path, snap: pathlib.Path, say: Say = print) -> int:
+    """Collect the attempts a snapshot names: next_unit.py runs it when the enqueue unit that started with that
+    snapshot ended `done`, because that unit read every one of them (its step 5 files their leads). An attempt the
+    snapshot does not name (one queued while the unit ran) stays for the next unit, and one already collected is left
+    as it is. Without it a unit that finds nothing to file and so collects nothing leaves the same attempts as agent
+    work, and the next choice of unit is that unit again, with nothing for it to do."""
+    ids = set(json.loads(snap.read_text(encoding="utf-8")).get("queued", []))
+    n = 0
+    for a in attempts(cdir):
+        if a["id"] in ids and not a.get("collected"):
+            update(a, {"collected": True})
+            n += 1
+    say(f"land lane: {n} of the {len(ids)} attempt(s) the enqueue unit started with collected")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split(chr(10))[0])
     ap.add_argument("--coord", help=f"the coordination directory (default ${coord.ENV} or {coord.DEFAULT})")

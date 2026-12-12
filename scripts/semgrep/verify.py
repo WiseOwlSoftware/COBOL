@@ -4,16 +4,16 @@
 Four independent checks, because a rule set can fail in several opposite directions:
 
   0. EVERY rule must be TEXT: a single `pattern-regex`, which semgrep matches over the file's characters. semgrep's C#
-     grammar predates C# 12 (a primary-constructor class header, an `extension` member, a list pattern with a slice
-     designation, a raw interpolated string, `allows ref struct`) and, on a construct it cannot read, SKIPS the span: an
+     grammar does not read every construct of C# 12-14 (an `allows ref struct` anti-constraint; a positional `var (…)`
+     pattern, which costs the whole file) and, on a construct it cannot read, SKIPS the span: an
      AST rule (`pattern`, `patterns`, `pattern-either`, `pattern-inside`, ...) is blind there, and `patterns:` even
      over regexes loses a file wholesale (the product's large files, the data binder among them, are in that state), so this script
      reads the scan's `errors[]` as well as its `results`. A rule that needs the parser is REFUSED here, naming its keys.
   1. EVERY rule must still FIRE where a test says it must. `testdata/Violations.cs` (a file semgrep reads) holds one
      violation per rule and LINE CONTROLS: a trailing `FIRES <rule>` marker says that rule hits that line, `QUIET` that no
      rule does (a `//` inside a string or char literal must not hide a violation, a `//` comment must). `testdata/unparsed/`
-     holds one file per rule, named for it, whose violation sits on a line semgrep's grammar cannot read (a C# 12 primary
-     constructor): the rule must fire ON a line semgrep itself reports as an unread (`PartialParsing`) span, and a file
+     holds one file per rule, named for it, whose violation sits on a line semgrep's grammar cannot read (a C# 13 `allows
+     ref struct` anti-constraint): the rule must fire ON a line semgrep itself reports as an unread (`PartialParsing`) span, and a file
      semgrep now reads in full fails as an obsolete control. A rule that silently stops matching
      reports zero findings and looks green -- strictly worse than no rule. This has already happened once: an invented
      `pattern-not-inside` suppression construct disabled two rules while the scan still said "success". The path-scoped
@@ -73,15 +73,30 @@ GREENFIELD = [
 #: looked, and it is named here or the check fails. An entry whose file semgrep now reads is stale and fails too. Each
 #: file is valid C# the product writes on purpose, and is not reshaped to dodge a tool's parser (CLAUDE.md rule 4).
 WHOLE_FILE_UNREADABLE = {
-    "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs": "first failing member: MultipleLineOperands (line 1586)",
-    "src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs":
-        "first failing member: Owners (line 253), a dictionary initializer of collection expressions with `with { .. }`",
+    "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs":
+        "line 544: `is var (…)`, a positional var pattern (`Expected explicit type`)",
+    "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs":
+        "line 1490: `is not var (…)`, a positional var pattern (`Expected explicit type`)",
+    "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs":
+        "line 80: `is var (…)`, a positional var pattern (`Expected explicit type`)",
+    "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ProcedureNames.cs":
+        "line 89: `is not var (…)`, a positional var pattern (`Expected explicit type`)",
+    "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs":
+        "line 129: `is var (…)`, a positional var pattern (`Expected explicit type`)",
+    "src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs":
+        "line 177: `is not var (…)`, a positional var pattern (`Expected explicit type`)",
+    "src/WiseOwl.Cobol.Compiler/Oo/RepositorySpecifierAnswers.cs":
+        "line 92: `is var (…)`, a positional var pattern (`Expected explicit type`)",
     "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs":
         "first failing member: UsageConstructId (line 790), a conditional chain of `is { } x && …` arms",
-    "src/WiseOwl.Cobol.Frontend/Pipeline/FrontendDriver.cs":
-        "line 137: `Expected explicit type`, a target-typed collection expression as one arm of a conditional",
-    "src/WiseOwl.Cobol.Runtime/IO/Store/TornPage.cs":
-        "the class TornPage (line 9), a primary constructor with a base-initializer (it moved out of BTree.cs, kb/Work PB6545)",
+    "src/WiseOwl.Cobol.Frontend/Common/SourceTextDecoder.cs":
+        "line 72: `is var (…)`, a positional var pattern (`Expected explicit type`)",
+    "src/WiseOwl.Cobol.Frontend/Parsing/OffendingPosition.cs":
+        "line 97: `is not var (…)`, a positional var pattern (`Expected explicit type`)",
+    "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs":
+        "line 526: `is var (…)`, a positional var pattern (`Expected explicit type`)",
+    "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs":
+        "line 186: `is not var (…)`, a positional var pattern (`Expected explicit type`)",
 }
 
 #: The keys a TEXT rule may carry (check 0). `pattern-regex` is the one matcher; a `patterns:` block, a `pattern:`, a
@@ -375,7 +390,7 @@ def main() -> int:
         print(f"   REFUSED  {line}")
     if refused:
         print(f"\nFAIL: {len(refused)} rule problem(s): a rule that needs semgrep's parser is blind over every span or file it")
-        print("      cannot read (C# 12+ constructs the product uses: a primary-constructor class, a collection expression),")
+        print("      cannot read (C# 12-14 constructs the product uses: a positional `var (…)` pattern, `allows ref struct`),")
         print("      and a line prefix that is not CODE_PREFIX hides a violation after a `//` inside a string. Write each rule")
         print("      as one `pattern-regex`, or enforce it with a Roslyn check.")
         return 1
