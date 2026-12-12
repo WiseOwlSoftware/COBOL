@@ -85,6 +85,24 @@ public sealed class OoClassTable
     /// <see cref="Classes"/>.</summary>
     internal IEnumerable<OoClassSymbol> ClassDefinitions => _classes.Concat(_parameterizedClasses);
 
+    /// <summary>⛔ THE CLASSES IMPORTED CLASSES' CARRIED DEFINITIONS BIND TO (<see cref="OoClassSymbol.CopySource"/>; docs/OO_DESIGN.md,
+    /// "A copy of an imported class"), in the order <c>OoClassTableBuilder.Build</c> made them. In no name table and not in
+    /// <see cref="Classes"/>: each binds as a class (its data, its signatures, its bodies) only so that a class of the group can render
+    /// a copy of it, and is neither emitted as a type of its own nor published.</summary>
+    internal IReadOnlyList<OoClassSymbol> CopySources => _copySources;
+    private readonly List<OoClassSymbol> _copySources = [];
+
+    internal void AddCopySource(OoClassSymbol symbol, Editions.DiagnosticRegion region)
+    {
+        _copySources.Add(symbol);
+        _copyRegions.Add(region);
+    }
+
+    /// <summary>The region each copy source's text is bound in (<see cref="CopySources"/>' order): a text read from the repository, whose
+    /// diagnostics are reported at the INHERITS clause that asked for the copy, and whose warnings its own module's compilation answers for.</summary>
+    internal IReadOnlyList<Editions.DiagnosticRegion> CopyRegions => _copyRegions;
+    private readonly List<Editions.DiagnosticRegion> _copyRegions = [];
+
     /// <summary>The interface twin of <see cref="ClassDefinitions"/>.</summary>
     internal IEnumerable<OoInterfaceSymbol> InterfaceDefinitions => _interfaces.Concat(_parameterizedInterfaces);
 
@@ -221,9 +239,10 @@ public sealed class OoClassTable
     {
         foreach (var cls in Classes.Where(c => c.Origin is OoSymbolOrigin.Source))
         {
-            // Each definition the class's emitted type carries, nearest first: the class itself, then each copy.
+            // Each definition the class's emitted type carries, nearest first: the class itself, then each copy (an imported class's
+            // copy is rendered from its copy source, whose bodies made the selections).
             var stack = new List<OoClassSymbol> { cls };
-            stack.AddRange(cls.CopiedSuperclasses());
+            stack.AddRange(cls.CopiedSuperclasses().Select(c => c.CopySource ?? c));
             for (int i = 0; i < stack.Count; i++)
                 foreach (var selected in stack[i].SuperSelections)
                     Reach(cls, i, selected);

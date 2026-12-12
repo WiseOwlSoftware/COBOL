@@ -178,6 +178,52 @@ public sealed class RecordFormatTests
     }
 
     [Fact]
+    public void ByStatementOperand_TranslatesByTheEntryEachStatementNames_AndAStatementNamingNoneIsAnError()
+    {
+        // §2002:13.16.22.3 GR2 c: a file with no record description entry formats the entry of the READ INTO or WRITE FROM operand, so the same file translates two
+        // descriptions by the entry each statement names, and a record is no one entry's by its tag.
+        var signed = Zoned(4, true);
+        var counted = new RecordPlan(5, new RecordStep(RecordStepKind.Zoned, 0, 4, signed), new RecordStep(RecordStepKind.Display, 4, 1));
+        var text = new RecordPlan(3, new RecordStep(RecordStepKind.Display, 0, 3));
+        var format = RecordFormat.ByStatementOperand(RecordFormatKinds.Character, ["counted", "text"], [counted, text]);
+
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(Image(-7, signed) + "Z", out string first, operandEntry: "counted"));
+        Assert.Equal("-0007Z", first);
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("ABC", out string second, operandEntry: "text"));
+        Assert.Equal("ABC", second);
+
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(first, out string restoredFirst, "counted"));
+        Assert.Equal(Image(-7, signed) + "Z", restoredFirst);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal("ABC", out string restoredSecond, "text"));
+        Assert.Equal("ABC", restoredSecond);
+
+        Assert.Throws<InvalidOperationException>(() => format.ToExternal("ABC", out _));
+        Assert.Throws<InvalidOperationException>(() => format.ToInternal("ABC", out _));
+        // A key no program registered is the compiler's defect, named, never an index past another program's list.
+        Assert.Throws<InvalidOperationException>(() => format.ToExternal("ABC", out _, operandEntry: "unregistered"));
+        Assert.Throws<InvalidOperationException>(() => format.ToInternal("ABC", out _, "unregistered"));
+    }
+
+    [Fact]
+    public void ByStatementOperand_AnotherProgramsRegistration_AddsItsPlans_AndKeepsEveryPlanHeld()
+    {
+        // An EXTERNAL file's connector is one for the run unit (§2023:13.18.22.4 GR4a) and each program that describes it with no record description entry
+        // registers its own operands' plans (§2002:13.16.22.3 GR12): a statement of the first program still names its own plan after the second registered.
+        var signed = Zoned(4, true);
+        var first = RecordFormat.ByStatementOperand(RecordFormatKinds.Character, ["counted"], [new RecordPlan(4, new RecordStep(RecordStepKind.Zoned, 0, 4, signed))]);
+        var second = RecordFormat.ByStatementOperand(RecordFormatKinds.Character, ["text"], [new RecordPlan(3, new RecordStep(RecordStepKind.Display, 0, 3))]);
+
+        first.AdoptOperandPlans(second);
+
+        Assert.Equal(RecordFormat.Failure.None, first.ToExternal(Image(-1234, signed), out string counted, operandEntry: "counted"));
+        Assert.Equal("-1234", counted);
+        Assert.Equal(RecordFormat.Failure.None, first.ToInternal(counted, out string restored, "counted"));
+        Assert.Equal(Image(-1234, signed), restored);
+        Assert.Equal(RecordFormat.Failure.None, first.ToExternal("ABC", out string text, operandEntry: "text"));
+        Assert.Equal("ABC", text);
+    }
+
+    [Fact]
     public void SelectedIsNational_AsksTheEntryTheClausesSelect()
     {
         // §2023:14.9.40.4 GR7 b: with several entries and SELECT WHEN clauses, the short-record fill is the SELECTED entry's.

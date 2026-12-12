@@ -222,14 +222,9 @@ internal sealed class ResolveRecordFormatPass : IBindPass
     private static void CheckLayouts(DataBinder binder, FileModel file, List<DataItem> records)
     {
         var edition = binder.Edition;
-        if (file.Format is not null && records.Count == 0)
-        {
-            using var _ = edition.At(file.FormatAt);
-            edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
-                $"file '{file.DisplayName}' has a FORMAT clause and no record description entry, so the items to format would be those of the READ INTO or the WRITE FROM operand "
-                + $"({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2")} c): this implementation formats the items of record description entries");
-            return;
-        }
+        // A file with no record description entry formats the entry of each statement's INTO or FROM operand (FileModel.StatementFormatEntries),
+        // whose plan the statement's own binding judges (SequentialIoBinder.NameFormatEntry).
+        if (file.Format is not null && records.Count == 0) return;
         foreach (var record in records)
         {
             if (RecordPlans.UnplannableReason(record, file) is not { } why) continue;

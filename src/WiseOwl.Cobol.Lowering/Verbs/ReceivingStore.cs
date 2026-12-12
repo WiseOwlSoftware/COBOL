@@ -105,10 +105,7 @@ internal static class ReceivingStore
     /// through <c>NumericRenderer.CarrierOfImage</c>, every other shape stores them as they are.</summary>
     private static string WriteDecoded(Place target, string chars)
     {
-        var item = target.Item;
-        bool nativeNumeric = item.Pic is { Category: PicCategory.Numeric } && !item.StoreAsImage
-            && target is not RedefViewPlace and not NumericImagePlace;
-        return PlaceRenderer.Write(target, nativeNumeric ? Emit.NumericRenderer.CarrierOfImage(chars, item) : chars);
+        return PlaceRenderer.Write(target, IsNativeNumeric(target) ? Emit.NumericRenderer.CarrierOfImage(chars, target.Item) : chars);
     }
 
     /// <summary>The STORAGE-AREA store into a REFERENCE-MODIFIED receiver — <see cref="StorageArea"/> for §2023:8.4.3.3.4
@@ -208,6 +205,31 @@ internal static class ReceivingStore
         && target.Item is { IsGroup: false, IsDynamicLength: false, IsAnyLength: false, StoreAsImage: false } item
         && item.OperandPic is { Category: PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National or PicCategory.Boolean };
 
+    /// <summary>An elementary receiver of fixed width whose storage area <see cref="StorageArea(EmitBuilder, PlaceTree, Place, EmitExpr, bool)"/> stores as nodes: every
+    /// <see cref="IsCharacterArea"/> receiver, and a numeric one (§2023:14.9.25.4 GR4 and §2023:14.9.30.4 GR13c take its storage unconverted), held as its image or decoded into
+    /// its native carrier. Not dynamic-length or ANY LENGTH (kb/Work PB6894).</summary>
+    internal static bool IsStorageArea(Place target) =>
+        IsCharacterArea(target)
+        || target.ImageCapable && target.Item is { IsGroup: false, IsDynamicLength: false, IsAnyLength: false, Pic.Category: PicCategory.Numeric };
+
+    /// <summary><see cref="StorageArea(Place, string, string)"/> (<paramref name="booleanPositions"/> true) and <see cref="VerbatimStorageArea"/> (false) as nodes, for a receiver
+    /// <see cref="IsStorageArea"/> admits: the characters the item holds once its storage holds <paramref name="area"/>
+    /// (<see cref="StorageCharacters(EmitBuilder, DataItem, EmitExpr, bool)"/>), stored as they are, or for a native numeric carrier decoded from them through
+    /// <see cref="Emit.NumValue.CarrierOfImage"/>, the one crossing decode (<see cref="WriteDecoded"/>'s two arms). Null when a place, a profile or a carrier has no tree.</summary>
+    internal static EmitStmt? StorageArea(EmitBuilder b, PlaceTree places, Place target, EmitExpr area, bool booleanPositions)
+    {
+        var item = target.Item;
+        var chars = StorageCharacters(b, item, area, booleanPositions);
+        if (IsNativeNumeric(target))
+            return Emit.NumValue.CarrierOfImage(b, places, chars, item) is { } carrier && places.TryWrite(target, carrier, out var decoded) ? decoded : null;
+        return places.TryWrite(target, chars, out var store) ? store : null;
+    }
+
+    /// <summary>Whether <paramref name="target"/>'s value is a native numeric carrier its storage image decodes into: <see cref="WriteDecoded"/>'s test, asked by both of its
+    /// forms.</summary>
+    private static bool IsNativeNumeric(Place target) =>
+        target.Item is { Pic.Category: PicCategory.Numeric, StoreAsImage: false } && target is not RedefViewPlace and not NumericImagePlace;
+
     /// <summary><see cref="StorageCharacters(DataItem, string, string)"/> (<paramref name="booleanPositions"/> true) and <see cref="DecodedStorage"/> (false) as nodes: the
     /// characters an item of <paramref name="item"/>'s usage holds once its storage holds <paramref name="area"/> (§2023:14.9.25.4 GR4: the area takes the bytes unconverted, the
     /// item's representation is decoded from them): a national item's UTF-16BE pairs through <c>NationalImage.ReadWindow</c> (D-N1), a usage-bit item's packed bits through
@@ -227,6 +249,17 @@ internal static class ReceivingStore
     }
 
     private static readonly PrimitiveType NodeInt = new(Primitive.Int32);
+
+    /// <summary>A reference-modified receiver whose storage area holds its characters (<see cref="AreaHoldsCharacters"/>): the slices <see cref="SliceStorageArea(PlaceTree, RefModPlace, EmitExpr)"/>
+    /// stores as nodes. A national or usage-bit slice decodes its pairs or bits from an area fitted to the slice's run-time length in bytes, which stays
+    /// <see cref="SliceStorageArea(RefModPlace, string)"/>'s text (kb/Work PB6878).</summary>
+    internal static bool IsCharacterSlice(RefModPlace slice) => AreaHoldsCharacters(slice.Item);
+
+    /// <summary><see cref="SliceStorageArea(RefModPlace, string)"/> as nodes for a slice <see cref="IsCharacterSlice"/> admits: the area's bytes are the slice's characters, so the
+    /// slice's own store (<see cref="PlaceTree.Write"/>'s splice, §2023:14.6.8's alignment over the slice's run-time length, a boolean slice's positions converted there)
+    /// takes them unfitted (§2023:8.4.3.3.4 GR6: "an elementary data item without the JUSTIFIED clause"). Null when a place has no tree.</summary>
+    internal static EmitStmt? SliceStorageArea(PlaceTree places, RefModPlace slice, EmitExpr area) =>
+        IsCharacterSlice(slice) && places.TryWrite(slice, area, out var store) ? store : null;
 
     /// <summary>The CHARACTERS a DYNAMIC-LENGTH item takes from a storage image that is its whole new content — the
     /// decode half of <see cref="StorageArea"/> for the receiver with no position count of its own (§2023:8.5.1.10.4: "The

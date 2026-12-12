@@ -40,7 +40,7 @@ internal static class OverrideResolver
     /// </summary>
     public static void ResolveOverrides(OoClassTable table, SourceMap sources, EditionContext edition)
     {
-        foreach (var sym in table.ClassDefinitions)
+        foreach (var sym in table.ClassDefinitions.Concat(table.CopySources))
         {
             // A superclass written as a parameter-name is the actual's, known only in an expansion (§2023:9.3.8.2.4):
             // the comparison with its methods is each expansion's, so the skeleton is not asked it.
@@ -158,7 +158,19 @@ internal static class OverrideResolver
             foreach (var m in cls.Methods) Add(m, cls.ClrName);
             foreach (var m in cls.FactoryMethods) Add(m, cls.FactoryClrName);
         }
-        foreach (var cls in table.Classes)
+        // A copy source's method is its imported class's method bound a second time, so its slot is that method's, whose name the
+        // imported class's module fixed (OoClassTable.CopySources).
+        foreach (var copy in table.CopySources)
+            foreach (var m in copy.Methods.Concat(copy.FactoryMethods))
+            {
+                Add(m, m.IsFactory ? copy.FactoryClrName : copy.ClrName);
+                if (MethodRoster.Of(copy.CopyOf!, m.IsFactory).FindOwn(m.RosterKey) is { } twin)
+                {
+                    Add(twin, "");
+                    Join(m, twin);
+                }
+            }
+        foreach (var cls in table.Classes.Concat(table.CopySources))
             foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
                 if (m.OverrideOf is { } baseM)
                 {
