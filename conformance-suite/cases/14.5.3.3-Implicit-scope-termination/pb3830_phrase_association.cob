@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3830_phrase_association
       *> rules: [GR-14.5.3.3-4]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB3830. ISO 14.5.3.3 (its closing paragraph, after list item 4):

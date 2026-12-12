@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3997_value_binary_usage_band_edges_2002
 *> rules: [SR-13.18.63.3-2]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

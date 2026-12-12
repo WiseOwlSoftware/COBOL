@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb249_trim_argument2_repeats
 *> rules: [AR-15.96.3-2, AR-15.96.3-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

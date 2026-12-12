@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4573_cobol_words_substitute_comma_is_the_decimal_point_word
 *> rules: [GR-7.3.10.4-4, GR-12.3.7.4-14]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

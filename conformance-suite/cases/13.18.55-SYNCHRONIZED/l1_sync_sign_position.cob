@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_sync_sign_position
 *> rules: [GR-13.18.55.4-7]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

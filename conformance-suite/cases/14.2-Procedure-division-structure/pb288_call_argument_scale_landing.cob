@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb288_call_argument_scale_landing
 *> rules: [GR-14.2.3-9, GR-14.2.3-10, GR-14.2.3-11]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

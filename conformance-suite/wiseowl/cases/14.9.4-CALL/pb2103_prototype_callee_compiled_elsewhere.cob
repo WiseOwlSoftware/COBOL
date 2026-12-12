@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2103_prototype_callee_compiled_elsewhere
       *> rules: [GR-14.9.4.4-3]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> files: [pb2103_callees.cbl]
       *> build: ["pb2103_callees.cbl > P2103LIB", "{self}"]
       *> source-format: fixed

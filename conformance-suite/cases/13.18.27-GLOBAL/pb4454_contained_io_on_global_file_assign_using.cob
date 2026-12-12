@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4454_contained_io_on_global_file_assign_using
       *> rules: [GR-13.18.27.4-2, GR-14.9.40.4-15]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

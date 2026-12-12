@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3564_bit_record_filler_file_io
 *> rules: [GR-13.18.60.4-5, GR-9.1.13.4-1]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

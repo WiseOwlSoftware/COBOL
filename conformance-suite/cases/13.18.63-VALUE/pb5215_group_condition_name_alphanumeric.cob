@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5215_group_condition_name_alphanumeric
       *> rules: [SR-13.18.63.3-4]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5215 - the legal side. An alphanumeric group item has class

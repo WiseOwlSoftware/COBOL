@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1689_sort_giving_ended_by_next_statement
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

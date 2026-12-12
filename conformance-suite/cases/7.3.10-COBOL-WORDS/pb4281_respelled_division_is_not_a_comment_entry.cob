@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4281_respelled_division_is_not_a_comment_entry
       *> rules: [GR-7.3.10.4-2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> files: [PB4281CB.cpy]
       *> source-format: fixed
       *> portable: unverified

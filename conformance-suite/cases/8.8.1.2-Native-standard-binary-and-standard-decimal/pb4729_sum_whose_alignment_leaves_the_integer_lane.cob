@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4729_sum_whose_alignment_leaves_the_integer_lane
       *> rules: [DOC-A.1-123, GR-8.8.1.2-6]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

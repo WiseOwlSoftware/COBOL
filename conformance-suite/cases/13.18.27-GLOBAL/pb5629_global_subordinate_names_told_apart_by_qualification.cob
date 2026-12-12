@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5629_global_subordinate_names_told_apart_by_qualification
       *> rules: [GR-13.18.27.4-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5629 - the data-names subordinate to a GLOBAL record are global names (§2023:13.18.27.4 GR1, cite.py: OK), a

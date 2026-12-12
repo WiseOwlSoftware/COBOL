@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_fdt_general_format
 *> rules: [FMT-15.40.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

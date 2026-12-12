@@ -394,6 +394,25 @@ def case_06_the_widening_plans_and_edits_only_what_can_witness_the_rule(expect):
            json.loads(side.read_text(encoding="utf-8")) == {"refuse-at": ["2002", "2023"], "expect": "COBOL0900"})
     R.revert(side, e2)
     expect("and its revert restores it", side.read_text(encoding="utf-8") == '{"refuse-at": ["2023"], "expect": "COBOL0900"}')
+    # kb/Work PB4683 (S5): an edition set written `{from: <edition>}` widens in its own spelling while it runs through the last edition.
+    mapped = d / "m.cob"
+    mtext = ("      *>--- WiseOwl test\n      *> id: m\n      *> accept: {from: 2014}\n      *> flag: {kind: refuse, at: {from: 2014}}\n"
+             "      *>---\n       IDENTIFICATION DIVISION.\n")
+    mapped.write_text(mtext, encoding="utf-8", newline="")
+    medits = R.widen_case(mapped, "2002", order)
+    expect("a header's {from: 2014} gains 2002 as {from: 2002}",
+           mapped.read_text(encoding="utf-8") == mtext.replace("{from: 2014}", "{from: 2002}") and len(medits) == 2)
+    R.revert(mapped, medits)
+    expect("... and its revert restores the bytes", mapped.read_text(encoding="utf-8") == mtext)
+    mapped.write_text(mtext.replace("accept: {from: 2014}", "accept: {from: 2023}"), encoding="utf-8", newline="")
+    R.widen_case(mapped, "85", order)
+    expect("{from: 2023} gains 85 as the list [85, 2023]", "accept: [85, 2023]" in mapped.read_text(encoding="utf-8"))
+    side2 = d / "m.json"
+    side2.write_text('{"refuse-at": {"from": "2014"}, "expect": "COBOL0900"}', encoding="utf-8", newline="")
+    e3 = R.widen_refusal(side2, "2002", order)
+    expect('a refusal entry\'s {"from": 2014} gains 2002 as {"from": 2002}',
+           json.loads(side2.read_text(encoding="utf-8")) == {"refuse-at": {"from": "2002"}, "expect": "COBOL0900"})
+    R.revert(side2, e3)
 
 
 def _stored(rid, to, src="audit-1985/state-route", **kw):

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4610_value_size_numeric_edited
       *> rules: [SR-13.18.63.3-4, SR-13.18.63.3-7]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

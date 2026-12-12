@@ -29,7 +29,8 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts
 from standard_streams import ensure_utf8  # noqa: E402
 
 MARK = re.compile(r"^(      )?\*> portable: unverified\r?\n", re.M)
-ACCEPT_85 = re.compile(r"^(      )?\*> accept: \[[^\]]*\b85\b", re.M)
+#: An `accept` that names 85: a list holding it, or `{from: 85}` (the other spelling of an edition set, generate.py `_editions`).
+ACCEPT_85 = re.compile(r"^(      )?\*> accept: (?:\[[^\]]*\b85\b|\{from: 85\})", re.M)
 REFUSAL = re.compile(r"REFUSED\s+(?:conformance-suite/)?(cases/[^\s:]+?\.(?:cob|cpy)):(\d+): (.*)")
 
 

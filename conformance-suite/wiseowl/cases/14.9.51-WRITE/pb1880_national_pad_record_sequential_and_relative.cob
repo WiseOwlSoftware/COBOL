@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1880_national_pad_record_sequential_and_relative
 *> rules: [GR-14.9.30.4-14, GR-14.9.51.4-13]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

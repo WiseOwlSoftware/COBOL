@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5074_noninteger_dataname_subscript_2002
       *> rules: [FMT-8.4.2.3.2, GR-8.4.2.3.4-1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

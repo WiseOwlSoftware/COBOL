@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4420-filler-spelled-with-dotted-capital-i-is-a-constant-name
       *> rules: [GR-8.1.3.2-4, FMT-13.10.2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

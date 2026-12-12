@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5200_use_mode_of_failed_implicit_open_sort_merge
       *> rules: [GR-14.9.49.4-6]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---

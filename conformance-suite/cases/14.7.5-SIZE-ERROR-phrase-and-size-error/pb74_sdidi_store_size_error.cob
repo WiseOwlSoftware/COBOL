@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb74_sdidi_store_size_error
 *> rules: [GR-14.7.5-3, GR-14.7.5-7]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

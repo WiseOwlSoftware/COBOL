@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c03_cobol_words_case_insensitive
       *> rules: [GR-7.3.10.4-1]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5786_own_file_name_beside_container_global_data_item
       *> rules: [GR-8.4.6.2.1-1, GR-8.4.6.2.1-3]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5786, the legal side of the refusals beside it - ISO 8.4.6.2.1 3) a): PB5786E declares the data item FX IS

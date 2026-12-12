@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4678_typedef_value_national_edited
       *> rules: [SR-13.18.63.3-5, SR-13.18.63.3-7]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

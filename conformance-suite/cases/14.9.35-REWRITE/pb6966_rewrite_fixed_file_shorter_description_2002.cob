@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6966_rewrite_fixed_file_shorter_description_2002
       *> rules: [GR-14.9.35.4-16]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: doc_a1_132_module_name_stack_deep
       *> rules: [DOC-A.1-132]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

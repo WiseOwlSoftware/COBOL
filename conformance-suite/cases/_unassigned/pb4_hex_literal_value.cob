@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4_hex_literal_value
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: message-tag-invoke-by-value
 *> rules: [SR-14.9.23.3-15, SR-14.2.2-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

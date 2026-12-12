@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_picture_alphabetic_only_a
       *> rules: [GR-13.18.40.4-5]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

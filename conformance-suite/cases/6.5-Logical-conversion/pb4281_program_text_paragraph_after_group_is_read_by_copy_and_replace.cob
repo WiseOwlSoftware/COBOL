@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4281_program_text_paragraph_after_group_is_read_by_copy_and_replace
       *> rules: [GR-6.5-5]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> files: [PB4281RB.cpy]
       *> source-format: fixed
       *> portable: unverified

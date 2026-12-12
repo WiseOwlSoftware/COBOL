@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb690_line_sequential_byte_image_2023
       *> rules: [DOC-A.1-31]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

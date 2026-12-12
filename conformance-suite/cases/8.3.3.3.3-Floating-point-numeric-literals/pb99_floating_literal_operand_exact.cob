@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb99_floating_literal_operand_exact
 *> rules: [GR-8.3.3.3.3-5, GR-14.9.2.4-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

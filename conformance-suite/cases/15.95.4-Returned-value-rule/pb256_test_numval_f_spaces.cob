@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb256_test_numval_f_spaces
 *> rules: [RV-15.95.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

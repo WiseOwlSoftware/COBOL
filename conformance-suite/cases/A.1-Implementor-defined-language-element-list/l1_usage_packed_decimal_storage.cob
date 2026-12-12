@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_usage_packed_decimal_storage
 *> rules: [DOC-A.1-215]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb332_use_optional_words
       *> rules: [FMT-14.9.49.2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

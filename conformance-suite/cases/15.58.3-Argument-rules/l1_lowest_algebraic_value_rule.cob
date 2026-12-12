@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_lowest_algebraic_value_rule
 *> rules: [AR-15.58.3-1, AR-15.58.3-2, RV-15.58.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: sort-using-giving-record-with-managed-slots
 *> rules: [GR-14.9.40.4-2, GR-14.9.24.4-7, GR-14.9.24.4-12, GR-13.18.60.4-9, DOC-A.1-212, DOC-A.1-216]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

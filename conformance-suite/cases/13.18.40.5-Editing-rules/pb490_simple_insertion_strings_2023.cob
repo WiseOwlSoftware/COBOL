@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb490_simple_insertion_strings_2023
 *> rules: [GR-13.18.40.5-6, GR-13.18.40.5-7]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb124_always_integral_zoo
 *> rules: [AR-15.3-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

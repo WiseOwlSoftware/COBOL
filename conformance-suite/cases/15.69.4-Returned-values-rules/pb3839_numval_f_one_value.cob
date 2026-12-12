@@ -2,7 +2,7 @@
 *> id: pb3839_numval_f_one_value
 *> rules: [RV-15.69.4-2, GR-14.7.4.3-2, GR-14.7.4.3-3, GR-14.7.4.3-4, GR-14.7.4.3-5, GR-14.7.4.3-6, GR-14.7.4.3-8,
 *>     GR-14.7.4.3-9, GR-14.7.4.3-10]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb184_group_value_area
       *> rules: [GR-13.18.63.4-5]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

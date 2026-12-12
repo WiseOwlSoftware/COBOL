@@ -549,8 +549,12 @@ def expected_outputs(path: Path, text: str) -> dict[Path, str]:
     generate.py `outputs`), with the first edition that reads it: the program is proved at that edition, so a test whose
     expected output differs by edition has every file proved by its own run. The test is proved at 85 first. Skip when an
     expected output varies by a named item (`<id>.<item>=<value>.out`), which this tool does not run."""
-    accept = re.search(r"^(?:      )?\*> accept: \[([^\]]*)\]", text, re.M)
-    editions = ["85"] + [e for e in (x.strip() for x in (accept.group(1).split(",") if accept else [])) if e and e != "85"]
+    accept = re.search(r"^(?:      )?\*> accept: (?:\[(?P<list>[^\]]*)\]|\{from: *(?P<from>[0-9]+)\})", text, re.M)
+    if accept and accept["from"]:   # `{from: <edition>}`: that edition and every later one (generate.py `_editions`)
+        named = list(EDITIONS[EDITIONS.index(accept["from"]):])
+    else:
+        named = [x.strip() for x in (accept["list"].split(",") if accept else [])]
+    editions = ["85"] + [e for e in named if e and e != "85"]
     for out in path.parent.glob(glob.escape(path.stem) + ".*.out"):
         tail = out.name[len(path.stem) + 1:-len(".out")]
         if tail not in EDITIONS:

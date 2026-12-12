@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb638_unsigned_wide_item_as_integer_argument
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: copy-library-text
       *> rules: [GR-7.2.3.4-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> files: [CSCOPY01.cpy]
       *> source-format: fixed
       *>---

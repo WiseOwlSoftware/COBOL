@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb164_float_hor_image
       *> rules: [SR-11.9.8.3-3, FMT-11.9.8.2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

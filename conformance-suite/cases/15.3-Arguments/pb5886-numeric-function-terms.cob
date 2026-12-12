@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5886-numeric-function-terms
       *> rules: [AR-15.3-6]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5886 refused S2 - FUNCTION MAX (S2) as a real term

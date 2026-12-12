@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5196_record_contains_zero_minimum_2002
       *> rules: [SR-13.18.43.3-8]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

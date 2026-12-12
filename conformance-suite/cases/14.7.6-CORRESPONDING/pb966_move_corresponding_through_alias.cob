@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb966_move_corresponding_through_alias
       *> rules: [GR-14.7.6-1, SR-14.9.25.3-12]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

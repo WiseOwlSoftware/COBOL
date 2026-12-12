@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1840_before_after_open_line
       *> rules: [GR-14.9.51.4-25]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB1840 -- a line presented while an earlier write's

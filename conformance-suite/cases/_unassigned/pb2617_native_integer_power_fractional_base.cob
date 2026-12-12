@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2617_native_integer_power_fractional_base
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3139_strong_vlg_objref_invoke
       *> rules: [SR-14.8.2.2-2, GR-14.9.25.4-9]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> kb/Work PB3139 - a STRONGLY-TYPED VARIABLE-LENGTH group whose

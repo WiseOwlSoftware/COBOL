@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5785_read_into_record_clause_larger
       *> rules: [GR-13.18.43.4-6, GR-14.9.30.4-14, GR-9.1.13.2-3]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> READ ... INTO where the RECORD clause sizes the record LARGER than the only record description.

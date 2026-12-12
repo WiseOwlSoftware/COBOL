@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5250_same_record_area_partly_in_sort_area
       *> rules: [SR-12.4.6.4.3-10]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5250 - a SAME RECORD AREA clause (F1 F2) that shares F1 with a SAME SORT AREA clause (S1 F1) and

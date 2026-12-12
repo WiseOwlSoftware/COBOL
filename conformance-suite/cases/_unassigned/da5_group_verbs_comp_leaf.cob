@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: da5_group_verbs_comp_leaf
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

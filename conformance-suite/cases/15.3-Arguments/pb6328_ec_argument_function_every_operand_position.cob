@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6328_ec_argument_function_every_operand_position
 *> rules: [AR-15.3-14]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

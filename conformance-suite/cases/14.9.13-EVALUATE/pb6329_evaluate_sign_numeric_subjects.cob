@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6329_evaluate_sign_numeric_subjects
 *> rules: [SR-14.9.13.3-8, SR-8.8.4.7.3-1]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

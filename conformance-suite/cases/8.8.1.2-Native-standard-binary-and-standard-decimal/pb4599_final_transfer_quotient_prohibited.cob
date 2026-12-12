@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4599_final_transfer_quotient_prohibited
       *> rules: [DOC-A.1-123, GR-8.8.1.2-1]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

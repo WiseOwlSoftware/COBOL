@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb183_usage_index_in_group_ok
 *> rules: [SR-13.18.60.3-4, SR-13.18.60.3-14]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

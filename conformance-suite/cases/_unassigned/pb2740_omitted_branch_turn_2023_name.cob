@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2740_omitted_branch_turn_2023_name
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

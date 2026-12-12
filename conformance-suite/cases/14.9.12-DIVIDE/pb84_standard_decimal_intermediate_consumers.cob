@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb84_standard_decimal_intermediate_consumers
 *> rules: [GR-14.9.12.4-1, GR-14.9.12.4-7]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

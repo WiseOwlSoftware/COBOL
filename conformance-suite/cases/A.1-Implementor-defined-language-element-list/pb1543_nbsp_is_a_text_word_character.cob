@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1543_nbsp_is_a_text_word_character
       *> rules: [DOC-A.1-23]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

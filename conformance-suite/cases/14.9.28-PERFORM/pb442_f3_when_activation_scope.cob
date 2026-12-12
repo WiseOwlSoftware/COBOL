@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb442_f3_when_activation_scope
 *> rules: [GR-14.9.28.4-1, GR-14.9.28.4-17]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb38_standard_mode_beats_float_argument
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

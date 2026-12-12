@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6260_f3_when_other_skips_unenabled_fatal_and_invalid_key
 *> rules: [GR-14.9.28.4-14, GR-14.9.28.4-17]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

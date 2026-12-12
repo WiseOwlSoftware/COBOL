@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb370_open_unsuccessful_order
       *> rules: [GR-14.9.27.4-25]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

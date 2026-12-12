@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5179_partial_expression_object_2002
       *> rules: [SR-14.9.13.3-5]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

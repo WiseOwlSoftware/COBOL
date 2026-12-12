@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1382_successful_read_raises_io_warning_for_the_use_declarative
 *> rules: [GR-7.3.25.4-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

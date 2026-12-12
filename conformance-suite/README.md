@@ -38,10 +38,15 @@ A test is one COBOL program whose metadata block opens the file (design §3):
       *>--- conformance-case
       *> id: compute-multi-receiver-size-error
       *> rules: [GR-14.9.8.4-2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
 ```
+
+`accept` names the editions the test runs at: `{from: <edition>}` is that edition and every later one, so an edition added
+later inherits the test; a list (`[85, 2002]`) is the editions it names, ascending, and is written only where it stops
+before the last edition (the generator refuses a list that runs through it: one spelling of a set). A flag's `at` and the
+WiseOwl layer's `refuse-at` and `warn-at` take the same two forms (the layer's lists are respelled by S7, design §13).
 
 Its expected stdout is `<id>.out`, `<id>.<edition>.out` where the standard's behaviour differs by edition, and
 `<id>.<item>=<value>.out` for each value of an Annex A.1 item it names in `implementor-defined`. A test the standard
@@ -86,7 +91,7 @@ the tests pin.
   the file (kb/Work PB5765). Both name files of the test's own folder (a bare name, never a path, never a `.out`), each
   file plays one part (`files`, `stdin`, `expected`), and only an accepted test declares them.
 - **A program WiseOwl must refuse** names no `accept` edition and has a file `wiseowl/diagnostics/<id>.json`,
-  `{"refuse-at": [<editions>], "expect": "<code or message substring>"}`: the editions WiseOwl refuses it at and what it reports.
+  `{"refuse-at": [<editions>], "expect": "<code or message substring>"}` (`[<editions>]` or `{"from": "<edition>"}`): the editions WiseOwl refuses it at and what it reports.
   A refusal is a file of its own, so two landings that each add one never edit the same file (kb/Work PB4147).
   `ConformanceSuiteTestsBase.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic` compiles it at each and requires the
   front end or the binder to refuse it with that text. A clause pass (design §6 step 2) turns such a test into a

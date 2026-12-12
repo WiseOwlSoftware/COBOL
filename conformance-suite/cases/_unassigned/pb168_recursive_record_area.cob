@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb168_recursive_record_area
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

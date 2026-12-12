@@ -2,7 +2,7 @@
       *> id: l1_renames_through_thru
       *> rules: [SR-13.16.3-22, SR-13.18.45.3-1, SR-13.18.45.3-9,
       *>    FMT-13.18.45.2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:13.16.3 SR22 data description entry, FORMAT 2 (renames) —

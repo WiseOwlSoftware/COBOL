@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5253_sum_counter_of_another_report
       *> rules: [SR-13.18.54.3-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

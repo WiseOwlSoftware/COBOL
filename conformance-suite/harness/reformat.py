@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import functools
 import json
 import re
 import sys
@@ -339,12 +340,18 @@ class Plan:
     entry: tuple[Path, str] | None
 
 
+@functools.cache
+def _schema() -> generate.inventory_schema.Schema:
+    return generate.inventory_schema.load_schema()
+
+
 def _editions_written_for(fields: dict, entry: dict | None, order: list[str]) -> list[str]:
     """The editions where free form exists among those the case runs at (its accept, its flag's at, its refusal entry's
     refuse-at), or every such edition when it runs at none of them."""
     flag = fields.get("flag") or {}
-    runs = {*(fields.get("accept") or []), *(flag.get("at") or [] if isinstance(flag, dict) else []),
-            *((entry or {}).get("refuse-at") or [])}
+    resolve = _schema().resolve_editions   # a list, or {from: <edition>}
+    runs = {*resolve(fields.get("accept") or []), *resolve(flag.get("at") or [] if isinstance(flag, dict) else []),
+            *resolve((entry or {}).get("refuse-at") or [])}
     later = [e for e in order if generate.format_defined_at("free", e, order)]
     return [e for e in later if e in runs] or later
 

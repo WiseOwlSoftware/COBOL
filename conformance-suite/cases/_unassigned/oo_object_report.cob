@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: oo_object_report
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

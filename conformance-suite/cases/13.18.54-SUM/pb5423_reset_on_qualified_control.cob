@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5423_reset_on_qualified_control
       *> rules: [SR-13.18.54.3-8, SR-13.18.57.3-10, SR-8.4.2.2.3-2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5423 - the CONTROL clause names WS-A qualified (WS-A OF G1); the TYPE CF operand and the

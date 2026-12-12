@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: compute-numeric-receiver
       *> rules: [SR-14.9.8.3-1, GR-14.9.8.4-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of compute-alphanumeric-receiver: the same program

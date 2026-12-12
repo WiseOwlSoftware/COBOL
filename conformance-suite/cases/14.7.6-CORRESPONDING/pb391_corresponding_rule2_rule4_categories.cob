@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb391_corresponding_rule2_rule4_categories
 *> rules: [GR-14.7.6-4, SR-14.9.25.3-13, GR-14.9.25.4-11]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

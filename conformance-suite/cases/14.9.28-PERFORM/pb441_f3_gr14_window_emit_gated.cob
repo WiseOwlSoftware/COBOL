@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb441_f3_gr14_window_emit_gated
 *> rules: [GR-14.9.28.4-14]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

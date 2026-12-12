@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4432_own_condition_name_beside_container_global_index_name
       *> rules: [GR-8.4.6.2.1-3]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB4432, the legal side of the refusals beside it - ISO 8.4.6.2.1 3) a): "If the name is declared in source

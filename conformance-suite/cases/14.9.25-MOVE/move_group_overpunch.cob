@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: move_group_overpunch
 *> rules: [GR-14.9.25.4-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

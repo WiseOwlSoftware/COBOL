@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5047_report_sum_names_source_entry
       *> rules: [SR-13.18.54.3-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

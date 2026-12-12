@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5646-inspect-national-group-national-literal
       *> rules: [SR-14.9.22.3-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

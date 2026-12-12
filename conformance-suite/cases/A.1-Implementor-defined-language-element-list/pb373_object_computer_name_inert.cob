@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb373_object_computer_name_inert
       *> rules: [DOC-A.1-126, DOC-A.1-127]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

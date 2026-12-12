@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb533_editing_char1_basic_letters
 *> rules: [SR-13.18.40.3-8]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

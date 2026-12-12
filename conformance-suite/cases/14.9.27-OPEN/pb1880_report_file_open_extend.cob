@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1880_report_file_open_extend
 *> rules: [GR-14.9.27.4-7, SR-14.9.27.3-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

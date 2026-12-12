@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb301_screen_words_as_user_words_2023
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

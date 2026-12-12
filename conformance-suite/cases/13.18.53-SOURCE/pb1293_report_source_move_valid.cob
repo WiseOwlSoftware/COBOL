@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1293_report_source_move_valid
 *> rules: [SR-13.18.53.3-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

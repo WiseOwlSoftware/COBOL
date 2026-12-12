@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c20_occurs_dynamic_usage_per_occurrence
       *> rules: [GR-13.18.38.4-1]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

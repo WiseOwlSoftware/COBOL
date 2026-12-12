@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5172_class_in_alphabet_2002
       *> rules: [GR-12.3.7.4-12]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

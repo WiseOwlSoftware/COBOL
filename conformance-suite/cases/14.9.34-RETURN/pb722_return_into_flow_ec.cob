@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb722_return_into_flow_ec
       *> rules: [GR-14.9.34.4-1, GR-14.9.34.4-3, GR-14.9.34.4-5]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

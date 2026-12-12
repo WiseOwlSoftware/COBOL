@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5_float_quantize_range
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5183_unreached_object_not_evaluated
       *> rules: [GR-14.9.13.4-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

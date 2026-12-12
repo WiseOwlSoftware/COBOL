@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3665_inspect_omitted_keyword_function_controls
 *> rules: [SR-14.9.22.3-1, SR-14.9.22.3-2]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

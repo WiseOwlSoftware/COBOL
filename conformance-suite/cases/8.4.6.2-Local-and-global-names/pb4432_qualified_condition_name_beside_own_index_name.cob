@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4432_qualified_condition_name_beside_own_index_name
       *> rules: [GR-8.4.6.2.1-2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB4432 review R2-1 - ISO 8.4.6.2.1 2): "If only one item is identified, it is the referenced item." Rule 1

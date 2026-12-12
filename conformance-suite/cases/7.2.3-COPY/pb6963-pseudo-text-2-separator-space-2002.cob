@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6963-pseudo-text-2-separator-space-2002
       *> rules: [SR-7.2.3.3-4, SR-7.2.4.3-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> files: [PB6963L2.cpy]
       *> source-format: fixed
       *>---

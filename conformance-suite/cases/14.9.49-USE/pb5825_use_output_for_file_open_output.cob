@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5825_use_output_for_file_open_output
       *> rules: [GR-14.9.49.4-6]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---

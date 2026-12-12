@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3664_edited_sign_stored_value
       *> rules: [GR-13.18.40.5-5, GR-13.18.40.5-6, GR-14.9.25.4-6]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

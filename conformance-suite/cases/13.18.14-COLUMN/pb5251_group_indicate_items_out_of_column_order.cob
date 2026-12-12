@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5251_group_indicate_items_out_of_column_order
       *> rules: [SR-13.18.14.3-7, GR-13.18.28.4-1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

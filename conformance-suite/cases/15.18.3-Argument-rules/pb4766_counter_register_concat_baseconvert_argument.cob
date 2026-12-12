@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4766_counter_register_concat_baseconvert_argument
 *> rules: [AR-15.18.3-1, AR-15.12.3-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

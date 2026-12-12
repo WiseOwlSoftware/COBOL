@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3321-byte-length-depending-2002
       *> rules: [RV-15.14.4-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

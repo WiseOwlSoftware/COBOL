@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5386_set_receiver_identified_at_store
       *> rules: [GR-14.9.39.4-2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5386. "item identification of the data item

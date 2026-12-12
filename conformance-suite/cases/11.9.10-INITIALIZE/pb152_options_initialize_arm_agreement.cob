@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb152_options_initialize_arm_agreement
 *> rules: [GR-11.9.10.4-4, GR-11.9.10.4-5, GR-14.9.3.4-8]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

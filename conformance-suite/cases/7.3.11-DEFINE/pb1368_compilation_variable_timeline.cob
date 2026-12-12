@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1368_compilation_variable_timeline
 *> rules: [GR-7.3.11.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

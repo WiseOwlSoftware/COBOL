@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3564_group_move_keeps_bit_filler
 *> rules: [GR-14.9.25.4-4, GR-14.9.20.4-5]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

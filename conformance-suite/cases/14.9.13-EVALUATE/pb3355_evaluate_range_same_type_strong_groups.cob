@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3355_evaluate_range_same_type_strong_groups
 *> rules: [SR-14.9.13.3-4]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

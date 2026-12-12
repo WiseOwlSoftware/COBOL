@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb8_refmod_function_result
 *> rules: [SR-8.4.3.3.3-2, SR-8.4.3.3.3-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

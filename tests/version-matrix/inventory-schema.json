@@ -881,11 +881,15 @@
       "at, decided from the standard and docs/VERSION_CHANGE_REFERENCE.md, so a per-edition conformance suite can",
       "tell whether the rule belongs to it (the 148 empty rows were decided 2026-10-16, each with its evidence in",
       "the row's notes). A row new to a catalog rebuild arrives empty and is decided by a record_verdicts batch.",
-      "`run-through-last` (kb/Work PB3173): the band is a RUN of `of` ending at the last one. Every row is a",
-      "rule of the newest standard's text (the catalog is extracted from it), so the rule exists at that edition,",
-      "and from the edition that introduced it on, with no gap. Before this rule 20 rows wrote a band some other",
-      "way: a start edition alone ('2002' on nine constant-entry rows, '85' on six), endpoints ('85,2023',",
-      "'85,2002,2023') or a band stopping at 2014 on rules the 2023 text states.",
+      "`run` and `qualifier` (kb/Work PB4683, S5; DESIGN-conformance-suite.md section 3.5): a band is a START and an END with no",
+      "gap between them: a RUN of `of`. The END is optional in what an id says: a rule-id",
+      "with no qualifier is a rule of the newest HELD edition's text and so ends at it or later (a held 2027 text that drops",
+      "the rule ends its band at 2023, S20; an edition `of` names but does not hold is bridged, so the run reaches it); a",
+      "rule-id qualified by `qualifier` and an edition (`GR-A.2.5.3-4@2002`) is a rule the newest held text LACKS, numbered",
+      "in the latest text that prints it, and its band ends at that edition, which is earlier than the newest held one. An",
+      "id qualified by the newest held edition or by one `of` does not name is refused (ids and folders keep their 2023",
+      "numbers). The spelling is the one list (S0b): a start edition alone ('2002'), endpoints ('85,2023') and a band",
+      "stopping early on an unqualified id are each refused.",
       "THE FIELD AGREES WITH THE ADJUDICATOR'S SENTENCE (kb/Work PB672, the convention PB659 asked for): where a row's notes",
       "carry an `EDITIONS AS ADJUDICATED:` sentence, that sentence is the adjudication and the field is derived from it, so every",
       "edition the sentence names is in the field; InventoryEditionsSentenceDriftTests reads every sentence (a form its reader",
@@ -923,11 +927,12 @@
       {"year": 2023, "spelling": "2023", "catalog": "docs/rearchitecture/spec-rule-catalog.json", "locator": "section",
        "store": "tests/version-matrix/inventory", "legacy-file": "tests/version-matrix/traceability-inventory.json",
        "adjudicated": ["verdict", "code-location", "test-ref", "derivation", "editions", "notes", "restricts", "restricts-by",
-                       "identified-as", "enumerates", "sets-exception", "sets-exception-by"]}
+                       "identified-as", "enumerates", "sets-exception", "sets-exception-by", "clause-at"]}
     ],
     "separator": ",",
     "required": true,
-    "run-through-last": true
+    "run": true,
+    "qualifier": "@"
   },
 
   "row-fields": {
@@ -948,14 +953,22 @@
       "constraint on an argument's value, content or length, or a rule that names an exception condition; `no` for a",
       "constraint on class, category, usage or kind of operand, a keyword, a SPECIAL-NAMES association, a literal, or a",
       "rule that only describes or supplies a default. `sets-exception-by` is the words of the constraint, cited from the",
-      "rule's text, non-empty exactly when `sets-exception` is `yes`."
+      "rule's text, non-empty exactly when `sets-exception` is `yes`.",
+      "`clause-at` (any kind, OPTIONAL, kb/Work PB4683, S5; DESIGN-conformance-suite.md section 3.5): the clause number the",
+      "rule has at an older edition where it differs from the row's own, `<edition>=<clause>`, `,`-separated in the",
+      "editions' order, e.g. `2002=14.8.5`: each edition once, in the row's band, never the newest held edition (whose clause",
+      "is the row's own) and never the row's own number (`Schema.clause_at_errors`, its one reader `Schema.clause_at`). A row",
+      "has it only where the number differs; the ids, the rule ids and the case folders keep the newest held text's numbers.",
+      "An `optional` field is the one rule here that may be absent, so a row with no entry is whole."
     ],
     "restricts": {"kinds": ["SR", "FMT"], "values": ["yes", "no"]},
     "restricts-by": {"kinds": ["SR", "FMT"], "present-when": {"restricts": "yes"}},
     "identified-as": {"kinds": ["SR", "FMT"], "values": ["syntax-rule", "general-format", "other"]},
     "enumerates": {"kinds": ["DOC"], "pattern": "^(none|[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*)+)$"},
     "sets-exception": {"kinds": ["AR"], "values": ["yes", "no"]},
-    "sets-exception-by": {"kinds": ["AR"], "present-when": {"sets-exception": "yes"}}
+    "sets-exception-by": {"kinds": ["AR"], "present-when": {"sets-exception": "yes"}},
+    "clause-at": {"kinds": ["SR", "GR", "FMT", "RV", "AR", "DOC"], "optional": true,
+                  "pattern": "^[0-9]+=[0-9A-Z]+(\\.[0-9]+)*(,[0-9]+=[0-9A-Z]+(\\.[0-9]+)*)*$"}
   },
 
   "code-location": {

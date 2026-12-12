@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: call_by_reference_formal_passed_on
 *> rules: [GR-14.2.3-8, GR-14.9.4.4-3]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

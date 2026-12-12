@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5907-zero-factor-integer-argument-standard-decimal
       *> rules: [AR-15.3-6]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

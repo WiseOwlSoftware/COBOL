@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb141_report_not_terminated
 *> rules: [GR-14.9.6.4-5]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

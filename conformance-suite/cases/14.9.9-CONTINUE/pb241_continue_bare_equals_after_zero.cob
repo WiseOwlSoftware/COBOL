@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb241_continue_bare_equals_after_zero
       *> rules: [SR-14.9.9.3-2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

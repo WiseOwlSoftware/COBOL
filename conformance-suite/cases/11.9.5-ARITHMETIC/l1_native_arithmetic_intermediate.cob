@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_native_arithmetic_intermediate
       *> rules: [GR-11.9.5.2-1, DOC-A.1-123]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

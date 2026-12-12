@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_fdt_offset_omitted_is_zero
 *> rules: [AR-15.40.3-7]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5301_global_constant_nearer_than_farther_global_data
       *> rules: [SR-8.4.2.2.1-1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

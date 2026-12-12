@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb130_call_format2_bare
 *> rules: [SR-14.9.4.3-2, GR-14.9.4.4-9, GR-14.9.23.4-6, FMT-14.9.4.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

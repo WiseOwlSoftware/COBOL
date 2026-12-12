@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4792_alignment_with_an_unbounded_argument_leaves_the_carrier
       *> rules: [RV-15.88.4-1, RV-15.76.4-1, RV-15.61.4-2, RV-15.61.4-1, RV-15.62.4-1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

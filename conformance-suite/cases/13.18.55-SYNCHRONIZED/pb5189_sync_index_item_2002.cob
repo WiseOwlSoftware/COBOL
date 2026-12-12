@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5189_sync_index_item_2002
       *> rules: [SR-13.18.55.3-1]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3570_numeric_literal_group_formal
 *> rules: [GR-14.2.3-9, GR-14.9.25.4-4]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

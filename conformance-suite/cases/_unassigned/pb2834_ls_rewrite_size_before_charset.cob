@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2834_ls_rewrite_size_before_charset
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

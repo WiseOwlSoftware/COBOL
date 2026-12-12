@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_implicit_continue_zero
 *> rules: [GR-14.9.9.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

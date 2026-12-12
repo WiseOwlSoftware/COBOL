@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb124_alphabetic_class
 *> rules: [AR-15.3-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5890_corresponding_initialize_keep_control
       *> rules: [SR-14.9.49.3-11]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2639_floating_char1_digit_positions
 *> rules: [GR-13.18.40.5-6, GR-14.7.5-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

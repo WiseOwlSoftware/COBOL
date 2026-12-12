@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb7_keyword_omitted_zero_arg
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

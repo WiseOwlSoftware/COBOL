@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5126_nested_copy_two_levels
       *> rules: [GR-7.2.3.4-7]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> files: [PB5126O2.cpy, PB5126I2.cpy]
       *> source-format: fixed
       *> portable: unverified

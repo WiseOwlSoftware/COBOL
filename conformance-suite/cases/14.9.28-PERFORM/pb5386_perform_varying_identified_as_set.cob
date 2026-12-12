@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5386_perform_varying_identified_as_set
       *> rules: [GR-14.9.28.4-12]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5386. "Item identification for identifier-2 ... is

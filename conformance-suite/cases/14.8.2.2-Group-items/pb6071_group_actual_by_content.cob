@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6071_group_actual_by_content
       *> rules: [SR-14.8.2.2-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

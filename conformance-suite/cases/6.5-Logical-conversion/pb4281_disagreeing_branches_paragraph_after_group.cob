@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4281_disagreeing_branches_paragraph_after_group
       *> rules: [GR-6.5-5]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

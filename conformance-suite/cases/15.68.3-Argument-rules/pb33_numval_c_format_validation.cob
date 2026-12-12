@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb33_numval_c_format_validation
 *> rules: [AR-15.68.3-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

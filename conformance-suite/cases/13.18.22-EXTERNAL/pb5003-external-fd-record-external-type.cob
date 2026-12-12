@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5003-external-fd-record-external-type
 *> rules: [SR-13.18.22.3-5, GR-13.18.22.4-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

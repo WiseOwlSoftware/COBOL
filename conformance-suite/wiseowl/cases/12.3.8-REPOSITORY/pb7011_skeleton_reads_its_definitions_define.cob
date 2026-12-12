@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7011_skeleton_reads_its_definitions_define
       *> rules: [SR-12.3.8.3-6, GR-12.3.8.4-5, SR-13.10.3-8]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> files: [pb7011_define_lib.cbl]
       *> build: ["pb7011_define_lib.cbl > P7011LIB", "{self}"]
       *> source-format: fixed

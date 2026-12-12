@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1689_remarks_is_a_legal_paragraph_name
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6356-set-condition-false-with-false-phrase
 *> rules: [SR-14.9.39.3-7]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

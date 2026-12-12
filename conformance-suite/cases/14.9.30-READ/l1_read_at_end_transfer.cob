@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_read_at_end_transfer
       *> rules: [GR-14.9.30.4-24]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

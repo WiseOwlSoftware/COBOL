@@ -153,7 +153,7 @@ def row_field_problems(ed: Edition, rules: list[dict[str, Any]], records: dict[s
     """Each rule whose row fields (the schema's `row-fields`) its kind requires and the store does not
     decide, or decides outside the field's rule: the validator DESIGN-conformance-suite.md section 6.1 says requires them."""
     return [Problem(rule["id"], f"row field: {why}", row_field=True) for rule in rules
-            for why in schema.row_field_errors(rule["kind"], records.get(rule["id"], {}), ed.row_fields)]
+            for why in schema.row_field_errors(rule["kind"], records.get(rule["id"], {}), ed.row_fields, rule["section"])]
 
 
 def join(ed: Edition, rules: list[dict[str, Any]], records: dict[str, dict[str, Any]], schema: Schema,

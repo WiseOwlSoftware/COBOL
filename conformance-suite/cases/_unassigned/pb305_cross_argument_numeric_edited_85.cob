@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb305_cross_argument_numeric_edited_85
       *> rules: []
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

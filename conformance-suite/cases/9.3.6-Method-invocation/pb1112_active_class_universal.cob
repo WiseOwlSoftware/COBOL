@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1112_active_class_universal
 *> rules: [GR-9.3.6-L3.3]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

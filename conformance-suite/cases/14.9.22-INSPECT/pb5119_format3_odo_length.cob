@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5119_format3_odo_length
       *> rules: [GR-14.9.22.4-19]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

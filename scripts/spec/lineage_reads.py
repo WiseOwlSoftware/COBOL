@@ -1590,8 +1590,12 @@ def add_edition(values: Iterable[str], spelling: str, order: list[str]) -> list[
 HEADER_FIELD = re.compile(r"^(?P<lead>\s*\*>\s*)(?P<key>accept|flag):(?P<value>.*)$")
 
 
-def _listed(text: str) -> list[str]:
-    return [e.strip().strip('"') for e in text.strip().strip("[]").split(",") if e.strip()]
+def _widened(text: str, spelling: str, order: list[str]) -> str:
+    """The header spelling (`Schema.spell_edition_set`: a list, or `{from: <edition>}` for a run through the last edition)
+    of the edition set `text` names, with `spelling` added. The reader is the generator's (`parse_value`, then the schema's
+    one resolver), so a set written either way widens."""
+    schema = inventory_schema.load_schema()
+    return schema.spell_edition_set(add_edition(schema.resolve_editions(_generator().parse_value(text)), spelling, order))
 
 
 def widen_case(path: pathlib.Path, spelling: str, order: list[str]) -> list[tuple[str, str]]:
@@ -1605,10 +1609,10 @@ def widen_case(path: pathlib.Path, spelling: str, order: list[str]) -> list[tupl
                 break
             continue
         if m["key"] == "accept":
-            new = line.replace(m["value"].strip(), "[" + ", ".join(add_edition(_listed(m["value"]), spelling, order)) + "]", 1)
+            new = line.replace(m["value"].strip(), _widened(m["value"], spelling, order), 1)
         else:
-            new = re.sub(r"at:\s*(\[[^\]]*\])", lambda a: "at: [" + ", ".join(
-                add_edition(_listed(a.group(1)), spelling, order)) + "]", line, count=1)
+            new = re.sub(r"at:\s*(\[[^\]]*\]|\{[^}]*\})", lambda a: "at: " + _widened(a.group(1), spelling, order),
+                         line, count=1)
         if new != line:
             edits.append((line, new))
             lines[i] = new
@@ -1618,12 +1622,18 @@ def widen_case(path: pathlib.Path, spelling: str, order: list[str]) -> list[tupl
 
 
 def widen_refusal(sidecar: pathlib.Path, spelling: str, order: list[str]) -> list[tuple[str, str]]:
-    """Add `spelling` to a refusal entry's `refuse-at` (wiseowl/diagnostics/<id>.json), the file's form otherwise kept."""
+    """Add `spelling` to a refusal entry's `refuse-at` (wiseowl/diagnostics/<id>.json), the file's form otherwise kept: a
+    list stays a list and a `{"from": <edition>}` stays one while its set runs through the last edition."""
     raw = sidecar.read_text(encoding="utf-8")
-    m = re.search(r'"refuse-at"\s*:\s*(\[[^\]]*\])', raw)
+    m = re.search(r'"refuse-at"\s*:\s*(\[[^\]]*\]|\{[^}]*\})', raw)
     if m is None:
         raise SystemExit(f"{TOOL}: {sidecar} holds no refuse-at list")
-    new = '"refuse-at": [' + ", ".join(f'"{e}"' for e in add_edition(json.loads(m.group(1)), spelling, order)) + "]"
+    schema = inventory_schema.load_schema()
+    widened = add_edition(schema.resolve_editions(json.loads(m.group(1))), spelling, order)
+    if m.group(1).startswith("{") and schema.spell_edition_set(widened).startswith("{"):
+        new = f'"refuse-at": {{"from": "{widened[0]}"}}'
+    else:
+        new = '"refuse-at": [' + ", ".join(f'"{e}"' for e in widened) + "]"
     if new == m.group(0):
         return []
     sidecar.write_text(raw.replace(m.group(0), new, 1), encoding="utf-8", newline="")

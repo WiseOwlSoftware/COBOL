@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb96_renames_span_over_redefines
 *> rules: [SR-13.18.45.3-11, GR-13.18.45.4-1, GR-13.18.45.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5117_random_read_dup_status
       *> rules: [GR-14.9.30.4-27]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

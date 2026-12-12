@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb570_group_no_sign
 *> rules: [SR-13.18.40.3-31, GR-13.18.60.4-11]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

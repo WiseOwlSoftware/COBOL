@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb803_sign_encoding_ascii
 *> rules: [GR-13.18.52.4-4, GR-13.18.52.4-5, DOC-A.1-177, DOC-A.1-178]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

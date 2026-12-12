@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb145_round_prohib
 *> rules: [GR-8.8.1.5.2-1, GR-8.8.1.5.2-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---
