@@ -631,7 +631,7 @@ def case_0912_the_base_control_is_cached_for_every_train_on_its_base(expect):
 
 
 def case_0913_the_search_itself(expect):
-    """`train.locate` over planted probe answers (kb/Work PB7077's test list): main red, one member, two members, red only
+    """`train.locate` over planted probe answers (the search's test list): main red, one member, two members, red only
     in the merge, a flake, a different red in a probe, an unobserved probe."""
     P = lambda target, members, answers: {"target": target, "members": members, "answers": answers}  # noqa: E731
     F, M = ["Unit::X"], ["a", "b", "c"]
@@ -671,12 +671,12 @@ def case_0914_a_probe_s_answers_and_the_red_gate_s_checks(expect):
     ns = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
     trx.write_text(f'<TestRun xmlns="{ns}"><TestDefinitions><UnitTest id="1" name="N.T.Pass"/><UnitTest id="2" '
                    f'name="N.T.Fail"/></TestDefinitions><Results><UnitTestResult testId="1" outcome="Passed"/>'
-                   f'<UnitTestResult testId="2" outcome="Failed"/></Results></TestRun>', encoding="utf-8")
+                   f'<UnitTestResult testId="2" outcome="Failed"/></Results></TestRun>', encoding="utf-8", newline="\n")
     expect.equal("a trx file's outcomes by case name", probe.trx_outcomes(trx), {"N.T.Pass": "PASS", "N.T.Fail": "FAIL"})
     run = d / "run"
     run.mkdir()
-    (run / "Unit.trx").write_text(trx.read_text(encoding="utf-8"), encoding="utf-8")
-    (run / "preflight-RepoDrift.trx").write_text(trx.read_text(encoding="utf-8").replace("N.T.", "R.D."), encoding="utf-8")
+    (run / "Unit.trx").write_text(trx.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+    (run / "preflight-RepoDrift.trx").write_text(trx.read_text(encoding="utf-8").replace("N.T.", "R.D."), encoding="utf-8", newline="\n")
     expect.equal("a red gate's checks: each failed case of its trx files (the preflight's included) and each red audit, in "
                  "the probe's spelling",
                  tl.gate_checks({"reasons": ["Unit RED"], "unjudged": {"Unit:T.M": "aborted"}, "audit_reds": ["CITATIONS RED"]},
@@ -689,7 +689,7 @@ def case_0914_a_probe_s_answers_and_the_red_gate_s_checks(expect):
     ans = d / "a.json"
     expect.equal("a probe that died with no answer file answers nothing (every check UNOBSERVED to the search)",
                  probe.answer({"answer": str(ans), "pid": None})[:2], ("DONE", {}))
-    ans.write_text(json.dumps({"answers": {"Unit::N.T.Fail": "FAIL"}, "detail": "d"}), encoding="utf-8")
+    ans.write_text(json.dumps({"answers": {"Unit::N.T.Fail": "FAIL"}, "detail": "d"}), encoding="utf-8", newline="\n")
     expect.equal("its answer file, once written", probe.answer({"answer": str(ans), "pid": None})[:2],
                  ("DONE", {"Unit::N.T.Fail": "FAIL"}))
     try:

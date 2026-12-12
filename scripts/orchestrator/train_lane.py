@@ -673,7 +673,7 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
         if red in st.marked:
             continue
         if red not in {r.branch for r in fx.ready()}:
-            # moved on (a newer report covers a new tip) or landed: the red is of a tip it no longer is, so it is not marked
+            # not READY (a newer report covers a new tip, or it landed): the red is another tip's, so it is not marked
             _append(lane, st, fx, "marked", branch=red, skipped="no longer READY: its newer tip rides a later train")
             return True
         evidence = [f"{p.get('target')} {', '.join(p.get('members') or []) or 'the base'}: "

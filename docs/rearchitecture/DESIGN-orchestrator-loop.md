@@ -2694,7 +2694,7 @@ shelved (`train.shelve_train`, an ensure), then THE SEARCH of DESIGN-landing-pip
 with each member alone, then on prefixes of the merge by halves, each answer journaled as `probe`; when no probe
 reproduces the red, the base's own whole-population gate (`<id>-c`, cached per base) and, GREEN there, halves gated as
 subsets `<id>-b<k>` (a GREEN half released, a RED one shelved). The search ends (**LOCATED**) on the members it names,
-whose newest reports `train.mark_red` turns SPLIT (an ensure; a member no longer READY is not marked), on MAIN RED (a
+whose newest reports `train.mark_red` turns SPLIT (an ensure; a member that is not READY is not marked), on MAIN RED (a
 check that fails at the base: `main-red.json`, and no train is planned until a probe of the checks passes at a newer
 `origin/main`), or on nobody: a FLAKE (the account told to file the failure as a defect; a later train failing only
 flaked checks no open defect names is not searched, and the planner holds), or a half's member not READY. The named

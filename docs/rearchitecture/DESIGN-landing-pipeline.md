@@ -220,7 +220,7 @@ A probe counts as a reproduction only on a check of F: a different red in a prob
 (the subset red on another case that the bisection counted as a reproduction).
 
 **After the search.** Each named member's report turns SPLIT with the probe's evidence (`train.mark_red`, as now); a
-named member no longer READY (a newer report covers a new tip) is not marked. The members not named are built as the
+named member that is not READY (a newer report covers a new tip) is not marked. The members not named are built as the
 remainder train and gated once (the parent's `finished` names it, and `ensure_remainder` writes its `planned`, at once or
 on the planner's next pass after a crash between the two); that gate is the only whole-population gate a red
 train adds when a probe reproduces the red. Expected cost of a red train of n members: its red gate, 1 + n probes of a
