@@ -19,16 +19,12 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// </summary>
 internal sealed class GroupParse(FrontendOptions options)
 {
-    private int DialectLevel => options.DialectLevel;
-    private bool Permissive => options.Permissive;
-    private bool RecordsListing => options.RecordsListing;
-
     /// <summary>
     /// Phase 1 — lex + parse. Each parse is the one whole-group pass (<see cref="CobolTokenStream.ParsePass"/>: fast SLL
     /// prediction first, falling back to full LL on failure) inside the §2023:8.9 gate loop. The <c>ZERO</c>→<c>ZERO_ARITH</c> token rewrite runs between lexing and parsing to avoid an
     /// exponential-prediction ambiguity. Returns the tree the parser built and whether it is the program's (no syntax
     /// error was reported); the tree of a parse that reported errors is the parser's RECOVERED one, for the one reader that
-    /// can use it (<see cref="FrontendDriver.Parse"/>'s §2023:14.9.28.4 GR14 op placement) and never an answer to hand on.
+    /// can use it (<see cref="ImplicitOpFixedPoint.Run"/>'s §2023:14.9.28.4 GR14 op placement) and never an answer to hand on.
     /// </summary>
     internal (CobolParserCore.CompilationUnitContext Tree, bool Parsed, IReadOnlyList<IToken> SourceDebuggingLines, IReadOnlySet<int> CommentLines,
         IReadOnlyList<SourceTextSpan>? TextClasses) LexAndParse(
@@ -44,7 +40,7 @@ internal sealed class GroupParse(FrontendOptions options)
         // boundaries) see the words the directive made. Primed BEFORE any tokenization. A no-op when the
         // group has no directive.
         var retypes = TokenRetypes.None with { CobolWords = cobolWordsMap };
-        var edition = EditionInfo.Of(DialectLevel, Permissive);
+        var edition = EditionInfo.Of(options.DialectLevel, options.Permissive);
         // ⛔ A '(' AFTER A RESERVED WORD IS A SUBSCRIPT ONLY IF THE PROGRAM DECLARES THE WORD: the lexer
         // decides it at lex time, and under --permissive the only thing that tells the legacy table `B-OR (1)` from the
         // operator in `IF BZ B-OR (BW)` is whether the program declares B-OR — a finding of the PARSE. So the first
@@ -104,7 +100,7 @@ internal sealed class GroupParse(FrontendOptions options)
                 return DebuggingLineRewriter.WithCarriersBlanked(lexedText, [sourceRegionLine]);
             },
             rewriteZero: true, CobolTokenStream.Retype.WholeText,
-            setup: lexer => lexer.CommentStarts = commentStarts = RecordsListing ? [] : null);
+            setup: lexer => lexer.CommentStarts = commentStarts = options.RecordsListing ? [] : null);
         // A USE FOR DEBUGGING section the mode makes comment is still a use of the obsolete Debug module (§1985:p.XVII-86 (obsolete list item 18)): no
         // parse or bind sees it, so the one place that knows of it says so.
         // The header's RESULTANT position goes through the map's one conversion: a fixed-form resultant line has lost the sequence
@@ -206,7 +202,7 @@ internal sealed class GroupParse(FrontendOptions options)
 
         // §1985:VI.7.3, the two rules of the debugging-line presentation. A COBOL-85 rule: the later editions
         // carry the facility as obsolete or not at all (docs/CONFORMANCE.md D-DEBUG).
-        if (DialectLevel < 2002)
+        if (options.DialectLevel < 2002)
         {
             DebuggingLineSyntax.ReportMisplaced(reading.MisplacedLines, diagnostics, sourcePath, areas.LineMap);
             if (parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any)
