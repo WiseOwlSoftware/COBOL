@@ -100,9 +100,11 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // The elementary alphanumeric to alphanumeric store (kb/Work PB6871), the fixed-point numeric store into a native carrier (kb/Work PB6872, which states why
         // each other numeric shape keeps its text) and the group move (kb/Work PB6873) are emit-tree nodes, and so is a receiver identified again at its store into the
         // locals a debugging section reads (their declarations are PlaceTree's where they built, PlaceIdentification.FreezeIntoLocals). An overlap prefill is a node before
-        // the store it prepares (TryOverlapPrefill); the in-place kinds and every other store keep the text.
+        // the store it prepares (TryOverlapPrefill), and an in-place kind is the whole store's node (TryInPlaceStore); every other store keeps the text.
         if (m.Stores[i] is { Overlap.Kind: OverlapStoreKind.None } && TryNode(identified, source, kind, senderFirst) is { } node)
             ctx.Writer.Node(node);
+        else if (TryInPlaceStore(identified, source, m.Stores[i].Overlap) is { } inPlace)
+            ctx.Writer.Node(inPlace);
         else if (TryOverlapPrefill(identified, m.Stores[i].Overlap) is { } prefill)
         {
             ctx.Writer.Node(prefill);
@@ -123,6 +125,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         MoveKind.Convert or MoveKind.FillNumber when NumericMove.TryBuild(ctx, target, source, senderFirst, out var node) => node,
         MoveKind.Group when GroupMove.TryBuildGroup(ctx, target, source, GroupRoute(target, source), senderFirst, out var node) => node,
         MoveKind.GroupToElementary when GroupMove.TryBuildToElementary(ctx, target, source, senderFirst, out var node) => node,
+        MoveKind.FigurativeToNumericImage when NumericMove.TryBuildFillImage(ctx, target, source, out var node) => node,
         _ => null,
     };
 
@@ -266,9 +269,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
 
     /// <summary><see cref="EmitOverlapStore"/>'s <see cref="OverlapStoreKind.LeadingSpaces"/> prefill as a node of family Move: the receiver's leading
     /// <see cref="OverlapStore.Positions"/> positions set to spaces before its store reads the sender (D-OVL2), <c>CobolString.WindowInto</c> of the receiver's own
-    /// characters. Null for every other kind and for a receiver whose characters have no tree (a REDEFINES view's window, kb/Work PB6878): the text then writes the
-    /// whole store. The four in-place kinds stay text, each for a place the tree does not state: the overlapping operands are a REDEFINES view's windows or a
-    /// reference-modified slice (PB6878), and a receiver is an image-held numeric item or a native one its image decodes into (<c>NumericRenderer.CarrierOfImage</c>).</summary>
+    /// characters. Null for every other kind and for a receiver whose characters have no tree: the text then writes the whole store. The four in-place kinds are
+    /// <see cref="TryInPlaceStore"/>'s.</summary>
     private Tree.EmitStmt? TryOverlapPrefill(Place target, OverlapStore overlap)
     {
         if (overlap.Kind != OverlapStoreKind.LeadingSpaces || ctx.Tree is not { } tree) return null;
@@ -280,6 +282,40 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         return tree.Places.TryWrite(target, prefilled, out var store) ? store : null;
     }
 
+    /// <summary><see cref="EmitInPlaceStore"/> as a node of family Move, for the four in-place kinds: both operands' storage images (<see cref="GroupMove.StorageImageOf"/>,
+    /// <see cref="StorageImageOf"/>'s twin) laid over each other and converted by the runtime's <c>OverlappingMove</c>, the receiver's image written back as it is into a
+    /// receiver that holds its image, and decoded into a native one through the one crossing decode (<see cref="WiseOwl.Cobol.Lowering.Emit.NumValue.CarrierOfImage"/>). Null for any other kind,
+    /// and for an operand, a profile or a carrier with no tree, which keeps the text.</summary>
+    private Tree.EmitStmt? TryInPlaceStore(Place target, BoundOperand source, OverlapStore overlap)
+    {
+        if (overlap.Kind is not (OverlapStoreKind.DisplayToDisplay or OverlapStoreKind.PackedToDisplay or OverlapStoreKind.AlphanumericToDisplay or OverlapStoreKind.DisplayToPacked)
+            || ctx.Tree is not { } tree || source is not BoundFieldOperand { Place: var from }) return null;
+        var b = tree.Builder;
+        using var family = b.Family(Tree.EmitFamily.Move);
+        if (GroupMove.StorageImageOf(tree, from) is not { } senderImage || GroupMove.StorageImageOf(tree, target) is not { } receiverImage
+            || !tree.Places.TryProfile(target.Item, out var toProfile)) return null;
+        var at = b.Constant(OverlapInt, overlap.ReceiverAt);
+        Tree.EmitExpr stored;
+        if (overlap.Kind == OverlapStoreKind.AlphanumericToDisplay)
+            // The mode of the unit that DESCRIBES the receiver (§2023:12.3.7.4 GR14b), never the emitting unit's.
+            stored = b.Call(Tree.RuntimeRefs.OverlappingMove.AlphanumericToDisplay, null, senderImage, receiverImage, at, toProfile,
+                b.Constant(OverlapBool, target.Item.Pic!.DecimalPointIsComma));
+        else
+        {
+            if (!tree.Places.TryProfile(from.Item, out var fromProfile)) return null;
+            var convert = overlap.Kind switch
+            {
+                OverlapStoreKind.DisplayToDisplay => Tree.RuntimeRefs.OverlappingMove.DisplayToDisplay,
+                OverlapStoreKind.PackedToDisplay => Tree.RuntimeRefs.OverlappingMove.PackedToDisplay,
+                _ => Tree.RuntimeRefs.OverlappingMove.DisplayToPacked,
+            };
+            stored = b.Call(convert, null, senderImage, receiverImage, at, fromProfile, toProfile);
+        }
+        if (PlaceRenderer.HoldsNumericImage(target)) return tree.Places.TryWrite(target, stored, out var image) ? image : null;
+        return WiseOwl.Cobol.Lowering.Emit.NumValue.CarrierOfImage(b, tree.Places, stored, target.Item) is { } carrier && tree.Places.TryWrite(target, carrier, out var decoded) ? decoded : null;
+    }
+
+    private static readonly Tree.PrimitiveType OverlapBool = new(Tree.Primitive.Boolean);
     private static readonly Tree.PrimitiveType OverlapInt = new(Tree.Primitive.Int32);
     private static readonly Tree.PrimitiveType OverlapString = new(Tree.Primitive.String);
     private static readonly Tree.PrimitiveType OverlapChar = new(Tree.Primitive.Char);

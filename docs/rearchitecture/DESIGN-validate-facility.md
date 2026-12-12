@@ -1,6 +1,6 @@
 # DESIGN - the VALIDATE facility (data validation, input distribution, error indication)
 
-> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1, S2 and S3 BUILT, S4 and S5 NOT YET.**
+> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1, S2 and S3 BUILT, S4 IN PART (the INVALID clause), S5 NOT YET.**
 > The validation clauses still draw COBOL1708 until their stages land (`docs/conformance/5/A.4.14.md`, `docs/conformance/4/VALIDATE.md`);
 > the VALIDATE statement runs (`ValidateBinder`, `ValidateEmitter`), COBOL1580 and COBOL1710 are retired, and EC-VALIDATE-FORMAT is raised.
 > Work register: kb/Work (the 2002 rows) with the 2023 rows of the same clauses.
@@ -93,8 +93,17 @@ four's relation test reads the same shape; the per-occurrence indicator S4 holds
    always applies, GR23), INVALID entries `NOT OR(when_i AND in_i)` (GR24). Where §2002:13.16.16.3 GR1 makes stage three read the default
    value and it can differ from the content (a DEFAULT clause's value, a national group's INITIALIZE default), the check reads the
    default temporary under the GR1 condition and the item otherwise.
-4. **Relation.** INVALID WHEN conditions, subordinate before group (GR6d: the same `GroupOrder.AfterSubordinates` walk), through the ONE
-   condition renderer.
+4. **Relation (S4 built for the INVALID clause).** INVALID WHEN conditions, subordinate before group (GR6d: the same
+   `GroupOrder.AfterSubordinates` walk), through the ONE condition renderer. The data phase keeps every INVALID clause an entry writes
+   (`ValidationClauses.Invalid`); `ValidateBinder.TryRelationOf` binds them per statement in the declaring element's scope, joined by OR
+   (GR6d), into `ValidateElement.RelationInvalid`, with the functions they activate run once per check ahead of the test. The clause takes
+   effect only while the indicator is still valid (§2023:13.18.31.4 GR2), so stage four asks the element's format and content tests again,
+   as stage three asks the format test, and sets bit 4 (`InvalidOnRelation`). `INVALID WHEN` after the VALUE clause of an entry that is not
+   level 88 is this clause, never the VALUE clause's format-5 phrase (§2023:13.18.63.3 SR33; the parser's `contentValidationPhraseHere`).
+   NOT YET, each COBOL7363: a condition that reads storage of the operand (§2023:13.18.17.4 GR1 makes it read the default value stage one
+   established, a substitution the bound condition does not carry; the same remainder as the content entries' WHEN phrase), a container's
+   entry validated in a contained program, and an element whose content check's WHEN phrase activates a function (stage four would activate
+   it again to learn the indicator).
 5. **Error indication.** Set EC-VALIDATE and, per kind, EC-VALIDATE-FORMAT, -CONTENT, -RELATION; then update every
    VALIDATE-STATUS item whose FOR names an element, in data-division order (GR6e, §2002:13.16.60).
 
@@ -148,7 +157,8 @@ already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member 
   read the default stage one established: S4, with INVALID WHEN); a container's entry with a WHEN phrase validated in a contained program;
   a group CLASS clause over a subordinate of a class other than alphabetic, alphanumeric or national. The VARYING validation leg moved to
   S4: its counters are read only by the WHEN and INVALID WHEN conditions.
-- **S4** the VARYING validation leg, INVALID WHEN, PRESENT WHEN format 2 (and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3), the held ODO count and per-occurrence indicators (GR7 c), RECORD VARYING padding (GR8), the edited-picture format check.
+- **S4 (IN PART: INVALID WHEN BUILT, stage four and EC-VALIDATE-RELATION)** the default-value substitution of §2023:13.18.17.4 GR1 in the
+  WHEN and INVALID WHEN conditions, the VARYING validation leg, PRESENT WHEN format 2 (and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3), the held ODO count and per-occurrence indicators (GR7 c), RECORD VARYING padding (GR8), the edited-picture format check.
 - **S5** VALIDATE-STATUS (stage 5 updates), the EC-VALIDATE family goldens, the decline code deletions
   (COBOL1708), the `docs/CONFORMANCE.md` flip of module A.4.14, rows closed by `record_verdicts`.
 
