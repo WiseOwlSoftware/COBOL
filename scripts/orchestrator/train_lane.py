@@ -526,7 +526,7 @@ def locate(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
         return True
     if st.bisect is not None:
         # a half reproduces the train's red only on a check of F: a red on other checks is no answer to this search
-        # (kb/Work PB6643); the half stays shelved, and the search reads it as not holding the red
+        # (DESIGN-landing-pipeline.md section 4); the half stays shelved, and the search reads it as not holding the red
         F = set((st.red_read or {}).get("checks") or [])
         other = bool(F) and not F & set(read.get("checks") or [])
         if other:

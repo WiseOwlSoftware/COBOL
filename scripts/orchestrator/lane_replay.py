@@ -528,10 +528,10 @@ def plant(train_rec: dict[str, Any], mechanism: str) -> dict[str, Any]:
 
 def recorded(measure: pathlib.Path, root: pathlib.Path) -> dict[str, Any]:
     """Every recorded red train of the measurement (`trains.jsonl`, `classified.jsonl` in `measure`) searched again by
-    this lane over its planted world (`plant`) -> the acceptance figure of kb/Work PB7077: the whole-population gates
-    spent on attribution and their gate-hours before (the recorded subset gates) and after (the base controls and halves
-    this search gates, at the train's own recorded gate minutes each), the probes it runs, and the members named with no
-    control probe at the base."""
+    this lane over its planted world (`plant`) -> the acceptance figure of the search (DESIGN-landing-pipeline.md section
+    4): the whole-population gates spent on attribution and their gate-hours before (the recorded subset gates) and after
+    (the base controls and halves this search gates, at the train's own recorded gate minutes each), the probes it runs,
+    and the members named with no control probe at the base."""
     trains = [json.loads(ln) for ln in (measure / "trains.jsonl").read_text(encoding="utf-8").splitlines() if ln.strip()]
     mech = {c["base"]: c["mechanism"] for ln in (measure / "classified.jsonl").read_text(encoding="utf-8").splitlines()
             if ln.strip() and (c := json.loads(ln))["train"] == c["base"]}
@@ -581,7 +581,7 @@ def main(argv: list[str] | None = None) -> int:
     import tempfile  # noqa: PLC0415
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="verb", required=True)
-    r = sub.add_parser("recorded", help="search every recorded red train again; print the acceptance figure (PB7077)")
+    r = sub.add_parser("recorded", help="search every recorded red train again; print the acceptance figure of the search")
     r.add_argument("measure", type=pathlib.Path, help="the measurement directory (trains.jsonl, classified.jsonl)")
     a = ap.parse_args(argv)
     got = recorded(a.measure, pathlib.Path(tempfile.mkdtemp(prefix="lane-replay-recorded-")))
