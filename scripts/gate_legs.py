@@ -78,6 +78,13 @@ class Legs:
         `heartbeat_poll_s`; the self-test steps it."""
         self.host, self.say, self.generations = host, say, generations
         self.heartbeat, self.heartbeat_poll_s = heartbeat, heartbeat_poll_s
+        #: The run's tracked-file list every host is handed (`list_tracked`, kb/Work PB7076); None until it is written.
+        self.tracked: Path | None = None
+
+    def list_tracked(self, run: Path) -> None:
+        """Write the run's tracked-file list once, before any test host starts (`Host.tracked_files`), and hand it to
+        every host this gate starts from then on (`run_hosts`, `gate_host.host_env`)."""
+        self.tracked = self.host.tracked_files(run)
 
     def plan(self, out: Outcome, run: Path, listings: dict[str, Counter], carry: Carry | None,
              todo: list[str], preflight: dict[str, tuple[str, ...]] | None = None) -> dict[str, Path | None]:
@@ -215,7 +222,7 @@ class Legs:
                 return asm, None, 0.0, time.monotonic() - hosts_started
             # one observation log per ASSEMBLY (buildgraph.observation_log): its preflight host and its population host
             # run one after the other and append to it, so the hand-off check after the hosts reads both
-            env = host_env(first, buildgraph.observation_log(run, asm), only, self.generations.handed(asm))
+            env = host_env(first, buildgraph.observation_log(run, asm), only, self.generations.handed(asm), self.tracked)
             t = time.monotonic()
             rc = self.host.run_host(asm, run, env, spawn, f"{prefix}{asm}", self.say)
             finished.append(asm)   # at the host's own return, not at pool.map's submission-order yield

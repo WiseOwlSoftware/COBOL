@@ -198,6 +198,19 @@ def case_09_the_exclusive_stage_runs_a_build_starter_alone_before_the_preflight(
            and hh.events[-2:] == ["widen", "narrow"], f"{hung.line} {hh.events} {hh.hosts_run}")
 
 
+def case_10_every_host_is_handed_the_runs_tracked_file_list(expect):
+    """THE TRACKED-FILE LIST, ONCE PER GATE (kb/Work PB7076; DESIGN-landing-pipeline.md section 3.3)."""
+    root, sink, gate, said = fixtures.world()
+    o, h = gate("tracked", plant={"build-graph"})
+    run = run_dirs(root / "tracked" / "runs")[-1]
+    handed = {name: env.get("WISEOWL_COBOL_TRACKED_FILES") for name, env in h.envs.items()}
+    expect("the gate lists the tracked files once, before any host, into the run directory, and hands that one file to "
+           "every host it starts: the exclusive stage's, the preflight's and the population's",
+           o.verdict == "GREEN" and (run / "tracked-files.z").read_bytes().split(b"\0") == [b"a.txt", b"src/b.cs", b""]
+           and set(handed) >= {"BuildGraph", "preflight-Characterization", "Conformance"}
+           and set(handed.values()) == {str(run / "tracked-files.z")}, f"{o.line} {handed}")
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

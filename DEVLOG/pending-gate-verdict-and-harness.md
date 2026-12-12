@@ -36,3 +36,19 @@ changes.
   - The buildgraph real-targets arm checks that the key ignores a runtime source and covers a project file. The real-keys
     arm checks that `src/` leaves the build-graph key and the toolchain moves it.
   - The fake host plants the target up to date unless an arm plants `build-graph`.
+
+**PB7076 (part): the gate hands every host one tracked-file list.** Each test host ran its own `git ls-files -z` in the
+gate's loaded minutes, and one hang of it failed every test that reads the tree (3 gates, 2.2 h).
+
+- The gate now lists the tree once, in its own process before any host starts (`Host.tracked_files`, from `Gate._tested`
+  through `Legs.list_tracked`). It writes `<run>/tracked-files.z` and names the file in `WISEOWL_COBOL_TRACKED_FILES`
+  for every host it starts (`host_env`). A gate that cannot list its tree ends NOT RUN.
+- `TrackedTree.List` reads the handed file when the variable is set and lists the tree itself otherwise.
+- The read is judged in `scripts/build_targets.json`: the file is in the run directory, outside every target's inputs.
+- Tests:
+  - Gate self-test `case_10` (test_preflight.py) checks that one file reaches the exclusive stage's, the preflight's and
+    the population's hosts.
+  - `TrackedTreeHandedListDriftTests` checks that the list a host reads equals the tree's listing. It passed both handed
+    and unhanded (14/14 each, with TrackedTreeScope and NulByte).
+- The observer's process tree (job at the child's birth, the holder of a held file named) stays open. The addendum
+  `kb/Work/PB7076/2026-12-12-tracked-list-landed-tree-open.md` records the shape it needs.
