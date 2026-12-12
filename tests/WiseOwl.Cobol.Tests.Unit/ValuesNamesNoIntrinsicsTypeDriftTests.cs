@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE VALUE LIBRARY NAMES NO TYPE OF THE INTRINSICS LAYER (docs/rearchitecture/DESIGN-architecture-review.md §8.1: values
-/// <c>&lt;-</c> exceptions <c>&lt;-</c> control <c>&lt;-</c> I/O, verbs and intrinsics; kb/Work PB6245). The type list is DERIVED from the
+/// <c>&lt;-</c> exceptions <c>&lt;-</c> control <c>&lt;-</c> I/O, verbs and intrinsics). The type list is DERIVED from the
 /// declarations under <c>src/WiseOwl.Cobol.Runtime/Intrinsics</c>, so a type added there is covered with no edit here, and every code
 /// line (comment lines excluded) under <c>Values/</c> is scanned for each name.
 /// </summary>
