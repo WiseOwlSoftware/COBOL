@@ -112,6 +112,7 @@ internal static class OoClassTableBuilder
             string iname = ictx.interfaceName(0).GetText();
             var isym = new OoInterfaceSymbol(iname, DataItem.WordIdentifier(iname), OoSymbolOrigin.Source)
             {
+                WrittenName = CobolWordRule.WrittenSpelling(ictx.interfaceName(0), iname),
                 ExternalizedName = Externalized(ictx.externalizedNamePhrase(), iname,
                     "INTERFACE-ID", "ISO §2023:11.6.3 SR1"),
             };
@@ -150,6 +151,7 @@ internal static class OoClassTableBuilder
                 IsFinal = owner is not null && m.FINAL() is not null,
                 Accessor = sel is null ? '\0' : sel.GET() is not null ? 'G' : 'S',
                 PropertyName = sel is null ? null : word,
+                WrittenName = CobolWordRule.WrittenSpelling(sel is null ? m.methodName().FirstOrDefault() : sel.propertyName(), word),
                 ExternalizedName = Externalized(m.externalizedNamePhrase(), rosterName, "METHOD-ID", "ISO §2023:11.7.3 SR1"),
             };
             return method;
@@ -210,14 +212,14 @@ internal static class OoClassTableBuilder
                 if (repeated[k])
                 {
                     edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                        $"interface '{isym.Name}': INHERITS FROM names '{inh}' more than once; a given interface-name "
+                        $"interface '{isym.DisplayName}': INHERITS FROM names '{inh}' more than once; a given interface-name "
                         + "shall not appear more than once in an INHERITS clause (ISO §2023:11.6.3 SR6)");
                     continue;
                 }
                 // §2023:11.6.3 SR2: "Interface-name-2 shall be the name of an interface specified in the REPOSITORY
                 // paragraph of this source element" — the class-INHERITS rule's twin, same funnel.
                 if (OoNameResolution.Resolve(table.Names, edition, sources.Of(isym), inhCtx, OoNameWant.Interface,
-                        $"interface '{isym.Name}': INHERITS FROM", DiagnosticCatalog.InterfaceNameNotInScope.Code,
+                        $"interface '{isym.DisplayName}': INHERITS FROM", DiagnosticCatalog.InterfaceNameNotInScope.Code,
                         "ISO §2023:11.6.3 SR2").Interface is { } b
                     && !isym.Inherits.Contains(b))
                     isym.Inherits.Add(b);   // an alias of a base already inherited adds nothing (one C# base)
@@ -229,7 +231,7 @@ internal static class OoClassTableBuilder
             if (!isym.Inherits.Any(b => ReferenceEquals(b, isym) || b.InheritedClosure(includeSelf: false).Contains(isym))) continue;
             using var atInterface = edition.At(sources.Of(isym).interfaceName(0));
             edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                $"interface '{isym.Name}': the INHERITS graph is cyclic; interface-name-2 shall not "
+                $"interface '{isym.DisplayName}': the INHERITS graph is cyclic; interface-name-2 shall not "
                 + "inherit directly or indirectly from interface-name-1 (ISO §2023:11.6.3 SR3)");
         }
 
@@ -247,8 +249,8 @@ internal static class OoClassTableBuilder
                     {
                         using var atPrototype = edition.At(sources.Of(own));
                         edition.Error(DiagnosticCatalog.InterfacePrototypeRedeclaresInherited,
-                            $"interface '{isym.Name}', method '{own.Name}': the method prototype has the same method "
-                            + $"resolution signature as one inherited from interface '{inherited.Name}' (ISO §2023:11.7.3 SR4b; "
+                            $"interface '{isym.DisplayName}', method '{own.DisplayName}': the method prototype has the same method "
+                            + $"resolution signature as one inherited from interface '{inherited.DisplayName}' (ISO §2023:11.7.3 SR4b; "
                             + "OVERRIDE, the only way to redeclare an inherited method, is forbidden in a prototype by SR2)");
                         break;
                     }
@@ -302,6 +304,7 @@ internal static class OoClassTableBuilder
             var bases = id.className().Skip(1).Select(c => c.GetText()).ToList();
             var sym = new OoClassSymbol(name, csName, OoSymbolOrigin.Source)
             {
+                WrittenName = CobolWordRule.WrittenSpelling(id.className(0), name),
                 CopyOf = copyOf,
                 // §2023:11.3.3 SR1 alone omits the zero-length exclusion (verified on the printed page).
                 ExternalizedName = Externalized(id.externalizedNamePhrase(), name,
@@ -334,7 +337,7 @@ internal static class OoClassTableBuilder
                     sources.Add(method, m);
                     if (!(isFactory ? sym.TryAddFactoryMethod(method) : sym.TryAddMethod(method)))
                         edition.Declined(DiagnosticCatalog.ParametricPolymorphismDeclined,
-                            $"class '{sym.Name}': a second {(isFactory ? "factory " : "")}method named '{method.Name}' (OO deep-dive D9)");
+                            $"class '{sym.DisplayName}': a second {(isFactory ? "factory " : "")}method named '{method.DisplayName}' (OO deep-dive D9)");
                 }
         }
 
@@ -354,13 +357,13 @@ internal static class OoClassTableBuilder
                 // paragraph of this source element" — an INSTANCE of §2023:8.4.6.4, so it resolves through the ONE
                 // funnel and NOT through this table's group-wide Find.
                 if (OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), written[k], OoNameWant.Class,
-                        $"class '{sym.Name}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope.Code,
+                        $"class '{sym.DisplayName}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope.Code,
                         "ISO §2023:11.3.3 SR2").Class
                     is not { } baseSym) continue;
                 sym.AddSuperclass(baseSym);
                 if (baseSym.IsFinal)
                     edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                        $"class '{sym.Name}': INHERITS FROM '{written[k].GetText()}', which is declared FINAL; object-class-name-2 "
+                        $"class '{sym.DisplayName}': INHERITS FROM '{written[k].GetText()}', which is declared FINAL; object-class-name-2 "
                         + "shall not be the name of a class defined with the FINAL clause (ISO §2023:11.3.3 SR5 / §2023:11.3.4 GR3)");
             }
         }
@@ -379,7 +382,7 @@ internal static class OoClassTableBuilder
                 bool found = false;
                 foreach (var b in first.Lineage())   // ends at a cycle that does not pass through sym: its own members report it
                 {
-                    chain.Add(b.Name);
+                    chain.Add(b.DisplayName);
                     if (ReferenceEquals(b, sym)) { found = true; break; }
                 }
                 if (!found) continue;
@@ -390,9 +393,9 @@ internal static class OoClassTableBuilder
         {
             using var atClass = edition.At(sources.Of(sym).classIdParagraph().className(1));   // the INHERITS clause (a linked class has one)
             edition.Error(DiagnosticCatalog.InheritsClauseRule, chain.Count == 1
-                ? $"class '{sym.Name}': INHERITS FROM '{through.Name}' names the class itself; object-class-name-2 "
+                ? $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}' names the class itself; object-class-name-2 "
                   + "shall not be the name of the class declared by this class definition (ISO §2023:11.3.3 SR3)"
-                : $"class '{sym.Name}': INHERITS FROM '{through.Name}', which inherits from '{sym.Name}' (the chain "
+                : $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}', which inherits from '{sym.DisplayName}' (the chain "
                   + $"{string.Join(" -> ", chain)}); object-class-name-2 shall not inherit from object-class-name-1 "
                   + "directly or indirectly (ISO §2023:11.3.3 SR4)");
         }
@@ -415,10 +418,10 @@ internal static class OoClassTableBuilder
             // Only BASE and the imported classes published without their definitions cannot be copied, and BASE alone always serves as
             // the class derived from (its lineage is itself), so at least one imported class of the lineage is published without one.
             var withheld = sym.Lineage().Skip(1).Where(c => c.Origin is OoSymbolOrigin.Imported && !CarriesItsDefinition(c))
-                .Select(c => $"'{c.Name}' ({Path.GetFileName(c.Imported!.AssemblyFile)})");
+                .Select(c => $"'{c.DisplayName}' ({Path.GetFileName(c.Imported!.AssemblyFile)})");
             using var atClause = edition.At(sources.Of(sym).classIdParagraph().className(1));
             edition.Error(DiagnosticCatalog.InheritedCopyWithoutDefinition,
-                $"class '{sym.Name}' inherits {string.Join(", ", withheld)}, imported from the external repository without its "
+                $"class '{sym.DisplayName}' inherits {string.Join(", ", withheld)}, imported from the external repository without its "
                 + "definition, and no one class of its lineage inherits every class it cannot copy in the order this class's lineage "
                 + "inspects them, so the class would have to be copied into the subclass from its definition: recompile its module with "
                 + $"--repository-definitions on ({edition.Edition.CiteFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")})");
@@ -451,7 +454,7 @@ internal static class OoClassTableBuilder
             // The text is another group's, recorded as one line, which this compilation never read as a file: as an expansion of a skeleton
             // read from the repository is (OoExpansion), it is bound at the line of the INHERITS clause that asks for the copy, the line
             // every directive fold of the group reads it at, and every diagnostic about it is reported there, naming the copy.
-            var region = new DiagnosticRegion($"copy of {imported.Name}", new DiagnosticCursor(clause.Start.Line, clause.Start.Column));
+            var region = new DiagnosticRegion($"copy of {imported.DisplayName}", new DiagnosticCursor(clause.Start.Line, clause.Start.Column));
             var ctx = recorded?.compilationGroup().SelectMany(g => g.classDefinition()).FirstOrDefault() is { } written
                 ? FragmentParse.ParseTokens([.. OoExpansion.Terminals(written).Select(t => new ExpansionToken(t, region) { Line = clause.Start.Line })],
                     edition.Edition, inputs.Words, p => p.classDefinition())
@@ -477,7 +480,7 @@ internal static class OoClassTableBuilder
             if (unbound is not null)
             {
                 edition.Error(DiagnosticCatalog.InheritedCopyUnbound,
-                    $"class '{subclass.Name}' carries a copy of '{imported.Name}', which {module} publishes with its definition, but the "
+                    $"class '{subclass.DisplayName}' carries a copy of '{imported.DisplayName}', which {module} publishes with its definition, but the "
                     + $"definition does not bind here as it was compiled: {unbound}; the copy would not run the class its module published "
                     + $"({edition.Edition.CiteFrom2002("§2002:9.3.9", "§2023:9.3.9", y2014: "§2014:9.3.9")})");
                 return;
@@ -581,7 +584,7 @@ internal static class OoClassTableBuilder
                     // definition"), which is also where the OBJECT/FACTORY paragraph's own scope comes from:
                     // §2023:12.3.3 SR3 forbids a REPOSITORY inside either paragraph.
                     if (OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), iref,
-                            OoNameWant.Interface, $"class '{sym.Name}' ({where}): IMPLEMENTS",
+                            OoNameWant.Interface, $"class '{sym.DisplayName}' ({where}): IMPLEMENTS",
                             DiagnosticCatalog.InterfaceNameNotInScope.Code, citation).Interface is { } isym)
                     {
                         // A REPEATED interface-name is legal and changes nothing: §2023:11.8.2/§2023:11.4.2

@@ -351,14 +351,14 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         if (!entry.IsElementary)
         {
             owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — '{baseName}' is a "
-                + $"report group description entry of report '{entry.ReportName}' with subordinate entries; data-name-1 "
+                + $"report group description entry of report '{entry.ReportWritten}' with subordinate entries; data-name-1 "
                 + "and data-name-2, if defined in the report section, shall reference elementary report items (ISO "
                 + "§2023:13.10.3 SR11)");
             return null;
         }
         var described = owner.DescribeReportItem(entry);
         PicInfo? pic;
-        using (owner.Edition.At(entry.Entry)) pic = owner.ReportPrintablePicture(described, entry.ReportName, baseName);
+        using (owner.Edition.At(entry.Entry)) pic = owner.ReportPrintablePicture(described, entry.ReportWritten, baseName);
         if (pic is null)
         {
             // No PICTURE written and none implied (§2023:13.15.3 SR12/SR14 — reported at the entry by the report walk).

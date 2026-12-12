@@ -140,8 +140,8 @@ internal static class ReportGroupResolution
     private static AmbiguityWording Wording(IReadOnlyList<(ReportModel Report, ReportGroupModel Group)> found, int dataItems,
         string head, ReportModel? preferred)
     {
-        string owners = string.Join(", ", found.Select(f => $"'{f.Report.Name}'"));
-        string example = preferred is not null && found.Any(f => ReferenceEquals(f.Report, preferred)) ? preferred.Name : found[0].Report.Name;
+        string owners = string.Join(", ", found.Select(f => $"'{f.Report.DisplayName}'"));
+        string example = preferred is not null && found.Any(f => ReferenceEquals(f.Report, preferred)) ? preferred.DisplayName : found[0].Report.DisplayName;
         string homonyms = (found.Count > 1 ? $"it is described in more than one report description entry ({owners})" : $"it is described in report {owners}")
             + (dataItems == 0 ? "" : $"{(found.Count > 1 ? " and" : ",")} also the name of {(dataItems == 1 ? "a data item" : $"{dataItems} data items")}");
         return new AmbiguityWording(DiagnosticCatalog.ReportGroupReferenceAmbiguous, "a report group", homonyms,
