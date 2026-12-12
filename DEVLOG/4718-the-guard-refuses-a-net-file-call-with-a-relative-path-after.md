@@ -1,4 +1,4 @@
-## The guard refuses a .NET file call with a relative path after a PowerShell `cd` (PB7070)
+## Entry 4718 — 2026-12-12 14:19 PST — The guard refuses a .NET file call with a relative path after a PowerShell `cd` (PB7070)
 
 A worktree finisher edited `ArchReviewFleetDriftTests.cs` with `cd <worktree>; [IO.File]::ReadAllText($p)` and
 `[IO.File]::WriteAllText($p, …)`. PowerShell's `cd` moves `$PWD`, not the process directory that .NET resolves a relative
@@ -13,3 +13,4 @@ any of its path arguments is neither an absolute literal nor built from the loca
 `.Replace` on a receiver that is visibly a file item (a string's `.Replace` passes), `ZipFile` and `Assembly::LoadFrom`. A line that sets `[Environment]::CurrentDirectory` clears
 the calls after it until the next location change. A call written inside a string literal is text. The hook self-test reads
 508/508, with the finisher's own command refused, each spelling the branch review found refused or passing as it should.
+
