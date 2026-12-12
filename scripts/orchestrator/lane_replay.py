@@ -33,6 +33,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import reports as reports_mod  # noqa: E402
+from standard_streams import ensure_utf8  # noqa: E402
 import train  # noqa: E402
 import train_lane as tl  # noqa: E402
 import train_state as ts  # noqa: E402
@@ -593,4 +594,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main())
