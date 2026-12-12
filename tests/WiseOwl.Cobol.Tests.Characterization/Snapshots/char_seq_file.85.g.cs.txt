@@ -36,16 +36,16 @@ internal sealed class _PRG_CHAR_SEQ_FILE : ICobolProgram
     }
     public void CloseFiles()
     {
-        if (CobolFile.IsOpen("CHAR-SEQ-FILE::OUT-FILE"))
+        if (global::WiseOwl.Cobol.Runtime.IO.CobolFile.IsOpen("CHAR-SEQ-FILE::OUT-FILE"))
         {
-            CobolFile.BeginClose("CHAR-SEQ-FILE::OUT-FILE");
+            global::WiseOwl.Cobol.Runtime.IO.CobolFile.BeginClose("CHAR-SEQ-FILE::OUT-FILE");
             try
             {
-                CobolFile.Close("CHAR-SEQ-FILE::OUT-FILE");
+                global::WiseOwl.Cobol.Runtime.IO.CobolFile.Close("CHAR-SEQ-FILE::OUT-FILE");
             }
             finally
             {
-                CobolFile.EndModeScope("CHAR-SEQ-FILE::OUT-FILE");
+                global::WiseOwl.Cobol.Runtime.IO.CobolFile.EndModeScope("CHAR-SEQ-FILE::OUT-FILE");
             }
         }
     }
@@ -85,7 +85,7 @@ internal sealed class _PRG_CHAR_SEQ_FILE : ICobolProgram
                 {
                     // MAIN-PARA
 #line (16, 12) - (16, 31) 21 "char_seq_file.cob"
-                    CobolFile.BeginOpen("CHAR-SEQ-FILE::OUT-FILE", FileOpenMode.Output);
+                    global::WiseOwl.Cobol.Runtime.IO.CobolFile.BeginOpen("CHAR-SEQ-FILE::OUT-FILE", global::WiseOwl.Cobol.Runtime.IO.FileOpenMode.Output);
 #line hidden
                     try
                     {
@@ -94,7 +94,7 @@ internal sealed class _PRG_CHAR_SEQ_FILE : ICobolProgram
                     }
                     finally
                     {
-                        CobolFile.EndModeScope("CHAR-SEQ-FILE::OUT-FILE");
+                        global::WiseOwl.Cobol.Runtime.IO.CobolFile.EndModeScope("CHAR-SEQ-FILE::OUT-FILE");
                     }
 #line (17, 12) - (17, 37) 21 "char_seq_file.cob"
                     OUT_REC = CobolString.Store("LINE-ONE", 10);
@@ -103,16 +103,16 @@ internal sealed class _PRG_CHAR_SEQ_FILE : ICobolProgram
 #line hidden
                     if (global::WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.IsFatalIoStatus(CobolFile.Status("CHAR-SEQ-FILE::OUT-FILE"))) CobolFile.TerminateOnUncoveredFatalStatus("CHAR-SEQ-FILE::OUT-FILE", "WRITE");
 #line (19, 12) - (19, 25) 21 "char_seq_file.cob"
-                    CobolFile.BeginClose("CHAR-SEQ-FILE::OUT-FILE");
+                    global::WiseOwl.Cobol.Runtime.IO.CobolFile.BeginClose("CHAR-SEQ-FILE::OUT-FILE");
 #line hidden
                     try
                     {
-                        CobolFile.Close("CHAR-SEQ-FILE::OUT-FILE");
+                        global::WiseOwl.Cobol.Runtime.IO.CobolFile.Close("CHAR-SEQ-FILE::OUT-FILE");
                         if (global::WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.IsFatalIoStatus(CobolFile.Status("CHAR-SEQ-FILE::OUT-FILE"))) CobolFile.TerminateOnUncoveredFatalStatus("CHAR-SEQ-FILE::OUT-FILE", "CLOSE");
                     }
                     finally
                     {
-                        CobolFile.EndModeScope("CHAR-SEQ-FILE::OUT-FILE");
+                        global::WiseOwl.Cobol.Runtime.IO.CobolFile.EndModeScope("CHAR-SEQ-FILE::OUT-FILE");
                     }
 #line (20, 12) - (20, 19) 21 "char_seq_file.cob"
                     throw new StopRun();
