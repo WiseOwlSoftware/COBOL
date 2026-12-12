@@ -1,4 +1,4 @@
-## The intrinsic-function argument ABI leaves the value library (PB6245)
+## Entry 4694 — 2026-12-11 21:20 PST — The intrinsic-function argument ABI leaves the value library (PB6245)
 
 The value library named the intrinsics layer: `FunctionValueField` (in `Values/Numeric/`) called `CobolIntrinsics.RequireArguments` and
 `CobolIntrinsics.MedianReal`, and `CobolTable` held the `table(ALL)` argument-list ABI the intrinsic renderers emit (`AllArgs`, `ArgConcat`,
@@ -41,3 +41,4 @@ none of them), the four catalogue lines of `runtime-member-names.txt` state the 
 Review answers: `ValuesNamesNoIntrinsicsTypeDriftTests` derives the top-level type list from `Intrinsics/` and scans every Values/ code line for it
 (with a planted-reference test proving it bites), so "Values/ names no type of Intrinsics/" is enforced; the `RequireArguments` remarks restate the
 current behavior without history.
+
