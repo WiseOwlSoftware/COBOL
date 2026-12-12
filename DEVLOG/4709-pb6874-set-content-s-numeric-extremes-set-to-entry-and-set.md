@@ -1,4 +1,4 @@
-## PB6874: SET CONTENT's numeric extremes, SET TO ENTRY and SET TO ADDRESS OF FUNCTION as emit-tree nodes
+## Entry 4709 — 2026-12-12 11:06 PST — PB6874: SET CONTENT's numeric extremes, SET TO ENTRY and SET TO ADDRESS OF FUNCTION as emit-tree nodes
 
 Wave 20262471 group A, a staged step of the SET family's conversion (kb/Work PB6874; the note stays open until the family flips).
 
@@ -28,3 +28,4 @@ their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics ar
 
 **Self-review.** One literal rule (`LiteralText`) instead of a second literal arm; one characters rule (`HoldsItsCharacters`) instead of a copy of the alphanumeric
 sender's predicate; the EC flags are read once per statement in `PtrEmitter` and handed to the nodes; nothing allocates on a hot path beyond the nodes themselves.
+
