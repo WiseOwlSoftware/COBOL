@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
-namespace WiseOwl.Cobol.Tests.RepoDrift;
+namespace WiseOwl.Cobol.Tests.BuildGraph;
 
 /// <summary>⛔ THE BUILD'S ANALYZER IS BUILT ONCE PER BUILD, AND NOT AGAIN ON AN UNCHANGED TREE.
 /// <para>THE FAILURE IT GUARDS. <c>src/WiseOwl.Cobol.Analyzers</c> is an analyzer of every src project (<c>src/Directory.Build.props</c>). The
@@ -25,10 +25,11 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// </list>
 /// <para>With a named removal list and nested publishes that build references both are RED: CoreCompile runs in two
 /// requests, and both recompile on the second build.</para>
-/// <para>WHY HERE AND NOT A SCRIPT SELF-TEST A compiler change runs no script self-test in the local gate
-/// (<c>lane_classification.Classification.classify</c>). The files this test reads are population inputs: src projects,
-/// the src and root build files, and the analyzer. So the RepoDrift target's key moves with any of them, and the code lane's gate
-/// runs it. Cost: about 12 s, two Release builds of the runtime, the first with restore and two crossgen images.</para></summary>
+/// <para>WHY HERE, IN ITS OWN TARGET (kb/Work PB7075; docs/rearchitecture/DESIGN-landing-pipeline.md section 3.2). The property can
+/// change only when a build file or the analyzer changes, so the <c>build-graph</c> target (scripts/build_targets.json) is keyed to
+/// those alone and is up to date for every other change. When its key moves the gate runs it in the EXCLUSIVE stage: after the
+/// solution build, alone, with every gate slot held, so its two nested Release builds (about 12 s, the first with restore and two
+/// crossgen images) never wait on a host loaded by a population.</para></summary>
 [Trait("Sweep", "tree")]
 public sealed class AnalyzerBuildsOnceDriftTests
 {

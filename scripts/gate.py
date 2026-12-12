@@ -189,7 +189,7 @@ class Gate:
         """The growth trigger's sample (scripts/gate_growth.py): a GREEN gate that ran its test hosts
         (`tests_s` is set only then, so the inert lane has none) and measured them itself (a REUSED verdict ran
         nothing, and a COMPOSED one ran only the part of the population its earlier runs had not passed, kb/Work PB5099; nor one
-        that found a target up to date, kb/Work PB5218). A sample that cannot be written is said and never changes the verdict: the trigger reads fewer gates.
+        that found a population target up to date, kb/Work PB5218). A sample that cannot be written is said and never changes the verdict: the trigger reads fewer gates.
         And every gate whose program differential made a selection, of any verdict, keeps what it carried and what it
         could carry: the carried fraction the growth report prints."""
         if out.differential:
@@ -201,7 +201,10 @@ class Gate:
                 self.say(f"build-local: the differential sample was not recorded ({type(e).__name__}: {e}); the verdict "
                          "stands")
         conformance = out.populations.get("Conformance")
-        if (out.verdict != "GREEN" or out.reused_from or out.composed_from or out.carried or out.up_to_date
+        # an exclusive target up to date takes nothing from the population's test phase: it runs before it, alone, and only
+        # when a build file changed (kb/Work PB7075)
+        population_up_to_date = [a for a in out.up_to_date if a not in self.host.exclusive()]
+        if (out.verdict != "GREEN" or out.reused_from or out.composed_from or out.carried or population_up_to_date
                 or "tests_s" not in out.timings or conformance is None):
             return
         try:
@@ -518,10 +521,24 @@ class Gate:
         out.timings["build_s"] = round(time.monotonic() - t, 1)
         if self._audits_known_red(out):
             return self._audit_red(out, run, "an audit was RED before any test host started: NO TEST RAN")
+        # ⭐ THE EXCLUSIVE STAGE (kb/Work PB7075; DESIGN-landing-pipeline.md section 3.2): a target whose tests start a
+        # build (scripts/build_targets.json `"stage": "exclusive"`) runs here, after the build and before the preflight,
+        # alone, with every gate slot held; it is in `todo` only when its key moved (a build file changed). The audits go
+        # on beside it: they are no test host.
+        exclusive = [asm for asm in self.host.exclusive() if asm in todo]
+        listed = self.legs.exclusive(out, run, spawn, exclusive, carry, slot)
+        if self.host.hosts_live.stopped_any():
+            return self._audit_red(out, run, "an audit that ran beside the exclusive stage was RED and STOPPED its host: "
+                                   "NO POPULATION RAN")
+        if out.hung:
+            self._join_beside(out)
+            return self._finish(out, run, HUNG, f"{self._hangs(out)} — in the EXCLUSIVE stage (kb/Work PB7075): the "
+                                f"whole population did NOT run · {out.slot} · toolchain {out.toolchain} (run {run.name})", 1)
+        population = [asm for asm in todo if asm not in exclusive]
         # The listings (the population each host's trx is checked against) and, when the change touches tooling, the
         # self-tests that read the BUILT assemblies run BESIDE the hosts: each only lists tests,
         # and the hosts are the gate's longest step.
-        listed = self.legs.pool_listings(spawn, todo)
+        listed |= self.legs.pool_listings(spawn, population)
         # ⭐ THE PREFLIGHT (DESIGN-test-build-ci.md §3.14.15): the declared classes whose red
         # means a derived or pinned file is stale (scripts/build_targets.json), one host per assembly, beside the listings
         # and before the whole population. A red one ENDS THE GATE RED here: the population does not run (the owner's
@@ -549,7 +566,7 @@ class Gate:
                                 f" · {out.slot} · toolchain {out.toolchain} (run {run.name})", 1)
         preflown = {a: tuple(c) for a, c in (out.preflight.get("classes") or {}).items()}
         listings: dict[str, Counter] | None = None
-        plan: dict[str, Path | None] = {asm: None for asm in todo}
+        plan: dict[str, Path | None] = {asm: None for asm in population}
         # ⭐ THE PROGRAM DIFFERENTIAL (scripts/gate_differential.py; DESIGN-test-build-ci.md §3.14.13). The Conformance
         # host's plan is DEFERRED: the other hosts start now, and in its own thread the capture (the compiles the capture
         # store does not hold, made through the compiled-program store its host then hits: one compile of each program)
@@ -586,7 +603,7 @@ class Gate:
             except PopulationError as e:
                 return self._finish(out, run, NOT_RUN_CAUSES["population"].verdict,
                                     f"the population could not be listed: {e}", 2)
-            plan = self.legs.plan(out, run, listings, carry, todo, preflown)
+            plan = self.legs.plan(out, run, listings, carry, population, preflown)
         if prepared is not None and asm_d in plan:
             retry = plan[asm_d]
 

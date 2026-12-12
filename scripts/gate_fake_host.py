@@ -52,6 +52,7 @@ class FakeHost(Host):
         "Unit": ["N.Unit.A", "N.Unit.B", "N.Unit.C", "N.Unit.D"],
         "RepoDrift": ["N.Drift.A", "N.Drift.B", "N.Drift.C"],
         "Characterization": ["N.Char.A", "N.Char.B"],
+        "BuildGraph": ["N.Build.A"],
     }
 
     def __init__(self, root: Path, lock: Path, plant: set[str] = frozenset(),
@@ -81,6 +82,9 @@ class FakeHost(Host):
         #: Every host the gate started, in order, by its file name (`<assembly>` or `preflight-<assembly>`), and the
         #: cases each ran (a case runs once).
         self.hosts_run: list[str] = []
+        #: The hosts started while the exclusive stage held every slot (`widen_slot` .. `narrow_slot`).
+        self.hosts_widened: list[str] = []
+        self.widened = False
         self.cases_run: list[str] = []
         self.committed_tree = self.trees[0]  # HEAD's tree: a gate of a clean working tree measures it
         self.slots_taken = 0
@@ -219,6 +223,16 @@ class FakeHost(Host):
         self.slots_taken += 1
         return Slot(0, 1, 1, 0.0, -1)  # a held slot's shape, no lock: the cap itself is gate_slot.py's self-test
 
+    def widen_slot(self, slot, say):
+        """The exclusive stage's hold, planted: recorded in `events` (the cap and the queue are gate_slot.py's self-test)."""
+        self.events.append("widen")
+        self.widened = True
+        say("gate-slot: planted: the exclusive stage holds every slot")
+
+    def narrow_slot(self, slot):
+        self.events.append("narrow")
+        self.widened = False
+
     def default_base(self) -> str:
         return self.base_sha
 
@@ -255,13 +269,29 @@ class FakeHost(Host):
         over a planted graph (`graph`). The real key's digest over a real tree is buildgraph.py's self-test and the
         real-key arm here."""
         if self.planted_graph is not None:
-            return super().target_keys(tree, facets, outputs, refused)
+            return self._build_graph_passed(super().target_keys(tree, facets, outputs, refused))
         planted = self.keys.get(tree, tree)
         out = {}
         for asm in GATED_ASSEMBLIES:
             value = planted.get(asm, tree) if isinstance(planted, dict) else planted
+            if asm in self.graph().exclusive() and "build-graph" not in self.plant:
+                value = "build-files"   # no planted change touches a build file
             out[asm] = f"{asm}:{value}|{facets['platform']}|{facets['configuration']}|{facets['toolchain']}"
-        return out
+        return self._build_graph_passed(out)
+
+    def _build_graph_passed(self, keys: dict) -> dict:
+        """THE EXCLUSIVE STAGE'S TARGETS ARE UP TO DATE unless the arm plants `build-graph` (kb/Work PB7075): their key
+        is the build files, which no other planted change touches, so the store holds their pass at it, as a host's
+        store holds one from the last change that touched a build file."""
+        if "build-graph" in self.plant:
+            return keys
+        store = self.store()
+        for asm in self.graph().exclusive():
+            name, k = self.graph().by_assembly()[asm].name, keys.get(asm)
+            if k and store.lookup(name, k) is None:
+                store.record(name, k, {"assembly": asm, "run": "planted", "worktree": "planted",
+                                       "counts": {"ran": len(self.POPULATION[asm])}})
+        return keys
 
     def head(self) -> str | None:
         return "head-1"
@@ -327,6 +357,8 @@ class FakeHost(Host):
     def run_host(self, asm, run, env, spawn, name, say) -> int:
         self.envs[name] = dict(env)
         self.hosts_run.append(name)
+        if self.widened:
+            self.hosts_widened.append(name)
         if f"hang-{name}" in self.plant:   # a host that blocks for ever, judged by the REAL watchdog
             try:
                 return self.watched(list(HANG_FOREVER), asm, run, env, spawn, name, say)

@@ -15,7 +15,7 @@ neither can own it; the decision and the measurement behind it are kb/Work PB707
 | The lane journal, the lane-health line and the measurement | 10 | PB7082 | designed |
 | An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | PB7074 | designed |
 | Locate by probe with a base control; MAIN RED stops the line | 4 | PB7077 | designed |
-| Build-spawning tests run in their own keyed target, alone | 3.2 | PB7075 | designed |
+| Build-spawning tests run in their own keyed target, alone | 3.2 | PB7075 | BUILT |
 | The drift stage before the population; READY is a stamp | 5.1, 5.2 | PB7078 | designed |
 | The observer owns the process tree; the gate hands the tracked-file list | 3.3 | PB7076 | designed |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | PB7066 | designed |
@@ -146,8 +146,9 @@ props or targets file changes, and the test pays a nested Release build in the m
 - The gate runs the target in an **exclusive stage**: after the solution build and before the preflight, with no other
   host of this gate started and no other gate running. `build_targets.json` declares the stage (`"stage":
   "exclusive"`); `gate_legs` runs exclusive targets one at a time, and for the stage the gate takes every slot of
-  `gate_slot` (it waits in the FIFO for the other slot to empty, then gives the extra slots back). The wait is paid only
-  by a change that touches a build file.
+  `gate_slot` (`GateSlots.widen`: it gives its own slot back and waits in the FIFO until no slot is held, so two gates that
+  both widen never each hold one slot and wait for the other's; then it holds every slot and gives the extras back with
+  `Slot.narrow`). The wait is paid only by a change that touches a build file.
 - The new assembly is added where every test assembly is named: the solution, `build_targets.json`, the weights file and
   the CI workflow's shards.
 - The drift test `NoBuildInThePopulationDriftTests` scans every other test project for a child process whose file name
