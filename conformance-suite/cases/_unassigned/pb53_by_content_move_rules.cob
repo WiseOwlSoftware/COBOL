@@ -28,7 +28,7 @@
       *> Pairs 4-5 are the WIDTH-DIFFERING crossings that strict identity had
       *> made unreachable, so the emitter never needed a store discipline for
       *> them. It does now: 14.6.8.6 truncates on the right into a boolean
-      *> receiver, and the crossing reaches MoveEmitter.ConvertSource - the one
+      *> receiver, and the crossing reaches ElementaryMoveConverter.ConvertSource - the one
       *> place that discipline is written - rather than re-deriving it.
       *>
       *> THE VALUES of pairs 2, 3 and 5 are determination D-B5 (docs/CONFORMANCE.md;
