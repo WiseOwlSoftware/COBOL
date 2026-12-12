@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
 /// ⛔ THE CLASS AND INTERFACE IMPORT FROM THE EXTERNAL REPOSITORY (ISO §2023:12.3.8.3 SR6, SR9, §2023:12.3.8.4 GR6, GR9;
-/// DESIGN-external-repository §8.4 step 3, §10.6): the group's <see cref="IOoImporter"/>. It builds the imported class, interface and
+/// DESIGN-external-repository §8.4 step 3 and DESIGN-external-repository §10.6): the group's <see cref="IOoImporter"/>. It builds the imported class, interface and
 /// method symbols from the records the search (<see cref="RepositoryIndexCache"/>) answers, and decodes a class's record only when
 /// the class is completed, once the class it names can be named.
 /// </summary>

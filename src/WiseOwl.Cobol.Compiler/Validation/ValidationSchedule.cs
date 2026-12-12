@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
-/// ⛔ THE VALIDATION SCHEDULE'S PRE-BIND PHASE (docs/rearchitecture/DESIGN-architecture-review.md §8.1 layer 10, §8.3's
+/// ⛔ THE VALIDATION SCHEDULE'S PRE-BIND PHASE (docs/rearchitecture/DESIGN-architecture-review.md §8.1 layer 10 and DESIGN-architecture-review §8.3's
 /// BinderDriver row): the six syntax screens that read only the raw parse tree, the edition and the directive sites, run in
 /// one fixed order before the group is bound. They run first because a malformed structure (a level-number outside its section's set,
 /// a zero integer-n, a conditional statement as an imperative operand) would otherwise reach the binder and fail there, preempting
