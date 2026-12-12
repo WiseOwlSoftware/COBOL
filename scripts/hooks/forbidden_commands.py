@@ -922,7 +922,7 @@ for _st in STEPS:
     if _st.shell != shell_location.POWERSHELL:
         continue
     if _st.location is not None:
-        _process_dir_set = False         # the location moved again: the process directory no longer follows it
+        _process_dir_set = False         # a location change: the process directory set before it is not this location
         continue
     if _SETS_PROCESS_DIR.search(_st.text):
         _process_dir_set = True
