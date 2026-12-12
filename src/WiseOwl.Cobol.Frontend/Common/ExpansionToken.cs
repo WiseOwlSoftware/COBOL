@@ -30,6 +30,11 @@ public sealed class ExpansionToken : CommonToken
     /// place the client wrote it, and never again at the EXPANDS entry.</summary>
     public bool ClientWritten { get; init; }
 
+    /// <summary>The index, among the skeleton text's tokens (<c>SkeletonText.Tokens</c>), of the skeleton token this one copies or, for a
+    /// token the client wrote beside one, of that token: the place in the text a compilation variable the skeleton recorded is read at
+    /// (<c>RecordedVariables</c>, ISO §2023:7.3.11.4 GR1).</summary>
+    public int Ordinal { get; init; }
+
     /// <summary>⭐ THE CURSOR <paramref name="token"/> stands at: its line and column, and the <see cref="Region"/> of the expansion it
     /// belongs to when it is a token of one. Unset for null. Every reporter that positions a sink at a token
     /// asks this, so a diagnostic about an expansion's text is attributed the same whichever screen raised it.</summary>
