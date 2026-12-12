@@ -497,6 +497,28 @@ def case_26_a_unit_in_the_conditional_phrase_of_a_file_statement_holds_a_row_of_
     expect.equal("an open or excluded unit is not held to it", T.statement_problems(
         catalog, "A:X", lines, dict(read_only, disposition="open")), [])
 
+def case_27_a_locator_with_rows_of_its_own_also_holds_every_row_filed_beneath_it(expect):
+    # the three measured in the 1985 catalog (kb/Work PB7009): a lead row at the clause, its format and rules beneath
+    catalog = T.Catalog([
+        _row("X.2.3", "SR", 1, "LEAD", rid="1985-SR-X.2.3-p1"), _row("X.2.3.1", "FMT", None, "F", rid="1985-FMT-X.2.3.1"),
+        _row("X.2.3.2", "SR", 1, "S"), _row("X.2.3.3", "GR", 1, "G"), _row("X.2.3.3", "GR", 2, "G"),
+        _row("VII.2.12", "GR", 1, "LEAD", rid="1985-GR-VII.2.12-p1"), _row("VII.2.12.2", "FMT", None, "F", rid="1985-FMT-VII.2.12.2"),
+        _row("VII.2.12.3", "SR", 1, "S"),
+        _row("VI.3.2", "GR", 1, "LEAD", rid="1985-GR-VI.3.2-p1"), _row("VI.3.2", "GR", 2, "LEAD", rid="1985-GR-VI.3.2-p2"),
+        _row("VI.3.2.1.1", "FMT", None, "F", rid="1985-FMT-VI.3.2.1.1"), _row("VI.3.2.1.2", "SR", 1, "S"),
+        _row("X.2.30", "GR", 1, "A SIBLING WHOSE NUMBER BEGINS WITH THE SAME DIGITS")])
+    ids = lambda loc: sorted(r["rule-id"] for r in catalog.under(loc))
+    expect.equal("X.2.3: its lead row, its format, its syntax rule and its general rules, not X.2.30", ids("X.2.3"),
+                 ["1985-FMT-X.2.3.1", "1985-GR-X.2.3.3-1", "1985-GR-X.2.3.3-2", "1985-SR-X.2.3-p1", "1985-SR-X.2.3.2-1"])
+    expect.equal("VII.2.12 holds the rows beneath its lead", ids("VII.2.12"),
+                 ["1985-FMT-VII.2.12.2", "1985-GR-VII.2.12-p1", "1985-SR-VII.2.12.3-1"])
+    expect.equal("VI.3.2 holds both lead paragraphs and what is beneath", ids("VI.3.2"),
+                 ["1985-FMT-VI.3.2.1.1", "1985-GR-VI.3.2-p1", "1985-GR-VI.3.2-p2", "1985-SR-VI.3.2.1.2-1"])
+    mapped = T.map_unit(catalog, "LEAD-TEST-1", [4], "LEAD", "X-9 2.3")
+    expect.equal("a section alone whose one lead row names it maps with the rows beneath it as witnesses",
+                 (mapped["disposition"], sorted(mapped["rows"])),
+                 ("rows", ["1985-FMT-X.2.3.1", "1985-GR-X.2.3.3-1", "1985-GR-X.2.3.3-2", "1985-SR-X.2.3-p1", "1985-SR-X.2.3.2-1"]))
+
 
 if __name__ == "__main__":
     ensure_utf8()

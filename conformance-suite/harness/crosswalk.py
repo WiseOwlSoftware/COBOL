@@ -383,11 +383,9 @@ class Catalog:
             self.subjects.setdefault(".".join(r["locator"].split(".")[:3]), r["subject"])
 
     def under(self, locator: str) -> list[dict[str, Any]]:
-        """The rows of a locator, else of everything beneath it (a clause the catalog files by its subclauses)."""
-        exact = self.by_locator.get(locator)
-        if exact:
-            return exact
-        return [r for loc, rs in self.by_locator.items() if loc.startswith(locator + ".") for r in rs]
+        """The rows of a locator together with every row filed beneath it (a clause's lead paragraphs, and the format,
+        syntax rules and general rules of its subclauses)."""
+        return [r for loc, rs in self.by_locator.items() if loc == locator or loc.startswith(locator + ".") for r in rs]
 
 
 def words(text: str) -> set[str]:
@@ -409,10 +407,12 @@ def rule_rows(catalog: Catalog, cite: Cite) -> tuple[list[dict[str, Any]], bool]
     """The rows a section cite names, and whether they are exactly the rules it names (a section alone is not exact)."""
     rows = catalog.under(cite.locator)
     if not cite.rules:
-        return rows, len(rows) == 1
+        # a section alone is exact when its one lead row names it; the rows beneath it ride with that row
+        return rows, len(catalog.by_locator.get(cite.locator) or rows) == 1
     head, _, last = cite.section.rpartition(".")
     kind = cite.kind or _SUBSECTION_KIND.get(last)
-    scope = rows
+    # a rule number is a number within the cited subsection's own rows; with none of its own it is read beneath it
+    scope = catalog.by_locator.get(cite.locator) or rows
     if cite.kind and rows and all(r["kind"] != cite.kind for r in rows):
         # a kinded rule on another kind's subsection (`6.20.2 GR10`) names that statement's rule (design section 6.3)
         scope = catalog.by_locator.get(f"{cite.roman}.{head}.{_KIND_SUBSECTION[cite.kind]}", [])
