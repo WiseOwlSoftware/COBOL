@@ -60,8 +60,8 @@ public static class IntrinsicArguments
     /// <c>MinArgs</c>); the table(ALL) lane is held by <see cref="AllArgs{T}"/>. The arity gate ALONE does not hold it:
     /// <c>TableAllPlace.StaticCount</c> is null for an OCCURS DEPENDING or DYNAMIC ALL level, so <c>FUNCTION VARIANCE(TBL(ALL))</c>
     /// passes arity with <c>given == 1</c> whatever the run-time count is. Every body therefore asserts it at its own entry, delegating
-    /// bodies included, so the carriers cannot disagree about the empty case (<c>Variance</c> once answered a silent 0 where
-    /// <c>VarianceDec</c> died inside <c>SumDec</c>'s <c>xs[0]</c>).</para></summary>
+    /// bodies included, so every carrier (<c>double</c>, <c>CobolDec</c>, <c>Int128</c>) answers the empty case the one way, the raise, and none invents a value or
+    /// indexes <c>xs[0]</c> past the end.</para></summary>
     internal static void RequireArguments(int n, string function)
     {
         if (n != 0) return;
