@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// Annex E covers only 2014 to 2023, so a window below 2023 can be checked against nothing the repository tracks. That
 /// is how <c>FUNCTION ABS</c> sat at <c>IntroducedIn 2014</c> although ISO/IEC 1989:2002 Annex F.2 item 78 heads its
 /// new-function list with it, and why the wrong year then spread to three traceability rows
-/// (<c>SpecTraceabilityInventoryDriftTests.EveryFunctionRule_StartsNoEarlierThanItsFunction</c> trusts the catalog) and
+/// (<c>SpecTraceabilityInventoryDriftTests.EveryFacility_ResolvesAndHoldsItsRowsBand</c> trusts the catalog) and
 /// to four goldens. <c>tests/version-matrix/intrinsic-introductions.json</c> commits the evidence — each edition's list
 /// with the passage it was read from, since the 2002 and 2009 drafts are not tracked in git — and this class holds the
 /// catalog to it in both directions, so the next window cannot be mis-dated by a hand edit of one row.

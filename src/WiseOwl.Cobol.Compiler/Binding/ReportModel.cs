@@ -35,6 +35,10 @@ public sealed class ReportModel
     /// <summary><see cref="Name"/> as the declaring token wrote it, which a listing prints; null when the word is written as it is spelled.</summary>
     public string? WrittenName { get; init; }
 
+    /// <summary>The name a diagnostic prints: <see cref="WrittenName"/> when the declaring token wrote the word otherwise than its
+    /// comparison spelling <see cref="Name"/> (a 2002 stand-in), else <see cref="Name"/>.</summary>
+    public string DisplayName => WrittenName ?? Name;
+
     /// <summary>The report description entry's own source position — the cursor every post-build rule about the report
     /// (<c>ReportSectionBinder.ResolveReports</c>) is reported at when no finer position is known, so an RD diagnostic is never
     /// printed without a file and line.</summary>

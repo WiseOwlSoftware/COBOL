@@ -21,6 +21,10 @@ public sealed record IndexDeclaration(string Name, DataItem Table, string Cell)
     /// spelled.</summary>
     public string? WrittenName { get; init; }
 
+    /// <summary>The name a diagnostic prints: <see cref="WrittenName"/> when the declaring token wrote the word otherwise than its
+    /// comparison spelling <see cref="Name"/> (a 2002 stand-in), else <see cref="Name"/>.</summary>
+    public string DisplayName => WrittenName ?? Name;
+
     /// <summary>Every INDEX-NAME declaration under <paramref name="root"/> (its subtree's <c>INDEXED BY</c> declarations, each
     /// with its own cell). The ONE subtree walk every cell router, bridge and emitter reads; a model query, so
     /// a backend asks it without the binder.</summary>

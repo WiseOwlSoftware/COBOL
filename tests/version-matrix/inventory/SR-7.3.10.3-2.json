@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1373 landed (w1019 G). SR2 'Each literal shall be an alphanumeric literal, shall not be specified in hexadecimal-alphanumeric format, shall not contain a space character, and shall be evaluated as case-insensitive' (cite.py OK §7.3.10.3 2)). The reader now gives a literal with no closing delimiter, or one the next character does not separate (§8.3.5 5)), as defective (COBOL1623), and reads a doubled quotation symbol as one character (§8.3.3.2.3 3)); the hexadecimal / national prefix and space-free screens are unchanged.",
  "restricts": "yes",
  "restricts-by": "shall not",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:cobol-words-directive-2023"
 }

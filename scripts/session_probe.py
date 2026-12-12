@@ -152,6 +152,13 @@ def stops() -> list[str]:
     return py("scripts/orchestrator/coord.py", "stops").lines
 
 
+def restarts() -> list[str]:
+    """Each host restart of the last three days, its cause, and the sessions it killed that nobody resumed: a restart ends
+    every agent at once and leaves no report, so the first session after it must read it here. The rule
+    and the ⛔ live in host_restarts.py."""
+    return py("scripts/host_restarts.py").lines
+
+
 # ── 2. Diagnostic band ──────────────────────────────────────────────────────────────────────────────────────────────────
 def diag() -> list[str]:
     """The next-free rule (the CEILING of the src scan, the catalog scan and every code already reserved for an in-flight
@@ -274,9 +281,10 @@ def growth() -> list[str]:
 
 
 def flow() -> list[str]:
-    """THE FOUR FLOW NUMBERS every tooling change is judged against (DESIGN-orchestrator-loop.md section 18): compiler notes
-    landed per day, hours from actionable to merged, the share waiting, dollars and gate minutes per landed note. The rule
-    lives in flow_numbers.py; the probe prints its --brief line, whose waiting share is the last full reading's."""
+    """THE FLOW NUMBERS every tooling change is judged against (DESIGN-orchestrator-loop.md section 18): compiler notes
+    landed per day, hours from actionable to merged, the share waiting, dollars and gate minutes per landed note, notes
+    on two live branches (duplicate work) and trains with no outcome. The rule lives in flow_numbers.py; the probe prints
+    its --brief line, whose waiting share and duplicate-work count are the last full reading's."""
     return [f"flow : {l}" for l in py("scripts/orchestrator/flow_numbers.py", "--brief").lines]
 
 
@@ -383,6 +391,7 @@ SECTIONS: list[tuple[str, Section]] = [
     ("tree", tree_state),
     ("mailbox", mailbox),
     ("stops", stops),
+    ("restarts", restarts),
     ("memory index", memory_index),
     ("diag", diag),
     ("VCR", vcr),
