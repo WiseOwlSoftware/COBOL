@@ -223,6 +223,12 @@ class FakeHost(Host):
         self.slots_taken += 1
         return Slot(0, 1, 1, 0.0, -1)  # a held slot's shape, no lock: the cap itself is gate_slot.py's self-test
 
+    def tracked_files(self, run):
+        """The planted tracked-file list: two paths, NUL-separated, as `git ls-files -z` writes them."""
+        path = run / "tracked-files.z"
+        path.write_bytes(b"a.txt\0src/b.cs\0")
+        return path
+
     def widen_slot(self, slot, say):
         """The exclusive stage's hold, planted: recorded in `events` (the cap and the queue are gate_slot.py's self-test)."""
         self.events.append("widen")

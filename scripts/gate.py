@@ -525,6 +525,11 @@ class Gate:
         # build (scripts/build_targets.json `"stage": "exclusive"`) runs here, after the build and before the preflight,
         # alone, with every gate slot held; it is in `todo` only when its key moved (a build file changed). The audits go
         # on beside it: they are no test host.
+        # ⭐ THE TRACKED-FILE LIST (kb/Work PB7076): listed once here, before any host, and handed to every host.
+        try:
+            self.legs.list_tracked(run)
+        except OSError as e:
+            return self._finish(out, run, NOT_RUN_CAUSES["driver"].verdict, f"the tracked files could not be listed: {e}", 2)
         exclusive = [asm for asm in self.host.exclusive() if asm in todo]
         listed = self.legs.exclusive(out, run, spawn, exclusive, carry, slot)
         if self.host.hosts_live.stopped_any():

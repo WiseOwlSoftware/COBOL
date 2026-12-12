@@ -17,7 +17,7 @@ neither can own it; the decision and the measurement behind it are kb/Work PB707
 | Locate by probe with a base control; MAIN RED stops the line | 4 | PB7077 | designed |
 | Build-spawning tests run in their own keyed target, alone | 3.2 | PB7075 | BUILT |
 | The drift stage before the population; READY is a stamp | 5.1, 5.2 | PB7078 | designed |
-| The observer owns the process tree; the gate hands the tracked-file list | 3.3 | PB7076 | designed |
+| The observer owns the process tree; the gate hands the tracked-file list | 3.3 | PB7076 | list BUILT; tree designed |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | PB7066 | designed |
 | Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | PB7083 | designed |
 | Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | PB7080 | designed |
@@ -168,6 +168,8 @@ build keeps its analyzer dll open so the retry cannot reset the directory.
   names the survivor.
 - A file the test reads after the child (`OemConsoleCli.Run`) is read after the tree is empty. A file still held then is
   a `HarnessNonObservationException` that names the holder, never an `IOException`.
+- The job is the child's from its birth (`CreateProcessW` with `PROC_THREAD_ATTRIBUTE_JOB_LIST`): `HostBoundChildren`
+  records why a job assigned after `Process.Start` loses a race to a child that has made a job of its own.
 - `TrackedTree` reads the file `WISEOWL_COBOL_TRACKED_FILES` names when it is set. The gate writes it once per run
   (`git ls-files -z` in the gate's own process, before any host) and sets the variable in `gate_host.host_env`. Outside a
   gate the test lists the tree itself, as now. One process the 51 files of tests depended on, per host, is gone from the
