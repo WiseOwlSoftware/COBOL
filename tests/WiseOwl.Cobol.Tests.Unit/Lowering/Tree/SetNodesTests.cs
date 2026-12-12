@@ -326,4 +326,102 @@ public sealed class SetNodesTests
             Assert.Contains(line, printed, StringComparison.Ordinal);
         Assert.Contains("CobolNum.ParseImageSending(G.N1, _P_", printed[printed.IndexOf("__ptrBy", StringComparison.Ordinal)..], StringComparison.Ordinal);
     }
+
+    private const string ContentSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. SCONTENT.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 WS-SIGNED PIC S9(4)V99 SIGN IS LEADING SEPARATE.
+               01 WS-C3 PIC S9(3)V9 COMP-3.
+               01 WS-U PIC 9(3).
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   SET CONTENT OF WS-SIGNED TO FARTHEST-FROM-ZERO.
+                   SET CONTENT OF WS-C3 WS-U TO NEAREST-TO-ZERO SIGN NEGATIVE.
+                   STOP RUN.
+        """;
+
+    /// <summary>⛔ SET CONTENT OF a fixed-point numeric item TO FARTHEST-FROM-ZERO or NEAREST-TO-ZERO (§2023:14.9.39 Format 15, GR32 and GR36) stores the value its
+    /// description permits through the MOVE the binder built, whose sender is that value held as a literal: the numeric MOVE's nodes store it, one Move statement node per
+    /// receiver with no hole and no text (kb/Work PB6874). An unsigned receiver takes the negative extreme's magnitude through the same store.</summary>
+    [Fact]
+    public void ANumericContentExtreme_IsTheNumericMovesStoreAsNodes()
+    {
+        var module = EmitTreeLoweringTests.Lowered(ContentSource, 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.Equal(3, moves.Count);
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t && t.Contains("CobolNum.Store", StringComparison.Ordinal));
+        string[] expected =
+        [
+            "WS_SIGNED = (long)(CobolNum.Store((Int128)(999999L), 2, _P_",
+            "WS_C3 = (long)(CobolNum.Store((Int128)(-1L), 1, _P_",
+            "WS_U = (long)(CobolNum.Store((Int128)(-1L), 0, _P_",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+    }
+
+    private const string LocatedSource = """
+               IDENTIFICATION DIVISION.
+               FUNCTION-ID. SLOCF.
+               DATA DIVISION.
+               LINKAGE SECTION.
+               01 L-RES PIC S9(9).
+               PROCEDURE DIVISION RETURNING L-RES.
+                   MOVE 7 TO L-RES
+                   GOBACK.
+               END FUNCTION SLOCF.
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. SLOCATE.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               REPOSITORY.
+                   FUNCTION SLOCF.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 W-NAME PIC X(8) VALUE "SLOCATE".
+               01 PP1 USAGE PROGRAM-POINTER.
+               01 PP2 USAGE PROGRAM-POINTER.
+               01 FP1 USAGE FUNCTION-POINTER TO SLOCF.
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   SET PP1 PP2 TO ENTRY "SLOCATE".
+                   SET PP1 TO ENTRY W-NAME.
+                   SET FP1 TO ADDRESS OF FUNCTION SLOCF.
+                   STOP RUN.
+               END PROGRAM SLOCATE.
+        """;
+
+    /// <summary>⛔ SET … TO ENTRY and SET … TO ADDRESS OF FUNCTION with their not-found conditions not checked are pointer-family statement nodes with no hole and no text: the
+    /// unit is located once by its literal or by the identifier's content in the edition's spelling (§2023:8.4.3.13.4 GR1, §2023:8.4.3.12.4 GR1), the result stored into
+    /// each receiver in order, and a function of a compile-time signature screened first, a mismatch changing no receiver (§2023:14.9.39.4 GR14) (kb/Work PB6874).</summary>
+    [Fact]
+    public void AUnitLocatedByName_IsPointerStatementNodes()
+    {
+        var module = EmitTreeLoweringTests.Lowered(LocatedSource, 2014);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        string printed = CSharpPrinter.Print(module);
+        var pointers = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.PointersAndAllocation).ToList();
+        Assert.NotEmpty(pointers);
+        Assert.All(pointers, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        Assert.DoesNotContain(recorded, o => o.Kind != RecordedKind.Statement && o.Text is { } t
+            && (t.Contains("ProgramRegistry.EntryOf", StringComparison.Ordinal) || t.Contains("ProgramRegistry.FunctionAddressOf", StringComparison.Ordinal)));
+        string[] expected =
+        [
+            "string __ppNm0 = \"SLOCATE\";",
+            "ProgramRegistry.EntryOf(__ppNm0, out __ppNf0);",
+            "PP1 = __ppE0;",
+            "PP2 = __ppE0;",
+            "string __ppNm1 = ExternalizedNames.FormInEdition(W_NAME, ",
+            "ProgramRegistry.FunctionAddressOf(__fpNm2, out __fpNf2);",
+            "bool __fpBad2 = !ProgramRegistry.FunctionSignatureMatches(__fpA2, 0);",
+            "if (!__fpBad2)",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+    }
 }

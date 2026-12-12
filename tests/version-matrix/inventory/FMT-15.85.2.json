@@ -8,5 +8,6 @@
  "notes": "kb/Work PB101 T7 (2026-08-18): FUNCTION STANDARD-COMPARE ( argument-1 argument-2 [ ordering-name-1 ] [ argument-4 ] ) — the bespoke binder takes the two operands, then a bare ordering-name and/or an integer level in either order the format admits; ArgKinds ssoi ('o' = §15.3 argument type 12). Below 2002 the function is COBOL1502 (standard-compare-2002).",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:STANDARD-COMPARE"
 }
