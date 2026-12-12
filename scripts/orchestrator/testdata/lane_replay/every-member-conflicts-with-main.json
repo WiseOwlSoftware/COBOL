@@ -1,0 +1,20 @@
+{
+  "why": "Trains 20261211T000652Z, 20261211T123338Z, 20261211T221000Z and 20261212T042910Z each opened, found every member conflicting with main at build (docs/rearchitecture/DESIGN-emit-tree.md for PB6907, an add/add of kb/Work/PB7011.md, src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs for PB5577), and ended `build-failed` \"no member merged: nothing to build\" with neither the members nor a reason recorded, holding the lane an hour each time. `train.select` merges each branch onto main in memory before any train exists: a branch that conflicts with main is stale, its report turns SPLIT (its finisher merges main), the lane journal records it with its conflict, and no train is planned.",
+  "train": "20261211T000652Z",
+  "account": "mythos",
+  "ready": ["w20262453b-PB6907", "w20262466a-PB7011", "w20262462a-PB5577"],
+  "stale": {
+    "w20262453b-PB6907": "its merge conflicts in docs/rearchitecture/DESIGN-emit-tree.md",
+    "w20262466a-PB7011": "its merge conflicts in kb/Work/PB7011.md (add/add)",
+    "w20262462a-PB5577": "its merge conflicts in src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs"
+  },
+  "ticks": 6,
+  "expect": {
+    "no_train": true,
+    "stale": {
+      "w20262453b-PB6907": "docs/rearchitecture/DESIGN-emit-tree.md",
+      "w20262466a-PB7011": "kb/Work/PB7011.md",
+      "w20262462a-PB5577": "IntrinsicArgumentRules.cs"
+    }
+  }
+}

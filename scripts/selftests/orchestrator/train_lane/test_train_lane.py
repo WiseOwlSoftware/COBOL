@@ -108,8 +108,10 @@ class World:
 
         def outcome(g, now):
             if self.verdicts:
-                return self.verdicts.pop(0), "planted"
-            return ("RED", "run 1: RED") if set(g["members"]) & self.red else ("GREEN", "run 1: GREEN")
+                return self.verdicts.pop(0), "planted", {}
+            if set(g["members"]) & self.red:
+                return "RED", "run 1: RED", {"failed": ["Unit RED"], "unjudged": ["host x"]}
+            return "GREEN", "run 1: GREEN", {}
 
         def release(sid):
             if self.refuse_release:
@@ -304,6 +306,11 @@ def case_060_a_red_train_is_bisected_to_its_red_member(expect):
                  "with its two bisect gates; the train finished, and b-d rides the next train",
                  (w.marked, w.sections.get("b-c"), len(w.notes), w.records[0], w.built[3][1] if len(w.built) > 3 else None),
                  (["b-c"], train.GATE_RED_SECTION, 1, (tid, "red", 2), ["b-d"]))
+    first = next(e for e in ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), tid)) if e["event"] == "gate-read")
+    expect.equal("the RED gate-read carries its class, minutes, members and the record's failed and unjudged checks "
+                 "(DESIGN-landing-pipeline.md section 10)",
+                 (first["class"], isinstance(first["minutes"], float), first["members"], first["failed"], first["unjudged"]),
+                 ("RED", True, ["b-a", "b-b", "b-c", "b-d"], ["Unit RED"], ["host x"]))
     one = World(["b-solo"], red={"b-solo"})
     one.run_out()
     expect.equal("a red train of one is its own red member, with no bisect gate",
@@ -569,6 +576,9 @@ def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
                  tl.gate_outcome({**g, "launched": now - 960}, now)[0], "NONE")
     run(2, now - 10, "RED — 3 failed [Unit]")
     expect.equal("this launch's RED record is RED", tl.gate_outcome(g, now)[0], "RED")
+    expect.equal("a gate record's failed reasons and unjudged cases are the gate-read's evidence",
+                 tl.gate_checks({"reasons": ["Unit RED"], "unjudged": {"Unit:T.M": "aborted"}}),
+                 {"failed": ["Unit RED"], "unjudged": ["Unit:T.M"]})
     run(3, now - 5, "GREEN — 72000 passed")
     expect.equal("this launch's newest record decides: GREEN", tl.gate_outcome(g, now)[0], "GREEN")
     run(4, now - 2, "HUNG — Unit HUNG: N.T.M; … (kb/Work PB6487)")

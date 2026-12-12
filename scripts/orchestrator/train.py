@@ -997,6 +997,9 @@ def main(argv: list[str] | None = None) -> int:
 def run_verb(a: argparse.Namespace, ap: argparse.ArgumentParser) -> int:
     """The verb `main` parsed, run; a TrainError rises to `main`, the one place it becomes an exit code."""
     cdir = coord.coord_dir(a.coord)
+    if a.action in ("build", "release", "record"):
+        import lane_health  # noqa: PLC0415  (a lane verb run by hand is journaled: DESIGN-landing-pipeline.md 10)
+        lane_health.hand_event(cdir, f"train.py {a.action}" + (f" {a.train}" if a.action != "build" else ""))
     if a.action == "bisect":
         path = pathlib.Path(a.state)
         if path.exists():

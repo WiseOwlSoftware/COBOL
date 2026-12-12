@@ -337,6 +337,8 @@ def drive(cdir: pathlib.Path, repo: pathlib.Path, lane_args: list[str], sup: dic
     """THE DRIVER (module doc), bound to the supervisor `sup` (the {pid, started_at} of the loop lock `ensure` read).
     `once` runs a single cycle (a self-test seam); `review` False runs no review step (-ReviewAgents 0)."""
     from gate_slot import ExclusiveLock  # noqa: PLC0415  (scripts/)
+    import lane_health  # noqa: PLC0415  (the actor mark: a lane verb the driver's steps run is no hand event)
+    os.environ[lane_health.ACTOR_ENV] = "landing-driver"
     d = driver_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
     lock = ExclusiveLock.try_take(d / LOCK, f"landing_driver.py drive (pid {os.getpid()}, {now_iso()})")
