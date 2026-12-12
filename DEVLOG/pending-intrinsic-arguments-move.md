@@ -1,0 +1,24 @@
+## The intrinsic-function argument ABI leaves the value library (PB6245)
+
+The value library named the intrinsics layer: `FunctionValueField` (in `Values/Numeric/`) called `CobolIntrinsics.RequireArguments` and
+`CobolIntrinsics.MedianReal`, and `CobolTable` held the `table(ALL)` argument-list ABI the intrinsic renderers emit (`AllArgs`, `ArgConcat`,
+`With`, `RequireOccurrences`). The ISO 15.3 AR14 empty-argument-list rule was raised by two hand-written copies, `CobolTable.RequireOccurrences`
+and `CobolIntrinsics.RequireArguments`, each composing the detail text and the EditionRule citation (the 1985 A.2.2 p5 arm) itself.
+
+What changed (behavior-neutral; the emitted text differs only in the type name):
+- `FunctionValueField.cs` moved verbatim to `Intrinsics/` (namespace unchanged, so no caller changes).
+- New `Intrinsics/IntrinsicArguments.cs` holds `AllArgs`, `ArgConcat`, `With`, `RequireOccurrences` and `RequireArguments`. `AllArgs`, `ArgConcat`
+  and `With` keep their text; `AllArgs` reaches the shared walk `CobolTable.EnumerateOccurrences` (now `internal`) through `using static`. `AllImage`
+  (the debugging image of a whole table, no argument list) stays in `CobolTable` with the walk.
+- ONE raise: `IntrinsicArguments.EmptyArgumentList(subject)` composes the AR14 text and the edition arm and returns the exception; `RequireOccurrences`
+  (the table(ALL) lane, called by emitted code) and `RequireArguments` (every variadic body) differ only in the subject phrase they pass. The two
+  copies of the sentence are one; the wording of the table(ALL) subject now reads "...the evaluation of an ALL subscript shall result in at least one
+  argument", matching the variadic form. `CobolIntrinsics.RequireArguments` is deleted and its 38 call sites name `IntrinsicArguments.RequireArguments`.
+- `RuntimeApi` names the moved members by `nameof(IntrinsicArguments...)`, so the emitted C# follows from one file. `runtime-member-names.txt`,
+  `PublicAPI.Shipped.txt`/`Unshipped.txt` (one re-baseline) and the drift tests that quote the members move with them; `ValuesLayerRaiseDriftTests`
+  lowers `Tables\CobolTable` from 4 to 2 ambient uses, the two that left with `RequireOccurrences`.
+- Inventory witnesses: `record_verdicts` batches re-sited `AllArgs` (`CobolTable.cs#AllArgs` to `IntrinsicArguments.cs#AllArgs`) on seven 2023 rows
+  and one 2002 row, and `FunctionValueField.cs#OfDigits` on one 1985 row.
+- The four 1985 code reads that named `CobolTable.cs#AllArgs` (1989-RV-A.2.25.4-1, -2, 1989-RV-A.2.45.4-1, -3) cannot be re-sited: the stored read saw
+  `AllArgs` before it carried `[GeneratedCodeCallable]` (PB6850), so the member text at the read's pin is not the text now. They are re-read by a reader
+  and a refuter on this branch and imported with `import --replace`.
