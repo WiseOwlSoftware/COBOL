@@ -33,7 +33,7 @@ public sealed class ValuesLayerRaiseDriftTests
         [Path.Combine("Numeric", "CobolNum")] = 2,
         [Path.Combine("Tables", "CobolDynTable")] = 4,
         [Path.Combine("Tables", "CobolIndex")] = 5,
-        [Path.Combine("Tables", "CobolTable")] = 4,
+        [Path.Combine("Tables", "CobolTable")] = 2,
         [Path.Combine("Text", "CobolBool")] = 2,
         [Path.Combine("Text", "CobolCollation")] = 1,
         [Path.Combine("Text", "CobolDynString")] = 5,
