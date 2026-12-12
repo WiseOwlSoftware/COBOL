@@ -1,4 +1,4 @@
-## The landing pipeline is redesigned from its measured failures: one design, eleven workstreams
+## Entry 4715 — 2026-12-12 12:24 PST — The landing pipeline is redesigned from its measured failures: one design, eleven workstreams
 
 The owner's order: "We have far too many failing train lanes. This, or similar, has been happening for weeks now. Fix it",
 then "Why do you keep ignoring such problems?" This landing records the design and files its work; it changes no code.
@@ -73,3 +73,4 @@ returned 14 findings (3 blockers, 8 major, 3 minor). Each, and the answer:
 
 Four attack lines found nothing: the gate's one-shape audit does not catch `probe.py`; `ensure_released` can tell its
 train's report from another's; OBSERVE spends no quota; account 2's items 2, 4, 5 and 7 each have a structural remedy.
+
