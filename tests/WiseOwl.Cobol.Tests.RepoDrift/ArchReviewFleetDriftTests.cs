@@ -29,7 +29,7 @@ public sealed class ArchReviewFleetDriftTests
     // file.)
 
     // `children` is the number of git processes the self-test starts, one at a time (ObservationBudget's rule: one unit
-    // for the script plus one per serial child; kb/Work PB3108). file_census_notes.py stages its scratch trees through
+    // for the script plus one per serial child). file_census_notes.py stages its scratch trees through
     // ScratchRepo (an init, adds and ls-files); r2_subsystems.py commits a scratch tree and reads it back (ls-tree, cat-file).
     [Theory]
     [InlineData("r2_subsystems.py", "=== R2 SUBSYSTEMS SELF-TEST: PASS ===", 7)]
