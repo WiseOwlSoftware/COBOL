@@ -548,7 +548,7 @@ internal static class OoExpansion
             && entry.expandsPhrase() is null ? entry : null;
 
     /// <summary>The terminal tokens of <paramref name="rule"/>, in order.</summary>
-    private static IEnumerable<IToken> Terminals(IParseTree rule)
+    internal static IEnumerable<IToken> Terminals(IParseTree rule)
     {
         if (rule is ITerminalNode t) { yield return t.Symbol; yield break; }
         for (int i = 0; i < rule.ChildCount; i++)

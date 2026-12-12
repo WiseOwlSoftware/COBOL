@@ -463,6 +463,13 @@ internal static class RuntimeApi
     public static string FactoryObject(string factoryCs) =>
         $"{nameof(RunUnit)}.{nameof(RunUnit.Current)}.{nameof(RunUnit.FactoryObject)}<{factoryCs}>()";
 
+    /// <summary>The type initializer of a copy of an imported class (docs/OO_DESIGN.md, "A copy of an imported class", R2): it verifies the
+    /// deployed class <paramref name="copiedCs"/> still carries the definition whose digest is <paramref name="digest"/>
+    /// (<see cref="Runtime.Repository.CopiedDefinition.Verify"/>).</summary>
+    public static string CopiedDefinitionCheck(string typeCs, string copiedCs, string digest) =>
+        $"static {typeCs}() => global::{typeof(Runtime.Repository.CopiedDefinition).FullName}.{nameof(Runtime.Repository.CopiedDefinition.Verify)}"
+        + $"(typeof({copiedCs}), \"{digest}\");   // a stale copy's methods are unavailable (ISO §2023:14.9.23.4 GR7b)";
+
     // ── Editing (CobolEdit) ──
 
     /// <summary>Edit a numeric value into a PICTURE mask — <c>CobolEdit.Format</c>. <paramref name="cfgArgs"/> is
