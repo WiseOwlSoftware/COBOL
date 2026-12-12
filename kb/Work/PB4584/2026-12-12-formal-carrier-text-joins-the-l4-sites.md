@@ -12,7 +12,7 @@ wave replaces `BasedPointerField` with the symbol, nothing compares the text; th
 symbols the backend spells. DESIGN-backend-abstraction §1.3's L4 row names them.
 
 **Sites:**
-- `src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs` (`LinkageFormal.CarrierField`, `LinkageFormal.ArgumentAreaField`, `LinkageBinder.CallBindLinkage`)
+- `src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs` (`LinkageFormal.<own>`, `LinkageFormal.ArgumentAreaField`, `LinkageBinder.CallBindLinkage`)
 - `src/WiseOwl.Cobol.Compiler/Binding/Model/FormalCarrier.cs` (`FormalCarrier.AreaPointerName`)
 - `src/WiseOwl.Cobol.Compiler/Binding/Model/OoFormal.cs` (`OoFormal.AreaPointerClrName`)
 - `src/WiseOwl.Cobol.Compiler/Binding/Passes/PtrBindBasedAndAddressablesPass.cs` (`Run`)
