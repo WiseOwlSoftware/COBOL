@@ -834,10 +834,11 @@ git cannot list or whose dry merge finds nothing, runs on the role's own model.
 (`finisher-brief.md` step 4: `git push origin <branch>`, never main, never forced), and the lane does not take its word. A finished
 CONFLICT or FINDINGS run that moved its branch's head is checked on every tick until `origin/<branch>` holds the end head
 (`review_lane.publication`, the one predicate: PUSHED, AHEAD, BEHIND, DIVERGED, UNPUBLISHED, UNKNOWN; `status` asks the same
-function): AHEAD (a fast-forward) is pushed by the lane (`push_tip`: plain, never forced, never main) so the review and the
-landing read the new tip; BEHIND, DIVERGED and UNKNOWN are a HOLD (kind conflict, the operator mailed) naming both heads;
-UNPUBLISHED (origin has no such branch, a review finisher before its first landing) needs nothing. The run's `published` field
-ends the check. The same tick runs the stall detector (`stalled`): a branch the survey reads WAITING FOR REVIEW, STOPPED,
+function, and both read its answer through `Publication.published`): PUSHED and BEHIND (origin holds the end head under later
+commits, as after the landing lane's merge of main and DEVLOG stamp) need nothing, nor does UNPUBLISHED (origin has no such
+branch, a review finisher before its first landing); AHEAD (a fast-forward) is pushed by the lane (`push_tip`: plain, never
+forced, never main) so the review and the landing read the new tip; DIVERGED and UNKNOWN are a HOLD (kind conflict, the
+operator mailed) naming both heads. The run's `published` field ends the check. The same tick runs the stall detector (`stalled`): a branch the survey reads WAITING FOR REVIEW, STOPPED,
 BOUNCED or a findings DECISION that stands at one head and state for `IDLE_ALERT_MIN` (60) minutes with no lane agent running
 and no open hold is printed and mailed once per head; `review-lane/idle/<slug>.json` records only when it was first read so.
 
