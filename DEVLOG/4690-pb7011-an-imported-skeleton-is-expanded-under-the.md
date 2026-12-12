@@ -1,4 +1,4 @@
-## PB7011: an imported skeleton is expanded under the compilation variables of its definition
+## Entry 4690 — 2026-12-11 20:25 PST — PB7011: an imported skeleton is expanded under the compilation variables of its definition
 
 A parameterized class whose constant entry reads `01 K CONSTANT FROM XV.` under a `>>DEFINE XV` compiled in its library and was refused
 (COBOL1547, COBOL2364) in a client that expanded it from the repository: `BindSession.NewDataBinder` seeded every element, an
@@ -27,3 +27,4 @@ Goldens `pb7011_skeleton_reads_its_definitions_define` (accepted from 2002, the 
 `pb7011_skeleton_define_refused_at_85`; `ExpansionCompilationVariablesTests` runs an OVERRIDE, an OFF and a PUSH/POP inside the definition, and names defined AS an expression before and inside it,
 imported and in the group (red before the positional record: `KA 7 KB 7` for `KA 5 KB 7`). Sibling sweep: the other arms of the seeding (program units) never carry an expansion; the
 skeleton's AS-phrase name (`PreBindConstants.Identify`) still reads the group's table, a rare shape noted in the report.
+
