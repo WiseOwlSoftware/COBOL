@@ -467,7 +467,7 @@ and the word draws COBOL0901 as every other reserved header does. A reserved wor
 
 The user-word reading is decided on the TOKEN, before the parse that counts (`Parsing/ReservationGateRewriter`;
 its `ParseToFixpoint` is THE gate loop, and EVERY whole-group parse calls it — the group's own parse
-(`Frontend.LexAndParse`), its copies (`Frontend.ParseCopyOf`) and a recorded skeleton's re-parse
+(`GroupParse.LexAndParse`), its copies (`GroupParse.ParseCopyOf`) and a recorded skeleton's re-parse
 (`FragmentParse.ParseUnit`) alike, because a front end that skips the loop can never read a gated word as a name).
 Every round of the loop is the ONE whole-group pass, `CobolTokenStream.ParsePass`:
 which words a round frees depends on the offenders its error recovery reports, and when the skeleton's
@@ -953,7 +953,7 @@ has not DECLARED (`ReservedWordSet.AdmitsAsUserWord` for the strict edition, §2
 a word groups: `IF BZ B-OR (BW B-AND BW)` at 2002+ parses by §2023:8.8.2 Table 4. Under `--permissive` the word's
 legacy reading is the PROGRAM's declaration of it: the parse finds declarations (the §2023:8.9
 gate's `FreedReservedWords`, which `--permissive` also fills for a reserved word it admits), and when a found
-declaration changes which '(' open a SUBSCRIPT (`TokenRetypes.LexesDifferentlyFrom`) `Frontend.LexAndParse` lexes
+declaration changes which '(' open a SUBSCRIPT (`TokenRetypes.LexesDifferentlyFrom`) `GroupParse.LexAndParse` lexes
 and parses the text again with the word declared — so a legacy table `B-OR (1)` still subscripts beside an
 undeclared B-AND operator that takes a parenthesis. A program that declares no reserved word parses once. The
 binder-side subscript re-parse (`ReferenceResolver.SplitSubscriptTokens`) is addressed by the binder
@@ -1147,8 +1147,8 @@ changes are hygiene:
 
 ### 3.6 Preprocessor pipeline (namespace + one contract fix)
 
-The preprocessor runs in this order (`Frontend.Normalize` then `Frontend.Preprocess`, `src/WiseOwl.Cobol.Frontend/
-Pipeline/FrontendDriver.cs`):
+The preprocessor runs in this order (`TextStages.Normalize` then `TextStages.Preprocess`, `src/WiseOwl.Cobol.Frontend/
+Pipeline/TextStages.cs`):
 
 ```
 PhysicalLines.Read (line entry: terminators, tabs, --nist archive markers) → NormalizeToFreeFormMapped (§2023:6.5, main source)
@@ -1304,11 +1304,11 @@ reference formats, and the only place source comments are recognized. Its model:
   other division is program text, and where the division is not known it is CARRIED: each physical line of the candidate
   (header and entry) becomes an inert comment-like slot of the logical text (`CommentEntryCarrier`,
   `LogicalLineBuilder.AddCarrier`; the `TextCarrier.CommentEntry` kind of the one carrier catalogue, `TextCarrier`, beside `TextCarrier.DebugLine`) holding the physical line, and
-  `CommentEntryResolver` — placed in `Frontend.Preprocess` after the merged driver and the COBOL-WORDS stage, before the
+  `CommentEntryResolver` — placed in `TextStages.Preprocess` after the merged driver and the COBOL-WORDS stage, before the
   lexer; `CommentEntryResolutionOrderDriftTests` keeps the place — decides it on the finished text with a cursor that reads
   the words through the group's `CobolWordsMap`, writing the identification case as `AUTHOR. .` and NAMING the
   program-text case: a candidate that is program text was hidden from the stages that must read it (its COPY and REPLACE
-  statements, the replacing over its words, its directives), so `Frontend.RunTextStages` runs the normalizer and
+  statements, the replacing over its words, its directives), so `TextStages.Run` runs the normalizer and
   `Preprocess` again with that candidate's physical line pinned as program text (`CommentEntryPins`, read by the two
   converters where the division is not known) until a run names none. A run pins ONE candidate, the EARLIEST of the
   finished text that is program text: reading it changes only the text after it, so it is settled,
@@ -1336,12 +1336,12 @@ reference formats, and the only place source comments are recognized. Its model:
   per-compilation `ReferenceFormatDiagnostics` (docs/CONFORMANCE.md D-DEBUG: `Rewrite` also names the
   lines it keeps as source, `Frontend.Parse` hands their origins back to the diagnostics, and a noted line that is
   source stands between the parts of a literal where only comment and blank lines may — COBOL3473);
-  `Parsing/DebuggingLineRewriter` (first in `Frontend.LexAndParse`) keeps those tokens when the line's source unit, or a
+  `Parsing/DebuggingLineRewriter` (first in `GroupParse.LexAndParse`) keeps those tokens when the line's source unit, or a
   unit containing it (§2023:12.3.5.4 GR1), declares SOURCE-COMPUTER … WITH DEBUGGING MODE and moves them to the
   `ABSENT_DEBUG_LINE` channel otherwise, so the parser, `SeparatorRule` and `PictureSeparatorPeriodRule` never read an
   absent line. It reads the unit nesting (PROGRAM-ID … END PROGRAM) and the clause off the TOKENS, so a change to the
   `sourceComputerParagraph` / `debuggingModeClause` rules is a change to its `DeclaresMode`. It is the ONE decider of the mode
-  it returns the header offsets of the units whose mode is on (`DebuggingModeUnits`), `FrontendDriver.LexAndParseOnce` stores
+  it returns the header offsets of the units whose mode is on (`DebuggingModeUnits`), `GroupParse.LexAndParseOnce` stores
   them on the tree beside `TokenRetypes`, and the binder (`ConfigurationStep.Produce`, which seeds each unit's slice for
   `ProcedureTableBuilder.DeclCollectSection`'s §1985:XV.2.1.3 GR2 skip) and the version pass's parse arm read that fact; neither reads the clause
   to decide the mode, and neither inherits it. A debugging line inside an open
@@ -1349,16 +1349,16 @@ reference formats, and the only place source comments are recognized. Its model:
   "comment" the line's text is decides whether the text moves the LEXER's own mode (a `)` that closes the subscript,
   the picture string that ends PICMODE). PICMODE and SUBSCRIPT therefore skip the line's text and leave a
   `DEBUG_LINE_IN_REGION` marker (`PIC_DEBUG_LINE` / `SUB_DEBUG_LINE`); `Rewrite` returns the FIRST such line whose unit
-  declares the mode, `Frontend.LexAndParse` blanks that line's carrier (`WithCarriersBlanked`: same columns, same
+  declares the mode, `GroupParse.LexAndParse` blanks that line's carrier (`WithCarriersBlanked`: same columns, same
   offsets) and lexes the text again, and the loop ends when no region line is source. Only the first per pass,
   because the tokens after a skipped source line were lexed without its text; the tokens up to and including it are
   exact, and a region sits after the unit's SOURCE-COMPUTER paragraph. The fragment re-parses
   (`FragmentParse`, `ReparseArgs`) read a slice of THAT text, in which every carrier left is a comment line, so
   `HideAll` is exactly right for them.
   §1985:VI.7.3 asks the program to be syntactically correct "with or without" its debugging lines as comments, at `--std 85`
-  only: `Frontend.ReportDebuggingLinesBreakingTheProgram` (the lines that are source, parsed again
+  only: `DebuggingLineSyntax.ReportBreakingTheProgram` (the lines that are source, parsed again
   hidden: COBOL7061) and `ReportDebuggingLinesBreakingTheProgramAsSource` (the lines that are comment, `Rewrite`'s
-  `hiddenLines`, parsed again with their carriers blanked: also COBOL7061) are the two directions; each runs after a clean parse. The as-source reading runs the same token screens source text gets (`Frontend.ReportTokenScreens`: lexer errors, the unterminated-literal screen, the PICTURE separator period and the separator rules) beside the parse, and a hidden line COBOL7060 already refused is left a comment there, so one cause draws one code.
+  `hiddenLines`, parsed again with their carriers blanked: also COBOL7061) are the two directions; each runs after a clean parse. The as-source reading runs the same token screens source text gets (`GroupParse.ReportTokenScreens`: lexer errors, the unterminated-literal screen, the PICTURE separator period and the separator rules) beside the parse, and a hidden line COBOL7060 already refused is left a comment there, so one cause draws one code.
 - **The program-text area is always positions 8–72**, a shorter record read as space-filled to margin R
   (DOC-A.1-157), so a continued literal carries every position to margin R (§2023:6.3.5).
 - **A syntax error beside text the margin cut NAMES the cut** (COBOL5788). Text past margin R is not program
@@ -1435,7 +1435,7 @@ reference formats, and the only place source comments are recognized. Its model:
   that fact `01 A PIC X VALUE "A"` then `01 B PIC X.` parsed as one entry whose VALUE list took `01` and `B`, and the user
   got COBOL3735 at the 01 and four cascades. `FixedFormAreas.LineOpeningsInAreaA` (the one reading of "begins its line",
   `LastLineOf`, shared with the pass) lists the tokens of the stream that begin their line in area A, at an edition without
-  the `fixed-form-text-in-area-a-2002` row only; `Frontend.NewParser`, the one place a whole-group parser is made, hands it
+  the `fixed-form-text-in-area-a-2002` row only; `GroupParse.NewParser`, the one place a whole-group parser is made, hands it
   to `CobolParserCoreBase.AreaAOpenings` for every parse of every stream (a debugging line read as source has its own). The
   token stream carries the period instead: `MissingPeriodStream.InsertInto`, run by `NewParser` over the
   filled stream before any parse, puts ONE virtual separator period (a `DOT` of the opening's line and column with an empty
@@ -1519,7 +1519,7 @@ reference formats, and the only place source comments are recognized. Its model:
   gate is asked of the FINISHED text, not of the conversion**: COBOL-85 has no floating comment, `*>` is
   an ordinary text-word there (§1985:III), so the fixed-form conversion below 2002 leaves it in the text
   (`ReferenceFormatDiagnostics.FixedFormReadsFloatingComments`, the one edition predicate), COPY and REPLACE read it in
-  library text and pseudo-text, and `SurvivingFloatingComments`, run in `Frontend.Preprocess` after the comment-entry
+  library text and pseudo-text, and `SurvivingFloatingComments`, run in `TextStages.Preprocess` after the comment-entry
   resolver, NOTES each one that survives, and `Frontend.Parse` refuses it (COBOL0900 and, after a character, COBOL2495)
   once the lexer's debugging comment treatment has said which text is program text: a debugging section's and a debugging
   line's text is compiled as comment lines without WITH DEBUGGING MODE (§1985:XV.2.1.3 GR2, §1985:VI.4.3.4 GR5) and a
@@ -1564,7 +1564,7 @@ code:
   associated with the name is permitted … or in a constant entry where the FROM phrase is specified" — and each must
   read the table AS OF ITS OWN LINE ("in text that follows a DEFINE directive"), so a final map is the wrong product.
   The driver records every change a DEFINE made as a `CompilationVariableEvent` (resultant line, name, `CtValue` or
-  null for OFF / a value-less PARAMETER, the operand as written) at the encounter's line; `Frontend.Preprocess` collects
+  null for OFF / a value-less PARAMETER, the operand as written) at the encounter's line; `TextStages.Preprocess` collects
   them under the DEFINE row and replays the PUSH/POP program over them like any other timeline
   (`DirectiveResults.CompilationVariables`, claimed by the `DefineDirective2002` registry entry; GR14's implicit ops
   join through `WithStackOps`). The ONE fold is `CompilationVariableTimeline.DefinitionAt(name, line)` — the per-name
@@ -1621,7 +1621,7 @@ code:
     following the directive). `Frontend.Parse` re-normalizes each pass and `CopyProcessor` hands each library text its
     own ops. **Bootstrap:** the unrestored format often makes the text after the handler unparsable (a free-form
     `END-PERFORM` read as a sequence area), so a pass that did not parse reads its ops off the parser's RECOVERED tree
-    and, where the recovered construct has no END-PERFORM token, `Frontend.LocateEndPerform` finds the phrase in the
+    and, where the recovered construct has no END-PERFORM token, `ImplicitOpFixedPoint.LocateEndPerform` finds the phrase in the
     PHYSICAL text (the first `END-PERFORM` word after imperative-statement-1 outside a comment line and outside a nested
     PERFORM that parsed). That is a guess, verified by the fixed point: speculative re-runs are made while they place
     ops the previous run did not have (each settles at least one more bracket; at most `SpeculationBound` — the
@@ -2655,13 +2655,13 @@ separator at its right edge (a '.' + space is the separator period, a ','/';' + 
 and 3). After the trims the token ends in ',' or '.' in exactly two situations: the separator period follows it
 (legal — NIST NC125A's `PIC 9,9,…,9,.`), or a separator comma/semicolon does (`PIC 999,, USAGE …`,
 `PIC 999., VALUE …`) — the violation, for BOTH symbols. `PictureSeparatorPeriodRule` checks every `PIC_STRING`
-token once, after the post-lex rewrites in `Frontend.LexAndParse`, and yields a COBOL2419 `ScreenViolation`; a separator period necessarily ends the entry, so "last clause" needs no second test. It
+token once, after the post-lex rewrites in `GroupParse.LexAndParse`, and yields a COBOL2419 `ScreenViolation`; a separator period necessarily ends the entry, so "last clause" needs no second test. It
 covers every PICTURE parent (data, report group and screen description entries) because it never looks at the
 parent.
 
 **§2023:8.3.5's separator-context rules are decided the same way, by `SeparatorRule`.** The lexer skips
 the separator space, so no grammar rule can see whether a separator was written — `N,M` and `N, M`, `"AB"N` and
-`"AB" N` are the same token run. `SeparatorRule` runs beside `PictureSeparatorPeriodRule` in `Frontend.LexAndParse`,
+`"AB" N` are the same token run. `SeparatorRule` runs beside `PictureSeparatorPeriodRule` in `GroupParse.LexAndParse`,
 over EVERY token of the unit (all channels), and judges each from the source characters beside it: rule 2 — a
 COMMA / SUB_COMMA / SUB_SEMICOLON, or a lone ';' (the `SEMICOLON` token rides the HIDDEN channel so this rule sees it
 and the parser does not), not immediately followed by a space → COBOL2631, except a numeric literal's
@@ -2682,7 +2682,7 @@ unary or no operator (a numeric literal's own sign, `LINE PLUS`'s `+`) is a ques
 `multiplicativeExpression` and `POWER` under `powerExpression` are binary, `addOp` under `unaryExpression` is unary unless
 `ArithmeticFormationRules.SignIsPartOfLiteral` makes the sign the literal's — and judges the characters beside each
 through the one `OperatorSpacingMessage` verdict (a comma or semicolon followed by a space counts as the space, §2023:8.3.5
-2)). It runs once per tree in `Frontend.LexAndParse` after the parse, and once per directive fragment in the
+2)). It runs once per tree in `GroupParse.LexAndParse` after the parse, and once per directive fragment in the
 conditional-compilation stage's three fragment funnels (`DirectiveDiag.ScreenFragment`, beside `LiteralScreen`), so
 every arithmetic expression — a statement's, a subscript's, a reference modifier's, a function argument's, a
 `>>DEFINE` operand's — is held to it with no consumer to forget. "Separator space" is the lexer's own `WS` set plus the start and end of the text. The parse-recovery hints that
@@ -2734,7 +2734,7 @@ period through `CutTokenTo`, so `DISPLAY "HELLO.` still ends its sentence (a clo
 symbol, so the action needs only the match's last character to know it has nothing to cut).
 `CobolLiteral.IsUnterminated` is the one question the report asks; `CobolLiteral.SplitLiteral` declines an open literal, so the §2023:8.3.3
 rules and the format gates never judge its content. `LiteralScreen.ReportUnterminated` names each one (COBOL5563) — over
-the unit's TOKEN stream in `Frontend.LexAndParseOnce`, first of the post-lex rules, because the open literal is usually why
+the unit's TOKEN stream in `GroupParse.LexAndParseOnce`, first of the post-lex rules, because the open literal is usually why
 the parse fails and a unit whose parse fails is never bound; and over each directive fragment in
 `ScreenFragment`, whose verdict it joins (an open literal has no value to evaluate). The rule is not the reference-format
 stage's: a literal open on a line an `>>IF` omits is legal (§2023:7.3.16.4 GR3), and conditional compilation runs after that
@@ -2793,7 +2793,7 @@ lowercase with Annex C. Three pieces, each in one place:
   answered "cannot parse near STOP" without the cause. One body (`Check`), two word sources chosen by whether the binder
   will run: a compilation whose frontend reported ANY error (a parse that failed, or one that parsed beside a separator,
   PICTURE or preprocessor error: `CompilerDriver` stops before the binder on any) is screened by
-  `Frontend.LexAndParseOnce` over the lexer's whole token stream (`RunOnTokens`, reporting through a frontend `BagSink` in
+  `GroupParse.LexAndParseOnce` over the lexer's whole token stream (`RunOnTokens`, reporting through a frontend `BagSink` in
   its cursored form, next to that error; a word of a fixed-form debugging line that is a comment, channel
   `ABSENT_DEBUG_LINE`, is not a word); any other by `BinderDriver` over the tree's words (`RunOnTree`, through the
   compiler's sink, so the reports sit beside the binder's own diagnostics and do not stop the compile before it), once for

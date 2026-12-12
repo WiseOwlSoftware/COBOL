@@ -25,7 +25,7 @@ public sealed class CobolWordsDirectiveTests
     private static (CobolWordsMap Map, DiagnosticBag Diags) Run(string src, int std = 2023)
     {
         var bag = new DiagnosticBag();
-        // The PIPELINE order (Frontend.Preprocess): the conditional-compilation driver runs first and owns the
+        // The PIPELINE order (TextStages.Preprocess): the conditional-compilation driver runs first and owns the
         // ONE directive-word edition gate (one rule, one place, at the point a >>WORD is
         // recognized); this stage then parses the >>COBOL-WORDS lines the driver left in the text. Running the
         // stage alone would test a path the compiler does not have.
