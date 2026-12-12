@@ -6,7 +6,7 @@ The question arose in the re-read of the code read `1985-GR-IV.4.3.8.4.4-3` that
 Probe: `E:/COBOL-coord/scratch/op1985/init-order/init1.cob` (the refuter's `r1.cob`, unchanged); behaviour is the same before and after PB6230 (the oracle's C# text is identical modulo local names).
 
 **Reading A, the refuter's (`1985-pb6230-a-refute.json`, OVERTURNED).** 1985 INITIALIZE has no timing rule of its own, so §1985:IV.4.3.8.4.4 GR3b's fallback applies: a reference modifier with no subscript is evaluated "at the time
-subscripting would be evaluated" (the same GR3b), which is the once-as-the-first-operation default of §1985:IV.4.3.8, so `abZdef`. GR2's "an implicit MOVE statement to the identified item" says what is moved,
+subscripting would be evaluated" (the same GR3b), which is the once-as-the-first-operation default of §1985:IV.4.3.8, so `abZdef`. §1985:VI.6.17.4 GR2's "an implicit MOVE statement to the identified item" says what is moved,
 not when identifier-1 is identified, and "a series of MOVE statements" describes the elementary stores, not a fresh identification of identifier-1. Beside it: §2023:14.9.20.4 GR3 needed an explicit sentence ("the same as
 if a separate INITIALIZE statement had been written for each identifier-1") to make the per-identifier-1 statement, which argues the 1985 text did not already say it. The refuter itself marked the verdict DOUBTFUL
 rather than overturned if GR2 is read as making each identifier-1 its own statement.
