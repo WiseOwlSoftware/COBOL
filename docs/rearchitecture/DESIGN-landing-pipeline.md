@@ -1,0 +1,597 @@
+# DESIGN — The landing pipeline: from READY to main
+
+Scope: everything between an implementer's READY report and the merge of its commits to `main`: the gate's verdict, the
+train lane, the review and landing lanes, the agents those lanes dispatch, the worktrees they share, and the lines that
+tell a session whether the lanes are healthy. The lanes as they run are described in `DESIGN-orchestrator-loop.md`
+sections 4.9, 4.9.2 and 17, and the gate in `DESIGN-test-build-ci.md` section 3.14. This document is the design those
+sections move to, one workstream at a time: a workstream that lands moves its row of section 0 to BUILT and rewrites the
+section of the other document it replaces in the same change. It is its own document because it spans both of those and
+neither can own it; the decision and the measurement behind it are kb/Work PB7073.
+
+## 0. What is built
+
+| Part | Section | Workstream | State |
+|---|---|---|---|
+| The lane journal, the lane-health line and the measurement | 10 | PB7082 | designed |
+| An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | PB7074 | designed |
+| Locate by probe with a base control; MAIN RED stops the line | 4 | PB7077 | designed |
+| Build-spawning tests run in their own keyed target, alone | 3.2 | PB7075 | designed |
+| The drift stage before the population; READY is a stamp | 5.1, 5.2 | PB7078 | designed |
+| The observer owns the process tree; the gate hands the tracked-file list | 3.3 | PB7076 | designed |
+| The train lane's state machine, typed errors and the replay harness | 7, 11 | PB7066 | designed |
+| Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | PB7083 | designed |
+| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | PB7080 | designed |
+| The worktree lease | 9.1 | PB7079 | designed |
+| The driver observes while the loop is stopped; a bounce is journaled | 9.2 | PB7081 | designed |
+
+## 1. The measured basis
+
+The measurement (kb/Work PB7073; its scripts become `scripts/orchestrator/lane_measure.py`, section 10) read one account's
+train lane over two weeks: 205 trains built, 73 finished red; 276 gates, 122 of them not green, 54.6 of 111.6 gate-hours
+spent on gates that landed nothing. By mechanism, with the root cause this design assigns and the remedy:
+
+| Mechanism | Cost | Root cause | Remedy | Section |
+|---|---|---|---|---|
+| D. A test host could not observe a child process, or the host ran out (39 gates, 34.3 h; 31 of them ended RED, 26.7 h) | 63 % of the waste | The gate's verdict asks WHY a case was not observed (a host-resource signature) before it calls the case unjudged; with no signature it calls a missing observation a test red, and the lane then bisects a red no member made | The verdict reads the KIND of evidence: a non-observation is never a red. It is re-observed once, alone; a second one is a red with a named case | 3.1 |
+| D1. `AnalyzerBuildsOnceDriftTests` (14 gates, 14.0 h) | | A Release build of the runtime, with its nested publishes, started inside the loaded test phase of every gate, to prove a property only the build files can change | Build-spawning tests are a keyed target of their own that runs alone and only when its inputs changed | 3.2 |
+| D2. Child produced no output, file in use, `git ls-files` hang (15 gates, 10.2 h) | | The observer watches and kills one process of a tree; a grandchild holds files and the pipe. One `git ls-files` per test process decides 51 files of tests | The observer owns the tree (a job object); the gate lists the tracked files once and hands the list to every host | 3.3 |
+| C. The same pin or census red in unrelated trains (30 gates, 10.4 h) | | Three causes share the symptom: a member changed code without its hand-judged pin (the class was not in the preflight, and READY is a word, not a check); a pin holds a count or a hash that two correct branches merge into a wrong value; `main` itself is red and every train inherits it with no control that says so | The drift layer runs as a stage before the population; READY is a stamp a script writes; derived counts are settled after every clean merge and no pin holds a scalar summary; every red is located against a base control, and MAIN RED stops the line | 4, 5 |
+| A. A member red alone (47 gates, 9.7 h; with C, 23 gates and 11.3 h went red on a drift class the preflight did not hold) | | As C's first cause. The 18 fail-fast audit reds stopped when READY and the train's pre-check took the gate's own audit list (none since) | As C; the audits ride the READY stamp | 5 |
+| Bisection (65 subset gates, 25.4 h) | | A red is attributed by gating halves of the train through the whole population: 20 to 110 minutes to answer a question about a handful of cases, with no control at the base, so a red of `main` or of the host names a member | Locate by probe: the failing cases alone, on the base first, then on each member | 4 |
+| E. The lane itself (0.3 gate-hours; a 9 h 16 min wedge; most hand interventions) | | The lane's state is several files written by separate effects that are not idempotent, the library raises `SystemExit`, and the tick catches `Exception`; agents write facts (a report's head) the lane then depends on, and nothing supervises an agent or a worktree | One journal per subject is the state; every effect is an `ensure`; the lane supervises, resumes and closes its agents and writes the report's head itself; one lease per worktree | 7, 8, 9 |
+
+The tooling review adopted as kb/Work PB6982 read neither the landing, the review nor the enqueue script; they are this
+design's scope. Its hold deletions stand (section 7.2 answers them at the train, by the merge itself), and its `decide`
+unit loses the choice between two finished branches (section 7.5).
+
+Two questions the measurement answers directly:
+
+- **A member is not gated alone before it joins a train.** After D leaves the reds (it names no member) and the drift
+  layer moves to the preflight, the trains that go red on a behavior test are 9 of 205. A whole gate per member would add
+  about 60 gate-hours to save the bisection's 25; the probe (section 4) answers the same question in minutes.
+- **The train shape stands** (section 6). 132 of 205 trains carried one member, so the lane is bound by waste, not by the
+  cap of two gates: the red rate of a train of one, 28 %, is the number to move.
+
+## 2. The rules
+
+1. **A verdict needs an observation.** A case that was not observed (the harness says so, the host died, the case never
+   ran) is UNJUDGED: never passed and never red. Nothing asks why before saying so.
+2. **The unit of re-observation is the case.** What was not judged is observed again exactly once, by a gate that runs
+   only what the last one did not pass. Twice unjudged is a red that names the case or the host. An assertion that
+   failed is never observed again to turn it green, and a case judged only the second time holds its train until a
+   kb/Work defect names it.
+3. **A red names a member only against a control.** The failing cases are run on the train's base first. A case that
+   fails there is `main`'s and stops the line; a member is named only when the case passes at the base and fails with
+   the member, both observed the same way (a probe against a probe, or a whole gate against a whole gate).
+4. **The journal is the state.** Each subject (a train, a branch) has one append-only journal with one writer. A state
+   is the fold of its journal; no second file is written beside it.
+5. **Every effect is an `ensure`.** It reads the world first and does nothing when its result already exists, so it runs
+   any number of times. A lane function raises a typed error; `SystemExit` exists only in a command's `main`.
+6. **Every state has an owner.** Each non-terminal state names the one lane step that leaves it, the fact that ends it,
+   a deadline, and what the lane does when the deadline passes. A state nothing acts on cannot be declared.
+7. **The lane writes what the lane reads.** A report's head, its commits since the last head and its gate line are
+   derived from git and the gate's record by the lane. An agent writes prose and a result file, never a field a lane
+   decides by.
+8. **One lease per worktree**, taken by everything that writes there and read by everything that would.
+9. **The lanes measure themselves.** Every gate read back, fault, park, stall and hand command is a journal event, and
+   the session probe prints them with thresholds.
+
+## 3. The gate: observation and verdict
+
+### 3.1 A non-observation is UNJUDGED (PB7074)
+
+The harness already draws the line: `ProcessObserver` throws `HarnessNonObservationException` ("NOT a value mismatch and
+NOT a compiler verdict") after its own two attempts. The gate reads it as a failed case and asks `host_resources.judge`
+whether a host-resource signature explains it; the `starved-child` row answers only when both attempts saw the host 90 %
+busy. The measured non-observations at 52 to 64 % busy have no row, so they are test reds, and the lane bisects them.
+The question "why was it not observed" has no reliable answer on this host, and the verdict does not need one.
+
+**The rule.** `gate_legs` classifies each failed case of a host's trx by its evidence:
+
+| Evidence | Class | Verdict when it is the only kind |
+|---|---|---|
+| The error type is `HarnessNonObservationException` | UNOBSERVED | `NOT RUN [unobserved]` |
+| A primary host-resource signature (`host_resources.SIGNATURES`), or a secondary one beside it | UNJUDGED (host) | `NOT RUN [host-exhausted]` |
+| A case the listing holds that no trx reports, in a host the watchdog killed or that died | UNJUDGED (not run) | `HUNG`, or `NOT RUN [host-died]` |
+| Anything else | FAILED | `RED` |
+
+A gate with one FAILED case is RED and names the unjudged cases apart, as it does for host exhaustion. The cases go to
+`<run>/unjudged.txt` and the record's `unjudged` map with their class. Nothing is run again inside the gate.
+
+**The second observation.** The train lane answers every `NOT RUN [unobserved|host-exhausted|host-died]` and `HUNG` the
+same way: it gates the same tree again, in the same worktree. What that gate runs is the pass carry's rule
+(`gate_reuse.PassCarry.carry`): an assembly whose red its trx explains runs only the cases it did not pass, so
+UNOBSERVED cases run without their population; an assembly whose host died or was killed runs whole again, beside
+nothing else, because the other assemblies' passes are carried. `gate_reuse` hands the second gate the first one's
+`unjudged` map, and the verdict rule gains one arm, **`RED — UNJUDGED TWICE`**: a case UNOBSERVED in the carried run and
+UNOBSERVED again; a host HUNG again in a test the first hang named; a host that died again. Each counts only in a run
+whose host shows no resource signature. That red is a verdict about the tree (it cannot finish, alone, twice) and is
+located like any other (section 4): against the base first, so a hang of `main` or of the host names no member. Until
+PB7077 is built the lane's bisection locates it, as it locates a HUNG train now.
+
+**A second run that is itself host-exhausted** counts for nothing. The lane holds (`hold.json`, HOLD_MIN) and then
+gates the same train again in the same worktree; the train is not parked and its members are not planned into another
+train meanwhile, so an exhausted host costs one hold, never a run of whole gates back to back.
+
+**A case observed only the second time holds the release until its defect exists.** A train whose GREEN is composed
+from a second observation journals `unobserved` for each such case (the case, both runs, the members, the host
+reading), and `ensure_released` releases it only when an open kb/Work defect names the case in its `flaky_cases`
+frontmatter; until then the train waits in GREEN, `lane_health` prints ⛔ with the case and its evidence, and the
+account's lane is told once. One note per case covers every later train while it is open, and `work.py check` refuses
+closing it while the journal shows the case unobserved since its fix landed. The flake stays a defect fixed at its root
+(CLAUDE.md): what the second observation changes is that an unmeasured case no longer names a member or spends a
+bisection, never that it is forgotten. No failed assertion is observed again anywhere.
+
+**What this cannot hide.** A member that makes a child hang, a host hang or a host die fails both observations and is
+red, then located. A member that only slows a child passes the second observation; no assertion measured its speed
+before either (the suite refuses wall-clock assertions), the train waits for the case's defect, and the journal's
+events carry the members, so a case unobserved only in trains that carry one member names it in that defect.
+
+`host_resources.judge` keeps its table: it still names the resource in the verdict and still classes a merge-group red
+for the landing lane. It no longer decides whether a non-observation is a red.
+
+### 3.2 Build-spawning tests are a target of their own (PB7075)
+
+`AnalyzerBuildsOnceDriftTests` copies the runtime and analyzer projects to a scratch directory and runs `dotnet build
+-c Release` twice there, inside the RepoDrift host, while three other hosts run the population on every processor. Its
+build used 10 seconds of processor time in six minutes and outlived its kill: it waits on something this host does under
+load, and twelve recorded attempts have not named what. The test is sound in what it asserts and unsound in where it
+runs: the property (the analyzer compiles once in a build and not at all in a second) can only change when a project,
+props or targets file changes, and the test pays a nested Release build in the most loaded minutes of every gate.
+
+- A new test target `build-graph` in `scripts/build_targets.json` (assembly `WiseOwl.Cobol.Tests.BuildGraph`) holds every
+  test that starts a build (`dotnet build|publish|msbuild|pack`). Its `inputs` are the build files (`*.csproj`,
+  `*.props`, `*.targets`, `global.json`, the analyzer's sources), so the gate's own rule applies: a target up to date at
+  its key does not run. A change that touches no build file never runs it.
+- The gate runs the target in an **exclusive stage**: after the solution build and before the preflight, with no other
+  host of this gate started and no other gate running. `build_targets.json` declares the stage (`"stage":
+  "exclusive"`); `gate_legs` runs exclusive targets one at a time, and for the stage the gate takes every slot of
+  `gate_slot` (it waits in the FIFO for the other slot to empty, then gives the extra slots back). The wait is paid only
+  by a change that touches a build file.
+- The new assembly is added where every test assembly is named: the solution, `build_targets.json`, the weights file and
+  the CI workflow's shards.
+- The drift test `NoBuildInThePopulationDriftTests` scans every other test project for a child process whose file name
+  or first argument starts a build, and fails on one: the next such test is refused where it is written.
+- kb/Work PB6641 stays open for the wait itself. In the exclusive stage a wait is a clean observation (one process tree,
+  section 3.3, and a quiet gate), which is the evidence its twelve addenda lacked.
+
+### 3.3 The observer owns the tree; the tracked-file list is handed down (PB7076)
+
+`ProcessObserver` starts one process, measures that process's processor time and kills that process. `cmd.exe /c
+probe.cmd`, a node dry run and a build each leave children: the "0.0 s of processor time" readings measure the shell,
+`stdout.bin` is still held by the `cobol` grandchild when the test reads it (an `IOException`, a test red), and a killed
+build keeps its analyzer dll open so the retry cannot reset the directory.
+
+- Every observed child starts in its own job object on Windows (a process group on Linux). The observer reports the
+  tree's processor time and its live processes, kills the tree, and returns only when the tree is empty; `SurvivedKill`
+  names the survivor.
+- A file the test reads after the child (`OemConsoleCli.Run`) is read after the tree is empty. A file still held then is
+  a `HarnessNonObservationException` that names the holder, never an `IOException`.
+- `TrackedTree` reads the file `WISEOWL_COBOL_TRACKED_FILES` names when it is set. The gate writes it once per run
+  (`git ls-files -z` in the gate's own process, before any host) and sets the variable in `gate_host.host_env`. Outside a
+  gate the test lists the tree itself, as now. One process the 51 files of tests depended on, per host, is gone from the
+  loaded phase.
+
+## 4. Attribution: locate by probe (PB7077)
+
+Bisection answers "which member" by gating halves through the whole population. The question is about the few cases the
+train's gate named, and it has three possible answers the halves cannot tell apart: a member, `main`, or nobody.
+
+**The probe** (`scripts/probe.py`; a targeted helper like `preflight.py`, not a gate shape: it writes no gate record and
+nothing carries from it). `probe.run(worktree, commit, checks)` checks the commit out in a probe worktree, builds with the
+gate's incremental build, runs exactly the named checks (test cases through the gate's own host and retry file; a named
+audit through `gate.py --audits-only`) inside a gate slot of the `landing` class, and answers per check PASS, FAIL,
+UNOBSERVED or NOT RUN. One probe worktree per account is reused, so each build is incremental over the last.
+
+**The search** (`train.locate`, pure; the lane runs its probes). F is the set of failed checks of the train's RED gate
+(FAILED cases, UNJUDGED TWICE cases and hosts, red audits no path explained); B the train's base; M its members in merge order.
+
+1. **Control.** Probe B with F. Each check that fails at B is `main`'s: it leaves F and enters the MAIN RED record
+   (below). The result is cached by (B, check) for every train built on B.
+2. **Each member alone.** For each member, a train of one included, probe B merged with that member, with the F that is
+   left. A member with a FAIL is named: the check passes at the base and fails with the member, both observed the same
+   way.
+3. **The merge.** If F is not explained (some check passed at B and with every member alone), probe the prefixes of M
+   in merge order, by halves, to the shortest prefix that fails: its last member is named "red beside" the members before
+   it, which are not blamed.
+4. **Red only in the population.** If no probe fails a check of F, the red needs the whole population beside it (an
+   order, a shared resource), and a probe cannot be its control. The control is then a whole-population gate of B itself,
+   once per base (its record is cached by B's tree, and the gate of the train that made B answers it when that record
+   covers B's tree). RED on a check of F there: MAIN RED. GREEN: the train's own gate against it is a full control. A
+   train of one names its member; a longer train is searched by halves with whole-population gates, the one case that
+   still pays them, and `lane_health` counts each.
+5. **Unreproduced.** When the halves of step 4 are all GREEN, nothing reproduced the red and nobody is named. The lane
+   journals `flake` with the check; the green halves are released as trains, and the check must be named by an open
+   kb/Work defect (`flaky_cases`, as in 3.1) before a later train that fails it the same way is searched again.
+
+An UNOBSERVED or NOT RUN probe answers nothing and is taken again once; a second one sends the search to step 4.
+A probe counts as a reproduction only on a check of F: a different red in a probe is journaled and decides nothing here
+(the subset red on another case that the bisection counted as a reproduction).
+
+**After the search.** Each named member's report turns SPLIT with the probe's evidence (`train.mark_red`, as now). The
+members not named are built as the remainder train and gated once; that gate is the only whole-population gate a red
+train adds when a probe reproduces the red. Expected cost of a red train of n members: its red gate, 1 + n probes of a
+few minutes, one remainder gate, against the measured 3.6 gates per partly released train.
+
+**MAIN RED stops the line.** A check that fails at the base means every train fails it. The lane writes
+`<coord>/train-lane/<account>/main-red.json` (the base, the checks, the probe's log), builds no train while it stands,
+tells the account's lane, and `lane_health` prints ⛔. The record clears when a probe of the checks at a newer
+`origin/main` passes (tried when `main` moves). Until PB7080 the fix is the account's (`--fix-first`); with it, the lane
+dispatches a finisher job for `main` itself. A train already LOCATED keeps its place: its remainder waits in the phase
+HELD (section 7.2) and is built when the record clears.
+
+## 5. Pins, the preflight and READY
+
+### 5.1 The drift stage: the drift layer runs before the population, by rule (PB7078)
+
+The gate's preflight (the classes `build_targets.json` declares, run after the build and before the population, RED in
+minutes) holds 12 classes. The pins that cost whole gates were not among them: 23 gates, 11.3 h, went red on a drift
+class only after the population ran (`CilAdmissionCensusDriftTests`, `RuntimeMemberNamesDriftTests`,
+`SpecTraceabilityInventoryDriftTests`, `NameTableOwnershipDriftTests` and others), against 2.4 h for the 24 reds the
+preflight caught.
+
+The declared preflight cannot simply grow: its budget is 16 s in all and 10 s a class, and the drift layer is 646
+classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTableOwnershipDriftTests` at 97 s).
+
+- **The drift stage.** After the declared preflight and before the rest of the population, the gate runs the drift
+  layer as a stage of its own: every class whose name ends `DriftTests` or `RatchetTests`, in every test target, and the
+  classes `build_targets.json` lists under `drift_stage` because they pin a file under another name
+  (`RepositoryRoundTripCorpusTests`). The stage's hosts run at once, one per assembly, on every processor, so its wall
+  time is minutes (the heaviest class bounds it), with no budget a new class can break: an unmeasured class runs in the
+  stage like any other. A red stage ends the gate RED as a preflight red does, naming the case, and the population does
+  not run; a green one leaves the population to run less the stage's cases (the population check reads both trx files,
+  as it does for the preflight).
+- The set is computed from the built assemblies' listings by one function (`buildgraph.Graph.drift_stage`); the BUILD
+  TARGETS audit holds the `drift_stage` additions to classes that exist. `lane_health` prints the stage's median wall
+  time and ⛔ past 6 minutes, the point at which the stage's members are chosen again by measured red history.
+- `preflight.py` runs the declared preflight, the drift stage, and its compile-through classes; the governed query is
+  gone (the stage is its superset), so a census that is "not named for the code it counts" needs no query to be picked.
+
+### 5.2 READY is a stamp (PB7078)
+
+"READY requires the gate's audits GREEN and the preflight GREEN at the committed head" is a sentence in three prompts;
+`Report.ready` is a regular expression over the word. `scripts/orchestrator/ready.py stamp <report>` runs
+`gate.py --audits-only` and `preflight.py` in the branch's worktree at a clean committed head and writes
+`**ready-check:** <head> · audits GREEN · preflight GREEN (<n> classes)` into the report; a red run writes nothing and
+prints the reds. `Report.ready` is true only for a report whose status is READY and whose `ready-check` head is its HEAD.
+The train lane does not skip an unstamped READY branch, and does not run the stamp inside its tick: `ensure_stamp`
+starts `ready.py stamp` detached, in a gate slot, in the branch's worktree under the lease (section 9.1; the probe
+worktree at the branch's tip when the branch's own is gone), journals `stamping` with the pid, and reads the result
+back on a later tick like a gate's (`stamped-by-lane`; a red stamp turns the report SPLIT with the reds; a dead stamp is
+started again once, then the branch is PARKED). The implementer's prompt says to run the command; the lane no longer
+depends on its having done so.
+
+The stamp is taken on the member's own base. What only the merged tree shows (one member adds a property, another adds
+its reader) is met by the train gate's drift stage minutes after the build and located by probe.
+
+### 5.3 Settlers: derived counts are recomputed after every clean merge (PB7083)
+
+Some pinned values are a pure function of the merged tree that no branch can have measured: a count that only falls
+(the `walkUses` counts of `architecture-edges.json` and its `census`), the citation baseline's entries that no longer
+occur. Two correct branches merge them clean into a wrong value (both lower 18 to 17; the tree holds 16), and the next
+gate is red on a pin nobody mis-edited.
+
+- `scripts/settle.py` holds ONE table of settlers: a name, the command, the files it may write, and the proof that its
+  output is a function of the tree alone and can only shrink (the edges ratchet "never adds a pair or a row, raises a
+  count or names a remover"; `audit_code_citations.py --write-baseline` "refuses to add an entry"). The table's
+  self-test refuses a settler that can add an entry, raise a count, write a classification or write a source file.
+- **A settler never resolves a conflict and never touches a judged value.** `settle.run(worktree)` runs only after a
+  merge git completed clean (`train.build`'s merges, `enqueue.land`'s merge of `main`), and commits what changed as one
+  mechanical commit (`settle: <names>`), which review coverage excuses like the other mechanical commits. A conflict, in
+  any file, is a finisher's, as now: plain git does every merge and nothing picks a side (the owner's decision, kb/Work
+  PB5110). `RuntimeAbi.pin` has no settler: its counters are decisions (`abi_pin.py`'s own rule that its merge "is never
+  a line edit"), and a conflict in it stays the finisher's with `abi_pin.py settle`. A hand-judged pin has no settler:
+  its red is a member's and is located.
+- The self-test runs each settler over a planted clean merge and fails when it writes outside its files, when a second
+  run changes anything, or when its output differs from a fresh computation on the merged tree.
+
+### 5.4 No scalar summary in a pin (PB7083)
+
+A count, a ceiling or a hash of the entries, stored beside the entries, is the one shape plain git merges wrongly:
+two branches each raise `135` to `136`, git sees one identical edit, and the true count is 137
+(`NameTableOwnershipDriftTests`' ceilings, `cite-resolve-baseline.json`'s `count`, a `walkUses` both branches lowered).
+
+- `RegistryShapeDriftTests` gains the rule: a pin or baseline file holds entries only. A ceiling is the number of
+  entries, computed; "the file only shrinks" is a base-scoped audit that compares the entry set with the base and
+  requires each added entry's decision, in place of a literal a merge can corrupt.
+- `cite-resolve-baseline.json`, the file named in 3 of 13 train landing conflicts, becomes one file per source file
+  under `scripts/spec/data/cite-resolve-baseline/` with no `count`, the registry shape every shared registry already
+  has: two landings that touch different sources touch different files.
+- A per-row count that must stay exact (`walkUses`) is a settler's (5.3), so its merge is settled, not trusted.
+
+## 6. The train shape
+
+The train stands as section 17 of the loop's design has it: N measured, two READY branches build a train at once, a
+lone branch waits its bound. What changes is what a red costs and who it blames:
+
+| | As measured | With sections 3 to 5 |
+|---|---|---|
+| A gate that could not observe a case | RED, bisected, a member SPLIT (25 trains) | NOT RUN, one gate of the unjudged cases |
+| A pin red | 11.3 h after the population, then bisection | the drift stage's minutes, a control probe and a member probe, a named member or MAIN RED |
+| Attribution of a red train | 65 whole-population subset gates | 1 + n probes and one remainder gate |
+| A red of `main` | every train red until someone notices | the first control probe stops the line |
+
+`measured_params.train_n` keeps moving N by the red rate; a `NOT RUN` train is no sample, as now, and a MAIN RED train is
+none either.
+
+## 7. The train lane's state machine (PB7066)
+
+### 7.1 The journal
+
+`<coord>/train-lane/<account>/trains/<train id>.jsonl` is the train's journal and its only state. One writer: the
+account's landing driver, inside the landing lane's tick lock. Each line is one event with a sequence number; the reader
+ignores a torn last line. `cycle.json` and `history.jsonl` are gone: the cycle is the fold of the open train's journal
+(`train_state.fold`), and the history is every journal read in order (`train_lane.py status`, `lane_health`,
+`landing_measure`). `hold.json` and `main-red.json` are the lane's two own records, each written by one `ensure`.
+
+### 7.2 Phases
+
+| Phase | Entered by event | The step that leaves it | Leaves on | Deadline, and then |
+|---|---|---|---|---|
+| PLANNED | `planned` (id, members, why) | `ensure_built` | `built` (branch, head, base, merged, dropped); `build-failed` | 2 ticks; fault |
+| BUILT | `built` | `ensure_gate` (try k) | `gate-launched` (pid, log, try) | 2 ticks; fault |
+| GATING | `gate-launched` | `read_gate` | `gate-read` (run, class, minutes, checks) | the gate lock's holder dead and no record: `gate-read` class NONE |
+| GREEN | `gate-read` GREEN | `ensure_released` | `released` (report) | 2 ticks; fault |
+| RELEASED | `released` | `ensure_recorded` | `finished` green | 2 ticks; fault |
+| UNJUDGED | `gate-read` NOT RUN, HUNG or NONE | `ensure_gate` (try k+1) in the same worktree; after GATE_TRIES, `ensure_hold` (HOLD_MIN) and then try 1 again, the train kept | `gate-launched`; `held` | none: the hold is the wait, and `lane_health` prints ⛔ at the second hold of one train |
+| RED | `gate-read` RED (UNJUDGED TWICE included) | `ensure_shelved`, then `locate` | `probe` events; `located` (named, main, remainder, flake) | a probe that neither ends nor dies: fault |
+| LOCATED | `located` | `ensure_marked` for each named member, `ensure_main_red`, then `ensure_remainder` | `finished` red, carrying the remainder's train id when there is one: the event ends this journal and the remainder's `planned` opens the next | 2 ticks; fault |
+| HELD | `held` (the hold, MAIN RED, or the driver in OBSERVE) | the step the train was in, when the cause clears | the cause's end | none: no deadline runs while a train is HELD |
+| PARKED | `parked` (why) | none: terminal for the lane | | ⛔ in `lane_health` until a later train carries its members green |
+| FINISHED | `finished` | none: terminal | | |
+
+A remainder is a new train with its own journal whose `planned` event names its parent; the parent's `finished` is
+written first, so at most one train per account is open, as now. A deadline counts only ticks in which the driver acts
+(section 9.2): a stop file, the quota line and MAIN RED hold a train where it is and fault nothing.
+
+**Membership is decided by the merge, before a train exists.** A train whose every member conflicted at its build is a
+train with no outcome: an id, a history line and an hour's hold for nothing built. The planner no longer holds a note
+for a shared file (kb/Work PB6982, PB6985; the owner's rule that a shared file never holds work, PB6517), so branches
+that edit one file are READY together more often, and the lane does not answer by restoring a file hold at the train.
+`train.select` computes the members with `git merge-tree --write-tree`, no worktree and no train id: each READY branch,
+oldest first, is merged in memory onto the base and the members already chosen.
+
+| The in-memory merge | The branch | Its report |
+|---|---|---|
+| clean | a member | unchanged |
+| conflicts with the base alone | not a member: it is stale against `main` | SPLIT under `## Train merge CONFLICT`, as now (its finisher merges `main`) |
+| clean on the base, conflicts with a chosen member | not a member of THIS train: it waits for that member to land | unchanged, READY; `waits-on` in the lane's journal names the member |
+
+A branch that waits on a member is offered again when that member lands or leaves the train; it is then stale against
+`main` or clean, by the same table. No finisher is sent to merge a `main` that does not yet hold the conflict. When
+`select` chooses nobody, no train is planned and nothing is held. `train.build` then performs the merges `select` proved; a conflict there (the base moved between
+the two) returns the train to `select`, and is no drop.
+
+### 7.3 Crash safety
+
+- **Persist, then act, then persist.** The event that enters a phase carries everything its step needs. The step is an
+  `ensure`: `ensure_released` looks for a released report that names the train and returns it; only when it finds the
+  pending one does it release. `ensure_shelved` accepts a report already shelved. `ensure_gate` reads the gate lock and
+  the run store before it launches: a gate running or a record made after the phase's event is that launch. The step's
+  result is appended as the next event. A crash before the append repeats an `ensure` that finds its work done; a crash
+  after it resumes at the next phase. There is no pair of writes to tear. The functions under the steps are rewritten
+  to that contract, not wrapped: `train.build` adopts a train branch and worktree that already exist at the merges the
+  `planned` event names (it creates them otherwise, and removes one that holds anything else); `mark_red` and
+  `turn_split` return when the report already carries their section; `release` and `shelve` return the report already
+  released or shelved.
+- **Typed errors.** `train.py`'s functions raise `TrainError` (`MISSING`, `MALFORMED`, `NOT_GREEN`, `MIXED_OWNERS`,
+  `CONFLICT`, `NOT_READY`); its `main` turns one into an exit code. The self-test `no_exit_in_library` parses
+  `scripts/orchestrator/*.py` and fails on a `raise SystemExit` or `sys.exit` outside a function named `main` or listed
+  as a command verb.
+- **The tick's guard.** `land_lane.step_trains` catches `BaseException` less `KeyboardInterrupt` and journals `fault`
+  (phase, error type, text). The landings of the tick go on. The same phase faulting FAULT_MAX (3) acting ticks running
+  parks the train: `ensure_parked` shelves a report still pending, tells the account's lane, and ends the journal. Only
+  a fault parks: a gate with no verdict holds (the UNJUDGED row), and a held train faults nothing. The members of a
+  parked train are READY again unless the train was released, in which case it is the landing lane's. A park never holds
+  the lane: the next tick plans the next train. Members parked twice at the same phase with the same error are not
+  offered again until the kb/Work defect the second park names lands (`lane_health` prints ⛔ with the fault until a note
+  carries its `lane_fault` key): a lane defect stops the line for those members, not for the others.
+- **No wait without an end.** A phase waits only on a fact with a liveness reading (a gate lock's holder, a probe's
+  pid). A dead holder is an event, never a wait.
+
+### 7.4 The states of a branch
+
+The survey (`prune_worktrees.lifecycle`) keeps deriving a branch's state from the report, git, the review stamp, the
+attempts and GitHub. Rule 6 is held over it by one table, `landing_states.STATES`, and its drift test: every state the
+survey can return names its owner step, its exit, its deadline and its recovery, and a state with no owner fails.
+
+| State | Owner step | Leaves on | Past its deadline |
+|---|---|---|---|
+| READY | train lane `plan` | a train carries it | the lone bound builds the train |
+| in a train | the train's journal | `finished`, `parked`, or named | section 7.3 |
+| WAITING FOR REVIEW | review lane `launch` (a review job) | the stamp at the tip | the job's recovery (section 8) |
+| FINDINGS | review lane (a finisher job) | the tip moves and the lane closes the job | the job's recovery |
+| WAITING TO LAND | landing lane `launch` | an attempt at the tip | relaunch |
+| STOPPED (conflict, refusal) | review lane (a finisher job from the attempt's brief) | the tip moves and the lane closes the job | the job's recovery |
+| ENQUEUED | landing lane `watch_queue` | merged, or a bounce | the queue's own state is read each tick |
+| NOT QUEUED | landing lane `requeue` | `enqueue.py land` at the tip | relaunch once, then PARKED |
+| BOUNCED | landing lane `classify_bounce`: INFRA requeues once; any other class is a finisher job | merged, or the job closes | the job's recovery |
+| the tip is past the report's head | landing lane `close_tip` (section 8.3) | the lane's head line covers the tip | immediate: no agent is asked |
+| PARKED | the `decide` unit and the operator | a recorded decision | ⛔ every probe |
+| LANDED | none: terminal | | |
+
+DECISION is left with one meaning: a subject the lane parked. The three orphans the measurement found (a BOUNCED branch
+whose finisher finished, NOT QUEUED, commits no report describes) each get an owner above.
+
+### 7.5 Two branches that carry one note: the rule of evidence
+
+The planner's duplicate dispatch is kb/Work PB7069 (a live branch whose report names a note holds it). When two
+branches carrying one note exist anyway, which one goes on is decided by `landing_states.prefer`, a pure function of
+recorded evidence, never by a unit's reading. The order, first difference wins:
+
+1. a review stamp CLEAN that covers the tip;
+2. a GREEN gate record at the tip (`enqueue.tested_locally`);
+3. a finished report (DONE) whose head covers the tip, then a READY stamp (5.2);
+4. the older report.
+
+A commit past the report's head is never evidence against a branch: `close_tip` (8.3) gates and describes it. The
+branch that loses is HELD (no agent, no gate, no train) until the winner lands, and only then abandoned, by the lane,
+with a record that carries both branches' evidence rows; if the winner is parked or abandoned first, the held branch
+goes on. `abandon` (the one writer of an abandon record, used by the lane and by the `decide` unit) refuses to abandon
+a branch that `prefer` ranks above a live branch carrying the same note, unless the owner's words are passed
+(`--owner "<words>"`). The `decide` unit keeps PARKED subjects only, and it starts an agent through a job (8.1), so it
+takes the worktree's lease like every lane (9.1). The recorded case: a `decide` unit abandoned a branch with a CLEAN
+review and a GREEN gate at its head in favor of a branch with no report and no gate, for a reason the abandoned
+branch's own report contradicted; `prefer` reads rows 1 and 2 and keeps the first.
+
+## 8. Jobs: the lane supervises its agents (PB7080)
+
+### 8.1 The job record
+
+Every agent a lane starts (a reviewer, a conflict, findings, bounce or main finisher) is a job:
+`<coord>/jobs/<id>.json` with the subject, the role, the worktree and its lease, the brief, the head at the start, the
+runner's pid, the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome. The
+review lane's run record becomes this record; there is one shape for every role.
+
+### 8.2 Alive, dead, resumed
+
+A job is alive while its runner's pid names that runner and its heartbeat is fresh. A job dead with no outcome is the
+lane's to recover, in the tick that sees it:
+
+1. The lane reads the worktree: the commits since the job's start head, and whether the tree is clean.
+2. It starts the job again (`resumes` + 1, at most 2): the same brief under a preamble the lane writes (the commits the
+   dead agent made, the tree's status, "continue from here"), resuming the agent's own session when its id is known.
+   The lease passes to the new runner.
+3. After the last resume fails, the subject is PARKED with the job's logs.
+
+A dead conflict finisher that committed its merge of `main` is therefore resumed at that commit by the lane within one
+tick, not read as an undescribed commit for eight hours.
+
+### 8.3 The lane closes a job and writes the head
+
+An agent returns a result file (`DONE` or `BLOCKED`, and prose); it does not edit the report's header. For every subject
+whose tip is past its report's head, whoever moved it, `close_tip` runs:
+
+1. No live job and no lease held: otherwise wait for the job.
+2. The tree is clean and the tip is pushed (`publish`, as now).
+3. A GREEN gate record covers the tip (`enqueue.tested_locally`). If none does, the lane gates the worktree itself, the
+   way it gates a train (a detached gate, read back). A RED gate starts a finisher job with the reds.
+4. The lane writes the report: `**HEAD:**` the tip, `Status: DONE`, the gate's line, `## Commits since <old head>` from
+   `git log`, and the job's prose under `## Finisher`. It commits nothing in the branch for this: the report lives in the
+   coordination directory.
+5. The subject is WAITING FOR REVIEW by the survey's own rule, and the review lane takes it.
+
+A finisher that pushed a green tip and never touched the report, a finisher that died after its gate, and a hand merge
+all end the same way: reviewed at the new tip. BOUNCED after a finished finisher cannot stall on a report nobody wrote.
+
+## 9. Worktrees and the driver
+
+### 9.1 The worktree lease (PB7079)
+
+`scripts/worktree_lease.py` is the one lock on a linked worktree. Its storage is git's own worktree lock
+(`<git dir>/worktrees/<name>/locked`), with one line of JSON as the reason: the holder's kind (`job`, `implementer`,
+`train`, `gate`, `land`, `hand`), its id (the job id, the dispatch ledger's entry, the train), the host's boot time,
+the time taken, why, and where its heartbeat is read. The survey's IN FLIGHT rule, `git worktree remove` and the
+operator's `HELD` holds already read that file; the lease gives it one writer and one shape. The lease lives in the
+worktree, never in a process's environment: the implementers of one wave are subagents of one session and share its
+environment and its pid.
+
+- **Exclusion is at the take.** `worktree_lease.take` is an atomic create and refuses a worktree that holds a live
+  lease, naming the holder. Every starter of work in a worktree takes it first and starts nothing on a refusal: a lane
+  or the `decide` unit starting a job (8.1); the train lane for a train's and the probe's worktree; the dispatch that
+  creates an implementer's worktree; `worktree_lease.py take <worktree> --why "<words>"` by hand, journaled as a hand
+  event. The dispatch guard hook (`scripts/hooks/dispatch_guard.py`) refuses any Agent call whose prompt names a
+  worktree with a live lease the call does not present (the lease's id is in the brief the starter wrote), so an
+  operator's hand dispatch into a leased worktree is refused before the agent exists.
+- **A gate and a landing are holders too.** `gate.py` and `enqueue.py land` take the lease for their run when it is
+  free, and run under a `job` or `implementer` lease only when handed its id (`--lease`); the `pre-commit` and
+  `pre-merge-commit` hooks under `.githooks/` refuse a commit in a worktree whose lease is a `gate`'s or a `land`'s.
+  A commit made mid-gate by another agent, the TreeMoved red, is refused at the commit.
+- **Alive.** A lease is alive while its heartbeat is fresh: a job's runner writes it each poll (8.1), an implementer's
+  is its dispatch ledger entry's own heartbeat, a gate's and a landing's are their locks. A lease with a stale heartbeat
+  or another boot's time is stale; the next taker takes it over and journals `lease-stolen`. A host restart therefore
+  frees every lease and leaves every job dead with no outcome, which section 8.2 recovers.
+
+The gate lock and the land lock stay: they order gates and landings inside a lease.
+
+### 9.2 The driver observes while the loop is stopped (PB7081)
+
+The landing driver lives and dies with the supervisor, and under a stop file it does nothing, so a pull request the
+merge queue bounced while the loop was stopped is seen by nobody.
+
+- The driver has two modes. **ACT** is today's. **OBSERVE** runs under a stop file, above the quota line and when no
+  supervisor lives: every tick still reaps, surveys, reads gates back, runs `watch_queue` and writes its journals; it
+  starts no agent, no gate, no train and no landing.
+- `landing_driver.py ensure` no longer needs a live supervisor: the session-start hook and the supervisor both call it,
+  and a driver with no supervisor runs in OBSERVE.
+- **A bounce is an event.** `watch_queue` appends `bounced` (the pull request, the removal, the class) to the subject's
+  landing journal (`<coord>/landing/<branch slug>.jsonl`) for every removal GitHub reports, watched attempt or not, so a
+  bounce is recorded once whenever it is first seen, and `lane_health` prints each open one with its age.
+
+## 10. Observability (PB7082)
+
+- **Events.** The train journal's `gate-read` carries the gate's class, its minutes from launch to verdict, its failed
+  and unjudged checks and its members; `probe`, `fault`, `parked`, `flake`, `unobserved`, `main-red` and `lease-stolen`
+  are events. A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py`,
+  `land_lane.py rearm` or `clear-halt`, a hand lease) appends a `hand` event to `<coord>/landing/hand.jsonl`.
+- **`scripts/orchestrator/lane_measure.py`** is the measurement of kb/Work PB7073 as a command: it reads the journals
+  (and, for trains older than the journal, the gate logs) and prints the tables of section 1. Its self-test plants a
+  world of journals and logs and holds the two readings equal.
+- **`scripts/orchestrator/lane_health.py`** prints one line per account for the last 24 hours and the last 7 days, and
+  `session_probe.py` shows it as `lanes  :` in every session:
+
+  `lanes  : mythos 7d: 61 trains, 9 red (15 %) · wasted 6.1 of 31.0 gate-h (20 %) · 4 probes, 2 remainder gates · 5 unobserved · stalled max 38 min · 0 faults, 0 parked · 1 hand · 0 trains with no outcome per 100 built · 0 notes on two branches · driver ACT`
+
+  Each figure has a threshold in `model_rules.json` `lane_health`, and a figure past it prints the line with ⛔ and the
+  subjects behind it:
+
+  | Figure | ⛔ when |
+  |---|---|
+  | red rate of trains, 7 days | over 15 % |
+  | gate-hours not green, share, 7 days | over 20 % |
+  | whole-population gates spent on attribution (section 4, step 4) | over 2 in 7 days |
+  | a train released over an unobserved case with no defect naming it; a train held twice | any |
+  | the drift stage's median wall time | over 6 min |
+  | a subject past the deadline of its state (section 7.4) | any, with its age |
+  | faults, 24 h; a parked subject | any |
+  | MAIN RED standing; a bounce open | any, with its age |
+  | hand events, 24 h | over 2 |
+  | trains with no outcome per 100 built; notes carried by two live branches (both read from `flow_numbers.py`, which owns them: never computed a second time here) | past its threshold there |
+  | driver | not running while a subject is not terminal |
+
+  The thresholds are the acceptance measures of the workstreams (section 12): a lane inside them prints one plain line.
+
+## 11. The replay harness (PB7066)
+
+`scripts/selftests/orchestrator/lane_replay/` runs the lanes against planted worlds through their effects tables
+(`train_lane.Effects`; the landing and review lanes' `effects`), no git, no gate and no agent.
+
+- **Incidents.** `incidents/<name>.json` holds a recorded failure: the world at its start (journals, reports), the
+  answer each effect gives on each tick, where a crash is injected, and what must hold at the end (a terminal state
+  within K ticks; events that must and must not appear). The first incidents are the recorded ones: the train released
+  and then killed before its state was written (it must finish green with no second gate); a conflict finisher dead
+  after its merge commit (it must be resumed, then closed with the lane's head); two takers of one worktree (the second
+  must be refused); a finisher DONE and green on a BOUNCED branch whose report it never touched (it must reach review);
+  a bounce while the driver observes (it must be journaled and printed).
+- **The sweep.** For every phase of section 7.2 and every effect, the harness injects each of `SystemExit`, `OSError`
+  and a kill, once before the effect and once after it and before its event, then ticks. It requires: a terminal state
+  within K ticks; every effect's result applied once (one release, one record, one SPLIT per member); no fault repeated
+  past FAULT_MAX without a park. A phase or an effect added to the lane is swept without a new case, because the sweep
+  enumerates the table.
+- PB7080, PB7079 and PB7081 each add their incidents and their effects to the same harness.
+
+## 12. The workstreams
+
+Ordered by gate-hours saved for the work; each lands alone. The acceptance figure is read from `lane_measure.py` over the
+seven days after the landing.
+
+| # | kb/Work | What | Files | Its test | Acceptance | Model |
+|---|---|---|---|---|---|---|
+| 1 | PB7082 | Journal events of today's lane, `lane_measure.py`, `lane_health.py`, the probe line | `train_lane.py` (the events only), `lane_measure.py`, `lane_health.py`, `session_probe.py`, `model_rules.json` | planted journals and logs: both readings equal; each threshold prints ⛔ | the baseline tables of PB7073 reproduce from the command | Sonnet for `lane_measure.py` (a port); Opus for the rest |
+| 2 | PB7074 | UNJUDGED by evidence; UNJUDGED TWICE; the hold after an exhausted second run; the release waits for a `flaky_cases` defect | `gate_legs.py`, `gate.py` `_verdict`, `gate_verdict.py`, `gate_reuse.py`, `host_resources.py`, `train_lane.py`, `train.py` `release`, `work.py` | gate self-test arms: each evidence class; twice (case, hang, host death); twice under exhaustion; train-lane cases: the hold keeps the train, the release waits | gates RED whose every failed case is a non-observation: 31 (26.7 h) to the UNJUDGED TWICE ones; trains released over an unobserved case with no defect: 0 | Opus |
+| 3 | PB7077 | `probe.py`, `train.locate`, the whole-population control, MAIN RED | `probe.py`, `train.py`, `train_lane.py`, `gate_host.py` | `locate` cases: main, one member, a train of one, two members, the merge, red only in the population (main; a member; halves), flake, a different red in a probe | whole-population gates spent on attribution: 65 (25.4 h) to those of step 4 only, each counted; members named with no control observed the same way: 0 | Opus |
+| 4 | PB7075 | The `build-graph` target, the exclusive stage (every gate slot), the drift test | `build_targets.json`, `gate_legs.py`, `gate_slot.py`, `buildgraph.py`, `tests/WiseOwl.Cobol.Tests.BuildGraph/`, `NoBuildInThePopulationDriftTests`, the solution, the weights file, `.github/workflows/build-and-test.yml` | the drift test; a gate self-test arm for the stage and the key | gates naming `AnalyzerBuildsOnceDriftTests`: 14 (14.0 h) to 0 outside a build-file change | Opus |
+| 5 | PB7078 | The drift stage by rule; `ready.py stamp`; the lane's detached stamp | `build_targets.json`, `buildgraph.py`, `preflight.py`, `gate_legs.py`, `gate.py`, `reports.py`, `train.py`, `train_lane.py`, `ready.py`, the implementer's prompt | gate self-test arms for the stage (red ends the gate; no case runs twice; an unmeasured class runs); `ready` cases (stamp, stale head, the lane's stamp read back, a dead stamp) | drift-class reds after the population: 23 (11.3 h) to 0; the stage's median wall time under 6 min | Opus |
+| 6 | PB7076 | The tree observer; the handed tracked-file list | `tests/_shared/ProcessObserver.cs`, `OemConsoleCli.cs`, `TrackedTree.cs`, `gate_host.py` | observer witnesses: a grandchild holding a file, a tree that survives | file-in-use and `git ls-files` gates: 6 (4.4 h) to 0; child non-observations named by tree | Opus |
+| 7 | PB7066 | The journal, the phases, membership by the merge, the `ensure` rewrite of `build`, `release`, `shelve`, `mark_red`, typed errors, the guard, the harness and its sweep | `train_lane.py`, `train_state.py`, `train.py`, `land_lane.py` `step_trains`, `landing_measure.py`, `lane_measure.py` and `lane_health.py` (they read the journals), `lane_replay/` | the sweep; the released-then-killed incident; `select` cases (stale, waits on a member, nobody chosen) | wedged time 9 h 16 min to 0; `fault` events never repeat past FAULT_MAX; trains with no outcome per 100 built: 22 to 0 | Opus |
+| 8 | PB7083 | `settle.py` after both clean merges; no scalar in a pin; the citation baseline per source file | `settle.py`, `train.py`, `enqueue.py`, `audit_code_citations.py`, `RegistryShapeDriftTests`, the two ceilings | settler cases (clean merge only; never a judged value; equals a fresh computation); the registry-shape rule | landing conflicts naming the citation baseline: 3 of 13 to 0; reds on a count two branches both moved: 0 | Opus; Sonnet for the baseline split |
+| 9 | PB7080 | Jobs, resume, `close_tip`, the lane's head | `jobs.py`, `review_lane.py`, `land_lane.py`, `reports.py`, `landing_states.py`, the finisher brief | the dead-finisher and BOUNCED incidents; the states table's drift test; `prefer` cases and the recorded abandon (7.5) | a subject past its state's deadline: 446 and 480 min to under one deadline; hand finisher dispatches: 9 to 0 | Opus |
+| 10 | PB7079 | `worktree_lease.py`, its takers, the dispatch guard and the commit hooks | `worktree_lease.py`, `gate.py`, `enqueue.py`, `prune_worktrees.py`, the dispatch ledger, `scripts/hooks/dispatch_guard.py`, `.githooks/` | the two-takers incident; guard and hook cases (a second dispatch refused, a commit mid-gate refused, a stale lease taken over) | a second starter in a leased worktree: refused at the take | Opus |
+| 11 | PB7081 | OBSERVE mode; `ensure` without a supervisor; `bounced` events | `landing_driver.py`, `land_lane.py`, `scripts/hooks/session_start.py` | the bounce-while-stopped incident | a bounce first seen later than one tick after GitHub reports it: 0 | Opus |
+
+Order of dependence: 1 is first because every acceptance figure is read through it. 2 to 6 are independent of one
+another: until 3 lands, an UNJUDGED TWICE red of 2 is located by the bisection that locates a HUNG train now, and
+until 6 lands a file-in-use red stays a test red that 3's whole-population control keeps from naming a member
+wrongly. 7 replaces the history file with the journals and moves 1's two readers to them in the same change; it
+carries the harness that 9, 10 and 11 extend. 9 uses 10's lease when it has landed and the job's own heartbeat until
+then.
