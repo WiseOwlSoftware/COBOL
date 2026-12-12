@@ -8,3 +8,8 @@ is gone. It took no arm in `plan_held`, yet its presence in `newest` exempted th
 `newest` each note whose newest report took no arm. The identity arm stays as PB6982 left it; the account field is not read.
 `test_planner.py` case_241 replays the shape with and without an account field, unlocked (finishers, no cluster) and locked
 (held by no one); it fails without the fix. Targeted run: plan_wave self-test GREEN. Doc: DESIGN-orchestrator-loop item 2(c).
+
+Same change, PB7067: `plan_partition` joined a group that waits on a blocker into the blocker's group when they shared only a
+file (`needs == {id(t)}`), so a step chain PB7040-PB7043 folded into one group. The file-only join now belongs to a group with no
+blocker; a blocked group is the blocker group's `after:` successor unless their claims share a member. case_242 plans a three-step
+one-file chain as three groups; PB4452's and PB6952's expectations, which pinned the old join, state the successor shape.
