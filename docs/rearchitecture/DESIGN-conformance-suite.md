@@ -630,6 +630,29 @@ The drift test is `band ⊆ window`, not equality: 80 clause-15 rows start later
 edge, the only edge that lives on a row. 1,873 rows need a facility, 381 of them clause-15 rows
 (`review-feasibility/facility_size.py`).
 
+**As built (S10, kb/Work PB4689).** `scripts/spec/facility.py` is the one resolver: `Registry.window(facility)` reads the three
+registers (`constructs/`, `intrinsic-introductions.json`, `reserved-words.json`) and answers the SET of editions the facility
+exists at (a reserved word can be released and reserved again), with the year it was introduced. `facility` is a row field of
+the 2023 store (schema `row-fields`, `optional`: every kind may carry one, the pattern is the three forms, and the name must
+resolve), held to its window by `facility.problems` (the ROW FIELDS audit, `row_fields.py --check`) and, as a second reading
+of the compiler's own registers, by `SpecTraceabilityInventoryDriftTests.EveryFacility_ResolvesAndHoldsItsRowsBand`, which
+replaced the function-only `EveryFunctionRule_StartsNoEarlierThanItsFunction` (a function's window is one more facility).
+The seed (`facility_seed.Seeder`, written to the store through `row_fields.py --batch`) answers in order: the reviewers' decision
+(`tests/version-matrix/facility-decisions.json`, keyed by rule id or clause, each with its `why`, `none` for a rule that names no
+facility), the function of a clause 15 rule's subject, the one construct whose name is the rule's subject (`ALIGNED clause`). A
+proposal whose window lacks an edition of the row's band is not stored: it is a finding (`facility_seed.py --review`), RED when a
+decision or the function step gave it, listed when only a construct's name did. `placement.py` (harness) derives a test's
+facilities from its rules and its declared `constructs` and refuses an accepted edition outside any window; `generate.py`
+reads windows through it, so `constructs/` has one reader. Measured at the landing: 1,114 rows name a facility (597 a
+construct, 517 a function; 152 distinct; 939 of them start after 85), 61 start later than their facility's window (each
+records its own edge, S11); 1,362 of the 2,301 rows that start after 85 name none yet (132 DOC, 688 GR, 493 SR, 44 FMT, 4 AR,
+1 RV): no register holds a facility for them (the screen section, object orientation's rules, the SET and READ formats, the
+A.1 items), and each is either a construct row S13 adds or a row that records its own edge (S11), so a row that owes one is
+counted, not refused. 17 rows are findings (stored band 85, construct from 2002: SR/GR-13.18.57 TYPE, GR-7.3.17.4-3,
+GR-8.4.3.4.4-2, GR-13.18.29.4-3, FMT-13.18.57.2, FMT-14.9.33.2) and 3 are `none` decisions (FMT-8.4.3.11.2, FMT-8.8.4.8.2,
+GR-11.9.10.4-3): the band or the window is wrong, and the stored 85 token the lineage has not yet reached is the cause
+(kb/Work PB4996).
+
 **Default evidence is derived from the change items.** Each of the 2002 working document's 189 Annex F items and the
 FCD's E.2 items is mapped once, with a refuter, to the facilities and rows it touches. A script then classes the rows:
 an 85 start no 2002 item touches is `inferred` from the text's silence; an 85 start an F.2 item names as new is refused
@@ -744,6 +767,8 @@ conformance-suite/
   wiseowl/cases/<clause>/       WiseOwl-only case files: documented non-support, no normative rule, not portable
 scripts/spec/data/format-points-1985.json   every 1985 FMT row's formats and points (§3.4; the other editions' catalogs are S14's)
 scripts/spec/facility.py               the one facility resolver (§3.5)
+scripts/spec/facility_seed.py          the proposal of a row's facility, and its review (§3.5)
+tests/version-matrix/facility-decisions.json   the reviewers' facility decisions, by rule id or clause, each with its why (§3.5)
 tests/nist/crosswalk/<program>.json    each NIST-85 program's units and dispositions (§6.3)
 ```
 
@@ -761,7 +786,7 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   refusals are raised. At 1,936 lines it is already large, so revision 3's derivations go to sibling modules that take
   the parsed tests and return facts or refusals, each with a `--self-test` and one owning slice: `casefile.py` (S5b),
   `derive.py` (S6), `completeness.py` (landed at S9, §4.1), `obligations.py` (landed at Stage 0, cut to the held editions' catalogs: §6.1),
-  `measurements.py` (§5) and `suite_status.py` (§8; both landed at Stage 0), `placement.py` (S10-S12), `formats.py`, `points.py` and
+  `measurements.py` (§5) and `suite_status.py` (§8; both landed at Stage 0), `placement.py` (landed at S10, §3.5; S11 and S12 extend it), `formats.py`, `points.py` and
   `coverage.py` (the format-point catalog and its credit, S14 and S15; landed at Stage 0 for the 1985 catalog, §3.4),
   `crosswalk.py` (landed at Stage 0 as the mechanical map, §6.3; S17 adjudicates its residue), and two tools, `reformat.py` (S8) and `group.py` (S5b's one-time migration).
 - **The refusals.** Every "refuses" in §3 and §6.3 is a generator refusal. Besides them it refuses: a syntax flag on a
@@ -1004,7 +1029,7 @@ point catalog (for the held editions' catalogs: the kind's obligation and the ro
 They sit on the inventory row, because the catalog is regenerated from the text and adjudications live in the
 inventory.
 
-**As built (S9; the refuter and the AR field).** The 2023 store holds six fields beside the
+**As built (S9; the refuter and the AR field).** The 2023 store holds six fields beside the (a seventh, `facility`, is §3.5's)
 verdict: `restricts` (`yes` or `no`), `restricts-by` (the restricting words cited from the rule's text, empty when
 `restricts` is `no`), `identified-as` (`syntax-rule`, `general-format` or `other`), `enumerates` (`none`, or the lower-case
 values the standard enumerates, `,`-separated), `sets-exception` (`yes` or `no`) and `sets-exception-by` (the words of the
@@ -1750,8 +1775,9 @@ plans after the 85 suite (a 1985 row's test runs at 85 alone, §12), so S11 to S
 - **S3 — the pilot (§8).** Its measurements set S14's and S15's scope and size S11, S17 and S18.
 - **S9 — row fields and obligations (§6.1, §4.1).** `restricts`, `enumerates` and `identified-as`; `obligations.py`,
   `completeness.py` and the report's WiseOwl-only, polarity and newly-measured-scope axes.
-- **S10 — facility links (§3.5).** `facility.py`, `facility` on the 1,873 rows, `band ⊆ window`, `constructs` derived
-  through rules, in `placement.py`.
+- **S10 — facility links (§3.5).** `facility.py`, `facility` on the rows, `band ⊆ window`, `constructs` derived
+  through rules, in `placement.py`. LANDED (§3.5 "As built (S10)"): the resolver, the row field and its seed, the audit and
+  C# drift test, `placement.py`; the 1,362 rows no register holds a facility for are S11's own edge or S13's construct rows.
 - **S11 — edge evidence (§3.5), sized from S3 and S10.** The classes on the windows, decision 14's four edges `unproven`;
   the change items mapped with a refuter; the per-edition citation check; derived markers; `unproven` withholding.
 - **S12 — content variants (§3.5).** `variants`, seeded from the change lists and FLAG directives' options. Blocks the

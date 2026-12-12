@@ -70,7 +70,7 @@ import config  # noqa: E402  (this directory's: the harness's adapter, profile a
 import obligations  # noqa: E402  (this directory's: the held editions' row obligations and witnesses, kb/Work PB6048)
 import completeness  # noqa: E402  (this directory's: the completeness report, kb/Work PB4688)
 import measurements  # noqa: E402  (this directory's: the second compiler's recorded verdicts, kb/Work PB6054)
-import placement  # noqa: E402  (this directory's: the facilities a test stands on and their windows, kb/Work PB4689)
+import placement  # noqa: E402  (this directory's: the facilities a test stands on and their windows)
 import critical_status  # noqa: E402  (this directory's: whether a portable test goes on past a critical I-O status, kb/Work PB6883)
 import generated_output  # noqa: E402  (the one way a generator clears the directory it writes: never wholesale)
 import inventory_schema  # noqa: E402  (the inventory's one schema: its editions, its evidence predicates)

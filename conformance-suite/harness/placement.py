@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Where a test may be placed: the windows of the facilities it stands on (DESIGN-conformance-suite.md section 3.5, kb/Work PB4689).
+"""Where a test may be placed: the windows of the facilities it stands on (DESIGN-conformance-suite.md section 3.5).
 
 A test is placed at an edition when the rules it witnesses exist there (their bands, `Inputs.band`) AND the facilities it uses
 exist there (their windows). A test names two kinds of facility:

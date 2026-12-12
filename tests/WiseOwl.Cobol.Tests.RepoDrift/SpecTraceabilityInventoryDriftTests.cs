@@ -951,7 +951,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     private static readonly Regex FunctionSectionOf = new(@"^(15\.\d+)(?:\.|$)", RegexOptions.Compiled);
 
     /// <summary>
-    /// The rows whose <c>facility</c> (DESIGN-conformance-suite.md section 3.5, kb/Work PB4689) names nothing the registers
+    /// The rows whose <c>facility</c> (DESIGN-conformance-suite.md section 3.5) names nothing the registers
     /// hold, or whose band lies outside its window: a row exists at an edition its facility does not. The window of
     /// <c>function:ABS</c> is the compiler's own, <see cref="IntrinsicSig.IntroducedIn"/> (the COBOL1502 window), so a rule
     /// of a function that exists from 2014 cannot start at 2002 (kb/Work PB3173: nine rows, ABS's at 2002 and
@@ -1500,7 +1500,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     }
 
     /// <summary>
-    /// Every facility a row names resolves, and its window holds the row's whole band (§3.5, kb/Work PB4689): the one
+    /// Every facility a row names resolves, and its window holds the row's whole band (§3.5): the one
     /// statement of "a rule starts no earlier than the facility it arrived with", for the functions of clause 15, the
     /// constructs and the reserved words alike, read from the compiler's own registers (<see cref="IntrinsicCatalog"/>,
     /// <see cref="ReservedWords"/>, the construct catalogue) so it checks <c>scripts/spec/facility.py</c> against them rather
@@ -2281,7 +2281,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
             [Base("X-5h") with { Editions = "85,2002,2014,2023" }, Base("X-5i") with { Editions = "2014,2023" },
              Base("X-5j") with { Editions = "2023" }], s));
 
-        // A facility whose window lacks an edition of the row's band (kb/Work PB4689, from kb/Work PB3173's early function
+        // A facility whose window lacks an edition of the row's band (from the early function
         // bands): with ABS existing from 2014, a 2002 start is refused and a 2014 start passes; a facility no register holds is
         // refused; a row that names none is not read.
         string[]? Abs2014(string facility) => facility == "function:ABS" ? ["2014", "2023"] : null;
