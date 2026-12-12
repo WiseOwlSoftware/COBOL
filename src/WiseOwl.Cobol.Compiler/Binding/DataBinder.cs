@@ -2070,7 +2070,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private void BindFalsePhraseOperand(Core.ValueClauseContext value, DataItem parent, Condition88 cond)
     {
         if (value.valueClauseFalsePhrase()?.valueClauseOperand() is not { } falseOp) return;
-        string where = $"condition-name '{cond.Name}' (WHEN SET TO FALSE)";
+        string where = $"condition-name '{cond.DisplayName}' (WHEN SET TO FALSE)";
         // NULL = not a literal position at all, already reported at the ONE report.
         if (RawValueOperandText(falseOp, where) is not { } raw) return;
         if (parent.OperandPic is { } fp)
