@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The row fields of the 2023 inventory: `restricts`, `restricts-by`, `identified-as`, `enumerates`, `sets-exception`,
-`sets-exception-by`.
+`sets-exception-by`, `facility`.
 
     python scripts/spec/row_fields.py --batch <out.json>   # the seed with the decisions over it, as a record_verdicts batch
     python scripts/spec/row_fields.py --check              # the store holds exactly that (a gate audit)
@@ -20,6 +20,9 @@ and `obligations.py` derives each row's obligations from them. The schema's `row
   sets-exception  AR       a lexical pass for a constraint a run-time value can violate (EXCEPTION, in order; the first that
                            matches is the words cited in `sets-exception-by`): evaluating the function with such a value sets
                            EC-ARGUMENT-FUNCTION (§2023:15.3), so the row owes a test observing it from 2002.
+  facility        every    the facility a row that starts after the oldest edition exists for (facility_seed.py: its decisions
+                  kind     file, the function a clause 15 rule is of, the construct a rule's subject names), held to its
+                           window: a facility whose window lacks an edition of the row's band is not proposed.
 
 The passes are SEEDS. DECISIONS (`tests/version-matrix/row-field-decisions.json`) is the reviewers' word over them, one
 entry per rule with its `why`: the independent refuter's corrections and the decided SR rows outside a
@@ -33,12 +36,15 @@ import json
 import pathlib
 import re
 import sys
+from typing import Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.append(str(HERE.parent))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+import facility  # noqa: E402  (the one resolver of a facility's window)
+import facility_seed  # noqa: E402  (the proposal of a row's facility)
 import inventory_schema  # noqa: E402
 import spec_headings  # noqa: E402  (the one general-format heading pattern)
 import spec_pdf  # noqa: E402  (the one locator of a transcription)
@@ -140,17 +146,19 @@ def decisions_of(path: pathlib.Path = DECISIONS) -> dict[str, dict[str, str]]:
     out: dict[str, dict[str, str]] = {}
     for rid, entry in raw.items():
         fields = {k: v for k, v in entry.items() if k != "why"}
-        if not entry.get("why") or not fields or set(fields) - set(inventory_schema.ROW_FIELDS):
-            raise ValueError(f"{path.name}: {rid}: a decision names row fields of {inventory_schema.ROW_FIELDS} and its `why`")
+        decidable = set(inventory_schema.ROW_FIELDS) - {"facility"}   # a facility is decided in facility-decisions.json
+        if not entry.get("why") or not fields or set(fields) - decidable:
+            raise ValueError(f"{path.name}: {rid}: a decision names row fields of {sorted(decidable)} and its `why`")
         out[rid] = fields
     return out
 
 
 def seed(rules: list[dict], decisions: dict[str, dict[str, str]], heads: dict[str, str] | None = None,
-         values: dict[str, str] | None = None) -> list[dict[str, str]]:
-    """One record per SR, FMT, DOC and AR rule: the lexical seed, then the reviewers' decisions over it. `heads` and
-    `values` are the spec's headings and implementor-defined.json's enumerated values, read when not given. An SR outside
-    a Syntax rules heading that no decision places is refused: there is no default for it."""
+         values: dict[str, str] | None = None, facilities: Callable[[dict], str | None] | None = None) -> list[dict[str, str]]:
+    """One record per rule that has a row field: the lexical seed, then the reviewers' decisions over it. `heads` and
+    `values` are the spec's headings and implementor-defined.json's enumerated values, read when not given;
+    `facilities` answers a rule's facility (`facility_seed.Seeder.propose` over its band), None for a pass that proposes none.
+    An SR outside a Syntax rules heading that no decision places is refused: there is no default for it."""
     heads = headings() if heads is None else heads
     values = enumerated() if values is None else values
     records = []
@@ -169,6 +177,10 @@ def seed(rules: list[dict], decisions: dict[str, dict[str, str]], heads: dict[st
             words = exception_words(rule["text"])
             rec = {"sets-exception": "yes" if words else "no", "sets-exception-by": words}
         else:
+            rec = {}
+        if facilities is not None and (name := facilities(rule)):
+            rec["facility"] = name
+        if not rec:
             continue
         rec.update(decided)
         for flag, by in BY.items():
@@ -179,9 +191,11 @@ def seed(rules: list[dict], decisions: dict[str, dict[str, str]], heads: dict[st
 
 
 def drift(records: list[dict[str, str]], store: dict[str, dict], text: dict[str, str]) -> list[str]:
-    """Each row whose stored row fields differ from its record of the seed with the decisions over it, and each record that
-    cites words its rule's `text` (rule id to text) does not carry."""
-    out = []
+    """Each row whose stored row fields differ from its record of the seed with the decisions over it, each row that holds
+    a facility its record does not, and each record that cites words its rule's `text` (rule id to text) does not carry."""
+    seeded = {r["rule-id"] for r in records}
+    out = [f"{rid}: the store holds facility {row['facility']}, which the seed and decisions do not give"
+           for rid, row in store.items() if row.get("facility") and rid not in seeded]
     for rec in records:
         rid = rec["rule-id"]
         held = {f: store.get(rid, {}).get(f, "") for f in inventory_schema.ROW_FIELDS}
@@ -206,7 +220,15 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--review", action="store_true", help="print each SR the pass calls `no` or places `other`, and every AR")
     args = ap.parse_args(argv)
     rules = catalog_rules()
-    records = seed(rules, decisions_of())
+    schema = inventory_schema.load_schema()
+    store = read_store(inventory_dir(inventory_schema.NEWEST))
+    seeder = facility_seed.Seeder(facility.Registry.from_repository(schema.editions))
+
+    def facility_of(rule: dict) -> str | None:
+        band = schema.split(store.get(rule["id"], {}).get("editions", ""), schema.editions_sep)
+        return seeder.propose(rule, band).facility
+
+    records = seed(rules, decisions_of(), facilities=facility_of)
     if args.review:
         text = {r["id"]: r["text"] for r in rules}
         for rec in records:
@@ -215,7 +237,11 @@ def main(argv: list[str]) -> int:
                 print(f"{rec['rule-id']}\t{fields}\t{' '.join(text[rec['rule-id']].split())[:240]}")
         return 0
     if args.check:
-        problems = drift(records, read_store(inventory_dir(inventory_schema.NEWEST)), {r["id"]: r["text"] for r in rules})
+        problems = drift(records, store, {r["id"]: r["text"] for r in rules})
+        split = lambda v: schema.split(v, schema.editions_sep)  # noqa: E731
+        problems += facility.problems(store, seeder.registry, split)
+        problems += [p.finding for r in rules if (p := seeder.propose(r, split(store.get(r["id"], {}).get("editions", "")))).firm
+                     and p.finding]
         for p in problems:
             print(f"  {p}")
         print(f"{VERDICT}{'RED' if problems else 'GREEN'} ({len(records)} rows, {len(problems)} differ from the seed and "

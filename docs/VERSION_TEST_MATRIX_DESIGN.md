@@ -659,7 +659,7 @@ facility's introduction ("core obligation") nor the first edition whose WORDING 
   `EXCEPTION-FILE`'s argument-1 is 2023. A rule that names a facility an edition lacks is not in force at that edition, and one that
   states a figure or an arm the earlier text does not is a new rule.
 - **A band never starts before its function** (`IntrinsicCatalog`'s window; `SpecTraceabilityInventoryDriftTests
-  .EveryFunctionRule_StartsNoEarlierThanItsFunction`) **and never after an edition at or after the window whose text states the
+  .EveryFacility_ResolvesAndHoldsItsRowsBand`) **and never after an edition at or after the window whose text states the
   rule word for word** (`.EveryFunctionRule_StartsNoLaterThanItsFirstVerbatimStatement`: it reads the rule's sentence from
   `specs/ISO_COBOL_2023.md` and looks for it in the 2002 and 2014 text of the same function). The test is the mechanical half of the
   reading; a rule an earlier edition states in other words (the 1989 module's, above) is the adjudicator's half, decided from the

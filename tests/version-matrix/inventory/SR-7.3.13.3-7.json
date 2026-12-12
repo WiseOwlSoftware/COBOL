@@ -8,5 +8,6 @@
  "notes": "kb/Work PB806. cite.py --check 7.3.13.3 '>>END-EVALUATE shall be specified on a new line and shall be specified entirely on that line.' OK 7).",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:evaluate-directive-2002"
 }

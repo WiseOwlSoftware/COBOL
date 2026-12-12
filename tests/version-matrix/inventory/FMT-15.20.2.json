@@ -8,5 +8,6 @@
  "notes": "Verdict unchanged; supplies the missing spec-derived test. cos(0)=1 per 15.20.4 r1, pinned by an inclusive range for the same 15.4.1 approximation reason as ACOS.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:COS"
 }

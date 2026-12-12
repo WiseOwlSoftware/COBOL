@@ -8,5 +8,6 @@
  "notes": "{ ON | OFF } with ON un-underlined, so a bare >>REF-MOD-ZERO-LENGTH selects ON. Any other operand is COBOL1911 (kb/Work PB794 retired this directive's own COBOL1576).",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "construct:ref-mod-zero-length-2023"
 }

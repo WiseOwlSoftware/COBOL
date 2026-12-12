@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1377. The admissible directive-name set is the rows AVAILABLE at the edition, so FLAG-85 and FLAG-NATIVE-ARITHMETIC (removed at 2023, Annex E.2 21)) are not names at 2023 for PUSH or POP alike (one OperandDirectiveNames, PUSH and POP share the row shape).",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:pop-directive-2023"
 }

@@ -7,5 +7,6 @@
  "editions": "2002,2014,2023",
  "notes": "text-1/text-2 hold DEFINE, nested IF and nested EVALUATE (both formats) and span several lines; included directives take effect, omitted DEFINEs do not (GR4/GR9, SR9, §7.2.1 step 2); every EVALUATE has a WHEN OTHER so E.2 8) (GR6/GR10 change) cannot vary the output by edition",
  "restricts": "no",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:evaluate-directive-2002"
 }

@@ -8,5 +8,6 @@
  "notes": "The format FUNCTION NUMVAL-F ( argument-1 ) pinned on all three sides: the existing positive writes the reference exactly as 15.69.2 prints it and evaluates it against 15.69.3 r1/r4 and 15.69.4 r1 values, and two negatives make the figure's single argument position a checked bound in BOTH directions - two arguments and zero arguments, each drawing COBOL1504 (ISO 15.3), kept in separate files so a parse abort in one cannot mask the other. || editions 2002,2014,2023 (kb/Work PB3173, S0b; DESIGN-conformance-suite.md §6 step 0): the NUMVAL-F function exists from 2002 (IntrinsicCatalog.cs, the COBOL1502 edition window). retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#StrArgVisitor (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:NUMVAL-F"
 }
