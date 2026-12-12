@@ -26,6 +26,10 @@ files. DESIGN-flag-directives.md increments 1a/1b and the g/j/k table rows now d
 and `pb6679-flag14-national-no-picture-before-2023` (refuse-at 2014, COBOL0900). `FlagPopulationTests.ValueFigConLength_ReadsTheBoundDescriptionsLength`
 has seven cases: picture-less, DISPLAY, NATIONAL (flagged); PICTURE, BINARY-LONG, COMP-1, group (not flagged).
 
+**Inventory.** Row GR-7.3.15.4-4 (CONFORMS) re-sited by a `record_verdicts` batch: `#IsNumericEditedPicture` retired,
+`#VisitDataDescriptionEntry` and `#HasNoSpecifiedLength` added with the new unit test and golden as witnesses; GAP 0 → 0. The
+first preflight was RED on `SpecTraceabilityInventoryDriftTests.EveryCodeLocation_ResolvesInTheTree` for exactly that row.
+
 **Sweep.** `grep PictureAnalyzer.Analyze(` outside `src/WiseOwl.Cobol.Compiler/Binding/` finds nothing, so no other pass
 works out a picture category again after binding.
 
