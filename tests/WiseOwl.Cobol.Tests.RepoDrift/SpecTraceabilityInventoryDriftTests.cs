@@ -2044,20 +2044,20 @@ public sealed class SpecTraceabilityInventoryDriftTests
         Assert.True(bad.Count == 0, Report("unresolved code-location(s)", bad, rows.Count));
     }
 
-    /// <summary>A row anchors the member's DECLARATION, not a call of it. <see cref="SymbolResolves"/> accepts any token of the file, so a member that
-    /// moved to a sibling file while the old file still calls it kept its row's anchor green and pointing at the caller. An anchor
-    /// <c>dir/File.cs#Name</c> whose file does not declare <c>Name</c> while another file of the same directory does is refused: it names the old home.</summary>
+    /// <summary>A row anchors the member's DECLARATION, not a call of it. <see cref="SymbolResolves"/> accepts any token of the file, so an
+    /// anchor into a file that calls a member its sibling declares resolves while it names the caller. An anchor <c>dir/File.cs#Name</c>
+    /// whose file does not declare <c>Name</c> while another file of the same directory does is refused (kb/Work PB7020).</summary>
     [Fact]
     public void NoCodeLocation_AnchorsACallOfAMemberDeclaredInASiblingFile()
     {
         var rows = TraceabilityInventory.Editions.SelectMany(TraceabilityInventory.RowsOf).ToList();
         List<string> bad = CallSiteAnchors(rows, LoadSchema(), TestRepo.Root);
-        // The baseline is debt that may only shrink: a new call-site anchor is red, and so is a baselined one that no longer is.
+        // The baseline is debt that may only shrink: a call-site anchor outside it is red, and so is a baselined entry the detector does not report.
         var baseline = DocFacts.Load("anchored-callers-baseline.json").GetProperty("anchors").EnumerateArray().Select(e => e.GetString()!).ToHashSet(StringComparer.Ordinal);
         var added = bad.Where(b => !baseline.Contains(b)).Select(b => b.Replace("|", ": code-location ") + " names a file that only calls the member; re-site it to the file that declares it").ToList();
         var fixedUp = baseline.Where(b => !bad.Contains(b)).ToList();
         Assert.True(added.Count == 0, Report("code-location(s) anchoring a call of a moved member", added, rows.Count));
-        Assert.True(fixedUp.Count == 0, Report("baselined call-site anchor(s) that no longer are: delete them from tests/doc-facts/anchored-callers-baseline.json", fixedUp, rows.Count));
+        Assert.True(fixedUp.Count == 0, Report("baselined entr(ies) the detector does not report: delete them from tests/doc-facts/anchored-callers-baseline.json", fixedUp, rows.Count));
     }
 
     /// <summary>The planted cases of <see cref="CallSiteAnchors"/>: an anchor into the file that only calls a member its sibling
