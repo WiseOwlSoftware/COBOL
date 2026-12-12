@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// <summary>
 /// The REPOSITORY half of the registry-shape guard (kb/Work PB5230): the traceability inventory's store is one file per
 /// rule, named by its rule-id (kb/Work PB5110), and every pin and baseline holds entries only, never a scalar summary
-/// of them (kb/Work PB7083). The construct catalogue's and the suite sidecars' shape stay in Unit's
+/// of them (DESIGN-landing-pipeline.md section 5.3). The construct catalogue's and the suite sidecars' shape stay in Unit's
 /// <c>RegistryShapeDriftTests</c>.
 /// </summary>
 [Trait("Sweep", "tree")]
@@ -57,7 +57,7 @@ public sealed class RegistryShapeDriftTests
             foreach (string f in Directory.EnumerateFiles(suite, "*.json")) yield return f;
     }
 
-    /// <summary>A pin holds entries only (kb/Work PB7083, DESIGN-landing-pipeline.md section 5.4). A count, a total or a
+    /// <summary>A pin holds entries only (DESIGN-landing-pipeline.md section 5.4). A count, a total or a
     /// ceiling stored beside the entries is the one shape plain git merges wrongly: two branches each raise 135 to 136, git
     /// sees one identical edit, and the true count is 137. A ceiling is the number of entries, computed where it is read;
     /// a count the merged tree alone determines is a settler's (<c>scripts/settle.py</c>).</summary>

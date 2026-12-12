@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of lease_commit_guard.py (kb/Work PB7079): a commit mid-gate (the TreeMoved red) and mid-landing is refused, through
+"""Cases of lease_commit_guard.py (DESIGN-landing-pipeline.md section 9.1): a commit mid-gate (the TreeMoved red) and mid-landing is refused, through
 git's own pre-commit hook too; the holder's own process commits; a job's lease, a gone gate and the main checkout refuse
 nothing.
 Run: python scripts/self_tests.py --only scripts/selftests/hooks/lease_commit_guard/test_guard.py"""
@@ -33,7 +33,7 @@ def case_a_mid_gate_and_mid_landing_commits_refused(expect):
     expect("a commit presenting another lease's id is still refused", guard.refusal(wt, job.id) is not None)
     expect("the gate's own process presents its lease and commits", guard.refusal(wt, gate.id) is None)
     repo.git("config", "core.hooksPath", str(HOOKS))
-    (wt / "b.txt").write_text("b", encoding="utf-8")
+    (wt / "b.txt").write_text("b", encoding="utf-8", newline="\n")
     repo.git("add", "b.txt", cwd=wt)
     mid = repo.run("commit", "-q", "-m", "mid-gate", cwd=wt, env={wl.PRESENT_ENV: ""})
     expect("git's pre-commit hook refuses the mid-gate commit", mid.returncode != 0 and "COMMIT REFUSED" in mid.stderr,
@@ -58,7 +58,7 @@ def case_b_a_gone_gate_refuses_nothing(expect):
     repo.worktree(wt, branch="topic")
     gone = wl.Lease("L-gone", "gate", "gate", wl.boot_time(), "2026-12-12T00:00:00+00:00", "gate run",
                     {"pid": 2 ** 31 - 3, "started_at": "2026-12-12T00:00:00+00:00"})
-    wl.lock_path(wt).write_text(gone.reason() + "\n", encoding="utf-8")
+    wl.lock_path(wt).write_text(gone.reason() + "\n", encoding="utf-8", newline="\n")
     expect("a gate lease whose process is gone refuses nothing", guard.refusal(wt, None) is None)
 
 

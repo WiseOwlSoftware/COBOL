@@ -89,7 +89,7 @@ def sha_field(word: str) -> tuple[int, re.Pattern[str], re.Pattern[str]]:
 HEAD, BASE = sha_field("head"), sha_field("base")
 
 
-#: The header's READY STAMP (DESIGN-landing-pipeline.md section 5.2, kb/Work PB7078): the line `ready.py stamp` writes
+#: The header's READY STAMP (DESIGN-landing-pipeline.md section 5.2): the line `ready.py stamp` writes
 #: when the gate's audits and the preflight (with its drift stage) are GREEN at a clean committed head,
 #: `**ready-check:** `<head>` · audits GREEN · preflight GREEN (<n> classes)`. Its sha is the head it proved.
 READY_CHECK = re.compile(r"(?im)^[ \t]*\*\*ready-check:\*\*[ \t]*`?([0-9a-f]{7,40})\b")

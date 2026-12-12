@@ -134,7 +134,7 @@ import review_findings  # noqa: E402  (the one reader of the findings files)
 from detached import kill_tree, spawn_detached  # noqa: E402  (THE one way a process outlives its caller)
 from gate_slot import ExclusiveLock  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
-import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, kb/Work PB7079)
+import worktree_lease  # noqa: E402  (scripts/: THE worktree lease)
 
 RUNS = "runs"
 PROMPTS = "prompts"
@@ -706,7 +706,7 @@ def budget_decision(borrow_days: int, telemetry_dir: str | None) -> str:
 def launch(cdir: pathlib.Path, repo: pathlib.Path, kind: str, row: dict[str, Any], plan: Plan, prompt: Callable[[dict], str],
            argv: list[str], start: Callable[[list[str], pathlib.Path], int]) -> dict[str, Any]:
     """Start one agent. Only `tick` calls it, under the tick lock, so the run's NUMBER names one run. A finisher writes in
-    the branch's worktree, so it starts only under the worktree's lease (kb/Work PB7079), a `job` lease whose heartbeat its
+    the branch's worktree, so it starts only under the worktree's lease (DESIGN-landing-pipeline.md section 9.1), a `job` lease whose heartbeat its
     runner touches each poll: worktree_lease.LeaseHeld when another holder works there, and nothing is written."""
     now = land_lane.now_utc()
     d = lane_dir(cdir) / RUNS
@@ -1293,7 +1293,7 @@ def self_test() -> int:
         expect("the lane collects the exit-4 attempt it started a finisher for", land_lane.attempts(c10)[0].get("collected") is True)
         expect("the unit's work is the failed-checks bounce only; the lane's rows are nobody's",
                land_lane.agent_work(c10, t0).reasons == ["bounced: F3"] and land_lane.stop_reason(c10) is None, str(land_lane.agent_work(c10, t0).reasons))
-        # THE WORKTREE LEASE (kb/Work PB7079): a finisher starts only under its worktree's lease. In a worktree an
+        # THE WORKTREE LEASE (DESIGN-landing-pipeline.md section 9.1): a finisher starts only under its worktree's lease. In a worktree an
         # operator's agent holds, none starts and nothing is written; in a free one the run record names its lease, which
         # the runner presents to the finisher's gate and commits and gives back when the agent ends.
         lrepo = ScratchRepo.init(root / "lease-repo")

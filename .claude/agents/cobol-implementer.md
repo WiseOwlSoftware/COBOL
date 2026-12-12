@@ -24,7 +24,7 @@ rendered spec carries only what differs by group), and CLAUDE.md and the rows of
   at the turn cap with your OWN gate (a re-gate your pred told you to run) still running on your committed head and nothing
   uncommitted, hand the gate over and return `GATE-PENDING` with `gate_run` and `head` (MANDATORY-PRACTICES P2).
 - Your last action is the StructuredOutput call; a report file is not your result.
-- Your worktree is yours alone (kb/Work PB7079): right after you create it (or, resuming, before your first edit), take its lease,
+- Your worktree is yours alone (DESIGN-landing-pipeline.md section 9.1): right after you create it (or, resuming, before your first edit), take its lease,
   `python scripts/worktree_lease.py take <worktree> --kind implementer --holder <branch> --why "<wave> <group>"`, which prints
   its id (a refusal names the agent already working there: stop and report it, never work beside it). A gate you are told to run
   presents it (`--lease <id>`, or `WISEOWL_COBOL_LEASE=<id>` for `build-local`); release it (`release <worktree> --id <id>`) just

@@ -38,7 +38,7 @@ from gate_reuse import PassCarry, Rederived
 
 
 def case_00_gate_in_a_leased_worktree_is_busy(expect):
-    """kb/Work PB7079: a gate is a lease holder. In a worktree another holder's live lease holds, a gate that was not
+    """DESIGN-landing-pipeline.md section 9.1: a gate is a lease holder. In a worktree another holder's live lease holds, a gate that was not
     handed that lease is BUSY (nothing ran, nothing is red) and leaves the lease as it found it."""
     import worktree_lease
     root, sink, gate, said = fixtures.world()

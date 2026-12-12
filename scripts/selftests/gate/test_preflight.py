@@ -70,7 +70,7 @@ def case_01_a_green_preflight_runs_the_population_less_its_cases(expect):
 
 
 def case_01b_the_drift_stage_runs_before_the_population_by_rule(expect):
-    """kb/Work PB7078: a class the listing names `*DriftTests` runs in its assembly's preflight host, declared or not;
+    """DESIGN-landing-pipeline.md section 5.1: a class the listing names `*DriftTests` runs in its assembly's preflight host, declared or not;
     a red one ends the gate before the population; a green one is not run again by the population."""
     root, sink, gate, said = fixtures.world()
     for name, plant in (("stage-red", {"drift-red"}), ("stage-green", set())):

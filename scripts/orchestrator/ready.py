@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ready.py - THE READY STAMP (docs/rearchitecture/DESIGN-landing-pipeline.md section 5.2, kb/Work PB7078).
+"""ready.py - THE READY STAMP (docs/rearchitecture/DESIGN-landing-pipeline.md section 5.2).
 
     python scripts/orchestrator/ready.py stamp <report> [--worktree <dir>]
 

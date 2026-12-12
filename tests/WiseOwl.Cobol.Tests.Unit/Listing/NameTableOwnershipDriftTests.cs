@@ -36,7 +36,7 @@ public sealed class NameTableOwnershipDriftTests
     /// entry may carry.</summary>
     private static readonly string[] StayingClasses = ["KEYWORD", "SAMESYMBOL", "EXTERNAL", "MESSAGE"];
 
-    // The classifications hold entries only, never a count beside them (kb/Work PB7083: a ceiling two branches
+    // The classifications hold entries only, never a count beside them (DESIGN-landing-pipeline.md section 5.3: a ceiling two branches
     // each raise by one merges clean into a value one short): a new entry is a decision that carries its reason, in
     // review's sight in the file's own diff. An entry of
     // `string-parameter-members.json` is a member whose `string` is no COBOL name: the diagnostic's words (the phrase, the

@@ -131,7 +131,7 @@ from gate_generated import Generations  # noqa: E402
 from gate_legs import Legs  # noqa: E402
 import gate_watchdog  # noqa: E402  — THE hang watchdog's record
 import gate_differential  # noqa: E402  — THE program differential: Conformance cases byte-identical to a passed case
-import worktree_lease  # noqa: E402  — THE worktree lease (kb/Work PB7079)
+import worktree_lease  # noqa: E402  — THE worktree lease (DESIGN-landing-pipeline.md section 9.1)
 import process_job  # noqa: E402  — THE opt-out of power throttling for the gate's whole tree
 import toolchain  # noqa: E402  — THE reader of toolchain.env; its bump_advice is what a toolchain refusal says
 
@@ -229,7 +229,7 @@ class Gate:
                                 "re-run once it ends, or `python scripts/gate.py --await <its run>` reads "
                                 "its verdict", EXIT_BUSY)
         with lock:
-            # THE WORKTREE LEASE (kb/Work PB7079): the gate holds it for its run, so no other agent's commit moves the tree
+            # THE WORKTREE LEASE (DESIGN-landing-pipeline.md section 9.1): the gate holds it for its run, so no other agent's commit moves the tree
             # it measures (the commit guard refuses one) and no starter takes the worktree under it. Another holder's live
             # lease the gate was not handed is BUSY, like the gate lock: nothing ran and nothing is red.
             try:

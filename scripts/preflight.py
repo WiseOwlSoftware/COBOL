@@ -15,7 +15,7 @@ This runs them the way the gate does, so the two cannot disagree:
     drops every WISEOWL_COBOL_* variable, so a caller's WISEOWL_COBOL_UPDATE_* switch can never turn a snapshot or schema
     comparison into a re-record that passes);
   * a host's trx is read by the gate's own RED rules (`gate_legs.read_preflight`).
-THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1, kb/Work PB7078). Beside the declared classes it runs the drift
+THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1). Beside the declared classes it runs the drift
 layer by RULE, not by a query over the diff: every class of every test target whose name ends `DriftTests` or
 `RatchetTests`, and the classes build_targets.json adds under `preflight.drift_stage` because they pin a file under
 another name (`buildgraph.Graph.drift_stage`, the one function), read from each built assembly's own listing

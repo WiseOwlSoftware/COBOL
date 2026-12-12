@@ -187,7 +187,7 @@ def case_060_build_merges_the_train_drops_a_conflict_and_writes_its_report(expec
           for i, b in enumerate(["b-a", "b-b", "b-clash"], 1)]
     saved = tr.REPO
     tr.REPO = repo.path
-    settled: list[tuple[Path, str]] = []   # (worktree, its head) each time the build settles (kb/Work PB7083)
+    settled: list[tuple[Path, str]] = []   # (worktree, its head) each time the build settles (DESIGN-landing-pipeline.md section 5.3)
     try:
         branch_, merged, dropped = tr.build(ms, "T1", d / "wt", 1, 1, rdir, audits=lambda wt, b: GREEN_AUDITS,
                                             settle=lambda wt: settled.append((wt, repo.git("rev-parse", "HEAD", cwd=wt))))

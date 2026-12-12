@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Self-test for dispatch_guard.py — a loop unit launches no fleet after its supervisor's STOP-UNIT, a write-capable agent is
-not dispatched into a worktree another holder's live lease holds (kb/Work PB7079), and the hook refuses nothing else: how
+not dispatched into a worktree another holder's live lease holds (DESIGN-landing-pipeline.md section 9.1), and the hook refuses nothing else: how
 a session delegates is its own judgment (kb/Work PB5112).
 Run: python scripts/hooks/test_dispatch_guard.py"""
 import json

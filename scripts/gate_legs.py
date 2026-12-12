@@ -279,7 +279,7 @@ class Legs:
         passed cases of at its key (`carry`, a RETRY, kb/Work PB5099) has no preflight host: that run ran its preflight,
         and the retry runs only what it did not pass; unless a host of it was red with no red case to explain it
         (`carry.red_hosts`): that assembly runs whole again, its preflight first.
-        THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1, kb/Work PB7078) joins it: `listed` (`pool_listings`) is
+        THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1) joins it: `listed` (`pool_listings`) is
         joined first and every drift class of each such assembly's listing (`buildgraph.Graph.drift_stage`, by rule) runs in its
         preflight host beside the declared classes, so a stale pin or census ratchet is RED before the population, never
         after it; a listing that fails raises PopulationError (the caller's NOT RUN)."""

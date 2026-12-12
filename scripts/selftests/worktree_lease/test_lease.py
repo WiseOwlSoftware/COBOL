@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SELF-TEST-CLOCK: real — a heartbeat is a file's modification time, which the case compares with the Python clock
-"""Cases of worktree_lease.py (kb/Work PB7079): the two-takers incident is refused at the take; a gate nests over the lease
+"""Cases of worktree_lease.py (DESIGN-landing-pipeline.md section 9.1): the two-takers incident is refused at the take; a gate nests over the lease
 it is handed and over a lock that is no lease, and writes it back; a stale lease and a dead agent's lock are taken over
 and journaled; an operator's hold and a live agent's lock refuse a starter; the command's hand take is journaled.
 Run: python scripts/self_tests.py --only scripts/selftests/worktree_lease/test_lease.py"""

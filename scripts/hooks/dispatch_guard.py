@@ -6,7 +6,7 @@
    1038's unit started an eight-implementer Workflow 17 s after STOP-UNIT and the loop's fleet stop, and all eight
    returned SPLIT before any work. An attended session sharing the coordination directory is never refused, and neither
    is a read-only or mechanical role.
-2. A LEASED WORKTREE (kb/Work PB7079, DESIGN-landing-pipeline.md section 9.1). An Agent call of a write-capable role whose
+2. A LEASED WORKTREE (DESIGN-landing-pipeline.md section 9.1). An Agent call of a write-capable role whose
    prompt names a linked worktree holding a LIVE lease (scripts/worktree_lease.py) is refused unless the prompt carries
    that lease's id: the starter that took the lease writes its id into the brief, so an operator's hand dispatch into a
    worktree a lane's finisher or another agent works in is refused before the agent exists (a hand finisher and the

@@ -213,7 +213,7 @@ import git_batch  # noqa: E402  (scripts/: THE batched git reads, one process fo
 import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of main)
 from devlog import ENTRY_NAME, PENDING_NAME  # noqa: E402  (scripts/: THE names of a DEVLOG entry, stamped and pending)
 from worktree_lease import HOLD, LOCK_KINDS, LOCK_PID, Lease, live_lock, lock_kind  # noqa: E402,F401  (scripts/: THE classification of a worktree lock)
-import settle  # noqa: E402  (scripts/: THE settlers, whose files a mechanical commit may change, kb/Work PB7083)
+import settle  # noqa: E402  (scripts/: THE settlers, whose files a mechanical commit may change)
 #: The paths the settlers own: a commit that changes only these is mechanical (`mechanical`).
 SETTLED_PATHS = tuple(w for s in settle.SETTLERS for w in s.writes)
 from git_batch import Ancestry  # noqa: E402
@@ -731,7 +731,7 @@ def mechanical(commits: list[str], graph: Ancestry, repo=REPO, *, findings: bool
     or a REGISTER-ONLY commit: one that changes only DEVLOG/ and `kb/Work/` notes (`register_path`: an entry, its
     stamp, a note's text or frontmatter). `findings`: the commits follow a FINDINGS stamp, so a
     register-only commit is mechanical only when it is the DEVLOG number stamp (`stamp_only`). A SETTLED commit, one
-    that changes only the files the settlers own (settle.SETTLERS, kb/Work PB7083: what the merged tree alone
+    that changes only the files the settlers own (settle.SETTLERS: what the merged tree alone
     determines), is mechanical in both readings. Parents
     and trees come from the graph; every one-parent commit's files from ONE `git diff-tree --stdin`
     (git_batch.diff_names); a merge costs its one `git merge-tree`.
@@ -2059,7 +2059,7 @@ def self_test() -> int:
         scratch.write({'kb/Work/PB9102.md': 'a note\n', 'src/Y3b.cs': 'class NotedSrcX {}\n'})
         scratch.git('add', 'kb/Work/PB9102.md', 'src/Y3b.cs')
         scratch.git('commit', '-q', '-m', 'a note and a source file')
-        # CLEAN at a head, then the settlers' one commit (kb/Work PB7083): it changes only the files a settler owns,
+        # CLEAN at a head, then the settlers' one commit (DESIGN-landing-pipeline.md section 5.3): it changes only the files a settler owns,
         # so it is mechanical and the branch stays reviewed
         settled_at = scratch.git('rev-parse', 'reviewed-settled')
         scratch.git('switch', '-q', 'reviewed-settled')
