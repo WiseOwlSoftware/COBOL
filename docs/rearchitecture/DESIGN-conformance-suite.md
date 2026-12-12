@@ -1572,7 +1572,7 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    an open class plus the Amendment entries not located: the one count `text_layer_diff.py --check --require-zero` closes
    on). A term whose tool does not exist yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
    tool that exists and cannot answer fails the line loudly (exit 2), and so does a text-layer result STALE against its
-   inputs. Today: rows 1,036 · points 1,006 · NIST 6,661 · second compiler 6 · transcription 0.
+   inputs. At main b7ab1a4fac: rows 682 · points 1,006 · NIST 3,935 · awaiting 59 · second compiler 59 · transcription 0.
 1. **The pilot** (re-scoped): one slice of about 100 rows end to end with the real tools; its cost per row, per
    test cleared, per test written and per NIST unit sets the stop rule of every later stage (above twice: redesign).
    **Measured** on INSPECT (VI.6.18), the PICTURE clause (VI.5.9), COPY (XII.2) and REPLACE (XII.3), 105 rows:
@@ -1610,11 +1610,25 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    item's own representation (a blank against zero, the sign position, a debug line, a float, a value read from bytes
    another description wrote, §3.3) cannot become portable through an edited item and stays `portable: unverified`; each
    such test keeps its reason in its note.
-3. **Write what is missing**, only for a measured obligation (§6.1's authoring lane).
+3. **Write what is missing**, only for a measured obligation. At 85 the method is the pilot's (kb/Work PB7023): a 1985 row owes
+   its accepted test alone and runs at 85 alone, so its test is written from the rule's text with the expected result derived
+   before anything runs, checked by a refuter, and run on both compilers; §6.1's authoring lane (S18), whose dossier is built
+   from the cross-edition slices, is the later editions' and no prerequisite of the 85 content.
 4. **NIST-85 subsumed** (§6.3): the mechanical map's residue adjudicated with a refuter; then `tests/nist/`
    leaves the gate and the nightly guard.
 5. **The shipped shape**: case files (decision 17, S5b) over the 85 folders, held neutral by both compilers'
    verdicts; results; the archive (S4, held for the license, kb/Work PB3159).
+
+**The 85 content's notes** (kb/Work PB7023, the partition and its measurement). For one row Stages 2, 3 and 4 are one piece of
+work (the test written for a row credits its format's points and subsumes the NIST units mapped to it), so what the status line
+still counts is filed by clause family, each slice owning its family's `@1985` case folders alone, eight slices that the decision
+note lists by id: III and IV; VI.2 to VI.5; VI.6; VII; VIII and IX; X, XI and XII; XIII; and XIV, XV, XVI with the 1989
+amendment's functions. Four notes it lists take what cuts across the families: the Stage 2 residue (the rows whose
+only accepted tests stay `portable: unverified`, most of them withdrawn because their expected lines are the implementor's,
+bucketed by cause), the second compiler's unrecorded verdicts, the points of the FMT rows `coverage.NO_FRAME` names
+(no test can credit them, so they are a defect of the measure) and the documented non-support rows the `awaiting` units
+wait on. No slice blocks another; the derived records every slice writes (`wiseowl/points-inputs.json`,
+`measurements/gnucobol.json`, `baselines/gnucobol.json`) are re-recorded after merging main, never hand-merged.
 
 **At 85 the portable suite flags only obsolete elements and nonstandard extensions.** 1985 requires those two warning
 mechanisms (§1985:I.1.5.2.3, §1985:I.1.5.2.5.2) and no diagnosis of a syntax-rule violation, so a test of a violation at
@@ -1725,7 +1739,7 @@ S0a-S2 and S9 (with the refuter, the 65 and the AR field) are built. S4, the rel
 chooses the license (kb/Work PB3159).
 
 **Filed from revision 3**, in this order; each owns one module or register. Each is blocked by the one before it except where revision 4 moved it: S8
- waits on the pilot, and S5, S5b and S10 on Stage 4: S5b is §8's Stage 5, the
+ waits on the pilot, and S5, S5b and S10 on the 85 suite's content notes (§8; kb/Work PB7023 lists them): S5b is §8's Stage 5, the
 whole-tree migration that packages the 85 suite once its content stages are done, and S5 and S10 are cross-edition slices §8
 plans after the 85 suite (a 1985 row's test runs at 85 alone, §12), so S11 to S13, which wait on S10, follow it.
 - **S5 — the edition schema (§3.5).** Band start and optional end in schema, validator and C# twin; per-edition clause
@@ -1766,13 +1780,14 @@ plans after the 85 suite (a 1985 row's test runs at 85 alone, §12), so S11 to S
   `implementor-defined.json` deleted.
 - **S17 — the NIST-85 crosswalk (§6.3), sized by S3.** 459 files adjudicated per program with a refuter; the 17 FIPS
   programs `excluded`; `crosswalk.py`; the 16 `nist:` refs moved; the NIST axis. LANDED (§6.3): the per-program adjudication, the one NIST map
-  and the axis; the owed units' witnesses are Stage 3 authoring (S18).
+  and the axis; the owed units' witnesses are Stage 3 authoring, filed as §8's content notes.
 - **S18 — the authoring lane (§6.1, §6.2).** The dossier, the new overturn kinds, and the validator, which runs the
-  INTERFERENCE check on the case files it writes.
+  INTERFERENCE check on the case files it writes. Not on the 85 path: the 85 content is written by the pilot's method (§8 Stage 3).
 - **S19 — the text-to-rows check (§9)**, and the missing rows added through the extractor, 8.3.2.1 and 6.4.2 first.
 - **S20 — 2027 from its text (§3.5).**
 
 **The defects the study found** live in kb/Work, not here (CLAUDE.md rule 8): a note for each
 finding in `diag/checkpoint.jsonl` and the reviews' checkpoints, filed before any slice names it.
 
-The remaining clauses are filed as campaign notes from S3's measurement, 85 first, held until zero GAP.
+The 85 suite's remaining clauses are filed from S3's measurement as §8's content notes (kb/Work PB7023); the later editions'
+are filed with their own suites.
