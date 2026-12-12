@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// (<c>EditionHarness.AssertHasDiagnostic</c>; the wiseowl/diagnostics schema has no absent or exact form). §1985:VI.7.3 reads the
 /// debugging lines of a unit without WITH DEBUGGING MODE as source too (COBOL7061); that reading must blame a
 /// hidden line only for an error ON a hidden line, and must not ask again of a line COBOL7060 already refused. A revert of either
-/// filter in <c>Frontend.ReportDebuggingLinesBreakingTheProgramAsSource</c> adds a COBOL7061 these tests count.
+/// filter in <c>DebuggingLineSyntax.ReportBreakingTheProgramAsSource</c> adds a COBOL7061 these tests count.
 /// </summary>
 public sealed class DebuggingLineSourceReadingTests
 {

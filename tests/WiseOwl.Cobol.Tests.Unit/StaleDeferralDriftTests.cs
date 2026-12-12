@@ -130,7 +130,7 @@ public sealed class StaleDeferralDriftTests
     /// for the MOVE statement", so the binder binds that transfer as an implicit MOVE from the GR7–GR12 conceptual
     /// item (<c>BoundAccept.Store</c>) and <c>AcceptDisplayEmitter</c> renders it through <c>MoveEmitter</c>. The
     /// emitter carries no numeric / edited / alphanumeric / national / float / group arms of its own — a second copy
-    /// of <c>MoveEmitter.ConvertSource</c> would diverge wherever its arms are missing one. The primitives named below are the receiver-category MOVE stores of that copy; none may reappear in
+    /// of <c>ElementaryMoveConverter.ConvertSource</c> would diverge wherever its arms are missing one. The primitives named below are the receiver-category MOVE stores of that copy; none may reappear in
     /// the ACCEPT emitter (the Format-1 device arm is explicitly NOT a MOVE, GR1–GR4, and needs none of them).</summary>
     [Fact]
     public void AcceptTemporal_RoutesThroughTheOneMoveSeam()

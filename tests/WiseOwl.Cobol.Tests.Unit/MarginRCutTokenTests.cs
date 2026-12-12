@@ -49,8 +49,7 @@ public sealed class MarginRCutTokenTests : IDisposable
     {
         string path = Path.Combine(_dir, "main.cob");
         File.WriteAllText(path, source);
-        var frontend = new FrontendDriver { InitialFormat = format };
-        frontend.AddCopySearchPath(_dir);
+        var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = format, CopySearchPaths = [_dir] });
         var bag = new DiagnosticBag();
         frontend.Parse(path, bag);
         return [.. bag.Diagnostics];

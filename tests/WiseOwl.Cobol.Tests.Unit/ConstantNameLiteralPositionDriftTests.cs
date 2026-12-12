@@ -171,8 +171,8 @@ public sealed class ConstantNameLiteralPositionDriftTests
         int count = 0;
         Parallel.ForEach(programs, program =>
         {
-            var frontend = new WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver { DialectLevel = program.Year, InitialFormat = TestSourceFormat.Inline };
-            frontend.AddCopySearchPath(Path.GetDirectoryName(program.Path)!);
+            var frontend = new WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver(new WiseOwl.Cobol.Frontend.Pipeline.FrontendOptions
+                { DialectLevel = program.Year, InitialFormat = TestSourceFormat.Inline, CopySearchPaths = [Path.GetDirectoryName(program.Path)!] });
             if (frontend.Parse(program.Path, new DiagnosticBag()).Tree is not { } tree) return;
             Interlocked.Increment(ref count);
             var constants = Descendants(tree).OfType<CobolParserCore.ConstantEntryBodyContext>()

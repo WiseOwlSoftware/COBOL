@@ -982,7 +982,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     };
 
     /// <summary>The most digits a fixed-point value held in a native <c>long</c> has: a store's narrowing (<see cref="NarrowingOf"/>) and a fill's
-    /// <c>long</c> constant (<c>MoveEmitter.AllLiteralNumber</c>, <c>NumericMove</c>) read it.</summary>
+    /// <c>long</c> constant (<c>ElementaryMoveConverter.AllLiteralNumber</c>, <c>NumericMove</c>) read it.</summary>
     public const int LongDigits = 18;
 
     /// <summary>⛔ THE ONE rule for how the <c>Int128</c> a store returns reaches the receiver's carrier, read by <see cref="Narrow"/>'s text and by

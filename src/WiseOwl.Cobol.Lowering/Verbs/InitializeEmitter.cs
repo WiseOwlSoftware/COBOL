@@ -45,7 +45,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
         // "Otherwise, the implicit statement is: MOVE sending-operand TO receiving-operand." The rule
         // exempts only the five pointer-ish categories (SET, the arms below); a COMP-1/COMP-2/FLOAT-*
         // receiver is category NUMERIC (§2023:8.5.2), so it takes exactly the path its explicit MOVE takes —
-        // MoveEmitter's float-receiver arm in ConvertSource, which owns the GR6 d)4.a EC-DATA-OVERFLOW
+        // ElementaryMoveConverter's float-receiver arm in ConvertSource, which owns the GR6 d)4.a EC-DATA-OVERFLOW
         // check, the single/double store cast, AND the WINDOWED (image-stored, Tier-B) re-encode
         // `target.StoreAsImage ? NumFormatImageFloat(v) : v`. ⛔ There is deliberately NO float arm here:
         // the float MOVE path is implemented backend-wide, and a float arm that declines it would make one float leaf

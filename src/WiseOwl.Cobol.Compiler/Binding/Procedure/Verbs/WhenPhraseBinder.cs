@@ -98,6 +98,10 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
                 "§1985:VI.6.13.2 admits the bracketed NOT only before identifier-3, literal-3 and arithmetic-expression-1, "
                 + $"with the THROUGH phrase that ends their range, never before {word}",
                 "ISO §2023:14.9.13.2 admits the bracketed NOT only before identifier-2, literal-2, arithmetic-expression-2, "
+                + $"boolean-expression-2 and a range-expression, never before {word}",
+                y2002: "ISO §2002:14.8.12.1 admits the bracketed NOT only before identifier-2, literal-2, arithmetic-expression-2, "
+                + $"boolean-expression-2 and a range-expression, never before {word}",
+                y2014: "ISO §2014:14.9.12.1 admits the bracketed NOT only before identifier-2, literal-2, arithmetic-expression-2, "
                 + $"boolean-expression-2 and a range-expression, never before {word}"));
         return false;
     }
@@ -243,7 +247,9 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             $"the selection subject is {EvaluateOperandCombinations.Label(s)} and the selection object "
             + $"'{WrittenSource.Of(item)}' is {EvaluateOperandCombinations.Label(o)}; "
             + ctx.Edition.Edition.CiteRule($"{rule85} does not admit that combination.",
-                "§2023:14.9.13.3 SR10 Table 15 marks that combination invalid."));
+                "§2023:14.9.13.3 SR10 Table 15 marks that combination invalid.",
+                y2002: "§2002:14.8.12.2 SR9 table 16 marks that combination invalid.",
+                y2014: "§2014:14.9.12.2 SR10 table 16 marks that combination invalid."));
         return false;
     }
 
@@ -263,8 +269,8 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             $"the WHEN phrase '{WrittenSource.Of(phrase)}' writes {objects} selection "
             + (objects == 1 ? "object" : "objects") + $" but the EVALUATE statement has {subjects} selection "
             + (subjects == 1 ? "subject" : "subjects")
-            + $"; {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR2")} requires the two counts to be equal (write ANY for a position the phrase "
-            + "does not test — " + ctx.Edition.Edition.Cite("§1985:VI.6.13.3 SR6c", "SR7 c") + ")");
+            + $"; {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR2", y2002: "§2002:14.8.12.2 SR2", y2014: "§2014:14.9.12.2 SR2")} requires the two counts to be equal (write ANY for a position the phrase "
+            + "does not test — " + ctx.Edition.Edition.Cite("§1985:VI.6.13.3 SR6c", "SR7 c", y2002: "SR7 c", y2014: "SR7 c") + ")");
     }
 
     /// <summary>⛔ THE ONE ADMISSIBILITY SCREEN OVER A RANGE-EXPRESSION'S PAIR OF OPERANDS —
@@ -320,8 +326,8 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
                 ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
                     $"the two operands of the range-expression '{WrittenSource.Of(range)}' are of class "
                     + $"{IntrinsicArgumentRules.ClassNameOf(lo, lc)} and class {IntrinsicArgumentRules.ClassNameOf(hi, hc)}; "
-                    + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR4")
-                    + " requires them to be of the same class (" + ctx.Edition.Edition.Cite("§1985:IV.4.3.3", "§2023:8.5.2.1 Table 2") + " — CLASS, not "
+                    + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR4", y2002: "§2002:14.8.12.2 SR4", y2014: "§2014:14.9.12.2 SR4")
+                    + " requires them to be of the same class (" + ctx.Edition.Edition.Cite("§1985:IV.4.3.3", "§2023:8.5.2.1 Table 2", y2002: "§2002:8.5.2 Table 3", y2014: "§2014:8.5.2 Table 3") + " — CLASS, not "
                     + "category, so alphabetic and alphanumeric are two classes)");
             }
         }
@@ -336,9 +342,9 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
                 $"the two operands of the range-expression '{WrittenSource.Of(range)}' are of class "
                 + $"{IntrinsicArgumentRules.DescribeClasses(lo)} and class {IntrinsicArgumentRules.DescribeClasses(hi)}, "
                 + "which share no class; "
-                + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR4")
+                + ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.13.3 SR4", y2002: "§2002:14.8.12.2 SR4", y2014: "§2014:14.9.12.2 SR4")
                 + " requires them to be of the same class (a figurative "
-                + "constant other than ZERO represents a character value, " + ctx.Edition.Edition.Cite("§1985:IV.4.2.2.2.3", "§2023:8.3.3.6.4 GR1") + ")");
+                + "constant other than ZERO represents a character value, " + ctx.Edition.Edition.Cite("§1985:IV.4.2.2.2.3", "§2023:8.3.3.6.4 GR1", y2002: "§2002:8.3.1.2.5.3 GR1", y2014: "§2014:8.3.1.2.5.3 GR1") + ")");
         }
         // SR9 — a variable-length group is §2023:8.5.1.12.1's: "a group item whose data description has at least one
         // dynamic-length elementary item or dynamic-capacity table as a subordinate item". ⛔ NOT an

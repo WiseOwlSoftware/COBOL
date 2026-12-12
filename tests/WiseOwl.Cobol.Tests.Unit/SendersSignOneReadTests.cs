@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE 1985 AND 2002 SIGN OF THE SENDING OPERAND IS READ FROM THE ONE READ OF THE SENDER (DESIGN-data-model §2.1.1). §1985:VI.6.19.4 GR2: a subscript, reference modifier or function-identifier of the sender
-/// "is evaluated only once". <c>MoveEmitter.SendersSign</c> captures that one read and asks both the sign and the value of
+/// "is evaluated only once". <c>ElementaryMoveConverter.SendersSign</c> captures that one read and asks both the sign and the value of
 /// the capture, so the emitted C# spells the sender once per source reference: a second spelling is a second evaluation,
 /// and for <c>FUNCTION RANDOM</c> a different value. At 1985 no sender read can have a side effect: a subscript is "an
 /// integer, a data-name optionally followed by an integer with the operator + or -" or an index-name likewise (§1985:III.2),

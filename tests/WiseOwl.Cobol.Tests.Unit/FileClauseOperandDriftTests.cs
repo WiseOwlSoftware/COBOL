@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <see cref="FileModel"/> and left off the list would stop the compilation of a contained program, with the
 /// <see cref="InvalidOperationException"/> of an item the place table never saw.
 /// <para>So every <see cref="DataItem"/> property of <see cref="FileModel"/> is either read by the list or named here as
-/// resident in the file's record area (the records are the file's GLOBAL names, §2023:13.18.27.4 GR1). A property in neither
+/// resident in the file's record area (the records are the file's GLOBAL names, §2023:13.18.27.4 GR1) or named as read for its description alone. A property in none
 /// is a red test, not a silently unreachable operand.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
@@ -33,6 +33,11 @@ public sealed class FileClauseOperandDriftTests
         [nameof(FileModel.ImpliedRecord), nameof(FileModel.AreaRecord), nameof(FileModel.CharacterAnchor),
          nameof(FileModel.Records), nameof(FileModel.WrittenRecords), nameof(FileModel.OutOfLineRecords)];
 
+    /// <summary>The properties that name data items for their DESCRIPTION alone: the entries of the READ INTO and WRITE FROM operands a record-less FORMAT file formats
+    /// (§2002:13.16.22.3 GR2c), whose plans read each item's layout and never its storage (a count outside the entry is the one storage read, and
+    /// <c>SequentialIoBinder.NameFormatEntry</c> refuses it for a GLOBAL file, whose one registration cannot reach another program's item).</summary>
+    private static readonly string[] DescriptionOnly = [nameof(FileModel.StatementFormatEntries)];
+
     private static bool HoldsDataItems(Type t) =>
         t == typeof(DataItem) || (t.IsGenericType && t.GetGenericArguments().Contains(typeof(DataItem)));
 
@@ -42,7 +47,7 @@ public sealed class FileClauseOperandDriftTests
         var unclassified = typeof(FileModel).GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(p => HoldsDataItems(p.PropertyType) && p.Name != nameof(FileModel.ClauseOperandItems))
             .Select(p => p.Name)
-            .Except(Operands).Except(RecordResident)
+            .Except(Operands).Except(RecordResident).Except(DescriptionOnly)
             .ToList();
         Assert.True(unclassified.Count == 0,
             "FileModel gained a data-item property that neither FileModel.ClauseOperandItems reads nor FileClauseOperandDriftTests "
