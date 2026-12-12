@@ -539,8 +539,16 @@ class Publication:
     origin: str | None = None
     detail: str = ""
 
+    @property
+    def published(self) -> bool:
+        """Origin holds the end head, or has no branch to hold it: the one answer `publish` and `unpublished_note` share.
+        PUSHED holds it at the tip, BEHIND under later commits (the landing lane's merge of main and DEVLOG stamp land on
+        top of a finisher's commit); UNPUBLISHED has nothing to publish to (a landing's push creates the branch)."""
+        return self.state in PUBLISHED_STATES
+
 
 PUSHED, AHEAD, BEHIND, DIVERGED, UNPUBLISHED, UNKNOWN = "PUSHED", "AHEAD", "BEHIND", "DIVERGED", "UNPUBLISHED", "UNKNOWN"
+PUBLISHED_STATES = frozenset({PUSHED, BEHIND, UNPUBLISHED})
 PublicationOf = Callable[[str | None, str, str | None], Publication]
 PushTip = Callable[[str, str, str], str | None]
 
@@ -584,11 +592,10 @@ def push_tip(worktree: str, branch: str, tip: str) -> str | None:
 
 def publish(cdir: pathlib.Path, r: dict[str, Any], say: Say, publication_of: PublicationOf, push: PushTip) -> None:
     """A finished finisher whose work the branch holds only locally is published, or held LOUDLY. The run's `published`
-    mark (set once origin has the end head, or has no such branch) ends the check. Origin BEHIND the end head's
-    descendants holds that head too: the landing lane's merge of main and DEVLOG stamp land on top of a finisher's commit."""
+    mark (set once `Publication.published`) ends the check."""
     end = r["end_head"]
     pub = publication_of(r.get("worktree"), r["branch"], end)
-    if pub.state in (PUSHED, BEHIND, UNPUBLISHED):
+    if pub.published:
         land_lane.update(r, {"published": pub.state})
         return
     if pub.state == AHEAD:
@@ -947,7 +954,7 @@ def unpublished_note(r: dict[str, Any], publication_of: PublicationOf) -> str:
             and not same_commit(r["end_head"], r["head"])):
         return ""
     pub = publication_of(r.get("worktree"), r["branch"], r["end_head"])
-    return "" if pub.state in (PUSHED, UNPUBLISHED) else f" — NOT ON ORIGIN: ended @{r['end_head'][:12]}, {pub.state}"
+    return "" if pub.published else f" — NOT ON ORIGIN: ended @{r['end_head'][:12]}, {pub.state}"
 
 
 def status_lines(cdir: pathlib.Path, now: dt.datetime | None = None, publication_of: PublicationOf = publication) -> list[str]:
@@ -1543,6 +1550,17 @@ def self_test() -> int:
         expect("a finisher whose end head origin already holds under later commits (BEHIND) is published: no HOLD, no push",
                not coord.review_lane_holds(c14c) and not f14c.pushes
                and all(r.get("published") == BEHIND for r in runs(c14c)), str(coord.review_lane_holds(c14c)))
+        c14d = fresh()
+        f14d = Fake(c14d, [row("P7", "WAITING FOR REVIEW", "e7e7e7e")], max_agents=0)
+        plant_run(c14d, 1, FINDINGS, "P7", "7")
+        f14d.pub = {"P7": Publication(BEHIND, "c7c7c7c")}
+        stat14d = status_lines(c14d, now=t0, publication_of=f14d.publication_of)
+        expect("the status line reads a BEHIND end head as published, as `publish` does: no NOT ON ORIGIN",
+               any("P7" in ln for ln in stat14d) and not any("NOT ON ORIGIN" in ln for ln in stat14d), "\n".join(stat14d))
+        r14d = runs(c14d)[0]
+        expect("`publish` and the status line share one predicate: every state reads the same in both",
+               all(Publication(st).published == (unpublished_note(r14d, lambda *_a, st=st: Publication(st)) == "")
+                   for st in (PUSHED, AHEAD, BEHIND, DIVERGED, UNPUBLISHED, UNKNOWN)), "")
 
         # 15. `publication` and `push_tip` against real git: every relation of an end head to origin.
         isolate()   # the code under test runs git itself
