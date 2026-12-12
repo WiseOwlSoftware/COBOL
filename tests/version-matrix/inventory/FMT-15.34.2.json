@@ -8,5 +8,6 @@
  "notes": "The printed format plus a signed floating-point literal with a SIGNED exponent in all four sign combinations S8.3.3.3.3 r2+r3 admit, including (+ significand, - exponent) which appears nowhere else in the corpus; values from S15.34.4 r1's expression e ** argument-1, pinned by inclusive windows.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:EXP"
 }

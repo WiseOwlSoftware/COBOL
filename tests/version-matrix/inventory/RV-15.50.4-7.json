@@ -5,5 +5,6 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ImageWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ElementaryImageWidth",
  "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches",
  "editions": "2014,2023",
- "notes": "r7a+r7b as VLG=9/VLN=10, r7c as DCG0=2 / DCG4=14 / DCN=11, and all three summands together as MIX=20; the note's 'r7c is still a loud stage' residual is stale."
+ "notes": "r7a+r7b as VLG=9/VLN=10, r7c as DCG0=2 / DCG4=14 / DCN=11, and all three summands together as MIX=20; the note's 'r7c is still a loud stage' residual is stale.",
+ "facility": "function:LENGTH"
 }

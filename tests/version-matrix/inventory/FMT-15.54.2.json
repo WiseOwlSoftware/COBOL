@@ -8,5 +8,6 @@
  "notes": "kb/Work PB64 T4: FUNCTION LOCALE-TIME-FROM-SECONDS ( argument-1 [ locale-name-1 ] ); 2014 per the catalog's provisional window (kb/Work R28). Was NOT-IMPLEMENTED.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:LOCALE-TIME-FROM-SECONDS"
 }
