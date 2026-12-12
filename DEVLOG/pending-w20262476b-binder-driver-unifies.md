@@ -44,3 +44,5 @@ the 1985 code-read lane's job. PB6432's remaining step (the kept state as `KeptA
 
 **Verification.** Targeted unit, RepoDrift and conformance classes covering every changed file passed, along with preflight and
 the gate audits; the report quotes each verdict line.
+
+**Finish (wave 20262480 C).** A train dropped the branch for a conflict with main. The finisher merged origin/main (04286c739e). Five inventory rows conflicted: GR-11.6.4-1, GR-12.3.8.4-6, -9, -10 and -11. Each kept this branch's re-sited witness (the MetadataRepositoryProvider split) and gained main's new `facility` field; main changed no other key in those rows. DESIGN-architecture-review.md merged cleanly. Build 0/0. `=== ARCH-ORACLE: IDENTICAL — 24756 cases (baseline 04286c739e31, new 9953d21ae278) ===`.
