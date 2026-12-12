@@ -184,7 +184,7 @@ public sealed class SourceTextDecoderTests : IDisposable
     {
         string path = Write("bad2.cob", [0xEF, 0xBB, 0xBF, 0x41, 0xE9]);
         var bag = new DiagnosticBag();
-        Assert.Null(new FrontendDriver { DialectLevel = 2023 }.Parse(path, bag).Tree);
+        Assert.Null(new FrontendDriver(new FrontendOptions { DialectLevel = 2023 }).Parse(path, bag).Tree);
         Assert.Equal(["COBOL5434"], bag.Diagnostics.Select(d => d.Code));
     }
 
@@ -193,7 +193,7 @@ public sealed class SourceTextDecoderTests : IDisposable
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
         string text = ConditionalCompilationProcessor.ProcessWithCopy(mainText, copy,
-            FrontendDriver.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
+            TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         return (text, bag);
     }
 

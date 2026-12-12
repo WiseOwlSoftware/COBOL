@@ -40,8 +40,8 @@ def case_01_the_wiseowl_only_split_takes_the_first_that_holds(expect):
     expect.equal("a test WiseOwl refuses at the edition (wiseowl/diagnostics) is negative",
                  _kind_of([], [Case("d", ("R",), ())], {"d": {"refuse-at": ["2023"]}}), "negative-only")
     expect.equal("a test of another edition alone", _kind_of([], [other]), "other-edition-only")
-    expect.equal("an xUnit reference and no test", _kind_of(["unit:A.B", "nist:x"], []), "xunit-only")
-    expect.equal("a NIST program alone", _kind_of(["nist:x"], []), "nist-only")
+    expect.equal("an xUnit reference and no test", _kind_of(["unit:A.B", "characterization:positive/x"], []), "xunit-only")
+    expect.equal("a characterization snapshot alone is no witness a row can name", _kind_of(["characterization:positive/x"], []), "no-reference")
     expect.equal("no reference at all", _kind_of([], []), "no-reference")
 
 

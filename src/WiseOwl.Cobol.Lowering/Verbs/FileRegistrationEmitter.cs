@@ -1,7 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Common;
-using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -216,22 +214,30 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     internal void EmitRecordFormatRegistration(CodeWriter w, FileModel file)
     {
         if (!file.TranslatesByRecord) return;
-        var records = file.WrittenRecords.ToList();
+        // A file with no record description entry formats each statement's INTO or FROM operand entry (§2002:13.16.22.3 GR2c): one plan for each, the statement
+        // naming its own by the key of the plan (two entries formatted alike share one); with no such statement the file has no record to translate.
+        bool byStatement = file.FormatsByStatementOperand;
+        var records = byStatement ? file.StatementFormatEntries.DistinctBy(OperandEntryKey).ToList() : file.WrittenRecords.ToList();
+        if (byStatement && records.Count == 0) return;
         string plans = string.Join(", ", records.Select(r => RenderPlan(RecordPlans.Of(r), FileModel.IsNationalRecord(r))));
         var kinds = file.Format ?? RecordFormatKinds.None;
         string kindsExpr = kinds is RecordFormatKinds.None ? $"{RuntimeApi.Access.RecordFormatKindsNone}"
             : string.Join(" | ", new[] { (RecordFormatKinds.Bit, "Bit"), (RecordFormatKinds.Character, "Character"), (RecordFormatKinds.Numeric, "Numeric") }
                 .Where(k => kinds.HasFlag(k.Item1)).Select(k => $"RecordFormatKinds.{k.Item2}"));
         var selecting = records.Select(r => r.SelectWhen).ToList();
-        int selector = records.Count > 1
+        int selector = records.Count > 1 && !byStatement
             ? selecting.Select((sw, i) => sw?.Condition is { } c ? RecordLayout.OffsetInRecord(Root(c.Parent), c.Parent) : null).First(o => o is not null) ?? 0
             : -1;
         string codeSet = file.CodeSetCorrespondence is { } map
             ? "new char[] { " + string.Join(", ", map.Select(c => $"(char){(int)c}")) + " }"
             : "null";
         string key = FileKeyExpr(file);
-        w.Line($"{RuntimeApi.FileRegisterRecordFormat(key, $"new {nameof(RecordFormat)}({kindsExpr}, new {nameof(RecordPlan)}[] {{ {plans} }}, {selector}, {codeSet})")};");
-        if (records.Count <= 1) return;
+        string format = byStatement
+            ? $"{nameof(RecordFormat)}.{nameof(RecordFormat.ByStatementOperand)}({kindsExpr}, new string[] {{ {string.Join(", ", records.Select(r => CsLiteral(OperandEntryKey(r))))} }}, "
+                + $"new {nameof(RecordPlan)}[] {{ {plans} }}, {codeSet})"
+            : $"new {nameof(RecordFormat)}({kindsExpr}, new {nameof(RecordPlan)}[] {{ {plans} }}, {selector}, {codeSet})";
+        w.Line($"{RuntimeApi.FileRegisterRecordFormat(key, format)};");
+        if (records.Count <= 1 || byStatement) return;
         var area = places.RecordArea(file);
         w.Line($"{RuntimeApi.FileRegisterRecordSelector(key, "(string __sw) =>")}");
         w.Line("{");
@@ -264,6 +270,54 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
         return index < 0 ? null : index.ToString();
     }
 
+    /// <summary>The call a READ, WRITE or REWRITE of a file with a FORMAT clause and no record description entry makes just before it executes, naming the entry
+    /// of its INTO or FROM operand (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c1, c2): the index the binder gave the operand among
+    /// <see cref="FileModel.StatementFormatEntries"/>, told to the runtime as the key of its plan (<see cref="OperandEntryKey"/>). Null for every other statement.</summary>
+    internal string? NameOperandEntryCall(FileModel file, int? statementEntry)
+    {
+        if (statementEntry is not { } index) return null;
+        var entry = file.StatementFormatEntries[index];
+        return RuntimeApi.FileNameOperandEntry(FileKeyExpr(file), CsLiteral(OperandEntryKey(entry)));
+    }
+
+    /// <summary>⛔ THE KEY OF AN OPERAND ENTRY'S PLAN, the one name a statement and the registration both give it (<c>RecordFormat.ByStatementOperand</c>). It is
+    /// a digest of what the plan translates (<see cref="RecordPlanModel"/>: the width, each step's kind, place and numeric profile, its bits and its OCCURS
+    /// DEPENDING ON guard, and whether the entry is national), never the entry's place in this program's list: the connector of an EXTERNAL file is one object
+    /// for the run unit (§2023:13.18.22.4 GR4a), and each program that describes the file registers its own operands' plans on it, so a place in one program's
+    /// list names another program's plan. Two operand entries formatted alike have one key and one plan. A plan that reads an OCCURS DEPENDING ON data item
+    /// outside the entry reads it in the program that registers it, so its key also names that program's type: a GLOBAL file's such operand is refused
+    /// (<c>SequentialIoBinder.NameFormatEntry</c>), so the program that registers the plan is the one that executes the statement.</summary>
+    private string OperandEntryKey(DataItem entry)
+    {
+        var plan = RecordPlans.Of(entry);
+        var identity = new System.Text.StringBuilder();
+        identity.Append(FileModel.IsNationalRecord(entry) ? 'N' : 'A').Append(plan.Width);
+        foreach (var step in plan.Steps)
+        {
+            identity.Append('|').Append(step.Kind).Append(' ').Append(step.Offset).Append(' ').Append(step.Length);
+            if (HasProfile(step)) AppendProfile(step.Pic!);
+            if (step.Bits is { } bits) identity.Append(" b ").AppendJoin(',', bits);
+            if (step.Guard is { } g)
+            {
+                identity.Append(" g ").Append(g.CountOffset).Append(' ').Append(g.CountLength).Append(' ').Append(g.Min).Append(' ').Append(g.Max).Append(' ').Append(g.Occurrence);
+                if (g.CountPic is { } countPic) AppendProfile(countPic);
+            }
+        }
+        if (plan.OutsideCount is not null)
+            identity.Append("|outside ").Append(ctx.UnitType ?? throw new InvalidOperationException($"the plan of '{entry.CobolName}' reads a data item of its program, and no program is open"));
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity.ToString())), 0, 8);
+
+        void AppendProfile(PicInfo pic)
+        {
+            foreach (var (member, value) in pic.ProfileValues(ctx.SignEncoding))
+                identity.Append(' ').Append(member).Append('=').Append(Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
+
+    /// <summary>Whether a plan step carries the numeric profile of its item (<see cref="RenderStep"/> and <see cref="OperandEntryKey"/>).</summary>
+    private static bool HasProfile(PlanStep step) =>
+        step.Pic is not null && step.Kind is RecordStepKind.Zoned or RecordStepKind.NationalNumeric or RecordStepKind.Numeric or RecordStepKind.Float;
+
     private static DataItem Root(DataItem item)
     {
         while (item.Parent is { } parent) item = parent;
@@ -284,8 +338,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
 
     private string RenderStep(PlanStep step)
     {
-        string profile = step.Pic is { } pic && step.Kind is RecordStepKind.Zoned or RecordStepKind.NationalNumeric or RecordStepKind.Numeric or RecordStepKind.Float
-            ? $", {EmitHole.Text(NumProfileTree.Of(step.Pic!, ctx.SignEncoding))}" : "";
+        string profile = HasProfile(step) ? $", {EmitHole.Text(NumProfileTree.Of(step.Pic!, ctx.SignEncoding))}" : "";
         string bits = step.Bits is { } b ? $"{(profile.Length == 0 ? ", default" : "")}, Bits: new int[] {{ {string.Join(", ", b)} }}" : "";
         string guard = step.Guard is { } g
             ? $" {{ {nameof(RecordStep.Guard)} = new {nameof(RecordGuard)}({g.CountOffset}, {g.CountLength}, "

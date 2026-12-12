@@ -64,7 +64,7 @@ internal sealed class OoDriver(BindSession session)
     private DataBinder BindInterface(OoInterfaceSymbol iface)
     {
         var definition = session.Sources.Of(iface);
-        var data = ElementBinder(definition, definition, ownerClassName: null);
+        var data = ElementBinder(definition, definition, ownerClassName: null, session.Sources.ExpansionOf(iface));
         data.CallSeedUids(session.TakeUidBand());
         // §2023:10.6.1 / §2023:11.9.4 GR1: the INTERFACE skeleton carries its own OPTIONS paragraph, which BindDeclarations binds
         // — unbound, its clauses would have no effect on the prototypes AND, because OptionsBinder is where the
@@ -118,7 +118,8 @@ internal sealed class OoDriver(BindSession session)
         // environment division as its own would refuse a factory or object data item spelled like a class the REPOSITORY
         // names, an alphabet SPECIAL-NAMES declares or the CLASS-ID itself (COBOL2692) on legal source.
         // Nothing here draws a uid (the division declares names, never data items), so it takes no uid band.
-        var classData = ElementBinder(classCtx, classCtx, cls.Name);
+        var expansion = session.Sources.ExpansionOf(cls.Symbol);
+        var classData = ElementBinder(classCtx, classCtx, cls.Name, expansion);
         // §2023:10.6.1 / §2023:11.9.4 GR1: the class skeleton's OPTIONS paragraph is the contained
         // definitions' baseline (ConfigurationStep carries the class OPTIONS model to them); the OBJECT and FACTORY
         // paragraphs' own override it clause by clause. Each binds in its binder's BindDeclarations, after the
@@ -132,7 +133,7 @@ internal sealed class OoDriver(BindSession session)
 
         // The INSTANCE half: the OBJECT paragraph's own source element.
         var obj = classCtx.objectParagraph();
-        var data = ElementBinder(obj, classCtx, cls.Name);
+        var data = ElementBinder(obj, classCtx, cls.Name, expansion);
         data.CallSeedUids(session.TakeUidBand());
         // The class's configuration and OPTIONS model (the §2023:11.9.4 GR1 baseline), then the half's own OPTIONS paragraph.
         ConfigurationStep.Produce(new ConfigurationSource.ClassHalf(classConfiguration, obj?.optionsParagraph()), data, session.DebuggingMode.IsOn(classCtx));
@@ -152,7 +153,7 @@ internal sealed class OoDriver(BindSession session)
         // like method scoping: a second binder, never a merged namespace. SR 10 (INVOKE-argument ban on
         // factory WS) works free: the factory binder's WS roots are not method-scoped → OoDataBinder.IsObjectData.
         var fac = classCtx.factoryParagraph();
-        var fdata = ElementBinder(fac, classCtx, cls.Name);
+        var fdata = ElementBinder(fac, classCtx, cls.Name, expansion);
         fdata.CallSeedUids(session.TakeUidBand());
         ConfigurationStep.Produce(new ConfigurationSource.ClassHalf(classConfiguration, fac?.optionsParagraph()), fdata, session.DebuggingMode.IsOn(classCtx));   // §2023:11.9.4 GR1
         var fsynthetic = OoReparent(fac?.environmentDivision(), fac?.dataDivision());
@@ -249,8 +250,8 @@ internal sealed class OoDriver(BindSession session)
     /// its own), <paramref name="definition"/> the class or interface definition whose first line decides the
     /// >>LEAP-SECOND state, and <paramref name="ownerClassName"/> what USAGE OBJECT REFERENCE [FACTORY OF]
     /// ACTIVE-CLASS binds to — §2023:13.18.60.4 GR22e, the class of the object that invoked the containing method;
-    /// null for an interface.</summary>
+    /// null for an interface; <paramref name="expansion"/> what made the definition an expansion, if it is one.</summary>
     private DataBinder ElementBinder(Antlr4.Runtime.RuleContext? element, Antlr4.Runtime.ParserRuleContext definition,
-        string? ownerClassName) =>
-        session.NewDataBinder(element, definition.Start.Line, new SourceElementFacts(OoRole: new OoUnitRole(ownerClassName)));
+        string? ownerClassName, ExpansionOrigin? expansion) =>
+        session.NewDataBinder(element, definition.Start.Line, new SourceElementFacts(OoRole: new OoUnitRole(ownerClassName), Expansion: expansion));
 }

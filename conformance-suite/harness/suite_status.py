@@ -3,11 +3,14 @@
 
     python conformance-suite/harness/suite_status.py --edition 85
 
-Five terms, each read from its own tool and each a count of what is still owed:
+Six terms, each read from its own tool and each a count of what is still owed:
 
     rows            observable catalog rows no cleared test witnesses              obligations.py (PB6048)
     points          coverage points no test credits                                coverage.py `unmet(edition)` (PB6050)
-    NIST            units neither dispositioned nor subsumed                       crosswalk.py `unmet(edition)` (PB6049)
+    NIST            units that need an authored witness (open, unenumerated,       crosswalk.py `unmet(edition)` (PB6049)
+                    or an observable row no cleared test witnesses)
+    awaiting        NIST units whose only unmet rows are documented non-support:   crosswalk.py `awaiting(edition)` (PB4696)
+                    no test can be authored until WiseOwl implements the row
     second compiler tests with no recorded verdict + failures with no cause       measurements.py (PB6054)
     transcription   the rows of the edition's text-layer diff left for a reader    TEXT-LAYER-DIFF-<edition>.json, read by
                     (kb/Work PB6135, PB6051's closing measure)                     text_layer_diff.py (PB6791)
@@ -38,24 +41,24 @@ UNMEASURED = "UNMEASURED"
 TRANSCRIPTIONS = {"85": 1985}
 #: the second-compiler measurement's compiler (adapters/<compiler>.json), read for every edition it records
 SECOND_COMPILER = "gnucobol"
-TERMS = ("rows", "points", "NIST", "second compiler", "transcription")
+TERMS = ("rows", "points", "NIST", "awaiting", "second compiler", "transcription")
 
 
 class StatusError(Exception):
     """An input a tool cannot resolve: the status line fails loudly rather than print a number it cannot stand behind."""
 
 
-def module_term(module: str, edition: str, root: Path) -> int | str:
-    """A term another tool owns: UNMEASURED while `<root>/harness/<module>.py` does not exist, else its `unmet(edition)`."""
+def module_term(module: str, edition: str, root: Path, function: str = "unmet") -> int | str:
+    """A term another tool owns: UNMEASURED while `<root>/harness/<module>.py` does not exist, else its `<function>(edition)`."""
     if not (root / "harness" / f"{module}.py").is_file():
         return UNMEASURED
     mod = importlib.import_module(module)
-    unmet = getattr(mod, "unmet", None)
-    if not callable(unmet):
-        raise StatusError(f"harness/{module}.py exists but defines no unmet(edition): the status line cannot read its term")
-    n = unmet(edition)
+    count = getattr(mod, function, None)
+    if not callable(count):
+        raise StatusError(f"harness/{module}.py exists but defines no {function}(edition): the status line cannot read its term")
+    n = count(edition)
     if not isinstance(n, int) or n < 0:
-        raise StatusError(f"{module}.unmet({edition!r}) returned {n!r}, not a count")
+        raise StatusError(f"{module}.{function}({edition!r}) returned {n!r}, not a count")
     return n
 
 
@@ -99,7 +102,7 @@ def verdict_line(edition: str, terms: dict[str, int | str]) -> str:
 
 def status(edition: str, *, rows: Callable[[], dict[str, int]], population: Callable[[], set[str]],
            root: Path = SUITE, transcription: Any | None = None) -> tuple[dict[str, int | str], dict[str, str]]:
-    """The five terms of `edition` and a line of detail for each."""
+    """The six terms of `edition` and a line of detail for each."""
     counts = rows()
     terms: dict[str, int | str] = {"rows": counts["unmet"]}
     detail = {"rows": f"{counts['unmet']} of {counts['observable']} observable rows have no cleared test "
@@ -108,6 +111,7 @@ def status(edition: str, *, rows: Callable[[], dict[str, int]], population: Call
                       f"shared-test {counts['shared-test']}, no-test {counts['no-test']})"}
     terms["points"] = module_term("coverage", edition, root)
     terms["NIST"] = module_term("crosswalk", edition, root)
+    terms["awaiting"] = module_term("crosswalk", edition, root, "awaiting")
     ids = population()
     terms["second compiler"] = second_compiler_term(root, edition, ids)
     import measurements
@@ -116,6 +120,7 @@ def status(edition: str, *, rows: Callable[[], dict[str, int]], population: Call
                                  f"{m['unclassified']} recorded failures have no cause")
     terms["transcription"] = transcription_term(transcription)
     why = {"points": "coverage.py (PB6050) does not exist yet", "NIST": "crosswalk.py (PB6049) does not exist yet",
+           "awaiting": "crosswalk.py (PB6049) does not exist yet",
            "transcription": "the text-layer diff does not measure this edition (PB6135)"}
     for name in why:
         detail[name] = f"{UNMEASURED}: {why[name]}" if terms[name] == UNMEASURED else f"{terms[name]} owed"

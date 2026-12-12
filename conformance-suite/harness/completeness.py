@@ -14,7 +14,7 @@ derivation, WiseOwl-only, none, and the report adds the axes of section 4.1 to e
   wiseowl-only-split   the rows only WiseOwl's own tests witness, by what witnesses them: a `cases/` or `wiseowl/` test that
                        accepts at the edition and none that refuses it (`positive-only`), both (`positive-and-negative`), only
                        a test the edition refuses or flags (`negative-only`), a test of another edition alone
-                       (`other-edition-only`), only an xUnit test (`xunit-only`), only a NIST program (`nist-only`), no
+                       (`other-edition-only`), only an xUnit test (`xunit-only`), no
                        reference at all (`no-reference`).
   polarity             the obligation of a row is its kind's (`obligations.owed`): a row that owes an accepted and a flagged test
                        (an FMT row, and an SR row with `restricts: yes` `identified-as` a syntax rule) is counted by which
@@ -44,8 +44,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 WITNESS_KINDS = ("documented-non-support", "suite", "determination", "derivation", "wiseowl-only", "none")
 NON_SUPPORT = obligations.NON_SUPPORT
 #: The `wiseowl-only` row's split, in the order a row falls under the first that holds.
-WISEOWL_ONLY = ("positive-only", "positive-and-negative", "negative-only", "other-edition-only", "xunit-only", "nist-only",
-                "no-reference")
+WISEOWL_ONLY = ("positive-only", "positive-and-negative", "negative-only", "other-edition-only", "xunit-only", "no-reference")
 #: What a row that owes an accepted and a flagged test has of them.
 POLARITY_BOTH = ("both", "accepted-only", "negative-only", "neither")
 #: What a row that owes a test observing its exception condition has of it.
@@ -77,7 +76,7 @@ def wiseowl_only_kind(refs: Iterable[str], tests: list[Any], diagnostics: dict[s
     schemes = {ref.partition(":")[0] for ref in refs}
     if schemes & XUNIT_SCHEMES:
         return "xunit-only"
-    return "nist-only" if "nist" in schemes else "no-reference"
+    return "no-reference"
 
 
 def polarity_of(owes: tuple[str, ...], tests: list[Any], diagnostics: dict[str, dict[str, Any]], edition: str) -> tuple[str, str]:

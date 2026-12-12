@@ -746,7 +746,7 @@ def self_test(schema) -> int:
            erased({**deriving, "derivation": ""}, deriving) == ["derivation"]
            and bool(spec_ref) and not erased({**deriving, "derivation": "", "test-ref": spec_ref}, deriving))
     verify("statements: ... and the excuse is a SPEC-DERIVED test, not any test-ref (a differential one is a net)",
-           schema.derivation is None or erased({**deriving, "derivation": "", "test-ref": "nist:planted/golden"},
+           schema.derivation is None or erased({**deriving, "derivation": "", "test-ref": "characterization:positive/planted_golden"},
                                                deriving) == ["derivation"])
     verify("statements: ... or a verdict that stops resolving (a derivation never stands for the verdict)",
            not erased({**deriving, "derivation": "", "verdict": next(iter(schema.defective))}, deriving)
