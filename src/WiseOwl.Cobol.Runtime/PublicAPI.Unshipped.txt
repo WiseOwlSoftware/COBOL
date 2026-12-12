@@ -1622,7 +1622,6 @@ static WiseOwl.Cobol.Runtime.CobolStandardData.Characters(string! displayImage, 
 static WiseOwl.Cobol.Runtime.CobolStandardData.Image(string! storage, WiseOwl.Cobol.Runtime.StandardDataPart![]! parts) -> string!
 static WiseOwl.Cobol.Runtime.CobolTable.AllImage(System.Func<long[]!, long>![]! counts, System.Func<long[]!, string!>! element) -> string!
 static WiseOwl.Cobol.Runtime.CobolTable.OdoExtentTrimmed(WiseOwl.Cobol.Runtime.Occurrence count, int min, int max, int fixedUnits, int strideUnits, int trailingUnits) -> int
-static WiseOwl.Cobol.Runtime.IntrinsicArguments.RequireOccurrences(long count) -> void
 static WiseOwl.Cobol.Runtime.CobolTable.Subscript(WiseOwl.Cobol.Runtime.Occurrence occurrence, long highest) -> long
 static WiseOwl.Cobol.Runtime.CobolTable.Subscript(WiseOwl.Cobol.Runtime.Occurrence occurrence, long highest, WiseOwl.Cobol.Runtime.Occurrence depending, int min, int max) -> long
 static WiseOwl.Cobol.Runtime.CobolTiming.Interval(System.Int128 unscaled, int scale) -> long
@@ -1781,6 +1780,7 @@ static WiseOwl.Cobol.Runtime.IO.ReportLinePlacement.FirstLine(WiseOwl.Cobol.Runt
 static WiseOwl.Cobol.Runtime.IO.ReportLinePlacement.RelativeOperand(WiseOwl.Cobol.Runtime.IO.ReportLineKind kind, int value, int relativeBase) -> int
 static WiseOwl.Cobol.Runtime.IO.ReportLinePlacement.SubsequentLine(WiseOwl.Cobol.Runtime.IO.ReportLineKind kind, int value, int relativeBase, long previous, long anchor) -> long
 static WiseOwl.Cobol.Runtime.IO.StartKeyLength.OfDec(WiseOwl.Cobol.Runtime.CobolDec value, int unitWidth) -> WiseOwl.Cobol.Runtime.IO.StartKeyLength
+static WiseOwl.Cobol.Runtime.IntrinsicArguments.RequireOccurrences(long count) -> void
 static WiseOwl.Cobol.Runtime.LocaleState.UserDefaultNow.get -> string!
 static WiseOwl.Cobol.Runtime.ManagedPointer<T>.OverStorage(System.Func<T>! get, System.Action<T, WiseOwl.Cobol.Runtime.ReceivingReferences?>! store) -> WiseOwl.Cobol.Runtime.ManagedPointer<T>!
 static WiseOwl.Cobol.Runtime.MessageOutcome.operator !=(WiseOwl.Cobol.Runtime.MessageOutcome left, WiseOwl.Cobol.Runtime.MessageOutcome right) -> bool
