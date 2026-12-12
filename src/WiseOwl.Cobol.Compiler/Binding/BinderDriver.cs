@@ -331,21 +331,13 @@ internal sealed class BinderDriver
         bool ecActive = turn.AnyEnabled || units.Any(u => u.Bound.Ec is { Any: true })
             || classes.Any(c => c.Bound.Ec is { Any: true } || c.FactoryBound.Ec is { Any: true });
 
-        // Per-program file-connector namespace (moved from the emit half — a BIND-phase model fact, so no CodeGen
-        // write into the binding model remains; P6 exit criterion #2): the runtime file registry is
-        // run-unit-global, but a file connector is INTERNAL to its program (ISO §2023:8.6.3): two programs declaring
-        // the same file-name (the IC-suite PRINT-FILE pattern, e.g. IC101A's two units) must not clobber each
-        // other's connectors. Name resolution is done (bound nodes hold FileModel references), so qualifying the
-        // runtime key is purely a rename. An EXTERNAL FD instead keys by its run-unit EXTERNALIZED name
-        // (ISO §2023:13.18.22.4 GR4a: ONE external file connector per run unit, shared by every describer — two units'
-        // FileModels with the same external name converge on ONE registry key, hence one connector; GR5: the name
-        // is the FD name). Each FileModel lives in exactly ONE unit's Files list (a container's GLOBAL file is
-        // reached through the contained unit's VisibleFiles only), so no model is renamed twice.
+        // Each program's file connectors take their run-unit registry keys (FileConnectorKey: a program's file is internal to it,
+        // §2023:8.6.3, an EXTERNAL file is one connector per run unit, §2023:13.18.22.4 GR4a). Each FileModel lives in exactly ONE
+        // unit's Files list (a container's GLOBAL file is reached through the contained unit's VisibleFiles only), so no model is
+        // renamed twice.
         foreach (var unit in units)
             foreach (var file in unit.Data.Files.Declared)
-                file.CobolName = file is { IsExternal: true, ExternalName: { } ext }
-                    ? NamingConvention.ExternalFileBand + ext
-                    : unit.RegistryKey + "::" + file.CobolName;
+                FileConnectorKey.Qualify(file, unit.RegistryKey, FileKeyOwner.Program);
         foreach (var unit in units)
             foreach (var cd in unit.Data.Communication.Declared)
                 cd.Key = unit.RegistryKey + "::" + cd.Name;
@@ -361,10 +353,7 @@ internal sealed class BinderDriver
                 new ExternalRecordNameRules.Element(null, c.FactoryData, session.Binders.FactoryOf(c).Data.Symbols) })];
         ExternalRecordNameRules.Check(externalRecordDescribers, edition);
         ExternalRecordDescriptionRules.Check(externalRecordDescribers, edition);
-        // The OO analogue (M2-OO-1i): an OBJECT/FACTORY file connector is scoped to its class, not a program unit,
-        // so the program loop above never sees it. A factory or instance file keys per object (a minted key held
-        // in a __fkey field — see QualifyClassFiles); an EXTERNAL class file keys
-        // by its run-unit external name, exactly like a program's.
+        // An OBJECT or FACTORY file connector is scoped to its class, not a program unit, so the program loop above never sees it.
         foreach (var cls in classes) QualifyClassFiles(cls);
         // The finished symbol table, once every file connector has its run-unit name (DESIGN-listing.md sections 6.6 and 6.7.1).
         // A copy source's text is its own module's, whose compilation reported every warning of it: the group answers for its errors only
@@ -1196,51 +1185,11 @@ internal sealed class BinderDriver
         }
     }
 
-    /// <summary>Qualify a class's OBJECT/FACTORY file connectors into the run-unit registry namespace (M2-OO-1i —
-    /// the OO analogue of the per-program qualification in <see cref="Bind"/>). Both halves key a file
-    /// per OBJECT (§2023:9.3.9: a subclass's factory object has its own copy of the inherited file definitions, as an
-    /// instance object does): a class-qualified BASE key — <c>Class::INST::name</c> / <c>Class::FACT::name</c>, where
-    /// <c>Class</c> is the class's run-unit root (<see cref="OoClassSymbol.RunUnitKey"/>: its EXTERNALIZED name,
-    /// §2023:8.3.2.2 2), never the declared C# name — plus a minted per-object <c>__fkey</c> field
-    /// (the FACTORY half). An EXTERNAL class file keys by its run-unit
-    /// external name (§2023:13.18.22.4 GR4a — one connector shared by every describer). Name
-    /// resolution is done (bound nodes hold FileModel references), so this is a pure rename, a Bind-phase FileModel mutation.</summary>
+    /// <summary>Qualify a class's OBJECT and FACTORY file connectors into the run-unit registry namespace, each half under its own
+    /// band (<see cref="FileConnectorKey"/>, the one rule every owner's files are keyed by).</summary>
     private static void QualifyClassFiles(OoClassUnit cls)
     {
-        // OBJECT (instance) files: one connector per object (§2023:9.3.1). A non-EXTERNAL file keeps a class-qualified
-        // BASE key (the seed MintInstanceKey suffixes with a per-object #N) and a minted-key FIELD; an EXTERNAL
-        // instance file keys by its run-unit external name like any describer (§2023:13.18.22.4 GR4a — inc 5).
-        foreach (var f in cls.Data.Files.Declared)
-            if (f is { IsExternal: true, ExternalName: { } ext })
-                f.CobolName = NamingConvention.ExternalFileBand + ext;
-            else if (f.IsSortMerge)
-                // An SD is NOT a host connector — its store is the name-keyed in-memory CobolSort (§2023:13.4.6), and
-                // OoEmitFileMembers / EmitFileRegistration both skip SDs (host = !IsSortMerge). So it must keep a
-                // STATIC key (no InstanceKeyField), or FileKeyExpr would emit an undeclared this.__fkey_X for a
-                // SORT/MERGE/RELEASE/RETURN in a method (M2-OO-1i review). Class-qualified for cross-class uniqueness.
-                f.CobolName = cls.Symbol.RunUnitKey + "::SORT::" + f.CobolName;
-            else
-            {
-                f.InstanceKeyField = NamingConvention.InstanceFileKeyName(f.CobolName);
-                f.CobolName = cls.Symbol.RunUnitKey + NamingConvention.InstanceFileBand + f.CobolName;
-            }
-        // FACTORY files: a factory object is an object too (§2023:9.3.14.2). §2023:9.3.9: "Each factory object has its own copy
-        // of inherited data, distinct from the copy belonging to a factory object of an inherited class", and "The
-        // subclass inherits all the file definitions in the same way as the data definitions". So a non-EXTERNAL
-        // factory file keeps a class-qualified
-        // BASE key (::FACT::) plus a minted-key FIELD, exactly as an instance file does: a subclass factory inherits
-        // the base's constructor and field initializers and runs them on its OWN factory object, so its connector is
-        // a second one (a static literal made it re-register, and so replace, the base factory's). An EXTERNAL factory
-        // file keys by its run-unit external name; an SD keeps a STATIC key, as in the OBJECT loop above.
-        foreach (var f in cls.FactoryData.Files.Declared)
-            if (f is { IsExternal: true, ExternalName: { } ext })
-                f.CobolName = NamingConvention.ExternalFileBand + ext;
-            else if (f.IsSortMerge)
-                f.CobolName = cls.Symbol.RunUnitKey + NamingConvention.FactoryFileBand + f.CobolName;
-            else
-            {
-                f.InstanceKeyField = NamingConvention.InstanceFileKeyName(f.CobolName);
-                f.CobolName = cls.Symbol.RunUnitKey + NamingConvention.FactoryFileBand + f.CobolName;
-            }
+        foreach (var f in cls.Data.Files.Declared) FileConnectorKey.Qualify(f, cls.Symbol.RunUnitKey, FileKeyOwner.ObjectHalf);
+        foreach (var f in cls.FactoryData.Files.Declared) FileConnectorKey.Qualify(f, cls.Symbol.RunUnitKey, FileKeyOwner.FactoryHalf);
     }
 }
