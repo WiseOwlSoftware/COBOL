@@ -109,7 +109,7 @@ public sealed class RecordPlan
     public bool National { get; init; }
 
     /// <summary>Whether the entry is one elementary alphanumeric or national item of run-time length (a dynamic-length item, or the data item reference modification creates,
-    /// §2023:8.4.3.3.4 GR5), the plan's one step stretching over the whole image of the record whatever its length (§2023:13.18.24.4 GR2 c): such an item is
+    /// §2023:8.4.3.3.4 GR5), the plan's one step stretching over the whole image of the record whatever its length (§2023:13.18.24.4 GR2c): such an item is
     /// transferred as it is, its characters converted by the alphanumeric CODE-SET alphabet when it has one.</summary>
     [GeneratedCodeCallable]
     public bool WholeItem { get; init; }
