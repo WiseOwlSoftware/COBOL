@@ -30,7 +30,7 @@ internal static class TrackedTree
     /// <summary>The tracked paths <paramref name="scope"/> holds, in git's order; git is asked once per test assembly.</summary>
     public static IReadOnlyList<string> Files(TreeScope scope) => [.. s_files.Value.Where(scope.Holds)];
 
-    /// <summary>⛔ THE LIST THE GATE HANDS DOWN (kb/Work PB7076; docs/rearchitecture/DESIGN-landing-pipeline.md section 3.3): the
+    /// <summary>⛔ THE LIST THE GATE HANDS DOWN (docs/rearchitecture/DESIGN-landing-pipeline.md section 3.3): the
     /// gate runs <c>git ls-files -z</c> once, in its own process before any host starts, and names the file it wrote in this
     /// variable (<c>scripts/gate_host.py</c> <c>TRACKED_FILES</c>), so no host starts a <c>git</c> of its own in the gate's
     /// loaded minutes (one hang of it once failed every test that reads the tree).</summary>

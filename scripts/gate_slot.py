@@ -841,7 +841,7 @@ class GateSlots:
         return slot
 
     def widen(self, slot: Slot, say: Callable[[str], None] = print, gate_class: str | None = None) -> None:
-        """⛔ THE EXCLUSIVE STAGE'S HOLD (kb/Work PB7075; DESIGN-landing-pipeline.md section 3.2): the holder of `slot` comes
+        """⛔ THE EXCLUSIVE STAGE'S HOLD (DESIGN-landing-pipeline.md section 3.2): the holder of `slot` comes
         to hold EVERY slot of the pool, so no other gate runs while it does. It gives its own slot back first and queues
         for the pool whole: a ticket in service order, served once every ticket ahead of it is served and no slot of the
         pool is held, and then it locks every slot below the cap in force. Giving its slot back first is what keeps two
@@ -860,7 +860,7 @@ class GateSlots:
         slot._fd = -1
         beat = self.heartbeat()
         say(f"gate-slot: the exclusive stage gave back {slot.describe()} and waits for every slot of the "
-            f"{self.pool.name} pool (ticket {seq}; kb/Work PB7075)")
+            f"{self.pool.name} pool (ticket {seq})")
         beat.mark()
         try:
             while True:
@@ -1390,7 +1390,7 @@ def self_test() -> int:
             assert order == ["W1", "W2", "W3", "H-again"], f"served out of ticket order: {order}"
 
         def widen_all() -> None:
-            # THE EXCLUSIVE STAGE'S HOLD (kb/Work PB7075): a holder that widens gives its own slot back while it waits (so
+            # THE EXCLUSIVE STAGE'S HOLD (DESIGN-landing-pipeline.md section 3.2): a holder that widens gives its own slot back while it waits (so
             # two widening gates never each hold one and wait for the other's), takes every slot once the other holder
             # leaves, and narrows back to one.
             repo, _ = make_repo("widen", one_slot=False)
@@ -1885,7 +1885,7 @@ def self_test() -> int:
         print(f"gate_slot.py --self-test ({'Windows Job object' if IS_WINDOWS else 'Linux flock'} arm)")
         arm("FIFO order: a later waiter never overtakes a live earlier ticket, a re-gate queues last", fifo)
         arm("the exclusive stage's widen gives its slot back while it waits, then holds every slot, and narrows to one "
-            "(kb/Work PB7075)", widen_all)
+            "(DESIGN-landing-pipeline.md section 3.2)", widen_all)
         arm("a killed holder releases its slot", killed_holder)
         arm("a dead waiter leaves the queue", dead_waiter)
         arm("an orphaned tree is killed (Windows) or keeps its slot until it exits (Linux)", orphaned_tree)

@@ -136,7 +136,7 @@ NOT_RUN_CAUSES: dict[str, NotRunCause] = {c.tag: c for c in (
     NotRunCause("unobserved", ENVIRONMENT, "every red case of the run is a harness NON-OBSERVATION (its failure is "
                                            "tests/_shared/ProcessObserver.cs `HarnessNonObservationException`: the child "
                                            "it started never finished, so the test learned nothing) and no host-resource "
-                                           "signature explains it (kb/Work PB7074; DESIGN-landing-pipeline.md section 3.1): "
+                                           "signature explains it (DESIGN-landing-pipeline.md section 3.1): "
                                            "those cases are UNJUDGED, never passed and never a test red; gate the same "
                                            "tree again, which runs only what this gate did not pass, and a case "
                                            "unobserved again there is RED — UNJUDGED TWICE"),
@@ -306,7 +306,7 @@ class Outcome:
     exhausted: list[str] = field(default_factory=list)
     unjudged: dict[str, list[str]] = field(default_factory=dict)
     peak_commit_bytes: int | None = None
-    #: ⛔ THE NON-OBSERVATIONS (kb/Work PB7074; `Gate._unobserved`): per assembly the failed cases whose failure is a
+    #: ⛔ THE NON-OBSERVATIONS (`Gate._unobserved`): per assembly the failed cases whose failure is a
     #: `HarnessNonObservationException` that no host-resource signature explains. `unobserved_before`: the same map of
     #: the earlier runs whose passes this gate carries (`Carry.unobserved`), so a case unobserved in both is RED —
     #: UNJUDGED TWICE. `observed_again`: on a GREEN, the cases unobserved before that this gate observed and passed; a

@@ -903,7 +903,7 @@ def case_25_a_hold_written_in_prose_needs_a_holding_status(expect):
 
 
 def case_26_flaky_cases_name_cases_on_a_defect(expect):
-    # kb/Work PB7074: the cases a defect owes a root fix, read by the train lane's release rule (`open_flaky_cases`).
+    # DESIGN-landing-pipeline.md section 3.1: the cases a defect owes a root fix, read by the train lane's release rule (`open_flaky_cases`).
     expect.equal("a defect's list of case names is accepted, and a note with none is not refused",
                  W.flaky_cases_shape({"_file": "PB1.md", "kind": "defect", "flaky_cases": ["N.T.M"]})
                  + W.flaky_cases_shape({"_file": "PB1.md", "kind": "defect"}), [])

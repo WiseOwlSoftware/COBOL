@@ -1004,7 +1004,7 @@ longest first by the committed weights file. The growth trigger reads the
   at the gate's priority, each host leading its own process group so a RED audit stops its whole tree
   (`Host.stop_hosts`). Each host's report is printed through `scripts/test_leg_report.py` (a green host
   its verdict line, a red one its complete output), in a fixed order.
-- **The exclusive stage** (kb/Work PB7075; DESIGN-landing-pipeline.md section 3.2): a test that starts a build (`dotnet
+- **The exclusive stage** (DESIGN-landing-pipeline.md section 3.2): a test that starts a build (`dotnet
   build|publish|pack|msbuild` with a target) lives in `tests/WiseOwl.Cobol.Tests.BuildGraph/`, the `build-graph` target of
   `scripts/build_targets.json`, declared `"stage": "exclusive"` and keyed to the build files (`**/*.csproj`, `**/*.props`,
   `**/*.targets`, `global.json`, `nuget.config`, the analyzer) and its own harness, never the product's sources, so a change that
@@ -1064,7 +1064,7 @@ longest first by the committed weights file. The growth trigger reads the
   whole. Nothing is retried inside the gate. The record keeps `exhausted`, `unjudged` and `peak_commit_bytes`. The landing
   refuses such a record as it refuses any tip no GREEN record covers (exit 14), and the merge-group classifier reads the
   same table (§3.17.2: a red whose every case is the runner's host running out is INFRA).
-- **A non-observation is UNOBSERVED** (kb/Work PB7074; DESIGN-landing-pipeline.md section 3.1). A failed case whose text
+- **A non-observation is UNOBSERVED** (DESIGN-landing-pipeline.md section 3.1). A failed case whose text
   carries `HarnessNonObservationException` (`gate.UNOBSERVED_MARK`) and that no host-resource signature took learned
   nothing about the tree (`Gate._unobserved`). A host whose every failed case is one, with a trx that explains its red, is
   no test red. When nothing else is red the verdict is `NOT RUN [unobserved]` (exit 2, ENVIRONMENT); beside a test red the

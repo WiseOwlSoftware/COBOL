@@ -417,7 +417,7 @@ def gate_outcome(g: dict[str, Any], now: float) -> tuple[str, str]:
         reading = gate_verdict.read_verdict(text)
         if reading == gate_verdict.GREEN_READING:
             if unfiled := unfiled_flakes(rec, wt):
-                return "RUNNING", (f"run {run.name}: GREEN, its release HELD (kb/Work PB7074): {', '.join(unfiled[:3])} "
+                return "RUNNING", (f"run {run.name}: GREEN, its release HELD (DESIGN-landing-pipeline.md section 3.1): {', '.join(unfiled[:3])} "
                                    f"{'…' if len(unfiled) > 3 else ''}unobserved in an earlier gate of this tree and observed "
                                    "only here; file a kb/Work defect naming each in `flaky_cases`")
             return "GREEN", f"run {run.name}: {text[:120]}"
@@ -432,7 +432,7 @@ def gate_outcome(g: dict[str, Any], now: float) -> tuple[str, str]:
 
 
 def unfiled_flakes(rec: dict[str, Any], worktree: pathlib.Path) -> list[str]:
-    """THE RELEASE RULE OF A SECOND OBSERVATION (kb/Work PB7074; DESIGN-landing-pipeline.md section 3.1): the cases a GREEN
+    """THE RELEASE RULE OF A SECOND OBSERVATION (DESIGN-landing-pipeline.md section 3.1): the cases a GREEN
     gate record observed and passed after an earlier gate of the same tree could not observe them (`observed_again`)
     that no open kb/Work defect names in `flaky_cases`, in the lane's register or the train's. Empty: the GREEN releases."""
     again = rec.get("observed_again")

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
-/// <summary>⛔ THE TRACKED-FILE LIST A HOST READS IS THE TREE'S LISTING (kb/Work PB7076; docs/rearchitecture/DESIGN-landing-pipeline.md
+/// <summary>⛔ THE TRACKED-FILE LIST A HOST READS IS THE TREE'S LISTING (docs/rearchitecture/DESIGN-landing-pipeline.md
 /// section 3.3). In a gate every host reads the list the gate wrote once (<see cref="TrackedTree.HandedListVariable"/>) instead of
 /// starting its own <c>git ls-files</c>; this proves the list it read equals the listing of the tree it runs in, and that the
 /// reader splits <c>git ls-files -z</c> output verbatim. Outside a gate both sides are listings of their own.</summary>

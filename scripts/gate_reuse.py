@@ -42,7 +42,7 @@ class Carry:
     runs: list[str]
     passed: dict[str, Counter]
     red_hosts: set[str] = field(default_factory=set)   # assemblies whose host was RED in a run whose passes are carried
-    #: per assembly the cases a carried run left UNOBSERVED (its record's `unobserved`, kb/Work PB7074)
+    #: per assembly the cases a carried run left UNOBSERVED (its record's `unobserved`, DESIGN-landing-pipeline.md section 3.1)
     unobserved: dict[str, set[str]] = field(default_factory=dict)
 
 
@@ -129,7 +129,7 @@ class PassCarry:
                 red_hosts |= {r["asm"] for r in hosts
                               if r.get("red") and r.get("asm") in found
                               and not self.red_explained(p, str(r.get("name") or r["asm"]))}
-                # the cases it left UNOBSERVED at this key (kb/Work PB7074): a case unobserved here and again is RED
+                # the cases it left UNOBSERVED at this key (DESIGN-landing-pipeline.md section 3.1): a case unobserved here and again is RED
                 left = rec.get("unobserved") if isinstance(rec.get("unobserved"), dict) else {}
                 for asm in found:
                     if isinstance(left.get(asm), list):
@@ -234,7 +234,7 @@ class PassCarry:
         pre_ran = set(pre.get("hosts_s") or {}) if pre.get("verdict") == "GREEN" else set()
         ends: list[float] = []
         # a target UP TO DATE at the run's start had no host and keeps the pass the store holds at its key: nothing of it is
-        # re-derived (the exclusive stage's target, keyed to the build files, is one in nearly every run, kb/Work PB7075)
+        # re-derived (the exclusive stage's target, keyed to the build files, is one in nearly every run, DESIGN-landing-pipeline.md section 3.2)
         measured = [a for a in GATED_ASSEMBLIES if a not in (rec.get("up_to_date") or {})]
         for asm, stem in [(a, s) for a in measured
                           for s in ([f"{PREFLIGHT_PREFIX}{a}"] if a in pre_ran else [])

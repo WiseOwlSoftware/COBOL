@@ -6,7 +6,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.RepoDrift;
 
-/// <summary>⛔ NO TEST OF THE POPULATION STARTS A BUILD (kb/Work PB7075; docs/rearchitecture/DESIGN-landing-pipeline.md section 3.2).
+/// <summary>⛔ NO TEST OF THE POPULATION STARTS A BUILD (docs/rearchitecture/DESIGN-landing-pipeline.md section 3.2).
 /// <para>A test that runs <c>dotnet build</c>, <c>publish</c>, <c>pack</c> or <c>msbuild</c> (or MSBuild itself) pays a nested build
 /// inside the loaded test phase of every gate, beside hosts that run the population on every processor, to prove a property of the
 /// build graph that only a build file can change. Such a test belongs to <c>tests/WiseOwl.Cobol.Tests.BuildGraph/</c>, the
@@ -55,7 +55,7 @@ public sealed class NoBuildInThePopulationDriftTests
         }
         Assert.True(offenders.Count == 0,
             $"{offenders.Count} test(s) outside {BuildGraphProject} start a build, which then runs inside the loaded test phase of "
-            + "every gate (kb/Work PB7075): move each to that project, the build-graph target keyed to the build files and run alone "
+            + "every gate (DESIGN-landing-pipeline.md section 3.2): move each to that project, the build-graph target keyed to the build files and run alone "
             + "in the gate's exclusive stage (scripts/build_targets.json):\n" + string.Join("\n", offenders.Select(o => "    " + o)));
     }
 

@@ -20,8 +20,8 @@ from gate_legs import TRUNCATION
 from gate_watchdog import Window
 from host_resources import GENUINE_TEXT, OBSERVED
 
-#: ⛔ A HARNESS NON-OBSERVATION NO HOST-RESOURCE SIGNATURE TAKES (kb/Work PB7074): the recorded starved-child text with both
-#: attempts at 58 % busy, inside the 52 to 64 % the PB6747 and PB6773 non-observations measured, below the row's 90 %.
+#: ⛔ A HARNESS NON-OBSERVATION NO HOST-RESOURCE SIGNATURE TAKES (DESIGN-landing-pipeline.md section 3.1): the recorded starved-child text with both
+#: attempts at 58 % busy, inside the 52 to 64 % that measured non-observations showed (DESIGN-landing-pipeline.md section 3.1), below the row's 90 %.
 UNOBSERVED_TEXT = OBSERVED["starved-child"].replace("100 % busy", "58 % busy")
 
 
@@ -290,7 +290,7 @@ class FakeHost(Host):
         return self._build_graph_passed(out)
 
     def _build_graph_passed(self, keys: dict) -> dict:
-        """THE EXCLUSIVE STAGE'S TARGETS ARE UP TO DATE unless the arm plants `build-graph` (kb/Work PB7075): their key
+        """THE EXCLUSIVE STAGE'S TARGETS ARE UP TO DATE unless the arm plants `build-graph` (DESIGN-landing-pipeline.md section 3.2): their key
         is the build files, which no other planted change touches, so the store holds their pass at it, as a host's
         store holds one from the last change that touched a build file."""
         if "build-graph" in self.plant:
