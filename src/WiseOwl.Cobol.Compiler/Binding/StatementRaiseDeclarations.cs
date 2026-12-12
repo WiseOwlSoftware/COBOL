@@ -455,21 +455,19 @@ internal static class StatementRaiseDeclarations
     {
         switch (node)
         {
-            case BoundSequence seq:
-                return seq.Steps.SelectMany(st => DeclaredRaisableNames(st, scope));
-            // The per-receiver accessors of a statement that stores its receivers one at a time are
-            // activations exactly like a sequence's hoisted steps: the statement keeps its families and they add theirs.
-            case BoundReceiverBrackets receivers:
-                return DeclaredRaisableNames(receivers.Inner, scope)
-                    .Concat(receivers.AllSteps().SelectMany(st => DeclaredRaisableNames(st, scope)));
-            case BoundImplicitSeries series:
-                return series.Members.SelectMany(m => DeclaredRaisableNames(m, scope));
+            // A statement already through its own funnel declares its names there.
+            case BoundEcChecked or BoundDebugTriggered:
+                return LeafRaisableNames(node, scope);
             // A statement carrying OPERAND activations keeps its own families and its activations
             // contribute theirs — including the per-evaluation ones inside a condition or an operand, which no
             // statement-shaped step exposes to the rows.
             case BoundActivationSite site:
                 return ActivationSiteNames.Select(n => (n, (FileModel?)null))
                     .Concat(DeclaredRaisableNames(site.Inner, scope));
+            // Every other layer (a sequence's hoisted steps, the per-receiver accessors of a statement that stores its
+            // receivers one at a time, an implicit series' members): the statement keeps its families and they add theirs.
+            case IStatementLayer layer:
+                return layer.LayerStatements.SelectMany(st => DeclaredRaisableNames(st, scope));
             default:
                 return LeafRaisableNames(node, scope);
         }

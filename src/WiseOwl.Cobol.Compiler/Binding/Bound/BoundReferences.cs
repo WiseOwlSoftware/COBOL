@@ -57,9 +57,8 @@ internal static class BoundReferences
         return found.Build();
     }
 
-    /// <summary>The wrappers that are not a statement of their own but a layer of the statement they carry.</summary>
-    private static bool IsTransparent(BoundStatement s) =>
-        s is BoundSequence or BoundImplicitSeries or BoundEcChecked or BoundActivationSite or BoundReceiverBrackets or BoundDebugTriggered;
+    /// <summary>The wrappers that are not a statement of their own but a layer of the statement they carry (<see cref="IStatementLayer"/>).</summary>
+    private static bool IsTransparent(BoundStatement s) => s is IStatementLayer;
 
     private static void Visit(object node, Reach.Builder found, HashSet<object> skip, bool yieldPlace, bool statementsAreDirect)
     {

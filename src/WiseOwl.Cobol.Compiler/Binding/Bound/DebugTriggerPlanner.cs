@@ -50,21 +50,9 @@ internal static class DebugTriggerPlanner
         switch (s)
         {
             case BoundSequence { RepeatsPhraseOperands: true }: break;   // the phrase's own window runs these operands when the phrase is evaluated
-            case BoundSequence seq:
-                foreach (var step in seq.Steps) foreach (var l in Leaves(step)) yield return l;
+            case IStatementLayer layer:
+                foreach (var member in layer.LayerStatements) foreach (var l in Leaves(member)) yield return l;
                 break;
-            case BoundImplicitSeries series:
-                foreach (var member in series.Members) foreach (var l in Leaves(member)) yield return l;
-                break;
-            case BoundEcChecked ec: foreach (var l in Leaves(ec.Inner)) yield return l; break;
-            case BoundActivationSite site: foreach (var l in Leaves(site.Inner)) yield return l; break;
-            case BoundReceiverBrackets brackets:
-                // A bracket's steps evaluate an operand of the statement at its receiver's store, as a hoisted step does before it
-                // (a receiver's identification): leaves of the statement, in the order the hoist would have them.
-                foreach (var step in brackets.AllSteps()) foreach (var l in Leaves(step)) yield return l;
-                foreach (var l in Leaves(brackets.Inner)) yield return l;
-                break;
-            case BoundDebugTriggered debug: foreach (var l in Leaves(debug.Inner)) yield return l; break;
             default: yield return s; break;
         }
     }

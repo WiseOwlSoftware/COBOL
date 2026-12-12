@@ -37,11 +37,9 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         profile.IsEmpty ? node
         : node switch
         {
-            BoundSequence seq => seq with { Steps = [.. seq.Steps.Select(st => StampActivators(st, profile))] },
-            BoundReceiverBrackets brackets => brackets.Mapped(st => StampActivators(st, profile)),
-            BoundImplicitSeries ser =>
-                new BoundImplicitSeries([.. ser.Members.Select(st => StampActivators(st, profile))]),
-            BoundActivationSite site => new BoundActivationSite(StampActivators(site.Inner, profile)),
+            // A statement already through its own funnel carries its own line's profile.
+            BoundEcChecked or BoundDebugTriggered => node,
+            IStatementLayer layer => layer.MapLayers(st => StampActivators(st, profile)),
             IProfiledStatement a => a.WithCheckingProfile(profile),
             _ => node,
         };
@@ -62,7 +60,7 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         // THIS element's §2023:7.3.25 state at THIS line into the run. The recursion reaches the activations a
         // desugar hoisted into a sequence (a user-function reference inside a COMPUTE); a new activating node
         // inherits the stamp by implementing IProfiledStatement, never by remembering to set a property.
-        if (bound is IProfiledStatement or BoundSequence or BoundImplicitSeries or BoundActivationSite or BoundReceiverBrackets)   // the shapes a profile lands on
+        if (bound is IProfiledStatement or IStatementLayer)   // the shapes a profile lands on
             bound = StampActivators(bound, ctx.EcState.Turn.ProfileAt(line));
         // ⛔ ONE ENUMERATION (CONDITIONS_EXCEPTIONS_DESIGN D13): the exception-names this statement
         // can raise come from DeclaredRaisableNames — the statement-shape rows, the operand rows and the ambient rows —
