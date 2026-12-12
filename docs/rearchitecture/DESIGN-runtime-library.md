@@ -2864,7 +2864,21 @@ its regions at the CLOSE or the abandonment of its OPEN: `SequentialConnector.Tr
 The endpoint is a `SidecarRegionLocks` that PARKS what it releases (`SidecarRegionLocks.ParkingForPath`): the holder's lock file is
 RENAMED, its lock still held, from the held name `r<byte>-X-<id>` to the idle name `i<byte>-<id>` (`SidecarLockFiles.LockFileHolder.Rename`; ⛔
 WIRE VALUES), which no `Look` reads, so a parked file holds against no one; the next statement's hold renames it back and looks for
-other holders exactly as the publish-then-test protocol does for a fresh file. A statement costs one rename, one listing and
+other holders exactly as the publish-then-test protocol does for a fresh file. **⛔ WHERE SHARE MODES ARE MANDATORY (Windows) THE
+PARKED FILE IS NEVER RENAMED.** A rename is a journaled metadata operation under the volume's lock and every filter on
+the path, and two per record (SQ214A: about 8,000) were where every captured stack of the "blocked" gate programs stood, OBSQ3A-5A,
+SQ204A, SQ214A, IC114A, killed at 120 s on a saturated volume. There the endpoint publishes a TOGGLING holder
+(`ToggleLockFile`, `HostFile.OpenToggleLockHolder`, `SidecarLockFiles.Publish(toggling: true)`): a two-byte file opened with every share
+mode, whose byte 0 (its LIFE) is locked through its own handle until the handle closes and whose byte 1 (the HOLD) is locked while the
+byte is held. A prober (`HostFile.ProbeLockFile`) opens it and READS the two bytes, a lock being mandatory against every other handle:
+byte 0 readable is `Dead` (swept, as a killed holder's file always was), byte 0 refused and byte 1 refused is `Live`, byte 0 refused
+and byte 1 readable is `Idle` (alive, holding nothing: no `Look` conflict, no sweep). Giving the byte back is one `UnlockFileEx`
+(`LockFileHolder.Idle`) and taking it again one `LockFileEx` (`Reclaim`), after which the same publish-then-test look follows; the file
+keeps its published name `r<byte>-X-<id>` for the connector's life, and a hold that does not find that name listed (an operator moved it)
+publishes again. The probe takes no lock of its own, so it cannot make a holder's `LockFileEx` lose, and a plain holder's file (share mode
+Delete only) is refused at the open and reads `Live` as before, so toggling and plain holders of one byte see each other. Elsewhere
+(Unix, where a rename is cheap and the lock is the descriptor's whole-file advisory lock) the file is renamed as described. On the
+renaming arm a statement costs one rename, one listing and
 one rename (and the journal listing every entry step makes), where publishing and retiring the file and the lock directory
 was about ten metadata operations a record (SQ214A: 3 s alone, 19 to 30 s in 24 copies on a loaded ReFS volume; measured on
 this host over 20,000 WRITEs under `SHARING WITH ALL OTHER`, the mutex's share fell from about 32 s to about 6 s). The parked
@@ -2875,7 +2889,8 @@ parked file removed under the endpoint (the rename finds it gone) is published a
 the holder is closed and a fresh one published. `unit:SequentialEntryMutexParkingTests` pins the COUNT of publications (one for
 25 WRITEs and for 3 REWRITEs, through `SidecarLockFiles.RaceInjector`) and the lock directory's NAMES between statements (one
 parked file, the same one every time), two writers interleaving, a killed writer's litter, a parked file removed, and the WRITE the
-medium refuses. **The RETRY phrase (§2023:14.7.9.3 GR4b, as built in
+medium refuses; on Windows it also pins the contended resource, a handle open on the mutex file that admits no rename (every
+share mode but Delete): the writer goes on, the file keeps its name, and a toggling holder's file reads Live, Idle, Live and Dead. **The RETRY phrase (§2023:14.7.9.3 GR4b, as built in
 `SequentialConnector.JournalLockTest`):** every journal arm of the test — WRITE, REWRITE and READ, covered or not — is ONE
 attempt function under `FileRegistry.RetryLoop` with the statement's phrase, so a statement that meets a holding waits and
 attempts again exactly as one that meets a region lock does. Each attempt is a whole entry step (a dead owner met on a later

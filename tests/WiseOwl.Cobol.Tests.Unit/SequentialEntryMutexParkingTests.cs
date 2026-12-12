@@ -29,6 +29,14 @@ public sealed class SequentialEntryMutexParkingTests : SequentialCommitControlHa
     /// <summary>A held entry mutex's file: <c>r</c>, the byte, the mode and the id.</summary>
     private static readonly Regex Held = new($"^r{HostRegionLocks.EntryMutexByte:x16}-[SX]-[0-9a-f]{{32}}$", RegexOptions.Compiled);
 
+    /// <summary>Is <paramref name="name"/> (a file of <paramref name="f"/>'s lock directory) the byte's file GIVEN BACK? Where share
+    /// modes are mandatory (Windows) the file is never renamed: it keeps its held name and its hold byte is unlocked, which a prober reads
+    /// as <see cref="HostFile.LockFileState.Idle"/> (<see cref="ToggleLockFile"/>); elsewhere it is parked under its idle name.</summary>
+    private static bool IsGivenBack(string f, string name) =>
+        HostFile.ShareModesAreMandatory
+            ? Held.IsMatch(name) && HostFile.ProbeLockFile(Path.Combine(SequentialJournal.DirectoryOf(f), name)) == HostFile.LockFileState.Idle
+            : Parked.IsMatch(name);
+
     /// <summary>The entry mutex's files in the lock directory of <paramref name="f"/>.</summary>
     private static string[] MutexFiles(string f)
     {
@@ -57,7 +65,7 @@ public sealed class SequentialEntryMutexParkingTests : SequentialCommitControlHa
                 {
                     Ok(u.Write("X1"));
                     string[] files = MutexFiles(f);
-                    Assert.True(files.Length == 1 && Parked.IsMatch(files[0]), $"between statements the byte is parked, held by no one: [{string.Join(", ", files)}]");
+                    Assert.True(files.Length == 1 && IsGivenBack(f, files[0]), $"between statements the byte is parked, held by no one: [{string.Join(", ", files)}]");
                     parkedAs ??= files[0];
                     Assert.Equal(parkedAs, files[0]);   // the SAME file every time: never retired and published again
                 }
@@ -117,16 +125,16 @@ public sealed class SequentialEntryMutexParkingTests : SequentialCommitControlHa
             Assert.Matches(Held, Assert.Single(MutexFiles(f)));
             Assert.Equal(RegionLockResult.Held, other.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: false));   // held: the other writer waits
             keeper.Release(HostRegionLocks.EntryMutexByte);
-            Assert.Matches(Parked, Assert.Single(MutexFiles(f)));
+            Assert.True(IsGivenBack(f, Assert.Single(MutexFiles(f))));
             Assert.Equal(RegionLockResult.Ok, other.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: false));      // parked: nobody holds it
             Assert.Equal(RegionLockResult.Held, keeper.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: false));   // the other holds it now
-            Assert.Matches(Parked, Assert.Single(MutexFiles(f), n => Parked.IsMatch(n)));   // the refused hold parked its holder again
+            Assert.True(IsGivenBack(f, Assert.Single(MutexFiles(f), n => IsGivenBack(f, n))));   // the refused hold parked its holder again
             other.Release(HostRegionLocks.EntryMutexByte);
             Assert.Equal(RegionLockResult.Ok, keeper.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: false));
             Assert.Equal(RegionLockResult.Held, other.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: false));
             keeper.Release(HostRegionLocks.EntryMutexByte);
             keeper.Release(HostRegionLocks.EntryMutexByte);   // not held: nothing happens
-            Assert.Matches(Parked, Assert.Single(MutexFiles(f)));
+            Assert.True(IsGivenBack(f, Assert.Single(MutexFiles(f))));
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -219,6 +227,67 @@ public sealed class SequentialEntryMutexParkingTests : SequentialCommitControlHa
                 Assert.Equal(RegionLockResult.Ok, other.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: false));
             u.Reg.CloseAll();   // the permanent error (9.1.13.1) ends the connector's statements; the run unit's end closes it
             Assert.False(Directory.Exists(SequentialJournal.DirectoryOf(f)));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>⛔ THE CONTENDED RESOURCE OF THE KILLED GATE PROGRAMS, HELD DETERMINISTICALLY: a handle open on the byte's file that admits no rename
+    /// (every share mode but Delete), as a scanner or an indexer holds a freshly written file. A statement that parks the byte by
+    /// renaming its file meets it twice per record; a statement that gives the byte back in place never asks the host to rename, so the
+    /// writer goes on, the file keeps its name, and nobody was waited for. (A rename on a host that does not toggle is the arm this
+    /// witness does not reach: the test is Windows' only.)</summary>
+    [Fact]
+    public void A_handle_that_admits_no_rename_on_the_mutex_file_never_stands_in_the_writers_way()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        string dir = ScratchDirectory.Create("sepk-");
+        string f = Path.Combine(dir, "f.dat");
+        try
+        {
+            File.WriteAllText(f, "C1", Encoding.Latin1);
+            var u = new Unit(f, covered: false, new FaultHostMedium(), sharing: FileSharing.AllOther);
+            Ok(u.Open(FileOpenMode.Extend));
+            Ok(u.Write("X1"));
+            string name = Assert.Single(MutexFiles(f));
+            using var scanner = new FileStream(Path.Combine(SequentialJournal.DirectoryOf(f), name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            for (int i = 0; i < 10; i++)
+            {
+                Ok(u.Write("X2"));
+                Assert.Equal(name, Assert.Single(MutexFiles(f)));   // the same file, given back in place
+                Assert.True(IsGivenBack(f, name));
+            }
+            scanner.Dispose();
+            Ok(u.Close());
+            Assert.False(Directory.Exists(SequentialJournal.DirectoryOf(f)));
+            Assert.Equal("C1X1" + string.Concat(Enumerable.Repeat("X2", 10)), File.ReadAllText(f, Encoding.Latin1));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>A toggling holder's file reads as a holder while its byte is held, as alive and holding nothing while given back, again as
+    /// a holder when taken again, and as dead, to be swept, when its process is gone (the descriptor closes, the name stays).</summary>
+    [Fact]
+    public void A_toggling_holders_file_reads_live_idle_live_and_then_dead()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        string dir = ScratchDirectory.Create("sepk-");
+        string f = Path.Combine(dir, "f.dat");
+        try
+        {
+            string lockDirectory = SidecarLockFiles.LockDirectoryOf(f);
+            Assert.Equal(RegionLockResult.Ok, SidecarLockFiles.Publish(lockDirectory, id => $"r{HostRegionLocks.EntryMutexByte:x16}-X-{id:N}", out var holder, toggling: true));
+            string path = Path.Combine(lockDirectory, holder!.Name);
+            Assert.Equal(HostFile.LockFileState.Live, HostFile.ProbeLockFile(path));
+            Assert.True(holder.Idle());
+            Assert.Equal(HostFile.LockFileState.Idle, HostFile.ProbeLockFile(path));
+            Assert.Equal(HostFile.LockFileState.Idle, SidecarLockFiles.Observe(path));   // alive: not swept
+            Assert.True(File.Exists(path));
+            Assert.True(holder.Reclaim());
+            Assert.Equal(HostFile.LockFileState.Live, HostFile.ProbeLockFile(path));
+            holder.DropAsADeathDoes();
+            Assert.Equal(HostFile.LockFileState.Dead, SidecarLockFiles.Observe(path));
+            Assert.False(File.Exists(path), "the dead holder's file is swept");
+            holder.Dispose();
         }
         finally { ScratchDirectory.Remove(dir); }
     }

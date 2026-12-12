@@ -96,7 +96,7 @@ public sealed class UsageInheritanceDriftTests
     /// <summary>The headline REPRESENTATION half, end to end and in one program: a PICTURE-less elementary item
     /// under a group that wrote a picture-less usage gets THAT USAGE'S width — the width §2023:13.18.60.4 GR12/GR13
     /// and the implementor's Annex A.1 determination fix — not a ZERO-LENGTH cell, into which a
-    /// MOVE would crash the compiler (NullReferenceException in <c>MoveEmitter.ConvertSource</c>).</summary>
+    /// MOVE would crash the compiler (NullReferenceException in <c>ElementaryMoveConverter.ConvertSource</c>).</summary>
     [Fact]
     public void PicturelessLeafUnderAGroupUsage_TakesTheUsagesWidth()
     {

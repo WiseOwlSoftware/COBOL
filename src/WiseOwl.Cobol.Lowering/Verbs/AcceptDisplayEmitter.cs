@@ -199,7 +199,7 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
     /// binder's compiler temp <see cref="BoundAccept.Conceptual"/>), then GR6's transfer "according to the rules for
     /// the MOVE statement" is the BOUND implicit MOVE <see cref="BoundAccept.Store"/>, rendered by the MOVE emitter.
     /// ⛔ This method carries no receiver-category arm: it does not write its own numeric / edited /
-    /// alphanumeric / national / float / group stores — a second copy of <c>MoveEmitter.ConvertSource</c> — and
+    /// alphanumeric / national / float / group stores — a second copy of <c>ElementaryMoveConverter.ConvertSource</c> — and
     /// <c>ImplicitMoveConstructionDriftTests.TheAcceptTemporalTransfer_IsTheMoveEmitters</c> keeps it that way.</summary>
     private void EmitAcceptTemporal(BoundAccept a)
     {
