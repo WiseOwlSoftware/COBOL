@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Exceptions;
+using static WiseOwl.Cobol.Runtime.CobolTable;
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
@@ -36,7 +37,7 @@ public static class IntrinsicArguments
     public static T[] AllArgs<T>(Func<long[], long>[] counts, Func<long[], T> element, Func<long[], T>? lead = null)
     {
         var list = new List<T>();
-        CobolTable.EnumerateOccurrences(counts, idx => list.Add(list.Count == 0 && lead is not null ? lead(idx) : element(idx)));
+        EnumerateOccurrences(counts, idx => list.Add(list.Count == 0 && lead is not null ? lead(idx) : element(idx)));
         RequireOccurrences(list.Count);
         return list.ToArray();
     }
