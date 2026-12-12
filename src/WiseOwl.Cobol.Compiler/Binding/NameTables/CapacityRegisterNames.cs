@@ -42,7 +42,7 @@ internal sealed class CapacityRegisterNames(ElementEntries entries, MethodTiers 
         // The register's entry, made by the element that defines it, on its table's line (SR30: "as though implicitly defined at the
         // same level as the entry containing the OCCURS clause"); a container's GLOBAL register, inherited here, is the container's.
         if (table.OccursSpec?.CapacityRegister is { } register && !entries.EntryOf(register).IsSet)
-            entries.Enter(NameClass.CapacityRegister, name, NameKeys.PositionOf(table.ReferenceSite.DeclaredAt), register);
+            entries.Enter(NameClass.CapacityRegister, name, NameKeys.PositionOf(table.ReferenceSite.DeclaredAt), register, register.WrittenName);
         int depth = forest.DeclaringDepth(table);
         int at = tables.Count;
         while (at > 0 && forest.DeclaringDepth(tables[at - 1]) > depth) at--;
