@@ -23,8 +23,9 @@ using Core = CobolParserCore;
 /// <param name="ByContentWritten">The BY CONTENT phrase was written (INVOKE only).</param>
 /// <param name="Omitted">The OMITTED operand (§2023:8.4.3.4.2's brace; §2023:14.9.23.2's BY REFERENCE branch).</param>
 /// <param name="Expression">The operand is an EXPRESSION rather than an identifier or a literal — it has no
-/// storage, so §2023:14.9.23.3 SR9 cannot make it BY REFERENCE. True only for the inline form's bare arguments,
-/// where no passing phrase exists to say so; an INVOKE spells the mode itself.</param>
+/// storage, so §2023:14.9.23.3 SR9 cannot make it BY REFERENCE. True for a keyword-less argument of either form that is no
+/// identifier, literal, address-identifier or SELF: no passing phrase says so (an INVOKE written with a phrase spells the
+/// mode itself).</param>
 /// <param name="Address">The operand is an ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 identifier Format 9) — §2023:14.9.23.3 SR9
 /// names it for identifier-3 and SR19 makes it a SENDING operand.</param>
 /// <param name="Self">The operand is the predefined object reference SELF (§2023:8.4.3.8) — identifier-5
@@ -84,19 +85,25 @@ internal readonly record struct InvocationArg(
         SoleOperand.PredefinedObject(arith)?.SELF() is not null;
 
     /// <summary>The inline form's <c>argument</c> reading (§2023:8.4.3.4.2). No passing phrase exists in that
-    /// general format, so the mode is §2023:14.9.23.4 GR6's default — exactly what a bare INVOKE argument takes.
-    /// <c>Expression</c> is set for the arithmetic / boolean arms because the sole-reference and sole-literal
-    /// reductions (<c>OoBindInvocationArg</c>) are what recover an identifier-2 or literal-2 that parsed into
-    /// one; what survives as an expression genuinely has no storage.</summary>
+    /// general format, so the mode is §2023:14.9.23.4 GR6's default — exactly what a bare INVOKE argument takes, and the
+    /// operand is read as <see cref="OfInvokeArgument"/> reads a keyword-less one: a sole identifier is reduced into
+    /// <c>Ref</c> here, once, so every consumer of the argument (the typed path, the universal path and the expansion-deferred
+    /// path, which resolves each identifier argument) sees the same operand. <c>Expression</c> is set for what is
+    /// neither that identifier nor a literal, an address-identifier or SELF; the sole-literal reduction
+    /// (<c>OoBindInvocationArg</c>) recovers a literal-2 that parsed into an expression, and what survives as an expression
+    /// genuinely has no storage.</summary>
     public static InvocationArg OfInlineArgument(Core.ArgumentContext a)
     {
         var operand = a.expressionArgument();   // the ONE operand brace INVOKE's BY CONTENT shares
-        bool self = IsSoleSelf(operand?.arithmeticExpression());
+        var arith = operand?.arithmeticExpression();
+        var reference = SoleOperand.DataRef(arith);
+        bool self = IsSoleSelf(arith);
         return new(
             ByValueWritten: false, ByReferenceWritten: false, ByContentWritten: false,
             Omitted: a.OMITTED() is not null,
-            Expression: operand?.literal() is null && a.OMITTED() is null && operand?.addressIdentifier() is null && !self,
-            operand?.booleanExpression(), operand?.arithmeticExpression(), operand?.literal(), Ref: null,
+            Expression: reference is null && operand?.literal() is null && a.OMITTED() is null
+                && operand?.addressIdentifier() is null && !self,
+            operand?.booleanExpression(), arith, operand?.literal(), reference,
             operand?.addressIdentifier(), self);
     }
 }
