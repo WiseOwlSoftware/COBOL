@@ -402,7 +402,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         }
         m.Binding!.Returning = header.Returning;
         ScreenPropertyMethodHeader(m, definition, pd?.usingClause()?.usingParameter().Length ?? 0,
-            m.Owner is { } owner ? $"class '{owner.Name}'{(m.IsFactory ? " (FACTORY)" : "")}: " : "");
+            m.Owner is { } owner ? $"class '{owner.DisplayName}'{(m.IsFactory ? " (FACTORY)" : "")}: " : "");
         // §2023:13.7.3 SR4: which of the method's linkage records its procedure division may reference — the ONE decision
         // the program/function arm takes at the same point (SR5 bars a FUNCTION's formals, so a method has none).
         data.Linkage.SealLinkageRules(m.Binding!.LinkageRoots, m.Binding!.Formals.Select(f => f.Item).ToList(),
@@ -484,7 +484,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// (§2023:13.18.42.4 GR3 — a FINAL clause's accessors are FINAL), so it runs before that pass for every class.</para></summary>
     internal void BindPropertyClauses(OoClassSymbol cls, bool factory)
     {
-        string where = $"class '{cls.Name}'{(factory ? " (FACTORY)" : "")}";
+        string where = $"class '{cls.DisplayName}'{(factory ? " (FACTORY)" : "")}";
         // The object (or factory) data — this binder's roots that are not a METHOD's (IsObjectData), in
         // working storage (SR1 has refused every other placement at BindEntry, where the clause stays recorded).
         var objectItems = Roots.Where(r => !MethodScopedRoots.Contains(r)).SelectMany(DataItem.SelfAndDescendantsOf).ToList();
