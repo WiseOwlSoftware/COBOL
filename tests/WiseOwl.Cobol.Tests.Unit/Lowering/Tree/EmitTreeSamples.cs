@@ -75,6 +75,29 @@ internal static class EmitTreeSamples
         _ => [],
     };
 
+    /// <summary>Every statement node of <paramref name="module"/>, wherever it stands: a member's body, a node nested in another, or a node a run of text records
+    /// (<see cref="RecordedKind.Statement"/>), each before the statements nested in it.</summary>
+    public static IEnumerable<EmitStmt> StatementsIn(EmitModule module) =>
+        module.Units.SelectMany(u => StatementsOf(u.Body)).Concat(module.Declaration.Types.SelectMany(StatementsOf));
+
+    private static IEnumerable<EmitStmt> StatementsOf(object? node) => node switch
+    {
+        RecordedOperation op => op.Node is { } recorded ? StatementsOf(recorded) : op.Member is { } member ? StatementsOf(member) : [],
+        UnconvertedMembers door => door.Recording.SelectMany(op => StatementsOf(op)),
+        UnconvertedStatements run => [run, .. run.Recording.SelectMany(op => StatementsOf(op))],
+        UnconvertedExpr => [],
+        EmitStmt s => [s, .. NestedIn(s)],
+        EmitNode n => NestedIn(n),
+        string => [],
+        System.Collections.IEnumerable items => items.Cast<object?>().SelectMany(StatementsOf),
+        _ => [],
+    };
+
+    /// <summary>The statements in <paramref name="n"/>'s stored state (a record's positional properties).</summary>
+    private static IEnumerable<EmitStmt> NestedIn(EmitNode n) =>
+        n.GetType().GetConstructors().MaxBy(c => c.GetParameters().Length)!.GetParameters()
+            .SelectMany(p => StatementsOf(n.GetType().GetProperty(p.Name!)!.GetValue(n)));
+
     /// <summary>The recording a <see cref="StatementScope"/> stands for: its mapping's begin, each statement (a nested scope as its own recording), its end.</summary>
     private static IEnumerable<RecordedOperation> Scoped(StatementScope scope) =>
         [new RecordedOperation(RecordedKind.BeginStatement, Span: scope.Span),

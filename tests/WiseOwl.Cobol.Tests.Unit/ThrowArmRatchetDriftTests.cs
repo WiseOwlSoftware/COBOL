@@ -116,7 +116,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpTypeText.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs"] = 3,
         ["WiseOwl.Cobol.Lowering/Roslyn/PositionRenderer.cs"] = 2,
-        ["WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs"] = 11,
+        ["WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs"] = 10,
         ["WiseOwl.Cobol.Backend.CSharp/RoslynBackend.cs"] = 1,
         // The C# printer's arms (kb/Work PB6863), each over an open domain: an AddressOf's EmitRefKind (an enum, whose by-value member is no address) and a constant's
         // boxed value (an object; the checker's ConstantProblem bounds it, and the printer names a type it cannot spell yet); the statements that are one line (a partial
@@ -129,6 +129,8 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Lowering/Verbs/CommunicationEmitter.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs"] = 1,
         ["WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs"] = 2,
+        // OpenCloseEmitter.EmitCloseStatement: the runtime CLOSE entry of a BoundCloseKind, a switch over an enum whose unnamed values its discard arm refuses
+        ["WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs"] = 1,
         // the C# spelling of a TypeDeclKind and of a Visibility: a switch expression over an open enum, a partial function over its named members (kb/Work PB6879)
         ["WiseOwl.Cobol.Backend.CSharp/Printing/CSharpDeclPrinter.cs"] = 2,
         ["WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs"] = 1,
