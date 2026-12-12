@@ -35,7 +35,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
             retryKind, retryAmount, tmp);
     }
 
-    /// <summary>How a READ arm holds §2023:9.1.13.6 item 4 b)'s '34' verdict in its own control state, the one part of
+    /// <summary>How a READ arm holds §2023:9.1.13.6 GR4b's '34' verdict in its own control state, the one part of
     /// the record-landing protocol (<see cref="EmitRecordLanding(FileModel, string, ReadVerdict, bool)"/>) that differs
     /// by arm: the runtime records the status on the connector in every arm, and the arm then makes its success-only
     /// steps follow it.</summary>
@@ -59,7 +59,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// sequential READ, the keyed READ and the as-if READ of a SORT/MERGE USING transfer alike. The record lands in the
     /// WHOLE record area (<see cref="SequentialIoEmitter.EmitRecordAreaStore"/> through the LARGEST record's view,
     /// PlaceTable.RecordArea, §2023:13.18.33.4 GR3; a shorter Records[0] window would truncate the splice, ST111A), and
-    /// then §2023:9.1.13.6 item 4 b) judges it: an OCCURS DEPENDING ON item that makes the landed record exceed the
+    /// then §2023:9.1.13.6 GR4b judges it: an OCCURS DEPENDING ON item that makes the landed record exceed the
     /// file's maximum makes the READ unsuccessful, '34', recorded the way <paramref name="verdict"/> says. The
     /// success-only steps are <see cref="EmitSuccessfulLanding"/>'s, placed by the caller where its verdict lets them
     /// run. Returns whether the verdict can fail the READ (the file's record is judged by its own content); with
@@ -84,9 +84,9 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         // A switch expression over the closed verdict, so a new verdict that names no lines is CS8509.
         string[] unsuccessful = verdict switch
         {
-            ReadVerdict.StatusLocal(var st) => [$"{st} = {exceeds};   // §2023:9.1.13.6 item 4 b) — the READ is unsuccessful"],
-            ReadVerdict.SuccessFlag(var flag) => [$"{exceeds};   // §2023:9.1.13.6 item 4 b) — the READ is unsuccessful", $"{flag} = false;"],
-            ReadVerdict.EndTransfer => [$"{exceeds};   // §2023:9.1.13.6 item 4 b) — the as-if READ is unsuccessful", "break;"],
+            ReadVerdict.StatusLocal(var st) => [$"{st} = {exceeds};   // §2023:9.1.13.6 GR4b — the READ is unsuccessful"],
+            ReadVerdict.SuccessFlag(var flag) => [$"{exceeds};   // §2023:9.1.13.6 GR4b — the READ is unsuccessful", $"{flag} = false;"],
+            ReadVerdict.EndTransfer => [$"{exceeds};   // §2023:9.1.13.6 GR4b — the as-if READ is unsuccessful", "break;"],
         };
         using (w.Block($"if ({tooLong})"))
             foreach (string line in unsuccessful)
@@ -137,7 +137,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     /// unsuccessful I-O verb (REWRITE GR14 / WRITE GR15 / DELETE GR8 / START GR2 all say "unaffected"). The
     /// legacy's LOW-VALUE fill there was a byte-engine artifact (ST146A's golden is re-baselined over it,
     /// DEVLOG 570).
-    /// <para>⚠ THE ONE EXCEPTION is §2023:9.1.13.6 item 4 b)'s '34': the READ is unsuccessful BECAUSE of what
+    /// <para>⚠ THE ONE EXCEPTION is §2023:9.1.13.6 GR4b's '34': the READ is unsuccessful BECAUSE of what
     /// the landed record's OCCURS DEPENDING ON item says, so the verdict is known only after the record has landed in
     /// the area (<see cref="OdoRecordExceedsMaximum"/>) and the area then HOLDS that record. Its content after an
     /// unsuccessful READ is undefined anyway (§2023:14.9.30.4 GR18), so this is within the standard, not a divergence; the
@@ -162,7 +162,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         // sequential-file rules b)/c) then select the record NUMBER from it. With one call shape
         // there is no second place to drop it (a dropped kind would turn `READ … PREVIOUS` into a forward read).
         string readCall = EmitReadSharedCall(rd, name, tmp);
-        // §2023:9.1.13.6 item 4 b): a record that LANDS with an OCCURS DEPENDING ON item making it too long
+        // §2023:9.1.13.6 GR4b: a record that LANDS with an OCCURS DEPENDING ON item making it too long
         // makes the READ unsuccessful — '34' — so the verdict on the READ is known only after the area store, and
         // every success-only step (length store, INTO, NOT AT END) follows the verdict, not the physical retrieval.
         // The landing is the ONE protocol (EmitRecordLanding); this arm holds the verdict in a bool local.
@@ -278,7 +278,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
     }
 
     /// <summary>⛔ THE C# CONDITION "the record the READ just landed is made too long by its OCCURS DEPENDING ON item",
-    /// or null when the rule has nothing to ask. §2023:9.1.13.6 item 4 b): <i>"A READ statement is
+    /// or null when the rule has nothing to ask. §2023:9.1.13.6 GR4b: <i>"A READ statement is
     /// unsuccessfully executed because the records are variable in length because of an OCCURS DEPENDING ON clause
     /// in the record in the associated record description entry and the associated DEPENDING ON item contains a
     /// value that makes the number of bytes in the record exceed the value specified or implied by the file

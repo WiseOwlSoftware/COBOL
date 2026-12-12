@@ -5,13 +5,13 @@ proves it: `=== ARCH-ORACLE: IDENTICAL — 24756 cases (baseline 46a3187cbb6b, n
 `IDENTICAL` after the closed-record fix below.
 
 Three sites wrote the same landing protocol: the sequential READ, the keyed READ, and the as-if READ of a SORT/MERGE USING
-file. Each stored the record area, judged an ODO record past its maximum (§2023:9.1.13.6 item 4 b), and stored the read
+file. Each stored the record area, judged an ODO record past its maximum (§2023:9.1.13.6 GR4b), and stored the read
 length and the relative key. The re-probe found all three copies still in the tree.
 
 `ReadEmitter.EmitRecordLanding` now holds the protocol once. Its `ReadVerdict` says how each caller learns that the READ
 was unsuccessful: a status local, a success flag, or the end of the transfer. `ReadVerdict` is a closed record, and the
 unsuccessful lines come from a switch expression over it, so a new verdict is CS8509. Each verdict keeps its original
-emitted text. `EmitSuccessfulLanding` and `EmitRelativeKeyStore` (moved from `SortEmitter`) store the length and the key
+emitted text except the citation, now canonical (`§2023:9.1.13.6 GR4b`, cite.py: `the text is in GR4b`). `EmitSuccessfulLanding` and `EmitRelativeKeyStore` (moved from `SortEmitter`) store the length and the key
 for a successful READ, and the keyed WRITE's relative-key store calls the same member. `KeyedIoEmitter` lost the
 `ArithmeticEmitter` parameter it no longer reads.
 
@@ -27,3 +27,8 @@ The preflight's ThrowArmRatchet found a `default: throw` arm on the first cut. M
 
 The group's second note, PB6372 (the ArithmeticEmitter extract), is on its own branch. That branch's moves owe 21 1985
 code reads a re-read before it can land.
+
+The gate's CITATIONS audit refused the moved `§2023:9.1.13.6 item 4 b)` spelling, so every line this change adds now cites
+`§2023:9.1.13.6 GR4b`, and the resolve baseline lost its 14 entries for the old sites (1705 to 1691). This one change is
+intended in the emitted C#: the oracle then reported `DIFFERENT — 10 of 24756 cases`, and a sweep of all ten captures
+(CSHARP and TREE) found no difference except that comment.
