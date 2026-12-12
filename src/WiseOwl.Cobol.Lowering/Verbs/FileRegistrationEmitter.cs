@@ -216,7 +216,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     internal void EmitRecordFormatRegistration(CodeWriter w, FileModel file)
     {
         if (!file.TranslatesByRecord) return;
-        // A file with no record description entry formats each statement's INTO or FROM operand entry (§2002:13.16.22.3 GR2 c): one plan for each, the statement
+        // A file with no record description entry formats each statement's INTO or FROM operand entry (§2002:13.16.22.3 GR2c): one plan for each, the statement
         // naming its own; with no such statement the file has no record to translate.
         bool byStatement = file.FormatsByStatementOperand;
         var records = byStatement ? file.StatementFormatEntries.ToList() : file.WrittenRecords.ToList();

@@ -2395,7 +2395,7 @@ public sealed record BoundWrite(FileModel File, Place Record, BoundMove? FromMov
     /// description entry of the file, and a SELECT WHEN clause selects the entry it is formatted by (§2023:13.18.51.4 GR2).</summary>
     public bool FilePhrase { get; init; }
     /// <summary>For a file with a FORMAT clause and no record description entry, the index in <see cref="FileModel.StatementFormatEntries"/> of the data
-    /// description entry of the FROM operand that the record is formatted by (§2002:13.16.22.3 GR2 c); null otherwise.</summary>
+    /// description entry of the FROM operand that the record is formatted by (§2002:13.16.22.3 GR2c); null otherwise.</summary>
     public int? FormatEntry { get; init; }
     /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.51.4 GR16), or null.</summary>
     public RetrySpec? Retry { get; init; }

@@ -186,7 +186,7 @@ public sealed class RecordFormat
         _codeSet = codeSetToNative is null ? null : new CodeSetConversion(codeSetToNative);
     }
 
-    /// <summary>The record format of a file with a FORMAT clause and no record description entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c; §2023:13.18.24.4 GR2 c): the
+    /// <summary>The record format of a file with a FORMAT clause and no record description entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c; §2023:13.18.24.4 GR2c): the
     /// entry a record is translated by is the data description entry of the READ INTO or WRITE FROM operand of the statement, so each statement names its entry
     /// (<see cref="BySelectWhen"/> is not an answer here) and the file has no SELECT WHEN selector.</summary>
     /// <param name="plans">One plan for each distinct operand entry of the program's statements that reference the file.</param>

@@ -437,9 +437,9 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         }
     }
 
-    /// <summary>⛔ THE ITEMS A STATEMENT FORMATS WHEN THE FILE HAS NO RECORD DESCRIPTION ENTRY (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c; §2023:13.18.24.4 GR2 c): "the data
+    /// <summary>⛔ THE ITEMS A STATEMENT FORMATS WHEN THE FILE HAS NO RECORD DESCRIPTION ENTRY (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2c; §2023:13.18.24.4 GR2c): "the data
     /// description entry of the identifier that is specified in the INTO phrase" of a READ, and of the identifier specified in the FROM phrase of a WRITE or REWRITE
-    /// (a literal's implicit description entry, GR2 c 3, is the held operand's: <see cref="MoveBinder.BindFilePhraseRecord"/>). The entry is recorded on the file
+    /// (a literal's implicit description entry, GR2c3, is the held operand's: <see cref="MoveBinder.BindFilePhraseRecord"/>). The entry is recorded on the file
     /// (<see cref="FileModel.StatementFormatEntries"/>) for the registration to plan, and refused by name when no plan describes it (COBOL7344).</summary>
     private int? NameFormatEntry(FileModel file, Place operand, string verb)
     {
@@ -453,7 +453,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         {
             edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
                 $"this {verb} names a {phrase} operand with no plan for the items to format, and file '{file.DisplayName}' has a FORMAT clause and no record description entry, "
-                + $"so the items are those of the {phrase} operand's entry ({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2")} c): {why}");
+                + $"so the items are those of the {phrase} operand's entry ({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2c")}): {why}");
             return null;
         }
         // The registration is the declaring program's alone: it cannot read the working-storage item of another program that a count outside the entry names.
@@ -462,7 +462,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
                 $"this {verb} names a {phrase} operand '{operand.Item.DisplayName}' holding an OCCURS DEPENDING ON table whose data item '{outside.DisplayName}' is outside the entry, and file "
                 + $"'{file.DisplayName}' is GLOBAL with a FORMAT clause and no record description entry: the file's one registration cannot read the item of another program "
-                + $"({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2")} c)");
+                + $"({RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2c")})");
             return null;
         }
         return file.StatementFormatEntryIndex(operand.Item);
