@@ -19,7 +19,7 @@ neither can own it; the decision and the measurement behind it are kb/Work PB707
 | The drift stage before the population; READY is a stamp | 5.1, 5.2 | PB7078 | designed |
 | The observer owns the process tree; the gate hands the tracked-file list | 3.3 | PB7076 | designed |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | PB7066 | designed |
-| Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | PB7083 | designed |
+| Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | PB7083 | built but the edges ratchet's settler and the base-scoped growth audit |
 | Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | PB7080 | designed |
 | The worktree lease | 9.1 | PB7079 | built but the train lane's and the jobs' takes (PB7066, PB7080) |
 | The driver observes while the loop is stopped; a bounce is journaled | 9.2 | PB7081 | designed |
@@ -284,6 +284,11 @@ gate is red on a pin nobody mis-edited.
   its red is a member's and is located.
 - The self-test runs each settler over a planted clean merge and fails when it writes outside its files, when a second
   run changes anything, or when its output differs from a fresh computation on the merged tree.
+- The table holds the citation baseline's settler (`audit_code_citations.py --write-baseline`). The edges ratchet's
+  settler needs the merged tree BUILT (its ratchet is a run of `ArchitectureEdgesDriftTests` with
+  `WISEOWL_COBOL_ARCH_EDGES_RATCHET=1`), so it joins where the gate builds, after the build and before the drift stage
+  (5.1); until it does, a `walkUses` both branches lowered is a red located like any other. A settler that fails or
+  writes outside its files has its writes put back, and the gate judges the tree as merged.
 
 ### 5.4 No scalar summary in a pin (PB7083)
 

@@ -1,0 +1,32 @@
+[
+ {
+  "line": 2,
+  "citation": "§2023:8.5.2.10 item 3",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:8.5.2.10 item 3: the catalog holds that item as the numbered rule GR3 of 8.5.2.10: cite §2023:8.5.2.10 GR3"
+ },
+ {
+  "line": 2,
+  "citation": "§2023:8.5.2.5 item 3",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:8.5.2.5 item 3: the catalog holds that item as the numbered rule GR3 of 8.5.2.5: cite §2023:8.5.2.5 GR3"
+ },
+ {
+  "line": 100,
+  "citation": "§2023:8.5.2.5 item 3",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:8.5.2.5 item 3: the catalog holds that item as the numbered rule GR3 of 8.5.2.5: cite §2023:8.5.2.5 GR3"
+ },
+ {
+  "line": 100,
+  "citation": "§2023:8.5.2.5 item 3",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:8.5.2.5 item 3: the catalog holds that item as the numbered rule GR3 of 8.5.2.5: cite §2023:8.5.2.5 GR3"
+ },
+ {
+  "line": 104,
+  "citation": "§2023:8.5.2.10 item 3",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:8.5.2.10 item 3: the catalog holds that item as the numbered rule GR3 of 8.5.2.10: cite §2023:8.5.2.10 GR3"
+ }
+]

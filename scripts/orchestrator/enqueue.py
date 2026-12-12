@@ -232,6 +232,7 @@ import queue_facts  # noqa: E402  (THE reader of GitHub's facts about the open p
 import ruleset  # noqa: E402
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line)
 import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, kb/Work PB7079)
+import settle as settlers  # noqa: E402  (scripts/: THE settlers after a clean merge, kb/Work PB7083)
 from standard_streams import ensure_utf8  # noqa: E402
 
 EXIT_CONFLICT = 4
@@ -983,10 +984,12 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
          solo: str | None = None,
          waiting: Callable[[str, pathlib.Path], tuple[list[str], bool]] | None = None,
          inert: Callable[[pathlib.Path, str, str], bool] | None = None,
-         retried: Callable[[str], bool] | None = None, lease: str | None = None) -> int:
+         retried: Callable[[str], bool] | None = None, lease: str | None = None,
+         settle: Callable[[pathlib.Path], object] | None = None) -> int:
     """THE landing step (module doc); the collaborators are parameters so the self-test drives every exit arm.
     `lease`: the id of the worktree lease the landing runs under (`--lease`; else WISEOWL_COBOL_LEASE), which its own
-    lease nests over (worktree_lease.hold).
+    lease nests over (worktree_lease.hold). `settle(worktree)` runs the settlers after a merge of main git completed
+    clean (settle.run, kb/Work PB7083): their one mechanical commit rides the landing.
     `waiting(branch, worktree)` is the READY branches waiting for a train that `branch` does not contain, and whether
     `branch` is itself a train (`train.waiting_for`); `solo` is the owner's stated exemption of a solo landing (step 0b);
     `inert(worktree, base, head)` whether the branch's change is inert, which lands alone (`train.inert_change`),
@@ -1038,6 +1041,17 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         return incomplete(merged.incomplete, when) if merged.incomplete else conflicted(list(merged.conflicts), when)
     blocked = blocked or (lambda b, w, line: record_blocked(b, w, line, say))
     wt = worktree or worktree_of(repo, branch)
+
+    def settled(before: str) -> None:
+        """After a merge of main git completed clean and moved the head, the settlers (kb/Work PB7083): what the merged
+        tree alone determines is recomputed and committed; a settler that cannot run leaves the tree as merged, which
+        the merge queue's gate judges."""
+        if _git(wt, "rev-parse", "HEAD").stdout.strip() == before:
+            return
+        try:
+            (settle or (lambda w: settlers.run(w, say=say)))(wt)
+        except settlers.SettleError as e:
+            say(f"enqueue: settle not run ({e})")
     if branch == "main":
         return end(2, "REFUSED — main is not a branch to land")
     if wt is None or not wt.is_dir():
@@ -1148,8 +1162,10 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     if dry_run:
         behind = _git(wt, "merge-base", "--is-ancestor", base, "HEAD").returncode != 0
         return end(0, f"DRY RUN — would {'merge origin/main into ' + branch + ', ' if behind else ''}stamp and queue it")
+    before = _git(wt, "rev-parse", "HEAD").stdout.strip()
     if not (merged := merge(wt, branch, base)).clean:
         return stopped(merged, "before the queue")
+    settled(before)
     # 4. Main again (it moves while a branch waits), the DEVLOG stamp, the queue. Another open pull request that
     # changes the same file never holds the branch: git merges the two, and a merge group that
     # does conflict bounces, and is fixed then.
@@ -1158,8 +1174,10 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
             return end(2, f"NOT QUEUED — {failed}")
         if (rc := gate_running()) is not None:   # the catch-up merge and the stamp write the worktree too
             return rc
+        before = _git(wt, "rev-parse", "HEAD").stdout.strip()
         if not (merged := merge(wt, branch, base)).clean:
             return stopped(merged, "while the pull request was being queued")
+        settled(before)
         # A predecessor landing on its own is never folded into this branch's entry: wait for its pull
         # request before anything is stamped. One pending entry is the branch's own and asks GitHub nothing.
         if len(list((wt / "DEVLOG").glob("pending-*.md"))) > 1:
@@ -1664,10 +1682,13 @@ def self_test() -> int:
         proved = lambda w, head, base: Tested(True, "planted: a recorded GREEN gate")             # noqa: E731
         unproved = lambda w, head, base: Tested(False, "planted: no gate run covers this tip")    # noqa: E731
 
+        settled_in: list[pathlib.Path] = []   # the worktrees the landing settled after a merge of main moved the head
+
         def run_land(state=active, checks=lambda w, s, b: 0, gh: Gh | None = None,
                      stamped: list[str] | None = None, branch: str = "fix", wtree: pathlib.Path = lw, **kw) -> int:
             """`land` with planted collaborators; the gate lock is the REAL one (`gate_busy` on the scratch worktree)."""
             return land(root, branch, wtree, review=kw.pop("review", reviewed), tested=kw.pop("tested", proved),
+                        settle=kw.pop("settle", lambda w: settled_in.append(w)),
                         waiting=kw.pop("waiting", lambda b, w: ([], False)),
                         gh=gh or fake_gh([], []), state=state, checks=checks,
                         stamp=stamper([] if stamped is None else stamped), blocked=record, say=lines.append, **kw)

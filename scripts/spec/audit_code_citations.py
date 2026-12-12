@@ -523,7 +523,22 @@ def file_findings(rel: str, lines: list[str], universe: set[str]) -> list[tuple[
 #: listed one that fails no more (repair it, then delete its entry: `--write-baseline` rewrites the file and refuses
 #: to ADD an entry). An entry is matched on its file, citation and kind (as a multiset), not its line: an edit above a
 #: listed citation moves it without making it new.
-RESOLVE_BASELINE = REPO / "scripts" / "spec" / "data" / "cite-resolve-baseline.json"
+#: THE REGISTRY SHAPE (kb/Work PB7083, DESIGN-landing-pipeline.md section 5.4): one file per source file,
+#: `<RESOLVE_BASELINE>/<the source's repository path>.json`, a JSON list of that source's entries (line, citation, kind,
+#: reason), with no count beside them: two landings that touch different sources touch different files, and a count two
+#: branches both lower is a value plain git merges wrongly. A source with no entry has no file.
+RESOLVE_BASELINE = REPO / "scripts" / "spec" / "data" / "cite-resolve-baseline"
+#: What the baseline is, for the reader of its directory (written beside the entries; it holds none).
+BASELINE_README = "README.md"
+BASELINE_README_TEXT = (
+    "# The CITATIONS audit's debt baseline\n\n"
+    "DEBT (kb/Work PB5317, PB4976): every citation the one checker (`scripts/spec/cite.py resolve`) refuses, or whose\n"
+    "designator is in no form the parser reads (designator-not-canonical), that the repository held when its arm landed.\n"
+    "One file per source file, `<the source's repository path>.json`, lists that source's entries by line, citation,\n"
+    "failure kind and reason (kb/Work PB7083: no count beside the entries). The CITATIONS audit allows exactly these and\n"
+    "the baseline may only SHRINK: a new failure is RED, and so is an entry that no longer fails. Repair a citation, then\n"
+    "rewrite the baseline with `python scripts/spec/audit_code_citations.py --write-baseline` (it refuses to add an\n"
+    "entry); `scripts/settle.py` runs that rewrite after every clean merge.\n")
 #: The DEVLOG entries the sweep reads besides the gate's population (history, never gated: an entry is a record).
 SWEEP_DEVLOG_DAYS = 31
 
@@ -654,13 +669,23 @@ def resolve_population() -> list[pathlib.Path]:
     """The gate's RESOLVE population: every file PHANTOM reads, and the inventory's store records. Not the baseline: it
     RECORDS the failing citations, and read as a citer it would list each of its own entries again at every rewrite."""
     return [p for p in dict.fromkeys(citation_corpus.all_files() + citation_corpus.tooling_files()
-                                     + citation_corpus.inventory_files()) if p != RESOLVE_BASELINE]
+                                     + citation_corpus.inventory_files()) if not p.is_relative_to(RESOLVE_BASELINE)]
+
+
+def baseline_file(source: str, path: pathlib.Path = RESOLVE_BASELINE) -> pathlib.Path:
+    """The baseline file of one source file (its repository path, `/`-separated)."""
+    return path.joinpath(*source.split("/")).with_name(source.rsplit("/", 1)[-1] + ".json")
 
 
 def read_baseline(path: pathlib.Path = RESOLVE_BASELINE) -> list[dict]:
-    if not path.is_file():
+    """Every entry of the baseline, each with its source's `file`, in path order then line order."""
+    if not path.is_dir():
         return []
-    return json.loads(path.read_text(encoding="utf-8"))["entries"]
+    out: list[dict] = []
+    for f in sorted(path.rglob("*.json")):
+        source = f.relative_to(path).as_posix()[:-len(".json")]
+        out += [{"file": source, **e} for e in json.loads(f.read_text(encoding="utf-8"))]
+    return out
 
 
 def baseline_drift(found: list[Resolved], baseline: list[dict]) -> tuple[list[Resolved], list[dict]]:
@@ -691,23 +716,37 @@ def write_baseline(found: list[Resolved], path: pathlib.Path = RESOLVE_BASELINE,
     Each entry says WHY it stands: a designator in no canonical form the reason the
     canonicalizer leaves it (`reasons`, `citation_rewrite.reasons`), any other failure the checker's own message."""
     new, _stale = baseline_drift(found, read_baseline(path))
-    if new and path.is_file() and not grow:
+    if new and path.is_dir() and not grow:
         print(f"⛔ REFUSED: {len(new)} failing citation(s) the baseline does not list; repair them (the baseline may "
               f"only shrink). First: {new[0].file}:{new[0].line} {new[0].citation} [{new[0].kind}]")
         return 1
-    entries = [{"file": r.file, "line": r.line, "citation": r.citation, "kind": r.kind, "reason": _reason(r, reasons or {})}
-               for r in found]
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps({
-        "_comment": ["DEBT (kb/Work PB5317, PB4976): every citation the one checker (scripts/spec/cite.py resolve) refuses,",
-                     "or whose designator is in no form the parser reads (designator-not-canonical: the spaced, `rule N`,",
-                     "`item N` and bare-label spellings left when that arm landed, most of them in C#), that the repository",
-                     "held when its arm landed, by file, line, citation and failure kind. The CITATIONS",
-                     "audit allows exactly these and may only SHRINK: a new failure is RED, and so is an entry that no",
-                     "longer fails. Repair a citation, then rewrite this file with",
-                     "`python scripts/spec/audit_code_citations.py --write-baseline` (it refuses to add an entry)."],
-        "count": len(entries), "entries": entries}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-    print(f"wrote {path.relative_to(REPO).as_posix() if path.is_relative_to(REPO) else path}: {len(entries)} entr{'y' if len(entries) == 1 else 'ies'}")
+    by_source: dict[str, list[dict]] = {}
+    for r in sorted(found, key=lambda r: (r.file, r.line, r.citation, r.kind)):
+        by_source.setdefault(r.file, []).append(
+            {"line": r.line, "citation": r.citation, "kind": r.kind, "reason": _reason(r, reasons or {})})
+    path.mkdir(parents=True, exist_ok=True)
+    written = 0
+    for source, entries in by_source.items():
+        f = baseline_file(source, path)
+        text = json.dumps(entries, indent=1, ensure_ascii=False) + "\n"
+        if not f.is_file() or f.read_text(encoding="utf-8") != text:   # an unchanged source's file is not rewritten
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(text, encoding="utf-8", newline="\n")
+            written += 1
+    keep = {baseline_file(src, path) for src in by_source}
+    gone = [f for f in path.rglob("*.json") if f not in keep]
+    for f in gone:
+        f.unlink()
+    for d in sorted((d for d in path.rglob("*") if d.is_dir()), key=lambda d: len(d.parts), reverse=True):
+        if not any(d.iterdir()):
+            d.rmdir()
+    readme = path / BASELINE_README
+    if not readme.is_file() or readme.read_text(encoding="utf-8") != BASELINE_README_TEXT:
+        readme.write_text(BASELINE_README_TEXT, encoding="utf-8", newline="\n")
+    total = sum(map(len, by_source.values()))
+    print(f"wrote {path.relative_to(REPO).as_posix() if path.is_relative_to(REPO) else path}: {total} "
+          f"entr{'y' if total == 1 else 'ies'} in {len(by_source)} source file(s); {written} file(s) rewritten, "
+          f"{len(gone)} removed")
     return 0
 
 
@@ -849,7 +888,7 @@ def resolve_self_test() -> bool:
         ok &= good
     import tempfile  # noqa: PLC0415
     with tempfile.TemporaryDirectory() as d:
-        probe = pathlib.Path(d) / "baseline.json"
+        probe = pathlib.Path(d) / "baseline"
         a = Resolved("docs/x.md", 3, "§1985:XI.4.4.4 GR99", "no-ordinal", "", None, 1985)  # citation-audit: example
         b = Resolved("docs/x.md", 9, "§2023:14.9.8 GR1", "no-rule-list", "", None, 2023)  # citation-audit: example
         quiet = write_baseline([a, b], probe, grow=True) == 0
@@ -858,6 +897,10 @@ def resolve_self_test() -> bool:
         stale = baseline_drift([a], read_baseline(probe))[1]
         refused = write_baseline([a, b, dataclasses.replace(b, file="docs/y.md")], probe) == 1
         shrinks = write_baseline([a], probe) == 0 and len(read_baseline(probe)) == 1
+        per_source = (baseline_file("docs/x.md", probe).is_file() and not (probe / "docs" / "y.md.json").exists()
+                      and json.loads(baseline_file("docs/x.md", probe).read_text(encoding="utf-8"))
+                      == [{"line": 3, "citation": a.citation, "kind": a.kind, "reason": a.message}])
+        emptied = write_baseline([], probe) == 0 and not list(probe.rglob("*.json")) and not (probe / "docs").exists()
     history = not resolve_line("the receiver (§2023:14.9.25.4 rule 6) is stored", form=False)  # citation-audit: example
     print(f"  {'ok  ' if history else 'FAIL'} a work-register note's body is not read for the designator form")
     ok &= history
@@ -866,9 +909,10 @@ def resolve_self_test() -> bool:
     print(f"  {'ok  ' if context else 'FAIL'} a wrapped line reads the line above as its context, and a table row reads none")
     ok &= context
     base = (quiet and moved and len(new) == 1 and [e["citation"] for e in stale] == [b.citation]
-            and refused and shrinks)
+            and refused and shrinks and per_source and emptied)
     print(f"  {'ok  ' if base else 'FAIL'} the baseline allows its entries wherever their line moves, is RED on a new "
-          "failure and on an entry that no longer fails, and refuses to grow")
+          "failure and on an entry that no longer fails, and refuses to grow; it is one file per source with no count, "
+          "and a source with no entry has no file (kb/Work PB7083)")
     return ok and base
 
 

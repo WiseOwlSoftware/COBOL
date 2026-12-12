@@ -2213,8 +2213,8 @@ plant its reader): `scripts/spec/inventory_schema.py` (`REGISTER_PATH`, `registe
 (none: the completeness report reads section 7's keys through `Schema.register_items`, which reads the registers' extract,
 never the Markdown). Data that names it: `tests/version-matrix/inventory-schema.json`
 (`anchor-template` `docs/CONFORMANCE.md#{rule-id}` and `#DRV-{rule-id}`, and the anchor pattern of the
-`docs/CONFORMANCE.md` key), `scripts/spec/data/cite-resolve-baseline.json` (the CITATIONS audit's debt, keyed by FILE and
-LINE, with entries in `docs/CONFORMANCE.md`). Its lane: `docs/**/*.md` is inert (`inert_lane.MARKDOWN_ENTRY`).
+`docs/CONFORMANCE.md` key), `scripts/spec/data/cite-resolve-baseline/` (the CITATIONS audit's debt, one file per source keyed by
+LINE, with entries for `docs/CONFORMANCE.md`). Its lane: `docs/**/*.md` is inert (`inert_lane.MARKDOWN_ENTRY`).
 
 **Who names it** (`git grep -c "CONFORMANCE\.md" -- src tests scripts docs .claude conformance-suite`):
 4,184 mentions in 2,327 files; 62 of them are string literals in `src/` that a user reads (`git grep -n

@@ -1,0 +1,44 @@
+[
+ {
+  "line": 34,
+  "citation": "§2023:9.1.13.4 item 1",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.13.4 item 1: the catalog holds that item as the numbered rule GR1 of 9.1.13.4: cite §2023:9.1.13.4 GR1"
+ },
+ {
+  "line": 41,
+  "citation": "§2023:9.1.13.7 item 6",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.13.7 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.7: cite §2023:9.1.13.7 GR6"
+ },
+ {
+  "line": 70,
+  "citation": "§2023:9.1.13.7 item 6",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.13.7 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.7: cite §2023:9.1.13.7 GR6"
+ },
+ {
+  "line": 80,
+  "citation": "§2023:9.1.13.4 item 1",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.13.4 item 1: the catalog holds that item as the numbered rule GR1 of 9.1.13.4: cite §2023:9.1.13.4 GR1"
+ },
+ {
+  "line": 83,
+  "citation": "§2023:9.1.13.5 item 3",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.13.5 item 3: the catalog holds that item as the numbered rule GR3 of 9.1.13.5: cite §2023:9.1.13.5 GR3"
+ },
+ {
+  "line": 85,
+  "citation": "§2023:9.1.13.7 item 6",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.13.7 item 6: the catalog holds that item as the numbered rule GR6 of 9.1.13.7: cite §2023:9.1.13.7 GR6"
+ },
+ {
+  "line": 105,
+  "citation": "§2023:9.1.13.2 item 7",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.13.2 item 7: the catalog holds that item as the numbered rule GR7 of 9.1.13.2: cite §2023:9.1.13.2 GR7"
+ }
+]
