@@ -239,6 +239,88 @@ public sealed class UndefinedNameWrittenTextTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    private const string ClassName = """
+               IDENTIFICATION DIVISION.
+               CLASS-ID. CႠK INHERITS NOSUCHႠ.
+               END CLASS CႠK.
+        """;
+
+    private const string MethodName = """
+               IDENTIFICATION DIVISION.
+               CLASS-ID. CMETH INHERITS BASE.
+               ENVIRONMENT DIVISION.
+               CONFIGURATION SECTION.
+               REPOSITORY. CLASS BASE.
+               OBJECT.
+               PROCEDURE DIVISION.
+               IDENTIFICATION DIVISION.
+               METHOD-ID. MႠX.
+               PROCEDURE DIVISION.
+                   GOBACK.
+               END METHOD MႠX.
+               IDENTIFICATION DIVISION.
+               METHOD-ID. MႠX.
+               PROCEDURE DIVISION.
+                   GOBACK.
+               END METHOD MႠX.
+               END OBJECT.
+               END CLASS CMETH.
+        """;
+
+    private const string ConditionName = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. CONDNAME.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 F PIC X.
+                  88 CႠND VALUE "A".
+               PROCEDURE DIVISION.
+                   SET CႠND TO FALSE.
+                   STOP RUN.
+        """;
+
+    private const string ReportName = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. REPNAME.
+               ENVIRONMENT DIVISION.
+               INPUT-OUTPUT SECTION.
+               FILE-CONTROL.
+                   SELECT RFILE ASSIGN TO "r.txt".
+               DATA DIVISION.
+               FILE SECTION.
+               FD RFILE REPORT IS RႠP.
+               REPORT SECTION.
+               RD RႠP PAGE LIMIT 10 LINES HEADING 12.
+               01 TYPE PH.
+                  05 LINE 1 COLUMN 1 PIC X(5) VALUE "HELLO".
+               PROCEDURE DIVISION.
+                   STOP RUN.
+        """;
+
+    /// <summary>A diagnostic names an object-class-name (<c>OoClassSymbol.DisplayName</c>), a method-name (<c>OoMethodSymbol.DisplayName</c>), a condition-name
+    /// (<c>Condition88.DisplayName</c>) and a report-name (<c>ReportModel.DisplayName</c>) as the program wrote them.</summary>
+    [Theory]
+    [InlineData(ClassName, "class 'CႠK': INHERITS FROM 'NOSUCHႠ'")]
+    [InlineData(MethodName, "a second method named 'MႠX'")]
+    [InlineData(ConditionName, "the VALUE clause of condition-name 'CႠND'")]
+    [InlineData(ReportName, "RD 'RႠP': the HEADING integer 12")]
+    public void DiagnosticsAboutAClassMethodConditionOrReport_PrintTheNameAsWritten(string source, string expected)
+    {
+        string dir = ScratchDirectory.Create("pb6176sib");
+        try
+        {
+            string src = Path.Combine(dir, "p.cob");
+            File.WriteAllText(src, source);
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(
+                src, EditionInfo.Of(2002), Path.Combine(dir, "p.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+            Assert.False(r.Success);
+            string all = string.Join("\n", r.Errors);
+            Assert.Contains(expected, all);
+            Assert.False(CobolNames.HasReservedSpelling(all), "a stand-in character reached a diagnostic: " + all);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     private const string ListedPrograms = """
                IDENTIFICATION DIVISION.
                PROGRAM-ID. PႠG.
