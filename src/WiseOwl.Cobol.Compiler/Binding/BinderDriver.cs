@@ -92,13 +92,13 @@ internal sealed class BinderDriver
         // names that no definition of the group claims (ISO §2023:12.3.8.3 SR6 b; DESIGN-external-repository §8.4 step 3), while it
         // resolves INHERITS and IMPLEMENTS in pass 1. Zero cost when unused: nothing is listed or opened until a question.
         var searchSpace = repository ?? RepositorySearchSpace.None;
-        var external = new MetadataRepositoryProvider(searchSpace, edition);
+        var external = new RepositoryIndexCache(searchSpace, edition);
         var words = cobolWordsMap ?? WiseOwl.Cobol.Editions.CobolWordsMap.Empty;
         var leapSecond = OnOffDirectiveState.Build(directives.LeapSecondEvents);
         // The compile-time inputs a skeleton is published under and an expansion of one is made under (CompileState, DESIGN-external-repository §6.1).
         var compileInputs = new CompileInputs(edition, words, turn, Propagate: propagate, RefModZeroLength: refModZl,
             LeapSecond: leapSecond, Variables: directives.CompilationVariables);
-        var (units, classes, table, elements, texts, sources) = CollectUnits(tree, edition, compileInputs, external, expansionAssembly: publishAs is not null);
+        var (units, classes, table, elements, texts, sources) = CollectUnits(tree, edition, compileInputs, new ImportedOoSymbols(external), expansionAssembly: publishAs is not null);
         external.UseClassTable(table);
         var session = new BindSession
         {
@@ -709,7 +709,7 @@ internal sealed class BinderDriver
     }
 
     /// <summary>Build the group's REPOSITORY specifier resolver (§2023:12.3.8.4 GR10 / GR11 — <see cref="RepositoryResolver"/>
-    /// over <see cref="GroupRepositoryProvider"/> and <see cref="MetadataRepositoryProvider"/>, in that search order) —
+    /// over <see cref="GroupRepositoryProvider"/> and <see cref="RepositoryIndexCache"/>, in that search order) —
     /// once, between the DATA phase and the first procedure body.</summary>
     private static RepositoryResolver BuildRepositoryResolver(IReadOnlyList<BoundUnit> units,
                                                               IReadOnlyList<OoClassUnit> classes, BindSession session)

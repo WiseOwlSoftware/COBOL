@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
@@ -8,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ ONE SOURCE OF REPOSITORY ANSWERS (DESIGN-external-repository §8.0): the compilation group
-/// (<see cref="GroupRepositoryProvider"/>) and the external repository (<see cref="MetadataRepositoryProvider"/>). Each
+/// (<see cref="GroupRepositoryProvider"/>) and the external repository (<see cref="RepositoryIndexCache"/>). Each
 /// answers by EXTERNALIZED name (ISO §2023:12.3.8.4 GR10 / GR11 a)–c)) and lists the functions a WORD names (determination
 /// D-R3 steps 2 and 3, §2023:8.4.6.7). A provider states only what it holds; the rules that span providers live once, in
 /// <see cref="RepositoryResolver"/>.
@@ -77,9 +78,9 @@ internal sealed record FunctionResolution(UserFunctionSignature Signature, Repos
 /// across every provider, so it is written once, in <see cref="ResolveFunction"/>, and no provider repeats it.
 /// <para>A specifier no provider answers is REPO-1 (§2023:8.2 step 4, §2023:8.3), reported once per specifier by
 /// <see cref="ReportUnanswered"/>, unless the external repository's own finding already refused it
-/// (<see cref="MetadataRepositoryProvider.Refused"/>).</para>
+/// (<see cref="RepositoryIndexCache.Refused"/>).</para>
 /// </summary>
-internal sealed class RepositoryResolver(GroupRepositoryProvider group, MetadataRepositoryProvider external)
+internal sealed class RepositoryResolver(GroupRepositoryProvider group, RepositoryIndexCache external)
 {
     private readonly IReadOnlyList<IRepositoryProvider> _providers = [group, external];
     private readonly HashSet<object> _reported = new(ReferenceEqualityComparer.Instance);
@@ -88,7 +89,7 @@ internal sealed class RepositoryResolver(GroupRepositoryProvider group, Metadata
     public GroupRepositoryProvider Group { get; } = group;
 
     /// <summary>The external repository's provider, for the entries §2023:9.2's check compares against.</summary>
-    public MetadataRepositoryProvider External { get; } = external;
+    public RepositoryIndexCache External { get; } = external;
 
     /// <summary>⛔ REPO-1 (ISO §2023:12.3.8.3 SR14 for a program, SR10 for a function; DESIGN-external-repository §14) for the
     /// <paramref name="specifier"/> — the written <c>PROGRAM</c> / <c>FUNCTION <paramref name="word"/> [AS literal]</c> whose
