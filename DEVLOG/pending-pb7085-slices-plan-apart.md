@@ -21,3 +21,8 @@ two groups and PB904 waiting.
 Measured on the live tree, `plan_wave.py --cluster PB3160 --from-budget --dry-run`: before the change, with the note edits
 applied, `3 groups` with eleven notes in group A; after, `8 groups` (the `max_groups` cap) with PB7030, PB7033, PB7035,
 PB7028 and PB7029 each alone, PB7031, PB7032 and PB7034 next in line, and PB4690 waiting on its blockers.
+
+The slices' method now batches validation (design section 8, Stage 3). A test's expected output is still derived from the text
+before anything runs, as part of writing it. The runs on both compilers, the recorded coverage and verdicts and the refuter are
+done twice per slice: once over its first ten or so tests, to catch an error that would otherwise be copied through its clause
+family, and once over the rest. The 85 tests depend on no compiler change in flight, so validating them one at a time bought nothing.
