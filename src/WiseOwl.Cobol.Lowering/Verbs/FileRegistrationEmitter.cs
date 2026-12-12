@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -221,7 +220,8 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
         bool byStatement = file.FormatsByStatementOperand;
         var records = byStatement ? file.StatementFormatEntries.ToList() : file.WrittenRecords.ToList();
         if (byStatement && records.Count == 0) return;
-        string plans = string.Join(", ", records.Select(r => RenderPlan(RecordPlans.Of(r), FileModel.IsNationalRecord(r))));
+        var rendered = records.Select(r => RenderPlan(RecordPlans.Of(r), FileModel.IsNationalRecord(r))).ToList();
+        string plans = string.Join(", ", rendered);
         var kinds = file.Format ?? RecordFormatKinds.None;
         string kindsExpr = kinds is RecordFormatKinds.None ? $"{RuntimeApi.Access.RecordFormatKindsNone}"
             : string.Join(" | ", new[] { (RecordFormatKinds.Bit, "Bit"), (RecordFormatKinds.Character, "Character"), (RecordFormatKinds.Numeric, "Numeric") }
@@ -235,7 +235,8 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
             : "null";
         string key = FileKeyExpr(file);
         string format = byStatement
-            ? $"{nameof(RecordFormat)}.{nameof(RecordFormat.ByStatementOperand)}({kindsExpr}, new {nameof(RecordPlan)}[] {{ {plans} }}, {codeSet})"
+            ? $"{nameof(RecordFormat)}.{nameof(RecordFormat.ByStatementOperand)}({kindsExpr}, new string[] {{ {string.Join(", ", records.Select((r, i) => CsLiteral(OperandEntryKey(r, rendered[i]))))} }}, "
+                + $"new {nameof(RecordPlan)}[] {{ {plans} }}, {codeSet})"
             : $"new {nameof(RecordFormat)}({kindsExpr}, new {nameof(RecordPlan)}[] {{ {plans} }}, {selector}, {codeSet})";
         w.Line($"{RuntimeApi.FileRegisterRecordFormat(key, format)};");
         if (records.Count <= 1 || byStatement) return;
@@ -261,15 +262,38 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, PlaceTable places
     /// for "REWRITE statements with the FILE phrase, and WRITE statements with the FILE phrase"), and so does every statement at <c>--std 2002</c>
     /// (§2002:13.16.49.3 GR1: "evaluated for READ, REWRITE, and WRITE statements associated with that file"), which
     /// <see cref="DialectBehavior.SelectWhenOnlyForFilePhraseStatements"/> separates. A file with one entry has nothing to select.</summary>
-    internal string? NamedRecordEntry(FileModel file, Place record, bool filePhrase, int? statementEntry)
+    internal string? NamedRecordEntry(FileModel file, Place record, bool filePhrase)
     {
-        if (statementEntry is { } entry) return entry.ToString();   // a file with no record description entry: the FROM operand's (§2002:13.16.22.3 GR2 c2)
         if (filePhrase || !file.TranslatesByRecord) return null;
         if (!DialectBehaviors.IsActive(DialectBehavior.SelectWhenOnlyForFilePhraseStatements, ctx.Data.DialectLevel)) return null;
         var records = file.WrittenRecords.ToList();
         if (records.Count < 2) return null;
         int index = records.IndexOf(Root(record.Item));
         return index < 0 ? null : index.ToString();
+    }
+
+    /// <summary>The call a READ, WRITE or REWRITE of a file with a FORMAT clause and no record description entry makes just before it executes, naming the entry
+    /// of its INTO or FROM operand (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c1, c2): the index the binder gave the operand among
+    /// <see cref="FileModel.StatementFormatEntries"/>, told to the runtime as the key of its plan (<see cref="OperandEntryKey"/>). Null for every other statement.</summary>
+    internal string? NameOperandEntryCall(FileModel file, int? statementEntry)
+    {
+        if (statementEntry is not { } index) return null;
+        var entry = file.StatementFormatEntries[index];
+        return RuntimeApi.FileNameOperandEntry(FileKeyExpr(file), CsLiteral(OperandEntryKey(entry, RenderPlan(RecordPlans.Of(entry), FileModel.IsNationalRecord(entry)))));
+    }
+
+    /// <summary>⛔ THE KEY OF AN OPERAND ENTRY'S PLAN, the one name a statement and the registration both give it (<c>RecordFormat.ByStatementOperand</c>). It is
+    /// a digest of the plan as the registration renders it, never the entry's place in this program's list: the connector of an EXTERNAL file is one object for
+    /// the run unit (§2023:13.18.22.4 GR4a), and each program that describes the file registers its own operands' plans on it, so a place in one program's list
+    /// names another program's plan. Two operand entries formatted alike have one key and one plan. A plan that reads an OCCURS DEPENDING ON data item outside
+    /// the entry reads it in the program that registers it, so its key also names that program's type: a GLOBAL file's such operand is refused
+    /// (<c>SequentialIoBinder.NameFormatEntry</c>), so the registering program is the one that executes the statement.</summary>
+    private string OperandEntryKey(DataItem entry, string renderedPlan)
+    {
+        string identity = RecordPlans.Of(entry).OutsideCount is null
+            ? renderedPlan
+            : renderedPlan + "\n" + (ctx.UnitType ?? throw new InvalidOperationException($"the plan of '{entry.CobolName}' reads a data item of its program, and no program is open"));
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity)), 0, 8);
     }
 
     private static DataItem Root(DataItem item)

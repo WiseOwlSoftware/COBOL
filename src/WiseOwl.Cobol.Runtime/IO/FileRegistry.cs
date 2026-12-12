@@ -1370,20 +1370,25 @@ public sealed class FileRegistry
     /// entry. A file with a record format carries its CODE-SET alphabet in it (<see cref="RecordFormat"/>), never in
     /// <see cref="FileConnector.CodeSet"/>, which converts a record whole. Only a sequential connector has records to translate:
     /// FORMAT belongs to the sequential file description entry (§2023:13.4.5.2 Format 1) and a record that SELECT WHEN selects
-    /// for the CODE-SET clause is a sequential file's too.</summary>
+    /// for the CODE-SET clause is a sequential file's too.
+    /// <para>A file with no record description entry (<see cref="RecordFormat.ByStatementOperand"/>) ADDS the plans of the registering program's operands to the
+    /// ones the connector holds: an EXTERNAL connector is shared by every program that describes the file (§2023:13.18.22.4 GR4a), and a statement of one of them
+    /// still names the entry of its own operand when another program registered last.</para></summary>
     public void RegisterRecordFormat(string name, RecordFormat format)
     {
-        if (_files.TryGetValue(name, out var c))
-            (c as SequentialConnector ?? throw new InvalidOperationException($"file '{name}' is not sequential: a FORMAT or SELECT WHEN record translation is the sequential file description entry's (ISO §2023:13.4.5.2)"))
-                .Format = format;
+        if (!_files.TryGetValue(name, out var c)) return;
+        var sequential = c as SequentialConnector ?? throw new InvalidOperationException($"file '{name}' is not sequential: a FORMAT or SELECT WHEN record translation is the sequential file description entry's (ISO §2023:13.4.5.2)");
+        if (format.ByStatement && sequential.Format is { ByStatement: true } held) held.AdoptOperandPlans(format);
+        else sequential.Format = format;
     }
 
-    /// <summary>Name the entry the next READ of the file translates its record by: a file with a FORMAT clause and no record description entry formats each record by the
-    /// data description entry of the READ's INTO operand (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c1), which the program's statement tells the connector before it reads.
-    /// The statement that follows is the READ; a WRITE or REWRITE names its own through its call.</summary>
-    public void NameReadEntry(string name, int entry)
+    /// <summary>Name the operand entry the next READ, WRITE or REWRITE of the file translates its record by: a file with a FORMAT clause and no record description
+    /// entry formats each record by the data description entry of the READ's INTO operand or the WRITE's or REWRITE's FROM operand (ISO/IEC 1989:2002 §2002:13.16.22.3
+    /// GR2 c1, c2), which the program's statement tells the connector just before it executes. <paramref name="entry"/> is the key of the entry's plan
+    /// (<see cref="RecordFormat.ByStatementOperand"/>); the statement clears it when it ends (<see cref="GovernedScope"/>).</summary>
+    public void NameOperandEntry(string name, string entry)
     {
-        if (_files.TryGetValue(name, out var c)) c.NamedRecordEntry = entry;
+        if (_files.TryGetValue(name, out var c)) c.NamedOperandEntry = entry;
     }
 
     /// <summary>Whether the record description entry the file's SELECT WHEN clauses select for <paramref name="internalImage"/> is described as national
@@ -1871,13 +1876,14 @@ public sealed class FileRegistry
         return new GovernedScope(c, statement);
     }
 
-    /// <summary>The governed statement <see cref="EnterGoverned"/> opened: disposing it clears the RETRY phrase, then leaves the
-    /// connector's store statement (the order the two nested scopes it replaced kept).</summary>
+    /// <summary>The governed statement <see cref="EnterGoverned"/> opened: disposing it clears the RETRY phrase and the operand entry the statement named
+    /// (<see cref="NameOperandEntry"/>), then leaves the connector's store statement (the order the two nested scopes it replaced kept).</summary>
     private readonly struct GovernedScope(FileConnector c, StoreStatement statement) : IDisposable
     {
         public void Dispose()
         {
             c.StatementRetry = default;
+            c.NamedOperandEntry = null;
             statement.Dispose();
         }
     }

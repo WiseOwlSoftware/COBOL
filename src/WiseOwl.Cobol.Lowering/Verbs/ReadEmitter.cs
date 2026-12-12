@@ -65,7 +65,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, Arithmetic
         string name = FileKeyExpr(rd.File);
         string tmp = $"__rd{ctx.Names.NextRead()}";
         // A file with no record description entry translates the record by the entry of this READ's INTO operand (§2002:13.16.22.3 GR2 c1).
-        if (rd.FormatEntry is { } formatEntry) w.Line($"{RuntimeApi.FileNameReadEntry(name, formatEntry)};");
+        if (io.Registration.NameOperandEntryCall(rd.File, rd.FormatEntry) is { } named) w.Line($"{named};");
         // The read record is made available in the WHOLE record area — store through the LARGEST record's view
         // (PlaceTable.RecordArea, ISO §2023:13.18.33.4 GR3); a shorter Records[0] window would truncate the
         // splice (ST111A).
