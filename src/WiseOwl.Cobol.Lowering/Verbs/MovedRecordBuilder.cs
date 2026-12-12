@@ -11,10 +11,10 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// C# value of a non-numeric formal parameter's record, which exists only as a value. <see cref="RecordValue"/> builds it when the
 /// activating element sees the formal (a CALL or a typed INVOKE), <see cref="MovedRecord"/> when the activated element registers it
 /// for a sending operand known only at run time. Its callers are the activation boundary's (<c>CallEmitter</c>, <c>OoEmitter</c>),
-/// never the MOVE statement; it reaches the MOVE's one elementary conversion through <c>move</c>
-/// (<see cref="MoveEmitter.ConvertSource"/> and its receiving half <see cref="MoveEmitter.CharacterStore"/>), so the record a
+/// never the MOVE statement; it reaches the MOVE's one elementary conversion through <c>converter</c>
+/// (<see cref="ElementaryMoveConverter.ConvertSource"/> and its receiving half <see cref="ElementaryMoveConverter.CharacterStore"/>), so the record a
 /// boundary fills and the item a MOVE statement fills cannot be taught different rules.</summary>
-internal sealed class MovedRecordBuilder(EmitContext ctx, NumericRenderer num, MoveEmitter move)
+internal sealed class MovedRecordBuilder(EmitContext ctx, NumericRenderer num, ElementaryMoveConverter converter)
 {
     /// <summary>⛔ THE VALUE OF A RECORD THAT EXISTS ONLY AS A VALUE, FILLED BY A MOVE — the C# expression
     /// of a FIXED- or DYNAMIC-length elementary record of <paramref name="record"/>'s description after a MOVE from
@@ -27,11 +27,11 @@ internal sealed class MovedRecordBuilder(EmitContext ctx, NumericRenderer num, M
     /// alphanumeric to alphanumeric elementary move, except that there is no conversion" — the sender's storage through
     /// the one representation codec, fitted to the record's bytes and decoded into its characters exactly as
     /// <c>MoveEmitter.EmitGroupToElementaryMove</c> decodes a receiving place — and every other sender is the elementary
-    /// conversion <see cref="MoveEmitter.ConvertSource"/>, editing and alignment included (GR6).</para></summary>
+    /// conversion <see cref="ElementaryMoveConverter.ConvertSource"/>, editing and alignment included (GR6).</para></summary>
     public string RecordValue(BoundOperand source, DataItem record) =>
         MoveClassifier.IsGroupSender(source)
             ? GroupRecord(record, StorageImage.GroupMoveSender(source, num, "group MOVE into"))
-            : move.ConvertSource(source, record);
+            : converter.ConvertSource(source, record);
 
     /// <summary>⛔ THE SAME RECORD, FILLED AT THE ACTIVATION BOUNDARY — the C# expression of
     /// <see cref="RecordValue"/>'s record over a sending operand known only at run time, <paramref name="sending"/> (a C#
@@ -42,8 +42,8 @@ internal sealed class MovedRecordBuilder(EmitContext ctx, NumericRenderer num, M
     /// record exactly as one that could.
     /// <para>The receiving half is the MOVE statement's, arm for arm: GR4's group move (<see cref="GroupRecord"/>), a figurative
     /// constant repeated to the record's size (§2023:8.3.3.6.4 GR2, edited by an edited receiver exactly as
-    /// <see cref="MoveEmitter.ConvertSource"/> edits one), a value edited into a numeric-edited receiver at its own scale, and every
-    /// other sender's characters through <see cref="MoveEmitter.CharacterStore"/>.</para></summary>
+    /// <see cref="ElementaryMoveConverter.ConvertSource"/> edits one), a value edited into a numeric-edited receiver at its own scale, and every
+    /// other sender's characters through <see cref="ElementaryMoveConverter.CharacterStore"/>.</para></summary>
     public string MovedRecord(DataItem record, string sending)
     {
         var pic = record.OperandPic!;
@@ -54,13 +54,13 @@ internal sealed class MovedRecordBuilder(EmitContext ctx, NumericRenderer num, M
         // has no fixed size, so a figurative's one character is its whole content (§2023:8.3.3.6.4 GR3b).
         string repeated = RuntimeApi.StrStore(RuntimeApi.StrRepeat(chars, wN), wN);
         string elementary =
-            record.IsDynamicLength ? move.CharacterStore(record, chars, "")
+            record.IsDynamicLength ? converter.CharacterStore(record, chars, "")
             // A numeric-edited record EDITS a value (ZERO included) and takes a fill's characters unedited, as
             // ConvertSource's figurative and ALL-literal arms store them.
             : pic.Category is PicCategory.NumericEdited && !pic.IsCharacterEdited
                 ? $"({RuntimeApi.MoveSendingNumeric(sending)} ? {EditedValue(record, sending)} "
-                  + $": {fill} ? {repeated} : {move.CharacterStore(record, chars, wN)})"
-            : move.CharacterStore(record, $"({fill} ? {repeated} : {chars})", wN);
+                  + $": {fill} ? {repeated} : {converter.CharacterStore(record, chars, wN)})"
+            : converter.CharacterStore(record, $"({fill} ? {repeated} : {chars})", wN);
         return $"({RuntimeApi.MoveSendingGroup(sending)} ? {GroupRecord(record, chars)} : {elementary})";
     }
 
@@ -68,7 +68,7 @@ internal sealed class MovedRecordBuilder(EmitContext ctx, NumericRenderer num, M
     /// (§2023:14.9.25.4 GR6 — "any editing specified for … the receiving data item"): aligned at the record's own scale
     /// (<see cref="MoveSending.AtScale"/>, §2023:14.6.8.2's truncation) for a fixed-point mask or a LOCALE picture, and handed
     /// over as its exact decimal (<see cref="MoveSending.ExactValue"/>, never binary64) to a floating-point one —the forms <see cref="RuntimeApi.EditFormatFor"/> takes from
-    /// <see cref="MoveEmitter.ConvertSource"/>'s numeric arm.</summary>
+    /// <see cref="ElementaryMoveConverter.ConvertSource"/>'s numeric arm.</summary>
     private string EditedValue(DataItem record, string sending)
     {
         var pic = record.OperandPic!;
