@@ -65,8 +65,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 var run = w.OpenMembers();
                 AlterSwitchEmitter.EmitFields(bound, w);   // the per-altered-paragraph mutable GO TO target fields (control-flow design D4)
                 dispatchState.SegmentEntry = AlterSwitchEmitter.EmitSegmentState(bound, w);   // an independent segment's initial state (§1985:XVI.1.4.3)
-                reportWriter.EmitReportMembers(w);      // per-report engine fields + line compose methods (Verbs/ReportWriterEmitter.cs)
-                return run.Close();
+                return [.. run.Close(), .. reportWriter.EmitReportMembers(w)];   // per-report engine fields + line compose methods (Verbs/ReportWriterEmitter.cs)
             },
             FileRegistration: () => Text(() => seqIo.Registration.EmitFileRegistration(w, keyedIo)),   // the file connectors' registrations: the sequential and keyed I-O emitters' text
             ReportConstruction: () => Text(() => reportWriter.EmitReportConstruction(w)),   // the report engines: the report writer's text

@@ -172,8 +172,6 @@
     "WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.EmitPresenceProbe(ReportModel, ReportGroupModel, int, CodeWriter)",
     "WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.EmitPresenting(Action)",
     "WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.EmitReportConstruction(CodeWriter)",
-    "WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.EmitReportMembers(CodeWriter)",
-    "WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.EmitSelectors(IReadOnlyList<BoundDeclarative>, IEnumerable<ReportModel>, Func<ReportModel, bool>, Func<ReportModel, string>, bool, CodeWriter)",
     "WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.EmitSteps(IReadOnlyList<BoundStatement>?, CodeWriter)",
     "WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.EmitSuppress(BoundSuppress)",
     "WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter.EmitTerminate(BoundTerminate)",
