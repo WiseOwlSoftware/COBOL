@@ -3,7 +3,7 @@
 
     python scripts/orchestrator/lane_measure.py [--account mythos] [--since 20261129T000000Z] [--until <train id>] [--json]
 
-The measurement kb/Work PB7073 was decided on, as a command: per account, the trains built and their outcomes, the gates
+The measurement the landing-pipeline design was decided on, as a command: per account, the trains built and their outcomes, the gates
 by verdict class with their gate-hours, the bisection's subset gates, and the red rate by train size.
 
 Two readings, one result. A train with a journal (`<coord>/train-lane/<account>/trains/<id>.jsonl`, train_state.py) is
@@ -127,13 +127,13 @@ def trains(cdir: pathlib.Path, account: str) -> list[Train]:
 
 
 def measure(ts_: Iterable[Train]) -> dict[str, Any]:
-    """The headline tables of PB7073 section 1 over the trains."""
+    """The headline tables of the design's section 1 over the trains."""
     tl = list(ts_)
     built = [t for t in tl if t.members]
     gates = [g for t in tl for g in t.gates]
     subsets = [g for g in gates if g.subset]
     by_size: dict[int, list[int]] = collections.defaultdict(lambda: [0, 0])
-    for t in built:                       # red of built, as PB7073 measured it: a train with no outcome is not red
+    for t in built:                       # red of built, as the baseline measured it: a train with no outcome is not red
         by_size[len(t.members)][0] += t.outcome == "red"
         by_size[len(t.members)][1] += 1
     hours = lambda gs: round(sum(g.minutes for g in gs) / 60, 1)  # noqa: E731
