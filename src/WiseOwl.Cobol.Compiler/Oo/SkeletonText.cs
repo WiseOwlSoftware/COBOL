@@ -19,11 +19,15 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 internal static class SkeletonText
 {
     /// <summary>The text of every on-channel token of <paramref name="definition"/>, in order.</summary>
-    public static string Of(ParserRuleContext definition)
+    public static string Of(ParserRuleContext definition) => OfTokens(Tokens(definition));
+
+    /// <summary>The on-channel tokens of <paramref name="definition"/>, in order: the text's tokens, which a token's ordinal indexes
+    /// (<c>ExpansionToken.Ordinal</c>).</summary>
+    public static List<IToken> Tokens(ParserRuleContext definition)
     {
         var tokens = new List<IToken>();
         Collect(definition);
-        return OfTokens(tokens);
+        return tokens;
 
         void Collect(IParseTree node)
         {
