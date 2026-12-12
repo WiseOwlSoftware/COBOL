@@ -1783,11 +1783,11 @@ internal static class RuntimeApi
         $"{nameof(CobolTable)}.{nameof(CobolTable.OdoExtentChars)}"
         + $"({occ}, {minOccurs}, {maxOccurs}, {fixedUnits}, {elemUnits}, {trailingUnits}, {positionsPerChar})";
 
-    /// <summary>A table(ALL) intrinsic argument's enumeration (ISO §2023:15.3) — <c>CobolTable.AllArgs&lt;T&gt;</c>
+    /// <summary>A table(ALL) intrinsic argument's enumeration (ISO §2023:15.3) — <c>IntrinsicArguments.AllArgs&lt;T&gt;</c>
     /// over one range lambda per ALL level (each <c>Func&lt;long[], long&gt;</c>, the index vector in) and the element
     /// lambda; yields the <c>T[]</c> a <c>params ReadOnlySpan&lt;T&gt;</c> body takes.</summary>
     public static string TableAllArgs(string csType, IEnumerable<string> countLambdas, string elementLambda, string? leadLambda = null) =>
-        $"{nameof(CobolTable)}.{nameof(CobolTable.AllArgs)}<{csType}>(new Func<long[], long>[] {{ {string.Join(", ", countLambdas)} }}, {elementLambda}"
+        $"{nameof(IntrinsicArguments)}.{nameof(IntrinsicArguments.AllArgs)}<{csType}>(new Func<long[], long>[] {{ {string.Join(", ", countLambdas)} }}, {elementLambda}"
         + (leadLambda is null ? ")" : $", {leadLambda})");
 
     /// <summary>The storage image of a whole table, its current occurrences in storage order — <c>CobolTable.AllImage</c>
@@ -1796,19 +1796,19 @@ internal static class RuntimeApi
         $"{nameof(CobolTable)}.{nameof(CobolTable.AllImage)}(new Func<long[], long>[] {{ {string.Join(", ", countLambdas)} }}, {elementLambda})";
 
     /// <summary>The statement that ends the reference when a held table(ALL) argument's copy found no occurrence —
-    /// <c>CobolTable.RequireOccurrences(count)</c> (ISO §2023:15.3 AR14).</summary>
+    /// <c>IntrinsicArguments.RequireOccurrences(count)</c> (ISO §2023:15.3 AR14).</summary>
     public static string TableRequireOccurrences(string count) =>
-        $"{nameof(CobolTable)}.{nameof(CobolTable.RequireOccurrences)}({count});";
+        $"{nameof(IntrinsicArguments)}.{nameof(IntrinsicArguments.RequireOccurrences)}({count});";
 
     /// <summary>The intrinsic argument list assembled from written operands and enumerations, in source order —
-    /// <c>CobolTable.ArgConcat&lt;T&gt;</c>.</summary>
+    /// <c>IntrinsicArguments.ArgConcat&lt;T&gt;</c>.</summary>
     public static string TableArgConcat(string csType, IEnumerable<string> parts) =>
-        $"{nameof(CobolTable)}.{nameof(CobolTable.ArgConcat)}<{csType}>({string.Join(", ", parts)})";
+        $"{nameof(IntrinsicArguments)}.{nameof(IntrinsicArguments.ArgConcat)}<{csType}>({string.Join(", ", parts)})";
 
-    /// <summary>Bind an evaluated value to a name inside an expression — <c>CobolTable.With(value, name => body)</c>
+    /// <summary>Bind an evaluated value to a name inside an expression — <c>IntrinsicArguments.With(value, name => body)</c>
     /// (an enumerated argument list read twice: MEAN's sum and count, a leading positional argument and its tail).</summary>
     public static string With(string value, string name, string body) =>
-        $"{nameof(CobolTable)}.{nameof(CobolTable.With)}({value}, {name} => {body})";
+        $"{nameof(IntrinsicArguments)}.{nameof(IntrinsicArguments.With)}({value}, {name} => {body})";
 
     // ── Keyed file I/O (CobolFile; ISO §2023:14.9.10/.30/.35/.41/.51) ──
 
