@@ -255,7 +255,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                     rs.Steps = steps;
                     // identifier-1 is a data item, so an index-name is no sender (§2023:13.18.53.3 SR2 — a MOVE shall be
                     // valid, and §2023:13.18.38.3 SR7 admits an index-name in no MOVE).
-                    if (host.Expr.ScreenIndexNameOperand(operand, rs.Written, $"RD '{r.Name}': SOURCE")
+                    if (host.Expr.ScreenIndexNameOperand(operand, rs.Written, $"RD '{r.DisplayName}': SOURCE")
                         || ScreenSourceIdentifier(r, rs, operand, printable)) rs.Rejected = true;
                     else rs.Value = operand;
                     break;
@@ -327,7 +327,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// </list></summary>
     private bool ScreenSourceIdentifier(ReportModel r, FieldReferenceSource rs, BoundOperand operand, DataItem? printable)
     {
-        string where = $"RD '{r.Name}': SOURCE {rs.Written}";
+        string where = $"RD '{r.DisplayName}': SOURCE {rs.Written}";
         if (MoveTable16.OperandItem(operand) is { } item && VariableLengthCompatibility.IsVariableLength(item))
         {
             ctx.Edition.Error(DiagnosticCatalog.ReportSourceOperandRule, $"{where}: identifier-1 references the "
@@ -394,7 +394,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             _ => null,   // rejected where it was bound
         };
         if (value is null && o.Source is not (FieldComputeSource { Rejected: true } or FieldReferenceSource { Rejected: true }))
-            ctx.Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"RD '{report.Name}': the entry '{o.Family.Name}' is the data-name-1 of "
+            ctx.Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"RD '{report.DisplayName}': the entry '{o.Family.Name}' is the data-name-1 of "
                 + "a SUM clause, but the operand of its SOURCE or VALUE clause is not a number a sum counter can add "
                 + "(ISO §2023:13.18.54.4 GR6 — the value added is that of the operand; GR3 — added by the ADD statement's rules)");
         // The SOURCE operand's own steps run again at the rolled addition: GR6 adds "the value of the
@@ -466,7 +466,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                     + $"description entry in the report section ({verb.DefinedIn(ctx.Edition.Edition)})"
                     + HidingOfReportName(rn.GetText()));
             ctx.Data.State.ResolvedOperands.RecordReport(rn, r);   // the report this operand names
-            if (RejectContainedReportFile(r, $"{verb.Word} {r.Name}", verb.Contained) is { } notGlobal) return notGlobal;
+            if (RejectContainedReportFile(r, $"{verb.Word} {r.DisplayName}", verb.Contained) is { } notGlobal) return notGlobal;
             members.Add(bindOne(this, r));
         }
         return BoundImplicitSeries.Of(members);
@@ -608,7 +608,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     private BoundStatement? RejectContainedReportFile(ReportModel report, string where, ContainedReportRule rule) =>
         ctx.Edition.Edition.Has(2002) && ctx.Data.State.Reports.Depth(report) > 0 && report.File is { IsGlobal: false } file
             ? BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ContainedReportFileNotGlobal,
-                $"{where}: report '{report.Name}' is defined in a containing program and its file description entry "
+                $"{where}: report '{report.DisplayName}' is defined in a containing program and its file description entry "
                 + $"'{file.DisplayName}' does not contain a GLOBAL clause; the file description entry associated with a "
                 + $"containing program's report shall contain a GLOBAL clause ({rule.In(ctx.Edition.Edition)})")
             : null;
@@ -713,7 +713,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 ctx.Edition.Error(DiagnosticCatalog.ReportSourceControlData, "this statement of USE BEFORE REPORTING declarative "
                     + $"section '{use.SectionName}', which names the "
                     + $"{ReportGroupRules.ReportGroupTypeWords(group.Kind).ToLowerInvariant()} report group '{group.Name}' of "
-                    + $"RD '{report.Name}', references '{item.DisplayName}', which {hit.Relation} '{hit.Control.Display}'; "
+                    + $"RD '{report.DisplayName}', references '{item.DisplayName}', which {hit.Relation} '{hit.Control.Display}'; "
                     + ReportGroupRules.ControlDataRuleWords(group.Kind, "USE statements"));
                 return true;
             }

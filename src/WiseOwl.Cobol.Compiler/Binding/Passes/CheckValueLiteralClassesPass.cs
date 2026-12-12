@@ -95,7 +95,7 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
         using var _ = binder.Edition.At(group);
         var pic = CheckGroupValueDeclarationsPass.GroupSubjectPic(group);
         var subject = ValueSubject.ForConditionName(pic, binder.Edition.DialectLevel);
-        string where = $"condition-name '{cond.Name}' (of the alphanumeric group item '{group.DisplayNameOrMember}')";
+        string where = $"condition-name '{cond.DisplayName}' (of the alphanumeric group item '{group.DisplayNameOrMember}')";
         foreach (var (lo, hi) in cond.Values)
         {
             binder.ValueLiterals.ValidateValueCategory(pic, lo, where, subject);
@@ -153,9 +153,9 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
                 foreach (var (lo, hi) in cond.Values)
                 {
                     var condSubject = ValueSubject.ForConditionName(cp, binder.Edition.DialectLevel);
-                    ScreenNumericEditedLiteralClass(binder, cp, lo, $"condition-name '{cond.Name}'", condSubject);
+                    ScreenNumericEditedLiteralClass(binder, cp, lo, $"condition-name '{cond.DisplayName}'", condSubject);
                     if (hi is not null)
-                        ScreenNumericEditedLiteralClass(binder, cp, hi, $"condition-name '{cond.Name}'", condSubject);
+                        ScreenNumericEditedLiteralClass(binder, cp, hi, $"condition-name '{cond.DisplayName}'", condSubject);
                 }
             }
         }
