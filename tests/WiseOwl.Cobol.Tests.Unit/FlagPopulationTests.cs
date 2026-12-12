@@ -421,7 +421,7 @@ public sealed class FlagPopulationTests
         Assert.Empty(Warnings(source, "COBOL1621"));
     }
 
-    // ── FLAG-14 k VALUE-FIG-CON-LENGTH (§2023:7.3.15.4 GR4 k): "A figurative constant specified in the VALUE clause of a data
+    // ── FLAG-14 k VALUE-FIG-CON-LENGTH (§2023:7.3.15.4 GR4k): "A figurative constant specified in the VALUE clause of a data
     //    item with no specified length shall be flagged." The length is the bound description's: a USAGE that fixes one
     //    (§2023:13.16.3 SR8) specifies it, as a PICTURE does; USAGE DISPLAY or NATIONAL alone does not, nor does the PICTURE
     //    the VALUE clause implies (§2023:13.16.3 SR9); a group has its subordinates' length. ──
