@@ -237,7 +237,7 @@ public static class CobolTable
 
     /// <summary>
     /// The STORAGE IMAGE of a whole table a statement references without the subscripts of its own level (X3.23-1985 USE FOR
-    /// DEBUGGING general rule 24 c: DEBUG-CONTENTS "contains the content of the data item referenced by identifier-1"): the images of its CURRENT occurrences in storage order, the same row-major walk as <see cref="IntrinsicArguments.AllArgs{T}"/>,
+    /// DEBUGGING general rule 24 c: DEBUG-CONTENTS "contains the content of the data item referenced by identifier-1"): the images of its CURRENT occurrences in storage order, the same row-major walk as <c>IntrinsicArguments.AllArgs</c>,
     /// each level's range read as that level is entered. A table whose current count is zero (an OCCURS DEPENDING table at
     /// integer-1 = 0, a dynamic-capacity table at capacity zero) has the empty image; it is not an error, because this is the
     /// content of a data item and not an argument list.
