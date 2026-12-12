@@ -8,5 +8,6 @@
  "notes": "LANDED 2026-08-18 (kb/Work PB63 — the exception surface: the FD screen, the SELECT-spelled name on the connector, the one access-recording path, the r2b procedure field and element name, the MODULE-NAME determinations). `FUNCTION EXCEPTION-LOCATION` — the sweep's FIXED verdict pinned: the keyword-omitted bare EXCEPTION-LOCATION under FUNCTION ALL INTRINSIC (golden KO=) returns the r2b string. Keyword omission is 2002+.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:EXCEPTION-LOCATION"
 }

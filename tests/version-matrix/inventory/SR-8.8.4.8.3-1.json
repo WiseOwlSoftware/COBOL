@@ -8,5 +8,6 @@
  "notes": "kb/Work/PB757.md landed w46i2. data-name-1 resolves against the formals of the source element containing the condition: the method's own USING formals inside a method body (OoMethodScope.Formals), else the program/function's LinkageFormals. A non-formal is COBOL1686 on both arms (negative pb133 for a program, test for a method). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindComparison (kb/Work PB2313 (the ConditionBinder Extract, DESIGN-architecture-review §8.3): the member moved verbatim to the type that now owns it; the new witness names the same code in its new file)",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:omitted-arguments-2002"
 }

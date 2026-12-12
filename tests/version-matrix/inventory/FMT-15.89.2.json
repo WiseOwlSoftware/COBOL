@@ -8,5 +8,6 @@
  "notes": "15.89.2 'FUNCTION TAN ( argument-1 )' written over every 15.3 type-10 argument shape (tan(0)=0 exactly by 15.89.4 r1) with the eighth-turn +1/-1 pins as the discriminator against a return-zero stub; the complement, a second argument, rejects with COBOL1504 at all four editions. There is no no-argument form here, unlike 15.75.2 RANDOM.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:TAN"
 }

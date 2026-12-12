@@ -77,7 +77,7 @@ internal static class EndMarkerPass
         var pid = body?.programIdParagraph();
         var fid = body?.functionIdParagraph();
         if ((pid?.programName() ?? fid?.programName()) is not { } declared) return;
-        string name = declared.GetText();
+        string name = WrittenSource.Of(declared);   // as written, for the messages
         bool isPrototype = (pid?.prototypePhrase() ?? fid?.prototypePhrase()) is not null;
         string paragraph = pid is not null ? "PROGRAM-ID" : "FUNCTION-ID";
 
@@ -108,7 +108,7 @@ internal static class EndMarkerPass
         // in the wrong order (SR3); any other name is the plain name rule of the unit's kind.
         if (EndMarkerNames.NamesAny(endName, containers) || EndMarkerNames.NamesAny(endName, ContainedNames(unit.Nested)))
             Report(endName, "SR3", "§1985:X.2.5.3 SR3",
-                $"END {(pid is not null ? "PROGRAM" : "FUNCTION")} {endName.GetText()} stands where the end marker "
+                $"END {(pid is not null ? "PROGRAM" : "FUNCTION")} {WrittenSource.Of(endName)} stands where the end marker "
                 + $"of {paragraph} '{name}' belongs — the end markers of nested programs are out of order: an END "
                 + "PROGRAM marker referencing a program whose PROGRAM-ID paragraph is stated inside another program "
                 + "shall precede the END PROGRAM marker referencing the containing program", edition);
@@ -122,7 +122,7 @@ internal static class EndMarkerPass
                 (false, true) => ("SR9", "function-prototype-name"),
             };
             Report(endName, rule, "§1985:X.2.5.3 SR2",
-                $"the end marker names '{endName.GetText()}', but the {noun} declared in the {paragraph} paragraph it "
+                $"the end marker names '{WrittenSource.Of(endName)}', but the {noun} declared in the {paragraph} paragraph it "
                 + $"ends is '{name}' — the name in the end marker shall be identical to it", edition);
         }
     }
@@ -143,7 +143,7 @@ internal static class EndMarkerPass
         var endName = c.endClassHeader()?.className();
         if (declared is not null && endName is not null && !EndMarkerNames.Agrees(endName, declared))
             Report(endName, "SR4", null,
-                $"END CLASS {endName.GetText()} ends CLASS-ID '{declared.GetText()}' — object-class-name-1 shall be "
+                $"END CLASS {WrittenSource.Of(endName)} ends CLASS-ID '{WrittenSource.Of(declared)}' — object-class-name-1 shall be "
                 + "identical to the object-class-name declared in the corresponding CLASS-ID paragraph", edition);
         foreach (var m in (c.factoryParagraph()?.methodDefinition() ?? []).Concat(c.objectParagraph()?.methodDefinition() ?? []))
             ScreenMethod(m, edition);
@@ -155,7 +155,7 @@ internal static class EndMarkerPass
         var names = f.interfaceName();
         if (names.Length > 1 && f.END() is not null && !EndMarkerNames.Agrees(names[^1], names[0]))
             Report(names[^1], "SR6", null,
-                $"END INTERFACE {names[^1].GetText()} ends INTERFACE-ID '{names[0].GetText()}' — interface-name-1 shall "
+                $"END INTERFACE {WrittenSource.Of(names[^1])} ends INTERFACE-ID '{WrittenSource.Of(names[0])}' — interface-name-1 shall "
                 + "be identical to the interface-name declared in the corresponding INTERFACE-ID paragraph", edition);
         foreach (var m in f.methodDefinition())
             ScreenMethod(m, edition);
@@ -171,13 +171,13 @@ internal static class EndMarkerPass
         {
             if (names.Length > 0)
                 Report(names[0], "SR5", null,
-                    $"END METHOD {names[0].GetText()} names a {sel.GetChild(0).GetText().ToUpperInvariant()} PROPERTY "
-                    + $"method (property '{sel.propertyName().GetText()}') — if the PROPERTY phrase is specified in "
+                    $"END METHOD {WrittenSource.Of(names[0])} names a {sel.GetChild(0).GetText().ToUpperInvariant()} PROPERTY "
+                    + $"method (property '{WrittenSource.Of(sel.propertyName())}') — if the PROPERTY phrase is specified in "
                     + "the METHOD-ID paragraph, method-name-1 shall be omitted (write END METHOD.)", edition);
         }
         else if (names.Length > 1 && !EndMarkerNames.Agrees(names[1], names[0]))
             Report(names[1], "SR5", null,
-                $"END METHOD {names[1].GetText()} ends METHOD-ID '{names[0].GetText()}' — method-name-1 shall be "
+                $"END METHOD {WrittenSource.Of(names[1])} ends METHOD-ID '{WrittenSource.Of(names[0])}' — method-name-1 shall be "
                 + "identical to the method-name declared in the corresponding METHOD-ID paragraph", edition);
     }
 

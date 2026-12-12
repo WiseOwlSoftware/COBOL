@@ -115,6 +115,6 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
     /// an occurrence is recorded (a set of one), never by the lookup itself, so a subscript's many asks allocate nothing (section 9).</summary>
     internal SymbolId IndexEntryOf(IndexDeclaration candidate) =>
         entries.EntryOf(candidate) is { IsSet: true } id ? id
-        : throw new InvalidOperationException($"SymbolTable identified the index-name '{candidate.Name}', whose declaration entered no "
+        : throw new InvalidOperationException($"SymbolTable identified the index-name '{candidate.DisplayName}', whose declaration entered no "
             + "entry: a lapsed type member is never a set of one (DESIGN-listing.md section 6.7.1, \"Step 6b, the entry ids\")");
 }
