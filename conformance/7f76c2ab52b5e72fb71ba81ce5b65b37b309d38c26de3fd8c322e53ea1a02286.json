@@ -1,0 +1,21 @@
+{
+ "assembly": "Conformance",
+ "counts": {
+  "carried": 12097,
+  "discovered": 30541,
+  "ran": 30541,
+  "skipped": 0
+ },
+ "facets": {
+  "configuration": "Debug",
+  "platform": "windows",
+  "toolchain": "dotnet-sdk 11.0.101, python 3.15.2, jdk 27.0.1, pwsh 7.7.1, git-windows 2.56.1, gh 2.106.1, jq 1.8.2"
+ },
+ "head": "a338d9191719763e24ee8ff8577ddca4756f6b2f",
+ "key": "7f76c2ab52b5e72fb71ba81ce5b65b37b309d38c26de3fd8c322e53ea1a02286",
+ "result": "pass",
+ "run": "000001-20261209T144833Z",
+ "target": "conformance",
+ "tree": "466891fdba18cbe931c4d3e70b3bd5237cbb811f",
+ "when": "2026-12-09T15:00:06Z"
+}

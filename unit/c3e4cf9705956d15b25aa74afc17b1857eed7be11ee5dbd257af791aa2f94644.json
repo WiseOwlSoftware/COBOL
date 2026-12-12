@@ -1,0 +1,21 @@
+{
+ "assembly": "Unit",
+ "counts": {
+  "carried": 0,
+  "discovered": 46023,
+  "ran": 46023,
+  "skipped": 0
+ },
+ "facets": {
+  "configuration": "Debug",
+  "platform": "windows",
+  "toolchain": "dotnet-sdk 11.0.101, python 3.15.2, jdk 27.0.1, pwsh 7.7.1, git-windows 2.56.1, gh 2.106.1, jq 1.8.2"
+ },
+ "head": "8f82d3b312f592414cd6ef1b6a097727afb7ce1b",
+ "key": "c3e4cf9705956d15b25aa74afc17b1857eed7be11ee5dbd257af791aa2f94644",
+ "result": "pass",
+ "run": "000001-20261211T101602Z",
+ "target": "unit",
+ "tree": "a9fb737a122000db02a011f9bfdbd049745354c7",
+ "when": "2026-12-11T11:41:02Z"
+}

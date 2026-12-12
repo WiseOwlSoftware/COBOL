@@ -1,0 +1,21 @@
+{
+ "assembly": "Characterization",
+ "counts": {
+  "carried": 0,
+  "discovered": 39,
+  "ran": 39,
+  "skipped": 0
+ },
+ "facets": {
+  "configuration": "Debug",
+  "platform": "windows",
+  "toolchain": "dotnet-sdk 11.0.100, python 3.15.2, jdk 27.0.1, pwsh 7.7.0, git-windows 2.56.1, gh 2.106.1, jq 1.8.2"
+ },
+ "head": "d5b5772f3fd4b392ccd4a772172d80e1a754b352",
+ "key": "0eeada6404698724129d6ee91bd3849c557384886d09c74971db9cf96fd7a0fb",
+ "result": "pass",
+ "run": "000002-20261207T134452Z",
+ "target": "characterization",
+ "tree": "e48c9dedef3ea1684d5eac4f50659e5d6805bbfb",
+ "when": "2026-12-07T13:51:00Z"
+}
