@@ -8,5 +8,6 @@
  "notes": "The INTERFACE-ID arm of the shared AS-literal screen. kb/Work PB303.",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:interface-definition-2002"
 }

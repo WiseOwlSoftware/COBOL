@@ -8,5 +8,6 @@
  "notes": "Verdict unchanged; the row was CONFORMS-but-untested and this supplies the missing SPEC-DERIVED test. The golden writes the call in the form 15.8.2 prints and asserts the returned value against 15.8.4 r1 (arccos(1)=0, bounded to [0,pi]) with an inclusive range, since 15.4.1 makes the float family an implementor-defined approximation.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:ACOS"
 }

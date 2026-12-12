@@ -38,9 +38,9 @@ public static class OoConformance
             {
                 if (m.OverrideOf is not { } baseM || !edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption
                 using var atMethod = edition.At(sources.Of(m));
-                string where = $"class '{cls.Name}', method '{m.Name}' overriding '{baseM.Owner.Name}'.'{baseM.Name}'";
+                string where = $"class '{cls.DisplayName}', method '{m.DisplayName}' overriding '{baseM.Owner.DisplayName}'.'{baseM.DisplayName}'";
                 foreach (var err in MethodConformanceMismatches(table, m, baseM,
-                             $"the overridden method of class '{baseM.Owner.Name}'", cls.Name, baseM.Owner.Name))
+                             $"the overridden method of class '{baseM.Owner.DisplayName}'", cls.Name, baseM.Owner.Name))
                     edition.Error(DiagnosticCatalog.OverrideSignatureMismatch, $"{where}: {err}; ISO §2023:11.7.3 SR9");
             }
     }
@@ -75,10 +75,10 @@ public static class OoConformance
                     var own = MethodRoster.Of(cls, factory).FindOwn(key);
                     using var at = edition.At(own is not null ? sources.Of(own) : sources.Of(cls).classIdParagraph().className(1));
                     string kind = factory ? "factory method" : "method";
-                    string owners = string.Join(" and ", inherited.Select(m => $"'{m.Owner.Name}'.'{m.Name}'"));
+                    string owners = string.Join(" and ", inherited.Select(m => $"'{m.Owner.DisplayName}'.'{m.DisplayName}'"));
                     if (inherited.Any(m => m.IsFinal))
                         edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                            $"class '{cls.Name}' inherits the different {kind}s {owners}, one of them FINAL; if two or more different "
+                            $"class '{cls.DisplayName}' inherits the different {kind}s {owners}, one of them FINAL; if two or more different "
                             + "methods with the same name are inherited, none of them may be specified with the FINAL clause ("
                             + EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:11.2.2 SR6", "§2023:11.3.3 SR6", y2014: "§2014:11.3.2 SR6"))
                             + ")");
@@ -86,9 +86,9 @@ public static class OoConformance
                     if (own is null)
                     {
                         if (!inherited.Any(one => inherited.All(other => ReferenceEquals(one, other)
-                                || !MethodConformanceMismatches(table, one, other, $"'{other.Owner.Name}'.'{other.Name}'", cls.Name, other.Owner.Name).Any())))
+                                || !MethodConformanceMismatches(table, one, other, $"'{other.Owner.DisplayName}'.'{other.DisplayName}'", cls.Name, other.Owner.Name).Any())))
                             edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                                $"class '{cls.Name}' inherits the {kind}s {owners}, whose prototypes no one method conforms to; a "
+                                $"class '{cls.DisplayName}' inherits the {kind}s {owners}, whose prototypes no one method conforms to; a "
                                 + "method with the same method-name shall be declared in this class ("
                                 + EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:11.2.2 SR7", "§2023:9.3.9", y2014: "§2014:9.3.9"))
                                 + ")");
@@ -96,9 +96,9 @@ public static class OoConformance
                     }
                     foreach (var baseM in inherited.Where(m => !ReferenceEquals(m, own.OverrideOf)))
                         foreach (var err in MethodConformanceMismatches(table, own, baseM,
-                                     $"the overridden method of class '{baseM.Owner.Name}'", cls.Name, baseM.Owner.Name))
+                                     $"the overridden method of class '{baseM.Owner.DisplayName}'", cls.Name, baseM.Owner.Name))
                             edition.Error(DiagnosticCatalog.OverrideSignatureMismatch,
-                                $"class '{cls.Name}', method '{own.Name}' overriding '{baseM.Owner.Name}'.'{baseM.Name}': {err}; ISO §2023:11.7.3 SR9");
+                                $"class '{cls.DisplayName}', method '{own.DisplayName}' overriding '{baseM.Owner.DisplayName}'.'{baseM.DisplayName}': {err}; ISO §2023:11.7.3 SR9");
                 }
             }
         }
@@ -143,8 +143,8 @@ public static class OoConformance
                     : get.Owner == cls && get.Origin is OoSymbolOrigin.Source ? sources.Of(get)
                     : sources.Of(cls).classIdParagraph().className(0));
                 edition.Error(DiagnosticCatalog.PropertyAccessorDescriptionMismatch,
-                    $"class '{cls.Name}', property '{prop}' (get property method of '{get.Owner.Name}', set property "
-                    + $"method of '{set.Owner.Name}'): {why} (ISO §2023:8.4.3.9.3 SR7)");
+                    $"class '{cls.DisplayName}', property '{prop}' (get property method of '{get.Owner.DisplayName}', set property "
+                    + $"method of '{set.Owner.DisplayName}'): {why} (ISO §2023:8.4.3.9.3 SR7)");
             }
         }
     }
@@ -185,7 +185,7 @@ public static class OoConformance
                         if (cls.FormalBaseName is not null) continue;
                         using var atClass = edition.At(sources.Of(cls).classIdParagraph().className(0));
                         edition.Error(DiagnosticCatalog.InterfaceNotImplemented,
-                            $"class '{cls.Name}': the {side}interface '{iface.Name}' requires a method "
+                            $"class '{cls.DisplayName}': the {side}interface '{iface.DisplayName}' requires a method "
                             + $"'{proto.SourceName}' and none is defined or inherited (ISO §2023:9.3.11 — a class "
                             + "shall implement ALL the method prototypes of its interfaces, including "
                             + "inherited ones)");
@@ -197,10 +197,10 @@ public static class OoConformance
                     // at the class that must implement the prototype, as the not-implemented one above does.
                     ParserRuleContext at = impl.Origin is OoSymbolOrigin.Source ? sources.Of(impl) : sources.Of(cls).classIdParagraph().className(0);
                     using (edition.At(at))
-                        foreach (var err in MethodConformanceMismatches(table, impl, proto, $"the '{iface.Name}' prototype", cls.Name, iface.Name))
+                        foreach (var err in MethodConformanceMismatches(table, impl, proto, $"the '{iface.DisplayName}' prototype", cls.Name, iface.Name))
                         {
                             conforms = false;
-                            edition.Error(DiagnosticCatalog.InterfaceNotImplemented, $"class '{cls.Name}', method '{impl.SourceName}': {err}");
+                            edition.Error(DiagnosticCatalog.InterfaceNotImplemented, $"class '{cls.DisplayName}', method '{impl.SourceName}': {err}");
                         }
                     // Conformant-but-covariant RETURNING: C# needs the explicit-implementation adapter — a question about
                     // the two C# TYPES the returns project to, not about their COBOL descriptions: two ACTIVE-CLASS
@@ -413,7 +413,7 @@ public static class OoConformance
         var mine = MethodRoster.Of(table.Names.AllPrototypes(interface1));   // the first declaration of a name wins
         foreach (var m2 in table.Names.AllPrototypes(interface2))
             if (mine.Find(m2.RosterKey) is not { } m1
-                || MethodConformanceMismatches(table, m1, m2, $"the '{interface2.Name}' prototype",
+                || MethodConformanceMismatches(table, m1, m2, $"the '{interface2.DisplayName}' prototype",
                        interface1.Name, interface2.Name).Any())
                 return false;
         return true;
@@ -436,9 +436,9 @@ public static class OoConformance
             var second = protos.Skip(1).First(o => InheritedPrototypeMismatches(table, isym, first, o).Any());
             using var atInterface = edition.At(sources.Of(isym).interfaceName(0));
             edition.Error(DiagnosticCatalog.InterfaceInheritedPrototypesConflict,
-                $"interface '{isym.Name}': method '{first.Proto.Name}' is inherited from interfaces "
-                + $"{string.Join(", ", protos.Select(p => $"'{p.Iface.Name}'"))} whose prototypes do not all conform "
-                + $"to one another, so '{isym.Name}' cannot conform to all inherited interfaces — "
+                $"interface '{isym.DisplayName}': method '{first.Proto.DisplayName}' is inherited from interfaces "
+                + $"{string.Join(", ", protos.Select(p => $"'{p.Iface.DisplayName}'"))} whose prototypes do not all conform "
+                + $"to one another, so '{isym.DisplayName}' cannot conform to all inherited interfaces — "
                 + $"{string.Join("; ", InheritedPrototypeMismatches(table, isym, first, second))} (ISO §2023:11.6.3 SR5; §2023:9.3.10)");
         }
     }
@@ -448,7 +448,7 @@ public static class OoConformance
     /// (<see cref="MethodConformanceMismatches"/>); empty when it conforms. The resolver's choice and the report's message ask it.</summary>
     internal static IEnumerable<string> InheritedPrototypeMismatches(OoClassTable table, OoInterfaceSymbol inheriting,
         (OoInterfaceSymbol Iface, OoMethodSymbol Proto) one, (OoInterfaceSymbol Iface, OoMethodSymbol Proto) other) =>
-        MethodConformanceMismatches(table, one.Proto, other.Proto, $"the '{other.Iface.Name}' prototype", inheriting.Name, other.Iface.Name);
+        MethodConformanceMismatches(table, one.Proto, other.Proto, $"the '{other.Iface.DisplayName}' prototype", inheriting.Name, other.Iface.Name);
 
     /// <summary>⛔ THE PAIR-MODE ENTRY (OO_DESIGN D6 item 7): are <paramref name="first"/> and
     /// <paramref name="second"/> described the same, as ISO §2023:9.3.8.2.3 rules 2, 3, 6 and 7 ask of two interfaces'

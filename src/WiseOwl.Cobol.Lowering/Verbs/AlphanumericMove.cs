@@ -91,11 +91,16 @@ internal static class AlphanumericMove
     private static bool IsSender(BoundOperand sender) => sender switch
     {
         BoundStringLiteral or BoundAllLiteral or BoundFigurative => true,
-        BoundFieldOperand { Place: MemberPlace or DynTablePlace } f =>
-            f.Place.Item is { IsGroup: false, IsAnyLength: false, StoreAsImage: false, FunctionValueSeparator: null }
-            && f.Place.Item.Pic is { Category: PicCategory.Alphanumeric or PicCategory.National },
+        BoundFieldOperand f => HoldsItsCharacters(f.Place),
         _ => false,
     };
+
+    /// <summary>An elementary alphanumeric or national item held in its own string field, whose read is its characters (<c>OperandText.FieldAsString</c>'s arm for both
+    /// categories): the sending field of this class, and the identifier whose content names a unit for <see cref="SetNodes"/>.</summary>
+    internal static bool HoldsItsCharacters(Place p) =>
+        p is MemberPlace or DynTablePlace
+        && p.Item is { IsGroup: false, IsAnyLength: false, StoreAsImage: false, FunctionValueSeparator: null }
+        && p.Item.Pic is { Category: PicCategory.Alphanumeric or PicCategory.National };
 
     /// <summary>The value stored into <paramref name="target"/>, <c>ElementaryMoveConverter.ConvertSource</c>'s expression for <paramref name="sender"/> as nodes. A figurative constant and an
     /// <c>ALL literal</c> are the whole-width fill (§2023:8.3.3.6.4 GR2: repeated "until the size of the resultant string is greater than or equal to the number of character

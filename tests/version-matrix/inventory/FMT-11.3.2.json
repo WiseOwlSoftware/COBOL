@@ -8,5 +8,6 @@
  "notes": "kb/Work/PB759.md landed w46i3. Every phrase of the printed format compiles: AS literal-1 (PB303), IS FINAL, INHERITS [FROM] {name}... with several names (PB695; multiple class inheritance, kb/Work PB5580, oo-inherits-diamond), and USING {parameter-name-1}... (PB759). oo-multi-base-inherits is the format's refusal below 2002 (COBOL0900 at --std 85).",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "construct:class-definition-2002"
 }
