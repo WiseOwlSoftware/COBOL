@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <see cref="HostFile.ShareModesAreMandatory"/>). A parked plain holder costs two renames of its file per statement, and a rename
 /// is a journaled metadata operation under the volume's lock and every filter on the path: SQ214A's 4,000 WRITEs made about
 /// 8,000 of them, and in a gate that saturates the volume each took long enough that the program was killed after 120 s
-/// (kb/Work PB6964, five captured stacks, every one inside the rename). This holder renames nothing after its publication.
+/// (five captured stacks of the killed programs, every one inside the rename). This holder renames nothing after its publication.
 /// <para><b>Two bytes, both locked EXCLUSIVELY through the holder's own handle, which is opened with every share mode.</b> Byte 0
 /// is the holder's LIFE: locked from before publication until the handle closes, so the kernel drops it with a killed process
 /// and a prober reads a file whose byte 0 is free as <see cref="HostFile.LockFileState.Dead"/>, to be swept. Byte 1 is the HOLD:
