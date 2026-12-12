@@ -65,11 +65,12 @@ public sealed partial class DataBinder
     // ── The REPORT SECTION's entries (§2023:13.10.3 SR11) ─────────────────────────────────────────────
 
     /// <summary>Where one report group description entry stands: its RD's entry list, its index there and the
-    /// report-name. A report entry is no <see cref="DataItem"/> that <see cref="NameResolution.DataItemNamed"/> sees, so
+    /// report-name (<paramref name="ReportName"/>, the comparison spelling a qualifier is matched against, and
+    /// <paramref name="ReportWritten"/>, as the RD wrote it, which a diagnostic prints). A report entry is no <see cref="DataItem"/> that <see cref="NameResolution.DataItemNamed"/> sees, so
     /// a constant's length phrase finds it through the symbol table (<see cref="ReportNames.DeclareReportEntries"/>,
     /// <see cref="WiseOwl.Cobol.Compiler.Symbols.NameClass.ReportEntry"/>), and its description is read from here
     /// (<see cref="DescribeReportItem"/>) by the report walk and the length phrase alike.</summary>
-    internal sealed record ReportEntryLocation(Core.ReportGroupEntryContext[] Entries, int Index, string ReportName)
+    internal sealed record ReportEntryLocation(Core.ReportGroupEntryContext[] Entries, int Index, string ReportName, string ReportWritten)
     {
         public Core.ReportGroupEntryContext Entry => Entries[Index];
 

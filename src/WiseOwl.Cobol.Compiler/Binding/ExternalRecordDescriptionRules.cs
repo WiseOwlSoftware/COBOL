@@ -45,7 +45,7 @@ internal static class ExternalRecordDescriptionRules
             {
                 bool fileArea = backing.ExternalName.StartsWith(Model.FileModel.ExternalAreaPrefix, StringComparison.Ordinal);
                 if (fileArea && edition.DialectLevel < 2002) continue;   // §1985:VII.3.8.4 GR2's, above
-                string describer = e.Unit is { } u ? $"program '{u.Name}'" : "a class";
+                string describer = e.Unit is { } u ? $"program '{u.WrittenName}'" : "a class";
                 first ??= new Dictionary<string, (string, CallExternalBacking)>(ExternalizedNames.Comparer);
                 if (!first.TryGetValue(backing.ExternalName, out var earlier))
                 {

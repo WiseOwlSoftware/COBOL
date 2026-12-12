@@ -64,15 +64,15 @@ public sealed class MoveIdentificationNodesTests
     {
         var module = EmitTreeLoweringTests.Lowered(DebugSource, dialect: 85);
         var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).Where(o => o.Kind == RecordedKind.Statement).Select(o => o.Node!).ToList();
-        var declarations = recorded.OfType<LocalDecl>().Where(d => d.Local.Name.StartsWith("__ident", StringComparison.Ordinal)).ToList();
+        var declarations = recorded.OfType<LocalDecl>().Where(d => d.Local.Name.StartsWith("__idn", StringComparison.Ordinal)).ToList();
         Assert.Equal(2, declarations.Count);
         Assert.All(declarations, d => Assert.Equal(EmitFamily.Debugging, d.Origin));
         var identifying = recorded.Where(n => n is not LocalDecl && declarations.Any(d => Assigns(n, d.Local.Name))).ToList();
         Assert.Contains(identifying, n => n.Origin == EmitFamily.Move);
         Assert.Contains(identifying, n => n.Origin == EmitFamily.Set);
         string printed = CSharpPrinter.Print(module);
-        Assert.Contains("CobolTable.At(T.XE, __ident0 = CobolPosition<PositionUse.Subscript>.Read(SUB, _P_", printed, StringComparison.Ordinal);
-        Assert.Contains("CobolTable.At(T.NV, __ident1 = CobolPosition<PositionUse.Subscript>.Read(SUB, _P_", printed, StringComparison.Ordinal);
+        Assert.Contains("CobolTable.At(T.XE, __idn0 = CobolPosition<PositionUse.Subscript>.Read(SUB, _P_", printed, StringComparison.Ordinal);
+        Assert.Contains("CobolTable.At(T.NV, __idn1 = CobolPosition<PositionUse.Subscript>.Read(SUB, _P_", printed, StringComparison.Ordinal);
     }
 
     /// <summary>The JUSTIFIED RIGHT receiver's leading positions are set to spaces by one Move node, before the store that reads the overlapping sender.</summary>

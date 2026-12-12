@@ -130,7 +130,10 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // INITIALIZE statement results in the execution of a declarative procedure that executes a RESUME
         // statement with the NEXT STATEMENT phrase, processing resumes at the next implicit INITIALIZE statement,
         // if any." The flat list satisfied sentence 1 (source order) and could not express sentence 2: with one
-        // statement site, a `-2` resume action fell out past EVERY remaining identifier-1.
+        // statement site, a `-2` resume action fell out past EVERY remaining identifier-1. At COBOL-85 the same shape is
+        // §1985:VI.6.17.4 GR2 ("all operations are performed as if a series of MOVE statements had been written"), the
+        // order §1985:VI.6.17.4 GR6, each receiver identified at its own store (§1985:VI.6.19.4 GR2), the "otherwise
+        // specified" of §1985:IV.4.3.8 (docs/conformance/3/D-INIT85.md).
         // BoundImplicitSeries IS the per-implicit-statement boundary, and it collapses to the bare node for the
         // one-operand case the rule's "more than one" premise excludes.
         var members = new List<BoundStatement>();

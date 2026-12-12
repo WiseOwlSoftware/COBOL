@@ -262,6 +262,8 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
     /// value.</summary>
     public void EmitSetEntry(BoundSetEntry s)
     {
+        bool checkNotFound = ecState.Info?.Enabled.Any(e => e.Ec == "EC-PROGRAM-NOT-FOUND") == true;
+        if (SetNodes.TryEntry(ctx, s, checkNotFound, out var nodes)) { foreach (var node in nodes) ctx.Writer.Node(node); return; }
         var w = ctx.Writer;
         string nameExpr = s.NameLiteral is { } lit
             ? EmitText.CsLiteral(lit)
@@ -274,7 +276,6 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         w.Line($"var __ppE{id} = {RuntimeApi.Access.ProgramRegistryEntryOf}({nm}, out {nf});   // SET … TO ENTRY (ISO §2023:8.4.3.13.4 GR1/GR4)");
         foreach (var t in s.Targets)
             w.Line(PlaceRenderer.Write(t, $"__ppE{id}") + "   // SET program-pointer (ISO §2023:14.9.39 Format 9)");
-        bool checkNotFound = ecState.Info?.Enabled.Any(e => e.Ec == "EC-PROGRAM-NOT-FOUND") == true;
         if (checkNotFound)
         {
             using (w.Block($"if ({nf})"))
@@ -308,6 +309,9 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
     /// </list></summary>
     public void EmitSetFunctionAddress(BoundSetFunctionAddress s)
     {
+        bool checkNotFound = ecState.Info?.Enabled.Any(e => e.Ec == "EC-FUNCTION-NOT-FOUND") == true;
+        bool checkInvalid = ecState.Info?.Enabled.Any(e => e.Ec == "EC-FUNCTION-PTR-INVALID") == true;
+        if (SetNodes.TryFunctionAddress(ctx, s, checkNotFound, checkInvalid, out var nodes)) { foreach (var node in nodes) ctx.Writer.Node(node); return; }
         var w = ctx.Writer;
         // §2023:8.4.3.12.4 GR1: a) the CONTENT of identifier-1, resolved at statement time; b) function-prototype-name-1,
         // whose externalized function-name the binder already resolved to a compile-time constant.
@@ -339,7 +343,6 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         if (screenSignature)
         {
             using (w.Block($"if (!{bad})")) EmitStores();
-            bool checkInvalid = ecState.Info?.Enabled.Any(e => e.Ec == "EC-FUNCTION-PTR-INVALID") == true;
             if (checkInvalid)
                 using (w.Block("else"))
                 {
@@ -350,7 +353,6 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         else
             EmitStores();
 
-        bool checkNotFound = ecState.Info?.Enabled.Any(e => e.Ec == "EC-FUNCTION-NOT-FOUND") == true;
         if (checkNotFound)
         {
             using (w.Block($"if ({nf})"))

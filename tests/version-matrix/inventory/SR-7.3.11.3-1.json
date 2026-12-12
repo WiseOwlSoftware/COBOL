@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1366. cite.py --check 7.3.11.3 'Compilation-variable-name-1 shall not be the same as a compiler-directive word.' OK 1).",
  "restricts": "yes",
  "restricts-by": "shall not",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:define-directive-2002"
 }

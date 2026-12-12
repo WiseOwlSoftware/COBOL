@@ -1,0 +1,116 @@
+{
+ "decisions": {
+  "7.3.23": {
+   "facility": "construct:ref-mod-zero-length-2023",
+   "why": "the REF-MOD-ZERO-LENGTH directive is the construct of that name, introduced with the directive in 2023"
+  },
+  "14.9.3": {
+   "facility": "construct:allocate-2002",
+   "why": "the ALLOCATE statement (14.9.3) arrived in 2002 and the construct is that statement"
+  },
+  "14.9.23": {
+   "facility": "construct:invoke-2002",
+   "why": "the INVOKE statement (14.9.23) arrived in 2002 with object orientation and the construct is that statement"
+  },
+  "12.4.5.15": {
+   "facility": "construct:file-sharing-clause-2002",
+   "why": "the SHARING clause of the file control entry (12.4.5.15) is the construct file-sharing-clause"
+  },
+  "12.4.5.7": {
+   "facility": "construct:file-collating-clause-2002",
+   "why": "the COLLATING SEQUENCE clause of the file control entry (12.4.5.7) is the construct file-collating-clause"
+  },
+  "11.9.6": {
+   "facility": "construct:options-default-rounded-2014",
+   "why": "the DEFAULT ROUNDED clause of the OPTIONS paragraph (11.9.6) is the construct options-default-rounded"
+  },
+  "11.9.8": {
+   "facility": "construct:options-float-binary-2014",
+   "why": "the FLOAT-BINARY clause of the OPTIONS paragraph (11.9.8) is the construct options-float-binary"
+  },
+  "11.9.9": {
+   "facility": "construct:options-float-decimal-2014",
+   "why": "the FLOAT-DECIMAL clause of the OPTIONS paragraph (11.9.9) is the construct options-float-decimal"
+  },
+  "11.9.10": {
+   "facility": "construct:options-initialize-2023",
+   "why": "the INITIALIZE clause of the OPTIONS paragraph (11.9.10) is the construct options-initialize"
+  },
+  "11.9.11": {
+   "facility": "construct:options-intermediate-rounding-2014",
+   "why": "the INTERMEDIATE ROUNDING clause of the OPTIONS paragraph (11.9.11) is the construct options-intermediate-rounding"
+  },
+  "13.18.15": {
+   "facility": "construct:constant-record-2014",
+   "why": "the CONSTANT RECORD clause (13.18.15) is the construct constant-record"
+  },
+  "13.18.58": {
+   "facility": "construct:typedef-def-2002",
+   "why": "the TYPEDEF clause (13.18.58) is the construct typedef-def"
+  },
+  "8.3.3.4": {
+   "facility": "construct:boolean-literal-2002",
+   "why": "Boolean literals (8.3.3.4) are the construct boolean-literal"
+  },
+  "8.3.3.5": {
+   "facility": "construct:national-literal-2002",
+   "why": "National literals (8.3.3.5) are the construct national-literal"
+  },
+  "8.4.3.11": {
+   "facility": "construct:address-identifier-2002",
+   "why": "the data-address-identifier (8.4.3.11) is the construct address-identifier"
+  },
+  "8.8.4.8": {
+   "facility": "construct:omitted-arguments-2002",
+   "why": "the omitted-argument condition (8.8.4.8) is the construct omitted-arguments"
+  },
+  "11.3": {
+   "facility": "construct:class-definition-2002",
+   "why": "the CLASS-ID paragraph (11.3) opens the class definition, the construct class-definition"
+  },
+  "11.4": {
+   "facility": "construct:class-definition-2002",
+   "why": "the FACTORY paragraph (11.4) is part of the class definition, the construct class-definition"
+  },
+  "11.8": {
+   "facility": "construct:class-definition-2002",
+   "why": "the OBJECT paragraph (11.8) is part of the class definition, the construct class-definition"
+  },
+  "11.5": {
+   "facility": "construct:function-definition-2002",
+   "why": "the FUNCTION-ID paragraph (11.5) opens the function definition, the construct function-definition"
+  },
+  "11.6": {
+   "facility": "construct:interface-definition-2002",
+   "why": "the INTERFACE-ID paragraph (11.6) opens the interface definition, the construct interface-definition"
+  },
+  "14.9.7": {
+   "facility": "construct:apply-commit-clause-2023",
+   "why": "the COMMIT statement (14.9.7) and APPLY COMMIT (12.4.6.3) arrived together in 2023; the construct names the clause"
+  },
+  "12.4.6.3": {
+   "facility": "construct:apply-commit-clause-2023",
+   "why": "the APPLY COMMIT clause (12.4.6.3) is the construct apply-commit-clause"
+  },
+  "14.9.31": {
+   "facility": "construct:async-messaging-2023",
+   "why": "the RECEIVE statement of 14.9.31 is the asynchronous messaging of 2023, the construct async-messaging"
+  },
+  "14.9.38": {
+   "facility": "construct:async-messaging-2023",
+   "why": "the SEND statement of 14.9.38 is the asynchronous messaging of 2023, the construct async-messaging"
+  },
+  "FMT-8.4.3.11.2": {
+   "facility": "none",
+   "why": "the row's band is 85, before the construct it is filed under (address-identifier-2002, from 2002); the stored band is the finding (the 85 token the lineage has not yet reached, kb/Work PB4996), so no facility is named until the band or the window is settled"
+  },
+  "FMT-8.8.4.8.2": {
+   "facility": "none",
+   "why": "the row's band is 85, before the construct it is filed under (omitted-arguments-2002, from 2002); the stored band is the finding (the 85 token the lineage has not yet reached, kb/Work PB4996), so no facility is named until the band or the window is settled"
+  },
+  "GR-11.9.10.4-3": {
+   "facility": "none",
+   "why": "the row's band is 2002, before the construct it is filed under (options-initialize-2023, from 2023); the stored band is the finding (the 85 token the lineage has not yet reached, kb/Work PB4996), so no facility is named until the band or the window is settled"
+  }
+ }
+}

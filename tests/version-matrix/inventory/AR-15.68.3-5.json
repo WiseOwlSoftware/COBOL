@@ -7,5 +7,6 @@
  "editions": "2002,2014,2023",
  "notes": "PB55 FOLD (2026-10-15, owner decision 2026-08-08 'THE RULE IS THE UNIT'): the transcription printed this rule's nested list(s) at column 0, so 7 sub-item(s) held rows of their own; indented at their measured printed level, they are this rule's body and their adjudications are folded here, nothing dropped.\n\n[the rule's own record before the fold]\nThe LOCALE keyword is LIVE (PB64 T6); the former documented-non-support disposition and its LocaleDispositionTests.*_A49 pins are inverted in the landing commit.\n\n[folded AR-15.68.3-L2.1 = §15.68.3 5) b) 1.: CONFORMS]\n\n\n[folded AR-15.68.3-L2.2 = §15.68.3 5) b) 2.: CONFORMS]\n\n\n[folded AR-15.68.3-L2.3 = §15.68.3 5) b) 3.: CONFORMS]\n\n\n[folded AR-15.68.3-L2.4 = §15.68.3 5) b) 4.: CONFORMS]\n\n\n[folded AR-15.68.3-L2.5 = §15.68.3 5) b) 5.: CONFORMS]\n\n\n[folded AR-15.68.3-L2.6 = §15.68.3 5) b) 6.: CONFORMS]\n\n\n[folded AR-15.68.3-L2.7 = §15.68.3 5) b) 7.: CONFORMS]\n",
  "sets-exception": "yes",
- "sets-exception-by": "ec-locale-missing exception condition is set to exist"
+ "sets-exception-by": "ec-locale-missing exception condition is set to exist",
+ "facility": "function:NUMVAL-C"
 }

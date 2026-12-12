@@ -8,5 +8,6 @@
  "notes": "LANDED 2026-08-18 (kb/Work PB79; data-model design D20). `GROUP-USAGE IS {BIT | NATIONAL}` — GROUP_USAGE is a hyphenated keyword token (a user word below 2002 via cobolWord, funnel-0901'd at >=2002); IS optional. The 85 gate is the ParseArm VisitGroupUsageClause -> group-usage-clause-2002 (COBOL0900).",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "construct:group-usage-clause-2002"
 }

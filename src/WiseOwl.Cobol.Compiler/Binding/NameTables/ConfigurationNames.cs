@@ -96,7 +96,7 @@ internal sealed class ConfigurationNames(ElementEntries entries)
     private NameDeclaration<T> EnterConfiguration<T>(NameClass @class, Antlr4.Runtime.IToken word, T value) where T : notnull
     {
         var declared = new NameDeclaration<T>(value);
-        entries.Enter(@class, word.Text, NameKeys.PositionOf(word), declared);
+        entries.Enter(@class, word.Text, NameKeys.PositionOf(word), declared, Frontend.Common.CobolWordRule.WrittenSpelling(word, word.Text));
         return declared;
     }
 

@@ -6,5 +6,6 @@
  "test-ref": "conformance:cases/15.20.3-Argument-rule/l1-cos-class-numeric",
  "editions": "85,2002,2014,2023",
  "notes": "PIC X(3) is class ALPHANUMERIC by S8.5.2.1 Table 2, so FUNCTION COS(W-A) violates S15.20.3 r1 and must draw COBOL1627 at 85/2002/2014/2023.",
- "sets-exception": "no"
+ "sets-exception": "no",
+ "facility": "function:COS"
 }
