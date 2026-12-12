@@ -92,7 +92,7 @@ def convert(findings: list[dict], catalog: dict[str, dict], schema: Schema) -> t
                 problems.append(f"{where}: rule-id {rid!r} is not in the catalog")
                 continue
             # The band itself is the one validator's question (a run, ending where the rule's id says: kb/Work PB3173,
-            # PB4683), asked here so a finding with no band is a problem the converter names, not a refused batch.
+            # PB3173), asked here so a finding with no band is a problem the converter names, not a refused batch.
             if err := schema.editions_error(editions, rid):
                 problems.append(f"{where}: {err}")
                 continue

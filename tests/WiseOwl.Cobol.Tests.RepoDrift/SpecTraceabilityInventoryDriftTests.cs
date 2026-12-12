@@ -151,7 +151,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
         //: The editions, ascending: their order IS the order of the `editions` field's one spelling.
         string[] Editions,
         string EditionsSeparator,
-        //: The schema's `required`, `run` and `qualifier` (kb/Work PB3173, PB4683): a row names its band, the band is
+        //: The schema's `required`, `run` and `qualifier` (kb/Work PB3173): a row names its band, the band is
         //: a run of `Editions` from a start to an end, and the end is the newest HELD edition or later unless the
         //: rule-id carries the qualifier and an edition, which is then the end.
         bool EditionsRequired,
@@ -920,7 +920,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
     /// <summary>
     /// Why an <c>editions</c> field is not legal for rule <paramref name="ruleId"/>, or <see langword="null"/>: the C#
     /// twin of <c>inventory_schema.Schema.editions_error</c>, read from the same schema entry
-    /// (DESIGN-conformance-suite.md §6 step 0, kb/Work PB4683). Legal is exactly the editions it names, each once, in
+    /// (DESIGN-conformance-suite.md §6 step 0). Legal is exactly the editions it names, each once, in
     /// the schema's ascending order, joined by its separator with no spaces; non-empty when the schema's
     /// <c>required</c> says so, and a run with no gap when <c>run</c> says so, whose end is the newest held edition or
     /// later for an unqualified id and the edition a qualified id (<c>GR-A.2.5.3-4@2002</c>) names for that one.
@@ -955,16 +955,16 @@ public sealed class SpecTraceabilityInventoryDriftTests
         string run = string.Join(s.EditionsSeparator, s.Editions[first..(reach + 1)]);
         if (value != run)
             return $"editions '{value}' is not a run — a rule exists from its introducing edition to its last with no "
-                   + $"gap: write '{run}' if {given[0]} introduced it and {given[^1]} is its last (kb/Work PB3173, PB4683)";
+                   + $"gap: write '{run}' if {given[0]} introduced it and {given[^1]} is its last (kb/Work PB3173)";
         if (qualifier is not null)
             return given[^1] == qualifier
                 ? null
                 : $"editions '{value}' ends at {given[^1]}, and {ruleId} is a rule of the {qualifier} text: its band "
-                  + $"ends at {qualifier} (kb/Work PB4683; DESIGN-conformance-suite.md section 3.5)";
+                  + $"ends at {qualifier} (DESIGN-conformance-suite.md section 3.5)";
         return reach < Array.IndexOf(s.Editions, s.NewestHeld)
             ? $"editions '{value}' stops before {s.NewestHeld}, the newest edition the inventory holds, and {ruleId} "
               + "is unqualified, a rule of that text: it exists there. A rule that text lacks takes a qualified id, "
-              + $"`<id>{s.IdQualifier}<last edition>` (kb/Work PB4683)"
+              + $"`<id>{s.IdQualifier}<last edition>`"
             : null;
     }
 
@@ -2277,7 +2277,7 @@ public sealed class SpecTraceabilityInventoryDriftTests
             Assert.Single(BadEditions([Base("X-5e") with { Editions = "2002,2014,2023,85" }], s)));
         Assert.Single(BadEditions([Base("X-5f") with { Editions = "85,,2002" }], s));
         Assert.Single(BadEditions([Base("X-5g") with { Editions = "2023,2023" }], s));
-        // kb/Work PB4683 (S5): a band is a start and an end. A rule-id qualified by an edition ends its band there; one
+        // S5: a band is a start and an end. A rule-id qualified by an edition ends its band there; one
         // qualified by the newest held edition, or by an edition the schema lacks, is refused.
         Assert.Empty(BadEditions(
             [Base("X-5o@2002") with { Editions = "85,2002" }, Base("X-5p@2014") with { Editions = "2002,2014" },

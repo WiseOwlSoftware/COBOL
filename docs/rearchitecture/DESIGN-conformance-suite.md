@@ -668,7 +668,7 @@ and line locators:
   such as ALTER and ENTER) has no rule to catalogue: its obligations are NIST-85's units (§6.3), and its test names
   `construct:<id>`, allowed only for a construct marked `ruleText: none`.
 
-**The edition schema** (S5, built; kb/Work PB4683), one spelling each:
+**The edition schema** (S5, built), one spelling each:
 - **A band is a start and an end** with no gap (the schema's `editions.run`): the one list spelling of S0b, validated by
   `Schema.editions_error(value, rule_id)` and its C# twin `EditionsError`. An
   unqualified rule-id is a rule of the newest HELD text, so its band ends at that edition or later; a rule 2023 lacks
@@ -1743,7 +1743,7 @@ chooses the license (kb/Work PB3159).
  waits on the pilot, and S5, S5b and S10 on Stage 4: S5b is §8's Stage 5, the
 whole-tree migration that packages the 85 suite once its content stages are done, and S5 and S10 are cross-edition slices §8
 plans after the 85 suite (a 1985 row's test runs at 85 alone, §12), so S11 to S13, which wait on S10, follow it.
-- **S5 — the edition schema (§3.5), built** (kb/Work PB4683). Band start and optional end in schema, validator and C# twin;
+- **S5 — the edition schema (§3.5), built**. Band start and optional end in schema, validator and C# twin;
   per-edition clause locators; `@<edition>` ids and folders; `{from: <edition>}`.
 - **S8 — the free-to-fixed converter (§6).** `reformat.py`, ahead of S5b, which uses it. The converter exists
   (§3.6, kb/Work PB5754: built for the free-form cases 1985 rows name, its cases under `harness/selftests/reformat/`);

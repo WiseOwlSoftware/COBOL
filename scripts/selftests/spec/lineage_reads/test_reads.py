@@ -394,7 +394,7 @@ def case_06_the_widening_plans_and_edits_only_what_can_witness_the_rule(expect):
            json.loads(side.read_text(encoding="utf-8")) == {"refuse-at": ["2002", "2023"], "expect": "COBOL0900"})
     R.revert(side, e2)
     expect("and its revert restores it", side.read_text(encoding="utf-8") == '{"refuse-at": ["2023"], "expect": "COBOL0900"}')
-    # kb/Work PB4683 (S5): an edition set written `{from: <edition>}` widens in its own spelling while it runs through the last edition.
+    # S5: an edition set written `{from: <edition>}` widens in its own spelling while it runs through the last edition.
     mapped = d / "m.cob"
     mtext = ("      *>--- WiseOwl test\n      *> id: m\n      *> accept: {from: 2014}\n      *> flag: {kind: refuse, at: {from: 2014}}\n"
              "      *>---\n       IDENTIFICATION DIVISION.\n")

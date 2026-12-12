@@ -274,7 +274,7 @@ class Inputs:
     def year_of(self, rule_id: str) -> int | None:
         """The year of the edition whose own text the rule belongs to: the older held edition whose rule it is, or the
         edition a QUALIFIED id names (`GR-A.2.5.3-4@2002`, a rule the newest text lacks, numbered in the latest text that
-        prints it; kb/Work PB4683, S5); None for a rule of the newest edition."""
+        prints it; S5); None for a rule of the newest edition."""
         ed = self.older.get(rule_id)
         if ed is not None:
             return ed.year
@@ -460,7 +460,7 @@ class Reader:
     def _editions(self, rel: Path, line: int, key: str, value: Any) -> tuple[str, ...]:
         """The editions an `accept` or a flag's `at` names, in the schema's one order: a list of editions, each once (the
         inventory's spelling rule, kb/Work PB3172), or `{from: <edition>}`, that edition and every later one, so an edition
-        added later inherits the test (§3.1, kb/Work PB4683). One spelling of each set: `Schema.edition_set_error`."""
+        added later inherits the test (§3.1). One spelling of each set: `Schema.edition_set_error`."""
         if value is None or value == []:
             return ()
         schema = self.inputs.schema
@@ -1353,7 +1353,7 @@ EDITION_SET_KEYS = ("refuse-at", "warn-at")
 def resolve_edition_sets(entries: dict[str, Any], schema: inventory_schema.Schema) -> None:
     """Replace each `{from: <edition>}` an entry of the WiseOwl layer's `refuse-at` or `warn-at` holds with the editions it
     resolves to, in place, so every reader of `Inputs.diagnostics` (the checks, the manifests, the completeness and
-    obligations reports) sees one shape, a list (kb/Work PB4683, S5). A value that does not resolve is left as written: the
+    obligations reports) sees one shape, a list (S5). A value that does not resolve is left as written: the
     entry's own check refuses it by name. Respelling the lists that run through the last edition is S7's (§13)."""
     for entry in entries.values():
         if not isinstance(entry, dict):
@@ -2355,7 +2355,7 @@ def self_test() -> int:
               any("copy-display: an entry is" in r for r in refused))
         check("arm: a problem in implementor-defined.json is refused", any("planted" in r for r in refused))
         check("arm: a refused tree writes nothing", not (root / "suites").exists())
-        # The WiseOwl layer's `{from: <edition>}` (kb/Work PB4683): resolved once at load to the list every reader sees; a map
+        # The WiseOwl layer's `{from: <edition>}`: resolved once at load to the list every reader sees; a map
         # that does not resolve stays as written, for the entry's own check to refuse by name.
         layer = {"t": {"refuse-at": {"from": "2014"}, "expect": "X"}, "u": {"warn-at": {"from": "1974"}, "expect": "X"},
                  "v": {"refuse-at": ["85"], "expect": "X"}}

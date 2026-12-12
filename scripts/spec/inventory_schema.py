@@ -334,7 +334,7 @@ WITNESS_FIELDS = ("code-location", "test-ref")
 ROW_FIELDS: tuple[str, ...] = tuple(k for k in _RAW_SCHEMA.get("row-fields", {}) if not k.startswith("$"))
 #: The key of an edition set written as "that edition and every later one" (`{from: 85}`, DESIGN-conformance-suite.md section 3.1).
 EDITION_FROM = "from"
-#: The row field that records the clause number a rule has at an older edition where it differs from the row's own (kb/Work PB4683).
+#: The row field that records the clause number a rule has at an older edition where it differs from the row's own.
 CLAUSE_AT = "clause-at"
 #: The adjudicated fields that are ONE STATEMENT each (verdict, derivation, editions, notes): a record that names one
 #: restates it, a record that does not leaves it as the row has it, and none may go from saying
@@ -1167,7 +1167,7 @@ class Schema:
         self.editions_sep: str = raw["editions"]["separator"]
         #: A row must name its band (kb/Work PB3173, S0b). The band is a RUN of `editions` from a start to an end with no
         #: gap (`editions.run`); its end is the newest HELD edition or later, except for a rule-id qualified by an
-        #: edition (`editions.qualifier`), whose band ends at that edition (kb/Work PB4683, S5; `editions_error`).
+        #: edition (`editions.qualifier`), whose band ends at that edition (S5; `editions_error`).
         self.editions_required: bool = raw["editions"]["required"]
         #: A history reader (WITNESS LOSS, CODE READ LANDING) loads the schema of an EARLIER commit, which has neither key: it
         #: never validates a band, so it reads them as absent there. The working tree's schema has both.
@@ -1598,7 +1598,7 @@ class Schema:
         """Why `value` is not a legal `editions` field of the rule `rule_id` — or None. THE validator of the field.
 
         Legal is exactly `spell_editions` of the editions it names, NON-EMPTY when the schema's `required` says so,
-        and a RUN (`run`) of the editions with no gap between its start and its end (kb/Work PB4683, S5). The END is the newest HELD edition or later for an unqualified id (every
+        and a RUN (`run`) of the editions with no gap between its start and its end (S5). The END is the newest HELD edition or later for an unqualified id (every
         rule of the held text exists at it, so a band stopping early is a reading the text does not state) and the
         edition a qualified id names for a qualified one: `GR-A.2.5.3-4@2002` is a rule the newest held text lacks,
         numbered in the latest text that prints it, so its band ends there. An id qualified by the newest held
@@ -1633,22 +1633,22 @@ class Schema:
         run = self.editions_sep.join(self.editions[first:reach + 1])
         if value != run:
             return (f"editions '{value}' is not a run — a rule exists from its introducing edition to its last with no "
-                    f"gap: write '{run}' if {named[0]} introduced it and {named[-1]} is its last (kb/Work PB3173, PB4683)")
+                    f"gap: write '{run}' if {named[0]} introduced it and {named[-1]} is its last (kb/Work PB3173)")
         if qualifier is not None:
             if named[-1] != qualifier:
                 return (f"editions '{value}' ends at {named[-1]}, and {rule_id} is a rule of the {qualifier} text: its band "
-                        f"ends at {qualifier} (kb/Work PB4683; DESIGN-conformance-suite.md section 3.5)")
+                        f"ends at {qualifier} (DESIGN-conformance-suite.md section 3.5)")
         elif reach < self.editions.index(self.newest_held_spelling):
             return (f"editions '{value}' stops before {self.newest_held_spelling}, the newest edition the inventory holds, "
                     f"and {rule_id or 'the rule'} is unqualified, a rule of that text: it exists there. A rule that text "
-                    f"lacks takes a qualified id, `<id>{self.id_qualifier}<last edition>` (kb/Work PB4683)")
+                    f"lacks takes a qualified id, `<id>{self.id_qualifier}<last edition>`")
         return None
 
     def resolve_editions(self, value: Any) -> list[str]:
         """The editions a test's `accept`, a flag's `at` or a WiseOwl `refuse-at` / `warn-at` names, in the schema's
         order: a list of editions (`spell_editions` is its one reader), or `{from: <edition>}`, that edition and every
         later one the schema has, so an edition added later is inherited (DESIGN-conformance-suite.md section 3.1,
-        kb/Work PB4683). ⛔ Raises ValueError on anything else: an unknown edition, a repeat, a map with another key."""
+        ).  ⛔ Raises ValueError on anything else: an unknown edition, a repeat, a map with another key."""
         if isinstance(value, dict):
             if set(value) != {EDITION_FROM} or not isinstance(value[EDITION_FROM], str):
                 raise ValueError(f"an edition map is {{{EDITION_FROM}: <edition>}}, not {value!r}")
@@ -1686,7 +1686,7 @@ class Schema:
         return "[" + ", ".join(ordered) + "]"
 
     def clause_at_errors(self, value: str, band: str, section: str = "") -> list[str]:
-        """What is wrong with a row's `clause-at` (kb/Work PB4683, S5): the clause number the rule has at an edition where
+        """What is wrong with a row's `clause-at` (S5): the clause number the rule has at an edition where
         it differs from the row's own (`section`, the newest held text's). The form is `<edition>=<clause>`, entries
         `,`-separated in the schema's edition order, each edition once and in the row's `band`, none the newest held
         edition (the row's own clause is its number there), and no clause the row's own."""
@@ -1799,7 +1799,7 @@ def self_test() -> int:
     for name, (value, want) in refused.items():
         got = s.editions_error(value)
         check(f"{name} is refused ({value!r})", got is not None and want in got, got)
-    # S5 (kb/Work PB4683): the band is a start and an end; a qualified id ends at its edition.
+    # S5: the band is a start and an end; a qualified id ends at its edition.
     for rule_id, value in (("GR-A.2.5.3-4@2002", "85,2002"), ("GR-7.3.12.4-1@2014", "2002,2014"), ("GR-7.3.12.4-1@2002", "2002"),
                            ("GR-1.1.1-1", "2002,2014,2023")):
         check(f"{value!r} is legal for {rule_id}", (got := s.editions_error(value, rule_id)) is None, got)
