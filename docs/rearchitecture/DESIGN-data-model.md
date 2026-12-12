@@ -216,7 +216,7 @@ form. A numeric-edited receiver is not "a signed numeric item"; its editing sign
 (D-EDIT-SIGN-ZERO).
 
 **(A) The store.** Every statement whose 1985 text stores "according to the rules for the MOVE statement" reaches the ONE
-numeric arm of `MoveEmitter.ConvertSource` (the explicit MOVE and MOVE CORRESPONDING; INITIALIZE's REPLACING moves,
+numeric arm of `ElementaryMoveConverter.ConvertSource` (the explicit MOVE and MOVE CORRESPONDING; INITIALIZE's REPLACING moves,
 §1985:VI.6.17.4 GR2b; READ and RETURN INTO, §1985:VII.4.4.4 GR8b; WRITE, REWRITE and RELEASE FROM, §1985:VII.4.7.4 GR3a; the
 report writer's SOURCE and SUM moves into a printable item, §1985:XIII.3.18.3 SR2 and §1985:XIII.3.19.4 GR4). At 1985 and 2002, when the receiver is a sign holder that is
 image-carried and the sender may be negative, the image is written by `CobolNum.FormatImageSendersSign(stored, negative,
