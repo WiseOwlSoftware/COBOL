@@ -8,5 +8,6 @@
  "notes": "kb/Work PB806. cite.py --check 7.3.16.3 '>>ELSE shall begin on a new line and shall be specified entirely on that line.' OK 3). NoOperandWords is data on the if/evaluate rows, checked centrally (COBOL1911).",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:if-directive-2002"
 }

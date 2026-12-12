@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1364. cite.py --check 7.3.13.3 'Text-2 shall begin on a new line.' OK 6): text-2 on the WHEN OTHER line is COBOL2649.",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:evaluate-directive-2002"
 }

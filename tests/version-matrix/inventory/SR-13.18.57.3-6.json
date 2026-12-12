@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1301 + PB1302 (wave 1019 D). SR6 is asked through DataItem.DeclaresStrongType, so `01 G. 05 Y TYPE S2.` over `01 S2 TYPEDEF TYPE S.` (S STRONG) is COBOL1532; and every type declaration is completed as a declaration (ExpandTemplate), so a strong reference inside an UNREFERENCED weak typedef (`01 W TYPEDEF. 05 Y TYPE S.`) is rejected at the declaration rather than only per reference. The enclosing-strong test reads StrongTypeModel.DeclaredStrong (a strong declaration or a strongly-typed item), so strong-in-strong stays legal (typedef_nested_strong, pb1301_strong_type_chain). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ExpandTemplate (kb/Work PB6468: the TYPE and SAME AS composition moved, text unchanged, from DataBinder.cs to its own type TypeExpansion.cs; the new witness names the same member there) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ExpandType (kb/Work PB6468: the TYPE and SAME AS composition moved, text unchanged, from DataBinder.cs to its own type TypeExpansion.cs; the new witness names the same member there) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#StrongPlacementAdmitted (kb/Work PB6468: the TYPE and SAME AS composition moved, text unchanged, from DataBinder.cs to its own type TypeExpansion.cs; the new witness names the same member there)",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:type-clause-2002"
 }
