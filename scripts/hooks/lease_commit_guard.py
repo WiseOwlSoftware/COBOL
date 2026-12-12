@@ -22,6 +22,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import worktree_lease  # noqa: E402  (THE worktree lease)
+from standard_streams import ensure_utf8  # noqa: E402
 
 
 def refusal(worktree: pathlib.Path, present: str | None) -> str | None:
@@ -52,4 +53,5 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main(sys.argv[1:]))

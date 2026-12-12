@@ -2083,7 +2083,7 @@ def self_test() -> int:
         finally:
             worktree_lease.release(lw, job.id)
         expect("land: a worktree leased to another holder is REFUSED, exit 13, naming the holder, and the lease is left as "
-               "it was; a landing handed the lease writes it back when it ends (kb/Work PB7079)",
+               "it was; a landing handed the lease writes it back when it ends",
                rc_leased == EXIT_LAND_BUSY and not stamped and not notes and kept and back
                and "leased to another holder" in leased_line and "review-lane F1" in leased_line
                and rc_dry_leased == 0, f"{rc_leased} {leased_line} {kept} {rc_dry_leased} {back}")

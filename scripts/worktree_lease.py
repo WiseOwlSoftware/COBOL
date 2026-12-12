@@ -51,6 +51,7 @@ from typing import Any, Callable
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts" / "orchestrator"))
 import coord  # noqa: E402  (the coordination directory, the live-process probe, lock_held)
+from standard_streams import ensure_utf8  # noqa: E402
 
 #: A lease's reason begins with this word; every other reason in a `locked` file is not a lease (`lock_kind`).
 PREFIX = "lease "
@@ -435,4 +436,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main())
