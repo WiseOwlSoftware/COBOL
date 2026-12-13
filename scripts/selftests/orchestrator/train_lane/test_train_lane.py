@@ -9,9 +9,10 @@ acting tick will do with it; a stamp in flight read back and none started), the 
 an unstamped READY report stamped detached and read back, then carried; a red stamp SPLIT under its own heading;
 a dead or empty stamp started again once, then PARKED; faults; the read-back alone starting nothing; the journal
 holding the tip's whole sha, one round per sha; a branch the survey holds stamped, and its red marked, only once the
-hold is released, over the real effects), and the drift test: every command a loop refusal, wait or train
-report tells an operator to run is started by a function of this lane that `step` reaches. The crash sweep and the
-recorded incidents are lane_replay's.
+hold is released, over the real effects; the stamp's RED the fifth turn-back: the real mark writes it, and a READY
+written again at the head it found red stamped again, then PARKED), and the drift test: every command a loop
+refusal, wait or train report tells an operator to run is started by a function of this lane that `step` reaches.
+The crash sweep and the recorded incidents are lane_replay's.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/train_lane/test_train_lane.py"""
 from __future__ import annotations
 
@@ -2203,7 +2204,7 @@ def case_205_a_red_stamp_turns_the_report_split_under_its_own_heading(expect):
     lane = tl.lane_dir(w.cdir, w.account)
     expect.equal("RED: the report is SPLIT under `Ready stamp RED at <head>`, journaled `marked`; no train is planned",
                  (w.marked, w.sections.get("b"), _stamp_events(w, "b"), w.built),
-                 (["b"], f"{train.STAMP_RED_SECTION} at {head[:12]}", ["stamping", "stamp-red", "marked"], []))
+                 (["b"], reports.stamp_red_heading(head), ["stamping", "stamp-red", "marked"], []))
     why = w.whys.get("b", "")
     expect("its evidence carries the red verdict, the red audit's findings and the stamp journal",
            "=== GATE AUDITS: RED — POINTS RECORD 85 ===" in why and "generate.py refuses the tree" in why
@@ -2369,7 +2370,7 @@ def case_245_the_stamp_journal_holds_the_tips_whole_sha_never_the_reports_spelli
                  [(req["head"], Path(answer).name) for answer, req in w.stamps.items()],
                  [(tip, f"{ts.stamp_slug('b')}-{tip[:12]}-1.json")])
     expect.equal("the RED heading names the tip's first 12 characters", w.sections.get("b"),
-                 f"{train.STAMP_RED_SECTION} at {tip[:12]}")
+                 f"{reports.STAMP_RED} at {tip[:12]}")
 
 
 def case_250_a_branch_the_survey_holds_gets_no_stamp_until_its_hold_is_released(expect):
@@ -2436,9 +2437,59 @@ def case_250_a_branch_the_survey_holds_gets_no_stamp_until_its_hold_is_released(
                      ([f"train lane: {b}: rides no train: {holds['why']}"], ["stamping", "stamp-red"], []))
         expect.equal("released: the round's red turns the report SPLIT under the stamp's heading, journaled `marked`",
                      (tick(released), journal(), marks),
-                     ([], ["stamping", "stamp-red", "marked"], [(b, f"{train.STAMP_RED_SECTION} at {tip[:12]}")]))
+                     ([], ["stamping", "stamp-red", "marked"], [(b, reports.stamp_red_heading(tip))]))
     finally:
         train.REPO = saved
+
+
+def case_255_a_ready_written_again_at_the_head_the_stamp_found_red_is_stamped_again(expect):
+    """DESIGN-landing-pipeline.md sections 5.2 and 7.4: the stamp's RED is a turn-back, and its finisher job's close
+    writes READY at the tip even when the finisher pushed nothing. That READY, at the head whose red the lane marked, is
+    stamped again (the round's second try), never left unstamped; a second RED there parks the round, its account told
+    once, with no second mark."""
+    w = World([], unstamped=["b"], stamps={"b": ["RED", "RED"]})
+    w.step(3)
+    expect.equal("the stamp's RED turns the report SPLIT under its heading, once",
+                 (_stamp_events(w, "b"), w.marked), (["stamping", "stamp-red", "marked"], ["b"]))
+    w.gone.discard("b")                  # the turn-back's job closed DONE with nothing pushed: READY at the same head
+    w.step(5)
+    lane = tl.lane_dir(w.cdir, w.account)
+    expect.equal("READY again at that head: the second stamp is started; RED again, the round is PARKED and its "
+                 "account told once, the report marked once",
+                 (_stamp_events(w, "b"), len(w.stamps), w.marked, w.notes),
+                 (["stamping", "stamp-red", "marked", "stamping", "stamp-red", "parked", "notified"], 2, ["b"],
+                  ["Train lane: the READY stamp of b PARKED"]))
+    expect("the park names the stamp's reds", "POINTS RECORD 85" in str((ts.stamps(lane)["b"].parked or {}).get("why")),
+           ts.stamps(lane)["b"].parked)
+
+
+def case_260_the_real_mark_of_a_stamp_red_turns_the_report_back_under_its_heading(expect):
+    """DESIGN-landing-pipeline.md section 7.4: the stamp's heading is the fifth turn-back (`reports.is_turn_back`), so
+    the real `mark` effect (train.mark_red, `turn_split`) writes it and raises nothing; the report reads TURNED BACK by
+    its heading, and a second mark at the same head is an ensure."""
+    import coord  # noqa: PLC0415
+    d = scratch_dir("train-lane-stamp-mark-")
+    cdir = d / "coord"
+    rdir = coord.reports_dir(str(cdir))
+    rdir.mkdir(parents=True)
+    head = "5" * 40
+    rep = _report(rdir, 1, "a", "PB1", "READY", "b-red", head, stamped=False, account="mythos")
+    fx = tl.real_effects(cdir, d / "repo", lambda line: None)
+    heading = f"## Ready stamp RED at {head[:12]}"      # section 5.2's spelling, the one `ensure_stamp` writes
+    why = "The train lane's READY stamp (`ready.py stamp`) ran and is not GREEN: === GATE AUDITS: RED — X ==="
+    fx.mark("b-red", heading, why)
+    text = rep.path.read_text(encoding="utf-8")
+    marked = reports.parse_report(rep.path)
+    expect.equal("the report is SPLIT under the stamp's heading, its section the stamp's words; the heading is a "
+                 "turn-back", (marked.status, marked.turned_back, marked.turn_backs, f"\n{heading}\n{why}\n" in text,
+                               reports.is_turn_back(heading)), ("SPLIT", heading, 1, True, True))
+    fx.mark("b-red", heading, why)
+    expect.equal("marked again at the same head: the report is left as it is", rep.path.read_text(encoding="utf-8"),
+                 text)
+    resembling = ("## Ready stamp RED", "## Ready stamp RED at 5555", f"{heading} again")
+    expect.equal("the stamp writes that heading; one that only resembles it is none: no head, a short head, words "
+                 "after it", (reports.stamp_red_heading(head), [reports.is_turn_back(h) for h in resembling]),
+                 (heading, [False, False, False]))
 
 
 if __name__ == "__main__":

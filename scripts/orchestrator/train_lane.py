@@ -74,8 +74,10 @@ gate slot, in the branch's worktree under its lease (or the account's stamp work
 HEAD), journaled `stamping` in the branch's stamp journal (train_state.STAMPS, whose every event names the branch tip's
 whole sha, never the report's spelling of it); never run inside the tick, one at a time per branch, as many at once as
 the gate slots allow. GREEN is `stamped-by-lane` and the branch is planned like any READY branch; RED turns the report
-SPLIT under `## Ready stamp RED at <tip12>` (the tip's first 12 characters); a stamp that died or stamped nothing is
-started again, STAMP_TRIES in all, then the branch is PARKED and its account told.
+SPLIT under `## Ready stamp RED at <tip12>` (the tip's first 12 characters, reports.stamp_red_heading), the fifth
+turn-back: the report is TURNED BACK and the review lane's finisher job takes it. A stamp that died or stamped nothing,
+or a READY written again at the head whose red the lane marked, is started again, STAMP_TRIES in all, then the branch
+is PARKED and its account told.
 THE GUARD. A step that raises (a TrainError, an OSError, a SystemExit from anything it calls) is journaled `fault` and
 ends the tick; the landings go on. FAULT_MAX faults in a row in one phase PARK the train (`parked`, terminal): its pending
 report is shelved, the account told, and the next tick plans the next train. A member parked twice at the same phase with
@@ -129,7 +131,7 @@ import owner  # noqa: E402  (THE owning account of a branch: the lane trains onl
 import train  # noqa: E402
 import train_state as ts  # noqa: E402
 import worktree_lease  # noqa: E402  (scripts/: THE worktree lease, section 9.1)
-from reports import GATE_RED, MERGE_CONFLICT, answers_for, same_commit  # noqa: E402  (the turn-back headings: reports.TURN_BACKS)
+from reports import GATE_RED, MERGE_CONFLICT, answers_for, same_commit, stamp_red_heading  # noqa: E402  (the turn-back headings: reports.is_turn_back)
 from standard_streams import ensure_utf8  # noqa: E402
 
 HOLD = "hold.json"
@@ -1300,9 +1302,10 @@ def ensure_stamps(lane: pathlib.Path, fx: Effects, say: Say) -> None:
     """THE TRAIN LANE STAMPS (section 5.2), so no READY report is stranded: every READY report with no stamp at its HEAD
     (`fx.unstamped`, train.unstamped_branches, `unheld`: a branch the rule of evidence holds gets none) gets a stamp,
     `ensure_stamp` for each in its own guard. A round is acted on only while its branch is listed at the round's head,
-    so a RED round whose branch is not listed is left as it is: a report SPLIT, moved on or stamped is never listed at
-    that head again, and a held branch's red is marked once its hold is released. A failure of the reading itself is
-    the lane's `stamp-fault` (lane.jsonl), and the train's steps go on."""
+    so a RED round whose branch is not listed is left as it is: a report moved on or stamped is never listed at that
+    head again, a SPLIT one only once it is READY there again (`stamp_next`), and a held branch's red is marked once
+    its hold is released. A failure of the reading itself is the lane's `stamp-fault` (lane.jsonl), and the train's
+    steps go on."""
     try:
         unstamped = fx.unstamped()
     except KeyboardInterrupt:
@@ -1322,15 +1325,17 @@ def ensure_stamps(lane: pathlib.Path, fx: Effects, say: Say) -> None:
 
 
 #: The acts of `stamp_next` that leave a stamp the lane still owes or is running (`stamps_owed`): a round with any other
-#: is PARKED, is RED (its report turns SPLIT) or is parked next.
+#: is PARKED, is RED (its report turns SPLIT, TURNED BACK) or is parked next.
 STAMP_OWED = ("START", "WAIT", "AGAIN")
 
 
 def stamp_next(st: ts.Stamp | None) -> str:
     """THE ROUND'S NEXT ACT, the one reading `ensure_stamp` acts on and `stamps_owed` asks, of a branch's round at its
-    tip (`st`; None: no round at this head): PARKED (the lane parked it), FAULTS (FAULT_MAX faults in a row: park it),
-    START (no stamp started), WAIT (a stamp in flight), RED (a red stamp: its report turns SPLIT), AGAIN (a stamp died,
-    or ended with nothing stamped, and a try is left) or TRIES (STAMP_TRIES stamps left nothing stamped: park it)."""
+    tip (`st`; None: no round at this head), the branch listed READY with no stamp there: PARKED (the lane parked
+    it), FAULTS (FAULT_MAX faults in a row: park it), START (no stamp started), WAIT (a stamp in flight), RED (a red
+    stamp not yet marked: its report turns SPLIT, TURNED BACK), AGAIN (a stamp died or ended with nothing stamped, or
+    its red was marked and the report is READY again at this head, the turn-back's job having closed with nothing
+    pushed; and a try is left) or TRIES (STAMP_TRIES stamps left nothing stamped: park it)."""
     if st is not None and st.phase == ts.PARKED:
         return "PARKED"
     if st is not None and st.faults >= FAULT_MAX:
@@ -1339,7 +1344,7 @@ def stamp_next(st: ts.Stamp | None) -> str:
         return "START"
     if st.phase == ts.STAMPING:
         return "WAIT"
-    if st.phase == ts.STAMP_RED:
+    if st.phase == ts.STAMP_RED and not st.marked:
         return "RED"
     return "AGAIN" if st.tries < STAMP_TRIES else "TRIES"
 
@@ -1360,12 +1365,14 @@ def stamps_owed(lane: pathlib.Path, unstamped: list[train.Ready]) -> set[str]:
 
 def ensure_stamp(lane: pathlib.Path, r: train.Ready, st: ts.Stamp | None, fx: Effects, say: Say) -> None:
     """ONE BRANCH'S ROUND, an ENSURE: no round at this HEAD starts the first stamp (`start_stamp`); a stamp in flight is
-    waited for (one at a time per branch); a RED one turns the report SPLIT under `## Ready stamp RED at <head>` with
-    its reds, its findings and the journal (`fx.mark`, then `marked`); one that died, or ended with nothing stamped (a
-    REFUSED answer, or a WRITTEN one whose stamp the report does not carry), is started again up to STAMP_TRIES in
-    all, and then, or after FAULT_MAX faults in a row, the branch is PARKED and its account told once (`park_stamp`).
-    The round's head is the branch tip's whole sha (`r.tip`), which train._readiness proved the report's HEAD names: the
-    lane's own journal never carries a spelling an agent wrote into a report."""
+    waited for (one at a time per branch); a RED one turns the report SPLIT under `## Ready stamp RED at <head>`
+    (reports.stamp_red_heading, the fifth turn-back: the report is TURNED BACK, and the review lane's finisher job takes
+    it) with its reds, its findings and the journal (`fx.mark`, then `marked`); one that died, or ended with nothing
+    stamped (a REFUSED answer, or a WRITTEN one whose stamp the report does not carry), or whose marked red finds the
+    report READY again at this head, is started again up to STAMP_TRIES in all, and then, or after FAULT_MAX faults in
+    a row, the branch is PARKED and its account told once (`park_stamp`). The round's head is the branch tip's whole
+    sha (`r.tip`), which train._readiness proved the report's HEAD names: the lane's own journal never carries a
+    spelling an agent wrote into a report."""
     head = r.tip
     act = stamp_next(st)
     if act == "PARKED":
@@ -1385,22 +1392,23 @@ def ensure_stamp(lane: pathlib.Path, r: train.Ready, st: ts.Stamp | None, fx: Ef
     if act == "WAIT":
         return                           # one stamp at a time: `read_stamps` reads it back
     if act == "RED":
-        if not st.marked:
-            got = st.answer or {}
-            fx.mark(r.branch, f"{train.STAMP_RED_SECTION} at {head[:12]}",
-                    f"The train lane's READY stamp (`ready.py stamp`) ran at `{head[:12]}` in {got.get('worktree')} and "
-                    f"is not GREEN: {'; '.join(got.get('reds') or [])}."
-                    + "".join(f"\n- {line}" for line in got.get("findings") or [])
-                    + f"\nThe stamp journal: {ts.stamp_path(lane, r.branch)}. No train carries a report that is not "
-                    "stamped: fix it at its root, commit, and report READY at the new head.")
-            ts.append(ts.stamp_path(lane, r.branch), fx.now(), "marked", head=st.head)
-            say(f"train lane: {r.branch}: its stamp at {head[:12]} is RED; its report is SPLIT")
+        got = st.answer or {}
+        fx.mark(r.branch, stamp_red_heading(head),
+                f"The train lane's READY stamp (`ready.py stamp`) ran at `{head[:12]}` in {got.get('worktree')} and "
+                f"is not GREEN: {'; '.join(got.get('reds') or [])}."
+                + "".join(f"\n- {line}" for line in got.get("findings") or [])
+                + f"\nThe stamp journal: {ts.stamp_path(lane, r.branch)}. No train carries a report that is not "
+                "stamped: fix it at its root; the lane writes READY at the new head when its finisher job closes, and "
+                "stamps it.")
+        ts.append(ts.stamp_path(lane, r.branch), fx.now(), "marked", head=st.head)
+        say(f"train lane: {r.branch}: its stamp at {head[:12]} is RED; its report is SPLIT, TURNED BACK")
         return
     if act == "AGAIN":
         start_stamp(lane, r, head, st.tries + 1, fx, say)
         return
+    last = st.answer or {}
     park_stamp(lane, st, fx, f"{st.tries} stamps started at {head[:12]} and none left it stamped; the last "
-                             f"{st.phase}: {(st.answer or {}).get('why')}")
+                             f"{st.phase}: {last.get('why') or '; '.join(last.get('reds') or [])}")
 
 
 def start_stamp(lane: pathlib.Path, r: train.Ready, head: str, k: int, fx: Effects, say: Say) -> None:
