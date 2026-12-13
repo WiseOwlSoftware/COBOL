@@ -18,6 +18,7 @@ dropped. `scripts/preflight.py` prints the gate's verdicts and words, exit 2: ru
 
 The recorded four carry the `starved-child` signature, so the table answers them with its UNJUDGED (host) row; the
 replay (`scripts/testdata/gate/000002-20261213T180817Z/`, cut from the recorded trx and log) ends `NOT RUN
-[host-exhausted]`, and the same texts at 58 % busy show the UNOBSERVED row. On the code at 520392e883 the new gate cases
-fail 12 of 14 expectations and `preflight.py`'s 3 of 3; the train lane needed no change (it reads any NOT RUN as no
-verdict and gates the same worktree again), which its new case confirms.
+[host-exhausted]`, and the same texts at 58 % busy show the UNOBSERVED row. On the code at 520392e883 every new gate case
+fails (case_11 raises, having no judgement to call; case_12 fails 2 of 3 expectations, case_13 5 of 5, case_14 4 of 4)
+and `preflight.py`'s new case fails 3 of 3; the train lane needed no change (it reads any NOT RUN as no verdict and gates
+the same worktree again), which its new case confirms.
