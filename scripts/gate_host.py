@@ -243,6 +243,10 @@ class Host:
         #: The CPU seconds each test host's whole tree used (`watched`), by file stem, and the capture's (`oracle_digests`) under
         #: `CAPTURE_CPU`: what a gate's wall time cannot say, since the hosts and the audits share the box.
         self.cpu: dict[str, float] = {}
+        #: Where this gate's self-test runs write their verdict files (self_tests.py `--verdict-dir`, THE VERDICT FILE):
+        #: the gate's run directory, set once it has one (`Gate._gate`), so its record keeps what each self-test did and
+        #: the landing lane compares a merge-group red with it (land_lane.py `red_facts`). None: the runner's default.
+        self.self_test_verdicts: Path | None = None
 
     def stop_hosts(self) -> int:
         """Stop every test host running now, process trees and all, and every one that starts from now on; returns how many
@@ -569,13 +573,18 @@ class Host:
                 return [f"{name} RED"]
         return []
 
-    @staticmethod
-    def gate_form(name: str, cmd: list[str], change: tuple[str, str] | None) -> list[str]:
-        """An audit's command as THE GATE runs it: the self-tests reuse recorded PASSes (SELF_TESTS_REUSE), and a
+    def verdict_dir(self) -> list[str]:
+        """The arguments that send a self-test run's verdict file into this gate's run directory
+        (`self_test_verdicts`); none before the gate has one."""
+        return ["--verdict-dir", str(self.self_test_verdicts)] if self.self_test_verdicts is not None else []
+
+    def gate_form(self, name: str, cmd: list[str], change: tuple[str, str] | None) -> list[str]:
+        """An audit's command as THE GATE runs it: the self-tests reuse recorded PASSes (SELF_TESTS_REUSE) and write
+        their verdict file into the gate's run directory (`verdict_dir`), and a
         CHANGE_SCOPED audit reads only the `change` (base, measured tree) when the gate knows one, and a BASE_SCOPED one
         judges the committed change from its base."""
         if name == "SELF-TESTS":
-            return [*cmd, SELF_TESTS_REUSE]
+            return [*cmd, SELF_TESTS_REUSE, *self.verdict_dir()]
         if name in CHANGE_SCOPED and change is not None:
             return [*cmd, "--base", change[0], "--tree", change[1]]
         if name in BASE_SCOPED and change is not None:
@@ -635,7 +644,7 @@ class Host:
     def built_self_tests(self, spawn: Spawn) -> tuple[list[str], list[str]]:
         """The self-tests that read the built assemblies (BUILT_SELF_TESTS), after the build. Returns (the RED reasons,
         the output lines): the gate prints them when it joins this, so they never interleave with a leg's report."""
-        rc, text, secs = self._captured(BUILT_SELF_TESTS, spawn)
+        rc, text, secs = self._captured([*BUILT_SELF_TESTS, *self.verdict_dir()], spawn)
         lines = [f"--- post-build self-tests ({secs:.1f}s) ---", *text.rstrip().splitlines()]
         if killed_by_signal(rc) is not None:   # a step terminated from outside is named, and the gate goes on to its verdict
             lines.append(killed_line("POST-BUILD SELF-TESTS", rc, secs))
