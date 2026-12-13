@@ -251,6 +251,25 @@ def settled_commit(repo: pathlib.Path | str, commit: str, parent: str, subject: 
     return all(shrinks(owner[p], content.get(before.get(p, "")), content.get(after.get(p, ""))) for p in paths)
 
 
+def settled_over(repo: pathlib.Path | str, base: str, tip: str, settlers: Sequence[Settler] = SETTLERS) -> bool:
+    """`tip` is the commit `base` names, or every commit from `base` up to `tip` (first parents) is a settle commit
+    (`settled_commit`): what a gate measured at `tip` is what it was launched at `base` to measure. A try that settled
+    and ended without a verdict leaves its worktree at the settle commit, which the next try measures with nothing left
+    to settle (so no `settled_from`). False when either does not name a commit of `repo`."""
+    ends = [_git(repo, "rev-parse", "-q", "--verify", f"{c}^{{commit}}") for c in (base, tip)]
+    if any(r.returncode != 0 for r in ends):
+        return False
+    below, above = (r.stdout.strip() for r in ends)
+    while above != below:
+        r = _git(repo, "log", "-1", "-z", "--format=%P%x00%s", "--name-only", "--no-renames", above)
+        parents, subject, *names = r.stdout.split("\0") if r.returncode == 0 else ("", "")
+        paths = [n.strip("\n") for n in names if n.strip("\n")]
+        if len(parents.split()) != 1 or not settled_commit(repo, above, parents, subject, paths, settlers):
+            return False
+        above = parents
+    return True
+
+
 def _grown(wt: pathlib.Path, s: Settler, paths: Sequence[str]) -> list[str]:
     """The files of `paths` (those settler `s` just wrote) that now hold an entry HEAD's did not (`shrinks`)."""
     ids = git_batch.path_ids(wt, "HEAD", paths) or {}
