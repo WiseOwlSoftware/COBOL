@@ -1,6 +1,7 @@
 ## The train lane stamps every READY report that has no stamp; a train carries only a stamped one
 
-kb/Work PB7078, built from docs/rearchitecture/DESIGN-landing-pipeline.md section 5.2.
+kb/Work PB7078, built from docs/rearchitecture/DESIGN-landing-pipeline.md section 5.2 and the drift stage's wall time of
+section 5.1.
 
 **Before.** `ready.py stamp` existed, but nothing required it. `Report.ready` read the status word, so a member whose
 own tree failed the gate's audits rode a train. The train's gate went red, and the lane bisected to find the member.
@@ -36,6 +37,13 @@ how many stamps run at once.
 - `lane_health` prints `N stamping` and never counts a stamp as a stall. It prints ⛔ for a stamp parked in the window
   and for a stopped driver while a stamp runs.
 
+**The drift stage's wall time (section 5.1).** Before, no record said how long the drift stage ran: it shares the
+preflight's hosts, and the record's `preflight_s` covers both. The gate writes `drift_stage_s` beside its other stage times
+(`Legs.preflight`), and only when the stage ran: the finish of the last of the stage's hosts. The train lane's
+`gate-read` carries it (`gate_checks`). `lane_health` prints the median over each account's 7 days (`drift_stage`), with
+⛔ past `drift_stage_min` (6 minutes) naming the gates past it, slowest first. A window with no gate that recorded the
+stage prints UNMEASURED and the reason.
+
 **The replay.** `lane_replay` stamps planted unstamped reports, and its crash sweep covers both stamp rows. Six
 incidents hold:
 - **The refusals of 20261213T013219Z, from their recorded audit blocks.** Both stamps are RED and both reports SPLIT.
@@ -49,5 +57,6 @@ incidents hold:
 A mutated copy of each incident fails it.
 
 **Evidence.** These self-tests are GREEN: `test_ready`, `test_train`, `test_owner`, `test_train_lane`,
-`test_lane_health` and `test_lane_replay`. So are the survey's readers: `test_stranded_branches`, `test_tick`,
-`test_triage`, `test_planner` and `test_settle`.
+`test_lane_health`, `test_lane_replay` and `test_preflight`. So are the survey's readers: `test_stranded_branches`,
+`test_tick`, `test_triage`, `test_planner` and `test_settle`. The drift stage's three cases (`test_preflight`
+`case_01c`, `test_train_lane` `case_055`, `test_lane_health` `case_028`) each fail on the code before them.

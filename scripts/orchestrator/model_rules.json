@@ -857,6 +857,7 @@
     "wasted_pct": 20,
     "faults_24h": 0,
     "stalled_min": 30,
-    "hand_24h": 2
+    "hand_24h": 2,
+    "drift_stage_min": 6
   }
 }

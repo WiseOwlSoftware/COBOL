@@ -295,8 +295,14 @@ classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTab
 - An assembly of the exclusive stage (section 3.2) has no preflight host and no drift stage: that stage has already run
   it whole, alone, its drift classes with it, so the gate hands the preflight only the rest of the population.
 - The set is computed from the built assemblies' listings by one function (`buildgraph.Graph.drift_stage`); the BUILD
-  TARGETS audit holds the `drift_stage` additions to classes that exist. `lane_health` prints the stage's median wall
-  time and ⛔ past 6 minutes, the point at which the stage's members are chosen again by measured red history.
+  TARGETS audit holds the `drift_stage` additions to classes that exist.
+- **The stage's wall time.** The stage's hosts start together, so its wall time is the finish of the last of them: the
+  gate records it in its record's `timings` as `drift_stage_s` (`Legs.preflight`, the one writer), only when the stage
+  ran and its hosts were not stopped, and the train lane's `gate-read` carries it (`train_lane.gate_checks`).
+  `lane_health` prints its median over each account's window (`drift_stage`), and ⛔ past 6 minutes
+  (`model_rules.json` `lane_health` `drift_stage_min`) with the gates past it, the slowest first: that is the point at
+  which the stage's members are chosen again by measured red history. A window with no gate that recorded the stage
+  prints it UNMEASURED, with the reason.
 - `preflight.py` runs the declared preflight, the drift stage, and its compile-through classes; the governed query is
   gone (the stage is its superset), so a census that is "not named for the code it counts" needs no query to be picked.
 
@@ -691,10 +697,11 @@ merge queue bounced while the loop was stopped is seen by nobody.
 ## 10. Observability (W1)
 
 - **Events.** The train journal's `gate-read` carries the gate's class, its minutes from launch to verdict, its failed
-  and unjudged checks and its members; `probe`, `fault`, `parked`, `flake`, `unobserved`, `main-red` and `lease-stolen`
-  are events, and so are a stamp journal's `stamping`, `stamped-by-lane`, `stamp-red`, `stamp-refused` and `stamp-died`
-  (section 5.2). A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py`,
-  `land_lane.py rearm` or `clear-halt`, a hand lease) appends a `hand` event to `<coord>/landing/hand.jsonl`.
+  and unjudged checks, its members and the drift stage's seconds (`drift_stage_s`, null for a gate that ran no stage:
+  section 5.1); `probe`, `fault`, `parked`, `flake`, `unobserved`, `main-red` and `lease-stolen` are events, and so
+  are a stamp journal's `stamping`, `stamped-by-lane`, `stamp-red`, `stamp-refused` and `stamp-died` (section 5.2). A
+  lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py`, `land_lane.py rearm` or
+  `clear-halt`, a hand lease) appends a `hand` event to `<coord>/landing/hand.jsonl`.
 - **`scripts/orchestrator/lane_measure.py`** is the measurement of kb/Work PB7073 as a command: it reads the journals
   (and, for trains older than the journal, the retired `history.jsonl` with the gate logs) and prints the tables of
   section 1. Over the recorded logs to the train in flight at the export it prints 204 trains built, 128 green, 73 red,
@@ -702,11 +709,11 @@ merge queue bounced while the loop was stopped is seen by nobody.
   world of journals and logs and holds the two readings equal.
 - **`scripts/orchestrator/lane_health.py`** prints one line per account for the last 24 hours and the last 7 days, and
   `session_probe.py` shows it as `lanes  :` in every session (the figures whose events a later workstream adds, the
-  probes, the unobserved cases, MAIN RED, a bounce and the drift stage's wall time, join the line with those events).
+  probes, the unobserved cases, MAIN RED and a bounce, join the line with those events).
   A train of the window that is older than the lane's journals is taken from `lane_measure.py`'s reading of the retired
   record and counted with the journals' trains, so a lane that ran never prints as one that did not:
 
-  `lanes  : mythos 7d: 61 trains, 9 red (15 %) · wasted 6.1 of 31.0 gate-h (20 %) · 4 probes, 2 remainder gates · 5 unobserved · stalled max 38 min · 1 stamping · 0 faults, 0 parked · 1 hand · 0 trains with no outcome per 100 built · 0 notes on two branches · driver ACT`
+  `lanes  : mythos 7d: 61 trains, 9 red (15 %) · wasted 6.1 of 31.0 gate-h (20 %) · 4 probes, 2 remainder gates · 5 unobserved · stalled max 38 min · 1 stamping · 0 faults, 0 parked · drift stage median 4.2 min (31 gates) · 1 hand · 0 trains with no outcome per 100 built · 0 notes on two branches · driver ACT`
 
   Each figure has a threshold in `model_rules.json` `lane_health`, and a figure past it prints the line with ⛔ and the
   subjects behind it:
