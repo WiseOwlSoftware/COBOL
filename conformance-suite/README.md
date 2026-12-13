@@ -101,7 +101,8 @@ the tests pin.
   `ibm` · `ascii`; `numeric-display`: `decimal` · `digits`; `flag-extensions`: `on` · `off`; `repository-update`: `on` · `off`; `conformance-checking`: `on` · `off`; `listing`: `on` · `off`, the text listing written beside the program's assembly as `<id>.lst` in its run directory, where the program may read it, kb/Work PB5926); the generator refuses one for a test of `cases/`. A build step (`wiseowl/options/<id>.<step file>.json`) may also name `std`, an edition (`85` · `2002` · `2014` · `2023`): the edition that unit compiles at, where the test's source and every other unit compile at the edition the test runs at (a program of an older edition called through a newer one's prototype); a whole test never names it.
 - **A second compiler's verdict.** A test that accepts at a held edition older than the newest and names a row of that
   edition's catalog is in the second compiler's population (`harness/measurements.py`), and once an edition's record is
-  `complete` the generator refuses the tree while a test of the population has no recorded verdict (kb/Work PB7025).
+  `complete` the generator reports every test of the population with no recorded verdict as an out-of-date record, which leaves
+  the tree RED (the suites are still written, so the test can be run).
   Before you commit such a test, run it and record it, on the host that has `cobc` (on Windows, under WSL):
   `generate.py --check` names each unrecorded test; put them in a manifest that `run.py --suites` reads (a test of
   `portable: unverified` is in no suite, so take its entry from `suites/wiseowl/manifest.json`), run `run.py --compiler gnucobol --editions 85 --suites DIR`,

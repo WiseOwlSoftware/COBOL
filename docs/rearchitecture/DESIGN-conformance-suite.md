@@ -938,7 +938,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   `unclassified` until it is decided. A cause is set per test from that test's own diff, re-run on the compiler and read
   against the rule the test names; a `gnucobol-nonconformance` cites the rule the compiler's output breaks, checked with
   `cite.py --check`. GnuCOBOL at 85 has none left unclassified, and none is a wiseowl-expectation-defect.
-  **No test lands unmeasured** (kb/Work PB7025): the first `record` that covers an edition's whole population writes
+  **No test lands unmeasured:** the first `record` that covers an edition's whole population writes
   `complete: true` into that edition's record (`record` keeps it; nothing writes it by hand), and from then on
   `generate.py --check` refuses the tree for each test of the population with no recorded verdict (`measurements.check_tree`),
   naming the test and the command. The verdict is therefore recorded by the one who adds the test, in the change that adds it,
@@ -1603,7 +1603,7 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    an open class plus the Amendment entries not located: the one count `text_layer_diff.py --check --require-zero` closes
    on). A term whose tool does not exist yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a
    tool that exists and cannot answer fails the line loudly (exit 2), and so does a text-layer result STALE against its
-   inputs. At main b7ab1a4fac: rows 682 · points 1,006 · NIST 3,935 · awaiting 59 · second compiler 0 (after kb/Work PB7025) · transcription 0.
+   inputs. At main b7ab1a4fac: rows 682 · points 1,006 · NIST 3,935 · awaiting 59 · second compiler 59 · transcription 0.
 1. **The pilot** (re-scoped): one slice of about 100 rows end to end with the real tools; its cost per row, per
    test cleared, per test written and per NIST unit sets the stop rule of every later stage (above twice: redesign).
    **Measured** on INSPECT (VI.6.18), the PICTURE clause (VI.5.9), COPY (XII.2) and REPLACE (XII.3), 105 rows:
