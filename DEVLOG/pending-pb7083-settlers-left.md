@@ -11,8 +11,12 @@ it measures: when the settler changed something it waits for the audits begun at
 writes back and ends the gate RED at the tree as merged), commits `settle: architecture-edges`, fixes the head, the
 trees and every key again at the settle commit, tests a target whose key moved, runs the audits again, and records
 `head` (the settle commit) and `settled_from`. `train_lane.launch_record` and `Report.gate_state` find a launch's
-record by either (`gate_runs.GATED_HEADS`). The ratchet writes its file only when the text changes, whole. The real
-settler over this tree: "settle: nothing to settle (architecture-edges)", 5.6 s.
+record by either (`gate_runs.GATED_HEADS`). The ratchet writes its file only when the text changes, whole.
+`settle.run` starts every settler from `test_population.scrubbed_env`, so no caller's VSTest or gate-channel variable
+narrows it, and a settler whose command is a filtered `dotnet test` first asks the population guard
+(`filter_population.check`) whether its filter names a test: vstest answers a dead filter with a passing run of no
+test, which would read as nothing to settle. The gate's own audits found both holes (`test_population.py`, RED at
+9caebdadbd). The real settler over this tree, guard included: "settle: nothing to settle (architecture-edges)", 6.2 s.
 
 **PIN GROWTH.** "The file only shrinks" is a gate audit (`scripts/pin_growth.py`, base-scoped) over the one
 declaration `tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json`, which `RegistryShapeDriftTests` also reads: each declared

@@ -4,14 +4,18 @@ Built on branch `pb7083-settlers-left` (base: train 20261213T002418Z with main a
 DESIGN-landing-pipeline.md sections 5.3 and 5.4.
 
 **Section 5.3, the built settler.** `scripts/settle.py` (`SETTLERS`: the `architecture-edges` row, the drift test's
-`RatchetCommand` word for word; `edges_entries`; `MERGED`, `built_for`; `run` with `env`, `spawn` and `may_commit`;
-`table_findings`), `scripts/gate.py` (`Gate._settle`, called in `Gate._tested` right after the build's timing and
+`RatchetCommand` word for word; `edges_entries`; `MERGED`, `built_for`; `run` with `env`, `spawn`, `may_commit` and
+`vstest`, every settler started from `test_population.scrubbed_env`; `filter_refusal` and `_discovery`, the population
+guard a filtered settler asks first; `table_findings`), `scripts/gate.py` (`Gate._settle`, called in `Gate._tested` right after the build's timing and
 before the audits-known-red check; `Gate._record` writes `settled_from`), `scripts/gate_host.py` (`Host.settle`,
 `SETTLE_TIMEOUT_S`), `scripts/gate_verdict.py` (`Outcome.settled_from`), `scripts/gate_runs.py` (`GATED_HEADS`),
 `scripts/orchestrator/train_lane.py` (`launch_record`), `scripts/orchestrator/reports.py` (`Report.gate_state`),
 `tests/WiseOwl.Cobol.Tests.RepoDrift/ArchitectureEdgesDriftTests.cs` (`WriteIfChanged`). Where the design was silent:
 the gate settles before it fixes the head it measures, waits for the first audits only when there is something to
-commit, and records the settle commit as `head` with the head it began at as `settled_from` (section 5.3).
+commit, and records the settle commit as `head` with the head it began at as `settled_from`; a filtered settler
+runs only when `filter_population.check` finds a test its filter names (section 5.3). The gate's audits found the
+missing scrub and guard (`test_population.py` arm 6 and the filtered-run arm, RED at 9caebdadbd); both are fixed in
+`settle.run`, the one place a settler's command starts.
 
 **Section 5.4, the growth audit.** `tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json` (the one declaration),
 `RegistryShapeDriftTests` (`PinFiles`, `EveryPinAndBaseline_HoldsEntriesOnly`,
@@ -55,7 +59,8 @@ included), `git add conformance-suite/wiseowl/points`, `python conformance-suite
 (`=== POINTS 85: CURRENT ===`), and commits.
 
 **Witnesses.** `scripts/selftests/settle/test_settle.py` (case j replays the design's merge: both branches lower 18
-to 17, the tree holds 16, the settle commit holds 16), `scripts/selftests/gate/test_settle_step.py`,
+to 17, the tree holds 16, the settle commit holds 16; case d a caller's test channel kept from the command; case k a
+dead filter refused before it writes), `scripts/selftests/gate/test_settle_step.py`,
 `scripts/selftests/orchestrator/train_lane/test_train_lane.py` (`case_105`),
 `scripts/selftests/orchestrator/plan_wave/test_planner.py` (the GATE-PENDING case),
 `scripts/selftests/pin_growth/test_pin_growth.py` (case f replays the design's 135 to 136 on both branches, true 137),
