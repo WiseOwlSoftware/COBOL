@@ -55,7 +55,7 @@ HEARTBEAT_MAX_S = 30 * 60
 RESUME_MAX = 2
 #: Files of a job's scratch directory read for its newest act.
 SCRATCH_SCAN_MAX = 5000
-ROLES = ("implementer", "reviewer", "conflict", "findings", "bounce", "main", "decide")
+ROLES = ("implementer", "reviewer", "conflict", "findings", "bounce", "gate", "main", "decide")
 OUTCOMES = ("DONE", "BLOCKED", "PARKED")
 
 
@@ -121,16 +121,20 @@ def for_subject(cdir: pathlib.Path, subject: str, jobs: Iterable[Job] | None = N
 
 def register(cdir: pathlib.Path, *, subject: str, role: str, now: float | None = None, worktree: str | None = None,
              branch: str | None = None, scratch: str | None = None, brief: str | None = None, head: str | None = None,
-             pid: int | None = None, session: str | None = None, job_id: str | None = None, why: str = "") -> Job:
+             pid: int | None = None, session: str | None = None, job_id: str | None = None, why: str = "",
+             argv: list[str] | None = None, cwd: str | None = None) -> Job:
     """Register one job (8.1) and return it. An ENSURE on `job_id`: a job already registered under it is returned as
-    it stands, so a starter that crashed after the registration registers nothing twice."""
+    it stands, so a starter that crashed after the registration registers nothing twice. `argv` and `cwd`: the agent's
+    command and directory, for a job the lane itself starts and resumes (`run`, `recover`); a job registered without
+    them is only supervised (alive or dead), never started again."""
     if role not in ROLES:
         raise ValueError(f"{role!r} is not a job role ({', '.join(ROLES)})")
     t = time.time() if now is None else now
     jid = job_id or f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime(t))}-{role}-{coord_slug(subject)}"
     if (old := get(cdir, jid)) is not None:
         return old
-    return save(cdir, Job(jid, subject, role, t, t, worktree, branch, scratch, brief, head, pid, session, why=why))
+    return save(cdir, Job(jid, subject, role, t, t, worktree, branch, scratch, brief, head, pid, session, why=why,
+                          argv=list(argv) if argv else None, cwd=cwd))
 
 
 def coord_slug(text: str) -> str:
@@ -275,13 +279,13 @@ class CloseEffects(Protocol):
     def launch_gate(self, worktree: str) -> int: ...
     def commits(self, worktree: str, since: str, tip: str) -> list[str]: ...
     def write(self, s: Subject, tip: str, gate_line: str, commits: list[str], prose: str) -> None: ...
-    def finisher(self, s: Subject, tip: str, gate_line: str) -> None: ...
+    def finisher(self, s: Subject, tip: str, gate_line: str) -> str | None: ...   # None: its job runs; else why HELD
     def prose(self, s: Subject) -> str: ...                        # the last finished job's prose for the subject
 
 
 @dataclasses.dataclass(frozen=True)
 class Close:
-    state: str     # NOTHING | WAIT | GATING | FINISHER | CLOSED
+    state: str     # NOTHING | WAIT | GATING | FINISHER | HELD | CLOSED
     why: str
     tip: str = ""
 
@@ -320,8 +324,9 @@ def close_tip(s: Subject, fx: CloseEffects) -> Close:
         pid = fx.launch_gate(s.worktree)
         return Close("GATING", f"no GREEN gate covers {tip[:12]}: the lane gates it (pid {pid})", tip)
     if state == "RED":
-        fx.finisher(s, tip, line)
-        return Close("FINISHER", f"the gate of {tip[:12]} is RED: a finisher job takes the reds ({line})", tip)
+        if held := fx.finisher(s, tip, line):
+            return Close("HELD", held, tip)
+        return Close("FINISHER", f"the gate of {tip[:12]} is RED: the lane's gate finisher job takes the reds ({line})", tip)
     fx.write(s, tip, line, fx.commits(s.worktree, s.report_head, tip), fx.prose(s))
     return Close("CLOSED", f"the lane wrote the report's head {tip[:12]}, Status DONE and the gate's line", tip)
 
@@ -329,9 +334,13 @@ def close_tip(s: Subject, fx: CloseEffects) -> Close:
 class RealClose:
     """close_tip's effects on the real world: git in the worktree, the gate's run store, the job registry."""
 
-    def __init__(self, cdir: pathlib.Path, repo: pathlib.Path, say: Callable[[str], None], now: float | None = None):
+    def __init__(self, cdir: pathlib.Path, repo: pathlib.Path, say: Callable[[str], None], now: float | None = None,
+                 start: Callable[[Job, str], int] | None = None, claude: Iterable[str] = ("claude",),
+                 mode: str = "bypassPermissions"):
         self.cdir, self.repo, self.say = cdir, repo, say
         self.now = time.time() if now is None else now
+        self.start = start or RealRecover(cdir, say).start   # the one starter of a lane-run job (`jobs.py run`)
+        self.claude, self.mode = tuple(claude), mode
         self._origin: dict[str, str] | None = None
 
     @staticmethod
@@ -378,8 +387,8 @@ class RealClose:
         import enqueue  # noqa: PLC0415  (THE evidence a landing reads: tested_locally)
         if busy := enqueue.gate_busy(pathlib.Path(worktree)):
             return "RUNNING", busy
-        rc, base = self._git(worktree, "merge-base", tip, "refs/remotes/origin/main")
-        t = enqueue.tested_locally(pathlib.Path(worktree), tip, base if rc == 0 else tip)
+        import git_batch  # noqa: PLC0415  (scripts/: BASE, the main ref the one coverage rule excludes)
+        t = enqueue.tested_locally(pathlib.Path(worktree), tip, git_batch.BASE)
         if t.ok:
             return "GREEN", t.text
         import gate_runs  # noqa: PLC0415  (scripts/: the run store)
@@ -408,9 +417,39 @@ class RealClose:
                                 branch=s.branch if moved else None, worktree=s.worktree if moved else None)
         self.say(f"jobs: {s.branch}: the lane wrote the report's head {tip[:12]} (DONE, {gate_line[:80]})")
 
-    def finisher(self, s: Subject, tip: str, gate_line: str) -> None:
-        register(self.cdir, subject=s.branch, role="findings", worktree=s.worktree, branch=s.branch, head=tip,
-                 job_id=f"red-{coord_slug(s.branch)}-{tip[:12]}", why=f"the lane's gate of {tip[:12]} is RED: {gate_line}")
+    def finisher(self, s: Subject, tip: str, gate_line: str) -> str | None:
+        """8.3 step 3's RED arm: ONE gate finisher job per tip, registered WITH its agent's command (so `recover` resumes
+        it when it dies) and started here through `jobs.py run`. None while it runs or has just started; once it has an
+        outcome and the tip is unchanged and still RED, the subject is HELD: the account's mailbox is told (one open
+        message per subject) and no second finisher starts at that tip."""
+        jid = f"red-{coord_slug(s.branch)}-{tip[:12]}"
+        job = get(self.cdir, jid)
+        if job is None:
+            import review_lane  # noqa: PLC0415  (the one headless-session command, the agent's scratch directory)
+            scratch = review_lane.scratch_path(self.cdir, "gate", s.branch)
+            scratch.mkdir(parents=True, exist_ok=True)
+            brief = jobs_dir(self.cdir) / f"{jid}-brief.md"
+            brief.parent.mkdir(parents=True, exist_ok=True)
+            brief.write_text(gate_brief(s, tip, gate_line, jid, self.cdir, self.repo, str(scratch)), encoding="utf-8",
+                             newline="\n")
+            argv = review_lane.claude_argv(list(self.claude), review_lane.FINDINGS, self.mode)
+            job = register(self.cdir, subject=s.branch, role="gate", worktree=s.worktree, branch=s.branch, head=tip,
+                           scratch=str(scratch), brief=str(brief), job_id=jid, argv=argv, cwd=str(self.repo),
+                           session=argv[argv.index("--session-id") + 1],
+                           why=f"the lane's gate of {tip[:12]} is RED: {gate_line}")
+        if job.outcome is not None:
+            import land_lane  # noqa: PLC0415  (the account's mailbox: notify_account)
+            why = (f"its gate finisher job {jid} ended {job.outcome} with {s.branch} still at {tip[:12]} and that tip's "
+                   f"gate RED ({gate_line}): held for the operator; no second finisher starts at this tip")
+            land_lane.notify_account(self.cdir, f"Gate finisher ended, the tip still RED: {s.branch}", why,
+                                     str(_path(self.cdir, jid)), self.say)
+            return why
+        if job.pid is None:   # registered and never started: a tick that died between the two starts it now
+            job.pid = self.start(job, "")
+            job.heartbeat = self.now
+            save(self.cdir, job)
+            self.say(f"jobs: {s.branch}: gate finisher job {jid} started (pid {job.pid})")
+        return None
 
     def prose(self, s: Subject) -> str:
         done = [j for j in load(self.cdir) if j.subject == s.branch and j.outcome == "DONE" and j.prose]
@@ -437,6 +476,45 @@ def subjects(rows: list[dict[str, Any]], jobs: list[Job], tip_of: Callable[[str]
     return out
 
 
+def gate_brief(s: Subject, tip: str, gate_line: str, job_id: str, cdir: pathlib.Path, repo: pathlib.Path,
+               scratch: str) -> str:
+    """The prompt of the gate finisher job close_tip starts for a RED gate of a tip (8.3 step 3): the review lane's
+    authorization, stop and scratch sentences, the finisher brief's UNTESTED stop with the RED gate's own line, and the
+    result returned through `jobs.py finish`."""
+    import review_lane  # noqa: PLC0415
+    return (review_lane.AUTH + f"You are the GATE FINISHER for branch {s.branch} (kb/Work PB7080; "
+            "DESIGN-landing-pipeline.md section 8.3). Your brief is "
+            f"{repo / '.claude' / 'skills' / 'workstream' / 'templates' / 'finisher-brief.md'}: read it WHOLE and follow it, "
+            f"the UNTESTED stop first: no GREEN gate covers the tip {tip} because the lane's gate of it read RED ({gate_line}). "
+            "Root-cause each red case of that run (its run directory under TestResults/build-local in the worktree) and fix it "
+            "on the branch; a red already on main is reported with its cause, never relabelled a flake. A train's branch "
+            f"(`train-<id>`) is fixed on the train's own branch. Branch {s.branch}; worktree {s.worktree}; its report "
+            f"{s.report}. " + review_lane.stop_line(cdir) + "checkpoint-commit, write STATUS.md NEXT and your report, and stop "
+            "with SPLIT. " + review_lane.scratch_line({"scratch": scratch})
+            + f"When you end, return your result to the lane: `python scripts/orchestrator/jobs.py finish {job_id} --outcome "
+              "DONE` (or BLOCKED) `--prose <your report's ## Finisher section, a file>`; the lane writes the report's head, "
+              "status and gate line once your pushed tip is gated GREEN. This is a headless session with no StructuredOutput "
+              "tool: your LAST message is the line `FINISHER RESULT: <DONE|SPLIT|BLOCKED|GATE-PENDING> <head> <gate verdict "
+              f"line>`; DONE means your commits are PUSHED to the branch (`git push origin {s.branch}`, never main).\n")
+
+
+#: The loop-session mark (coord.LOOP_UNIT_ENV) of every agent a job runs: a lane's agent answers no inbox, as the review
+#: lane's (review_lane.LANE_UNIT).
+LANE_UNIT = "jobs"
+
+
+def job_argv(job: Job) -> list[str]:
+    """The command `run` starts: the job's own on its first start; on a resume (`resumes` > 0) with the agent's session
+    known, that session resumed (`--resume`) in place of the fresh `--session-id` the first start was given."""
+    argv = list(job.argv or [])
+    if job.resumes and job.session:
+        if "--session-id" in argv:
+            i = argv.index("--session-id")
+            del argv[i:i + 2]
+        argv += ["--resume", job.session]
+    return argv
+
+
 # ── the runner and the lane's step ─────────────────────────────────────────────────────────────────────────────────
 POLL_S = 30.0
 
@@ -450,12 +528,12 @@ def run_job(cdir: pathlib.Path, job_id: str, prompt: pathlib.Path) -> int:
     if job is None or not job.argv:
         print(f"jobs: {job_id}: no job with a command to run")
         return 2
-    argv = [*job.argv, *(["--resume", job.session] if job.session else [])]
+    argv = job_argv(job)
     log = pathlib.Path(job.logs[-1]) if job.logs else cdir / "logs" / f"job-{job_id}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     with open(prompt, "rb") as stdin, open(log, "ab") as out:
         proc = subprocess.Popen(argv, cwd=job.cwd or None, stdin=stdin, stdout=out, stderr=subprocess.STDOUT,
-                                env={**os.environ, "COBOL_COORD_DIR": str(cdir)})
+                                env={**os.environ, "COBOL_COORD_DIR": str(cdir), coord.LOOP_UNIT_ENV: LANE_UNIT})
         while proc.poll() is None:
             beat(cdir, job_id)
             time.sleep(POLL_S)
@@ -524,9 +602,10 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("register")
     r.add_argument("--subject", required=True)
     r.add_argument("--role", required=True, choices=ROLES)
-    for f in ("worktree", "branch", "scratch", "head", "brief", "session", "id", "why"):
+    for f in ("worktree", "branch", "scratch", "head", "brief", "session", "id", "why", "cwd"):
         r.add_argument(f"--{f}")
     r.add_argument("--pid", type=int)
+    r.add_argument("--argv", help="the agent's command as a JSON list: a job the lane starts and resumes (`run`, 8.2)")
     b = sub.add_parser("beat")
     b.add_argument("id")
     b.add_argument("--pid", type=int)
@@ -546,7 +625,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_job(cdir, a.id, a.prompt)
     if a.verb == "register":
         job = register(cdir, subject=a.subject, role=a.role, worktree=a.worktree, branch=a.branch, scratch=a.scratch,
-                       brief=a.brief, head=a.head, pid=a.pid, session=a.session, job_id=a.id, why=a.why or "")
+                       brief=a.brief, head=a.head, pid=a.pid, session=a.session, job_id=a.id, why=a.why or "",
+                       argv=json.loads(a.argv) if a.argv else None, cwd=a.cwd)
         print(job.id)
         return 0
     if a.verb == "beat":
