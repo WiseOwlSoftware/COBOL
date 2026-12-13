@@ -1,4 +1,4 @@
-## Design: three types the R2 review found get their §8.3 entries; two are cut, KeyedConnector is not
+## Entry 4741 — 2026-12-13 01:15 PST — Design: three types the R2 review found get their §8.3 entries; two are cut, KeyedConnector is not
 
 `ArithmeticEmitter`, `KeyedConnector` and `MetadataRepositoryProvider` each had an open R2 note (PB6372, PB6432, PB6676) and no
 entry in DESIGN-architecture-review §8.3. This change designs each one from its members at origin/main 622b2a89e5 and records
@@ -55,3 +55,4 @@ On (24), five findings, all accepted:
   release and whose store they read, so it is a question of behaviour, not of structure.
 - The new type names (`NumericStoreEmitter`, `SizeErrorScope`, `DivideRemainderEmitter`, `RepositoryOoImporter`,
   `ExpansionTargetFile`) are the design's proposals; a wave may find a better noun.
+
