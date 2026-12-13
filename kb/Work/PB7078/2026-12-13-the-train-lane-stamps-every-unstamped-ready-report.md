@@ -53,7 +53,7 @@ It finishes what the 2026-12-12 finding left: `Report.ready` requires the stamp 
 - `test_train.py`: `case_010`, `case_040`, `case_050`, `case_090`
 - `test_owner.py`
 - `test_ready.py`: `case_f` to `case_k`
-- `test_train_lane.py`: `case_120`, `case_150`, `case_200` to `case_230`
+- `test_train_lane.py`: `case_120`, `case_150`, `case_200` to `case_235`
 - `test_lane_health.py`: `case_027`
 - `test_lane_replay.py`: the incidents and the sweep over the two stamp rows
 
