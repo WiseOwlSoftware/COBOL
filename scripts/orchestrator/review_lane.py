@@ -102,15 +102,16 @@ train merged, to the next train).
 THE BOUNCE FINISHER (DESIGN-landing-pipeline.md section 7.4, the BOUNCED row): a pull request the merge queue removed,
 whose branch the survey reads BOUNCED at the head its latest landing attempt queued, not DIRTY and with no foreseen
 conflict (those are the conflict finisher's), and whose queue watch ENDED at a merge-group red the landing lane leaves to
-a finisher (land_lane.bounce_stop: every red `bounce_step` ends the watch at, but a HOLD_BOUNCE, which waits for its
+a finisher (land_lane.bounce_stop: every red `bounce_step` ends the watch at but a HOLD_BOUNCE, which waits for its
 cause's fix on main and is the operator's alert), gets ONE `cobol-finisher` per head, a train's branch as any other's.
 Its prompt carries the bounce's own record (`bounce_brief`: the watch's last reading and each red it recorded, verbatim,
 with the failed merge-group run and where that run's results are in the worktree, gate_host.CI_BOUNCE_RESULTS, which the
-finisher's gate runs first). The lane collects NOTHING when it starts it: the ENQUEUED attempt's leads and landing record stay the enqueue unit's. Its
-commits take the conflict finisher's road. Its recovery is the refusal finisher's (`plan_stop`): one that ends with the
-head unchanged is tried once more, then a BOUNCE HOLD (the enqueue unit's or the operator's: a bounce resolved with no
-commit is re-armed, `land_lane.py rearm`), and the hold PARKS NOTHING: a train dissolved for a red its Windows gate
-cannot see would be built, gated, reviewed and bounced again, so it stays held, a train, for the operator.
+finisher's gate runs first). The lane collects NOTHING when it starts it: the ENQUEUED attempt's leads and landing
+record stay the enqueue unit's. Its commits take the conflict finisher's road. Its recovery is the refusal finisher's
+(`plan_stop`): one that ends with the head unchanged is tried once more, then a BOUNCE HOLD (the enqueue unit's or the
+operator's: a bounce resolved with no commit is re-armed, `land_lane.py rearm`), and the hold PARKS NOTHING: a train
+dissolved for a red its Windows gate cannot see would be built, gated, reviewed and bounced again, so it stays held, a
+train, for the operator.
 
 THE RUNNER (`run`, detached through scripts/detached.py, the one launch that outlives its caller) starts
 `claude -p --agent <role>` in the main checkout with the prompt on stdin and its stream-json in the run's log, under the
@@ -675,8 +676,8 @@ def hold(cdir: pathlib.Path, row: dict[str, Any], why: str, say: Say, *, kind: s
     unit's `collected`, stand); the operator is told once through the mailbox. `kind` says who resolves it
     (units/enqueue.md step 2, By hold): a REVIEW, CONFLICT, REFUSAL or BOUNCE hold the enqueue unit or the operator (a
     REFUSAL hold of a released train's branch comes with the train's park, `park_train`; a BOUNCE hold parks nothing),
-    a FINDINGS hold the planner
-    (`prune_worktrees.findings_handed_back`). `findings` is the findings file the hold concerns (default: the lane's own file)."""
+    a FINDINGS hold the planner (`prune_worktrees.findings_handed_back`). `findings` is the findings file the hold
+    concerns (default: the lane's own file)."""
     path = lane_dir(cdir) / coord.REVIEW_LANE_HOLDS / f"{land_lane.slug(row['name'])}.json"
     old = coord.read_json(path, None)
     if isinstance(old, dict) and same_commit(old.get("head"), row["tip"]):
@@ -1026,9 +1027,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             try:
                 rec = launch(cdir, repo, kind, row, plan,
                              lambda r: {REVIEW: lambda: review_prompt(r, cdir, repo), FINDINGS: lambda: findings_prompt(r, cdir, repo),
-                                        CONFLICT: lambda: finisher_prompt(r, cdir, repo, cause, brief),
-                                        REFUSAL: lambda: finisher_prompt(r, cdir, repo, cause, brief),
-                                        BOUNCE: lambda: finisher_prompt(r, cdir, repo, cause, brief)}[kind](),
+                                        **dict.fromkeys(STOP_BRIEF, lambda: finisher_prompt(r, cdir, repo, cause, brief))}[kind](),
                              argv, start)
             except OSError as exc:
                 failed += 1
