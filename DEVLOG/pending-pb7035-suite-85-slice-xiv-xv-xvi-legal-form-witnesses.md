@@ -1,4 +1,4 @@
-## PB7035: suite 85 slice XIV, XV, XVI and the 1989 amendment: 17 legal-form witnesses clear 54 of 57 rows and 612 of 614 NIST units
+## PB7035: suite 85 slice XIV, XV, XVI and the 1989 amendment: 17 legal-form witnesses, 10 portable; 31 of 57 rows cleared and 612 of 614 NIST units
 
 The slice's measure at main 04286c739e was 57 rows (51 refusal-only, 3 shared-test, 2 no-test, 1 wiseowl-tree-only), 142
 points and 614 NIST units. Every refusal-only row had only a violation test; the work was to write the legal form of each
@@ -6,7 +6,8 @@ rule as an accepted 85-only test that runs, shows its expected output derived fr
 rows in its `rules` header. No compiler code changed: each program, run on the build as it stood, printed the output
 the text gives, so no row turned up a WiseOwl defect.
 
-**What was written** (all `accept: [85]`, portable, one folder per clause):
+**What was written** (all `accept: [85]`, one folder per clause; the three Debug tests and the four Communication tests that
+write the MCS definitions are `portable: unverified`, below, the other ten portable):
 
 - Segmentation: `w85_pb7035_merge_output_procedure_segments` and `w85_pb7035_sort_procedure_segments` put the output
   (and input) procedures of a MERGE and a SORT in each of the four legal places of §1985:XVI.3.3.3 and XVI.3.3.4
@@ -40,13 +41,23 @@ edited items and numeric compares. Attempts to credit optional words by omitting
 **Second compiler.** GnuCOBOL 3.2 passes the nine segmentation, MERGE, SORT, NUMVAL, RANDOM and WHEN-COMPILED tests
 (an independent agreement with the derived output) and fails the seven Communication and Debug tests: the Communication
 Section is not implemented (compile) and USE FOR DEBUGGING does not run without its debug switch (output). Each is
-recorded `gnucobol-nonconformance` with its 1985 citation, never changing the test.
+recorded `non-portable-test`, the cause of the 105 Communication and 36 Debug failures already in the file: Communication
+and Debug are optional modules (§1985:I.1.5.2, "may include none, all, or any combination of the levels of the optional
+modules"), and a Debug run with the object time switch off conforms (§1985:XV.1.3.4). The branch review (round 1, R1-1)
+found the Debug tests had been marked portable although every line past the main path is printed by a debugging
+section, whose running the object time switch decides outside the program: they carry `portable: unverified` with a
+`kb/Work PB6842: NOT PORTABLE.` line, as `pb5296-debug-implicit-reference-and-skipped-store` does. The four
+Communication tests that write WiseOwl's own `mcs.json` do too (R1-2: the queues they name "must have been previously
+defined to the message control system (MCS)", §1985:XIV.2.2.4 GR4, by the implementor's means).
+`w85_pb7035_when_compiled_contained_program` no longer compares WHEN-COMPILED with CURRENT-DATE (R1-3): no rule orders
+the two local-time readings, and a clock set back between the compile and the run reversed them.
 
 **Records re-recorded** (derived; each by its tool): `wiseowl/status-reads/85.json`, `wiseowl/points/*` and
 `wiseowl/points-inputs.json` (`coverage.py --record`), `measurements/gnucobol.json` and `baselines/gnucobol.json`
 (`measurements.py record`).
 
-**Measured result.** Rows 57 to 3; points 142 to 137; NIST 614 to 2. Left, each named in the note's addendum
+**Measured result.** Rows 57 to 3 owed in stage 3, and 23 rows (FMT and SR rows of XIV.3.2, XIV.3.3, XIV.3.5, XIV.3.6 and
+XV.3.2.3) witnessed only by the seven non-portable tests, counted with PB7024's accepted-uncleared residue; points 142 to 137; NIST 614 to 2. Left, each named in the note's addendum
 `kb/Work/PB7035/2026-12-12-slice-progress.md`: `1985-FMT-XIV.2.2.2` (118 points: `coverage.py` has no frame that credits
 the communication description entry's format), `1985-GR-XIV.2.2.4-25` and `-30` (they need a run the MCS schedules, an
 environment the suite cannot set), `1989-RV-A.2.46.3-3` (a compile listing no portable test reads), and DB105A's two
@@ -60,4 +71,4 @@ matched on it.
 **Self-review.** Architecture: no code changed, one rule per test group, each header cites only text the `cite.py --check`
 accepted. Duplication: the MCS seed is repeated in four Communication tests by design (a test is one program). Looked for:
 tests reading an implementor value (none: only status 00, edited numbers, fixed text), unique PROGRAM-IDs (all `W85P7035*`),
-fixed-form margin (all lines 72 or shorter).
+fixed-form margin (all lines 72 or shorter; one comment line of the RECEIVE test was not, and is rewrapped).
