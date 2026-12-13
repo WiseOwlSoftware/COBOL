@@ -8,9 +8,8 @@ sibling of land_lane.py (the landing lane) and built the same way: deterministic
 agent. The lane DISPATCHES agents; it decides nothing a script cannot.
 
     python scripts/orchestrator/review_lane.py tick [--repo DIR] [--claude EXE] [--max-agents N] ...
-    python scripts/orchestrator/review_lane.py status [--json]      one line per run and per hold
+    python scripts/orchestrator/review_lane.py status [--json]      one line per kind of agent of a branch, and per hold
     python scripts/orchestrator/review_lane.py collect <branch> ... the enqueue unit has handled these holds
-    python scripts/orchestrator/review_lane.py run <run record>     (the detached runner `tick` starts; not by hand)
     python scripts/orchestrator/review_lane.py --self-test
 
 ⛔ WHY. Pending branches must get to main efficiently.
@@ -23,7 +22,7 @@ the finishers of every other stop, the leads and the records; it does not start 
 finishers.
 
 WHAT THIS LANE STILL OWNS: the state machine of a branch's review, one step per tick: which branch gets a
-reviewer or a finisher, the agents' runs, holds and stamps. Its cadence is the landing driver's (landing_driver.py): the
+reviewer or a finisher, its agents' jobs, holds and stamps. Its cadence is the landing driver's (landing_driver.py): the
 driver's `review` step runs this tick right after its `land` step, again within 30 s while a path is in flight, and reads
 this lane's own finisher rules (`conflict_cause`, `plan_conflict`, `stop_cause`, `plan_stop`, `plan_findings`) to know a
 finisher is due.
@@ -31,43 +30,48 @@ finisher is due.
 THE TICK follows the landing lane's (the landing driver runs it right after its `land` step), because it reads
 the survey that tick wrote (`<coord>/land-lane/survey-<this account's lane>.json`; a survey older than land_lane.SURVEY_MAX_AGE_MIN launches nothing)
 and no second survey is taken. In order:
-  1. REAP: a run whose runner is gone without an rc is DIED. Every finished run is JUDGED once: a CONFLICT finisher
-     that ended with its branch's head unchanged is a HOLD (the enqueue unit decides: a stop resolved with no commit is
-     re-armed, `land_lane.py rearm`); a finisher that moved the head is published or held (`publish`: origin must hold its end
-     head); a branch waiting on the lane with no agent and no hold for IDLE_ALERT_MIN is a STALL (`stalled`:
-     said and mailed once per head); a review that ended with no verdict at its head just counts toward ATTEMPT_LIMIT.
+  1. ADOPT each run record (the record of an agent that is not a job) as its job, once (`adopt_runs`). Every ENDED job of
+     the lane is JUDGED once: a CONFLICT finisher that ended with its branch's head unchanged, or that its recovery
+     PARKED at the head the branch still stands at, is a HOLD (the enqueue unit decides: a stop resolved with no commit
+     is re-armed, `land_lane.py rearm`); a finisher that moved the head is published or held (`publish`: origin must hold
+     its end head); a branch waiting on the lane with no agent and no hold for IDLE_ALERT_MIN is a STALL (`stalled`: said
+     and mailed once per head); a review that ended with no verdict at its head just counts toward ATTEMPT_LIMIT. A job
+     whose agent DIED is no step of this lane: the landing lane's jobs step resumes it (jobs.recover), then parks it.
   2. Stops and the budget: under a stop addressed to the tick's lane (land_lane.loop_stop: the owner's global stop, or the
      loop's STOP or its fleet stop for the loop's lane), or when
      budget.py's decision is not `go`, no agent starts (a running one is stopped by its own runner on a stop file, or
      finishes). The landing lane spends no tokens and ticks through a budget hold; this lane spends the loop's.
-  3. LAUNCH, at most MAX_AGENTS runs alive at once (reviewers and finishers share the cap), the CONFLICT, REFUSAL and
-     BOUNCE finishers first (a stopped or bounced landing, already past its gate and review, costs most to leave), then
-     the reviews in survey order. Each candidate is decided by `plan_review` / `plan_conflict` / `plan_stop`, from the
-     disk: the survey row, this lane's runs, and every findings file that names the branch (the lease below). The tip is read again just before the launch; a branch that
+  3. LAUNCH, at most MAX_AGENTS jobs with no result at once (reviewers and finishers share the cap), the CONFLICT,
+     REFUSAL and BOUNCE finishers first (a stopped or bounced landing, already past its gate and review, costs most to
+     leave), then the reviews in survey order. Each candidate is decided by `plan_review` / `plan_conflict` / `plan_stop`,
+     from the disk: the survey row, this lane's jobs, and every findings file that names the branch (the lease below). The tip is read again just before the launch; a branch that
      moved since the survey is left for the next tick. A branch another account owns, or whose owner cannot be read,
      reads OTHER ACCOUNT or OWNER UNKNOWN in the survey (owner.py) and no `findings_file`, so it is no
      candidate of any arm, and the tick says each one it passes over (`owner.passed_over`).
 
 THE LEASE, per branch HEAD (review_findings.py is the one reader of the findings files, `rounds`):
-    a run of this lane alive at the head                          wait
+    a job of this lane with no result at the head                 wait (alive, or dead and resumed by the jobs step)
     any findings file with a VERDICT at the head                 reviewed: its reviewer stamps the report (nothing to
                                                                  start); a verdict older than STAMP_GRACE_MIN whose stamp
                                                                  never came is STAMPED BY THE LANE, whichever file holds it
     a foreign `start` at the head, no verdict, younger than the  wait: another reviewer runs (an enqueue unit's or an
-    reviewer ceiling (REVIEWER_CEILING_MIN)                      operator's; the survey cannot tell it from a branch
+    reviewer's deadline (`deadline_min`)                         operator's; the survey cannot tell it from a branch
                                                                  waiting for one)
 A fresh report waits for nothing: since no rolling wave reviews its own DONE branch, nothing else is about
 to start a reviewer for it, and the lane reviews it in the tick that first reads it.
-    the lane's own unfinished round, no live runner              START THE ROUND AGAIN (a killed reviewer: its recorded
-                                                                 findings stand, `review_findings.py start` allows it)
+    the lane's own unfinished round, no reviewer job running     START THE ROUND AGAIN (a reviewer that ENDED, STALLED or
+                                                                 STOPPED, before its verdict: its recorded findings stand,
+                                                                 `review_findings.py start` allows it)
     an UNCOLLECTED hold at the head                              wait for the enqueue unit's `collect`: after a torn-file
                                                                  hold its hand-dispatched reviewer records in the lane's own
                                                                  file, where no lease is granted
-    ATTEMPT_LIMIT runs ended with no verdict at the head         HOLD (the enqueue unit's; the operator is told once)
+    ATTEMPT_LIMIT reviewer jobs ENDED with no verdict at the     HOLD (the enqueue unit's; the operator is told once)
+    head, or one whose recovery PARKED it there
 RESTART-SAFE: the lane's own findings file is `<coord>/scratch/review-<branch slug>.jsonl`. A reviewer killed mid-append
 leaves it torn at its last line; the tick mends exactly that (`review_findings.repair_interrupted_append`) and starts the
 round again, through `last_verdict`'s own reading rules: a torn file is never read for a verdict. Any other tear is a
-HOLD for the operator. Nothing is repaired by hand.
+HOLD for the operator. Nothing is repaired by hand. A reviewer whose agent DIED is not started again from nothing: the
+jobs step resumes its own session at its round (jobs.recover), RESUME_MAX times, then parks it, and the lane holds.
 
 ROUNDS (the review skill's branch form): round 1 reviews the whole branch (origin/main...head); a later round (a finisher
 committed on a branch the lane reviewed) reviews the diff since the head the previous round reviewed. The blocking
@@ -79,8 +83,8 @@ waiting): a branch whose review FINDINGS stamp covers its tip is a DECISION row 
 (prune_worktrees.lane_findings_file: a worktree, a report, and a last verdict a finisher can still answer,
 review_findings.finisher_due: blocking findings, not the capped round). The lane starts ONE `cobol-finisher` for it per
 head (`plan_findings`), before the reviews and after the conflict finishers, with the findings file and round in its
-prompt; one that ends with the head unchanged is tried once more, then a FINDINGS HOLD (the operator told once) that
-hands the branch back to the planner (`prune_worktrees.findings_handed_back`, read by lane_findings_file). The
+prompt; one that ends with the head unchanged is tried once more, then a FINDINGS HOLD (the operator told once; so
+is one its recovery parked) that hands the branch back to the planner (`prune_worktrees.findings_handed_back`, read by lane_findings_file). The
 finisher's commits make the branch WAITING FOR REVIEW and the lane reviews that tip at once, the next round of the file whose verdict the finisher answered (`review_file`), until CLEAN
 or the capped round, which stays the planner's: it plans a finisher for a FINDINGS branch only when the lane does not
 answer it (plan_wave `lane_findings`, prune_worktrees.lane_findings_file, the same function), so no two dispatch.
@@ -116,20 +120,24 @@ operator's: a bounce resolved with no commit is re-armed, `land_lane.py rearm`),
 dissolved for a red its Windows gate cannot see would be built, gated, reviewed and bounced again, so it stays held, a
 train, for the operator.
 
-THE RUNNER (`run`, detached through scripts/detached.py, the one launch that outlives its caller) starts
-`claude -p --agent <role>` in the main checkout with the prompt on stdin and its stream-json in the run's log, under the
-loop's account (the supervisor exports it to this tick: CLAUDE_CONFIG_DIR is inherited), and ends it on the role's
-CEILING (a STALLED review is read as no verdict) or on a loop stop (STOPPED). Then it records rc, the end head and, for
-a review, the verdict the findings file holds. Each agent's prompt names its OWN scratch directory, created before it
-starts (`<coord>/scratch/<review|conflict|refusal|bounce|findings>-<branch slug>/`, MANDATORY-PRACTICES P16), and the role's hook
+THE AGENTS ARE JOBS (DESIGN-landing-pipeline.md section 8.1). `launch` registers each agent as a job (jobs.register:
+the role JOB_ROLE names, the round and findings file, the brief beside the job record, the deadline of the section 7.4
+row whose owner step it is (`deadline_min`), and `ends_at_exit`: its exit is its result) and starts it
+(jobs.start_registered): `jobs.py run`, detached through scripts/detached.py, is the one runner of every job. It starts
+`claude -p --agent <role>` in the main checkout with the prompt on stdin and its stream-json in the job's log, under the
+loop's account (the supervisor exports it to this tick: CLAUDE_CONFIG_DIR is inherited), marked a loop session
+(jobs.LANE_UNIT), ends it past its deadline (STALLED: a review read as no verdict) or on a loop stop (STOPPED), and
+records the end: rc, the end head and, for a review, the verdict the findings file holds (jobs.end_start: the job is
+ENDED). Each agent's prompt names its OWN scratch directory, created before it starts
+(`<coord>/scratch/<review|conflict|refusal|bounce|findings>-<branch slug>/`, MANDATORY-PRACTICES P16), and the role's hook
 (scripts/hooks/own_scratch.py) refuses a call that names the session scratchpad.
 
-STATE, under `<coord>/review-lane/`:
-  runs/<id>.json    one per agent, <id> = `<n>-<UTC stamp>-<kind>-<slug>` (n: the NUMBER, one past every run, taken under
-                    the tick lock; land_lane.attempt_order orders it): kind, branch, head, worktree, report, round,
-                    prev_head, findings, scratch (the agent's own directory, `scratch_path`), argv, log, prompt, pid; at its end rc, ended, outcome (DIED, STALLED, STOPPED),
-                    end_head, verdict. Written through `land_lane.update` (the one writer of a lane record).
-  prompts/<id>.md   the prompt the agent was given (the forensic copy)
+STATE: each agent is a job, `<coord>/jobs/<id>.json` (jobs.py), <id> = `<n>-<UTC stamp>-<kind>-<slug>` (n: the NUMBER,
+one past every job of the lane's, taken under the tick lock), its brief `<coord>/jobs/<id>-brief.md`, the prompt of each
+start beside it and a log per start in `<coord>/logs/`. Under `<coord>/review-lane/`:
+  runs/<id>.json    a run record, the record of an agent that is not a job: `adopt_runs` turns each into its job once
+                    and removes it, and nothing else reads it
+  prompts/<id>.md   those runs' prompts: an adopted job's brief
   holds/<slug>.json what only the enqueue unit or the operator can resolve: branch, head, why, at, collected. Written by the
                     tick (`hold`, `drop_stale_holds`) and marked collected by `collect` (`land_lane.update`), each under
                     the hold's own lock, `holds/<slug>.lock`, so no write undoes another's.
@@ -161,7 +169,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
-import jobs  # noqa: E402  (a TURNED BACK branch's finisher is a job: its rule, its registration and its start)
+import jobs  # noqa: E402  (every agent of the lane is a job: its record, its runner, its recovery)
 import landing_states  # noqa: E402  (section 7.4's states: a TURNED BACK row's deadline; 7.5's held branches)
 import owner  # noqa: E402  (THE owning account of a branch: the lane reviews only its own)
 import land_lane  # noqa: E402  (the lane record's one writer, its stops, its survey, its attempts, the tick lock's take)
@@ -169,12 +177,12 @@ import reports as reports_mod  # noqa: E402  (the turn-back headings: reports.TU
 import review_findings  # noqa: E402  (the one reader of the findings files)
 import train  # noqa: E402  (a released train's park: train.park_released)
 from enqueue import EXIT_REFUSED, refusing_output  # noqa: E402  (the landing's refusal and its one reader of the refusing lines)
-from detached import kill_tree, open_shared_log, spawn_detached  # noqa: E402  (THE one way a process outlives its caller, THE one opener of the log it shares)
+from detached import spawn_detached  # noqa: E402  (THE one way a process outlives its caller)
 from standard_streams import ensure_utf8  # noqa: E402
-import worktree_lease  # noqa: E402  (scripts/: THE worktree lease)
 
-RUNS = "runs"
-PROMPTS = "prompts"
+#: The directory of the lane's run records, the record of an agent that is not a job: `adopt_runs` turns each one into
+#: its job once and removes it, and nothing else reads it.
+LEGACY_RUNS = "runs"
 IDLE = "idle"
 TICK_LOCK = "tick.lock"
 LAST_TICK = "last-tick.json"
@@ -195,10 +203,17 @@ REVIEWS = ("WAITING FOR REVIEW", "STOPPED", "BOUNCED")
 #: The agent each kind runs: `.claude/agents/<role>.md` (its model, effort, hooks and turn cap are the role's own).
 ROLE = {REVIEW: "cobol-reviewer", CONFLICT: "cobol-finisher", FINDINGS: "cobol-finisher", REFUSAL: "cobol-finisher",
         BOUNCE: "cobol-finisher", TURN_BACK: "cobol-finisher"}
-#: The kinds whose agent commits and keeps a run record (every kind but the review, and the turn-back's job): a finished
-#: run of one that moved its branch's head is checked until origin holds that head (`moved_unpublished`,
-#: `unpublished_note`).
+#: The kinds whose agent commits (every kind but the review; the turn-back's job is jobs.turn_back's): an ENDED job of one
+#: that moved its branch's head is checked until origin holds that head (`moved_unpublished`, `unpublished_note`).
 FINISHERS = frozenset(ROLE) - {REVIEW, TURN_BACK}
+#: Each kind's agent is a job of this role (jobs.ROLES; DESIGN-landing-pipeline.md section 8.1), registered by `launch`
+#: with `ends_at_exit`: its exit is its result. `agents` reads the lane's own among every job.
+JOB_ROLE = {REVIEW: "reviewer", CONFLICT: "conflict", FINDINGS: "findings", REFUSAL: jobs.REFUSAL, BOUNCE: "bounce"}
+KIND = {role: kind for kind, role in JOB_ROLE.items()}
+#: The section 7.4 state whose owner step each kind's job is: its row's deadline is the job's (`deadline_min`), so
+#: landing_states.STATES holds the one copy of each kind's deadline.
+STATE_OF = {REVIEW: "WAITING FOR REVIEW", FINDINGS: "FINDINGS", CONFLICT: "STOPPED", REFUSAL: "STOPPED",
+            BOUNCE: "BOUNCED"}
 #: The landing exit whose STOPPED attempt each stop finisher takes (DESIGN-landing-pipeline.md section 7.4).
 STOP_EXIT = {CONFLICT: land_lane.EXIT_CONFLICT, REFUSAL: EXIT_REFUSED}
 #: The conflicted paths a tool regenerates or re-applies rather than a person resolving them (finisher-brief.md, CONFLICT:
@@ -211,25 +226,15 @@ TOOL_RESOLVED = re.compile(r"^(tests/version-matrix/(inventory|code-reads-\d{4})
 #: usage, so a mechanical conflict runs on the lighter model (kb/Work PB6970).
 LIGHT_CONFLICT_MAX = 3
 LIGHT_MODEL = "sonnet"
-#: The loop-session mark (coord.LOOP_UNIT_ENV) every session the lane starts carries, as orchestrate.ps1 marks a unit's: a
-#: lane agent is the loop's, so it answers no inbox (mailbox.lane), inbox_guard never holds its turn end for a watcher, and
-#: session_start names it no attended lane's skills. Unmarked, it read as the attended operator, armed the operator's:
-# watcher, and outlived its result by up to its ceiling, holding a lane slot and re-woken by every message.
-LANE_UNIT = "review-lane"
 #: Concurrent agents (reviewers and finishers together). The landing lane's gates are capped by the gate slot; the agents
 #: are capped here, and each one's tokens are the loop's (budget.py decides before any starts).
 MAX_AGENTS = 3
-#: The agents' stall rules: a review that has run this long is STALLED, and so a foreign `start` that old is a dead
-#: reviewer's, not a running one's; a finisher's is the implementer's (wf_rolling_wave.js implementer_ceiling_min 240).
-REVIEWER_CEILING_MIN = 90
-FINISHER_CEILING_MIN = 240
-CEILING_MIN = {REVIEW: REVIEWER_CEILING_MIN, CONFLICT: FINISHER_CEILING_MIN, FINDINGS: FINISHER_CEILING_MIN,
-               REFUSAL: FINISHER_CEILING_MIN, BOUNCE: FINISHER_CEILING_MIN}
 #: A verdict this young is left to its own reviewer to stamp (module doc, THE LEASE); an older unstamped one the lane stamps.
 STAMP_GRACE_MIN = 5
 #: Reviews that may END WITH NO VERDICT at one head before the lane stops trying (a HOLD), and review, refusal and bounce
-#: finishers that may END WITH THE HEAD UNCHANGED at one head. A run the loop's own stop ended (STOPPED) is not one: it was cut off from
-#: outside, and the next tick starts it again.
+#: finishers that may END WITH THE HEAD UNCHANGED at one head. A job the loop's own stop ended (STOPPED) is not one: it
+#: was cut off from outside, and the next tick starts it again. A job whose agent died is no attempt: it is resumed
+#: (jobs.recover), and one its recovery PARKED is a HOLD at once.
 ATTEMPT_LIMIT = 2
 #: Review finisher rounds a branch is given: rounds above it block on BLOCKING_AT_CAP.
 REVIEW_FIX_ROUNDS = 2
@@ -237,7 +242,6 @@ REVIEW_FIX_ROUNDS = 2
 LANE_STALE_MIN = land_lane.SURVEY_MAX_AGE_MIN
 #: A branch waiting on the lane with no agent and no hold this long is a STALL: said and mailed once (`stalled`).
 IDLE_ALERT_MIN = 60
-POLL_S = 2.0   # the runner's look at its agent
 
 Say = Callable[[str], None]
 
@@ -260,29 +264,38 @@ def scratch_path(cdir: pathlib.Path, kind: str, branch: str) -> pathlib.Path:
     return cdir / "scratch" / f"{kind}-{land_lane.slug(branch)}"
 
 
-def runs(cdir: pathlib.Path, unreadable: list[str] | None = None) -> list[dict[str, Any]]:
-    """Every run, oldest first. A file that is not a run record is left out and its path appended to `unreadable`."""
-    d = lane_dir(cdir) / RUNS
-    out = []
-    for p in sorted(d.glob("*.json"), key=land_lane.attempt_order) if d.is_dir() else []:
-        try:
-            rec = coord.read_json(p, None)
-        except ValueError:
-            rec = None
-        if isinstance(rec, dict) and isinstance(rec.get("branch"), str) and rec.get("id") and rec.get("kind") in ROLE:
-            rec["_path"] = str(p)
-            out.append(rec)
-        elif unreadable is not None:
-            unreadable.append(str(p))
-    return out
+def agents(js: list[jobs.Job]) -> list[jobs.Job]:
+    """The lane's own agents among `js` (jobs.load: oldest start first): the jobs whose exit is their result, of a role
+    of a kind of this lane (JOB_ROLE). A job of the same role that returns through `jobs.py finish` (the enqueue unit's)
+    is not the lane's."""
+    return [j for j in js if j.ends_at_exit and j.role in KIND]
 
 
-def finished(r: dict[str, Any]) -> bool:
-    return "rc" in r or r.get("outcome") == "DIED"
+def kind_of(j: jobs.Job) -> str:
+    return KIND[j.role]
 
 
-def mine(rs: list[dict[str, Any]], branch: str, kind: str) -> list[dict[str, Any]]:
-    return [r for r in rs if r["branch"] == branch and r["kind"] == kind]
+def mine(js: list[jobs.Job], branch: str, kind: str) -> list[jobs.Job]:
+    return [j for j in js if j.subject == branch and j.role == JOB_ROLE[kind]]
+
+
+def end_word(j: jobs.Job, now: float | None = None) -> str:
+    """How a job of the lane stands, in the status line's words: RUNNING while it has no result (alive, or dead and
+    resumed by the jobs step) unless an operator holds its worktree (held by the operator, in the hold's words:
+    jobs.standing), PARKED by its recovery, who ended it (STALLED, STOPPED, DIED), or its exit code."""
+    if j.outcome is None:
+        stands = jobs.standing(j, time.time() if now is None else now)
+        return "RUNNING" if stands in ("alive", "DEAD") else stands
+    if j.outcome != jobs.ENDED:
+        return j.outcome
+    return j.end or f"exit {j.rc}"
+
+
+def deadline_min(kind: str) -> int:
+    """The minutes one start of a `kind` job runs before its runner ends it STALLED (jobs.run_job): the deadline of the
+    section 7.4 row whose owner step it is (STATE_OF). A reviewer's is also how long another reviewer's open `start`
+    is a lease (`standing`)."""
+    return int(landing_states.STATES[STATE_OF[kind]].deadline_min)
 
 
 def same_commit(a: str | None, b: str | None) -> bool:
@@ -313,8 +326,8 @@ def blocking_for(rnd: int) -> str:
 def standing(row: dict[str, Any], cdir: pathlib.Path, now: dt.datetime, own: pathlib.Path) -> Plan | None:
     """Is a review of the row's tip already done or being done (THE LEASE, module doc)? Reads every findings file that
     names the branch, the lane's own and another reviewer's alike. The lane's own unfinished round is NOT a lease (the
-    caller found no live runner for it): it is the round to start again. A torn file is not read (the survey holds the
-    branch it names)."""
+    caller found no reviewer job of the lane with no result): it is the round to start again. A torn file is not read
+    (the survey holds the branch it names)."""
     for path in review_findings.findings_files(cdir / "scratch"):
         rs = review_findings.rounds(path, row["name"])
         for x in rs or []:
@@ -332,31 +345,32 @@ def standing(row: dict[str, Any], cdir: pathlib.Path, now: dt.datetime, own: pat
                                        f"{max(minutes_since(x.ended, now), 0):.0f} min ago; its reviewer stamps it")
                 return Plan(False, f"reviewed: {path.name} round {x.round} has its {x.verdict} at this head, unstamped", stamp=path)
             if os.path.normcase(str(path)) != os.path.normcase(str(own)) \
-                    and minutes_since(x.started, now) < REVIEWER_CEILING_MIN:
+                    and minutes_since(x.started, now) < deadline_min(REVIEW):
                 return Plan(False, f"a reviewer ({x.reviewer}, {path.name} round {x.round}) started "
                                    f"{minutes_since(x.started, now):.0f} min ago and has no verdict yet")
     return None
 
 
-def review_file(cdir: pathlib.Path, branch: str, rs: list[dict[str, Any]]) -> pathlib.Path:
+def review_file(cdir: pathlib.Path, branch: str, js: list[jobs.Job]) -> pathlib.Path:
     """The findings file the lane records `branch`'s next review round in: the file whose FINDINGS verdict the lane's
     latest findings finisher answered (the lane's own, or an older wave's `review-w<wave>-<letter>.jsonl`), so its
     re-review is that file's round k+1 over the diff since the head round k reviewed, and the rounds cap counts on
     in that file; else the lane's own file (`findings_path`)."""
-    answered = [r for r in mine(rs, branch, FINDINGS) if r.get("findings")]
-    return pathlib.Path(answered[-1]["findings"]) if answered else findings_path(cdir, branch)
+    answered = [j for j in mine(js, branch, FINDINGS) if j.findings]
+    return pathlib.Path(str(answered[-1].findings)) if answered else findings_path(cdir, branch)
 
 
-def plan_review(row: dict[str, Any], cdir: pathlib.Path, rs: list[dict[str, Any]], now: dt.datetime,
+def plan_review(row: dict[str, Any], cdir: pathlib.Path, js: list[jobs.Job], now: dt.datetime,
                 say: Say) -> Plan:
-    """What the lane does about a branch WAITING FOR REVIEW at `row['tip']` (module doc: THE LEASE, ROUNDS)."""
+    """What the lane does about a branch WAITING FOR REVIEW at `row['tip']` (module doc: THE LEASE, ROUNDS), from the
+    lane's jobs (`agents`): one with no result has the branch (alive, or dead and resumed by the jobs step)."""
     tip, branch = row["tip"], row["name"]
-    ours = mine(rs, branch, REVIEW)
-    if any(not finished(r) and same_commit(r["head"], tip) for r in ours):
+    ours = mine(js, branch, REVIEW)
+    if any(j.outcome is None and same_commit(j.head, tip) for j in ours):
         return Plan(False, "its reviewer is running")
-    if any(not finished(r) and r["branch"] == branch and r["kind"] != REVIEW for r in rs):
+    if any(j.outcome is None and j.subject == branch and j.role != JOB_ROLE[REVIEW] for j in js):
         return Plan(False, "its finisher is running: its commits are reviewed when it returns")
-    own = review_file(cdir, branch, rs)
+    own = review_file(cdir, branch, js)
     other = standing(row, cdir, now, own)
     if other:
         return other
@@ -370,11 +384,16 @@ def plan_review(row: dict[str, Any], cdir: pathlib.Path, rs: list[dict[str, Any]
         return Plan(False, f"held at this head until the enqueue unit collects it ({open_hold['why']})", hold=True)
     # No report grace: no rolling wave reviews its own branch any more, so a fresh DONE report has no other
     # reviewer coming, and the branch is reviewed in this tick.
-    # A reviewer ended by a loop stop (STOPPED) failed at nothing: the stop restarts the round, however often it came.
-    failed = [r for r in ours if finished(r) and same_commit(r["head"], tip) and not r.get("verdict")
-              and r.get("outcome") != "STOPPED"]
+    # A reviewer ended by a loop stop (STOPPED) failed at nothing: the stop restarts the round, however often it came. One
+    # whose agent died was resumed, not started again (jobs.recover): once its recovery PARKED it, the lane holds.
+    here = [j for j in ours if same_commit(j.head, tip)]
+    if parked := [j for j in here if j.outcome == "PARKED"]:
+        return Plan(False, f"its reviewer job {parked[-1].id} died with no verdict at {tip[:12]} and its recovery is "
+                           f"exhausted ({parked[-1].why}; its logs: {', '.join(parked[-1].logs) or 'none'})",
+                    hold=True, findings=str(own))
+    failed = [j for j in here if j.outcome == jobs.ENDED and not j.verdict and j.end != jobs.STOPPED]
     if len(failed) >= ATTEMPT_LIMIT:
-        return Plan(False, f"{len(failed)} reviewers ended with no verdict at {tip[:12]} ({failed[-1].get('outcome') or 'exit ' + str(failed[-1].get('rc'))})",
+        return Plan(False, f"{len(failed)} reviewers ended with no verdict at {tip[:12]} ({end_word(failed[-1])})",
                     hold=True, findings=str(own))
     rounds = review_findings.rounds(own, branch)
     if rounds is None:
@@ -389,7 +408,7 @@ def plan_review(row: dict[str, Any], cdir: pathlib.Path, rs: list[dict[str, Any]
     rnd = open_[-1].round if open_ else (done[-1].round + 1 if done else 1)
     prior = [x for x in done if x.round < rnd]
     prev = prior[-1].head if prior else None
-    why = (f"round {rnd} again: its reviewer was killed before a verdict" if open_ else
+    why = (f"round {rnd} again: its reviewer ended before a verdict" if open_ else
            f"round {rnd}: the branch moved past the head round {done[-1].round} reviewed" if done else "round 1")
     return Plan(True, why, rnd, prev, findings=str(own))
 
@@ -419,14 +438,14 @@ def conflict_cause(row: dict[str, Any], atts: list[dict[str, Any]]) -> str | Non
     return None
 
 
-def plan_conflict(row: dict[str, Any], rs: list[dict[str, Any]]) -> Plan:
-    """ONE conflict finisher per head: a run already started at this head (alive or ended) is never repeated; an ended
-    one that moved nothing is a hold (judge), a new head is a new case."""
-    started = [r for r in mine(rs, row["name"], CONFLICT) if same_commit(r["head"], row["tip"])
-               and r.get("outcome") != "STOPPED"]   # a finisher a loop stop cut off is started again, like a reviewer
+def plan_conflict(row: dict[str, Any], js: list[jobs.Job]) -> Plan:
+    """ONE conflict finisher per head: a job already started at this head (with no result, ended, or parked by its
+    recovery) is never repeated; an ended or parked one that moved nothing is a hold (judge), a new head is a new case."""
+    started = [j for j in mine(js, row["name"], CONFLICT) if same_commit(j.head, row["tip"])
+               and j.end != jobs.STOPPED]   # a finisher a loop stop cut off is started again, like a reviewer
     if started:
-        return Plan(False, f"its conflict finisher ({started[-1]['id']}) "
-                           f"{'is running' if not finished(started[-1]) else 'already ran at this head'}")
+        return Plan(False, f"its conflict finisher ({started[-1].id}) "
+                           f"{'is running' if started[-1].outcome is None else 'already ran at this head'}")
     return Plan(True, "a conflict finisher")
 
 
@@ -458,18 +477,21 @@ def stop_cause(row: dict[str, Any], atts: list[dict[str, Any]]) -> tuple[str, st
     return None
 
 
-def plan_stop(kind: str, row: dict[str, Any], rs: list[dict[str, Any]]) -> Plan:
+def plan_stop(kind: str, row: dict[str, Any], js: list[jobs.Job]) -> Plan:
     """What the lane does about a REFUSAL or BOUNCE stop (`kind`) at `row['tip']` (module doc, THE REFUSAL FINISHER and
     THE BOUNCE FINISHER): ONE finisher per head at once, a second where the first ended with the head unchanged (a
-    finisher that moves the head leaves this head behind), then a HOLD: the stop's recovery is exhausted. A finisher a
-    loop stop cut off is started again."""
-    here = [r for r in mine(rs, row["name"], kind) if same_commit(r["head"], row["tip"]) and r.get("outcome") != "STOPPED"]
-    if running := [r for r in here if not finished(r)]:
-        return Plan(False, f"its {kind} finisher ({running[-1]['id']}) is running")
+    finisher that moves the head leaves this head behind), then a HOLD: the stop's recovery is exhausted, as it is at
+    once when the job's own recovery PARKED it (its agent died RESUME_MAX + 1 times). A finisher a loop stop cut off is
+    started again."""
+    here = [j for j in mine(js, row["name"], kind) if same_commit(j.head, row["tip"]) and j.end != jobs.STOPPED]
+    if running := [j for j in here if j.outcome is None]:
+        return Plan(False, f"its {kind} finisher ({running[-1].id}) is running")
+    if parked := [j for j in here if j.outcome == "PARKED"]:
+        return Plan(False, f"its {kind} finisher job {parked[-1].id} died with no result and its recovery is exhausted "
+                           f"({parked[-1].why}): the stop's recovery is exhausted", hold=True)
     if len(here) >= ATTEMPT_LIMIT:
         return Plan(False, f"{len(here)} {kind} finishers ended at {row['tip'][:12]} with the head unchanged "
-                           f"({here[-1].get('outcome') or 'exit ' + str(here[-1].get('rc'))}): the stop's recovery is "
-                           f"exhausted", hold=True)
+                           f"({end_word(here[-1])}): the stop's recovery is exhausted", hold=True)
     return Plan(True, f"a {kind} finisher" + (" again: the first ended with the head unchanged" if here else ""))
 
 
@@ -531,24 +553,29 @@ def park_train(cdir: pathlib.Path, row: dict[str, Any], why: str, say: Say) -> p
     return shelved
 
 
-def plan_findings(row: dict[str, Any], rs: list[dict[str, Any]]) -> Plan:
+def plan_findings(row: dict[str, Any], js: list[jobs.Job]) -> Plan:
     """What the lane does about a branch whose review FINDINGS stamp covers its tip (the survey's `findings_file`):
-    ONE finisher per head at once, a second where the first ended with the head unchanged, then a HOLD. The
-    verdict must be one a finisher can still answer (`review_findings.finisher_due`: FINDINGS with blocking findings, not
-    the round after the last finisher): the capped round is the next wave's finisher's, as before."""
+    ONE finisher per head at once, a second where the first ended with the head unchanged, then a HOLD, at once when the
+    job's own recovery PARKED it. The verdict must be one a finisher can still answer (`review_findings.finisher_due`:
+    FINDINGS with blocking findings, not the round after the last finisher): the capped round is the next wave's
+    finisher's, as before."""
     file, branch, tip = row["findings_file"], row["name"], row["tip"]
     v = review_findings.last_verdict(pathlib.Path(file))
     if not review_findings.finisher_due(v):
         return Plan(False, f"{file} holds no verdict a review finisher answers ({(v or {}).get('verdict') or 'none'}"
                            f"{', capped' if v and v.get('capped') else ''}): the planner's")
     # a loop stop that cut a finisher off is no failure: started again, like a reviewer
-    here = [r for r in mine(rs, branch, FINDINGS) if same_commit(r["head"], tip) and r.get("outcome") != "STOPPED"]
-    if any(not finished(r) for r in here):
+    here = [j for j in mine(js, branch, FINDINGS) if same_commit(j.head, tip) and j.end != jobs.STOPPED]
+    if any(j.outcome is None for j in here):
         return Plan(False, "its findings finisher is running")
+    if parked := [j for j in here if j.outcome == "PARKED"]:
+        return Plan(False, f"its findings finisher job {parked[-1].id} died with no result and its recovery is exhausted "
+                           f"({parked[-1].why}): handed back to the planner, which plans its finisher", hold=True,
+                    findings=file)
     if len(here) >= ATTEMPT_LIMIT:
         return Plan(False, f"{len(here)} findings finishers ended at {tip[:12]} with the head unchanged "
-                           f"({here[-1].get('outcome') or 'exit ' + str(here[-1].get('rc'))}): handed back to the planner, "
-                           f"which plans its finisher", hold=True, findings=file)
+                           f"({end_word(here[-1])}): handed back to the planner, which plans its finisher", hold=True,
+                    findings=file)
     return Plan(True, f"{v['blocking']} blocking finding(s) of round {v['round']}", v["round"], findings=file)
 
 
@@ -819,64 +846,64 @@ def push_tip(worktree: str, branch: str, tip: str) -> str | None:
     return None if out.returncode == 0 else (out.stderr.strip() or f"git push exit {out.returncode}")
 
 
-def publish(cdir: pathlib.Path, r: dict[str, Any], say: Say, publication_of: PublicationOf, push: PushTip) -> None:
-    """A finished finisher whose work the branch holds only locally is published, or held LOUDLY. The run's `published`
+def publish(cdir: pathlib.Path, j: jobs.Job, say: Say, publication_of: PublicationOf, push: PushTip) -> None:
+    """An ENDED finisher whose work the branch holds only locally is published, or held LOUDLY. The job's `published`
     mark (set once `Publication.published`) ends the check."""
-    end = r["end_head"]
-    pub = publication_of(r.get("worktree"), r["branch"], end)
+    end, branch = str(j.end_head), j.subject
+    pub = publication_of(j.worktree, branch, end)
     if pub.published:
-        land_lane.update(r, {"published": pub.state})
+        jobs.update(cdir, j.id, lambda x: setattr(x, "published", pub.state))
         return
     if pub.state == AHEAD:
-        err = push(r["worktree"], r["branch"], end)
+        err = push(str(j.worktree), branch, end)
         if err is None:
-            land_lane.update(r, {"published": "pushed by the lane"})
-            say(f"review lane: {r['branch']}: finisher {r['id']} ended at {end[:12]} with origin/{r['branch']} at "
+            jobs.update(cdir, j.id, lambda x: setattr(x, "published", "pushed by the lane"))
+            say(f"review lane: {branch}: finisher {j.id} ended at {end[:12]} with origin/{branch} at "
                 f"{(pub.origin or '')[:12]}: the lane pushed it (a fast-forward), so the new tip is reviewed")
             return
         pub = Publication(UNKNOWN, pub.origin, f"the push was refused: {err}")
-    hold(cdir, {"name": r["branch"], "tip": end},
-         f"the finisher {r['id']} ended at {end[:12]} but origin/{r['branch']} is at "
+    hold(cdir, {"name": branch, "tip": end},
+         f"the finisher {j.id} ended at {end[:12]} but origin/{branch} is at "
          f"{(pub.origin or 'no known commit')[:12]} ({pub.state}{': ' + pub.detail if pub.detail else ''}): its commits are "
-         f"not where the review and the landing read them; push the branch (`git push origin <tip>:refs/heads/{r['branch']}`) "
-         f"or reconcile the two heads, then `review_lane.py collect {r['branch']}`", say, kind=CONFLICT)
+         f"not where the review and the landing read them; push the branch (`git push origin <tip>:refs/heads/{branch}`) "
+         f"or reconcile the two heads, then `review_lane.py collect {branch}`", say, kind=CONFLICT)
 
 
-def moved_unpublished(r: dict[str, Any], rows: dict[str, dict[str, Any]]) -> bool:
-    """A finished finisher run that moved its branch's head and whose branch still stands at that head, with origin not
-    yet confirmed to hold it: the runs `publish` checks every tick."""
-    return (finished(r) and r["kind"] in FINISHERS and bool(r.get("end_head")) and r.get("outcome") != "STOPPED"
-            and not r.get("published") and not same_commit(r["end_head"], r["head"]) and r["branch"] in rows
-            and same_commit(rows[r["branch"]].get("tip"), r["end_head"]))
+def moved_unpublished(j: jobs.Job, rows: dict[str, dict[str, Any]]) -> bool:
+    """An ENDED finisher job that moved its branch's head and whose branch still stands at that head, with origin not
+    yet confirmed to hold it: the jobs `publish` checks every tick."""
+    return (j.outcome == jobs.ENDED and kind_of(j) in FINISHERS and bool(j.end_head) and j.end != jobs.STOPPED
+            and not j.published and not same_commit(j.end_head, j.head) and j.subject in rows
+            and same_commit(rows[j.subject].get("tip"), j.end_head))
 
 
-def judge(cdir: pathlib.Path, rs: list[dict[str, Any]], rows: dict[str, dict[str, Any]], say: Say,
+def judge(cdir: pathlib.Path, js: list[jobs.Job], rows: dict[str, dict[str, Any]], say: Say,
           publication_of: PublicationOf = publication, push: PushTip = push_tip) -> None:
-    """Judge each finished run once. A CONFLICT finisher that ended with the head where it found it resolved nothing the
-    lane can see: a hold (the enqueue unit re-arms a stop resolved with no commit, or files what it found). A finisher
-    that MOVED the head resolved something only when `origin/<branch>` holds that head (`publish`), checked on every tick
-    until it does, whether or not the run was judged before."""
-    for r in rs:
-        if moved_unpublished(r, rows):
-            publish(cdir, r, say, publication_of, push)
-        if not finished(r) or r.get("judged"):
+    """Judge each ended job of the lane once (`judged`). A CONFLICT finisher that ended with the head where it found it,
+    or that its recovery PARKED while the branch still stands there, resolved nothing the lane can see: a hold (the
+    enqueue unit re-arms a stop resolved with no commit, or files what it found). A finisher that MOVED the head resolved
+    something only when `origin/<branch>` holds that head (`publish`), checked on every tick until it does, whether or not
+    the job was judged before."""
+    for j in js:
+        if moved_unpublished(j, rows):
+            publish(cdir, j, say, publication_of, push)
+        if j.outcome is None or j.judged:
             continue
-        if r["kind"] == CONFLICT and same_commit(r.get("end_head"), r["head"]) and r["branch"] in rows \
-                and r.get("outcome") != "STOPPED":
-            hold(cdir, {"name": r["branch"], "tip": r["head"]},
-                 f"the conflict finisher {r['id']} ended ({r.get('outcome') or 'exit ' + str(r.get('rc'))}) with the head "
-                 f"unchanged: read its report; a stop it resolved with no commit is re-armed (`land_lane.py rearm`)", say,
-                 kind=CONFLICT)
-        land_lane.update(r, {"judged": True})
+        found = j.end_head if j.outcome == jobs.ENDED else (rows.get(j.subject) or {}).get("tip")
+        if kind_of(j) == CONFLICT and same_commit(found, j.head) and j.subject in rows and j.end != jobs.STOPPED:
+            hold(cdir, {"name": j.subject, "tip": j.head},
+                 f"the conflict finisher {j.id} ended ({end_word(j)}) with the head unchanged: read its report; a stop it "
+                 f"resolved with no commit is re-armed (`land_lane.py rearm`)", say, kind=CONFLICT)
+        jobs.update(cdir, j.id, lambda x: setattr(x, "judged", True))
 
 
-def stalled(cdir: pathlib.Path, rows: list[dict[str, Any]], rs: list[dict[str, Any]], now: dt.datetime, say: Say) -> None:
+def stalled(cdir: pathlib.Path, rows: list[dict[str, Any]], js: list[jobs.Job], now: dt.datetime, say: Say) -> None:
     """The stall detector: a branch the survey reads waiting on this lane (REVIEWS, or a findings DECISION)
-    that has stood at the same head and state, with no agent of the lane running on it and no open hold, for
+    that has stood at the same head and state, with no job of the lane with no result on it and no open hold, for
     IDLE_ALERT_MIN minutes is said and mailed to the account once per head. `idle/<slug>.json` holds only when the branch
     was first read in that state; it is not a list of work."""
     d = lane_dir(cdir) / IDLE
-    busy = {r["branch"] for r in rs if not finished(r)}
+    busy = {j.subject for j in js if j.outcome is None}
     held = {h["branch"] for h in coord.review_lane_holds(cdir) if not h.get("collected")}
     for row in rows:
         waiting = row.get("state") in REVIEWS or bool(row.get("findings_file"))
@@ -900,24 +927,89 @@ def stalled(cdir: pathlib.Path, rows: list[dict[str, Any]], rs: list[dict[str, A
             land_lane.update({**seen, "_path": str(path)}, {"alerted": True})
 
 
-def reap(rs: list[dict[str, Any]], alive: Callable[[dict[str, Any]], bool], tip: Callable[[str | None], str | None],
-         say: Say) -> None:
-    for r in rs:
-        if finished(r) or alive(r):
-            continue
-        land_lane.update(r, lambda fresh: {} if "rc" in fresh else {
-            "outcome": "DIED", "ended": land_lane.now_utc().isoformat(timespec="seconds"), "end_head": tip(r.get("worktree")),
-            "verdict": verdict_of(r)})
-        if r.get("outcome") == "DIED":
-            say(f"review lane: {r['branch']}: the runner of {r['id']} is gone with no exit code (DIED; {r['log']})")
-
-
-def verdict_of(r: dict[str, Any]) -> str | None:
-    """What a review's findings file holds for the run's own round: CLEAN or FINDINGS, or None (no verdict)."""
-    if r["kind"] != REVIEW:
+def verdict_of(j: jobs.Job) -> str | None:
+    """What a reviewer job's findings file holds for its own round: CLEAN or FINDINGS, or None (no verdict). Its runner
+    records it at the end of each start (jobs.run_job)."""
+    if j.role != JOB_ROLE[REVIEW] or not j.findings:
         return None
-    rs = review_findings.rounds(pathlib.Path(r["findings"]), r["branch"]) or []
-    return next((x.verdict for x in rs if x.round == r["round"] and x.verdict), None)
+    rs = review_findings.rounds(pathlib.Path(j.findings), j.subject) or []
+    return next((x.verdict for x in rs if x.round == j.round and x.verdict), None)
+
+
+def adopt_runs(cdir: pathlib.Path, rows: list[dict[str, Any]], now: float, say: Say) -> None:
+    """THE REVIEW LANE'S RUN RECORDS (DESIGN-landing-pipeline.md section 8.1): each record in LEGACY_RUNS is adopted
+    once as the job of its agent and removed, under the lock its runner writes it under (land_lane.update), by whichever
+    step reads it first (this lane's tick, or the landing lane's jobs step before it resumes anything). The job keeps the
+    run's id, its kind's role (JOB_ROLE), branch, head, worktree, scratch, round, findings file, command, deadline
+    (`ceiling_min`), start, runner's pid and log, its prompt as the brief, and the account of the survey row that owns
+    the branch (else this lane's); an ended run's end is the job's end (jobs.end_recorded: its exit code, end head,
+    verdict and DIED, STALLED or STOPPED), with the lane's `published` and `judged` marks. A record that does not read
+    as a run is said and left. A run with no end has its own runner (`review_lane.py run <record>`, a process of the code
+    that wrote the record):
+      - while that runner runs, each pass beats the job (its pid runs a Python whose command line names the record,
+        coord.runs_python), so the job is alive past jobs.HEARTBEAT_MAX_S and never resumed beside its agent;
+      - at its end the runner writes its record again (land_lane.update writes a record it does not find), and the next
+        pass records that end on the job and removes the record: the directory stays while such a runner runs;
+      - a runner gone with no end leaves the job dead, and the jobs step resumes its agent (jobs.recover)."""
+    d = lane_dir(cdir) / LEGACY_RUNS
+    if not d.is_dir():
+        return
+    owners = {str(r["name"]): str(r["owner"]) for r in rows if r.get("owner")}
+    adopted = ended = 0
+    for path in sorted(d.glob("*.json"), key=land_lane.attempt_order):
+        with coord.locked(d, f"{path.stem}.lock"):
+            if not path.is_file():
+                continue   # another step adopted it meanwhile
+            try:
+                rec = coord.read_json(path, None)
+            except ValueError:
+                rec = None
+            if not (isinstance(rec, dict) and rec.get("id") == path.stem and rec.get("kind") in JOB_ROLE
+                    and isinstance(rec.get("branch"), str)):
+                say(f"review lane: {path} is not a run record: left where it is (inspect it)")
+                continue
+            new, end = adopt_run(cdir, rec, owners.get(rec["branch"]), now)
+            adopted, ended = adopted + new, ended + end
+            path.unlink()
+    running = 0
+    for j in agents(jobs.load(cdir)):
+        if j.outcome is None and not j.resumes and j.pid and coord.runs_python(j.pid, str(d / f"{j.id}.json")):
+            jobs.beat(cdir, j.id, now)
+            running += 1
+    if adopted or ended:
+        say(f"review lane: {adopted} run record(s) adopted as jobs, {ended} end(s) recorded; {running} adopted agent(s) "
+            f"still run under their own runner")
+    if not running and not any(d.iterdir()):
+        d.rmdir()
+
+
+def adopt_run(cdir: pathlib.Path, rec: dict[str, Any], account: str | None, now: float) -> tuple[int, int]:
+    """One run record's job (`adopt_runs`): registered once under the run's id, then, in one write, its log and, when
+    the record holds its run's end and the job none yet, that end (jobs.end_recorded) with the lane's `published` and
+    `judged` marks. A record its runner wrote again at its end after the adoption brings that end; a job whose agent was
+    resumed under a new runner takes none from it. -> (jobs registered, ends recorded)."""
+    def epoch(iso: Any) -> float:
+        return dt.datetime.fromisoformat(str(iso)).timestamp() if iso else now
+    kind, branch = str(rec["kind"]), str(rec["branch"])
+    new = 0
+    if jobs.get(cdir, str(rec["id"])) is None:
+        jobs.register(cdir, subject=branch, role=JOB_ROLE[kind], now=epoch(rec.get("started")),
+                      worktree=rec.get("worktree"), branch=branch, scratch=rec.get("scratch"), brief=rec.get("prompt"),
+                      head=rec.get("head"), pid=rec.get("pid"), job_id=str(rec["id"]), why=str(rec.get("why") or ""),
+                      argv=rec.get("argv"), cwd=rec.get("cwd"), deadline_min=rec.get("ceiling_min") or deadline_min(kind),
+                      ends_at_exit=True, round=rec.get("round"), findings=rec.get("findings"), account=account)
+        new = 1
+    ends: list[bool] = []
+
+    def adopted(j: jobs.Job) -> None:
+        j.logs = j.logs or ([str(rec["log"])] if rec.get("log") else [])
+        if land_lane.finished(rec) and j.outcome is None and not j.resumes:
+            jobs.end_recorded(rc=rec.get("rc"), end_head=rec.get("end_head"), verdict=rec.get("verdict"),
+                              end=rec.get("outcome"), now=epoch(rec.get("ended")))(j)
+            j.published, j.judged = rec.get("published") or None, bool(rec.get("judged"))
+            ends.append(True)
+    jobs.update(cdir, str(rec["id"]), adopted)
+    return new, len(ends)
 
 
 def read_survey(cdir: pathlib.Path, now: dt.datetime) -> tuple[list[dict[str, Any]], float | None]:
@@ -932,44 +1024,38 @@ def budget_decision(borrow_days: int, telemetry_dir: str | None) -> str:
 
 
 def launch(cdir: pathlib.Path, repo: pathlib.Path, kind: str, row: dict[str, Any], plan: Plan, prompt: Callable[[dict], str],
-           argv: list[str], start: Callable[[list[str], pathlib.Path], int]) -> dict[str, Any]:
-    """Start one agent. Only `tick` calls it, under the tick lock, so the run's NUMBER names one run. A finisher writes in
-    the branch's worktree, so it starts only under the worktree's lease (DESIGN-landing-pipeline.md section 9.1), a `job` lease whose heartbeat its
-    runner touches each poll: worktree_lease.LeaseHeld when another holder works there, and nothing is written."""
-    now = land_lane.now_utc()
-    d = lane_dir(cdir) / RUNS
-    d.mkdir(parents=True, exist_ok=True)
-    n = max((land_lane.attempt_order(p)[0] for p in d.glob("*.json")), default=0) + 1
-    rid = f"{n:06d}-{now:%Y%m%dT%H%M%SZ}-{kind}-{land_lane.slug(row['name'])}"
-    path = d / f"{rid}.json"
-    log = cdir / "logs" / f"review-lane-{rid}.log"
-    lease = None
-    if kind != REVIEW and row.get("worktree"):
-        try:
-            lease = worktree_lease.take(row["worktree"], "job", rid, f"the review lane's {kind} finisher of {row['name']}",
-                                        worktree_lease.heartbeat_file(row["worktree"], rid), coord_dir=cdir)
-        except worktree_lease.NotLinked:
-            lease = None
-    rec = {"id": rid, "kind": kind, "branch": row["name"], "head": row["tip"], "worktree": row["worktree"],
-           "report": row.get("report"), "round": plan.round, "prev_head": plan.prev_head, "restart": "again" in plan.why,
-           "findings": plan.findings or str(findings_path(cdir, row["name"])), "scratch": str(scratch_path(cdir, kind, row["name"])),
-           "label": f"lane-{kind}-{land_lane.slug(row['name'])}-r{plan.round}-{n}",
-           "why": plan.why, "argv": argv, "cwd": str(repo), "log": str(log), "prompt": str(lane_dir(cdir) / PROMPTS / f"{rid}.md"),
-           "ceiling_min": CEILING_MIN[kind], "started": now.isoformat(timespec="seconds"), "pid": None, "collected": False,
-           "lease": lease.id if lease else None}
-    pathlib.Path(rec["scratch"]).mkdir(parents=True, exist_ok=True)   # the agent's own directory exists before it starts
-    pr = pathlib.Path(rec["prompt"])
-    pr.parent.mkdir(parents=True, exist_ok=True)
-    pr.write_text(prompt(rec), encoding="utf-8", newline="\n")
-    coord.write_json(path, rec)   # a new record: no other writer knows its path yet
-    rec["_path"] = str(path)
-    try:
-        pid = start([sys.executable, str(pathlib.Path(__file__).resolve()), "run", str(path)], log)
-    except OSError:
-        if lease is not None:
-            worktree_lease.release(row["worktree"], lease.id)
-        raise
-    return land_lane.update(rec, {"pid": pid})
+           argv: list[str], start: Callable[[list[str], pathlib.Path], int], ours: list[jobs.Job],
+           now: dt.datetime) -> jobs.Job:
+    """Start one agent as a job (DESIGN-landing-pipeline.md section 8.1): its brief written beside the job record from
+    the prompt's inputs, the job registered (jobs.register: the role JOB_ROLE names, the round and findings file, the
+    deadline of its state's row, `ends_at_exit`) and started (jobs.start_registered: a finisher under its worktree's
+    lease, section 9.1, then `jobs.py run`, detached). Only `tick` calls it, under the tick lock, so the job's NUMBER
+    (one past every job of the lane's, `ours`) names one job. -> the job. Where its worktree refuses the start (an
+    operator's hold, or another holder's live lease) it is registered and not started, its refusal recorded (`refused`),
+    and the lane asks again each tick (jobs.due, `due_starts`). A start that fails raises OSError and leaves the job
+    registered and not started: the lane starts it once it is due."""
+    n = max((land_lane.attempt_order(pathlib.Path(j.id))[0] for j in ours), default=0) + 1
+    jid = f"{n:06d}-{now:%Y%m%dT%H%M%SZ}-{kind}-{land_lane.slug(row['name'])}"
+    scratch = scratch_path(cdir, kind, row["name"])
+    scratch.mkdir(parents=True, exist_ok=True)   # the agent's own directory exists before it starts
+    r = {"kind": kind, "branch": row["name"], "head": row["tip"], "worktree": row["worktree"], "report": row.get("report"),
+         "round": plan.round, "prev_head": plan.prev_head, "restart": "again" in plan.why,
+         "findings": plan.findings or str(findings_path(cdir, row["name"])), "scratch": str(scratch),
+         "label": f"lane-{kind}-{land_lane.slug(row['name'])}-r{plan.round}-{n}"}
+    brief = jobs.jobs_dir(cdir) / f"{jid}-brief.md"
+    brief.parent.mkdir(parents=True, exist_ok=True)
+    brief.write_text(prompt(r), encoding="utf-8", newline="\n")
+    jobs.register(cdir, subject=row["name"], role=JOB_ROLE[kind], now=now.timestamp(), worktree=row["worktree"],
+                  branch=row["name"], scratch=str(scratch), brief=str(brief), head=row["tip"], job_id=jid, why=plan.why,
+                  argv=argv, cwd=str(repo), deadline_min=deadline_min(kind), ends_at_exit=True, round=plan.round,
+                  findings=r["findings"] if kind in (REVIEW, FINDINGS) else None)
+    said: list[str] = []
+    if jobs.start_registered(cdir, jid, said.append, start, now.timestamp()) not in (0, jobs.EXIT_REFUSED):
+        raise OSError("; ".join(said))
+    job = jobs.get(cdir, jid)
+    if job is None:
+        raise OSError(f"job {jid} has no record after its start")
+    return job
 
 
 def conflict_brief_text(cdir: pathlib.Path, branch: str) -> str:
@@ -1020,7 +1106,9 @@ def start_turn_back(cdir: pathlib.Path, repo: pathlib.Path, row: dict[str, Any],
                     now: dt.datetime, say: Say) -> jobs.Job:
     """START a TURNED BACK branch's finisher job (section 7.4): the brief the lane writes from its own record
     (`turn_back_prompt`) beside the job record, the job registered (jobs.register: an ENSURE on its id) with the agent's
-    command, and its first start (jobs.start_registered, which `jobs.py run` runs to the deadline of the state's row)."""
+    command, and its first start (jobs.start_registered, which `jobs.py run` runs to the deadline of the state's row,
+    under the worktree's lease: where another holder's live lease holds it the job is left registered and not started,
+    said once per holder, and the next tick's START asks again)."""
     scratch = scratch_path(cdir, TURN_BACK, row["name"])
     scratch.mkdir(parents=True, exist_ok=True)   # the agent's own directory exists before it starts
     text = reports_mod.read_text(pathlib.Path(row["report"]))
@@ -1044,7 +1132,6 @@ def start_turn_back(cdir: pathlib.Path, repo: pathlib.Path, row: dict[str, Any],
 def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude",), mode: str = "bypassPermissions",
          max_agents: int = MAX_AGENTS, budget: Callable[[], str] = lambda: "go",
          start: Callable[[list[str], pathlib.Path], int] = spawn_detached,
-         alive: Callable[[dict[str, Any]], bool] = land_lane.runner_alive,
          tip: Callable[[str | None], str | None] = land_lane.tip_of,
          publication_of: PublicationOf = publication, push: PushTip = push_tip,
          argv_for: Callable[[str], list[str]] | None = None,
@@ -1059,12 +1146,8 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
     if lock is None:
         return 0
     with lock:
-        unreadable: list[str] = []
-        rs = runs(cdir, unreadable)
-        for p in unreadable:
-            say(f"review lane: {p} is not a run record; left out (its branch may be reviewed again): inspect it")
-        reap(rs, alive, tip, say)
         rows, age = read_survey(cdir, now)
+        adopt_runs(cdir, rows, now.timestamp(), say)
         if age is None or age > land_lane.SURVEY_MAX_AGE_MIN:
             say("review lane: " + ("no survey yet: the landing lane has not ticked" if age is None else
                                     f"the landing lane's survey is {age:.0f} min old (over {land_lane.SURVEY_MAX_AGE_MIN}): nothing launched")
@@ -1074,23 +1157,27 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
         # is not ticking, so the unit that runs it takes the survey first (-LandLaneSeconds 0 has no other tick).
         coord.write_json(d / LAST_TICK, {"at": land_lane.now_utc().isoformat(timespec="seconds")})
         named = {r["name"]: r for r in rows}
-        judge(cdir, runs(cdir), named, say, publication_of, push)
-        rs = runs(cdir)
+        judge(cdir, agents(jobs.load(cdir)), named, say, publication_of, push)
+        all_jobs = jobs.load(cdir)   # a turned-back branch's or a red gate's finisher is a job too: a slot while alive
+        ours = agents(all_jobs)
         drop_stale_holds(cdir, named)
         why = land_lane.loop_stop(cdir, owner.mine(cdir))
         if why:
             say(f"review lane: {why}: no agent starts")
             return 0
-        stalled(cdir, rows, rs, now, say)
+        stalled(cdir, rows, ours, now, say)
         # Another account's branch, or one whose owner cannot be read, reads OTHER ACCOUNT or OWNER UNKNOWN in the survey:
         # no reviewer, conflict finisher or findings finisher of this account starts on it (owner.py),
         # and each one is said once per tick
         for line in owner.passed_over(rows, REVIEWS, "review lane"):
             say(line)
-        lane_jobs = jobs.load(cdir)   # a turned-back branch's or a red gate's finisher is a job: a slot while alive
-        slots = max_agents - sum(1 for r in rs if not finished(r)) - jobs.lane_finishers_running(lane_jobs, now.timestamp())
+        # a slot is an agent the lane runs or resumes: a job registered and not started (its worktree held by the
+        # operator or leased to another holder, section 9.1, or its start failed) runs none, and takes its slot only
+        # when its start does
+        slots = (max_agents - sum(1 for j in ours if j.outcome is None and jobs.started(j))
+                 - jobs.lane_finishers_running(all_jobs, now.timestamp()))
         if slots <= 0:
-            busy = {r.get("branch") for r in rs if not finished(r)}
+            busy = {j.subject for j in ours if j.outcome is None}
             waiting = sorted(r["name"] for r in rows if r.get("state") == "WAITING FOR REVIEW" and r["name"] not in busy)
             say(f"review lane: all {max_agents} agent slots busy; nothing launched"
                 + (f" ({len(waiting)} waiting for review: {', '.join(waiting)})" if waiting else ""))
@@ -1102,7 +1189,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
         for row in rows:
             cause = conflict_cause(row, atts.get(row["name"], []))
             if cause and row.get("worktree"):
-                plan = plan_conflict(row, rs)
+                plan = plan_conflict(row, ours)
                 if plan.launch:
                     cands.append((CONFLICT, row, plan, cause))
         for row in rows:   # the refusal and bounce finishers beside the conflict ones: a stopped or bounced landing, a
@@ -1111,7 +1198,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             if not stop or not row.get("worktree"):
                 continue
             kind, cause = stop
-            plan = plan_stop(kind, row, rs)
+            plan = plan_stop(kind, row, ours)
             if plan.hold:
                 hold(cdir, row, plan.why, say, kind=kind)
                 if kind == REFUSAL:   # a BOUNCE hold parks nothing (module doc, THE BOUNCE FINISHER)
@@ -1123,22 +1210,22 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
         for row in rows:   # the findings finishers after the conflict ones, before the reviews: a branch past its gate and review
             if not row.get("findings_file") or not row.get("worktree") or not row.get("report"):
                 continue
-            plan = plan_findings(row, rs)
+            plan = plan_findings(row, ours)
             if plan.hold:
                 hold(cdir, row, plan.why, say, kind=FINDINGS, findings=plan.findings)
             elif plan.launch:
                 cands.append((FINDINGS, row, plan, ""))
             else:
                 say(f"review lane: {row['name']}: {plan.why}")
-        for row, tb in turn_back_starts(rows, lane_jobs, now):   # a turned-back branch's finisher job, after the others'
+        for row, tb in turn_back_starts(rows, all_jobs, now):   # a turned-back branch's finisher job, after the others'
             cands.append((TURN_BACK, row, Plan(True, tb.why), tb.job_id))
-        for row, job in due_starts(rows, lane_jobs, owner.mine(cdir), now):   # a registered lane job never started
+        for row, job in due_starts(rows, all_jobs, owner.mine(cdir), now):   # a registered lane job never started
             cands.append((DUE, row, Plan(True, f"job {job.id} ({job.role}) is registered and not started: {job.why}"),
                           job.id))
         for row in rows:
             if row.get("state") != "WAITING FOR REVIEW" or not row.get("worktree") or not row.get("report"):
                 continue
-            plan = plan_review(row, cdir, rs, now, say)
+            plan = plan_review(row, cdir, ours, now, say)
             if plan.stamp:
                 # A reviewer killed between its verdict and its stamp (or a wave that stopped before its step 5): the verdict
                 # is computed and on disk, so stamping it is the lane's (a script's) job, not a second review.
@@ -1165,9 +1252,11 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             return 0
         failed = 0
         for kind, row, plan, cause in cands[:slots]:
-            if kind == DUE:   # the job carries its own command, brief and worktree: the row's tip decides nothing
+            if kind == DUE:   # the job carries its own command, brief and worktree: the row's tip decides nothing; a
+                # start its worktree refuses is no failure (jobs.start_registered says it once per cause)
                 try:
-                    failed += 1 if jobs.start_registered(cdir, cause, say, start, now.timestamp()) else 0
+                    rc = jobs.start_registered(cdir, cause, say, start, now.timestamp())
+                    failed += rc not in (0, jobs.EXIT_REFUSED)
                 except OSError as exc:
                     failed += 1
                     say(f"review lane: {row['name']}: job {cause} did not start ({exc})")
@@ -1186,8 +1275,9 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
                     failed += 1
                     say(f"review lane: {row['name']}: its turn-back finisher job did not start ({exc})")
                     continue
-                say(f"review lane: {row['name']} @{row['tip'][:12]}: {ROLE[kind]} job {job.id} started ({plan.why}"
-                    f"{f'; on {model}' if model else ''}; pid {job.pid})")
+                if jobs.started(job):   # else its start said why its worktree refused it, once per cause
+                    say(f"review lane: {row['name']} @{row['tip'][:12]}: {ROLE[kind]} job {job.id} started ({plan.why}"
+                        f"{f'; on {model}' if model else ''}; pid {job.pid})")
                 continue
             stop = stop_attempt(row, atts.get(row["name"], []), STOP_EXIT[kind]) if kind in STOP_EXIT else None
             bounced = land_lane.bounce_stop(row, atts.get(row["name"], [])) if kind == BOUNCE else None
@@ -1195,80 +1285,41 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
                      refusal_brief(stop) if kind == REFUSAL and stop else
                      bounce_brief(bounced, row["worktree"]) if bounced else "")
             try:
-                rec = launch(cdir, repo, kind, row, plan,
+                job = launch(cdir, repo, kind, row, plan,
                              lambda r: {REVIEW: lambda: review_prompt(r, cdir, repo), FINDINGS: lambda: findings_prompt(r, cdir, repo),
                                         **dict.fromkeys(STOP_BRIEF, lambda: finisher_prompt(r, cdir, repo, cause, brief))}[kind](),
-                             argv, start)
-            except worktree_lease.LeaseHeld as exc:
-                say(f"review lane: {row['name']}: not started: {exc}")
-                continue
+                             argv, start, ours, now)
             except OSError as exc:
                 failed += 1
-                say(f"review lane: {row['name']}: the runner did not start ({exc})")
+                say(f"review lane: {row['name']}: its {kind} job did not start ({exc}): the lane starts it once it is due")
                 continue
             if stop and not stop.get("collected"):   # the unit need not dispatch what the lane did: the stopped attempt only, never an ENQUEUED one
                 land_lane.update(stop, {"collected": True})
-            rs.append(rec)
+            ours.append(job)
+            if not jobs.started(job):   # a new job's first refusal: said here once, and asked again each tick (DUE)
+                say(f"review lane: {row['name']}: its {kind} job {job.id} is registered and not started: {job.refused}")
+                continue
             say(f"review lane: {row['name']} @{row['tip'][:12]}: {ROLE[kind]} started ({plan.why}"
-                f"{f'; on {model}' if model else ''}; pid {rec['pid']}, {rec['log']})")
+                f"{f'; on {model}' if model else ''}; job {job.id}, pid {job.pid}, {job.logs[-1] if job.logs else 'no log'})")
         return 1 if failed else 0
-
-
-# ── the runner ─────────────────────────────────────────────────────────────────────────────────────────────────────
-def run_agent(path: pathlib.Path) -> int:
-    """Run the agent of the record to its end: its prompt on stdin, its stream in the log; stop it on its CEILING
-    (STALLED) or on a loop stop (STOPPED); then record rc, the end head and the verdict its findings file holds."""
-    rec = coord.read_json(path, None)
-    if not isinstance(rec, dict):
-        print(f"review lane: {path} is not a run record")
-        return 2
-    cdir = path.resolve().parents[2]   # <coord>/review-lane/runs/<id>.json
-    outcome = None
-    env = {**os.environ, "COBOL_COORD_DIR": str(cdir), coord.LOOP_UNIT_ENV: LANE_UNIT,
-           **({worktree_lease.PRESENT_ENV: rec["lease"]} if rec.get("lease") else {})}   # its gate and commits present it
-    with open(rec["prompt"], "rb") as prompt, open_shared_log(rec["log"]) as log:
-        # its own session on POSIX: kill_tree's tree there is the process group, which the agent must lead
-        proc = subprocess.Popen(rec["argv"], cwd=rec.get("cwd") or None, stdin=prompt, stdout=log, stderr=subprocess.STDOUT,
-                                env=env, start_new_session=os.name != "nt")
-        began = time.monotonic()
-        while proc.poll() is None:
-            if time.monotonic() - began > float(rec.get("ceiling_min", CEILING_MIN[rec["kind"]])) * 60:
-                outcome = "STALLED"
-            elif land_lane.loop_stop(cdir, owner.mine(cdir)):
-                outcome = "STOPPED"
-            if outcome:
-                kill_tree(proc.pid)
-                break
-            if rec.get("lease"):
-                worktree_lease.beat(rec["worktree"], rec["lease"])
-            time.sleep(float(rec.get("poll_s", POLL_S)))
-        rc = proc.wait()
-    if rec.get("lease"):
-        worktree_lease.release(rec["worktree"], rec["lease"])
-    done = {"rc": rc, "ended": land_lane.now_utc().isoformat(timespec="seconds"), "end_head": land_lane.tip_of(rec.get("worktree")),
-            "verdict": verdict_of(rec), **({"outcome": outcome} if outcome else {})}
-    land_lane.update({**rec, "_path": str(path)}, done)
-    print(f"review lane: {rec['id']} ended exit {rc}{' ' + outcome if outcome else ''}: {done['verdict'] or 'no verdict'}", flush=True)
-    return rc
 
 
 # ── what the enqueue unit and next_unit.py read ────────────────────────────────────────────────────────────────────
 @dataclasses.dataclass
 class Lane:
     ticked_at: dt.datetime | None
-    runs: list[dict[str, Any]]
+    jobs: list[jobs.Job]
     holds: list[dict[str, Any]]
-    unreadable: list[str]
 
     def tick_age_min(self, now: dt.datetime | None = None) -> float | None:
         return None if self.ticked_at is None else ((now or land_lane.now_utc()) - self.ticked_at).total_seconds() / 60
 
 
 def view(cdir: pathlib.Path) -> Lane:
+    """The lane as its readers read it: when it last ticked, its jobs (`agents`, oldest start first) and its holds."""
     t = coord.read_json(lane_dir(cdir) / LAST_TICK, None)
-    unreadable: list[str] = []
-    return Lane(dt.datetime.fromisoformat(t["at"]) if isinstance(t, dict) and t.get("at") else None, runs(cdir, unreadable),
-                coord.review_lane_holds(cdir), unreadable)
+    return Lane(dt.datetime.fromisoformat(t["at"]) if isinstance(t, dict) and t.get("at") else None,
+                agents(jobs.load(cdir)), coord.review_lane_holds(cdir))
 
 
 def agent_work(cdir: pathlib.Path, now: dt.datetime | None = None) -> list[str]:
@@ -1314,20 +1365,22 @@ def collect(cdir: pathlib.Path, branches: list[str], say: Say = print) -> int:
     return rc
 
 
-def unpublished_note(r: dict[str, Any], publication_of: PublicationOf) -> str:
-    """A finished finisher that moved its head and whose end head origin does not hold, in the one predicate's words (the
+def unpublished_note(j: jobs.Job, publication_of: PublicationOf) -> str:
+    """An ENDED finisher that moved its head and whose end head origin does not hold, in the one predicate's words (the
     status line never reads such a branch as in hand)."""
-    if not (finished(r) and r["kind"] in FINISHERS and r.get("end_head") and not r.get("published")
-            and not same_commit(r["end_head"], r["head"])):
+    if not (j.outcome == jobs.ENDED and kind_of(j) in FINISHERS and j.end_head and not j.published
+            and not same_commit(j.end_head, j.head)):
         return ""
-    pub = publication_of(r.get("worktree"), r["branch"], r["end_head"])
-    return "" if pub.published else f" — NOT ON ORIGIN: ended @{r['end_head'][:12]}, {pub.state}"
+    pub = publication_of(j.worktree, j.subject, j.end_head)
+    return "" if pub.published else f" — NOT ON ORIGIN: ended @{j.end_head[:12]}, {pub.state}"
 
 
 def status_lines(cdir: pathlib.Path, now: dt.datetime | None = None, publication_of: PublicationOf = publication) -> list[str]:
+    """`status`: the lane's header, its holds, and the newest job of each kind of each branch: how it stands
+    (`end_word`), a reviewer's verdict, its newest log, and a finisher's end head origin does not hold."""
     lane = view(cdir)
     age = lane.tick_age_min(now)
-    alive_n = sum(1 for r in lane.runs if not finished(r))
+    alive_n = sum(1 for j in lane.jobs if j.outcome is None)
     head = (f"=== REVIEW LANE: {alive_n} running · {len([h for h in lane.holds if not h.get('collected')])} held · " +
             ("never ticked: the lane is not running" if age is None else
              f"last tick {age:.0f} min ago" + (f" — STALE (over {LANE_STALE_MIN} min): run `review_lane.py tick`" if age > LANE_STALE_MIN else ""))
@@ -1336,20 +1389,21 @@ def status_lines(cdir: pathlib.Path, now: dt.datetime | None = None, publication
     out += [f"HOLD             {h['branch']} @{h['head'][:12]}{' [collected]' if h.get('collected') else ''}: {h['why']}"
             f" (findings file {h.get('findings') or findings_path(cdir, h['branch'])}"
             f"{': handed back, the planner plans its finisher' if h.get('kind') == FINDINGS else ''})" for h in lane.holds]
-    latest: dict[tuple[str, str], dict[str, Any]] = {}
-    for r in lane.runs:
-        latest[(r["branch"], r["kind"])] = r
-    for r in latest.values():
-        state = ("RUNNING" if not finished(r) else (r.get("outcome") or f"exit {r.get('rc')}"))
-        out.append(f"{r['kind'].upper():<16} {r['branch']} @{r['head'][:12]} round {r['round']}: {state}"
-                   f"{' → ' + r['verdict'] if r.get('verdict') else ''} ({r['log']})" + unpublished_note(r, publication_of))
-    out += [f"UNREADABLE       {p}: not a run record" for p in lane.unreadable]
+    latest: dict[tuple[str, str], jobs.Job] = {}
+    for j in lane.jobs:
+        latest[(j.subject, kind_of(j))] = j
+    at = (now or dt.datetime.now(dt.timezone.utc)).timestamp()
+    for j in latest.values():
+        out.append(f"{kind_of(j).upper():<16} {j.subject} @{(j.head or '')[:12]} round {j.round}: {end_word(j, at)}"
+                   f"{' → ' + j.verdict if j.verdict else ''} ({j.logs[-1] if j.logs else 'no log'})"
+                   + unpublished_note(j, publication_of))
     return out
 
 
 # ── the self-test ──────────────────────────────────────────────────────────────────────────────────────────────────
 def self_test() -> int:
     from scratch_repo import ScratchRepo, isolate, remove_tree, scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
+    import worktree_lease  # noqa: PLC0415  (scripts/: THE worktree lease, which a finisher's job takes)
     import verdict_line  # noqa: PLC0415  (scripts/: the one home of the landing's verdict line)
     fails: list[str] = []
 
@@ -1378,10 +1432,10 @@ def self_test() -> int:
                                                                   "landing_order": []})
 
     class Fake:
-        """The tick's collaborators: spawn, liveness, the worktrees' tips, the budget."""
+        """The tick's collaborators: spawn, the worktrees' tips, the budget, origin."""
 
         def __init__(self, c: pathlib.Path, rows: list[dict[str, Any]], **kw: Any) -> None:
-            self.c, self.rows, self.said, self.started, self.live, self.decision = c, rows, [], [], set(), "go"
+            self.c, self.rows, self.said, self.started, self.decision = c, rows, [], [], "go"
             self.max_agents = kw.get("max_agents", MAX_AGENTS)
             self.files: dict[str, list[str] | None] = kw.get("files", {})
             self.pub: dict[str, Publication] = {}      # branch -> where origin stands (default: PUSHED)
@@ -1391,10 +1445,8 @@ def self_test() -> int:
             survey(c, rows)
 
         def start(self, argv: list[str], log: pathlib.Path) -> int:
-            pid = next(self.pids)
-            self.live.add(pid)
             self.started.append(argv)
-            return pid
+            return next(self.pids)
 
         def publication_of(self, wt: str | None, branch: str, tip: str | None) -> Publication:
             return self.pub.get(branch, Publication(PUSHED, tip))
@@ -1405,22 +1457,23 @@ def self_test() -> int:
             return self.push_error
 
         def tick(self, now: dt.datetime = t0) -> list[tuple[str, str]]:
-            before = {r["id"] for r in runs(self.c)}
+            before = {j.id for j in agents(jobs.load(self.c))}
             tips = {r["worktree"]: r["tip"] for r in self.rows}
             tick(self.c, root, max_agents=self.max_agents, budget=lambda: self.decision, start=self.start,
-                 alive=lambda r: r.get("pid") in self.live, tip=tips.get, publication_of=self.publication_of, push=self.push,
+                 tip=tips.get, publication_of=self.publication_of, push=self.push,
                  brief_for=lambda b: f"BRIEF of {b}",
                  files_for=lambda r: self.files.get(r["worktree"]), now=now, say=self.said.append)
-            return [(r["kind"], r["branch"]) for r in runs(self.c) if r["id"] not in before]
+            return [(kind_of(j), j.subject) for j in agents(jobs.load(self.c)) if j.id not in before]
 
-    def end(c: pathlib.Path, r: dict[str, Any], rc: int = 0, end_head: str | None = None, **more: Any) -> None:
-        land_lane.update(r, {"rc": rc, "ended": t0.isoformat(), "end_head": end_head or r["head"], "verdict": None, **more})
+    def end(c: pathlib.Path, j: jobs.Job, rc: int = 0, end_head: str | None = None, outcome: str | None = None) -> None:
+        """The job's runner records the end of its start (jobs.end_start): who ended it, if its runner did (`outcome`)."""
+        jobs.end_start(c, j.id, rc=rc, end_head=end_head or j.head, end=outcome, now=t0.timestamp())
 
-    def prompt_of(r: dict[str, Any]) -> str:
-        return pathlib.Path(r["prompt"]).read_text(encoding="utf-8")
+    def prompt_of(j: jobs.Job) -> str:
+        return pathlib.Path(str(j.brief)).read_text(encoding="utf-8")
 
-    def runs_of(c: pathlib.Path, branch: str, kind: str = REVIEW) -> list[dict[str, Any]]:
-        return mine(runs(c), branch, kind)
+    def jobs_of(c: pathlib.Path, branch: str, kind: str = REVIEW) -> list[jobs.Job]:
+        return mine(agents(jobs.load(c)), branch, kind)
 
     try:
         # 1. A branch WAITING FOR REVIEW gets ONE reviewer: round 1, the lane's findings file, the role's own definition.
@@ -1428,25 +1481,34 @@ def self_test() -> int:
         f = Fake(c, [row("b1", "WAITING FOR REVIEW", "a1a1a1a"), row("b2", "WAITING TO LAND", "b2b2b2b"), row("b3", "IN FLIGHT", "c3c3c3c")])
         started = f.tick()
         expect("a branch WAITING FOR REVIEW starts ONE reviewer, and no other state does", started == [(REVIEW, "b1")], str(started))
-        r = runs_of(c, "b1")[0]
+        r = jobs_of(c, "b1")[0]
         p = prompt_of(r)
+        expect("the reviewer is a job of the lane: its exit is its result, its deadline the WAITING FOR REVIEW row's, its "
+               "round and the lane's findings file fields of the one record",
+               (r.role, r.ends_at_exit, r.deadline_min, r.round, r.findings, r.outcome)
+               == (JOB_ROLE[REVIEW], True, landing_states.STATES["WAITING FOR REVIEW"].deadline_min, 1,
+                   str(findings_path(c, "b1")), None), str(r))
         expect("the reviewer runs the role's own definition in a headless session, the prompt on stdin",
-               r["argv"][:4] == ["claude", "-p", "--agent", "cobol-reviewer"] and "--session-id" in r["argv"]
-               and "--permission-prompts" in r["argv"], str(r["argv"]))
+               r.argv[:4] == ["claude", "-p", "--agent", "cobol-reviewer"] and "--session-id" in r.argv
+               and "--permission-prompts" in r.argv, str(r.argv))
         expect("the prompt names the branch, worktree, head, report, the lane's findings file, the label, round 1, the blocking "
                "severities, both stop files and the result line",
-               all(s in p for s in (r["branch"], r["worktree"], r["head"], r["report"], r["findings"], r["label"], "round 1",
-                                    "critical,high,medium", str(coord.global_stop(str(c))), "STOP-loop", "REVIEW LANE RESULT"))
+               all(s in p for s in (r.subject, r.worktree, r.head, f.rows[0]["report"], r.findings, "lane-review-b1-r1-1",
+                                    "round 1", "critical,high,medium", str(coord.global_stop(str(c))), "STOP-loop",
+                                    "REVIEW LANE RESULT"))
                and "RE-REVIEW" not in p, p[:300])
         expect("the findings file is the one review_findings reads back to its branch",
-               review_findings.NAMED_FINDINGS.match(pathlib.Path(r["findings"]).name)["branch"] == "b1", r["findings"])
-        own = pathlib.Path(r["scratch"])
+               review_findings.NAMED_FINDINGS.match(pathlib.Path(r.findings).name)["branch"] == "b1", r.findings)
+        own = pathlib.Path(r.scratch)
         expect("the prompt names the reviewer's OWN scratch directory (P16, PB4473): beside its findings file, created before it "
                "starts, and not the folder of another branch's reviewer or the session scratchpad",
                f"YOUR SCRATCH DIRECTORY is {own} (MANDATORY-PRACTICES P16" in p and own.is_dir()
-               and own.parent == pathlib.Path(r["findings"]).parent and own.name == pathlib.Path(r["findings"]).stem
+               and own.parent == pathlib.Path(str(r.findings)).parent and own.name == pathlib.Path(str(r.findings)).stem
                and own != scratch_path(c, REVIEW, "b2") and "session scratchpad" in p, f"{own} {p[:300]}")
         expect("a second tick while the reviewer runs starts none", f.tick() == [], str(f.said))
+        expect("the agent's start is the one runner of every job (`jobs.py run`), started detached",
+               f.started[0][1:4] == [str(pathlib.Path(jobs.__file__).resolve()), "--coord", str(c)]
+               and f.started[0][4:6] == ["run", r.id], str(f.started))
 
         # 2. Stops, the budget, the survey's age, the tip that moved, and the cap. The fleet stop is the one a live
         #    supervisor writes for its own wind-down (coord.loop_fleet_stop: one whose writer has ended stops nothing).
@@ -1481,9 +1543,9 @@ def self_test() -> int:
         expect("a survey older than land_lane.SURVEY_MAX_AGE_MIN launches nothing", f2.tick() == [] and any("old" in s for s in f2.said), str(f2.said))
         survey(c2, f2.rows)
         tips_moved = Fake(c2, [row("s1", "WAITING FOR REVIEW", "a1a1a1a")])
-        tick(c2, root, budget=lambda: "go", start=tips_moved.start, alive=lambda r: False, tip=lambda wt: "ffffffff", now=t0, say=tips_moved.said.append)
+        tick(c2, root, budget=lambda: "go", start=tips_moved.start, tip=lambda wt: "ffffffff", now=t0, say=tips_moved.said.append)
         expect("a branch that moved since the survey is left for the next tick",
-               not runs(c2) and any("moved since the survey" in s for s in tips_moved.said), str(tips_moved.said))
+               not agents(jobs.load(c2)) and any("moved since the survey" in s for s in tips_moved.said), str(tips_moved.said))
         c3 = fresh()
         f3 = Fake(c3, [row(f"m{i}", "WAITING FOR REVIEW", f"{i}{i}{i}{i}{i}{i}{i}") for i in range(1, 5)], max_agents=2)
         expect("at most max-agents agents run at once, in survey order", f3.tick() == [(REVIEW, "m1"), (REVIEW, "m2")], str(f3.said))
@@ -1498,9 +1560,9 @@ def self_test() -> int:
         expect("another reviewer's `start` at the head (no verdict, young) is a lease: no second reviewer",
                f4.tick() == [] and any("started" in s and "no verdict yet" in s for s in f4.said), str(f4.said))
         started_at = dt.datetime.fromisoformat(review_findings.rounds(wave)[0].started)
-        later = started_at + dt.timedelta(minutes=REVIEWER_CEILING_MIN + 1)
+        later = started_at + dt.timedelta(minutes=deadline_min(REVIEW) + 1)
         survey(c4, f4.rows, later)
-        expect("the same `start` past the reviewer ceiling is a dead reviewer's: the lane reviews",
+        expect("the same `start` past the reviewer's deadline is a dead reviewer's: the lane reviews",
                f4.tick(later) == [(REVIEW, "L1")], str(f4.said))
         c5 = fresh()
         done5 = c5 / "scratch" / "review-w9-b.jsonl"
@@ -1549,28 +1611,33 @@ def self_test() -> int:
         expect("a findings file that names another branch is no lease",
                Fake(c5b, [row("L3", "WAITING FOR REVIEW", "a1a1a1a")]).tick() == [(REVIEW, "L3")])
 
-        # 4. RESTART-SAFE: a killed reviewer leaves its start (and maybe a cut-off line); the next tick starts the round again.
+        # 4. RESTART-SAFE: a reviewer that ENDED before its verdict (here its runner ended it past its deadline) leaves its
+        #    start (and maybe a cut-off line); the next tick mends the cut-off append and starts the round again. One whose
+        #    agent DIED has no result: the jobs step resumes it (jobs.recover), and no reviewer starts beside it.
         c6 = fresh()
         f6 = Fake(c6, [row("K1", "WAITING FOR REVIEW", "a1a1a1a")])
         f6.tick()
-        k = runs_of(c6, "K1")[0]
-        own = pathlib.Path(k["findings"])
-        review_findings.start(own, 1, "K1", "a1a1a1a", k["label"])
+        k = jobs_of(c6, "K1")[0]
+        own = pathlib.Path(str(k.findings))
+        review_findings.start(own, 1, "K1", "a1a1a1a", "lane-review-K1-r1-1")
         review_findings.finding(own, 1, json.dumps({"file": "x.py", "line": 3, "category": "correctness", "severity": "high",
                                                     "summary": "s", "failure_scenario": "f"}))
         cut = json.dumps({"kind": "finding", "round": 1, "summary": "§ half"}, ensure_ascii=False).encode()
         own.write_bytes(own.read_bytes() + cut[:cut.index("§".encode()) + 1])
-        f6.live.clear()   # the runner is gone (killed)
-        expect("the killed reviewer's cut-off append reads TORN before the tick", review_findings.last_verdict(own)["verdict"] == "TORN")
+        expect("the reviewer's cut-off append reads TORN before the tick", review_findings.last_verdict(own)["verdict"] == "TORN")
+        expect("a reviewer job with no result (alive, or dead and resumed by the jobs step) has the branch: no second "
+               "reviewer starts and nothing is mended", f6.tick() == [] and any("its reviewer is running" in s for s in f6.said)
+               and review_findings.last_verdict(own)["verdict"] == "TORN", str(f6.said))
+        end(c6, k, 1, outcome=jobs.STALLED)   # its runner ended it past its deadline: the job ENDED with no verdict
         again = f6.tick()
-        k2 = runs_of(c6, "K1")
-        expect("the next tick reaps it DIED, mends the cut-off append and starts the SAME round again, with no hand repair",
-               again == [(REVIEW, "K1")] and k2[0].get("outcome") == "DIED" and k2[1]["round"] == 1
+        k2 = jobs_of(c6, "K1")
+        expect("the next tick mends the cut-off append and starts the SAME round again, with no hand repair",
+               again == [(REVIEW, "K1")] and (k2[0].outcome, k2[0].end) == (jobs.ENDED, jobs.STALLED) and k2[1].round == 1
                and review_findings.last_verdict(own) is None and any("mended" in s for s in f6.said), f"{again} {f6.said}")
-        expect("the restart's prompt lists what the dead reviewer recorded and does not record it again",
+        expect("the restart's prompt lists what the ended reviewer recorded and does not record it again",
                "STARTED BEFORE" in prompt_of(k2[1]) and "do not record those findings again" in prompt_of(k2[1]), prompt_of(k2[1])[-400:])
         expect("`start` of the unfinished round is allowed, and the standing finding counts at the verdict",
-               review_findings.start(own, 1, "K1", "a1a1a1a", k2[1]["label"])["round"] == 1
+               review_findings.start(own, 1, "K1", "a1a1a1a", "lane-review-K1-r1-2")["round"] == 1
                and review_findings.verdict(own, 1)["findings"] == 1)
         c7 = fresh()
         f7 = Fake(c7, [row("K2", "WAITING FOR REVIEW", "a1a1a1a")])
@@ -1586,12 +1653,12 @@ def self_test() -> int:
         bad.unlink()
         review_findings.start(bad, 1, "K2", "a1a1a1a", "enqueue-review-K2-r1")
         expect("a mended torn-file hold with the unit's reviewer open in the lane's own file starts NO second reviewer",
-               f7.tick() == [] and not runs_of(c7, "K2")
+               f7.tick() == [] and not jobs_of(c7, "K2")
                and "until the enqueue unit collects it" in plan_review(f7.rows[0], c7, [], t0, f7.said.append).why, str(f7.said))
-        expect("the lane keeps waiting on later ticks too, the hold uncollected", f7.tick() == [] and not runs_of(c7, "K2"), str(f7.said))
+        expect("the lane keeps waiting on later ticks too, the hold uncollected", f7.tick() == [] and not jobs_of(c7, "K2"), str(f7.said))
         collect(c7, ["K2"], say=lambda s: None)
         expect("once the unit has collected the hold, its reviewer gone, the lane starts the open round again",
-               f7.tick() == [(REVIEW, "K2")] and runs_of(c7, "K2")[0]["round"] == 1, str(f7.said))
+               f7.tick() == [(REVIEW, "K2")] and jobs_of(c7, "K2")[0].round == 1, str(f7.said))
 
         # 5. ROUNDS: round 2 reviews the finisher's diff; past REVIEW_FIX_ROUNDS the blocking set is the cap's.
         c8 = fresh()
@@ -1601,9 +1668,9 @@ def self_test() -> int:
         review_findings.verdict(own8, 1)
         f8 = Fake(c8, [row("R1", "WAITING FOR REVIEW", "b2b2b2b")])
         f8.tick()
-        r8 = runs_of(c8, "R1")[0]
+        r8 = jobs_of(c8, "R1")[0]
         expect("a branch that moved past a reviewed head is round 2, a RE-REVIEW of the diff since that head",
-               r8["round"] == 2 and r8["prev_head"] == "a1a1a1a" and "RE-REVIEW" in prompt_of(r8)
+               r8.round == 2 and "RE-REVIEW" in prompt_of(r8)
                and "git diff a1a1a1a..HEAD" in prompt_of(r8) and "critical,high,medium" in prompt_of(r8), prompt_of(r8)[:400])
         expect("the blocking severities are the cap's after the review lane's finisher rounds",
                blocking_for(REVIEW_FIX_ROUNDS) == "critical,high,medium" and blocking_for(REVIEW_FIX_ROUNDS + 1) == "critical,high")
@@ -1613,8 +1680,7 @@ def self_test() -> int:
         f9 = Fake(c9, [row("A1", "WAITING FOR REVIEW", "a1a1a1a")])
         for i in range(ATTEMPT_LIMIT):
             expect(f"review attempt {i + 1} starts", f9.tick() == [(REVIEW, "A1")], str(f9.said))
-            end(c9, runs_of(c9, "A1")[-1], 1, outcome="STALLED")
-            f9.live.clear()
+            end(c9, jobs_of(c9, "A1")[-1], 1, outcome=jobs.STALLED)
         expect("after ATTEMPT_LIMIT reviewers with no verdict at one head the lane HOLDS, starts none, and asks for the unit",
                f9.tick() == [] and any(h["branch"] == "A1" for h in coord.review_lane_holds(c9))
                and any(w.startswith("review lane holds: A1") for w in agent_work(c9, t0)), f"{f9.said} {agent_work(c9, t0)}")
@@ -1625,8 +1691,7 @@ def self_test() -> int:
         f9s = Fake(c9s, [row("A2", "WAITING FOR REVIEW", "a1a1a1a")])
         for i in range(ATTEMPT_LIMIT + 1):
             expect(f"review {i + 1} after {i} loop stops starts again", f9s.tick() == [(REVIEW, "A2")] and not coord.review_lane_holds(c9s), str(f9s.said))
-            end(c9s, runs_of(c9s, "A2")[-1], 1, outcome="STOPPED")
-            f9s.live.clear()
+            end(c9s, jobs_of(c9s, "A2")[-1], 1, outcome=jobs.STOPPED)
         expect("loop stops never make a HOLD for the enqueue unit", not coord.review_lane_holds(c9s) and agent_work(c9s, t0) == [], str(agent_work(c9s, t0)))
 
         # 7. THE CONFLICT FINISHER: an exit 4 and a DIRTY bounce each get ONE per head, with the brief; the exit 4 is collected.
@@ -1641,20 +1706,24 @@ def self_test() -> int:
         started = f10.tick()
         expect("an exit-4 stop and a DIRTY bounce each start a conflict finisher; a bounce for failed checks does not",
                started == [(CONFLICT, "F1"), (CONFLICT, "F2")], str(started))
-        pf = prompt_of(runs_of(c10, "F1", CONFLICT)[0])
+        pf = prompt_of(jobs_of(c10, "F1", CONFLICT)[0])
         expect("the finisher runs the cobol-finisher role; its prompt carries finisher-brief.md, the stop line and the brief verbatim",
-               runs_of(c10, "F1", CONFLICT)[0]["argv"][3] == "cobol-finisher" and "finisher-brief.md" in pf and "ENQUEUE: CONFLICT" in pf
+               jobs_of(c10, "F1", CONFLICT)[0].argv[3] == "cobol-finisher" and "finisher-brief.md" in pf and "ENQUEUE: CONFLICT" in pf
                and "BRIEF of F1" in pf and "FINISHER RESULT" in pf, pf[:400])
-        fin = pathlib.Path(runs_of(c10, "F1", CONFLICT)[0]["scratch"])
+        expect("the finisher is a job of the lane, its deadline the STOPPED row's", (jobs_of(c10, "F1", CONFLICT)[0].role,
+               jobs_of(c10, "F1", CONFLICT)[0].deadline_min) == ("conflict", landing_states.STATES["STOPPED"].deadline_min))
+        fin = pathlib.Path(str(jobs_of(c10, "F1", CONFLICT)[0].scratch))
         expect("the finisher gets its own scratch directory too (P16), distinct from the reviewer's of the same branch",
                f"YOUR SCRATCH DIRECTORY is {fin} (MANDATORY-PRACTICES P16" in pf and fin.is_dir()
                and fin == scratch_path(c10, CONFLICT, "F1") and fin != scratch_path(c10, REVIEW, "F1"), f"{fin} {pf[:300]}")
         expect("the lane collects the exit-4 attempt it started a finisher for", land_lane.attempts(c10)[0].get("collected") is True)
         expect("the unit's work is the failed-checks bounce only; the lane's rows are nobody's",
                land_lane.agent_work(c10, t0).reasons == ["bounced: F3"] and land_lane.stop_reason(c10) is None, str(land_lane.agent_work(c10, t0).reasons))
-        # THE WORKTREE LEASE (DESIGN-landing-pipeline.md section 9.1): a finisher starts only under its worktree's lease. In a worktree an
-        # operator's agent holds, none starts and nothing is written; in a free one the run record names its lease, which
-        # the runner presents to the finisher's gate and commits and gives back when the agent ends.
+        # THE WORKTREE LEASE (DESIGN-landing-pipeline.md section 9.1): a finisher starts only under its worktree's
+        # lease, which its job's start takes (jobs.launch). In a worktree an operator's agent holds, its job is
+        # registered and not started, said once, and asked again each tick; in a free one its job record names its
+        # lease, which the runner presents to the finisher's gate and commits and gives back when the agent ends
+        # (jobs.run_job).
         lrepo = ScratchRepo.init(root / "lease-repo")
         lrepo.commit("base", {"a.txt": "a"})
         lrepo.worktree(root / "wt-L1", branch="L1")
@@ -1663,22 +1732,45 @@ def self_test() -> int:
                                    coord_dir=root / "lease-coord")
         cl = fresh()
         fl = Fake(cl, [row("L1", "BOUNCED", "l1l1l1l", conflicts=True, why="pull request #7 conflicts with main (merge state DIRTY)"),
-                       row("L2", "BOUNCED", "l2l2l2l", conflicts=True, why="pull request #8 conflicts with main (merge state DIRTY)")])
-        started_l = fl.tick()
-        l2 = runs_of(cl, "L2", CONFLICT)
+                       row("L2", "BOUNCED", "l2l2l2l", conflicts=True, why="pull request #8 conflicts with main (merge state DIRTY)")],
+                  max_agents=2)
+        fl.tick()
+
+        def lock_of(name: str) -> worktree_lease.Lease | None:
+            return worktree_lease.Lease.parse(worktree_lease.read_reason(root / f"wt-{name}"))
+
+        def ran(name: str) -> list[str]:
+            """The job ids of `name`'s conflict finishers whose runner the lane started (argv: ... run <id> ...)."""
+            ids = {j.id for j in jobs_of(cl, name, CONFLICT)}
+            return [a[5] for a in fl.started if a[5] in ids]
+
+        l1, l2 = jobs_of(cl, "L1", CONFLICT), jobs_of(cl, "L2", CONFLICT)
+        def refusals() -> list[str]:
+            return [s for s in fl.said if "L1" in s and "not started" in s and "hand dispatch" in s]
         expect("a finisher in a worktree another holder leases is not started, naming the holder; one in a free worktree "
-               "starts under a job lease its run record names",
-               started_l == [(CONFLICT, "L2")] and not runs_of(cl, "L1", CONFLICT)
-               and any("L1: not started" in s and "hand dispatch" in s for s in fl.said)
-               and worktree_lease.Lease.parse(worktree_lease.read_reason(root / "wt-L1")) == held
-               and l2 and worktree_lease.Lease.parse(worktree_lease.read_reason(root / "wt-L2")).id == l2[0]["lease"],
-               f"{started_l} {fl.said}")
+               "starts under a job lease its job record names",
+               len(l1) == 1 and not jobs.started(l1[0]) and "hand dispatch" in str(l1[0].refused) and not ran("L1")
+               and len(refusals()) == 1 and lock_of("L1") == held
+               and len(l2) == 1 and ran("L2") == [l2[0].id] and lock_of("L2") is not None
+               and (lock_of("L2").kind, lock_of("L2").holder, lock_of("L2").id) == ("job", l2[0].id, l2[0].lease),
+               f"{l1} {l2} {fl.said}")
+        fl.tick()
+        expect("the next tick asks again and says nothing new (once per holder), the waiting job taking no agent slot",
+               len(refusals()) == 1 and not ran("L1") and not any("slots busy" in s for s in fl.said)
+               and len(jobs_of(cl, "L1", CONFLICT)) == 1, str(fl.said))
         worktree_lease.release(root / "wt-L1", held.id)
-        worktree_lease.release(root / "wt-L2", l2[0]["lease"] if l2 else "")
-        end(c10, runs_of(c10, "F2", CONFLICT)[0], 0, end_head="e5e5e5e")   # F2's finisher committed
-        f10.live.clear()                                                   # F1's runner is gone with no rc
+        fl.tick()
+        l1 = jobs_of(cl, "L1", CONFLICT)
+        expect("the hand lease released, the next tick starts it under a job lease of its own",
+               ran("L1") == [l1[0].id] and lock_of("L1") is not None
+               and (lock_of("L1").kind, lock_of("L1").holder, lock_of("L1").id) == ("job", l1[0].id, l1[0].lease),
+               f"{l1} {fl.said}")
+        for name, j in (("L1", l1[0]), ("L2", l2[0])):
+            worktree_lease.release(root / f"wt-{name}", str(j.lease))
+        end(c10, jobs_of(c10, "F2", CONFLICT)[0], 0, end_head="e5e5e5e")   # F2's finisher committed
+        end(c10, jobs_of(c10, "F1", CONFLICT)[0], 0)                        # F1's ended with the head where it found it
         expect("ONE finisher per head: the same conflict at the same head starts none", f10.tick() == [], str(f10.said))
-        expect("a finisher that ended (here DIED) with the head where it found it is a HOLD for the enqueue unit",
+        expect("a finisher that ended with the head where it found it is a HOLD for the enqueue unit",
                any(h["branch"] == "F1" and "head unchanged" in h["why"] for h in coord.review_lane_holds(c10)), str(coord.review_lane_holds(c10)))
         expect("a finisher that moved the head is judged and holds nothing", not any(h["branch"] == "F2" for h in coord.review_lane_holds(c10)), str(coord.review_lane_holds(c10)))
         expect("`collect` clears a hold from the unit's work", collect(c10, ["F1"], say=lambda s: None) == 0
@@ -1751,6 +1843,19 @@ def self_test() -> int:
                len(coord.review_lane_holds(ck)) == 1
                and (drop_stale_holds(ck, {"H2": row("H2", "BOUNCED", "h3h3h3h")}), not coord.review_lane_holds(ck))[1],
                str(coord.review_lane_holds(ck)))
+        # a conflict finisher whose agent died and whose recovery PARKED it (jobs.recover) resolved nothing either
+        c10p = fresh()
+        att_p = land_lane.lane_dir(c10p) / land_lane.ATTEMPTS
+        att_p.mkdir(parents=True)
+        coord.write_json(att_p / "000001-x-F6.json", dict(rec4, id="000001-x-F6", branch="F6", worktree=str(root / "wt-F6"),
+                                                          verdict=verdict_line.render(verdict_line.conflict_outcome(["x.py"]), "F6")))
+        f10p = Fake(c10p, [row("F6", "STOPPED", "a1a1a1a")])
+        expect("an exit-4 stop starts its conflict finisher", f10p.tick() == [(CONFLICT, "F6")], str(f10p.said))
+        jobs.update(c10p, jobs_of(c10p, "F6", CONFLICT)[0].id, lambda j: setattr(j, "outcome", "PARKED"))
+        expect("a conflict finisher its recovery PARKED at the head is a HOLD of kind conflict, and none starts again",
+               f10p.tick() == [] and any(h["branch"] == "F6" and "head unchanged" in h["why"] and "PARKED" in h["why"]
+                                         and h.get("kind") == CONFLICT for h in coord.review_lane_holds(c10p)),
+               str(coord.review_lane_holds(c10p)))
         # the lane collects ONLY the exit-4 attempt; a DIRTY bounce's latest attempt is the ENQUEUED one, still owed
         # its leads and landing record. A finisher a loop stop cut off is started again, not held.
         c10b = fresh()
@@ -1788,7 +1893,7 @@ def self_test() -> int:
             f10m = Fake(c10m, [row("F5", "BOUNCED", "a1a1a1a", conflicts=True, why="pull request #9 conflicts with main (merge state DIRTY)")],
                         files={str(root / "wt-F5"): files})
             f10m.tick()
-            argv_m = (runs_of(c10m, "F5", CONFLICT) or [{"argv": []}])[-1]["argv"]
+            argv_m = [*(j.argv or []) for j in jobs_of(c10m, "F5", CONFLICT)[-1:]]
             expect(f"the tick starts a {len(files)}-file conflict's finisher on {model or 'the role model'}",
                    (("--model" in argv_m and argv_m[argv_m.index("--model") + 1] == model) if model else "--model" not in argv_m)
                    and any((f"on {model}" in s) == bool(model) for s in f10m.said if "started" in s), str(argv_m) + str(f10m.said))
@@ -1796,8 +1901,7 @@ def self_test() -> int:
                land_lane.attempts(c10b)[0].get("collected") is False
                and any("F4" in w for w in land_lane.agent_work(c10b, t0).reasons), str(land_lane.agent_work(c10b, t0).reasons))
         for i in range(2):
-            end(c10b, runs_of(c10b, "F4", CONFLICT)[-1], 1, outcome="STOPPED")
-            f10b.live.clear()
+            end(c10b, jobs_of(c10b, "F4", CONFLICT)[-1], 1, outcome=jobs.STOPPED)
             expect(f"a finisher cut off by a loop stop (stop {i + 1}) is started again at the same head",
                    f10b.tick() == [(CONFLICT, "F4")] and not coord.review_lane_holds(c10b), str(f10b.said))
 
@@ -1812,7 +1916,7 @@ def self_test() -> int:
         survey(c11, f11.rows, stale)
         f11.tick()
         expect("a tick that read a stale survey is not a tick: the lane still reports not ticking and the survey is the unit's to take",
-               not runs(c11) and view(c11).ticked_at is None and not agent_work(c11, t0), str(agent_work(c11, t0)))
+               not agents(jobs.load(c11)) and view(c11).ticked_at is None and not agent_work(c11, t0), str(agent_work(c11, t0)))
         survey(c11, f11.rows, t0 - dt.timedelta(minutes=15))
         expect("a 15 min old survey is fresh to agent_work and to the tick alike",
                any("W1" in w for w in agent_work(c11, t0)) and f11.tick() == [(REVIEW, "W1")], str(f11.said))
@@ -1842,30 +1946,29 @@ def self_test() -> int:
         c14, fp14 = findings_case(1)
         f14 = Fake(c14, [row("F1", "DECISION", f"a1a1a1a", findings_file=str(fp14))])
         expect("a FINDINGS branch starts ONE cobol-finisher at once (the planner is not waited for)", f14.tick() == [(FINDINGS, "F1")], str(f14.said))
-        r14 = runs_of(c14, "F1", FINDINGS)[0]
+        r14 = jobs_of(c14, "F1", FINDINGS)[0]
         p14 = prompt_of(r14)
         expect("it runs the finisher's own definition, and its prompt names the findings file, round, report, worktree, head, "
                "its own scratch directory, both stop files and the result line",
-               r14["argv"][:4] == ["claude", "-p", "--agent", "cobol-finisher"] and r14["findings"] == str(fp14) and r14["round"] == 1
-               and all(s in p14 for s in (str(fp14), "round 1", r14["report"], r14["worktree"], r14["head"], "REVIEW FINDINGS",
-                                          f"YOUR SCRATCH DIRECTORY is {r14['scratch']}", "STOP-loop", "FINISHER RESULT", "## Review findings"))
-               and pathlib.Path(r14["scratch"]).name == "findings-F1", p14[:400])
+               r14.argv[:4] == ["claude", "-p", "--agent", "cobol-finisher"] and r14.findings == str(fp14) and r14.round == 1
+               and all(s in p14 for s in (str(fp14), "round 1", f14.rows[0]["report"], r14.worktree, r14.head, "REVIEW FINDINGS",
+                                          f"YOUR SCRATCH DIRECTORY is {r14.scratch}", "STOP-loop", "FINISHER RESULT", "## Review findings"))
+               and pathlib.Path(str(r14.scratch)).name == "findings-F1", p14[:400])
         expect("a second tick while it runs starts no second finisher and no reviewer", f14.tick() == [], str(f14.said))
         # the finisher's commits: the branch reads WAITING FOR REVIEW at the new head, and the lane reviews it NOW (no 5 min grace)
         end(c14, r14, 0, end_head="b2b2b2b")
-        f14.live.clear()
         f14.rows[0].update(state="WAITING FOR REVIEW", tip="b2b2b2b", findings_file=None)
         os.utime(f14.rows[0]["report"], None) if os.path.exists(f14.rows[0]["report"]) else pathlib.Path(f14.rows[0]["report"]).write_text("", encoding="utf-8", newline="\n")
         survey(c14, f14.rows)
         expect("the finisher's new head is reviewed again at once (its report is minutes old)", f14.tick() == [(REVIEW, "F1")], str(f14.said))
         # the re-review is round 2 OF THE FILE THE FINISHER ANSWERED (the wave's), the diff since round 1's head, so the
         # cap counts on; not round 1 of the lane's own file over the whole branch
-        rv14 = runs_of(c14, "F1", REVIEW)[0]
+        rv14 = jobs_of(c14, "F1", REVIEW)[0]
         pv14 = prompt_of(rv14)
         expect("the re-review is round 2 of the answered file, scoped to the diff since the head round 1 reviewed",
-               rv14["findings"] == str(fp14) and rv14["round"] == 2 and rv14["prev_head"] == "a1a1a1a"
+               rv14.findings == str(fp14) and rv14.round == 2
                and f"git diff a1a1a1a..HEAD" in pv14 and str(fp14) in pv14 and not findings_path(c14, "F1").exists(),
-               f"{rv14['findings']} round {rv14['round']} prev {rv14['prev_head']}")
+               f"{rv14.findings} round {rv14.round}")
         # while a finisher runs, a reviewer is not started over its WIP commits
         c14b, fp14b = findings_case(1)
         f14b = Fake(c14b, [row("F2", "DECISION", "a1a1a1a", findings_file=str(fp14b))])
@@ -1886,8 +1989,7 @@ def self_test() -> int:
         f16 = Fake(c16, [row("F4", "DECISION", "a1a1a1a", findings_file=str(fp16))])
         for i in range(ATTEMPT_LIMIT):
             expect(f"findings finisher attempt {i + 1} starts", f16.tick() == [(FINDINGS, "F4")], str(f16.said))
-            end(c16, runs_of(c16, "F4", FINDINGS)[-1], 1)
-            f16.live.clear()
+            end(c16, jobs_of(c16, "F4", FINDINGS)[-1], 1)
         expect("after ATTEMPT_LIMIT findings finishers that moved nothing the lane HOLDS, starts none, and asks for the unit",
                f16.tick() == [] and any(h["branch"] == "F4" for h in coord.review_lane_holds(c16)) and any(w.startswith("review lane holds: F4") for w in agent_work(c16, t0)),
                f"{f16.said} {agent_work(c16, t0)}")
@@ -1910,8 +2012,7 @@ def self_test() -> int:
         f17 = Fake(c17, [row("F5", "DECISION", "a1a1a1a", findings_file=str(fp17))])
         for i in range(ATTEMPT_LIMIT + 1):
             expect(f"findings finisher {i + 1} after {i} loop stops starts again", f17.tick() == [(FINDINGS, "F5")] and not coord.review_lane_holds(c17), str(f17.said))
-            end(c17, runs_of(c17, "F5", FINDINGS)[-1], 1, outcome="STOPPED")
-            f17.live.clear()
+            end(c17, jobs_of(c17, "F5", FINDINGS)[-1], 1, outcome=jobs.STOPPED)
         # a branch with no findings_file (the survey's lane_findings_file said no: carried, no worktree, capped) is not the lane's
         c18 = fresh()
         f18 = Fake(c18, [row("F6", "DECISION", "a1a1a1a", findings_file=None), row("F7", "DECISION", "b1b1b1b", findings_file=str(fp14), worktree=None)])
@@ -1926,68 +2027,20 @@ def self_test() -> int:
                any("F9" in w for w in agent_work(
                    (lambda c: (survey(c, [row("F9", "DECISION", "a1a1a1a", findings_file=str(fp14))]), c)[1])(fresh()), t0)))
 
-        # 9. THE RUNNER: rc and the verdict recorded; the CEILING and a loop stop each end a hung agent.
-        c12 = fresh()
-        stub = root / "stub.py"
-        stub.write_text("import os, pathlib, sys, time\nmode = sys.argv[1]\nsys.stdin.read()\n"
-                        f"pathlib.Path(sys.argv[0] + '.' + mode + '.unit').write_text(os.environ.get({coord.LOOP_UNIT_ENV!r}, ''), "
-                        "encoding='utf-8')\nif mode == 'hang':\n    time.sleep(600)\nsys.exit(0 if mode == 'ok' else 3)\n",
-                        encoding="utf-8", newline="\n")
-        f12 = Fake(c12, [row(f"U{i}", "WAITING FOR REVIEW", f"{i}a{i}a{i}a{i}") for i in (1, 2, 3)])
-        tick(c12, root, budget=lambda: "go", start=lambda argv, log: 0, alive=lambda r: True,
-             tip={r["worktree"]: r["tip"] for r in f12.rows}.get, argv_for=lambda k: [sys.executable, str(stub), "ok"], now=t0, say=lambda s: None)
-        recs = {r["branch"]: r for r in runs(c12)}
-        expect("the cap launched all three for the runner cases", len(recs) == 3, str(sorted(recs)))
-        for (b, mode) in (("U1", "ok"), ("U2", "fail"), ("U3", "hang")):
-            r = recs[b]
-            r["argv"] = [sys.executable, str(stub), mode]
-            coord.write_json(pathlib.Path(r["_path"]), {k: v for k, v in r.items() if k != "_path"} | {"poll_s": 0.05, "worktree": str(root / f"wt-{b}")})
-        pathlib.Path(root / "wt-U1").mkdir(exist_ok=True)
-        # U1 writes a verdict at the head as a reviewer would, then exits 0
-        u1 = recs["U1"]
-        review_findings.start(pathlib.Path(u1["findings"]), 1, "U1", u1["head"], u1["label"])
-        review_findings.verdict(pathlib.Path(u1["findings"]), 1)
-        rc1 = run_agent(pathlib.Path(u1["_path"]))
-        done1 = runs_of(c12, "U1")[0]
-        expect("the runner records rc 0 and the verdict the findings file holds for the run's round", rc1 == 0 and done1["rc"] == 0 and done1["verdict"] == "CLEAN", str(done1))
-        import mailbox  # the inbox rule the lane's sessions must fall outside
-        unit = (root / "stub.py.ok.unit").read_text(encoding="utf-8")
-        expect("the runner marks its agent a loop session, so it answers no inbox and holds no watcher past its result",
-               unit == LANE_UNIT and mailbox.lane(c12, {coord.LOOP_UNIT_ENV: unit}) is None, repr(unit))
-        rc2 = run_agent(pathlib.Path(recs["U2"]["_path"]))
-        done2 = runs_of(c12, "U2")[0]
-        expect("a failed agent records its rc and no verdict", rc2 == 3 and done2["rc"] == 3 and done2["verdict"] is None, str(done2))
-        coord.write_json(pathlib.Path(recs["U3"]["_path"]), {k: v for k, v in runs_of(c12, "U3")[0].items() if k != "_path"} | {"ceiling_min": 0.0001})
-        # The hang stub's own exit is 3 after its 600 s sleep, so rc 3 means the kill never reached it (on
-        # Linux an agent that leads no process group is passed over by kill_tree, and both arms would wait the sleep out and pass).
-        run_agent(pathlib.Path(recs["U3"]["_path"]))
-        expect("an agent past its CEILING is KILLED (its rc is the kill's, never the stub's own 3) and recorded STALLED",
-               runs_of(c12, "U3")[0].get("outcome") == "STALLED" and runs_of(c12, "U3")[0].get("rc") not in (3, None),
-               str(runs_of(c12, "U3")[0]))
-        c13 = fresh()
-        Fake(c13, [row("V1", "WAITING FOR REVIEW", "a1a1a1a")])
-        tick(c13, root, budget=lambda: "go", start=lambda argv, log: 0, alive=lambda r: True, tip=lambda wt: "a1a1a1a",
-             argv_for=lambda k: [sys.executable, str(stub), "hang"], now=t0, say=lambda s: None)
-        v1 = runs(c13)[0]
-        coord.write_json(pathlib.Path(v1["_path"]), {k: v for k, v in v1.items() if k != "_path"} | {"poll_s": 0.05})
-        (c13 / "STOP").write_text("", encoding="utf-8", newline="\n")
-        run_agent(pathlib.Path(v1["_path"]))
-        expect("a loop stop KILLS a running agent (its rc is the kill's, never the stub's own 3), recorded STOPPED",
-               runs(c13)[0].get("outcome") == "STOPPED" and runs(c13)[0].get("rc") not in (3, None), str(runs(c13)[0]))
+        # 9. THE RUNNER is the one runner of every job, jobs.run_job: its cases are the jobs tests'
+        #    (scripts/selftests/orchestrator/jobs/test_jobs.py, THE RUNNER).
         # 14. a finisher's LOCAL end head is no resolution until origin holds it.
-        def plant_run(c: pathlib.Path, n: int, kind: str, b: str, tag: str) -> None:
-            rid = f"{n:06d}-x-{kind}-{b}"
-            d = lane_dir(c) / RUNS
-            d.mkdir(parents=True, exist_ok=True)
-            coord.write_json(d / f"{rid}.json", {"id": rid, "kind": kind, "branch": b, "head": f"a{tag}a{tag}a{tag}a",
-                                                 "worktree": str(root / f"wt-{b}"), "round": 1, "findings": "x", "log": "x", "rc": 0,
-                                                 "ended": t0.isoformat(), "end_head": f"e{tag}e{tag}e{tag}e", "verdict": None,
-                                                 "judged": True})
+        def plant_job(c: pathlib.Path, n: int, kind: str, b: str, tag: str) -> None:
+            jid = f"{n:06d}-x-{kind}-{b}"
+            jobs.register(c, subject=b, role=JOB_ROLE[kind], now=t0.timestamp(), worktree=str(root / f"wt-{b}"), branch=b,
+                          head=f"a{tag}a{tag}a{tag}a", job_id=jid, argv=["claude"], ends_at_exit=True, round=1)
+            jobs.end_start(c, jid, rc=0, end_head=f"e{tag}e{tag}e{tag}e", now=t0.timestamp())
+            jobs.update(c, jid, lambda j: setattr(j, "judged", True))
 
         c14 = fresh()
         f14 = Fake(c14, [row(f"P{i}", "WAITING FOR REVIEW", f"e{i}e{i}e{i}e") for i in range(1, 5)], max_agents=0)
         for i, kind in enumerate((CONFLICT, CONFLICT, FINDINGS, CONFLICT), start=1):
-            plant_run(c14, i, kind, f"P{i}", str(i))
+            plant_job(c14, i, kind, f"P{i}", str(i))
         f14.pub = {"P1": Publication(AHEAD, "a1a1a1a"), "P2": Publication(DIVERGED, "d2d2d2d"),
                    "P3": Publication(AHEAD, "a3a3a3a"), "P4": Publication(PUSHED, "e4e4e4e")}
         stat14 = status_lines(c14, now=t0, publication_of=f14.publication_of)
@@ -2004,12 +2057,12 @@ def self_test() -> int:
                [h["branch"] for h in coord.review_lane_holds(c14)] == ["P2"], str(coord.review_lane_holds(c14)))
         n14 = len(f14.pushes)
         f14.tick()
-        expect("a published run is marked and never checked again; the hold is not repeated",
+        expect("a published finisher is marked on its job and never checked again; the hold is not repeated",
                len(f14.pushes) == n14 and len(coord.review_lane_holds(c14)) == 1
-               and all(r.get("published") for r in runs(c14) if r["branch"] != "P2"), str(f14.pushes))
+               and all(j.published for j in agents(jobs.load(c14)) if j.subject != "P2"), str(f14.pushes))
         c14b = fresh()
         f14b = Fake(c14b, [row("P5", "WAITING FOR REVIEW", "e5e5e5e")], max_agents=0)
-        plant_run(c14b, 1, CONFLICT, "P5", "5")
+        plant_job(c14b, 1, CONFLICT, "P5", "5")
         f14b.pub = {"P5": Publication(AHEAD, "a5a5a5a")}
         f14b.push_error = "rejected: stale info"
         f14b.tick()
@@ -2018,20 +2071,20 @@ def self_test() -> int:
                str(coord.review_lane_holds(c14b)))
         c14c = fresh()
         f14c = Fake(c14c, [row("P6", "WAITING FOR REVIEW", "e6e6e6e")], max_agents=0)
-        plant_run(c14c, 1, FINDINGS, "P6", "6")
+        plant_job(c14c, 1, FINDINGS, "P6", "6")
         f14c.pub = {"P6": Publication(BEHIND, "c6c6c6c")}
         f14c.tick()
         expect("a finisher whose end head origin already holds under later commits (BEHIND) is published: no HOLD, no push",
                not coord.review_lane_holds(c14c) and not f14c.pushes
-               and all(r.get("published") == BEHIND for r in runs(c14c)), str(coord.review_lane_holds(c14c)))
+               and all(j.published == BEHIND for j in agents(jobs.load(c14c))), str(coord.review_lane_holds(c14c)))
         c14d = fresh()
         f14d = Fake(c14d, [row("P7", "WAITING FOR REVIEW", "e7e7e7e")], max_agents=0)
-        plant_run(c14d, 1, FINDINGS, "P7", "7")
+        plant_job(c14d, 1, FINDINGS, "P7", "7")
         f14d.pub = {"P7": Publication(BEHIND, "c7c7c7c")}
         stat14d = status_lines(c14d, now=t0, publication_of=f14d.publication_of)
         expect("the status line reads a BEHIND end head as published, as `publish` does: no NOT ON ORIGIN",
                any("P7" in ln for ln in stat14d) and not any("NOT ON ORIGIN" in ln for ln in stat14d), "\n".join(stat14d))
-        r14d = runs(c14d)[0]
+        r14d = agents(jobs.load(c14d))[0]
         expect("`publish` and the status line share one predicate: every state reads the same in both",
                all(Publication(st).published == (unpublished_note(r14d, lambda *_a, st=st: Publication(st)) == "")
                    for st in (PUSHED, AHEAD, BEHIND, DIVERGED, UNPUBLISHED, UNKNOWN)), "")
@@ -2100,7 +2153,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--coord", help="the coordination directory (default $COBOL_COORD_DIR or the default)")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    p = sub.add_parser("tick", help="reap, judge, and start every eligible reviewer and conflict finisher")
+    p = sub.add_parser("tick", help="adopt, judge, and start every eligible reviewer and finisher")
     p.add_argument("--repo", type=pathlib.Path, default=coord.REPO)
     p.add_argument("--claude", action="append", help="the command that starts a headless session, one --claude=<piece> per "
                    "word (the supervisor resolves -ClaudeExe, a test seam, into them); default `claude`")
@@ -2110,18 +2163,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--telemetry-dir")
     p = sub.add_parser("status"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("collect"); p.add_argument("branches", nargs="+")
-    p = sub.add_parser("run"); p.add_argument("record", type=pathlib.Path)
     a = ap.parse_args(argv)
     cdir = coord.coord_dir(a.coord)
-    if a.cmd == "run":
-        return run_agent(a.record)
     if a.cmd == "collect":
         return collect(cdir, a.branches)
     if a.cmd == "status":
         if a.json:
             lane = view(cdir)
-            print(json.dumps({"ticked_at": lane.ticked_at.isoformat() if lane.ticked_at else None, "runs": lane.runs,
-                              "holds": lane.holds, "agent_work": agent_work(cdir)}, indent=1))
+            print(json.dumps({"ticked_at": lane.ticked_at.isoformat() if lane.ticked_at else None,
+                              "jobs": [dataclasses.asdict(j) for j in lane.jobs], "holds": lane.holds,
+                              "agent_work": agent_work(cdir)}, indent=1))
         else:
             print("\n".join(status_lines(cdir)))
         return 0
