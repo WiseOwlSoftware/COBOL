@@ -631,6 +631,8 @@ def row_dicts(rows: list, prs: dict | None, cdir: pathlib.Path) -> list[dict[str
              "report": str(r.report.path) if r.report else None,
              # what the lane's close of a tip past the report's head reads (jobs.subjects, section 8.3)
              "report_head": r.report.head if r.report else None,
+             # commits of the tip that no report describes, mechanical ones aside (prune_worktrees.report_since)
+             "past_head": bool(r.report_since),
              "finished": bool(r.report and r.report.finished),
              "findings_file": prune_worktrees.lane_findings_file(r, cdir),
              # a DECISION row a finisher answers (the planner's or the review lane's): no `decide` unit for it

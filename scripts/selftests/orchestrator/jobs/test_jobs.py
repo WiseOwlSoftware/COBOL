@@ -279,7 +279,7 @@ def case_050_replay_a_finisher_that_cut_a_new_branch_is_closed_in_the_worktree_i
 
 
 def case_060_close_tip_waits_for_a_live_job_gates_an_ungated_tip_and_sends_a_red_one_to_a_finisher(expect):
-    s = jobs.Subject("b", "wt", "r.md", "0ld", "n3w")
+    s = jobs.Subject("b", "wt", "r.md", "0ld", "n3w", past_head=True)
     w = _world(origin={"b": "n3w"}, wt_head={"wt": "n3w"}, gates={}, live="job x (conflict) is alive")
     expect.equal("a live job holds the close (8.3 step 1)", jobs.close_tip(s, w).state, "WAIT")
     w = _world(origin={"b": "n3w"}, wt_head={"wt": "n3w"}, gates={}, clean=False)
@@ -293,6 +293,10 @@ def case_060_close_tip_waits_for_a_live_job_gates_an_ungated_tip_and_sends_a_red
     w = _world(origin={"b": "n3w"}, wt_head={"wt": "n3w"}, gates={"n3w": ("RED", "run 7: RED")})
     expect.equal("a RED gate starts a finisher job with the reds and writes nothing",
                  (jobs.close_tip(s, w).state, w.finishers, w.written), ("FINISHER", [("b", "n3w")], []))
+    covered = jobs.Subject("b", "wt", "r.md", "0ld", "n3w", past_head=False)
+    w = _world(origin={"b": "n3w"}, wt_head={"wt": "n3w"}, gates={"n3w": ("GREEN", "run 8: GREEN")})
+    expect.equal("a tip past the head only by mechanical commits (a merge of main, a DEVLOG stamp) is covered: nothing",
+                 (jobs.close_tip(covered, w).state, w.written), ("NOTHING", []))
 
 
 # ── replay 3: the DECISION class ────────────────────────────────────────────────────────────────────────────────────

@@ -21,9 +21,9 @@ workstream (W1 to W11, section 12).
 | The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | designed |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | W7 | BUILT (`train_state.py`, `train_lane.py`, `train.select`, `lane_replay.py`; DESIGN-orchestrator-loop.md 17.6) |
 | Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | designed |
-| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | designed |
+| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | BUILT, less the review lane's runs as jobs, the held loser of 7.5, the finisher brief and the `decide` unit (kb/Work/PB7080/2026-12-13-left.md) (`jobs.py`, `landing_states.py`, `reports.write_lane_head`, the tick's step 5, `next_unit.pending_keys`, `prune_worktrees --owner`) |
 | The worktree lease | 9.1 | W10 | designed |
-| The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | designed |
+| The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | BUILT, less the train lane's gate read-back in OBSERVE (kb/Work/PB7081/2026-12-13-left.md) (`landing_driver.mode`, `land_lane.py tick --observe`, `journal_bounces`, `lane_health.open_bounces`, the session-start hook's `ensure`) |
 
 ## 1. The measured basis
 
@@ -451,7 +451,13 @@ branch's own report contradicted; `prefer` reads rows 1 and 2 and keeps the firs
 Every agent a lane starts (a reviewer, a conflict, findings, bounce or main finisher) is a job:
 `<coord>/jobs/<id>.json` with the subject, the role, the worktree and its lease, the brief, the head at the start, the
 runner's pid, the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome. The
-review lane's run record becomes this record; there is one shape for every role.
+review lane's run record becomes this record; there is one shape for every role. `scripts/orchestrator/jobs.py` holds it
+(`register`, an ensure on the job id; `beat`; `finish`, the agent's DONE or BLOCKED with its prose and the worktree and
+branch it actually worked in). A job binds its agent to its subject by REGISTRATION, never by a prompt's text: the
+dispatch registers an implementer job for each group it renders (`make_dispatch_specs.py`, or `jobs.py register` by
+hand) naming its scratch directory, and `progress.py` reads that directory's acts and the job's heartbeat as the
+group's, so a group whose job is alive is never NOT STARTED, wherever its scratch sits and however its prompt is worded
+(the recorded case: wave 20262477's three hand-dispatched groups, reported NOT STARTED while they worked).
 
 ### 8.2 Alive, dead, resumed
 
@@ -465,7 +471,9 @@ lane's to recover, in the tick that sees it:
 3. After the last resume fails, the subject is PARKED with the job's logs.
 
 A dead conflict finisher that committed its merge of `main` is therefore resumed at that commit by the lane within one
-tick, not read as an undescribed commit for eight hours.
+tick, not read as an undescribed commit for eight hours. `jobs.recover` is the step; a job that carries its agent's
+command (`argv`) is started again through `jobs.py run`, which writes the heartbeat each poll and passes the agent's
+session (`--resume`) when the job knows it.
 
 ### 8.3 The lane closes a job and writes the head
 
@@ -478,11 +486,21 @@ whose tip is past its report's head, whoever moved it, `close_tip` runs:
    way it gates a train (a detached gate, read back). A RED gate starts a finisher job with the reds.
 4. The lane writes the report: `**HEAD:**` the tip, `Status: DONE`, the gate's line, `## Commits since <old head>` from
    `git log`, and the job's prose under `## Finisher`. It commits nothing in the branch for this: the report lives in the
-   coordination directory.
+   coordination directory. The head is the lane's own header line, `**Lane:** head `<sha>` · gate: <line> · closed <time>`
+   (`reports.write_lane_head`), which the report reader reads before any other head field: the lane writes what the lane
+   reads, and an agent never writes that line.
 5. The subject is WAITING FOR REVIEW by the survey's own rule, and the review lane takes it.
 
 A finisher that pushed a green tip and never touched the report, a finisher that died after its gate, and a hand merge
 all end the same way: reviewed at the new tip. BOUNCED after a finished finisher cannot stall on a report nobody wrote.
+The tip is read from git, never from the agent: when `origin/<branch>` is past the lanes' worktree (an isolated
+finisher pushed from its own worktree), the lane fast-forwards a clean worktree to it first; when a finished job names
+another worktree or branch than its subject's (a finisher that cut a new branch), the subject is read there and the
+lane's write names that branch and worktree in the report. `close_tip` runs as the landing tick's step 5
+(`jobs.real_step`, under no stop and not in OBSERVE). Two DECISION-class readers follow the same rule of recorded
+evidence: a `decide` unit's answer that is an enqueued, unmerged pull request is PENDING, not a failed answer
+(`next_unit.pending_keys`), and a report's `**Lead:**` header field, not its file name, names the note the survey reads
+"superseded" from.
 
 ## 9. Worktrees and the driver
 
@@ -527,6 +545,10 @@ merge queue bounced while the loop was stopped is seen by nobody.
 - **A bounce is an event.** `watch_queue` appends `bounced` (the pull request, the removal, the class) to the subject's
   landing journal (`<coord>/landing/<branch slug>.jsonl`) for every removal GitHub reports, watched attempt or not, so a
   bounce is recorded once whenever it is first seen, and `lane_health` prints each open one with its age.
+  (`land_lane.journal_bounces`, run by every tick right after its survey, in either mode; `cleared` ends an open bounce
+  when the pull request is queued again, pushed past its removal, or gone.) The driver's mode is `landing_driver.mode`,
+  read each cycle; an OBSERVE cycle is the landing tick with `--observe <why>` alone, and `run.json` records the mode and
+  why for `lane_health`'s `driver` figure.
 
 ## 10. Observability (W1)
 
