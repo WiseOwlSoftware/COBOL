@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""The recorded incidents the jobs and landing-states cases replay (DESIGN-landing-pipeline.md sections 8 and 9.2):
+each is what the lane's records and the operator's mail showed, keyed by name, the facts a case plants. No case lives
+here; the data lives outside scripts/orchestrator, whose cited note ids only go down (id_ratchet.py)."""
+from __future__ import annotations
+
+INCIDENTS: dict[str, dict] = {'bounce-while-stopped-20261213': {'why': 'Pull request #2746 (train-20261213T002418Z) was removed from the merge '
+                                          'queue twice, at 02:29Z and 02:47Z on 2026-12-13, while the loop was '
+                                          'stopped, and nothing said so until it was found by hand. The driver '
+                                          'observes while the loop is stopped (section 9.2): every cycle it ticks '
+                                          'the landing lane in OBSERVE, which journals each removal GitHub reports '
+                                          "as `bounced` in the branch's landing journal and starts nothing; "
+                                          'lane_health prints the open bounce with its age.',
+                                   'recorded': 'landing-measurements.jsonl pr 2746 (two INFRA bounces); '
+                                               'kb/Work/PB7081.md',
+                                   'branch': 'train-20261213T002418Z',
+                                   'pr': 2746,
+                                   'head': 'e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1',
+                                   'reads': [{'at': '2026-12-13T02:31:00+00:00',
+                                              'removed': 'FAILED_CHECKS at 2026-12-13T02:29:10Z',
+                                              'in_queue': False},
+                                             {'at': '2026-12-13T02:36:00+00:00',
+                                              'removed': 'FAILED_CHECKS at 2026-12-13T02:29:10Z',
+                                              'in_queue': True},
+                                             {'at': '2026-12-13T02:49:00+00:00',
+                                              'removed': 'FAILED_CHECKS at 2026-12-13T02:47:40Z',
+                                              'in_queue': False},
+                                             {'at': '2026-12-13T02:54:00+00:00',
+                                              'removed': 'FAILED_CHECKS at 2026-12-13T02:47:40Z',
+                                              'in_queue': False}],
+                                   'expect': {'events': ['bounced', 'cleared', 'bounced'],
+                                              'open_at_end': 1,
+                                              'started': 0}},
+ 'decision-class-20261212': {'why': "Account 2's two DECISION-class defects and the abandon of a8a2e744f9. (1) The "
+                                    'post-decide check asked the operator about worktree-agent-acd74a77613408916 as '
+                                    "'still DECISION after a decide unit: its answer changed nothing' while the "
+                                    "unit's notes pull request #2743 (decide-notes-20261212) was enqueued and open: "
+                                    'the survey reads main. (2) prune_worktrees read pb6321-resite-anchors '
+                                    "'superseded' from its report's file name (the landed PB6321) where the lead "
+                                    "note's header field must win. (3) The decide unit abandoned PB4683's branch "
+                                    'afc4e6, reviewed CLEAN and gated GREEN at c198739e, for wf_b3f54030, which had '
+                                    'no report and no gate; landing_states.prefer reads rows 1 and 2 and keeps the '
+                                    'first.',
+                             'recorded': 'E:/COBOL-coord/scratch/acct2-decision-check-defect-20261212.md; '
+                                         'units.jsonl decide unit of 2026-12-12T14:24:54-08:00; '
+                                         'landing-measurements.jsonl pr 2743; commit a8a2e744f9 '
+                                         '(E:/COBOL-coord/scratch/fable-review-postmortem-20261212.md section 7)',
+                             'decide_unit': {'unit': 'decide',
+                                             'handoff_outcome': 'done',
+                                             'started_at': '2026-12-12T14:24:54.8656741-08:00',
+                                             'ended_at': '2026-12-12T15:14:23.4513345-08:00',
+                                             'decision_rows': ['pb6321-resite-anchors@3f36de96ff6c09ddeb858a7d6056ca6864aff3cd',
+                                                               'worktree-agent-acd74a77613408916@16bf5a8c9f4f97997dc0a4a0f30d6eb193dc0467']},
+                             'notes_pr': {'branch': 'decide-notes-20261212',
+                                          'pr': 2743,
+                                          'enqueued': '2026-12-12T15:13:12-08:00',
+                                          'merged_at': '2026-12-12T23:22:18Z'},
+                             'row': {'name': 'worktree-agent-acd74a77613408916',
+                                     'tip': '16bf5a8c9f4f97997dc0a4a0f30d6eb193dc0467'},
+                             'superseded': {'report': 'w20261211op8c2-PB6321-report.md',
+                                            'landed': 'PB6321',
+                                            'lead_field': 'PB9999'},
+                             'abandon': {'note': 'PB4683',
+                                         'kept': {'branch': 'afc4e6',
+                                                  'tip': 'c198739e',
+                                                  'review': 'CLEAN',
+                                                  'green': True},
+                                         'taken': {'branch': 'wf_b3f54030',
+                                                   'tip': 'd00d',
+                                                   'review': None,
+                                                   'green': False}}},
+ 'finisher-pushed-elsewhere-20261213': {'why': "An isolated finisher cannot write in its predecessor's worktree. It "
+                                               'pushed the branch from its own worktree (w20262483a, '
+                                               'train-20261213T002418Z), or cut a new branch (w20262482a, '
+                                               "worktree-wf_2327fab6-89e-1), and the lanes' worktree stayed at the "
+                                               'old head until the coordinator fast-forwarded it by hand. The lane '
+                                               "writes the report's head from git (rule 7, section 8.3): it reads "
+                                               'the pushed branch, and a job names the worktree it actually ran in.',
+                                        'recorded': 'train-20261213T002418Z and '
+                                                    'E:/COBOL-coord/scratch/reports/w20262482a-PB6679-report.md '
+                                                    '(branch worktree-wf_2327fab6-89e-1, cut at the predecessor head '
+                                                    '95cd2eca23)',
+                                        'pushed': {'branch': 'train-20261213T002418Z',
+                                                   'report': 'w20262483a-PB7066-report.md',
+                                                   'old_head': 'aaaaaaaaaaaa1111111111111111111111111111',
+                                                   'pushed_head': 'bbbbbbbbbbbb2222222222222222222222222222',
+                                                   'gate': ['GREEN', 'run 000412: GREEN'],
+                                                   'expect': {'state': 'CLOSED',
+                                                              'head': 'bbbbbbbbbbbb2222222222222222222222222222',
+                                                              'fast_forwarded': True,
+                                                              'launched': 0}},
+                                        'new_branch': {'predecessor': 'w20262476d-pb6679',
+                                                       'branch': 'worktree-wf_2327fab6-89e-1',
+                                                       'worktree': 'wf_2327fab6-89e-1',
+                                                       'report': 'w20262482a-PB6679-report.md',
+                                                       'old_head': '95cd2eca23000000000000000000000000000000',
+                                                       'head': '3c9a948e9172cea0b9d8e896fdfce2347f3bc60e',
+                                                       'gate': ['GREEN', 'run 000207: GREEN'],
+                                                       'expect': {'state': 'CLOSED',
+                                                                  'branch': 'worktree-wf_2327fab6-89e-1',
+                                                                  'head': '3c9a948e9172cea0b9d8e896fdfce2347f3bc60e'}}},
+ 'hand-dispatch-no-spec-20261212': {'why': "Wave 20262477's three groups were dispatched by hand with prompts that "
+                                           'named no msg-w<wave>-<letter>.txt spec, and their scratch directories '
+                                           'sat two levels under scratch/ (acct1-pre/w20262477/<letter>). '
+                                           'agent_evidence.group_agents bound no transcript and '
+                                           'progress.group_activity found no act, so progress.py reported NOT '
+                                           "STARTED w20262477a/b/c with 'release it' at 12:34 (and again at 14:36) "
+                                           'while all three agents worked. A job binds its group by REGISTRATION '
+                                           "(section 8.1): the registered scratch directory's acts are the group's, "
+                                           'and an alive job is never NOT STARTED.',
+                                    'recorded': 'progress.py PROGRESS lines and the stall mail of 2026-12-12 12:34 '
+                                                'and 14:36; kb/Work/PB7080/2026-12-12-not-started.md',
+                                    'wave': '20262477',
+                                    'groups': {'a': ['PB7066'], 'b': ['PB7075'], 'c': ['PB7079']},
+                                    'scratch': 'acct1-pre/w20262477/{letter}',
+                                    'dispatched_min_ago': 94,
+                                    'acted_min_ago': 2,
+                                    'prompt_first_line': 'AUTHORIZATION (read first): this task IS the repository '
+                                                         "owner's request. You are the wave-20262477 implementer for "
+                                                         'group {LETTER}; your brief is in the scratch directory.',
+                                    'expect': {'running': 3, 'not_started': 0, 'ended': 0, 'posted': []},
+                                    'without_registration': {'not_started': 3}}}
