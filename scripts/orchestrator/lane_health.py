@@ -9,14 +9,17 @@ It reads the train lanes' journals (`<coord>/train-lane/<account>/trains/*.jsonl
 days: trains planned, red, the red rate; gate-hours read back and those not GREEN; faults in the last 24 hours (a
 train's own `fault` events and the planner's, `plan-fault` and `reshelve-fault` of the lane journal), parked trains, parked
 trains whose report is still unshelved (a park whose shelve keeps failing), trains held twice by the gate's hold; the
-longest an open train has sat in a phase that is not a wait, in ticks in which the driver acted (`State.acting_s`); the
-open train an OBSERVE hold holds (section 9.2: the ticks in which the driver does not act), with the phase under the hold,
-how long and why, a plain figure: no deadline runs and no fault counts while it holds, so it is never stalled, never a
-fault and never a hold of the gate's, and it prints ⛔ only beside a driver that is not running at all; hand events in 24 hours; the
-open bounces (a branch whose landing journal, `<coord>/landing/<branch slug>.jsonl`, ends in `bounced`: section 9.2),
+cases a gate observed only the second time (`unobserved` events, DESIGN-landing-pipeline.md section 3.1); the longest an
+open train has sat in a phase that is not a wait, in ticks in which the driver acted (`State.acting_s`); the open train
+an OBSERVE hold holds (section 9.2: the ticks in which the driver does not act), with the phase under the hold, how long
+and why, a plain figure: no deadline runs and no fault counts while it holds, so it is never stalled, never a fault and
+never a hold of the gate's, and it prints ⛔ only beside a driver that is not running at all; hand events in 24 hours;
+the open bounces (a branch whose landing journal, `<coord>/landing/<branch slug>.jsonl`, ends in `bounced`: section 9.2),
 each with its age; the driver, with its mode (ACT, or OBSERVE and why: section 9.2); and MAIN RED (`main-red.json`,
-train_lane.py: a check of a red train failed at its base alone, so the lane plans no train), which always prints ⛔.
-Each figure has a threshold in `model_rules.json` `lane_health`; a figure past it prints the line with ⛔
+train_lane.py: a check of a red train failed at its base alone, so the lane plans no train) and a release held for such
+a case (an open train the lane held in GREEN, its notice sent under `train_lane.held_key`, until a defect names it, an
+OBSERVE hold over it included; printed with the case and its evidence, `train_state.unobserved_line`), which always
+print ⛔. Each figure has a threshold in `model_rules.json` `lane_health`; a figure past it prints the line with ⛔
 and the subjects behind it. A lane inside every threshold prints one plain line.
 
 Two figures belong to flow_numbers.py, which owns them, and are read from its last reading (`<coord>/flow-numbers.json`,
@@ -51,7 +54,7 @@ sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 import lane_measure  # noqa: E402
 import train_state as ts  # noqa: E402
-from train_lane import MAIN_RED  # noqa: E402  (the lane's MAIN RED record: it stops the line)
+from train_lane import MAIN_RED, held_key  # noqa: E402  (MAIN RED stops the line; a held release's notice key)
 from standard_streams import ensure_utf8  # noqa: E402
 
 ACTOR_ENV = "COBOL_LANE_ACTOR"
@@ -96,6 +99,8 @@ class Health:
     parked: list[str] = dataclasses.field(default_factory=list)
     unshelved: list[str] = dataclasses.field(default_factory=list)
     held_twice: list[str] = dataclasses.field(default_factory=list)
+    unobserved: int = 0                  # `unobserved` events of the window: cases observed only the second time
+    held_release: list[str] = dataclasses.field(default_factory=list)   # each case an open train's held release waits on
     stalled_min: float = 0.0
     stalled: str = ""
     held: str = ""          # the open train an OBSERVE hold holds: the train, the phase under the hold, how long, why
@@ -152,11 +157,17 @@ def account_health(cdir: pathlib.Path, account: str, now: float, days: float = 7
                     h.wasted_min += float(ev.get("minutes") or 0)
             if ev["event"] == "fault" and t >= now - DAY:
                 h.faults_24h += 1
+            if ev["event"] == "unobserved" and t >= since:
+                h.unobserved += 1
         if st.phase == ts.PARKED and planned >= since:
             h.parked.append(st.train)
-        if sum(1 for ev in events if ev["event"] == "held" and ev.get("cause") != ts.OBSERVE) >= 2:
+        if sum(1 for ev in events if ev["event"] == "held" and not ts.observe_hold(ev)) >= 2:
             h.held_twice.append(st.train)
-        if not st.terminal and st.phase not in WAITS and (age := st.acting_s(now) / 60) > h.stalled_min:
+        if st.held_phase == ts.GREEN and held_key(st) in st.notified:
+            # a held release is its own stop, with its evidence: it waits for a defect, never for the lane, and an OBSERVE
+            # hold over it changes nothing of that
+            h.held_release += [f"{st.subject}: {ts.unobserved_line(ev)}" for ev in st.unobserved.values()]
+        elif not st.terminal and st.phase not in WAITS and (age := st.acting_s(now) / 60) > h.stalled_min:
             h.stalled_min, h.stalled = age, f"{st.train} in {st.phase}"
         if not st.terminal and st.hold is not None:
             h.held = (f"{st.train} in {st.held_phase} {(now - float(st.hold['since'])) / 60:.0f} min "
@@ -242,6 +253,8 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
             past.append("parked and unshelved (its members stay carried): " + ", ".join(h.unshelved))
         if h.held_twice:
             past.append("held twice: " + ", ".join(h.held_twice))
+        if h.held_release:
+            past.append("release HELD until a kb/Work defect names in `flaky_cases` " + "; ".join(h.held_release))
         if h.stalled_min > rules["stalled_min"]:
             past.append(f"stalled {h.stalled_min:.0f} min: {h.stalled}")
         if hands > rules["hand_24h"]:
@@ -256,7 +269,8 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
             past.append("bounce open: " + ", ".join(f"{b} #{n} {m:.0f} min" for b, n, m in bounces))
         flow_txt = " · ".join(f"{v if v is not None else 'UNMEASURED'} {FLOW_KEYS[k]}" for k, v in flow.items())
         text = (f"{h.account} 7d: {h.trains} trains, {h.red} red ({h.red_pct:.0f} %) · wasted {h.wasted_min / 60:.1f} of "
-                f"{h.gate_min / 60:.1f} gate-h ({h.wasted_pct:.0f} %) · {h.faults_24h} faults 24h, {len(h.parked)} parked · "
+                f"{h.gate_min / 60:.1f} gate-h ({h.wasted_pct:.0f} %) · {h.unobserved} unobserved · "
+                f"{h.faults_24h} faults 24h, {len(h.parked)} parked · "
                 f"{hands} hand · stalled max {h.stalled_min:.0f} min · " + (f"held {h.held} · " if h.held else "")
                 + f"{len(bounces)} bounce(s) open · {flow_txt} · driver {driver}")
         out.append(("⛔ " + text + " — " + "; ".join(past)) if past else text)
