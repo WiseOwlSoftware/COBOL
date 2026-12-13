@@ -957,8 +957,9 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   `cite.py --check`. GnuCOBOL at 85 has none left unclassified, and none is a wiseowl-expectation-defect.
   **No test lands unmeasured:** the first `record` that covers an edition's whole population writes
   `complete: true` into that edition's record (`record` keeps it; nothing writes it by hand), and from then on
-  `generate.py --check` refuses the tree for each test of the population with no recorded verdict (`measurements.check_tree`),
-  naming the test and the command. The verdict is therefore recorded by the one who adds the test, in the change that adds it,
+  `generate.py --check` reports each test of the population with no recorded verdict (`measurements.unrecorded_verdicts`),
+  naming the test and the command: like a stale record it leaves the tree RED but the generator still writes the suites,
+  because `run.py` needs the new test's suite to measure it (a refusal would stop the suites and make the test unmeasurable). The verdict is therefore recorded by the one who adds the test, in the change that adds it,
   at the same step as its golden (conformance-suite/README.md, 'Adding a test'); a host with no `cobc` records nothing and
   its test is refused until a host that has one does (the gate host runs `cobc` under WSL; CI only reads the record). The
   record is re-recorded, never hand-merged, after merging main. `harness/measurements.py record` writes the file

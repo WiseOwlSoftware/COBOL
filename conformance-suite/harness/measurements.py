@@ -19,9 +19,10 @@ or `wiseowl-expectation-defect`; a bucket nobody has adjudicated is `unclassifie
 
 This is not `baselines/<compiler>.json`: a baseline names only tests the edition's SUITE holds (a cleared test,
 `config.check_tree`), and the measurement covers the tests Stage 2 has yet to clear. `record` also writes the cleared
-tests' verdicts into the baseline, so the regression net starts from them. `check` is the generator's refusal of a
-measurement that names no test of its population, a verdict outside the vocabulary, a failure with no bucket and a
-cause outside the three.
+tests' verdicts into the baseline, so the regression net starts from them. `check_tree` is the generator's refusal of a
+measurement's shape: a verdict outside the vocabulary, a failure with no bucket, a cause outside the three, an edition with
+no population. A record naming a test of no population (`stale_records`) and a test of a complete edition with no verdict
+(`unrecorded_verdicts`) are reported instead: the tree is RED but the suites are written, so `run.py` can measure them.
 """
 from __future__ import annotations
 
@@ -48,8 +49,9 @@ CAUSES = (UNCLASSIFIED, "gnucobol-nonconformance", "non-portable-test", "wiseowl
 FIELDS = frozenset({"$comment", "compiler", "version", "editions"})
 EDITION_FIELDS = frozenset({"verdicts", "failures"})
 #: `complete: true` is the edition's claim, written by `record` the first time the record covers the whole population: from then
-#: on a test of that population with no recorded verdict is a refusal of the tree (`check_tree`, kb/Work PB7025), so no test
-#: lands unmeasured. `record` keeps it; it is never written by hand.
+#: on a test of that population with no recorded verdict leaves the tree RED (`unrecorded_verdicts`, kb/Work PB7025: reported
+#: like a stale record, so the suites are still written for `run.py` to measure it), and no test lands unmeasured. `record`
+#: keeps it; it is never written by hand.
 COMPLETE = "complete"
 FAILURE_FIELDS = frozenset({"bucket", "cause", "citation"})
 #: edition spelling -> the citation of that edition's own text a `gnucobol-nonconformance` carries (each edition stands on

@@ -172,13 +172,13 @@ def case_07_the_population_is_the_tests_naming_a_row_of_the_editions_catalog(exp
                  T.population(cases, "85", rows), ["t85", "t89"])
 
 
-def case_08_a_complete_record_refuses_a_test_added_without_a_verdict(expect):
+def case_08_a_complete_record_reports_a_test_added_without_a_verdict(expect):
     root = scratch_dir("measure-complete-")
     (root / "baselines").mkdir()
     results = root / "results.json"
     results.write_text(json.dumps({"tests": [_res("a", "PASS"), _res("b", "PASS")]}), encoding="utf-8", newline="\n")
     partial, _, _ = T.record(root, "stub", "85", "stub 1", [results], {"a", "b", "c"}, set())
-    expect("a record short of the population is not complete, and refuses nothing",
+    expect("a record short of the population is not complete, and reports nothing",
            T.COMPLETE not in partial and T.unrecorded_verdicts(root, {"85": {"a", "b", "c"}}) == [], str(partial))
     whole, _, _ = T.record(root, "stub", "85", "stub 1", [results], {"a", "b"}, set())
     expect("a record that covers the population is complete", whole.get(T.COMPLETE) is True, str(whole))
