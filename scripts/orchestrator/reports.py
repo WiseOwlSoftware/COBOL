@@ -186,11 +186,19 @@ class Report:
 
     @property
     def ready(self) -> bool:
-        """A READY report (kb/Work PB6357 item 1): the implementer's branch is complete, its goldens and targeted tests
-        pass and the cheap audits are green, and the WHOLE-population gate has NOT run: the branch waits for a train
+        """THE ONE "READY FOR A TRAIN" PREDICATE: the report says READY and its READY STAMP is at its HEAD (`stamped`):
+        the implementer's branch is complete, its goldens and targeted tests pass, the gate's audits and the preflight
+        are GREEN at the committed head, and the WHOLE-population gate has NOT run: the branch waits for a train
         (train.py), which gates it once with its siblings. Never `finished`: no review, landing or finisher reads it as
         DONE, and the branch survey names it READY."""
-        return self.status == "READY"
+        return self.status == "READY" and self.stamped
+
+    @property
+    def unstamped(self) -> bool:
+        """The report says READY and no READY STAMP is at its HEAD (written before the stamp existed, by an implementer
+        that did not stamp it, or stamped at an older head): no train carries it until the train lane has stamped it
+        (train_lane.ensure_stamps)."""
+        return self.status == "READY" and not self.stamped
 
     @property
     def finished(self) -> bool:
@@ -384,16 +392,13 @@ class IndexedReport:
     wave: int = 0                   # Report.wave: the wave its name carries
     account: str | None = None      # Report.account: the header's ACCOUNT field
     members: tuple[str, ...] = ()   # Report.members: a train report's member branches
+    ready: bool = False             # Report.ready: READY with its stamp at its HEAD, a branch waiting for a train
+    unstamped: bool = False         # Report.unstamped: READY with no stamp at its HEAD, a branch the train lane stamps
 
     @property
     def name(self) -> str:
         """The file name, w<wave><letter>-PB<lead>-report.md: what the survey's evidence prints."""
         return self.path.name
-
-    @property
-    def ready(self) -> bool:
-        """Report.ready: the report says READY, a branch waiting for a train (kb/Work PB6357 item 1)."""
-        return self.status == "READY"
 
 
 def unfinished(r: Report) -> bool:
@@ -424,7 +429,8 @@ def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], boo
     for r in load_reports(reports_dir):
         header = header_lines(r.path.read_text(encoding='utf-8', errors='replace').splitlines())
         out.append(IndexedReport(r.path, r.status, r.lead, terminal(r.lead), age_minutes(r.path), '\n'.join(header),
-                                 r.review, r.head, r.finished, unfinished(r), r.wave, r.account, r.members))
+                                 r.review, r.head, r.finished, unfinished(r), r.wave, r.account, r.members, r.ready,
+                                 r.unstamped))
     return out
 
 
