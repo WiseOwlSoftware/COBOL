@@ -100,10 +100,26 @@ four's relation test reads the same shape; the per-occurrence indicator S4 holds
    effect only while the indicator is still valid (§2023:13.18.31.4 GR2), so stage four asks the element's format and content tests again,
    as stage three asks the format test, and sets bit 4 (`InvalidOnRelation`). `INVALID WHEN` after the VALUE clause of an entry that is not
    level 88 is this clause, never the VALUE clause's format-5 phrase (§2023:13.18.63.3 SR33; the parser's `contentValidationPhraseHere`).
-   NOT YET, each COBOL7363: a condition that reads storage of the operand (§2023:13.18.17.4 GR1 makes it read the default value stage one
-   established, a substitution the bound condition does not carry; the same remainder as the content entries' WHEN phrase), a container's
+   A reference either condition makes to an element of the operand reads the default value (section 4a). NOT YET, each COBOL7363: a container's
    entry validated in a contained program, and an element whose content check's WHEN phrase activates a function (stage four would activate
    it again to learn the indicator).
+4a. **The default value a condition reads (S4 built).** §2023:13.18.17.4 GR1: where stage one establishes a default value, "any subsequent
+   reference to that data item during the execution of the current VALIDATE statement uses the default value rather than the actual content of
+   the item". The WHEN phrase of a content-validation entry (stage three) and the INVALID clause (stage four) run after stage one, so
+   `ValidateBinder.BindWhen` hands each bound condition to `ValidateDefaultReads.Substitute`, which asks `ValidateBinder.ReadOf` of every
+   reference. A reference to an element of the operand whose default can differ from its content (a DEFAULT clause's value; the INITIALIZE value
+   of an item with a format test, which GR1 a) establishes when the item is invalid on format; a national group's INITIALIZE value) reads the
+   default where GR1's circumstance holds for the occurrence it names (`DefaultApplies` over the reference's own place), and the content
+   otherwise. Any other reference reads the content: the INITIALIZE value of an alphanumeric or national item, or of a group of alphanumeric
+   display items, that contains all spaces is all spaces, and an item that is not an element of the operand has no default. The bound condition
+   has no conditional operand, so each simple condition `c` making reference `r` becomes `(established(r) AND c[r := default]) OR (NOT
+   established(r) AND c)`, once per reference it makes: a relation's, a class or sign condition's operand, an arithmetic or boolean term, an
+   intrinsic function's argument, a condition-name's conditional variable, and a reference modification of the item (the same modification of
+   the default, `RefModBinder.RefModView`). The default values are the statement's (`BoundValidate.Defaults`, one `ValidateDefault` per
+   element, shared with stages two and three): each temporary is filled once, ahead of stage one; the value depends on no occurrence and nothing
+   of the statement runs before stage one. NOT YET, each COBOL7363: such a reference in a subscript, a reference modifier's position or the
+   argument of a function activated ahead of the test; a reference when identifier-1 is itself a table element (a reference may name an
+   occurrence outside the operand); a reference through another view of the item.
 5. **Error indication.** Set EC-VALIDATE and, per kind, EC-VALIDATE-FORMAT, -CONTENT, -RELATION; then update every
    VALIDATE-STATUS item whose FOR names an element, in data-division order (GR6e, §2002:13.16.60).
 
@@ -134,9 +150,9 @@ already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member 
   statement's stage two resolves the operands in the same scope (DEFAULT SR1 and DESTINATION SR3 are COBOL9097, SR3 asking every
   data-name of identifier-1, its subscripts' and reference modifier's included; DEFAULT SR2 and DESTINATION SR1 are the
   MOVE statement's own screen, `MoveBinder.ScreenImplicitMove`); a second DEFAULT or DESTINATION in one entry is COBOL2423 (the
-  validation-clauses sub-figure is counted, `ClauseCardinalities` MetaTerms). Each element with a DESTINATION clause carries a default
-  temporary of its description, the store that fills it at stage one (the literal or identifier by MOVE, else the implicit INITIALIZE
-  value; none for DEFAULT NONE), the per-occurrence condition of §2002:13.16.16.3 GR1 (GR4's own for NONE), and one MOVE per receiver from
+  validation-clauses sub-figure is counted, `ClauseCardinalities` MetaTerms). Each element with a DESTINATION clause reads a default
+  temporary of its description (`BoundValidate.Defaults`, filled ahead of stage one: the literal or identifier by MOVE, else the implicit
+  INITIALIZE value; stage two moves none for DEFAULT NONE), the per-occurrence condition of §2002:13.16.16.3 GR1 (GR4's own for NONE), and one MOVE per receiver from
   the item and from the temporary. GR9 and GR10 are COBOL9098 through `StorageExtent.CertainlyOverlap`: the operand as subscripted against
   the clause's operand as subscripted, refused only where the overlap is certain at compile time (two literal occurrences of one table are
   disjoint; a run-time subscript overlaps only when the other reference is a whole non-table item containing it). A contained program
@@ -147,18 +163,18 @@ already screened by `DeclinedFacilityBinder.ScreenValidateOperand`; that member 
   (`DataBinder.GlobalOperandRoots`). NOT in S2: a container's clause operand that evaluates a function or a method at each use (a staged
   evaluation the screen cannot hand to another program; COBOL7363), a DEFAULT identifier that
   is itself an element of the operand (GR10's exception: it reads that item's own default, S4; COBOL7363), a variable-length group with a
-  DESTINATION clause (COBOL7363), and a later reference to a defaulted item by stages three and four (S3, S4).
+  DESTINATION clause (COBOL7363). A later reference to a defaulted item by stages three and four is built in S3 (the content check) and S4
+  (the conditions, section 4a).
 - **S3 (BUILT)** CLASS and the level-88 VALID/INVALID entries (stage 3), EC-VALIDATE-CONTENT. The data phase captures the CLASS clause with
   its entry and each format-5 entry, named or nameless, as a `ContentValidationEntry` of its conditional variable
   (`ClauseFacts.RecordContentEntry`; `DataBinder.BindCondition` binds its value set as it binds a format-3 entry, and a named one is also
   an ordinary condition-name, §2023:13.16.4 GR4). `ValidateBinder.ScreenEntry` asks CLASS SR1 and format-5 SR27 (VALID with INVALID) once
   per entry, COBOL9446, and binds each CLASS operand once as a class condition; a FALSE phrase on a format-5 entry is COBOL9446 and the
-  format's connective pairing (SR29) COBOL2177. NOT in S3, each COBOL7363: a WHEN condition that reads storage of the operand (GR1 makes it
-  read the default stage one established: S4, with INVALID WHEN); a container's entry with a WHEN phrase validated in a contained program;
+  format's connective pairing (SR29) COBOL2177. NOT in S3, each COBOL7363: a container's entry with a WHEN phrase validated in a contained program;
   a group CLASS clause over a subordinate of a class other than alphabetic, alphanumeric or national. The VARYING validation leg moved to
   S4: its counters are read only by the WHEN and INVALID WHEN conditions.
-- **S4 (IN PART: INVALID WHEN BUILT, stage four and EC-VALIDATE-RELATION)** the default-value substitution of §2023:13.18.17.4 GR1 in the
-  WHEN and INVALID WHEN conditions, the VARYING validation leg, PRESENT WHEN format 2 (and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3), the held ODO count and per-occurrence indicators (GR7 c), RECORD VARYING padding (GR8), the edited-picture format check.
+- **S4 (IN PART: INVALID WHEN BUILT, stage four and EC-VALIDATE-RELATION; the default value the WHEN and INVALID WHEN conditions read,
+  §2023:13.18.17.4 GR1, BUILT, section 4a)** the VARYING validation leg, PRESENT WHEN format 2 (and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3), the held ODO count and per-occurrence indicators (GR7 c), RECORD VARYING padding (GR8), the edited-picture format check.
 - **S5** VALIDATE-STATUS (stage 5 updates), the EC-VALIDATE family goldens, the decline code deletions
   (COBOL1708), the `docs/CONFORMANCE.md` flip of module A.4.14, rows closed by `record_verdicts`.
 

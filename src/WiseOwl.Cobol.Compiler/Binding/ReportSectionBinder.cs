@@ -173,7 +173,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                             model.Controls.Add(new ReportControlModel
                             {
                                 Operand = ControlOperandRef(dref, DiagnosticCatalog.ReportControlOperandShape,
-                                    $"RD '{model.DisplayName}': CONTROL operand", new("§1985:XIII.3.7.3 SR1", "§2023:13.18.16.3 SR4")),
+                                    $"RD '{model.DisplayName}': CONTROL operand", new("§1985:XIII.3.7.3 SR1", "§2023:13.18.16.3 SR4", "§2002:13.16.15.2 SR4", "§2014:13.18.16.2 SR4")),
                             });
                             break;
                     }
@@ -2768,7 +2768,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 else if (name.dataReference() is { } dref)
                     group.ControlOperand = ControlOperandRef(dref, DiagnosticCatalog.ReportControlTypeOperand,
                         $"RD '{model.DisplayName}': TYPE {(group.Kind == ReportGroupKindModel.ControlHeading ? "CH" : "CF")} operand",
-                        new("§1985:XIII.3.20.3 SR4", "§2023:13.18.57.3 SR10"));
+                        new("§1985:XIII.3.20.3 SR4", "§2023:13.18.57.3 SR10", "§2002:13.16.55.2 SR10", "§2014:13.18.57.2 SR10"));
             }
             // Omitted operand: legal only with a one-operand CONTROL clause (§2023:13.18.57.3 SR11) — resolved later.
             // §2023:13.18.57.2: the OR PAGE phrase belongs to the control HEADING (the grammar writes it nowhere else).
@@ -3229,7 +3229,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
             if (reset.FINAL() is not null) sum.ResetFinal = true;
             else if (reset.dataReference() is { } rref)
                 sum.ResetOperand = ControlOperandRef(rref, DiagnosticCatalog.ReportResetNotControlOperand,
-                    $"RD '{model.DisplayName}': SUM … RESET ON operand", new("§1985:XIII.3.19.3 SR4", "§2023:13.18.54.3 SR8"));
+                    $"RD '{model.DisplayName}': SUM … RESET ON operand", new("§1985:XIII.3.19.3 SR4", "§2023:13.18.54.3 SR8", "§2002:13.16.52.2 SR7", "§2014:13.18.54.2 SR8"));
         }
         model.Sums.Add(sum);   // in binding order; SealSumCounters puts the list in id order
         return sum;
