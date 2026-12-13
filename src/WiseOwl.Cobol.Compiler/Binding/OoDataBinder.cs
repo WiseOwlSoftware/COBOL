@@ -69,7 +69,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// no parse context; asking about a method this binder never bound is a compiler fault, never a body-less method.</summary>
     internal Core.ProcedureDivisionContext? BodyOf(OoMethodSymbol m) => _bodies.TryGetValue(m, out var body)
         ? body
-        : throw new InvalidOperationException($"method '{m.Name}': its data was not bound by this binder, so its body is not known here");
+        : throw new InvalidOperationException($"method '{m.DisplayName}': its data was not bound by this binder, so its body is not known here");
     private readonly Dictionary<OoMethodSymbol, Core.ProcedureDivisionContext?> _bodies = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Every method-scoped root of the class (union over all methods) — the SR 10 discriminator:
@@ -118,7 +118,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     internal MethodDeclarationScope EnterMethodDeclarations(OoMethodSymbol method)
     {
         var elements = data.Elements ?? throw new InvalidOperationException(
-            $"method '{method.Name}' declares its words outside every compilation group: a method's census is the group's");
+            $"method '{method.DisplayName}' declares its words outside every compilation group: a method's census is the group's");
         (BindingMethodScope, BindingMethodWords) = (method.DataScope, elements.CensusOf(method));
         return new MethodDeclarationScope(this);
     }
@@ -562,8 +562,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                 {
                     ClrName = csName, Owner = cls, IsFactory = factory,
                     Accessor = kind, PropertyName = subjName, PropertySubject = subject,
-                    DisplayName = kind == 'G' ? NamingConvention.GetAccessorName(subject.DisplayName) : NamingConvention.SetAccessorName(subject.DisplayName),
-                    PropertyDisplayName = subject.DisplayName,
+                    WrittenName = subject.DisplayName,
                     IsFinal = pc.IsFinal,
                 };
                 m.Binding = new OoMethodBinding();   // synthesized accessors carry their signature immediately

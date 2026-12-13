@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_search_varying_unsuccessful_step
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

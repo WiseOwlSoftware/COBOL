@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3355_call_cancel_group_targets
 *> rules: [SR-14.9.4.3-1, SR-14.9.5.3-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

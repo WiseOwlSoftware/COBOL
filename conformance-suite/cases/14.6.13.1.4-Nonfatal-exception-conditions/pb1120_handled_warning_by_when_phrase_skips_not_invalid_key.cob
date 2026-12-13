@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1120_handled_warning_by_when_phrase_skips_not_invalid_key
 *> rules: [GR-14.6.13.1.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

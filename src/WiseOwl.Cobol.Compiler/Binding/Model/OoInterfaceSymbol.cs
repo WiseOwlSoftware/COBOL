@@ -14,16 +14,21 @@ public sealed class OoInterfaceSymbol
     /// no standard interface).</summary>
     public OoInterfaceSymbol(string name, string clrName, OoSymbolOrigin origin)
     {
-        (Name, DisplayName, ExternalizedName, ClrName, Origin) = (name, name, name, clrName, origin);
+        (Name, ExternalizedName, ClrName, Origin) = (name, name, clrName, origin);
     }
 
     /// <summary>The interface-name in the lexer's edition spelling (<c>CobolNames.EditionSpelling</c>): the comparison key
     /// every lookup resolves by. A diagnostic prints <see cref="DisplayName"/>.</summary>
     public string Name { get; }
-    /// <summary>The interface-name as the INTERFACE-ID wrote it (<c>CobolWordRule.WrittenSpelling</c>), the one spelling a
-    /// diagnostic prints: below 2023 <see cref="Name"/> may hold a private-use stand-in for a letter the edition's case table
-    /// does not fold. An imported interface prints <see cref="Name"/>.</summary>
-    public string DisplayName { get; init; }
+
+    /// <summary><see cref="Name"/> as the declaring token wrote it (<c>CobolWordRule.WrittenSpelling</c>) for a definition of this group; null
+    /// for a standard or imported interface, which no word of this group declares.</summary>
+    public string? WrittenName { get; init; }
+
+    /// <summary>The name a diagnostic prints: <see cref="WrittenName"/> when the declaring token wrote the word otherwise than its
+    /// comparison spelling <see cref="Name"/> (a 2002 stand-in), else <see cref="Name"/>.</summary>
+    public string DisplayName => WrittenName ?? Name;
+
     /// <summary>The name externalized to the operating environment (ISO §2023:11.6.4 GR1: "literal-1, if
     /// specified, is the name of the interface that is externalized to the operating environment"), from
     /// the INTERFACE-ID <c>AS literal-1</c>; else <see cref="Name"/>. An interface-name is only ever

@@ -112,7 +112,7 @@ internal static class OoClassTableBuilder
             string iname = ictx.interfaceName(0).GetText();
             var isym = new OoInterfaceSymbol(iname, DataItem.WordIdentifier(iname), OoSymbolOrigin.Source)
             {
-                DisplayName = CobolWordRule.WrittenSpelling(ictx.interfaceName(0), iname),
+                WrittenName = CobolWordRule.WrittenSpelling(ictx.interfaceName(0), iname),
                 ExternalizedName = Externalized(ictx.externalizedNamePhrase(), iname,
                     "INTERFACE-ID", "ISO §2023:11.6.3 SR1"),
             };
@@ -150,8 +150,7 @@ internal static class OoClassTableBuilder
                 IsFinal = owner is not null && m.FINAL() is not null,
                 Accessor = sel is null ? '\0' : sel.GET() is not null ? 'G' : 'S',
                 PropertyName = sel is null ? null : word,
-                DisplayName = RosterName(written),
-                PropertyDisplayName = sel is null ? null : written,
+                WrittenName = written,
                 ExternalizedName = Externalized(m.externalizedNamePhrase(), rosterName, "METHOD-ID", "ISO §2023:11.7.3 SR1"),
             };
             return method;
@@ -311,7 +310,7 @@ internal static class OoClassTableBuilder
             var bases = id.className().Skip(1).Select(c => c.GetText()).ToList();
             var sym = new OoClassSymbol(name, csName, OoSymbolOrigin.Source)
             {
-                DisplayName = CobolWordRule.WrittenSpelling(id.className(0), name),
+                WrittenName = CobolWordRule.WrittenSpelling(id.className(0), name),
                 CopyOf = copyOf,
                 // §2023:11.3.3 SR1 alone omits the zero-length exclusion (verified on the printed page).
                 ExternalizedName = Externalized(id.externalizedNamePhrase(), name,
@@ -389,7 +388,7 @@ internal static class OoClassTableBuilder
                 bool found = false;
                 foreach (var b in first.Lineage())   // ends at a cycle that does not pass through sym: its own members report it
                 {
-                    chain.Add(b.Name);
+                    chain.Add(b.DisplayName);
                     if (ReferenceEquals(b, sym)) { found = true; break; }
                 }
                 if (!found) continue;

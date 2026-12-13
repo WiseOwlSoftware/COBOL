@@ -8,5 +8,6 @@
  "notes": "LANDED 2026-08-18 (kb/Work PB62 — the ALL subscript as ONE enumerating operand with the standard's three ranges; admissibility from the definition; the summing family on the SDIDI carrier under a standard mode). `FUNCTION INTEGER-OF-DAY ( argument-1 )` repeats no argument: `INTEGER-OF-DAY(T(ALL))` is COBOL1645 (negative pb62-all-subscript-integer-of-day; before, the ALL expanded for EVERY catalogued function and a one-occurrence table returned the plain-subscript value). The screen is the one TryBindAllArgument, keyed on the definition — no per-function arm. retired-witness: conformance-test:CorpusRunnerTests.EnabledNegativeCase_RejectsWithItsDiagnostic (kb/Work PB3177 replaced the corpus runner with the conformance suite's: the refusal is asserted by ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic)",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:INTEGER-OF-DAY"
 }

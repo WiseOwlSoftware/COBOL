@@ -1,0 +1,14 @@
+U1 K=1 LC=  0
+G1 LC   1
+U1 K=2 LC=  1
+G2 LC   1
+U1 K=3 LC=  1
+G3 LC   2
+U2 K=4 LC=  2
+G4 LC   3
+U2 K=4 LC=  3
+U3 K=5 LC=  3
+G5 LC   3
+[D1]
+[D3]
+[E4]

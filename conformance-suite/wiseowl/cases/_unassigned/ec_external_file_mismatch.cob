@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: ec_external_file_mismatch
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> files: [ec_external_file_mismatch_xfmsub.cbl]
 *> build: [ec_external_file_mismatch_xfmsub.cbl, "{self}"]
 *> source-format: free

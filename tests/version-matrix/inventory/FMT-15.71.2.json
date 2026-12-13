@@ -8,5 +8,6 @@
  "notes": "15.71.2 FUNCTION ORD-MAX ( {argument-1} ... ) - the variadic format, now covered by a SPEC-DERIVED golden (the previous NIST-only cover is a regression net and cannot close a row). The golden also pins 15.71.4 r3 leftmost-wins on a tie.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:ORD-MAX"
 }

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_delete_fpi_unaffected
       *> rules: [GR-14.9.10.4-9]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

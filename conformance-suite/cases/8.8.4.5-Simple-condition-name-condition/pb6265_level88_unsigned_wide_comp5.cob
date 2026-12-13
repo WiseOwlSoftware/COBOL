@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6265_level88_unsigned_wide_comp5
       *> rules: [GR-8.8.4.5.3-1, GR-8.8.4.5.3-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

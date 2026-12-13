@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3830_phrase_format_selectors_2002
       *> rules: [GR-14.5.3.3-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

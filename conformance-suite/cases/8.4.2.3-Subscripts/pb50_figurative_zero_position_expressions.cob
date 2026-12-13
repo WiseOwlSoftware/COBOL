@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb50_figurative_zero_position_expressions
 *> rules: [GR-8.4.2.3.4-1, SR-8.4.3.3.3-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

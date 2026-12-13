@@ -91,7 +91,8 @@ internal sealed class ObjectClassNames
     internal bool TryDeclareClass(OoClassSymbol symbol, IToken word)
     {
         if (!_classes.TryAdd(NameKeys.Key(symbol.Name), symbol)) return false;
-        _elements.Entries.Enter(null, NameClass.ObjectClass, symbol.Name, new(word.Line, word.Column), symbol);
+        _elements.Entries.Enter(null, NameClass.ObjectClass, symbol.Name, new(word.Line, word.Column), symbol,
+            Frontend.Common.CobolWordRule.WrittenSpelling(word, symbol.Name));
         return true;
     }
 
@@ -100,7 +101,8 @@ internal sealed class ObjectClassNames
     internal void DeclareInterface(OoInterfaceSymbol symbol, IToken word)
     {
         _interfaces.Add(NameKeys.Key(symbol.Name), symbol);
-        _elements.Entries.Enter(null, NameClass.Interface, symbol.Name, new(word.Line, word.Column), symbol);
+        _elements.Entries.Enter(null, NameClass.Interface, symbol.Name, new(word.Line, word.Column), symbol,
+            Frontend.Common.CobolWordRule.WrittenSpelling(word, symbol.Name));
     }
 
     /// <summary>Declare the parameter-names of a parameterized class or interface definition bound as itself (§2023:11.3.2 /
@@ -110,7 +112,8 @@ internal sealed class ObjectClassNames
     {
         foreach (var formal in formals)
             if (!_elements.Entries.IdOf(formal).IsSet)
-                _elements.Entries.Enter(null, NameClass.ParameterName, formal.GetText(), new(formal.Start.Line, formal.Start.Column), formal);
+                _elements.Entries.Enter(null, NameClass.ParameterName, formal.GetText(), new(formal.Start.Line, formal.Start.Column), formal,
+                    Frontend.Common.CobolWordRule.WrittenSpelling(formal, formal.GetText()));
     }
 
     // ---- the external repository's identities ------------------------------------------------------------------------

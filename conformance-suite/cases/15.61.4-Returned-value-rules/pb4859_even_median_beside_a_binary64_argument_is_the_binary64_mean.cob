@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4859_even_median_beside_a_binary64_argument_is_the_binary64_mean
       *> rules: [RV-15.61.4-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

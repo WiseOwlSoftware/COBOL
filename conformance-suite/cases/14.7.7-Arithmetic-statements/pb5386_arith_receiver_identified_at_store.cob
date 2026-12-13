@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5386_arith_receiver_identified_at_store
       *> rules: [GR-14.7.7-4]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5386. The result is stored in each resulting data

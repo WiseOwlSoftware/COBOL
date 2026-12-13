@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5203_add_giving_two_addends
       *> rules: [FMT-14.9.2.2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO 14.9.2.2 Format 2 (and 1985 VI.6.6.2 Format 2) prints

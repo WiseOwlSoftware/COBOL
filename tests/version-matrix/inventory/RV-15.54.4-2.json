@@ -5,5 +5,6 @@
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#TimeFromSeconds",
  "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions; unit:CobolLocaleTests.TimeFromSeconds_CarriesTheFraction_AndScreensTheStandardForm",
  "editions": "2014,2023",
- "notes": "kb/Work PB64 T4: hours/minutes/seconds from the seconds past midnight, per t_fmt; a scaled argument's fraction follows the seconds with the locale's decimal separator (Annex D.31.4.5's nanosecond note — a determination; the SEC-FRAC / SEC-FR lines)."
+ "notes": "kb/Work PB64 T4: hours/minutes/seconds from the seconds past midnight, per t_fmt; a scaled argument's fraction follows the seconds with the locale's decimal separator (Annex D.31.4.5's nanosecond note — a determination; the SEC-FRAC / SEC-FR lines).",
+ "facility": "function:LOCALE-TIME-FROM-SECONDS"
 }

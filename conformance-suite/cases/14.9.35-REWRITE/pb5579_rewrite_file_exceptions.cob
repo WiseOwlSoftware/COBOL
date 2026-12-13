@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5579_rewrite_file_exceptions
 *> rules: [GR-14.9.35.4-9, GR-14.9.35.4-16, GR-14.9.35.4-21]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

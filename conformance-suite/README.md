@@ -38,10 +38,15 @@ A test is one COBOL program whose metadata block opens the file (design §3):
       *>--- conformance-case
       *> id: compute-multi-receiver-size-error
       *> rules: [GR-14.9.8.4-2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
 ```
+
+`accept` is the editions at which the test compiles and runs with its expected output: `{from: <edition>}` is that edition
+and every later one, so an edition added later inherits the test, and a list (`[2002, 2023]`) is any other set. The
+generator refuses a list that is a run through the newest edition: it is written `{from: <edition>}` (design §3.5). A
+flagged test's `at` and a WiseOwl diagnosis's `refuse-at` and `warn-at` take the same two forms.
 
 Its expected stdout is `<id>.out`, `<id>.<edition>.out` where the standard's behaviour differs by edition, and
 `<id>.<item>=<value>.out` for each value of an Annex A.1 item it names in `implementor-defined`. A test the standard
@@ -99,6 +104,15 @@ the tests pin.
   WiseOwl behaviour is a warning needs this file and no refusal (kb/Work PB5461).
 - **A WiseOwl compile option** a WiseOwl test needs is its file `wiseowl/options/<id>.json`, `{"<option>": "<value>"}` (`sign-encoding`:
   `ibm` · `ascii`; `numeric-display`: `decimal` · `digits`; `flag-extensions`: `on` · `off`; `repository-update`: `on` · `off`; `conformance-checking`: `on` · `off`; `listing`: `on` · `off`, the text listing written beside the program's assembly as `<id>.lst` in its run directory, where the program may read it, kb/Work PB5926); the generator refuses one for a test of `cases/`. A build step (`wiseowl/options/<id>.<step file>.json`) may also name `std`, an edition (`85` · `2002` · `2014` · `2023`): the edition that unit compiles at, where the test's source and every other unit compile at the edition the test runs at (a program of an older edition called through a newer one's prototype); a whole test never names it.
+- **A second compiler's verdict.** A test that accepts at a held edition older than the newest and names a row of that
+  edition's catalog is in the second compiler's population (`harness/measurements.py`), and once an edition's record is
+  `complete` the generator reports every test of the population with no recorded verdict as an out-of-date record, which leaves
+  the tree RED (the suites are still written, so the test can be run).
+  Before you commit such a test, run it and record it, on the host that has `cobc` (on Windows, under WSL):
+  `generate.py --check` names each unrecorded test; put them in a manifest that `run.py --suites` reads (a test of
+  `portable: unverified` is in no suite, so take its entry from `suites/wiseowl/manifest.json`), run `run.py --compiler gnucobol --editions 85 --suites DIR`,
+  and `measurements.py record --compiler gnucobol --edition 85 --version "cobc (GnuCOBOL) 3.2.0" results.json`. A FAIL or
+  NO VERDICT then takes its cause (design §5), each from its own diff read against the rule the test names.
 - **Migrated tests.** The programs of the former `tests/conformance/` corpus (design §6 step 1, kb/Work PB3177)
   carry `portable: unverified`, are accepted at the edition their old directory named, and wait for their clause
   pass; one no inventory row cited is in `cases/_unassigned/`.

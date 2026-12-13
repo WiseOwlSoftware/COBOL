@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_sign_elementary_overrides_group
 *> rules: [GR-13.18.52.4-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

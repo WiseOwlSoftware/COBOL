@@ -2,7 +2,7 @@
       *> id: pb1515_io_status_07_keyed_organizations
       *> rules: [GR-9.1.13.2-6, GR-9.1.13.2-1, GR-9.1.13.4-1,
       *>    GR-9.1.13.6-5, GR-14.9.49.4-6]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_acos_argument_domain
 *> rules: [AR-15.8.3-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5577-validate-default-destination
       *> rules: [FMT-13.18.17.2, SR-13.18.17.3-1, SR-13.18.17.3-2, GR-13.18.17.4-1, GR-13.18.17.4-2, GR-13.18.17.4-3, GR-13.18.17.4-4, FMT-13.18.18.2, SR-13.18.18.3-1, GR-13.18.18.4-1, GR-13.18.18.4-2, GR-13.18.18.4-3, GR-13.18.18.4-4, GR-13.18.18.4-6, GR-14.9.50.4-6, GR-14.9.50.4-7]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

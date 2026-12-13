@@ -1590,7 +1590,13 @@ def add_edition(values: Iterable[str], spelling: str, order: list[str]) -> list[
 HEADER_FIELD = re.compile(r"^(?P<lead>\s*\*>\s*)(?P<key>accept|flag):(?P<value>.*)$")
 
 
-def _listed(text: str) -> list[str]:
+FROM_PLACEMENT = re.compile(r"\{\s*" + inventory_schema.FROM_KEY + r":\s*\"?(?P<start>[0-9]+)\"?\s*\}")
+
+
+def _listed(text: str, order: list[str]) -> list[str]:
+    """The editions a header placement (`[a, b]` or `{from: E}`, DESIGN-conformance-suite.md section 3.5) names, of `order`."""
+    if m := FROM_PLACEMENT.fullmatch(text.strip()):
+        return order[order.index(m["start"]):]
     return [e.strip().strip('"') for e in text.strip().strip("[]").split(",") if e.strip()]
 
 
@@ -1605,10 +1611,11 @@ def widen_case(path: pathlib.Path, spelling: str, order: list[str]) -> list[tupl
                 break
             continue
         if m["key"] == "accept":
-            new = line.replace(m["value"].strip(), "[" + ", ".join(add_edition(_listed(m["value"]), spelling, order)) + "]", 1)
+            new = line.replace(m["value"].strip(), inventory_schema.spell_placement(
+                add_edition(_listed(m["value"], order), spelling, order), order), 1)
         else:
-            new = re.sub(r"at:\s*(\[[^\]]*\])", lambda a: "at: [" + ", ".join(
-                add_edition(_listed(a.group(1)), spelling, order)) + "]", line, count=1)
+            new = re.sub(r"at:\s*(\[[^\]]*\]|" + FROM_PLACEMENT.pattern + ")", lambda a: "at: " + inventory_schema.spell_placement(
+                add_edition(_listed(a.group(1), order), spelling, order), order), line, count=1)
         if new != line:
             edits.append((line, new))
             lines[i] = new
@@ -1620,10 +1627,12 @@ def widen_case(path: pathlib.Path, spelling: str, order: list[str]) -> list[tupl
 def widen_refusal(sidecar: pathlib.Path, spelling: str, order: list[str]) -> list[tuple[str, str]]:
     """Add `spelling` to a refusal entry's `refuse-at` (wiseowl/diagnostics/<id>.json), the file's form otherwise kept."""
     raw = sidecar.read_text(encoding="utf-8")
-    m = re.search(r'"refuse-at"\s*:\s*(\[[^\]]*\])', raw)
+    m = re.search(r'"refuse-at"\s*:\s*(\[[^\]]*\]|\{[^}]*\})', raw)
     if m is None:
         raise SystemExit(f"{TOOL}: {sidecar} holds no refuse-at list")
-    new = '"refuse-at": [' + ", ".join(f'"{e}"' for e in add_edition(json.loads(m.group(1)), spelling, order)) + "]"
+    editions = add_edition(inventory_schema.load_schema().expand_editions(json.loads(m.group(1))), spelling, order)
+    new = '"refuse-at": ' + (f'{{"{inventory_schema.FROM_KEY}": "{editions[0]}"}}' if m.group(1).startswith("{") and inventory_schema.from_form(editions, order)
+                           else "[" + ", ".join(f'"{e}"' for e in editions) + "]")
     if new == m.group(0):
         return []
     sidecar.write_text(raw.replace(m.group(0), new, 1), encoding="utf-8", newline="")

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5184_replacing_function_once
       *> rules: [GR-14.9.22.4-6]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5184 - a function-identifier in the REPLACING half of a format 3 INSPECT is evaluated once, as the first
