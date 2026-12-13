@@ -69,7 +69,8 @@ class Fake:
                             measure=lambda pr, b, read, cause, act, ok: rec(("measure", pr, b, read, cause, act)),
                             red_facts=lambda att, pr: self.reds.get(att["branch"], RedFacts(unobserved="planted")),
                             measure_red=lambda pr, b, run, cls, why, act, ok, cases, cause: rec(("red", pr, b, run, cls, act, ok)),
-                            open_causes=lambda: self.held, cause_note=lambda cases: "PB5478")
+                            open_causes=lambda: self.held, cause_note=lambda cases: "PB5478",
+                            bounced=lambda att, subject, body, evidence, to: rec(("bounced", att["branch"], subject, body, evidence, to)) or "planted: marked")
 
     def start(self, argv: list[str], log: pathlib.Path) -> int:
         self.started.append(json.loads(pathlib.Path(argv[-1]).read_text(encoding="utf-8"))["branch"])

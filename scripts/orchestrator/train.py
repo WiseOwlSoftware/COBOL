@@ -71,7 +71,10 @@ READY again for the next train, but a member the refusal NAMES (its verdict line
 member changes, `path_offenders`, the pre-check's attribution) and still at the tip the train merged turns SPLIT with the
 refusal (retrying it unchanged would be refused again), so the wave planner plans its finisher. A refusal that names no
 member blames none: every landing check that reads the branch alone is also a gate audit, so the next train's pre-check or
-gate meets a repeat and attributes it. And a member whose tip differs from
+gate meets a repeat and attributes it. THE MERGE QUEUE BOUNCED IT: a released train whose merge-group run is red and that
+the landing lane does not re-queue (a deterministic red: an audit, a self-test, a test red; land_lane.finish_bounce) is released the same way, its report shelved under the lane's `## Merge queue BOUNCED` section and a
+member a red line of the run's failed log names turned SPLIT; the lane tells the train's owning account too, since a red
+only the merge group's Linux run meets is one no Windows pre-check or gate attributes. And a member whose tip differs from
 the tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
 
 THE SOLO REFUSAL. `enqueue.py land <branch>` refuses a branch that is no train while READY branches (not inside it) wait
@@ -110,7 +113,7 @@ PENDING = ".pending"
 SHELVED = ".red"
 TRAIN_BRANCH = re.compile(r"\*\*branch:\*\* `([^`]+)`")
 TRAIN_BASE = re.compile(r"\*\*base:\*\* `([0-9a-f]+)`")
-#: The section a train refused at enqueue carries in its shelved report (`refuse`).
+#: The section a train refused at enqueue carries in its shelved report (`refuse`; a bounced train's names its own).
 REFUSED = "## Refused at enqueue"
 GATE_PLACEHOLDER = ("NOT GATED YET: gate the train's worktree ONCE (`pwsh scripts/build-local.ps1 -Priority BelowNormal`), then "
                     "`python scripts/orchestrator/train.py release <train id>` publishes this report as DONE when the gate is GREEN.")
@@ -574,9 +577,11 @@ class Refusal:
 
 def refuse(train_branch: str, why: str, reports_dir: pathlib.Path,
            tips: Callable[[str], str | None] | None = None, evidence: str = "",
-           changed_since: Callable[[str, str], Iterable[str]] | None = None) -> Refusal | None:
-    """A released train that `enqueue.py land` REFUSED exit 6 (a landing check its gate did not run):
-    shelve its report (`shelve`, with a `## Refused at enqueue` section quoting `why`), so it carries no member, and
+           changed_since: Callable[[str, str], Iterable[str]] | None = None, *, section: str = REFUSED,
+           event: str = "`enqueue.py land` refused it (exit 6, a landing check)") -> Refusal | None:
+    """A released train that `enqueue.py land` REFUSED exit 6 (a landing check its gate did not run), or that the merge
+    queue BOUNCED with a deterministic red (the landing lane's `finish_bounce`: `section` and `event`
+    name which): shelve its report (`shelve`, with a `section` quoting `why`), so it carries no member, and
     return each member to the next train — but a member the refusal NAMES: a line of `why` or of `evidence` (the
     refusing check's own lines of the landing's log, `enqueue.refusing_output`; never a passing check's, whose warnings
     name paths the refusal does not concern) names a path the member changes against the train's base (`path_offenders`, the attribution the
@@ -593,7 +598,7 @@ def refuse(train_branch: str, why: str, reports_dir: pathlib.Path,
     text = report.read_text(encoding="utf-8")
     members = train_members(text)
     base = TRAIN_BASE.search(text)
-    shelved = shelve(report, f"REFUSED at enqueue (exit 6): {why}")
+    shelved = shelve(report, f"{event}: {why}", section)
     newest = newest_by_branch(reports_mod.load_reports(reports_dir, None))
     at_merged = {m: merged for m, merged in members
                  if merged and (now := (tips or tip_of)(m)) and same_commit(merged, now)}
@@ -605,8 +610,8 @@ def refuse(train_branch: str, why: str, reports_dir: pathlib.Path,
         own = newest.get(m)
         if m in named and own is not None and own.ready:
             hit, line = named[m]
-            turn_split(own, REFUSED, f"A train carried this branch at `{merged}` and `enqueue.py land` refused it as "
-                                     f"{train_branch} (exit 6, a landing check) naming {hit}, which this branch changes: "
+            turn_split(own, section, f"A train carried this branch at `{merged}` as {train_branch}, and {event} "
+                                     f"naming {hit}, which this branch changes: "
                                      f"`{line.strip()[:200]}`\n{why}\nFix the cause on this branch and report READY at "
                                      f"the new head.")
             split.append(m)
@@ -615,18 +620,18 @@ def refuse(train_branch: str, why: str, reports_dir: pathlib.Path,
     return Refusal(shelved, ready, split)
 
 
-def shelve(report: pathlib.Path, why: str) -> pathlib.Path:
+def shelve(report: pathlib.Path, why: str, section: str = REFUSED) -> pathlib.Path:
     """Shelve a train's report as `<report name>.red`: a RED train's (or bisection subset's) PENDING report with the gate's
-    evidence in its Gate section, or a RELEASED report the landing refused (`refuse`) with a `## Refused
-    at enqueue` section. The train is never reviewed or landed, and it carries none of its members any more
-    (`live_trains`)."""
+    evidence in its Gate section, or a RELEASED report the landing refused or the merge queue bounced (`refuse`) with a
+    `section` (`## Refused at enqueue`, or the landing lane's bounce section). The train is never reviewed or landed, and
+    it carries none of its members any more (`live_trains`)."""
     text = report.read_text(encoding="utf-8")
     if report.name.endswith(PENDING):
         out = report.with_name(report.name[:-len(PENDING)] + SHELVED)
         text = text.replace(GATE_PLACEHOLDER, f"RED: {why}")
     elif report.name.endswith("-report.md") and TRAIN_FIELD.search(text):
         out = report.with_name(report.name + SHELVED)
-        text = text.rstrip("\n") + f"\n\n{REFUSED}\n{why}\n"
+        text = text.rstrip("\n") + f"\n\n{section}\n{why}\n"
     else:
         raise SystemExit(f"{report}: not a train report")
     out.write_text(text, encoding="utf-8", newline="\n")
@@ -649,16 +654,18 @@ def mark_red(report: Report, why: str, section: str = GATE_RED_SECTION) -> None:
     turn_split(report, f"## {section}", why)
 
 
-def turn_split(report: Report, heading: str, why: str) -> None:
-    """The status READY of a member's own newest report becomes SPLIT, and a `heading` section says why, so the branch is
-    no READY branch any more (it rides no train until a new report covers a new tip) and the wave planner plans its
-    finisher, as for any SPLIT report whose branch holds unlanded work. SystemExit when the report does not say READY."""
+def turn_split(report: Report, heading: str, why: str, statuses: tuple[str, ...] = ("READY",)) -> None:
+    """The status READY (or another of `statuses`: a bounced branch's DONE) of a branch's own newest
+    report becomes SPLIT, and a `heading` section says why, so the branch is no READY branch any more (it rides no train
+    until a new report covers a new tip) and the wave planner plans its finisher, as for any SPLIT report whose branch
+    holds unlanded work. SystemExit when the report's status is none of `statuses`."""
     lines = report.path.read_text(encoding="utf-8").split("\n")
     header = reports_mod.header_lines(lines)
     found = reports_mod.status_line(header)
-    if not found or found[1] != "READY":
-        raise SystemExit(f"{report.path}: its status is {found[1] if found else 'unreadable'}, not READY")
-    out = [re.sub(r"\bREADY\b", "SPLIT", ln, count=1) if i < len(header) and reports_mod.STATUS_WORD.match(ln.strip()) else ln
+    if not found or found[1] not in statuses:
+        raise SystemExit(f"{report.path}: its status is {found[1] if found else 'unreadable'}, not {' or '.join(statuses)}")
+    word = re.compile(rf"\b{found[1]}\b", re.I)
+    out = [word.sub("SPLIT", ln, count=1) if i < len(header) and reports_mod.STATUS_WORD.match(ln.strip()) else ln
            for i, ln in enumerate(lines)]
     report.path.write_text("\n".join(out).rstrip("\n") + f"\n\n{heading}\n" + why + "\n", encoding="utf-8",
                            newline="\n")

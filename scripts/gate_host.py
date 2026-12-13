@@ -36,7 +36,7 @@ from test_population import GATED_ASSEMBLIES, list_population, scrubbed_env  # n
 sys.path.append(str(REPO / "scripts" / "orchestrator"))  # appended: no module of it shadows one of scripts/
 from coord import NEVER_WORK  # noqa: E402  — THE paths that are never work, so never part of a measured tree
 import queue_facts  # noqa: E402  — THE one reader of GitHub's facts: a merge-queue bounce's reds
-from gate_audits import AUDITS, AUDIT_PREREQUISITES, BASE_SCOPED, BUILT_SELF_TESTS, CHANGE_SCOPED, SELF_TESTS_REUSE, TOOLING_ONLY  # noqa: E402
+from gate_audits import AUDIT_PREREQUISITES, BASE_SCOPED, BUILT_SELF_TESTS, CHANGE_SCOPED, SELF_TESTS_REUSE, audits_run  # noqa: E402
 
 
 #: ⛔ THE ONE ORDERING CHANNEL TO A TEST HOST: the path of a file of test class names, one per line, that
@@ -491,8 +491,8 @@ class Host:
 
     def audit_commands(self, tooling: bool) -> tuple[tuple[str, list[str]], ...]:
         """The audits this gate runs: AUDITS, less the TOOLING_ONLY ones unless the change touches tooling (the first-red
-        arm of the self-test plants its own)."""
-        return tuple((name, cmd) for name, cmd in AUDITS if tooling or name not in TOOLING_ONLY)
+        arm of the self-test plants its own): gate_audits.audits_run, the one rule."""
+        return audits_run(tooling)
 
     def audit_prerequisites(self) -> tuple[tuple[str, list[str]], ...]:
         """What the audits need in the tree: AUDIT_PREREQUISITES (the self-test's arms plant their own)."""
