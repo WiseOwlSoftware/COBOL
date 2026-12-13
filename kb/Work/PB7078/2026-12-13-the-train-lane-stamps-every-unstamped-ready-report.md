@@ -67,14 +67,14 @@ The incidents:
 - A kill comes after a stamp's start, and another before its read-back.
 
 **Left, and why.**
-- **The drift stage's wall time on the health line (§5.1, §10).** `lane_health` is meant to print the stage's median wall
+- **The drift stage's wall time on the health line (the design's sections 5.1 and 10).** `lane_health` is meant to print the stage's median wall
   time, with ⛔ past 6 minutes, but it does not. The gate prints the stage's classes (`Legs.preflight`), not the stage's
   own wall time: the stage runs in the same preflight hosts as the declared classes. So two pieces are missing:
   - a record of the stage's minutes per gate;
   - `lane_measure` and `lane_health` reading that record.
 
   This brief limited `lane_health` to the stamp's figures, so the note stays `half` until that figure lands.
-- **The §0 status table.** Its W5 row still says the lane's stamp is left. That table is the planner's to update.
+- **The design's status table (section 0).** Its W5 row still says the lane's stamp is left. That table is the planner's to update.
 
 **Acceptance.** It is read after the landing.
 - READY reports with no stamp reaching a train: 0. `ready_branches` refuses every one.
