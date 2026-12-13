@@ -849,10 +849,10 @@ def _iso(t: str) -> dt.datetime | None:
 # file that failed, each gate audit whose step failed and each other check step that failed, read from data
 # (`red_checks`, the next block) and compared with the checks the record ran (`record_checks`) by one name (`check_name`):
 #   INFRA         no test failed and no check step failed in the run (a job died in machinery, before or outside its
-#                 tests: the reason names the job and the step), or the run timed out, or every red case is the
-#                 runner's host running out (scripts/host_resources.py, the gate's own table: a primary host-resource
-#                 signature in the run); in a red with a test red beside them those cases are set apart and the rest
-#                 classified. A red with a red check is never INFRA
+#                 tests, or was stopped: the reason names the job and the step), or the run timed out, or every red
+#                 case is the runner's host running out (scripts/host_resources.py, the gate's own table: a primary
+#                 host-resource signature in the run); in a red with a test red beside them those cases are set apart
+#                 and the rest classified. A red with a red check is never INFRA
 #   RUNNER        every red case ran GREEN in that record, or the record is a lane's that runs no compiler test (the
 #                 inert or the tooling lane, lane_classification.TEST_FREE_LANES: no compiler test reads the change),
 #                 or the record is a suite-lane one and the red case is none of the rows it ran:
@@ -891,18 +891,20 @@ NAMED = 3                           # how many red cases a class's reason names
 
 
 # ── THE RED CHECKS OF A RUN: what failed beside its trx (the class section above) ───────────────────────────────────
-# A failed run's failed jobs and their failed steps are GitHub's (queue_facts.bounce_jobs, kept beside the results). Each
-# failed step is told apart by the workflow it ran under (the worktree's WORKFLOW, read by ci_workflow.py; a job is
-# placed by its shown name, `shown`): it is MACHINERY when it sets the runner up or moves files, an action of
-# MACHINERY_ACTIONS (checkout, cache, the toolchain's setup, the results' upload and download) or its `Post` step,
-# GitHub's own GITHUB_STEPS, or a run step of MACHINERY_STEPS (a package install, a pinned download, and ci-gate's
-# Verdict, red because a job it needs is); every other step is a CHECK: a self-test run (SELFTEST), a gate audit (AUDIT,
-# named by scripts/gate_audits.py AUDITS), a `dotnet test` (TEST, whose red cases are the trx's) or a check only CI runs
-# (STEP). A step the workflow does not have, or a job it cannot place, is a check that names itself, never machinery.
-# A job whose FIRST failed step is machinery died there, and its later failures are that death's; a failed job with no
-# failed step died outside its steps. A failed self-test step's red files are its job's verdict file's (scripts/
-# self_tests.py, THE VERDICT FILE), found under the artifact the job's own upload step names. The drift test holds every
-# MACHINERY_* entry and every self-test and audit step of the workflow to these rules.
+# A failed run's jobs that did not pass and their steps that did not are GitHub's (queue_facts.bounce_jobs, kept beside
+# the results). Each failed step is told apart by the workflow it ran under (the worktree's WORKFLOW, read by
+# ci_workflow.py; a job is placed by its shown name, `shown`): it is MACHINERY when it sets the runner up or moves
+# files, an action of MACHINERY_ACTIONS (checkout, cache, the toolchain's setup, the results' upload and download) or
+# its `Post` step, GitHub's own GITHUB_STEPS, or a run step of MACHINERY_STEPS (a package install, a pinned download,
+# and ci-gate's Verdict, red because a job it needs is); every other step is a CHECK: a self-test run (SELFTEST), a gate
+# audit (AUDIT, named by scripts/gate_audits.py AUDITS), a `dotnet test` (TEST, whose red cases are the trx's) or a
+# check only CI runs (STEP). A step the workflow does not have, or a job it cannot place, is a check that names itself, never machinery.
+# A job whose FIRST step that did not pass is machinery, or was STOPPED (queue_facts.STOPPED: its time ran out or it was
+# cancelled while it ran; a verdict never comes from the clock), died there, and its later failures and stops are that
+# death's; a stopped step after a failed check is no check either. A failed job with no such step died outside its
+# steps. A failed self-test step's red files are its job's verdict file's (scripts/self_tests.py, THE VERDICT FILE),
+# found under the artifact the job's own upload step names. The drift test holds every MACHINERY_* entry and every
+# self-test and audit step of the workflow to these rules.
 SELFTEST, AUDIT, STEP = "selftest", "audit", "step"   # the kinds of a red check (`check_name`)
 MACHINERY, TEST = "machinery", "test"                 # the other kinds of a failed step (`step_kind`)
 WORKFLOW = pathlib.Path(".github/workflows/build-and-test.yml")
@@ -1058,7 +1060,7 @@ def job_verdicts(workflow: list[Any], job_name: str, dest: pathlib.Path) -> list
 class RunChecks:
     """What a failed run's jobs say beside its trx (`red_checks`): its red checks, each with the file it runs ("": a
     step of CI's own, or a self-test job whose files are unread), those whose detail could not be read with why, and
-    each job that died in machinery, where."""
+    each job that died in machinery or was stopped, where."""
     files: tuple[tuple[str, str], ...] = ()
     unread: tuple[tuple[str, str], ...] = ()
     died: tuple[str, ...] = ()
@@ -1069,6 +1071,7 @@ def red_checks(jobs: tuple[Any, ...], workflow: str, dest: pathlib.Path, test_re
     `workflow` (the text of the workflow they ran under), a failed self-test step read from its job's verdict files in
     the run's results `dest`. `test_red`: the run's trx name a red case, which a failed test step's are."""
     import ci_workflow  # noqa: PLC0415  (scripts/: THE one reader of a workflow's shape)
+    import queue_facts  # noqa: PLC0415
     import self_tests  # noqa: PLC0415
     shape = ci_workflow.jobs(workflow) if jobs else []
     files: dict[str, str] = {}
@@ -1079,11 +1082,12 @@ def red_checks(jobs: tuple[Any, ...], workflow: str, dest: pathlib.Path, test_re
         if not kinds:
             died.append(f"{job.name} ({job.conclusion}, outside its steps)")
             continue
-        if kinds[0][1].kind == MACHINERY:
-            died.append(f"{job.name} at its step {kinds[0][0].name!r}")
+        first, kind0 = kinds[0]
+        if kind0.kind == MACHINERY or first.conclusion in queue_facts.STOPPED:
+            died.append(f"{job.name} at its step {first.name!r} ({first.conclusion})")
             continue
         for step, kind in kinds:
-            if kind.kind == MACHINERY or (kind.kind == TEST and test_red):
+            if kind.kind == MACHINERY or step.conclusion in queue_facts.STOPPED or (kind.kind == TEST and test_red):
                 continue
             if kind.kind == AUDIT:
                 files[check_name(AUDIT, kind.audit)] = kind.script
@@ -1169,7 +1173,7 @@ class RedFacts:
     checks: frozenset[str] = frozenset()     # the red checks of the run, by `check_name` (`red_checks`)
     own: frozenset[str] = frozenset()        # those whose file the queued branch adds or changes (`branch_change`)
     unread: tuple[tuple[str, str], ...] = ()  # the red checks whose detail could not be read, each with why
-    died: str = ""                           # the jobs that died in machinery, and at which step ("" none)
+    died: str = ""                           # the jobs that died in machinery or were stopped, and where ("" none)
     check_record: str = ""                   # the GREEN gate run whose checks are compared ("" none: `no_record` says why)
     check_listed: frozenset[str] = frozenset()  # every check that record lists, run or not (`record_checks`)
     check_passed: frozenset[str] = frozenset()  # the checks it ran and passed
@@ -1214,7 +1218,8 @@ def classify_red(f: RedFacts) -> tuple[str, str]:
     if f.conclusion == "timed_out":
         return lm.INFRA, f"merge-group run {f.run} timed out"
     if not f.failed and f.died:
-        return lm.INFRA, f"no test or check failed in merge-group run {f.run}: it died in machinery ({f.died})"
+        return lm.INFRA, (f"no test or check failed in merge-group run {f.run}: a job died in machinery or was stopped "
+                          f"({f.died})")
     if not f.failed:
         return lm.INFRA, f"no test failed in merge-group run {f.run}: a job died before or outside its tests"
     if f.exhausted and not f.failed - f.exhausted:

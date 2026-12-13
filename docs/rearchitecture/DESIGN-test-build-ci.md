@@ -57,8 +57,8 @@ Every later section describes one mechanism of it in detail.
    which the finisher's gate runs first, and trusted only when `fetch_bounce_results` answers that they are the failed run's:
    a failed download leaves an older bounce's results there, and the red is then UNCLASSIFIED), its trx red cases and
    its red checks (each self-test file, gate audit or other check step that failed: §3.17.2 step 4), are compared with
-   the branch's GREEN record. INFRA (no test and no check failed: a job died in machinery, the reason naming the job and
-   its step; or the run timed out, or every red case is the runner's host running out by the gate's own signature table:
+   the branch's GREEN record. INFRA (no test and no check failed: a job died in machinery or was stopped, the reason
+   naming the job and its step; or the run timed out, or every red case is the runner's host running out by the gate's own signature table:
    §3.14.3; with a test red beside them those cases are set apart and the rest classified) and RUNNER (every red case ran GREEN in the record, or the record is the inert or the tooling lane's, and no red check is the branch's own) are re-queued once
    with no agent and filed against the pipeline (`landing_measure.py`'s `reds`, the `infrastructure` cause); GENUINE (a
    case the record listed but did not run, or a red check whose file the branch adds or changes), MERGE (a case it
@@ -2709,7 +2709,8 @@ one-file-per-entry DEVLOG stand.
    before anyone is blamed** (§0 item 6; `land_lane.classify_red`); INFRA and RUNNER are re-queued
    once, and the rest go to a finisher, whose fixed branch is reviewed again at its new tip (step 2) and enqueued again.
    **A check that is not a trx case is still a case.** A red's cases are its trx red cases AND its red
-   checks, read from data, never scraped from a log: the failed jobs and their failed steps of the run, which
+   checks, read from data, never scraped from a log: the run's jobs that failed or were stopped and their steps that
+   did not pass, which
    `queue_facts` (GitHub's one reader) keeps beside the results as `JOBS.json` from the run's jobs API
    (`bounce_jobs`), and the self-tests' verdict files (§3.14.10) downloaded with them. A check is named ONE way
    (`land_lane.check_name`): `selftest::<repository path>`, `audit::<the audit's name in gate_audits.AUDITS>`,
@@ -2720,7 +2721,9 @@ one-file-per-entry DEVLOG stand.
    `Complete job`, and the run steps `MACHINERY_STEPS` names per job (a package install, a pinned download, `ci-gate`'s
    Verdict, red because a job it needs is red); every other step is a check, a step or a job the workflow does not have
    included, so an unknown failure is never machinery. `test_red_checks.py` holds the lists against the live workflow. A
-   job whose FIRST failed step is machinery died there, and the steps that failed after it are its death's, no check.
+   job whose FIRST step that did not pass is machinery, or was STOPPED (`timed_out` or `cancelled`: its time ran out or
+   it was cancelled while it ran; a verdict never comes from the clock), died there, and the steps that failed or
+   stopped after it are its death's, no check; a step stopped after a check failed is no check either.
    A failed self-test step's red checks are the RED and HANG files of its own job's verdict file, which `red_checks`
    finds under the artifact that job's upload step names: the job's shown name and the artifact's name are matched to
    their templates in the workflow and the matrix values they share must agree, so a half's red never reads the other
@@ -2736,7 +2739,8 @@ one-file-per-entry DEVLOG stand.
    self-tests and keeps no verdict file of them. A run whose failed jobs were not kept, or whose workflow does not read,
    is UNCLASSIFIED: never INFRA on a guess. A red of several parts takes the first of GENUINE, MERGE, UNCLASSIFIED,
    RUNNER, INFRA one of them has, and its reason names every part (at most `NAMED` cases each). INFRA is left for a
-   run with no red trx case and no failed check, a job that died in machinery (its reason names the job and the step)
+   run with no red trx case and no failed check, a job that died in machinery or was stopped (its reason names the job
+   and the step)
    or a run that timed out.
    **One re-run per CAUSE, not per landing.** Re-queuing once per landing re-ran one flake once on every
    pull request it hit. A red's record carries its red

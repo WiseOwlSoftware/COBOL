@@ -18,7 +18,7 @@ A red's cases are now its trx red cases and its red checks, read from data:
 The branch's own red check is GENUINE, its finisher's at once, the file named. A red check the branch's gate ran GREEN
 is RUNNER, re-queued once per cause and held on its second sighting. A check only CI runs is MERGE. A self-test step whose
 job left no verdict file, as every run before this one, is UNCLASSIFIED with the reason. INFRA is left for a job that
-died in machinery, and its reason names the job and the step.
+died in machinery or was stopped (its time ran out, or it was cancelled), and its reason names the job and the step.
 
 Replayed from the recorded runs, #2765, #2746 and #2646 read GENUINE, #2692 reads RUNNER, and #2607's checkout stays
 INFRA. `scripts/selftests/orchestrator/land_lane/test_red_checks.py` holds the replays and the workflow's machinery list.

@@ -121,9 +121,14 @@ jobs:
       - name: Verdict
         run: exit 1
 """
+def _step(number: int, name: str, conclusion: str = "failure") -> dict:
+    """A step of a kept job as queue_facts.BOUNCE_JOBS holds it: its number, its name and how it did not pass."""
+    return {"number": number, "name": name, "conclusion": conclusion}
+
+
 SELF_TESTS_STEP = "Script self-tests — every self-test under scripts/ and conformance-suite/harness/, discovered (self_tests.py)"
 WINDOWS_STEP = "Script self-tests on Windows, this shard's half (self_tests.py --shard)"
-CI_GATE = {"name": "ci-gate", "conclusion": "failure", "steps": [{"number": 7, "name": "Verdict"}]}
+CI_GATE = {"name": "ci-gate", "conclusion": "failure", "steps": [_step(7, "Verdict")]}
 TRAIN_LANE_TEST = "scripts/selftests/orchestrator/train_lane/test_train_lane.py"
 GUARD_TEST = "scripts/selftests/hooks/lease_commit_guard/test_guard.py"
 CONFLICT_BRIEF_TEST = "scripts/selftests/orchestrator/land_lane/test_conflict_brief.py"
@@ -224,7 +229,7 @@ def case_000_a_failed_self_test_the_branch_changes_is_genuine(expect):
     wt, head = _branch("w2765", (TRAIN_LANE_TEST, "scripts/orchestrator/train_lane.py"))
     _record(wt, head, {TRAIN_LANE_TEST: self_tests.GREEN, "scripts/self_tests.py": self_tests.REUSED})
     fetch = _bounce(wt, 49096111159, 2765, [
-        {"name": "audits (selftests)", "conclusion": "failure", "steps": [{"number": 41, "name": SELF_TESTS_STEP}]},
+        {"name": "audits (selftests)", "conclusion": "failure", "steps": [_step(41, SELF_TESTS_STEP)]},
         CI_GATE], {"test-results-Linux-audits-selftests/self-tests.linux.default.json": _verdict(
             "linux", {TRAIN_LANE_TEST: self_tests.RED, "scripts/self_tests.py": self_tests.GREEN,
                       "scripts/orchestrator/test_autostart.ps1": self_tests.NOT_RUN},
@@ -251,14 +256,14 @@ def case_001_the_branch_s_own_self_test_is_genuine_the_first_time(expect):
     reads = {}
     for run in (49055416390, 49056857341):
         fetch = _bounce(wt, run, 2746, [
-            {"name": "audits (selftests)", "conclusion": "failure", "steps": [{"number": 41, "name": SELF_TESTS_STEP}]},
+            {"name": "audits (selftests)", "conclusion": "failure", "steps": [_step(41, SELF_TESTS_STEP)]},
             CI_GATE], {"test-results-Linux-audits-selftests/self-tests.linux.default.json": _verdict(
                 "linux", {GUARD_TEST: self_tests.RED},
                 f"=== SELF-TESTS: RED — 1 of 257 failed: {GUARD_TEST} (18 not run on linux: …) ===", 1, run)})
         reads[run] = classify_red(red_facts({"branch": "w2746", "worktree": str(wt), "end_head": head},
                                             _pr(2746, head), fetch))
     first = _bounce(wt, 49055416390, 2746, [
-        {"name": "audits (selftests)", "conclusion": "failure", "steps": [{"number": 41, "name": SELF_TESTS_STEP}]},
+        {"name": "audits (selftests)", "conclusion": "failure", "steps": [_step(41, SELF_TESTS_STEP)]},
         CI_GATE], {"test-results-Linux-audits-selftests/self-tests.linux.default.json": _verdict(
             "linux", {GUARD_TEST: self_tests.RED}, "=== SELF-TESTS: RED ===", 1, 49055416390)})
     w, done = _watch(wt, head, "w2746", 2746, first)
@@ -272,8 +277,8 @@ def case_001_the_branch_s_own_self_test_is_genuine_the_first_time(expect):
     wt, head = _branch("w2646", (PRUNE,))
     _record(wt, head, {PRUNE: self_tests.GREEN})
     fetch = _bounce(wt, 48579409876, 2646, [
-        {"name": "Windows script self-tests 2/2", "conclusion": "failure", "steps": [{"number": 7, "name": WINDOWS_STEP}]},
-        {"name": "audits (selftests)", "conclusion": "failure", "steps": [{"number": 40, "name": SELF_TESTS_STEP}]},
+        {"name": "Windows script self-tests 2/2", "conclusion": "failure", "steps": [_step(7, WINDOWS_STEP)]},
+        {"name": "audits (selftests)", "conclusion": "failure", "steps": [_step(40, SELF_TESTS_STEP)]},
         CI_GATE], {
         "test-results-Windows-self-tests-2/self-tests.windows.default.2of2.json": _verdict(
             "windows", {PRUNE: self_tests.RED}, "=== SELF-TESTS: RED — 1 of 131 failed: scripts/prune_worktrees.py ===",
@@ -294,7 +299,7 @@ def case_002_a_red_check_the_record_ran_green_is_runner_then_held(expect):
     wt, head = _branch("w2692", ("scripts/orchestrator/enqueue.py",))
     _record(wt, head, {CONFLICT_BRIEF_TEST: self_tests.GREEN, PRUNE: self_tests.REUSED})
     jobs = [{"name": "Windows script self-tests 1/2", "conclusion": "failure",
-             "steps": [{"number": 7, "name": WINDOWS_STEP}]}, CI_GATE]
+             "steps": [_step(7, WINDOWS_STEP)]}, CI_GATE]
     halves = {
         "test-results-Windows-self-tests-1/self-tests.windows.default.1of2.json": _verdict(
             "windows", {CONFLICT_BRIEF_TEST: self_tests.RED, PRUNE: self_tests.NOT_RUN},
@@ -335,12 +340,12 @@ def case_003_a_job_that_died_in_machinery_is_infra_named(expect):
     _record(wt, head, None, tooling=False)
     fetch = _bounce(wt, 48405268565, 2607, [
         {"name": "Linux shard 5/16", "conclusion": "failure", "steps": [
-            {"number": 3, "name": "Run actions/checkout@v7"}, {"number": 12, "name": "RepoDrift, this shard"},
-            {"number": 13, "name": "Characterization snapshots (behavior-neutrality gate), this shard"},
-            {"number": 14, "name": "Conformance, this shard"},
-            {"number": 15, "name": "INV-1-strong, this shard (NIST goldens byte-exact at --std 2023 --permissive)"},
-            {"number": 16, "name": "The hosts ran the generated outputs they were handed (ci_plan.py handed)"},
-            {"number": 17, "name": "Upload test results (TRX + shard 1's population listings + harness log)"}]},
+            _step(3, "Run actions/checkout@v7"), _step(12, "RepoDrift, this shard"),
+            _step(13, "Characterization snapshots (behavior-neutrality gate), this shard"),
+            _step(14, "Conformance, this shard"),
+            _step(15, "INV-1-strong, this shard (NIST goldens byte-exact at --std 2023 --permissive)"),
+            _step(16, "The hosts ran the generated outputs they were handed (ci_plan.py handed)"),
+            _step(17, "Upload test results (TRX + shard 1's population listings + harness log)")]},
         CI_GATE], {})
     facts = red_facts({"branch": "w2607", "worktree": str(wt), "end_head": head}, _pr(2607, head), fetch)
     cls, why = classify_red(facts)
@@ -358,12 +363,12 @@ def case_004_a_failed_audit_step_is_runner_or_merge_by_the_record(expect):
     att = {"branch": "w-audit", "worktree": str(wt), "end_head": head}
     endings = _bounce(wt, 9401, 3, [
         {"name": "audits (tree)", "conclusion": "failure", "steps": [
-            {"number": 24, "name": "Line endings — LF in every tracked text file, index and checkout (line_endings.py --check)"}]},
+            _step(24, "Line endings — LF in every tracked text file, index and checkout (line_endings.py --check)")]},
         CI_GATE], {})
     gate_ran = red_facts(att, _pr(3, head), endings)
     devlog = _bounce(wt, 9402, 3, [
         {"name": "audits (citations)", "conclusion": "failure", "steps": [
-            {"number": 12, "name": "DEVLOG — the landing carries exactly one new, stamped entry file (devlog.py check)"}]},
+            _step(12, "DEVLOG — the landing carries exactly one new, stamped entry file (devlog.py check)")]},
         CI_GATE], {})
     ci_only = red_facts(att, _pr(3, head), devlog)
     expect("a failed audit step is a red check by its audit's name: one the branch's gate ran GREEN is RUNNER; a check "
@@ -380,7 +385,7 @@ def case_005_a_self_test_red_with_no_verdict_file_is_unclassified(expect):
     wt, head = _branch("w2765-recorded", (TRAIN_LANE_TEST,))
     _record(wt, head, {TRAIN_LANE_TEST: self_tests.GREEN})
     fetch = _bounce(wt, 49096111159, 2765, [
-        {"name": "audits (selftests)", "conclusion": "failure", "steps": [{"number": 41, "name": SELF_TESTS_STEP}]},
+        {"name": "audits (selftests)", "conclusion": "failure", "steps": [_step(41, SELF_TESTS_STEP)]},
         CI_GATE], {})
     facts = red_facts({"branch": "w2765-recorded", "worktree": str(wt), "end_head": head}, _pr(2765, head), fetch)
     cls, why = classify_red(facts)
@@ -394,7 +399,7 @@ def case_005_a_self_test_red_with_no_verdict_file_is_unclassified(expect):
     wt, head = _branch("w2692-old-record", ("scripts/orchestrator/enqueue.py",))
     _record(wt, head, None)
     fetch = _bounce(wt, 48789570759, 2692, [
-        {"name": "Windows script self-tests 1/2", "conclusion": "failure", "steps": [{"number": 7, "name": WINDOWS_STEP}]},
+        {"name": "Windows script self-tests 1/2", "conclusion": "failure", "steps": [_step(7, WINDOWS_STEP)]},
         CI_GATE], {"test-results-Windows-self-tests-1/self-tests.windows.default.1of2.json": _verdict(
             "windows", {CONFLICT_BRIEF_TEST: self_tests.RED}, "=== SELF-TESTS: RED ===", 1, 48789570759, "1/2")})
     old = red_facts({"branch": "w2692-old-record", "worktree": str(wt), "end_head": head}, _pr(2692, head), fetch)
@@ -518,6 +523,38 @@ def case_007_the_live_workflow_holds_the_machinery_rules(expect):
             step_kind(live, "ci-gate", "Set up job").kind, step_kind(live, "ci-gate", "Post Run actions/checkout@v7").kind,
             step_kind(live, "ci-gate", "Verdict").kind]
            == [STEP, STEP, MACHINERY, MACHINERY, MACHINERY])
+
+
+def case_008_a_stopped_job_died_where_it_stopped(expect):
+    # No recorded red has one: fixture runs 9601 to 9603, a job stopped while a step ran (its time ran out, or it was
+    # cancelled), the step `cancelled` and the job `failure` or `cancelled`.
+    wt, head = _branch("w-stop", ("docs/z.md",))
+    _record(wt, head, None, tooling=False)
+    att = {"branch": "w-stop", "worktree": str(wt), "end_head": head}
+    stopped = _bounce(wt, 9601, 4, [
+        {"name": "audits (selftests)", "conclusion": "failure", "steps": [_step(41, SELF_TESTS_STEP, "cancelled")]},
+        CI_GATE], {})
+    facts = red_facts(att, _pr(4, head), stopped)
+    cls, why = classify_red(facts)
+    w, done = _watch(wt, head, "w-stop", 4, stopped)
+    expect("a job stopped while its self-test step ran (its time ran out) died there: INFRA, the reason naming the job, "
+           "the step and the stop, never a red check (a verdict never comes from the clock); re-queued once",
+           not facts.checks and cls == lm.INFRA and f"audits (selftests) at its step {SELF_TESTS_STEP!r} (cancelled)" in why
+           and [d for d in done if d[0] == "requeue"] == [("requeue", 4)], f"{facts} {why} {w} {done}")
+    whole = red_facts(att, _pr(5, head), _bounce(wt, 9602, 5, [
+        {"name": "Windows script self-tests 1/2", "conclusion": "cancelled", "steps": [_step(7, WINDOWS_STEP, "cancelled")]},
+        CI_GATE], {}))
+    after = red_facts(att, _pr(6, head), _bounce(wt, 9603, 6, [
+        {"name": "audits (tree)", "conclusion": "failure", "steps": [
+            _step(24, "Line endings — LF in every tracked text file, index and checkout (line_endings.py --check)"),
+            _step(41, SELF_TESTS_STEP, "cancelled")]},
+        CI_GATE], {}))
+    expect("a job cancelled whole while its step ran is kept and died there, INFRA naming it; a step stopped after a check "
+           "failed is that stop's, no check: the red is the failed check's, by the record",
+           not whole.checks and classify_red(whole)[0] == lm.INFRA
+           and "Windows script self-tests 1/2 at its step" in classify_red(whole)[1]
+           and after.checks == {check_name(AUDIT, "LINE ENDINGS")} and classify_red(after)[0] == lm.RUNNER,
+           f"{classify_red(whole)} {after.checks} {classify_red(after)}")
 
 
 if __name__ == "__main__":
