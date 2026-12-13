@@ -6,22 +6,24 @@
       *>---
       *> §1985:X.1.3.8 p4: "The following types of user-defined words
       *> when they are declared in a Communication Section may be
-      *> referenced only by statements and entries in that program which
-      *> contains that section:" and the list names the condition-name,
-      *> the data-name and the record-name; the first list of
-      *> §1985:X.1.3.8 names the cd-name. PB7033-CD declares the
-      *> cd-name CDOUT, its
-      *> record CDREC (a record-name), the data-names FLAG, TL and DC
-      *> and the condition-name FLAG-ON in its own Communication
-      *> Section, and refers to each of them in its own statements: the
-      *> condition-name in an IF, the data-names in MOVE statements and
-      *> the cd-name in a SEND statement the run never reaches (the
-      *> record CDREC is the record the data-names belong to). A
-      *> declaration and its
-      *> references in the one program stand within the scope the rule
-      *> gives, so the program is legal and shows three lines.
+      *> referenced only by statements and entries in that program
+      *> which contains that section:" and the list names the
+      *> condition-name, the data-name and the record-name; the first
+      *> list of §1985:X.1.3.8 names the cd-name. PB7033-CD declares
+      *> the cd-name CDOUT, its record CDREC (a record-name), the
+      *> data-names FLAG, TL and DC and the condition-name FLAG-ON in
+      *> its own Communication Section, and refers to each of them in
+      *> its own statements: the condition-name in an IF, the
+      *> data-names in MOVE statements and the cd-name in a SEND
+      *> statement the run never reaches. Its contained program
+      *> PB7033-CI declares its own record CDREC, its own data-name FLAG
+      *> and its own condition-name FLAG-ON in Working-Storage: the
+      *> same user-defined words stand for the contained program's own
+      *> items, shown by the contained program's own lines, which a
+      *> program referring to the outer names could not.
       *> The legs fail if a reference inside the declaring program is
-      *> refused, or a line is not shown.
+      *> refused, the contained program's declarations clash with the
+      *> outer ones, or a line is not shown.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7033-CD.
        DATA DIVISION.
@@ -53,4 +55,22 @@
                DISPLAY "CD items ok".
            IF NEVER = "Y"
                SEND CDOUT FROM MSG.
+           CALL "PB7033-CI".
            STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB7033-CI.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  CDREC.
+           05  FLAG PIC X VALUE "N".
+               88  FLAG-ON VALUE "Y".
+       PROCEDURE DIVISION.
+       CI-PARA.
+           IF FLAG-ON
+               DISPLAY "CI inner on"
+           ELSE
+               DISPLAY "CI inner off"
+           END-IF.
+           EXIT PROGRAM.
+       END PROGRAM PB7033-CI.
+       END PROGRAM PB7033-CD.

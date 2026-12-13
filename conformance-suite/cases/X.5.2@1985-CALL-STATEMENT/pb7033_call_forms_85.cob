@@ -69,6 +69,13 @@
            CALL "PB7033-NONE"
                OVERFLOW DISPLAY "7 OVERFLOW TAKEN"
            END-CALL.
+           MOVE "ONE" TO P1.
+           MOVE "TWO" TO P2.
+           CALL "PB7033-CB" USING REFERENCE P1 CONTENT P2
+               EXCEPTION DISPLAY "8 UNEXPECTED EXCEPTION"
+               NOT EXCEPTION DISPLAY "8 CALLED"
+           END-CALL.
+           DISPLAY "8 " P1 " " P2.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7033-CB.

@@ -19,8 +19,9 @@
       *> meaning of its clauses: a table entry indexed by the
       *> index-name its INDEXED BY phrase declares, the key words
       *> standing before the data-names, a right-justified receiving
-      *> item ("   ab"), a blank-when-zero item ("   ") and a
-      *> BLANK ZERO item holding "005".
+      *> item ("   ab"), a blank-when-zero item the program sets to
+      *> zero and moves to an alphanumeric item ("   ") and a BLANK
+      *> ZERO item holding five ("005").
       *> The legs fail if an entry is refused or a line is not shown.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7033-DD.
@@ -116,8 +117,8 @@
            MOVE DJ2 TO DOUT.
            DISPLAY "D12 [" DOUT "]".
            MOVE SPACE TO DOUT.
-           IF DBL = 0
-               MOVE DBL TO DOUT(1:3).
+           MOVE 0 TO DBL.
+           MOVE DBL TO DOUT(1:3).
            DISPLAY "D13 [" DOUT "]".
            MOVE DBW TO DOUT.
            DISPLAY "D14 [" DOUT "]".

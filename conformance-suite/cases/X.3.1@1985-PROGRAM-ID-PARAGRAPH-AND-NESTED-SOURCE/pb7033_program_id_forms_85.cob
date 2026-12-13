@@ -9,7 +9,7 @@
       *> contained within another program must not be assigned the same
       *> name as that of any other program contained within the
       *> separately compiled program which contains this program": the
-      *> three contained programs below have three different names. The
+      *> two contained programs below have two different names. The
       *> format of §1985:X.3.1.2 writes IS optional before the COMMON or
       *> INITIAL clause: PB7033-C1 omits IS, PB7033-I1 writes it.
       *> §1985:X.2.3.2 SR1: "End-program-header must be present if" the

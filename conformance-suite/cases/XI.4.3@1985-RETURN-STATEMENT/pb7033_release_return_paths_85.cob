@@ -12,9 +12,11 @@
       *> SRT-FILE. SR3: identifier-1 of FROM is a function-identifier
       *> that "must reference an alphanumeric function" (UPPER-CASE),
       *> and record-name-1 and identifier-1 reference different storage
-      *> (WS-REC is not the record). §1985:XI.4.2.4 GR4: after RELEASE
-      *> FROM "the information in the area referenced by identifier-1 is
-      *> available": WS-REC still holds what was moved to it.
+      *> (WS-REC is not the record): the first RELEASE leaves WS-REC
+      *> as it was, and the line "WS-REC KEPT" shows it. §1985:XI.4.2.4
+      *> GR4: after RELEASE FROM "the information in the area
+      *> referenced by identifier-1 is available", as WS-REC is for the
+      *> second RELEASE.
       *> §1985:XI.4.3.3 SR2: the file-name of RETURN is described by SD.
       *> SR1: the INTO area WS-OUT is not the record area of SRT-FILE.
       *> §1985:XI.4.3.2 prints AT END and NOT AT END with AT optional:
@@ -27,7 +29,7 @@
       *> at end condition; sort 2 releases none, so its first RETURN
       *> takes the at end path and its NOT END path is not taken; sort 3
       *> sorts an empty USING file into a GIVING file, which holds no
-      *> record. Sorted order is §1985:XI.4.4.4 GR ascending.
+      *> record. Sorted order is §1985:XI.4.4.4 ascending.
       *> The program fixes its collating sequence, ISO-SEQ (STANDARD-1).
       *> The legs fail if a form is refused, the order is wrong, the
       *> at end condition is not raised on an exhausted or empty sort

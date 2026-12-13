@@ -39,9 +39,9 @@
       *> from an input procedure and returns in an output procedure.
       *> The SORT of §1985:XI.4.4.2 is written with WITH DUPLICATES IN
       *> ORDER and COLLATING SEQUENCE IS (the first), with the words
-      *> WITH, IN, COLLATING and IS omitted (the second), and with two
-      *> GIVING files (the second).
-      *> §1985:XI.4.4.4 GR: ascending order is lowest key first,
+      *> WITH, IN, COLLATING and IS omitted (the SORT of S2), and with
+      *> two GIVING files (the SORT of S2).
+      *> §1985:XI.4.4.4: ascending order is lowest key first,
       *> descending highest first; equal keys under WITH DUPLICATES IN
       *> ORDER keep the order they were released in, here BBB01 and
       *> BBB03 after AAA02 and AAA04 in the order released.

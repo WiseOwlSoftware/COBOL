@@ -5,26 +5,25 @@
       *> source-format: fixed
       *>---
       *> §1985:X.4.1 p3: the Linkage Section "is used for describing
-      *> data
-      *> that is available through the calling program but is to be
-      *> referred to in both the calling and the called program", and
-      *> "In
-      *> the case of index-names, no such correspondence is established
-      *> and index-names in the called and calling programs always refer
-      *> to separate indexes". PB7033-LA passes TAB, a table with the
-      *> index-name IA, and sets IA to 3; PB7033-LB describes the same
-      *> storage in its Linkage Section as LK-TAB with the index-name IB
-      *> and sets IB to 1. LB's IB does not move IA, so LA reads the
-      *> third
-      *> entry after the call, and LB reads the first through IB.
+      *> data that is available through the calling program but is to
+      *> be referred to in both the calling and the called program",
+      *> and "In the case of index-names, no such correspondence is
+      *> established and index-names in the called and calling programs
+      *> always refer to separate indices". PB7033-LA passes TAB, a
+      *> table with the index-name IA, and sets IA to 3; PB7033-LB
+      *> describes the same storage in its Linkage Section as LK-TAB
+      *> with the index-name IB, sets IB to 1 and changes that entry.
+      *> LB's IB does not move IA, so after the call LA's line "LA TAB"
+      *> reads the third entry through IA and "LA FIRST" shows the
+      *> first entry LB changed (the table storage is shared).
       *> §1985:X.4.1.1 SR2: each noncontiguous Linkage item has the
       *> level-number 77, a data-name and a PICTURE clause or USAGE IS
       *> INDEX: LB declares the 77-level items LK-FLAG (PICTURE) and
       *> LK-IX (USAGE IS INDEX), the second left unused by the
       *> calling program's USING list but present as a 77-level item.
       *> The legs fail if LB's index changes LA's, the table storage is
-      *> not shared (the line "LA TAB 3" would read the original value),
-      *> or a 77-level Linkage item is refused.
+      *> not shared (the line "LA FIRST" would read the original
+      *> value), or a 77-level Linkage item is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7033-LA.
        DATA DIVISION.
