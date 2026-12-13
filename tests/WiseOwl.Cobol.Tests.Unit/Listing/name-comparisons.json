@@ -7,12 +7,12 @@
       "reason": "compares two symbols already resolved (type equivalence, conformance, control identity): no written name is resolved"
     },
     {
-      "site": "NAMEEQ Binding/MetadataRepositoryProvider.cs WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.NamespaceCollision CsNames.ModuleNamespaceOf(output).ClrName == module.ClrName",
+      "site": "NAMEEQ Binding/Repository/ImportedOoSymbols.cs WiseOwl.Cobol.Compiler.Binding.Repository.ImportedOoSymbols.NamespaceCollision CsNames.ModuleNamespaceOf(output).ClrName == module.ClrName",
       "class": "EXTERNAL",
       "reason": "compares externalized names or repository-record names from compiled metadata: identity across compilations, not a reference written in this program"
     },
     {
-      "site": "NAMEEQ Binding/MetadataRepositoryProvider.cs WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.NamespaceCollision from.ClrNamespace == module.ClrName",
+      "site": "NAMEEQ Binding/Repository/ImportedOoSymbols.cs WiseOwl.Cobol.Compiler.Binding.Repository.ImportedOoSymbols.NamespaceCollision from.ClrNamespace == module.ClrName",
       "class": "EXTERNAL",
       "reason": "compares externalized names or repository-record names from compiled metadata: identity across compilations, not a reference written in this program"
     },

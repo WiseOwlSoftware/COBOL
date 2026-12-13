@@ -911,8 +911,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     };
 
     /// <summary>Bind ONE address-identifier argument (ISO §2023:8.4.3.1.2 identifier Format 9; §2023:14.9.4.3 SR3/SR4)
-    /// through the ONE operand binder of each arm — <c>PtrBinder.BindDataAddress</c> for
-    /// §2023:8.4.3.11, <c>SetAddressBinder.BindProgramAddressOperand</c> for §2023:8.4.3.13 — the same binders the SET senders use,
+    /// through the ONE operand binder of each arm — <c>AddressIdentifierBinder.BindDataAddress</c> for
+    /// §2023:8.4.3.11, <c>AddressIdentifierBinder.BindProgramAddress</c> for §2023:8.4.3.13 — the same binders the SET senders use,
     /// so the operand rules (the cell-backing check, §2023:8.4.3.13.3 SR1–SR3) are stated once. Null having reported.
     /// <para>⚠ DETERMINATION — §2023:14.9.4.3 SR10 does not reach it. SR10 bars a Format-1 BY REFERENCE identifier-2
     /// "of class object or pointer", and §2023:8.4.3.11.4 GR1 makes an address-identifier "a unique data item of class
@@ -924,7 +924,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// value (SR4, SR5), so there is no storage for that rule to protect. GnuCOBOL, IBM and Micro Focus all accept
     /// the spelling (the CLAUDE.md rule-1 precedence, were the text read as latitude).</para></summary>
     private BoundCallArg? AddressArg(Core.AddressIdentifierContext ai, CobolPassMode mode) =>
-        host.Ptr.BindAddressIdentifier(ai, "CALL USING") is { } ao
+        host.AddressId.BindAddressIdentifier(ai, "CALL USING") is { } ao
             ? new BoundCallArg(mode, null, null) { DataAddress = ao.Data, ProgramAddress = ao.Program }
             : null;
 

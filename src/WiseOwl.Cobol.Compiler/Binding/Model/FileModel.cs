@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -277,10 +278,8 @@ public sealed class FileModel
     /// advance whichever of the file's WRITE statements runs first.</summary>
     public bool WrittenWithAdvancing { get; set; }
 
-    /// <summary>The COBOL file-name (the SELECT / FD name). At emission the multi-unit driver QUALIFIES it with
-    /// the owning program's path ("PROG::FILE") to namespace the run-unit-global runtime registry — a file
-    /// connector is internal to its program (ISO §2023:8.6.3; two IC-suite units both declare PRINT-FILE). Name
-    /// resolution is finished by then (bound nodes hold FileModel references), so the rename is emit-only.</summary>
+    /// <summary>The COBOL file-name (the SELECT / FD name), until the binder qualifies it into the run-unit registry key
+    /// (<see cref="FileConnectorKey"/>) once name resolution is finished.</summary>
     public required string CobolName { get; set; }
 
     /// <summary>The file-name EXACTLY as spelled in the SELECT clause (or the FD/SD when no SELECT names it) —
@@ -449,10 +448,6 @@ public sealed class FileModel
     /// beside the list, so every record-to-file question asks one fact rather than scanning the list. A subordinate item is no record and answers false; <see cref="FileKeyMatching.IsInRecordOfFile"/> asks it of the root.</summary>
     public bool HoldsRecord(DataItem record) => ReferenceEquals(record.RecordOfFile, this);
 
-    /// <summary>The prefix of the run-unit cell names of an external file's record area (<see cref="ExternalAreaName"/>), which no
-    /// externalized record name can begin with: a COBOL word has no colon.</summary>
-    public const string ExternalAreaPrefix = "FD::";
-
     /// <summary>The run-unit cell an EXTERNAL file's <paramref name="record"/> lies in (determination D-FRA), or null
     /// for a file that is not external. ISO §2023:13.18.22.4 GR4b makes "the data contained in all record description entries"
     /// external and GR5 externalizes the FILE name, so every describer of the file computes the same cell whatever it names its
@@ -463,7 +458,7 @@ public sealed class FileModel
     public string? ExternalAreaName(DataItem record)
     {
         if (!IsExternal || ExternalName is not { } file) return null;
-        if (!RecordLayout.IsOutOfLineRecord(record)) return ExternalAreaPrefix + file;
+        if (!RecordLayout.IsOutOfLineRecord(record)) return FileRegistryKey.ExternalRecordAreaPrefix + file;
         int k = 0;
         foreach (var r in _records)
             if (RecordLayout.IsOutOfLineRecord(r))
@@ -471,7 +466,7 @@ public sealed class FileModel
                 k++;
                 if (ReferenceEquals(r, record)) break;
             }
-        return $"{ExternalAreaPrefix}{file}#{k}";
+        return $"{FileRegistryKey.ExternalRecordAreaPrefix}{file}#{k}";
     }
 
     /// <summary>The record <c>FileControlBinder.MaterializeImpliedRecord</c> synthesized for an FD with NO record description
@@ -681,8 +676,8 @@ public sealed class FileModel
 
     /// <summary>True for an <c>FD … IS EXTERNAL</c> file (ISO §2023:13.18.22.4 GR4a/GR4b): the file connector is an
     /// EXTERNAL file connector — ONE per run unit, shared by every program describing it — and the record data
-    /// is external (one record area per run unit). At emission the connector keys the run-unit registry by
-    /// <c>"::EXT::" + ExternalName</c> instead of the per-program <c>PROG::FILE</c> qualification, and the record
+    /// is external (one record area per run unit). The connector keys the run-unit registry by
+    /// <see cref="FileRegistryKey.ExternalFileBand"/> + <see cref="ExternalName"/> instead of the per-program qualification (<see cref="FileConnectorKey"/>), and the record
     /// area re-bases onto a run-unit <c>ExternalStore</c> cell (the WS-EXTERNAL Tier-B machinery). FILE STATUS
     /// items stay per-program (§2023:13.18.22 is about the connector and record data, not the status item).</summary>
     public bool IsExternal { get; set; }

@@ -29,7 +29,7 @@ public sealed class ProcessGlobalCollectionDriftTests
     private static readonly string[] ResolverTypes =
     [
         "CldrLocaleLoader", "CldrTailoringBuilder", "TailoringRules", "LocaleManager", "LocaleCollationResolver",
-        "LocaleCollation", "CollationRuntime", "LocaleState", "CldrImportExpander",
+        "LocaleCollation", "CollationRuntime", "LocaleState", "LocaleIdentification", "CldrImportExpander",
     ];
 
     /// <summary>The source types that name a resolver but resolve nothing themselves (tables, keys, facts, the config
