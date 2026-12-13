@@ -18,4 +18,12 @@ finisher, round 1), head `adbadd5783`; log `E:\COBOL-coord\scratch\findings-trai
    a console timeout). Replay test `WindowsPseudoConsoleTests.A_run_past_its_budget_names_the_stacks_and_leaves_no_process_of_its_tree`
    (a script whose child never ends): passes on the fix, fails on the cmd-only kill (`Assert.Null() Failure`, the directory held).
 
-The timeout's own cause stays open: the next sighting's stacks file decides it.
+**The stacks, first sighting (run `000005-20261213T035703Z`, head `3d960d491c`).** Both console-listing cases timed out with the
+host "100 % busy across the attempt". `text`: the `cobol` child was compiling (`CSharpCompilation+ReferenceManager.CreateAndSetSourceAssemblyFullBind`);
+`html`: it was writing the listing (`Interop+Kernel32.WriteConsole`). No deadlock: each was a step that load stretched past
+the budget. The cause is the budget: `RunOnConsole`'s script runs FOUR processes one after another (chcp, the code-page probe,
+the body's command, the probe again: a `dotnet` start, a compile with Roslyn, a `dotnet` start), and `Run` gave the whole
+script `ObservationBudget.OneProcess`, one unit, where the harness's one rule gives a process one unit plus one per serial
+child (DESIGN-test-build-ci.md section 3.10). Fixed: `RunOnConsole` passes `ObservationBudget.ForChildren(4, parallel: 1, ...)`
+and asserts its body is one command. Sweep: no other test hands a script `OneProcess` (`grep ObservationBudget.OneProcess`
+over the tests, the scripts among them: only `WindowsPseudoConsole.cs` and the observer's own drift test).
