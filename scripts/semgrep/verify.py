@@ -449,8 +449,9 @@ def updated(doc: object, found: Iterable[Finding], grow_reason: str | None = Non
 
 
 def baseline_text(doc: dict) -> str:
-    """The baseline's text: two-space JSON, each entry an object of its own, so removing one finding removes its own
-    lines and two branches that each remove a different one merge clean."""
+    """The baseline's text: two-space JSON, each entry an object of its own, so removing a finding removes its own lines:
+    two branches that each remove a finding apart from the other's merge clean, and two that remove adjacent entries
+    conflict."""
     return json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
 
 
