@@ -20,11 +20,12 @@ public sealed class ProcessObservationDriftTests
     private const string ThisSource = "tests/WiseOwl.Cobol.Tests.RepoDrift/ProcessObservationDriftTests.cs";
 
     /// <summary>A start of a process: by the runtime (<c>Process</c>'s and <c>SafeProcessHandle</c>'s starts and runs, the
-    /// start-arguments callbacks, and a <c>new Process</c> whose <c>Start</c> follows), or by the operating system's own call,
-    /// called or bound in the source (<c>CreateProcess*</c>, <c>posix_spawn</c>, <c>fork</c>, <c>exec*</c>).</summary>
+    /// start-arguments callbacks, and a <c>Process</c> made to be started: one constructed by its type's name, qualified or
+    /// not, or given a <c>StartInfo</c>, as a target-typed <c>new()</c> is), or by the operating system's own call, called or
+    /// bound in the source (<c>CreateProcess*</c>, <c>posix_spawn</c>, <c>fork</c>, <c>exec*</c>).</summary>
     private static readonly System.Text.RegularExpressions.Regex ProcessStart = new(
         @"\b(?:Process|SafeProcessHandle|WindowsProcessStartArguments|UnixProcessStartArguments)\s*\.\s*(?:Start|Run|RunAndCaptureText|StartAndForget)\s*\("
-        + @"|\bnew\s+Process\s*[({]"
+        + @"|\bnew\s+(?:System\s*\.\s*Diagnostics\s*\.\s*)?Process\b|\bStartInfo\s*="
         + @"|\b(?:CreateProcess\w*|posix_spawnp?|v?fork|exec[lv]p?e?)\s*\("
         + @"|EntryPoint\s*=\s*""(?:CreateProcess\w*|posix_spawnp?|v?fork|exec[lv]p?e?)""",
         System.Text.RegularExpressions.RegexOptions.NonBacktracking);
@@ -112,6 +113,11 @@ public sealed class ProcessObservationDriftTests
         Assert.Matches(ProcessStart, "using var p = Process.Start(psi)!;");
         Assert.Matches(ProcessStart, "using var child = System.Diagnostics.Process.Start(new ProcessStartInfo(\"cmd.exe\"));");
         Assert.Matches(ProcessStart, "var p = new Process { StartInfo = psi };");
+        Assert.Matches(ProcessStart, "Process p = new() { StartInfo = psi }; p.Start();");
+        Assert.Matches(ProcessStart, "new System.Diagnostics.Process { StartInfo = psi }.Start();");
+        Assert.Matches(ProcessStart, "using var p = new System.Diagnostics.Process(); p.StartInfo = psi;");
+        Assert.DoesNotMatch(ProcessStart, "var psi = new ProcessStartInfo(\"dotnet\");");
+        Assert.DoesNotMatch(ProcessStart, "return new ProcessObservation(ProcessOutcome.Completed, 0, \"\", \"\", \"\");");
         Assert.Matches(ProcessStart, "using var handle = SafeProcessHandle.Start(psi);");
         Assert.Matches(ProcessStart, "var text = Process.RunAndCaptureText(psi);");
         Assert.Matches(ProcessStart, "if (!CreateProcessW(null, commandLine, IntPtr.Zero, IntPtr.Zero, false, 0, IntPtr.Zero, dir, ref si, out pi))");
