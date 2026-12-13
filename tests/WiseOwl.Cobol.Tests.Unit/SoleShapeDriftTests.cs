@@ -13,8 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// identifier or literal", and the relation and EVALUATE operand, the SET sender and the INVOKE argument ask the same
 /// question of an <c>arithmeticExpression</c>. <c>SoleOperand.Shape</c> answers it as the closed <c>SoleShape</c>
 /// (function, OO identifier, data reference, numeric literal, compound), so a new sole identifier format is added once
-/// and each consumer's exhaustive switch names it (kb/Work PB6316: each consumer kept a ladder of probes with its own set
-/// of arms).
+/// and each consumer's exhaustive switch names it, rather than each keeping a ladder of probes with its own set of arms.
 /// <para>This pins the wiring: each consumer asks <c>SoleOperand.Shape</c> and none re-asks the shape probes the
 /// reduction is made of. It cannot see a consumer that asks the reduction and ignores an arm; the exhaustive switch does
 /// that (CS8509), and the goldens of each verb cover the behaviour.</para>
