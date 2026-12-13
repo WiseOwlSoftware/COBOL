@@ -587,7 +587,8 @@ def closes_rows_shape(it: dict) -> list[str]:
 
 def flaky_cases_shape(it: dict) -> list[str]:
     """⛔ `flaky_cases` (DESIGN-landing-pipeline.md section 3.1): the test cases, by fully qualified name,
-    that a defect says the harness could not observe in one gate of a tree and observed and passed in the next. A train
+    that a defect says one gate of a tree could not judge and the next observed and passed; a host that died or hung with
+    no test on its stacks by `gate_verdict.host_case` (`<assembly> host died`, `<assembly> host hung`). A train
     whose GREEN came from such a second observation is released only while an open defect names the case
     (`open_flaky_cases`), so "a flake is a defect, never a retry" holds before the landing. Checked for shape: a list of
     non-empty names, on a defect only."""

@@ -5,6 +5,7 @@ and concurrency the record reports. `Legs` is built over the `Generations` it ha
 from __future__ import annotations
 
 import concurrent.futures
+import re
 import shutil
 import subprocess
 import sys
@@ -19,7 +20,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
 from gate_slot import Heartbeat  # noqa: E402
 from test_population import GATED_ASSEMBLIES, LINUX_GATE_RESULTS, PopulationError, UnreadableTrx, check as check_population, not_passed, read_trx, red_cases, red_classes  # noqa: E402
-from gate_verdict import PREFLIGHT_PREFIX, HostRun, Outcome  # noqa: E402
+from gate_verdict import NOT_RUN_CAUSES, PREFLIGHT_PREFIX, HostRun, Outcome  # noqa: E402
 from gate_host import CI_BOUNCE_RESULTS, Host, Spawn, host_env  # noqa: E402
 from gate_reuse import Carry  # noqa: E402
 from gate_generated import Generations  # noqa: E402
@@ -36,6 +37,19 @@ def in_classes(name: str, classes: tuple[str, ...] | list[str]) -> bool:
     return any(name.startswith(c + ".") for c in classes)
 
 
+#: ⛔ A TEST HOST THAT DIED (DESIGN-landing-pipeline.md section 3.1, the evidence table's UNJUDGED (not run) row): vstest's
+#: own words when the test host process ended under its run, `The active test run was aborted. Reason: Test host process
+#: crashed : …`, followed by `Test Run Aborted.` (the Unit host of train 20261129T182540Z's gate, its trx short of 29
+#: listed cases). Matched without regard to case: vstest has spelled it `Test Run` too.
+HOST_DIED = re.compile(r"The active test run was aborted\b.*", re.IGNORECASE)
+
+
+def host_died(log: str) -> str | None:
+    """THE DEATH OF A HOST, read from its log: the line saying vstest's run was aborted under it (HOST_DIED), or None."""
+    m = HOST_DIED.search(log)
+    return m.group(0).strip() if m else None
+
+
 class PreflightReading(NamedTuple):
     """What one assembly's preflight host's trx says (`read_preflight`)."""
     ran: int                  #: the cases it ran
@@ -44,11 +58,12 @@ class PreflightReading(NamedTuple):
     red_classes: list[str]    #: the declared classes with a failed case or no case
 
 
-def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool, hung: bool, log: str) -> PreflightReading:
+def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool, lost: bool, log: str) -> PreflightReading:
     """THE PREFLIGHT'S RED RULES, in one place: the gate (`Legs.preflight`) and `scripts/preflight.py`
     both read a host's trx through it. RED is a failed case, a host red with no failed case, a trx that cannot be read, or a
-    declared class that ran no case (a stale declaration fails loudly). A HUNG host with no failed case is no red of the
-    preflight: what it did not run it did not refuse. `log`: the host's log name, for the reason."""
+    declared class that ran no case (a stale declaration fails loudly). A host LOST under the run (`lost`: it HUNG, or it
+    DIED, `host_died`) with no failed case is no red of the preflight: what it did not run it did not refuse. `log`: the
+    host's log name, for the reason."""
     try:
         ran = read_trx(trx).definitions if trx.is_file() else Counter()
         failed = sorted(red_cases([trx])) if trx.is_file() else []
@@ -58,7 +73,7 @@ def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool
     red_classes = [c for c in classes if any(in_classes(n, (c,)) for n in failed)]
     if failed:
         reds.append(f"{asm} {', '.join(failed[:3])}" + (f" and {len(failed) - 3} more" if len(failed) > 3 else ""))
-    elif hung:
+    elif lost:
         return PreflightReading(sum(ran.values()), failed, [], [])
     elif host_red:
         reds.append(f"{asm}: its preflight host ended red with no red case ({log})")
@@ -265,9 +280,22 @@ class Legs:
             hang = self.host.hangs.get(f"{prefix}{asm}")   # killed by the hang watchdog
             if hang is not None:
                 out.hung.append(hang.record())
-            runs.append(HostRun(asm, rc, rep.returncode != 0 or hang is not None, round(wall, 1), round(fin, 1),
-                                hang.record() if hang is not None else None, self.host.cpu.get(f"{prefix}{asm}")))
+            red = rep.returncode != 0 or hang is not None
+            # a red host the watchdog did not kill, whose log says vstest's run was aborted under it, DIED (`host_died`)
+            died = host_died(self._log_text(run / f"{prefix}{asm}.log")) if red and hang is None else None
+            if died is not None:
+                out.died[f"{prefix}{asm}"] = died
+            runs.append(HostRun(asm, rc, red, round(wall, 1), round(fin, 1), hang.record() if hang is not None else None,
+                                self.host.cpu.get(f"{prefix}{asm}"), died))
         return runs
+
+    @staticmethod
+    def _log_text(log: Path) -> str:
+        """A host's log, "" when it wrote none."""
+        try:
+            return log.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return ""
 
     def exclusive(self, out: Outcome, run: Path, spawn: Spawn, asms: list[str], carry: Carry | None,
                   slot) -> dict[str, concurrent.futures.Future]:
@@ -338,12 +366,13 @@ class Legs:
         for asm, classes in declared.items():
             trx = run / f"{PREFLIGHT_PREFIX}{asm}.trx"
             host = next((r for r in runs if r.asm == asm), None)
-            read = read_preflight(asm, classes, trx, host is None or host.red, host is not None and bool(host.hung),
-                                  f"{PREFLIGHT_PREFIX}{asm}.log")
+            read = read_preflight(asm, classes, trx, host is None or host.red,
+                                  host is not None and bool(host.hung or host.died), f"{PREFLIGHT_PREFIX}{asm}.log")
             record["cases"][asm] = read.ran
             record["red"] += [f"{asm}: {c}" for c in read.failed]
             reds += read.reds
-        record["verdict"], record["reasons"] = ("RED" if reds else "HUNG" if out.hung else "GREEN"), reds
+        record["verdict"], record["reasons"] = ("RED" if reds else "HUNG" if out.hung else NOT_RUN_CAUSES["host-died"].verdict
+                                                if any(r.died for r in runs) else "GREEN"), reds
         out.preflight = record
         if reds:
             out.timings["first_red_s"] = round(min((r.finished_s for r in runs if r.red), default=out.timings["preflight_s"]), 1)

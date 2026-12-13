@@ -53,9 +53,17 @@ EXIT_BUSY = 3
 #: is that host's own (its population unmeasured): `HUNG — <host> HUNG: <the tests its stacks name> …`, exit 1. It is no
 #: GREEN, so nothing lands on it, and no RED either: a red is the change's, and a hang may sit in code the change never
 #: touched. The record's `hung` names, per hung host, its tests, the repository assemblies on its stacks
-#: and their directories (`paths`), which the train lane reads to decide whether any member's diff can reach it
-#: (train_lane.py `locate`, a HUNG train). A gate with a test red beside the hang is RED, and names the hang too.
+#: and their directories (`paths`): the train lane gates the same tree again (DESIGN-landing-pipeline.md section 3.1),
+#: and a host HUNG again there in a test this hang named is RED — UNJUDGED TWICE. A gate with a test red beside the hang
+#: is RED, and names the hang too.
 HUNG = "HUNG"
+
+
+def host_case(asm: str, event: str) -> str:
+    """THE NAME A HOST-LEVEL NON-OBSERVATION HAS where a case's name stands (`Outcome.observed_again`, a defect's
+    `flaky_cases`, DESIGN-landing-pipeline.md section 3.1): `<assembly> host died` for a host that DIED, `<assembly>
+    host hung` for a host that HUNG with no test frame on its stacks (a hang that names tests is named by them)."""
+    return f"{asm} host {event}"
 
 
 #: A gate that MEASURED NOTHING about the change prints `NOT RUN [<cause>]`, the cause's TAG naming one row of
@@ -140,6 +148,13 @@ NOT_RUN_CAUSES: dict[str, NotRunCause] = {c.tag: c for c in (
                                            "those cases are UNJUDGED, never passed and never a test red; gate the same "
                                            "tree again, which runs only what this gate did not pass, and a case "
                                            "unobserved again there is RED — UNJUDGED TWICE"),
+    NotRunCause("host-died", ENVIRONMENT, "a test host DIED under the run (vstest's own words in its log, "
+                                          "`gate_legs.HOST_DIED`), the watchdog did not kill it, no failed case of it "
+                                          "is a test red and no host-resource signature explains it "
+                                          "(DESIGN-landing-pipeline.md section 3.1): the cases it did not report are "
+                                          "UNJUDGED, never passed and never a test red; gate the same tree again, which "
+                                          "runs that assembly whole, and a host that dies again there is RED — "
+                                          "UNJUDGED TWICE"),
     NotRunCause("driver", BRANCH, "the gate driver (gate.py, the tree's own) failed"),
     NotRunCause("merge-failed", BRANCH, "the landing's clean merge of main could not be completed because of the "
                                         "merged tree itself: the ABI pin or an owned file the settle writes is "
@@ -227,7 +242,7 @@ def audit_reasons(reasons: list[str]) -> tuple[list[str], list[str]]:
 @dataclass
 class HostRun:
     """One assembly's host: its exit code, whether its report was red, its seconds and when it finished, and, when the
-    hang watchdog killed it, its `gate_watchdog.Hang` record."""
+    hang watchdog killed it, its `gate_watchdog.Hang` record; when it DIED, the line of its log that says so."""
     asm: str
     rc: int
     red: bool
@@ -235,6 +250,7 @@ class HostRun:
     finished_s: float  # since the hosts started
     hung: dict | None = None
     cpu_s: float | None = None   # the CPU seconds its whole tree used: wall time says nothing of a box the hosts share
+    died: str | None = None   # `gate_legs.host_died`: the log's line saying vstest's run was aborted under it
 
 
 @dataclass
@@ -308,16 +324,25 @@ class Outcome:
     peak_commit_bytes: int | None = None
     #: ⛔ THE NON-OBSERVATIONS (`Gate._unobserved`): per assembly the failed cases whose failure is a
     #: `HarnessNonObservationException` that no host-resource signature explains. `unobserved_before`: the same map of
-    #: the earlier runs whose passes this gate carries (`Carry.unobserved`), so a case unobserved in both is RED —
-    #: UNJUDGED TWICE. `observed_again`: on a GREEN, the cases unobserved before that this gate observed and passed; a
-    #: train whose GREEN holds one is released only when an open kb/Work defect names the case in `flaky_cases`.
+    #: the earlier runs of this worktree at the same key (`Carry.unobserved`), so a case unobserved in both is RED —
+    #: UNJUDGED TWICE; `hung_before`, per assembly the names their hangs named (`gate_reuse.hang_names`), and
+    #: `died_before`, per assembly the runs its host died in, the same for a host HUNG or DEAD again.
+    #: `observed_again`: on a GREEN, each case and host those runs could not judge that this gate observed and passed
+    #: (a host by `host_case`); a train whose GREEN holds one is released only when an open kb/Work defect names it in
+    #: `flaky_cases` (DESIGN-landing-pipeline.md section 3.1).
     unobserved: dict[str, list[str]] = field(default_factory=dict)
     unobserved_before: dict[str, list[str]] = field(default_factory=dict)
+    hung_before: dict[str, list[str]] = field(default_factory=dict)
+    died_before: dict[str, list[str]] = field(default_factory=dict)
     observed_again: dict[str, list[str]] = field(default_factory=dict)
     #: THE HUNG HOSTS (`Host.watched`): each host the hang watchdog killed, its `gate_watchdog.Hang` record.
     hung: list[dict] = field(default_factory=list)
+    #: THE HOSTS THAT DIED (`Legs.run_hosts`, `gate_legs.host_died`): by file stem (`<assembly>` or
+    #: `preflight-<assembly>`), the line of its log that says vstest's run was aborted under it.
+    died: dict[str, str] = field(default_factory=dict)
     #: THE PREFLIGHT (`Legs.preflight`): per assembly the declared classes it ran and how many cases, its
-    #: hosts' seconds, its verdict (GREEN or RED) and every red case; empty when no preflight ran (another lane, every
+    #: hosts' seconds, its verdict (GREEN, RED, HUNG, or NOT RUN [host-died] when a host of it died) and every red case;
+    #: empty when no preflight ran (another lane, every
     #: declaring target up to date, or the gate ended before it).
     preflight: dict = field(default_factory=dict)
     #: THE PRINTER LANES (kb/Work PB6855; scripts/printer_lanes.py, `Host.printer_lanes`): the verdict line's fragment naming

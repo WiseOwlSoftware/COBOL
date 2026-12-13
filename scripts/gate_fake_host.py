@@ -46,6 +46,29 @@ Thread (0x38084):
   xunit.execution.dotnet!Xunit.Sdk.TestInvoker`1+<>c__DisplayClass47_0.<InvokeTestMethodAsync>b__1()
 """
 
+#: The stacks of a hung host on which no test holds a thread (an awaited test): what the preflight-Characterization host
+#: of train 20261208T121621Z's first gate showed ("no test frame on its stacks (an awaited test holds no thread)"). The
+#: arm `stacks-no-test` plants them.
+NO_TEST_STACKS = """Thread (0x2A10):
+  [Native Frames]
+  System.Private.CoreLib.il!System.Threading.Monitor.Wait(class System.Object,int32)
+  System.Private.CoreLib.il!System.Threading.Thread.StartCallback(class System.Threading.Thread*)
+"""
+
+
+def died_log(asm: str, stem: str, reported: int) -> str:
+    """THE PLANTED DEATH OF A TEST HOST: the log the Unit host of train 20261129T182540Z's first gate left
+    (logs/train-lane-20261129T182540Z-gate1.log), vstest's abort line, its results file, the host's own `Passed!` line
+    over the `reported` cases its trx holds, and `Test Run Aborted.`; the host exits 1."""
+    dll = f"WiseOwl.Cobol.Tests.{asm}.dll"
+    return (f"Test run for tests\\WiseOwl.Cobol.Tests.{asm}\\bin\\Debug\\net11.0\\{dll} (.NETCoreApp,Version=v11.0)\n"
+            "A total of 1 test files matched the specified pattern.\n"
+            "The active test run was aborted. Reason: Test host process crashed : Process path: "
+            f"tests\\WiseOwl.Cobol.Tests.{asm}\\bin\\Debug\\net11.0\\testhost.exe\n"
+            f"Results File: {stem}.trx\n\n"
+            f"Passed!  - Failed:     0, Passed: {reported:5}, Skipped:     0, Total: {reported:5}, Duration: 11 m 3 s - "
+            f"{dll} (net11.0)\nTest Run Aborted.\n")
+
 
 class FakeHost(Host):
     """A planted machine: a small population per assembly, and test hosts that write the trx and the log the real ones
@@ -413,9 +436,11 @@ class FakeHost(Host):
         return 0.1
 
     def sample_stacks(self, pids, out):
-        """The stacks a real `dotnet-stack report` took of a .NET process blocked in a test (PLANTED_STACKS)."""
-        out.write_text(PLANTED_STACKS, encoding="utf-8", newline="\n")
-        return PLANTED_STACKS, ""
+        """The stacks a real `dotnet-stack report` took of a .NET process blocked in a test (PLANTED_STACKS), or with no
+        test on any thread (NO_TEST_STACKS, the arm `stacks-no-test`)."""
+        stacks = NO_TEST_STACKS if "stacks-no-test" in self.plant else PLANTED_STACKS
+        out.write_text(stacks, encoding="utf-8", newline="\n")
+        return stacks, ""
 
     def planted_preflight_whole(self) -> list[str]:
         """The assemblies the planted preflight runs whole (every planted case is of a declared class): their population
@@ -467,6 +492,10 @@ class FakeHost(Host):
         stems = [n[:-len(TRUNCATION)] for n in names if n.endswith(TRUNCATION)]   # GateOnly.CasesOf's two forms
         cases = [(n, ["Passed"]) for n in self.POPULATION[asm] if n in names or any(n.startswith(s) for s in stems)]
         self.cases_run += [f"{asm}: {n}" for n, _ in cases]
+        if f"died-{stem}" in self.plant:   # a host that DIES under its run (`died_log`): its last case is never reported
+            synthetic_trx(run / f"{stem}.trx", cases[:-1])
+            (run / f"{stem}.log").write_text(died_log(asm, stem, len(cases) - 1), encoding="utf-8", newline="\n")
+            return 1
         red = (asm == "Conformance" and "red" in self.plant) or (
             stem != asm and "preflight-red" in self.plant and asm == "Characterization")
         if red:
