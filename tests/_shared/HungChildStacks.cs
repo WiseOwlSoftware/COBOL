@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// (<see cref="ChildTree.Live"/>, the job's on Windows and the group's on Linux), so a grandchild whose parent has exited is
 /// read as the root is. A walk of parent ids from the root misses it: its parent is gone, and on Linux the kernel has given it
 /// to another. On Linux, Yama's ptrace scope 1 (Ubuntu's default, CI's and WSL's) lets a process read only its own
-/// descendants, and such an orphan is no longer one of this host's: its block names it with the reason it was not read.</para>
+/// descendants, and such an orphan is not among this host's: its block names it with the reason it was not read.</para>
 /// <para>HOW. The runtime's own data access (ClrMD, <c>Microsoft.Diagnostics.Runtime</c>) attaches to the process, which it
 /// suspends for the read, and walks each thread's stack; a thread blocked in a kernel wait shows the managed frames above
 /// the wait, which name the member that called it. No cooperation from the child is needed, and a child that is not a .NET
