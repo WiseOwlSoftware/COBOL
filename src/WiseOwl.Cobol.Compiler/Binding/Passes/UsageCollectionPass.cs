@@ -221,10 +221,14 @@ internal static class UsageCollectionPass
                 if (e.FormatValid is { } format) Cond(format);
                 if (e.DefaultApplies is { } applies) Cond(applies);
                 if (e.ContentValid is { } content) Cond(content);   // stage three's CLASS tests, value sets and WHEN conditions
-                if (e.DefaultFromClause is { } fromClause) Visit(fromClause);   // stage one's default value into the default temporary
-                if (e.DefaultInitialize is { } init) Visit(init);
+                if (e.RelationInvalid is { } relation) Cond(relation);   // stage four's INVALID clause conditions
                 foreach (var m in e.FromActual ?? []) Visit(m);
                 foreach (var m in e.FromDefault ?? []) Visit(m);
+            }
+            foreach (var d in n.Defaults)
+            {
+                if (d.FromClause is { } fromClause) Visit(fromClause);   // the default value into its temporary, ahead of stage one
+                if (d.Initialize is { } init) Visit(init);
             }
             return false;
         }
