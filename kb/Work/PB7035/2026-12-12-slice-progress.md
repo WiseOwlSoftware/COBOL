@@ -5,7 +5,7 @@ from `python E:/COBOL-coord/scratch/op1985/k/partition.py <worktree>` before and
 
 | | at main 04286c739e | after 17 tests |
 |---|---|---|
-| rows | 57 | 3 |
+| rows | 57 | 3 owed in stage 3, and 23 witnessed only by the seven non-portable tests (PB7024's residue) |
 | points | 142 | 137 |
 | NIST units | 614 | 2 (and 2 unenumerated sites) |
 
@@ -41,6 +41,8 @@ the ACCEPT MESSAGE COUNT and PURGE format and syntax rows their programs already
    words (`PROGRAM`, `COLLATING`, `WITH`) and of SEND format 2's `WITH` group. A test that omits an optional word was
    refused by the portability lint (its reading of the optional-word forms), so no such test was written; the lint's
    reading, not the point, is the question.
-6. **Second compiler.** The seven Communication and Debug tests fail on GnuCOBOL 3.2 and are recorded
-   `gnucobol-nonconformance`: the Communication Section is not implemented, and USE FOR DEBUGGING sections do not run
-   without the compiler's debug switch.
+6. **Second compiler.** The eight Communication and Debug tests fail on GnuCOBOL 3.2 and are recorded
+   `non-portable-test`, as the 105 Communication and 36 Debug failures before them: both are optional modules
+   (§1985:I.1.5.2), and a Debug run with the object time switch off conforms (§1985:XV.1.3.4). The three Debug tests and
+   the four Communication tests that write WiseOwl's `mcs.json` are `portable: unverified` (branch review round 1, R1-1
+   and R1-2; `2026-12-12-review-r1-portability.md`).
