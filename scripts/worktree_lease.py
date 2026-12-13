@@ -393,8 +393,8 @@ def surrender(worktree: str | pathlib.Path, lease_id: str, *,
               alive_pid: Callable[[int], str | None] = coord.process_name,
               lease_alive: Callable[[Lease], bool] = alive) -> bool:
     """Give the lease back wherever it stands (module doc): on top (`release`), or under stale layers, each set aside
-    first. -> whether the worktree no longer holds it: True when given back now, or when it is in the lock no more
-    (taken over as stale, or the worktree removed); False only while it lies under a live nested holder (a gate or
+    first. -> whether the lease is out of the worktree's lock: True when given back now, or when the lock does not hold
+    it (taken over as stale, or the worktree removed); False only while it lies under a live nested holder (a gate or
     probe still running), which writes it back when it ends, to be given back then."""
     for _ in range(8):
         try:
