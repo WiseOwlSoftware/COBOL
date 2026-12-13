@@ -6,9 +6,10 @@
       *> source-format: fixed
       *>---
       *> §1985:VI.6.15.3 SR1 - the DEPENDING identifier is a numeric
-      *> elementary integer (N, PIC 9). §1985:VI.6.15.4 GR2 - with N =
+      *> elementary integer (N, PIC 9). §1985:VI.6.15.4 GR3 - with N =
       *> 2 control goes to the second procedure-name (L1 P-B); with N
-      *> outside 1 to 3 control passes to the next sentence (L2).
+      *> outside 1 to 3 control passes to the next statement in the
+      *> normal sequence (L2).
       *> §1985:VI.6.15.2 - the word TO is optional in format 2: with N
       *> = 3 the statement GO P-A P-B P-C DEPENDING ON N goes to P-C
       *> (L3). SR2 and SR3 - a paragraph referenced by ALTER consists

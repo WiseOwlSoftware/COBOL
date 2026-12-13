@@ -28,6 +28,21 @@
       *> literal-4 (ABC): S6 "ABCABC" becomes xyzxyz and, BEFORE
       *> INITIAL "C", only the part before the first C is converted:
       *> xyCABC (S7).
+      *> S8 "ABXCYABXC": the characters after the first X and before the
+      *> first Y (one, C) are tallied and replaced: T 1, ABXQYABXC. S9
+      *> "AAXBAAYAAB" with the optional word INITIAL left out: ALL A
+      *> before X is 2, LEADING A after Y is 2, T 4; ALL A before X
+      *> becomes Q and every character after Y becomes "-": QQXBAAY---.
+      *> S10 "ABXCYDEF12": CHARACTERS BEFORE X is 2 and CHARACTERS AFTER Y
+      *> is 5, T 7; ALL A before X becomes 1 and ALL E after Y becomes 5:
+      *> 1BXCYD5F12.
+      *> S11 "ABXCYDEF12" with two tallying counters and two replacing
+      *> phrases: T counts the characters before X (2), U counts those
+      *> after Y (5); the characters before X become "-" and those after
+      *> Y become "+": --XCY+++++. S12 "AXABYAB" format 3: T counts every
+      *> A (3), then two replacing phrases each with AFTER and BEFORE
+      *> change only the characters between the first X and the first Y:
+      *> A to 1 and B to 2, AX12YAB.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7030U1.
        DATA DIVISION.
@@ -35,10 +50,14 @@
        01  D PIC X(10).
        01  T PIC 99.
        01  TE PIC Z9.
+       01  U PIC 99.
+       01  UE PIC Z9.
        01  CA PIC X VALUE "A".
        01  CB PIC X VALUE "B".
        01  CC PIC X VALUE "C".
        01  CQ PIC X VALUE "Q".
+       01  CX PIC X VALUE "X".
+       01  CY PIC X VALUE "Y".
        PROCEDURE DIVISION.
        P1.
            MOVE "ABXCYDEF12" TO D.
@@ -80,4 +99,46 @@
            MOVE "ABCABC" TO D.
            INSPECT D CONVERTING "ABC" TO "xyz" BEFORE INITIAL "C".
            DISPLAY "S7 " D.
+           MOVE "ABXCYABXC" TO D.
+           MOVE 0 TO T.
+           INSPECT D TALLYING T FOR CHARACTERS AFTER INITIAL CX
+                   BEFORE INITIAL CY
+               REPLACING CHARACTERS BY CQ AFTER INITIAL CX
+                   BEFORE INITIAL CY.
+           MOVE T TO TE
+           DISPLAY "S8 " TE " " D.
+           MOVE "AAXBAAYAAB" TO D.
+           MOVE 0 TO T.
+           INSPECT D TALLYING T FOR ALL "A" BEFORE "X"
+                   LEADING "A" AFTER "Y"
+               REPLACING ALL CA BY CQ BEFORE "X"
+                   CHARACTERS BY "-" AFTER "Y".
+           MOVE T TO TE
+           DISPLAY "S9 " TE " " D.
+           MOVE "ABXCYDEF12" TO D.
+           MOVE 0 TO T.
+           INSPECT D TALLYING T FOR CHARACTERS BEFORE INITIAL CX
+                   CHARACTERS AFTER INITIAL CY
+               REPLACING ALL "A" BY "1" BEFORE INITIAL CX
+                   ALL "E" BY "5" AFTER INITIAL CY.
+           MOVE T TO TE
+           DISPLAY "S10 " TE " " D.
+           MOVE "ABXCYDEF12" TO D.
+           MOVE 0 TO T.
+           MOVE 0 TO U.
+           INSPECT D TALLYING T FOR CHARACTERS BEFORE INITIAL CX
+                   U FOR CHARACTERS AFTER INITIAL CY
+               REPLACING CHARACTERS BY "-" BEFORE INITIAL CX
+                   CHARACTERS BY "+" AFTER INITIAL CY.
+           MOVE T TO TE
+           MOVE U TO UE
+           DISPLAY "S11 " TE " " UE " " D.
+           MOVE "AXABYAB" TO D.
+           MOVE 0 TO T.
+           INSPECT D TALLYING T FOR ALL "A"
+               REPLACING ALL "A" BY "1" AFTER INITIAL CX
+                   BEFORE INITIAL CY
+               ALL "B" BY "2" AFTER INITIAL CX BEFORE INITIAL CY.
+           MOVE T TO TE
+           DISPLAY "S12 " TE " " D.
            STOP RUN.

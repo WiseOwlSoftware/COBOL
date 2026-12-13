@@ -11,7 +11,9 @@
       *> to procedure-name-2. Visits: P1 goes to P2 (VISIT P2 1); P2
       *> alters P1 TO PROCEED TO P3 (the optional words) and returns to
       *> START-P, so P1 now goes to P3 (VISIT P3); P3 alters P1 TO P2
-      *> (without PROCEED TO), so the third pass reaches P2 (VISIT P2 2)
+      *> (without PROCEED TO) and, in the same statement, P1B (never
+      *> executed) TO PROCEED TO P2: one statement may alter several
+      *> paragraphs. So the third pass reaches P2 (VISIT P2 2)
       *> and stops. L fails if the first pass goes to P3 or the altered
       *> GO TO is not changed back.
        IDENTIFICATION DIVISION.
@@ -34,5 +36,7 @@
            GO TO START-P.
        P3.
            DISPLAY "VISIT P3".
-           ALTER P1 TO P2.
+           ALTER P1 TO P2 P1B TO PROCEED TO P2.
            GO TO START-P.
+       P1B.
+           GO TO P2.

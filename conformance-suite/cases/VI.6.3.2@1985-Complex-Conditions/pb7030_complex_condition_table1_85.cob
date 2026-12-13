@@ -6,7 +6,7 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> §1985:VI.6.3.2.3 SR (table 1, combinations of conditions and
+      *> §1985:VI.6.3.2.3 Table 1 ( combinations of conditions and
       *> logical operators): a simple condition may begin and end a
       *> condition, follow OR, NOT, AND or a left parenthesis and be
       *> followed by OR, AND or a right parenthesis (row 1); OR or AND

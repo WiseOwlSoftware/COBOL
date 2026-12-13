@@ -8,10 +8,11 @@
       *> range written with either selects the same values; the second
       *> subject here is a literal (§1985:VI.6.13.2, literal-2) and the
       *> upper bound of a range in the second object may be an
-      *> identifier (identifier-6). §1985:VI.6.13.4 GR1g, GR2 - a range
+      *> identifier (identifier-6). §1985:VI.6.13.4 GR1, GR2 - a range
       *> includes every value from the first operand to the second; a
       *> WHEN is selected when every selection object is satisfied;
-      *> ANY is always satisfied; WHEN OTHER runs when no WHEN is.
+      *> ANY is always satisfied; §1985:VI.6.13.4 GR3b - WHEN OTHER runs
+      *> when no WHEN is.
       *> HI is 9 and LO is 6. L1: X 2 and the subject 7 match WHEN 1
       *> THROUGH 3 ALSO 5 THRU HI. L2: X 5 skips the first WHEN (5 is
       *> not in 1 THROUGH 3) and matches WHEN 4 THRU 6 ALSO LO THROUGH

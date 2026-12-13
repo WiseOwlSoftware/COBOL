@@ -11,8 +11,8 @@
       *> (G1 and G2). §1985:VI.6.19.4 - data items with the same name
       *> in both groups are moved by the rules of the MOVE statement:
       *> A (PIC 99 to PIC 999) 011 in G2, B (PIC X(3) to PIC XX) "AB"
-      *> by left truncation, and the names C (only in G1) and D (only
-      *> in G2) are untouched, so DISPLAY G2 shows 011AB44 (L1). L2 after
+      *> by truncation to the right, and the names C (only in G1) and D
+      *> (only in G2) are untouched, so DISPLAY G2 shows 011AB44 (L1). L2 after
       *> new values in G1 shows 022CD44. SR4 - an index data item is
       *> not an operand of any MOVE here; the operands are ordinary
       *> numeric and alphanumeric items.

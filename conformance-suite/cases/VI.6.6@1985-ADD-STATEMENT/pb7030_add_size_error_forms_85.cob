@@ -6,7 +6,7 @@
       *>---
       *> §1985:VI.6.6.2 - in each of the three ADD formats the word ON
       *> of ON SIZE ERROR and of NOT ON SIZE ERROR is optional, so both
-      *> spellings are legal and mean the same (§1985:VI.6.4.2 GR: on a
+      *> spellings are legal and mean the same (§1985:VI.6.4.2 p2, p4: on a
       *> size error the receiver keeps its value and the ON SIZE ERROR
       *> imperative runs; otherwise the NOT ON SIZE ERROR one runs).
       *> Format 1 (ADD TO): S holds 5 in a PIC 9, so adding 9 is a size

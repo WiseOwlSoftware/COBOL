@@ -16,8 +16,8 @@
       *> ELSE): the ELSE is ignored (GR2a). L6 (false with an ELSE):
       *> statement-2 runs (GR2c).
       *> SR1 - statement-1 may be a conditional statement preceded by an
-      *> imperative one (L4: MOVE 5 TO S, then ADD 9 TO S, whose ON
-      *> SIZE ERROR phrase is ended by END-ADD: 5 + 9 overflows PIC 9,
+      *> imperative one (L4: MOVE 5 TO S, then ADD 9 TO S with an ON
+      *> SIZE ERROR phrase, closed by the ELSE: 5 + 9 overflows PIC 9,
       *> so the phrase runs, S stays 5 and the ELSE branch does not).
       *> SR3 - NEXT SENTENCE is used here without END-IF.
        IDENTIFICATION DIVISION.
@@ -39,7 +39,6 @@
                MOVE 5 TO S
                ADD 9 TO S
                    ON SIZE ERROR DISPLAY "L4 SIZE ERROR"
-               END-ADD
            ELSE
                DISPLAY "L4 BAD".
            MOVE S TO SA

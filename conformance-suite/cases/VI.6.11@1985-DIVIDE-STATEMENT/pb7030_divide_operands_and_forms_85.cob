@@ -9,7 +9,7 @@
       *> item, except that one after GIVING or REMAINDER may be an
       *> elementary numeric edited item. SR2 - each literal is a numeric
       *> literal. L1: DIVIDE 9 BY 2 GIVING CE REMAINDER RE stores 4 in
-      *> the edited CE (" 4") and the remainder 1 in the edited RE
+      *> the edited CE ("  4") and the remainder 1 in the edited RE
       *> (" 1"). SR3 - the composite of operands is at most 18 digits.
       *> L2: DIVIDE 3 INTO X18, an 18 digit item, gives
       *> 333333333333333333.
