@@ -251,6 +251,10 @@ class PlanState:
     # {branch: why}: the branches the rule of evidence holds (landing_states.held over the survey, DESIGN-landing-pipeline.md
     # section 7.5): another live branch carries the note with better evidence, so no finisher is planned over one
     evidence_held: Mapping[str, str] = dataclasses.field(default_factory=dict)
+    # {branch: the hand integration that carries it} (landing_states.integration_carried over the survey,
+    # DESIGN-landing-pipeline.md section 6.2): the integration answers what the branch owes, so no finisher of its review
+    # findings is planned
+    integration_carried: Mapping[str, str] = dataclasses.field(default_factory=dict)
     # derived from the inputs (__post_init__)
     live: list[Report] = dataclasses.field(default_factory=list)
     cap: int = 0
@@ -428,6 +432,13 @@ def plan_held(s: PlanState) -> None:
             # finishers ended twice with the head unchanged, prune_worktrees.findings_handed_back) is not in it: planned here
             waiting[nid] = (f"its review findings are answered by the review lane's own finisher (branch {r.branch}, "
                             f"review {r.review.sha[:12]}): a finisher planned here would be a second one")
+        elif s.findings(r, cls) and r.branch in s.integration_carried:
+            # ONE OWNER PER SUBJECT (DESIGN-landing-pipeline.md section 6.2): a hand integration carries the branch, and
+            # what a carried branch owes is its carrier's: the integration answers the findings before it lands, so a
+            # finisher planned here would be a second half of the branch beside it. Planned again once the integration
+            # is abandoned (the survey reads the branch carried no more)
+            waiting[nid] = (f"{r.branch}: review FINDINGS at its tip; {s.integration_carried[r.branch]} carries it and "
+                            "answers them")
         elif s.findings(r, cls) and s.answered and (by := s.answered(r)):
             # ONE FINDINGS CASE, ONE OWNER: this branch is carried by `by`, whose own review is CLEAN
             # over a head that contains the reviewed one, and whose review the wave told to cover these commits as its
@@ -1045,7 +1056,8 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
          answered: Callable[[Report], str | None] | None = None,
          group_size: tuple[int, str] | None = None,
          lane_findings: Iterable[str] = (), foreign: Mapping[str, str] | None = None,
-         pack_cap: int | None = None, evidence_held: Mapping[str, str] | None = None) -> dict[str, Any]:
+         pack_cap: int | None = None, evidence_held: Mapping[str, str] | None = None,
+         integration_carried: Mapping[str, str] | None = None) -> dict[str, Any]:
     """`clusters` and `half_clusters` are fix_clusters.py --json views of the open and the half notes; they also
     define which notes are plannable at all (ready_notes_view admits only work.fixable notes).
     `held`, {note: the dispatch holding it} from held_by_dispatch, applies in BOTH lanes: a held note waits.
@@ -1106,13 +1118,18 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
 
     `evidence_held` ({branch: why}, landing_states.held over the survey): the branches the rule of evidence holds
     (DESIGN-landing-pipeline.md section 7.5). Every note of such a branch's unit waits, naming the branch that holds it,
-    as a foreign branch's does: no finisher is planned over a held branch."""
+    as a foreign branch's does: no finisher is planned over a held branch.
+
+    `integration_carried` ({branch: the hand integration that carries it}, landing_states.integration_carried over the
+    survey, DESIGN-landing-pipeline.md section 6.2): a branch whose review FINDINGS cover its tip and that an integration
+    carries is planned no finisher; its note waits, naming the integration, which answers them before it lands."""
 
     s = PlanState(notes, clusters, half_clusters, reports, classify, unlanded, rules, budget_points, max_groups,
                   deps, busy, held or {}, drain, carrier or (lambda _b: None), owned or set(), locked or {},
                   review_covers or (lambda r: bool(r.review) and r.review.covers(r.head)),
                   report_covers or (lambda _r: True), replay or (lambda _b: None), abandoned or set(), tiers,
-                  answered, group_size, frozenset(lane_findings), dict(foreign or {}), pack_cap, dict(evidence_held or {}))
+                  answered, group_size, frozenset(lane_findings), dict(foreign or {}), pack_cap, dict(evidence_held or {}),
+                  dict(integration_carried or {}))
     plan_held(s)
     plan_finishers(s)
     plan_fill(s)
@@ -1395,6 +1412,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     review_covers = report_covers = None
     lane_findings: set[str] = set()
     evidence_held: dict[str, str] = {}
+    integration_carried: dict[str, str] = {}
     if not a.no_branches:   # the branch survey's lifecycle state of every branch: THE lifecycle rule (O10), pull
         # requests included (ENQUEUED and BOUNCED are read from them), exactly as the landing lane reads it
         import prune_worktrees  # noqa: PLC0415
@@ -1407,6 +1425,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         lane_findings = {r.name for r in rows if prune_worktrees.lane_findings_file(r, cdir)}
         import landing_states  # noqa: PLC0415  (the held loser: the question every starter asks of the survey)
         evidence_held = landing_states.held(rows)
+        integration_carried = landing_states.integration_carried(rows)   # what a hand integration answers (6.2)
         coverage = prune_worktrees.Coverage(rows)   # the survey's own coverage rules
 
         def review_covers(rep: Report) -> bool:
@@ -1429,7 +1448,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
              held=held_by_dispatch(cdir, reports, terminal, owner_mod.mine(cdir)), drain=a.drain, carrier=carrier,
              owned=owned, locked=locked, review_covers=review_covers, report_covers=report_covers, replay=replay,
              abandoned=abandoned, tiers=tiers, answered=answered, group_size=group_size,
-             lane_findings=lane_findings, foreign=foreign, pack_cap=pack, evidence_held=evidence_held)
+             lane_findings=lane_findings, foreign=foreign, pack_cap=pack, evidence_held=evidence_held,
+             integration_carried=integration_carried)
     waiting.update(p["waiting"])
     waiting.update({i: collision_wait(hits) for i, hits in parked.items()})
     p["collided"].update({i: [hit for _, hit in hits] for i, hits in parked.items()})

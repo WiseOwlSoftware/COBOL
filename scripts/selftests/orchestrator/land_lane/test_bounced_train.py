@@ -142,9 +142,9 @@ def case_001_the_second_red_of_2765_starts_one_bounce_finisher_on_the_train_s_br
     started = w.tick()
     expect("the tick after the second red starts ONE bounce finisher, a cobol-finisher on the train's branch at the head "
            "the attempt queued",
-           [(r["kind"], r["branch"], r["head"], r["argv"][3]) for r in started]
+           [(rl.kind_of(j), j.subject, j.head, (j.argv or [])[3]) for j in started]
            == [(rl.BOUNCE, w.branch, END_HEAD, "cobol-finisher")], f"{started} {w.said}")
-    prompt = (fixtures.pathlib.Path(started[0]["prompt"]).read_text(encoding="utf-8") if started else "")
+    prompt = (fixtures.pathlib.Path(str(started[0].brief)).read_text(encoding="utf-8") if started else "")
     rec = w.record()
     reds = [f"- run {r['run']}; {r['removed']}; {r['class']}: {r['why']}; {r['act']}" for r in rec["watch"]["reds"]]
     expect("its prompt is the bounce's own record, verbatim: the attempt and its pull request, the watch's last reading, "
@@ -172,7 +172,7 @@ def case_002_the_stop_s_recovery_exhausted_is_a_bounce_hold_that_parks_no_train(
     w.end(first[0], END_HEAD)           # the finisher ended with the head unchanged (a runner's red, no commit)
     second = w.tick()
     expect("a bounce finisher that ended with the head unchanged is started once more at the same head",
-           [r["kind"] for r in second] == [rl.BOUNCE] and "again" in second[0]["why"], f"{w.said}")
+           [rl.kind_of(j) for j in second] == [rl.BOUNCE] and "again" in second[0].why, f"{w.said}")
     w.end(second[0], END_HEAD)
     expect("the second one that ends with the head unchanged exhausts the stop's recovery: no third finisher, a BOUNCE "
            "hold at the head",
@@ -203,7 +203,7 @@ def case_004_a_dirty_or_foreseen_bounce_starts_the_conflict_finisher_and_only_th
         started = w.tick(brief_for=lambda b: "the conflict brief")
         expect(f"a {name} bounce is no BOUNCE stop", w.stop() is None, f"{w.stop()}")
         expect(f"a {name} bounce starts ONE conflict finisher and no bounce finisher, collecting nothing",
-               [(r["kind"], r["branch"]) for r in started] == [(rl.CONFLICT, w.branch)]
+               [(rl.kind_of(j), j.subject) for j in started] == [(rl.CONFLICT, w.branch)]
                and w.record().get("collected") is False, f"{started} {w.said}")
 
 
@@ -218,21 +218,22 @@ def case_005_no_bounce_finisher_starts_under_a_stop_or_above_the_quota_line(expe
     expect("none starts above the quota line (a budget decision other than go)",
            w.tick("hold-day") == [] and "budget decision hold-day" in w.said[-1], f"{w.said}")
     expect("... and the stop waits for the next tick the guards pass: one bounce finisher then",
-           [r["kind"] for r in w.tick()] == [rl.BOUNCE], f"{w.said}")
+           [rl.kind_of(j) for j in w.tick()] == [rl.BOUNCE], f"{w.said}")
 
 
 def case_006_a_bounce_finisher_s_new_tip_is_published_and_reviewed(expect):
     w = _World("bounce-published", copy.deepcopy(SECOND))
-    run = w.tick()[0]
+    job = w.tick()[0]
     moved = "c" * 40
-    w.end(run, moved)
+    w.end(job, moved)
     w.survey(moved, "WAITING FOR REVIEW")   # the finisher's commit: no review covers the branch's new tip
     started = w.tick(origin=rl.Publication(rl.AHEAD, END_HEAD))
-    done = coord.read_json(fixtures.pathlib.Path(run["_path"]), {})
+    done = rl.jobs.get(w.c, job.id)
     expect("a bounce finisher that moved the head and left origin behind it is pushed by the lane (a fast-forward)",
-           w.pushes == [(w.branch, moved)] and done.get("published") == "pushed by the lane", f"{w.pushes} {done}")
+           w.pushes == [(w.branch, moved)] and done is not None and done.published == "pushed by the lane",
+           f"{w.pushes} {done}")
     expect("its new tip is reviewed: the same tick starts the branch's reviewer at it, and no second bounce finisher",
-           [(r["kind"], r["head"]) for r in started] == [(rl.REVIEW, moved)], f"{started} {w.said}")
+           [(rl.kind_of(j), j.head) for j in started] == [(rl.REVIEW, moved)], f"{started} {w.said}")
     expect("the train still stands", w.untouched() and not list(w.rdir.glob(f"*{train.SHELVED}")))
 
 
