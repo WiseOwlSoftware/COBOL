@@ -880,8 +880,9 @@ def _iso(t: str) -> dt.datetime | None:
 # every audit, so the rules above classify one too: GENUINE when the record's gate did not run it, RUNNER (a Linux or
 # runner difference: a hook's executable bit, which git on Windows ignores) when it ran GREEN there. THE DECISION: an
 # audit or a self-test is deterministic, never a flake, so a red one NEVER earns the re-queue (`bounce_step`):
-# re-running it meets the same red. It ends the watch BOUNCED, the finisher's, whatever its class. INFRA stays for a failed run whose failed jobs printed no red verdict
-# and hold no red test; a run whose failed jobs' log could not be read is UNCLASSIFIED, never INFRA.
+# re-running it meets the same red. It ends the watch BOUNCED, the finisher's, whatever its class. INFRA stays for a
+# failed run whose failed jobs printed no red verdict and hold no red test; a run whose failed jobs' log could not be
+# read is UNCLASSIFIED, never INFRA.
 # EVERY BOUNCED OR HELD END REACHES THE BRANCH'S OWNER THE SAME TICK: a mailbox message to its account's
 # lane (the survey row's owner, owner.py) with the pull request, run, class and reason, and a BOUNCED end marks the
 # branch's report for its finisher as the lanes mark a red member (`WatchEffects.bounced`, `finish_bounce`).
