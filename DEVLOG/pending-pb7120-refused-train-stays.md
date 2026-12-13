@@ -13,12 +13,12 @@ the runner records the stop and touches no report. Every exit-6 stop is the revi
 attempt's verdict line and the refusing check's own lines (`refusal_brief` over `enqueue.refusing_output`), the attempt
 collected when it starts. A finisher that ends with the head unchanged runs once more, the second is a REFUSAL hold, and
 a released train's hold parks it (`train.park_released`: the report shelved under `## Parked`), so the planner offers its
-members to the next train. The guards are the review lane's: a stop file, OBSERVE and the quota line start nothing.
+members to the next train. The guards are the review lane's: a stop file and the quota line start nothing.
 `landing_driver.paths` reads a due refusal finisher as a path in flight.
 
 **Replays.** `scripts/selftests/orchestrator/land_lane/test_refused_train.py` replays the three attempts from their
 records and logs (6 cases, red on the base): the train's and its members' reports stand, one finisher on the train's
-branch briefed by exactly the refusing lines, none on the next tick or in OBSERVE, none under a stop or above the quota
+branch briefed by exactly the refusing lines, none on the next tick, none under a stop or above the quota
 line, the park and the planner's offer, a finisher's moved head published and reviewed.
 
 **The BOUNCED row's finisher.** A merge-group red that ends the landing lane's queue watch (a class it does not

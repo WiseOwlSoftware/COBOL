@@ -35,7 +35,7 @@ at that head. `landing_driver.paths` reads a due bounce finisher as a path in fl
 `scripts/orchestrator/review_lane.py` (`BOUNCE`, `ROLE`, `CEILING_MIN`, `FINISHERS`, `bounce_cause`, `stop_cause`,
 `plan_stop`, `bounce_brief`, `STOP_BRIEF`, `finisher_prompt`, `hold`, `moved_unpublished`, `unpublished_note`,
 `agent_work`, `tick`), `scripts/orchestrator/landing_driver.py` (`paths`, `PATH_STATES`, `STEP_OF`),
-`scripts/orchestrator/landing_states.py` (`STATES`: BOUNCED, STOPPED), `scripts/orchestrator/units/enqueue.md`,
+`scripts/orchestrator/units/enqueue.md`,
 `.claude/skills/workstream/templates/finisher-brief.md` (the BOUNCED bullet), MANDATORY-PRACTICES L12,
 `scripts/orchestrator/next_unit.py` (rule 4), `scripts/prune_worktrees.py` (the BOUNCED state's doc),
 DESIGN-landing-pipeline.md 7.4 and 8.2, DESIGN-orchestrator-loop.md (rule 4, 4.9, 4.9.1, 4.9.2, 16.7).
