@@ -664,7 +664,7 @@ def turn_back_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, 
             "train's head, or cherry-pick each listed commit, oldest first), then merge origin/main, resolving every "
             "conflict at its root; run the tests of the paths they change and the audits (`python scripts/gate.py "
             "--audits-only`) until they pass. Every listed commit must be in the head you push: the train's branch is "
-            "deleted once your report no longer takes them. " if r["turned_back"] == reports_mod.TRAIN_PARKED else
+            "deleted once your report is READY again. " if r["turned_back"] == reports_mod.TRAIN_PARKED else
             "Fix what the record names at its root: re-run the checks it names, and the audits "
             "(`python scripts/gate.py --audits-only`), until they pass. ")
     return (AUTH + f"You are the TURN-BACK FINISHER for branch {r['branch']} (DESIGN-landing-pipeline.md section 7.4): "
@@ -943,7 +943,7 @@ def conflict_brief_text(cdir: pathlib.Path, branch: str) -> str:
 
 def turn_back_section(text: str, heading: str) -> str:
     """The NEWEST `heading` section of a report's text, heading line included: the lane's own record of a turn-back.
-    A report that no longer carries `heading` (rewritten since the survey read it) raises ValueError, naming it."""
+    A report that does not carry `heading` (rewritten since the survey read it) raises ValueError, naming it."""
     lines = text.splitlines()
     if heading not in lines:
         raise ValueError(f"the report no longer carries `{heading}`")
@@ -1147,7 +1147,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             if kind == TURN_BACK:
                 try:
                     job = start_turn_back(cdir, repo, row, cause, argv, briefs, start, now, say)
-                except (OSError, ValueError) as exc:   # its report gone, or no longer carrying the turn-back it read
+                except (OSError, ValueError) as exc:   # its report gone, or without the turn-back the survey read
                     failed += 1
                     say(f"review lane: {row['name']}: its turn-back finisher job did not start ({exc})")
                     continue
