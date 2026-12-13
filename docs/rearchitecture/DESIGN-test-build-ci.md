@@ -2400,7 +2400,7 @@ weights, and a refusal for an unmeasured assembly; the idle rule over planted re
 log: never; an unreadable CPU: never); the naming over the shape a real `dotnet-stack report` printed; and the next gate of the
 same worktree: the same host HUNG again in the test the first hang named is `RED — UNJUDGED TWICE` (it ran that assembly whole
 and nothing else), passed it is GREEN with the test in `observed_again`, and in a run whose host shows a resource signature
-it is HUNG; the preflight hang of train 20261208T121621Z (no test frame on its stacks, no pass carried) twice is UNJUDGED
+it is HUNG; a preflight hang with no test frame on its stacks (no pass carried) twice is UNJUDGED
 TWICE at the preflight, and a second hang in a name the first did not name is HUNG again. `process_job.py
 --self-test` holds `cpu_seconds` to a busy grandchild's CPU and a sleeping tree's next to none; the train lane's cases hold
 `train_lane.locate` on a HUNG train: a hang reproduced by one member alone, a hang that does not come back, and one whose stacks name no code.

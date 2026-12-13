@@ -46,9 +46,9 @@ Thread (0x38084):
   xunit.execution.dotnet!Xunit.Sdk.TestInvoker`1+<>c__DisplayClass47_0.<InvokeTestMethodAsync>b__1()
 """
 
-#: The stacks of a hung host on which no test holds a thread (an awaited test): what the preflight-Characterization host
-#: of train 20261208T121621Z's first gate showed ("no test frame on its stacks (an awaited test holds no thread)"). The
-#: arm `stacks-no-test` plants them.
+#: The stacks of a hung host on which no test holds a thread (an awaited test): the shape the preflight-Characterization
+#: host of logs/train-lane-20261208T121621Z-gate1.log showed ("no test frame on its stacks (an awaited test holds no
+#: thread)"). The arm `stacks-no-test` plants them.
 NO_TEST_STACKS = """Thread (0x2A10):
   [Native Frames]
   System.Private.CoreLib.il!System.Threading.Monitor.Wait(class System.Object,int32)
@@ -57,8 +57,8 @@ NO_TEST_STACKS = """Thread (0x2A10):
 
 
 def died_log(asm: str, stem: str, reported: int) -> str:
-    """THE PLANTED DEATH OF A TEST HOST: the log the Unit host of train 20261129T182540Z's first gate left
-    (logs/train-lane-20261129T182540Z-gate1.log), vstest's abort line, its results file, the host's own `Passed!` line
+    """THE PLANTED DEATH OF A TEST HOST: the log the Unit host of logs/train-lane-20261129T182540Z-gate1.log left,
+    vstest's abort line, its results file, the host's own `Passed!` line
     over the `reported` cases its trx holds, and `Test Run Aborted.`; the host exits 1."""
     dll = f"WiseOwl.Cobol.Tests.{asm}.dll"
     return (f"Test run for tests\\WiseOwl.Cobol.Tests.{asm}\\bin\\Debug\\net11.0\\{dll} (.NETCoreApp,Version=v11.0)\n"
