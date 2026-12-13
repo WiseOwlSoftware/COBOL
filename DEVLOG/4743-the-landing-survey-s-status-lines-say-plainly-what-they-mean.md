@@ -1,4 +1,4 @@
-## The landing survey's status lines say plainly what they mean
+## Entry 4743 — 2026-12-13 01:32 PST — The landing survey's status lines say plainly what they mean
 
 The branch survey (`scripts/prune_worktrees.py`) and the account-owner check (`scripts/orchestrator/owner.py`) wrote
 several status lines in a dense, hard-to-read way. They now say it simply, and no behaviour changed.
@@ -16,3 +16,4 @@ several status lines in a dense, hard-to-read way. They now say it simply, and n
   "a live agent, claude agent wf_.. (pid N)".
 
 The self-tests that assert these lines were updated with them.
+
