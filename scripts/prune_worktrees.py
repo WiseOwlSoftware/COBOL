@@ -1573,7 +1573,8 @@ def chain_links(rows: list[Row], chains: Iterable[ChainRecord]) -> None:
     WAITING TO LAND. It does not land each clean link as it comes for same-file chains: the owner
     chose one step over landing each link early. Two records say so, both from the dispatch ledger (chain_records):
       * a branch a live dispatch CONTINUES (the planner planned that group ONTO it: groups.continuation_pred) lands with
-        the continuation, whose branch merged or will merge it;
+        the continuation, whose branch merged or will merge it, unless the continuation IS that branch (a finisher that
+        pushes to the branch it continues, its report naming it): that landing is the branch's own;
       * the branch of a dispatch whose OVERFLOW is still pending (the notes of its file family it could not hold) waits
         for the next link, which the next wave plans onto it.
     The branch of a dispatch is the one its report names (the report whose name starts with the dispatch's slug and
@@ -1590,6 +1591,8 @@ def chain_links(rows: list[Row], chains: Iterable[ChainRecord]) -> None:
                     None)
         for b in c.continues:
             r = by_name.get(b)
+            if mine is not None and mine.name == b:
+                continue   # the dispatch continued the branch IN PLACE: its landing is this branch's own, never behind itself
             if r and r.state == 'WAITING TO LAND':
                 r.state, r.chain = 'IN FLIGHT', c.slug
                 r.why = (f'continued by dispatch {c.slug}' + (f' on {mine.name}' if mine else '') +

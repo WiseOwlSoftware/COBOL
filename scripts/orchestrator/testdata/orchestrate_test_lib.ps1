@@ -65,6 +65,10 @@ function Run-Orch([string]$case, [string]$mode, [string[]]$extra, [scriptblock]$
     $env:FAKE_CLAUDE_MODE = $mode
     $env:FAKE_CLAUDE_MARK = $mark
     $repo = if ($extra -contains '-RepoDir') { @() } else { @('-RepoDir', $FxRepo) }
+    # No real landing driver unless the case asks for one (-LandLaneSeconds): a real driver is a detached process whose
+    # lane tick fetches the case checkout's shared remote-tracking ref and can outlive the supervisor, so on a loaded host
+    # it lands in a LATER case that shares the checkout and moves the ref that case reads.
+    if ($extra -notcontains '-LandLaneSeconds') { $repo += @('-LandLaneSeconds', '0') }
     $path = $env:PATH
     $env:PATH = "$NoGh$([IO.Path]::PathSeparator)$path"
     try {

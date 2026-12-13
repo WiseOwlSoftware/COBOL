@@ -221,7 +221,11 @@ lost agent work exceeds that cost. Open decision D3.
    `STALL_DISTINCT` (2) distinct unit types (types, not reasons: a reason names the note ids of the moment).
    `raise_stall` writes it to the running account's inbox as one `loop` question, cut to the mailbox's body limit and
    not repeated while it stays open; closed while the stall lasts, the next choice names it again. A message that
-   cannot be written is said on stderr. The choice itself is unchanged.
+   cannot be written is said on stderr. A named stall also HOLDS the loop (`hold_for_stall`): while `stall` holds, the
+   choice is `idle` unless something it reads has changed since the hold was taken (`stall_inputs`: main's commit, the
+   register's files and the dispatch ledger, kept in `<coord>/stall-hold.json`); a change lets one unit run, and a no-op
+   one takes the hold again at the new inputs. An operator's steer is never held. A question alone left the loop
+   choosing the same no-op campaign unit six times in 30 minutes, each re-running the planner.
 4. AGENT WORK for the enqueue unit → `enqueue` (`land_lane.agent_work`): the landing lane's survey
    (younger than `land_lane.SURVEY_MAX_AGE_MIN`, 30 min) lists a branch WAITING FOR REVIEW, or BOUNCED while the lane
    is neither landing it nor re-armed to (its finisher resolved it with no commit), or a lane attempt STOPPED or
