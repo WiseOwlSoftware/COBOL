@@ -823,6 +823,27 @@ def train_reports(reports_dir: pathlib.Path) -> list[pathlib.Path]:
     return out
 
 
+def shelved_branches(reports_dir: pathlib.Path) -> dict[str, str]:
+    """{train branch: its shelved report's file name} of every train whose report is shelved (`.red`: a RED train or
+    bisection subset, or a released train parked: `shelve`) and that no live train report (pending or released,
+    `train_reports`) names: the train is over and its members ride later trains on their own branches, so the survey
+    reads its branch SHELVED and `prune_worktrees.py --apply` removes it (DESIGN-landing-pipeline.md section 7.4)."""
+    def branches(paths: Iterable[pathlib.Path]) -> dict[str, str]:
+        out = {}
+        for p in paths:
+            try:
+                head = p.read_text(encoding="utf-8", errors="replace")[:2000]
+            except OSError:
+                continue
+            if TRAIN_FIELD.search(head) and (m := TRAIN_BRANCH.search(head)):
+                out[m.group(1)] = p.name
+        return out
+    if not reports_dir.is_dir():
+        return {}
+    live = branches(train_reports(reports_dir))
+    return {b: name for b, name in branches(sorted(reports_dir.glob(f"w*-report.md{SHELVED}"))).items() if b not in live}
+
+
 def live_trains(reports_dir: pathlib.Path, tip_of: Callable[[str], str | None],
                 landed: Callable[[str], bool]) -> dict[str, str]:
     """{member branch: train id} of every LIVE train: its report is pending (being gated) or released (being reviewed and
@@ -898,7 +919,7 @@ def turn_split(report: Report, heading: str, why: str) -> None:
     TrainError NOT_READY when it is neither; ValueError for a heading outside the vocabulary."""
     if heading not in reports_mod.TURN_BACKS:
         raise ValueError(f"{heading!r} is no turn-back heading ({', '.join(reports_mod.TURN_BACKS)})")
-    text = report.path.read_text(encoding="utf-8")
+    text = reports_mod.read_text(report.path)
     lines = text.split("\n")
     header = reports_mod.header_lines(lines)
     found = reports_mod.status_line(header)

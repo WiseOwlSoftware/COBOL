@@ -153,7 +153,12 @@ def case_060_the_choice_and_the_housekeeping(expect):
                  (c["unit"], c["decision_rows"], "1 answered before, still DECISION, held for the operator" in c["reason"]),
                  ("decide", ["x@1", "y@2"], True))
     expect.equal("the housekeeping names the LANDED count and the recorded branches", nu.housekeeping(some),
-                 {"landed": 3, "abandon": ["z"]})
+                 {"landed": 3, "shelved": 0, "abandon": ["z"]})
+    shelved = nu.triage([{"name": "train-1", "state": "SHELVED", "tip": "t"}, {"name": "train-2", "state": "SHELVED"},
+                         {"name": "train-3", "state": "SHELVED", "foreign": "OTHER ACCOUNT"}],
+                        set(), lambda names: {}, jobs_have=lambda names: {})
+    expect.equal("a train that is over (SHELVED) is housekeeping's: removed by `--apply`, never a decide unit's row",
+                 (nu.housekeeping(shelved), shelved.decide), ({"landed": 0, "shelved": 2, "abandon": []}, []))
 
 
 def case_070_the_planner_continues_rule_has_one_home(expect):
@@ -174,7 +179,7 @@ def case_070_the_planner_continues_rule_has_one_home(expect):
                  got, want)
     expect.equal("... but a SPLIT a lane turned back (any heading of reports.TURN_BACKS) is the lane's finisher job's, "
                  "never the planner's to continue",
-                 [reports.unfinished(_R("SPLIT", "NONE", h)) for h in reports.TURN_BACKS], [False] * 4)
+                 [reports.unfinished(_R("SPLIT", "NONE", h)) for h in reports.TURN_BACKS], [False] * len(reports.TURN_BACKS))
 
     def _row(rep=None, named=(), state="DECISION"):
         return pw.Row("w1", "UNLANDED", [], [], 2, "wt", None, 0, 600.0, "x", report=rep, state=state, tip="t1",

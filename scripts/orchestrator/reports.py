@@ -276,11 +276,17 @@ def status_line(header: list[str]) -> tuple[int, str] | None:
                 None)
 
 
+def read_text(path: pathlib.Path) -> str:
+    """THE ONE READER OF A REPORT'S TEXT: UTF-8, a byte that does not decode read as U+FFFD (an agent's report is never
+    refused for one), so only an OSError (a report gone or locked) escapes it."""
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
 def parse_report(p: pathlib.Path) -> Report | None:
     m = coord.REPORT_NAME.match(p.name)
     if not m:
         return None
-    full = p.read_text(encoding="utf-8", errors="replace")
+    full = read_text(p)
     header = header_lines(full.splitlines())
     text = "\n".join(header)
     status = s[1] if (s := status_line(header)) else ""
@@ -328,7 +334,7 @@ def write_lane_head(path: pathlib.Path, tip: str, old_head: str, gate_line: str,
     and whose status is `status` is left as it is."""
     if status not in ("DONE", "READY"):
         raise ValueError(f"the lane writes DONE or READY, never {status!r}")
-    text = path.read_text(encoding="utf-8", errors="replace")
+    text = read_text(path)
     header = header_lines(text.splitlines())
     lane = LANE_LINE.search("\n".join(header))
     if lane and same_commit(lane.group("head"), tip) and (s := status_line(header)) and s[1] == status:
@@ -490,7 +496,7 @@ def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], boo
         return []
     out = []
     for r in load_reports(reports_dir):
-        header = header_lines(r.path.read_text(encoding='utf-8', errors='replace').splitlines())
+        header = header_lines(read_text(r.path).splitlines())
         out.append(IndexedReport(r.path, r.status, r.lead, terminal(r.lead), age_minutes(r.path), '\n'.join(header),
                                  r.review, r.head, r.finished, unfinished(r), r.wave, r.account, r.members,
                                  r.turned_back, r.turn_backs))

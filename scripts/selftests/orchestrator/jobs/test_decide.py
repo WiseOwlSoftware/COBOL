@@ -6,8 +6,11 @@ conflict finishers 000781 and 000782 died after committing a merge of main and t
 `decide` unit of `decision-class-20261212` (`fixtures.INCIDENTS`), whose answered row the post-decide check put to the
 operator while the answer was on its way, here a FINISH job registered during the unit. Then the job's own ends: the
 survey reads its branch IN FLIGHT while it has it, the lane closes its DONE at the tip once (gated DONE, or READY for a
-branch a lane turned back), and a BLOCKED one leaves the branch the unit's again. Each replay fails on the code before
-the change (its control arm shows the old reading).
+branch a lane turned back), and a job that ended BLOCKED after pushing past the report's head leaves the branch the
+unit's again: no lane closes it, and a close never writes an older job's prose. Each replay's first checks read the
+code before through the entry points it has (the lifecycle, the lanes' rows, the chooser over the lane's survey, the
+jobs step's subjects), so the code before fails them on what it reads, and each control runs the rule on the input
+the fix's fact is absent from, which reads what the code before read.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/jobs/test_decide.py"""
 from __future__ import annotations
 
@@ -62,8 +65,20 @@ def _report(c: Path, name: str, branch: str, head: str, age_h: float = 0.0, stat
 
 def _lifecycle(*rows: pw.Row) -> list[pw.Row]:
     for r in rows:
-        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: False, lane_jobs=[])
+        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: False)
     return list(rows)
+
+
+def _chooser(c: Path, dicts: list[dict], history: list[dict] = (), at: float | None = None):
+    """The chooser's triage of the landing lane's survey (`next_unit.survey_triage`, the supervisor's reading): `dicts`
+    written as this account's survey at `at`, the register an empty directory."""
+    when = dt.datetime.fromtimestamp(time.time() if at is None else at, dt.timezone.utc)
+    land_lane.lane_dir(c).mkdir(parents=True, exist_ok=True)
+    coord.write_json(land_lane.survey_path(c), {"at": when.isoformat(timespec="seconds"), "rows": dicts,
+                                                "landing_order": []})
+    work = c / "work"
+    work.mkdir(exist_ok=True)
+    return next_unit.survey_triage(c, list(history), work, when + dt.timedelta(minutes=1))[0]
 
 
 def _parked(c: Path) -> pw.Row:
@@ -122,23 +137,33 @@ class World:
 
 
 # ── replay 1: a tip past a finished report's head is the lane's, never the `decide` unit's ───────────────────────────
+def _dead_row(c: Path, worktree: str | None = "E:/wt/w1a") -> pw.Row:
+    """The dead finisher's branch as the survey reads it: its DONE report at the head the finisher started from, its
+    tip the merge commit past it, idle 8 h."""
+    rep = _report(c, "w1a-PB2-report.md", DEAD["branch"], DEAD["head"])
+    return _lifecycle(pw.Row(DEAD["branch"], "UNLANDED", [], [], 3, worktree, None, 0, DEAD["idle_min"], "x",
+                             report=rep, tip=DEAD["merge"], report_since=[DEAD["merge"]]))[0]
+
+
 def case_010_replay_a_dead_finisher_s_branch_is_the_landing_lane_s_to_close_never_a_decide_unit_s(expect):
     c = _cdir("closes")
-    rep = _report(c, "w1a-PB2-report.md", DEAD["branch"], DEAD["head"])
-    row = _lifecycle(pw.Row(DEAD["branch"], "UNLANDED", [], [], 3, "E:/wt/w1a", None, 0, DEAD["idle_min"], "x",
-                            report=rep, tip=DEAD["merge"], report_since=[DEAD["merge"]]))[0]
+    row = _dead_row(c)
     expect("the survey reads it DECISION, one commit past the report's HEAD that no report describes, and says who closes it",
-           row.state == "DECISION" and "1 commit(s) since the report's HEAD" in row.why
+           row.state == "DECISION" and "1 commit since the report's HEAD" in row.why
            and "the landing lane gates the tip and writes the report" in row.why, row.why)
     dicts = land_lane.row_dicts([row], None, c)
+    t = _chooser(c, dicts)
+    expect.equal("the chooser gives it to no `decide` unit: the tip is the landing lane's to close",
+                 (t.decide, next_unit.decide_choice(t)), ([], None))
+    c2 = _cdir("closes-control")
+    control = _chooser(c2, land_lane.row_dicts([_dead_row(c2, worktree=None)], None, c2))
+    expect.equal("CONTROL: the same branch with no worktree to gate it in is a DECISION no lane closes, and the chooser "
+                 "gives it to a `decide` unit (what it did with every DECISION no finisher answered)",
+                 control.decide, [f"{DEAD['branch']}@{DEAD['merge']}"])
     expect.equal("the landing lane closes its tip (8.3), so it is not parked", (pw.lane_closes(row), dicts[0]["parked"]),
                  (True, False))
-    expect.equal("CONTROL, the chooser before: every DECISION row no finisher answers went to a `decide` unit",
-                 [d["name"] for d in dicts if d["state"] == "DECISION" and not d["finisher"]], [DEAD["branch"]])
-    t = next_unit.triage(dicts, set(), lambda names: {}, jobs_have=lambda names: {})
-    expect.equal("the chooser gives it to no unit: it is the lane's close", (t.lane_closes, t.decide, next_unit.decide_choice(t)),
-                 ([DEAD["branch"]], [], None))
-    got = jobs.subjects(dicts, [], lambda wt: None, time.time())
+    expect.equal("the chooser names it the lane's close", t.lane_closes, [DEAD["branch"]])
+    got = jobs.subjects(dicts, [], lambda wt: None)
     expect.equal("and the jobs step closes it: a subject past its report's head",
                  [(s.branch, s.past_head, s.decided) for s in got], [(DEAD["branch"], True, "")])
 
@@ -148,9 +173,20 @@ def case_020_replay_the_decide_unit_s_finish_is_a_job_the_chooser_reads(expect):
     c = _cdir("finish")
     row = _parked(c)
     dicts = land_lane.row_dicts([row], None, c)
+    started = _at(UNIT["started_at"]) + 600
+    # the FINISH registered two minutes before the unit ended: its agent alive when the chooser reads the survey
+    jobs.register(c, subject=ROW["name"], role="decide", now=_at(UNIT["ended_at"]) - 120, worktree=f"E:/wt/{ROW['name']}",
+                  branch=ROW["name"], head=ROW["tip"], job_id=f"decide-{ROW['name']}-{ROW['tip'][:12]}",
+                  why="the unit's FINISH")
+    t = _chooser(c, dicts, [UNIT], _at(UNIT["ended_at"]))
+    expect.equal("the unit's FINISH registered during the unit is a job the chooser reads: the row is neither held for "
+                 "the operator nor asked again", (t.answered, t.decide), ([], []))
+    expect.equal("... it is the job's", t.job_holds, [ROW["name"]])
+    c = _cdir("finish-start")
+    row = _parked(c)
+    dicts = land_lane.row_dicts([row], None, c)
     expect.equal("the incident's row is parked: the `decide` unit's", (row.state, dicts[0]["parked"]), ("DECISION", True))
     said: list[str] = []
-    started = _at(UNIT["started_at"]) + 600
     rc = jobs.start_decided(c, REPO, ROW["name"], "Stale since its review never came: bring main in and gate it.",
                             said.append, rows=dicts, now=started, spawn=_spawned)
     job = jobs.get(c, jobs.decide_id(ROW["name"], ROW["tip"]))
@@ -165,13 +201,12 @@ def case_020_replay_the_decide_unit_s_finish_is_a_job_the_chooser_reads(expect):
     expect.equal("a unit that runs again registers nothing twice", (again, len(jobs.load(c))), (0, 1))
 
     history, ended = [UNIT], _at(UNIT["ended_at"])
-    answered = next_unit.answered_keys(history)
-    old = next_unit.triage(dicts, answered, lambda names: {}, jobs_have=lambda names: {})
-    expect.equal("CONTROL: with no reading of the job, the row the unit answered is held for the operator (the false "
-                 "question of the incident)", old.answered, [f"{ROW['name']}@{ROW['tip']}"])
     lane_jobs = jobs.load(c)
-    t = next_unit.triage(dicts, answered, lambda names: {},
-                         jobs_have=lambda names: {b: j.id for b in names if (j := jobs.holding(c, b, ended, lane_jobs))})
+    c2 = _cdir("finish-control")
+    old = _chooser(c2, land_lane.row_dicts([_parked(c2)], None, c2), history, ended)
+    expect.equal("CONTROL: the same answered row with no job is held for the operator (the false question of the "
+                 "incident)", old.answered, [f"{ROW['name']}@{ROW['tip']}"])
+    t = _chooser(c, dicts, history, ended)
     expect.equal("the survey predates the job, and the chooser reads the job itself: the job's, neither held nor asked",
                  (t.job_holds, t.answered, t.decide), ([ROW["name"]], [], []))
     rows = [_parked(c)]
@@ -247,7 +282,7 @@ def case_040_the_lane_closes_the_job_s_done_at_the_tip_once(expect):
                   jobs.holding(c, ROW["name"], now)), ([("", "NOTHING")], None))
 
 
-def case_050_a_turned_back_branch_is_closed_ready_and_a_blocked_job_holds_nothing(expect):
+def case_050_a_turned_back_branch_is_closed_ready(expect):
     c = _cdir("ends")
     jobs.register(c, subject="tb1", role=jobs.DECIDE, now=time.time(), worktree="E:/wt/tb1", branch="tb1", head="h1",
                   job_id="decide-tb1-h1", argv=["claude"])
@@ -260,17 +295,82 @@ def case_050_a_turned_back_branch_is_closed_ready_and_a_blocked_job_holds_nothin
     w = World("h1", {})
     expect.equal("closed READY at its tip, ungated: the next train gates it",
                  (jobs.close_tip(got[0], w).state, w.written, w.launched), ("CLOSED", [("h1", "READY", jobs.TRAIN_GATES)], []))
-    c2 = _cdir("blocked")
-    row = _parked(c2)
-    jobs.start_decided(c2, REPO, ROW["name"], "x", lambda s: None, rows=land_lane.row_dicts([row], None, c2), spawn=_spawned)
-    jobs.finish(c2, jobs.decide_id(ROW["name"], ROW["tip"]), "BLOCKED", prose="the merge needs the owner")
-    rows = [_parked(c2)]
-    pw.job_rows(rows, jobs.load(c2), c2, time.time())
-    left = jobs.subjects(land_lane.row_dicts(rows, None, c2), jobs.load(c2), lambda wt: None, time.time())
-    expect.equal("a job that ended BLOCKED holds nothing: the branch is parked, the `decide` unit's again, and nothing "
-                 "is closed for it", (rows[0].state, pw.parked(rows[0]),
-                                      [(s.decided, jobs.close_tip(s, World(ROW["tip"], {})).state) for s in left]),
-                 ("DECISION", True, [("", "NOTHING")]))
+
+
+#: The blocked FINISH of the replay below: the merge commit the `decide` job pushed past the report's head before it
+#: stopped, and the prose of the conflict finisher that wrote the report at that head.
+BLOCKED = {"pushed": "7c7c7c7c7c7c", "older_prose": "the conflict finisher's prose: merged main, gated GREEN"}
+
+
+def _blocked_world(c: Path, outcome: str) -> list[dict]:
+    """The dead finisher's branch whose conflict finisher returned DONE at the report's head (its prose recorded), then
+    whose `decide` job pushed a merge past that head and returned `outcome`: the lanes' rows of it."""
+    t = time.time()
+    jobs.register(c, subject=DEAD["branch"], role="conflict", now=t - 7200, worktree="E:/wt/w1a", branch=DEAD["branch"],
+                  head=DEAD["head"], job_id="000781-conflict")
+    jobs.finish(c, "000781-conflict", "DONE", prose=BLOCKED["older_prose"], worktree="E:/wt/w1a", branch=DEAD["branch"],
+                now=t - 3600)
+    jid = f"decide-{DEAD['branch']}-{DEAD['head']}"
+    jobs.register(c, subject=DEAD["branch"], role="decide", now=t - 1800, worktree="E:/wt/w1a", branch=DEAD["branch"],
+                  head=DEAD["head"], job_id=jid)
+    jobs.finish(c, jid, outcome, prose=f"{outcome}: pushed the merge, then stopped: the owner decides the conflict",
+                worktree="E:/wt/w1a", branch=DEAD["branch"], now=t - 60)
+    rep = _report(c, "w1a-PB2-report.md", DEAD["branch"], DEAD["head"])
+    row = pw.Row(DEAD["branch"], "UNLANDED", [], [], 3, "E:/wt/w1a", None, 0, 60.0, "x", report=rep,
+                 tip=BLOCKED["pushed"], report_since=[BLOCKED["pushed"]])
+    return land_lane.row_dicts(_lifecycle(row), None, c)
+
+
+def case_060_replay_a_finish_that_ended_blocked_after_pushing_is_closed_for_nobody(expect):
+    c = _cdir("blocked")
+    dicts = _blocked_world(c, "BLOCKED")
+    got = jobs.subjects(dicts, jobs.load(c), lambda wt: None)
+    expect.equal("the jobs step closes nothing for a branch whose newest job ended BLOCKED: its agent stopped short of "
+                 "DONE, so the tip it pushed is no DONE of anyone's", [s.branch for s in got], [])
+    c2 = _cdir("blocked-control")
+    done = _blocked_world(c2, "DONE")
+    closing = jobs.subjects(done, jobs.load(c2), lambda wt: None)
+    proses = [jobs.RealClose(c2, REPO, lambda s: None).prose(s) for s in closing]
+    expect.equal("CONTROL: the same FINISH returned DONE is closed at the pushed tip, with that job's prose, never the "
+                 "older finisher's", [p.startswith("DONE: pushed the merge") for p in proses], [True])
+    rows = [pw.Row(DEAD["branch"], "UNLANDED", [], [], 3, "E:/wt/w1a", None, 0, 60.0, "x",
+                   report=_report(c, "w1a-PB2-report.md", DEAD["branch"], DEAD["head"]), tip=BLOCKED["pushed"],
+                   report_since=[BLOCKED["pushed"]])]
+    pw.jobs_ended(rows, jobs.load(c))
+    _lifecycle(*rows)
+    expect.equal("the survey reads it parked, saying which job ended short: the `decide` unit's again",
+                 (rows[0].state, pw.lane_closes(rows[0]), pw.parked(rows[0]),
+                  f"decide-{DEAD['branch']}-{DEAD['head']} ended BLOCKED short of DONE" in rows[0].why),
+                 ("DECISION", False, True, True))
+    t = _chooser(c, land_lane.row_dicts(rows, None, c))
+    expect.equal("the chooser asks a `decide` unit about it", t.decide, [f"{DEAD['branch']}@{BLOCKED['pushed']}"])
+    expect.equal("a FINISH at an unchanged tip whose job already ended is refused: its prose is the answer",
+                 jobs.start_decided(c, REPO, DEAD["branch"], "x", lambda s: None,
+                                    rows=[{**land_lane.row_dicts(rows, None, c)[0], "tip": DEAD["head"]}],
+                                    spawn=_spawned), 1)
+
+
+def case_070_a_done_that_names_no_worktree_holds_nothing_and_is_said(expect):
+    c = _cdir("no-worktree")
+    row = _parked(c)
+    jobs.register(c, subject=ROW["name"], role=jobs.DECIDE, now=time.time(), branch=ROW["name"], head=ROW["tip"],
+                  job_id="decide-nowt", argv=["claude"])
+    jobs.finish(c, "decide-nowt", "DONE", prose="finished")
+    rows = [_parked(c)]
+    pw.job_rows(rows, jobs.load(c), c, time.time())
+    expect.equal("a `decide` job's DONE that names no worktree holds nothing: the lane cannot read the branch it would "
+                 "close, so the branch stays parked", (jobs.holding(c, ROW["name"], time.time()), rows[0].state,
+                                                       pw.parked(rows[0])), (None, "DECISION", True))
+    said: list[str] = []
+    dicts = [{**land_lane.row_dicts(rows, None, c)[0], "worktree": None}]
+    got = jobs.subjects(dicts, jobs.load(c), lambda wt: None, time.time(), said.append)
+    expect.equal("the jobs step closes nothing for it: a parked row no job's DONE answers is no subject, and nothing is "
+                 "said of it", (got, any("cannot close it" in s for s in said)), ([], False))
+    past = [{**dicts[0], "past_head": True, "finished": True}]
+    got = jobs.subjects(past, jobs.load(c), lambda wt: None, time.time(), said.append)
+    expect.equal("a subject past its report's head with no worktree is said, never skipped in silence",
+                 (got, any(s.startswith(f"jobs: {ROW['name']}: the lane cannot close it: no worktree") for s in said)),
+                 ([], True))
 
 
 if __name__ == "__main__":

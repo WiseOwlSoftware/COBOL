@@ -5,7 +5,9 @@ reviewed CLEAN and gated GREEN at its tip for one that carried the same note wit
 were sent onto the latter. Carried on to the three ends of a hold: the survey holds the branch the rule of evidence ranks
 lower (the code before read it DECISION, a finisher's to continue), and every starter asks `landing_states.held` and
 starts nothing on it; when the winner lands, the landing lane abandons it with a record carrying both evidence rows;
-when the winner is parked first, it goes on. Then the one writer's refusal, and the branches the rule never holds.
+when the winner is parked first, it goes on. Then the one writer's refusal, the branches the rule never holds (an
+agent's, a job's, the queue's), and a hold recorded while its branch was unheld, which never lets that branch hold its
+own winner (the two branches held by each other that the code before reached in three surveys).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/landing_states/test_held.py"""
 from __future__ import annotations
 
@@ -87,7 +89,7 @@ def _rows(c: Path, *, landed: bool = False, past: list[str] | None = None, kept_
                    named=() if landed else (NOTE,))
     rows = [kept, taken, *extra]
     for r in rows:
-        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: False, now=T0, lane_jobs=[])
+        r.state, r.why = pw.lifecycle(r, in_flight_slugs=set(), min_age=30, live=lambda lock: False, now=T0)
     return rows
 
 
@@ -169,14 +171,25 @@ def case_020_every_starter_asks_and_starts_nothing_on_a_held_branch(expect):
     expect.equal("the jobs step gates the tip of the branch unheld (CONTROL), and not once it is HELD",
                  (len(jobs.subjects([{**free, **closable}], [], lambda wt: None)),
                   len(jobs.subjects([{**held, **closable}], [], lambda wt: None))), (1, 0))
-    dead = jobs.Job("j-held-1", TAKEN, "findings", T0.timestamp() - 7200, T0.timestamp() - 7200,
-                    argv=[sys.executable, "-c", "pass"], account=owner.mine(c))
-    jobs.save(c, dead)
-    said: list[str] = []
-    jobs.real_step(c, REPO, [held], said.append)
-    after = next(j for j in jobs.load(c) if j.id == dead.id)
-    expect.equal("the jobs step resumes no dead job of a HELD branch: it waits, untouched, for the hold's end",
-                 (after.resumes, after.pid, [s for s in said if "resumed" in s]), (0, None, []))
+    resumed, spawned = {}, []
+    real_launch = jobs.launch   # the step's one start of an agent: recorded here, never a process
+    jobs.launch = lambda cdir, job, text, spawn=None: spawned.append(job.id) or 4242
+    try:
+        for arm, row in (("held", held), ("free", free)):
+            cj = _plant(f"jobs-{arm}")
+            # a finisher that started (its log) and died with no result two hours before the step
+            dead = jobs.Job("j-held-1", TAKEN, "findings", T0.timestamp() - 7200, T0.timestamp() - 7200,
+                            argv=[sys.executable, "-c", "pass"], account=owner.mine(cj),
+                            logs=[str(cj / "logs" / "job-j-held-1-0.log")])
+            jobs.save(cj, dead)
+            said: list[str] = []
+            jobs.real_step(cj, REPO, [row], said.append)
+            after = next(j for j in jobs.load(cj) if j.id == dead.id)
+            resumed[arm] = (after.resumes, after.pid is not None, any("resumed" in s for s in said))
+    finally:
+        jobs.launch = real_launch
+    expect.equal("the jobs step resumes the dead job of the branch unheld (CONTROL), and not once it is HELD: it waits, "
+                 "untouched, for the hold's end", (resumed["free"], resumed["held"]), ((1, True, True), (0, False, False)))
     started = {}
     head = TAKEN_TIP.ljust(7, "0")   # a findings file names a head of seven hex digits at least
     for arm, row in (("free", free), ("held", held)):
@@ -352,6 +365,71 @@ def case_060_the_rule_holds_nothing_where_there_is_no_contest(expect):
     land_lane.step_held(c, [], said.append, act=True)
     expect.equal("the lane drops its own account's records that hold nothing now, never another account's",
                  sorted(land_lane.held_records(c)), [f"{TAKEN}-other"])
+
+
+# ── a job's branch, and a hold recorded while its branch was unheld ─────────────────────────────────────────────────
+def _job_has(c: Path, branch: str) -> None:
+    """A finisher job of `branch` alive now (a turned-back branch's, as the review lane starts it): registered with
+    the agent's command, started (its runner's log), beating."""
+    jobs.save(c, jobs.Job(f"tb-{branch}-1", branch, jobs.TURN_BACK, time.time(), time.time(), argv=["claude"],
+                          logs=[str(c / "logs" / f"job-tb-{branch}-1-0.log")], account=owner.mine(c)))
+
+
+def case_070_a_branch_a_job_has_is_never_held_nor_abandoned_under_its_agent(expect):
+    c = _plant("job")
+    said: list[str] = []
+    _tick(c, _survey(c, _rows(c)), said)
+    expect.equal("the taken branch is HELD, and its hold recorded", TAKEN in land_lane.held_records(c), True)
+    _job_has(c, TAKEN)
+    rows = _rows(c)
+    pw.job_rows(rows, jobs.load(c), c, time.time())
+    dicts = _survey(c, rows)
+    expect.equal("a branch whose finisher job is alive (jobs.holding) is never HELD, whatever its state reads: its "
+                 "agent works on it", (rows[1].state, ls.held(rows)), ("DECISION", {}))
+    expect.equal("its row names the job that has it", dicts[1].get("job"), f"tb-{TAKEN}-1")
+    _tick(c, dicts, said)
+    expect.equal("... and the lane keeps the hold it recorded while the job has the branch",
+                 TAKEN in land_lane.held_records(c), True)
+    land_lane.abandon(c, TAKEN, "superseded", dicts, by="the decide unit")
+    rows = _rows(c)
+    pw.job_rows(rows, jobs.load(c), c, time.time())
+    _survey(c, rows)
+    expect.equal("an abandon record does not end a branch a job has: it is not read ABANDONED under the running agent",
+                 (bool(land_lane.abandon_record_of(c, TAKEN)), rows[1].abandoned, rows[1].state), (True, "", "DECISION"))
+    rows = _rows(c)
+    _survey(c, rows)
+    expect.equal("CONTROL: the same branch with no job is read ABANDONED, the decide unit's record ending it",
+                 (rows[1].state, bool(rows[1].abandoned)), ("DECISION", True))
+
+
+def case_080_replay_a_hold_recorded_while_its_branch_was_unheld_never_lets_it_hold_its_winner(expect):
+    # Three surveys from the recorded abandon of 2026-12-12T17:35:05Z, carried on: (1) the taken branch is HELD by the
+    # kept one and the lane records it; (2) an agent works on the taken branch (IN FLIGHT) and its evidence now ranks
+    # above the kept branch's; (3) the agent is gone. The code before skipped the standing record of an unheld branch,
+    # let it win in (2), recorded the kept branch HELD by it, and in (3) read both records:
+    # [(TAKEN, HELD, KEPT, HOLD), (KEPT, HELD, TAKEN, HOLD)], two branches held by each other, nothing landing.
+    c = _plant("mutual")
+    said: list[str] = []
+    _tick(c, _survey(c, _rows(c)), said)
+    better = {KEPT: ls.Evidence(KEPT), TAKEN: ls.Evidence(TAKEN, clean_at_tip=True, green_at_tip=True)}
+
+    def ranked(rows: list[pw.Row]) -> list[pw.Row]:
+        for r in rows:
+            r.evidence = better[r.name]   # the hold pass reads each row's evidence (row_evidence) when it has none
+        return rows
+    rows = ranked(_rows(c, taken_idle_min=5.0))
+    dicts = _survey(c, rows)
+    expect.equal("survey 2: the taken branch is unheld (an agent works on it); its recorded hold makes it no winner, so "
+                 "the kept branch is held by nobody",
+                 (rows[1].state, rows[0].state, rows[0].hold), ("IN FLIGHT", "WAITING TO LAND", None))
+    old = ls.holds({NOTE: [better[KEPT], better[TAKEN]]}, set(), {TAKEN}, {}, lambda a, b: False)
+    expect.equal("CONTROL, the rule with the recorded branch free to win (the code before): the kept branch is held by "
+                 "the unheld one", {b: h.winner for b, h in old.items()}, {KEPT: TAKEN})
+    _tick(c, dicts, said)
+    rows = ranked(_rows(c))
+    _survey(c, rows)
+    expect.equal("survey 3: the recorded hold stands and the kept branch goes on: never two branches held by each other",
+                 [(r.name, r.state, r.hold.winner, r.hold.step) for r in rows if r.hold], [(TAKEN, ls.HELD, KEPT, ls.HOLD)])
 
 
 if __name__ == "__main__":

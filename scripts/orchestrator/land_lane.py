@@ -669,6 +669,9 @@ def row_dicts(rows: list, prs: dict | None, cdir: pathlib.Path) -> list[dict[str
              "evidence": dataclasses.asdict(r.evidence) if r.evidence else None,
              "hold": dataclasses.asdict(r.hold) if r.hold else None,
              "abandoned": r.abandoned,
+             # the job that has the branch now (jobs.holding), whatever its state: no hold weighs it, and a hold
+             # recorded before stands while it has it (step_held)
+             "job": r.job,
              # a DECISION row a finisher answers (the planner's or the review lane's): no `decide` unit for it
              "finisher": prune_worktrees.finisher_answers(r),
              # a subject the lane parked (DECISION's one meaning, section 7.4): the `decide` unit's and the operator's
@@ -1713,7 +1716,9 @@ def watch_queue(cdir: pathlib.Path, branches: dict[str, list[dict[str, Any]]], r
                 now: dt.datetime | None = None) -> None:
     """Read each branch's latest attempt that ended ENQUEUED (exit 0) and whose watch has not ended (WATCH_DONE; a
     pull request in the queue is read again on every tick), and act on a stalled read (watch_step).
-    Unobserved facts (None) read nothing; a stop (`held`) lets it read but not act."""
+    Unobserved facts (None) read nothing; a stop (`held`) lets it read but not act, and so does the rule of evidence
+    for a branch the survey reads HELD (section 7.5: no rerun, re-queue or alert; a bounce of it is classified and
+    recorded, never re-queued: `classify_bounce`)."""
     now = now or now_utc()
     if prs is None:
         if any(finished(a[-1]) and classify(a[-1]) == DONE and (a[-1].get("watch") or {}).get("state") not in WATCH_DONE
@@ -1726,6 +1731,7 @@ def watch_queue(cdir: pathlib.Path, branches: dict[str, list[dict[str, Any]]], r
     # lifecycle): its pull request is merged, not closed by hand.
     states = {r["name"]: "LANDED" if r.get("content") in prune_worktrees.LANDED_CONTENT else r.get("state")
               for r in rows}
+    evidence_held = landing_states.held(rows)   # section 7.5: a held branch is re-queued by nobody
     for branch, atts in branches.items():
         att = atts[-1]
         if not finished(att) or classify(att) != DONE:
@@ -1739,7 +1745,10 @@ def watch_queue(cdir: pathlib.Path, branches: dict[str, list[dict[str, Any]]], r
             say(f"land lane: {branch}: queue watch: {step.why} — NOT acted on: {held}")
             continue
         if step.act == CLASSIFY:
-            classify_bounce(att, w, pr, branch, effects, say, now)
+            classify_bounce(att, w, pr, branch, effects, say, now, evidence_held.get(branch))
+            continue
+        if step.act and (hold := evidence_held.get(branch)):
+            say(f"land lane: {branch}: queue watch: {step.why} — NOT acted on: the survey reads it HELD ({hold})")
             continue
         w.update(state=step.state, why=step.why, pr=pr.number if pr else (w.get("pr") or att.get("pr")),
                  at=now.isoformat(timespec="seconds"))
@@ -1841,13 +1850,14 @@ def _append(path: pathlib.Path, ev: dict[str, Any]) -> None:
 
 
 def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str, effects: WatchEffects, say: Say,
-                    now: dt.datetime) -> None:
+                    now: dt.datetime, hold: str | None) -> None:
     """A merge-group red, classified and acted on (the class section above): its facts read
     (`effects.red_facts`), its class decided (`classify_red`), the watch's step taken (`bounce_step`): an INFRA or
     RUNNER red is re-queued once (`effects.requeue`, enqueue.requeue: a refused or failed re-queue ends the watch
     BOUNCED, the finisher's, never silence), every other ends it BOUNCED with its class. Each red is recorded on the
     watch (`reds`, which `bounce_step` reads to re-queue a landing once) and in landing_measure.py's record, its cases
-    (its trx red cases and its red checks) the causes it opens or meets."""
+    (its trx red cases and its red checks) the causes it opens or meets. A branch the survey reads HELD (`hold`: why,
+    section 7.5) is never re-queued: its watch ends BOUNCED saying so, and the hold's end decides it."""
     import landing_measure as lm  # noqa: PLC0415  (the record's vocabulary of acts)
     facts = effects.red_facts(att, pr)
     cls, why = classify_red(facts)
@@ -1867,6 +1877,10 @@ def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str
                       f"--fix-first \"<kb/Work note> run {facts.run}\"`, or by `land_lane.py release-hold <case> --reason "
                       f"...`. Then land {branch} again (`land_lane.py rearm {branch} --why ...`).", att["log"])
     ok, detail = True, ""
+    if step.act == REQUEUE_BOUNCE and hold:
+        step = WatchStep(LEFT, f"pull request #{pr.number} is BOUNCED ({pr.bounced}) — {cls}: {why}; NOT re-queued: the "
+                               f"survey reads it HELD ({hold})", red=cls)
+        act = "finisher"
     if step.act == REQUEUE_BOUNCE:
         ok, detail = effects.requeue(pr.repo, pr.number, pr.head)
         if not ok:
@@ -2161,7 +2175,8 @@ def step_held(cdir: pathlib.Path, rows: list[dict[str, Any]], say: Say, act: boo
     """THE HELD BRANCHES' STEP (section 7.5), this account's, never fatal: each row the survey reads HELD
     (prune_worktrees.hold_rows) is recorded under `held/`, so its hold stands until the fate of the branch holding it
     is read, whatever the order says later; a record whose branch reads HELD no more is dropped (its winner was parked,
-    abandoned or is gone with the note open: it goes on), but one an agent or the queue has (UNHELD) is kept. With `act`
+    abandoned or is gone with the note open: it goes on), but one an agent or the queue has (UNHELD, or a job that has
+    it: the row's `job`) is kept. With `act`
     (no stop, not OBSERVE) every branch whose winner landed (its hold's step ABANDON) is abandoned through `abandon`,
     together with the others that winner held, its record carrying both evidence rows."""
     try:
@@ -2182,8 +2197,9 @@ def step_held(cdir: pathlib.Path, rows: list[dict[str, Any]], say: Say, act: boo
                 say(f"land lane: {b}: HELD by {h['winner']}, which carries {h['note']} with better evidence (section "
                     f"7.5): {h['rows'][0]}; {h['rows'][1]}")
         state = {r.get("name"): r.get("state") for r in rows}
+        working = {r.get("name") for r in rows if r.get("job")}
         for b, rec in sorted(recorded.items()):
-            if b not in held and state.get(b) not in landing_states.UNHELD:
+            if b not in held and state.get(b) not in landing_states.UNHELD and b not in working:
                 path_of(b).unlink(missing_ok=True)
                 say(f"land lane: {b}: held by {rec['winner']} no more: it reads {state.get(b) or 'no survey row'}")
         landed = [r for r in held.values() if r["hold"]["step"] == landing_states.ABANDON]

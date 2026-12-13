@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Cases of the TURNED BACK state (DESIGN-landing-pipeline.md section 7.4) and the replays of the recorded turn-backs
 (`fixtures.TURN_BACKS`): a member a train's build dropped for its merge conflict, and one a red train's bisection named.
-For each: the survey reads TURNED BACK where the code before read a DECISION nobody owned (the control arm), the review
-lane's tick registers one finisher job from the lane's own brief, a second tick registers none, neither the OBSERVE
-cycle nor a tick under a stop or above the quota line registers one, and the job's close leaves the report READY at
-the new tip, ungated.
+For each: the survey reads TURNED BACK where the code before read a DECISION nobody owned (its first check, which the
+code before fails; the control arm reads the same report with no lane's heading, the DECISION every SPLIT was), the
+review lane's tick registers one finisher job from the lane's own brief, a second tick registers none, neither the
+OBSERVE cycle nor a tick under a stop or above the quota line registers one, and the job's close leaves the report READY
+at the new tip, ungated, a READY branch the next train reads. Then the rule's own bounds: the third turn-back of one
+report parks the branch, a job registered and never started is started again, a report that cannot be read or no
+longer carries its turn-back is named and never ends the tick, and a branch with no worktree is parked, said.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/jobs/test_turn_back.py"""
 from __future__ import annotations
 
@@ -24,6 +27,7 @@ import landing_driver  # noqa: E402
 import landing_states  # noqa: E402
 import prune_worktrees as pw  # noqa: E402
 import reports  # noqa: E402
+import owner  # noqa: E402
 import review_lane  # noqa: E402
 import train  # noqa: E402
 
@@ -49,15 +53,29 @@ def _plant(name: str) -> tuple[Path, dict, Path]:
     return c, inc, path
 
 
-def _row(c: Path, inc: dict, tip: str, since: list[str] | None = None) -> pw.Row:
-    """The survey's row of the incident's branch, its report indexed as the survey indexes it."""
+def _row(c: Path, inc: dict, tip: str, worktree: str | None = "") -> pw.Row:
+    """The survey's row of the incident's branch, its report indexed as the survey indexes it. Its `report_since` is
+    what the survey computes for a report that is not finished (SPLIT, READY): none."""
     rep = reports.report_index(c / "scratch" / "reports", lambda lead: False)[-1]
-    return pw.Row(inc["branch"], "UNLANDED", [], [], 3, inc["worktree"], None, 0, inc["idle_h"] * 60, "x", report=rep,
-                  tip=tip, report_since=since)
+    return pw.Row(inc["branch"], "UNLANDED", [], [], 3, inc["worktree"] if worktree == "" else worktree, None, 0,
+                  inc["idle_h"] * 60, "x", report=rep, tip=tip)
 
 
 def _state(row: pw.Row, lane_jobs: list) -> tuple[str, str]:
-    return pw.lifecycle(row, in_flight_slugs=set(), min_age=30, live=lambda lock: False, now=T0, lane_jobs=lane_jobs)
+    """The lifecycle of one row; the job records are passed when there are any (a row no job has reads none)."""
+    kw = {"lane_jobs": lane_jobs} if lane_jobs else {}
+    return pw.lifecycle(row, in_flight_slugs=set(), min_age=30, live=lambda lock: False, now=T0, **kw)
+
+
+def _own_split(name: str) -> pw.Row:
+    """The incident's row with the implementer's own SPLIT: the same report with no lane's turn-back heading."""
+    inc = TURN_BACKS[name]
+    c = scratch_dir(f"own-split-{name.split('-')[0]}-") / "coord"
+    rdir = c / "scratch" / "reports"
+    rdir.mkdir(parents=True)
+    (rdir / inc["report"]).write_text(f"{inc['first_line']}\n\n{inc['status_line']}\n\n## Gate\nthe implementer's gate\n",
+                                      encoding="utf-8", newline="\n")
+    return _row(c, inc, inc["head"])
 
 
 def _survey(c: Path, row: pw.Row, lane_jobs: list) -> list[dict]:
@@ -125,71 +143,67 @@ class CloseWorld:
         return "merged origin/main and resolved the conflict"
 
 
-def _replay(name: str) -> list[tuple[str, object, object]]:
-    """One recorded turn-back replayed from the survey to the close: its checks, (what, got, want) each, in
-    order; the case makes each expectation."""
-    checks: list[tuple[str, object, object]] = []
+def _replay(name: str):
+    """One recorded turn-back replayed from the survey to the close: its checks, (what, got, want) each, in order, as
+    they are read (a check the code cannot reach is never built); the case makes each expectation."""
     c, inc, path = _plant(name)
     branch, head = inc["branch"], inc["head"]
     row = _row(c, inc, head)
-    checks.append((f"{name}: CONTROL: the same row with the implementer's own SPLIT (no lane's heading) is the DECISION "
-                   "the code before read, which nobody owned",
-                   _state(dataclasses.replace(row, report=_own_split(row.report)), [])[0], inc["control"]))
     dicts = _survey(c, row, [])
-    checks.append((f"{name}: the survey reads TURNED BACK, naming the lane's heading, and the row carries it",
-                   (dicts[0]["state"], inc["heading"] in dicts[0]["why"], dicts[0]["turned_back"], dicts[0]["turn_backs"]),
-                   (landing_states.TURNED_BACK, True, inc["heading"], 1)))
+    yield (f"{name}: the survey reads TURNED BACK, naming the lane's heading",
+           (dicts[0]["state"], inc["heading"] in dicts[0]["why"]), ("TURNED BACK", True))
+    yield (f"{name}: CONTROL: the same row with the implementer's own SPLIT (no lane's heading) is the DECISION every "
+           "SPLIT read, which nobody owned", _state(_own_split(name), [])[0], inc["control"])
+    yield (f"{name}: the row carries the lane's heading and its count",
+           (dicts[0].get("turned_back"), dicts[0].get("turn_backs")), (inc["heading"], 1))
     started, said = [], []
     _tick(c, inc, dicts, started, said)
     registered = jobs.load(c)
     jid = jobs.turn_back_id(branch, head, 1)
-    checks.append((f"{name}: the review lane's tick registers ONE finisher job of the turn-back, started once, its "
-                   "command the agent's, its deadline the state's row's, this account's",
-                   ([j.id for j in registered], [j.role for j in registered], len(started),
-                    registered[0].argv if registered else None, registered[0].deadline_min if registered else None,
-                    registered[0].account if registered else None),
-                   ([jid], [jobs.TURN_BACK], 1, ["claude", "-p", "--agent", "cobol-finisher", "--session-id", "S1"],
-                    landing_states.STATES[landing_states.TURNED_BACK].deadline_min, "mythos")))
-    checks.append((f"{name}: the runner it starts is `jobs.py run` on the job",
-                   started[0][2:6] if started else None, ["--coord", str(c), "run", jid]))
+    yield (f"{name}: the review lane's tick registers ONE finisher job of the turn-back, started once, its command the "
+           "agent's, its deadline the state's row's, this account's",
+           ([j.id for j in registered], [j.role for j in registered], len(started),
+            registered[0].argv if registered else None, registered[0].deadline_min if registered else None,
+            registered[0].account if registered else None),
+           ([jid], [jobs.TURN_BACK], 1, ["claude", "-p", "--agent", "cobol-finisher", "--session-id", "S1"],
+            landing_states.STATES[landing_states.TURNED_BACK].deadline_min, "mythos"))
+    yield (f"{name}: the runner it starts is `jobs.py run` on the job",
+           started[0][2:6] if started else None, ["--coord", str(c), "run", jid])
     brief = Path(registered[0].brief).read_text(encoding="utf-8") if registered else ""
     merge = inc["heading"] == reports.MERGE_CONFLICT
-    checks.append((f"{name}: the brief is the lane's own record: its turn-back section verbatim, "
-                   + ("the conflict brief against origin/main" if merge else "the gate run that named it")
-                   + ", and the result through `jobs.py finish`, never the report's status or HEAD",
-                   (f"{inc['heading']}\n{inc['section']}" in brief, f"THE CONFLICT BRIEF of {branch}" in brief,
-                    inc.get("gate_log", "") in brief, f"jobs.py finish {jid}" in brief,
-                    "Never write the report's status or HEAD" in brief),
-                   (True, merge, True, True, True)))
+    yield (f"{name}: the brief is the lane's own record: its turn-back section verbatim, "
+           + ("the conflict brief against origin/main" if merge else "the gate run that named it")
+           + ", and the result through `jobs.py finish`, never the report's status or HEAD",
+           (f"{inc['heading']}\n{inc['section']}" in brief, f"THE CONFLICT BRIEF of {branch}" in brief,
+            inc.get("gate_log", "") in brief, f"jobs.py finish {jid}" in brief,
+            "Never write the report's status or HEAD" in brief),
+           (True, merge, True, True, True))
     dicts = _survey(c, _row(c, inc, head), jobs.load(c))
     _tick(c, inc, dicts, started, said)
-    checks.append((f"{name}: a second tick registers none (its job holds the subject)",
-                   (len(jobs.load(c)), len(started), dicts[0]["state"]), (1, 1, landing_states.TURNED_BACK)))
+    yield (f"{name}: a second tick registers none (its job holds the subject)",
+           (len(jobs.load(c)), len(started), dicts[0]["state"]), (1, 1, landing_states.TURNED_BACK))
 
     jobs.finish(c, jid, "DONE", prose="merged origin/main and resolved the conflict", now=T0.timestamp())
     row = _row(c, inc, FIXED)
     dicts = _survey(c, row, jobs.load(c))
     subjects = jobs.subjects(dicts, jobs.load(c), lambda wt: FIXED, T0.timestamp())
-    checks.append((f"{name}: its job returned DONE: the jobs step's subject is the turned-back branch at the pushed head",
-                   [(s.branch, s.tip, s.turned_back) for s in subjects], [(branch, FIXED, True)]))
+    yield (f"{name}: its job returned DONE: the jobs step's subject is the turned-back branch at the pushed head",
+           [(s.branch, s.tip, s.turned_back, s.job) for s in subjects], [(branch, FIXED, True, jid)])
     world = CloseWorld({branch: FIXED})
     closed = jobs.close_tip(subjects[0], world) if subjects else None
     parsed = reports.parse_report(path)
     header = reports.header_lines(path.read_text(encoding="utf-8").splitlines())
-    checks.append((f"{name}: the job's close writes READY at the new tip, in every header status line the turn-back "
-                   "wrote SPLIT, and gates nothing (the next train gates it)",
-                   (closed.state if closed else None, world.written, world.gated, world.finishers,
-                    parsed.status, parsed.head, parsed.turned_back,
-                    [ln for ln in header if reports.STATUS_WORD.match(ln.strip()) and "SPLIT" in ln]),
-                   ("CLOSED", [(branch, FIXED, "READY")], [], [], "READY", FIXED, None, [])))
-    checks.append((f"{name}: ... and the survey then reads READY: the next train carries it",
-                   _state(_row(c, inc, FIXED, since=[]), jobs.load(c))[0], "READY"))
-    return checks
-
-
-def _own_split(rep: reports.IndexedReport) -> reports.IndexedReport:
-    """The same report as an implementer's own SPLIT: no lane's turn-back."""
-    return dataclasses.replace(rep, turned_back=None, turn_backs=0)
+    yield (f"{name}: the job's close writes READY at the new tip, in every header status line the turn-back wrote "
+           "SPLIT, and gates nothing (the next train gates it)",
+           (closed.state if closed else None, world.written, world.gated, world.finishers,
+            parsed.status, parsed.head, parsed.turned_back,
+            [ln for ln in header if reports.STATUS_WORD.match(ln.strip()) and "SPLIT" in ln]),
+           ("CLOSED", [(branch, FIXED, "READY")], [], [], "READY", FIXED, None, []))
+    reps = reports.load_reports(c / "scratch" / "reports")
+    ready, refused = train.ready_branches(reps, {branch: FIXED}.get, lambda b: False,
+                                          accounts=owner.Accounts.of("mythos", reps))
+    yield (f"{name}: ... and the next train reads it READY at the new tip (train.ready_branches, the train's input)",
+           ([(r.branch, r.tip) for r in ready], refused), ([(branch, FIXED)], {}))
 
 
 # ── the replays ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -266,6 +280,71 @@ def case_050_a_parked_turn_back_is_the_decide_unit_s_decision(expect):
     state, why = _state(_row(c, inc, inc["head"]), [blocked])
     expect.equal("a turn-back whose job ended BLOCKED reads DECISION, saying the lane parked it",
                  (state, "the lane parked it" in why), ("DECISION", True))
+    state, why = _state(_row(c, inc, inc["head"], worktree=None), [])
+    expect.equal("a turned-back branch with no worktree (removed while its report stands) has nowhere to start its "
+                 "finisher in: parked, said, never skipped", (state, "no worktree holds the branch" in why),
+                 ("DECISION", True))
+    expect.equal("CONTROL: the same branch with its worktree is TURNED BACK, the lane's",
+                 _state(_row(c, inc, inc["head"]), [])[0], landing_states.TURNED_BACK)
+    dicts = _survey(c, _row(c, inc, inc["head"], worktree=None), [])
+    expect.equal("... and the review lane starts no job for it", review_lane.turn_back_starts(dicts, [], T0), [])
+
+
+def case_080_the_third_turn_back_of_one_report_parks_the_branch_with_its_records(expect):
+    b, t = "wt-b", T0.timestamp()
+    heads = ["a" * 40, "b" * 40, "c" * 40]
+    done = [_job(jobs.turn_back_id(b, heads[0], 1), b, "DONE"), _job(jobs.turn_back_id(b, heads[1], 2), b, "DONE")]
+    gone = lambda pid: False  # noqa: E731
+    expect.equal("CONTROL: the second turn-back at a new head starts a finisher (the lane wrote READY and a train turned "
+                 "it back again)", jobs.turn_back(b, heads[1], 2, done[:1], t, pid_alive=gone).step, "START")
+    third = jobs.turn_back(b, heads[2], jobs.TURN_BACK_MAX, done, t, pid_alive=gone)
+    expect.equal("the TURN_BACK_MAX-th turn-back with no landing between them starts none: PARKED, the report's sections "
+                 "its records", (third.step, f"carries {jobs.TURN_BACK_MAX} turn-backs" in third.why), ("PARKED", True))
+    c, inc, path = _plant("dropped-at-build-20261213T005509Z")
+    for n in range(2, jobs.TURN_BACK_MAX + 1):   # each close writes READY at a new head, and a train turns it back
+        reports.write_lane_head(path, heads[n - 1], inc["head"], jobs.TRAIN_GATES, [], "merged main", status="READY")
+        train.turn_split(reports.parse_report(path), reports.MERGE_CONFLICT, f"conflict {n}")
+    lane_jobs = [_job(jobs.turn_back_id(inc["branch"], inc["head"], 1), inc["branch"], "DONE"),
+                 _job(jobs.turn_back_id(inc["branch"], heads[1], 2), inc["branch"], "DONE")]
+    state, why = _state(_row(c, inc, heads[2]), lane_jobs)
+    expect.equal("the survey reads it DECISION, the lane parked it", (state, "the lane parked it" in why),
+                 ("DECISION", True))
+
+
+def case_090_a_job_registered_and_never_started_is_started_again_never_resumed(expect):
+    b, h, t = "wt-b", "a" * 40, T0.timestamp()
+    jid = jobs.turn_back_id(b, h, 1)
+    never = jobs.Job(jid, b, jobs.TURN_BACK, t, t, argv=["claude"], brief="brief.md")
+    expect.equal("a turn-back job whose start failed (registered, no runner, no log) is STARTed again, never waited on",
+                 jobs.turn_back(b, h, 1, [never], t + 60).step, "START")
+    expect.equal("it is not alive, and the jobs step's recovery leaves it to the review lane's START",
+                 (jobs.alive(never, t + 60), jobs.recover(Path("unused"), never, None, t + 60, lambda s: None)),
+                 (False, "unstarted"))
+    begun = dataclasses.replace(never, pid=7)
+    expect.equal("CONTROL: the same job once started is alive while its runner lives, and WAITed on",
+                 (jobs.alive(begun, t + 60, lambda p: True), jobs.turn_back(b, h, 1, [begun], t + 60,
+                                                                            pid_alive=lambda p: True).step),
+                 (True, "WAIT"))
+
+
+def case_100_a_report_that_cannot_be_read_is_named_never_the_tick_s_end(expect):
+    name = "named-red-20261213T013219Z"
+    c, inc, path = _plant(name)
+    dicts = _survey(c, _row(c, inc, inc["head"]), [])
+    path.write_bytes(path.read_bytes() + b"\nthe log said \xff\xfe here\n")
+    started, said = [], []
+    _tick(c, inc, dicts, started, said)
+    brief = Path(jobs.load(c)[0].brief).read_text(encoding="utf-8") if jobs.load(c) else ""
+    expect.equal("a report with bytes that are not UTF-8 is read through the one reader (reports.read_text): its job "
+                 "starts, its brief the lane's record", (len(started), f"{inc['heading']}\n{inc['section']}" in brief),
+                 (1, True))
+    c2, inc2, path2 = _plant(name)
+    dicts2 = _survey(c2, _row(c2, inc2, inc2["head"]), [])
+    path2.write_text(f"{inc2['first_line']}\n\n{inc2['status_line']}\n", encoding="utf-8", newline="\n")
+    started2, said2 = [], []
+    rc = _tick(c2, inc2, dicts2, started2, said2)
+    expect.equal("a report rewritten since the survey, no longer carrying its turn-back, starts nothing and is named: "
+                 "the tick goes on", (started2, rc != 0, any("no longer carries" in s for s in said2)), ([], True, True))
 
 
 def case_060_a_resumed_job_resumes_the_session_the_lane_gave_it(expect):
