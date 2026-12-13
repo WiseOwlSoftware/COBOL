@@ -11,8 +11,10 @@ its one lexer token spelled as the format prints it. `ParseNodeReader` keeps NEX
 
 **Matcher.** One marking rule: an unchosen alternative that can be empty, and every optional inside an omitted bracket, is `omit`.
 ACCESS MODE's RELATIVE KEY phrase, which the grammar parses beside the format, is credited by matching each window of the SELECT entry
-that starts at the format's first word. The tooling fix was chosen over a grammar change because the 1985 format prints the phrase
-inside the ACCESS MODE bracket and the program's text is legal either way.
+that starts at the format's first word. The tooling fix was chosen over a grammar change because the grammar parses one clause for
+every edition: at 1985 the phrase is legal only right after ACCESS MODE (§1985:VIII.2.4.3 SR5, "the RELATIVE KEY phrase within the
+ACCESS MODE clause"), and the key written alone or first is the 2002 clause (§2002:F.2 item 112), which the version check already
+flags at 1985 and which the window, rightly, does not credit as the phrase.
 
 **Catalog.** `1S` on page VI-122 is the standard's misprint of `IS` (`formats.PRINTED_MISPRINTS`); ACCESS MODE's `{RANDOM | DYNAMIC}`
 was read as a sequence; report group format 3 had RESET outside the SUM row (page XIII-21 rendered, `DECIDED_READINGS`). The catalog
