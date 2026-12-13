@@ -72,6 +72,7 @@ Check 'cap: STOP-UNIT sent' $r.units[0].stop_unit_sent $true
 Check 'cap: past the hard cap the fleet stop is sent too' "$($r.units[0].wind_down) $($r.units[0].fleet_stop_sent)" 'context-hard True'
 Check 'cap: not killed' $r.units[0].killed $false
 Check 'cap: handoff split' $r.units[0].handoff_outcome 'split'
+Check 'cap: the fleet stop the supervisor wrote for its own wind-down ended with it (-MaxUnits 1 ended the loop)' (Test-Path (Join-Path $r.coord 'scratch/STOP-loop')) $false
 
 # 7c. THE SOFT CAP NEVER THROWS A FLEET AWAY: past -MaxContextTokens with a Workflow running, the unit gets
 # STOP-UNIT only: no fleet stop (its fleet finishes), no kill; and the dispatch guard refuses a SECOND fleet launch from this

@@ -210,6 +210,45 @@ def case_009_split_on_an_unlanded_branch_is_a_finishe(expect):
           p5["awaiting_landing"].get("worktree-wf_hhh-5"), ["PB7"])
 
 
+def case_009b_a_split_a_lane_turned_back_is_the_lane_s_never_a_planned_finisher(expect):
+    # 6b-bis. THE SAME SPLIT, TURNED BACK BY A LANE (DESIGN-landing-pipeline.md section 7.4): its implementer reported
+    #     READY and a train turned the report SPLIT under a lane's heading, so the lane's own finisher job owns the branch
+    #     (jobs.turn_back). The planner waits for it: a finisher planned here would be a second owner of one branch.
+    tb_reports = TMP / "reports-turned-back"
+    tb_reports.mkdir()
+    (tb_reports / "w1020d-PB5-report.md").write_text(
+        "SPLIT\n# PB5 group\n**Status:** SPLIT · **worktree:** `E:\\COBOL\\.claude\\worktrees\\wf_ggg-4` · "
+        "**branch:** `worktree-wf_ggg-4` · **HEAD:** `3333333cc`\n\n## Reproduced?\n\n## Train merge CONFLICT\n"
+        "its merge conflicts in src/X/Emitter.cs\n", encoding="utf-8", newline="\n")
+    returned(tb_reports)
+    p = pw.plan(notes, CLUSTERS, HALF, load_reports(tb_reports), lambda b: "UNLANDED", {}, RULES, budget_points=100)
+    expect.equal("a SPLIT a lane turned back plans no finisher: PB5 waits for the lane's finisher job",
+                 (next((g.kind for g in p["groups"] if "PB5" in g.notes), None),
+                  p["waiting"].get("PB5", "").startswith("TURNED BACK")), (None, True))
+
+
+def case_009c_a_split_the_rule_of_evidence_holds_is_planned_no_finisher(expect):
+    # 6b-ter. AN IMPLEMENTER'S OWN SPLIT THE SURVEY READS HELD (DESIGN-landing-pipeline.md section 7.5): another live
+    #     branch carries its note with better evidence, so no finisher is planned over it while that branch goes on;
+    #     every note of the branch's unit waits, naming the branch that holds it. Unheld, the same SPLIT is a finisher.
+    held_reports = TMP / "reports-held"
+    held_reports.mkdir()
+    (held_reports / "w1020e-PB5-report.md").write_text(
+        "SPLIT\n# PB5 group\n**Status:** SPLIT · **worktree:** `E:\\COBOL\\.claude\\worktrees\\wf_hhh-6` · "
+        "**branch:** `worktree-wf_hhh-6` · **HEAD:** `4444444dd`\n\n## Reproduced?\n", encoding="utf-8", newline="\n")
+    returned(held_reports)
+    why = "HELD by worktree-wf_iii-7, which carries PB5 with better evidence (DESIGN-landing-pipeline.md section 7.5)"
+    unheld = pw.plan(notes, CLUSTERS, HALF, load_reports(held_reports), lambda b: "UNLANDED", {}, RULES,
+                     budget_points=100)
+    held = pw.plan(notes, CLUSTERS, HALF, load_reports(held_reports), lambda b: "UNLANDED", {}, RULES,
+                   budget_points=100, evidence_held={"worktree-wf_hhh-6": why})
+    expect.equal("unheld, the implementer's own SPLIT is a finisher",
+                 next((g.kind for g in unheld["groups"] if "PB5" in g.notes), None), "finisher")
+    expect.equal("held, it plans no finisher, and PB5 waits naming the branch that holds it",
+                 (next((g.kind for g in held["groups"] if "PB5" in g.notes), None), why in held["waiting"].get("PB5", "")),
+                 (None, True))
+
+
 def case_010_the_review_stamps_parse(expect):
     global RV_REPORTS, rv_reports
     # 6b'. A DONE BRANCH WHOSE REVIEW STAMPED FINDINGS IS A FINISHER (kb/Work PB3027): the land unit never fixes a review
@@ -621,7 +660,7 @@ def case_029_block(expect):
         rows = [prune_worktrees.Row(b, "UNLANDED", [], [], 1, None, None, 0, 999.0, "", report=_dr_rep[lead], state=st,
                                     tip=_dr_tips[b])
                 for b, lead, st in (("worktree-wf_dr-2", "PB7", carrier_state), ("worktree-wf_dr-5", "PB79", "DECISION"))]
-        prune_worktrees.contained(rows, _dr_graph, [], None)
+        prune_worktrees.contained(rows, _dr_graph, [], None, None)
         survey_owned = prune_worktrees.owned(rows)
         pr = pw.plan(dr_notes, CLUSTERS, HALF, dr_reports, lambda b: DR_CLASS.get(b, "ABSENT"), DR_UNLANDED, RULES,
                      budget_points=100, carrier=DR_CARRIER.get, owned=survey_owned)
@@ -3978,9 +4017,9 @@ def case_213_pb3170_b_abandon_records_agrees_with_aba(expect):
     (AB / "PB902.md").write_text("nothing here\n`old-c` abandoned (wave 1, SPLIT).\n", encoding="utf-8", newline="\n")
     ab_names = ["old-a", "new-a", "old-b", "old-c", "none"]
     expect.equal("PB3170 (b): abandon_records agrees with abandon_record for each branch, in one pass",
-          prune.abandon_records(ab_names, AB), {b: n for b in ab_names if (n := prune.abandon_record(b, AB))})
+          prune.abandon_records(ab_names, AB, None), {b: n for b in ab_names if (n := prune.abandon_record(b, AB, None))})
     expect.equal("PB3170 (b): ... and names the note that records it, never a branch a line merely mentions",
-          prune.abandon_records(ab_names, AB), {"old-a": "PB901", "old-c": "PB902"})
+          prune.abandon_records(ab_names, AB, None), {"old-a": "PB901", "old-c": "PB902"})
 
 
 def case_214_pb3170_c_without_the_rule_both_split_bra(expect):
@@ -4106,7 +4145,7 @@ def case_224_block(expect):
         expect.equal(f"PB3653 {mode}: a SPLIT branch whose worktree a live agent LOCKS gets no finisher for any of its notes",
               [g.notes for g in lk["groups"] if {"PB301", "PB303"} & set(g.notes)], [])
         expect.equal(f"PB3653 {mode}: ... each note waits naming the branch and the lock",
-              [("locked by a live agent (claude agent wf_un-1 (pid 4242))" in lk["waiting"].get(i, "")
+              [("locked by a live agent, claude agent wf_un-1 (pid 4242)" in lk["waiting"].get(i, "")
                 and LK in lk["waiting"].get(i, "")) for i in ("PB301", "PB303")], [True, True])
         # An operator's HOLD (a lock reason beginning HELD) holds the unit too, but is named as a hold with its
         # setter, age and reason, never as a live agent
@@ -4135,12 +4174,12 @@ def case_224_pb6759_another_accounts_branch_gets_no_finisher(expect):
     # A SPLIT branch another account owns (prune_worktrees.foreign_rows) is held like a locked one: each
     # account finishes its own branches, and the hold names why
     LK = "worktree-wf_un-1"
-    why = "OTHER ACCOUNT: account lane `mythos` owns it (its report's account field (w1053b-PB301-report.md))"
+    why = "OTHER ACCOUNT: the `mythos` account runs it, not this account (its report w1053b-PB301-report.md says so)"
     fo = pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES, budget_points=100,
                  foreign={LK: why})
     expect.equal("PB6759: another account's SPLIT branch gets no finisher, and each note waits naming that account's ownership",
                  ([g.notes for g in fo["groups"] if {"PB301", "PB303"} & set(g.notes)],
-                  [("not this account's to finish" in fo["waiting"].get(i, "") and "`mythos` owns it" in fo["waiting"].get(i, ""))
+                  [("not this account's to finish" in fo["waiting"].get(i, "") and "`mythos` account runs it" in fo["waiting"].get(i, ""))
                    for i in ("PB301", "PB303")]), ([], [True, True]))
     expect.equal("PB6759: a foreign entry for another branch holds nothing here",
                  [g.notes for g in pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES,
@@ -4612,6 +4651,25 @@ def case_245_pb7087_a_replayed_branch_still_holds_its_carried_notes(expect):
     expect.equal("PB7087: ... and no finisher continues the carrier; only the untouched notes are planned",
                  ([g.continues for g in p["groups"] if g.continues], sorted(n for g in p["groups"] for n in g.notes)),
                  ([], ["PB9303", "PB9304"]))
+
+
+def case_246_a_dispatch_that_continues_a_branch_in_place_never_holds_it(expect):
+    # A finisher that continues a branch IN PLACE (it pushes to the branch it continues; its report names that branch) is
+    # that branch's own landing: the chain rule held train-20261213T002418Z IN FLIGHT behind itself for 45 minutes after its
+    # CLEAN review, with no other link to land it.
+    def rows(branch):
+        rep = prune.IndexedReport(TMP / "w9500a-PB1-report.md", "DONE", "PB1", False, 600.0, finished=True)
+        return [prune.Row("train-x", "UNLANDED", [], [], 3, "E:/w/train", None, 0, 600.0, "x", state="WAITING TO LAND",
+                          report=rep if branch == "train-x" else None),
+                prune.Row("worktree-next", "UNLANDED", [], [], 3, "E:/w/next", None, 0, 600.0, "x", state="WAITING TO LAND",
+                          report=rep if branch == "worktree-next" else None)]
+    chain = [prune.ChainRecord("w9500a", ("PB1",), ("train-x",), ())]
+    in_place, onto = rows("train-x"), rows("worktree-next")
+    prune.chain_links(in_place, chain)
+    prune.chain_links(onto, chain)
+    expect.equal("a dispatch continuing a branch in place leaves it WAITING TO LAND; one that continued it onto another "
+                 "branch holds it IN FLIGHT for that branch's landing",
+                 (in_place[0].state, onto[0].state), ("WAITING TO LAND", "IN FLIGHT"))
 
 
 if __name__ == "__main__":

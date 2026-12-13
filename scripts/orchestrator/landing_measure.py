@@ -44,8 +44,9 @@ stay as an earlier call left them, because no single tool sees the whole life of
                 stalled pull request never reached a merge group (the lane writes them, `record_stall`)
   reds          each merge-queue red the landing lane CLASSIFIED: {run: the failed merge-group
                 run, class: one of RED_CLASSES, why, act: one of RED_ACTS (re-queued by the lane, left to a finisher, or
-                HELD for the root fix of its cause, kb/Work PB5483), ok, at, and optionally cases: the red test cases,
-                cause: the kb/Work note id of the cause; a hold carries cases or cause}, once per run
+                HELD for the root fix of its cause, kb/Work PB5483), ok, at, and optionally cases: the red cases (trx
+                cases and red checks, probe.check_of), cause: the kb/Work note id of the cause; a hold carries
+                cases or cause}, once per run
                 (`record_red`). An INFRA or RUNNER red is filed against the pipeline as the `infrastructure` bounce
                 cause in the same write: no finisher is woken to name it. `summary` counts the re-queues and holds PER
                 CAUSE (`red_causes`, the one key the hold uses too), so "this cause was re-run N times before its fix landed" is one number
@@ -107,11 +108,13 @@ STALL_CAUSES = ("stuck-check-run", "not-queued", "closed")
 #: alerted the operator (the read after the last remedy; it acts no more).
 STALL_ACTS = ("rerun", "requeue", "alert")
 #: THE CLASS OF A MERGE-QUEUE RED (the rule of CLAUDE.md Testing), the record's vocabulary: the landing lane
-#: decides it (land_lane.classify_red) by comparing the failed run's red cases with the branch's GREEN gate record.
-#: INFRA: no test failed and no failed job printed a red verdict, or the run timed out. RUNNER: every red case (a test,
-#: or an audit or self-test of the failed jobs' log, land_lane.check_reds) ran GREEN in that record (or the record is the
-#: inert lane's). MERGE: a red case is not in the branch's population at its head. GENUINE: a red case the gate listed
-#: but did not run. UNCLASSIFIED: the run's results or the record could not be read.
+#: decides it (land_lane.classify_red) by comparing the failed run's red cases, its trx red cases and its red checks
+#: (a self-test file, an audit or a CI step that failed: probe.check_of), with the branch's GREEN gate record.
+#: INFRA: no test and no check failed (a job died in machinery), or the run timed out. RUNNER: every red case ran GREEN
+#: in that record (or the record is the inert lane's), and the branch changes no red check's file. MERGE: a red case is
+#: not in the branch's population at its head. GENUINE: a red case the gate listed but did not run, or a red check whose
+#: file the branch adds or changes. UNCLASSIFIED: the run's results, its failed jobs, a red check's detail or the record
+#: could not be read.
 INFRA, RUNNER, MERGE, GENUINE, UNCLASSIFIED = "INFRA", "RUNNER", "MERGE", "GENUINE", "UNCLASSIFIED"
 RED_CLASSES = (INFRA, RUNNER, MERGE, GENUINE, UNCLASSIFIED)
 #: The classes the lane re-queues once with no agent, and files against the pipeline: each is the `infrastructure`
@@ -284,9 +287,10 @@ def record_red(path: pathlib.Path, pr: int, branch: str, run: int, cls: str, why
     """One merge-queue red of pull request `pr`, classified by the landing lane (`reds` above):
     the failed run, its class, why, and what the lane did. A PIPELINE_CLASSES red is filed against the pipeline here, as
     the `infrastructure` bounce cause, since no finisher is woken to name it; `complete` re-counts the bounces later.
-    `cases`: the red test cases (the cause's key when `cause` is not given); `cause`: a kb/Work note id (kb/Work PB5483)."""
+    `cases`: the red cases, trx cases and red checks (the cause's key when `cause` is not given); `cause`: a kb/Work
+    note id (kb/Work PB5483)."""
     old = next((r for r in read_all(path) if r.get("pr") == pr), None) or {}
-    red = {"run": run, "class": cls, "why": why[:240], "act": act, "ok": ok, "at": at or now_iso(),
+    red = {"run": run, "class": cls, "why": why, "act": act, "ok": ok, "at": at or now_iso(),
            **({"cases": sorted(cases)} if cases else {}), **({"cause": cause} if cause else {})}
     patch: dict = {"pr": pr, "branch": branch, "reds": [red]}
     if cls in PIPELINE_CLASSES and run not in {red.get("run") for red in old.get("reds") or []}:
@@ -396,13 +400,14 @@ def train_summary(cdir: pathlib.Path, rules: dict, limit: int) -> list[str]:
 
 # ── the landing driver's steps ──────────────────────────────────────────────────────────────────
 #: The landing driver (landing_driver.py) records the start and the end of every step it runs, one JSON line each
-#: ({at, step, event: start|end, rc}), in `<coord>/landing-driver/steps.jsonl`: the measure of the owner's rule that each
+#: ({at, step, event: start|end, lane, rc}: `lane` the account lane the step ran for), in
+#: `<coord>/landing-driver/steps.jsonl`: the measure of the owner's rule that each
 #: step of a path to main starts when the previous one ends (kb/Work PB6579). Its writer and its reader live HERE, beside
 #: the landing records, so `summary` prints the waits with the landings (landing_driver imports this; never the reverse).
 DRIVER_DIR = "landing-driver"
 DRIVER_STEPS = "steps.jsonl"
-#: The driver's cycle, in order (landing_driver.cycle_steps names exactly these): a wait is measured only from one step
-#: to the next of ONE cycle; between cycles the driver waits by design (FAST_S, IDLE_S).
+#: A lane's steps in the driver's cycle, in order (landing_driver.cycle_steps names exactly these): a wait is measured
+#: only from one step to the next of ONE lane in ONE cycle; between cycles the driver waits by design (FAST_S, IDLE_S).
 DRIVER_STEP_NAMES = ("land", "review")
 #: A wait between one step's end and the next step's start above this many minutes is a defect.
 GAP_MIN = 1.0
@@ -431,17 +436,19 @@ def read_steps(cdir: pathlib.Path) -> list[dict]:
 
 
 def step_gaps(recs: list[dict], since: dt.datetime | None = None, limit_min: float = GAP_MIN) -> list[str]:
-    """Each wait between a step's end and the NEXT step of its cycle's start above `limit_min`: a DEFECT line each."""
+    """Each wait between a step's end and the start of the NEXT step of its lane's cycle above `limit_min`: a DEFECT
+    line each. A step of another lane is never the next one (the driver runs each account lane's steps in turn)."""
     lines = []
     for a, b in zip(recs, recs[1:]):
         if a.get("event") != "end" or b.get("event") != "start" or a.get("step") not in DRIVER_STEP_NAMES \
-                or b.get("step") not in DRIVER_STEP_NAMES \
+                or b.get("step") not in DRIVER_STEP_NAMES or a.get("lane") != b.get("lane") \
                 or DRIVER_STEP_NAMES.index(b["step"]) != DRIVER_STEP_NAMES.index(a["step"]) + 1 \
                 or (since and iso_time(a["at"]) < since):
             continue
         minutes = _minutes(a["at"], b["at"])
         if minutes > limit_min:
-            lines.append(f"DEFECT: {minutes:.1f} min between the end of {a['step']} ({a['at']}) and the start of {b['step']}")
+            lines.append(f"DEFECT: {minutes:.1f} min between the end of {a['step']} ({a['at']}) and the start of {b['step']}"
+                         + (f" (lane {a['lane']})" if a.get("lane") else ""))
     return lines
 
 
@@ -533,9 +540,10 @@ def after_figures(recs: list[dict]) -> dict:
 
 
 def red_causes(red: dict) -> list[str]:
-    """THE ONE KEY OF A CAUSE (kb/Work PB5483), read by the per-cause figures and the hold alike: each red test
-    case of one red is a cause (the failing test is the cause's identity across pull requests); a red with no case is
-    keyed by its named kb/Work note, and a red that names neither (an INFRA red: no test failed) has no cause."""
+    """THE ONE KEY OF A CAUSE (kb/Work PB5483), read by the per-cause figures and the hold alike: each red case
+    of one red, a trx case or a red check (probe.check_of), is a cause (the failing test is the cause's identity
+    across pull requests); a red with no case is keyed by its named kb/Work note, and a red that names neither (an INFRA
+    red: no test and no check failed) has no cause."""
     return list(red.get("cases") or []) or ([str(red["cause"])] if red.get("cause") else [])
 
 
@@ -1544,6 +1552,15 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
             and unmeasured == ["landing driver: no step recorded (UNMEASURED)"]
             and summ[0].startswith("landing driver: 3 step(s) recorded; 1 wait(s)") and summ[1:] == got):
         fails.append(f"{driver_arm}: gaps={got} since={late} unmeasured={unmeasured} summary={summ}")
+    # Two account lanes in one cycle: a lane's land is followed by its OWN review; another lane's review that starts
+    # after a lane observed (no review step of its own) is no wait of the first lane's.
+    lanes = [{"at": f"{z}11:00:00+00:00", "step": "land", "event": "end", "lane": "operator"},
+             {"at": f"{z}11:03:00+00:00", "step": "review", "event": "start", "lane": "mythos"},
+             {"at": f"{z}11:04:00+00:00", "step": "land", "event": "end", "lane": "mythos"},
+             {"at": f"{z}11:06:00+00:00", "step": "review", "event": "start", "lane": "mythos"}]
+    per_lane = step_gaps(lanes)
+    if per_lane != ["DEFECT: 2.0 min between the end of land (" + f"{z}11:04:00+00:00" + ") and the start of review (lane mythos)"]:
+        fails.append(f"{driver_arm}: two lanes' steps: {per_lane}")
     landings = [{"pr": 1, "enqueued": f"{z}09:00:00+00:00", "merged": f"{z}10:00:00+00:00", "bounce_causes": ["conflict"]},
                 {"pr": 2, "enqueued": f"{z}09:00:00+00:00", "merged": f"{z}10:00:00+00:00", "bounce_causes": []},
                 {"pr": 3, "enqueued": f"{z}09:00:00+00:00", "merged": None, "bounce_causes": ["conflict"]},

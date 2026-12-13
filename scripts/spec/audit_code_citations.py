@@ -1779,7 +1779,7 @@ def main() -> int:
     print(f"RESOLVE: {len(citation_corpus.inventory_files())} inventory records read besides; "
           f"{len(read_baseline())} known failing citation(s) allowed by "
           f"{RESOLVE_BASELINE.relative_to(REPO).as_posix()} — DEBT, which may only shrink (kb/Work PB5317)")
-    print(f"⛔ {len(gating)} finding(s)\n")
+    print(f"⛔ {len(gating)} finding(s)\n" if gating else "No finding gates.\n")
     for kind, site, cited, msg in gating:
         print(f"  [{kind}] {site}\n      {msg}")
     if backlog:

@@ -11,14 +11,16 @@ first match wins:
      one included) and every check below, because the operator is the one actor that sees the whole machine. The
      campaign rule does not re-decide it either; a `campaign` steer runs the first --cluster lead.
   1. the handoff carries owner_question            -> owner-question
-  2. DECISION rows of this account's landing-lane survey that need a judgment (`triage`) and that no `decide` unit
-     has already answered at their tip            -> decide, naming the rows in `decision_rows`
+  2. PARKED rows of this account's landing-lane survey (`triage`: the survey's `parked`, a subject the lane parked,
+     DESIGN-landing-pipeline.md section 7.4) that no job has and no `decide` unit has already answered at their tip
+                                                    -> decide, naming the rows in `decision_rows`
   3. the handoff names next_unit                    -> that unit; a wave-type unit (`wave` or `campaign`) names only a WAVE, and with --cluster the campaign rule below decides
      its lane. A handoff's `enqueue` is honored only while rule 4 finds agent work: the landing and
      review lanes own the rest (waiting for a merge is no unit's work), so otherwise it falls through to rules 4
      and 5 and the reason says so
   4. AGENT WORK for the enqueue unit                 -> enqueue: the landing lane's survey lists a branch WAITING FOR
-     REVIEW, or BOUNCED while the lane is neither landing it nor re-armed to, or a lane attempt STOPPED or ENQUEUED is
+     REVIEW, or BOUNCED while the lane is neither landing it nor re-armed to and no review lane finisher takes it (a
+     conflict, or a BOUNCE stop: land_lane.agent_work), or a lane attempt STOPPED or ENQUEUED is
      not yet collected (its finisher or reviewer, its leads, its landing record; a survey row STOPPED counts through
      that attempt). The landing lane lands every branch WAITING TO LAND itself, beside whatever unit runs
      (land_lane.py), so a handoff's DONE branches alone start no enqueue unit, unless the lane has no
@@ -28,10 +30,15 @@ A unit that failed, ended split or died leaves its branches to these rules: the 
 continues a SPLIT one as a finisher, and the lanes take the finished ones, so no rule re-reads the last unit's outcome.
 HELD (`held`, every choice that has one): the rows a done `decide` unit answered at their tip that are still DECISION
 there. Every answer of that unit changes the row's state (units/decide.md), so a row still there is a failed answer:
-the supervisor says it at every choice and asks the operator through the mailbox, once per row.
+the supervisor says it at every choice and asks the operator through the mailbox, once per row. A row whose `decide`
+unit enqueued a pull request that has not merged yet (a landing record enqueued while the unit ran, `pending_keys`) is
+PENDING, neither held nor asked again: its answer is on its way to main, which the survey reads. A row a job has (its
+FINISH, `jobs.py decide`: jobs.holding over the job records, which the chooser reads itself because the survey it reads
+may predate the job) is the job's, neither held nor asked: the survey reads it IN FLIGHT from its next tick.
 HOUSEKEEPING (`housekeeping`, every choice but an owner question): the survey's LANDED rows, which `prune_worktrees.py
---apply` deletes once idle, and the DECISION rows a kb/Work note already records ABANDONED, which `--apply --abandon`
-removes. The supervisor runs it before the unit starts; it is a script's work, never a unit's.
+--apply` deletes once idle, and the DECISION rows an abandon record ends (the landing lane's, `land_lane.py abandon`,
+or a kb/Work note's line), which `--apply --abandon` removes. The supervisor runs it before the unit starts; it is a
+script's work, never a unit's.
 THE CAMPAIGN RULE (--cluster LEAD, repeatable: the CAMPAIGN lane) decides every wave-type choice, from
 rule 3 or rule 5: `campaign` when a lead's cluster has a ready note the PLANNER can plan (plan_wave.plannable_cluster:
 notes awaiting landing, held or colliding make a lead waiting, with the planner's reason) and the last wave-type unit
@@ -256,21 +263,32 @@ def campaign_choice(lanes: dict[str, dict], history: list[dict], named_reason: s
     return {"unit": "wave", "reason": named + why, "campaign": overall}
 
 
-#: The unit that answers the DECISION rows `triage` cannot decide (units/decide.md).
+#: The unit that answers the PARKED rows (`triage`: no script, finisher, lane step or job owns them; units/decide.md).
 DECIDE = "decide"
 
 
 @dataclasses.dataclass(frozen=True)
 class Triage:
     """THE one reading of a landing-lane survey's own rows for the chooser. Every DECISION row of this account is in
-    exactly one of `decide`, `abandon`, `finisher` and `answered`; a foreign row (another account's, or one whose owner
-    cannot be read) is in none."""
-    decide: list[str]      # `branch@tip` of each row that needs a judgment: the `decide` unit's input
-    abandon: list[str]     # branches a kb/Work note records ABANDONED: `prune_worktrees.py --apply --abandon`
+    exactly one of `decide`, `abandon`, `finisher`, `job_holds`, `lane_closes`, `pending` and `answered`; a foreign row
+    (another account's, or one whose owner cannot be read) is in none. Only a PARKED row (the survey's `parked`,
+    DESIGN-landing-pipeline.md section 7.4) is ever the `decide` unit's: a row a finisher, a lane step or a job owns is
+    that owner's, and a choice between branches that carry one note is the rule of evidence's (section 7.5)."""
+    decide: list[str]      # `branch@tip` of each PARKED row no job has and no unit answered at it: the `decide` unit's
+    abandon: list[str]     # branches an abandon record names (the landing lane's or a kb/Work note's): `prune_worktrees.py
+                           # --apply --abandon`
     finisher: list[str]    # branches a finisher answers (the planner's or the review lane's): no decision to make
     answered: list[str]    # `branch@tip` a done `decide` unit already had at this tip and whose answer changed
                            # nothing: never asked again, named in every choice (`held`), escalated to the operator
     landed: int            # LANDED rows: `prune_worktrees.py --apply` deletes each once it is idle
+    pending: list[str] = dataclasses.field(default_factory=list)   # `branch@tip` whose unit's answer is an
+                           # enqueued, unmerged pull request (`pending_keys`): neither held nor asked again
+    job_holds: list[str] = dataclasses.field(default_factory=list)   # branches a job has (jobs.holding: a `decide`
+                           # unit's FINISH): the job's until it returns, neither held nor asked
+    lane_closes: list[str] = dataclasses.field(default_factory=list)   # finished branches whose tip is past the
+                           # report's head (prune_worktrees.lane_closes): the landing lane closes them (section 8.3)
+    shelved: int = 0       # SHELVED rows (a train that is over) no member still takes commits from: `prune_worktrees.py
+                           # --apply` deletes each once idle
 
 
 def row_key(row: dict) -> str:
@@ -285,23 +303,67 @@ def answered_keys(history: list[dict]) -> set[str]:
             for k in r.get("decision_rows") or []}
 
 
-def triage(rows: list[dict], answered: set[str], abandoned: Callable[[list[str]], dict[str, str]]) -> Triage:
-    """Sort the survey's own rows. `abandoned(branches)`: prune_worktrees.abandon_records over the register, asked
-    once for every DECISION branch."""
+#: How long after a `decide` unit ends a pull request it enqueued may be recorded (the enqueue's record is written as the
+#: unit hands off).
+PENDING_SLACK_MIN = 10
+
+
+def pending_keys(history: list[dict], landings: list[dict]) -> set[str]:
+    """The `branch@tip` keys of every done `decide` unit that enqueued a pull request still unmerged: a landing record
+    (landing_measure.py's) enqueued between the unit's start and PENDING_SLACK_MIN after its end, with no merged stamp.
+    The unit recorded its answer in kb/Work notes on that pull request's branch, and the survey reads main: until the
+    pull request merges the row still reads DECISION, and that is no failed answer."""
+    import landing_measure  # noqa: PLC0415  (the landing records' one reader)
+
+    def when(text: object) -> float | None:
+        try:
+            return landing_measure.iso_time(str(text)).timestamp()
+        except (ValueError, TypeError):
+            return None
+    open_at = [t for r in landings if not r.get("merged") and (t := when(r.get("enqueued"))) is not None]
+    out: set[str] = set()
+    for r in history:
+        if r.get("unit") != DECIDE or r.get("handoff_outcome") != "done":
+            continue
+        start, end = when(r.get("started_at")), when(r.get("ended_at"))
+        if start is None or end is None:
+            continue
+        if any(start <= t <= end + PENDING_SLACK_MIN * 60 for t in open_at):
+            out.update(r.get("decision_rows") or [])
+    return out
+
+
+def triage(rows: list[dict], answered: set[str], abandoned: Callable[[list[str]], dict[str, str]],
+           pending: set[str] | frozenset[str] = frozenset(), *,
+           jobs_have: Callable[[list[str]], dict[str, str]]) -> Triage:
+    """Sort the survey's own rows. `abandoned(branches)`: prune_worktrees.abandon_records over the lane's records and the
+    register, asked once for every DECISION branch; `pending` the rows whose answer is an enqueued pull request
+    (`pending_keys`); `jobs_have(branches)`: {branch: job id} of the branches a job has now (jobs.holding over the job
+    records), asked once for every DECISION branch. A row the survey does not read `parked` is no `decide` unit's."""
     own = [r for r in rows if not r.get("foreign")]
     decisions = [r for r in own if r.get("state") == "DECISION"]
-    recorded = abandoned([r["name"] for r in decisions]) if decisions else {}
-    out: dict[str, list[str]] = {"decide": [], "abandon": [], "finisher": [], "answered": []}
+    names = [r["name"] for r in decisions]
+    recorded = abandoned(names) if decisions else {}
+    working = jobs_have(names) if decisions else {}
+    out: dict[str, list[str]] = {"decide": [], "abandon": [], "finisher": [], "answered": [], "pending": [],
+                                 "job_holds": [], "lane_closes": []}
     for r in decisions:
         if r["name"] in recorded:
             out["abandon"].append(r["name"])
         elif r.get("finisher"):
             out["finisher"].append(r["name"])
+        elif r["name"] in working:
+            out["job_holds"].append(r["name"])
+        elif not r.get("parked"):
+            out["lane_closes"].append(r["name"])
+        elif row_key(r) in pending:
+            out["pending"].append(row_key(r))
         elif row_key(r) in answered:
             out["answered"].append(row_key(r))
         else:
             out["decide"].append(row_key(r))
-    return Triage(**out, landed=sum(r.get("state") == "LANDED" for r in own))
+    return Triage(**out, landed=sum(r.get("state") == "LANDED" for r in own),
+                  shelved=sum(r.get("state") == "SHELVED" and not r.get("takers") for r in own))
 
 
 def survey_triage(cdir: pathlib.Path, history: list[dict], work_dir: pathlib.Path,
@@ -314,15 +376,21 @@ def survey_triage(cdir: pathlib.Path, history: list[dict], work_dir: pathlib.Pat
     age = lane.survey_age_min(now)
     if age is None or age > land_lane.SURVEY_MAX_AGE_MIN:
         return None, ("the landing lane has no survey" if age is None else f"the landing lane's survey is {age:.0f} min old")
+    import landing_measure  # noqa: PLC0415  (the landing records: a decide unit's enqueued answer)
+    import jobs  # noqa: PLC0415  (the job records: a decide unit's FINISH, jobs.holding)
+    landings = landing_measure.read_all(cdir / landing_measure.FILE)
+    lane_jobs = jobs.load(cdir)
+    at = (now or dt.datetime.now(dt.timezone.utc)).timestamp()
     return triage(lane.rows, answered_keys(history),
-                  lambda names: prune_worktrees.abandon_records(names, work_dir)), ""
+                  lambda names: prune_worktrees.abandon_records(names, work_dir, cdir), pending_keys(history, landings),
+                  jobs_have=lambda names: {b: j.id for b in names if (j := jobs.holding(cdir, b, at, lane_jobs))}), ""
 
 
 def housekeeping(t: Triage | None) -> dict:
     """What the supervisor runs before the unit (`prune_worktrees.py --apply [--abandon B ...]`), or {} for nothing."""
-    if t is None or not (t.landed or t.abandon):
+    if t is None or not (t.landed or t.shelved or t.abandon):
         return {}
-    return {"landed": t.landed, "abandon": t.abandon}
+    return {"landed": t.landed, "shelved": t.shelved, "abandon": t.abandon}
 
 
 def decide_choice(t: Triage | None) -> dict | None:
@@ -330,7 +398,7 @@ def decide_choice(t: Triage | None) -> dict | None:
     if t is None or not t.decide:
         return None
     left = f"; {len(t.answered)} answered before, still DECISION, held for the operator" if t.answered else ""
-    return {"unit": DECIDE, "reason": f"{len(t.decide)} DECISION row(s) need a judgment: {', '.join(t.decide[:6])}{left}",
+    return {"unit": DECIDE, "reason": f"{len(t.decide)} PARKED row(s) need a decision: {', '.join(t.decide[:6])}{left}",
             "decision_rows": t.decide}
 
 
@@ -361,8 +429,8 @@ def base_choice(h: dict, cdir: pathlib.Path, t: Triage | None) -> dict:
 def enqueue_work(h: dict, cdir: pathlib.Path) -> dict[str, str] | None:
     """Rule 4: an `enqueue` unit only for what its agents (or its clerk and records) must do — the landing lane lands
     the branches WAITING TO LAND itself (land_lane.agent_work), and the review lane reviews the branches
-    WAITING FOR REVIEW and finishes the CONFLICT stops (review_lane.agent_work: only its holds, or its own work while it
-    is not ticking, reach the unit). DONE branches in a handoff start one
+    WAITING FOR REVIEW and finishes the CONFLICT, REFUSAL and BOUNCE stops (review_lane.agent_work: only its holds, or
+    its own work while it is not ticking, reach the unit). DONE branches in a handoff start one
     only while the lane has no survey younger than land_lane.SURVEY_MAX_AGE_MIN: the lane is not ticking, and the
     enqueue unit's step 3 ticks it."""
     import land_lane  # noqa: PLC0415  (it imports enqueue.py, gate_slot and ruleset: only rules 2 and 4 need them)

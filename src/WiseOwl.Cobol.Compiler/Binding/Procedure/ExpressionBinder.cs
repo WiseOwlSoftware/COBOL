@@ -1240,7 +1240,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <summary>Resolve the <c>COMPUTE</c> Format-1 resultants (<c>computeStore</c> = data reference + optional
     /// ROUNDED) — §2023:14.9.8.3 SR1 admits elementary numeric or numeric-edited.</summary>
     public List<Receiver> Receivers(IEnumerable<Core.ComputeStoreContext> stores) =>
-        stores.Select(s => ResolvedReceiver(s.receivingIdentifier(), s.roundedPhrase(), editedOk: true, new("§1985:VI.6.8.3 SR1", "§2023:14.9.8.3 SR1")))
+        stores.Select(s => ResolvedReceiver(s.receivingIdentifier(), s.roundedPhrase(), editedOk: true, new("§1985:VI.6.8.3 SR1", "§2023:14.9.8.3 SR1", "§2002:14.8.7.2 SR1", "§2014:14.9.7.2 SR1")))
               .OfType<Receiver>().ToList();
 
     /// <summary>The ONE resolution of a written arithmetic receiver, for every receiver list above: the receiving

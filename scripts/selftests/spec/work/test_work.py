@@ -2,7 +2,8 @@
 """Cases of scripts/spec/work.py, the work register's one reader and its `check`: the frontmatter reader
 against `tests/version-matrix/work-frontmatter-cases.json`, a fixture directory read as a register, the `upstream` kind,
 addenda, the views, `process_only`, the site rules, the harm vocabulary, the frontier and running-limit fields, the
-topology and tiers, the R3 program's rules and the architecture edges file's removers.
+topology and tiers, the R3 program's rules, the architecture edges file's removers, and `flaky_cases` with the
+refusal of a closed one whose case a train journal shows unobserved since its fix landed.
 
 Every case reads a register and a tree it builds itself (a scratch register directory, a scratch git repository through
 scratch_repo), never the live kb/Work or the live tree: a rule held only against live state passes vacuously, or turns
@@ -900,6 +901,91 @@ def case_25_a_hold_written_in_prose_needs_a_holding_status(expect):
     expect.equal("a prose hold under status open is refused; status owner, or a quoted hold in another sentence, is not",
                  sorted(pb for pb, *_ in cases if any(f"{pb}.md" in p and "PB6183" in p for p in problems)),
                  [pb for pb, *_, refused in cases if refused])
+
+
+def case_26_flaky_cases_name_cases_on_a_defect(expect):
+    # DESIGN-landing-pipeline.md section 3.1: the cases a defect owes a root fix, read by the train lane's release rule (`open_flaky_cases`).
+    expect.equal("a defect's list of case names is accepted, and a note with none is not refused",
+                 W.flaky_cases_shape({"_file": "PB1.md", "kind": "defect", "flaky_cases": ["N.T.M"]})
+                 + W.flaky_cases_shape({"_file": "PB1.md", "kind": "defect"}), [])
+    expect.equal("a value that is no list of names, or the list on another kind, is refused",
+                 [len(W.flaky_cases_shape({"_file": "PB1.md", "kind": k, "flaky_cases": v}))
+                  for k, v in (("defect", "N.T.M"), ("defect", [""]), ("decision", ["N.T.M"]))], [1, 1, 1])
+    root = scratch_dir("work-flaky-")
+    for pb, status in (("PB1", "open"), ("PB2", "landed")):
+        (root / f"{pb}.md").write_text(f'---\nid: {pb}\nkind: defect\nstatus: {status}\nflaky_cases: ["N.{pb}"]\n---\n# {pb}\n',
+                                       encoding="utf-8", newline="\n")
+    expect.equal("only an OPEN defect stands for its cases", W.open_flaky_cases(root), {"N.PB1": "PB1"})
+
+
+def case_27_a_closed_flaky_defect_is_refused_while_its_case_goes_unobserved_since_its_fix(expect):
+    """DESIGN-landing-pipeline.md section 3.1: a closed defect naming a case in `flaky_cases` is refused while the train
+    journals hold an `unobserved` event of the case from a train whose base carries the note's close. A train on an
+    earlier base, a train that carried the fix only as a member, an open note, a reopened note, a close not yet
+    committed and a later close are not; a base this repository does not hold, and a journal that does not read, are
+    named."""
+    import pathlib
+    from scratch_repo import isolate
+    sys.path.append(str(pathlib.Path(W.__file__).resolve().parents[1] / "orchestrator"))
+    import train_state as ts
+    isolate()                                      # the code under test runs git itself
+    d = scratch_dir("work-unobserved-")
+    repo = ScratchRepo.init(d / "repo")
+    work, cdir = d / "repo" / "kb" / "Work", d / "coord"
+
+    def note(pb: str, status: str, case: str) -> dict[str, str]:
+        return {f"kb/Work/{pb}.md": f'---{NL}id: {pb}{NL}kind: defect{NL}status: {status}{NL}area: tooling{NL}'
+                                    f'flaky_cases: ["{case}"]{NL}---{NL}# {pb}{NL}'}
+
+    def train(tid: str, base: str, case: str, members: tuple[tuple[str, str], ...] = (("b-a", "a" * 40),)) -> None:
+        jp = ts.journal_path(cdir / "train-lane" / "acct", tid)
+        ts.append(jp, 1.0, "planned", train=tid, members=[list(m) for m in members], base=base)
+        ts.append(jp, 2.0, "unobserved", subject=tid, case=case, members=[m[0] for m in members],
+                  lost=[{"run": "000001-x", "host": "no resource signature"}],
+                  observed={"run": "000002-x", "host": "no resource signature"})
+
+    def refused() -> list[str]:
+        return W.unobserved_since_fix(W.load(work), work, d / "repo", cdir)
+
+    repo.commit("file the flakes", {**note("PB1", "open", "N.Flaky.A"), **note("PB2", "open", "N.Flaky.B")})
+    before = repo.git("rev-parse", "HEAD")
+    repo.git("checkout", "-q", "-b", "fix")
+    repo.commit("fix the first flake", note("PB1", "landed", "N.Flaky.A"))
+    fix = repo.git("rev-parse", "HEAD")
+    repo.git("checkout", "-q", "main")
+    repo.git("merge", "-q", "--no-ff", "-m", "land the fix", "fix")
+    expect.equal("no train journal at all: nothing to refuse", refused(), [])
+    train("T1", before, "N.Flaky.A")
+    train("T2", before, "N.Flaky.A", members=(("fix", fix),))
+    train("T3", repo.git("rev-parse", "HEAD"), "N.Flaky.B")
+    expect.equal("the case unobserved on a base before the close, or with the fix only as a member, and an open note's "
+                 "case: none is since the fix landed", refused(), [])
+    train("T4", repo.git("rev-parse", "HEAD"), "N.Flaky.A")
+    bad = refused()
+    expect("the case unobserved on a base that carries the close refuses the closed note, naming the train, the close "
+           "and the evidence", len(bad) == 1 and bad[0].startswith("PB1.md: landed while the journal shows")
+           and "train T4" in bad[0] and fix[:12] in bad[0] and "not judged in 000001-x (no resource signature)" in bad[0],
+           bad)
+    repo.commit("reopen the first flake", note("PB1", "open", "N.Flaky.A"))
+    expect.equal("reopened, the note is not refused", refused(), [])
+    repo.commit("fix the first flake again", note("PB1", "landed", "N.Flaky.A"))
+    expect.equal("closed again by a later fix, the trains before that fix no longer count", refused(), [])
+    train("T5", repo.git("rev-parse", "HEAD"), "N.Flaky.A")
+    repo.write(note("PB2", "landed", "N.Flaky.B"))
+    bad = refused()
+    expect("a train on a base that carries the later close refuses it; a close not yet committed (PB2's) is carried by "
+           "no train", [b.split(":")[0] for b in bad] == ["PB1.md"] and "train T5" in bad[0], bad)
+    train("T6", "0" * 40, "N.Flaky.A")
+    expect("a base this repository does not hold is named, never read as a base before the fix",
+           any(b.startswith("PB1.md: cannot tell whether train T6") and "not a commit of this repository" in b
+               for b in refused()), refused())
+    (cdir / "train-lane" / "acct" / "trains" / "T7.jsonl").write_text(
+        NL.join(['{"event": "planned"}', "not json", '{"event": "planned"}', ""]), encoding="utf-8", newline=NL)
+    bad = refused()
+    expect("a journal that does not read is named: the close cannot be checked", len(bad) == 1 and "T7.jsonl:2" in bad[0]
+           and "does not read" in bad[0], bad)
+    expect.equal("an open register is never checked against the journal", W.unobserved_since_fix(
+        [it for it in W.load(work) if it.get("status") == "open"], work, d / "repo", cdir), [])
 
 
 if __name__ == "__main__":

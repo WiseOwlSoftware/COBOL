@@ -187,13 +187,6 @@ AUDITS_VERDICT = "=== GATE AUDITS: "
 TOOLING_ONLY = ("SELF-TESTS",)
 
 
-def audits_run(tooling: bool, audits=AUDITS) -> tuple[tuple[str, list[str]], ...]:
-    """THE AUDITS A GATE RUNS: AUDITS, less the TOOLING_ONLY ones unless the change touches tooling. The gate's host runs
-    exactly these (`gate_host.Host.audit_commands`), and the landing lane reads a GREEN record's `tooling` through this
-    to say which audits it passed (land_lane.red_facts)."""
-    return tuple((name, cmd) for name, cmd in audits if tooling or name not in TOOLING_ONLY)
-
-
 #: ⛔ THE AUDITS THAT READ ONLY WHAT THE CHANGE CHANGES (kb/Work PB5225): each is handed the change's cut point and its
 #: measured tree (`--base <base> --tree <tree>`), the pair the lane is classified from. LINE ENDINGS read all 35,241
 #: tracked files in every gate (13.2 s) although a file already on main was read when it landed; the full sweep is CI's
@@ -270,29 +263,6 @@ def ci_audits_not_in_gate(workflow: str, audits=AUDITS, prerequisites=AUDIT_PRER
 
 #: The leg of the `audits` matrix each CI_AUDITS_ELSEWHERE script runs in (it is no gate audit, so no AUDIT_GROUPS entry names it).
 CI_ELSEWHERE_GROUPS = {"scripts/devlog.py": "citations"}
-
-
-#: The workflow whose merge-group run a landing waits on, relative to a worktree's root (`ci_step_audits` reads its steps).
-CI_WORKFLOW = ".github/workflows/build-and-test.yml"
-
-
-def ci_step_audits(workflow: str, audits=AUDITS) -> dict[str, tuple[str, ...]]:
-    """THE AUDITS EACH CI STEP RUNS, by the step's label (its `name:`, the step column `gh run view --log-failed`
-    prints): the audits whose command (`python3 <script> <args>`, `python` on Windows) the step's code runs, a command
-    that is a prefix of another the same step runs left out (verify_publishable.py beside its `--edition 1985` form).
-    A step that runs no audit is absent. The landing lane reads it to name the audit a failed CI step ran, which holds no
-    test result and may print no verdict line of its own (land_lane.red_facts)."""
-    from ci_workflow import jobs  # noqa: PLC0415 — this directory's: the one reader of a CI workflow's shape
-    out: dict[str, tuple[str, ...]] = {}
-    for j in jobs(workflow):
-        for step in j.steps:
-            code = step.code
-            hits = [(name, " ".join(cmd)) for name, cmd in audits
-                    if re.search(r"\bpython3?\s+" + re.escape(" ".join(cmd)) + r"(?![\w./-])", code)]
-            names = tuple(n for n, c in hits if not any(o != c and o.startswith(c + " ") for _, o in hits))
-            if names:
-                out[step.label] = names
-    return out
 
 
 CI_GROUP_RE = re.compile(r"matrix\.group\s*==\s*'([a-z]+)'")
