@@ -13,8 +13,8 @@
   tip past a READY report's head) and `docs/rearchitecture/DESIGN-orchestrator-loop.md` 17.1.
 
 **Witness tests.**
-- `scripts/prune_worktrees.py --self-test`, its replay of the mythos survey of 20261213T173937Z (coordination directory
-  `survey-mythos-20261213T173937Z`, train branch `train-20261213T053532Z`): a real repository, every branch idle 13 h,
+- `scripts/prune_worktrees.py --self-test`, its replay of the mythos survey of 20261213T181401Z (coordination directory
+  `survey-mythos-20261213T181401Z`, train branch `train-20261213T053532Z`): a real repository, every branch idle 14 h,
   through the real `survey`. `ready-tip` reads READY; `ready-moved` (one commit past) and `ready-noted` (one
   register-only commit past) read DECISION naming it; `ready-carried`, a member of the released train that reads
   DECISION, reads IN FLIGHT carried by it; SPLIT, BLOCKED and NOT STARTED reports at the tip keep `report_since` None.
