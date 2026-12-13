@@ -389,14 +389,14 @@ ignores a torn last line. `cycle.json` and `history.jsonl` are gone: the cycle i
 
 | Phase | Entered by event | The step that leaves it | Leaves on | Deadline, and then |
 |---|---|---|---|---|
-| PLANNED | `planned` (id, members and the tips `select` merged, base, why), or `bisect` (a subset) | `ensure_built` | `built` (branch, head, base, merged, dropped); `build-failed` | 2 ticks; fault |
+| PLANNED | `planned` (id, members and the tips `select` merged, base, why), or `bisect` (a subset) | `ensure_built`, the worktree born leased to the subject or its lease taken (section 9.1) | `leased`, then `built` (branch, head, base, merged, dropped, lease); `build-failed` | 2 ticks; fault |
 | NOT_BUILT | `build-failed` (the TrainError's kind) | `end_unbuilt` | `finished` with no outcome (the planner held HOLD_MIN unless the kind is CONFLICT); a subset: `located`, naming nobody | 2 ticks; fault |
-| BUILT | `built` | `ensure_gate` (try k) | `gate-launched` (pid, log, try) | 2 ticks; fault |
+| BUILT | `built` | `ensure_gate` (try k), under the subject's lease (`take_lease`) | `gate-launched` (pid, log, try, lease) | 2 ticks; fault |
 | GATING | `gate-launched` | `read_gate` | `gate-read` (run, class, minutes, checks) | the gate lock's holder dead and no record: `gate-read` class NONE |
 | GREEN | `gate-read` GREEN | `ensure_released` | `released` (report) | 2 ticks; fault |
-| RELEASED | `released` | `ensure_recorded` | `finished` green | 2 ticks; fault |
+| RELEASED | `released` | the released worktree handed over (`unleased`), then `ensure_recorded` | `finished` green | 2 ticks; fault |
 | UNJUDGED | `gate-read` NOT RUN or NONE, or HUNG of the base's control `<id>-c` (a sample, never MAIN RED) | `ensure_gate` (try k+1) in the same worktree; after GATE_TRIES, `ensure_hold` (HOLD_MIN) and then try 1 again, the train kept | `gate-launched`; `held` | none: the hold is the wait, and `lane_health` prints ⛔ at the second hold of one train |
-| RED | `gate-read` RED (UNJUDGED TWICE included), or HUNG of the train or a half; `probe`; `control` | `ensure_shelved`, then `search` (`train.locate`) | `probe-launched`; `bisect` (the base's control `<id>-c`, or a half); `control` (cached); `located` (named, beside, main, main_red, flake) | 2 ticks; fault |
+| RED | `gate-read` RED (UNJUDGED TWICE included), or HUNG of the train or a half; `probe`; `control` | `ensure_shelved`, then `search` (`train.locate`); a probe under the lane's lease of the probe worktree | `probe-launched`; `bisect` (the base's control `<id>-c`, or a half); `control` (cached); `located` (named, beside, main, main_red, flake) | 2 ticks; fault |
 | PROBING | `probe-launched` (target, members, checks, the answer file) | `read_probe` | `probe` (an answer per asked check) | PROBE_MAX_S; then fault: a probe that neither ends nor dies |
 | LOCATED | `located` | `ensure_marked`: each named member marked, MAIN RED written (`main-red.json`, notified `main-red`), a `flake` journaled, then `finish` and `ensure_remainder` | `finished` red, carrying the remainder's train id when there is one: the event ends this journal and the remainder's `planned` opens the next | 2 ticks; fault |
 | HELD | `held` (the hold, MAIN RED, or the driver in OBSERVE) | the step the train was in, when the cause clears | the cause's end | none: no deadline runs while a train is HELD |
@@ -405,7 +405,15 @@ ignores a torn last line. `cycle.json` and `history.jsonl` are gone: the cycle i
 
 A remainder is a new train with its own journal whose `planned` event names its parent; the parent's `finished` is
 written first, so at most one train per account is open, as now. A deadline counts only ticks in which the driver acts
-(section 9.2): a stop file, the quota line and MAIN RED hold a train where it is and fault nothing.
+(section 9.2): a stop file, the quota line and MAIN RED hold a train where it is and fault nothing, and so does a take
+another holder's lease refuses.
+
+**The lease is an effect of the machine** (section 9.1, the train lane's take). `leased` (worktree, lease, holder),
+`unleased` (worktree, lease; `gone` when its worktree went with it) and `lease-refused` (the holder named) enter no
+phase, as `shelved` and `marked` do not: the take before an act, the handover at RELEASED and a refusal are journaled in
+the phase that does them. A refused take ends the tick with no fault (`LeaseWait`): the train waits in its phase on
+another holder's live lease. Every lease a train holds when it ends, FINISHED or PARKED, is given back by the planner the
+step after (`unlease_ended`), which is why no terminal row names a give-back.
 
 **Membership is decided by the merge, before a train exists.** A train whose every member conflicted at its build is a
 train with no outcome: an id, a history line and an hour's hold for nothing built. The planner holds no note
@@ -440,7 +448,9 @@ the two) returns the train to `select`, and is no drop.
   to that contract, not wrapped: `train.build` adopts a train branch and worktree that already exist at the merges the
   `planned` event names (it creates them otherwise, and removes one that holds anything else); `mark_red` and
   `turn_split` return when the report already carries their section; `release` and `shelve` return the report already
-  released or shelved.
+  released or shelved. The worktree's lease is taken before the act and journaled `leased`; a crash between the take and
+  the act repeats a take that resumes the train's own lease (`worktree_lease.own`, section 9.1), wherever it stands in
+  the lock, even under the gate or probe the act started.
 - **Typed errors.** `train.py`'s functions raise `TrainError` (`MISSING`, `MALFORMED`, `NOT_GREEN`, `MIXED_OWNERS`,
   `CONFLICT`, `NOT_READY`, `GIT`); its `main` turns one into an exit code. The self-test `no_exit_in_library` parses
   `scripts/orchestrator/*.py` and fails on a `raise SystemExit` or `sys.exit` outside a function named `main` or listed
@@ -460,7 +470,7 @@ the two) returns the train to `select`, and is no drop.
   offered again until the kb/Work defect the second park names lands (`lane_health` prints ⛔ with the fault until a note
   carries its `lane_fault` key): a lane defect stops the line for those members, not for the others.
 - **No wait without an end.** A phase waits only on a fact with a liveness reading (a gate lock's holder, a probe's
-  pid). A dead holder is an event, never a wait.
+  pid, another holder's lease: its heartbeat, and a host restart frees it). A dead holder is an event, never a wait.
 
 ### 7.4 The states of a branch
 
@@ -594,9 +604,9 @@ all end the same way: reviewed at the new tip. BOUNCED after a finished finisher
 `scripts/worktree_lease.py` is the one lock on a linked worktree. Its storage is git's own worktree lock
 (`<git dir>/worktrees/<name>/locked`), with one line as the reason: `lease ` and percent-encoded `key=value` fields (a
 reason holding a double quote or a backslash is C-quoted by `git worktree list --porcelain`, which every porcelain reader
-would then have to undo): the lease's id, the holder's kind (`job`, `implementer`, `train`, `gate`, `land`, `hand`), its
-id (the job id, the implementer's branch, the train), the host's boot time, the time taken, why, its heartbeat, and the
-reason it nests over (`under`). `worktree_lease.lock_kind` is the one classification of every reason the file holds
+would then have to undo): the lease's id, the holder's kind (`job`, `implementer`, `train`, `gate`, `land`, `probe`,
+`hand`), its id (the job id, the implementer's branch, the train's subject or the train lane), the host's boot time, the
+time taken, why, its heartbeat, and the reason it nests over (`under`). `worktree_lease.lock_kind` is the one classification of every reason the file holds
 (a live or stale lease, a hold, a live or dead agent harness's lock, a hand lock); `prune_worktrees` reads it. The survey's IN FLIGHT rule, `git worktree remove` and the
 operator's `HELD` holds already read that file; the lease gives it one writer and one shape. The lease lives in the
 worktree, never in a process's environment: the implementers of one wave are subagents of one session and share its
@@ -609,21 +619,56 @@ environment and its pid.
   event. The dispatch guard hook (`scripts/hooks/dispatch_guard.py`) refuses any Agent call whose prompt names a
   worktree with a live lease the call does not present (the lease's id is in the brief the starter wrote), so an
   operator's hand dispatch into a leased worktree is refused before the agent exists.
-- **A gate and a landing are holders too.** `gate.py` and `enqueue.py land` take the lease for their run when it is
-  free, and run under a `job` or `implementer` lease only when handed its id (`--lease`); the `pre-commit` and
-  `pre-merge-commit` hooks under `.githooks/` refuse a commit in a worktree whose lease is a `gate`'s or a `land`'s.
-  A commit made mid-gate by another agent, the TreeMoved red, is refused at the commit.
-- **Nesting.** A gate or a landing handed a lease's id, and one that finds a lock that is no lease (an agent harness's
-  `(pid N)` lock, an operator's hold), nests: its lease records the old reason in `under`, and its release writes it
-  back. A starter of work (`job`, `implementer`, `train`, `hand`) never nests over a live lock that is not a lease.
+- **A gate, a landing and a probe are holders too.** `gate.py`, `enqueue.py land` and `probe.py run` take the lease
+  for their run when it is free, and run under another holder's lease only when handed its id (`--lease`); the
+  `pre-commit` and `pre-merge-commit` hooks under `.githooks/` refuse a commit in a worktree whose lease is a `gate`'s, a
+  `land`'s or a `probe`'s. A commit made mid-gate by another agent, the TreeMoved red, is refused at the commit.
+- **Nesting.** A gate, a landing or a probe handed a lease's id, and one that finds a lock that is no lease (an agent
+  harness's `(pid N)` lock, an operator's hold), nests: its lease records the old reason in `under`, and its release
+  writes it back. A starter of work (`job`, `implementer`, `train`, `hand`) never nests over a live lock that is not a
+  lease. Stale layers nested over a live lock (a gate killed under a train's lease or an operator's hold) are no holder:
+  a take sets them aside and reads the live lock beneath; over nothing live, the whole stale stack is taken over at once.
+  A holder creating its worktree creates it BORN LEASED (`worktree_lease.mint`, then `git worktree add --lock --reason`),
+  with no moment unlocked.
 - **Alive.** A lease is alive while its heartbeat is fresh: a job's runner (the review lane's, section 8.1's) touches
   its file each poll; an implementer's is its worktree's own writes (its index and HEAD's log, quiet at most 90 minutes:
   an implementer dispatched by hand has no ledger entry); a gate's and a landing's is their own process, read with its
-  start time so a reused pid is not its writer; a hand lease has none and lives until released. A lease with a stale
-  heartbeat or another boot's time is stale; the next taker takes it over and journals `lease-stolen`. A host restart
-  therefore frees every lease and leaves every job dead with no outcome, which section 8.2 recovers.
-- **Events.** A take-over appends `lease-stolen` to `<coord>/landing/leases.jsonl`; a hand take appends `hand` there and
-  to `<coord>/landing/hand.jsonl` (section 10), which `lane_health` counts.
+  start time so a reused pid is not its writer (a probe's too); a hand lease has none and lives until released, and so
+  does the train lane's, until the lane gives it back. A lease with a stale heartbeat or another boot's time is stale;
+  the next taker takes it over and journals `lease-stolen`. A host restart therefore frees every lease and leaves every
+  job dead with no outcome, which section 8.2 recovers.
+- **Events.** A take-over appends `lease-stolen` (the taker, and every stale layer it took over) to
+  `<coord>/landing/leases.jsonl`; a hand take appends `hand` there and to `<coord>/landing/hand.jsonl` (section 10),
+  which `lane_health` counts.
+- **The train lane's take** (`train_lane.py`, THE LEASE; an effect of the machine, section 7.2). The train lane is a
+  holder that outlives its processes: its state is its journal. Its leases are kind `train` with no heartbeat, and their
+  holder is the subject the lane acts for: the train, a bisection subset (`<train>-b<k>`), the base's control
+  (`<train>-c`); the account's probe worktree, which every train of the lane probes in, is held by the lane itself
+  (`train-lane <account>`). The build creates the subject's worktree born leased, or takes the lease of the one standing
+  (`train.build`'s `lock`; `train.adopt` gives back the train's own lease before git removes a half-built worktree); the
+  gate and the probe take theirs before they start (`take_lease`). Each take is journaled `leased`, and the lease is
+  held across the train's phases. The gate the lane starts presents the lease (`WISEOWL_COBOL_LEASE` in its
+  environment) and nests its own over it; the probe gets it as `--lease` and nests a `probe` lease, its process the
+  heartbeat (MAIN RED's probe, started by the planner with no train open, takes its own alone).
+- **The resume rule** (section 7.3, `worktree_lease.own`). After a crash the lane takes again, by kind and holder: a lease
+  whose holder is the subject (or the lane) is the train's own, resumed wherever it stands in the lock, on top or under
+  the gate or probe the lane started; one of another boot is taken over and journaled `lease-stolen`. Another holder's
+  live lease is a refusal: the lane journals `lease-refused` once (a refusal the journal already stands on is not
+  journaled again), says it, and waits in its phase, with no fault, until that lease is released or goes stale; it never
+  takes a live lease over.
+- **Given back** (`worktree_lease.surrender`: on top, or under stale layers set aside). At RELEASED the released subject's
+  worktree is handed over, journaled `unleased`: from then it is the review and landing lanes'. Every lease a train holds
+  when it ends (FINISHED, PARKED) is given back by the planner the step after (`unlease_ended`); one lying under a gate or
+  probe still running waits for that holder to end and write it back; one whose worktree was removed is journaled
+  `unleased` gone.
+- **The train's lease and a finisher's.** A finisher the review lane (or the `decide` unit) starts on a train's branch
+  works in the train's worktree. The train lane holds that worktree from its build to its release, so a finisher's take
+  before the release is refused, naming the train; after the release the lane never acts in it again. While the landing
+  is STOPPED or BOUNCED and a finisher works, the finisher's `job` lease holds the worktree: its own gate nests under it
+  (presented), `enqueue.py land` is refused while it stands, and any act of the lane there would be refused at its take.
+  Where a host restart freed the train's lease and a finisher took the worktree first, the lane's regate is that refused
+  take: journaled once, waited on, and gated under a new lease of the train's once the finisher's ends. The recorded red
+  was exactly a gate started beside a finisher's agent, whose commit moved the tree the gate measured (TreeMoved).
 
 The gate lock and the land lock stay: they order gates and landings inside a lease.
 
@@ -644,8 +689,8 @@ merge queue bounced while the loop was stopped is seen by nobody.
 ## 10. Observability (W1)
 
 - **Events.** The train journal's `gate-read` carries the gate's class, its minutes from launch to verdict, its failed
-  and unjudged checks and its members; `probe`, `fault`, `parked`, `flake`, `unobserved`, `main-red` and `lease-stolen`
-  are events. A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py`,
+  and unjudged checks and its members; `probe`, `fault`, `parked`, `flake`, `unobserved`, `main-red`, `leased`,
+  `unleased`, `lease-refused` and `lease-stolen` are events (the last in the lease journal, section 9.1). A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py`,
   `land_lane.py rearm` or `clear-halt`, a hand lease) appends a `hand` event to `<coord>/landing/hand.jsonl`.
 - **`scripts/orchestrator/lane_measure.py`** is the measurement of kb/Work PB7073 as a command: it reads the journals
   (and, for trains older than the journal, the retired `history.jsonl` with the gate logs) and prints the tables of
@@ -673,7 +718,8 @@ merge queue bounced while the loop was stopped is seen by nobody.
   | a subject past the deadline of its state (section 7.4) | any, with its age |
   | faults, 24 h; a parked subject | any |
   | MAIN RED standing; a bounce open | any, with its age |
-  | hand events, 24 h | over 2 |
+  | hand events, 24 h (a hand take of a lease among them) | over 2 |
+  | a lease stolen (its holder died holding it), 24 h | any: a line of its own after the accounts', each stolen lease with its holder and its taker, and the hand takes counted; none stolen, no line |
   | trains with no outcome per 100 built; notes carried by two live branches (both read from `flow_numbers.py`, which owns them: never computed a second time here) | past its threshold there |
   | driver | not running while a subject is not terminal |
 
@@ -690,8 +736,17 @@ merge queue bounced while the loop was stopped is seen by nobody.
   within K ticks; events that must and must not appear). The first incidents are the recorded ones: the train released
   and then killed before its state was written (it must finish green with no second gate); a conflict finisher dead
   after its merge commit (it must be resumed, then closed with the lane's head); two takers of one worktree (the second
-  must be refused); a finisher DONE and green on a BOUNCED branch whose report it never touched (it must reach review);
-  a bounce while the driver observes (it must be journaled and printed).
+  must be refused: `two-takers-of-one-worktree.json`, a finisher reaching the train's worktree while its gate runs); a
+  gate started beside a finisher (`gate-beside-a-finisher-20261212T220115Z.json`: after a host restart a finisher holds
+  the train's worktree, and the regate is refused, journaled once, and run only after the finisher's lease ends); a
+  finisher DONE and green on a BOUNCED branch whose report it never touched (it must reach review); a bounce while the
+  driver observes (it must be journaled and printed).
+- **The leases.** The world keeps each worktree's lease as the lock would: the lane's take resumes its holder's own
+  live lease, takes over one of another boot (`reboots`) and is refused by another holder's live one; a planted second
+  starter (`starters`: a finisher, a hand dispatch) tries the same take at its tick and holds the worktree or is refused,
+  its refusal naming the holder. A gate or probe started while a second starter holds its worktree is counted
+  (`beside`, the two-takers harm), and the outcome the sweep compares carries the leases the lane still holds, so every
+  crash must leave none behind; the world ticks on while the lane holds a lease or a starter is still to act.
 - **The sweep.** For every phase of section 7.2 and every effect, the harness injects each of `SystemExit`, `OSError`
   and a kill, once before the effect and once after it and before its event, then ticks. It requires: a terminal state
   within K ticks; every effect's result applied once (one release, one record, one SPLIT per member); no fault repeated

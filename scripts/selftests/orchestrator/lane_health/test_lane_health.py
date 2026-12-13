@@ -186,7 +186,7 @@ def case_040_the_trains_older_than_the_journals_are_trains_of_the_window(expect)
 
 
 #: The lease journal's recorded steal (`<coord>/landing/leases.jsonl`, 2026-12-13T06:35:19Z): in the worktree of train
-#: 20261213T002418Z, gate run 000005 took over the lease of gate run 000004, whose process had died holding it.
+#: 20261213T002418Z, a gate took over the lease of the gate before it, whose process had died holding it.
 STOLEN = {"at": "2026-12-13T06:35:19+00:00", "event": "lease-stolen",
           "worktree": "E:\\COBOL\\.claude\\worktrees\\train-20261213T002418Z", "lease": "L-2e363db45aa2", "kind": "gate",
           "holder": "gate E:\\COBOL\\.claude\\worktrees\\train-20261213T002418Z (pid 136800, since 2026-12-12 22:35:19, run "
