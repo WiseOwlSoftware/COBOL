@@ -347,7 +347,7 @@ def case_070_the_flow_figures_are_asked_of_their_owner_over_what_its_writers_wri
     expect.equal("six trains were built in the 7 days (P3 was not), two of them with no outcome; one note is on two branches "
                  "and its reading is 3 hours old: each lane's line prints the two numbers",
                  [flow in x for x in lh.lines(cdir, NOW, RULES)], [True, True])
-    m = fn.measure(lh.WINDOW_DAYS, END, cdir, scratch_dir("lane-health-telemetry-"), run=lambda argv: (128, "no git here"),
+    m = fn.measure(7, END, cdir, scratch_dir("lane-health-telemetry-"), run=lambda argv: (128, "no git here"),
                    brief=True)
     expect.equal("flow_numbers.py's brief line reads the same two figures of the same directory",
                  (round(m["trains_no_outcome"]["per_100_built"], 1), m["duplicate_work"]["notes"], m["duplicate_work"]["age_h"]),
@@ -358,7 +358,7 @@ def case_075_a_figure_its_owner_cannot_measure_prints_the_owners_reason_never_a_
     """Section 10: a figure its owner cannot measure (no train record, no train built in the window, no reading kept, a
     reading that cannot be read) prints UNMEASURED with the owner's own reason beside its words, never a bare UNMEASURED
     and never a computed 0."""
-    since = END - dt.timedelta(days=lh.WINDOW_DAYS)
+    since = END - dt.timedelta(days=7)
     bare, lane_b = _world()
     lane_b.mkdir(parents=True)
     trains_why = fn.train_figures(bare, since, END)[fn.UNMEASURED]
