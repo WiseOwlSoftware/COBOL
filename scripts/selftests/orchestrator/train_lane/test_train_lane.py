@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Cases of train_lane.py: the loop's train cycle over planted effects (plan, build, the one gate, release
-on GREEN, the bisection of a RED train down to its red member, a gate with no verdict, the hold), the train files it
-writes through train.py (a live train carries its members, a shelved one none, a red member's report turns SPLIT), the
-landing lane's tick stepping it, and the drift test: every command a loop refusal, wait or train report tells an operator
-to run is started by a function of this lane that `step` reaches.
+"""Cases of train_lane.py: the loop's train lane as the phases of one journal per train (DESIGN-landing-pipeline.md
+section 7) over planted effects: plan by the merge (stale, waits, nobody chosen), build, the one gate, release on GREEN,
+the bisection of a RED train down to its red member, a gate with no verdict (gated again, then held with the train
+kept), the guard (a fault journaled, FAULT_MAX parks, a park never holds the lane, a member parked twice waits for its
+lane defect), the cycle file adopted as a journal, the train files it writes through train.py, the landing lane's tick
+stepping it, and the drift test: every command a loop refusal, wait or train report tells an operator to run is started
+by a function of this lane that `step` reaches. The crash sweep and the recorded incidents are lane_replay's.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/train_lane/test_train_lane.py"""
 from __future__ import annotations
 
@@ -24,6 +26,7 @@ import land_lane  # noqa: E402
 import owner  # noqa: E402
 import reports  # noqa: E402
 import train  # noqa: E402
+import train_state as ts  # noqa: E402
 
 ORCH = Path(tl.__file__).resolve().parent
 
@@ -41,7 +44,8 @@ def _report(d: Path, wave: int, letter: str, lead: str, status: str, branch: str
 
 
 class World:
-    """Planted effects: READY branches, a gate pool, a gate whose verdict is RED exactly when it holds a red member."""
+    """Planted effects, each an ENSURE as the real ones are: READY branches, a merge that may call a branch stale or
+    waiting, a gate whose verdict is RED exactly when it holds a red member, and a clock that moves a second per read."""
 
     def __init__(self, names: list[str], red: set[str] = frozenset(), n: int = 20, docs: frozenset[str] = frozenset(), age_min: float = 30 * 24 * 60,
                  account: str = "operator", cdir: Path | None = None):
@@ -58,105 +62,150 @@ class World:
             self.readies.append(train.Ready(b, rep, f"{i + 1}" * 12, "operator"))
         self.red, self.n, self.docs = set(red), n, set(docs)
         self.gone: set[str] = set()          # carried by a released train, marked red, or moved on
+        self.landed: set[str] = set()        # members whose released train is on main (no live train carries them)
+        self.stale: dict[str, str] = {}      # branch -> the conflict with the base
+        self.waits: dict[str, str] = {}      # branch -> the chosen member it conflicts with
         self.built: list[tuple[str, list[str]]] = []
         self.launched: list[str] = []
+        self.launch_times: list[tuple[str, float]] = []
         self.released: list[str] = []
         self.shelved: list[str] = []
         self.marked: list[str] = []
+        self.sections: dict[str, str] = {}
         self.records: list[tuple] = []
-        self.built_records: list[tuple] = []
+        self.built_records: dict[str, tuple] = {}
         self.notes: list[str] = []
         self.said: list[str] = []
         self.verdicts: list[str] = []        # planted outcomes, consumed first; then RED/GREEN by membership
         self.refuse_release = False
         self.hangs: list[dict] = []          # the `hung` records a HUNG gate's record carries
         self.members: dict[str, list[str]] = {}
+        self.closed_faults: set[str] = set()
+
+    def now(self) -> float:
+        self.t += 1
+        return self.t
 
     def effects(self) -> "tl.Effects":
-        def build(members, tid):
-            self.built.append((tid, [m.branch for m in members]))
-            self.members[tid] = [m.branch for m in members]
-            return {"branch": f"train-{tid}", "worktree": str(self.d / tid), "head": "c0ffee" + tid, "base": "base",
-                    "merged": list(members), "dropped": {}}
+        def select(ready, n):
+            chosen = []
+            waits = {}
+            for r in ready:
+                if r.branch in self.stale:
+                    continue
+                if r.branch in self.waits and self.waits[r.branch] in [c.branch for c in chosen]:
+                    waits[r.branch] = self.waits[r.branch]
+                    continue
+                chosen.append(r)
+            stale = {b: why for b, why in self.stale.items() if b in [r.branch for r in ready]}
+            return train.Selection("base", tuple(chosen[:n]), stale, waits, {})
+
+        def build(sid, members, base):
+            if sid not in self.members:
+                self.built.append((sid, [m[0] for m in members]))
+                self.members[sid] = [m[0] for m in members]
+            return {"branch": f"train-{sid}", "worktree": str(self.d / sid), "head": "c0ffee" + sid, "base": base,
+                    "merged": list(self.members[sid]), "dropped": {}}
 
         def outcome(g, now):
             if self.verdicts:
-                return self.verdicts.pop(0), "planted"
-            return ("RED", "run 1: RED") if set(g["members"]) & self.red else ("GREEN", "run 1: GREEN")
+                return self.verdicts.pop(0), "planted", {}
+            if set(g["members"]) & self.red:
+                return "RED", "run 1: RED", {"failed": ["Unit RED"], "unjudged": ["host x"]}
+            return "GREEN", "run 1: GREEN", {}
 
-        def release(tid):
+        def release(sid):
             if self.refuse_release:
-                raise SystemExit("NOT RELEASED: no gate run covers the tip")
-            self.released.append(tid)
-            self.gone |= set(self.members[tid])
-            return f"w1t{len(self.released)}-PB1-report.md"
+                raise train.TrainError(train.TrainError.NOT_GREEN, "NOT RELEASED: no gate run covers the tip")
+            if sid not in self.released:
+                self.released.append(sid)
+                self.gone |= set(self.members[sid])
+            return f"w1t{self.released.index(sid) + 1}-PB1-report.md"
 
-        def mark_red(branch, why):
-            self.marked.append(branch)
-            self.gone.add(branch)
+        def shelve(sid, why):
+            if sid not in self.shelved and sid not in self.released:
+                self.shelved.append(sid)
+
+        def mark(branch, section, why):
+            if branch not in self.marked:
+                self.marked.append(branch)
+                self.sections[branch] = section
+                self.gone.add(branch)
+
+        def launch(wt, log):
+            self.launched.append(wt)
+            self.launch_times.append((wt, self.t))
+            return 4242
+
+        def record(tid, outcome_, gates):
+            self.records = [r for r in self.records if r[0] != tid] + [(tid, outcome_, gates)]
 
         return tl.Effects(
             ready=lambda: [r for r in self.readies if r.branch not in self.gone],
-            size=lambda: (self.n, "planted"), docs_only=lambda r: r.branch in self.docs, build=build,
-            launch=lambda wt, log: self.launched.append(wt) or 4242, outcome=outcome, release=release,
-            shelve=lambda tid, why: self.shelved.append(tid), mark_red=mark_red,
-            record=lambda tid, **f: self.records.append((tid, f["outcome"], f["bisect_gates"])),
-            record_built=lambda tid, n, merged, dropped: self.built_records.append((tid, n, len(merged))),
-            notify=lambda subject, body: self.notes.append(subject), hang=lambda g: list(self.hangs), account=self.account,
-            now=lambda: self.t)
+            carried=lambda: {m for s in self.released for m in self.members[s]} - self.landed,
+            size=lambda: (self.n, "planted"), docs_only=lambda r: r.branch in self.docs, select=select, build=build,
+            record_built=lambda tid, n, built: self.built_records.__setitem__(tid, (n, len(built["merged"]))),
+            launch=launch, gate_since=lambda ref, since: any(w == ref["worktree"] and t >= since for w, t in self.launch_times),
+            outcome=outcome, hang=lambda g: list(self.hangs), release=release, shelve=shelve, mark=mark, record=record,
+            notify=lambda subject, body: self.notes.append(subject), lane_fault_closed=lambda k: k in self.closed_faults,
+            account=self.account, now=self.now)
 
     def step(self, k: int = 1) -> None:
         for _ in range(k):
             tl.step(self.cdir, self.effects(), self.said.append)
 
-    def run_out(self, cap: int = 12) -> int:
-        """Steps until no train is in flight (at most `cap`); -> the steps taken after the first."""
+    def open(self) -> "ts.State | None":
+        return tl.open_train(self.cdir, self.account)
+
+    def run_out(self, cap: int = 16) -> int:
+        """Ticks until no train is open (at most `cap`); -> the ticks taken after the first."""
         self.step()
         k = 0
-        while tl.read_cycle(self.cdir, self.account) is not None and k < cap:
+        while self.open() is not None and k < cap:
             self.step()
             k += 1
         return k
+
+    def events(self, tid: str) -> list[str]:
+        return [e["event"] for e in ts.read(ts.journal_path(tl.lane_dir(self.cdir, self.account), tid))]
 
 
 def case_010_nothing_ready_plans_nothing(expect):
     w = World([])
     w.step()
-    expect.equal("no READY branch: no train, no gate, no cycle, nothing said",
-                 (w.built, w.launched, tl.read_cycle(w.cdir, w.account), w.said), ([], [], None, []))
+    expect.equal("no READY branch: no train, no gate, no open train, nothing said",
+                 (w.built, w.launched, w.open(), w.said), ([], [], None, []))
 
 
 def case_020_one_young_ready_branch_waits_for_a_second(expect):
     w = World(["b-a"], age_min=5)
     w.step()
-    expect.equal("one READY branch, the oldest report young: no train, no cycle", (w.built, tl.read_cycle(w.cdir, w.account)), ([], None))
+    expect.equal("one READY branch, the oldest report young: no train, no journal", (w.built, w.open()), ([], None))
     expect("the wait is said, naming the lone-branch bound", any("wait for a second branch" in s for s in w.said), w.said)
 
 
 def case_030_two_ready_branches_form_a_train_and_start_its_one_gate(expect):
     w = World(["b-a", "b-b"], age_min=0)
     w.step()
-    c = tl.read_cycle(w.cdir, w.account)
-    expect.equal("two READY branches: the train is built of both, recorded with the N in force, and ONE gate started",
-                 (len(w.built), w.built[0][1], w.built_records[0][1:], len(w.launched)), (1, ["b-a", "b-b"], (20, 2), 1))
-    expect.equal("the cycle holds the train and its gate at the built head", (c["members"], c["gate"]["head"].startswith("c0ffee"),
-                                                                              c["gate"]["tries"], c["bisect"]), (["b-a", "b-b"], True, 1, None))
+    st = w.open()
+    expect.equal("two READY branches: the train is planned, built of both, recorded with the N in force, and ONE gate "
+                 "started; its journal says so in order",
+                 (len(w.built), w.built[0][1], list(w.built_records.values()), len(w.launched), st.phase,
+                  w.events(st.train)), (1, ["b-a", "b-b"], [(20, 2)], 1, ts.GATING, ["planned", "built", "gate-launched"]))
     w.verdicts = ["RUNNING"]
     w.step()
-    expect.equal("while its gate runs, a step changes nothing", (len(w.built), len(w.launched), tl.read_cycle(w.cdir, w.account) == c), (1, 1, True))
+    expect.equal("while its gate runs, a tick changes nothing", (len(w.built), len(w.launched), w.open().phase,
+                                                                 len(w.events(st.train))), (1, 1, ts.GATING, 3))
 
 
 def case_040_a_lone_branch_goes_once_it_has_waited_the_bound(expect):
-    rules = tl.coord.rules()["train"]
-    lone, docs = rules["lone_wait_min"], rules["docs_lone_wait_min"]
-    w = World(["b-a"], age_min=lone - 1)
-    w.step()
-    expect.equal("one minute inside train.lone_wait_min: it waits", len(w.built), 0)
+    lone = tl.coord.rules()["train"]["lone_wait_min"]
     w = World(["b-a"], age_min=lone + 1)
     w.step()
-    expect.equal("past train.lone_wait_min: the lone branch goes, and the why names the bound",
-                 (len(w.built), "lone_wait_min" in tl.read_cycle(w.cdir, w.account)["why"]), (1, True))
-    w = World(["b-a"], age_min=24 * 60 * 30)
+    expect.equal("one READY branch past train.lone_wait_min: a train of one",
+                 (len(w.built), "lone_wait_min" in w.open().why), (1, True))
+    w = World(["b-a"], age_min=30 * 24 * 60)
+    docs = tl.coord.rules()["train"]["docs_lone_wait_min"]
     w.step()
     expect.equal("a branch that has waited a month goes: no wait is unbounded", len(w.built), 1)
     expect("the docs-only bound is longer than the code bound, both finite", 0 < lone < docs, (lone, docs))
@@ -165,7 +214,7 @@ def case_040_a_lone_branch_goes_once_it_has_waited_the_bound(expect):
 def case_045_a_full_train_builds_at_once(expect):
     w = World(["b-a", "b-b", "b-c"], n=3, age_min=0)
     w.step()
-    expect.equal("N READY branches fill the train", (len(w.built), "fill N=3" in tl.read_cycle(w.cdir, w.account)["why"]), (1, True))
+    expect.equal("N READY branches fill the train", (len(w.built), "fill N=3" in w.open().why), (1, True))
 
 
 def case_047_docs_only_branches_batch_into_one_landing(expect):
@@ -189,77 +238,145 @@ def case_047_docs_only_branches_batch_into_one_landing(expect):
                   train.docs_only([]), train.docs_only(["scripts/docs/x.py"])), (True, False, False, False))
 
 
+def case_048_membership_is_decided_by_the_merge_before_a_train_exists(expect):
+    w = World(["b-old", "b-a", "b-clash"])
+    w.stale = {"b-old": "its merge conflicts in src/C.cs"}
+    w.waits = {"b-clash": "b-a"}
+    w.step()
+    lane = tl.lane_dir(w.cdir, w.account)
+    waits = [e for e in ts.lane_events(lane) if e["event"] == "waits-on"]
+    expect.equal("the stale branch turns SPLIT under `## Train merge CONFLICT`; the one that conflicts only with a chosen "
+                 "member is no member and stays READY, journaled `waits-on` that member; the train is the clean one",
+                 (w.marked, w.sections.get("b-old"), w.built[0][1], [(e["branch"], e["member"]) for e in waits],
+                  "b-clash" in [r.branch for r in w.effects().ready()]),
+                 (["b-old"], train.MERGE_CONFLICT_SECTION, ["b-a"], [("b-clash", "b-a")], True))
+    young = World(["b-a", "b-clash"], age_min=0)
+    young.waits = {"b-clash": "b-a"}
+    young.step(2)
+    ylane = tl.lane_dir(young.cdir, young.account)
+    expect.equal("a wait already journaled is not journaled again on the next planning tick (no train is due: b-a is young)",
+                 (young.built, len([e for e in ts.lane_events(ylane) if e["event"] == "waits-on"])), ([], 1))
+    nobody = World(["b-old"], age_min=0)
+    nobody.stale = {"b-old": "its merge conflicts in src/C.cs"}
+    nobody.step()
+    expect.equal("when select chooses nobody, no train is planned: no journal, no build, no hold (a train with no outcome "
+                 "cannot be built)",
+                 (nobody.built, nobody.open(), ts.journals(tl.lane_dir(nobody.cdir, nobody.account)),
+                  (tl.lane_dir(nobody.cdir, nobody.account) / tl.HOLD).exists()), ([], None, [], False))
+
+
+def case_049_a_waiting_branch_is_offered_when_its_member_lands_not_when_its_train_finishes(expect):
+    w = World(["b-a", "b-clash"])
+    w.waits = {"b-clash": "b-a"}
+    w.run_out()
+    w.step(3)
+    expect.equal("the train of b-a is released and finished; b-clash, waiting on b-a, rides no train while the released "
+                 "train still carries b-a (a merge onto main would not meet b-a yet)",
+                 ([m for _, m in w.built], w.records[-1][1], w.open()), ([["b-a"]], "green", None))
+    expect("the planner says why it waits", any("b-clash: it waits READY for b-a to land" in s for s in w.said), w.said[-5:])
+    w.landed.add("b-a")
+    w.run_out()
+    expect.equal("once b-a lands, b-clash is offered and select decides it", [m for _, m in w.built], [["b-a"], ["b-clash"]])
+    moved = World(["b-a", "b-clash"])
+    moved.waits = {"b-clash": "b-a"}
+    moved.run_out()
+    moved.readies[1] = train.Ready("b-clash", moved.readies[1].report, "9" * 12, "operator")
+    moved.waits = {}
+    moved.run_out()
+    expect.equal("a wait holds only the tip it was journaled at: b-clash at a new head (main merged in) is offered again",
+                 [m for _, m in moved.built], [["b-a"], ["b-clash"]])
+    left = World(["b-a", "b-clash"])
+    left.waits = {"b-clash": "b-a"}
+    left.run_out()
+    left.released.clear()
+    left.waits = {}
+    left.run_out()
+    expect.equal("a member that left (its train no longer live: shelved or refused) frees the branch waiting on it",
+                 [m for _, m in left.built], [["b-a"], ["b-clash"]])
+
+
 def case_050_a_green_train_is_released_and_recorded(expect):
     w = World(["b-a", "b-b", "b-c"])
     steps = w.run_out()
     tid = w.built[0][0]
-    expect.equal("GREEN: released (the review and landing lanes take it), recorded green with no bisect gate, the cycle ends",
-                 (steps, w.released, w.records, w.shelved, w.marked, tl.read_cycle(w.cdir, w.account)), (1, [tid], [(tid, "green", 0)], [], [], None))
+    expect.equal("GREEN: released (the review and landing lanes take it), recorded green with no bisect gate, the train "
+                 "finished",
+                 (steps, w.released, w.records, w.shelved, w.marked, w.open(), w.events(tid)[-3:]),
+                 (1, [tid], [(tid, "green", 0)], [], [], None, ["gate-read", "released", "finished"]))
 
 
 def case_059_the_other_accounts_driver_never_steps_a_red_train(expect):
-    """A train carries only its own account's branches, and its state is that account's (`lane_dir`): the other account's
-    driver, stepping the same coordination directory, reads no train in flight and never shelves, bisects or records the
-    RED train, so its owner's driver still bisects it down to the red member."""
+    """A train carries only its own account's branches, and its journal is that account's (`lane_dir`): the other
+    account's driver, stepping the same coordination directory, reads no open train and never shelves, bisects or records
+    the RED train, so its owner's driver still bisects it down to the red member."""
     mine = World(["m-a", "m-b"], red={"m-a"}, n=2, account="mythos")
     mine.step()
     tid = mine.built[0][0]
-    before = tl.read_cycle(mine.cdir, "mythos")
+    before = mine.events(tid)
     other = World([], account="operator", cdir=mine.cdir)
     other.step(3)
-    expect.equal("the other account's driver plans nothing, launches nothing, shelves, marks and records nothing, and leaves the "
-                 "RED train's cycle as it was",
-                 (other.built, other.launched, other.shelved, other.marked, other.records, tl.read_cycle(mine.cdir, "operator"),
-                  tl.read_cycle(mine.cdir, "mythos") == before),
+    expect.equal("the other account's driver plans nothing, launches nothing, shelves, marks and records nothing, and leaves "
+                 "the RED train's journal as it was",
+                 (other.built, other.launched, other.shelved, other.marked, other.records,
+                  tl.open_train(mine.cdir, "operator"), mine.events(tid) == before),
                  ([], [], [], [], [], None, True))
     mine.run_out()
     expect.equal("the owner's driver bisects its RED train down to the red member, which turns SPLIT",
-                 (mine.marked, [r[:2] for r in mine.records], tl.read_cycle(mine.cdir, "mythos")), (["m-a"], [(tid, "red")], None))
+                 (mine.marked, [r[:2] for r in mine.records][:1], mine.open()), (["m-a"], [(tid, "red")], None))
 
 
 def case_060_a_red_train_is_bisected_to_its_red_member(expect):
     w = World(["b-a", "b-b", "b-c", "b-d"], red={"b-c"})
     w.run_out()
     tid = w.built[0][0]
-    expect.equal("the RED train is shelved, its first half gated as subset b1 (GREEN: released, its members land), then [b-c] "
-                 "as b2 (RED: shelved), and the search ends on b-c",
-                 (w.built, w.released, w.shelved),
+    expect.equal("the RED train is shelved, its first half gated as subset b1 (GREEN: released, its members land), then "
+                 "[b-c] as b2 (RED: shelved), and the search ends on b-c",
+                 (w.built[:3], w.released[:1], w.shelved),
                  ([(tid, ["b-a", "b-b", "b-c", "b-d"]), (f"{tid}-b1", ["b-a", "b-b"]), (f"{tid}-b2", ["b-c"])],
                   [f"{tid}-b1"], [tid, f"{tid}-b2"]))
-    expect.equal("the red member's report turns SPLIT (its finisher), the account is told, and the train is recorded red with its "
-                 "two bisect gates; the cycle ends, so b-d rides the next train",
-                 (w.marked, len(w.notes), w.records, tl.read_cycle(w.cdir, w.account), [r.branch for r in w.effects().ready()]),
-                 (["b-c"], 1, [(tid, "red", 2)], None, ["b-d"]))
-    w.step()
-    expect.equal("the next step builds the next train from what is left", w.built[-1][1], ["b-d"])
+    expect.equal("the red member's report turns SPLIT (its finisher), the account is told, and the train is recorded red "
+                 "with its two bisect gates; the train finished, and b-d rides the next train",
+                 (w.marked, w.sections.get("b-c"), len(w.notes), w.records[0], w.built[3][1] if len(w.built) > 3 else None),
+                 (["b-c"], train.GATE_RED_SECTION, 1, (tid, "red", 2), ["b-d"]))
+    first = next(e for e in ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), tid)) if e["event"] == "gate-read")
+    expect.equal("the RED gate-read carries its class, minutes, members and the record's failed and unjudged checks "
+                 "(DESIGN-landing-pipeline.md section 10)",
+                 (first["class"], isinstance(first["minutes"], float), first["members"], first["failed"], first["unjudged"]),
+                 ("RED", True, ["b-a", "b-b", "b-c", "b-d"], ["Unit RED"], ["host x"]))
     one = World(["b-solo"], red={"b-solo"})
     one.run_out()
     expect.equal("a red train of one is its own red member, with no bisect gate",
                  (one.marked, one.records[0][1:], len(one.built)), (["b-solo"], ("red", 0), 1))
 
 
-def case_070_a_gate_with_no_verdict_is_regated_once_then_the_lane_holds(expect):
+def case_070_a_gate_with_no_verdict_is_regated_once_then_held_with_the_train_kept(expect):
     w = World(["b-a"])
     w.verdicts = ["NONE", "NONE"]
-    w.run_out()
-    expect.equal("no verdict: gated again once; the second time the report is shelved, the account told, nothing recorded",
-                 (len(w.launched), w.shelved, len(w.notes), w.records, w.released, tl.read_cycle(w.cdir, w.account)),
-                 (2, [w.built[0][0]], 1, [], [], None))
+    w.step(3)
+    st = w.open()
+    expect.equal("no verdict: gated again once; the second time the train is HELD, kept with its worktree, its report not "
+                 "shelved, the account told once, nothing recorded",
+                 (len(w.launched), w.shelved, len(w.notes), w.records, w.released, st.phase),
+                 (2, [], 1, [], [], ts.HELD))
     w.step()
-    expect.equal("the hold: no train is planned while it lasts, and that is said", (len(w.built), any("held until" in s for s in w.said)),
-                 (1, True))
+    expect.equal("while the hold lasts nothing is launched or planned, and that is said",
+                 (len(w.launched), len(w.built), any("held until" in s for s in w.said)), (2, 1, True))
     w.t += tl.HOLD_MIN * 60 + 1
-    w.step()
-    expect.equal("past the hold the lane plans again, with no operator step", len(w.built), 2)
+    w.run_out()
+    expect.equal("past the hold the SAME train is gated again from try 1 (no new build), and lands GREEN",
+                 (len(w.built), len(w.launched), w.released, [r[1] for r in w.records]), (1, 3, [w.built[0][0]], ["green"]))
 
 
-def case_075_a_bisection_subset_with_no_verdict_keeps_the_trains_red(expect):
+def case_075_a_bisection_subset_with_no_verdict_is_held_and_gated_again(expect):
     w = World(["b-a", "b-b"], red={"b-b"})
     w.step(2)                             # build and gate; the train's own gate reads RED (b-b is in it): the bisection starts
     w.verdicts = ["NONE", "NONE"]         # the first subset tells nothing, twice
+    w.step(2)
+    expect.equal("the subset is held, not abandoned: the train stays open in its bisection", w.open().phase, ts.HELD)
+    w.t += tl.HOLD_MIN * 60 + 1
     w.run_out()
-    expect.equal("the train already gated RED: giving up on its subset records it red with the bisection's gate (PB6398 R1-1)",
-                 [r[1] for r in w.records], ["red"])
+    expect.equal("past the hold the subset is gated again and the search ends on the red member",
+                 (w.marked, [r[1:] for r in w.records]), (["b-b"], [("red", 2)]))
 
 
 HANG = {"name": "Unit", "tests": ["WiseOwl.Cobol.Tests.Unit.MessagingPeerTests.AReceive_GetsTheMessage"],
@@ -275,7 +392,7 @@ def case_076_a_red_no_subset_reproduces_names_nobody(expect):
     expect.equal("the train RED, [b-a] GREEN, and [b-b], left by elimination, gated alone GREEN: NOT REPRODUCED, nobody "
                  "marked, both subsets released (their members land), the account told, recorded red with 2 gates "
                  "(kb/Work PB6487 addendum 2026-11-29)",
-                 (w.marked, w.released, len(w.notes), "did not reproduce" in w.notes[0], w.records, tl.read_cycle(w.cdir, w.account)),
+                 (w.marked, w.released, len(w.notes), "did not reproduce" in w.notes[0], w.records, w.open()),
                  ([], [f"{tid}-b1", f"{tid}-b2"], 1, True, [(tid, "red", 2)], None))
 
 
@@ -288,11 +405,12 @@ def case_077_a_hang_is_bisected_whatever_code_its_stacks_name(expect):
     w.run_out()
     tid = w.built[0][0]
     expect.equal("the train's hang is a sample: [b-a] is gated, hangs again, and is the red member; b-b rides on",
-                 (w.built, w.marked, w.shelved, w.records, [r.branch for r in w.effects().ready()]),
-                 ([(tid, ["b-a", "b-b"]), (f"{tid}-b1", ["b-a"])], ["b-a"], [tid, f"{tid}-b1"], [(tid, "red", 1)], ["b-b"]))
+                 (w.built[:2], w.marked, w.shelved, w.records[0], w.built[2][1] if len(w.built) > 2 else None),
+                 ([(tid, ["b-a", "b-b"]), (f"{tid}-b1", ["b-a"])], ["b-a"], [tid, f"{tid}-b1"], (tid, "red", 1), ["b-b"]))
     expect("the step names the hung test", any("HUNG" in s and "MessagingPeerTests" in s for s in w.said), w.said)
-    w.step()
-    expect.equal("the next train is built at once (no hold) from what is left", w.built[-1][1], ["b-b"])
+    reads = [e for e in ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), tid)) if e["event"] == "gate-read"]
+    expect.equal("the journal's gate-read carries the hung test and the code on its stacks, as evidence",
+                 (reads[0]["class"], reads[0]["tests"], reads[0]["paths"][0]), ("HUNG", HANG["tests"], HANG["paths"][0]))
 
 
 def case_078_a_hang_that_does_not_come_back_blames_nobody(expect):
@@ -303,7 +421,7 @@ def case_078_a_hang_that_does_not_come_back_blames_nobody(expect):
     tid = w.built[0][0]
     expect.equal("a train of one that hung is gated again alone; GREEN there: released (it lands), NOT REPRODUCED, nobody "
                  "marked, the account told, recorded red with that one gate",
-                 (w.built[1:], w.released, w.marked, len(w.notes), w.records, tl.read_cycle(w.cdir, w.account)),
+                 (w.built[1:], w.released, w.marked, len(w.notes), w.records, w.open()),
                  ([(f"{tid}-b1", ["b-solo"])], [f"{tid}-b1"], [], 1, [(tid, "red", 1)], None))
 
 
@@ -317,21 +435,143 @@ def case_079_a_hang_whose_stacks_name_no_code_is_bisected_too(expect):
                  (w.marked, [r[1:] for r in w.records]), (["b-a"], [("red", 1)]))
 
 
-def case_080_a_release_the_gate_record_refuses_is_no_verdict(expect):
+def case_080_a_release_the_gate_record_refuses_faults_then_parks_without_holding_the_lane(expect):
     w = World(["b-a"])
     w.refuse_release = True
     w.step(2)
-    expect.equal("GREEN read but the release refused it: the train is gated again, nothing released or recorded",
-                 (len(w.launched), w.released, w.records), (2, [], []))
+    st = w.open()
+    expect.equal("GREEN read but the release refused it (TrainError NOT_GREEN): journaled as a fault, the train stays GREEN "
+                 "and is not gated again",
+                 (st.phase, st.faults, st.last_fault["type"], len(w.launched), w.released), (ts.GREEN, 1, "TrainError", 1, []))
+    w.step(3)
+    tid = w.built[0][0]
+    expect.equal(f"FAULT_MAX ({tl.FAULT_MAX}) faults in a row park the train: its report shelved, the account told, the "
+                 "journal ended",
+                 (w.events(tid)[-1], w.shelved, any("PARKED" in n for n in w.notes), w.open() is None or w.open().train != tid),
+                 ("parked", [tid], True, True))
+    w.refuse_release = False
+    w.run_out()
+    expect.equal("a park never holds the lane: its member is READY again and the next train carries it",
+                 (len(w.built), w.released), (2, [w.built[1][0]]))
+
+
+def case_082_a_parked_train_whose_shelve_keeps_failing_never_stops_the_planner(expect):
+    w = World(["b-a"])
+    w.refuse_release = True
+    w.step(4)
+    real = w.effects
+
+    def failing() -> "tl.Effects":
+        fx = real()
+        fx.shelve = lambda sid, why: (_ for _ in ()).throw(OSError(f"{sid}: report MALFORMED"))
+        return fx
+    w.effects = failing
+    w.step(4)
+    tid = w.built[0][0]
+    expect.equal("the park's own shelve failed: the train is PARKED with the shelve error and nothing shelved",
+                 (w.events(tid)[-1], w.shelved), ("parked", []))
+    w.refuse_release = False
+    w.readies.append(train.Ready("b-new", w.readies[0].report, "7" * 12, "operator"))
+    w.gone.add("b-a")                       # the unshelved pending report still carries b-a (train.live_trains)
+    w.run_out()
+    lane = tl.lane_dir(w.cdir, w.account)
+    faults = [e for e in ts.lane_events(lane) if e["event"] == "reshelve-fault"]
+    expect.equal("every planning tick tries the shelve again and journals `reshelve-fault`, never a `plan-fault`; the planner "
+                 "goes on and trains the other READY branch",
+                 (bool(faults), faults[0]["train"], [e for e in ts.lane_events(lane) if e["event"] == "plan-fault"],
+                  [m for _, m in w.built][-1], w.records[-1][1]), (True, tid, [], ["b-new"], "green"))
+    w.effects = real
+    w.step()
+    parked = sorted(st.train for st in ts.history(lane) if st.phase == ts.PARKED)
+    expect.equal("once the shelve works, the planner shelves every parked train's report (the park of b-a and, the release "
+                 "still refused meanwhile, its next train's)", (sorted(w.shelved), w.events(tid)[-1], tid in parked),
+                 (parked, "shelved", True))
+
+
+def case_085_anything_a_step_raises_is_a_fault_never_the_ticks_end(expect):
+    w = World(["b-a", "b-b"])
+    fx = w.effects()
+
+    def exit_(*_a):
+        raise SystemExit("train b: 0 unreleased report(s) in reports, expected one")
+    w.step()
+    fx.release = exit_
+    tl.step(w.cdir, fx, w.said.append)
+    st = w.open()
+    expect.equal("a SystemExit inside a step (the 12-12 wedge's escape) is journaled `fault` with its type and the tick ends "
+                 "normally", (st.faults, st.last_fault["type"], st.phase), (1, "SystemExit", ts.GREEN))
+    try:
+        fx.release = lambda sid: (_ for _ in ()).throw(KeyboardInterrupt())
+        tl.step(w.cdir, fx, w.said.append)
+        interrupted = False
+    except KeyboardInterrupt:
+        interrupted = True
+    expect("a KeyboardInterrupt is the one thing the guard lets through", interrupted)
+    w.run_out()
+    expect.equal("the next tick with a working effect finishes the train GREEN", [r[1] for r in w.records], ["green"])
+
+
+def case_087_members_parked_twice_at_one_fault_wait_for_its_lane_defect(expect):
+    w = World(["b-a"])
+    w.refuse_release = True
+    for _ in range(2):
+        w.step(1 + tl.FAULT_MAX + 1)
+    expect.equal("two parks of b-a's trains at GREEN with TrainError", [s.phase for s in ts.history(tl.lane_dir(w.cdir, w.account))],
+                 [ts.PARKED, ts.PARKED])
+    w.refuse_release = False
+    built = len(w.built)
+    w.step()
+    expect.equal("b-a rides no train while no closed note carries the lane fault key, and that is said",
+                 (len(w.built), any("lane_fault: GREEN:TrainError" in s for s in w.said)), (built, True))
+    w.closed_faults = {"GREEN:TrainError"}
+    w.run_out()
+    expect.equal("once the note with `lane_fault: GREEN:TrainError` is closed, b-a rides again and lands",
+                 (len(w.built), [r[1] for r in w.records]), (built + 1, ["green"]))
 
 
 def case_090_a_bisection_whose_member_moved_on_ends_without_naming_a_red_branch(expect):
     w = World(["b-a", "b-b", "b-c"], red={"b-c"})
     w.step()
     w.gone.add("b-a")        # its implementer resumed: no READY branch any more
-    w.run_out()
+    w.step()
     expect.equal("the bisection ends, recorded red, no member marked: the rest ride the next train",
-                 (w.marked, [r[1] for r in w.records], tl.read_cycle(w.cdir, w.account), len(w.built)), ([], ["red"], None, 1))
+                 (w.marked, [r[1] for r in w.records][:1], w.built[1][1] if len(w.built) > 1 else None),
+                 ([], ["red"], ["b-b", "b-c"]))
+
+
+def case_095_a_cycle_file_is_adopted_as_the_open_trains_journal(expect):
+    w = World([])
+    lane = tl.lane_dir(w.cdir, w.account)
+    lane.mkdir(parents=True)
+    tl.coord.write_json(lane / tl.LEGACY_CYCLE, {
+        "train": "T9", "n": 4, "members": ["m1", "m2"], "bisect": {"members": ["m1", "m2"], "lo": 0, "hi": 2, "confirmed": True},
+        "bisect_gates": 1, "why": "2 READY branches form a train",
+        "gate": {"id": "T9-b1", "branch": "train-T9-b1", "worktree": str(w.d / "T9-b1"), "head": "e" * 40, "base": "b" * 40,
+                 "members": ["m1"], "launched": w.t, "pid": 1, "log": "l", "tries": 1}})
+    tl.adopt_cycle(w.cdir, w.account, w.t, w.said.append)
+    st = w.open()
+    expect.equal("the train in flight keeps its subset's gate and its bisection; the cycle file is gone",
+                 (st.train, st.phase, st.subject, st.bisect_gates, st.gate["try"], (lane / tl.LEGACY_CYCLE).exists()),
+                 ("T9", ts.GATING, "T9-b1", 1, 1, False))
+
+
+def case_097_a_torn_last_line_is_ignored_and_a_journal_folds_the_same_after_a_rewrite(expect):
+    d = scratch_dir("train-journal-")
+    jp = ts.journal_path(d, "T1")
+    ts.append(jp, 1.0, "planned", train="T1", members=[["b", "1" * 12]], base="b")
+    ts.append(jp, 2.0, "built", subject="T1", branch="train-T1", worktree="w", head="h", base="b", merged=["b"], dropped={})
+    with jp.open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write('{"seq": 3, "event": "gate-la')      # a writer killed mid-line
+    expect.equal("a torn last line is ignored: the phase is the last whole event's", ts.fold(ts.read(jp)).phase, ts.BUILT)
+    ts.append(jp, 3.0, "gate-launched", subject="T1", **{"try": 1}, pid=1, launched=3.0, worktree="w", head="h", members=["b"])
+    expect.equal("the next append cuts the torn line and numbers on", [e["seq"] for e in ts.read(jp)], [1, 2, 3])
+    jp.write_text(jp.read_text(encoding="utf-8").replace('"event": "built"', '"event": "bulit"'), encoding="utf-8", newline="\n")
+    try:
+        ts.read(jp)
+        bad = False
+    except ts.JournalError:
+        bad = True
+    expect("a malformed line anywhere but the last is a JournalError, never skipped", bad)
 
 
 def case_100_live_trains_carry_members_until_shelved_and_a_red_member_turns_split(expect):
@@ -363,12 +603,18 @@ def case_100_live_trains_carry_members_until_shelved_and_a_red_member_turns_spli
     expect.equal("the red member's report is SPLIT (the wave planner's finisher), with the evidence, and no longer READY",
                  (again.status, again.ready, again.branch, "## Train gate RED\nthe bisection ended here" in a.path.read_text(encoding="utf-8")),
                  ("SPLIT", False, "b-a", True))
+    train.mark_red(again, "twice")
+    expect.equal("marking it again under the same section is an ensure: the report is left as it was",
+                 a.path.read_text(encoding="utf-8").count("## Train gate RED"), 1)
     try:
-        train.mark_red(again, "twice")
-        refused_twice = False
-    except SystemExit:
-        refused_twice = True
-    expect("a report that no longer says READY is refused, never rewritten", refused_twice)
+        train.mark_red(again, "twice", train.AUDIT_RED_SECTION)
+        kind = None
+    except train.TrainError as exc:
+        kind = exc.kind
+    expect.equal("a report that no longer says READY is refused another section (TrainError NOT_READY), never rewritten",
+                 kind, "NOT_READY")
+    expect.equal("shelving a shelved train is an ensure: the shelved report is the result",
+                 train.shelve_train("T1", "again", rdir), out)
 
 
 def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
@@ -395,6 +641,9 @@ def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
                  tl.gate_outcome({**g, "launched": now - 960}, now)[0], "NONE")
     run(2, now - 10, "RED — 3 failed [Unit]")
     expect.equal("this launch's RED record is RED", tl.gate_outcome(g, now)[0], "RED")
+    expect.equal("a gate record's failed reasons and unjudged cases are the gate-read's evidence",
+                 tl.gate_checks({"reasons": ["Unit RED"], "unjudged": {"Unit:T.M": "aborted"}}),
+                 {"failed": ["Unit RED"], "unjudged": ["Unit:T.M"]})
     run(3, now - 5, "GREEN — 72000 passed")
     expect.equal("this launch's newest record decides: GREEN", tl.gate_outcome(g, now)[0], "GREEN")
     run(4, now - 2, "HUNG — Unit HUNG: N.T.M; … (kb/Work PB6487)")
@@ -414,13 +663,23 @@ def case_110_the_landing_lane_tick_steps_the_trains_after_its_stops(expect):
     expect.equal("every tick steps the train lane", calls, [cdir])
     land_lane.tick(cdir, d, survey=survey, say=said.append, trains=lambda c, r, s: 1 / 0)
     expect("a failed step is said, and the tick goes on", any("train lane: the step failed (ZeroDivisionError" in s for s in said), said)
+
+    def exits(c, r, s):
+        raise SystemExit("0 unreleased report(s)")
+    land_lane.tick(cdir, d, survey=survey, say=said.append, trains=exits)
+    expect("a SystemExit that escapes the lane is said too, and the tick's landings go on (the 12-12 wedge ended them)",
+           any("train lane: the step failed (SystemExit" in s for s in said), said)
     (cdir / "STOP").write_text("", encoding="utf-8", newline="\n")
     land_lane.tick(cdir, d, survey=survey, say=said.append, trains=lambda c, r, s: calls.append(c))
     expect.equal("under a stop the train lane is not stepped (a running gate finishes)", calls, [cdir])
 
 
 def _calls(fn) -> set[str]:
-    return {n.func.id for n in ast.walk(ast.parse(inspect.getsource(fn).lstrip())) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+    """The module functions `fn` calls or names (`step` reaches a phase's step through STEPS)."""
+    names = {n.func.id for n in ast.walk(ast.parse(inspect.getsource(fn).lstrip())) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+    if "STEPS" in inspect.getsource(fn):
+        names |= {f.__name__ for f in tl.STEPS.values()}
+    return names
 
 
 def case_120_drift_every_command_a_loop_refusal_names_is_started_by_the_loop(expect):
@@ -446,7 +705,7 @@ def case_120_drift_every_command_a_loop_refusal_names_is_started_by_the_loop(exp
     real = inspect.getsource(tl.real_effects) + inspect.getsource(tl.launch_detached_gate)
     expect("the loop's own effects run the commands: the gate, the release, the record",
            all(k in real for k in ("build-local.ps1 -Priority BelowNormal", "launch=launch_detached_gate",
-                                   "train.release_train(", "train.record_outcome(", "train.build(")))
+                                   "train.release_train(", "train.record_outcome(", "train.build(", "train.select(")))
     tick_src = inspect.getsource(land_lane.tick)
     expect("the landing lane's tick steps the train lane after its stops and before its landings",
            tick_src.index("if why:") < tick_src.index("step_trains(") < tick_src.index("candidates("))
@@ -456,6 +715,76 @@ def case_120_drift_every_command_a_loop_refusal_names_is_started_by_the_loop(exp
     land_step = dict(landing_driver.cycle_steps(Path("c"), Path("r"), []))["land"]
     expect("the landing driver's `land` step ticks the landing lane, so the train lane steps within its cycle",
            Path(land_step[1]).name == "land_lane.py" and "tick" in land_step)
+
+
+#: The functions of scripts/orchestrator/*.py allowed to raise SystemExit below `main`: the landing driver's own process
+#: loop (`cycle` and `wait` end the driver, which IS the command), and the library functions the train lane never reaches
+#: that still stop their command with a message. The list is held exact: a function converted to a typed error leaves it,
+#: and a new SystemExit outside `main` fails here (DESIGN-landing-pipeline.md section 7.3).
+EXIT_ALLOWED = {
+    ("landing_driver.py", "cycle"): "the driver's process loop ends the driver",
+    ("landing_driver.py", "wait"): "the driver's process loop ends the driver",
+    ("alloc.py", "devlog_top"): "the allocation command's library, not the lanes'",
+    ("clusters.py", "load_fix_clusters"): "the planner's library, not the lanes'",
+    ("clusters.py", "load_notes"): "the planner's library, not the lanes'",
+    ("clusters.py", "run_fix_clusters"): "the planner's library, not the lanes'",
+    ("compact_notes.py", "foldable"): "the compaction command's library",
+    ("coord.py", "coord_dir"): "an unusable coordination directory stops every command at its start",
+    ("coord.py", "coord_path"): "an unusable coordination directory stops every command at its start",
+    ("coord.py", "locked"): "a lock held past its wait; the train lane's guard journals it as a fault",
+    ("groups.py", "choose_model"): "the planner's library, not the lanes'",
+    ("run_probe.py", "suite_environment"): "the probe command's adapter check",
+    ("lane_replay.py", "fire"): "the replay harness injects a SystemExit into the lane on purpose",
+}
+
+
+def case_140_no_exit_in_library(expect):
+    found: set[tuple[str, str]] = set()
+    for path in sorted(ORCH.glob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+
+        def visit(node: ast.AST, fn: str | None) -> None:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                fn = node.name
+            exits = (isinstance(node, ast.Raise) and node.exc is not None
+                     and ((isinstance(node.exc, ast.Call) and getattr(node.exc.func, "id", None) == "SystemExit")
+                          or getattr(node.exc, "id", None) == "SystemExit")) or \
+                    (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "exit"
+                     and getattr(node.func.value, "id", None) == "sys")
+            if exits and fn is not None and fn != "main" and not fn.startswith("_self_test"):
+                found.add((path.name, fn))
+            for child in ast.iter_child_nodes(node):
+                visit(child, fn)
+        visit(tree, None)
+    expect.equal("no function of scripts/orchestrator/ but `main` and the listed ones raises SystemExit or calls sys.exit: a "
+                 "lane function raises a typed error (train.TrainError) the tick's guard journals",
+                 sorted(found - set(EXIT_ALLOWED)), [])
+    expect.equal("every listed function still raises it (a converted one leaves the list)", sorted(set(EXIT_ALLOWED) - found), [])
+    expect.equal("the train lane's own modules are not on the list", [k for k in EXIT_ALLOWED if k[0] in
+                                                                       ("train.py", "train_lane.py", "train_state.py", "land_lane.py")], [])
+
+
+def case_150_each_phase_step_calls_only_the_effects_its_row_names(expect):
+    """PHASE_EFFECTS is the table the replay harness sweeps: a step that calls an effect its row does not name would go
+    unswept, so the row is held to the step's source (and to what the functions it calls reach)."""
+    def effects_of(fn, seen=None) -> set[str]:
+        seen = seen if seen is not None else set()
+        if fn.__name__ in seen:
+            return set()
+        seen.add(fn.__name__)
+        src = inspect.getsource(fn)
+        out = set(re.findall(r"fx\.([a-z_]+)", src)) - {"now", "account"}
+        for name in _calls(fn) & {n for n in dir(tl) if inspect.isfunction(getattr(tl, n))} - {"step"}:
+            if getattr(tl, name).__module__ == tl.__name__:
+                out |= effects_of(getattr(tl, name), seen)
+        return out
+    for phase, fn in tl.STEPS.items():
+        expect.equal(f"{phase}'s step ({fn.__name__}) calls exactly the effects PHASE_EFFECTS names",
+                     sorted(effects_of(fn)), sorted(tl.PHASE_EFFECTS[phase]))
+    expect.equal("the planner's row", sorted(effects_of(tl.plan)), sorted(tl.PHASE_EFFECTS["plan"]))
+    expect.equal("the park's row", sorted(effects_of(tl.park)), sorted(tl.PHASE_EFFECTS[ts.PARKED]))
+    expect.equal("every non-terminal phase has a step, and only those", sorted(tl.STEPS),
+                 sorted(p for p in ts.PHASES if p not in ts.TERMINAL))
 
 
 if __name__ == "__main__":
