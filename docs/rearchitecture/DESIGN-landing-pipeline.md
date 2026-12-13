@@ -277,13 +277,17 @@ Some pinned values are a pure function of the merged tree that no branch can hav
 occurring. Two correct branches merge them clean into a wrong value (both lower 18 to 17; the tree holds 16), and the next
 gate is red on a pin nobody mis-edited.
 
-- `scripts/settle.py` holds ONE table of settlers: a name, the command, the files it may write, and the proof that its
-  output is a function of the tree alone and can only shrink (the edges ratchet "never adds a pair or a row, raises a
+- `scripts/settle.py` holds ONE table of settlers: a name, the command, the files it may write, the proof that its
+  output is a function of the tree alone and can only shrink, and the identity of one entry of its files (the edges ratchet "never adds a pair or a row, raises a
   count or names a remover"; `audit_code_citations.py --write-baseline` "refuses to add an entry"). The table's
   self-test refuses a settler that can add an entry, raise a count, write a classification or write a source file.
 - **A settler never resolves a conflict and never touches a judged value.** `settle.run(worktree)` runs only after a
   merge git completed clean (`train.build`'s merges, `enqueue.land`'s merge of `main`), and commits what changed as one
-  mechanical commit (`settle: <names>`), which review coverage excuses like the other mechanical commits. A conflict, in
+  mechanical commit (`settle: <names>`), which review coverage excuses like the other mechanical commits, and only it:
+  `settle.settled_commit` excuses a one-parent commit whose subject starts `settle:`, whose every path is a file a settler
+  owns, and whose every such file, read from the commit's own blobs, holds no entry (by the settler's `entry` identity)
+  its parent did not. A baseline grown by hand (`--write-baseline --grow`), under any subject, is read by a reviewer.
+  A conflict, in
   any file, is a finisher's, as now: plain git does every merge and nothing picks a side (the owner's decision, kb/Work
   PB5110). `RuntimeAbi.pin` has no settler: its counters are decisions (`abi_pin.py`'s own rule that its merge "is never
   a line edit"), and a conflict in it stays the finisher's with `abi_pin.py settle`. A hand-judged pin has no settler:
