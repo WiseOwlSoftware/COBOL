@@ -1,13 +1,27 @@
 #!/usr/bin/env python3
 """Estimate the weekly and 5-hour-session quota from local telemetry, anchored on the latest owner-meter reading.
 
-    python scripts/orchestrator/budget.py [--json] [--borrow-days N] [--now ISO] [--account NAME]
+    python scripts/orchestrator/budget.py [--json] [--now ISO] [--account NAME]
     python scripts/orchestrator/budget.py --record --weekly 52 --session 31 --session-reset 2026-10-04T17:00:00-07:00
 
 Design: docs/rearchitecture/DESIGN-orchestrator-loop.md section 8. Output (JSON with --json):
-    {weekly_est_pct, allowance_pct, headroom_pct, session_est_pct, decision, resume_at, ...}
+    {weekly_est_pct, allowance_pct, plan_allowance_pct, headroom_pct, session_est_pct, decision, resume_at,
+     borrow_days, grant, grant_expired, grant_problem, grant_note, ...}
 decision: `go` · `hold-session` (until the session reset) · `hold-day` (until the next day's reset + 5 min) ·
 `stop-week` (the weekly cap is reached).
+
+THE OWNER'S GRANT (docs/rearchitecture/DESIGN-landing-pipeline.md section 9.5). The plan's line is borrow 0. The one
+statement of borrowed days is the owner's grant, recorded with an expiry in `<coord>/quota-grants.json` (GRANTS), a list
+appended to and never edited (`record_grant`, which `landing_driver.py grant` runs): a GRANT {account, days 1 to 6,
+expires_at, set_at, set_by, owner_words} or an END {account, days 0, set_at, set_by, why}. `grant_in_force` reads it
+for one account: of that account's entries set at or before now, the newest (by set_at; the later in the file on a tie)
+decides alone, in force while it is a grant and now is before its expiry, so an older grant never revives. A missing
+file is the quiet "no grant"; a file that cannot be read, is not a list, or holds a malformed entry of the account (or
+one whose account cannot be read) leaves no grant in force and the estimate says what is wrong (`grant_problem`). A
+grant moves the DAY line only: allowance = min(weekly cap, (day + its days) x daily_pct), and the weekly cap and the
+session stops stand. The estimate carries its days (`borrow_days`, 0 with none), the entry in force (`grant`), the
+newest entry when it is a grant past its expiry (`grant_expired`), the problem, the words every line says them in
+(`grant_note`) and the plan's line beside the line in force (`plan_allowance_pct`, the allowance at borrow 0).
 
 Every estimate is ONE ACCOUNT's: the account `account.py` resolves from CLAUDE_CONFIG_DIR, or
 --account NAME. Its week starts at ITS weekly reset (model_rules.json `accounts`), and its quota is the shared one with
@@ -32,7 +46,7 @@ import datetime as dt
 import json
 import pathlib
 import sys
-from typing import Any, Iterable
+from typing import Any, Iterable, NamedTuple
 from zoneinfo import ZoneInfo
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -41,7 +55,8 @@ sys.path.insert(0, str(HERE.parent / "telemetry"))
 import account as accounts  # noqa: E402
 import coord  # noqa: E402
 import usage_report  # noqa: E402
-sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams and sharedfile
+import sharedfile  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
 DAY = dt.timedelta(days=1)
@@ -106,8 +121,9 @@ def account_events(events: Iterable[dict[str, Any]], uuid: str | None) -> list[d
 
 def estimate(now: dt.datetime, readings: list[dict[str, Any]], all_events_for, rules: dict[str, Any],
              acct: accounts.Account, borrow_days: int = 0) -> dict[str, Any]:
-    """The decision for the account `acct`. `all_events_for(since, until)` yields the telemetry events of EVERY account
-    on the machine; injected so the tests need no sink."""
+    """The decision for the account `acct` at `borrow_days` borrowed days (`current` passes the days of the owner's
+    grant in force: module doc, THE OWNER'S GRANT). `all_events_for(since, until)` yields the telemetry events of EVERY
+    account on the machine; injected so the tests need no sink."""
     q, cal = acct.quota_at(now), rules["calibration"]
     uuid = acct.uuid
 
@@ -154,6 +170,7 @@ def estimate(now: dt.datetime, readings: list[dict[str, Any]], all_events_for, r
 
     day_n = int((now - start) / DAY) + 1
     cap = float(q["weekly_cap_pct"])
+    plan_allowance = min(cap, day_n * float(q["daily_pct"]))
     allowance = min(cap, (day_n + max(0, borrow_days)) * float(q["daily_pct"]))
     next_day = start + day_n * DAY + dt.timedelta(minutes=q["day_resume_minutes_after_reset"])
     next_week = start + 7 * DAY + dt.timedelta(minutes=q["day_resume_minutes_after_reset"])
@@ -167,6 +184,7 @@ def estimate(now: dt.datetime, readings: list[dict[str, Any]], all_events_for, r
         decision, resume = "go", None
     return {
         "weekly_est_pct": round(weekly, 2), "allowance_pct": round(allowance, 2),
+        "plan_allowance_pct": round(plan_allowance, 2),
         "headroom_pct": round(allowance - weekly, 2), "session_est_pct": round(session, 2),
         "decision": decision, "resume_at": resume.isoformat() if resume else None,
         "session_hard_stop_pct": q["session_hard_stop_pct"], "session_soft_stop_pct": q["session_soft_stop_pct"],
@@ -227,16 +245,183 @@ def live_reading(acct: accounts.Account) -> tuple[dict[str, Any] | None, str | N
     return reading, None
 
 
-def current(account: str | None = None, borrow_days: int = 0, now: dt.datetime | None = None,
-            coord_dir: str | None = None, telemetry_dir: str | pathlib.Path = usage_report.DIR) -> dict[str, Any]:
-    """The estimate for the account `account` names (None: the one CLAUDE_CONFIG_DIR selects) at `now` (None: now),
+#: The owner's grants of borrowed days (module doc, THE OWNER'S GRANT), in the coordination directory.
+GRANTS = "quota-grants.json"
+#: The most days one grant borrows: a week has seven, and day 1 is already the plan's.
+MAX_GRANT_DAYS = 6
+#: The fields of a GRANT and of an END (days 0) in the grants file.
+GRANT_FIELDS = ("account", "days", "expires_at", "set_at", "set_by", "owner_words")
+END_FIELDS = ("account", "days", "set_at", "set_by", "why")
+
+
+def _days(n: int) -> str:
+    return f"{n} day{'' if n == 1 else 's'}"
+
+
+class GrantReading(NamedTuple):
+    """`grant_in_force`'s answer for one account: `grant`, the entry in force (None: none is); `expired`, the account's
+    newest entry when it is a grant past its expiry (None otherwise); `problem`, what is wrong with the grants file
+    (None: nothing). A problem leaves no grant in force and no expired one named."""
+    grant: dict[str, Any] | None
+    expired: dict[str, Any] | None
+    problem: str | None
+
+    @property
+    def days(self) -> int:
+        """The days borrowed: the grant's in force, else 0."""
+        return int(self.grant["days"]) if self.grant else 0
+
+    def words(self) -> str:
+        """The grant as every line says it: `borrowing 3 days by the owner's grant until <expiry>, set by <who>:
+        "<the owner's words>"`, `the owner's grant of 3 days expired <expiry>`, `GRANT FILE PROBLEM: <what>`, or "" with
+        no entry of the account."""
+        if self.problem:
+            return f"GRANT FILE PROBLEM: {self.problem}"
+        if g := self.grant:
+            return (f"borrowing {_days(g['days'])} by the owner's grant until {g['expires_at']}, set by {g['set_by']}: "
+                    f"\"{g['owner_words']}\"")
+        if e := self.expired:
+            return f"the owner's grant of {_days(e['days'])} expired {e['expires_at']}"
+        return ""
+
+
+def grant_entry_problem(e: Any) -> str | None:
+    """What is wrong with one entry of the grants file, None when it is a well-formed GRANT (days 1 to MAX_GRANT_DAYS,
+    every GRANT_FIELDS field, an account, who set it and the owner's words not empty, `set_at` and `expires_at` ISO times
+    with a zone) or END (days 0, every END_FIELDS field, `why` text that may be empty). The reader's rule
+    (`grant_in_force`) and the writer's (`record_grant`): nothing the reader refuses is ever written."""
+    if not isinstance(e, dict):
+        return f"it is a {type(e).__name__}, not an object"
+    days = e.get("days")
+    if type(days) is not int:
+        return f"its days ({days!r}) is not a whole number"
+    if days != 0 and not 1 <= days <= MAX_GRANT_DAYS:
+        return f"its days ({days}) is outside 1 to {MAX_GRANT_DAYS} (0 is an end)"
+    grant = days != 0
+    if missing := [k for k in (GRANT_FIELDS if grant else END_FIELDS) if k not in e]:
+        return f"it has no {', '.join(missing)}"
+    for k in ("account", "set_by", *(("owner_words",) if grant else ())):
+        if not isinstance(e[k], str) or not e[k].strip():
+            return f"its {k} is empty"
+    if not grant and not isinstance(e["why"], str):
+        return f"its why ({e['why']!r}) is not text"
+    for k in ("set_at", *(("expires_at",) if grant else ())):
+        try:
+            parse_ts(e[k] if isinstance(e[k], str) else "")
+        except ValueError:
+            return f"its {k} ({e[k]!r}) is not an ISO time with a zone"
+    return None
+
+
+def grant_in_force(cdir: pathlib.Path, account_name: str, now: dt.datetime) -> GrantReading:
+    """The owner's grant in force for the account `account_name` at `now` (module doc, THE OWNER'S GRANT), read from
+    `<cdir>/quota-grants.json` as `live_reading` reads the meter file: a MISSING file is the quiet "no grant"; a file
+    that cannot be read, is not a list, or holds a malformed entry (`grant_entry_problem`) of this account or of no
+    readable account leaves NO grant in force, and the answer says what is wrong, never a guess. Another account's entry
+    moves nothing, well-formed or not. Of the account's entries set at or before `now`, the newest (by `set_at`; the
+    later in the file on a tie) decides alone: it is in force when it is a grant and `now` is before its expiry. Once a
+    newer entry exists (a grant, expired or not, or an end), an older grant is history and never revives."""
+    path = cdir / GRANTS
+    try:
+        text = sharedfile.read_text(path)
+    except (OSError, ValueError) as e:
+        return GrantReading(None, None, f"{path} is unreadable ({type(e).__name__}: {e})")
+    if text is None:
+        return GrantReading(None, None, None)
+    try:
+        entries = json.loads(text)
+    except ValueError as e:
+        return GrantReading(None, None, f"{path} is not JSON ({e})")
+    if not isinstance(entries, list):
+        return GrantReading(None, None, f"{path} holds a {type(entries).__name__}, not a list")
+    mine: list[tuple[dt.datetime, int, dict[str, Any]]] = []
+    for i, e in enumerate(entries):
+        whose = e.get("account") if isinstance(e, dict) else None
+        if isinstance(whose, str) and whose.strip() and whose != account_name:
+            continue
+        if why := grant_entry_problem(e):
+            who = whose if isinstance(whose, str) and whose.strip() else "whose account cannot be read"
+            return GrantReading(None, None, f"{path} entry {i} ({who}) is malformed: {why}")
+        if (set_at := parse_ts(e["set_at"])) <= now:
+            mine.append((set_at, i, e))
+    if not mine:
+        return GrantReading(None, None, None)
+    newest = max(mine, key=lambda m: (m[0], m[1]))[2]
+    if newest["days"] == 0:
+        return GrantReading(None, None, None)
+    if now < parse_ts(newest["expires_at"]):
+        return GrantReading(newest, None, None)
+    return GrantReading(None, newest, None)
+
+
+def record_grant(cdir: pathlib.Path, account: str, set_by: str, now: dt.datetime, *, days: int | None = None,
+                 expires_at: str | None = None, owner_words: str | None = None, end: bool = False,
+                 why: str | None = None, rules: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Append to `<cdir>/quota-grants.json` (module doc, THE OWNER'S GRANT) the owner's GRANT of `days` borrowed days to
+    the account `account` until `expires_at`, in the owner's own words `owner_words`, or with `end` the END of the
+    account's grant (`why`, optional, says why), each set at `now` by `set_by`. It records the owner's words and decides
+    nothing. Raises ValueError, one line, with nothing written, for an account no row of model_rules.json `accounts`
+    names; an empty `set_by`; an end given days, an expiry or owner's words; a grant missing its days, its expiry or the
+    owner's words, or given `why`; days outside 1 to MAX_GRANT_DAYS; an expiry without a zone or not after `now`; empty
+    owner's words; and a grants file that cannot be read as a list (nothing is appended to a record that cannot be
+    read). The write is `record`'s: the list read, the entry appended, the file replaced. -> the entry recorded."""
+    try:
+        accounts.by_name(account, rules or coord.rules())
+    except accounts.UnknownAccount as e:
+        raise ValueError(str(e)) from None
+    if not set_by.strip():
+        raise ValueError("who records the owner's words (--by) is empty")
+    if end:
+        if days is not None or expires_at is not None or owner_words is not None:
+            raise ValueError("an end (--end) takes no days, expiry or owner's words: it ends the account's grant")
+        entry: dict[str, Any] = {"account": account, "days": 0, "set_at": now.isoformat(), "set_by": set_by,
+                                 "why": why or ""}
+    else:
+        if why is not None:
+            raise ValueError("a grant carries the owner's words (--owner-words); --why is an end's")
+        if days is None or expires_at is None or owner_words is None:
+            raise ValueError("a grant needs its days, its expiry and the owner's words (--days, --expires, "
+                             "--owner-words), or --end")
+        if not 1 <= days <= MAX_GRANT_DAYS:
+            raise ValueError(f"days {days} is outside 1 to {MAX_GRANT_DAYS}: a week has seven days, and day 1 is the "
+                             "plan's")
+        try:
+            expiry = parse_ts(expires_at)
+        except ValueError:
+            raise ValueError(f"the expiry {expires_at!r} is not an ISO time with a zone") from None
+        if expiry <= now:
+            raise ValueError(f"the expiry {expiry.isoformat()} is not after now ({now.isoformat()})")
+        if not owner_words.strip():
+            raise ValueError("the owner's words (--owner-words) are empty: the owner's quote is required")
+        entry = {"account": account, "days": days, "expires_at": expiry.isoformat(), "set_at": now.isoformat(),
+                 "set_by": set_by, "owner_words": owner_words}
+    if problem := grant_entry_problem(entry):
+        raise ValueError(f"the entry would be malformed: {problem}")
+    path = cdir / GRANTS
+    try:
+        entries = coord.read_json(path, [])
+    except (OSError, ValueError) as e:
+        raise ValueError(f"{path} cannot be read ({type(e).__name__}: {e}): nothing is appended to a record that "
+                         "cannot be read") from None
+    if not isinstance(entries, list):
+        raise ValueError(f"{path} holds a {type(entries).__name__}, not a list: nothing is appended to it")
+    entries.append(entry)
+    coord.write_json(path, entries)
+    return entry
+
+
+def current(account: str | None = None, now: dt.datetime | None = None, coord_dir: str | None = None,
+            telemetry_dir: str | pathlib.Path = usage_report.DIR) -> dict[str, Any]:
+    """The estimate for the account `account` names (None: the one CLAUDE_CONFIG_DIR selects) at `now` (None: now), at
+    the days the owner's grant in force for that account borrows (`grant_in_force`, module doc THE OWNER'S GRANT),
     exactly as `budget.py --json` prints it; what another tool that sizes work against the quota calls (kb/Work
     `r2_cost.py`). Raises accounts.UnknownAccount for an account model_rules.json does not name."""
     now = now or dt.datetime.now(dt.timezone.utc)
     rules = coord.rules()
     acct = accounts.resolve(account, rules)
     tdir = pathlib.Path(telemetry_dir)
-    readings = coord.read_json(coord.coord_dir(coord_dir) / "readings.json", [])
+    cdir = coord.coord_dir(coord_dir)
+    readings = coord.read_json(cdir / "readings.json", [])
     live, problem = live_reading(acct)
     if live is not None and parse_ts(live["noted_at"]) > now:
         # A figure measured in the future (a wrong clock) is outside every week `estimate` can anchor in: say so.
@@ -244,10 +429,30 @@ def current(account: str | None = None, borrow_days: int = 0, now: dt.datetime |
                    f"{now.isoformat()} (clock skew?): it anchors nothing")
     elif live is not None:
         readings = [*readings, live]     # `estimate` anchors on the newest reading of the current week, this one included
-    out = estimate(now, readings, lambda s, u: telemetry_events(tdir, s, u), rules, acct, borrow_days)
+    grant = grant_in_force(cdir, acct.name, now)
+    out = estimate(now, readings, lambda s, u: telemetry_events(tdir, s, u), rules, acct, grant.days)
+    out.update(grant=grant.grant, grant_expired=grant.expired, grant_problem=grant.problem, grant_note=grant.words())
     out["live_problem"] = problem
     out["anchor_note"] = anchor_note(out, now) if out["anchor"] else None
     return out
+
+
+def line(out: dict[str, Any]) -> str:
+    """The estimate `out` (`current`) as budget.py prints it, and `landing_driver.py grant` after it records: the weekly
+    figure against the allowance in force, with its day and the owner's grant in force and the plan's line beside it (an
+    expired newest grant or a grant file problem in brackets of its own); the session; the decision and when a hold
+    ends; the anchor; and every input that could not be read."""
+    name = out["account"]
+    day = f"day {out['day']}" + (f", {out['grant_note']}; the plan's line is {out['plan_allowance_pct']} %"
+                                 if out["grant"] else "")
+    lapsed = f" ({out['grant_note']})" if out["grant_note"] and not out["grant"] else ""
+    return (f"{name}: weekly ≈ {out['weekly_est_pct']} % of an allowance of {out['allowance_pct']} % ({day}){lapsed}; "
+            f"session ≈ {out['session_est_pct']} % → {out['decision']}{' until ' + out['resume_at'] if out['resume_at'] else ''}"
+            f"{out['anchor_note'] or f' (no {name} meter reading this week: estimate from telemetry alone)'}"
+            f"{' (METER FILE PROBLEM: ' + out['live_problem'] + ')' if out['live_problem'] else ''}"
+            f"{'' if out['telemetry_account'] else ' (account id unknown: every account telemetry counted)'}"
+            + (f" ({n} unstamped reading(s) this week anchor nothing: --record a fresh one)"
+               if (n := out["unstamped_readings"]) else ""))
 
 
 def anchor_note(out: dict[str, Any], now: dt.datetime) -> str:
@@ -280,7 +485,6 @@ def record(cdir: pathlib.Path, acct_name: str, weekly: float, session: float, se
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--borrow-days", type=int, default=0, help="days of later allowance the owner allowed (never assumed)")
     ap.add_argument("--now", help="ISO time with a zone (tests); default now")
     ap.add_argument("--coord", help=f"coordination directory (default ${coord.ENV} or {coord.DEFAULT})")
     ap.add_argument("--account", help="a named account from model_rules.json accounts (default: the one "
@@ -302,18 +506,8 @@ def main(argv: list[str] | None = None) -> int:
             ap.error("--record needs --weekly and --session")
         print(json.dumps(record(coord.coord_dir(a.coord), acct.name, a.weekly, a.session, a.session_reset, now)))
         return 0
-    out = current(acct.name, a.borrow_days, now, a.coord, a.telemetry_dir)
-    if a.json:
-        print(json.dumps(out, indent=1))
-    else:
-        print(f"{acct.name}: weekly ≈ {out['weekly_est_pct']} % of an allowance of {out['allowance_pct']} % (day {out['day']}"
-              f"{', borrowing ' + str(a.borrow_days) if a.borrow_days else ''}); session ≈ {out['session_est_pct']} %"
-              f" → {out['decision']}{' until ' + out['resume_at'] if out['resume_at'] else ''}"
-              f"{out['anchor_note'] or f' (no {acct.name} meter reading this week: estimate from telemetry alone)'}"
-              f"{' (METER FILE PROBLEM: ' + out['live_problem'] + ')' if out['live_problem'] else ''}"
-              f"{'' if out['telemetry_account'] else ' (account id unknown: every account telemetry counted)'}"
-              + (f" ({n} unstamped reading(s) this week anchor nothing: --record a fresh one)"
-                 if (n := out["unstamped_readings"]) else ""))
+    out = current(acct.name, now, a.coord, a.telemetry_dir)
+    print(json.dumps(out, indent=1) if a.json else line(out))
     return 0
 
 

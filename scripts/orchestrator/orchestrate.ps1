@@ -14,7 +14,8 @@ Design: docs/rearchitecture/DESIGN-orchestrator-loop.md. Each iteration, in this
      the STOP a person wrote stands until stop.ps1 -Clear), see stop.ps1
   3. circuit breaker: three consecutive units that fail (nonzero exit, invalid or missing handoff, or under
      -FastFailSeconds without a `done` handoff) stop the loop with an owner note; exponential backoff between failures
-  4. budget.py decides go / hold-session / hold-day / stop-week
+  4. budget.py decides go / hold-session / hold-day / stop-week, at the owner's grant of borrowed days in force for the
+     account (the one statement of borrowed days, recorded by landing_driver.py grant; DESIGN-landing-pipeline.md 9.5)
   5. the next unit: next_unit.py (the OPERATOR's steer handoff.operator.json first, written by steer.ps1 and consumed when
      its unit starts; -Unit writes the first unit through steer.ps1; then the last handoff's next_unit,
      then the deterministic checks over the landing lane's survey: a `decide` unit only for the DECISION rows no script
@@ -78,7 +79,6 @@ param(
     [ValidateSet('acceptEdits', 'auto', 'bypassPermissions', 'dontAsk', 'plan', 'manual')]
     [string]$PermissionMode = 'bypassPermissions',   # owner 2026-10-04 (D1): allowed for the COBOL work; the repo's hooks are the guard
     [double]$GraceMinutes = 30,
-    [int]$BorrowDays = 0,
     [ValidateSet('', 'wave', 'campaign', 'enqueue', 'decide')]
     [string]$Unit = '',
     # The campaign lane: the kb/Work clusters (each a lead note's id, or a campaign name; several are comma-separated,
@@ -299,7 +299,7 @@ function Start-ProgressTick([string]$unit, [datetime]$started, [string]$ref) {
 # lanes' own on-disk state within one period. NEVER ON THE EVENT LOOP and NEVER FATAL: the call runs as a
 # background process, one at a time (one due while one runs is skipped), its lines said (all but "running"), a failure said
 # and the unit continuing. The call names THIS supervisor (--supervisor-pid $PID, the pid of $Lock), and `ensure` records
-# its settings (--claude, --permission-mode, --max-agents, --borrow-days, --telemetry-dir) for this supervisor's account
+# its settings (--claude, --permission-mode, --max-agents, --telemetry-dir) for this supervisor's account
 # lane while it holds the lock; the driver is bound to no supervisor and serves every lane on its own (design section 9.4
 # of DESIGN-landing-pipeline.md). -ReviewAgents 0 gives this supervisor's lane no review step; -LandLaneSeconds 0 calls
 # nothing.
@@ -323,7 +323,7 @@ function Start-DriverCall {
     if ($script:DriverCall) { return }   # the previous call still runs: this one is skipped, the next carries it
     $exe, $pre = Resolve-Launch $ClaudeExe
     $argList = @((Join-Path $Here 'landing_driver.py'), '--coord', $CoordDir, 'ensure', '--repo', $RepoDir, '--supervisor-pid', "$PID",
-        '--permission-mode', $PermissionMode, '--max-agents', "$ReviewAgents", '--borrow-days', "$BorrowDays")
+        '--permission-mode', $PermissionMode, '--max-agents', "$ReviewAgents")
     foreach ($piece in @($exe) + @($pre)) { $argList += "--claude=$piece" }   # the one launch rule: Resolve-Launch
     if ($TelemetryDir) { $argList += @('--telemetry-dir', $TelemetryDir) }
     try { $script:DriverCall = Start-PyBackground $argList }
@@ -448,7 +448,7 @@ function Build-Prompt([string]$unit, [string]$scratch, [string]$sessionId) {
         param($t)
         $t.Replace('{TASKS_DIR}', $tasksDir).Replace('{COORD}', $CoordDir).Replace('{HANDOFF}', $Handoff).Replace('{STOP_UNIT}', $StopUnit).
            Replace('{PREV_HANDOFF}', $LastHandoff).Replace('{SCRATCH}', $scratch).Replace('{FLEET_STOP}', $FleetStop).Replace('{GLOBAL_STOP}', $GlobalStop).
-           Replace('{BORROW_DAYS}', "$BorrowDays").Replace('{CLUSTER_ARG}', $(if ($unit -eq 'campaign') { " --cluster $UnitCluster" } else { '' }))
+           Replace('{CLUSTER_ARG}', $(if ($unit -eq 'campaign') { " --cluster $UnitCluster" } else { '' }))
     }
     $common = & $sub (Get-Content (Join-Path $Here 'units/common.md') -Raw)
     $own = & $sub (Get-Content (Join-Path $Here "units/$(Get-PromptFile $unit).md") -Raw)
@@ -757,15 +757,15 @@ try {
         # The landing driver is ensured between units too: its period, not the unit's life, decides.
         if (-not $DryRun) { Step-Lane }
 
-        $budgetArgs = @((Join-Path $Here 'budget.py'), '--json', '--borrow-days', "$BorrowDays")
+        $budgetArgs = @((Join-Path $Here 'budget.py'), '--json')
         if ($TelemetryDir) { $budgetArgs += @('--telemetry-dir', $TelemetryDir) }
         $budget = Invoke-Py $budgetArgs | ConvertFrom-Json
-        Say "budget ($($budget.account)): weekly $($budget.weekly_est_pct) % of $($budget.allowance_pct) %, session $($budget.session_est_pct) % -> $($budget.decision)$(if ($budget.anchor) { $budget.anchor_note } else { " (no $($budget.account) reading anchors this week)" })$(if ($budget.live_problem) { " (METER FILE PROBLEM: $($budget.live_problem))" })$(if ($budget.unstamped_readings) { " ($($budget.unstamped_readings) unstamped reading(s) anchor nothing)" })"
+        Say "budget ($($budget.account)): weekly $($budget.weekly_est_pct) % of $($budget.allowance_pct) %$(if ($budget.grant_note) { " ($($budget.grant_note)$(if ($budget.grant) { "; the plan's line is $($budget.plan_allowance_pct) %" }))" }), session $($budget.session_est_pct) % -> $($budget.decision)$(if ($budget.anchor) { $budget.anchor_note } else { " (no $($budget.account) reading anchors this week)" })$(if ($budget.live_problem) { " (METER FILE PROBLEM: $($budget.live_problem))" })$(if ($budget.unstamped_readings) { " ($($budget.unstamped_readings) unstamped reading(s) anchor nothing)" })"
         if ($budget.decision -eq 'stop-week') { Say 'weekly cap reached: ending the loop'; break }
         $hold = $budget.decision -in @('hold-session', 'hold-day')
         if ($hold -and $OverrideHold -and -not $DryRun) { Say "owner override: $($budget.decision) lifted (-OverrideHold)"; $hold = $false }
         if ($hold -and $DryRun) {
-            Say "DRY RUN: would hold until $($budget.resume_at) (-BorrowDays moves a hold-day), then:"
+            Say "DRY RUN: would hold until $($budget.resume_at) (the owner's grant moves a hold-day: landing_driver.py grant), then:"
         } elseif ($hold) {
             Say "holding until $($budget.resume_at)"
             # ConvertFrom-Json already turns an ISO time into a local DateTime; a string is parsed with its offset.
