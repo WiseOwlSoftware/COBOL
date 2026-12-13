@@ -21,9 +21,9 @@ workstream (W1 to W11, section 12).
 | The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | list BUILT; tree designed |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | W7 | BUILT (`train_state.py`, `train_lane.py`, `train.select`, `lane_replay.py`; DESIGN-orchestrator-loop.md 17.6) |
 | Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | designed |
-| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | designed |
+| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | BUILT, less the review lane's runs as jobs, the held loser of 7.5, the finisher brief and the `decide` unit (the note's addendum) (`jobs.py`, `landing_states.py`, `reports.write_lane_head`, the tick's step 5, `next_unit.pending_keys`, `prune_worktrees --owner`) |
 | The worktree lease | 9.1 | W10 | designed |
-| The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | designed |
+| The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | BUILT, less the train lane's gate read-back in OBSERVE (the note's addendum) (`landing_driver.mode`, `land_lane.py tick --observe`, `journal_bounces`, `lane_health.open_bounces`, the session-start hook's `ensure`) |
 
 ### 0.1 The order of what is left
 
@@ -493,10 +493,10 @@ survey can return names its owner step, its exit, its deadline and its recovery,
 | WAITING FOR REVIEW | review lane `launch` (a review job) | the stamp at the tip | the job's recovery (section 8) |
 | FINDINGS | review lane (a finisher job) | the tip moves and the lane closes the job | the job's recovery |
 | WAITING TO LAND | landing lane `launch` | an attempt at the tip | relaunch |
-| STOPPED (conflict, refusal) | review lane (a finisher job from the attempt's brief: the conflict brief, or the refusing check's own lines); a train's branch as any other's | the tip moves and the lane closes the job | the job's recovery, then a hold; a released train's refusal hold PARKS the train, and a later train carries its members |
+| STOPPED (conflict, refusal) | review lane (a finisher job from the attempt's brief: the conflict brief, or the refusing check's own lines); a train's branch as any other's | the tip moves and the lane closes the job | the finisher's recovery (a conflict finisher that ends at the head it found is a hold; a refusal finisher runs once more first: `review_lane.plan_stop`), then a hold; a released train's refusal hold PARKS the train (`train.park_released`), and a later train carries its members |
 | ENQUEUED | landing lane `watch_queue` | merged, or a bounce | the queue's own state is read each tick |
 | NOT QUEUED | landing lane `requeue` | `enqueue.py land` at the tip | relaunch once, then PARKED |
-| BOUNCED | landing lane `classify_bounce`: a red of a pipeline class (INFRA, RUNNER) is re-queued once per landing and once per cause, a red check's included; a watch that ended at a red is a BOUNCE stop, the review lane's (a finisher job from the watch's own record; a train's branch as any other's), or, held for its cause's fix, the operator's alert; DIRTY or a foreseen conflict: the conflict finisher's | the tip moves and the lane closes the job, or merged | the job's recovery, then a hold that parks nothing |
+| BOUNCED | landing lane `classify_bounce`: a red of a pipeline class (INFRA, RUNNER) is re-queued once per landing and once per cause, a red check's included; a watch that ended at a red is a BOUNCE stop, the review lane's (a finisher job from the watch's own record; a train's branch as any other's), or, held for its cause's fix, the operator's alert; DIRTY or a foreseen conflict: the conflict finisher's | the tip moves and the lane closes the job, or merged | the finisher's recovery (once more at an unchanged head: `review_lane.plan_stop`), then a bounce hold, which parks nothing: the train stays a train for the operator |
 | the tip is past the report's head | landing lane `close_tip` (section 8.3) | the lane's head line covers the tip | immediate: no agent is asked |
 | PARKED | the `decide` unit and the operator | a recorded decision | ⛔ every probe |
 | LANDED | none: terminal | | |
@@ -566,7 +566,13 @@ branch's own report contradicted; `prefer` reads rows 1 and 2 and keeps the firs
 Every agent a lane starts (a reviewer, a conflict, refusal, findings, bounce or main finisher) is a job:
 `<coord>/jobs/<id>.json` with the subject, the role, the worktree and its lease, the brief, the head at the start, the
 runner's pid, the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome. The
-review lane's run record becomes this record; there is one shape for every role.
+review lane's run record becomes this record; there is one shape for every role. `scripts/orchestrator/jobs.py` holds it
+(`register`, an ensure on the job id; `beat`; `finish`, the agent's DONE or BLOCKED with its prose and the worktree and
+branch it actually worked in). A job binds its agent to its subject by REGISTRATION, never by a prompt's text: the
+dispatch registers an implementer job for each group it renders (`make_dispatch_specs.py`, or `jobs.py register` by
+hand) naming its scratch directory, and `progress.py` reads that directory's acts and the job's heartbeat as the
+group's, so a group whose job is alive is never NOT STARTED, wherever its scratch sits and however its prompt is worded
+(the recorded case: a wave's three hand-dispatched groups, reported NOT STARTED while they worked).
 
 ### 8.2 Alive, dead, resumed
 
@@ -580,7 +586,9 @@ lane's to recover, in the tick that sees it:
 3. After the last resume fails, the subject is PARKED with the job's logs.
 
 A dead conflict finisher that committed its merge of `main` is therefore resumed at that commit by the lane within one
-tick, not read as an undescribed commit for eight hours.
+tick, not read as an undescribed commit for eight hours. `jobs.recover` is the step; a job that carries its agent's
+command (`argv`) is started again through `jobs.py run`, which writes the heartbeat each poll and passes the agent's
+session (`--resume`) when the job knows it.
 
 Until the review lane's run record is the job record (section 8.1), its finishers recover by the lane's own rule: a
 CONFLICT finisher that ends with the head unchanged is a hold; a REFUSAL, BOUNCE or FINDINGS finisher that does is
@@ -599,11 +607,21 @@ whose tip is past its report's head, whoever moved it, `close_tip` runs:
    way it gates a train (a detached gate, read back). A RED gate starts a finisher job with the reds.
 4. The lane writes the report: `**HEAD:**` the tip, `Status: DONE`, the gate's line, `## Commits since <old head>` from
    `git log`, and the job's prose under `## Finisher`. It commits nothing in the branch for this: the report lives in the
-   coordination directory.
+   coordination directory. The head is the lane's own header line, `**Lane:** head `<sha>` · gate: <line> · closed <time>`
+   (`reports.write_lane_head`), which the report reader reads before any other head field: the lane writes what the lane
+   reads, and an agent never writes that line.
 5. The subject is WAITING FOR REVIEW by the survey's own rule, and the review lane takes it.
 
 A finisher that pushed a green tip and never touched the report, a finisher that died after its gate, and a hand merge
 all end the same way: reviewed at the new tip. BOUNCED after a finished finisher cannot stall on a report nobody wrote.
+The tip is read from git, never from the agent: when `origin/<branch>` is past the lanes' worktree (an isolated
+finisher pushed from its own worktree), the lane fast-forwards a clean worktree to it first; when a finished job names
+another worktree or branch than its subject's (a finisher that cut a new branch), the subject is read there and the
+lane's write names that branch and worktree in the report. `close_tip` runs as the landing tick's step 5
+(`jobs.real_step`, under no stop and not in OBSERVE). Two DECISION-class readers follow the same rule of recorded
+evidence: a `decide` unit's answer that is an enqueued, unmerged pull request is PENDING, not a failed answer
+(`next_unit.pending_keys`), and a report's `**Lead:**` header field, not its file name, names the note the survey reads
+"superseded" from.
 
 ## 9. Worktrees and the driver
 
@@ -648,6 +666,10 @@ merge queue bounced while the loop was stopped is seen by nobody.
 - **A bounce is an event.** `watch_queue` appends `bounced` (the pull request, the removal, the class) to the subject's
   landing journal (`<coord>/landing/<branch slug>.jsonl`) for every removal GitHub reports, watched attempt or not, so a
   bounce is recorded once whenever it is first seen, and `lane_health` prints each open one with its age.
+  (`land_lane.journal_bounces`, run by every tick right after its survey, in either mode; `cleared` ends an open bounce
+  when the pull request is queued again, pushed past its removal, or gone.) The driver's mode is `landing_driver.mode`,
+  read each cycle; an OBSERVE cycle is the landing tick with `--observe <why>` alone, and `run.json` records the mode and
+  why for `lane_health`'s `driver` figure.
 
 ## 10. Observability (W1)
 
