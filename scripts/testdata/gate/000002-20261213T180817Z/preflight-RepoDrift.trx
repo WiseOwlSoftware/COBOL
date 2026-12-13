@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010" id="e3d07517-4422-4560-918b-9d26aefd2297">
+  <Times creation="2026-12-13T10:17:39.6327142-08:00" queuing="2026-12-13T10:17:39.6327146-08:00" start="2026-12-13T10:17:38.4510925-08:00" finish="2026-12-13T10:35:23.1059737-08:00" />
+  <Results>
+    <UnitTestResult executionId="a7ce348c-a973-45a5-96b1-f49537859c37" testId="da0debee-d02f-44d6-f06b-c574a2be99ec" testName="WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests.EachFleetInstrument_PassesItsSelfTest(script: &quot;r2_inputs.py&quot;, verdict: &quot;=== R2 INPUTS SELF-TEST: PASS ===&quot;, children: 0)" duration="00:00:09.2704812" startTime="2026-12-13T10:23:27.2285452-08:00" endTime="2026-12-13T10:23:27.2285458-08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a7ce348c-a973-45a5-96b1-f49537859c37" />
+    <UnitTestResult executionId="6cfba7a2-26ce-4508-93bf-607922ef957c" testId="d26e2745-5ba0-4e1f-f58d-cce7e2106979" testName="WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests.TheOwnerCheck_FindsAnOwnerTheQueryDoesNotGovern" duration="00:00:00.0096680" startTime="2026-12-13T10:17:45.2333486-08:00" endTime="2026-12-13T10:17:45.2333491-08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6cfba7a2-26ce-4508-93bf-607922ef957c" />
+    <UnitTestResult executionId="d9080c37-ff8b-4011-8f77-575b3c1bdf84" testId="5bbeb9f3-9139-e8a6-1b5b-f0f797afd0e6" testName="WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests.TheIndexAppliesEachScope_AsHoldsDoes" duration="00:06:58.2515487" startTime="2026-12-13T10:25:57.2582525-08:00" endTime="2026-12-13T10:25:57.2582529-08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d9080c37-ff8b-4011-8f77-575b3c1bdf84">
+      <Output>
+        <ErrorInfo>
+          <Message>WiseOwl.Cobol.Tests.Shared.HarnessNonObservationException : ⛔ HARNESS NON-OBSERVATION — this is NOT a value mismatch and NOT a compiler verdict.
+  command : python E:\COBOL\.claude\worktrees\fin-w20262477c-pins\scripts\spec\drift_rules.py --held E:\Temp\tracked-tree-scope-afbb4f3b5de74b47abf847af21f30635.json
+  attempt1: TimedOut — process did not exit within 120000 ms and was killed; it had used 2.6 s of processor time itself (its children not counted); stacks: E:\COBOL\.claude\worktrees\fin-w20262477c-pins\TestResults\build-local\000002-20261213T180817Z\hung-stacks-181880-90206845.txt (2 process(es), 0 managed thread(s); process 181880 not read: no managed runtime in the process; process 212164 not read: no managed runtime in the process); host: 32 logical processor(s), 100 % busy across the attempt; durable flush on the run volume: median 2.9 ms, worst 149.1 ms of 5 probes; write-through append: median 0.1 ms, worst 0.2 ms of 5 probes
+  attempt2: TimedOut — process did not exit within 120000 ms and was killed; it had used 2.8 s of processor time itself (its children not counted); stacks: E:\COBOL\.claude\worktrees\fin-w20262477c-pins\TestResults\build-local\000002-20261213T180817Z\hung-stacks-212296-90404145.txt (2 process(es), 0 managed thread(s); process 212296 not read: no managed runtime in the process; process 181440 not read: no managed runtime in the process); host: 32 logical processor(s), 96 % busy across the attempt; durable flush on the run volume: median 3.1 ms, worst 936.7 ms of 5 probes; write-through append: median 0.2 ms, worst 1.0 ms of 5 probes
+  budget  : 120000 ms for one process (1 unit(s) of 120000 ms; WISEOWL_COBOL_RUN_TIMEOUT_MS sets the unit), per attempt
+  run so far: 55 attempts, 2 retried, 2 unobserved
+  The process never finished, so NOTHING was learned about the program under test. Do not read
+  this as a failing assertion: no output was compared. See plan §11 A12 and the observation log
+  at E:\COBOL\.claude\worktrees\fin-w20262477c-pins\TestResults\build-local\000002-20261213T180817Z\RepoDrift.observations.log.</Message>
+          <StackTrace>   at WiseOwl.Cobol.Tests.Shared.ProcessObserver.ObserveWithRetry(String command, ObservationBudget budget, String runDirectory, Func`1 attempt) in /_/tests/_shared/ProcessObserver.cs:line 413
+   at WiseOwl.Cobol.Tests.Shared.ProcessObserver.ObserveOrThrow(ProcessStartInfo psi, String stdinText, ObservationBudget budget, String runDirectory) in /_/tests/_shared/ProcessObserver.cs:line 345
+   at WiseOwl.Cobol.Tests.Shared.PythonInstrument.Run(ObservationBudget budget, String script, String[] args) in /_/tests/_shared/PythonInstrument.cs:line 72
+   at WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests.TheIndexAppliesEachScope_AsHoldsDoes() in /_/tests/WiseOwl.Cobol.Tests.RepoDrift/TrackedTreeScopeDriftTests.cs:line 341
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="40912d6e-522a-457d-a966-6d40a4bab99d" testId="f046e049-86c5-a80d-db3e-1b53283ca7f1" testName="WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests.TheWalkCheck_FindsEachShapeOfAWalkOfTheTestsTree" duration="00:00:00.2233127" startTime="2026-12-13T10:17:45.2224750-08:00" endTime="2026-12-13T10:17:45.2224753-08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="40912d6e-522a-457d-a966-6d40a4bab99d" />
+    <UnitTestResult executionId="6e0b8c48-8adf-4726-a823-f638f1f548fa" testId="e2fa44c9-d9bf-c21e-20cf-db639df6107d" testName="WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests.EachFleetInstrument_PassesItsSelfTest(script: &quot;r2_collect.py&quot;, verdict: &quot;=== R2 COLLECT SELF-TEST: PASS ===&quot;, children: 0)" duration="00:05:48.8797056" startTime="2026-12-13T10:29:16.1098764-08:00" endTime="2026-12-13T10:29:16.1098765-08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6e0b8c48-8adf-4726-a823-f638f1f548fa">
+      <Output>
+        <ErrorInfo>
+          <Message>WiseOwl.Cobol.Tests.Shared.HarnessNonObservationException : ⛔ HARNESS NON-OBSERVATION — this is NOT a value mismatch and NOT a compiler verdict.
+  command : python E:\COBOL\.claude\worktrees\fin-w20262477c-pins\scripts\arch\r2_collect.py --self-test
+  attempt1: TimedOut — process did not exit within 120000 ms and was killed; it had used 1.2 s of processor time itself (its children not counted); stacks: E:\COBOL\.claude\worktrees\fin-w20262477c-pins\TestResults\build-local\000002-20261213T180817Z\hung-stacks-199216-90441308.txt (2 process(es), 0 managed thread(s); process 199216 not read: no managed runtime in the process; process 187724 not read: no managed runtime in the process); host: 32 logical processor(s), 96 % busy across the attempt; durable flush on the run volume: median 1.2 ms, worst 3.4 ms of 5 probes; write-through append: median 0.1 ms, worst 0.1 ms of 5 probes
+  attempt2: TimedOut — process did not exit within 120000 ms and was killed; it had used 1.3 s of processor time itself (its children not counted); stacks: E:\COBOL\.claude\worktrees\fin-w20262477c-pins\TestResults\build-local\000002-20261213T180817Z\hung-stacks-212600-90621648.txt (2 process(es), 0 managed thread(s); process 212600 not read: no managed runtime in the process; process 182624 not read: no managed runtime in the process); host: 32 logical processor(s), 100 % busy across the attempt; durable flush on the run volume: median 2.1 ms, worst 273.1 ms of 5 probes; write-through append: median 14.6 ms, worst 27.6 ms of 5 probes
+  budget  : 120000 ms for one process (1 unit(s) of 120000 ms; WISEOWL_COBOL_RUN_TIMEOUT_MS sets the unit), per attempt
+  run so far: 60 attempts, 4 retried, 3 unobserved
+  The process never finished, so NOTHING was learned about the program under test. Do not read
+  this as a failing assertion: no output was compared. See plan §11 A12 and the observation log
+  at E:\COBOL\.claude\worktrees\fin-w20262477c-pins\TestResults\build-local\000002-20261213T180817Z\RepoDrift.observations.log.</Message>
+          <StackTrace>   at WiseOwl.Cobol.Tests.Shared.ProcessObserver.ObserveWithRetry(String command, ObservationBudget budget, String runDirectory, Func`1 attempt) in /_/tests/_shared/ProcessObserver.cs:line 413
+   at WiseOwl.Cobol.Tests.Shared.ProcessObserver.ObserveOrThrow(ProcessStartInfo psi, String stdinText, ObservationBudget budget, String runDirectory) in /_/tests/_shared/ProcessObserver.cs:line 345
+   at WiseOwl.Cobol.Tests.Shared.PythonInstrument.Run(ObservationBudget budget, String script, String[] args) in /_/tests/_shared/PythonInstrument.cs:line 72
+   at WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests.Python(String script, String arg, Int32 children) in /_/tests/WiseOwl.Cobol.Tests.RepoDrift/ArchReviewFleetDriftTests.cs:line 88
+   at WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests.EachFleetInstrument_PassesItsSelfTest(String script, String verdict, Int32 children) in /_/tests/WiseOwl.Cobol.Tests.RepoDrift/ArchReviewFleetDriftTests.cs:line 42
+   at InvokeStub_ArchReviewFleetDriftTests.EachFleetInstrument_PassesItsSelfTest(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="fa324956-eac9-4cb6-9f5b-fe3298279125" testId="eb4cfab2-1beb-decf-8be1-5c92f4878cf9" testName="WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm" duration="00:05:35.8824961" startTime="2026-12-13T10:23:17.9633080-08:00" endTime="2026-12-13T10:23:17.9633086-08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fa324956-eac9-4cb6-9f5b-fe3298279125">
+      <Output>
+        <ErrorInfo>
+          <Message>WiseOwl.Cobol.Tests.Shared.HarnessNonObservationException : ⛔ HARNESS NON-OBSERVATION — this is NOT a value mismatch and NOT a compiler verdict.
+  command : node E:\COBOL\.claude\worktrees\fin-w20262477c-pins\scripts\arch\test_wf_r2_review.mjs
+  attempt1: TimedOut — process did not exit within 120000 ms and was killed; it had used 0.2 s of processor time itself (its children not counted); stacks: E:\COBOL\.claude\worktrees\fin-w20262477c-pins\TestResults\build-local\000002-20261213T180817Z\hung-stacks-198620-90087490.txt (2 process(es), 0 managed thread(s), capture out of time; process 198620 not read: no managed runtime in the process; process 186436 not read: no managed runtime in the process); host: 32 logical processor(s), 100 % busy across the attempt; durable flush on the run volume: median 1.3 ms, worst 32.7 ms of 5 probes; write-through append: median 1.3 ms, worst 6.1 ms of 5 probes
+  attempt2: TimedOut — process did not exit within 120000 ms and was killed; it had used 0.2 s of processor time itself (its children not counted); stacks: E:\COBOL\.claude\worktrees\fin-w20262477c-pins\TestResults\build-local\000002-20261213T180817Z\hung-stacks-203700-90256064.txt (3 process(es), 0 managed thread(s); process 203700 not read: no managed runtime in the process; process 207784 not read: no managed runtime in the process; process 193808 not read: ArgumentException: Process 193808 is not running.); host: 32 logical processor(s), 100 % busy across the attempt; durable flush on the run volume: median 1.2 ms, worst 3.2 ms of 5 probes; write-through append: median 0.1 ms, worst 0.3 ms of 5 probes
+  budget  : 120000 ms for one process (1 unit(s) of 120000 ms; WISEOWL_COBOL_RUN_TIMEOUT_MS sets the unit), per attempt
+  run so far: 51 attempts, 2 retried, 1 unobserved
+  The process never finished, so NOTHING was learned about the program under test. Do not read
+  this as a failing assertion: no output was compared. See plan §11 A12 and the observation log
+  at E:\COBOL\.claude\worktrees\fin-w20262477c-pins\TestResults\build-local\000002-20261213T180817Z\RepoDrift.observations.log.</Message>
+          <StackTrace>   at WiseOwl.Cobol.Tests.Shared.ProcessObserver.ObserveWithRetry(String command, ObservationBudget budget, String runDirectory, Func`1 attempt) in /_/tests/_shared/ProcessObserver.cs:line 413
+   at WiseOwl.Cobol.Tests.Shared.ProcessObserver.ObserveOrThrow(ProcessStartInfo psi, String stdinText, ObservationBudget budget, String runDirectory) in /_/tests/_shared/ProcessObserver.cs:line 345
+   at WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm() in /_/tests/WiseOwl.Cobol.Tests.RepoDrift/ArchReviewFleetDriftTests.cs:line 55
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a982e3e2-42a2-49a8-850f-982916a2994f" testId="f9b0601d-ffcd-7293-605f-7078d8bbbd07" testName="WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests.EveryPathAScopeSetsAsideByName_IsGovernedSpecificallyByItsClass" duration="00:05:50.2210826" startTime="2026-12-13T10:31:47.4796626-08:00" endTime="2026-12-13T10:31:47.4796628-08:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a982e3e2-42a2-49a8-850f-982916a2994f">
+      <Output>
+        <ErrorInfo>
+          <Message>WiseOwl.Cobol.Tests.Shared.HarnessNonObservationException : ⛔ HARNESS NON-OBSERVATION — this is NOT a value mismatch and NOT a compiler verdict.
+  command : python E:\COBOL\.claude\worktrees\fin-w20262477c-pins\scripts\spec\drift_rules.py tests/_shared/SpecClauseText.cs tests/WiseOwl.Cobol.Tests.RepoDrift/CatalogCoverageDriftTests.cs tests/_shared/CiWorkflow.cs tests/WiseOwl.Cobol.Tests.RepoDrift/CiWorkflowDriftTests.cs tests/WiseOwl.Cobol.Tests.RepoDrift/CompileWorkerDriftTests.cs src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs tests/WiseOwl.Cobol.Tests.Unit/ProcessGlobalCollectionDriftTests.cs src/WiseOwl.Cobol.Editions/Constructs.g.cs src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs src/WiseOwl.Cobol.Frontend/Expressions/RelationalOperatorGate.cs src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryVocabulary.cs tests/_shared/ScratchDirectory.cs src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs tests/WiseOwl.Cobol.Tests.RepoDrift/StreamPumpDriftTests.cs tests/_shared/TestSourceFormat.cs tests/WiseOwl.Cobol.Tests.RepoDrift/TestSourceFormatDriftTests.cs src/WiseOwl.Cobol.Frontend/Common/TextCarrier.cs src/WiseOwl.Cobol.Runtime/Values/CobolContiguousLayout.cs src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs src/WiseOwl.Cobol.Runtime/Values/CobolVarGroup.cs
+  attempt1: TimedOut — process did not exit within 120000 ms and was killed; it had used 1.9 s of processor time itself (its children not counted); stacks: E:\COBOL\.claude\worktrees\fin-w20262477c-pins\TestResults\build-local\000002-20261213T180817Z\hung-stacks-210928-90585302.txt (2 process(es), 0 managed thread(s); process 210928 not read: no managed runtime in the process; process 197836 not read: no managed runtime in the process); host: 32 logical processor(s), 100 % busy across the attempt; durable flush on the run volume: median 5.8 ms, worst 2359.0 ms of 5 probes; write-through append: median 0.4 ms, worst 0.9 ms of 5 probes
+  attempt2: TimedOut — process did not exit within 120000 ms and was killed; it had used 3.6 s of processor time itself (its children not counted); stacks: E:\COBOL\.claude\worktrees\fin-w20262477c-pins\TestResults\build-local\000002-20261213T180817Z\hung-stacks-209268-90763654.txt (2 process(es), 0 managed thread(s); process 209268 not read: InvalidOperationException: Unable to suspend threads of process 33174.; process 180524 not read: InvalidOperationException: Process has exited, so the requested information is not available.); host: 32 logical processor(s), 100 % busy across the attempt; durable flush on the run volume: median 1.6 ms, worst 2063.9 ms of 5 probes; write-through append: median 0.1 ms, worst 1.1 ms of 5 probes
+  budget  : 120000 ms for one process (1 unit(s) of 120000 ms; WISEOWL_COBOL_RUN_TIMEOUT_MS sets the unit), per attempt
+  run so far: 61 attempts, 4 retried, 4 unobserved
+  The process never finished, so NOTHING was learned about the program under test. Do not read
+  this as a failing assertion: no output was compared. See plan §11 A12 and the observation log
+  at E:\COBOL\.claude\worktrees\fin-w20262477c-pins\TestResults\build-local\000002-20261213T180817Z\RepoDrift.observations.log.</Message>
+          <StackTrace>   at WiseOwl.Cobol.Tests.Shared.ProcessObserver.ObserveWithRetry(String command, ObservationBudget budget, String runDirectory, Func`1 attempt) in /_/tests/_shared/ProcessObserver.cs:line 413
+   at WiseOwl.Cobol.Tests.Shared.ProcessObserver.ObserveOrThrow(ProcessStartInfo psi, String stdinText, ObservationBudget budget, String runDirectory) in /_/tests/_shared/ProcessObserver.cs:line 345
+   at WiseOwl.Cobol.Tests.Shared.PythonInstrument.Run(ObservationBudget budget, String script, String[] args) in /_/tests/_shared/PythonInstrument.cs:line 72
+   at WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests.EveryPathAScopeSetsAsideByName_IsGovernedSpecificallyByItsClass() in /_/tests/WiseOwl.Cobol.Tests.RepoDrift/TrackedTreeScopeDriftTests.cs:line 417
+   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests.EachFleetInstrument_PassesItsSelfTest(script: &quot;r2_inputs.py&quot;, verdict: &quot;=== R2 INPUTS SELF-TEST: PASS ===&quot;, children: 0)" storage="e:\cobol\.claude\worktrees\fin-w20262477c-pins\tests\wiseowl.cobol.tests.repodrift\bin\debug\net11.0\wiseowl.cobol.tests.repodrift.dll" id="da0debee-d02f-44d6-f06b-c574a2be99ec">
+      <Execution id="a7ce348c-a973-45a5-96b1-f49537859c37" />
+      <TestMethod codeBase="E:\COBOL\.claude\worktrees\fin-w20262477c-pins\tests\WiseOwl.Cobol.Tests.RepoDrift\bin\Debug\net11.0\WiseOwl.Cobol.Tests.RepoDrift.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests" name="EachFleetInstrument_PassesItsSelfTest" />
+    </UnitTest>
+    <UnitTest name="WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests.TheOwnerCheck_FindsAnOwnerTheQueryDoesNotGovern" storage="e:\cobol\.claude\worktrees\fin-w20262477c-pins\tests\wiseowl.cobol.tests.repodrift\bin\debug\net11.0\wiseowl.cobol.tests.repodrift.dll" id="d26e2745-5ba0-4e1f-f58d-cce7e2106979">
+      <Execution id="6cfba7a2-26ce-4508-93bf-607922ef957c" />
+      <TestMethod codeBase="E:\COBOL\.claude\worktrees\fin-w20262477c-pins\tests\WiseOwl.Cobol.Tests.RepoDrift\bin\Debug\net11.0\WiseOwl.Cobol.Tests.RepoDrift.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests" name="TheOwnerCheck_FindsAnOwnerTheQueryDoesNotGovern" />
+    </UnitTest>
+    <UnitTest name="WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests.TheIndexAppliesEachScope_AsHoldsDoes" storage="e:\cobol\.claude\worktrees\fin-w20262477c-pins\tests\wiseowl.cobol.tests.repodrift\bin\debug\net11.0\wiseowl.cobol.tests.repodrift.dll" id="5bbeb9f3-9139-e8a6-1b5b-f0f797afd0e6">
+      <Execution id="d9080c37-ff8b-4011-8f77-575b3c1bdf84" />
+      <TestMethod codeBase="E:\COBOL\.claude\worktrees\fin-w20262477c-pins\tests\WiseOwl.Cobol.Tests.RepoDrift\bin\Debug\net11.0\WiseOwl.Cobol.Tests.RepoDrift.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests" name="TheIndexAppliesEachScope_AsHoldsDoes" />
+    </UnitTest>
+    <UnitTest name="WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests.TheWalkCheck_FindsEachShapeOfAWalkOfTheTestsTree" storage="e:\cobol\.claude\worktrees\fin-w20262477c-pins\tests\wiseowl.cobol.tests.repodrift\bin\debug\net11.0\wiseowl.cobol.tests.repodrift.dll" id="f046e049-86c5-a80d-db3e-1b53283ca7f1">
+      <Execution id="40912d6e-522a-457d-a966-6d40a4bab99d" />
+      <TestMethod codeBase="E:\COBOL\.claude\worktrees\fin-w20262477c-pins\tests\WiseOwl.Cobol.Tests.RepoDrift\bin\Debug\net11.0\WiseOwl.Cobol.Tests.RepoDrift.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests" name="TheWalkCheck_FindsEachShapeOfAWalkOfTheTestsTree" />
+    </UnitTest>
+    <UnitTest name="WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests.EachFleetInstrument_PassesItsSelfTest(script: &quot;r2_collect.py&quot;, verdict: &quot;=== R2 COLLECT SELF-TEST: PASS ===&quot;, children: 0)" storage="e:\cobol\.claude\worktrees\fin-w20262477c-pins\tests\wiseowl.cobol.tests.repodrift\bin\debug\net11.0\wiseowl.cobol.tests.repodrift.dll" id="e2fa44c9-d9bf-c21e-20cf-db639df6107d">
+      <Execution id="6e0b8c48-8adf-4726-a823-f638f1f548fa" />
+      <TestMethod codeBase="E:\COBOL\.claude\worktrees\fin-w20262477c-pins\tests\WiseOwl.Cobol.Tests.RepoDrift\bin\Debug\net11.0\WiseOwl.Cobol.Tests.RepoDrift.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests" name="EachFleetInstrument_PassesItsSelfTest" />
+    </UnitTest>
+    <UnitTest name="WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm" storage="e:\cobol\.claude\worktrees\fin-w20262477c-pins\tests\wiseowl.cobol.tests.repodrift\bin\debug\net11.0\wiseowl.cobol.tests.repodrift.dll" id="eb4cfab2-1beb-decf-8be1-5c92f4878cf9">
+      <Execution id="fa324956-eac9-4cb6-9f5b-fe3298279125" />
+      <TestMethod codeBase="E:\COBOL\.claude\worktrees\fin-w20262477c-pins\tests\WiseOwl.Cobol.Tests.RepoDrift\bin\Debug\net11.0\WiseOwl.Cobol.Tests.RepoDrift.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="WiseOwl.Cobol.Tests.RepoDrift.ArchReviewFleetDriftTests" name="TheWorkflow_DryRunDrivesEveryArm" />
+    </UnitTest>
+    <UnitTest name="WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests.EveryPathAScopeSetsAsideByName_IsGovernedSpecificallyByItsClass" storage="e:\cobol\.claude\worktrees\fin-w20262477c-pins\tests\wiseowl.cobol.tests.repodrift\bin\debug\net11.0\wiseowl.cobol.tests.repodrift.dll" id="f9b0601d-ffcd-7293-605f-7078d8bbbd07">
+      <Execution id="a982e3e2-42a2-49a8-850f-982916a2994f" />
+      <TestMethod codeBase="E:\COBOL\.claude\worktrees\fin-w20262477c-pins\tests\WiseOwl.Cobol.Tests.RepoDrift\bin\Debug\net11.0\WiseOwl.Cobol.Tests.RepoDrift.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="WiseOwl.Cobol.Tests.RepoDrift.TrackedTreeScopeDriftTests" name="EveryPathAScopeSetsAsideByName_IsGovernedSpecificallyByItsClass" />
+    </UnitTest>
+  </TestDefinitions>
+</TestRun>
