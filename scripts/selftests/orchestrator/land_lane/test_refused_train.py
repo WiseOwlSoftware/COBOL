@@ -168,10 +168,10 @@ def _replay(attempt: str) -> list[tuple[str, bool, str]]:
     out.append((f"{attempt}: the driver reads the stop as a path in flight: its refusal finisher is due",
                 [s for s, _ in due] == ["finish"] and due[0][1].startswith("the landing was refused (exit 6)"), f"{due}"))
     started = w.tick()
-    prompt = Path(started[0]["prompt"]).read_text(encoding="utf-8") if started else ""
+    prompt = Path(str(started[0].brief)).read_text(encoding="utf-8") if started else ""
     out.append((f"{attempt}: the tick after the refusal starts ONE refusal finisher on the train's branch at the stop's "
                 "head, and collects the attempt",
-                [(r["kind"], r["branch"], r["head"], r["argv"][3]) for r in started]
+                [(rl.kind_of(j), j.subject, j.head, (j.argv or [])[3]) for j in started]
                 == [(rl.REFUSAL, w.branch, a["end_head"], "cobol-finisher")]
                 and coord.read_json(w.attempt, {}).get("collected") is True, f"{started} {w.said}"))
     tail = ("The refusing check's own lines:\n" + "\n".join(rec["refusing"]) if rec["refusing"] else
@@ -226,7 +226,7 @@ def case_003_no_refusal_finisher_starts_under_a_stop_or_above_the_quota_line(exp
     expect("an attempt no finisher took stays the stop's: uncollected",
            coord.read_json(w.attempt, {}).get("collected") is not True)
     expect("... and the stop waits for the next tick the guards pass: one finisher, the attempt collected then",
-           [r["kind"] for r in w.tick()] == [rl.REFUSAL] and coord.read_json(w.attempt, {}).get("collected") is True,
+           [rl.kind_of(j) for j in w.tick()] == [rl.REFUSAL] and coord.read_json(w.attempt, {}).get("collected") is True,
            f"{w.said}")
 
 
@@ -241,7 +241,7 @@ def case_004_the_stop_s_recovery_exhausted_parks_the_train_and_the_planner_offer
     w.end(first[0], head)            # the finisher ended with the head unchanged
     second = w.tick()
     expect("a refusal finisher that ended with the head unchanged is started once more at the same head",
-           [r["kind"] for r in second] == [rl.REFUSAL] and "again" in second[0]["why"] and w.untouched(), f"{w.said}")
+           [rl.kind_of(j) for j in second] == [rl.REFUSAL] and "again" in second[0].why and w.untouched(), f"{w.said}")
     w.end(second[0], head)
     expect("the second one that ends with the head unchanged exhausts the stop's recovery: no third finisher, a REFUSAL "
            "hold at the head",
@@ -263,17 +263,18 @@ def case_005_a_refusal_finisher_s_new_tip_is_published_and_reviewed(expect):
     w = _World("refused-published", "001658-20261213T005713Z-train-20261212T220115Z")
     _, a = w.refuse()
     w.survey(a["end_head"])
-    run = w.tick()[0]
+    job = w.tick()[0]
     moved = "c" * 40
-    w.end(run, moved)
+    w.end(job, moved)
     w.survey(moved, "WAITING FOR REVIEW")   # the finisher's commit: no review covers the branch's new tip
     started = w.tick(origin=rl.Publication(rl.AHEAD, a["end_head"]))
-    done = coord.read_json(Path(run["_path"]), {})
+    done = rl.jobs.get(w.c, job.id)
     expect("a refusal finisher that moved the head and left origin behind it is pushed by the lane (a fast-forward), so its "
            "commits are where the review and the landing read them",
-           w.pushes == [(w.branch, moved)] and done.get("published") == "pushed by the lane", f"{w.pushes} {done}")
+           w.pushes == [(w.branch, moved)] and done is not None and done.published == "pushed by the lane",
+           f"{w.pushes} {done}")
     expect("its new tip is reviewed: the same tick starts the branch's reviewer at it, and no second refusal finisher",
-           [(r["kind"], r["head"]) for r in started] == [(rl.REVIEW, moved)], f"{started} {w.said}")
+           [(rl.kind_of(j), j.head) for j in started] == [(rl.REVIEW, moved)], f"{started} {w.said}")
 
 
 if __name__ == "__main__":

@@ -808,7 +808,8 @@ nothing and is not recorded as a tick (`last-tick.json`), so `agent_work` still 
 (default 3) gives the supervisor's lane no review step, and `-LandLaneSeconds 0` calls nothing; the enqueue unit then takes the
 survey (`land_lane.py tick`) before it ticks the review lane. The tick:
 
-1. REAPS the runs whose detached runner is gone without an exit code (DIED) and JUDGES each finished run once.
+1. ADOPTS each run record the lane's directory still holds as its job (`adopt_runs`, DESIGN-landing-pipeline.md
+   section 8.1) and JUDGES each ended job of the lane once.
 2. Starts nothing under a stop addressed to its lane (`land_lane.loop_stop`: the owner's global stop, or the loop's STOP
    or its fleet stop for the loop's lane, the same rule the landing lane obeys) or when `budget.py` does not say `go`:
    the landing costs no tokens and ticks through a budget hold; a reviewer or finisher spends the tick's account (the
@@ -816,18 +817,23 @@ survey (`land_lane.py tick`) before it ticks the review lane. The tick:
 3. LAUNCHES, at most `-ReviewAgents` alive at once, conflict finishers first, then refusal and bounce finishers, findings finishers and reviews in survey order. Only this account's rows are candidates: an OTHER ACCOUNT or OWNER UNKNOWN row is neither reviewed nor
    given a finisher, and the tick says once each such WAITING FOR REVIEW, STOPPED or BOUNCED row it passes over
    (`owner.passed_over`). A launch
-   writes `review-lane/runs/<id>.json` and the prompt, and starts `review_lane.py run <record>` DETACHED
-   (`scripts/detached.py`), which runs `claude -p --agent cobol-reviewer|cobol-finisher` in the main checkout with the
-   prompt on stdin (the role's own definition carries its model, hooks and turn cap) and `COBOL_LOOP_UNIT=review-lane`
-   (`review_lane.LANE_UNIT`), the loop-session mark a unit gets from `orchestrate.ps1`: the agent answers no inbox, the
-   inbox Stop hook never holds its turn end for a watcher, and the SessionStart hook names it no skill. Unmarked, the
-   agents read as the attended operator, armed the operator's watcher and idled past their result, each holding a slot to
-   its ceiling and re-woken by every message. The runner kills the agent at the role's ceiling
-   (`REVIEWER_CEILING_MIN` 90, the finisher's 240: STALLED) or on a loop stop (STOPPED), and records rc, the end head and
-   the verdict the findings file holds.
+   registers a JOB (`<coord>/jobs/<id>.json`, role `reviewer`, `conflict`, `refusal`, `bounce` or `findings`, whose exit
+   is its result: DESIGN-landing-pipeline.md section 8.1) with the agent's command and its brief, and starts the job
+   runner, `jobs.py run <id>`, DETACHED (`jobs.start_registered`, `scripts/detached.py`), which runs `claude -p --agent
+   cobol-reviewer|cobol-finisher` in the main checkout with the prompt on stdin (the role's own definition carries its
+   model, hooks and turn cap) and `COBOL_LOOP_UNIT=review-lane` (`jobs.LANE_UNIT`), the loop-session mark a unit gets
+   from `orchestrate.ps1`: the agent answers no inbox, the inbox Stop hook never holds its turn end for a watcher, and
+   the SessionStart hook names it no skill. Unmarked, an agent reads as the attended operator, arms the operator's
+   watcher and idles past its result, holding a slot to its deadline and re-woken by every message. The runner beats the
+   job's heartbeat each poll, ends the agent at its deadline (its state's row of DESIGN-landing-pipeline.md section 7.4,
+   `review_lane.deadline_min`: 90 minutes for a reviewer, 240 for a finisher; STALLED) or on a loop stop (STOPPED), and
+   records on the job rc, the end head and the verdict the findings file holds. A job whose runner died with no result
+   is the landing lane's jobs step's (`jobs.recover`: the agent's own session resumed under the lane's preamble, at most
+   twice, then PARKED), never started again from nothing.
 
-**The lease, per branch head.** A reviewer is reviewing a head when the lane's runner for it is alive, or ANY findings
-file that names the branch holds a `start` at the head with no verdict younger than the reviewer ceiling (another
+**The lease, per branch head.** A reviewer is reviewing a head when the lane's reviewer job at that head has no
+result, or ANY findings file that names the branch holds a `start` at the head with no verdict younger than the
+reviewer's deadline (another
 reviewer: an enqueue unit's or an operator's; the survey reads one WAITING FOR REVIEW); a verdict at the
 head in any file means reviewed: its reviewer stamps the report within `STAMP_GRACE_MIN` (5 minutes), and a verdict older
 than that whose stamp never came (a reviewer killed between the two), in the lane's own file or another, is stamped by the
@@ -837,14 +843,17 @@ the tick that first reads it. `review_findings.rounds` is the one reader. The la
 hold it records into the lane's OWN file, where `standing` grants no lease to an open round, so once the operator mends the
 file the lane would read the unit's open round as its own killed one and start a second reviewer of the round. The lane waits for the unit's `collect`, whatever the hold's reason.
 
-**Restart-safe.** A reviewer killed mid-review leaves its `start` (and perhaps findings, and perhaps a cut-off last
-line) in the file; no hand repair follows. The next tick finds the run DIED, mends a tear that is the file's LAST line
-only (`review_findings.repair_interrupted_append`; any other tear is a HOLD for the operator, and a torn file is never
-read for a verdict), and starts the SAME round again: `review_findings.py start` allows a second `start` of a round with
-no verdict, the findings already recorded stand and count at the verdict, and the prompt tells the new reviewer to list
-them (`show`) and record only new ones. Two runs that end with no verdict at one head are a HOLD, not a third; a run a
-loop stop ended (STOPPED) is not one of the two, for reviewer and finisher alike: the stop restarts it however often it
-came.
+**Restart-safe.** A reviewer whose runner died with it is resumed in its own session by the jobs step
+(`jobs.recover`); one its runner ended before a verdict (past its deadline, or an agent that exited without one) leaves
+its `start` (and perhaps findings, and perhaps a cut-off last line) in the file; no hand repair follows. The next tick
+reads the job ENDED with no verdict, mends a tear that is the file's LAST line only
+(`review_findings.repair_interrupted_append`; any other tear is a HOLD for the operator, and a torn file is never read
+for a verdict), and starts the SAME round again: `review_findings.py start` allows a second `start` of a round with no
+verdict, the findings already recorded stand and count at the verdict, and the prompt tells the new reviewer to list
+them (`show`) and record only new ones. Two reviewer jobs that ENDED with no verdict at one head are a HOLD, not a
+third; one a loop stop ended (STOPPED) is not one of the two, for reviewer and finisher alike: the stop restarts it
+however often it came. A reviewer job its recovery PARKED (its agent died three times) is a HOLD at once, naming the job
+and its logs.
 
 **Rounds.** Round 1 reviews the whole branch; a later round (the lane's file holds the previous round's verdict at an
 older head) reviews the diff since that head. Blocking severities are `critical,high,medium` up to
@@ -858,7 +867,8 @@ branch whose FINDINGS stamp covers its tip is a DECISION row; `land_lane.row_dic
 (`prune_worktrees.lane_findings_file`: the DECISION, a worktree and a report, and a last verdict
 `review_findings.finisher_due` accepts, that is FINDINGS with blocking findings that is not the `capped` round). The tick
 launches ONE `cobol-finisher` per head for it (`plan_findings`; a finisher a loop stop cut off is started again, one that
-ended with the head unchanged is tried once more, then a FINDINGS HOLD posted to the mailbox that hands the branch back to
+ended with the head unchanged is tried once more, then (at once for one its recovery PARKED) a FINDINGS HOLD posted to
+the mailbox that hands the branch back to
 the planner: `prune_worktrees.findings_handed_back`, read by `lane_findings_file`, takes it out of the lane's rows and of
 the planner's `lane_findings`, so the next wave plans its finisher with the findings
 file the hold names), after the conflict finishers and
@@ -876,7 +886,8 @@ reads BOUNCED with `conflicts` (merge state DIRTY), gets ONE `cobol-finisher` pe
 `land_lane.py conflict-brief <branch>` verbatim and the stop line, under the same cap
 and runner as a reviewer. The lane collects the exit-4 attempt it took and no other (a DIRTY bounce's latest attempt is
 the ENQUEUED one, whose leads and landing record stay the unit's); the landing lane's `agent_work` leaves the DIRTY
-bounces to it. A finisher that ends with the head unchanged is a HOLD. The finisher's commits make the branch
+bounces to it. A finisher that ends with the head unchanged, or that its recovery PARKED there, is a HOLD. The
+finisher's commits make the branch
 WAITING FOR REVIEW, so the same lane reviews the new tip and the landing lane lands it. Its model follows the conflict
 (`conflict_model`): when the dry merge leaves at most `LIGHT_CONFLICT_MAX` (3) files to resolve by hand,
 not counting the files a tool regenerates (`TOOL_RESOLVED`), it runs with `--model sonnet`. It is measured against what the
@@ -889,7 +900,8 @@ section 7.4: no stop dissolves a train), its prompt carrying the attempt's verdi
 lines of its log (`review_lane.refusal_brief` over `enqueue.refusing_output`) and the stop line, under the same cap and
 runner as a reviewer. The lane collects the exit-6 attempt when it starts the finisher. Its commits make the branch
 WAITING FOR REVIEW, so the same lane reviews the new tip and the landing lane lands it. A finisher that ends with the head
-unchanged is started once more; the second is a REFUSAL hold (`plan_stop`), and a released train's branch is PARKED
+unchanged is started once more; the second (or one its recovery PARKED) is a REFUSAL hold (`plan_stop`), and a released
+train's branch is PARKED
 with it (`review_lane.park_train`, `train.park_released`: each member that takes the train's own commits turned back
 under `## Train PARKED`, then the report shelved under `## Parked`, so the next train carries the other members;
 DESIGN-landing-pipeline.md section 7.4).
@@ -902,20 +914,21 @@ bounce's own record verbatim (`review_lane.bounce_brief`: the attempt, the watch
 run, removal, class, why and act, and the failed run's results in `gate_host.CI_BOUNCE_RESULTS` with the run their
 provenance marker names), under the same cap and runner as a reviewer. Starting it collects nothing: the ENQUEUED
 attempt's leads and landing record stay the enqueue unit's. Its recovery is the refusal finisher's (`plan_stop`): a
-finisher that ends with the head unchanged is started once more, and the second is a BOUNCE hold, which parks nothing:
+finisher that ends with the head unchanged is started once more, and the second (or one its recovery PARKED) is a
+BOUNCE hold, which parks nothing:
 a train dissolved for a red its Windows gate cannot see would be built, gated, reviewed and bounced again, so it stays
 held, a train, until the enqueue unit or the operator re-arms it (`land_lane.py rearm`). A red HELD for its cause's fix
 (`HOLD_BOUNCE`) gets no finisher: it waits for that fix on main, the operator's alert.
 
 **A finisher's work is published before it counts.** A finisher is told to push its commits to the branch
 (`finisher-brief.md` step 4: `git push origin <branch>`, never main, never forced), and the lane does not take its word. A finished
-CONFLICT, REFUSAL, BOUNCE or FINDINGS run that moved its branch's head is checked on every tick until `origin/<branch>` holds the end head
+CONFLICT, REFUSAL, BOUNCE or FINDINGS job that moved its branch's head is checked on every tick until `origin/<branch>` holds the end head
 (`review_lane.publication`, the one predicate: PUSHED, AHEAD, BEHIND, DIVERGED, UNPUBLISHED, UNKNOWN; `status` asks the same
 function, and both read its answer through `Publication.published`): PUSHED and BEHIND (origin holds the end head under later
 commits, as after the landing lane's merge of main and DEVLOG stamp) need nothing, nor does UNPUBLISHED (origin has no such
 branch, a review finisher before its first landing); AHEAD (a fast-forward) is pushed by the lane (`push_tip`: plain, never
 forced, never main) so the review and the landing read the new tip; DIVERGED and UNKNOWN are a HOLD (kind conflict, the
-operator mailed) naming both heads. The run's `published` field ends the check. The same tick runs the stall detector (`stalled`): a branch the survey reads WAITING FOR REVIEW, STOPPED,
+operator mailed) naming both heads. The job's `published` field ends the check. The same tick runs the stall detector (`stalled`): a branch the survey reads WAITING FOR REVIEW, STOPPED,
 BOUNCED or a findings DECISION that stands at one head and state for `IDLE_ALERT_MIN` (60) minutes with no lane agent running
 and no open hold is printed and mailed once per head; `review-lane/idle/<slug>.json` records only when it was first read so.
 
@@ -928,7 +941,7 @@ about reviews; the finishers of every other stop (GATE RED, UNTESTED, a
 required check that failed before the queue took the pull request) stay its step 4.
 
 **Measure.** DONE -> review stamp latency per branch (`review_findings.py summary`, `landing_measure.py`);
-`review_lane.py status` lists every run with its log and verdict.
+`review_lane.py status` lists every job of the lane with its log and verdict.
 
 **The worktree lease.** A conflict or findings finisher writes in the branch's worktree, so `launch` takes the worktree's
 lease first (`scripts/worktree_lease.py`, DESIGN-landing-pipeline.md section 9.1): a `job` lease named by
@@ -938,7 +951,10 @@ run record carries the lease's id, the runner presents it to the agent (WISEOWL_
 commits run under it) and releases it when the agent ends. A reviewer is read-only and takes none.
 
 **Tests.** `review_lane.py --self-test` (discovered and run by `scripts/self_tests.py` in every gate and in CI) drives
-the tick over planted surveys and stubbed spawn/liveness/budget collaborators, and the runner over a stub agent;
+the tick over planted surveys and stubbed spawn and budget collaborators; the job runner over a stub agent (its deadline,
+a loop stop, a job whose exit is its result) is `test_jobs.py`'s, and the replays of the lane's agents as jobs (a dead
+finisher resumed at its merge, a dead reviewer resumed then held, two reviews with no verdict held, the adoption of the
+run records and the readers over it) are `test_review_lane_jobs.py`'s;
 `test_orchestrate_lane.ps1` proves the supervisor names itself and hands the driver the review lane's arguments,
 `--max-agents 0` at `-ReviewAgents 0`, and `test_landing_driver.py` that its lane then runs no review step;
 `scripts/self_test_arms.py` holds the supervisor's chaining and the enqueue unit's step 2 (its `WIRING`) and the
@@ -962,7 +978,7 @@ cycle, a reviewer running -> FAST_S, CLEAN -> the next `land` step; FINDINGS and
 **One driver, many paths: the path records.** The decision of PB6579 reads "one driver per path"; the driver is one per
 coordination directory instead, because the paths share what serializes them anyway (one gate slot pool, one train
 cycle at a time, one `-ReviewAgents` cap) and because each lane already keeps a record PER PATH that names its step and its
-head: a train's journal, a landing's attempt, a reviewer's or finisher's run, the survey row of a branch. Per-path
+head: a train's journal, a landing's attempt, a reviewer's or finisher's job, the survey row of a branch. Per-path
 processes would duplicate those records and race on the same locks. `landing_driver.paths` reads them, for one account
 lane (its open train and the branches its own survey reads as its own), into one list, a
 `PathStep` per path (its branch or `train <id>`, the step that moves it next: `gate`, `land`, `review`, `finish`, `merge
