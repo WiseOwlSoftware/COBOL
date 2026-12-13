@@ -1,0 +1,7 @@
+[H:123       ]
+G-OUT = H:123
+[H:12345     ]
+TALLY 0
+TALLY 1
+[3123        ]
+ITEM9=I

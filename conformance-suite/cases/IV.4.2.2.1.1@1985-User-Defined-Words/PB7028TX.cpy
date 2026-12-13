@@ -1,0 +1,1 @@
+       01  FROM-TXT PIC X(3) VALUE "TXT".
