@@ -77,14 +77,23 @@ class World:
         self.notes: list[str] = []
         self.said: list[str] = []
         self.verdicts: list[str] = []        # planted outcomes, consumed first; then RED/GREEN by membership
+        self.verdict_checks: list[list[str]] = []   # the failed checks each planted outcome carries, consumed beside it
         self.refuse_release = False
         self.hangs: list[dict] = []          # the `hung` records a HUNG gate's record carries
         self.members: dict[str, list[str]] = {}
         self.closed_faults: set[str] = set()
+        self.main_red: list[str] = []        # checks that fail at the base `base` (and pass at `moved`)
+        self.head = "base"                   # origin/main's head
+        self.probes: dict[str, dict] = {}    # answer file -> request
+        self.controls: list[str] = []        # the base controls built
+        self.filed: set[str] = set()         # checks an open kb/Work defect names
 
     def now(self) -> float:
         self.t += 1
         return self.t
+
+    def failing(self, members, base) -> list[str]:
+        return [c for c in self.main_red if base == "base"] + [f"Unit::{m}.red" for m in sorted(set(members) & self.red)]
 
     def effects(self) -> "tl.Effects":
         def select(ready, n):
@@ -98,7 +107,7 @@ class World:
                     continue
                 chosen.append(r)
             stale = {b: why for b, why in self.stale.items() if b in [r.branch for r in ready]}
-            return train.Selection("base", tuple(chosen[:n]), stale, waits, {})
+            return train.Selection(self.head, tuple(chosen[:n]), stale, waits, {})
 
         def build(sid, members, base):
             if sid not in self.members:
@@ -109,10 +118,24 @@ class World:
 
         def outcome(g, now):
             if self.verdicts:
-                return self.verdicts.pop(0), "planted", {}
-            if set(g["members"]) & self.red:
-                return "RED", "run 1: RED", {"failed": ["Unit RED"], "unjudged": ["host x"]}
+                return self.verdicts.pop(0), "planted", {"checks": self.verdict_checks.pop(0) if self.verdict_checks else []}
+            if fails := self.failing(g["members"], g.get("base") or "base"):
+                return "RED", "run 1: RED", {"failed": ["Unit RED"], "unjudged": ["host x"], "checks": fails}
             return "GREEN", "run 1: GREEN", {}
+
+        def probe(req, answer):
+            self.probes.setdefault(str(answer), req)
+            return 7000 + list(self.probes).index(str(answer))
+
+        def probe_answer(p, now):
+            req = self.probes[str(p["answer"])]
+            fails = self.failing([m for m, _ in req["merge"]], req["base"])
+            return "DONE", {c: train.FAIL if c in fails else train.PASS for c in req["checks"]}, "planted"
+
+        def build_control(sid, base):
+            if sid not in self.controls:
+                self.controls.append(sid)
+            return {"branch": None, "worktree": str(self.d / sid), "head": base, "base": base, "merged": [], "dropped": {}}
 
         def release(sid):
             if self.refuse_release:
@@ -148,7 +171,8 @@ class World:
             launch=launch, gate_since=lambda ref, since: any(w == ref["worktree"] and t >= since for w, t in self.launch_times),
             outcome=outcome, hang=lambda g: list(self.hangs), release=release, shelve=shelve, mark=mark, record=record,
             notify=lambda subject, body: self.notes.append(subject), lane_fault_closed=lambda k: k in self.closed_faults,
-            account=self.account, now=self.now)
+            probe=probe, probe_answer=probe_answer, build_control=build_control, main_head=lambda: self.head,
+            flake_filed=lambda c: c in self.filed, changed=lambda base, tip: [], account=self.account, now=self.now)
 
     def step(self, k: int = 1) -> None:
         for _ in range(k):
@@ -325,28 +349,87 @@ def case_059_the_other_accounts_driver_never_steps_a_red_train(expect):
                  (mine.marked, [r[:2] for r in mine.records][:1], mine.open()), (["m-a"], [(tid, "red")], None))
 
 
-def case_060_a_red_train_is_bisected_to_its_red_member(expect):
+def case_060_a_red_train_is_located_by_probes_against_a_base_control(expect):
     w = World(["b-a", "b-b", "b-c", "b-d"], red={"b-c"})
     w.run_out()
     tid = w.built[0][0]
-    expect.equal("the RED train is shelved, its first half gated as subset b1 (GREEN: released, its members land), then "
-                 "[b-c] as b2 (RED: shelved), and the search ends on b-c",
-                 (w.built[:3], w.released[:1], w.shelved),
-                 ([(tid, ["b-a", "b-b", "b-c", "b-d"]), (f"{tid}-b1", ["b-a", "b-b"]), (f"{tid}-b2", ["b-c"])],
-                  [f"{tid}-b1"], [tid, f"{tid}-b2"]))
-    expect.equal("the red member's report turns SPLIT (its finisher), the account is told, and the train is recorded red "
-                 "with its two bisect gates; the train finished, and b-d rides the next train",
-                 (w.marked, w.sections.get("b-c"), len(w.notes), w.records[0], w.built[3][1] if len(w.built) > 3 else None),
-                 (["b-c"], train.GATE_RED_SECTION, 1, (tid, "red", 2), ["b-d"]))
-    first = next(e for e in ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), tid)) if e["event"] == "gate-read")
-    expect.equal("the RED gate-read carries its class, minutes, members and the record's failed and unjudged checks "
-                 "(DESIGN-landing-pipeline.md section 10)",
-                 (first["class"], isinstance(first["minutes"], float), first["members"], first["failed"], first["unjudged"]),
-                 ("RED", True, ["b-a", "b-b", "b-c", "b-d"], ["Unit RED"], ["host x"]))
+    asked = [(r["target"], r["members"], r["checks"]) for r in w.probes.values()]
+    expect.equal("the RED train is shelved, then its failed check is probed at the base first (the control), then with "
+                 "each member alone: no subset is gated",
+                 (w.shelved, asked[:2], [a[1] for a in asked[1:]], w.controls),
+                 ([tid], [("base", [], ["Unit::b-c.red"]), ("member", ["b-a"], ["Unit::b-c.red"])],
+                  [["b-a"], ["b-b"], ["b-c"], ["b-d"]], []))
+    expect.equal("b-c's report turns SPLIT (its finisher), the account is told, the train is recorded red with no "
+                 "whole-population attribution gate, and the rest ride as its REMAINDER train, gated once and released",
+                 (w.marked, w.sections.get("b-c"), len(w.notes), w.records[0], w.built[1][1], w.released),
+                 (["b-c"], train.GATE_RED_SECTION, 1, (tid, "red", 0), ["b-a", "b-b", "b-d"], [w.built[1][0]]))
+    lane = tl.lane_dir(w.cdir, w.account)
+    first = next(e for e in ts.read(ts.journal_path(lane, tid)) if e["event"] == "gate-read")
+    expect.equal("the RED gate-read carries its class, minutes, members, the record's failed and unjudged checks and the "
+                 "checks the search probes (DESIGN-landing-pipeline.md sections 4 and 10)",
+                 (first["class"], isinstance(first["minutes"], float), first["members"], first["failed"], first["unjudged"],
+                  first["checks"]),
+                 ("RED", True, ["b-a", "b-b", "b-c", "b-d"], ["Unit RED"], ["host x"], ["Unit::b-c.red"]))
+    fin = [e for e in ts.read(ts.journal_path(lane, tid)) if e["event"] == "finished"][0]
+    rem = ts.fold(ts.read(ts.journal_path(lane, w.built[1][0])))
+    expect.equal("the parent's `finished` names the remainder, whose `planned` names its parent",
+                 (fin["remainder"]["train"], rem.parent, [m[0] for m in rem.members]), (w.built[1][0], tid, ["b-a", "b-b", "b-d"]))
     one = World(["b-solo"], red={"b-solo"})
     one.run_out()
-    expect.equal("a red train of one is its own red member, with no bisect gate",
-                 (one.marked, one.records[0][1:], len(one.built)), (["b-solo"], ("red", 0), 1))
+    expect.equal("a red train of one is probed too (base, then the member): it is named, with no gate beyond its own",
+                 (one.marked, one.records[0][1:], len(one.built), len(one.probes)), (["b-solo"], ("red", 0), 1, 2))
+
+
+def case_062_two_members_each_red_are_both_named(expect):
+    w = World(["b-a", "b-b", "b-c"], red={"b-a", "b-c"})
+    w.run_out()
+    expect.equal("each member whose probe fails a check of the train is named; the other is the remainder",
+                 (sorted(w.marked), w.built[1][1], w.records[0][1:]), (["b-a", "b-c"], ["b-b"], ("red", 0)))
+
+
+def case_064_main_red_stops_the_line_until_a_probe_at_a_newer_main_passes(expect):
+    w = World(["b-a", "b-b"])
+    w.main_red = ["Unit::T.main"]
+    w.verdicts = []
+    fx_outcome_checks = ["Unit::T.main"]
+    w.run_out()
+    tid = w.built[0][0]
+    lane = tl.lane_dir(w.cdir, w.account)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, None)
+    expect.equal("the check fails at the base alone: MAIN RED, nobody marked, no remainder, main-red.json written with the "
+                 "base and the checks, the account told",
+                 (w.marked, rec["base"], rec["checks"], any("MAIN RED" in n for n in w.notes), len(w.built)),
+                 ([], "base", fx_outcome_checks, True, 1))
+    w.step(3)
+    expect.equal("while it stands and main has not moved, no train is planned, and that is said",
+                 (len(w.built), any("MAIN RED at base" in s for s in w.said)), (1, True))
+    w.head = "moved"
+    w.main_red = []
+    w.step(3)
+    w.run_out()
+    events = [e["event"] for e in tl.ts.lane_events(lane)]
+    expect.equal("main moved: the checks are probed there, pass, the record clears, and the members ride a train on the "
+                 "new base, GREEN",
+                 ((lane / tl.MAIN_RED).exists(), "main-red-cleared" in events, len(w.built), [r[1] for r in w.records]),
+                 (False, True, 2, ["red", "green"]))
+    expect.equal("the clearing probe ran at the new head, with the base's own checks", [
+        (r["target"], r["base"], r["checks"]) for r in w.probes.values()][-1], ("base", "moved", ["Unit::T.main"]))
+
+
+def case_066_a_red_only_in_the_merge_names_the_last_member_of_the_shortest_failing_prefix(expect):
+    w = World(["b-a", "b-b", "b-c"])
+    base_failing = w.failing
+
+    def failing(members, base):
+        return base_failing(members, base) + (["Unit::T.pair"] if {"b-a", "b-c"} <= set(members) else [])
+    w.failing = failing
+    w.run_out()
+    prefixes = [r["members"] for r in w.probes.values() if r["target"] == "prefix"]
+    expect.equal("base and every member alone pass, so the prefixes are probed by halves: the whole merge fails, the first "
+                 "two pass, and b-c is named red BESIDE b-a and b-b, who are not blamed",
+                 (prefixes, w.marked, w.built[1][1]), ([["b-a", "b-b", "b-c"], ["b-a", "b-b"]], ["b-c"], ["b-a", "b-b"]))
+    loc = next(e for e in ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), w.built[0][0])) if e["event"] == "located")
+    expect.equal("the journal says whom it was red beside", loc["beside"], {"b-c": ["b-a", "b-b"]})
 
 
 def case_070_a_gate_with_no_verdict_is_regated_once_then_held_with_the_train_kept(expect):
@@ -367,16 +450,18 @@ def case_070_a_gate_with_no_verdict_is_regated_once_then_held_with_the_train_kep
                  (len(w.built), len(w.launched), w.released, [r[1] for r in w.records]), (1, 3, [w.built[0][0]], ["green"]))
 
 
-def case_075_a_bisection_subset_with_no_verdict_is_held_and_gated_again(expect):
+def case_075_a_halves_subset_with_no_verdict_is_held_and_gated_again(expect):
     w = World(["b-a", "b-b"], red={"b-b"})
-    w.step(2)                             # build and gate; the train's own gate reads RED (b-b is in it): the bisection starts
-    w.verdicts = ["NONE", "NONE"]         # the first subset tells nothing, twice
-    w.step(2)
-    expect.equal("the subset is held, not abandoned: the train stays open in its bisection", w.open().phase, ts.HELD)
+    w.verdicts = ["RED"]                  # the train's gate is red naming no check: no probe can answer, the base's gate decides
+    w.step(2)                             # build and gate; RED; the base's control is built and gated
+    w.verdicts = ["GREEN", "NONE", "NONE"]   # the control GREEN; the first half tells nothing, twice
+    w.step(3)
+    expect.equal("the half is held, not abandoned: the train stays open in its search", w.open().phase, ts.HELD)
     w.t += tl.HOLD_MIN * 60 + 1
     w.run_out()
-    expect.equal("past the hold the subset is gated again and the search ends on the red member",
-                 (w.marked, [r[1:] for r in w.records]), (["b-b"], [("red", 2)]))
+    expect.equal("past the hold the half is gated again and the search ends on the red member; the control and two halves "
+                 "are the train's three whole-population attribution gates",
+                 (w.marked, [r[1:] for r in w.records][:1], len(w.controls)), (["b-b"], [("red", 3)], 1))
 
 
 HANG = {"name": "Unit", "tests": ["WiseOwl.Cobol.Tests.Unit.MessagingPeerTests.AReceive_GetsTheMessage"],
@@ -384,29 +469,80 @@ HANG = {"name": "Unit", "tests": ["WiseOwl.Cobol.Tests.Unit.MessagingPeerTests.A
         "paths": ["src/WiseOwl.Cobol.Runtime/", "tests/WiseOwl.Cobol.Tests.Unit/", "tests/_shared/"]}
 
 
-def case_076_a_red_no_subset_reproduces_names_nobody(expect):
+def case_076_a_red_no_probe_and_no_half_reproduces_is_a_flake_naming_nobody(expect):
     w = World(["b-a", "b-b"])
-    w.verdicts = ["RED"]                  # the train's own gate is red; every subset gate then passes
+    w.verdicts = ["RED"]                  # the train's own gate is red naming no check; every later gate passes
     w.run_out()
     tid = w.built[0][0]
-    expect.equal("the train RED, [b-a] GREEN, and [b-b], left by elimination, gated alone GREEN: NOT REPRODUCED, nobody "
-                 "marked, both subsets released (their members land), the account told, recorded red with 2 gates "
+    expect.equal("the base's gate GREEN, [b-a] GREEN, and [b-b], left by elimination, gated alone GREEN: a FLAKE, nobody "
+                 "marked, both halves released (their members land), the account told, recorded red with 3 gates "
                  "(kb/Work PB6487 addendum 2026-11-29)",
                  (w.marked, w.released, len(w.notes), "did not reproduce" in w.notes[0], w.records, w.open()),
-                 ([], [f"{tid}-b1", f"{tid}-b2"], 1, True, [(tid, "red", 2)], None))
+                 ([], [f"{tid}-b2", f"{tid}-b3"], 1, True, [(tid, "red", 3)], None))
+    flake = [e for e in ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), tid)) if e["event"] == "flake"]
+    expect.equal("the journal records the flake", [e["recurrent"] for e in flake], [False])
 
 
-def case_077_a_hang_is_bisected_whatever_code_its_stacks_name(expect):
+def case_0770_a_hung_base_control_is_gated_again_never_main_red(expect):
+    # a HUNG control is a sample, not the base's verdict (DESIGN-landing-pipeline.md section 4, step 4)
+    w = World(["b-a", "b-b"])
+    w.hangs = [HANG]
+    w.verdicts = ["HUNG", "HUNG", "GREEN", "HUNG"]   # the train hangs; the control hangs, then is GREEN; [b-a] hangs again
+    w.run_out()
+    tid = w.built[0][0]
+    lane = tl.lane_dir(w.cdir, w.account)
+    events = w.events(tid)
+    ctl = [e for e in ts.read(ts.journal_path(lane, tid)) if e["event"] == "control"]
+    expect.equal("the hung control is gated again in its own worktree (one control built, launched twice), never "
+                 "journaled or cached as HUNG, no MAIN RED; its GREEN then sends the search on to [b-a], the red member",
+                 (w.controls, w.launched.count(str(w.d / f"{tid}-c")), [e["class"] for e in ctl],
+                  tl.coord.read_json(tl.control_path(lane, "base"), {}).get("class"), (lane / tl.MAIN_RED).exists(),
+                  w.marked, "located" in events),
+                 ([f"{tid}-c"], 2, ["GREEN"], "GREEN", False, ["b-a"], True))
+
+
+def case_0771_a_red_control_naming_no_check_stops_the_line_until_main_moves(expect):
+    # a control RED on a reason no probe can ask (a leg, a points record) never puts that reason among the
+    # checks MAIN RED probes; the record names no check and clears when main moves
+    w = World(["b-a", "b-b"])
+    w.verdicts = ["RED", "RED"]           # the train and the base's control, each red naming no probe-spelled check
+    w.run_out()
+    tid = w.built[0][0]
+    lane = tl.lane_dir(w.cdir, w.account)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, None)
+    ctl = tl.coord.read_json(tl.control_path(lane, "base"), {})
+    expect.equal("MAIN RED with no check, nobody marked, no remainder, no probe launched, the account told; the control "
+                 "keeps the gate's reasons apart from its checks",
+                 (rec["checks"], w.marked, len(w.built), w.probes, any("MAIN RED" in n for n in w.notes),
+                  ctl.get("failed"), "reasons" in ctl),
+                 ([], [], 1, {}, True, [], True))
+    w.step(2)
+    expect.equal("while main has not moved no train is planned, and that is said",
+                 (len(w.built), any("naming no check" in s for s in w.said)), (1, True))
+    w.head = "moved"
+    w.run_out()
+    events = [e["event"] for e in tl.ts.lane_events(lane)]
+    expect.equal("main moved: the record clears with no probe (nothing to ask), and the members ride a GREEN train on "
+                 "the new base",
+                 ((lane / tl.MAIN_RED).exists(), "main-red-cleared" in events, w.probes, len(w.built),
+                  [r[1] for r in w.records]),
+                 (False, True, {}, 2, ["red", "green"]))
+
+
+def case_077_a_hang_is_searched_from_the_base_control_whatever_code_its_stacks_name(expect):
     # b-a's compiler change makes a program that blocks in the runtime, so the
     # stacks name only src/WiseOwl.Cobol.Runtime/ and the test assembly; the stacks never clear a member
     w = World(["b-a", "b-b"])
     w.hangs = [HANG]
-    w.verdicts = ["HUNG", "HUNG"]         # the train hangs, and so does [b-a] alone
+    w.verdicts = ["HUNG", "GREEN", "HUNG"]   # the train hangs; the base's gate is GREEN; [b-a] alone hangs again
     w.run_out()
     tid = w.built[0][0]
-    expect.equal("the train's hang is a sample: [b-a] is gated, hangs again, and is the red member; b-b rides on",
-                 (w.built[:2], w.marked, w.shelved, w.records[0], w.built[2][1] if len(w.built) > 2 else None),
-                 ([(tid, ["b-a", "b-b"]), (f"{tid}-b1", ["b-a"])], ["b-a"], [tid, f"{tid}-b1"], (tid, "red", 1), ["b-b"]))
+    expect.equal("a hang is a sample, so no probe answers it: the base's gate first, then [b-a] gated, which hangs again "
+                 "and is the red member; b-b is the remainder",
+                 (w.built[:2], w.controls, w.marked, w.shelved, w.records[0], w.built[2][1] if len(w.built) > 2 else None,
+                  w.probes),
+                 ([(tid, ["b-a", "b-b"]), (f"{tid}-b2", ["b-a"])], [f"{tid}-c"], ["b-a"], [tid, f"{tid}-b2"],
+                  (tid, "red", 2), ["b-b"], {}))
     expect("the step names the hung test", any("HUNG" in s and "MessagingPeerTests" in s for s in w.said), w.said)
     reads = [e for e in ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), tid)) if e["event"] == "gate-read"]
     expect.equal("the journal's gate-read carries the hung test and the code on its stacks, as evidence",
@@ -419,20 +555,20 @@ def case_078_a_hang_that_does_not_come_back_blames_nobody(expect):
     w.verdicts = ["HUNG"]                 # the train of one hangs once (a main defect that hangs now and then)
     w.run_out()
     tid = w.built[0][0]
-    expect.equal("a train of one that hung is gated again alone; GREEN there: released (it lands), NOT REPRODUCED, nobody "
-                 "marked, the account told, recorded red with that one gate",
+    expect.equal("a train of one that hung: the base's gate GREEN, then the member gated again alone; GREEN there: "
+                 "released (it lands), a flake, nobody marked, the account told, recorded red with those two gates",
                  (w.built[1:], w.released, w.marked, len(w.notes), w.records, w.open()),
-                 ([(f"{tid}-b1", ["b-solo"])], [f"{tid}-b1"], [], 1, [(tid, "red", 1)], None))
+                 ([(f"{tid}-b2", ["b-solo"])], [f"{tid}-b2"], [], 1, [(tid, "red", 2)], None))
 
 
-def case_079_a_hang_whose_stacks_name_no_code_is_bisected_too(expect):
+def case_079_a_hang_whose_stacks_name_no_code_is_searched_too(expect):
     w = World(["b-a"], red={"b-a"})
     w.hangs = [{"name": "Unit", "tests": [], "modules": [], "paths": []}]
     w.verdicts = ["HUNG"]
     w.run_out()
-    expect.equal("a hang whose stacks name no code (no stack tool, an awaited test) is searched the same way: its member "
-                 "alone RED names it",
-                 (w.marked, [r[1:] for r in w.records]), (["b-a"], [("red", 1)]))
+    expect.equal("a hang whose stacks name no code (no stack tool, an awaited test) is searched the same way: the base's "
+                 "gate GREEN, its member alone RED names it",
+                 (w.marked, [r[1:] for r in w.records]), (["b-a"], [("red", 2)]))
 
 
 def case_080_a_release_the_gate_record_refuses_faults_then_parks_without_holding_the_lane(expect):
@@ -529,14 +665,195 @@ def case_087_members_parked_twice_at_one_fault_wait_for_its_lane_defect(expect):
                  (len(w.built), [r[1] for r in w.records]), (built + 1, ["green"]))
 
 
-def case_090_a_bisection_whose_member_moved_on_ends_without_naming_a_red_branch(expect):
+def case_090_a_named_member_that_moved_on_is_not_marked(expect):
     w = World(["b-a", "b-b", "b-c"], red={"b-c"})
-    w.step()
-    w.gone.add("b-a")        # its implementer resumed: no READY branch any more
-    w.step()
-    expect.equal("the bisection ends, recorded red, no member marked: the rest ride the next train",
-                 (w.marked, [r[1] for r in w.records][:1], w.built[1][1] if len(w.built) > 1 else None),
-                 ([], ["red"], ["b-b", "b-c"]))
+    w.step(1)                # built, its gate launched
+    w.gone.add("b-c")        # its implementer resumed: no READY branch any more
+    w.run_out()
+    tid = w.built[0][0]
+    marked = [e for e in ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), tid)) if e["event"] == "marked"]
+    expect.equal("the probes name b-c, but its tip is no longer READY: it is not marked (journaled as skipped), the train "
+                 "is recorded red, and the rest ride as the remainder",
+                 (w.marked, [bool(e.get("skipped")) for e in marked], [r[1] for r in w.records][:1], w.built[1][1]),
+                 ([], [True], ["red"], ["b-a", "b-b"]))
+
+
+def case_0910_a_half_red_only_on_another_check_does_not_reproduce_the_red(expect):
+    w = World(["b-a", "b-b"])
+    w.verdicts = ["RED", "GREEN", "RED", "GREEN"]
+    w.verdict_checks = [["Unit::X"], [], ["Unit::Other"], []]
+    w.run_out()
+    tid = w.built[0][0]
+    expect.equal("no probe reproduces Unit::X; the base's gate is GREEN; half [b-a] is red only on Unit::Other, which is no "
+                 "answer to this search (kb/Work PB6643): b-a is not named, [b-b] is gated alone, GREEN, and the red is a flake; b-a "
+                 "rides the next train",
+                 (w.marked, w.shelved, w.released[:1], ts.fold(ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), tid))).flake),
+                 ([], [tid, f"{tid}-b2"], [f"{tid}-b3"], ["Unit::X"]))
+
+
+def case_0911_a_recurring_flake_is_not_searched_until_a_defect_names_it(expect):
+    w = World(["b-a", "b-b"])
+    w.verdicts = ["RED", "GREEN", "GREEN", "GREEN"]
+    w.run_out()
+    lane = tl.lane_dir(w.cdir, w.account)
+    first = ts.history(lane)[0]
+    expect.equal("a red naming no check that nothing reproduces is a flake of the train's gate", first.flake,
+                 ["(the train's gate)"])
+    w2 = World(["b-c"], cdir=w.cdir)
+    w2.t = w.t + 60
+    flaky = "Unit::T.Flaky"
+    ts.append(ts.journal_path(lane, "20000101T000000Z"), 1.0, "planned", train="20000101T000000Z", members=[], base="base")
+    ts.append(ts.journal_path(lane, "20000101T000000Z"), 2.0, "flake", checks=[flaky], recurrent=False)
+    ts.append(ts.journal_path(lane, "20000101T000000Z"), 3.0, "finished", outcome="red")
+    w2.verdicts = []
+    outcome_checks = [flaky]
+    base_failing = w2.failing
+    w2.failing = lambda members, base: base_failing(members, base) + (outcome_checks if members == ["b-c"] else [])
+    w2.step(3)
+    tid = w2.built[0][0]
+    loc = next(e for e in ts.read(ts.journal_path(lane, tid)) if e["event"] == "located")
+    expect.equal("a later train that fails only a check an earlier train journaled `flake`, which no open kb/Work defect "
+                 "names, is not searched: no probe, no control, nobody named, the planner held",
+                 (loc.get("recurrent"), loc["named"], w2.probes, w2.controls, w2.marked, tl.held(lane, w2.t) is not None),
+                 (True, {}, {}, [], [], True))
+    w3 = World(["b-d"], cdir=w.cdir)
+    w3.t = w2.t + 60
+    w3.filed = {flaky}
+    w3.failing = lambda members, base: [flaky] if members == ["b-d"] else []
+    (lane / tl.HOLD).unlink()
+    w3.step(3)
+    expect.equal("once an open defect names the check, the next train that fails it is searched again (probes)",
+                 [r["target"] for r in w3.probes.values()][:1], ["base"])
+
+
+def case_0912_the_base_control_is_cached_for_every_train_on_its_base(expect):
+    w = World(["b-a", "b-b"])
+    w.verdicts = ["RED"]
+    w.run_out()
+    w2 = World(["b-c", "b-d"], cdir=w.cdir)
+    w2.t = w.t + 60
+    w2.verdicts = ["RED"]
+    w2.run_out()
+    expect.equal("the second train on the same base takes the base's gate from the cache: no second control is built",
+                 (len(w.controls), len(w2.controls)), (1, 0))
+    tid = w2.built[0][0]
+    ctl = [e for e in ts.read(ts.journal_path(tl.lane_dir(w2.cdir, w2.account), tid)) if e["event"] == "control"]
+    expect.equal("its journal says the control was cached", [e.get("cached") for e in ctl], [True])
+
+
+def case_0913_the_search_itself(expect):
+    """`train.locate` over planted probe answers (the search's test list): main red, one member, two members, red only
+    in the merge, a flake, a different red in a probe, an unobserved probe."""
+    P = lambda target, members, answers: {"target": target, "members": members, "answers": answers}  # noqa: E731
+    F, M = ["Unit::X"], ["a", "b", "c"]
+    base_ok = [P("base", [], {"Unit::X": "PASS"})]
+    alone = lambda failing: [P("member", [m], {"Unit::X": "FAIL" if m in failing else "PASS"}) for m in M]  # noqa: E731
+    expect.equal("the control comes first", train.locate(F, M, [])["probe"]["target"], "base")
+    expect.equal("a check that fails at the base is MAIN RED and no member is probed",
+                 train.locate(F, M, [P("base", [], {"Unit::X": "FAIL"})])["located"]["main"], ["Unit::X"])
+    expect.equal("one member", train.locate(F, M, base_ok + alone({"b"}))["located"]["named"], {"b": ["Unit::X"]})
+    expect.equal("two members", sorted(train.locate(F, M, base_ok + alone({"a", "c"}))["located"]["named"]), ["a", "c"])
+    merge = base_ok + alone(set()) + [P("prefix", M, {"Unit::X": "FAIL"}), P("prefix", M[:2], {"Unit::X": "FAIL"})]
+    got = train.locate(F, M, merge)["located"]
+    expect.equal("red only in the merge: the shortest failing prefix's last member, beside the earlier ones",
+                 (got["named"], got["beside"]), ({"b": ["Unit::X"]}, {"b": ["a"]}))
+    flake = base_ok + alone(set()) + [P("prefix", M, {"Unit::X": "PASS"})]
+    expect.equal("no probe reproduces: the base's whole-population gate", train.locate(F, M, flake), {"control": True})
+    expect.equal("... GREEN there sends a longer train to halves", train.locate(F, M, flake, {"class": "GREEN"}),
+                 {"halves": True})
+    expect.equal("... and RED there is MAIN RED", train.locate(F, M, flake, {"class": "RED", "failed": ["Unit::X"]})
+                 ["located"]["main"], ["Unit::X"])
+    got = train.locate(F, M, flake, {"class": "RED", "failed": []})["located"]
+    expect.equal("... a RED control naming no check is MAIN RED with no check to probe, never a placeholder string",
+                 (got["main"], got["main_red"], got["named"]), ([], True, {}))
+    try:
+        train.locate(F, M, flake, {"class": "HUNG", "failed": []})
+        hung = "answered"
+    except ValueError:
+        hung = "refused"
+    expect.equal("... a HUNG control is no answer: the lane gates it again, the search refuses it", hung, "refused")
+    other = base_ok + [P("member", ["a"], {"Unit::X": "PASS", "Unit::Other": "FAIL"})] + alone(set())[1:]
+    expect.equal("a different red in a probe decides nothing: a is not named for Unit::Other",
+                 train.locate(F, M, other)["probe"]["target"], "prefix")
+    once = [P("base", [], {"Unit::X": "UNOBSERVED"})]
+    expect.equal("an unobserved probe is taken again once", train.locate(F, M, once)["probe"]["target"], "base")
+    expect.equal("a second sends the search to the base's gate", train.locate(F, M, once * 2), {"control": True})
+    expect.equal("a train of one whose red the base's gate does not show, confirmed, names its member",
+                 train.locate(F, ["a"], base_ok + [P("member", ["a"], {"Unit::X": "PASS"})], {"class": "GREEN"})
+                 ["located"]["named"], {"a": ["Unit::X"]})
+
+
+def case_0914_a_probe_s_answers_and_the_red_gate_s_checks(expect):
+    import json
+    import probe
+    d = scratch_dir("train-lane-probe-")
+    trx = d / "probe-Unit.trx"
+    ns = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
+    trx.write_text(f'<TestRun xmlns="{ns}"><TestDefinitions><UnitTest id="1" name="N.T.Pass"/><UnitTest id="2" '
+                   f'name="N.T.Fail"/></TestDefinitions><Results><UnitTestResult testId="1" outcome="Passed"/>'
+                   f'<UnitTestResult testId="2" outcome="Failed"/></Results></TestRun>', encoding="utf-8", newline="\n")
+    expect.equal("a trx file's outcomes by case name", probe.trx_outcomes(trx), {"N.T.Pass": "PASS", "N.T.Fail": "FAIL"})
+    run = d / "run"
+    run.mkdir()
+    (run / "Unit.trx").write_text(trx.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+    (run / "preflight-RepoDrift.trx").write_text(trx.read_text(encoding="utf-8").replace("N.T.", "R.D."), encoding="utf-8", newline="\n")
+    expect.equal("a red gate's checks: each failed case of its trx files (the preflight's included) and each red audit, in "
+                 "the probe's spelling",
+                 tl.gate_checks({"reasons": ["Unit RED"], "unjudged": {"Unit:T.M": "aborted"}, "audit_reds": ["CITATIONS RED"]},
+                                run),
+                 {"failed": ["Unit RED"], "findings": [], "unjudged": ["Unit:T.M"],
+                  "checks": ["RepoDrift::R.D.Fail", "Unit::N.T.Fail", "audit::CITATIONS"]})
+    text = "--- audit CITATIONS (2.0s) ---\nbad\n=== CITATIONS: RED (see above) ===\n--- audit LINE ENDINGS (1.0s) ---\nok\n"
+    expect.equal("an audits-only run's answers: RED is FAIL, a printed block PASS, an audit that never printed unanswered",
+                 probe.audit_outcomes(text, ["CITATIONS", "LINE ENDINGS", "WORK"]), {"CITATIONS": "FAIL", "LINE ENDINGS": "PASS"})
+    ans = d / "a.json"
+    expect.equal("a probe that died with no answer file answers nothing (every check UNOBSERVED to the search)",
+                 probe.answer({"answer": str(ans), "pid": None})[:2], ("DONE", {}))
+    ans.write_text(json.dumps({"answers": {"Unit::N.T.Fail": "FAIL"}, "detail": "d"}), encoding="utf-8", newline="\n")
+    expect.equal("its answer file, once written", probe.answer({"answer": str(ans), "pid": None})[:2],
+                 ("DONE", {"Unit::N.T.Fail": "FAIL"}))
+    try:
+        probe.split("no-separator")
+        bad = False
+    except ValueError:
+        bad = True
+    expect("a check with no `::` is refused", bad)
+
+
+def case_0915_a_red_whose_finding_names_a_member_s_path_names_it_with_no_probe(expect):
+    """Step 0 of the search (DESIGN-landing-pipeline.md section 4): a real gate record whose verdict
+    itemizes two generator refusals, each a path relative to conformance-suite/ of a case one member added."""
+    flag = "cases/7.3.15-FLAG-14/pb6679-flag14-national-no-picture.cob"
+    deflt = "cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-default.cob"
+    rec = {"reasons": ["POINTS RECORD 85 RED"], "audit_reds": ["POINTS RECORD 85 RED"],
+           "line": ("=== BUILD-LOCAL GATE: RED — GENERATED TARGET RED — GenerationFailed: conformance-suite: "
+                    "`conformance-suite/harness/generate.py --out {out}` exited 1:\n"
+                    f"  REFUSED {deflt}:5: accept lists every edition from 2002 on: write {{from: 2002}}\n"
+                    f"  REFUSED {flag}:4: accept lists every edition from 2023 on: write {{from: 2023}}\n"
+                    "=== CONFORMANCE SUITE: RED — 2 refusal(s) over 12000 test(s) === — printer lanes: auto lane ===")}
+    got = tl.gate_checks(rec)
+    expect.equal("the verdict's itemized lines are the red's findings; its first line and its closing line are not (the "
+                 "first names generate.py, which no refusal blames)",
+                 (got["findings"], got["checks"]),
+                 ([f"REFUSED {deflt}:5: accept lists every edition from 2002 on: write {{from: 2002}}",
+                   f"REFUSED {flag}:4: accept lists every edition from 2023 on: write {{from: 2023}}"],
+                  ["audit::POINTS RECORD 85"]))
+    paths = {"lanes": ["scripts/orchestrator/train.py", "conformance-suite/harness/generate.py"],
+             "edd-5": [f"conformance-suite/{flag}", "kb/Work/PB6679.md"],
+             "8e0-1": [f"conformance-suite/{deflt}"], "b96-1": ["src/A.cs"]}
+    off = train.path_offenders(got["findings"], paths)
+    expect.equal("each refusal names the member that added its case, spelled relative to conformance-suite/",
+                 {m: p for m, (p, _) in off.items()},
+                 {"edd-5": f"conformance-suite/{flag}", "8e0-1": f"conformance-suite/{deflt}"})
+    M = ["lanes", "edd-5", "8e0-1", "b96-1"]
+    loc = train.locate(["audit::POINTS RECORD 85"], M, [], offenders=off)
+    expect.equal("the search names both at once, with no probe and no gate, the line quoted",
+                 (sorted(loc["located"]["named"]), loc["located"]["main"], flag in loc["located"]["why"]),
+                 (["8e0-1", "edd-5"], [], True))
+    expect.equal("a red no finding explains is searched by probe, the control first",
+                 train.locate(["audit::POINTS RECORD 85"], M, [], offenders={})["probe"]["target"], "base")
+    expect.equal("a hang is a sample: no finding names its member (step 4 decides)",
+                 "located" in train.locate([], M, [], probe_first=False, offenders=off), False)
 
 
 def case_095_a_cycle_file_is_adopted_as_the_open_trains_journal(expect):
@@ -641,9 +958,9 @@ def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
                  tl.gate_outcome({**g, "launched": now - 960}, now)[0], "NONE")
     run(2, now - 10, "RED — 3 failed [Unit]")
     expect.equal("this launch's RED record is RED", tl.gate_outcome(g, now)[0], "RED")
-    expect.equal("a gate record's failed reasons and unjudged cases are the gate-read's evidence",
+    expect.equal("a gate record's failed reasons and unjudged cases are the gate-read's evidence (no run directory: no checks)",
                  tl.gate_checks({"reasons": ["Unit RED"], "unjudged": {"Unit:T.M": "aborted"}}),
-                 {"failed": ["Unit RED"], "unjudged": ["Unit:T.M"]})
+                 {"failed": ["Unit RED"], "findings": [], "unjudged": ["Unit:T.M"], "checks": []})
     run(3, now - 5, "GREEN — 72000 passed")
     expect.equal("this launch's newest record decides: GREEN", tl.gate_outcome(g, now)[0], "GREEN")
     run(4, now - 2, "HUNG — Unit HUNG: N.T.M; … (kb/Work PB6487)")
@@ -653,6 +970,40 @@ def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
                  "is the head): GREEN", tl.gate_outcome(g, now)[0], "GREEN")
     expect.equal("a record of another head is not this train's",
                  tl.gate_outcome({**g, "head": "0" * 40, "launched": now - tl.START_GRACE_S - 60}, now)[0], "NONE")
+
+
+def case_106_a_green_from_a_second_observation_waits_for_its_defect(expect):
+    """THE RELEASE RULE OF A SECOND OBSERVATION (DESIGN-landing-pipeline.md section 3.1): a GREEN whose record observed and passed a case an
+    earlier gate of the tree could not observe is released only once an open kb/Work defect names it in `flaky_cases`;
+    a NOT RUN [unobserved] is no verdict, so the lane gates the same tree again (`no_verdict`)."""
+    import json
+    d = scratch_dir("train-lane-flaky-")
+    wt = ScratchRepo.init(d / "wt")
+    wt.commit("base", {"a.txt": "a\n"})
+    head = wt.git("rev-parse", "HEAD")
+    root = d / "wt" / "TestResults" / "build-local"
+    now = time.time()
+
+    def run(n: int, at: float, verdict: str, **more) -> None:
+        r = root / f"{n:06d}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime(at))}"
+        r.mkdir(parents=True)
+        (r / "verdict.json").write_text(json.dumps({"verdict": verdict, "line": f"=== BUILD-LOCAL GATE: {verdict} ===",
+                                                    "head": head, **more}), encoding="utf-8", newline="\n")
+    g = {"worktree": str(d / "wt"), "head": head, "launched": now - 30, "pid": None}
+    run(1, now - 20, "NOT RUN [unobserved] — UNOBSERVED: 1 case(s)", unobserved={"RepoDrift": ["N.Flaky.A"]})
+    expect.equal("a NOT RUN [unobserved] is no verdict about the train: the lane gates the same tree again",
+                 tl.gate_outcome(g, now)[0], "NONE")
+    run(2, now - 10, "GREEN — 72000 passed", observed_again={"RepoDrift": ["N.Flaky.A"]})
+    state, detail, _checks = tl.gate_outcome(g, now)
+    expect("a GREEN that observed the case only the second time is HELD, naming the case and what releases it",
+           state == "RUNNING" and "release HELD" in detail and "N.Flaky.A" in detail and "flaky_cases" in detail, detail)
+    note = d / "wt" / "kb" / "Work" / "PB9999.md"
+    note.parent.mkdir(parents=True)
+    frontmatter = "---\nid: PB9999\nkind: defect\nstatus: {}\nflaky_cases: [\"N.Flaky.A\"]\n---\n# PB9999\n"
+    note.write_text(frontmatter.format("open"), encoding="utf-8", newline="\n")
+    expect.equal("an open defect naming the case in `flaky_cases` releases it: GREEN", tl.gate_outcome(g, now)[0], "GREEN")
+    note.write_text(frontmatter.format("landed"), encoding="utf-8", newline="\n")
+    expect.equal("a landed defect no longer stands for the case: HELD again", tl.gate_outcome(g, now)[0], "RUNNING")
 
 
 def case_110_the_landing_lane_tick_steps_the_trains_after_its_stops(expect):

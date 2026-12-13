@@ -284,7 +284,8 @@ def top_table(eds: tuple[Edition, ...]) -> str:
         notes = ed.part("open work notes")
         harm = f' <span class="dim">({len(notes.data.get("HARM", []))} harm)</span>' if notes.measured else ""
         gap = ed.part("inventory GAP")
-        # a bounded inventory (edition_status.inventory_count): the GAP rows and the pending items, side by side
+        # a bounded inventory (edition_status.inventory_count): the count holds the items whose rules have no row yet,
+        # so the cell says what it counts whenever such items are in it, a zero GAP included
         bound = f' <span class="dim">({e(gap.shown)})</span>' if gap.measured and gap.shown else ""
         rows.append(f'<tr><td><a href="#e{ed.year}">{ed.year}</a></td><td>{verdict_pill(ed)}</td>'
                     + count_cell(gap, bound) + count_cell(ed.part("code reads"))
@@ -305,7 +306,7 @@ DETAILED = ("open work notes", "catalog prose holes")
 def parts_html(ed: Edition) -> str:
     out = []
     for i, p in enumerate(ed.parts, 1):
-        head = f"{i}. {p.name}: " + (f"{p.count:,}" + (f" ({p.shown})" if p.shown else "") if p.measured
+        head = f"{i}. {p.name}: " + (f"{p.count:,}" if p.measured
                                      else f"not measured — {p.why}")
         lines = () if p.name in DETAILED else p.lines
         out.append(f"<li>{e(head)}" + "".join(f"<br><span class=\"dim\">{e(x)}</span>" for x in lines) + "</li>")
@@ -348,12 +349,23 @@ def holes_html(ed: Edition) -> str:
 STUCK = ("BOUNCED", "STOPPED", "DECISION")
 
 
+EVIDENCE_WIDTH = 200
+
+
+def clip(text: str, width: int = EVIDENCE_WIDTH) -> str:
+    """`text` whole when it fits `width`, else cut at the last word boundary within it and closed with an ellipsis."""
+    if len(text) <= width:
+        return text
+    head = text[:width].rsplit(" ", 1)[0].rstrip(" ,;:")
+    return (head if len(head) >= width // 2 else text[:width - 2].rstrip()) + " …"
+
+
 def flight_table(branches: list[Branch]) -> str:
     if not branches:
         return "<p>No branch in flight.</p>"
     rows = "".join(f'<tr><td class="mono">{e(b.name)}</td>'
                    f'<td><span class="pill {"crit" if b.state in STUCK else "warn"}">{e(b.state)}</span></td>'
-                   f'<td class="mono">{e(" ".join(b.notes))}</td><td><span class="dim">{e(b.why[:160])}</span></td></tr>'
+                   f'<td class="mono">{e(" ".join(b.notes))}</td><td><span class="dim">{e(clip(b.why))}</span></td></tr>'
                    for b in sorted(branches, key=lambda b: (b.state, b.name)))
     return ('<div class="tablecard"><table><thead><tr><th>Branch</th><th>State</th><th>Notes</th><th>Evidence</th></tr>'
             f'</thead><tbody>{rows}</tbody></table></div>')
@@ -365,6 +377,11 @@ def flight_html(flight: tuple[Branch, ...] | Unmeasured, year: int | None) -> st
     return flight_table([b for b in flight if (year in b.editions if year is not None else not b.editions)])
 
 
+def pace_text(headroom: float) -> str:
+    """The room left under today's allowance in words: `4.3 points remain today`, or `1.2 points are over it`."""
+    return f"{max(0.0, headroom):.1f} points remain today" if round(headroom, 1) >= 0 else f"{-headroom:.1f} points are over it"
+
+
 def pacing_html(budget: dict | Unmeasured, land: dict | Unmeasured) -> str:
     if isinstance(budget, Unmeasured):
         quota = unmeasured_html(budget)
@@ -373,8 +390,8 @@ def pacing_html(budget: dict | Unmeasured, land: dict | Unmeasured) -> str:
         quota = (f'<div class="meter-card"><div class="meter-head"><span class="t">Weekly quota, {e(budget["account"])}</span>'
                  f'<span class="v num">{used:g} % used · allowance {allow:g} % (day {budget["day"]}) · '
                  f'{e(budget["decision"])}</span></div><div class="meter"><div class="fill" style="width:'
-                 f'{min(100.0, used):.1f}%"></div></div><p class="note">budget.py{e(budget.get("anchor_note") or "")}; '
-                 f'headroom {float(budget["headroom_pct"]):g} points under today\'s allowance.</p></div>')
+                 f'{min(100.0, used):.1f}%"></div></div><p class="note">about {used:g} % of the week\'s quota used (an estimate); today\'s allowance is {allow:g} %, '
+                 f'so {pace_text(float(budget["headroom_pct"]))}.</p></div>')
     if isinstance(land, Unmeasured):
         thru = unmeasured_html(land)
     else:
@@ -389,8 +406,8 @@ def pacing_html(budget: dict | Unmeasured, land: dict | Unmeasured) -> str:
                 "(a note counts for every edition it declares; one closed before the field existed is counted apart):</p>"
                 '<div class="tablecard"><table><thead><tr><th>Edition</th><th class="r">Notes filed</th>'
                 f'<th class="r">Notes closed</th><th class="r">Net</th></tr></thead><tbody>{rows}</tbody></table></div>'
-                "<p>No completion date is estimated: the open notes are no measured unit of work, and an edition that "
-                "gains notes as fast as it closes them has no rate that reaches zero.</p>")
+                "<p>No completion date is given. Open notes differ too much in size to measure work by, and an edition "
+                "that gains notes as fast as it closes them never reaches zero.</p>")
     return quota + thru
 
 

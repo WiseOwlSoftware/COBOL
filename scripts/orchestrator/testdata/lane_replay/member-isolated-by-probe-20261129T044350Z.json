@@ -1,0 +1,43 @@
+{
+  "why": "Train 20261129T044350Z (account mythos, mechanism A: a member's own red): eight members, its gate red on the RENDERED VIEWS audit. The old search gated three subsets ([4 members] RED, [2] GREEN, [worktree-wf_532ad453-91f-4] RED) before naming that member. Probed, the audit passes at the base and fails with worktree-wf_532ad453-91f-4 alone: it is named with no whole-population gate, and the other seven ride its remainder train, gated once and GREEN.",
+  "train": "20261129T044350Z",
+  "account": "mythos",
+  "ready": [
+    "worktree-agent-ac637608983538003",
+    "worktree-wf_532ad453-91f-3",
+    "worktree-wf_532ad453-91f-4",
+    "worktree-wf_532ad453-91f-2",
+    "worktree-wf_532ad453-91f-6",
+    "worktree-wf_532ad453-91f-7",
+    "worktree-agent-ad37fdd65681429c7",
+    "worktree-wf_532ad453-91f-8"
+  ],
+  "red": [
+    "worktree-wf_532ad453-91f-4"
+  ],
+  "n": 8,
+  "ticks": 10,
+  "expect": {
+    "phase": "FINISHED",
+    "outcome": "red",
+    "events": [
+      "probe",
+      "located",
+      "marked",
+      "finished"
+    ],
+    "not_events": [
+      "bisect",
+      "fault"
+    ],
+    "marked": [
+      "worktree-wf_532ad453-91f-4"
+    ],
+    "attribution_gates": 0,
+    "probes": 9,
+    "main_red": false,
+    "planned_again": [
+      "worktree-wf_532ad453-91f-8"
+    ]
+  }
+}
