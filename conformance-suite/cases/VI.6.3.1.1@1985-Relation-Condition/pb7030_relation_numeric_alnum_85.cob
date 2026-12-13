@@ -5,10 +5,11 @@
       *> source-format: fixed
       *>---
       *> §1985:VI.6.3.1.1.2 SR3 - a noninteger numeric operand cannot be
-      *> compared to a nonnumeric operand, so the legal comparisons are
-      *> an integer with a nonnumeric one (the integer is treated as
-      *> moved to an alphanumeric item of its size, then compared as
-      *> characters) and a noninteger with a numeric one (algebraic).
+      *> compared to a nonnumeric operand; the test shows the legal side
+      *> of that line. An integer numeric operand compared with a
+      *> nonnumeric one is treated as moved to an alphanumeric item of
+      *> its size and compared as characters (rule 1: L1 to L3), and a
+      *> noninteger is compared only with numeric operands (L4, algebraic).
       *> L1: integer 123 against "123" is equal. L2: integer 5 against
       *> "5" is equal. L3: N (PIC 9(3) VALUE 123) is not equal to "124".
       *> L4: noninteger 1.5 (PIC 9V9) against the numeric literal 1.25

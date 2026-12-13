@@ -12,7 +12,8 @@
       *> L1 A > B AND < C is A > B AND A < C: true. L2 A > B AND C is
       *> A > B AND A > C: false. L3 A = 1 OR 5 OR 7 is three
       *> comparisons with A, the second true: true. L4 A > B AND NOT < C
-      *> is A > B AND NOT A < C: false. L5 A > B AND C OR D = 1: the
+      *> is A > B AND A NOT < C (§1985:VI.6.3.3 GRL2.1: the NOT before
+      *> a relational operator is part of it): false. L5 A > B AND C OR D = 1: the
       *> insertion stops at the complete condition D = 1, which is true
       *> with the AND part false: true. L6 A > B AND < C AND D = 2: the
       *> last operand D = 2 is complete, false.

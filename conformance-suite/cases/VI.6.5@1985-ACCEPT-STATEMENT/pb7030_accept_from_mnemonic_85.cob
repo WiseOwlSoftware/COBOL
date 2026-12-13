@@ -10,7 +10,10 @@
       *> IN-DEV makes IN-DEV the standard input device (implementor-
       *> defined, docs/conformance/7/DOC-A.1-2.md), so ACCEPT X FROM
       *> IN-DEV reads the first line (L1) and ACCEPT Y FROM IN-DEV the
-      *> second (L2); the item is padded with spaces on the right.
+      *> second (L2). Each line is one record, padded with spaces to the
+      *> device's transfer size (docs/conformance/7/DOC-A.1-5.md), and
+      *> the item receives its leftmost 6 characters by §1985:VI.6.5.4
+      *> GR4b, so the unused positions are spaces.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7030G1.
        ENVIRONMENT DIVISION.

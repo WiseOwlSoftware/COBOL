@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7030_compute_receivers_85
-      *> rules: [1985-SR-VI.6.8.3-1]
+      *> rules: [1985-SR-VI.6.8.3-1, 1985-FMT-VI.6.8.2]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -14,6 +14,9 @@
       *> leaves S at 7; L4: NOT ON SIZE ERROR is taken for COMPUTE S =
       *> 8 + 1 (S 9). §1985:VI.6.8.4 GR1 - an expression of a single
       *> literal sets the item: L5 COMPUTE S = 5.
+      *> §1985:VI.6.8.2 - the word ON of ON SIZE ERROR and NOT ON SIZE
+      *> ERROR is optional: L6 and L7 repeat L3 and L4 without ON, with
+      *> the same results (S stays 5, then 9).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7030J1.
        DATA DIVISION.
@@ -48,4 +51,16 @@
            COMPUTE S = 5.
            MOVE S TO S-E
            DISPLAY "L5 " S-E.
+           COMPUTE S = 99 + 1
+               SIZE ERROR DISPLAY "L6 SIZE ERROR"
+               NOT SIZE ERROR DISPLAY "L6 NO SIZE ERROR"
+           END-COMPUTE.
+           MOVE S TO S-E
+           DISPLAY "L6 " S-E.
+           COMPUTE S = 8 + 1
+               SIZE ERROR DISPLAY "L7 SIZE ERROR"
+               NOT SIZE ERROR DISPLAY "L7 NO SIZE ERROR"
+           END-COMPUTE.
+           MOVE S TO S-E
+           DISPLAY "L7 " S-E.
            STOP RUN.

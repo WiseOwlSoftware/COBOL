@@ -9,9 +9,9 @@
       *> elementary numeric item, and after GIVING an elementary
       *> numeric or numeric edited item; format 3: each identifier is a
       *> group item. SR2 - each literal is a numeric literal. SR3 - the
-      *> composite of operands is at most 18 digits (here exactly 18 in
-      *> a format 1 statement, in a format 2 statement and in each
-      *> corresponding pair of format 3).
+      *> composite of operands is at most 18 digits: L7 (format 1),
+      *> L8 (format 2: 18 digit operands, the GIVING item excluded) and
+      *> L9 (format 3: an 18 digit corresponding pair) each reach 18.
       *> §1985:VI.6.6.4 GR1 - format 1: the operands before TO are
       *> summed in a temporary and added to each receiver: L1 ADD A B 3
       *> TO C D leaves C 38 (5 + 33) and D 34 (1 + 33).
@@ -24,8 +24,9 @@
       *> ROUNDED and the size error phrases (§1985:VI.6.4.1,
       *> §1985:VI.6.4.2): L4 ADD 1.25 TO R1 ROUNDED stores 1.3; L5 ADD
       *> 70 TO C overflows PIC 99, takes ON SIZE ERROR and leaves C at
-      *> 38; L6 ADD 1 TO C takes NOT ON SIZE ERROR, C 39. L7: 18 digit
-      *> operands, 999999999999999990 + 9 TO a receiver of 18 digits.
+      *> 38; L6 ADD 1 TO C takes NOT ON SIZE ERROR, C 39. L7: 999999999999999990 + 9 is 999999999999999999;
+      *> L8: 10 to the 17th twice is 200000000000000000; L9: 5 * 10 to
+      *> the 17th plus 4 * 10 to the 17th is 900000000000000000.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7030H1.
        DATA DIVISION.
@@ -49,6 +50,13 @@
        01  N18 PIC 9(18) VALUE 999999999999999990.
        01  C-E PIC ZZ9.
        01  NA PIC X(18).
+       01  K1 PIC 9(18) VALUE 100000000000000000.
+       01  K2 PIC 9(18) VALUE 100000000000000000.
+       01  K3 PIC 9(18).
+       01  H1.
+           05  K PIC 9(18) VALUE 500000000000000000.
+       01  H2.
+           05  K PIC 9(18) VALUE 400000000000000000.
        01  D-E PIC ZZ9.
        01  X-E PIC ZZ9.
        01  Y-E PIC ZZ9.
@@ -84,4 +92,10 @@
            ADD 9 TO N18.
            MOVE N18 TO NA
            DISPLAY "L7 " NA.
+           ADD K1 K2 GIVING K3.
+           MOVE K3 TO NA
+           DISPLAY "L8 " NA.
+           ADD CORR H1 TO H2.
+           MOVE K OF H2 TO NA
+           DISPLAY "L9 " NA.
            STOP RUN.

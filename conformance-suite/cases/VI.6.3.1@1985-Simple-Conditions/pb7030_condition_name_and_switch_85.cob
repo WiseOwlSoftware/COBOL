@@ -6,15 +6,17 @@
       *>---
       *> §1985:VI.6.3.1.3 p3 - a condition-name is tested by the rules
       *> of a relation condition between the conditional variable and
-      *> each value. Alphanumeric variable CODE with names for a single
-      *> value and a list of values: L1 CODE "B" is in LOW-RANGE
-      *> ("A" "B" "C") and not the single value ZED ("Z"); L2 CODE "Z" is ZED, not
+      *> each value. Alphanumeric variable CODE-1 with names for a single
+      *> value and a list of values: L1 CODE-1 "B" is in LOW-RANGE
+      *> ("A" "B" "C") and not the single value ZED ("Z"); L2 CODE-1 "Z" is ZED, not
       *> LOW; and the numeric variable N (VALUE 7) is in RANGE-N
       *> (5 THRU 9), where a numeric comparison is algebraic.
       *> §1985:VI.6.3.1.4 p2 - the switch-status test is true when the
       *> switch is set to the position of the condition-name: after
       *> SET SW1 TO ON, SW1-ON is true and SW1-OFF false (L3); after
-      *> SET SW1 TO OFF the reverse (L4).
+      *> SET SW1 TO OFF the reverse (L4). SWITCH-1 is the implementor's
+      *> external switch (§1985:VI.6.23.3 SR5; docs/conformance/7/
+      *> DOC-A.1-191.md).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7030C2.
        ENVIRONMENT DIVISION.

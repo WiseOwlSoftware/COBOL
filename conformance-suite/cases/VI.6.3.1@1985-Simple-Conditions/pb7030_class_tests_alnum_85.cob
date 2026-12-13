@@ -10,9 +10,11 @@
       *> numeric; the result is true when the content is entirely
       *> alphabetic characters (either case and space), entirely
       *> lowercase and space, entirely uppercase and space.
-      *> §1985:VI.6.3.1.2 p9 - the class-name-1 test (VOWEL names
-      *> AEIOU in SPECIAL-NAMES) is used on an alphanumeric item and is
-      *> true only when every character is in the class.
+      *> §1985:VI.6.3.1.2 p9 - the class-name-1 test must not be used
+      *> with a numeric item; the VOWEL test (VOWEL names AEIOU in
+      *> SPECIAL-NAMES) is used on alphanumeric items only, and by
+      *> §1985:VI.6.3.1.2 GR5 it is true only when every character is
+      *> in the class.
       *> Contents: A1 "ab c" (alphabetic, lower), A2 "AB C" (alphabetic,
       *> upper), A3 "aB c" (alphabetic only), A4 "ab1c" (none), A5
       *> "AEIO" (class VOWEL).
