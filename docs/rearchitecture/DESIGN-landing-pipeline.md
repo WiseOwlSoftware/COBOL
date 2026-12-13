@@ -360,7 +360,11 @@ oldest first, is merged in memory onto the base and the members already chosen.
 | clean on the base, conflicts with a chosen member | not a member of THIS train: it waits for that member to land | unchanged, READY; `waits-on` in the lane's journal names the member |
 
 A branch that waits on a member is offered again when that member lands or leaves the train; it is then stale against
-`main` or clean, by the same table. No finisher is sent to merge a `main` that does not yet hold the conflict. When
+`main` or clean, by the same table. The planner holds it back itself (`train_lane.still_waiting`): its newest `waits-on`,
+at the tip the branch still has, names a member that a live train still carries (`train.live_trains`: the train's report
+pending or released and its branch not on `main`). A finished train is not a landed one: until its branch reaches `main`
+a merge onto `origin/main` lacks the member and would call the waiting branch clean. A new tip (the branch merged `main`)
+ends the wait. No finisher is sent to merge a `main` that does not yet hold the conflict. When
 `select` chooses nobody, no train is planned and nothing is held. `train.build` then performs the merges `select` proved; a conflict there (the base moved between
 the two) returns the train to `select`, and is no drop.
 
@@ -384,7 +388,9 @@ the two) returns the train to `select`, and is no drop.
   (phase, error type, text). The landings of the tick go on. The same phase faulting FAULT_MAX (3) acting ticks running
   parks the train: `ensure_parked` shelves a report still pending, tells the account's lane, and ends the journal
   whatever those answer (a shelve that failed there is finished by the planner before it plans, `reshelve_parked`, so
-  the pending report never keeps carrying the members: the case the sweep found). Only
+  the pending report never keeps carrying the members: the case the sweep found; a shelve that fails there again is
+  journaled `reshelve-fault` in the lane journal and the planner plans on, and `lane_health` counts it with `plan-fault`
+  in its faults and names the train ⛔ unshelved until its report is shelved). Only
   a fault parks: a gate with no verdict holds (the UNJUDGED row), and a held train faults nothing. The members of a
   parked train are READY again unless the train was released, in which case it is the landing lane's. A park never holds
   the lane: the next tick plans the next train. Members parked twice at the same phase with the same error are not
