@@ -1487,7 +1487,7 @@ The driver therefore serves every account, acts on its own, and is started by th
   | hand events, 24 h (a hand take of a lease among them) | over 2 |
   | a lease stolen (its holder died holding it), 24 h | any: a line of its own after the accounts', each stolen lease with its holder and its taker, and the hand takes counted; none stolen, no line |
   | trains with no outcome per 100 built; notes carried by two live branches (both asked of `flow_numbers.py`, which owns them: never computed a second time here) | none: `flow_numbers.py` and `model_rules.json` define no threshold for them, so the line prints both and ⛔ never names them |
-  | driver, per lane: ACT, OBSERVE with its cause and why, or NOT RUNNING and why (section 9.4) | not running, or observing for any cause but a stop, while a subject of the lane (an open train, a held one among them, or a row of its own survey; beside a driver that is not running at all, a stamp that runs: nobody reads it back) is not terminal |
+  | driver, per lane: ACT, OBSERVE with its cause and why, or NOT RUNNING and why (section 9.4) | not running, or observing for any cause but a stop, while a subject of the lane (an open train, a held one among them, or a row of its own survey; beside a driver that is not running at all, a stamp that runs: nobody reads it back) is not terminal; a subject is one branch, so a stamp that runs stands for its branch's survey row (it says more), and the stop counts and names each branch once |
 
   The thresholds are the acceptance measures of the workstreams (section 12): a lane inside them prints one plain line.
 
