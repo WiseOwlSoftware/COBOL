@@ -25,6 +25,18 @@ def _raises(call):
     return False
 
 
+def _entry(root, edition, test):
+    """The file of `test` at `edition` in the stub's measurement under `root`, parsed."""
+    return json.loads((T.path_of(root, "stub") / edition / f"{test}.json").read_text(encoding="utf-8"))
+
+
+def _plant(root, edition, test, entry):
+    """Write `entry` as the file of `test` at `edition` in the stub's measurement under `root`."""
+    path = T.path_of(root, "stub") / edition / f"{test}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(entry) + "\n", encoding="utf-8", newline="\n")
+
+
 def case_01_each_failure_kind_has_its_bucket(expect):
     expect.equal("a compile failure is bucketed by its first diagnostic", T.bucket_of(_res("a", "FAIL", COMPILE_FAIL)),
                  "compile: COMMUNICATION SECTION is not implemented [-Wpending]")
@@ -79,18 +91,26 @@ def case_04_a_recorded_measurement_loads_feeds_the_baseline_and_is_counted(expec
     results.write_text(json.dumps({"tests": [_res("a", "PASS"), _res("b", "FAIL", COMPILE_FAIL)]}), encoding="utf-8",
                        newline="\n")
     _, written, _ = T.record(root, "stub", "85", "stub 1", [results], {"a", "b", "c"}, {"a"})
-    raw, problems = T.load(T.path_of(root, "stub"))
+    raw, problems = T.load(root, "stub")
     expect("a recorded measurement loads clean", raw is not None and not problems, str(problems))
-    baseline = T.config.load_baseline(root / "baselines" / "stub.json")[0]
+    expect.equal("each test is one file: its verdict, and a failure's bucket and cause",
+                 (_entry(root, "85", "a"), _entry(root, "85", "b")),
+                 ({"verdict": "PASS"}, {"verdict": "FAIL", "bucket": T.bucket_of(_res("b", "FAIL", COMPILE_FAIL)),
+                                        "cause": T.UNCLASSIFIED}))
+    expect.equal("and the header holds the version and the editions complete, nothing else",
+                 json.loads((T.path_of(root, "stub") / T.HEADER).read_text(encoding="utf-8")),
+                 {"version": "stub 1", "complete": []})
+    baseline = T.config.load_baseline(root, "stub")[0]
     expect("the cleared test's verdict reaches the baseline, and no other", written == 1 and baseline == {"85": {"a": "PASS"}},
            str(baseline))
     expect.equal("the second-compiler term counts the unrecorded and the unclassified",
                  T.unmet(root, "stub", "85", {"a", "b", "c"}), {"population": 3, "unrecorded": 1, "unclassified": 1})
     expect.equal("no measurement leaves every test unrecorded", T.unmet(root, "none", "85", {"a", "b"}),
                  {"population": 2, "unrecorded": 2, "unclassified": 0})
-    expect.equal("a test outside the population is no refusal of the tree", T.check_tree(root, {"85": {"a"}}), [])
-    expect.equal("but a stale record, which `record` drops (kb/Work PB6900)", T.stale_records(root, {"85": {"a"}}),
-                 [("measurements/stub.json", "85 b: no test of the 85 population has this id")])
+    measured = T.load_all(root)
+    expect.equal("a test outside the population is no refusal of the tree", T.check_tree(measured, {"85": {"a"}}), [])
+    expect.equal("but a stale record, which `record` drops (kb/Work PB6900)", T.stale_records(measured, {"85": {"a"}}),
+                 [("measurements/stub/85/b.json", "85 b: no test of the 85 population has this id")])
     narrow, _, aside = T.record(root, "stub", "85", "stub 1", [results], {"a"}, set())
     expect.equal("a whole run's result outside the population is set aside, counted and not recorded (PB6903)",
                  (sorted(narrow["verdicts"]), sorted(narrow["failures"]), aside), (["a"], [], 1))
@@ -119,43 +139,49 @@ def case_06_a_malformed_measurement_is_refused(expect):
     results.write_text(json.dumps({"tests": [_res("a", "PASS"), _res("b", "FAIL", COMPILE_FAIL)]}), encoding="utf-8",
                        newline="\n")
     T.record(root, "stub", "85", "stub 1", [results], {"a", "b"}, set())
-    good = T.path_of(root, "stub").read_text(encoding="utf-8")
-    planted = root / "planted"
-    planted.mkdir()
+    a, b = _entry(root, "85", "a"), _entry(root, "85", "b")
     cases = (
-        ("a verdict outside the vocabulary", lambda b: b["verdicts"].__setitem__("a", "MAYBE")),
-        ("a failure with no bucket", lambda b: b["failures"].pop("b")),
-        ("a cause outside the three", lambda b: b["failures"]["b"].__setitem__("cause", "bad luck")),
-        ("a citation without the conformance cause", lambda b: b["failures"]["b"].__setitem__("citation", "§1985:I.1")),
-        ("a conformance cause without a citation",
-         lambda b: b["failures"]["b"].__setitem__("cause", "gnucobol-nonconformance")),
-        ("a citation of no edition",
-         lambda b: b["failures"]["b"].update(cause="gnucobol-nonconformance", citation="p. 3")))
-    for what, mutate in cases:
-        fresh = json.loads(good)
-        mutate(fresh["editions"]["85"])
-        bad = planted / "stub.json"
-        bad.write_text(json.dumps(fresh), encoding="utf-8", newline="\n")
-        expect(f"{what} is refused", bool(T.load(bad)[1]), what)
-    ok = json.loads(good)
-    ok["editions"]["85"]["failures"]["b"].update(cause="gnucobol-nonconformance", citation="§1985:II.1")
-    (planted / "stub.json").write_text(json.dumps(ok), encoding="utf-8", newline="\n")
-    expect("a conformance cause with a 1985 citation is accepted", not T.load(planted / "stub.json")[1])
-    ok["editions"]["85"]["failures"]["b"].update(citation="§1989:A.2.9.1")
-    (planted / "stub.json").write_text(json.dumps(ok), encoding="utf-8", newline="\n")
-    expect("so is one of the 1989 amendment, part of the 85 edition's text", not T.load(planted / "stub.json")[1])
+        ("a verdict outside the vocabulary", "a", dict(a, verdict="MAYBE")),
+        ("a failure with no bucket", "b", {"verdict": "FAIL"}),
+        ("a bucket for a test that did not fail", "a", dict(a, bucket="output: x", cause=T.UNCLASSIFIED)),
+        ("a field no entry holds", "a", dict(a, compiler="stub")),
+        ("a cause outside the three", "b", dict(b, cause="bad luck")),
+        ("a citation without the conformance cause", "b", dict(b, citation="§1985:I.1")),
+        ("a conformance cause without a citation", "b", dict(b, cause="gnucobol-nonconformance")),
+        ("a citation of no edition", "b", dict(b, cause="gnucobol-nonconformance", citation="p. 3")))
+    for what, test, entry in cases:
+        _plant(root, "85", test, entry)
+        problems = T.load(root, "stub")[1]
+        expect(f"{what} is refused, at the test's file", [p for p, _ in problems] == [f"measurements/stub/85/{test}.json"],
+               f"{what}: {problems}")
+        _plant(root, "85", "a", a)
+        _plant(root, "85", "b", b)
+    expect.equal("the planted record is whole again", T.load(root, "stub")[1], [])
+    _plant(root, "85", "b", dict(b, cause="gnucobol-nonconformance", citation="§1985:II.1"))
+    expect("a conformance cause with a 1985 citation is accepted", not T.load(root, "stub")[1])
+    _plant(root, "85", "b", dict(b, cause="gnucobol-nonconformance", citation="§1989:A.2.9.1"))
+    expect("so is one of the 1989 amendment, part of the 85 edition's text", not T.load(root, "stub")[1])
     # Each edition's failure cites that edition's own text (kb/Work PB6903: the 2002 measurement had no citation to give).
-    ok["editions"]["2002"] = json.loads(json.dumps(ok["editions"]["85"]))
-    ok["editions"]["2002"]["failures"]["b"].update(citation="§2002:11.8.4.2 GR2")
-    (planted / "stub.json").write_text(json.dumps(ok), encoding="utf-8", newline="\n")
-    expect("a 2002 failure cites the 2002 text", not T.load(planted / "stub.json")[1], str(T.load(planted / "stub.json")[1]))
-    ok["editions"]["2002"]["failures"]["b"].update(citation="§1985:II.1")
-    (planted / "stub.json").write_text(json.dumps(ok), encoding="utf-8", newline="\n")
-    expect("a 2002 failure citing the 1985 text is refused", bool(T.load(planted / "stub.json")[1]))
-    ok["editions"]["2002"]["failures"]["b"].update(citation="§2002:11.8.4.2 GR2")
-    ok["editions"]["85"]["failures"]["b"].update(citation="§2002:11.8.4.2 GR2")
-    (planted / "stub.json").write_text(json.dumps(ok), encoding="utf-8", newline="\n")
-    expect("and an 85 failure citing the 2002 text is refused", bool(T.load(planted / "stub.json")[1]))
+    _plant(root, "2002", "b", dict(b, cause="gnucobol-nonconformance", citation="§2002:11.8.4.2 GR2"))
+    expect("a 2002 failure cites the 2002 text", not T.load(root, "stub")[1], str(T.load(root, "stub")[1]))
+    _plant(root, "2002", "b", dict(b, cause="gnucobol-nonconformance", citation="§1985:II.1"))
+    expect("a 2002 failure citing the 1985 text is refused", bool(T.load(root, "stub")[1]))
+    _plant(root, "2002", "b", dict(b, cause="gnucobol-nonconformance", citation="§2002:11.8.4.2 GR2"))
+    _plant(root, "85", "b", dict(b, cause="gnucobol-nonconformance", citation="§2002:11.8.4.2 GR2"))
+    expect("and an 85 failure citing the 2002 text is refused", bool(T.load(root, "stub")[1]))
+    _plant(root, "85", "b", b)
+    header = T.path_of(root, "stub") / T.HEADER
+    for what, text in (("a header that is not JSON", "{"), ("a header with no version", '{"complete": []}'),
+                       ("a header naming an edition the record does not hold", '{"version": "stub 1", "complete": ["2014"]}')):
+        header.write_text(text + "\n", encoding="utf-8", newline="\n")
+        problems = T.load(root, "stub")[1]
+        expect(f"{what} is refused, at the header", bool(problems) and {p for p, _ in problems} == {"measurements/stub/record.json"},
+               f"{what}: {problems}")
+    header.unlink()
+    expect("a record with no header is refused", [p for p, _ in T.load(root, "stub")[1]] == ["measurements/stub/record.json"])
+    (T.path_of(root, "stub") / "stray.txt").write_text("x\n", encoding="utf-8", newline="\n")
+    expect("anything in a record but its editions' directories and its header is refused",
+           "measurements/stub/stray.txt" in [p for p, _ in T.load(root, "stub")[1]])
 
 
 def case_07_the_population_is_the_tests_naming_a_row_of_the_editions_catalog(expect):
@@ -179,25 +205,29 @@ def case_08_a_complete_record_reports_a_test_added_without_a_verdict(expect):
     results.write_text(json.dumps({"tests": [_res("a", "PASS"), _res("b", "PASS")]}), encoding="utf-8", newline="\n")
     partial, _, _ = T.record(root, "stub", "85", "stub 1", [results], {"a", "b", "c"}, set())
     expect("a record short of the population is not complete, and reports nothing",
-           T.COMPLETE not in partial and T.unrecorded_verdicts(root, {"85": {"a", "b", "c"}}) == [], str(partial))
+           T.COMPLETE not in partial and T.unrecorded_verdicts(T.load_all(root), {"85": {"a", "b", "c"}}) == [], str(partial))
+    header = T.path_of(root, "stub") / T.HEADER
+    before = header.stat().st_mtime_ns
+    T.record(root, "stub", "85", "stub 1", [results], {"a", "b", "c"}, set())
+    expect("a record that changes neither the version nor the editions complete leaves the header as it is",
+           header.stat().st_mtime_ns == before)
     whole, _, _ = T.record(root, "stub", "85", "stub 1", [results], {"a", "b"}, set())
     expect("a record that covers the population is complete", whole.get(T.COMPLETE) is True, str(whole))
-    expect("and loads clean", T.load(T.path_of(root, "stub"))[1] == [], str(T.load(T.path_of(root, "stub"))[1]))
+    expect.equal("and says so in its header", json.loads(header.read_text(encoding="utf-8")),
+                 {"version": "stub 1", "complete": ["85"]})
+    expect("and loads clean", T.load(root, "stub")[1] == [], str(T.load(root, "stub")[1]))
+    measured = T.load_all(root)
     expect.equal("a complete record over its population holds no unrecorded test",
-                 T.unrecorded_verdicts(root, {"85": {"a", "b"}}), [])
-    expect.equal("and is no refusal of its shape either", T.check_tree(root, {"85": {"a", "b", "new"}}), [])
-    refusals = T.unrecorded_verdicts(root, {"85": {"a", "b", "new"}})
-    expect("a test added to a complete edition without a verdict is reported, naming the test and the command to run",
-           len(refusals) == 1 and refusals[0][0] == "measurements/stub.json"
+                 T.unrecorded_verdicts(measured, {"85": {"a", "b"}}), [])
+    expect.equal("and is no refusal of its shape either", T.check_tree(measured, {"85": {"a", "b", "new"}}), [])
+    refusals = T.unrecorded_verdicts(measured, {"85": {"a", "b", "new"}})
+    expect("a test added to a complete edition without a verdict is reported, naming the file it lacks and the command",
+           len(refusals) == 1 and refusals[0][0] == "measurements/stub/85/new.json"
            and "85 new: no recorded verdict" in refusals[0][1] and "measurements.py record" in refusals[0][1], str(refusals))
     again, _, _ = T.record(root, "stub", "85", "stub 1", [results], {"a", "b", "new"}, set())
     expect("a later record keeps the claim even when the population has grown", again.get(T.COMPLETE) is True, str(again))
-    planted = root / "planted"
-    planted.mkdir()
-    bad = json.loads(T.path_of(root, "stub").read_text(encoding="utf-8"))
-    bad["editions"]["85"][T.COMPLETE] = False
-    (planted / "stub.json").write_text(json.dumps(bad), encoding="utf-8", newline="\n")
-    expect("complete is true or absent", bool(T.load(planted / "stub.json")[1]))
+    header.write_text(json.dumps({"version": "stub 1", "complete": "85"}) + "\n", encoding="utf-8", newline="\n")
+    expect("complete is a list of editions", bool(T.load(root, "stub")[1]))
 
 
 if __name__ == "__main__":

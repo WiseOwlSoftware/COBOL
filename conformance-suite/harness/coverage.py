@@ -515,9 +515,9 @@ def decode(text: str) -> list[int]:
 
 def read_entries(edition: str = "85", directory: Path = POINTS_DIR) -> dict[str, dict[str, str]]:
     """test id -> its record at `edition` (RECORD_FIELDS), one file per test (`wiseowl/points/<test id>.json`), read through
-    the generator's one reader of such a registry. A file of any other shape is refused, and every one is named."""
-    import generate
-    entries, problems = generate.load_sidecars(directory, directory.parent)   # a problem names `points/<file>`
+    the harness's one reader of such a registry. A file of any other shape is refused, and every one is named."""
+    import config
+    entries, problems = config.load_sidecars(directory, directory.parent)   # a problem names `points/<file>`
     if problems:
         raise RuntimeError(f"wiseowl/points/ is malformed: {problems[0]}")
     out: dict[str, dict[str, str]] = {}

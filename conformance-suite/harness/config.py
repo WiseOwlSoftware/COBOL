@@ -1,6 +1,6 @@
 """config.py — the formats of the conformance-suite harness's configuration (DESIGN-conformance-suite.md §4, §5).
 
-Three files per compiler, each named for the compiler (`<compiler>` is the file's base name):
+Three records per compiler, each named for the compiler:
 
   adapters/<compiler>.json   HOW the harness drives the compiler: the compile, run and flag-mode command templates,
                              the edition map, how a diagnostic's line is read, how an ASSIGN name reaches a file, any
@@ -10,12 +10,21 @@ Three files per compiler, each named for the compiler (`<compiler>` is the file'
                              Annex A.3 processor-dependent elements it claims (each with its evidence), its value of
                              every Annex A.1 item whose values the standard enumerates, and the words it reserves
                              beyond the standard's (ISO 4.2.10 permits them), per edition.
-  baselines/<compiler>.json  the compiler's recorded verdicts, per edition and test, written by `run.py
-                             --record-baseline` and read for the CHANGES report.
+  baselines/<compiler>/<edition>/<test id>.json
+                             the compiler's recorded verdict of one test at one edition, `{"verdict": <verdict>}`,
+                             written by `run.py --record-baseline` and read for the CHANGES report; a run reports its
+                             CHANGES against them, and a verdict that differs from its recorded one for the worse (FAIL or
+                             NO VERDICT, or a PASS lost) makes the run RED.
 
 This module is their ONE loader and validator: `run.py` loads them (shape only, because a released suite carries no
 inventory), and the generator's audit (`generate.py --check`, a gate audit) validates every one of them against what
 only the repository knows: the editions, the annex names, the A.1 items and the tests of each suite.
+
+ONE FILE PER TEST (§4). Every record a landing adds a test to is a directory holding one file per entry, so two branches
+that add neighbouring tests add two files and plain git merges them: WiseOwl's refusals and compile options, the points
+record, a compiler's baseline and measurement, and the status reads. `sidecar_key` and `sidecar_name` are the one rule
+between an entry's key and its file's name, `load_sidecars` the one reader of such a directory and `write_sidecars` the one
+writer.
 
 Standard library only (§5): the harness runs wherever Python 3 does, z/OS included.
 """
@@ -52,7 +61,9 @@ ADAPTER_FIELDS = frozenset({"$comment", "compiler", "profile", "editions", "sour
                             "crash-exit-codes", "environment", "assign", "hook", "compile-server"})
 PROFILE_FIELDS = frozenset({"$comment", "compiler", "editions", "modules", "elements", "implementor-defined",
                             "extra-reserved-words"})
-BASELINE_FIELDS = frozenset({"$comment", "compiler", "verdicts"})
+#: The directory of every compiler's baseline, under the suite: `baselines/<compiler>/<edition>/<test id>.json`.
+BASELINES = "baselines"
+NL = chr(10)
 
 
 @dataclass(frozen=True)
@@ -387,40 +398,151 @@ def load_profile(path: Path, editions: Iterable[str] | None = None, requirable: 
                    path=path), []
 
 
-def load_baseline(path: Path) -> tuple[dict[str, dict[str, str]] | None, list[str]]:
-    """`{edition: {test id: verdict}}` and its problems; a missing file is no baseline (None) and no problem."""
-    if not path.is_file():
+# ── one file per test ────────────────────────────────────────────────────────────────────────────────────────────────
+
+def sidecar_key(file_name: str) -> str:
+    """The key a one-file-per-test registry file stands for: `<id>.json` is `<id>`, and `<id>.<step file>.json` is
+    `<id>/<step file>` (a build step of a multi-unit test, §3.1). A test id holds no `.` (§3.1 `id`), so the first one
+    begins the step file."""
+    test_id, _, step = file_name.removesuffix(".json").partition(".")
+    return f"{test_id}/{step}" if step else test_id
+
+
+def sidecar_name(key: str) -> str:
+    """The name of the file that holds `key`'s entry: the inverse of `sidecar_key`."""
+    return key.replace("/", ".") + ".json"
+
+
+def load_sidecars(directory: Path, root: Path) -> tuple[dict[str, Any], list[tuple[str, str]]]:
+    """A one-file-per-test registry (§4): key -> the entry its file holds, and the problems of the directory, each `(its
+    path relative to root, what is wrong)`: a file that is not `<key>.json`, a subdirectory, a file that is not JSON. An
+    absent directory holds no entry."""
+    entries: dict[str, Any] = {}
+    problems: list[tuple[str, str]] = []
+    for f in sorted(directory.iterdir() if directory.is_dir() else (), key=lambda f: f.name):
+        where = f.relative_to(root).as_posix()
+        if not f.is_file() or f.suffix != ".json" or f.name.startswith("."):
+            problems.append((where, "a registry directory holds one `<test id>.json` per test and nothing else"))
+            continue
+        try:
+            entries[sidecar_key(f.name)] = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError as e:
+            problems.append((where, f"is not JSON: {e}"))
+    return entries, problems
+
+
+def write_sidecars(directory: Path, entries: dict[str, Any]) -> None:
+    """Make `directory` the one-file-per-test registry of exactly `entries`: each entry's JSON on one line in its own file
+    (`sidecar_name`), written only when the file does not already hold that entry (a file spelled otherwise that holds it
+    is left as it is), the `.json` file of a key `entries` lacks deleted, and the directory removed when it is left empty."""
+    by_name = {sidecar_name(key): entry for key, entry in entries.items()}
+    directory.mkdir(parents=True, exist_ok=True)
+    for f in list(directory.iterdir()):
+        if f.suffix == ".json" and f.name not in by_name:
+            f.unlink()
+    for name, entry in by_name.items():
+        write_entry(directory / name, entry)
+    if not any(directory.iterdir()):
+        directory.rmdir()
+
+
+def write_entry(path: Path, entry: Any) -> None:
+    """Write `entry` to `path` as JSON on one line, unless the file already holds it."""
+    try:
+        if json.loads(path.read_text(encoding="utf-8")) == entry:
+            return
+    except (FileNotFoundError, ValueError):
+        pass
+    path.write_text(json.dumps(entry, ensure_ascii=False) + NL, encoding="utf-8", newline=NL)
+
+
+def load_editions(directory: Path, root: Path,
+                  header: str = "") -> tuple[dict[str, dict[str, Any]] | None, list[tuple[str, str]]]:
+    """A record of one file per test at each edition, `<directory>/<edition>/<test id>.json` (§4): `{edition: {test id:
+    entry}}`, and its problems, each `(its path relative to root, what is wrong)`: anything in `directory` but an
+    edition's directory (and the record's `header` file, which the record's own reader reads), and each edition's
+    `load_sidecars` problems. An absent directory is no record (None)."""
+    try:
+        listing = sorted(directory.iterdir(), key=lambda p: p.name)
+    except FileNotFoundError:
         return None, []
-    raw, problems = _read_json(path)
-    if raw is None:
+    except NotADirectoryError:
+        return None, [(directory.relative_to(root).as_posix(), "a file where a record of one file per test belongs, "
+                       "`<edition>/<test id>.json` under a directory of this name")]
+    editions: dict[str, dict[str, Any]] = {}
+    problems: list[tuple[str, str]] = []
+    for d in listing:
+        if d.name == header:
+            continue
+        if not d.is_dir():
+            problems.append((d.relative_to(root).as_posix(), "a record holds one directory per edition, each holding "
+                             "one `<test id>.json` per test, and nothing else"))
+            continue
+        editions[d.name], bad = load_sidecars(d, root)
+        problems += bad
+    return editions, problems
+
+
+def write_editions(directory: Path, editions: dict[str, dict[str, Any]], header: str = "") -> None:
+    """Make `directory` the record of exactly `editions` (`{edition: {test id: entry}}`, `load_editions`), each edition's
+    directory through `write_sidecars`: an edition `editions` lacks is removed with its files, the record's `header` file
+    is the record's own writer's and kept, and the directory is removed when it is left empty."""
+    directory.mkdir(parents=True, exist_ok=True)
+    for d in list(directory.iterdir()):
+        if d.name != header and d.name not in editions:
+            write_sidecars(d, {})
+    for edition, entries in editions.items():
+        write_sidecars(directory / edition, entries)
+    if not any(directory.iterdir()):
+        directory.rmdir()
+
+
+# ── the baselines ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def baseline_dir(root: Path, compiler: str) -> Path:
+    """The directory of `compiler`'s baseline under the suite `root`."""
+    return root / BASELINES / compiler
+
+
+def _baseline(root: Path, compiler: str) -> tuple[dict[str, dict[str, str]] | None, list[tuple[str, str]]]:
+    """`compiler`'s baseline as `{edition: {test id: verdict}}`, and its problems, each `(its path relative to root, what
+    is wrong)`; a missing directory is no baseline (None) and no problem."""
+    record, problems = load_editions(baseline_dir(root, compiler), root)
+    if record is None:
         return None, problems
-    name = path.name
-    if not isinstance(raw, dict):
-        return None, [f"{name}: a baseline is a JSON object"]
-    problems += [f"{name}: unknown field {k!r}" for k in sorted(set(raw) - BASELINE_FIELDS)]
-    if raw.get("compiler") != path.stem:
-        problems.append(f"{name}: compiler is the file's base name {path.stem!r}, not {raw.get('compiler')!r}")
-    verdicts = raw.get("verdicts")
-    if not isinstance(verdicts, dict) or not all(_string_map(v) for v in verdicts.values()):
-        return None, problems + [f"{name}: verdicts maps each edition to {{test id: verdict}}"]
-    for edition, tests in verdicts.items():
-        problems += [f"{name}: {edition} {t}: {v!r} is not one of {', '.join(VERDICTS)}"
-                     for t, v in tests.items() if v not in VERDICTS]
-    return (None if problems else {e: dict(t) for e, t in verdicts.items()}), problems
+    verdicts: dict[str, dict[str, str]] = {}
+    for edition, entries in record.items():
+        verdicts[edition] = {}
+        for test, entry in entries.items():
+            where = f"{BASELINES}/{compiler}/{edition}/{sidecar_name(test)}"
+            if not isinstance(entry, dict) or set(entry) != {"verdict"}:
+                problems.append((where, 'a baseline entry is {"verdict": <verdict>}'))
+            elif entry["verdict"] not in VERDICTS:
+                problems.append((where, f"{entry['verdict']!r} is not one of {', '.join(VERDICTS)}"))
+            else:
+                verdicts[edition][test] = entry["verdict"]
+    return (None if problems else verdicts), problems
 
 
-def write_baseline(path: Path, compiler: str, verdicts: dict[str, dict[str, str]]) -> None:
-    content = {
-        "$comment": [
-            f"{compiler}'s recorded conformance-suite verdicts, per edition and test (DESIGN-conformance-suite.md §5),",
-            "written by `run.py --record-baseline`; a run reports its CHANGES against them, and a verdict that",
-            "differs from its recorded one for the worse (FAIL or NO VERDICT, or a PASS lost) makes the run RED.",
-        ],
-        "compiler": compiler,
-        "verdicts": {e: dict(sorted(t.items())) for e, t in sorted(verdicts.items(), key=lambda kv: int(kv[0]))},
-    }
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(content, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+def load_baseline(root: Path, compiler: str) -> tuple[dict[str, dict[str, str]] | None, list[str]]:
+    """`{edition: {test id: verdict}}` and its problems, each naming its file under the suite `root`; a missing baseline is
+    no baseline (None) and no problem."""
+    verdicts, problems = _baseline(root, compiler)
+    return verdicts, [f"{where}: {why}" for where, why in problems]
+
+
+def write_baseline(root: Path, compiler: str, verdicts: dict[str, dict[str, str]]) -> None:
+    """Make `compiler`'s baseline hold exactly `verdicts` (`{edition: {test id: verdict}}`), one file per test and edition."""
+    write_editions(baseline_dir(root, compiler),
+                   {e: {t: {"verdict": v} for t, v in tests.items()} for e, tests in verdicts.items()})
+
+
+def baselines(root: Path) -> list[str]:
+    """What `baselines/` under the suite `root` holds, by name: one directory per compiler with a baseline."""
+    try:
+        return sorted(p.name for p in (root / BASELINES).iterdir())
+    except FileNotFoundError:
+        return []
 
 
 def stale_records(root: Path, suites: dict[str, set[str]]) -> list[tuple[str, str]]:
@@ -429,11 +551,12 @@ def stale_records(root: Path, suites: dict[str, set[str]]) -> list[tuple[str, st
     --record-baseline` is what brings it up to date, so the generator reports it without refusing to write the suites that
     run needs (kb/Work PB6900)."""
     out: list[tuple[str, str]] = []
-    for path in sorted((root / "baselines").glob("*.json")):
-        verdicts, _ = load_baseline(path)
+    for compiler in baselines(root):
+        verdicts, _ = _baseline(root, compiler)
         for edition, tests in (verdicts or {}).items():
             if edition in suites:
-                out += [(f"baselines/{path.name}", f"{edition} {t}: no test of the {edition} suite has this id")
+                out += [(f"{BASELINES}/{compiler}/{edition}/{sidecar_name(t)}",
+                         f"{edition} {t}: no test of the {edition} suite has this id")
                         for t in sorted(set(tests) - suites[edition])]
     return out
 
@@ -442,9 +565,10 @@ def check_tree(root: Path, editions: list[str], requirable: frozenset[str],
                implementor_defined: dict[int, tuple[str, ...]],
                suites: dict[str, set[str]]) -> list[tuple[str, str]]:
     """Every problem of every adapter, profile and baseline under `root`, as `(relative path, message)`: the shape
-    of each, an adapter naming no profile or mapping an edition its profile supports to nothing, and a baseline of no
-    adapter (a baseline naming a test its edition's suite no longer holds is `stale_records`, not a problem of the tree:
-    the recorder removes it). `suites`: edition -> its test ids."""
+    of each, an adapter naming no profile or mapping an edition its profile supports to nothing, a baseline of no
+    adapter or of an edition that is no suite, and anything `baselines/` holds that is no compiler's directory (a
+    baseline naming a test its edition's suite no longer holds is `stale_records`, not a problem of the tree: the recorder
+    removes it). `suites`: edition -> its test ids."""
     out: list[tuple[str, str]] = []
     profiles: dict[str, Profile] = {}
     for path in sorted((root / "profiles").glob("*.json")):
@@ -467,14 +591,16 @@ def check_tree(root: Path, editions: list[str], requirable: frozenset[str],
         for e in profile.editions:
             if e not in adapter.editions:
                 out.append((f"adapters/{path.name}", f"its profile supports {e}, which editions does not map"))
-    for path in sorted((root / "baselines").glob("*.json")):
-        verdicts, problems = load_baseline(path)
-        rel = f"baselines/{path.name}"
-        out += [(rel, p) for p in problems]
-        if path.stem not in adapters:
-            out.append((rel, f"a baseline of {path.stem!r}, which has no adapter"))
-        for edition in (verdicts or {}):
-            if edition not in suites:
-                out.append((rel, f"edition {edition!r} is no suite"))
     # The loaders name the file in each problem (a run reports them alone); here the path already does.
-    return [(rel, message.removeprefix(f"{Path(rel).name}: ")) for rel, message in out]
+    out = [(rel, message.removeprefix(f"{Path(rel).name}: ")) for rel, message in out]
+    for name in baselines(root):
+        rel = f"{BASELINES}/{name}"
+        verdicts, problems = _baseline(root, name)
+        out += problems
+        if any(where == rel for where, _ in problems):
+            continue                        # no record at all: a file where a compiler's directory belongs
+        if name not in adapters:
+            out.append((rel, f"a baseline of {name!r}, which has no adapter"))
+        out += [(f"{rel}/{edition}", f"edition {edition!r} is no suite") for edition in (verdicts or {})
+                if edition not in suites]
+    return out
