@@ -1763,7 +1763,7 @@ def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str
                                    f"re-queue FAILED ({detail}): {BOUNCE_FINISHER}", red=cls)
     at = now.isoformat(timespec="seconds")
     w.update(state=step.state, why=step.why, pr=pr.number, at=at,
-             reds=[*(w.get("reds") or []), {"run": facts.run, "class": cls, "why": why[:240],
+             reds=[*(w.get("reds") or []), {"run": facts.run, "class": cls, "why": why,
                                              "act": {"requeue": REQUEUE_BOUNCE}.get(act, act), "ok": ok,
                                              "removed": pr.removed, "at": at}])
     effects.measure_red(pr.number, branch, facts.run, cls, why, act, ok, tuple(sorted(cases)), note)

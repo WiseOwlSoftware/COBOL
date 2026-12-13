@@ -290,7 +290,7 @@ def record_red(path: pathlib.Path, pr: int, branch: str, run: int, cls: str, why
     `cases`: the red cases, trx cases and red checks (the cause's key when `cause` is not given); `cause`: a kb/Work
     note id (kb/Work PB5483)."""
     old = next((r for r in read_all(path) if r.get("pr") == pr), None) or {}
-    red = {"run": run, "class": cls, "why": why[:240], "act": act, "ok": ok, "at": at or now_iso(),
+    red = {"run": run, "class": cls, "why": why, "act": act, "ok": ok, "at": at or now_iso(),
            **({"cases": sorted(cases)} if cases else {}), **({"cause": cause} if cause else {})}
     patch: dict = {"pr": pr, "branch": branch, "reds": [red]}
     if cls in PIPELINE_CLASSES and run not in {red.get("run") for red in old.get("reds") or []}:

@@ -2740,7 +2740,9 @@ one-file-per-entry DEVLOG stand.
    (every run before the file existed), a `dotnet test` step whose run names no red trx case, or a record that ran the
    self-tests and keeps no verdict file of them. A run whose failed jobs were not kept, or whose workflow does not read,
    is UNCLASSIFIED: never INFRA on a guess. A red of several parts takes the first of GENUINE, MERGE, UNCLASSIFIED,
-   RUNNER, INFRA one of them has, and its reason names every part (at most `NAMED` cases each). INFRA is left for a
+   RUNNER, INFRA one of them has, and its reason names every part (at most `NAMED` cases each), kept whole in the
+   watch's record and in `landing_measure.py`'s, so the bounce finisher's brief quotes it entire: only a line the lane
+   prints may shorten it. INFRA is left for a
    run with no red trx case and no failed check, a job that died in machinery or was stopped (its reason names the job
    and the step)
    or a run that timed out.

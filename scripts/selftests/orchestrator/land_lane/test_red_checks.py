@@ -579,6 +579,28 @@ def case_009_a_red_check_reaches_the_bounce_finisher_by_name(expect):
            and not [d for d in done if d[0] == "requeue"], f"{stop} {w} {brief}")
 
 
+def case_010_a_red_s_why_reaches_the_finisher_whole(expect):
+    # Fixture run 9702: three of the branch's own self-tests red at once, their paths together longer than a log line.
+    long = [f"scripts/selftests/orchestrator/land_lane/test_a_red_check_whose_path_is_long_enough_to_matter_{n}.py"
+            for n in ("one", "two", "three")]
+    wt, head = _branch("w-long", tuple(long))
+    _record(wt, head, {f: self_tests.GREEN for f in long})
+    fetch = _bounce(wt, 9702, 8, [
+        {"name": "audits (selftests)", "conclusion": "failure", "steps": [_step(41, SELF_TESTS_STEP)]},
+        CI_GATE], {"test-results-Linux-audits-selftests/self-tests.linux.default.json": _verdict(
+            "linux", {f: self_tests.RED for f in long}, "=== SELF-TESTS: RED — 3 of 3 failed ===", 1, 9702)})
+    w, done = _watch(wt, head, "w-long", 8, fetch)
+    att = {"id": "000008-20261213T100000Z-w-long", "branch": "w-long", "rc": 0, "pr": 8, "end_head": head,
+           "log": str(coord_dir / "w-long.log"), "watch": w}
+    stop = ll.bounce_stop({"name": "w-long", "state": "BOUNCED", "tip": head}, [att])
+    brief = review_lane.bounce_brief(stop, str(wt)) if stop is not None else ""
+    names = [check_name(SELFTEST, f) for f in long]
+    expect("a red's why is kept whole in the watch's record and the landing record, so the bounce finisher's brief "
+           "quotes every red check it names, three long paths included (a cut belongs only to a line the lane prints)",
+           len(", ".join(names)) > 240 and stop is not None and all(n in brief for n in names)
+           and all(n in _red_of(8)["why"] for n in names), f"{brief} {_red_of(8)}")
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
