@@ -1419,9 +1419,9 @@ def case_310_the_grant_verb_records_the_owner_s_words_refuses_what_the_record_ne
         out, err = io.StringIO(), io.StringIO()
         expires = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=1)).replace(microsecond=0).isoformat()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            rc = ld.main(["--coord", str(c), "grant", "--account", "account2", "--days", "1", "--expires", expires,
-                          "--by", G_BY, "--owner-words", G_WORDS, "--telemetry-dir", tele])
-            refused = ld.main(["--coord", str(c), "grant", "--account", "account2", "--by", G_BY])
+            rc = _main(["--coord", str(c), "grant", "--account", "account2", "--days", "1", "--expires", expires,
+                        "--by", G_BY, "--owner-words", G_WORDS, "--telemetry-dir", tele])
+            refused = _main(["--coord", str(c), "grant", "--account", "account2", "--by", G_BY])
         expect.equal("the command line records a grant, and refuses one with no days, expiry or words with exit 2",
                      (rc, refused, coord.read_json(c / budget.GRANTS, [])[-1]["account"]), (0, 2, "account2"))
         expect("the command line says the line and the refusal",
@@ -1433,18 +1433,28 @@ def case_310_the_grant_verb_records_the_owner_s_words_refuses_what_the_record_ne
                f"  quota (account2): borrowing 1 day by the owner's grant until {expires}" in "\n".join(said), said)
 
 
+def _main(argv: list[str]) -> int | str | None:
+    """landing_driver.py's `main` on `argv`, an argument error read as its exit code (argparse exits 2)."""
+    try:
+        return ld.main(argv)
+    except SystemExit as stop:
+        return stop.code
+
+
 def case_320_borrowed_days_are_no_setting_of_a_lane_or_argument_of_ensure(expect):
     """Section 9.5: the record is the one statement of borrowed days, so `ensure` takes no --borrow-days, a supervisor's
-    settings carry none and the review tick is passed none."""
+    settings carry none and the review tick is passed none. The ensure a parse lets through is planted, so no driver
+    starts whatever the parser accepts."""
     c = _cdir()
-    err = io.StringIO()
-    with contextlib.redirect_stderr(err):
-        try:
-            code = ld.main(["--coord", str(c), "ensure", "--supervisor-pid", str(os.getpid()), "--borrow-days", "2"])
-        except SystemExit as stop:
-            code = stop.code
-    expect.equal("ensure refuses --borrow-days as an unknown argument", (code, "unrecognized arguments: --borrow-days 2"
-                                                                         in err.getvalue()), (2, True))
+    err, ensured, real = io.StringIO(), [], ld.ensure
+    ld.ensure = lambda *a, **k: ensured.append((a, k)) or 0
+    try:
+        with contextlib.redirect_stderr(err):
+            code = _main(["--coord", str(c), "ensure", "--supervisor-pid", str(os.getpid()), "--borrow-days", "2"])
+    finally:
+        ld.ensure = real
+    expect.equal("ensure refuses --borrow-days as an unknown argument, and nothing is ensured",
+                 (code, "unrecognized arguments: --borrow-days 2" in err.getvalue(), ensured), (2, True, []))
     expect.equal("a supervisor's settings name no borrowed days",
                  [f.name for f in dataclasses.fields(ld.Settings)], ["claude", "permission_mode", "max_agents", "telemetry_dir"])
     expect("the review tick is passed none", not any("borrow" in a for a in ld.Settings(telemetry_dir="t").review_args()))
