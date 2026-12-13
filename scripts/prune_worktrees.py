@@ -74,10 +74,11 @@ who acts next:
                    lists them in that order's ranking). (A stamp that says FINDINGS and covers the tip is
                    a DECISION row: the next wave's finisher answers them, plan_wave.py.)
   STOPPED          coverages 1 and 2 hold and the lane's attempt at this tip STOPPED (land_lane's class: a conflict 4, a
-                   red gate 5, a DEVLOG refusal 6, UNREVIEWED 11, UNTESTED 14, the landing check's STOP 3, a repeated
-                   exit 2 or 9, a runner that DIED twice): the
-                   lane never relaunches it at this head; the enqueue unit sends it to its finisher (or reviewer), whose
-                   new tip is reviewed and landed, or re-arms a stop resolved with no commit. The evidence names the
+                   red gate 5, a landing check's refusal 6, UNREVIEWED 11, UNTESTED 14, the landing check's STOP 3, a
+                   repeated exit 2 or 9, a runner that DIED twice), a train's branch as any other's: the
+                   lane never relaunches it at this head; the review lane starts the finisher of a conflict 4 or a
+                   refusal 6 and the enqueue unit sends every other stop to its finisher (or reviewer), whose new tip is
+                   reviewed and landed, or re-arms a stop resolved with no commit. The evidence names the
                    attempt and land_lane.ACTION's owner. A branch it contains with no clean stamp at its tip lands
                    through it (IN FLIGHT).
   ENQUEUED         its pull request is IN GitHub's merge queue (the queue's own entries name it): the queue tests it in a
@@ -101,8 +102,10 @@ who acts next:
                    reason is GitHub's), or a REQUIRED check FAILED on its head before the queue took it (it can never enter the queue at that head), or it CONFLICTS with main (merge state DIRTY:
                    no re-run or reopen clears it), and its head is still the branch's tip and no commit was pushed
                    after the removal (the head is read at the removal, not by headRefOid alone, which a push moves):
-                   the enqueue unit dispatches ONE finisher
-                   with the reason named. A pull request still IN the queue reads BOUNCED too when the queue's simulation
+                   ONE finisher answers it with the reason named: the review lane's conflict finisher for a conflict,
+                   its bounce finisher for a merge-group red that ended the landing lane's queue watch
+                   (land_lane.bounce_stop; a red HELD for its cause's fix waits for the operator), the enqueue unit's
+                   for a required check that failed before the queue took it. A pull request still IN the queue reads BOUNCED too when the queue's simulation
                    (foresee_queued: git_merge.foresee_queue on the queue's entries in order) finds its head
                    conflicting with an entry ahead of it, or with main: the FORESEEN CONFLICT, which the queue will
                    remove for merge_conflict with no failed run; Row.foreseen names the entries, and the
