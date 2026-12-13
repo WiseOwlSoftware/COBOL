@@ -552,12 +552,14 @@ denominator is fixed first.
   parse; a section header; the four division-structure rows; a nonnumeric literal, one token to the lexer) keep every point owed and
   `--report` names why. Alternatives whose operands have one token class (`identifier-1` against `index-name-1`) are credited
   together until the operand-kind map names their grammar elements.
-- **The record** is `wiseowl/points/<test id>.json`, `{"85": "3-17,21"}`: the catalog's point numbers as ranges (a test credits
-  hundreds of points; ids would weigh megabytes), one file per test as `wiseowl/diagnostics/` is, and `wiseowl/points-inputs.json`,
-  the catalog's digest, the reading's (the rules the parse is read through, the row-to-frame mapping and the matcher,
-  `coverage.reading_of`), and each test's text digest. `coverage.unmet` raises, never counts, when a test accepted at
-  the edition has no record or changed since, or the catalog or the reading changed. `coverage.py --edition 85 --record` rewrites it
-  (about 30 s on a built tree); `suite_status.py` prints `points N owed`. `coverage.py --check`, a gate audit and a landing check,
+- **The record** is `wiseowl/points/<test id>.json`, `{"85": {"points": "3-17,21", "text": …, "catalog": …, "reading": …}}`:
+  the catalog's point numbers as ranges (a test credits hundreds of points; ids would weigh megabytes) and what they were
+  measured from, each a digest: the test's text, the catalog, and the reading (the rules the parse is read through, the
+  row-to-frame mapping and the matcher, `coverage.reading_of`). One file per test, as `wiseowl/diagnostics/` is, holding its
+  own inputs: two changes that record different tests write different files, and a test recorded under an older catalog
+  or reading is stale by its own record however the two branches merged. `coverage.unmet` raises, never counts, when a
+  test accepted at the edition has no record, changed since, or names another catalog or reading, naming every such test.
+  `coverage.py --edition 85 --record` rewrites the records (about 30 s on a built tree); `suite_status.py` prints `points N owed`. `coverage.py --check`, a gate audit and a landing check,
  is `unmet` and needs no build, so it cannot see a compiler change (grammar, preprocessor, reserved words)
   that moves an unchanged test's credit. No digest of the compiler's source is recorded for it: the grammar and the diagnostic
   catalog are edited by most landings, so such a digest would re-record on nearly every compiler change and conflict in every
@@ -778,8 +780,8 @@ conformance-suite/
   measurements/<compiler>.json  the compiler's verdicts over every test an edition's catalog rows name, and each failure's bucket and cause (§5)
   harness/                      the generator, its sibling modules, the runner
   wiseowl/diagnostics/<file>.jsonl  WiseOwl's diagnoses, one line per test (§3.2)
-  wiseowl/points/<test id>.json points WiseOwl's parse credits, per test and accepted edition, as catalog point numbers (§3.4); generated
-  wiseowl/points-inputs.json    what the record was measured from: the catalog, the reading of the parse, each test's text (§3.4)
+  wiseowl/points/<test id>.json points WiseOwl's parse credits, per test and accepted edition, as catalog point numbers, with
+                                what they were measured from: the test's text, the catalog, the reading of the parse (§3.4); generated
   wiseowl/options/<file>.json   WiseOwl compile options keyed by test id (and build step); such a test runs solo
   wiseowl/cases/<clause>/       WiseOwl-only case files: documented non-support, no normative rule, not portable
 scripts/spec/data/format-points-1985.json   every 1985 FMT row's formats and points (§3.4; the other editions' catalogs are S14's)
@@ -1683,8 +1685,8 @@ amendment's functions. Four notes it lists take what cuts across the families: t
 only accepted tests stay `portable: unverified`, most of them withdrawn because their expected lines are the implementor's,
 bucketed by cause), the second compiler's unrecorded verdicts, the points of the FMT rows `coverage.NO_FRAME` names
 (no test can credit them, so they are a defect of the measure) and the documented non-support rows the `awaiting` units
-wait on. No slice blocks another; the derived records every slice writes (`wiseowl/points-inputs.json`,
-`measurements/gnucobol.json`, `baselines/gnucobol.json`) are re-recorded after merging main, never hand-merged.
+wait on. No slice blocks another; the derived records every slice writes (`measurements/gnucobol.json`,
+`baselines/gnucobol.json`) are re-recorded after merging main, never hand-merged.
 
 **At 85 the portable suite flags only obsolete elements and nonstandard extensions.** 1985 requires those two warning
 mechanisms (§1985:I.1.5.2.3, §1985:I.1.5.2.5.2) and no diagnosis of a syntax-rule violation, so a test of a violation at
