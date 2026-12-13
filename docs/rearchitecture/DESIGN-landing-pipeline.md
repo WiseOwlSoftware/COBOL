@@ -352,9 +352,18 @@ A count, a ceiling or a hash of the entries, stored beside the entries, is the o
 two branches each raise `135` to `136`, git sees one identical edit, and the true count is 137
 (`NameTableOwnershipDriftTests`' ceilings, `cite-resolve-baseline.json`'s `count`, a `walkUses` both branches lowered).
 
-- `RegistryShapeDriftTests` gains the rule: a pin or baseline file holds entries only. A ceiling is the number of
-  entries, computed; "the file only shrinks" is a base-scoped audit that compares the entry set with the base and
-  requires each added entry's decision, in place of a literal a merge can corrupt.
+- The pins and baselines are declared once, in `tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json`: each file by path (a
+  path ending in `/` is every `*.json` file under it) with the kind of its entries. `RegistryShapeDriftTests` holds
+  each to entries only (no top-level count, total or ceiling), and a declared path that names nothing is red. A
+  ceiling is the number of entries, computed where it is read.
+- "The file only shrinks" is the PIN GROWTH audit (`scripts/pin_growth.py`, a gate audit, `gate_audits.BASE_SCOPED`),
+  in place of a literal a merge can corrupt. Each declared file the change touches is read at the change's merge base
+  and at its head, as committed, and its entries are compared by identity, as a multiset: each entry the change adds
+  carries its decision in the entry (a classification's or a baseline entry's `reason`, a tolerated row's `plan`, a
+  tolerated pair's `removedBy`, a recorded suite verdict), and a removed, kept or moved entry passes. The declarations
+  at both ends are read, so a change cannot take a pin out of the audit in the change that grows it; a pin it cannot
+  read, or a kind it has no reader for, is NOT RUN, never a pass. Two branches that each add a decided entry merge into
+  a file that passes, where a ceiling both raised reads one short.
 - `cite-resolve-baseline.json`, the file named in 3 of 13 train landing conflicts, becomes one file per source file
   under `scripts/spec/data/cite-resolve-baseline/` with no `count`, the registry shape every shared registry already
   has: two landings that touch different sources touch different files.

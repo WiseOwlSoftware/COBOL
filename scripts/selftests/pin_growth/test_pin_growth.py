@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Cases of pin_growth.py (DESIGN-landing-pipeline.md section 5.4) on planted repositories: a base and a head of every kind
+of pin the declaration names. An entry added with its decision passes, one without is refused, a removed entry passes; an
+entry only the base gained is not the change's; a pin the change drops from the declaration is still read; the design's
+merge (two branches each add an entry where a ceiling read 135) passes where the ceiling read one short; and a pin that
+cannot be read is NOT RUN, never a pass.
+Run: python scripts/self_tests.py --only scripts/selftests/pin_growth/test_pin_growth.py"""
+from __future__ import annotations
+
+import json
+import sys
+
+import selftest_cases
+from scratch_repo import ScratchRepo, isolate, scratch_dir
+from standard_streams import ensure_utf8
+
+pg = selftest_cases.subject(__file__)   # scripts/pin_growth.py
+
+EDGES = "docs/rearchitecture/architecture-edges.json"
+MEMBERS = "tests/WiseOwl.Cobol.Tests.Unit/Listing/string-parameter-members.json"
+SITES = "tests/WiseOwl.Cobol.Tests.Unit/Listing/name-comparisons.json"
+CITES = "scripts/spec/data/cite-resolve-baseline/"
+SUITE = "conformance-suite/baselines/"
+DECLARED = {EDGES: "edges", MEMBERS: "members", SITES: "sites", CITES: "citations", SUITE: "verdicts"}
+
+
+def _json(doc: object) -> str:
+    return json.dumps(doc, indent=2) + "\n"
+
+
+def _member(name: str, reason: str | None = "its string is a diagnostic's words") -> dict:
+    return {"member": name, **({} if reason is None else {"reason": reason})}
+
+
+def _pair(i: int, removers: list | None = None) -> dict:
+    return {"from": f"A.Low.T{i}", "to": f"A.High.U{i}", "removedBy": ["PB1"] if removers is None else removers}
+
+
+def _edges(rows: list[dict]) -> dict:
+    return {"schema": 1, "census": "c1", "allowed": [], "tolerated": rows}
+
+
+def _row(frm: str, pairs: list[dict], plan: str | None = "PB1 moves the low types up") -> dict:
+    return {"from": frm, "to": "A.High", "uses": len(pairs), "walkUses": len(pairs),
+            "removedBy": sorted({n for p in pairs for n in p["removedBy"]}), **({} if plan is None else {"plan": plan}),
+            "pairs": pairs}
+
+
+def _world(name: str, declared: dict | None = None) -> ScratchRepo:
+    """A planted repository whose base commit on `main` holds one pin of each kind, each entry with its decision."""
+    isolate()
+    repo = ScratchRepo.init(scratch_dir(f"pin-growth-{name}-") / "repo")
+    repo.commit("base", {
+        pg.PINS: _json({"about": "planted", "pins": DECLARED if declared is None else declared}),
+        EDGES: _json(_edges([_row("A.Low", [_pair(1), _pair(2)])])),
+        MEMBERS: _json({"note": "planted", "members": [_member(f"M{i}") for i in range(3)]}),
+        SITES: _json({"note": "planted", "sites": [{"site": "s1", "class": "KEYWORD", "reason": "a word of the standard"}]}),
+        CITES + "src/a.cs.json": _json([{"line": 3, "citation": "<c1>", "kind": "k", "reason": "the checker's message"}]),
+        SUITE + "gnucobol.json": _json({"compiler": "gnucobol", "verdicts": {"85": {"t1": "PASS"}}}),
+    })
+    repo.git("checkout", "-q", "-b", "change")
+    return repo
+
+
+def _judge(repo: ScratchRepo, base: str = "main") -> tuple[int, list[str]]:
+    said: list[str] = []
+    try:
+        code = pg.check(repo.path, "HEAD", base, said.append)
+    except pg.NotRun as e:
+        return 2, [str(e)]
+    return code, said
+
+
+def _change(name: str, files: dict) -> tuple[int, list[str]]:
+    repo = _world(name)
+    repo.commit("the change", files)
+    return _judge(repo)
+
+
+def case_a_an_entry_added_with_its_decision_passes(expect):
+    code, said = _change("decided", {
+        MEMBERS: _json({"note": "planted", "members": [*[_member(f"M{i}") for i in range(3)], _member("M9")]}),
+        EDGES: _json(_edges([_row("A.Low", [_pair(1), _pair(2), _pair(3)]), _row("A.Low.Sub", [_pair(4)])])),
+        CITES + "src/b.cs.json": _json([{"line": 1, "citation": "<c2>", "kind": "k", "reason": "the checker's message"}]),
+        SUITE + "gnucobol.json": _json({"compiler": "gnucobol", "verdicts": {"85": {"t1": "PASS", "t2": "FAIL"}}}),
+    })
+    expect("a member with its reason, a tolerated row with its plan and pairs with their removers, a baseline file of a "
+           "new source with its reasons, and a recorded verdict pass, and the verdict line counts them",
+           code == 0 and any("PIN GROWTH: GREEN — 6 entr(ies) added in 4 pin file(s)" in s for s in said), str(said))
+
+
+def case_b_an_entry_added_without_its_decision_is_refused(expect):
+    refusals = {
+        "a member with no reason": {MEMBERS: _json({"note": "p", "members": [*[_member(f"M{i}") for i in range(3)],
+                                                                            _member("M9", None)]})},
+        "a member with a blank reason": {MEMBERS: _json({"note": "p", "members": [*[_member(f"M{i}") for i in range(3)],
+                                                                               _member("M9", "  ")]})},
+        "a site in a new class with no reason": {SITES: _json({"note": "p", "sites": [
+            {"site": "s1", "class": "KEYWORD", "reason": "r"}, {"site": "s1", "class": "MESSAGE"}]})},
+        "a tolerated row with no plan": {EDGES: _json(_edges([_row("A.Low", [_pair(1), _pair(2)]),
+                                                              _row("A.Low.Sub", [_pair(4)], plan=None)]))},
+        "a pair no note removes": {EDGES: _json(_edges([_row("A.Low", [_pair(1), _pair(2), _pair(3, [])])]))},
+        "a baseline entry of a new source with no reason": {CITES + "src/b.cs.json": _json([{"line": 1, "citation": "<c2>",
+                                                                                           "kind": "k"}])},
+        "a second entry of an identity the baseline lists once, with no reason": {CITES + "src/a.cs.json": _json([
+            {"line": 3, "citation": "<c1>", "kind": "k", "reason": "the checker's message"},
+            {"line": 9, "citation": "<c1>", "kind": "k", "reason": ""}])},
+        "an empty verdict": {SUITE + "gnucobol.json": _json({"compiler": "gnucobol", "verdicts": {"85": {"t1": "PASS",
+                                                                                                   "t2": ""}}})},
+    }
+    got = {name: _change(f"refused-{i}", files) for i, (name, files) in enumerate(refusals.items())}
+    expect("each is refused, exit 1, naming the file, the entry and where its decision belongs: " + ", ".join(refusals),
+           all(code == 1 and any("carries no decision" in s for s in said) for code, said in got.values()),
+           str({k: v for k, v in got.items() if v[0] != 1}))
+    code, said = got["a pair no note removes"]
+    expect("the refusal names the pin, the field and the entry",
+           any(f"{EDGES}: an entry the change adds carries no decision (its removedBy): pair A.Low A.High A.Low.T3 "
+               "A.High.U3" in s for s in said) and "PIN GROWTH: RED" in said[-1], str(said))
+
+
+def case_c_a_removed_kept_or_moved_entry_passes(expect):
+    code, said = _change("removed", {
+        MEMBERS: _json({"note": "planted", "members": [_member("M1"), _member("M2")]}),
+        EDGES: _json(_edges([_row("A.Low", [_pair(2)])])),
+        CITES + "src/a.cs.json": None,
+        SITES: _json({"note": "moved", "sites": [{"site": "s1", "class": "KEYWORD", "reason": "reworded"}]}),
+    })
+    expect("an entry removed (a member, a pair, a whole baseline file), and one kept with its reason reworded, pass",
+           code == 0 and any("GREEN — 0 entr(ies) added" in s for s in said), str(said))
+    repo = _world("lost-reason")
+    repo.commit("the change", {MEMBERS: _json({"note": "p", "members": [_member("M0", None), _member("M1"), _member("M2")]})})
+    code, said = _judge(repo)
+    expect("an entry the base already held is no growth, whatever the change does to its text (the drift tests "
+           "require every entry's reason)", code == 0, str(said))
+
+
+def case_d_only_the_changes_own_entries_are_judged(expect):
+    repo = _world("base-moved")
+    repo.commit("the change: a decided member", {MEMBERS: _json({"note": "p", "members": [
+        *[_member(f"M{i}") for i in range(3)], _member("M9")]})})
+    repo.git("checkout", "-q", "main")
+    repo.commit("main gains an undecided member", {MEMBERS: _json({"note": "p", "members": [
+        *[_member(f"M{i}") for i in range(3)], _member("M8", None)]})})
+    repo.git("checkout", "-q", "change")
+    code, said = _judge(repo)
+    expect("an entry only the base gained after the change's merge base is not the change's: it is judged from the merge "
+           "base", code == 0, str(said))
+
+
+def case_e_a_pin_dropped_from_the_declaration_is_still_read(expect):
+    repo = _world("undeclared")
+    repo.commit("the change", {pg.PINS: _json({"about": "p", "pins": {k: v for k, v in DECLARED.items() if k != MEMBERS}}),
+                               MEMBERS: _json({"note": "p", "members": [*[_member(f"M{i}") for i in range(3)],
+                                                                       _member("M9", None)]})})
+    code, said = _judge(repo)
+    expect("a change that takes a pin out of the declaration and grows it is still refused: the declarations at both "
+           "ends are read", code == 1, str(said))
+
+
+#: THE DESIGN'S MERGE (DESIGN-landing-pipeline.md section 5.4): two branches each classify one member, each raising the
+#: ceiling a test held from 135 to 136; git merges the two raises as one identical edit, and the true count is 137. With
+#: no ceiling, the merge holds 137 decided entries and the audit passes at the merge.
+def case_f_the_designs_merge_passes_with_no_ceiling(expect):
+    repo = _world("merge")
+    members = [_member(f"M{i}") for i in range(135)]
+    repo.commit("135 classified members", {MEMBERS: _json({"note": "p", "members": members})})
+    base = repo.git("rev-parse", "HEAD")
+    for branch, name in (("one", "MA"), ("two", "MZ")):
+        repo.git("checkout", "-q", "-b", branch, base)
+        repo.commit(f"classify {name}", {MEMBERS: _json({"note": "p", "members": [*members, _member(name)]
+                                                         if name == "MZ" else [_member(name), *members]})})
+    repo.git("checkout", "-q", "-b", "merged", "one")
+    repo.git("merge", "-q", "--no-ff", "-m", "merge two", "two")
+    merged = json.loads((repo.path / MEMBERS).read_text(encoding="utf-8"))["members"]
+    code, said = _judge(repo, base)
+    expect("the clean merge holds both members, 137 entries, and the audit passes there: nothing a merge can corrupt",
+           len(merged) == 137 and code == 0 and any("GREEN — 2 entr(ies) added" in s for s in said), str(said))
+
+
+def case_g_what_cannot_be_read_is_not_run(expect):
+    repo = _world("unreadable")
+    repo.commit("the change", {MEMBERS: "{ not json\n"})
+    code, said = _judge(repo)
+    expect("a pin that is not JSON at the head is NOT RUN", code == 2 and "not JSON" in said[0], str(said))
+    repo = _world("shape")
+    repo.commit("the change", {MEMBERS: _json({"note": "p", "members": {"M0": "r"}})})
+    code, said = _judge(repo)
+    expect("a pin not of its kind's shape is NOT RUN", code == 2 and "is not a members pin" in said[0], str(said))
+    repo = _world("kind", {**DECLARED, MEMBERS: "lists"})
+    code, said = _judge(repo)
+    expect("a declared kind the audit has no reader for is NOT RUN", code == 2 and "lists" in said[0], str(said))
+    repo = _world("base")
+    code, said = _judge(repo, "no-such-branch")
+    expect("a base that names no commit is NOT RUN", code == 2 and "merge-base" in said[0], str(said))
+    expect("main() answers NOT RUN with exit 2", pg.main(["--root", str(repo.path), "--base", "no-such-branch"]) == 2)
+
+
+def case_h_the_declaration_kinds_are_the_audits(expect):
+    expect("every kind the planted declaration uses has a reader, and decided() wants a non-blank text or a non-empty list "
+           "of them", set(DECLARED.values()) == set(pg.KINDS) and pg.decided("r") and pg.decided(["PB1"])
+           and not pg.decided("") and not pg.decided([]) and not pg.decided(["PB1", " "]) and not pg.decided(None)
+           and not pg.decided(3))
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(selftest_cases.run(sys.modules[__name__]))
