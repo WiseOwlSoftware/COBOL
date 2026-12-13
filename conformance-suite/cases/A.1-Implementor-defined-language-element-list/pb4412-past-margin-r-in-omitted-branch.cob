@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4412-past-margin-r-in-omitted-branch
       *> rules: [DOC-A.1-158]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb323_open_presence_arms
 *> rules: [GR-9.1.13.6-5, GR-12.4.5.3-2, GR-14.9.27.4-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

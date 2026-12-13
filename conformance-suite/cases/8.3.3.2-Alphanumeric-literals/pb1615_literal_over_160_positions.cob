@@ -2,7 +2,7 @@
       *> id: pb1615_literal_over_160_positions
       *> rules: [SR-8.3.3.2.3-1]
       *> constructs: [literal-length-8191-2014]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

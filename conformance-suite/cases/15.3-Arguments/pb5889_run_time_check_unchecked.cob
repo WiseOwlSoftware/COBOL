@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5889_run_time_check_unchecked
       *> rules: [AR-15.3-6, DOC-A.1-124]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

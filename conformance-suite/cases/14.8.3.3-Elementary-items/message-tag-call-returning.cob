@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: message-tag-call-returning
 *> rules: [GR-14.8.3.3-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

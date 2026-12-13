@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5725_turn_name_with_two_files
       *> rules: [SR-7.3.25.3-3]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

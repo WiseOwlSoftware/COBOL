@@ -255,7 +255,7 @@ internal sealed class ProgramClassEmitter
         }
         // The Format-2 half of §2023:14.9.49.4 GR4: per visible report, the selector its GENERATE
         // and TERMINATE statements hand the engine. Emitted BEFORE the dispatcher, which emits the statements.
-        _owner.Current.ReportWriter.EmitBeforeReportingSelectors(unit, w);
+        foreach (var selector in _owner.Current.ReportWriter.EmitBeforeReportingSelectors(unit)) w.Member(selector);
 
         // the dispatcher's declarations (kb/Work PB6906), a blank line before them; a program with no paragraph has nothing to dispatch: its activation is an empty method
         IReadOnlyList<EmitMember> dispatcher = unit.Bound.Paragraphs.Count > 0

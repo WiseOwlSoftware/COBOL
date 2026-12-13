@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1123_inspect_item_identification_once
       *> rules: [GR-14.6.4-7, GR-14.9.22.4-6, GR-14.9.22.4-19]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> PB1123 (INSPECT arm) - ISO 14.9.22.4 GR6: "Item identification for any identifier is done only once as the

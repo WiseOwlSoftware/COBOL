@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_log10_format
       *> rules: [FMT-15.56.2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

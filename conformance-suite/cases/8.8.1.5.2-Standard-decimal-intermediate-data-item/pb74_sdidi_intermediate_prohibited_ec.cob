@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb74_sdidi_intermediate_prohibited_ec
 *> rules: [GR-8.8.1.5.2-3, GR-14.7.5-8]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

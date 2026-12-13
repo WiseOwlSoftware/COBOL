@@ -15,6 +15,8 @@ Six terms, each read from its own tool and each a count of what is still owed:
     transcription   the rows of the edition's text-layer diff left for a reader    TEXT-LAYER-DIFF-<edition>.json, read by
                     (kb/Work PB6135, PB6051's closing measure)                     text_layer_diff.py (PB6791)
 
+`suite_slices.py` splits the rows, points, NIST and awaiting terms among the 85 suite's content slices (kb/Work PB7071).
+
 A term whose tool does not exist yet prints UNMEASURED, never 0. A tool that exists and cannot answer fails loudly
 (exit 2): so does a text-layer result that is not committed or no longer matches its inputs (STALE). The line reads `=== SUITE 85: COMPLETE ===` only when every term is a number and every number is zero;
 otherwise `=== SUITE 85: INCOMPLETE ...` with each term, and exit status 1.
@@ -127,19 +129,25 @@ def status(edition: str, *, rows: Callable[[], dict[str, int]], population: Call
     return terms, detail
 
 
+def measure(edition: str) -> tuple[dict[str, int | str], dict[str, str]]:
+    """The terms and detail of `edition`, read from the repository's own tools; raises StatusError, RuntimeError or ValueError
+    where a tool cannot answer."""
+    import measurements
+    import obligations
+    facts, cases, inputs = obligations.facts_of_repository(edition)
+    held = measurements.populations(cases, inputs.schema)
+    if edition not in held:
+        raise StatusError(f"{edition} is no held edition older than the newest ({', '.join(held)})")
+    return status(edition, rows=lambda: obligations.counts(facts), population=lambda: held[edition],
+                  transcription=transcription_run(edition))
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--edition", required=True, help="the edition's spelling, as 85")
     args = ap.parse_args(argv)
-    import measurements
-    import obligations
     try:
-        facts, cases, inputs = obligations.facts_of_repository(args.edition)
-        held = measurements.populations(cases, inputs.schema)
-        if args.edition not in held:
-            raise StatusError(f"{args.edition} is no held edition older than the newest ({', '.join(held)})")
-        terms, detail = status(args.edition, rows=lambda: obligations.counts(facts), population=lambda: held[args.edition],
-                               transcription=transcription_run(args.edition))
+        terms, detail = measure(args.edition)
     except (StatusError, RuntimeError, ValueError) as e:
         print(f"=== SUITE {args.edition}: ERROR — {e} ===")
         return 2

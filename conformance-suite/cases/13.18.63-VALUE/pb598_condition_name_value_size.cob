@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb598_condition_name_value_size
       *> rules: [SR-13.18.63.3-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

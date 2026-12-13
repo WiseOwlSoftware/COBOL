@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_numval_family_cap_discriminators
 *> rules: [AR-15.68.3-6, AR-15.69.3-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

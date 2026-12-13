@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2163_unsigned_wide_into_edited
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

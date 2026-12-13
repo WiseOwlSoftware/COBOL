@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_tan_format
       *> rules: [AR-15.89.3-1, FMT-15.89.2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:15.89.2 general format — FUNCTION TAN ( argument-1 )

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4514_deedit_embedded_char1_sign
 *> rules: [GR-13.18.40.5-6, GR-14.9.25.4-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

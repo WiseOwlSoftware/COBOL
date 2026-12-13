@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4305_arithmetic_expression_subscript_2002
       *> rules: [FMT-8.4.2.3.2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

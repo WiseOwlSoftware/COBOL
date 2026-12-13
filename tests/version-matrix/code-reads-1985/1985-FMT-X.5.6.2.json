@@ -2,15 +2,15 @@
  "rule-id": "1985-FMT-X.5.6.2",
  "rule-digest": "ba1aef36fa06",
  "read": {
-  "pin": "3a9a10a45413e98c2b5032d35224f77870011886",
-  "slice": "1985-r75-e",
+  "pin": "4471de09e0bbdf1cc1e7746f238976d556413d07",
+  "slice": "1985-pb6978-reread",
   "sources": {
-   "reader": "8410f944dffa83519b5e7f4878992d6b4744b351ad1c9b159c9163d6e86cf199",
-   "refuter": "1457f4d2b1a694431e448ee777fe92716a032d20c7f9e64c4d116c4565eede90"
+   "reader": "aa417b4723926beaf83d6415580fa8e601c9b3231a00927fe6d838faf2788523",
+   "refuter": "95d396abde78f49d309a888a3d6528abc21e64ccb9061785226d848b09ad2bde"
   },
   "imported": {
-   "reader": "737199a8394fcea9e9860d6dfddeb0bea8c2a827ec87ccbd6f2eb2bb6f851328",
-   "refuter": "5debac44b0e626627dd77c56b898d68bbbf0dea5d74f603946d39e7e568a790f"
+   "reader": "11a1ed890e4dad8616fbb97c70f6ec7837adbf2099b31b91f5e796dafb7a22ec",
+   "refuter": "a8eefb5793d6939bbe64b58c76db4c4446fb608c5bc0f3f3b1b7f69e5d540162"
   }
  },
  "reader": {
@@ -25,7 +25,7 @@
   "rule-id": "1985-FMT-X.5.6.2",
   "verdict": "CONFORMS",
   "requirement": "At 85 (IPC level 2) the compiler must accept USE [GLOBAL] BEFORE REPORTING identifier-1 with USE, BEFORE and REPORTING required, GLOBAL optional and only after USE, and exactly one identifier-1 (a report group, qualifiable by its report-name), and refuse other word orders, an omitted REPORTING or operand, and an operand list.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitSelectors; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#SelectorBody; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUseStatement",
@@ -38,7 +38,7 @@
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+    "site": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
     "switches": "nothing edition-dependent: GR4 a)/b) GLOBAL selection over contained programs",
     "same-arm-as-latest": true
    }
@@ -116,26 +116,14 @@
     "check": "OK  §1985:XIII.4.9.4 GR4  (4.9.4 General Rules)  the text is in GR4"
    }
   ],
-  "notes": "The grammar alternative USE GLOBAL? BEFORE REPORTING reportGroupReference is the printed format. Side observation outside this rule: at --std 85 the not-a-report-group refusal cites ISO §2023:14.9.49.3 SR9 rather than §1985:XIII.4.9.3 SR2 (citation text only; the refusal is right). Classes a, e, f do not apply to a format."
+  "notes": "The grammar alternative USE GLOBAL? BEFORE REPORTING reportGroupReference is the printed format. Side observation outside this rule: at --std 85 the not-a-report-group refusal cites ISO §2023:14.9.49.3 SR9 rather than §1985:XIII.4.9.3 SR2 (citation text only; the refusal is right). Classes a, e, f do not apply to a format. Re-read on branch worktree-wf_cec18d93-c6d-1 (kb/Work PB6978): the selector's text moved from EmitSelectors to the node builder ReportWriterEmitter.SelectorBody (one body for a program's member and an OO method's local function), with EmitBeforeReportingSelectors and EmitMethodBeforeReportingSelectors its two callers. Read against the rule: a Switch over the groups each qualifying declarative names, a non-GLOBAL case guarded by !__globalOnly, the GLOBAL case unguarded, then the tail: the container's selector through __outer with globalOnly true (GR1 b, repeated outward), or false when no container has one. The conversion oracle (compare_oracle.py --conversion) found the Roslyn IL identical over 24752 cases; the probes below were re-run at --std 85 on this build and printed what the original read recorded."
  },
  "refuter": {
   "rule-id": "1985-FMT-X.5.6.2",
   "refutation": "UPHELD",
   "classes": "b,c,d",
-  "evidence": "Attack on the operand (identifier-1 must be a report group, an 01 entry). E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r5_rg_sub.cob (USE BEFORE REPORTING LN1, a 05 LINE group inside DTL) and E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r5c_rg_elem.cob (an elementary COLUMN item) are refused 'COBOL0897 ... does not name a report group'; E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r5b_rg_subscript.cob (DTL(1)) and E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-e/r5d_rg_refmod.cob (DTL (1:2)) are refused \"COBOL2269: unexpected '('. The USE statement ends before this token\". The reader's p7 set covers word order, a missing REPORTING or operand, and an operand list; p7_6 and pb369 cover GLOBAL. No 85-only form; the 2002 Formats 3 and 4 are refused by VersionConformancePass.VisitUseStatement. Side note outside this rule: the not-a-report-group message cites §2023:14.9.49.3 SR9 at --std 85 (text only). cite.py: OK §1985:X.5.6.2 'USE [ GLOBAL ] BEFORE REPORTING identifier-1'; OK §1985:XIII.4.9.3 SR2 'Identifier-1 must reference a report group'.",
+  "evidence": "Re-ran on this build at --std 85: E:/COBOL-coord/scratch/acct1-pre/w20262472/w20262472a/runs/p7_1-001 (USE BEFORE DTL, REPORTING omitted) is refused 'COBOL5506 ... expected REPORTING'; E:/COBOL-coord/scratch/acct1-pre/w20262472/w20262472a/runs/r5_rg_sub-001 (USE BEFORE REPORTING LN1, a LINE group inside DTL) is refused 'COBOL0897 ... does not name a report group'; E:/COBOL-coord/scratch/acct1-pre/w20262472/w20262472a/runs/p7_6-001 (USE GLOBAL BEFORE REPORTING) runs and prints HOOK; E:/COBOL-coord/scratch/acct1-pre/w20262472/w20262472a/runs/p6b_rwuse-001 prints BEFORE DTL CNT=1 / BEFORE PH / BEFORE DTL CNT=2 / DONE CNT=2 V=11, as the original read. The format's parse and the operand's binding are untouched by the conversion; SelectorBody selects exactly the declarative the operand named. No probe overturned.",
   "edition-sites-missed": [],
   "corrected": ""
- },
- "resited": [
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitSelectors",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitSelectors",
-   "digest": "5769477ca0945c1efa50d0bbd35a4e548b17869005b90d9fc6a65b1fd5c4c175"
-  },
-  {
-   "from": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
-   "to": "src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
-   "digest": "6ca327da7c2357e559954f49f19db1f57363ef716ec9ac325abd1e5fc544efb7"
-  }
- ]
+ }
 }

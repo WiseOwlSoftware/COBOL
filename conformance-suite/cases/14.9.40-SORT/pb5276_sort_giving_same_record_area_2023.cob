@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5276_sort_giving_same_record_area_2023
       *> rules: [SR-14.9.40.3-10]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

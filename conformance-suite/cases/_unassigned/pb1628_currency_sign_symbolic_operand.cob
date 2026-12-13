@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1628_currency_sign_symbolic_operand
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

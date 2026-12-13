@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: w69z_pb1047_shadowed_dynamic_table
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5345_power_failopen_shapes
       *> rules: [AR-15.3-6]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5345, PB5886 - the complement of the literal-base

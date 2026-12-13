@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb41_position_not_integer
 *> rules: [GR-8.4.2.3.4-1, DOC-A.1-124]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

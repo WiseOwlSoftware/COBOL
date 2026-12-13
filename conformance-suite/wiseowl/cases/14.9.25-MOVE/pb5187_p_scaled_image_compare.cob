@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5187_p_scaled_image_compare
       *> rules: [GR-14.9.25.4-6]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

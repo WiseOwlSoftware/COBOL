@@ -3,7 +3,7 @@
       *> rules: [SR-7.2.3.3-3, GR-7.2.3.4-1, GR-7.2.3.4-2, GR-7.2.3.4-3,
       *>    DOC-A.1-40]
       *> constructs: [copy-unqualified-text-name-2002]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> files: [pb1355a.cpy, pb1355a.cbl, pb1355lib/pb1355b.cpy,
       *>    pb1355b.cpy, pb1355lib/pb1355d.cbl, pb1355lib/pb1355d.cob]
       *> source-format: fixed

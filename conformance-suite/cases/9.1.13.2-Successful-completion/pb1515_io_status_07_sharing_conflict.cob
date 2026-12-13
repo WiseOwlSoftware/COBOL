@@ -2,7 +2,7 @@
       *> id: pb1515_io_status_07_sharing_conflict
       *> rules: [GR-9.1.13.2-6, GR-14.9.27.4-11, GR-14.9.27.4-25,
       *>    GR-9.1.13.9-1, GR-14.9.49.4-6, DOC-A.1-77, DOC-A.1-131]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

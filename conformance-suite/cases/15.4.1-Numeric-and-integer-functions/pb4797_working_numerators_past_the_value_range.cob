@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4797_working_numerators_past_the_value_range
 *> rules: [RV-15.4.1-1, RV-15.98.4-1, RV-15.74.4-1, DOC-A.1-123]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

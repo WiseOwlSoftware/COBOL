@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6074_same_record_area_redefines_in_second_record
       *> rules: [GR-12.4.6.4.4-2, GR-13.18.44.4-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB6074 item 3 (PB5729): a REDEFINES written INSIDE the record of the second file of a SAME RECORD AREA group.

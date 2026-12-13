@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1379_time_form_floor_sdidi_carrier
 *> rules: [GR-7.3.17.4-5]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

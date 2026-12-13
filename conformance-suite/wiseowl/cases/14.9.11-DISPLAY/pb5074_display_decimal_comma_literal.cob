@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5074_display_decimal_comma_literal
 *> rules: [GR-14.9.11.4-1, DOC-A.1-56]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

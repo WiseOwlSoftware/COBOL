@@ -205,7 +205,7 @@ public sealed class GlobalReportScopeTests
                        DISPLAY "A".
             """, "", "           GENERATE DET-1."));
         Assert.Contains("__outer.__RPT_0.Generate(\"DET-1\");", Inner(cs));
-        Assert.Matches(new Regex(@"case 0: if \(!__globalOnly\)"), Outer(cs));
+        Assert.Matches(new Regex(@"case 0:\s*\{\s*(//[^\n]*\s*)?if \(!__globalOnly\)"), Outer(cs));
     }
 
     /// <summary>GR4 b) — a GLOBAL declarative of the container qualifies: the contained program's selector has no
@@ -223,7 +223,7 @@ public sealed class GlobalReportScopeTests
         Assert.Contains("__BeforeReporting_", inner);
         Assert.Matches(new Regex(@"return __outer\.__BeforeReporting_\d+\(__gi, true\);"), inner);
         Assert.Matches(new Regex(@"__outer\.__RPT_0\.Generate\(""DET-1"", __brSel_\d+ \?\?= "), inner);
-        Assert.Matches(new Regex(@"case 0: __RunUse\(0, "), Outer(cs));
+        Assert.Matches(new Regex(@"case 0:\s*\{\s*(//[^\n]*\s*)?this\.__RunUse\(0, "), Outer(cs));
     }
 
     /// <summary>A USE BEFORE REPORTING procedure of the contained program may name a group of the container's
@@ -242,7 +242,7 @@ public sealed class GlobalReportScopeTests
         // The engine is told WHICH group — DET-1, ordinal 0, the same key the selector's `case 0` switches on —
         // because §2023:14.9.45.4 GR1 inhibits only the group the USE procedure names.
         Assert.Contains("__outer.__RPT_0.SuppressPrinting(0);", inner);
-        Assert.Matches(new Regex(@"case 0: if \(!__globalOnly\) \{ __RunUse\(0, "), inner);
+        Assert.Matches(new Regex(@"case 0:\s*\{\s*(//[^\n]*\s*)?if \(!__globalOnly\)\s*\{\s*this\.__RunUse\(0, "), inner);
         Assert.Contains("return false;", inner);   // no GLOBAL declarative outward — the walk ends here
     }
 
