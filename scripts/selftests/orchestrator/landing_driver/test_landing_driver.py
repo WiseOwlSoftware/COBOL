@@ -6,7 +6,7 @@ settings apply to its own lane while it holds the loop; the driver waits FAST_S 
 flight and IDLE_S when none has, is ONE per coordination directory (an OS lock a dead process releases, so `ensure`
 resumes a dead driver and never starts a second), measures a wait between steps as a defect, and names every lane's path
 in flight with the step that moves it next (`paths`, from the lanes' own records). The replay cases rebuild the
-recorded shapes of the restart of 2026-12-12 01:59 PST and of the hand loop that ended when its list had landed.
+recorded shapes of a host restart with nobody logged on and of the hand loop that ended when its list had landed.
 Every world the driver touches is a seam here: no real driver, step, agent, quota reading or account check runs.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/landing_driver/test_landing_driver.py"""
 from __future__ import annotations
@@ -527,37 +527,41 @@ def case_170_a_wake_during_a_cycle_leaves_no_wait_after_it_and_wake_alone_starts
 
 
 # ── the replays ───────────────────────────────────────────────────────────────────────────────────────────────────────
-#: The restart of 2026-12-12 01:59 PST (09:59Z; host_restarts.py: MoUsoCoreWorker.exe asked for it): the records the
-#: lanes held then, in their recorded shapes. Train 20261212T074209Z had been bisected to its subset -b1, whose GREEN
-#: release the lane refused at 09:46:16Z and re-gated (history.jsonl: `regate`): a gate in flight whose holder the
-#: restart killed. Its branch train-20261212T074209Z-b1 had a CLEAN review (run 000784, ended 09:56:01Z): WAITING TO
-#: LAND. The reviewer of worktree-agent-a9f7e34c6e0652367 (run 000783, started 09:47:36Z) was in flight on the operator
-#: lane: a run whose runner the restart killed. No supervisor, no session: nothing ran for 7 h 23 min.
+#: The restart replay: the records both lanes held when the host restarted itself for an update with nobody logged on,
+#: in their recorded shapes and names (the train lane's history, the review lane's runs). The mythos lane's train had
+#: been bisected to a subset whose GREEN release the lane refused and re-gated: a gate in flight whose holder the restart
+#: killed. The subset's branch, reviewed CLEAN, was WAITING TO LAND. The operator lane's two conflict finishers were
+#: running: runs whose runners the restart killed. No supervisor and no session ran afterwards, so nothing ticked either
+#: lane until a person logged on.
 RESTART_TRAIN = "20261212T074209Z-b1"
-RESTART_REVIEWED = "worktree-agent-a9f7e34c6e0652367"
+RESTART_HEAD = "c2254ec23022f7265258fb095dd4d804d905658a"
+RESTART_FINISHERS = (("000781-20261212T091132Z", "worktree-agent-ae2fcb22f9da60a07", "78a25529fd7b789192a07469148268b9cdef8886",
+                      "2026-12-12T09:11:32+00:00"),
+                     ("000782-20261212T091353Z", "worktree-agent-afc4e6dd76d48f49d", "c198739e3e58827752825855dc6f5b40dbc29abc",
+                      "2026-12-12T09:13:53+00:00"))
 
 
 def case_200_replay_the_restart_at_20261212T0959Z_ensure_starts_a_driver_whose_first_cycle_acts_for_both_lanes(expect):
     """Section 9.3: after a host restart with no logon (no supervisor, no session variables), `ensure` (the scheduled
     task's call) starts the driver, and its first cycle ACTS for both lanes on the records the restart left: the
-    train whose gate died, the branch waiting to land, the review whose runner died."""
+    train whose gate died, the branch waiting to land, the finishers whose runners died."""
     c = _cdir()
     jp = train_state.journal_path(_train_lane(c, MYTHOS), RESTART_TRAIN)
     t = dt.datetime(2026, 12, 12, 9, 46, 16, tzinfo=dt.timezone.utc).timestamp()
-    train_state.append(jp, t - 3900, "planned", train=RESTART_TRAIN, members=[["worktree-wf_6973dfb2-66e-1", "c2254ec230" * 4]],
+    train_state.append(jp, t - 3900, "planned", train=RESTART_TRAIN, members=[["worktree-wf_6973dfb2-66e-1", RESTART_HEAD]],
                        base="b")
     train_state.append(jp, t - 3890, "built", subject=RESTART_TRAIN, branch=f"train-{RESTART_TRAIN}", worktree="w",
-                       head="c2254ec23022f7265258fb095dd4d804d905658a", base="b", merged=["worktree-wf_6973dfb2-66e-1"], dropped={})
+                       head=RESTART_HEAD, base="b", merged=["worktree-wf_6973dfb2-66e-1"], dropped={})
     train_state.append(jp, t, "gate-launched", subject=RESTART_TRAIN, **{"try": 2}, pid=DEAD_PID, launched=t, worktree="w",
-                       head="c2254ec23022f7265258fb095dd4d804d905658a", members=["worktree-wf_6973dfb2-66e-1"])
-    _survey(c, MYTHOS, (f"train-{RESTART_TRAIN}", "WAITING TO LAND", "c2254ec23022f7265258fb095dd4d804d905658a"))
-    _survey(c, OPERATOR, (RESTART_REVIEWED, "WAITING FOR REVIEW", "4feecba67ad46251488a55796573be79469f25c7"))
+                       head=RESTART_HEAD, members=["worktree-wf_6973dfb2-66e-1"])
+    _survey(c, MYTHOS, (f"train-{RESTART_TRAIN}", "WAITING TO LAND", RESTART_HEAD))
+    _survey(c, OPERATOR, *[(branch, "STOPPED", head) for _, branch, head, _ in RESTART_FINISHERS])
     runs = c / coord.REVIEW_LANE_DIR / "runs"
     runs.mkdir(parents=True)
-    coord.write_json(runs / f"000783-20261212T094736Z-review-{RESTART_REVIEWED}.json",
-                     {"id": f"000783-20261212T094736Z-review-{RESTART_REVIEWED}", "kind": "review", "branch": RESTART_REVIEWED,
-                      "head": "4feecba67ad46251488a55796573be79469f25c7", "started": "2026-12-12T09:47:36+00:00",
-                      "pid": DEAD_PID, "collected": False})
+    for run_id, branch, head, began in RESTART_FINISHERS:
+        coord.write_json(runs / f"{run_id}-conflict-{branch}.json",
+                         {"id": f"{run_id}-conflict-{branch}", "kind": "conflict", "branch": branch, "head": head,
+                          "started": began, "pid": DEAD_PID, "collected": False})
     started: list[list[str]] = []
     with _no_session_env():
         ld.ensure(c, Path("repo"), lambda s: None, start=lambda argv, log: started.append(argv) or 4242)
@@ -572,18 +576,19 @@ def case_200_replay_the_restart_at_20261212T0959Z_ensure_starts_a_driver_whose_f
                  ([(ln, s) for ln in (OPERATOR, MYTHOS) for s in ("land_lane.py", "review_lane.py")], []))
     expect.equal("the records the restart left are each lane's paths in flight, and the driver cycles again within FAST_S",
                  ({k: [(p["path"], p["step"]) for p in v["paths"]] for k, v in run["lanes"].items()}, wait),
-                 ({OPERATOR: [(RESTART_REVIEWED, "review")],
+                 ({OPERATOR: [(branch, "finish") for _, branch, _, _ in RESTART_FINISHERS],
                    MYTHOS: [(f"train {RESTART_TRAIN}", "gate"), (f"train-{RESTART_TRAIN}", "land")]}, ld.FAST_S))
 
 
-#: The hand loop of account 1 (`scratch/acct1-pre/lanes-loop.sh`) ticked the lanes every 180 s over a fixed list of
-#: branches and exited 0 on `all landed`; its log's last line before the hole of 188 minutes on 2026-12-12, 10:06 to
-#: 13:14 PST, is `all landed`. A branch that read READY after that waited for a person to start the loop again.
+#: The hand loop's replay: account 1's lanes were ticked by a shell loop over a fixed list of branches that exited 0
+#: once the list had landed (its log's last line before its longest hole reads `all landed`); a branch that read READY
+#: after that waited for a person to start the loop again. The landed names are from the loop's list; the late
+#: branch's name is the fixture's own.
 LIST_LANDED = ("w20262477a-lanes", "w20262477b-gate", "w20262477c-pins")
-LATE_READY = "worktree-wf_20261212T1806Z-1"
+LATE_READY = "worktree-wf_20261211T1806Z-1"
 
 
-def case_210_replay_the_list_that_landed_20261212T1806Z_a_branch_ready_after_it_is_carried_by_the_next_cycle(expect):
+def case_210_replay_the_list_that_landed_20261211T1806Z_a_branch_ready_after_it_is_carried_by_the_next_cycle(expect):
     """Section 9.3: the driver has no list to finish. With every earlier branch LANDED it waits IDLE_S and cycles again;
     a branch that reads READY during that wait is the next cycle's, acted on (not observed)."""
     c = _cdir()
@@ -592,7 +597,7 @@ def case_210_replay_the_list_that_landed_20261212T1806Z_a_branch_ready_after_it_
 
     def sleep(s: float) -> None:
         slept.append(s)
-        if len(slept) == 1:   # 18:06Z: the list has landed; a branch reads READY during the idle wait
+        if len(slept) == 1:   # the list has landed; a branch reads READY during the idle wait
             _survey(c, MYTHOS, *[(b, "LANDED", "a" * 40) for b in LIST_LANDED], (LATE_READY, "READY", "b" * 40))
         elif sum(slept) >= ld.IDLE_S + ld.POLL_S:
             raise Stop()
