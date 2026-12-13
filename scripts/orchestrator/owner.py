@@ -111,7 +111,7 @@ class Accounts:
         """The owner of the branch `rep` (a reports.Report or IndexedReport) describes (module doc, steps 1 to 4)."""
         if rep.account:
             if rep.account in mailbox.PARTIES:
-                return Owner(rep.account, f"its report {rep.path.name} says so")
+                return Owner(rep.account, f"its report's account field ({rep.path.name})")
             return Owner(None, f"its report's account field names `{rep.account}`, which is no account lane "
                                f"({', '.join(mailbox.PARTIES)})")
         if members and rep.members:
@@ -144,10 +144,11 @@ class Accounts:
         None when it is this account's own. The why names the owner and how it was read, or the remedy."""
         o = self.owner(rep)
         if o.lane is None:
-            return OWNER_UNKNOWN, (f"⛔ its owner cannot be read: {o.how}. No lane of either account acts on it; "
-                                   f"{REMEDY}")
+            return OWNER_UNKNOWN, (f"⛔ its owner cannot be read ({o.how}): no lane of either account acts on it, never "
+                                   f"a default to this one; {REMEDY}")
         if o.lane != self.mine:
-            return OTHER_ACCOUNT, f"the `{o.lane}` account runs it, not this `{self.mine}` account ({o.how})"
+            return OTHER_ACCOUNT, (f"account lane `{o.lane}` owns it ({o.how}), and this is `{self.mine}`'s: that account "
+                                   "runs it start to finish (kb/Work PB6759)")
         return None
 
 
