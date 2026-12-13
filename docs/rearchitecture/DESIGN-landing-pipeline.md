@@ -1043,14 +1043,18 @@ branches. A job that carries its agent's command (`argv`, `cwd`, `deadline_min`)
 branch's (7.4), a red gate's at the lane's close (8.3), the `decide` unit's of a parked branch (7.5) and the enqueue
 unit's of a landing stop (role `stop`, `units/enqueue.md` step 4); a finisher of another role (`conflict`, `findings`,
 `bounce`, `main`) is a job only when a hand registers it with its agent (`jobs.py register --agent`), and no lane
-starts a `main` finisher. The review lane's own agents are not jobs: its reviewer and its conflict, refusal, findings
-and bounce finishers are run records of the review lane (`review_lane.runs`), started and recovered by its own rule
-(8.2), which the jobs step's recovery does not reach. A job binds its agent to its subject by REGISTRATION, never by a
-prompt's text: the dispatch registers an implementer job for each group it renders (`make_dispatch_specs.py`, or
-`jobs.py register` by hand) naming its scratch directory and no command (the dispatch starts its agent; the lane
-neither starts nor resumes it), and `progress.py` reads that directory's acts and the job's heartbeat as the group's,
-so a group whose job is alive is never NOT STARTED, wherever its scratch sits and however its prompt is worded (the
-recorded case: a wave's three hand-dispatched groups, reported NOT STARTED while they worked).
+starts a `main` finisher. A hand registers the job BEFORE it writes the brief and starts it AFTER, under an id it
+chooses that names the brief (`<role>-<branch>-<tip12>`, the form of the lane's own `decide-`, `red-` and `tb-` ids), so
+a session that dies between the steps leaves a job the lanes read, never a brief no job owns: a registered job nobody
+started is DUE (8.2), and its start is said and counted until its brief exists. The review lane's own agents are not
+jobs: its reviewer and its conflict, refusal, findings and bounce finishers are run records of the review lane
+(`review_lane.runs`), started and recovered by its own rule (8.2), which the jobs step's recovery does not reach. A job
+binds its agent to its subject by REGISTRATION, never by a prompt's text: the dispatch registers an implementer job for
+each group it renders (`make_dispatch_specs.py`, or `jobs.py register` by hand) naming its scratch directory and no
+command (the dispatch starts its agent; the lane neither starts nor resumes it), and `progress.py` reads that
+directory's acts and the job's heartbeat as the group's, so a group whose job is alive is never NOT STARTED, wherever
+its scratch sits and however its prompt is worded (the recorded case: a wave's three hand-dispatched groups, reported
+NOT STARTED while they worked).
 
 ### 8.2 Alive, dead, resumed
 
