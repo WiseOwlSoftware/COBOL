@@ -190,6 +190,25 @@ def skills_block(source: str, lane: str) -> str:
     return f"{head}\n1. Invoke `session-start` NOW, before any other step.\n2. {lane_line}\n3. {WORK_SKILLS}\n\n"
 
 
+#: The lanes whose session ensures the landing driver: the two of the coordination directory (DESIGN-landing-pipeline.md
+#: section 9.2: a driver with no live supervisor observes, so a merge-queue bounce is journaled while the loop is stopped).
+DRIVER_LANES = ("operator", "mythos")
+
+
+def ensure_driver(lane: str, run=subprocess.run) -> str:
+    """`landing_driver.py ensure` for an attended session of a coordinated lane: it starts the driver when none runs
+    (observing when no supervisor holds the loop) and returns at once. Never fails the session: an error is a line."""
+    if lane not in DRIVER_LANES or os.environ.get("CLAUDE_CODE_REMOTE") == "true":
+        return ""
+    try:
+        r = run([sys.executable, str(REPO / "scripts" / "orchestrator" / "landing_driver.py"), "ensure"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, cwd=str(REPO))
+        said = " ".join((r.stdout or r.stderr or "").split())
+        return f"landing driver: {said or f'ensure exit {r.returncode}'}\n\n"
+    except Exception as exc:  # noqa: BLE001 - a hook must never break the session
+        return f"landing driver: not ensured ({type(exc).__name__}: {exc})\n\n"
+
+
 def _self_test() -> int:
     fails: list[str] = []
 
@@ -219,6 +238,21 @@ def _self_test() -> int:
     check("a solo session has no mailbox to watch", "watcher" not in skills_block("startup", "solo"))
     check("an unreadable lane falls back without a watcher claim", "mailbox.py status" in skills_block("resume", "bogus"))
     check("session_lane never raises", isinstance(session_lane(), str))
+    seen: list[list[str]] = []
+
+    class Done:
+        returncode, stdout, stderr = 0, "driver: started (pid 7, log); no live supervisor holds loop.lock: it observes", ""
+    said = ensure_driver("operator", run=lambda argv, **kw: seen.append(argv) or Done())
+    check("an attended operator session ensures the landing driver, which observes with no supervisor (section 9.2)",
+          len(seen) == 1 and seen[0][-1] == "ensure" and "observes" in said)
+    check("a loop agent or a solo session ensures no driver",
+          ensure_driver("loop:review-lane", run=lambda argv, **kw: seen.append(argv)) == ""
+          and ensure_driver("solo", run=lambda argv, **kw: seen.append(argv)) == "" and len(seen) == 1)
+
+    def boom(argv, **kw):
+        raise OSError("no python")
+    check("a driver that cannot be ensured is a line, never a failed session",
+          "not ensured (OSError" in ensure_driver("mythos", run=boom))
     for f in fails:
         print("FAIL:", f)
     print(f"=== SESSION-START HOOK SELF-TEST: {'GREEN' if not fails else f'RED ({len(fails)})'} ===")
@@ -230,14 +264,16 @@ def main() -> None:
     import session_probe
     # The probe's sections and the tooling check are independent reads: all start at once, the text keeps its order, and
     # the hook takes as long as the slowest read, not the sum (32.7 s typical, 107 s worst measured).
-    with ThreadPoolExecutor(max_workers=len(session_probe.SECTIONS) + 1) as pool:
+    with ThreadPoolExecutor(max_workers=len(session_probe.SECTIONS) + 2) as pool:
         tooling_text = pool.submit(tooling, payload)
+        lane = session_lane()
+        driver = pool.submit(ensure_driver, lane)
         probe_text = probe(pool)
-        text = skills_block(str(payload.get("source") or "startup"), session_lane()) + init_cloud_submodules() + \
+        text = skills_block(str(payload.get("source") or "startup"), lane) + init_cloud_submodules() + \
             local_skills_hint() + (
                 "Mechanical live state (scripts/session_probe.py). Plan §0 is the live-state SSOT; "
                 "this is the computed half.\n\n" + probe_text
-            ) + tooling_text.result()
+            ) + tooling_text.result() + driver.result()
     json.dump(
         {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}},
         sys.stdout,
