@@ -107,7 +107,8 @@ whether a host-resource signature explains it; the `starved-child` row answers o
 busy. The measured non-observations at 52 to 64 % busy have no row, so they are test reds, and the lane bisects them.
 The question "why was it not observed" has no reliable answer on this host, and the verdict does not need one.
 
-**The rule.** `gate_legs` classifies each failed case of a host's trx by its evidence:
+**The rule.** The gate classifies each failed case of a host's trx, and each host, by its evidence (`Gate._verdict`:
+`host_resources.judge` reads the signatures, the watchdog names a hang, `gate_legs.host_died` a death):
 
 | Evidence | Class | Verdict when it is the only kind |
 |---|---|---|
@@ -116,25 +117,39 @@ The question "why was it not observed" has no reliable answer on this host, and 
 | A case the listing holds that no trx reports, in a host the watchdog killed or that died | UNJUDGED (not run) | `HUNG`, or `NOT RUN [host-died]` |
 | Anything else | FAILED | `RED` |
 
-A gate with one FAILED case is RED and names the unjudged cases apart, as it does for host exhaustion. The cases go to
-`<run>/unjudged.txt` and the record's `unjudged` map with their class. Nothing is run again inside the gate.
+A host DIED when it is red, the watchdog did not kill it, and its log carries vstest's `The active test run was aborted`
+(`gate_legs.HOST_DIED`, the words the Unit host of train 20261129T182540Z left, its trx 29 listed cases short); the third
+row is its class when its failed cases are none or all UNOBSERVED. A preflight host that hangs or dies ends the gate at
+the preflight (`Gate._lost`), as a preflight red ends it RED. A gate with one FAILED case is RED and names the unjudged
+cases and lost hosts apart, as it does for host exhaustion. The record keeps one map per class: `unobserved` (by
+assembly, the cases), `unjudged` (the host's, also written to `<run>/unjudged.txt`), `hung` (the watchdog's records) and
+`died` (by host file stem, the log's line). Nothing is run again inside the gate.
 
 **The second observation.** The train lane answers every `NOT RUN [unobserved|host-exhausted|host-died]` and `HUNG` the
 same way: it gates the same tree again, in the same worktree. What that gate runs is the pass carry's rule
 (`gate_reuse.PassCarry.carry`): an assembly whose red its trx explains runs only the cases it did not pass, so
 UNOBSERVED cases run without their population; an assembly whose host died or was killed runs whole again, beside
-nothing else, because the other assemblies' passes are carried. `gate_reuse` hands the second gate the first one's
-`unjudged` map, and the verdict rule gains one arm, **`RED — UNJUDGED TWICE`**: a case UNOBSERVED in the carried run and
-UNOBSERVED again; a host HUNG again in a test the first hang named; a host that died again. Each counts only in a run
-whose host shows no resource signature. That red is a verdict about the tree (it cannot finish, alone, twice) and is
-located like any other (section 4): against the base first, so a hang of `main` or of the host names no member. Until
-W3 is built the lane's bisection locates it, as it locates a HUNG train now.
+nothing else, because the other assemblies' passes are carried. `gate_reuse` hands the second gate what the first could
+not judge at every key both share, whether or not the first passed anything there (a hung host writes no trx, and a
+preflight that hung ran no population): `Carry.unobserved`, `Carry.hung` and `Carry.died`, the record's
+`unobserved_before`, `hung_before` and `died_before`. The verdict rule gains one arm, **`RED — UNJUDGED TWICE`**
+(`Gate._twice`, wherever a gate ends for a lost host: the exclusive stage, the preflight, the verdict): a case UNOBSERVED
+in the carried run and UNOBSERVED again; a host HUNG again in a name the first hang named (`gate_reuse.hang_names`: the
+tests its stacks name, or the host itself, `<assembly> host hung`, when they name none, as the preflight hang of train
+20261208T121621Z named none); a host that died again. Each counts only in a run whose host shows no resource signature:
+the run that would red, so a loss in a host-exhausted run is still handed forward and counts when the next run is
+clean. That red is a verdict about the tree (it cannot finish, alone, twice) and is located like any other (section
+4): it has no failed case a probe can ask, so the base's own gate comes first, and a hang of `main` or of the host names
+no member.
 
 **A second run that is itself host-exhausted** counts for nothing. The lane holds (`hold.json`, HOLD_MIN) and then
 gates the same train again in the same worktree; the train is not parked and its members are not planned into another
 train meanwhile, so an exhausted host costs one hold, never a run of whole gates back to back.
 
-**A case observed only the second time holds the release until its defect exists.** A train whose GREEN is composed
+**A case observed only the second time holds the release until its defect exists.** A GREEN gate names in its record's
+`observed_again` each case and host its carried runs could not judge (a case by its name, a hang by the tests it named,
+a host by `gate_verdict.host_case`: `<assembly> host died`, `<assembly> host hung`); a defect names them in `flaky_cases`
+the same way. A train whose GREEN is composed
 from a second observation journals `unobserved` for each such case (the case, both runs, the members, the host
 reading), and `ensure_released` releases it only when an open kb/Work defect names the case in its `flaky_cases`
 frontmatter; until then the train waits in GREEN, `lane_health` prints ⛔ with the case and its evidence, and the
@@ -650,7 +665,7 @@ seven days after the landing.
 | W11 | OBSERVE mode; `ensure` without a supervisor; `bounced` events | `landing_driver.py`, `land_lane.py`, `scripts/hooks/session_start.py` | the bounce-while-stopped incident | a bounce first seen later than one tick after GitHub reports it: 0 | Opus |
 
 Order of dependence: W1 is first because every acceptance figure is read through it. W2 to W6 are independent of one
-another: without W3, an UNJUDGED TWICE red of W2 is located by the bisection that locates a HUNG train, and without
+another: without W3, an UNJUDGED TWICE red of W2 is located by the bisection alone, and without
 W6 a file-in-use red is a test red that W3's whole-population control keeps from naming a member wrongly. W7 replaces
 the history file with the journals and moves W1's two readers to them in the same change; it carries the harness
 that W9, W10 and W11 extend. W9 uses W10's lease where it is built and the job's own heartbeat where it is not.

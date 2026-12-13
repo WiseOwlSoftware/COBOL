@@ -212,6 +212,63 @@ def case_12_a_non_observation_is_unjudged_and_red_only_the_second_time(expect):
            starved.verdict == "NOT RUN [host-exhausted]" and "UNJUDGED TWICE" not in starved.line, starved.line)
 
 
+def case_13_the_host_death_of_train_20261129T182540Z_is_unjudged_and_red_only_the_second_time(expect):
+    """THE UNJUDGED (NOT RUN) CLASS OF A HOST THAT DIED (DESIGN-landing-pipeline.md section 3.1), replayed from the Unit
+    host of train 20261129T182540Z's first gate (`gate_fake_host.died_log`): vstest's abort line, the host's own `Passed!`
+    line over the cases its trx holds, `Test Run Aborted.`, exit 1, and listed cases no trx reports. Recorded, that gate
+    read `RED — Unit RED; Unit POPULATION NOT EXACT` and its one member was named red."""
+    from gate_fake_host import FakeHost
+    from gate_verdict import read_verdict
+    from pathlib import Path
+    root, sink, gate, said = fixtures.world()
+    abort = "The active test run was aborted. Reason: Test host process crashed : Process path: "
+    alone, _ = gate("died", plant={"died-Unit"})
+    r = read_verdict(alone.verdict)
+    expect("a host that died, alone, is NOT RUN [host-died], exit 2, an ENVIRONMENT cause, naming the death and the listed "
+           "case it never reported; no test red, no POPULATION NOT EXACT and no pass of it recorded",
+           alone.verdict == "NOT RUN [host-died]" and alone.exit_code == 2 and r.cause is not None
+           and r.cause.carried == "environment" and "Unit's test host DIED (" + abort in alone.line
+           and "1 listed case(s) never ran" in alone.line and "Unit RED" not in alone.line
+           and "POPULATION NOT EXACT" not in alone.line and list(alone.died) == ["Unit"]
+           and alone.died["Unit"].startswith(abort) and "Unit" not in alone.recorded, alone.line)
+    beside, _ = gate("died-red", plant={"died-Unit", "red"})
+    expect("beside a test red it is RED for the test red (Conformance RED) and names the death apart, its unreported case "
+           "no POPULATION reason of its own",
+           beside.verdict == "RED" and "Conformance RED" in beside.line and "Unit RED" not in beside.line
+           and "Unit POPULATION NOT EXACT" not in beside.line and "Unit's test host DIED" in beside.line, beside.line)
+
+    def regate(d: Path, **fake):
+        host = FakeHost(d, d / "gate.lock", **fake)
+        return gate_mod.Gate(host, d / "runs", say=sink.append).run(), host
+    d = root / "twice"
+    d.mkdir()
+    first, _ = regate(d, plant={"died-Unit"})
+    second, h2 = regate(d, plant={"died-Unit"})
+    expect("the same host dead again in the next gate of the tree is RED — UNJUDGED TWICE, exit 1, naming the run it died "
+           "in first; that gate ran Unit whole (its death no case explains) and no other host",
+           first.verdict == "NOT RUN [host-died]" and second.verdict == "RED" and second.exit_code == 1
+           and "UNJUDGED TWICE: Unit's test host DIED again (it died in run 000001-" in second.line
+           and list(second.died_before) == ["Unit"] and second.died_before["Unit"][0].startswith("000001-")
+           and h2.hosts_run == ["Unit"] and h2.cases_run == [f"Unit: {n}" for n in h2.POPULATION["Unit"]],
+           f"{second.line} {h2.hosts_run}")
+    d = root / "again"
+    d.mkdir()
+    regate(d, plant={"died-Unit"})
+    passed, h3 = regate(d)
+    expect("a host that died, observed and passed whole the next time, is GREEN naming the host OBSERVED AND PASSED "
+           "(`host_case`), and the record's observed_again holds it for the release rule",
+           passed.verdict == "GREEN" and passed.observed_again == {"Unit": ["Unit host died"]}
+           and "OBSERVED AND PASSED here (Unit host died)" in passed.line and h3.hosts_run == ["Unit"], passed.line)
+    d = root / "exhausted-second"
+    d.mkdir()
+    regate(d, plant={"died-Unit", "red"})
+    starved, _ = regate(d, plant={"died-Unit", "exhausted-pagefile-quota"})
+    expect("a host dead again in a run whose host shows a resource signature counts for nothing: NOT RUN "
+           "[host-exhausted] naming the death, never UNJUDGED TWICE",
+           starved.verdict == "NOT RUN [host-exhausted]" and "UNJUDGED TWICE:" not in starved.line
+           and "Unit's test host DIED" in starved.line, starved.line)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
