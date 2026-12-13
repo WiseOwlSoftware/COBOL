@@ -1420,7 +1420,7 @@ def journal_bounces(cdir: pathlib.Path, prs: dict[str, Any] | None, now: dt.date
     (`queue_facts.PullRequest.bounced`) is appended once as `bounced` (the pull request, GitHub's removal, the class
     the facts already give: CONFLICT when GitHub cannot merge it, else UNCLASSIFIED until the watch classifies it) to
     its branch's landing journal, watched attempt or not; a branch whose last event is `bounced` and whose pull request
-    no longer reads bounced (queued again, pushed past, merged or closed) gets `cleared`. An ENSURE over the journal:
+    reads bounced no more (queued again, pushed past, merged or closed) gets `cleared`. An ENSURE over the journal:
     a removal already journaled is never journaled again. Reads only GitHub's facts, so it runs under a stop and in
     OBSERVE. -> the branches newly journaled bounced. Unobserved facts (None) journal nothing."""
     if prs is None:
