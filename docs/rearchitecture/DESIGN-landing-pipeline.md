@@ -486,7 +486,8 @@ survey's READY arm). No train carries an unstamped report (`ready_branches` refu
 planner counts only stamped members) until the lane has stamped it, so no READY branch written before the stamp existed
 is stranded outside every train.
 
-**The train lane stamps.** It never skips an unstamped READY branch and never runs the stamp inside its tick. Each tick
+**The train lane stamps.** It never skips an unstamped READY branch the rule of evidence does not hold (section 7.5),
+and never runs the stamp inside its tick. Each tick
 runs two stamp steps (`train_lane.STAMP_STEPS`) before the train steps, so a branch stamped GREEN is planned in the same
 tick:
 
@@ -494,7 +495,11 @@ tick:
   its answer file): a running stamp is waited for; one that ended with no answer journals `stamp-died`; an answer
   journals `stamped-by-lane`, `stamp-red` or `stamp-refused` with its fields. It starts nothing, so an observing tick
   (section 9.2) reads the stamps back the same way (`observe_stamps`, by `read_stamp`, counting no fault).
-- `ensure_stamps` lists the unstamped READY branches (`Effects.unstamped`) and runs one ROUND per branch and HEAD,
+- `ensure_stamps` lists the unstamped READY branches (`Effects.unstamped`, through `train_lane.unheld` as
+  `Effects.ready` is: a stamp is a starter, so a branch the survey reads HELD gets none, and the first tick after its
+  hold is released starts it) and runs one ROUND per branch and HEAD, acting on a round only while its branch is
+  listed at the round's head: a RED round whose branch is held waits, unmarked, and is marked once the hold is
+  released; a report SPLIT, moved on or stamped is never listed at that head again. Each round is
   `ensure_stamp`, an ensure. The round's head is the branch tip's whole sha (`Ready.tip`, from `git rev-parse`), which
   `train._readiness` has proved the report's HEAD names: the lane's own record never carries a spelling an agent wrote
   into a report. With no round, it starts the stamp: `ready.launch`, detached, an ensure on its answer file
@@ -1000,10 +1005,12 @@ before, the other). A branch whose hold is recorded while it is unheld (an agent
 hold) cannot win: it goes on under its agent, and its record stands, so two branches never hold each other. A held row reads HELD, a row of the states table
 (7.4), its why naming the winner, the note and both evidence rows. HELD is one question every starter asks,
 `landing_states.held` over the survey's rows: the landing lane's landings, retries and re-arms, the jobs step's gate
-(`jobs.subjects`) and its recovery of a dead job, the review lane's agents, the train lane's riders
-(`train_lane.unheld`), the planner's finishers (`plan_wave` waits on the held branch's unit, naming the winner) and the
-queue watch, which re-queues no held branch (a held branch's red or its pull request out of the queue is recorded and
-said, never re-queued).
+(`jobs.subjects`) and its recovery of a dead job, the review lane's agents, the train lane's riders and its READY
+stamps (`train_lane.unheld`, the one filter of both lists the lane starts work from, its real `ready` and `unstamped`
+effects: a stamp runs the audits and the preflight in a gate slot, so a held branch gets no stamp, and the tick says
+it once however many of its steps read the lists), the planner's finishers (`plan_wave` waits on the held branch's
+unit, naming the winner) and the queue watch, which re-queues no held branch (a held branch's red or its pull request
+out of the queue is recorded and said, never re-queued).
 For the in-flight rule a held branch is idle (`inflight.IDLE_STATES`): nobody works on it, so it holds no member.
 
 **The record and the end.** The landing lane's `step_held` (every tick, every mode, never fatal) records each hold of

@@ -252,7 +252,7 @@ class Effects:
     lease: Callable[[str, str, str], str | None]                  # (worktree, holder, why) -> its lease id, taken or resumed (section 7.3); None: no worktree there; worktree_lease.LeaseHeld: another holder's
     unlease: Callable[[str, str], bool]                           # (worktree, lease id) -> given back, or in the lock no more (False: under a gate or probe still running)
     probe_worktree: str                                           # the account's probe worktree, where scripts/probe.py runs
-    unstamped: Callable[[], list[train.Ready]]                    # the branches READY but for the stamp (train.unstamped_branches)
+    unstamped: Callable[[], list[train.Ready]]                    # the branches READY but for the stamp (train.unstamped_branches), `unheld`
     stamp: Callable[[dict[str, Any], pathlib.Path], int]          # (request {branch, report, head, try}, answer file) -> pid (ensure)
     stamp_answer: Callable[[dict[str, Any]], tuple[str, dict[str, Any]]]   # the started stamp -> (RUNNING|DONE|DIED, its answer)
     account: str                                                  # the account lane whose train this is (`lane_dir`)
@@ -359,9 +359,11 @@ def step(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
 
 
 def unheld(ready: list[train.Ready], cdir: pathlib.Path, say: Say) -> list[train.Ready]:
-    """The READY branches a train may carry: one the landing lane's survey reads HELD (landing_states.held over
-    land_lane.view, the survey the tick this step runs in wrote: DESIGN-landing-pipeline.md section 7.5) rides none while
-    the better-evidenced branch carrying its note goes on, and is said."""
+    """The READY branches a train may carry, and those the lane may stamp: the one filter of both lists the lane starts
+    work from (`real_effects`' `ready` and `unstamped`; a stamp runs the audits and the preflight in a gate slot, so it
+    is a starter). One the landing lane's survey reads HELD (landing_states.held over land_lane.view, the survey the
+    tick this step runs in wrote: DESIGN-landing-pipeline.md section 7.5) rides none and gets no stamp while the
+    better-evidenced branch carrying its note goes on, and is said (`real_effects` says it once per tick)."""
     import land_lane  # noqa: PLC0415  (it imports this module back, lazily)
     import landing_states  # noqa: PLC0415
     held = landing_states.held(land_lane.view(cdir).rows)
@@ -1296,9 +1298,11 @@ def read_stamp(lane: pathlib.Path, st: ts.Stamp, fx: Effects, say: Say) -> None:
 
 def ensure_stamps(lane: pathlib.Path, fx: Effects, say: Say) -> None:
     """THE TRAIN LANE STAMPS (section 5.2), so no READY report is stranded: every READY report with no stamp at its HEAD
-    (`fx.unstamped`, train.unstamped_branches) gets a stamp, `ensure_stamp` for each in its own guard. A RED round whose
-    report is not READY with no stamp at its head (SPLIT, moved on or stamped) is journaled `marked` with why it was
-    skipped. A failure of the reading itself is the lane's `stamp-fault` (lane.jsonl), and the train's steps go on."""
+    (`fx.unstamped`, train.unstamped_branches, `unheld`: a branch the rule of evidence holds gets none) gets a stamp,
+    `ensure_stamp` for each in its own guard. A round is acted on only while its branch is listed at the round's head,
+    so a RED round whose branch is not listed is left as it is: a report SPLIT, moved on or stamped is never listed at
+    that head again, and a held branch's red is marked once its hold is released. A failure of the reading itself is
+    the lane's `stamp-fault` (lane.jsonl), and the train's steps go on."""
     try:
         unstamped = fx.unstamped()
     except KeyboardInterrupt:
@@ -1315,10 +1319,6 @@ def ensure_stamps(lane: pathlib.Path, fx: Effects, say: Say) -> None:
             st = None                    # another tip: a new round
         _stamp_guarded(lane, st or ts.Stamp(r.branch, listed[r.branch]), STAMP, fx, say,
                        lambda r=r, st=st: ensure_stamp(lane, r, st, fx, say))
-    for st in rounds.values():
-        if st.phase == ts.STAMP_RED and not st.marked and listed.get(st.branch) != st.head:
-            ts.append(ts.stamp_path(lane, st.branch), fx.now(), "marked", head=st.head,
-                      skipped="its report is not READY with no stamp at this head")
 
 
 #: The acts of `stamp_next` that leave a stamp the lane still owes or is running (`stamps_owed`): a round with any other
@@ -1689,6 +1689,14 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
     def carried() -> set[str]:
         return set(train.live_trains(rdir, train.tip_of, train.landed))
 
+    said: set[str] = set()
+
+    def say_once(line: str) -> None:
+        """One tick's effects say a held branch once (`unheld`), however many of its steps read the lists."""
+        if line not in said:
+            said.add(line)
+            say(line)
+
     def ready() -> list[train.Ready]:
         rs = reps()
         got, refused = train.ready_branches(rs, train.tip_of, train.landed,
@@ -1696,13 +1704,13 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
                                             accounts=owner.Accounts.read(cdir, rs, account))
         for line in foreign_skips(refused):
             say(line)
-        return unheld(got, cdir, say)
+        return unheld(got, cdir, say_once)
 
     def unstamped() -> list[train.Ready]:
         rs = reps()
-        return train.unstamped_branches(rs, train.tip_of, train.landed,
-                                        train.live_trains(rdir, train.tip_of, train.landed),
-                                        accounts=owner.Accounts.read(cdir, rs, account))
+        return unheld(train.unstamped_branches(rs, train.tip_of, train.landed,
+                                               train.live_trains(rdir, train.tip_of, train.landed),
+                                               accounts=owner.Accounts.read(cdir, rs, account)), cdir, say_once)
 
     def stamp(req: dict[str, Any], answer: pathlib.Path) -> int:
         """The lane's stamp of one report (ready.py's lane form, detached): in the report's own worktree, else in the
