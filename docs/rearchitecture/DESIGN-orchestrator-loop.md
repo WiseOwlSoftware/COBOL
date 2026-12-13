@@ -1259,7 +1259,7 @@ The plannable notes are exactly those `fix_clusters.py --json` lists over `clust
    `newest`), so a live branch whose commit subjects name the note owns it, whoever wrote the report and whether or not it has an
    `account` field, and is never planned over as a fresh cluster; a branch that names one only a report already covers (a `FINDINGS`
    branch its review finisher's newer report superseded) is skipped, not listed for judgment. **A finished report on an unlanded branch holds only the notes its branch carries**: its lead, each
-   note its commit subjects name and each note the branch flips to a terminal status; a note its dispatch group listed that none of these
+   note its commit subjects name (read as surveyed, before a branch a carrier replays in full loses its own entry) and each note the branch flips to a terminal status; a note its dispatch group listed that none of these
    covers was never started there, so no awaiting, wait or finisher of that report holds it and the cluster arms plan it, as for a landed
    branch. Each finisher's `pred` is a fixed paragraph naming the predecessor report, branch, worktree, head and the
    branch's class (cherry-pick if unlanded, orient from the report if landed). **A carried branch** is the exception:

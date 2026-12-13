@@ -357,6 +357,10 @@ def plan_held(s: PlanState) -> None:
             unseen |= {i for i in r.notes
                        if i in s.notes and i not in s.open_ids and s.notes[i].status not in work.TERMINAL_STATUSES}
     s.leads = s.open_ids | unseen
+    # WHAT EACH BRANCH CARRIES, read before the narrowing below: a branch a carrier replays in full loses its entry
+    # there, yet the notes its commit subjects name are started on it (and on its carrier), so a finished report on it
+    # still holds them (the carried test in the loop below). An abandoned branch's reports are not in `live`.
+    carries = {b: frozenset(ids) for b, ids in s.unlanded.items()}
     # A branch another branch replays in full is planned from through THAT branch: its commit subjects
     # name the same notes, so the carrier's own entry plans them; two finishers on one note's commits land them twice.
     s.unlanded = {b: [i for i in ids if i in s.leads] for b, ids in s.unlanded.items()
@@ -378,7 +382,7 @@ def plan_held(s: PlanState) -> None:
         # A DONE branch whose review stamp says FINDINGS is unfinished too (kb/Work PB3027): the enqueue unit never fixes
         # a review finding, so its finisher answers them (finisher_pred's review arm).
         if (cls not in LANDED_CLASSES and not unfinished(r) and nid != r.lead and nid not in r.closed
-                and nid not in s.unlanded.get(r.branch or "", ())):
+                and nid not in carries.get(r.branch or "", ())):
             # A FINISHED REPORT HOLDS ONLY THE NOTES ITS BRANCH CARRIES: its lead, each note its commit subjects name
             # (inflight.unlanded_branch_notes) and each it flips to a terminal status (add_closed_notes). A note the
             # dispatch group listed that neither names was never started on the branch, so no hold, wait or finisher
