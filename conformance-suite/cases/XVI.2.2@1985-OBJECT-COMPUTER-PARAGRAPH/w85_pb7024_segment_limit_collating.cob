@@ -10,13 +10,16 @@
       *> (segment-number 1 through 49, §1985:XVI.2.3.3 SR1).
       *> §1985:XVI.2.2.4 GR2 sends the collating sequence to the
       *> Nucleus rules: REV IS "C" "B" "A" is the program collating
-      *> sequence (§1985:VI.4.4.4 GR5), so C < B < A and every other
-      *> character follows them (§1985:VI.4.5.4 GR4d); the relation
-      *> A > B is TRUE and the SORT of A B C (no phrase, §1985:VI.4.4.4
-      *> GR8) returns CBA. Only listed places are read.
+      *> sequence (§1985:VI.4.4.4 GR5), places C 1, B 2, A 3
+      *> (§1985:VI.4.5.4 GR4d). FUNCTION ORD returns "the ordinal
+      *> position of argument-1 in the collating sequence for the
+      *> program" (§1989:A.2.31.4 RV1): ORD ("A") is 3; ORD-MAX of
+      *> "A" "B" "C" is argument 1 (A is the greatest); LOW-VALUE is
+      *> C, the lowest place (§1985:VI.4.5.4 GR6). The fixed
+      *> overlayable segment 40 (between the limit 10 and 49) reads
+      *> the same sequence. Only listed places are read.
       *> §1985:XVI.2.2.4 GR1 - the clauses apply to the contained
-      *> program W85SEGI too: its A > B is TRUE as well. The fixed
-      *> segment 40 (between the limit 10 and 49) runs as any other.
+      *> program W85SEGI too: the same ORD, ORD-MAX and LOW-VALUE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85SEG.
        ENVIRONMENT DIVISION.
@@ -27,74 +30,53 @@
            SEGMENT-LIMIT IS 10.
        SPECIAL-NAMES.
            ALPHABET REV IS "C" "B" "A".
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT SFILE ASSIGN TO "W85SEGWK".
        DATA DIVISION.
-       FILE SECTION.
-       SD  SFILE.
-       01  SREC.
-           05  SKEY PIC X.
        WORKING-STORAGE SECTION.
-       01  WS-A PIC X VALUE "A".
-       01  WS-B PIC X VALUE "B".
-       01  RESULT-LINE PIC X(3) VALUE SPACES.
-       01  IX PIC 9 VALUE 0.
-       01  EOF-FLAG PIC X VALUE "N".
+       01  N2 PIC 99 VALUE ZERO.
+       01  E2 PIC Z9.
+       01  X1 PIC X VALUE SPACE.
        PROCEDURE DIVISION.
        MAIN-SEC SECTION 0.
        MAIN-PARA.
-           IF WS-A > WS-B
-               DISPLAY "OUTER A>B YES"
+           COMPUTE N2 = FUNCTION ORD ("A").
+           MOVE N2 TO E2.
+           DISPLAY "OUTER ORD-A=" E2.
+           COMPUTE N2 = FUNCTION ORD-MAX ("A" "B" "C").
+           MOVE N2 TO E2.
+           DISPLAY "OUTER ORD-MAX=" E2.
+           MOVE LOW-VALUE TO X1.
+           IF X1 = "C"
+               DISPLAY "OUTER LOW-VALUE=C YES"
            ELSE
-               DISPLAY "OUTER A>B NO".
-           SORT SFILE ON ASCENDING KEY SKEY
-               INPUT PROCEDURE IS IN-PROC
-               OUTPUT PROCEDURE IS OUT-PROC.
-           DISPLAY "OUTER SORT=" RESULT-LINE.
+               DISPLAY "OUTER LOW-VALUE=C NO".
            PERFORM SEG-40.
            CALL "W85SEGI".
            STOP RUN.
-       IN-PROC SECTION 0.
-       IN-PARA.
-           MOVE "A" TO SKEY.
-           RELEASE SREC.
-           MOVE "B" TO SKEY.
-           RELEASE SREC.
-           MOVE "C" TO SKEY.
-           RELEASE SREC.
-       OUT-PROC SECTION 0.
-       OUT-PARA.
-           MOVE SPACES TO RESULT-LINE.
-           MOVE 0 TO IX.
-           MOVE "N" TO EOF-FLAG.
-           PERFORM RET-PARA UNTIL EOF-FLAG = "Y".
-           GO TO OUT-EXIT.
-       RET-PARA.
-           RETURN SFILE AT END MOVE "Y" TO EOF-FLAG.
-           IF EOF-FLAG = "N"
-               ADD 1 TO IX
-               MOVE SKEY TO RESULT-LINE (IX:1).
-       OUT-EXIT.
-           EXIT.
        SEG-40 SECTION 40.
        SEG-40-PARA.
-           IF WS-B > WS-A
-               DISPLAY "SEG40 B>A YES"
-           ELSE
-               DISPLAY "SEG40 B>A NO".
+           COMPUTE N2 = FUNCTION ORD ("B").
+           MOVE N2 TO E2.
+           DISPLAY "SEG40 ORD-B=" E2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85SEGI.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  WS-IA PIC X VALUE "A".
-       01  WS-IB PIC X VALUE "B".
+       01  N2I PIC 99 VALUE ZERO.
+       01  E2I PIC Z9.
+       01  X1I PIC X VALUE SPACE.
        PROCEDURE DIVISION.
        P-INNER.
-           IF WS-IA > WS-IB
-               DISPLAY "INNER A>B YES"
+           COMPUTE N2I = FUNCTION ORD ("A").
+           MOVE N2I TO E2I.
+           DISPLAY "INNER ORD-A=" E2I.
+           COMPUTE N2I = FUNCTION ORD-MAX ("A" "B" "C").
+           MOVE N2I TO E2I.
+           DISPLAY "INNER ORD-MAX=" E2I.
+           MOVE LOW-VALUE TO X1I.
+           IF X1I = "C"
+               DISPLAY "INNER LOW-VALUE=C YES"
            ELSE
-               DISPLAY "INNER A>B NO".
+               DISPLAY "INNER LOW-VALUE=C NO".
            EXIT PROGRAM.
        END PROGRAM W85SEGI.
        END PROGRAM W85SEG.

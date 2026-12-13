@@ -5,12 +5,13 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> kb/Work PB7024. No line depends on the collating sequence: the
-      *> only alphanumeric MAX/MIN/ORD-MAX compare arguments that are
-      *> equal under every sequence ("AB" and "AB " compare equal: the
-      *> shorter is padded with spaces), and the leftmost such argument
-      *> is returned (§1989:A.2.23.4 RV2, §1989:A.2.27.4 RV2,
-      *> §1989:A.2.32.4 RV3).
+      *> kb/Work PB7024. The program collating sequence is STANDARD-1,
+      *> the X3.4-1977 order (§1985:VI.4.5.4 GR4), so every
+      *> alphanumeric comparison below orders by the standard's codes:
+      *> "1" (code 49) < "5" (53) < "Q" (81). MAX ("AB" "AB ") and
+      *> MIN ("AB " "AB") compare equal arguments (the shorter is
+      *> padded with spaces), and the leftmost is returned
+      *> (§1989:A.2.23.4 RV2, §1989:A.2.27.4 RV2).
       *> §1985:IV.4.3.8.3.4 GR1, the class comes from the definition:
       *> REVLEN=   3 (REVERSE is alphanumeric of the argument's length);
       *> MAXLEN=   2 and MINLEN=   3 (the size of the selected, leftmost
@@ -24,15 +25,23 @@
       *> got one by one give the same mean (A.2.35).
       *> §1985:IV.4.3.8.4.4 GR3: A1=Z (S (K) (K:1) with K = 2 and
       *> S (2) = "AZB", item a);
-      *> A2=1 and A3=1 (the reference modifier applies to each element
-      *> of an ALL subscript, all three middle characters are 1, the
-      *> leftmost is the answer); A4 (MOVE 3 TO K Z (K) (K:1): K is
+      *> A2=Q and A3=2 (the reference modifier applies to each element
+      *> of an ALL subscript: the arguments are the middle characters
+      *> 1, Q and 5, of which Q, the second, is the greatest; without
+      *> the modifier the arguments would be A1B, CQD and E5F, whose
+      *> greatest is E5F, third); A4 (MOVE 3 TO K Z (K) (K:1): K is
       *> stored before Z's subscript and modifier are evaluated, so
       *> position 4 * 2 + 3 = 11 gets 3); B1=ABC4E (item b,
       *> unsubscripted
       *> X (K:1) after K = 4); C1=[ED ] (item c, after the function).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85FREF.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. W85-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS STD1.
+       SPECIAL-NAMES.
+           ALPHABET STD1 IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W-X10 PIC X(10).
@@ -103,12 +112,12 @@
            END-IF.
            MOVE "A1B" TO S (1).
            MOVE "C1D" TO S (2).
-           MOVE "E1F" TO S (3).
+           MOVE "E5F" TO S (3).
            MOVE 2 TO K.
            MOVE "AZB" TO S (2).
            MOVE S (K) (K:1) TO R1.
            DISPLAY "A1=" R1.
-           MOVE "C1D" TO S (2).
+           MOVE "CQD" TO S (2).
            MOVE FUNCTION MAX (S (ALL) (2:1)) TO R1.
            DISPLAY "A2=" R1.
            COMPUTE N = FUNCTION ORD-MAX (S (ALL) (2:1)).

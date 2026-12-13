@@ -14,8 +14,9 @@
       *> the DISPLAY runs only if the terminator ended the conditional
       *> phrase (no phrase triggers). Every terminator of the table but
       *> END-RECEIVE (which needs a message control system) is used.
-      *> Numbers are shown through edited items, and the SORT releases
-      *> one record, so no line depends on the collating sequence. S1
+      *> Numbers are shown through edited items, and the SORT key is
+      *> numeric (22 and 11 are released, 11 comes back first), so no
+      *> line depends on the collating sequence. S1
       *> starts as spaces: STRING fills only the positions it reaches.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85SCOP.
@@ -33,7 +34,7 @@
            05  IX-KEY  PIC X(2).
            05  IX-VAL  PIC X(2).
        SD  SF.
-       01  SF-REC      PIC X(2).
+       01  SF-REC      PIC 99.
        WORKING-STORAGE SECTION.
        77  FS          PIC XX.
        77  ONE         PIC 9 VALUE 1.
@@ -45,6 +46,7 @@
        01  TB.
            05  TE      PIC X OCCURS 3 TIMES INDEXED BY TX.
        01  N-E PIC ZZZ9.
+       01  SF-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
@@ -136,13 +138,15 @@
            CLOSE IX.
        SIN SECTION.
        SI1.
-           MOVE "AA" TO SF-REC. RELEASE SF-REC.
+           MOVE 22 TO SF-REC. RELEASE SF-REC.
+           MOVE 11 TO SF-REC. RELEASE SF-REC.
        SOUT SECTION.
        SO1.
            IF ONE = 1
                RETURN SF AT END
                DISPLAY "ERR" END-RETURN
-               DISPLAY "END-RETURN " SF-REC
+               MOVE SF-REC TO SF-E
+               DISPLAY "END-RETURN " SF-E
            END-IF.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W85SCSB.
