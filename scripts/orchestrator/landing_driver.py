@@ -320,7 +320,7 @@ def cycle(cdir: pathlib.Path, repo: pathlib.Path, lane_args: list[str], started:
     """One pass over the steps of this cycle's mode (`mode`); -> the seconds to wait before the next (FAST_S while a path
     is in flight and the driver acts, else IDLE_S). Before each step it ends the driver (SystemExit 0) once another
     supervisor holds the loop (`end_reason`). After the steps the run record names every path in flight (`paths`)."""
-    driving = mode(cdir, sup, quota or (lambda: quota_decision(lane_args)))
+    driving = mode(cdir, sup, quota or (lambda: "go"))
     if driving[0] == OBSERVE:
         say(f"driver: OBSERVE ({driving[1]}): reads and journals, starts nothing")
     for name, argv in cycle_steps(cdir, repo, lane_args, review, driving[1] if driving[0] == OBSERVE else None):
@@ -388,7 +388,8 @@ def drive(cdir: pathlib.Path, repo: pathlib.Path, lane_args: list[str], sup: dic
           sleep: Callable[[float], None] = time.sleep, review: bool = True, quota: Quota | None = None) -> int:
     """THE DRIVER (module doc), bound to the supervisor `sup` (the {pid, started_at} of the loop lock `ensure` read), or
     to none (it observes until a supervisor takes the loop, then ends). `once` runs a single cycle (a self-test seam);
-    `review` False runs no review step (-ReviewAgents 0); `quota` replaces budget.py's reading (a self-test seam)."""
+    `review` False runs no review step (-ReviewAgents 0); `quota` is the quota's reading (`quota_decision`, which `main`
+    passes; None reads none, a self-test seam)."""
     from gate_slot import ExclusiveLock  # noqa: PLC0415  (scripts/)
     import lane_health  # noqa: PLC0415  (the actor mark: a lane verb the driver's steps run is no hand event)
     os.environ[lane_health.ACTOR_ENV] = "landing-driver"
@@ -480,7 +481,8 @@ def main(argv: list[str] | None = None) -> int:
         tail = ["--repo", str(a.repo.resolve()), *lane_args]
         return ensure(cdir, tail)
     sup = {"pid": a.supervisor_pid, "started_at": a.supervisor_started} if a.supervisor_pid else None
-    return drive(cdir, a.repo.resolve(), lane_args, sup, review=a.max_agents > 0)
+    return drive(cdir, a.repo.resolve(), lane_args, sup, review=a.max_agents > 0,
+                 quota=lambda: quota_decision(lane_args))
 
 
 if __name__ == "__main__":

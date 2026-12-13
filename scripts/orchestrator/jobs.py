@@ -259,6 +259,9 @@ class Subject:
     tip: str
     #: the branch the report names, when a finished job worked on another one (the lane rewrites the report's field)
     report_branch: str = ""
+    #: the tip carries commits no report describes, mechanical ones aside (the survey's `report_since`); a tip past the
+    #: head only by a merge of main or a DEVLOG stamp is covered, and nothing is closed for it
+    past_head: bool = False
 
 
 class CloseEffects(Protocol):
@@ -300,6 +303,8 @@ def close_tip(s: Subject, fx: CloseEffects) -> Close:
         if err := fx.fast_forward(s.worktree, origin):
             return Close("WAIT", f"the worktree could not be fast-forwarded to origin/{s.branch} {origin[:12]}: {err}")
         tip = origin
+    elif not s.past_head:
+        return Close("NOTHING", "the report covers the tip", tip)
     if same_commit(tip, s.report_head):
         return Close("NOTHING", "the report's head is the tip", tip)
     if why := fx.live(s):
@@ -327,6 +332,7 @@ class RealClose:
     def __init__(self, cdir: pathlib.Path, repo: pathlib.Path, say: Callable[[str], None], now: float | None = None):
         self.cdir, self.repo, self.say = cdir, repo, say
         self.now = time.time() if now is None else now
+        self._origin: dict[str, str] | None = None
 
     @staticmethod
     def _git(where: str | pathlib.Path, *args: str) -> tuple[int, str]:
@@ -352,8 +358,10 @@ class RealClose:
         return rc == 0 and not out
 
     def pushed(self, branch: str) -> str | None:
-        rc, out = self._git(self.repo, "rev-parse", "--verify", "--quiet", f"refs/remotes/origin/{branch}")
-        return out if rc == 0 and out else None
+        if self._origin is None:   # every origin ref read once per step: one git process, not one per subject
+            rc, out = self._git(self.repo, "for-each-ref", "--format=%(refname:lstrip=3) %(objectname)", "refs/remotes/origin")
+            self._origin = dict(line.split(" ", 1) for line in out.splitlines() if " " in line) if rc == 0 else {}
+        return self._origin.get(branch)
 
     def ancestor(self, older: str, newer: str) -> bool:
         return self._git(self.repo, "merge-base", "--is-ancestor", older, newer)[0] == 0
@@ -420,11 +428,12 @@ def subjects(rows: list[dict[str, Any]], jobs: list[Job], tip_of: Callable[[str]
         if r.get("foreign") or not r.get("finished") or not r.get("report") or not r.get("report_head"):
             continue
         branch, wt, tip = str(r["name"]), r.get("worktree"), str(r.get("tip") or "")
-        j = moved.get(branch)
+        j, past = moved.get(branch), bool(r.get("past_head"))
         if j is not None and (j.worktree != wt or (j.branch and j.branch != branch)):
             branch, wt, tip = j.branch or branch, j.worktree, tip_of(str(j.worktree)) or ""
+            past = past or not same_commit(tip, str(r["report_head"]))
         if wt and tip:
-            out.append(Subject(branch, str(wt), str(r["report"]), str(r["report_head"]), tip, str(r["name"])))
+            out.append(Subject(branch, str(wt), str(r["report"]), str(r["report_head"]), tip, str(r["name"]), past))
     return out
 
 
