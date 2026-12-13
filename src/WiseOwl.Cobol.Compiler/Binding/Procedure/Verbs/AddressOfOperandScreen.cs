@@ -13,7 +13,7 @@ using Core = CobolParserCore;
 /// <summary>
 /// ⛔ THE ONE §2023:8.4.3.11.3 OPERAND SCREEN of a data-address-identifier (<c>ADDRESS OF identifier-1</c>, ISO §2023:8.4.3.11) —
 /// every surface that takes the identifier (the SET Format-7 sender, the CALL and INVOKE argument, the relation
-/// operand) reaches it through <c>PtrBinder.BindDataAddress</c>, so each prohibited operand is refused ONCE, with the
+/// operand) reaches it through <c>AddressIdentifierBinder.BindDataAddress</c>, so each prohibited operand is refused ONCE, with the
 /// rule it breaks, and a new surface cannot forget one. Before it, the binder checked only
 /// that the operand's record was cell-backed, and every one of these shapes yielded a live pointer: to an object
 /// reference, into a strongly-typed record, into a CONSTANT RECORD (a BASED view could then write the constant), to

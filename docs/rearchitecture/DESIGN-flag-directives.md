@@ -85,11 +85,11 @@ implementation increment. `[F]` = frontend-inline (no bound residue); `[B]` = bo
 | d I-O-DECLARATIVE | an INVALID-KEY-capable I-O stmt (WRITE/START/random-READ on a keyed file; REWRITE except on a sequential-organization file or a relative file in sequential access, §2023:14.9.35.3 SR2; DELETE except on a file in sequential access mode, §2023:14.9.10.3 SR2) without INVALID KEY, or a sequential READ without AT END, while a USE INPUT/OUTPUT/I-O/EXTEND declarative is present | `[B]` DONE — `VisitRead/Write/Rewrite/Delete/StartStatement` + the element's recorded declaratives' modes (`ProcedureElement.Declaratives`) + the org and access mode of the file the binder resolved (`ResolvedOperands.FileOf`) through `AdmitsInvalidKey` | 4 | E.2 item 19. ⚠ A FLAG, NOT A GATE: §2023:7.3.15.4 GR4d is a normative FLAGGING obligation over Annex E.2's list, so the construct is flagged even though WiseOwl COBOL's own ANSWER for it does NOT vary by edition — the open-mode USE tier runs at 85/2002/2014/2023 alike (VERSION_CHANGE_REFERENCE rows 25/26 are `ref-only`) |
 | e I-O-STATUS-04 | a reference testing a FILE STATUS item for `'04'` — a relation (including the abbreviated combined relation `FS = "00" OR "04"`), a level-88 whose VALUE is `'04'`, or an EVALUATE subject/object pair (value or partial-expression object) | `[B]` DONE — `FlagConformancePass.FileStatus.cs` (`VisitCondition` / `VisitEvaluateStatement`); the operand is RESOLVED in the current unit's scope and is the reference when it IS (reference identity) a visible file's `FileStatusItem`, or the conditional variable of the level-88 it names | 4 | E.2 item 15 |
 | f I-O-STATUS-07 | a reference testing a FILE STATUS item for `'07'` — a relation, or a level-88 whose VALUE is `'07'` | `[B]` DONE — same detector as e (only the literal differs) | 4 | E.2 item 16 |
-| g NUM-ED-ZERO-FIGCONST | figurative ZERO in a VALUE clause of a numeric-edited item (a numeric picture with BLANK WHEN ZERO is numeric-edited, §2023:13.18.8.4 GR2) | `[B]` `FlagConformancePass.VisitDataDescriptionEntry` + `PictureAnalyzer` (BLANK WHEN ZERO and the unit's CURRENCY SIGN set threaded to it) | 1 | E.2 item 28. **Same predicate as l** — one detector serves both |
+| g NUM-ED-ZERO-FIGCONST | figurative ZERO in a VALUE clause of a numeric-edited item (a numeric picture with BLANK WHEN ZERO is numeric-edited, §2023:13.18.8.4 GR2) | `[B]` `FlagConformancePass.VisitDataDescriptionEntry` + the bound item's `Pic` category (`DescriptionDemand.ItemOf`) | 1 | E.2 item 28. **Same predicate as l** — one detector serves both |
 | h READ-PREVIOUS | a `READ … PREVIOUS` | `[B]` `BoundKeyedRead` Previous (already matched VCP:200) | 0 | E.2 item 22. The first end-to-end slice |
 | i REF-MOD-ZERO-LENGTH | a ref-mod where the `>>REF-MOD-ZERO-LENGTH` directive is **not explicitly** ON/OFF **and** EC-BOUND-REF-MOD is on | `[B]` `RefModPlace` + `OnOffDirectiveState.IsUnspecifiedAt` (tri-state) + TurnState | 3 | E.2 item 23. Reads the tri-state `OnOffDirectiveState.IsUnspecifiedAt` + EC read |
-| j VALUE-EDITING | a numeric-edited item whose VALUE is a literal with no editing symbols | `[B]` `GateData`/`DataItem.RawValue` + Pic | 1 | E.2 item 29 |
-| k VALUE-FIG-CON-LENGTH | a figurative constant in a VALUE clause of an item with no specified length | `[B]` `GateData`/`DataItem` (fig word + length model) | 1 | E.2 item 11. GR4 spells it `VALUE-FIG-CON-NO-LENTH` (typo); the accepted word is the figure's `VALUE-FIG-CON-LENGTH` |
+| j VALUE-EDITING | a numeric-edited item whose VALUE is a literal with no editing symbols | `[B]` `VisitDataDescriptionEntry`: the written VALUE literal + the bound item's `Pic` | 1 | E.2 item 29 |
+| k VALUE-FIG-CON-LENGTH | a figurative constant in a VALUE clause of an item with no specified length | `[B]` `VisitDataDescriptionEntry`: the written figurative + the bound item's length (`HasNoSpecifiedLength`) | 1 | E.2 item 11. GR4 spells it `VALUE-FIG-CON-NO-LENTH` (typo); the accepted word is the figure's `VALUE-FIG-CON-LENGTH` |
 | l VALUE-ZERO | a numeric-edited item whose VALUE specifies figurative ZERO | `[B]` = same as g | 1 | E.2 item 28. Deduped with g |
 | m WRITE-END-OF-PAGE | a WRITE that *allows* END-OF-PAGE (file has LINAGE) but omits the AT EOP phrase — a WRITE with only NOT AT END-OF-PAGE omits it (§2023:14.9.51.3 SR19 names the two phrases separately) | `[B]` `VisitWriteStatement` + File LINAGE, `ConditionalPhrases.Find` (the positive AT END-OF-PAGE phrase) | 1 | E.2 item 19 family (AT-EOP default); GR4 m normative |
 
@@ -213,8 +213,10 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
   none); `>>FLAG-02 I-O-STATUS-07 ON` + a CLOSE WITH NO REWIND ⇒ warning. Directive-word introduction gate +
   `constructs/` rows land here too (or the immediately-following Incr 0b if kept tight).
 * **Incr 1 — the data/VALUE + report/WRITE options** (parse arm + resolved lookups), delivered as sub-increments:
-  * **1a (DONE)** g NUM-ED-ZERO-FIGCONST + l VALUE-ZERO — `VisitDataDescriptionEntry`; numeric-edited via the ONE
-    `PictureAnalyzer` (discard edition); figurative ZERO via `FirstDescendant<FigurativeConstantContext>`.
+  * **1a (DONE)** g NUM-ED-ZERO-FIGCONST + l VALUE-ZERO — `VisitDataDescriptionEntry`; numeric-edited is the bound
+    item's PICTURE category (`DataItem.Pic`, which the binder analyzed with the entry's BLANK WHEN ZERO, the unit's CURRENCY
+    SIGN set and DECIMAL-POINT IS COMMA); figurative ZERO via `FirstDescendant<FigurativeConstantContext>` of the written
+    VALUE clause.
   * **1c (DONE)** m WRITE-END-OF-PAGE (WRITE + `FileModel.Linage` + no AT END-OF-PAGE phrase in its `conditionalPhrases`) + FLAG-02 f
     TERMINATE-WITH-VARYING (TERMINATE + a report whose fields carry `Varyings`) — scope-exact: the
     WRITE's record-name (qualified or not) or `FILE file-name` is the file the binder resolved it to
@@ -228,14 +230,16 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     `{space / , . + - $ *}` + trailing CR/DB; `0`/`B` insertions are a documented rare false-negative.
   * **1b (DONE) k VALUE-FIG-CON-LENGTH** — a figurative-constant VALUE (any figurative, via
     `FirstDescendant<FigurativeConstantContext>`) on a data item with **no specified length** (§2023:7.3.15.4 GR4 k;
-    E.2 item 11). "No specified length" is decided precisely from the parse: **no PICTURE clause**, **no
-    length-implying USAGE** (`UsageGivesNoLength` — DISPLAY/absent has none without a PICTURE; COMP-*/INDEX/POINTER/
-    float/binary families imply one — CLI-verified that `USAGE DISPLAY VALUE SPACE` IS flagged and `USAGE COMP-2
-    VALUE ZERO` is NOT), and **not a group** (`HasSubordinates` — the immediately-following sibling entry is a real
-    subordinate, level 2–49; a group's figurative VALUE is filled to the subordinates' length so its length IS
-    specified, §2023:13.18.63.3 SR13). Restricted to real data levels (1–49, 77) — a level-88 condition-name reaches
-    `VisitDataDescriptionEntry` via `valueClause` and is excluded (`IsRealDataLevel`). k reaches ANY item (not just
-    numeric-edited); g/l/j remain numeric-edited-gated.
+    E.2 item 11). k reaches ANY item (not just numeric-edited); g/l/j remain numeric-edited-gated.
+  * **The description is the binder's.** Every data-description fact these detectors ask (the category, the length, the
+    group-ness) is read off the item the data binder bound the entry to (`DescriptionDemand.ItemOf`), the COMPLETED
+    description: a TYPE clause expanded (§2023:13.18.57.4 GR1), a group's USAGE applied to its elementary items
+    (§2023:13.18.60.4 GR1), the PICTURE the VALUE clause implies (§2023:13.16.3 SR9). Only the VALUE clause, the flaggable
+    syntax that anchors the line, is read from the parse. "No specified length" (`HasNoSpecifiedLength`) is: no
+    subordinates (a group has its subordinates' length), and no PICTURE, or only the one the VALUE implies. A PICTURE
+    the binder synthesized from a picture-less USAGE (§2023:13.16.3 SR8: binary-long, float-short, index, …) specifies the
+    usage's length; USAGE DISPLAY or NATIONAL alone specifies none. An entry that bound no item (66, 88, malformed) is not
+    flagged. `FlagPassResolutionDriftTests` refuses a clause read or a `PictureAnalyzer` call in the pass.
 * **Incr 2 (DONE)** the frontend-inline options b COMPILE-TIME-ARITHMETIC-EXPRESSIONS + c EVALUATE, emitted in
   `ConditionalCompilationProcessor` (these are consumed at the CC stage, never reach the bound tree). A
   `FlagState.Scan` tracks FLAG-14 ON/OFF as the stage scans (still leaving the >>FLAG line for the post-COPY
