@@ -1,10 +1,12 @@
 # A part of the orchestrate.ps1 self-test that leaves landing_driver.py processes behind, for test_orchestrate_harness.ps1, which
 # runs it and reads what it prints and how it ends. It plants three stand-ins, each started detached by detached.spawn_detached
 # as `ensure` starts a driver, with the command line of a driver, `landing_driver.py --coord <case directory> <verb> --repo
-# <checkout>`: a driver under this part's root (the end check ends it and fails the part), a short-lived `ensure` under it
-# (the end check waits for it and says nothing), and a driver on a directory of the caller's root, which stands for another
-# part's or the host's own driver (the end check leaves it running). Then it ends through Complete-OrchTest, as every part
-# does. It is not a self-test (it is not named test_*): the runner never runs it alone.
+# <checkout>`: a driver under this part's root on a case directory named bigstart, the shape of the leftovers the host's process
+# list recorded (one `drive` per run of the startup part's big-start case, on `--coord <temp>/orch-test-<id>/bigstart`; the end
+# check ends it and fails the part), a short-lived `ensure` under the root (the end check waits for it and says nothing), and a
+# driver on a directory of the caller's root, which stands for another part's or the host's own driver (the end check leaves it
+# running). Then it ends through Complete-OrchTest, as every part does. It is not a self-test (it is not named test_*): the
+# runner never runs it alone.
 param([Parameter(Mandatory)][string]$Park)
 $ErrorActionPreference = 'Stop'
 $Here = Split-Path $PSScriptRoot -Parent
@@ -23,7 +25,7 @@ function Start-StandIn([string]$verb, [string]$coord) {
 }
 
 New-Item -ItemType Directory -Force -Path $Park | Out-Null
-$leftover = Join-Path $Root 'leftover-case'
+$leftover = Join-Path $Root 'bigstart'
 $passing = Join-Path $Root 'ensure-case'
 $bystander = Join-Path $Park 'bystander-case'
 "planted leftover pid=$(Start-StandIn 'drive' $leftover) coord=$leftover"

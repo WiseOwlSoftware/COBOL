@@ -143,7 +143,7 @@ function Stop-OrchDrivers {
     foreach ($d in $left) {
         $proc = Get-OrchLive $d.Pid
         $now = Get-CimInstance Win32_Process -Filter "ProcessId=$($d.Pid)"
-        if (-not $proc -or -not $now -or $now.CommandLine -ne $d.Command) { continue }   # it has ended, or the pid is another process's now
+        if (-not $proc -or -not $now -or $now.CommandLine -ne $d.Command) { continue }   # it has ended, or its pid belongs to another process
         Stop-Process -InputObject $proc -Force -ErrorAction SilentlyContinue
         $ended = $proc.WaitForExit(10000)
         $proc.Dispose()

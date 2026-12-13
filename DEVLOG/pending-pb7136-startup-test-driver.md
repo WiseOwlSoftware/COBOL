@@ -20,4 +20,5 @@ Witnesses: the base's startup part GREEN in 66.5s with nothing left; the big-sta
 `landing_driver.py --coord <root>\bigstart drive` alive (ended by pid), on the fixed harness leaves no process and no
 `landing-driver` directory (`orchestrate self-test (bigstart-replay): 1/1 checks OK`), and the old launch on the fixed harness is
 RED (`FAIL: a landing_driver.py process was still running when the part ended: pid 204032, case directory <root>\bigstart (the
-harness ended it)`, `0/1 checks OK`); `self_tests.py --only` the startup, lane and harness parts: `SELF-TESTS: GREEN - 3 ran in 55s`.
+harness ended it)`, `0/1 checks OK`); `self_tests.py --only` the startup, lane and harness parts: `SELF-TESTS: GREEN - 3 ran in 55s`,
+and the harness part alone once more after its planted leftover took the case name `bigstart`: `GREEN in 18.0s`.
