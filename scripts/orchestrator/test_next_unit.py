@@ -179,6 +179,28 @@ check("enqueue_chains names each run by its first unit's start", chains[0]["star
 check("enqueue_chains reports a lone enqueue as no chain", next_unit.enqueue_chains(chain_lines[:2]), [])
 check("enqueue_chains ends a run at the history's end", len(next_unit.enqueue_chains(chain_lines[-2:])), 1)
 
+# THE STALL BACK-OFF, on the stall of record: six campaign units in 30 minutes, each done in under 300 s and dispatching
+# nothing, the stall named and the same unit chosen again.
+spin = [{**timed("campaign", 30 - 5 * i, 4), "handoff_outcome": "done",
+         "reason": "campaign PB1: 11 ready note(s)"} for i in range(6)]
+sdir = coord("stall-hold", spin)
+first = next_unit.hold_for_stall(sdir, spin, "inputs-1", NOW)
+check("a stall holds the loop at once: the choice is idle, naming the back-off", (first or {}).get("unit"), "idle")
+again = next_unit.hold_for_stall(sdir, spin, "inputs-1", NOW + dt.timedelta(minutes=5))
+check("while nothing the choice reads has changed, the loop stays idle (no seventh campaign unit)",
+      ((again or {}).get("unit"), "stall back-off" in (again or {}).get("reason", "")), ("idle", True))
+moved = next_unit.hold_for_stall(sdir, spin, "inputs-2", NOW + dt.timedelta(minutes=10))
+check("a change to main, the register or the ledger lets one unit be chosen", moved, None)
+check("and if that unit is a no-op too, the hold takes the new inputs and idles again",
+      (next_unit.hold_for_stall(sdir, spin, "inputs-2", NOW + dt.timedelta(minutes=15)) or {}).get("unit"), "idle")
+mixed = spin[:-1] + [{**timed("wave", 1, 40), "handoff_outcome": "done"}]
+check("a loop that is not stalled is never held, and its hold is cleared",
+      (next_unit.hold_for_stall(sdir, mixed, "inputs-2", NOW), (sdir / next_unit.STALL_HOLD).exists()), (None, False))
+sdir2 = coord("stall-hold-ledger", spin)
+check("the inputs move with the dispatch ledger", next_unit.stall_inputs(sdir2, WORK) == (
+    (sdir2 / "inflight-groups.json").write_text('{"groups": []}', encoding="utf-8", newline="\n"),
+    next_unit.stall_inputs(sdir2, WORK))[1], False)
+
 if fails:
     print("\n".join("FAIL: " + f for f in fails))
     sys.exit(1)
