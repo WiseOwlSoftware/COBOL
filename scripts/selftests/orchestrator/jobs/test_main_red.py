@@ -115,7 +115,7 @@ def _tick(p: Planted, started: list, said: list, budget=lambda: "go") -> int:
     try:
         return review_lane.tick(p.c, p.repo.path, budget=budget,
                                 start=lambda argv, log: started.append(argv) or 61000 + len(started),
-                                alive=lambda r: False, tip=lambda wt: None, argv_for=lambda k: list(ARGV),
+                                tip=lambda wt: None, argv_for=lambda k: list(ARGV),
                                 brief_for=lambda b: "", files_for=lambda row: [], now=T0, say=said.append)
     finally:
         train.REPO = saved
