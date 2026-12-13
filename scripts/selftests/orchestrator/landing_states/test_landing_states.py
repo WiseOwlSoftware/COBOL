@@ -125,7 +125,7 @@ def _gated_branch(root: Path, name: str, after: dict[str, str] | None) -> tuple[
 
 
 def case_040_replay_a_green_record_of_an_ancestor_is_no_green_gate_at_the_tip(expect):
-    """Review train-20261213T182238Z, finding R1-1: the rule of evidence (`prune_worktrees.green_at_tip`) handed
+    """Replays review train-20261213T182238Z: the rule of evidence (`prune_worktrees.green_at_tip`) handed
     enqueue.tested_locally each branch's tip as its own base, so no commit lay beyond the base and a GREEN record of any
     ancestor read as one at the tip. A record covers the tip only when every commit since it is main's or
     register-only, read against origin/main (the rule's own default)."""
