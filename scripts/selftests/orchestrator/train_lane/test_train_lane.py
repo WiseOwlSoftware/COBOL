@@ -880,7 +880,7 @@ def case_0774_the_record_keeps_its_job_while_main_moves_before_the_fix_lands_and
     w.run_out()
     expect.equal("... so the fix it waits for is still the one train planned, on the new base",
                  ([b for _, b in w.built][-1], [r[1] for r in w.records][-1]), ([FIX], "green"))
-    w.head, w.landed = "moved2", w.landed | {FIX}      # the fix went to main, and the checks still fail there
+    w.head, w.landed = "after", w.landed | {FIX}       # the fix went to main, and the checks still fail there
     w.step(3)
     rec = tl.coord.read_json(lane / tl.MAIN_RED, {})
     red = jobs.main_red(rec, jobs.load(w.cdir), w.t, w.account)
@@ -888,7 +888,7 @@ def case_0774_the_record_keeps_its_job_while_main_moves_before_the_fix_lands_and
                  "new job's (START), said",
                  (rec.get("base"), "job" in rec, red.step, red.job_id,
                   any(f"its fix {FIX} went to main and did not clear it" in s for s in w.said)),
-                 ("moved2", False, "START", jobs.main_id("moved2"), True))
+                 ("after", False, "START", jobs.main_id("after"), True))
 
 
 def case_0775_a_parked_job_is_told_to_the_account_once_and_no_train_is_planned(expect):
