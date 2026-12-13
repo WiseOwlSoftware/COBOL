@@ -718,9 +718,13 @@ lane offers a carried READY branch no train and starts it no stamp (5.2): `train
 lists the lane starts work from, keeps it off them as it keeps a held one (7.5) and says so once per tick, since a stamp
 of a branch that rides no train is a heavy run for nothing. A stamp already running when the branch became carried is
 read back as a held branch's is: a RED round stays unmarked while the branch is off the list, and turns its report back
-once the branch is listed again. The integration answers what its parts owe: a part's open review findings are answered
-on the integration before it lands, so the planner's FINDINGS arm (`plan_wave.plan_held`) plans no finisher for a
-carried branch and says why (`<branch>: review FINDINGS at its tip; integration-<slug> carries it and answers them`).
+once the branch is listed again. The integration answers what its parts owe: a part's unfinished work, its open review
+findings and its commits past its report's head are answered on the integration before it lands, so the planner reads no
+carried branch. One test in `plan_wave.plan_held`, before every arm, keeps it off them all: each note the part holds
+waits with one line (`<branch>: contained in integration-<slug> (a hand integration), which lands it and answers what it
+owes`), and no finisher, rider, landing wait or judgment row is planned from it. A TURNED BACK, STOPPED or BOUNCED part
+is in no carried state and keeps its own finisher: once that finisher moves it, the part is no longer the commit the
+integration merged, and the integration merges the new tip or lands without it.
 
 Its own row keeps its own lifecycle: IN FLIGHT while it changes, then DECISION once idle, decided as any DECISION is
 (7.4), and its decision decides what it carries. An operator who keeps one idle past the survey's age rule holds its
@@ -731,8 +735,8 @@ a record abandons it (the landing lane's record, `land_lane.py abandon`, or a kb
 branch waits for its reviewer. The replays are in the self-test of `scripts/prune_worktrees.py`: the READY branch a
 fresh, report-less integration merged; the integration idle, with no report and with a status-less one naming it; the
 same graph under another name; and the release, abandoned and landed. The lanes' replays: `test_train_lane.py` stamps a
-carried READY branch only once its integration is abandoned, and `test_planner.py` plans a carried FINDINGS branch's
-finisher only then.
+carried READY branch only once its integration is abandoned, and `test_planner.py` plans from a carried part (FINDINGS
+at its tip, a SPLIT report, a commit past its report's head naming a note) only then.
 
 ## 7. The train lane's state machine (W7)
 
