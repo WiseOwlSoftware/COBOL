@@ -114,11 +114,13 @@ class FakeHost(Host):
         self.listing_handed: dict[str, dict[str, str]] = {}   # what each listing was handed (`listing`, kb/Work PB5231)
         self.planted_peak: int | None = 7 << 30   # the slot-held tree's peak commit the host reports
         #: THE PLANTED SETTLE (`settle`): the settlers each call was handed; set once its planted settler runs; HEAD's
-        #: commit (`head`), which its planted commit moves; and the (base, measured tree) of every `audits` call.
+        #: commit (`head`), which its planted commit moves; the (base, measured tree) of every `audits` call; and HEAD's
+        #: commit at each tracked-file listing (`tracked_files`), so a case sees which head the list is of.
         self.settled_by: list[list[str]] = []
         self.settle_started = threading.Event()
         self.head_commit = "head-1"
         self.audits_seen: list[tuple[str, str]] = []
+        self.listed_at: list[str] = []
         self.growth: list[tuple[str, float, int]] = []   # the growth samples taken: (run name, tests_s, Conformance cases)
         #: the differential samples taken: (run name, harness key, a set stood, carried, carriable)
         self.carried: list[tuple[str, str, bool, int, int]] = []
@@ -237,6 +239,7 @@ class FakeHost(Host):
 
     def tracked_files(self, run):
         """The planted tracked-file list: two paths, NUL-separated, as `git ls-files -z` writes them."""
+        self.listed_at.append(self.head_commit)
         path = run / "tracked-files.z"
         path.write_bytes(b"a.txt\0src/b.cs\0")
         return path

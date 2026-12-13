@@ -560,9 +560,10 @@ class Gate:
 
     def _settle(self, out: Outcome, run: Path, spawn: Spawn, todo: list[str],
                 carry: Carry | None) -> tuple[Outcome | None, list[str], Carry | None]:
-        """⭐ THE BUILT SETTLERS (DESIGN-landing-pipeline.md section 5.3), after the build and before any test host: each
-        settler whose command reads the build of a target this gate tests (`settle.built_for`: the edges ratchet, when
-        RepoDrift is in `todo`) runs over the built tree, and what it lowered is committed as the one `settle:` commit.
+        """⭐ THE BUILT SETTLERS (DESIGN-landing-pipeline.md section 5.3), after the build and before everything that
+        measures the head (the tracked-file list, the exclusive stage, the preflight, the population): each settler whose
+        command reads the build of a target this gate tests (`settle.built_for`: the edges ratchet, when RepoDrift is in
+        `todo`) runs over the built tree, and what it lowered is committed as the one `settle:` commit.
         THE GATE SETTLES BEFORE IT FIXES THE HEAD IT MEASURES: the commit waits for the audits started at the head the gate
         began with, and a RED one puts the settle back (the gate then ends RED on it, at the tree as merged); after the
         commit the head, its trees, every target's key, the targets to test and the passes carried are fixed again at the
@@ -628,7 +629,8 @@ class Gate:
         # build (scripts/build_targets.json `"stage": "exclusive"`) runs here, after the build and before the preflight,
         # alone, with every gate slot held; it is in `todo` only when its key moved (a build file changed). The audits go
         # on beside it: they are no test host.
-        # ⭐ THE TRACKED-FILE LIST (DESIGN-landing-pipeline.md section 3.3): listed once here, before any host, and handed to every host.
+        # ⭐ THE TRACKED-FILE LIST (DESIGN-landing-pipeline.md section 3.3): listed once here, after the settle step, so it
+        # is the head the gate measures, and before any host that measures it; every one of them is handed it.
         try:
             self.legs.list_tracked(run)
         except OSError as e:
