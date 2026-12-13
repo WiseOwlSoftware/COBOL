@@ -70,6 +70,11 @@ AUDITS = (
     # line the change adds or changes (kb/Work PB6973: code comments carry no change history); a mark on a line the change
     # leaves alone is not counted. BASE_SCOPED: measured from the gate's base.
     ("COMMENT HISTORY ADDED", ["scripts/comment_history.py", "added"]),
+    # "the file only shrinks" for every pin and baseline the registry-shape rule names (its declaration,
+    # tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json): an entry the change adds carries its decision, in the entry, in
+    # place of a ceiling or a count a merge can corrupt (DESIGN-landing-pipeline.md section 5.4). BASE_SCOPED: measured
+    # from the gate's base.
+    ("PIN GROWTH", ["scripts/pin_growth.py"]),
     # every test accepted at 85 has a points record measured from its text, the catalog and the reading
     # (coverage.py --record), else `suite_status.py --edition 85` reads ERROR. The landing's check (`enqueue.CHECKS`) repeats it on the merged head.
     ("POINTS RECORD 85", ["conformance-suite/harness/coverage.py", "--edition", "85", "--check"]),
@@ -169,7 +174,7 @@ AUDIT_GROUPS = {
                 "CATALOG COVERAGE", "INVENTORY VIEW", "EDITION GATES", "RULE CHAINS", "POINTS RECORD 85"),
     "tree": ("SPEC CORRECTIONS", "SPEC CORRECTIONS 1985", "TEXT LAYER DIFF 1985", "TEXT LAYER DIFF 2002", "LINE ENDINGS",
              "CONFLICT MARKERS", "CASE COLLISIONS", "HOOK MODES", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER", "EDGES LANDING",
-             "COMMENT HISTORY ADDED",
+             "COMMENT HISTORY ADDED", "PIN GROWTH",
              "NIST-85 CROSSWALK", "ROW FIELDS", "FIGURE VERDICTS 1985"),
 }
 
@@ -200,7 +205,7 @@ CHANGE_SCOPED = ("LINE ENDINGS",)
 
 #: THE AUDITS THAT JUDGE THE CHANGE FROM THE GATE'S BASE: each is handed `--base <base>` (it reads the
 #: committed revisions, never the measured tree). Without a base the script's own default (origin/main) stands.
-BASE_SCOPED = ("CODE READ LANDING", "EDGES LANDING", "COMMENT HISTORY ADDED")
+BASE_SCOPED = ("CODE READ LANDING", "EDGES LANDING", "COMMENT HISTORY ADDED", "PIN GROWTH")
 
 
 #: ⛔ THE AUDITS WHOSE RED IS A TEST THAT FAILED, NOT A FINDING THAT NAMES ITS CAUSE:
