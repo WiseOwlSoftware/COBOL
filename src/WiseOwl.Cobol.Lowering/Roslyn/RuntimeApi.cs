@@ -3524,20 +3524,6 @@ internal static class RuntimeApi
         $"global::WiseOwl.Cobol.Runtime.Exceptions.{nameof(Runtime.Exceptions.ExceptionState)}"
         + $".{nameof(Runtime.Exceptions.ExceptionState.ExceptionObject)}";
 
-    /// <summary>The run unit's module stack, resolved once per activation — <c>CobolModule.Stack</c>. A METHOD
-    /// activation pushes its frame through it INSIDE the method body (ISO §2023:15.65.4 RV5 — "This may be by a CALL
-    /// statement, an INVOKE statement, a function reference, or an inline invocation"), never at
-    /// an INVOKE site, because a method is reached by several paths — a typed direct call, the universal
-    /// <c>__CobolInvoke</c> switch, an inline invocation.</summary>
-    public static string ModuleStack() => $"{nameof(CobolModule)}.{nameof(CobolModule.Stack)}";
-
-    /// <summary>A method activation's resource check (ISO §2023:14.9.23.4 GR7b) — the head of every method
-    /// body that executes statements: <c>ActivationStack.RequireForMethod("M", "C")</c>, EC-OO-METHOD when the stack the
-    /// activation needs is not available. <paramref name="methodLiteral"/> and <paramref name="classLiteral"/> are C#
-    /// string literals.</summary>
-    public static string MethodActivationResources(string methodLiteral, string classLiteral) =>
-        $"{nameof(ActivationStack)}.{nameof(ActivationStack.RequireForMethod)}({methodLiteral}, {classLiteral})";
-
     /// <summary>FUNCTION MODULE-NAME's runtime read (§2023:15.65) — <c>CobolModule.Name(ModuleNameKeyword.X)</c>, the member named by <paramref name="keyword"/>.</summary>
     public static string ModuleNameFn(ModuleNameKeyword keyword) =>
         $"{nameof(CobolModule)}.{nameof(CobolModule.Name)}({nameof(ModuleNameKeyword)}.{keyword})";
@@ -3730,8 +3716,6 @@ internal static class RuntimeApi
         public const string ExceptionStateTakePropagatedObject = $"{nameof(ExceptionState)}.{nameof(ExceptionState.TakePropagatedObject)}";
         public const string ExceptionStateTakeRaisedPropagation = $"{nameof(ExceptionState)}.{nameof(ExceptionState.TakeRaisedPropagation)}";
 
-        public const string ExternalStoreDescribeAtMethodActivation = $"{nameof(ExternalStore)}.{nameof(ExternalStore.DescribeAtMethodActivation)}";
-
         public const string ExternalSwitchesGet = $"{nameof(ExternalSwitches)}.{nameof(ExternalSwitches.Get)}";
         public const string ExternalSwitchesSet = $"{nameof(ExternalSwitches)}.{nameof(ExternalSwitches.Set)}";
 
@@ -3765,9 +3749,6 @@ internal static class RuntimeApi
 
         public const string MessageTagNull = $"{nameof(MessageTag)}.{nameof(MessageTag.Null)}";
         public const string MessageTagSameParty = $"{nameof(MessageTag)}.{nameof(MessageTag.SameParty)}";
-
-        public const string ModuleStackInstallSelector = nameof(WiseOwl.Cobol.Runtime.ModuleStack.InstallSelector);
-        public const string NonfatalSelectorFnNone =$"{nameof(NonfatalSelectorFn)}.{nameof(NonfatalSelectorFn.None)}";
 
         public const string NotImplementedRun = $"{nameof(NotImplemented)}.{nameof(NotImplemented.Run)}";
         public const string NotImplementedValue = $"{nameof(NotImplemented)}.{nameof(NotImplemented.Value)}";
