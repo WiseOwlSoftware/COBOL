@@ -8,17 +8,20 @@
   runs it uploads the directory as its own `test-results-*` artifact (`.github/workflows/build-and-test.yml`, three
   upload steps). `scripts/shard_weights.py` (`_refuse_shards_without_trx`) counts only shard artifacts.
 - `scripts/orchestrator/queue_facts.py` (`_keep_jobs`, `bounce_jobs`, `fetch_bounce_results`) keeps the failed run's
-  failed jobs and steps from the jobs API as `JOBS.json` beside the results.
+  jobs that failed or were stopped, and their steps that did not pass, from the jobs API as `JOBS.json` beside the
+  results.
 - `scripts/orchestrator/land_lane.py` (`check_name`, `step_kind`, `shown`, `job_verdicts`, `red_checks`, `record_checks`,
   `branch_change`, `cause_text`, `RedFacts`, `classify_red`, `red_facts`, `classify_bounce`, `cause_note`): the red's
   checks against the record's, by one name; GENUINE for the branch's own check, RUNNER for one the record ran GREEN,
-  MERGE for one it lacks, UNCLASSIFIED for one whose detail is unread, INFRA only for a job that died in machinery,
-  naming the job and the step. `scripts/orchestrator/landing_measure.py` records the checks as causes.
+  MERGE for one it lacks, UNCLASSIFIED for one whose detail is unread, INFRA only for a job that died in machinery or
+  was stopped (its time ran out, or it was cancelled: a verdict never comes from the clock), naming the job and the
+  step. `scripts/orchestrator/landing_measure.py` records the checks as causes.
 
-**Witness tests.** `scripts/selftests/orchestrator/land_lane/test_red_checks.py` (8 cases, 17 expectations: the replays
+**Witness tests.** `scripts/selftests/orchestrator/land_lane/test_red_checks.py` (9 cases, 19 expectations: the replays
 below, the parts of a red, the old trx arms pinned, the live workflow's machinery and checks and each self-test job's
-artifact); `scripts/orchestrator/queue_facts.py --self-test` (the jobs kept, read back, refused); `scripts/self_tests.py
---self-test` (the verdict file; every CI job that runs the self-tests uploads it under `test-results-*`);
+artifact, a job stopped in its self-test step); `scripts/orchestrator/queue_facts.py --self-test` (the jobs kept, read
+back, refused); `scripts/self_tests.py --self-test` (the verdict file; every CI job that runs the self-tests uploads it
+under `test-results-*`);
 `scripts/selftests/gate/test_driver.py` (the gate hands its run directory); `scripts/shard_weights.py --self-test`.
 
 **The acceptance figure.** The week's seven INFRA reds, replayed from their recorded jobs: run 49096111159 (#2765),
