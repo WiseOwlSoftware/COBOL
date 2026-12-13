@@ -125,7 +125,7 @@ who acts next:
                    alone is not "its work landed": a MERGED branch whose tip is a commit of origin/main's own first-parent
                    line (cut from main a moment ago, or fast-forwarded to it: no commit of its own, `Row.on_main_line`)
                    carries no work, and stays IN FLIGHT while fresh (touched in the last --min-age minutes).
-  READY            its newest fix-lane report says READY and covers the tip (reports.Report.ready; kb/Work PB6357): the
+  READY            its newest fix-lane report says READY and its HEAD is the tip (reports.Report.ready; kb/Work PB6357): the
                    implementer's targeted tests and cheap audits passed, the whole-population gate has not run, and
                    the branch waits for a TRAIN (scripts/orchestrator/train.py), which merges N such branches, gates them
                    once, has them reviewed once and lands them once. A READY branch a train branch contains is IN FLIGHT,
@@ -697,8 +697,9 @@ class Row:
     tip: str = ''                   # the branch's tip sha (a review stamp covers exactly one head)
     review_holds: bool = False      # its review stamp (CLEAN or FINDINGS) names an older head and every commit since
                                     # is mechanical (unreviewed_since: main's, a clean merge of main, register-only)
-    report_since: list[str] | None = None   # unreviewed_since(the report's HEAD, tip): [] = the report covers the tip,
-                                            # None = it names no head of this branch
+    report_since: list[str] | None = None   # unreviewed_since(the report's HEAD, tip), measured for a finished or READY
+                                            # report: [] = the report covers the tip, None = it names no head of this
+                                            # branch (or the report is neither)
     carrier: str = ''               # contained(): the branch it lands THROUGH; its IN FLIGHT is that branch's, and
                                     # nobody works on THIS one (owned() excludes it)
     on_main_line: bool = False      # a MERGED row's tip is a commit of origin/main's OWN first-parent line (Ancestry.on_base_line):
@@ -1103,12 +1104,26 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
                       f'Review {rv.verdict} at {rv.sha[:12]}, but the branch is at {row.tip[:12] or "?"}')
         return 'WAITING FOR REVIEW', (f'{rep.name}: Status {rep.status}, {unreviewed}: one cobol-reviewer reviews it (the '
                                       'review skill\'s branch form, kb/Work PB3027)')
-    if row.content not in LANDED_CONTENT and rep and rep.ready and rep.head and row.report_since == [] and not rep.lead_terminal:
-        # THE TRAIN'S INPUT (kb/Work PB6357 item 1): an implementer's READY report covering the tip. It runs no
+    if row.content not in LANDED_CONTENT and rep and rep.ready and same_commit(rep.head, row.tip) and not rep.lead_terminal:
+        # THE TRAIN'S INPUT (kb/Work PB6357 item 1): an implementer's READY report whose HEAD is the tip, the one head
+        # the train lane takes it at (train.ready_branches, by the same reports.same_commit). It runs no
         # whole-population gate and takes no review of its own; train.py gates it once with its siblings
         return 'READY', f'{rep.name}: READY, waits for a train (train.py plan; kb/Work PB6357)'
     if fresh:
         return 'IN FLIGHT', touched
+    if row.content not in LANDED_CONTENT and rep and rep.ready and not rep.lead_terminal:
+        # A READY report the tip moved past, by any commit (a mechanical one too): no train takes it. Its owner step in
+        # the design is the landing lane's close_tip (DESIGN-landing-pipeline.md sections 7.4 and 8.3), which is not
+        # built, so it reads as a finished report's uncovered tip does: IN FLIGHT while fresh, then a DECISION naming
+        # the commits since the HEAD (`report_since`)
+        past = ('the report names no HEAD, so it describes no commit of the branch' if not rep.head else
+                f'its HEAD {rep.head[:12]} is not a commit of this branch' if row.report_since is None else
+                f'{_count(len(row.report_since), "commit")} since its HEAD {rep.head[:12]} that no report describes '
+                f'(newest {row.report_since[0][:12]})' if row.report_since else
+                f'the tip is past its HEAD {rep.head[:12]} by mechanical commits only (a clean merge of main, a '
+                'register-only commit)')
+        return 'DECISION', (f'{rep.name}: READY, but {past}, and the train lane takes a READY branch only at its '
+                            'report\'s HEAD (train.ready_branches); ' + evidence(row))
     return 'DECISION', evidence(row)
 
 
@@ -1290,15 +1305,17 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
     queue_foreseen = foresee_queued(prs, repo)
 
     def coverage(r: Row) -> None:
-        """The two coverages lifecycle() reads of a row NOT on main (stamp_held, findings_open and the report arm all
-        sit below the LANDED_CONTENT return): a LANDED row's `review_holds` stays False, and its merge-tree and diff-tree
-        reads are never made, which was most of the survey for a repository holding a hundred landed branches."""
+        """The two coverages lifecycle() reads of a row NOT on main (stamp_held, findings_open and the report arms all
+        sit below the LANDED_CONTENT return): the review stamp's, and the report's (`report_since`) for exactly the
+        reports an arm reads it for, a finished one and a READY one. A LANDED row's `review_holds` stays False, and its
+        merge-tree and diff-tree reads are never made: for a repository holding a hundred landed branches they are most
+        of the survey."""
         if r.content in LANDED_CONTENT:
             return
         rv = r.report.review if r.report else None
         if rv:
             r.review_holds = review_holds(rv, r.tip, repo=repo, graph=graph)
-        if r.report and r.report.finished and r.report.head and r.tip:
+        if r.report and (r.report.finished or r.report.ready) and r.report.head and r.tip:
             r.report_since = report_since(r.report.head, r.tip, repo=repo, graph=graph)
 
     list(pool.map(coverage, rows))
@@ -1405,8 +1422,16 @@ def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], wo
     carrier and its review covers them. A DONE report 30 h old, one a later commit has outrun, and one whose lead note
     already landed each read DECISION (land it or abandon it) beside a carrier that lands the same commits. The arm's
     first form skipped every DECISION that had a report unless its review ended FINDINGS added the
-    unfinished ones, so a SPLIT predecessor its successor merged read DECISION until then."""
+    unfinished ones, so a SPLIT predecessor its successor merged read DECISION until then.
+
+    A TRAIN CARRIES ITS READY MEMBERS WHATEVER ITS OWN STATE, as the train lane reads them (train.live_trains: each member
+    at the tip the train merged, while the train's report is not shelved and its branch is not on main), and
+    train.ready_branches takes no member a live train carries. So a READY member of a released train that reads DECISION
+    is carried by that train, whose decision decides both, and never reads READY with no lane to take it. The survey
+    indexes a released train's report alone: the members of the train the train lane is gating read READY, and the
+    landing driver names them once, as that train's path (landing_driver.paths)."""
     carriers = [c for c in rows if c.report and c.tip and (c.state in CARRIER_STATES or finisher_due(c))]
+    trains = [t for t in rows if t.report and t.report.members and t.tip and t.content not in LANDED_CONTENT]
     candidates = []
     replayable = set()   # the candidates the replay arm reads too: the rows the planner plans a finisher from
     for r in rows:
@@ -1430,6 +1455,8 @@ def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], wo
     by_name = {r.name: r for r in rows}
     for r in candidates:
         c = next((c for c in carriers if c.tip != r.tip and r.tip in graph.beyond(c.tip)), None)
+        if c is None and r.state == 'READY':
+            c = next((t for t in trains if r.name in t.report.members and r.tip in graph.beyond(t.tip)), None)
         if c:
             r.state, r.carrier = 'IN FLIGHT', c.name
             r.why = f'contained in {c.name} ({c.state}), which lands it; ' + evidence(r)
@@ -1689,7 +1716,8 @@ def locked(rows: list[Row], live: Callable[[str | None], bool] = live_lock) -> d
 
 def verdict(rows: list[Row]) -> str:
     n = {s: sum(1 for r in rows if r.state == s) for s in STATES}
-    return (f'=== BRANCH LIFECYCLE: {len(rows)} · {n["IN FLIGHT"]} in flight · {n["WAITING FOR REVIEW"]} waiting for '
+    return (f'=== BRANCH LIFECYCLE: {len(rows)} · {n["IN FLIGHT"]} in flight · '
+            + (f'{n["READY"]} ready for a train · ' if n['READY'] else '') + f'{n["WAITING FOR REVIEW"]} waiting for '
             f'review · {n["WAITING TO LAND"]} waiting to land · {n["STOPPED"]} stopped · {n["ENQUEUED"]} enqueued · '
             f'{n["NOT QUEUED"]} not queued · {n["BOUNCED"]} bounced · '
             f'{n["LANDED"]} landed (--apply deletes) · {n["DECISION"]} need a DECISION'
@@ -1893,7 +1921,7 @@ def main(argv=None):
                     help='a DONE report older than this that never landed needs a DECISION (default 24)')
     ap.add_argument('--reports', type=pathlib.Path, help='the fix-lane reports directory (default coord.reports_dir())')
     ap.add_argument('--brief', action='store_true',
-                    help='the verdict line and the rows someone must act on: WAITING FOR REVIEW, WAITING TO LAND (in '
+                    help='the verdict line and the rows someone must act on: READY, WAITING FOR REVIEW, WAITING TO LAND (in '
                          'landing order), STOPPED, NOT QUEUED (with how long it has waited), BOUNCED and DECISION')
     ap.add_argument('--json', action='store_true', help='the survey as JSON: every row with its state and evidence')
     ap.add_argument('--holds', action='store_true', help="every operator's HOLD on a worktree, each past its re-ask date "
@@ -3215,6 +3243,122 @@ def self_test() -> int:
         check(len(denied) == 1 and denied[0].startswith('could not delete origin/denied:')
               and bool(git('rev-parse', '--verify', '--quiet', 'refs/remotes/origin/denied', cwd=repo).stdout.strip()),
               f'a delete origin refuses is reported as the failure it is, the tracking ref kept: {denied}')
+        # THE TRAIN'S INPUT, READ AS THE TRAIN LANE READS IT: a replay of the `mythos` survey its coordination directory
+        # is named for, where no row of 94 read READY and the four READY members of the train on
+        # `train-20261213T053532Z` (a commit past its own report, so a DECISION) each read DECISION, idle 13 to 18 h. Its
+        # own repository, every branch idle 13 h: `ready-tip`, READY at its tip, waits for a train; `ready-moved` is one
+        # commit past its READY report's HEAD and `ready-noted` one register-only commit past it, and the train lane
+        # takes neither; `ready-carried`, READY at its tip, is that train's member; `split-tip`, `blocked-tip` and
+        # `nstart-tip` hold an unfinished report at the tip, whose coverage no arm reads
+        import landing_driver  # noqa: PLC0415  (scripts/orchestrator: the driver's paths, read off the survey file)
+        import next_unit  # noqa: PLC0415  (scripts/orchestrator: the loop's chooser of a decide unit)
+        import train  # noqa: PLC0415  (scripts/orchestrator: the train lane's own reader of a READY report)
+        rscratch = ScratchRepo.init(tmp / 'ready-repo')
+        rrepo = rscratch.path
+        rscratch.commit('base', {'src/A.cs': 'class Alpha {}\n'})
+        rscratch.origin(tmp / 'ready-origin.git')
+        rscratch.git('push', '-q', 'origin', 'main')
+        rscratch.git('fetch', '-q', 'origin')
+        rstatus = {'ready-tip': 'READY', 'ready-moved': 'READY', 'ready-noted': 'READY', 'ready-carried': 'READY',
+                   'split-tip': 'SPLIT', 'blocked-tip': 'BLOCKED', 'nstart-tip': 'NOT STARTED'}
+        rheads = {}
+        for n, b in enumerate(rstatus, 1):
+            rscratch.git('switch', '-q', '-c', b, 'main')
+            rscratch.commit(f'PB{n}: the fix on {b}', {f'src/Ready{n}.cs': f'class Ready{n}X {{}}\n'})
+            rheads[b] = rscratch.git('rev-parse', 'HEAD')
+        rscratch.git('switch', '-q', 'ready-moved')
+        rscratch.commit('PB2: a commit after the READY report', {'src/ReadyMoved.cs': 'class ReadyMovedX {}\n'})
+        rscratch.git('switch', '-q', 'ready-noted')
+        rscratch.commit('PB3: a register-only commit after the READY report', {'kb/Work/PB3.md': '---\nid: PB3\n---\n'})
+        rtrain = 'train-20261213T053532Z'
+        rscratch.git('switch', '-q', '-c', rtrain, 'main')
+        rscratch.git('merge', '-q', '--no-ff', '-m', 'Train 20261213T053532Z: ready-carried', 'ready-carried')
+        rtrain_head = rscratch.git('rev-parse', 'HEAD')
+        rscratch.commit('a commit on the train past its report', {'src/TrainLater.cs': 'class TrainLaterX {}\n'})
+        rscratch.git('switch', '-q', 'main')
+        rrdir = tmp / 'ready-reports'
+        rrdir.mkdir()
+        for n, b in enumerate(rstatus, 1):
+            (rrdir / f'w9999{"abcdefg"[n - 1]}-PB{n}-report.md').write_text(
+                f'# PB{n}\n\n**Status:** {rstatus[b]} · **branch:** `{b}` · **HEAD:** `{rheads[b]}` · '
+                f'**account:** `operator`\n', encoding='utf-8', newline='\n')
+        (rrdir / 'w9999t1-PB4-report.md').write_text(
+            f'# PB4 — train 20261213T053532Z\n\n**Status:** DONE · **Train:** `20261213T053532Z` · **branch:** `{rtrain}` · '
+            f'**HEAD:** `{rtrain_head}` · **account:** `operator`\n\n## Members\n'
+            f'- `ready-carried` (PB4, report w9999d-PB4-report.md, tip `{rheads["ready-carried"][:12]}`)\n',
+            encoding='utf-8', newline='\n')
+        for p in (rrepo / '.git' / 'logs').rglob('*'):
+            if p.is_file():
+                os.utime(p, (hours(13), hours(13)))
+        rcoord = tmp / 'survey-mythos-20261213T173937Z'
+        rcoord.mkdir()
+        rrows = survey(rrepo, reports=report_index(rrdir, lambda n: False), slugs=set(), min_age=180, stale_hours=24,
+                       live=live, coord_dir=rcoord, prs=None, account=None)
+        ready = {r.name: r for r in rrows}
+        check(ready['ready-tip'].state == 'READY' and 'waits for a train' in ready['ready-tip'].why
+              and ready['ready-tip'].report_since == [],
+              f'a READY report at the tip, idle past --min-age, reads READY: {ready["ready-tip"].state}: '
+              f'{ready["ready-tip"].why}')
+        check(ready['ready-moved'].state == 'DECISION'
+              and ready['ready-moved'].report_since == [rscratch.git('rev-parse', 'ready-moved')]
+              and f'1 commit since its HEAD {rheads["ready-moved"][:12]}' in ready['ready-moved'].why
+              and 'train.ready_branches' in ready['ready-moved'].why,
+              f'a tip one commit past its READY report\'s HEAD is a DECISION naming that commit: '
+              f'{ready["ready-moved"].state}: {ready["ready-moved"].why}')
+        check(ready['ready-noted'].state == 'DECISION' and ready['ready-noted'].report_since == []
+              and 'mechanical commits only' in ready['ready-noted'].why,
+              f'a tip one register-only commit past its READY report\'s HEAD is a DECISION too, no train takes it: '
+              f'{ready["ready-noted"].state}: {ready["ready-noted"].why}')
+        check(ready['ready-carried'].state == 'IN FLIGHT' and ready['ready-carried'].carrier == rtrain
+              and ready[rtrain].state == 'DECISION',
+              f'a READY member of a released train that reads DECISION is carried by that train: '
+              f'{ready["ready-carried"].state}: {ready["ready-carried"].why}; the train: {ready[rtrain].state}')
+        unfinished_tips = ('split-tip', 'blocked-tip', 'nstart-tip')
+        check(all(ready[b].report_since is None and ready[b].state == 'DECISION' for b in unfinished_tips),
+              f'an unfinished report\'s coverage is never measured, and its row reads DECISION: '
+              f'{[(b, ready[b].state, ready[b].report_since) for b in unfinished_tips]}')
+
+        def rtip(b: str) -> str | None:
+            p = rscratch.run('rev-parse', '--verify', '--quiet', f'refs/heads/{b}^{{commit}}')
+            return p.stdout.strip() if p.returncode == 0 else None
+
+        def rlanded(b: str) -> bool:
+            return rscratch.run('merge-base', '--is-ancestor', f'refs/heads/{b}', 'origin/main').returncode == 0
+        taken, refused = train.ready_branches(load_reports(rrdir), rtip, rlanded, train.live_trains(rrdir, rtip, rlanded),
+                                              accounts=owner_mod.Accounts('operator', (), {}.get))
+        check(sorted(r.name for r in rrows if r.state == 'READY') == [r.branch for r in taken] == ['ready-tip']
+              and set(refused) == {'ready-moved', 'ready-noted', 'ready-carried'},
+              f'the survey reads READY exactly where the train lane takes the branch (train.ready_branches): '
+              f'{[r.name for r in rrows if r.state == "READY"]} against {[r.branch for r in taken]}, refused {refused}')
+        land_lane.lane_dir(rcoord).mkdir(parents=True, exist_ok=True)
+        rat = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
+        coord.write_json(land_lane.survey_path(rcoord), {'at': rat, 'rows': land_lane.row_dicts(rrows, None, rcoord)})
+        rpaths = landing_driver.paths(rcoord)
+        check([(p.path, p.step) for p in rpaths] == [('ready-tip', 'build')],
+              f'the landing driver names the READY branch with the step build, and no branch no lane takes: '
+              f'{[p.line() for p in rpaths]}')
+        check('· 1 ready for a train ·' in verdict(rrows), f'the verdict counts the READY row: {verdict(rrows)}')
+        decide = {k.split('@', 1)[0] for k in next_unit.triage(land_lane.row_dicts(rrows, None, rcoord), set(),
+                                                                lambda names: {}).decide}
+        check({'ready-moved', 'ready-noted', rtrain} <= decide and not decide & {'ready-tip', 'ready-carried'},
+              f'the decide unit is offered the READY branches no train takes and the train, never a READY branch or a '
+              f'train\'s member: {sorted(decide)}')
+        # CONTROL: the coverage rule that measures a finished report alone measures no READY report here, so a READY
+        # arm reading the coverage reads no row READY, and the commit past ready-moved's HEAD reads as a HEAD that is no
+        # commit of the branch. The coverage as the survey measures it would read the register-only tip READY as well,
+        # which the train lane refuses: the READY arm reads the train lane's own test (reports.same_commit of the HEAD
+        # and the tip), and the coverage only for the evidence of a tip past the HEAD
+        old_since = {b: (report_since(r.report.head, r.tip, repo=rrepo) if r.report.finished and r.report.head else None)
+                     for b, r in ready.items() if r.report and r.report.ready}
+        check(len(old_since) == 4 and not [b for b, v in old_since.items() if v == []]
+              and sorted(b for b, r in ready.items() if r.report and r.report.ready and r.report_since == [])
+              == ['ready-carried', 'ready-noted', 'ready-tip'],
+              f'CONTROL: the finished-only coverage measures no READY report ({old_since}); the survey\'s measures '
+              f'{[(b, r.report_since) for b, r in ready.items() if r.report and r.report.ready]}')
+        moved_old = lifecycle(dataclasses.replace(ready['ready-moved'], report_since=old_since['ready-moved']),
+                              in_flight_slugs=set(), min_age=180, live=live)
+        check('is not a commit of this branch' in moved_old[1],
+              f'CONTROL: with no coverage measured, the commit past the HEAD is misread: {moved_old}')
     except ScratchRepoError as e:
         fails.append(f'the fixture could not be built, so nothing above it was measured: {e}')
     finally:
