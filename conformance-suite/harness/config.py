@@ -564,7 +564,7 @@ def stale_records(recorded: Baselines, suites: dict[str, set[str]]) -> list[tupl
     """Every baseline entry (`load_baselines`) naming a test its edition's suite does not hold (a test withdrawn or
     renamed), as `(relative path, message)`. Such an entry says nothing wrong about the tests: only the record is out of
     date, and `run.py --record-baseline` is what brings it up to date, so the generator reports it without refusing to
-    write the suites that run needs (kb/Work PB6900)."""
+    write the suites that run needs."""
     out: list[tuple[str, str]] = []
     for compiler, (verdicts, _) in recorded.items():
         for edition, tests in (verdicts or {}).items():
