@@ -21,16 +21,18 @@ finds that is not a lease (an agent harness's `(pid N)` lock, a `HELD` hold, a h
 records the old reason in `under` and `release` writes it back. A stale lease (`alive` false: its heartbeat is stale or
 it was taken under another boot) and a dead agent's harness lock are taken over: the old file is renamed aside first, an
 atomic step only one taker wins (the taker checks that what it moved is what it read), and a `lease-stolen` event is
-journaled. A stale lease nested over a live lock (a gate killed under a train's lease or an operator's hold) is no
-holder any more: it is set aside, the lock reverts to the lock it nested over, and the take reads that one. A starter of
+journaled, naming every stale layer it took over. Stale layers nested over a live lock (a gate killed under a train's
+lease or an operator's hold) are no holder: they are set aside, the lock reverts to that live lock, and the take reads
+it. A starter of
 work (job, implementer, train, hand) never nests over a live lock that is not a lease: that is another agent or an
 operator's hold. A worktree its holder creates is created BORN LEASED (`mint`, then `git worktree add --lock --reason`),
 with no moment unlocked.
 
 A HOLDER THAT OUTLIVES ITS PROCESSES (the train lane: its state is its journal, DESIGN-landing-pipeline.md section 7.3)
-re-reads its lease after a crash by its kind and holder (`own`): its own live lease is resumed, anything else is taken
-as above. It gives its lease back wherever the lease stands (`surrender`): on top, or under stale layers, which are set
-aside; under a live nested holder (its own gate or probe still running) the lease is left for that holder to write back.
+re-reads its lease after a crash by its kind and holder (`own`): its own live lease is resumed wherever it stands in the
+lock (on top, or under the gate or probe it started, which presented it), anything else is taken as above. It gives its
+lease back wherever the lease stands (`surrender`): on top, or under stale layers, which are set aside; under a live
+nested holder (its own gate or probe still running) the lease is left for that holder to write back.
 
 ALIVE (`alive`). A lease taken under another boot is stale (a host restart frees every lease). Its heartbeat says the
 rest: `pid` (a gate's, a landing's or a probe's own process, coord.lock_held: a reused pid is not its writer),
@@ -293,11 +295,16 @@ def mint(kind: str, holder: str, why: str, heartbeat: dict[str, Any] | None = No
                  dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), why, dict(heartbeat or {}), None)
 
 
-def _reverts(old: Lease | None, alive_pid: Callable[[int], str | None], lease_alive: Callable[[Lease], bool]) -> bool:
-    """Is `old`, a stale lock, a stale lease nested over a live lock? Then it is no holder: the lock reverts to the lock
-    it nested over (module doc)."""
-    return old is not None and old.under is not None and lock_kind(old.under, alive_pid,
-                                                                   lease_alive=lease_alive) not in TAKEN_OVER
+def _stale_layers(reason: str | None, alive_pid: Callable[[int], str | None],
+                  lease_alive: Callable[[Lease], bool]) -> tuple[list[str], str | None]:
+    """A stale lock read down through what it nested over -> (each stale layer, the live lock beneath them or None).
+    Stale layers over a live lock are no holder: the lock reverts to it (module doc)."""
+    layers: list[str] = []
+    while reason is not None and lock_kind(reason, alive_pid, lease_alive=lease_alive) in TAKEN_OVER:
+        layers.append(reason)
+        lease = Lease.parse(reason)
+        reason = lease.under if lease else None
+    return layers, reason
 
 
 def take(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbeat: dict[str, Any] | None = None, *,
@@ -317,18 +324,17 @@ def take(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbe
             if _create(path, new.reason()):
                 return new
             continue   # another taker created it between the read and the create: read it again
-        if lk in TAKEN_OVER and _reverts(old, alive_pid, lease_alive):
-            if _set_aside(path, reason or ""):
-                _create(path, str(old.under))   # type: ignore[union-attr]  (_reverts: a lease with `under`)
-            continue
         if lk in TAKEN_OVER:
+            layers, beneath = _stale_layers(reason, alive_pid, lease_alive)
             if not _set_aside(path, reason or ""):
                 continue
-            new = dataclasses.replace(new, under=old.under if old else None)
+            if beneath is not None:
+                _create(path, beneath)
+                continue
             if not _create(path, new.reason()):
                 continue
             journal("lease-stolen", worktree, coord_dir=coord_dir, lease=new.id, kind=kind, holder=holder,
-                    stale=(old.describe() if old else reason))
+                    stale="; over ".join(le.describe() if (le := Lease.parse(r)) else r for r in layers))
             return new
         mine = old is not None and present is not None and present == old.id
         if mine or (kind in NESTING and lk != "lease"):
@@ -363,13 +369,14 @@ def own(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbea
         lease_alive: Callable[[Lease], bool] = alive) -> Lease:
     """THE RESUME RULE of a holder that outlives its processes (module doc; DESIGN-landing-pipeline.md section 7.3): the
     worktree's live lease of this kind and holder is the holder's own, taken before a crash, and is returned to resume
-    under; anything else goes to `take` (free or stale: taken, journaled `lease-stolen` when stale; another holder's
-    live lease: LeaseHeld). A stale layer nested over the holder's own lease (its gate killed) is set aside by `take`,
-    which then refuses the lease it reads; that lease is the holder's own and is resumed."""
+    under, on top or under the layers nested over it (its own gate or probe, running or killed: a later act presenting
+    the lease reverts a killed one's layer); anything else goes to `take` (free or stale: taken, journaled
+    `lease-stolen` when stale; another holder's live lease: LeaseHeld)."""
     def mine() -> Lease | None:
         lease = Lease.parse(read_reason(worktree))
-        ok = lease is not None and (lease.kind, lease.holder) == (kind, holder) and lease_alive(lease)
-        return lease if ok else None
+        while lease is not None and not ((lease.kind, lease.holder) == (kind, holder) and lease_alive(lease)):
+            lease = Lease.parse(lease.under)
+        return lease
     if (lease := mine()) is not None:
         return lease
     try:
