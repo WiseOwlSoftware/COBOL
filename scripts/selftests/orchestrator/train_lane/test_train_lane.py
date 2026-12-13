@@ -281,7 +281,7 @@ def case_048_membership_is_decided_by_the_merge_before_a_train_exists(expect):
                  "member is no member and stays READY, journaled `waits-on` that member; the train is the clean one",
                  (w.marked, w.sections.get("b-old"), w.built[0][1], [(e["branch"], e["member"]) for e in waits],
                   "b-clash" in [r.branch for r in w.effects().ready()]),
-                 (["b-old"], train.MERGE_CONFLICT_SECTION, ["b-a"], [("b-clash", "b-a")], True))
+                 (["b-old"], reports.MERGE_CONFLICT, ["b-a"], [("b-clash", "b-a")], True))
     young = World(["b-a", "b-clash"], age_min=0)
     young.waits = {"b-clash": "b-a"}
     young.step(2)
@@ -370,7 +370,7 @@ def case_060_a_red_train_is_located_by_probes_against_a_base_control(expect):
     expect.equal("b-c's report turns SPLIT (its finisher), the account is told, the train is recorded red with no "
                  "whole-population attribution gate, and the rest ride as its REMAINDER train, gated once and released",
                  (w.marked, w.sections.get("b-c"), len(w.notes), w.records[0], w.built[1][1], w.released),
-                 (["b-c"], train.GATE_RED_SECTION, 1, (tid, "red", 0), ["b-a", "b-b", "b-d"], [w.built[1][0]]))
+                 (["b-c"], reports.GATE_RED, 1, (tid, "red", 0), ["b-a", "b-b", "b-d"], [w.built[1][0]]))
     lane = tl.lane_dir(w.cdir, w.account)
     first = next(e for e in ts.read(ts.journal_path(lane, tid)) if e["event"] == "gate-read")
     expect.equal("the RED gate-read carries its class, minutes, members, the record's failed and unjudged checks and the "
@@ -955,7 +955,7 @@ def case_100_live_trains_carry_members_until_shelved_and_a_red_member_turns_spli
     expect.equal("marking it again under the same section is an ensure: the report is left as it was",
                  a.path.read_text(encoding="utf-8").count("## Train gate RED"), 1)
     try:
-        train.mark_red(again, "twice", train.AUDIT_RED_SECTION)
+        train.mark_red(again, "twice", reports.AUDIT_RED)
         kind = None
     except train.TrainError as exc:
         kind = exc.kind
