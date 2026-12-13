@@ -2654,7 +2654,8 @@ the rule and the tooling is a test.
 
 **17.1 The train (`scripts/orchestrator/train.py`).** An implementer runs only its targeted tests and the cheap audits and
 reports `READY` (`reports.Report.ready`: never `finished`, so no review, finisher or landing reads it as DONE; the branch
-survey names it `READY`, carried by a train branch that contains it). `train.py plan` lists the READY branches (the newest
+survey names it `READY` where `train.py plan` takes it, by the same test, and IN FLIGHT once a train branch contains it or
+a released train names it a member: DESIGN-landing-pipeline.md section 7.4). `train.py plan` lists the READY branches (the newest
 report of a branch says READY and its HEAD is the tip, the tip is not on main, and no LIVE train carries it: `train.live_trains`,
 a train whose report, pending or released, names it and whose branch exists unlanded) and the train they make: the first N, oldest
 report first, whatever files they share (git merges independent edits to one file, so the merge is the
