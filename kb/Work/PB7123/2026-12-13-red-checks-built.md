@@ -15,7 +15,9 @@
   checks against the record's, by one name; GENUINE for the branch's own check, RUNNER for one the record ran GREEN,
   MERGE for one it lacks, UNCLASSIFIED for one whose detail is unread, INFRA only for a job that died in machinery or
   was stopped (its time ran out, or it was cancelled: a verdict never comes from the clock), naming the job and the
-  step. `scripts/orchestrator/landing_measure.py` records the checks as causes.
+  step. `scripts/orchestrator/landing_measure.py` records the checks as causes. A red's why is kept whole in the
+  watch's record (`classify_bounce`) and the landing record (`landing_measure.record_red`), never cut to a line's
+  length: the bounce finisher's brief quotes it, every check it names included (`test_red_checks.py` case_010).
 
 **Witness tests.** `scripts/selftests/orchestrator/land_lane/test_red_checks.py` (9 cases, 19 expectations: the replays
 below, the parts of a red, the old trx arms pinned, the live workflow's machinery and checks and each self-test job's
