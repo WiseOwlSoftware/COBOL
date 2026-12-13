@@ -687,10 +687,11 @@ merge queue bounced while the loop was stopped is seen by nobody.
   and then killed before its state was written (it must finish green with no second gate); a conflict finisher dead
   after its merge commit (it must be resumed, then closed with the lane's head); two takers of one worktree (the second
   must be refused); a finisher DONE and green on a BOUNCED branch whose report it never touched (it must reach review);
-  a bounce while the driver observes (it must be journaled and printed). The stamp's (section 5.2): the members of
-  trains 20261213T013219Z and 20261213T035157Z whose trees `generate.py` refuses, which cost five bisection gates,
-  replayed unstamped with their recorded audit blocks (each stamp RED, each report SPLIT with the refusal, the train
-  planned without them, no attribution gate); the READY reports written before the stamp (each stamped, then carried);
+  a bounce while the driver observes (it must be journaled and printed). The stamp's (section 5.2): the two members
+  whose trees `generate.py` refuses, which cost two recorded trains five bisection gates
+  (`stamp-red-refused-generation-20261213T013219Z.json`), replayed unstamped with their recorded audit blocks (each
+  stamp RED, each report SPLIT with the refusal, the train planned without them, no attribution gate); the READY
+  reports written before the stamp (each stamped, then carried);
   a stamp that dies once (started again) and twice (PARKED); a tree that moves during the stamp; a kill between a
   stamp's start and its event, and between its end and its read-back (one stamp, the same end).
 - **The sweep.** For every phase of section 7.2, the two stamp steps (`train_lane.STAMP_STEPS`, their rows `stamp-read`
