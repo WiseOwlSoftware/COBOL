@@ -43,7 +43,7 @@ public sealed class ThrowArmRatchetDriftTests
         ["WiseOwl.Cobol.Compiler/Binding/ImplementorNameRegistry.cs"] = 2,
         ["WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.TypeSix.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs"] = 2,
-        ["WiseOwl.Cobol.Compiler/Binding/MetadataRepositoryProvider.cs"] = 1,
+        ["WiseOwl.Cobol.Compiler/Binding/Repository/ImportedOoSymbols.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Model/ActivationCrossing.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Model/Carrier.cs"] = 1,
         ["WiseOwl.Cobol.Compiler/Binding/Model/HostSurface.cs"] = 1,

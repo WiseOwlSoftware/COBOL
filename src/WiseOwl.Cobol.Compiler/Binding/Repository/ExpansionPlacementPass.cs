@@ -36,9 +36,10 @@ using Core = CobolParserCore;
 internal static class ExpansionPlacementPass
 {
     public static ExpansionPlacements Run(OoClassTable table, SourceElementScopes elements, SourceMap sources, IReadOnlyList<OoClassUnit> classes,
-        ElementBinders binders, MetadataRepositoryProvider external, EditionContext edition,
+        ElementBinders binders, RepositoryIndexCache repository, EditionContext edition,
         CompileInputs inputs, ExpansionIdentity? publishAs)
     {
+        var expansionFiles = new ExpansionFileInspector(repository);
         // The compilation of an expansion's own assembly: its text is the expansion's, so the one class or interface it defines IS the
         // expansion the parent asked for, published under the identity and key the parent computed.
         if (publishAs is not null)
@@ -140,7 +141,7 @@ internal static class ExpansionPlacementPass
             // another class under the same name, which §2023:9.3.12 forbids to share a run unit. It is an ERROR where the two classes will
             // necessarily share one: the other lives in an assembly this group references, or is the file placement (a) would overwrite.
             ExpansionPlacement? placement = null;
-            string target = Path.Combine(external.OutputDirectory, ExternalizedNames.Form(externalized) + ".dll");
+            string target = Path.Combine(expansionFiles.OutputDirectory, ExternalizedNames.Form(externalized) + ".dll");
             var referenced = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // not a COBOL word: file paths
             if (origin.Skeleton.From is { } definedIn) referenced.Add(definedIn.AssemblyFile);
             foreach (var entry in resolutionEntries.Concat(actualEntries))
@@ -150,10 +151,10 @@ internal static class ExpansionPlacementPass
                 object? named = c is not null ? c : i;
                 if (named is not null && placements.GetValueOrDefault(named) is { HoldingFile: { } held }) referenced.Add(held);
             }
-            bool OnTarget(MetadataRepositoryProvider.PublishedExpansion other) =>
+            bool OnTarget(ExpansionFileInspector.PublishedExpansion other) =>
                 string.Equals(Path.GetFullPath(other.From.AssemblyFile), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase);   // not a COBOL word: file paths
             bool targetHeldElsewhere = false;   // the file placement (a) would write holds this very expansion, compiled against other assemblies
-            foreach (var other in external.ExpansionsNamed(externalized))
+            foreach (var other in expansionFiles.ExpansionsNamed(externalized))
             {
                 var theirs = other.Identity;
                 bool sameTriple = ExternalizedNames.Same(theirs.DefinitionIdentity, identity.DefinitionIdentity)
@@ -204,14 +205,14 @@ internal static class ExpansionPlacementPass
         ExpansionPlacement WillWrite(object symbol, ExpansionOrigin origin, string externalized, ExpansionIdentity identity, string path)
         {
             string simple = ExternalizedNames.Form(externalized);
-            var (state, why) = external.StateOfExpansionFile(path, externalized);
+            var (state, why) = expansionFiles.StateOfExpansionFile(path, externalized);
             switch (state)
             {
-                case MetadataRepositoryProvider.TargetFile.Skewed:
+                case ExpansionFileInspector.TargetFile.Skewed:
                     edition.Warning(DiagnosticCatalog.RepositoryPreviousBuildSkew,
                         $"the expansion assembly '{path}' for \"{externalized}\" is replaced: {why} (ISO §2023:8.13; DESIGN-external-repository §10.5)");
                     break;
-                case MetadataRepositoryProvider.TargetFile.Foreign:
+                case ExpansionFileInspector.TargetFile.Foreign:
                     using (edition.At(origin.Entry))
                         edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
                             $"{RepositoryWord(symbol)} '{externalized}' EXPANDS {origin.Skeleton.Name}: the expansion's own "
@@ -224,11 +225,11 @@ internal static class ExpansionPlacementPass
                 LocalNameOf(symbol), LocalFactoryNameOf(symbol), LocalNameOf(symbol), LocalFactoryNameOf(symbol));
         }
 
-        void ReportStale(ExpansionOrigin origin, string externalized, MetadataRepositoryProvider.PublishedExpansion stale, ExpansionIdentity mine,
+        void ReportStale(ExpansionOrigin origin, string externalized, ExpansionFileInspector.PublishedExpansion stale, ExpansionIdentity mine,
             bool sameKey)
         {
             string changed = sameKey ? "members" : ExpansionKey.FirstDifference(mine.Parts, stale.Identity.Parts);
-            var referencers = external.ReferencersOf(stale.From.AssemblyName);
+            var referencers = expansionFiles.ReferencersOf(stale.From.AssemblyName);
             using var at = edition.At(origin.Entry);
             edition.Warning(DiagnosticCatalog.RepositorySignatureDiffers,
                 $"the expansion \"{externalized}\" of {stale.Identity.DefinitionIdentity} USING {string.Join(" ", stale.Identity.ActualIdentities)} in '{stale.From.AssemblyFile}' is stale: "
@@ -240,7 +241,7 @@ internal static class ExpansionPlacementPass
 
         // REPO-2 (a warning) for a same-name, different-triple expansion that is merely elsewhere in the search space; COBOL2240 where it
         // is an assembly this group references or the file placement (a) would overwrite with a different class (§2023:9.3.12's "shall not").
-        void ReportSameName(object symbol, ExpansionOrigin origin, string externalized, MetadataRepositoryProvider.PublishedExpansion other,
+        void ReportSameName(object symbol, ExpansionOrigin origin, string externalized, ExpansionFileInspector.PublishedExpansion other,
             bool shallNot)
         {
             using var at = edition.At(origin.Entry);
@@ -269,7 +270,7 @@ internal static class ExpansionPlacementPass
         string? HomeOf(OoClassSymbol? c, OoInterfaceSymbol? i, object? named) =>
             (c?.Imported ?? i?.Imported) is { } importedFrom ? importedFrom.AssemblyName
             : named is not null && placements.GetValueOrDefault(named) is { HoldingFile: { } held } ? Path.GetFileNameWithoutExtension(held)
-            : named is OoClassSymbol { Origin: OoSymbolOrigin.Source } or OoInterfaceSymbol { Origin: OoSymbolOrigin.Source } ? external.OutputAssemblyName ?? ""
+            : named is OoClassSymbol { Origin: OoSymbolOrigin.Source } or OoInterfaceSymbol { Origin: OoSymbolOrigin.Source } ? repository.Space.OutputAssemblyName ?? ""
             : null;
     }
 

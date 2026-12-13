@@ -619,20 +619,13 @@
       "from": "WiseOwl.Cobol.Compiler.Binding",
       "to": "WiseOwl.Cobol.Compiler.Validation",
       "uses": 19,
-      "walkUses": 18,
+      "walkUses": 13,
       "removedBy": [
         "PB2320",
         "PB2404"
       ],
       "plan": "PB2320 (move: BinderDriver, whose ten *Pass.Run calls are BinderDriver.cs:61-217, to compiler.pipeline) and PB2404 (move: IntegerOperandRules with IntegerSlot and IntegerSlotKind, IntegerOperandPass.cs:14-89, called from DataBinder.Constants.cs:858, to compiler.binding); PB2421 ends DataBinder -> VersionConformancePass (PictureConstructId to PicInfo, ReportSectionBinder.cs, the SUM clause's PICTURE screen), the pair no move of BinderDriver removes (Draft 6, G1)",
       "pairs": [
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.BinderDriver",
-          "to": "WiseOwl.Cobol.Compiler.Validation.AreaPlacementPass",
-          "removedBy": [
-            "PB2320"
-          ]
-        },
         {
           "from": "WiseOwl.Cobol.Compiler.Binding.BinderDriver",
           "to": "WiseOwl.Cobol.Compiler.Validation.ClosedFormatPass",
@@ -643,20 +636,6 @@
         {
           "from": "WiseOwl.Cobol.Compiler.Binding.BinderDriver",
           "to": "WiseOwl.Cobol.Compiler.Validation.DeclinedFacilityPass",
-          "removedBy": [
-            "PB2320"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.BinderDriver",
-          "to": "WiseOwl.Cobol.Compiler.Validation.DirectivePlacementPass",
-          "removedBy": [
-            "PB2320"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.BinderDriver",
-          "to": "WiseOwl.Cobol.Compiler.Validation.EndMarkerPass",
           "removedBy": [
             "PB2320"
           ]
@@ -677,22 +656,7 @@
         },
         {
           "from": "WiseOwl.Cobol.Compiler.Binding.BinderDriver",
-          "to": "WiseOwl.Cobol.Compiler.Validation.IntegerOperandPass",
-          "removedBy": [
-            "PB2320",
-            "PB2404"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.BinderDriver",
-          "to": "WiseOwl.Cobol.Compiler.Validation.LevelNumberPass",
-          "removedBy": [
-            "PB2320"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.BinderDriver",
-          "to": "WiseOwl.Cobol.Compiler.Validation.ProcedureFormatPass",
+          "to": "WiseOwl.Cobol.Compiler.Validation.ValidationSchedule",
           "removedBy": [
             "PB2320"
           ]
