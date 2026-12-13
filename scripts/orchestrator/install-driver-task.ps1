@@ -14,7 +14,10 @@ logon and every 5 minutes. `ensure` is idempotent under the driver's OS lock, so
 The task's settings:
   - no execution time limit: the driver stays in the task's job (Task Scheduler refuses breakaway), so ending the task
     ends the driver, and the task must never be ended for running long;
-  - a new instance is ignored while one runs;
+  - a new instance runs beside any that still runs (Parallel): the driver the task starts stays in the task's job, and
+    an instance that has not ended, whether it waits on that driver or on an `ensure` that hangs, must never keep the
+    next start from running; `ensure` is idempotent under the driver's OS lock, so a parallel instance finds the driver
+    and ends;
   - a start missed while the host was off runs when it is next available;
   - no idle, battery or network condition.
 
@@ -28,11 +31,17 @@ The task's settings:
       lane observes and says why (`gh auth status` fails), and no lane acts.
   Password
       Runs whether or not the user is logged on, with every secret. Task Scheduler stores the user's password, asked
-      for once here. A changed password stops the task until this script is run again.
+      for once here. A changed password stops the task until this script is run again. The password reaches
+      Register-ScheduledTask as text, the one form it takes, and the script drops it as that call returns. Where
+      PowerShell module logging is on for the ScheduledTasks module (event 4103 of the PowerShell operational log), that
+      log records the call's parameters, the password among them: register with module logging off, or clear that log.
+      Script block logging and transcription record the script and what it prints, which hold no password.
 
 Registering needs an elevated PowerShell: only an administrator may create a task with a boot trigger. -Remove
 unregisters the task. -WhatIf prints the task's definition (the XML Task Scheduler is given) and registers or removes
-nothing. Running it again replaces the task with the same definition.
+nothing. Running it again replaces the task with the same definition. A registration or removal that fails stops the
+script with Task Scheduler's error, and it says the task is registered (or removed) only once it has read the task back
+(or found it gone).
 
 Nothing else registers, changes or removes the task: no lane, hook, `ensure` or test does. While it is not registered,
 the lanes' health line and `landing_driver.py status` print the one line to run, elevated, from the repository root
@@ -102,7 +111,7 @@ function New-DriverTaskXml([string]$Pythonw, [string]$Main, [string]$User, [stri
     </Principal>
   </Principals>
   <Settings>
-    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <MultipleInstancesPolicy>Parallel</MultipleInstancesPolicy>
     <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
     <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
     <AllowHardTerminate>true</AllowHardTerminate>
@@ -131,6 +140,24 @@ function New-DriverTaskXml([string]$Pythonw, [string]$Main, [string]$User, [stri
 "@
 }
 
+# Register-ScheduledTask, Unregister-ScheduledTask and Get-ScheduledTask are CDXML functions of the ScheduledTasks
+# module: this script's $ErrorActionPreference does not reach a module's function, so a failure they report would pass
+# as success. Each call here states -ErrorAction Stop, and the task is read back before the script says it is done.
+function Register-DriverTask([hashtable]$Register) {
+    Register-ScheduledTask @Register -ErrorAction Stop | Out-Null
+    return Get-ScheduledTask -TaskName $Register.TaskName -TaskPath $Register.TaskPath -ErrorAction Stop
+}
+
+function Unregister-DriverTask([string]$Name, [string]$Path) {
+    Unregister-ScheduledTask -TaskName $Name -TaskPath $Path -Confirm:$false -ErrorAction Stop
+    if (Get-ScheduledTask -TaskName $Name -TaskPath $Path -ErrorAction SilentlyContinue) {
+        throw "the scheduled task $Path$Name is still registered after Unregister-ScheduledTask"
+    }
+}
+
+# Dot-sourced (its self-test), the script defines its functions and does nothing else.
+if ($MyInvocation.InvocationName -eq '.') { return }
+
 $python = (Get-Command python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
 $facts = Get-DriverFacts $python
 $TaskPath = $facts.Task.Substring(0, $facts.Task.LastIndexOf('\') + 1)
@@ -141,7 +168,7 @@ if ($Remove) {
     if ($PSCmdlet.ShouldProcess("$TaskPath$TaskName", 'unregister the scheduled task')) {
         if (-not (Test-Elevated)) { throw 'run this from an elevated PowerShell: the task was registered by an administrator' }
         if (Get-ScheduledTask -TaskName $TaskName -TaskPath $TaskPath -ErrorAction SilentlyContinue) {
-            Unregister-ScheduledTask -TaskName $TaskName -TaskPath $TaskPath -Confirm:$false
+            Unregister-DriverTask $TaskName $TaskPath
             Write-Output "removed the scheduled task $TaskPath$TaskName"
         }
         else { Write-Output "nothing to remove: no scheduled task $TaskPath$TaskName" }
@@ -167,7 +194,12 @@ if ($PSCmdlet.ShouldProcess("$TaskPath$TaskName", "register the scheduled task a
         $register.User = $credential.UserName
         $register.Password = $credential.GetNetworkCredential().Password
     }
-    Register-ScheduledTask @register | Out-Null
-    Write-Output "registered the scheduled task $TaskPath$TaskName as $user (logon type $LogonType): it runs landing_driver.py ensure from $main at startup, at logon and every 5 minutes"
+    try { $task = Register-DriverTask $register }
+    finally {
+        # The password's text lives for that one call (help: what PowerShell's logging can record).
+        $register.Remove('Password')
+        Remove-Variable -Name credential -ErrorAction SilentlyContinue
+    }
+    Write-Output "registered the scheduled task $($task.TaskPath)$($task.TaskName) as $user (logon type $LogonType): it runs landing_driver.py ensure from $main at startup, at logon and every 5 minutes"
     Write-Output "check it: python $(Join-Path $main 'scripts\orchestrator\landing_driver.py') status"
 }

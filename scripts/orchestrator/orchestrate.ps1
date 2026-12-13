@@ -5,11 +5,13 @@ The unattended orchestrator loop: one fresh headless `claude -p` session per bou
 
 .DESCRIPTION
 Design: docs/rearchitecture/DESIGN-orchestrator-loop.md. Each iteration, in this order:
-  1. single instance (orchestrate.lock holds the PID; a lock whose PID is gone, or was reused by a process that started
-     after the lock, is stale and taken over: LoopLock.psm1)
+  1. single instance (orchestrate.lock holds the PID and this supervisor's account lane; a lock whose PID is gone, or
+     was reused by a process that started after the lock, is stale and taken over: LoopLock.psm1; at the end the lock
+     is kept as orchestrate.last.json, so the loop's STOP keeps addressing the lane that last ran it)
   2. STOP file in the coordination directory (or the owner's global scratch\STOP) ends the loop; during a unit it winds
      the unit down gracefully first (STOP-UNIT plus the LOOP's own fleet stop scratch\STOP-loop, so nothing is lost and
-     no other session's agents are stopped), see stop.ps1
+     no other session's agents are stopped; the fleet stop names this supervisor as its writer and ends with it, while
+     the STOP a person wrote stands until stop.ps1 -Clear), see stop.ps1
   3. circuit breaker: three consecutive units that fail (nonzero exit, invalid or missing handoff, or under
      -FastFailSeconds without a `done` handoff) stop the loop with an owner note; exponential backoff between failures
   4. budget.py decides go / hold-session / hold-day / stop-week
@@ -143,6 +145,7 @@ $Allowed = @('opus', 'sonnet')   # never Fable or Mythos: each needs the owner's
 New-Item -ItemType Directory -Force -Path $CoordDir, (Join-Path $CoordDir 'logs'), (Join-Path $CoordDir 'scratch') | Out-Null
 $env:COBOL_COORD_DIR = $CoordDir
 $Lock = Join-Path $CoordDir 'orchestrate.lock'
+$LastLock = Join-Path $CoordDir 'orchestrate.last.json'   # the lock the supervisor that last ran the loop released (coord.LOOP_LAST)
 $StopFile = Join-Path $CoordDir 'STOP'
 $StopUnit = Join-Path $CoordDir 'STOP-UNIT'
 # The stop files are SCOPED (coord.py global_stop/fleet_stop; design section 4.6): the owner's GLOBAL stop
@@ -166,7 +169,8 @@ function Take-Lock {
     for ($i = 0; $i -lt 2; $i++) {
         try {
             $fs = [System.IO.File]::Open($Lock, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write)
-            $b = [System.Text.Encoding]::UTF8.GetBytes((@{ pid = $PID; started_at = (Get-Date).ToString('o'); host = [Environment]::MachineName } | ConvertTo-Json -Compress))
+            $script:LockStartedAt = (Get-Date).ToString('o')
+            $b = [System.Text.Encoding]::UTF8.GetBytes((@{ pid = $PID; started_at = $script:LockStartedAt; host = [Environment]::MachineName; lane = $LoopLane } | ConvertTo-Json -Compress))
             $fs.Write($b, 0, $b.Length); $fs.Close()
             return $true
         } catch [System.IO.IOException] {
@@ -181,6 +185,23 @@ function Take-Lock {
         }
     }
     return $false
+}
+
+# The supervisor's end releases the loop: its lock is MOVED to the last supervisor's record (coord.LOOP_LAST), never
+# deleted, so the lane it ran keeps addressing the loop's STOP and fleet stop after it ends (coord.loop_lane).
+function Release-Lock { Move-Item -Force -Path $Lock -Destination $LastLock -ErrorAction SilentlyContinue }
+
+# THE LOOP'S FLEET STOP IS THIS SUPERVISOR'S OWN (coord.loop_fleet_stop): it records its writer, this supervisor as its
+# lock names it, and why (the hard context cap, or the STOP a person wrote), so it ends with this supervisor: removed
+# here as it ends (Remove-OwnFleetStop), or by the next reader that finds its writer ended. A person's STOP stands until
+# a person clears it.
+function Write-FleetStop([string]$why) {
+    Set-Content -Path $FleetStop -Encoding utf8NoBOM -Value (@{ writer = 'orchestrate.ps1'; pid = $PID; started_at = $script:LockStartedAt; why = $why; at = (Get-Date).ToString('o') } | ConvertTo-Json -Compress)
+}
+function Remove-OwnFleetStop {
+    $s = $null
+    try { $s = Get-Content -Path $FleetStop -Raw -ErrorAction Stop | ConvertFrom-Json } catch { return }
+    if ($s.writer -eq 'orchestrate.ps1' -and $s.pid -eq $PID) { Remove-Item $FleetStop -Force -ErrorAction SilentlyContinue }
 }
 
 # The loop ends on its own STOP or on the owner's global stop (which stops every agent anyway).
@@ -370,7 +391,7 @@ function Invoke-AdoptMain {
 # Re-executes THIS supervisor from the (just fast-forwarded) checkout and returns the child's exit code. All state a
 # successor needs is on disk (handoff files, the operator's steer, units.jsonl); the few counters the loop keeps in memory
 # ride along as -Carry* parameters. A landing the lane started finishes on the code it started with (it runs detached);
-# the lock is released first, so the successor takes it.
+# the lock is released first (Release-Lock), so the successor takes it.
 function Restart-Supervisor([int]$failures, [int]$ran) {
     $skip = 'Unit', 'Cluster', 'CarryFailures', 'CarryRan'   # -Unit was consumed at start; the rest are set below
     $argList = [Collections.Generic.List[string]]::new()
@@ -384,7 +405,7 @@ function Restart-Supervisor([int]$failures, [int]$ran) {
     $argList.Add('-CarryRan'); $argList.Add("$ran")
     $self = Join-Path (Join-Path (Join-Path $RepoDir 'scripts') 'orchestrator') 'orchestrate.ps1'
     Say "restarting the supervisor from the adopted checkout: pwsh -File $self $($argList -join ' ')"
-    Remove-Item $Lock -Force -ErrorAction SilentlyContinue
+    Release-Lock
     $script:HandedOver = $true
     & (Get-Command pwsh).Source -NoProfile -File $self @argList | Out-Host   # the successor's output is the console's, not this function's result
     return [int]$LASTEXITCODE
@@ -613,7 +634,7 @@ function Invoke-Unit([string]$unit, [string]$model, [string]$sessionId, [string]
                 # The fleet stop FIRST: the unit acts on STOP-UNIT and then expects the fleet stop to exist (its dispatched
                 # agents must see it); written the other way round, a loaded host showed the unit STOP-UNIT alone
                 # (test_orchestrate_winddown 4f, train 1037t).
-                New-Item -ItemType File -Force -Path $FleetStop | Out-Null
+                Write-FleetStop $windDown
                 New-Item -ItemType File -Force -Path $StopUnit | Out-Null
                 $stats.fleet_stop_sent = $true
                 $stopAt = Get-Date
@@ -653,6 +674,11 @@ $acctOut = try { Invoke-Py $acctArgs } catch { Say "$_; refusing to start"; exit
 $Account = $acctOut | ConvertFrom-Json
 if ($Account.child_config_dir) { $env:CLAUDE_CONFIG_DIR = $Account.child_config_dir } else { Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue }
 Say "account: $($Account.name) (config dir $($Account.config_dir); week resets weekday $($Account.weekly_reset.weekday) $($Account.weekly_reset.hour):$('{0:d2}' -f [int]$Account.weekly_reset.minute) $($Account.weekly_reset.tz))"
+
+# The loop's account lane (owner.py --lane, THE lane rule, under the account just exported): recorded in the loop's lock
+# as this supervisor takes it (Take-Lock), so the loop's STOP and its fleet stop address this lane, read from the lock
+# (coord.loop_lane), whatever lane last passed settings to the driver.
+$LoopLane = try { (Invoke-Py @((Join-Path $Here 'owner.py'), '--coord', $CoordDir, '--lane')).Trim() } catch { Say "$_; refusing to start"; exit 2 }
 
 # The campaign lane needs a cluster the register knows: a misspelled one would quietly run the fix lane alone.
 $Clusters = [Collections.Generic.List[string]]@($Cluster -split '[,\s]+' | Where-Object { $_ })
@@ -927,8 +953,10 @@ try {
         }
     }
 } finally {
-    # A restart handed the lock to its successor (Restart-Supervisor): it is not ours to remove.
-    if (-not $script:HandedOver) { Remove-Item $Lock -Force -ErrorAction SilentlyContinue }
+    # The fleet stop this supervisor wrote for its own wind-down ends with it; a person's STOP stands.
+    Remove-OwnFleetStop
+    # A restart handed the lock to its successor (Restart-Supervisor): it is not ours to release.
+    if (-not $script:HandedOver) { Release-Lock }
     # Not fatal: a directory this cannot remove is reaped, loudly, by the next start (above).
     if ($dryRunDir) { Remove-Item $dryRunDir -Recurse -Force -ErrorAction SilentlyContinue }
 }

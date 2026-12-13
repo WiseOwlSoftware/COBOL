@@ -54,12 +54,12 @@ the tools it runs). Contents:
 | `alloc.json` | `alloc.py` | the highest value reserved so far per kind |
 | `alloc.lock` | `alloc.py` (through `coord.locked`) | the allocator's lock (atomic create; stale after 60 s) |
 | `readings.json` | `budget.py --record` (the owner, by hand) | owner-meter readings, a list of `{noted_at, account, weekly_pct, session_pct, session_reset}`; each account reads only its own (section 8) |
-| `orchestrate.lock` | the supervisor | one instance only: `{pid, started_at, host}` |
+| `orchestrate.lock` | the supervisor | one instance only: `{pid, started_at, host, lane}`, `lane` the supervisor's account lane (`owner.py --lane`), recorded as it takes the loop; as it ends the supervisor moves it to `orchestrate.last.json`, so the loop's STOP and fleet stop keep addressing the lane that last ran the loop (`coord.loop_lane`) |
 | `STOP` | the owner (`stop.ps1`) | closes work down as soon as possible without losing any: a running unit is wound down (below), then the loop ends; `stop.ps1 -Clear` removes it |
 | `checkpoint.json` | the supervisor (`checkpoint.py`) | the running unit's frequent handoff (section 5.1); moved to `logs\` when the unit ends, so a survivor means the supervisor died |
 | `milestones.jsonl` | the running unit's model | one line per milestone; moved to `logs\` when the unit ends |
 | `STOP-UNIT` | the supervisor | asks the running unit to start no new step, launch no fleet (`dispatch_guard.py` refuses one in a loop unit) and hand off once its current step ends (section 4.3); created for either context cap and for `STOP`. A signal to the UNIT only: the landing lane does not read it, so the soft cap holds no landing |
-| `scratch\STOP-loop` | the supervisor | the LOOP's fleet stop (section 4.6), created with `STOP-UNIT` for `STOP` and for the HARD context cap only, never for the soft cap (section 4.3): every implementer and lander the loop dispatched checkpoints, commits and returns `SPLIT`; removed at the start of the next unit. The landing lane starts no attempt while it exists (section 4.9) |
+| `scratch\STOP-loop` | the supervisor | the LOOP's fleet stop (section 4.6), created with `STOP-UNIT` for `STOP` and for the HARD context cap only, never for the soft cap (section 4.3): every implementer and lander the loop dispatched checkpoints, commits and returns `SPLIT`. It records its writer (`{writer, pid, started_at, why}`) and ends with that supervisor: removed as the supervisor ends and at the start of the next unit, and by any reader that finds its writer ended (`coord.loop_fleet_stop`). The landing lane starts no attempt while it exists (section 4.9) |
 | `scratch\STOP` | the owner (`stop.ps1 -Global`) | the GLOBAL stop (section 4.6): every agent of every session obeys it, and the loop ends; nothing but the owner's `stop.ps1 -Clear -Global` removes it |
 | `handoff.json` | the running unit | its handoff (section 5); the supervisor archives it beside the unit's log (`logs\<time>-<unit>.handoff.json`, or `.handoff.invalid.json`) and REMOVES it when the unit ends. One present when a unit STARTS was written by no unit of this run (a hand edit): the supervisor archives it as `logs\<time>-<unit>.handoff.orphan.json` and says so; it steers nothing (section 4.8) |
 | `handoff.last.json` | the supervisor | the newest VALID handoff of the WORK chain, which the next unit reads and `next_unit.py` decides from: a unit's own, one the supervisor synthesized for a dead unit (section 5.1), or the operator's steer once its unit starts (section 4.8). |
@@ -304,11 +304,13 @@ test seams `-TelemetryDir` (passed to `budget.py`), `-WorkDir` (the register `ne
 
 Each iteration, in this order:
 
-1. **Single instance.** `orchestrate.lock` is created atomically holding the PID. An existing lock whose PID is a
+1. **Single instance.** `orchestrate.lock` is created atomically holding the PID, its start and the supervisor's
+   account lane (`owner.py --lane`). An existing lock whose PID is a
    live process that started no later than the lock's `started_at` refuses the start (exit 3); a lock whose PID is gone,
    or names a process that started after the lock (a reused id: Windows hands an exited supervisor's PID to the next
    process), is stale and is taken over. `LoopLock.psm1` holds the rule for `orchestrate.ps1` and `stop.ps1`, and
-   `coord.lock_held` for the Python readers.
+   `coord.lock_held` for the Python readers. As the supervisor ends, or hands the loop to its restart, it moves the lock
+   to `orchestrate.last.json`, so the lane that last ran the loop outlives it (`coord.loop_lane`).
 2. **STOP.** `STOP` in the coordination directory (or the owner's global `scratch\STOP`) ends the loop (exit 0), and it does so ASAP WITHOUT LOSING WORK
    (owner decision: "close down work asap when needed without losing any"). Between units the loop ends at once;
    a hold or a backoff is interrupted within a minute; a RUNNING unit is wound down by the supervisor itself, not left
@@ -542,8 +544,10 @@ name it. One session's stop must never abort another session's work, so a stop i
 - **The check.** `check_practices.py` refuses a template without the `{global_stop}`/`{stop_file}` placeholders, a
   rendered spec that does not name a `scratch\STOP` and a `STOP-<scope>` file, and a groups file whose `stop_file` is
   not a `STOP-<scope>` file; MANDATORY-PRACTICES P3 states the rule and the agent definitions repeat it.
-- **Clearing.** The supervisor removes only `STOP-loop` at a unit's start; `stop.ps1 -Clear` removes the loop's files,
-  and only `-Clear -Global` removes the global one.
+- **Clearing.** A stop a person wrote stands until a person clears it: `stop.ps1 -Clear` removes the loop's files, and
+  only `-Clear -Global` removes the global one. `STOP-loop` is the supervisor's own and ends with it: it records its
+  writer, the supervisor removes it at a unit's start and as it ends, and a reader that finds its writer ended removes
+  it (`coord.loop_fleet_stop`).
 
 ### 4.7 No landing lease: GitHub's merge queue orders main (kb/Work PB3023)
 
@@ -924,8 +928,8 @@ prints only those.
 
 **Each lane acts or observes (DESIGN-landing-pipeline.md sections 9.2 and 9.3).** `ensure` needs no live supervisor,
 and no driver is bound to one: the supervisor calls it every lane period, naming itself (`--supervisor-pid`) so its
-settings are recorded for its own lane while it holds the loop lock (`orchestrate.lock`, judged by `coord.lock_held`, so
-a reused PID is no supervisor), and the session-start hook (`scripts/hooks/session_start.py`), `autostart.ps1` (10a) and
+settings are recorded for its own lane (the lane its lock names) while it holds the loop lock (`orchestrate.lock`, judged
+by `coord.lock_held`, so a reused PID is no supervisor), and the session-start hook (`scripts/hooks/session_start.py`), `autostart.ps1` (10a) and
 the host's scheduled task (`install-driver-task.ps1`) call it too, each the main checkout's. Each cycle
 reads each lane's mode (`landing_driver.plan_lane`): ACT unless a stop addresses the lane (`land_lane.loop_stop`), its
 account's quota is above its line (`budget.py` as that account, at 0 borrowed days unless its live supervisor passed

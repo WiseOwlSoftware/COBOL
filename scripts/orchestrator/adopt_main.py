@@ -51,6 +51,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import coord  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
+from detached import run_bounded  # noqa: E402  (THE one bounded wait on a child)
 from standard_streams import ensure_utf8  # noqa: E402
 
 #: What the running supervisor process holds in memory: PowerShell reads its script once. A change to one of these
@@ -99,9 +100,10 @@ class Adoption:
 
 
 def _git(repo: pathlib.Path, *args: str) -> tuple[int, str]:
+    """git in `repo`, bounded (detached.run_bounded: at TIMEOUT_S its whole tree is killed, so a fetch whose transport
+    stalls never holds the adoption, nor the adopter's lock)."""
     try:
-        p = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           timeout=TIMEOUT_S)
+        p = run_bounded(["git", *args], TIMEOUT_S, cwd=repo)
     except (OSError, subprocess.TimeoutExpired) as e:
         return 128, f"git {args[0]}: {e}"
     return p.returncode, (p.stdout if p.returncode == 0 else p.stdout + p.stderr).strip()
@@ -112,8 +114,7 @@ def real_gh(repo: pathlib.Path, args: list[str], exe: str = "gh") -> tuple[int, 
     if not path:
         return 127, "", f"the GitHub CLI ({exe}) is not on PATH"
     try:
-        p = subprocess.run([path, *args], cwd=repo, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           timeout=TIMEOUT_S)
+        p = run_bounded([path, *args], TIMEOUT_S, cwd=repo)
     except (OSError, subprocess.TimeoutExpired) as e:
         return 124, "", f"`gh {' '.join(args[:2])}` gave no answer: {e}"
     return p.returncode, p.stdout, p.stderr

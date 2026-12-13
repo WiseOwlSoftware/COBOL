@@ -37,14 +37,15 @@ def _train(lane, tid, t, outcome="green", gate_class="GREEN", minutes=60.0, extr
 DEAD_PID = 2 ** 22 + 12345
 
 
-def _run(cdir, age_s=60.0, pid=None, lanes=None):
+def _run(cdir, age_s=60.0, pid=None, lanes=None, older=False):
     """The landing driver's run record (landing_driver.write_run) of a driver that is this test's process (`pid`
-    None), last written `age_s` before NOW, with each lane's plan (`lanes`; default the mythos lane acting). Its start
-    comes from the process's own start time, never the wall clock (the gate shifts the clock: self_test_clock.py)."""
+    None), last written `age_s` before NOW, with each lane's plan (`lanes`; default the mythos lane acting), or none at
+    all (`older`: a driver older than this code). Its start comes from the process's own start time, never the wall
+    clock (the gate shifts the clock: self_test_clock.py)."""
     born = lh.coord.process_start_time(os.getpid()) or dt.datetime.now(dt.timezone.utc)
     rec = {"pid": os.getpid() if pid is None else pid, "started": (born + dt.timedelta(seconds=1)).isoformat(),
            "at": ts.now_iso(NOW - age_s).replace("Z", "+00:00"), "lane": None, "step": None,
-           "lanes": {"mythos": {"mode": "ACT"}} if lanes is None else lanes}
+           **({} if older else {"lanes": {"mythos": {"mode": "ACT"}} if lanes is None else lanes})}
     (cdir / "landing-driver").mkdir(parents=True, exist_ok=True)
     (cdir / "landing-driver" / "run.json").write_text(json.dumps(rec), encoding="utf-8", newline="\n")
 
@@ -243,6 +244,10 @@ def case_050_the_driver_figure_is_per_lane_and_stops_the_line_while_a_lane_nobod
     expect("a driver that does not serve the lane is not running for it",
            "driver NOT RUNNING (the driver, pid" in _line(cdir, "operator") and "does not serve this lane) while" in
            _line(cdir, "operator"), _line(cdir, "operator"))
+    _run(cdir, older=True)
+    expect("a live driver older than this code (its run record names no lanes) is named, with what ends it",
+           f"driver NOT RUNNING (pid {os.getpid()} is a driver older than this code" in _line(cdir, "operator")
+           and f"ending pid {os.getpid()} ends it now" in _line(cdir, "operator"), _line(cdir, "operator"))
     _run(cdir, pid=DEAD_PID, lanes={"operator": {"mode": ld.ACT}, "mythos": {"mode": ld.ACT}})
     expect("a run record whose process has ended is a driver not running, read from the process, never the record's age",
            f"driver NOT RUNNING (its process, pid {DEAD_PID}, has ended) while" in _line(cdir, "operator"),

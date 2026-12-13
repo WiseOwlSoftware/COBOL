@@ -215,6 +215,8 @@ def driver_state(cdir: pathlib.Path, now: float, lane: str) -> Driver:
         silent = float("inf")
     if silent > driver_stale_s():
         return Driver(f"NOT RUNNING (pid {pid} has written no run record for {silent / 60:.0f} min)", True)
+    if "lanes" not in rec:   # a driver older than this code, started for one supervisor's lane: which, it does not say
+        return Driver(f"NOT RUNNING ({ld.older_driver(rec)})", True)
     plan = (rec.get("lanes") or {}).get(lane)
     if not isinstance(plan, dict):
         return Driver(f"NOT RUNNING (the driver, pid {pid}, does not serve this lane)", True)

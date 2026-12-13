@@ -411,8 +411,12 @@ def scratch_line(r: dict[str, Any]) -> str:
 
 
 def stop_line(cdir: pathlib.Path) -> str:
-    return (f"Before EACH new step check for {coord.global_stop(str(cdir))} (the owner's global stop) and "
-            f"{coord.fleet_stop(cdir / 'scratch', 'loop')} (the loop's fleet stop); if EITHER exists, ")
+    """The prompt's stop check: the stops addressed to this tick's lane (land_lane.loop_stop's rule): the owner's global
+    stop, and the loop's STOP and its fleet stop only while they address this lane (coord.loop_addresses)."""
+    stops = [f"{coord.global_stop(str(cdir))} (the owner's global stop)"]
+    if coord.loop_addresses(cdir, owner.mine(cdir)):
+        stops += [f"{cdir / 'STOP'} (the loop's STOP)", f"{coord.fleet_stop(cdir / 'scratch', 'loop')} (the loop's fleet stop)"]
+    return f"Before EACH new step check for each of {', '.join(stops)}; if ANY of them exists, "
 
 
 def spec_of(report: str | None, cdir: pathlib.Path) -> str:
@@ -1082,14 +1086,30 @@ def self_test() -> int:
                and own != scratch_path(c, REVIEW, "b2") and "session scratchpad" in p, f"{own} {p[:300]}")
         expect("a second tick while the reviewer runs starts none", f.tick() == [], str(f.said))
 
-        # 2. Stops, the budget, the survey's age, the tip that moved, and the cap.
+        # 2. Stops, the budget, the survey's age, the tip that moved, and the cap. The fleet stop is the one a live
+        #    supervisor writes for its own wind-down (coord.loop_fleet_stop: one whose writer has ended stops nothing).
+        born = coord.process_start_time(os.getpid()) or dt.datetime.now(dt.timezone.utc)
+        live = json.dumps({"writer": coord.FLEET_STOP_WRITER, "pid": os.getpid(), "why": "context-hard",
+                           "started_at": (born + dt.timedelta(seconds=1)).isoformat()})
         for what, arrange in (("the loop's STOP", lambda c: (c / "STOP").write_text("", encoding="utf-8", newline="\n")),
                               ("the owner's global stop", lambda c: coord.global_stop(str(c)).write_text("", encoding="utf-8", newline="\n")),
-                              ("the loop's fleet stop", lambda c: coord.fleet_stop(c / "scratch", "loop").write_text("", encoding="utf-8", newline="\n"))):
+                              ("the loop's fleet stop", lambda c: coord.fleet_stop(c / "scratch", "loop").write_text(live, encoding="utf-8", newline="\n"))):
             c2 = fresh()
             f2 = Fake(c2, [row("s1", "WAITING FOR REVIEW", "a1a1a1a")])
             arrange(c2)
             expect(f"no agent starts under {what}", f2.tick() == [] and any("no agent starts" in s for s in f2.said), str(f2.said))
+        # The prompt names the loop's stops only while they address the tick's lane: here the loop ran as the other lane
+        # (its lock names it), so its STOP and fleet stop are that lane's, and the prompt names the global stop alone.
+        c2 = fresh()
+        lane = owner.mine(c2)
+        (c2 / coord.LOOP_LOCK).write_text(json.dumps({"pid": os.getpid(), "lane": "operator" if lane == "mythos" else "mythos"}),
+                                          encoding="utf-8", newline="\n")
+        line = stop_line(c2)
+        expect("the loop of the other lane: the prompt's stop check names the global stop and not that loop's stops",
+               str(coord.global_stop(str(c2))) in line and "STOP-loop" not in line and "the loop's STOP" not in line, line)
+        (c2 / coord.LOOP_LOCK).unlink()
+        expect("with no loop lane recorded the loop's stops address every lane, and the prompt names all three",
+               all(s in stop_line(c2) for s in (str(coord.global_stop(str(c2))), str(c2 / "STOP"), "STOP-loop")), stop_line(c2))
         c2 = fresh()
         f2 = Fake(c2, [row("s1", "WAITING FOR REVIEW", "a1a1a1a")])
         f2.decision = "hold-session"

@@ -28,7 +28,7 @@ lanes. On the base, the driver read "no supervisor runs the loop", observed, and
 **The caller that ends.** `detached.py`'s self-test proves each case on Windows:
 - a session host's job that kills on close: the driver breaks away;
 - a console: Ctrl+Break does not reach the driver;
-- Task Scheduler's job, which refuses breakaway: the driver stays in it, and the launcher now logs that;
+- Task Scheduler's job, which refuses breakaway: the driver stays in it, and the launcher logs that;
 - a pythonw caller, whose children had no console: `console_interpreter` starts the driver under python.exe.
 
 **It follows main.** While no supervisor holds the loop, the driver adopts a stable main itself. When the move
@@ -53,5 +53,25 @@ line to run, elevated, from the repository root:
 
 `pwsh -NoProfile -File scripts\orchestrator\install-driver-task.ps1 -LogonType Password`
 
-A sibling, left: seven of the repository's PowerShell scripts put their `<#` help block on the line after
-`#Requires`, and PowerShell then reads no help for them at all.
+**The review's fourteen findings, fixed at their roots.** A design review of the branch found fourteen faults; each
+was verified in the code first, and each fix has a case that fails on a copy with that fix undone.
+- A bounded wait that did not bound: `subprocess.run(timeout=)` kills the child alone and then reads its pipes with
+  no limit on Windows, where git's `git-remote-https` holds them. `detached.run_bounded` kills the whole tree at the
+  deadline and reads the pipes for a bounded time, and every child the driver waits on uses it.
+- The loop's fleet stop outlived the supervisor that wrote it. It now records its writer and ends with it, while a
+  stop a person wrote stands until a person clears it.
+- The lane a stop addresses came from the last `configure`. The supervisor's lock now records its lane as it takes
+  the loop, and keeps it as `orchestrate.last.json` after it ends.
+- A registration that failed read as registered: the ScheduledTasks functions do not see a script's error
+  preference when it runs from a prompt. Each call now states `-ErrorAction Stop`, and the task is read back.
+- A successor judged its predecessor by a pid the system can hand on, and a fresh driver gave up after one try at a
+  lock an `ensure` probe held for an instant. Both now wait for the lock.
+- An unread start commit read as current; an older driver held the lock unnamed; `ensure`'s log line lay under the
+  driver's first line; pythonw's missing stderr swallowed every error; the launcher took any error for a refused
+  breakaway; the password lingered; the drift sweep was case-sensitive and missed two routes; three replays missed
+  their real trigger. Each is fixed, and the replays now launch for real.
+
+A step now runs in the host's environment, never in the session's that started the driver: `CLAUDECODE` and the
+session's `CLAUDE_CODE_*` names are dropped, and the host's own `CLAUDE_CODE_*` settings are put back.
+
+The seven scripts whose help never parses are filed as PB7129.

@@ -483,17 +483,20 @@ def case_023_after_clear_halt_both_branches_start_the_halted(expect):
 
 def case_024_stop_unit_alone_the_soft_cap_the_waiting_to_land(expect):
 
-    # 7. The loop's STOP, the hard cap's pair (STOP-UNIT with the loop's fleet stop) and the global stop: nothing
-    #    starts, yet the tick still reaps and surveys.
-    for name, paths in (("STOP", [lambda c: c / "STOP"]),
+    # 7. The loop's STOP, the hard cap's pair (STOP-UNIT with the loop's fleet stop, as a live supervisor writes it for
+    #    its own wind-down: coord.loop_fleet_stop) and the global stop: nothing starts, yet the tick still reaps and surveys.
+    born = coord.process_start_time(os.getpid()) or dt.datetime.now(dt.timezone.utc)
+    live = json.dumps({"writer": coord.FLEET_STOP_WRITER, "pid": os.getpid(), "why": "context-hard",
+                       "started_at": (born + dt.timedelta(seconds=1)).isoformat()})
+    for name, paths in (("STOP", [(lambda c: c / "STOP", "")]),
                         ("the hard cap's STOP-UNIT and fleet stop",
-                         [lambda c: coord.stop_unit(str(c)), lambda c: coord.fleet_stop(c / "scratch", "loop")]),
-                        ("global STOP", [lambda c: coord.global_stop(str(c))])):
+                         [(lambda c: coord.stop_unit(str(c)), ""), (lambda c: coord.fleet_stop(c / "scratch", "loop"), live)]),
+                        ("global STOP", [(lambda c: coord.global_stop(str(c)), "")])):
         cs = fresh(f"stop-{name.split()[0]}-{len(paths)}")
         fs = Fake([row("w6a", "WAITING TO LAND", "s1")])
-        for path in paths:
+        for path, text in paths:
             path(cs).parent.mkdir(parents=True, exist_ok=True)
-            path(cs).write_text("", encoding="utf-8", newline="\n")
+            path(cs).write_text(text, encoding="utf-8", newline="\n")
         expect(f"{name}: no attempt starts, and the survey is still written",
                fs.tick(cs) == [] and (ll.survey_path(cs)).exists(), str(fs.said))
     # 7b. STOP-UNIT alone is the SOFT context cap's signal to the running unit: the lane lands on.

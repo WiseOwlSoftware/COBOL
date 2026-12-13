@@ -9,7 +9,9 @@ in flight with the step that moves it next (`paths`, from the lanes' own records
 stable landing while no supervisor does, and hands its lock to exactly one successor when its own code changed. The
 replay cases rebuild the recorded shapes of a host restart with nobody logged on, of the hand loop that ended when its
 list had landed, and of a caller that ends.
-Every world the driver touches is a seam here: no real driver, step, agent, quota reading or account check runs.
+Every world the driver touches is a seam here: no real driver, step, agent, quota reading or account check runs. The
+replays whose trigger is the launch itself launch for real (detached.spawn_detached) a stub in a scratch main checkout
+that runs this code's `drive` once on planted steps, against a planted coordination directory.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/landing_driver/test_landing_driver.py"""
 from __future__ import annotations
 
@@ -48,7 +50,7 @@ class Stop(Exception):
 
 def _cdir(supervised: bool = False) -> Path:
     """A coordination directory whose operator-session.json names account 2's config dir (the operator lane, as on the
-    host); `supervised` plants the loop lock of a live supervisor (this test process)."""
+    host); `supervised` plants the loop lock of a live supervisor of the operator lane (this test process)."""
     c = scratch_dir("landing-driver-") / "coord"
     c.mkdir()
     coord.write_json(c / "operator-session.json", {"account": "account2",
@@ -58,13 +60,29 @@ def _cdir(supervised: bool = False) -> Path:
     return c
 
 
-def _lock(c: Path, pid: int) -> dict:
-    """The loop lock orchestrate.ps1 Take-Lock writes, naming `pid`. Its started_at comes from the process's own start
-    time, never the wall clock (the gate shifts the clock: self_test_clock.py), as coord's own self-test does."""
+def _started(pid: int) -> str:
+    """A started_at that names `pid` as its writer: from the process's own start time, never the wall clock (the gate
+    shifts the clock: self_test_clock.py), as coord's own self-test does."""
     born = coord.process_start_time(pid) or dt.datetime.now(dt.timezone.utc)
-    held = {"pid": pid, "started_at": (born + dt.timedelta(seconds=1)).isoformat(), "host": "h"}
-    (c / coord.LOOP_LOCK).write_text(json.dumps(held), encoding="utf-8", newline="\n")
+    return (born + dt.timedelta(seconds=1)).isoformat()
+
+
+def _lock(c: Path, pid: int, lane: str | None = OPERATOR, name: str = coord.LOOP_LOCK) -> dict:
+    """The loop lock orchestrate.ps1 Take-Lock writes, naming `pid` and its `lane` (None: a supervisor older than the
+    lane's record); `name` coord.LOOP_LAST plants the lock a supervisor released as it ended."""
+    held = {"pid": pid, "started_at": _started(pid), "host": "h", **({"lane": lane} if lane else {})}
+    (c / name).write_text(json.dumps(held), encoding="utf-8", newline="\n")
     return held
+
+
+def _fleet_stop(c: Path, pid: int, why: str = "context-hard") -> Path:
+    """The loop's fleet stop as orchestrate.ps1 Write-FleetStop writes it for its own wind-down, naming `pid` as its
+    writer."""
+    path = coord.fleet_stop(c / "scratch", "loop")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"writer": coord.FLEET_STOP_WRITER, "pid": pid, "why": why, "started_at": _started(pid)}),
+                    encoding="utf-8", newline="\n")
+    return path
 
 
 class Runner:
@@ -180,22 +198,46 @@ def case_030_a_failed_step_is_said_and_the_next_step_still_runs(expect):
     expect("the failure is said with its lane and step", any("operator: step land failed (exit 3)" in s for s in said), said)
 
 
+def _person_stop(path: Path) -> None:
+    """A stop a person writes (stop.ps1: an empty file)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("", encoding="utf-8", newline="\n")
+
+
 def case_040_a_stop_turns_only_the_lanes_it_addresses_to_observe(expect):
     """Section 9.3 decision 2(a): the owner's global stop addresses every lane; the loop's STOP and its fleet stop
-    address the lane of the supervisor that runs or last ran the loop (its record), and every lane while none has
-    recorded one. A lane under a stop runs the landing tick with --observe alone."""
-    for name, arrange, observing in (
-            ("the owner's global stop", lambda c: coord.global_stop(str(c)), {OPERATOR, MYTHOS}),
-            ("the loop's STOP, no supervisor recorded", lambda c: c / "STOP", {OPERATOR, MYTHOS}),
-            ("the loop's STOP of the operator's supervisor", lambda c: c / "STOP", {OPERATOR}),
-            ("the loop's fleet stop of the operator's supervisor", lambda c: coord.fleet_stop(c / "scratch", "loop"), {OPERATOR})):
+    address the lane of the supervisor that runs or last ran the loop (the lane its lock names, kept when it ends), and
+    every lane while none has recorded one. A STOP a person wrote stands until a person clears it; the fleet stop is the
+    supervisor's own and ends with it. A lane under a stop runs the landing tick with --observe alone, and its line names
+    who wrote the stop. The replays: a supervisor that never configured the driver (-LandLaneSeconds 0) beside the
+    settings record of an earlier supervisor of the other lane, and the fleet stop of a supervisor that has ended."""
+    def last_operator(c):   # the operator's supervisor ran the loop and ended: its released lock names its lane
+        _lock(c, DEAD_PID, OPERATOR, coord.LOOP_LAST)
+    for name, arrange, observing, by in (
+            ("the owner's global stop", lambda c: _person_stop(coord.global_stop(str(c))), {OPERATOR, MYTHOS},
+             "a person's (stop.ps1 -Global)"),
+            ("the loop's STOP, no supervisor recorded", lambda c: _person_stop(c / "STOP"), {OPERATOR, MYTHOS},
+             "a person's (stop.ps1)"),
+            ("the loop's STOP while the operator's supervisor holds the loop",
+             lambda c: (_lock(c, os.getpid()), _person_stop(c / "STOP")), {OPERATOR}, "a person's (stop.ps1)"),
+            ("the loop's STOP after the operator's supervisor ended", lambda c: (last_operator(c), _person_stop(c / "STOP")),
+             {OPERATOR}, "it stands until stop.ps1 -Clear"),
+            ("REPLAY: the operator's supervisor never configured the driver, an earlier mythos supervisor's settings are on "
+             "record, and the owner's STOP", lambda c: (
+                 (c / coord.LOOP_SUPERVISOR).parent.mkdir(parents=True, exist_ok=True),
+                 coord.write_json(c / coord.LOOP_SUPERVISOR, {"lane": MYTHOS, "pid": DEAD_PID, "started_at": "t", "settings": {}}),
+                 _lock(c, os.getpid()), _person_stop(c / "STOP")), {OPERATOR}, "a person's (stop.ps1)"),
+            ("the fleet stop of the operator's live supervisor", lambda c: (_lock(c, os.getpid()), _fleet_stop(c, os.getpid())),
+             {OPERATOR}, f"written by supervisor pid {os.getpid()} for its own wind-down (context-hard)"),
+            ("REPLAY: the fleet stop of a supervisor that has ended", lambda c: (last_operator(c), _fleet_stop(c, DEAD_PID)),
+             set(), ""),
+            ("the fleet stop with no recorded writer, while the operator's supervisor holds the loop",
+             lambda c: (_lock(c, os.getpid()), _person_stop(coord.fleet_stop(c / "scratch", "loop"))), {OPERATOR},
+             f"written by supervisor pid {os.getpid()} for its own wind-down"),
+            ("the fleet stop with no recorded writer, after the operator's supervisor ended",
+             lambda c: (last_operator(c), _person_stop(coord.fleet_stop(c / "scratch", "loop"))), set(), "")):
         c = _cdir()
-        if "operator's supervisor" in name:   # its record outlives it: the stop it leaves still addresses its lane
-            (c / coord.LOOP_SUPERVISOR).parent.mkdir(parents=True, exist_ok=True)
-            coord.write_json(c / coord.LOOP_SUPERVISOR, {"lane": OPERATOR, "pid": DEAD_PID, "started_at": "t", "settings": {}})
-        path = arrange(c)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("x", encoding="utf-8", newline="\n")
+        arrange(c)
         r, said = Runner(c), []
         rc = _drive(c, _world(r), said, once=True)
         want = [(ln, s) for ln in (OPERATOR, MYTHOS) for s in (("land_lane.py",) if ln in observing else
@@ -203,21 +245,44 @@ def case_040_a_stop_turns_only_the_lanes_it_addresses_to_observe(expect):
         expect.equal(f"{name}: only the lanes it addresses observe (the landing tick alone)", (r.scripts(), rc), (want, 0))
         observed = {ln for (ln, s, _), argv in zip(r.seen, r.argvs) if "--observe" in argv}
         expect.equal(f"{name}: their tick carries --observe", observed, observing)
-        expect(f"{name}: each observing lane says it observes and why",
-               all(any(f"driver: {ln}: OBSERVE (" in s and "STOP" in s for s in said) for ln in observing), said)
+        expect(f"{name}: each observing lane says it observes, why, and who wrote the stop",
+               all(any(f"driver: {ln}: OBSERVE (" in s and "STOP" in s and by in s for s in said) for ln in observing), said)
+        if not observing:
+            expect(f"{name}: the stop that ended with its supervisor is removed by the reader that found it so",
+                   not coord.fleet_stop(c / "scratch", "loop").exists())
     expect("the run record is gone once the drive ends", not (ld.driver_dir(c) / ld.RUN).exists())
 
 
 def case_050_one_driver_per_coordination_directory_and_a_dead_one_is_resumed(expect):
+    """One driver per coordination directory: a second waits HANDOVER_S for the lock and ends; a probe that holds the
+    lock for an instant (an `ensure`) delays a fresh driver and never ends it (the replay); `wake` takes no lock at all
+    and reads whether a driver runs from its run record; a dead driver is resumed by `ensure`."""
+    import gate_slot
     from gate_slot import ExclusiveLock
     c = _cdir()
     started: list[list[str]] = []
     held = ExclusiveLock.try_take(ld.driver_dir(c) / ld.LOCK, "planted driver")
     said: list[str] = []
-    r = Runner(c)
-    _drive(c, _world(r), said, once=True)
-    expect.equal("a second driver finds the lock taken, runs no step and says who holds it", r.seen, [])
+    r, slept = Runner(c), []
+    _drive(c, _world(r, sleep=slept.append), said, once=True)
+    expect.equal("a second driver waits HANDOVER_S for the lock, finds it still taken and runs no step",
+                 (r.seen, slept), ([], [1] * ld.HANDOVER_S))
     expect("it names the holder", any("planted driver" in s for s in said), said)
+    took: list[str] = []
+    real = ExclusiveLock.try_take.__func__
+    gate_slot.ExclusiveLock.try_take = classmethod(lambda cls, path, label: took.append(label) or real(cls, path, label))
+    try:
+        woke: list[str] = []
+        ld.wake(c, "w9 D READY bD", woke.append)
+        ld.write_run(c, _started(os.getpid()), {})   # this process as a driver that runs
+        ld.wake(c, "w9 E READY bE", woke.append)
+    finally:
+        gate_slot.ExclusiveLock.try_take = classmethod(real)
+        (ld.driver_dir(c) / ld.RUN).unlink(missing_ok=True)
+    expect.equal("`wake` takes no lock: whether a driver runs is its run record's (`running`)", took, [])
+    expect.equal("... with no live record none runs; with one, it names the driver's pid",
+                 ["none runs" in woke[0], f"its next cycle starts within {ld.POLL_S} s (pid {os.getpid()})" in woke[1]],
+                 [True, True])
     ld.ensure(c, Path("r"), said.append, start=lambda argv, log, cwd=None: started.append(argv) or 1)
     expect.equal("`ensure` starts no second driver beside a live one", started, [])
     held.release()
@@ -227,6 +292,17 @@ def case_050_one_driver_per_coordination_directory_and_a_dead_one_is_resumed(exp
     r2 = Runner(c)
     _drive(c, _world(r2), said, once=True)
     expect.equal("the resumed driver runs the cycle from the lanes' own state", len(r2.seen), 4)
+    probe = ExclusiveLock.try_take(ld.driver_dir(c) / ld.LOCK, "landing_driver.py ensure")   # an ensure's probe
+    waited: list[float] = []
+
+    def sleep(s: float) -> None:
+        waited.append(s)
+        if len(waited) == 3:
+            probe.release()
+    r3, said3 = Runner(c), []
+    _drive(c, _world(r3, sleep=sleep), said3, once=True)
+    expect.equal("REPLAY: a probe that held the lock as a fresh driver first tried it delays that driver, never ends it",
+                 (len(r3.seen), waited, any("another driver runs" in s for s in said3)), (4, [1, 1, 1], False))
 
 
 def case_060_a_lane_s_steps_are_the_measure_s_steps_in_its_order(expect):
@@ -257,12 +333,14 @@ def case_070_the_supervisor_ensures_the_driver_and_the_cycle_is_the_lanes_own_ti
 def case_080_the_supervisor_configures_its_own_lane_and_the_driver_outlives_it(expect):
     """Section 9.3 decision 3: what the supervisor's `ensure` passes is its own lane's settings, recorded with it and in
     force while it holds the loop; the other lane, and every lane once the supervisor is gone, runs on the tick
-    defaults at 0 borrowed days; no lane's mode depends on the supervisor."""
-    c = _cdir(supervised=True)
+    defaults at 0 borrowed days; no lane's mode depends on the supervisor. Its lane is the one its lock names (Take-Lock
+    records it), never the environment of the `ensure` that passes the settings: here that environment is the other
+    account's, and a lock that names no lane (a supervisor older than the record) records nothing."""
+    c = _cdir(supervised=True)   # the operator's supervisor holds the loop
     said: list[str] = []
     s = ld.Settings(("claude-x",), "bypassPermissions", 0, 2, "tele")
     saved = os.environ.get(account.ENV)
-    os.environ[account.ENV] = str(account.by_name("account2").config_dir)   # the supervisor exports its account
+    os.environ.pop(account.ENV, None)   # the ensure process runs as the default account: the mythos lane
     try:
         ld.ensure(c, Path("r"), said.append, supervisor_pid=os.getpid(), settings=s, start=lambda argv, log, cwd=None: 7)
         again: list[str] = []
@@ -298,6 +376,9 @@ def case_080_the_supervisor_configures_its_own_lane_and_the_driver_outlives_it(e
     other = _cdir()
     expect("a supervisor that does not hold the loop's lock records nothing",
            "not recorded" in ld.configure(other, os.getpid(), s) and not (other / coord.LOOP_SUPERVISOR).exists())
+    _lock(other, os.getpid(), lane=None)
+    expect("a supervisor whose lock names no lane records nothing, and says why",
+           "names no lane" in ld.configure(other, os.getpid(), s) and not (other / coord.LOOP_SUPERVISOR).exists())
 
 
 def case_087_each_lane_s_quota_line_is_its_own(expect):
@@ -595,10 +676,63 @@ RESTART_FINISHERS = (("000781-20261212T091132Z", "worktree-agent-ae2fcb22f9da60a
                       "2026-12-12T09:13:53+00:00"))
 
 
+#: The main checkout's driver in the replays whose trigger is the launch itself: this code's `drive`, once, on planted
+#: steps (each records its lane, its script, whether it observes, and the run record's lane and step as it starts),
+#: recording what it was started with. It says one line of its own once `ensure`'s line is in the log, as the driver's
+#: own lines follow that line in a real start.
+DRIVER_STUB = (
+    "import json, os, pathlib, sys, time\n"
+    "sys.path[:0] = [{scripts!r}, {orch!r}]\n"
+    "import landing_driver as ld\n"
+    "a = sys.argv[1:]\n"
+    "cdir, repo = pathlib.Path(a[a.index('--coord') + 1]), pathlib.Path(a[a.index('--repo') + 1])\n"
+    "for _ in range(12000):   # a hang guard, never a verdict\n"
+    "    if 'landing_driver.py ensure (pid ' in ld.log_path(cdir).read_text(encoding='utf-8', errors='replace'):\n"
+    "        break\n"
+    "    time.sleep(0.05)\n"
+    "print(f'driver stub (pid {{os.getpid()}}): up', flush=True)\n"
+    "ran = []\n"
+    "def runner(argv, timeout, env):\n"
+    "    run = ld.run_record(cdir) or {{}}\n"
+    "    ran.append([ld.owner.mine(cdir, env), pathlib.Path(argv[1]).name, '--observe' in argv, run.get('lane'),\n"
+    "                run.get('step')])\n"
+    "    return 0, ''\n"
+    "world = ld.World(runner=runner, quota=lambda *x: 'go', check=lambda *x: '', head=lambda r: '1' * 40)\n"
+    "rc = ld.drive(cdir, repo, lambda s: print(s, flush=True), world=world, once=True)\n"
+    "tmp = pathlib.Path({out!r} + '.tmp')\n"
+    "tmp.write_text(json.dumps({{'argv': a, 'cwd': os.getcwd(), 'pid': os.getpid(), 'rc': rc, 'ran': ran}}),\n"
+    "               encoding='utf-8', newline='\\n')\n"
+    "os.replace(tmp, {out!r})\n")
+
+
+def _stub_main(tag: str):
+    """A scratch main checkout whose landing_driver.py is DRIVER_STUB; -> (it, the file the stub records in)."""
+    from scratch_repo import ScratchRepo
+    root = scratch_dir(f"landing-driver-{tag}-")
+    out = root / "driver.json"
+    main = ScratchRepo.init(root / "main")
+    main.commit("the driver stub", {"scripts/orchestrator/landing_driver.py": DRIVER_STUB.format(
+        scripts=str(ORCH.parent), orch=str(ORCH), out=str(out))})
+    return main, out
+
+
+def _launched(c: Path, repo: Path, out: Path) -> tuple[dict, list[str]]:
+    """The REAL `ensure` from `repo` (no planted start: detached.spawn_detached launches the stub); -> (the stub's
+    record, what `ensure` said), once the stub has ended."""
+    import detached
+    said: list[str] = []
+    ld.ensure(c, repo, said.append)
+    detached._wait_for(out.exists, "the launched driver's record")
+    rec = json.loads(out.read_text(encoding="utf-8"))
+    detached._wait_for(lambda: not detached.pid_alive(rec["pid"]), "the launched driver's exit")
+    return rec, said
+
+
 def case_200_replay_the_restart_at_20261212T0959Z_ensure_starts_a_driver_whose_first_cycle_acts_for_both_lanes(expect):
     """Section 9.3: after a host restart with no logon (no supervisor, no session variables), `ensure` (the scheduled
     task's call) starts the driver, and its first cycle ACTS for both lanes on the records the restart left: the
-    train whose gate died, the branch waiting to land, the finishers whose runners died."""
+    train whose gate died, the branch waiting to land, the finishers whose runners died. The last arm launches for real:
+    the driver `ensure` launches is a process that drives."""
     c = _cdir()
     jp = train_state.journal_path(_train_lane(c, MYTHOS), RESTART_TRAIN)
     t = dt.datetime(2026, 12, 12, 9, 46, 16, tzinfo=dt.timezone.utc).timestamp()
@@ -632,6 +766,49 @@ def case_200_replay_the_restart_at_20261212T0959Z_ensure_starts_a_driver_whose_f
                  ({k: [(p["path"], p["step"]) for p in v["paths"]] for k, v in run["lanes"].items()}, wait),
                  ({OPERATOR: [(branch, "finish") for _, branch, _, _ in RESTART_FINISHERS],
                    MYTHOS: [(f"train {RESTART_TRAIN}", "gate"), (f"train-{RESTART_TRAIN}", "land")]}, ld.FAST_S))
+    main, out = _stub_main("restart")
+    with _no_session_env():
+        rec, said = _launched(c, main.path, out)
+    expect.equal("REPLAY, THE REAL LAUNCH: with no session `ensure` launches the main checkout's driver, in that checkout",
+                 (rec["argv"][0], rec["argv"][2:4], Path(rec["argv"][1]).resolve(), Path(rec["argv"][4]).resolve(),
+                  Path(rec["cwd"]).resolve(), any(f"driver: started (pid {rec['pid']}," in s for s in said)),
+                 ("--coord", ["drive", "--repo"], c.resolve(), main.path.resolve(), main.path.resolve(), True))
+    expect.equal("... and the launched driver's first cycle ACTS for both lanes: each lane's land and review ticks ran, "
+                 "none observing, each named in the run record as it started",
+                 (rec["rc"], rec["ran"]), (0, [[ln, s, False, ln, step] for ln in (OPERATOR, MYTHOS)
+                                               for s, step in (("land_lane.py", "land"), ("review_lane.py", "review"))]))
+
+
+def case_205_a_step_runs_in_the_host_s_environment_never_in_the_session_s_that_started_the_driver(expect):
+    """A step's environment (landing_driver.step_env): the driver's own, without what a Claude Code session exports (its
+    identity, its messaging bridge, its settings for that one session: SESSION_VARS and every CLAUDE_CODE_* name), with
+    the host's own CLAUDE_CODE_* settings (host_env) put back, and the lane's account. A driver that a session's `ensure`
+    started inherits that session's environment; its steps never run in it."""
+    planted = {"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "s-planted", "CLAUDE_CODE_ENTRYPOINT": "cli",
+               "CLAUDE_PID": "4242", "CLAUDE_EFFORT": "max", "AI_AGENT": "planted", "PLANTED_KEEP": "kept"}
+    host = {k: v for k, v in ld.host_env().items() if k.startswith(ld.SESSION_PREFIX)}
+    saved = {k: os.environ.get(k) for k in planted}
+    os.environ.update(planted)
+    seen: list[dict[str, str]] = []
+    try:
+        _drive(_cdir(), _world(lambda argv, t, env: seen.append(dict(env)) or (0, "")), once=True)
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    leaked = sorted({k for env in seen for k in env if k in planted and k != "PLANTED_KEEP" and env[k] != host.get(k)})
+    expect.equal("REPLAY: every step of both lanes ran with no variable of the session that started the driver, and with "
+                 "the rest of the driver's environment", (len(seen), leaked, all(e.get("PLANTED_KEEP") == "kept" for e in seen)),
+                 (4, [], True))
+    expect("... and with the host's own CLAUDE_CODE_* settings", all(e.get(k) == v for e in seen for k, v in host.items()),
+           host)
+    expect.equal("step_env: the session's names go whatever their case, the host's own CLAUDE_CODE_* settings come back, "
+                 "and nothing else of the host's", ld.step_env(
+                     {"CLAUDECODE": "1", "claude_code_entrypoint": "cli", "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "1",
+                      "CLAUDE_PID": "7", "AI_AGENT": "a", "PATH": "p"}, {"CLAUDE_CODE_MAX_OUTPUT_TOKENS": "32000", "TEMP": "t"}),
+                 {"PATH": "p", "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "32000"})
 
 
 #: The hand loop's replay: account 1's lanes were ticked by a shell loop over a fixed list of branches that exited 0
@@ -682,22 +859,59 @@ def case_220_a_world_with_nothing_planted_is_the_real_one(expect):
 def case_230_ensure_from_a_worktree_starts_the_main_checkout_s_driver_in_that_checkout(expect):
     """Section 9.3 decision 4: `ensure` is the one way the driver starts, from whatever checkout it is called: a session
     in a worktree starts the MAIN checkout's driver, on the main checkout, never the worktree's code; the start is a line
-    of the driver's log."""
-    from scratch_repo import ScratchRepo
-    root = scratch_dir("landing-driver-wt-")
-    main = ScratchRepo.init(root / "main")
-    main.commit("one", {"a.txt": "a\n"})
-    wt = main.worktree(root / "main" / ".claude" / "worktrees" / "w1", branch="w1")
+    of the driver's log, written before the launch. The replay launches for real: the driver writes to the log through
+    the handle it inherits from the launch, at that handle's own offset (Windows), so a line `ensure` wrote after the
+    launch lay under the driver's first line; written before it, both stand whole."""
+    main, out = _stub_main("wt")
+    wt = main.worktree(main.path / ".claude" / "worktrees" / "w1", branch="w1")
     c = _cdir()
     seen: list[tuple[list[str], Path, object]] = []
     ld.ensure(c, wt.path, lambda s: None, start=lambda argv, log, cwd=None: seen.append((argv, log, cwd)) or 99)
     argv, log, cwd = seen[0]
-    real = (root / "main").resolve()
+    real = main.path.resolve()
     expect.equal("the driver started is main's, with main as its repository and its working directory",
                  (Path(argv[1]).resolve(), Path(argv[argv.index("--repo") + 1]).resolve(), Path(cwd).resolve()),
                  (real / "scripts" / "orchestrator" / "landing_driver.py", real, real))
-    expect("its log names the start: the caller, the driver's pid and the checkout",
-           log == ld.log_path(c) and "started the driver, pid 99, from" in log.read_text(encoding="utf-8"))
+    line = f"landing_driver.py ensure (pid {os.getpid()}): starting the driver from {account.main_checkout(wt.path)}\n"
+    expect("its log names the start, the caller and the checkout",
+           log == ld.log_path(c) and line in log.read_text(encoding="utf-8"), log.read_text(encoding="utf-8"))
+    rec, said = _launched(c, wt.path, out)
+    text = ld.log_path(c).read_text(encoding="utf-8")
+    first = f"driver stub (pid {rec['pid']}): up\n"
+    expect("REPLAY, THE REAL LAUNCH: `ensure`'s line and the launched driver's first line both stand whole, in that order",
+           text.count(line) == 2 and first in text and text.rindex(line) < text.index(first), text)
+
+
+def case_235_a_running_driver_older_than_this_code_is_named_with_what_ends_it(expect):
+    """Section 9.3, at the cutover: a running driver older than this code (its run record names no lanes) holds the
+    driver's lock, so `ensure` starts none of this code's; `ensure` and `status` name it and what ends it. The record of
+    this code's driver, or of an older one that has ended, names nothing."""
+    from gate_slot import ExclusiveLock
+    me = _started(os.getpid())
+    line = f"driver: ⛔ pid {os.getpid()} is a driver older than this code (its run record names no lanes)"
+    for shape, run in (("one bound to its supervisor", {"pid": os.getpid(), "started": me, "step": None, "at": "t"}),
+                       ("one bound to a supervisor or to none",
+                        {"pid": os.getpid(), "started": me, "step": None, "at": "t", "mode": "bound", "why": "w"})):
+        c = _cdir()
+        held = ExclusiveLock.try_take(ld.driver_dir(c) / ld.LOCK, f"landing_driver.py drive (pid {os.getpid()})")
+        try:
+            coord.write_json(ld.driver_dir(c) / ld.RUN, run)
+            said, shown = [], []
+            ld.ensure(c, Path("r"), said.append, start=_no_start)
+            ld.status(c, shown.append, registered=lambda: True)
+        finally:
+            held.release()
+        expect(f"an older driver ({shape}) holds the lock: `ensure` starts none, and it and `status` name it and say "
+               "what ends it", any(s.startswith(line) and f"ending pid {os.getpid()} ends it now" in s for s in said)
+               and any(s.startswith(line) for s in shown), (said, shown))
+    c, shown = _cdir(), []
+    ld.driver_dir(c).mkdir(parents=True)
+    for run in ({"pid": os.getpid(), "started": me, "step": None, "at": "t", "lanes": {}},
+                {"pid": DEAD_PID, "started": me, "step": None, "at": "t"}):
+        coord.write_json(ld.driver_dir(c) / ld.RUN, run)
+        ld.status(c, shown.append, registered=lambda: True)
+    expect("this code's driver, and an older one that has ended, name nothing older",
+           not any("older than this code" in s for s in shown), shown)
 
 
 #: The caller that ends: the supervisor that ran `ensure` ends (its process tree killed, as the agent harness and a
@@ -719,7 +933,7 @@ CALLER = ("import datetime as dt, json, os, pathlib, sys, time\n"
           "c = pathlib.Path({cdir!r})\n"
           "born = coord.process_start_time(os.getpid())\n"
           "(c / coord.LOOP_LOCK).write_text(json.dumps({{'pid': os.getpid(), 'started_at': "
-          "(born + dt.timedelta(seconds=1)).isoformat(), 'host': 'h'}}), encoding='utf-8')\n"
+          "(born + dt.timedelta(seconds=1)).isoformat(), 'host': 'h', 'lane': 'operator'}}), encoding='utf-8')\n"
           "ld.ensure(c, pathlib.Path('repo'), supervisor_pid=os.getpid(), settings=ld.Settings(('claude',), "
           "'bypassPermissions', 2, 0, None), start=lambda argv, log, cwd=None: spawn_detached([sys.executable, '-c', "
           "{stub!r}], log))\n"
@@ -842,8 +1056,9 @@ def case_250_main_moves_and_ci_succeeded_the_next_cycle_runs_the_adopted_code(ex
 def case_260_the_driver_s_own_code_changed_exactly_one_successor_takes_over(expect):
     """Section 9.3 decision 5: an adoption that changes the driver's own code hands over: one successor starts on the
     adopted code (`drive --successor-of <pid>`), records the hand-over, and the old driver ends with its lock released,
-    never left behind; the successor takes the lock once its predecessor is gone, and a second successor finds the lock
-    taken: never two drivers."""
+    never left behind; the successor takes the lock once its predecessor has released it, and a second successor that
+    finds the lock still taken after HANDOVER_S ends: never two drivers. The lock is the predecessor's liveness, never
+    its pid: the replay is a predecessor whose pid a live process holds (the system handed it on)."""
     import adopt_main
     from gate_slot import ExclusiveLock
     c = _cdir()
@@ -874,12 +1089,42 @@ def case_260_the_driver_s_own_code_changed_exactly_one_successor_takes_over(expe
                  ((rec.get("pid"), rec.get("of")), len(r2.seen)), ((os.getpid(), DEAD_PID), 4))
     held = ExclusiveLock.try_take(ld.driver_dir(c) / ld.LOCK, "landing_driver.py drive (the successor)")
     try:
-        r3, said3 = Runner(c), []
-        ld.drive(c, main.path, said3.append, world=_world(r3), once=True, successor_of=DEAD_PID)
+        r3, said3, slept3 = Runner(c), [], []
+        ld.drive(c, main.path, said3.append, world=_world(r3, sleep=slept3.append), once=True, successor_of=DEAD_PID)
     finally:
         held.release()
-    expect.equal("a second successor finds the driver's lock taken, runs nothing and says so",
-                 (r3.seen, any("another driver runs (landing_driver.py drive (the successor))" in s for s in said3)), ([], True))
+    expect.equal("a second successor waits HANDOVER_S for the driver's lock, finds it still taken, runs nothing and says so",
+                 (r3.seen, slept3, any("another driver runs (landing_driver.py drive (the successor))" in s for s in said3)),
+                 ([], [1] * ld.HANDOVER_S, True))
+    r4, said4, slept4 = Runner(c), [], []
+    ld.drive(c, main.path, said4.append, world=_world(r4, sleep=slept4.append), once=True, successor_of=os.getpid())
+    expect.equal("REPLAY: a predecessor whose pid a live process holds keeps no successor waiting: the lock it released "
+                 "is the successor's at once, and it drives", (len(r4.seen), slept4), (4, []))
+
+
+def case_265_a_driver_that_could_not_read_the_commit_it_started_on_counts_its_own_code_as_changed(expect):
+    """Section 9.3 decision 5: the commit the driver started on is read as it starts (`World.head`). One that could not
+    be read ("") is never taken as current: HEAD is read again after every cycle, and once it reads, the driver's own code
+    counts as changed and it hands over to a successor that knows its commit; while HEAD cannot be read, that is said
+    once and the driver drives on."""
+    c, said, starts = _cdir(), [], []
+    heads = iter(["", "a" * 40])
+
+    def start(argv, log, cwd=None):
+        starts.append(argv)
+        coord.write_json(ld.driver_dir(c) / ld.HANDOVER, {"pid": 4242, "of": os.getpid(), "at": "t"})   # as the successor does
+        return 4242
+    rc = _drive(c, _world(Runner(c), head=lambda repo: next(heads), start=start), said)
+    expect.equal("REPLAY: the commit it started on unread, then HEAD reads: it hands over to exactly one successor",
+                 (rc, [a[a.index("--successor-of") + 1] for a in starts]), (0, [str(os.getpid())]))
+    expect("... and says why", any("the commit it started on is unknown (?..aaaaaaaaa), so its own code counts as changed"
+                                   in s for s in said), said)
+    c2, said2 = _cdir(), []
+    r2 = Runner(c2)
+    _drive(c2, _world(r2, head=lambda repo: "", sleep=_two_cycles(c2)), said2)
+    expect.equal("HEAD never reads: two cycles driven, no successor started, and the unknown commit said once",
+                 (len(r2.seen), sum("cannot be read, so the commit this driver started on is unknown" in s for s in said2)),
+                 (8, 1))
 
 
 def case_270_a_successor_or_an_adoption_that_fails_leaves_the_old_driver_driving(expect):
@@ -927,7 +1172,7 @@ def case_280_the_host_s_task_is_only_asked_about_and_its_one_install_line_is_pri
     calls = []
 
     def planted(rc=0, exc=None):
-        def run(argv, **kw):
+        def run(argv, timeout):
             calls.append(argv)
             if exc:
                 raise exc
@@ -952,15 +1197,53 @@ def case_280_the_host_s_task_is_only_asked_about_and_its_one_install_line_is_pri
     expect.equal("... and says a registered task is registered", said[0], f"driver task {ld.TASK}: registered")
     root = ORCH.parent.parent
     expect("the installer's help carries the same line", ld.INSTALL_COMMAND in (ORCH / "install-driver-task.ps1").read_text(encoding="utf-8"))
-    changes = r"(Register|Unregister|Set|Enable|Disable|Start|Stop|New)-ScheduledTask|schtasks(\.exe)?\W+/(Create|Delete|Change|Run|End)"
+    # Every route that changes a scheduled task, in any case (PowerShell and schtasks ignore it): the ScheduledTasks
+    # cmdlets, the ScheduledJob module's, schtasks, and the Task Scheduler's COM object.
+    changes = re.compile(r"(Register|Unregister|Set|Enable|Disable|Start|Stop|New)-Scheduled(Task|Job)"
+                         r"|(Add|Set|Enable|Disable|Remove)-JobTrigger|schtasks(\.exe)?\W+/(Create|Delete|Change|Run|End)"
+                         r"|Schedule\.Service", re.I)
+    # The planted lines are built from pieces, so this file's own text names none of them.
+    must = ["sch" + "tasks /create /tn x", "SCH" + "TASKS.EXE /Delete /TN x", "register-" + "scheduledtask -TaskName x",
+            "Register-" + "ScheduledJob -Name x", "$s = New-Object -ComObject Schedule" + ".Service",
+            "win32com.client.Dispatch('schedule" + ".service')"]
+    never = ["sch" + "tasks /Query /TN x", "Get-ScheduledTask -TaskName x", "Get-ScheduledJob -Name x"]
+    expect.equal("the sweep's pattern finds every planted route that changes a task, in any case, and no query",
+                 ([bool(changes.search(s)) for s in must], [bool(changes.search(s)) for s in never]),
+                 ([True] * len(must), [False] * len(never)))
     # The live tools' trees hold the code that runs on this host; .github's workflows run on GitHub's own runners.
     scripts = live_tools.tracked(root, (".py", ".ps1", ".psm1", ".sh", ".cmd", ".bat", ".yml", ".json"))
     found = sorted(f for f in scripts if Path(f).name not in ("install-driver-task.ps1", "test_install_driver_task.ps1")
-                   and re.search(changes, (root / f).read_text(encoding="utf-8", errors="replace")))
+                   and changes.search((root / f).read_text(encoding="utf-8", errors="replace")))
     expect("the sweep reads the live tools' trees (live_tools.tracked), not an empty listing",
            "scripts/orchestrator/landing_driver.py" in scripts, len(scripts))
     expect.equal("no script but the installer (and its test's tripwires) names a command that changes a scheduled task",
                  found, [])
+
+
+#: A process with no console streams, as pythonw.exe (the scheduled task's action) runs one: landing_driver.py's
+#: `main` with sys.stdout and sys.stderr None.
+NO_STREAMS = ("import runpy, sys\n"
+              "sys.stdout = sys.stderr = None\n"
+              "sys.argv = [{script!r}, *{args!r}]\n"
+              "runpy.run_path({script!r}, run_name='__main__')\n")
+
+
+def case_290_with_no_stderr_what_ends_the_driver_is_read_in_its_log(expect):
+    """Under pythonw.exe sys.stdout and sys.stderr are None, so what a verb says, an argument error and the traceback of
+    an exception that ends it would go nowhere: `main` points both at the driver's log (`streams_to_log`)."""
+    for what, args, block, want in (
+            ("an exception that ends it (a file where its directory goes)", ["ensure"], True, "FileExistsError"),
+            ("an argument error", ["no-such-verb"], False, "invalid choice: 'no-such-verb'")):
+        c = _cdir()
+        if block:
+            ld.driver_dir(c).write_text("a file where the driver's directory goes", encoding="utf-8", newline="\n")
+        p = subprocess.run([sys.executable, "-c", NO_STREAMS.format(script=str(ORCH / "landing_driver.py"),
+                                                                    args=["--coord", str(c), *args])],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        log = ld.log_path(c)
+        text = log.read_text(encoding="utf-8") if log.exists() else ""
+        expect(f"REPLAY: {what}: the process fails, and the driver's log says why", p.returncode != 0 and want in text,
+               (p.returncode, text[-600:], p.stderr[-300:]))
 
 
 if __name__ == "__main__":
