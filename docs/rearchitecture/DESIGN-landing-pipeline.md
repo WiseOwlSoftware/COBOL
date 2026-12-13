@@ -577,7 +577,12 @@ back to the planner). A released train's REFUSAL hold parks the train; a BOUNCE 
 An agent returns a result file (`DONE` or `BLOCKED`, and prose); it does not edit the report's header. For every subject
 whose tip is past its report's head, whoever moved it, `close_tip` runs:
 
-1. No live job and no lease held: otherwise wait for the job.
+1. No live agent of either registry and no lease held: otherwise wait for it. The close waits for a live job, and,
+   until the review lane's runs are jobs, for a review-lane run of the subject (its branch, the branch its report names,
+   or its worktree) that has not ended: a reviewer or finisher the review lane started is a run record, not a job, and
+   takes no lock, and its agent commits in the worktree while it runs. A run counts until its record holds an exit code
+   or the review lane has reaped it DIED (`review_lane.runs`, `review_lane.finished`), so the close never publishes or
+   gates a finisher's half-done commit beside it (`jobs.RealClose.review_run`).
 2. The tree is clean and the tip is pushed (`publish`, as now).
 3. A GREEN gate record covers the tip (`enqueue.tested_locally`). If none does, the lane gates the worktree itself, the
    way it gates a train (a detached gate, read back). A RED gate starts a finisher job with the reds.

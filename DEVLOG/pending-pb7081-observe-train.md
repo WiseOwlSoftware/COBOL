@@ -1,7 +1,8 @@
-## A tick in which the driver does not act reads the train's gate back; a tick waits for the tick lock, bounded (PB7081, PB7118)
+## A tick in which the driver does not act reads the train's gate back; a tick waits for the tick lock, bounded; the close waits for a review-lane run (PB7081, PB7118, PB7128)
 
-What W11 left (kb/Work/PB7081/2026-12-13-left.md) and PB7118, built from DESIGN-landing-pipeline.md sections 7.2, 7.3,
-9.2 and the new 9.3. Each part replays its record as a self-test that fails on the code before this change.
+What W11 left (kb/Work/PB7081/2026-12-13-left.md), PB7118 and PB7128, built from DESIGN-landing-pipeline.md sections
+7.2, 7.3, 8.3, 9.2 and the new 9.3. Each part replays its record as a self-test that fails on the code before this
+change.
 
 **The observing tick reads gates back (9.2, 7.2).** A landing tick under OBSERVE, a stop or HALT returned before the
 train lane, so a gate that ended under it waited for the first acting tick. Train 20261212T074209Z (account mythos): its
@@ -29,6 +30,13 @@ TICK_LOCK_WAIT_S = 90 s. Over the driver's 2178 land steps in `steps.jsonl` the 
 185 s, so about 3.8 % of ticks would still end for the lock, against 47.5 %. The replay runs on a clock the case moves.
 Pid 484948's 85 s land step lets the tick run. Pid 175508's 402 s step ends the tick after 90 s, and the tick names the
 holder. The review lane's tick waits the same way.
+
+**The close waits for a review-lane run (8.3, PB7128).** The landing tick's close step waited only for a gate lock, a
+live job or a locked worktree. A finisher that the review lane starts is a run, not a job, so the step would publish
+and gate the finisher's committed, clean, half-done tip beside it. That window ran 13 minutes for bounce finisher run
+000846 of train-20261213T083925Z. `jobs.RealClose.live` now also waits for a review-lane run of the subject that has
+not ended, and names it. test_jobs case_065 replays that run: WAIT while it runs, the close goes on once it has ended,
+and GATING on the old code. The observing tick runs no close step; test_jobs case_100 holds that.
 
 **Left:** `train_lane.py step` run by hand takes no tick lock, a second writer that section 7.1 does not allow
 (PB7121). Both acceptance figures are read over the seven days after the landing.
