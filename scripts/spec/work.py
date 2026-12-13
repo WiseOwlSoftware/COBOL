@@ -585,6 +585,32 @@ def closes_rows_shape(it: dict) -> list[str]:
     return bad
 
 
+def flaky_cases_shape(it: dict) -> list[str]:
+    """⛔ `flaky_cases` (DESIGN-landing-pipeline.md section 3.1): the test cases, by fully qualified name,
+    that a defect says the harness could not observe in one gate of a tree and observed and passed in the next. A train
+    whose GREEN came from such a second observation is released only while an open defect names the case
+    (`open_flaky_cases`), so "a flake is a defect, never a retry" holds before the landing. Checked for shape: a list of
+    non-empty names, on a defect only."""
+    cases = it.get("flaky_cases")
+    if cases is None:
+        return []
+    if not isinstance(cases, list) or not all(isinstance(c, str) and c.strip() for c in cases):
+        return [f'{it["_file"]}: flaky_cases is {cases!r}: write `flaky_cases: ["<fully qualified test case>", …]`']
+    if it.get("kind") != "defect":
+        return [f'{it["_file"]}: flaky_cases on a {it.get("kind")} note: only a defect names the cases it owes a root fix']
+    return []
+
+
+def open_flaky_cases(work_dir: pathlib.Path = WORK) -> dict[str, str]:
+    """Each case an OPEN defect under `work_dir` names in `flaky_cases`, to that note's id (the first by file order)."""
+    named: dict[str, str] = {}
+    for it in load(work_dir):
+        if it.get("kind") == "defect" and it.get("status") not in TERMINAL_STATUSES and isinstance(it.get("flaky_cases"), list):
+            for c in it["flaky_cases"]:
+                named.setdefault(str(c), str(it.get("id") or it["_file"]))
+    return named
+
+
 # ── the `upstream` kind: a record of ANOTHER implementation's defect ────────────────────────────
 #
 # ⭐ WHY A KIND, NOT A DEFECT. Our two differentials find GnuCOBOL's departures from ISO and its outright defects, and the
@@ -837,6 +863,7 @@ def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[s
                        f'program (process_only_problems refuses that on a note whose sites are all under src/).')
         bad += frontmatter_errors(it)
         bad += closes_rows_shape(it)
+        bad += flaky_cases_shape(it)
         bad += frontier_model_shape(it)
         bad += process_only_problems(it)
         bad += upstream_problems(it)
