@@ -129,7 +129,10 @@ who acts next:
                    implementer's targeted tests and cheap audits passed, the whole-population gate has not run, and
                    the branch waits for a TRAIN (scripts/orchestrator/train.py), which merges N such branches, gates them
                    once, has them reviewed once and lands them once. A READY branch a train branch contains is IN FLIGHT,
-                   carried by it, and reads LANDED once the train has.
+                   carried by it, and reads LANDED once the train has. A READY report with no READY stamp at its HEAD
+                   (reports.Report.unstamped) is READY too, and its evidence says the train lane stamps it before a
+                   train carries it, or is stamping it now (its round, train_lane.stamp_rounds): the lane's work, never
+                   a decision, until the lane PARKS its stamp, which reads DECISION with the park's reason.
   DECISION         everything else: a person or the operator decides — land it (via a finisher when SPLIT), or ABANDON it
                    with the decision recorded in its kb/Work note — and then it is deleted. Each row prints its evidence.
   OTHER ACCOUNT    (owner.py) the survey is read FOR one account (live_survey's `account`, the lane this
@@ -188,7 +191,9 @@ report, and so reads LANDED (its work is on main: --apply deletes the branch on 
 was judged), a DECISION naming what is not on main, ENQUEUED and the like when a pull request of it is open, or IN FLIGHT
 while its tip is under --min-age old. Every reader fetches with `--prune` (fetch_origin) so a branch origin deleted leaves no row. --include-locked also takes a landed
 worktree locked by hand (no pid). A DETACHED worktree (a read-only fleet's pin)
-has no branch: it is listed with its lifecycle and never removed here. On Windows a worktree can refuse to delete
+has no branch: it is listed with its lifecycle and never removed here. The train lane's own worktrees, its probe's and
+its stamps' (train_lane.lane_worktree), are detached too and read IN FLIGHT however idle: the lane checks each out at the
+head its use needs, so neither is ever a decision. On Windows a worktree can refuse to delete
 ("Invalid argument", "Access is denied") because the C# language server (csharp-ls) loaded an analyzer DLL from it:
 stop csharp-ls and re-run.
 """
@@ -228,6 +233,7 @@ from reports import (FINISH_STATUSES, IndexedReport, Review, age_minutes, newest
                      report_index, same_commit)
 if TYPE_CHECKING:
     from land_lane import Lane  # noqa: E402  (likewise: land_lane imports this module back)
+    from train_state import Stamp  # noqa: E402  (a stamp round: survey() reads them through train_lane)
 
 #: An added type declaration and an added member header (their modifiers from the one vocabulary). A
 #: member header opens with a modifier other than `new`, which also opens an object creation (`new Pass(),`).
@@ -987,11 +993,13 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
               live: Callable[[str | None], bool] = live_lock,
               prs: dict[str, PullRequest] | None = None, lane: Lane | None = None,
               now: dt.datetime | None = None,
-              foreseen: dict[str, git_merge.Foreseen] | None = None) -> tuple[str, str]:
+              foreseen: dict[str, git_merge.Foreseen] | None = None,
+              stamps: dict[str, Stamp] | None = None) -> tuple[str, str]:
     """THE lifecycle rule (module doc), as a pure function of what the survey measured: (state, the evidence). `lane`:
     the landing lane's view (land_lane.view: each branch's newest attempt and its class, the pending re-arms). `prs`:
     queue_facts.read's answer, None when GitHub was not observed (the git-only lifecycle). `now`:
-    the time a NOT QUEUED row's wait is measured to (default: now). `foreseen`: foresee_queued's answer."""
+    the time a NOT QUEUED row's wait is measured to (default: now). `foreseen`: foresee_queued's answer. `stamps`: the
+    train lane's stamp rounds (train_lane.stamp_rounds: {branch: its newest round})."""
     if live(row.lock):
         return 'IN FLIGHT', f'worktree locked by {lock_owner(row.lock or "")}'
     pr = (prs or {}).get(row.name)
@@ -1040,6 +1048,10 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
     fresh = row.age_min < min_age
     touched = f'changed {row.age_min:.0f} min ago, too recent to judge with --min-age {min_age}'
     if row.content == 'DETACHED':
+        import train_lane  # noqa: PLC0415  (scripts/orchestrator: it imports this module back, through enqueue)
+        if use := train_lane.lane_worktree_use(row.worktree or ''):
+            return 'IN FLIGHT', (f"the train lane's own {use} worktree (train_lane.lane_worktree): it checks it out at the "
+                                 f"head each {use} needs, under a lease while one runs; the lane's, never a decision")
         return ('IN FLIGHT', touched) if fresh else (
             'DECISION', f'detached worktree at {row.last_commit}, idle {row.age_min / 60:.1f} h'
             + (f', {_count(row.dirty, "uncommitted path")}' if row.dirty else '') + ': remove it when no fleet reads it')
@@ -1086,9 +1098,25 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
                       f'Review {rv.verdict} at {rv.sha[:12]}, but the branch is at {row.tip[:12] or "?"}')
         return 'WAITING FOR REVIEW', (f'{rep.name}: Status {rep.status}, {unreviewed}: one cobol-reviewer reviews it (the '
                                       'review skill\'s branch form, kb/Work PB3027)')
-    if row.content not in LANDED_CONTENT and rep and rep.ready and rep.head and row.report_since == [] and not rep.lead_terminal:
+    if (row.content not in LANDED_CONTENT and rep and (rep.ready or rep.unstamped) and rep.head and row.report_since == []
+            and not rep.lead_terminal):
         # THE TRAIN'S INPUT (kb/Work PB6357 item 1): an implementer's READY report covering the tip. It runs no
         # whole-population gate and takes no review of its own; train.py gates it once with its siblings
+        if rep.unstamped:
+            # no READY stamp at its HEAD: the train lane stamps it before a train carries it (train_lane.ensure_stamps),
+            # the lane's work while it stamps, never a stall; a stamp the lane PARKED waits for a hand: a decision
+            st = (stamps or {}).get(row.name)
+            st = st if st is not None and same_commit(st.head, rep.head) else None
+            if st is not None and st.phase == 'PARKED':
+                parked = (st.parked or {}).get('why')
+                return 'DECISION', (f'{rep.name}: READY with no ready-check at its HEAD, and the train lane PARKED '
+                                    f'its stamp after {st.tries} stamp(s): {parked}: fix the cause, then stamp the '
+                                    'report (ready.py stamp) or report READY at a new head; ' + evidence(row))
+            if st is not None and st.phase:
+                return 'READY', (f'{rep.name}: READY, being stamped by the train lane (ready.py stamp, try {st.tries}, '
+                                 f'{st.phase}): a train carries it once it is stamped')
+            return 'READY', (f'{rep.name}: READY with no ready-check at its HEAD: the train lane stamps it (ready.py stamp, '
+                             'started detached by train_lane.ensure_stamps), then a train carries it')
         return 'READY', f'{rep.name}: READY, waits for a train (train.py plan; kb/Work PB6357)'
     if fresh:
         return 'IN FLIGHT', touched
@@ -1269,6 +1297,8 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
             + list(pool.map(measure_origin, remote_rows)))
     import land_lane  # noqa: PLC0415  (scripts/orchestrator: it imports this module back; its attempt reader, never its text)
     lane = land_lane.view(pathlib.Path(coord_dir) if coord_dir else coord.coord_path())
+    import train_lane  # noqa: PLC0415  (scripts/orchestrator: its stamp rounds, read as the landing lane's view is)
+    stamps = train_lane.stamp_rounds(pathlib.Path(coord_dir) if coord_dir else coord.coord_path())
     prs = prs.result() if isinstance(prs, Future) else prs
     queue_foreseen = foresee_queued(prs, repo)
 
@@ -1288,7 +1318,7 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
     pool.shutdown()
     for r in rows:
         r.state, r.why = lifecycle(r, in_flight_slugs=set(slugs), min_age=min_age, stale_hours=stale_hours, live=live,
-                                   prs=prs, lane=lane, foreseen=queue_foreseen)
+                                   prs=prs, lane=lane, foreseen=queue_foreseen, stamps=stamps)
         if r.state == 'BOUNCED' and r.name in queue_foreseen and prs and r.name in prs and prs[r.name].in_queue:
             r.foreseen = (tuple((b, prs[b].head) for b in queue_foreseen[r.name].ahead)
                           or (('origin/main', 'origin/main'),))

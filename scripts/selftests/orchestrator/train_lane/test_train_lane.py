@@ -5,8 +5,12 @@ the bisection of a RED train down to its red member, a gate with no verdict or a
 worktree, then held with the train kept; a hang again in its test is a red searched from the base's gate), the guard (a fault journaled, FAULT_MAX parks, a park never holds the lane, a member parked twice waits for its
 lane defect), the cycle file adopted as a journal, the train files it writes through train.py, the landing lane's tick
 stepping it, the observing half a tick in which the driver does not act runs (one hold, the read inside it, and what the
-acting tick will do with it), and the drift test: every command a loop refusal, wait or train report tells an operator to run is started
-by a function of this lane that `step` reaches. The crash sweep and the recorded incidents are lane_replay's.
+acting tick will do with it; a stamp in flight read back and none started), the lane's READY stamp (section 5.2:
+an unstamped READY report stamped detached and read back, then carried; a red stamp SPLIT under its own heading;
+a dead or empty stamp started again once, then PARKED; faults; the read-back alone starting nothing; the journal
+holding the tip's whole sha, one round per sha), and the drift test: every command a loop refusal, wait or train
+report tells an operator to run is started by a function of this lane that `step` reaches. The crash sweep and the
+recorded incidents are lane_replay's.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/train_lane/test_train_lane.py"""
 from __future__ import annotations
 
@@ -35,10 +39,13 @@ ORCH = Path(tl.__file__).resolve().parent
 ACCOUNTS = owner.Accounts("operator", (), {}.get)
 
 
-def _report(d: Path, wave: int, letter: str, lead: str, status: str, branch: str, head: str) -> reports.Report:
+def _report(d: Path, wave: int, letter: str, lead: str, status: str, branch: str, head: str,
+            stamped: bool = True) -> reports.Report:
+    """A fix-lane report; a READY one carries its READY stamp at its HEAD unless `stamped` is False."""
     p = d / f"w{wave}{letter}-{lead}-report.md"
-    p.write_text(f"{status}\n# {lead}\n**Status:** {status} · **branch:** `{branch}` · **HEAD:** `{head}` · **account:** `operator`\n\n## Rule\nx\n",
-                 encoding="utf-8", newline="\n")
+    stamp = f"**ready-check:** `{head}` · audits GREEN · preflight GREEN (9 classes)\n" if status == "READY" and stamped else ""
+    p.write_text(f"{status}\n# {lead}\n**Status:** {status} · **branch:** `{branch}` · **HEAD:** `{head}` · **account:** `operator`\n"
+                 f"{stamp}\n## Rule\nx\n", encoding="utf-8", newline="\n")
     rep = reports.parse_report(p)
     assert rep is not None
     return rep
@@ -49,7 +56,8 @@ class World:
     waiting, a gate whose verdict is RED exactly when it holds a red member, and a clock that moves a second per read."""
 
     def __init__(self, names: list[str], red: set[str] = frozenset(), n: int = 20, docs: frozenset[str] = frozenset(), age_min: float = 30 * 24 * 60,
-                 account: str = "operator", cdir: Path | None = None):
+                 account: str = "operator", cdir: Path | None = None, unstamped: list[str] = (),
+                 stamps: dict[str, list[str]] | None = None):
         self.d = scratch_dir("train-lane-")
         self.account = account
         self.cdir = cdir if cdir is not None else self.d / "coord"
@@ -61,6 +69,19 @@ class World:
             # the report's age is set on the lane's own clock: a shifted clock (the clock proof) moves both
             os.utime(rep.path, (self.t - age_min * 60, self.t - age_min * 60))
             self.readies.append(train.Ready(b, rep, f"{i + 1}" * 12, "operator"))
+        # READY but for the stamp at its HEAD: the lane stamps each, and a GREEN stamp makes it a READY branch
+        self.unstamped: list = []
+        for i, b in enumerate(unstamped, start=len(names)):
+            head = f"{i + 1:x}" * 12
+            rep = _report(self.d, 1, chr(ord("a") + i), f"PB{i + 1}", "READY", b, head, stamped=False)
+            os.utime(rep.path, (self.t - age_min * 60, self.t - age_min * 60))
+            self.unstamped.append(train.Ready(b, rep, head, "operator"))
+        self.stamp_script = {b: list(v) for b, v in (stamps or {}).items()}   # each stamp's answer in turn, else WRITTEN
+        self.stamps: dict[str, dict] = {}     # answer file -> the stamp request: one stamp per answer file
+        self.stamp_reads: dict[str, int] = {}
+        self.stamp_answers: dict[str, tuple] = {}   # answer file -> its answer, fixed once it ends
+        self.stamp_fail = 0                   # stamp starts that raise (OSError)
+        self.unstamped_fail = 0               # reads of the unstamped reports that raise (OSError)
         self.red, self.n, self.docs = set(red), n, set(docs)
         self.gone: set[str] = set()          # carried by a released train, marked red, or moved on
         self.landed: set[str] = set()        # members whose released train is on main (no live train carries them)
@@ -73,6 +94,7 @@ class World:
         self.shelved: list[str] = []
         self.marked: list[str] = []
         self.sections: dict[str, str] = {}
+        self.whys: dict[str, str] = {}       # branch -> the evidence its SPLIT section carries
         self.records: list[tuple] = []
         self.built_records: dict[str, tuple] = {}
         self.notes: list[str] = []
@@ -196,6 +218,7 @@ class World:
             if branch not in self.marked:
                 self.marked.append(branch)
                 self.sections[branch] = section
+                self.whys[branch] = why
                 self.gone.add(branch)
 
         def launch(wt, log, lease):
@@ -206,6 +229,47 @@ class World:
 
         def record(tid, outcome_, gates):
             self.records = [r for r in self.records if r[0] != tid] + [(tid, outcome_, gates)]
+
+        def unstamped():
+            if self.unstamped_fail > 0:
+                self.unstamped_fail -= 1
+                raise OSError("planted: the reports could not be read")
+            return [r for r in self.unstamped if r.branch not in self.gone]
+
+        def stamp(req, answer):
+            if self.stamp_fail > 0:
+                self.stamp_fail -= 1
+                raise OSError("planted: the stamp could not be started")
+            self.stamps.setdefault(str(answer), dict(req))
+            return 9000 + list(self.stamps).index(str(answer))
+
+        def stamp_answer(started):
+            """Each stamp RUNNING at its first read, then its scripted answer, fixed: WRITTEN stamps the report (the
+            branch is READY), RED and REFUSED write nothing, DIED is a stamp that ended with no answer file."""
+            key = str(started["answer"])
+            self.stamp_reads[key] = self.stamp_reads.get(key, 0) + 1
+            if self.stamp_reads[key] == 1:
+                return "RUNNING", {"why": f"pid {started.get('pid')}"}
+            if key not in self.stamp_answers:
+                req = self.stamps[key]
+                script = self.stamp_script.get(req["branch"]) or []
+                verdict = script.pop(0) if script else "WRITTEN"
+                if verdict == "DIED":
+                    self.stamp_answers[key] = ("DIED", {"why": "planted: it ended with no answer file"})
+                elif verdict == "RED":
+                    self.stamp_answers[key] = ("DONE", {
+                        "verdict": "RED", "reds": ["=== GATE AUDITS: RED — POINTS RECORD 85 ==="], "worktree": "wt",
+                        "findings": ["POINTS RECORD 85: === POINTS 85: STALE — generate.py refuses the tree ==="],
+                        "fell": []})
+                elif verdict == "REFUSED":
+                    self.stamp_answers[key] = ("DONE", {"verdict": "REFUSED", "why": "planted: the tree moved", "fell": []})
+                else:
+                    self.stamp_answers[key] = ("DONE", {"verdict": "WRITTEN", "line": "**ready-check:** planted",
+                                                        "worktree": "wt", "fell": []})
+                    got = next(r for r in self.unstamped if r.branch == req["branch"])
+                    self.unstamped.remove(got)
+                    self.readies.append(got)
+            return self.stamp_answers[key]
 
         return tl.Effects(
             ready=lambda: [r for r in self.readies if r.branch not in self.gone],
@@ -219,7 +283,8 @@ class World:
             notify=lambda subject, body: self.notes.append(subject), lane_fault_closed=lambda k: k in self.closed_faults,
             probe=probe, probe_answer=probe_answer, build_control=build_control, main_head=lambda: self.head,
             flake_filed=lambda c: c in self.filed, changed=lambda base, tip: [], lease=lease, unlease=unlease,
-            probe_worktree=self.probe_wt, account=self.account, now=self.now)
+            probe_worktree=self.probe_wt, unstamped=unstamped, stamp=stamp, stamp_answer=stamp_answer,
+            account=self.account, now=self.now)
 
     def step(self, k: int = 1) -> None:
         for _ in range(k):
@@ -375,6 +440,29 @@ def case_050_a_green_train_is_released_and_recorded(expect):
                  "recorded green with no bisect gate, the train finished",
                  (steps, w.released, w.records, w.shelved, w.marked, w.open(), w.events(tid)[-4:]),
                  (1, [tid], [(tid, "green", 0)], [], [], None, ["gate-read", "released", "unleased", "finished"]))
+
+
+def case_055_the_gate_read_carries_the_drift_stage_s_wall_time_from_the_gate_record(expect):
+    """DESIGN-landing-pipeline.md sections 5.1 and 10: the gate's record says how long its drift stage ran (its
+    `timings`); the gate-read carries those seconds as the record's evidence (`gate_checks`), None when it ran no stage."""
+    got = []
+    for timings in ({"preflight_s": 251.0, "drift_stage_s": 248.4}, {"preflight_s": 3.1}):
+        w = World(["b-a", "b-b"])
+        rec = {"verdict": "GREEN — planted", "reasons": [], "timings": timings}
+        planted = w.effects
+
+        def effects(planted=planted, rec=rec):
+            fx = planted()
+            fx.outcome = lambda g, now: ("GREEN", "run 1: GREEN", tl.gate_checks(rec))
+            return fx
+
+        w.effects = effects
+        w.run_out()
+        read = next(e for e in ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), w.built[0][0]))
+                    if e["event"] == "gate-read")
+        got.append(read.get("drift_stage_s", "absent"))
+    expect.equal("the stage's seconds from the record's timings, and None from a record of a gate that ran no stage",
+                 got, [248.4, None])
 
 
 def case_059_the_other_accounts_driver_never_steps_a_red_train(expect):
@@ -874,7 +962,7 @@ def case_0914_a_probe_s_answers_and_the_red_gate_s_checks(expect):
                  tl.gate_checks({"reasons": ["Unit RED"], "unjudged": {"Unit:T.M": "aborted"}, "audit_reds": ["CITATIONS RED"]},
                                 run),
                  {"failed": ["Unit RED"], "findings": [], "unjudged": ["Unit:T.M"],
-                  "checks": ["RepoDrift::R.D.Fail", "Unit::N.T.Fail", "audit::CITATIONS"]})
+                  "checks": ["RepoDrift::R.D.Fail", "Unit::N.T.Fail", "audit::CITATIONS"], "drift_stage_s": None})
     text = "--- audit CITATIONS (2.0s) ---\nbad\n=== CITATIONS: RED (see above) ===\n--- audit LINE ENDINGS (1.0s) ---\nok\n"
     expect.equal("an audits-only run's answers: RED is FAIL, a printed block PASS, an audit that never printed unanswered",
                  probe.audit_outcomes(text, ["CITATIONS", "LINE ENDINGS", "WORK"]), {"CITATIONS": "FAIL", "LINE ENDINGS": "PASS"})
@@ -1032,7 +1120,7 @@ def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
     expect.equal("this launch's RED record is RED", tl.gate_outcome(g, now)[0], "RED")
     expect.equal("a gate record's failed reasons and unjudged cases are the gate-read's evidence (no run directory: no checks)",
                  tl.gate_checks({"reasons": ["Unit RED"], "unjudged": {"Unit:T.M": "aborted"}}),
-                 {"failed": ["Unit RED"], "findings": [], "unjudged": ["Unit:T.M"], "checks": []})
+                 {"failed": ["Unit RED"], "findings": [], "unjudged": ["Unit:T.M"], "checks": [], "drift_stage_s": None})
     run(3, now - 5, "GREEN — 72000 passed")
     expect.equal("this launch's newest record decides: GREEN", tl.gate_outcome(g, now)[0], "GREEN")
     run(4, now - 2, "HUNG — Unit HUNG: N.T.M; … (kb/Work PB6487)")
@@ -1283,6 +1371,59 @@ def case_118_drift_every_phase_an_observing_read_enters_has_the_acting_ticks_wor
                  sorted(set(ts.READ_PHASE.values()) | {ts.ENTERS["probe"]}))
 
 
+def case_119_a_stamp_that_ends_while_the_driver_observes_is_read_back_and_none_is_started(expect):
+    """Sections 5.2 and 9.2: b's stamp runs when the driver turns to OBSERVE, and c is reported READY with no stamp after
+    it started. The observing ticks read b's stamp back and journal its answer (`stamped-by-lane`), and start none for c,
+    journal no fault and tell nobody: starting a stamp is acting work. The first acting tick starts c's. Teeth: an
+    observing tick that also runs `ensure_stamps` is caught either way it can: over the effects `observe` hands its
+    reads (`observed`) its reading of the unstamped reports is refused, a `stamp-fault` journaled at every observing tick;
+    over the tick's own effects it starts c's stamp while the driver does not act."""
+    why = "the loop's STOP (planted)"
+
+    def run(extra=None):
+        w = World([], unstamped=["b", "c"])
+        late = w.unstamped.pop()                  # c is reported READY once b's stamp runs
+        w.step()                                  # b's stamp started, try 1
+        w.unstamped.append(late)
+        lane = tl.lane_dir(w.cdir, w.account)
+        before = (len(ts.lane_events(lane)), len(w.notes), len(w.marked))
+        for _ in range(2):                        # b's stamp runs, then ends, while the driver does not act
+            fx = w.effects()
+            tl.observe(w.cdir, fx, why, w.said.append)
+            if extra is not None:
+                extra(lane, fx, w.said.append)
+        seen = (_stamp_events(w, "b"), _stamp_events(w, "c"), len(w.stamps),
+                [e["event"] for e in ts.lane_events(lane)][before[0]:], w.notes[before[1]:], w.marked[before[2]:])
+        w.step()
+        return w, lane, seen
+
+    def wrong(w, lane, seen):
+        """What the run did against sections 5.2 and 9.2, a line each."""
+        b, c, started, lane_events, notes, marked = seen
+        out = []
+        if b != ["stamping", "stamped-by-lane"]:
+            out.append(f"b's stamp journal after the observing ticks is {b}, not its start and its answer read back")
+        if c or started != 1:
+            out.append(f"{started} stamp(s) started and c's journal {c} while the driver did not act")
+        if lane_events or notes or marked:
+            out.append(f"the observing ticks journaled {lane_events} in the lane journal, told {notes}, marked {marked}")
+        if _stamp_events(w, "c") != ["stamping"] or len(w.stamps) != 2:
+            out.append(f"the first acting tick left c's stamp journal {_stamp_events(w, 'c')} ({len(w.stamps)} started)")
+        return out
+
+    w, lane, seen = run()
+    expect.equal("the observing ticks read b's stamp back and start none for c; the first acting tick starts c's",
+                 wrong(w, lane, seen), [])
+    expect("the observing read says what it read: b's stamp answered WRITTEN",
+           any("b: its stamp at" in s and "answered WRITTEN" in s for s in w.said), w.said)
+    observed_too = wrong(*run(lambda lane, fx, say: tl.ensure_stamps(lane, tl.observed(fx), say)))
+    expect("CONTROL: `ensure_stamps` over the observed effects is refused its reading and journals `stamp-fault` each "
+           "observing tick", any("['stamp-fault', 'stamp-fault']" in f for f in observed_too), observed_too)
+    acting_too = wrong(*run(lambda lane, fx, say: tl.ensure_stamps(lane, fx, say)))
+    expect("CONTROL: `ensure_stamps` over the tick's own effects starts c's stamp while the driver does not act",
+           any("2 stamp(s) started and c's journal ['stamping']" in f for f in acting_too), acting_too)
+
+
 def _calls(fn) -> set[str]:
     """The module functions `fn` calls or names (`step` reaches a phase's step through STEPS)."""
     names = {n.func.id for n in ast.walk(ast.parse(inspect.getsource(fn).lstrip())) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
@@ -1294,10 +1435,11 @@ def _calls(fn) -> set[str]:
 def case_120_drift_every_command_a_loop_refusal_names_is_started_by_the_loop(expect):
     train_src = (ORCH / "train.py").read_text(encoding="utf-8")
     texts = [train.solo_refusal("worktree-x", ["worktree-y"], False, None, False), train.GATE_PLACEHOLDER,
-             *land_lane.WAITS.values(), *[ln for ln in train_src.splitlines() if "gate it ONCE" in ln or "train.py release" in ln]]
-    named = {m.group(0) for t in texts for m in re.finditer(r"train\.py [a-z]+|build-local\.ps1", t)}
-    expect("the messages name the commands the old loop never ran (the gate and the release)",
-           {"build-local.ps1", "train.py release"} <= named, sorted(named))
+             *land_lane.WAITS.values(), *[ln for ln in train_src.splitlines() if "gate it ONCE" in ln or "train.py release" in ln],
+             train.UNSTAMPED]
+    named = {m.group(0) for t in texts for m in re.finditer(r"train\.py [a-z]+|build-local\.ps1|ready\.py stamp", t)}
+    expect("the messages name the commands the old loop never ran (the gate, the release, the READY stamp)",
+           {"build-local.ps1", "train.py release", "ready.py stamp"} <= named, sorted(named))
     reach, todo = set(), ["step"]
     while todo:
         f = todo.pop()
@@ -1312,9 +1454,13 @@ def case_120_drift_every_command_a_loop_refusal_names_is_started_by_the_loop(exp
             expect(f"`{cmd}`'s starter {fn} is reached from step and runs it ({does})",
                    fn in reach and does in inspect.getsource(getattr(tl, fn)), sorted(reach))
     real = inspect.getsource(tl.real_effects) + inspect.getsource(tl.launch_detached_gate)
-    expect("the loop's own effects run the commands: the gate, the release, the record",
+    expect("the loop's own effects run the commands: the gate, the release, the record, the stamp",
            all(k in real for k in ("build-local.ps1 -Priority BelowNormal", "launch=launch_detached_gate",
-                                   "train.release_train(", "train.record_outcome(", "train.build(", "train.select(")))
+                                   "train.release_train(", "train.record_outcome(", "train.build(", "train.select(",
+                                   "ready_mod.launch(", "stamp_answer=ready_mod.answer")))
+    expect("the probe's and the stamps' worktrees are named by the one rule the survey reads (lane_worktree)",
+           'lane_worktree(repo, "probe", account)' in real and 'lane_worktree(repo, "stamp", account)' in real
+           and 'f"lane-' not in real)
     tick_src = inspect.getsource(land_lane.tick)
     expect("the landing lane's tick steps the train lane after its stops and before its landings, and under a stop or "
            "OBSERVE runs its observing half instead",
@@ -1391,9 +1537,11 @@ def case_150_each_phase_step_calls_only_the_effects_its_row_names(expect):
             if getattr(tl, name).__module__ == tl.__name__:
                 out |= effects_of(getattr(tl, name), seen)
         return out
-    for phase, fn in tl.STEPS.items():
+    for phase, fn in [*tl.STEPS.items(), *tl.STAMP_STEPS.items()]:
         expect.equal(f"{phase}'s step ({fn.__name__}) calls exactly the effects PHASE_EFFECTS names",
                      sorted(effects_of(fn)), sorted(tl.PHASE_EFFECTS[phase]))
+    expect.equal("the stamp's read-back starts, marks and tells nothing (an observing tick runs it)",
+                 tl.PHASE_EFFECTS[tl.STAMP_READ], ("stamp_answer",))
     expect.equal("the planner's row", sorted(effects_of(tl.plan)), sorted(tl.PHASE_EFFECTS["plan"]))
     expect.equal("the park's row", sorted(effects_of(tl.park)), sorted(tl.PHASE_EFFECTS[ts.PARKED]))
     expect.equal("every non-terminal phase has a step, and only those", sorted(tl.STEPS),
@@ -1401,8 +1549,11 @@ def case_150_each_phase_step_calls_only_the_effects_its_row_names(expect):
     for phase, fn in tl.OBSERVE_READS.items():
         expect(f"{phase}'s observing read is the read its acting step is ({fn.__name__}), so the two read alike",
                fn is tl.STEPS[phase])
-    expect.equal("the OBSERVE row is exactly the observing reads' effects",
-                 sorted(set().union(*(effects_of(fn) for fn in tl.OBSERVE_READS.values()))),
+    expect("the observing tick reads each stamp in flight as the acting read does (`read_stamp`), and starts none",
+           "read_stamp" in _calls(tl.observe_stamps) and "read_stamp" in _calls(tl.read_stamps)
+           and "observe_stamps" in _calls(tl.observe) and "ensure_stamps" not in _calls(tl.observe), _calls(tl.observe))
+    expect.equal("the OBSERVE row is exactly the observing reads' effects, the stamps' read among them",
+                 sorted(set().union(*(effects_of(fn) for fn in (*tl.OBSERVE_READS.values(), tl.observe_stamps)))),
                  sorted(tl.PHASE_EFFECTS[ts.OBSERVE]))
     fx = World(["a"]).effects()
     seen = tl.observed(fx)
@@ -1662,6 +1813,212 @@ def case_167_a_worktree_removed_under_its_lease_is_given_back_by_the_next_take(e
                  (on[:3], asked[:3], w.marked, w.leases),
                  ([("leased", "L-2", None), ("unleased", "L-2", True), ("leased", "L-3", None)], ["L-2", None, "L-3"],
                   ["b-c"], {}))
+
+
+def _stamp_events(w: World, branch: str) -> list[str]:
+    return [e["event"] for e in ts.read(ts.stamp_path(tl.lane_dir(w.cdir, w.account), branch))]
+
+
+def _run_ticks(w: World, cap: int = 24) -> None:
+    """Ticks until no train is open and nothing is READY or being stamped (at most `cap`)."""
+    for _ in range(cap):
+        w.step()
+        if w.open() is None and not [r for r in w.readies if r.branch not in w.gone] and not [
+                r for r in w.unstamped if r.branch not in w.gone]:
+            return
+
+
+def case_200_an_unstamped_ready_report_is_stamped_by_the_lane_then_carried(expect):
+    w = World(["a"], unstamped=["b"])
+    w.step()
+    lane = tl.lane_dir(w.cdir, w.account)
+    st = ts.stamps(lane)["b"]
+    expect.equal("tick 1: the lane starts b's stamp (one start, journaled `stamping`, try 1), reads nothing back in the "
+                 "tick it started it, and plans a's train without b: the planner counts only stamped members",
+                 (st.phase, st.tries, len(w.stamps), w.stamp_reads, w.built[0][1] if w.built else None),
+                 (ts.STAMPING, 1, 1, {}, ["a"]))
+    w.step()
+    expect.equal("tick 2: the stamp runs: it is waited for, never started again beside itself",
+                 (ts.stamps(lane)["b"].phase, len(w.stamps)), (ts.STAMPING, 1))
+    _run_ticks(w)
+    expect.equal("GREEN: `stamped-by-lane`, and b rides a train of its own once a's has finished",
+                 (_stamp_events(w, "b"), [m for _, m in w.built]), (["stamping", "stamped-by-lane"], [["a"], ["b"]]))
+
+
+def case_205_a_red_stamp_turns_the_report_split_under_its_own_heading(expect):
+    w = World([], unstamped=["b"], stamps={"b": ["RED"]})
+    head = w.unstamped[0].tip
+    w.step(3)
+    lane = tl.lane_dir(w.cdir, w.account)
+    expect.equal("RED: the report is SPLIT under `Ready stamp RED at <head>`, journaled `marked`; no train is planned",
+                 (w.marked, w.sections.get("b"), _stamp_events(w, "b"), w.built),
+                 (["b"], f"{train.STAMP_RED_SECTION} at {head[:12]}", ["stamping", "stamp-red", "marked"], []))
+    why = w.whys.get("b", "")
+    expect("its evidence carries the red verdict, the red audit's findings and the stamp journal",
+           "=== GATE AUDITS: RED — POINTS RECORD 85 ===" in why and "generate.py refuses the tree" in why
+           and str(ts.stamp_path(lane, "b")) in why, why)
+    w.step(2)
+    expect.equal("marked once: the SPLIT report is no READY report, so nothing more is started",
+                 (w.marked, len(w.stamps), _stamp_events(w, "b")), (["b"], 1, ["stamping", "stamp-red", "marked"]))
+
+
+def case_210_a_dead_stamp_is_started_again_once_then_the_branch_is_parked(expect):
+    w = World([], unstamped=["b"], stamps={"b": ["DIED", "WRITTEN"]})
+    _run_ticks(w)
+    expect.equal("dead once: started again, then stamped and carried",
+                 (_stamp_events(w, "b"), len(w.stamps), [m for _, m in w.built]),
+                 (["stamping", "stamp-died", "stamping", "stamped-by-lane"], 2, [["b"]]))
+    w = World([], unstamped=["b"], stamps={"b": ["DIED", "DIED"]})
+    w.step(8)
+    expect.equal("dead twice: PARKED and its account told once; no third stamp, no train",
+                 (_stamp_events(w, "b"), len(w.stamps), w.notes, w.built),
+                 (["stamping", "stamp-died", "stamping", "stamp-died", "parked", "notified"], 2,
+                  ["Train lane: the READY stamp of b PARKED"], []))
+    expect("a parked stamp is said every tick, never passed over unsaid",
+           sum("is PARKED" in s for s in w.said) >= 2, w.said)
+    lane = tl.lane_dir(w.cdir, w.account)
+    moved = _report(w.d, 2, "b", "PB2", "READY", "b", "c" * 12, stamped=False)
+    os.utime(moved.path, (w.t - 30 * 86400, w.t - 30 * 86400))   # past the lone-branch bound, as the first report was
+    w.unstamped = [train.Ready("b", moved, "c" * 12, "operator")]
+    _run_ticks(w)
+    expect.equal("READY at a new head is a new round: stamped from try 1 and carried",
+                 (ts.stamps(lane)["b"].head, ts.stamps(lane)["b"].phase, ts.stamps(lane)["b"].tries,
+                  [m for _, m in w.built]), ("c" * 12, ts.STAMPED, 1, [["b"]]))
+
+
+def case_215_a_stamp_that_stamped_nothing_is_started_again(expect):
+    w = World([], unstamped=["b"], stamps={"b": ["REFUSED", "WRITTEN"]})
+    _run_ticks(w)
+    expect.equal("a tree that moved during the stamp (REFUSED, nothing stamped): started again, stamped, carried",
+                 (_stamp_events(w, "b"), [m for _, m in w.built]),
+                 (["stamping", "stamp-refused", "stamping", "stamped-by-lane"], [["b"]]))
+
+
+def case_220_a_stamp_that_faults_is_parked_and_the_trains_go_on(expect):
+    w = World(["a"], unstamped=["b"])
+    w.stamp_fail = 3
+    w.step(4)
+    lane = tl.lane_dir(w.cdir, w.account)
+    expect.equal("a stamp start that raises is a `fault` of b's round; FAULT_MAX in a row park it and tell the account; "
+                 "a's train is planned and built meanwhile",
+                 (_stamp_events(w, "b"), w.notes, [m for _, m in w.built]),
+                 (["fault", "fault", "fault", "parked", "notified"], ["Train lane: the READY stamp of b PARKED"], [["a"]]))
+    expect("the park names the fault", "OSError" in str((ts.stamps(lane)["b"].parked or {}).get("why")),
+           ts.stamps(lane)["b"].parked)
+    w = World(["a"], unstamped=["b"])
+    w.unstamped_fail = 1
+    w.step()
+    lane = tl.lane_dir(w.cdir, w.account)
+    expect.equal("the unstamped reports unreadable: the lane's `stamp-fault`, and the train's steps go on",
+                 ([e["event"] for e in ts.lane_events(lane)], [m for _, m in w.built], w.stamps),
+                 (["stamp-fault"], [["a"]], {}))
+    w.step()
+    expect.equal("the next tick reads them and starts the stamp", ts.stamps(lane)["b"].phase, ts.STAMPING)
+
+
+def case_225_the_read_back_alone_starts_nothing(expect):
+    w = World([], unstamped=["b"], stamps={"b": ["DIED"]})
+    w.step()
+    lane, fx = tl.lane_dir(w.cdir, w.account), w.effects()
+    tl.read_stamps(lane, fx, w.said.append)
+    tl.read_stamps(lane, fx, w.said.append)
+    expect.equal("an observing tick's half (`read_stamps`): the death journaled, no stamp started again, nobody told",
+                 (_stamp_events(w, "b"), len(w.stamps), w.notes, w.marked), (["stamping", "stamp-died"], 1, [], []))
+
+
+def case_230_the_lanes_own_worktrees_read_as_the_lanes_in_the_survey(expect):
+    import prune_worktrees as pw  # noqa: PLC0415
+    repo = Path(scratch_dir("train-lane-trees-"))
+    named = {use: tl.lane_worktree(repo, use, "mythos") for use in tl.LANE_WORKTREE_USES}
+    expect.equal("each use's worktree reads back as that use; a branch's worktree whose name only resembles one does not",
+                 ({u: tl.lane_worktree_use(p) for u, p in named.items()},
+                  [tl.lane_worktree_use(repo / ".claude" / "worktrees" / n) for n in ("lane-stamp-fix", "pb7078-lane-stamp",
+                                                                                      "lane-probe-nobody")]),
+                 ({"probe": "probe", "stamp": "stamp"}, [None, None, None]))
+
+    def row(path):
+        return pw.Row(f"(detached) {path.name}", "DETACHED", [], [], 0, str(path), None, 0, 999.0, "abc 2026-12-13")
+    got = {p.name: pw.lifecycle(row(p), in_flight_slugs=set(), min_age=60)
+           for p in [*named.values(), repo / ".claude" / "worktrees" / "pin-a1b2c3"]}
+    expect.equal("idle, the lane's own worktrees are IN FLIGHT, the lane's and never a decision (no `decide` unit is "
+                 "spent on them); another idle detached worktree is still a DECISION",
+                 {k: (s, "the train lane's own" in w) for k, (s, w) in got.items()},
+                 {"lane-probe-mythos": ("IN FLIGHT", True), "lane-stamp-mythos": ("IN FLIGHT", True),
+                  "pin-a1b2c3": ("DECISION", False)})
+
+
+def case_235_status_names_the_stamps_running_and_parked(expect):
+    cdir = Path(scratch_dir("train-lane-status-"))
+    lane = tl.lane_dir(cdir, owner.mine(cdir))
+    t = time.time()
+    ts.append(ts.stamp_path(lane, "b-run"), t - 60, "stamping", head="1" * 40, pid=7, answer="a.json", launched=t - 60,
+              report="r.md", **{"try": 1})
+    parked = ts.stamp_path(lane, "b/parked")
+    for k in (1, 2):
+        ts.append(parked, t - 50 + k, "stamping", head="2" * 40, pid=8, answer=f"b{k}.json", launched=t, report="r.md",
+                  **{"try": k})
+        ts.append(parked, t - 40 + k, "stamp-died", head="2" * 40, why="no answer")
+    ts.append(parked, t - 30, "parked", head="2" * 40, why="2 stamps started and none left it stamped", tries=2)
+    done = ts.stamp_path(lane, "b-done")
+    ts.append(done, t - 20, "stamping", head="3" * 40, pid=9, answer="c.json", launched=t, report="r.md", **{"try": 1})
+    ts.append(done, t - 10, "stamped-by-lane", head="3" * 40, verdict="WRITTEN")
+    said: list[str] = []
+    expect.equal("`status` exits 0", tl.status(cdir, said.append), 0)
+    expect.equal("it names each stamp running and each one parked, with its try and the park's reason; a stamp that "
+                 "stamped is not named",
+                 [line for line in said if "stamp of" in line],
+                 [f"  stamp of b-run at {'1' * 12}: STAMPING (try 1 of {tl.STAMP_TRIES})",
+                  f"  stamp of b/parked at {'2' * 12}: PARKED (try 2 of {tl.STAMP_TRIES}): 2 stamps started and none "
+                  "left it stamped"])
+
+
+def case_240_a_round_is_the_events_that_carry_one_tip(expect):
+    """DESIGN-landing-pipeline.md section 5.2: every event of a stamp journal carries its round's head, the branch tip's
+    whole sha; the events that carry one sha fold into one `Stamp`, and an event naming another sha starts the next
+    round, with its own tries."""
+    lane = Path(scratch_dir("train-lane-rounds-"))
+    path = ts.stamp_path(lane, "b")
+    old, new = "a1" * 20, "b2" * 20
+    for k in (1, 2):
+        ts.append(path, 100.0 + 10 * k, "stamping", head=old, pid=7, answer=f"a{k}.json", launched=100.0, report="r.md",
+                  **{"try": k})
+        ts.append(path, 105.0 + 10 * k, "stamp-died", head=old, why="no answer")
+    ts.append(path, 130.0, "parked", head=old, why="2 stamps started and none left it stamped", tries=2)
+    ts.append(path, 131.0, "notified", head=old, key="parked")
+    first = ts.fold_stamp("b", ts.read(path))
+    expect.equal("one round's events fold into one Stamp: its sha, both its tries, PARKED and its account told",
+                 (first.head, first.tries, first.phase, first.notified), (old, 2, ts.PARKED, {"parked"}))
+    ts.append(path, 200.0, "stamping", head=new, pid=8, answer="b1.json", launched=200.0, report="r.md", **{"try": 1})
+    ts.append(path, 210.0, "stamped-by-lane", head=new, verdict="WRITTEN")
+    second = ts.fold_stamp("b", ts.read(path))
+    expect.equal("an event naming another whole sha starts the next round: the fold is that round alone, with its own "
+                 "try, phase and notices",
+                 (second.head, second.tries, second.phase, second.parked, second.notified, second.entered),
+                 (new, 1, ts.STAMPED, None, set(), 210.0))
+
+
+def case_245_the_stamp_journal_holds_the_tips_whole_sha_never_the_reports_spelling(expect):
+    """DESIGN-landing-pipeline.md section 5.2: a READY report may spell its HEAD in 9 characters; the round's head is
+    the branch tip's whole sha, which train._readiness proved the report's HEAD names. Every event of the stamp journal
+    and the stamp's request carry the tip; its answer file and the RED heading carry the tip's first 12 characters."""
+    w = World([], stamps={"b": ["RED"]})
+    tip = "9f3c2a71b" * 4 + "abcd"                                         # a whole sha; the report writes its first 9
+    rep = _report(w.d, 1, "a", "PB1", "READY", "b", tip[:9], stamped=False)
+    os.utime(rep.path, (w.t - 30 * 86400, w.t - 30 * 86400))
+    w.unstamped.append(train.Ready("b", rep, tip, "operator"))
+    expect.equal("the report spells its HEAD in 9 characters and is READY with no stamp at it",
+                 (len(tip), rep.head, rep.unstamped), (40, tip[:9], True))
+    w.step(3)
+    lane = tl.lane_dir(w.cdir, w.account)
+    events = ts.read(ts.stamp_path(lane, "b"))
+    expect.equal("every event of the round carries the tip's whole sha, and so does the fold",
+                 ([e["event"] for e in events], {e["head"] for e in events}, ts.stamps(lane)["b"].head),
+                 (["stamping", "stamp-red", "marked"], {tip}, tip))
+    expect.equal("the stamp's request names the tip, its answer file the tip's first 12 characters",
+                 [(req["head"], Path(answer).name) for answer, req in w.stamps.items()],
+                 [(tip, f"{ts.stamp_slug('b')}-{tip[:12]}-1.json")])
+    expect.equal("the RED heading names the tip's first 12 characters", w.sections.get("b"),
+                 f"{train.STAMP_RED_SECTION} at {tip[:12]}")
 
 
 if __name__ == "__main__":
