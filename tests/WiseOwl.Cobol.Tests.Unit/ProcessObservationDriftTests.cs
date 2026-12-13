@@ -84,11 +84,14 @@ public sealed class ProcessObservationDriftTests
         // seen within KillWaitMs of the kill is TimedOut, seen later is SurvivedKill, which carries the process so the retry
         // waits for it. On a host 100 % busy a killed child outlived the 5 s wait, and this test went red with no
         // regression. The arms are each pinned deterministically by the stand-ins below; here the kill must have ended
-        // the child, which a survivor proves by exiting within the wait the retry itself gives it (SurvivorWaitMs).
+        // the child, which a survivor proves by exiting within the wait the retry itself gives it (SurvivorWaitMs), and one
+        // that does not is what the retry would raise: a non-observation.
         Assert.True(obs.Outcome is ProcessOutcome.TimedOut or ProcessOutcome.SurvivedKill, $"{obs.Outcome}: {obs.Detail}");
         if (obs.Outcome == ProcessOutcome.SurvivedKill)
-            Assert.True(obs.Survivor!.WaitForExit(ProcessObserver.SurvivorWaitMs),
-                $"the killed {obs.Survivor} still alive {ProcessObserver.SurvivorWaitMs} ms after its tree's kill: {obs.Detail}");
+        {
+            using SurvivingTree survivor = obs.Survivor!;
+            AwaitKilled(survivor.WaitForExit, survivor.ToString(), ProcessObserver.SurvivorWaitMs);
+        }
         else
             Assert.Null(obs.Survivor);
         // ⛔ And it is EMPTY on purpose: the partial stdout of a killed run is exactly what must never reach a
@@ -108,8 +111,7 @@ public sealed class ProcessObservationDriftTests
     [Fact]
     public void AKilledTreeThatEndsWithinTheWait_IsATimeoutWithNoSurvivor()
     {
-        var obs = ProcessObserver.ReportKilled([], 1_000, "measured",
-            (_, _) => throw new InvalidOperationException("no survivor to wait for"));
+        var obs = ProcessObserver.ReportKilled(new SurvivingTree([]), 1_000, "measured");
 
         Assert.Equal(ProcessOutcome.TimedOut, obs.Outcome);
         Assert.Null(obs.Survivor);
@@ -141,9 +143,9 @@ public sealed class ProcessObservationDriftTests
     [Fact]
     public void AKilledTreeStillAliveAfterTheWait_IsASurvivedKillThatNamesItsSurvivors()
     {
-        var byId = new List<(int id, int ms)>();
-        var obs = ProcessObserver.ReportKilled([new TreeMember(4242, "cobol"), new TreeMember(4343, "dotnet")], 1_000, "measured",
-            (id, ms) => { byId.Add((id, ms)); return true; });
+        var waits = new List<(int id, int ms)>();
+        HeldProcess StandIn(int id, string name) => new(new TreeMember(id, name), ms => { waits.Add((id, ms)); return true; });
+        var obs = ProcessObserver.ReportKilled(new SurvivingTree([StandIn(4242, "cobol"), StandIn(4343, "dotnet")]), 1_000, "measured");
 
         Assert.Equal(ProcessOutcome.SurvivedKill, obs.Outcome);
         Assert.False(obs.Completed);
@@ -154,15 +156,16 @@ public sealed class ProcessObservationDriftTests
         Assert.DoesNotContain("killed with its tree;", obs.Detail, StringComparison.Ordinal);  // the timeout's claim, untrue here
         Assert.Equal("", obs.Stdout);                                                    // partial output is never returned
 
-        Assert.True(obs.Survivor.WaitForExit(77));                                       // each survivor is waited for by id
-        Assert.Equal(4242, byId[0].id);
-        Assert.Equal(77, byId[0].ms);                                                    // the first wait has the whole allowance
-        Assert.Equal(4343, byId[1].id);
-        Assert.InRange(byId[1].ms, 0, 77);                                               // the next, what is left of it
+        Assert.True(obs.Survivor.WaitForExit(77));                                       // each survivor is waited for on its hold
+        Assert.Equal(4242, waits[0].id);
+        Assert.Equal(77, waits[0].ms);                                                   // the first wait has the whole allowance
+        Assert.Equal(4343, waits[1].id);
+        Assert.InRange(waits[1].ms, 0, 77);                                              // the next, what is left of it
     }
 
     /// <summary>A survivor that exits during the retry's wait (a transient hold): the directory the survivor
-    /// held is restored AFTER it exited, and the retry runs and is observed.</summary>
+    /// held is restored AFTER it exited, and the retry runs and is observed. What held the survivor is released once the
+    /// wait is over, before the retry.</summary>
     [Fact]
     public void ARetryWaitsForTheSurvivorToExit_ThenRestoresTheDirectoryAndRuns()
     {
@@ -172,7 +175,8 @@ public sealed class ProcessObservationDriftTests
             var events = new List<string>();
             int calls = 0;
             string? createdSeenByRetry = null;
-            var survivor = new SurvivingTree([new TreeMember(4242, "cobol")], (id, ms) => { events.Add($"wait {id} {ms}"); return true; });
+            var survivor = new SurvivingTree([new HeldProcess(new TreeMember(4242, "cobol"),
+                ms => { events.Add($"wait 4242 {ms}"); return true; }, new Released(() => events.Add("released 4242")))]);
 
             var obs = ProcessObserver.ObserveWithRetry("probe", OneSecond, run, () =>
             {
@@ -188,14 +192,14 @@ public sealed class ProcessObservationDriftTests
             });
 
             Assert.Equal(ProcessOutcome.Completed, obs.Outcome);
-            Assert.Equal(["attempt 1", $"wait 4242 {ProcessObserver.SurvivorWaitMs}", "attempt 2"], events);
+            Assert.Equal(["attempt 1", $"wait 4242 {ProcessObserver.SurvivorWaitMs}", "released 4242", "attempt 2"], events);
             Assert.Equal("False", createdSeenByRetry);
         }
         finally { ScratchDirectory.Remove(outer); }
     }
 
     /// <summary>Arm 2b/3: a survivor that never exits. The retry is not made, the directory is left as the survivor holds
-    /// it (it is not restored over a held file), and the non-observation names the process.</summary>
+    /// it (it is not restored over a held file), the non-observation names the process, and what held it is released.</summary>
     [Fact]
     public void ARetryWhoseSurvivorNeverExits_RaisesNamingTheSurvivorAndDoesNotRetry()
     {
@@ -203,7 +207,8 @@ public sealed class ProcessObservationDriftTests
         try
         {
             int calls = 0;
-            var survivor = new SurvivingTree([new TreeMember(4242, "cobol")], (_, _) => false);
+            bool released = false;
+            var survivor = new SurvivingTree([new HeldProcess(new TreeMember(4242, "cobol"), _ => false, new Released(() => released = true))]);
             var ex = Assert.Throws<HarnessNonObservationException>(() => ProcessObserver.ObserveWithRetry("probe", OneSecond, run, () =>
             {
                 ++calls;
@@ -217,24 +222,74 @@ public sealed class ProcessObservationDriftTests
             Assert.Contains("attempt2: not run", ex.Message, StringComparison.Ordinal);
             Assert.DoesNotContain("cannot be restored", ex.Message, StringComparison.Ordinal);   // not mistaken for the restore refusal
             Assert.True(File.Exists(Path.Combine(run, "created.txt")));
+            Assert.True(released, "the survivor's hold was not released after the wait for it");
         }
         finally { ScratchDirectory.Remove(outer); }
     }
 
-    /// <summary>The real by-id wait: a process that is running is waited for and reported alive; once it has exited (or
-    /// when no process has the id) it is reported exited. A one-millisecond wait cannot outlast a sleeper that never ends by
-    /// itself, so no clock decides the first assertion.</summary>
-    [Fact]
-    public void TheSurvivorsWaitById_SeesALiveProcessAliveAndAnExitedOneExited()
+    /// <summary>A stand-in for what holds a process (a handle), which records its release.</summary>
+    private sealed class Released(Action release) : IDisposable
     {
-        int id;
-        using (var sleeper = LiveProcess.Start(RunsForever()))
-        {
-            id = sleeper.Id;
-            Assert.False(ChildTree.WaitForExitById(id, 1));
-        }                                                   // disposed: its tree killed and waited for until it is empty
-        Assert.True(ChildTree.WaitForExitById(id, ObservationBudget.UnitMs));
+        public void Dispose() => release();
     }
+
+    /// <summary>The real hold: a process held while it runs is seen alive, and after its tree's kill it is seen ended, on what
+    /// holds it (a handle open on it, its start time), never by an id another process may have taken since. An id no process
+    /// has is held as nothing (process 0: <c>OpenProcess</c> refuses it with <c>ERROR_INVALID_PARAMETER</c>, and
+    /// <c>/proc</c> has no entry for it). A one-millisecond wait cannot outlast a sleeper that never ends by itself, and the
+    /// tree's kill returns only once the tree is empty, so no clock decides an assertion.</summary>
+    [Fact]
+    public void AHeldProcess_IsSeenAliveWhileItRuns_AndEndedAfterItsTreesKill()
+    {
+        Assert.Null(ChildTree.Hold(0));
+        using var sleeper = LiveProcess.Start(RunsForever());
+        using HeldProcess held = Held(sleeper.Id);
+        Assert.False(held.WaitForExit(1));
+        sleeper.Kill();                                     // returns once the tree is empty, or raises the non-observation naming a survivor
+        Assert.True(held.WaitForExit(0), $"{held} still runs after its tree's kill returned");
+    }
+
+    /// <summary>⛔ A TREE'S SURVIVORS ARE THE PROCESSES ALIVE WHEN ITS WAIT ENDS. A wait that, when it runs out, names every
+    /// process it holds and has not seen end reports a process that has exited as alive, and the retry then waits for it by an
+    /// id that may be another process's. Here the root starts a child that waits for its stdin, and a first wait, run out at
+    /// once, names both; the root then ends the child and waits for it, and a second wait names the root and not the child.
+    /// On Windows the root is the first process the job lists, so a wait that names every held process it has not seen end
+    /// names the exited child after it.</summary>
+    [Fact]
+    public void ATreesSurvivors_AreTheProcessesAliveWhenItsWaitEnds_NotOneThatEndedBefore()
+    {
+        string dir = ScratchDirectory.Create("child-tree-survivors-");
+        try
+        {
+            using var root = LiveProcess.Start(Python(Script(dir, "ends.py", EndsItsChildOnALine)));
+            int child = int.Parse(root.ExpectLine(), NumberStyles.None, CultureInfo.InvariantCulture);
+            using (SurvivingTree both = root.Tree.AwaitEnd(0))
+            {
+                Assert.Contains(both.Processes, m => m.Id == root.Id);
+                Assert.Contains(both.Processes, m => m.Id == child);
+            }
+            root.Send("end");
+            Assert.Equal("ENDED", root.ExpectLine());       // the root has waited for its child: the child has exited
+            using SurvivingTree left = root.Tree.AwaitEnd(0);
+            Assert.Contains(left.Processes, m => m.Id == root.Id);
+            Assert.DoesNotContain(left.Processes, m => m.Id == child);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>⛔ ONLY AN ID NO PROCESS HAS READS AS AN END. A wait that reads every refusal to open a listed process but
+    /// <c>ERROR_ACCESS_DENIED</c> as its end passes over a live grandchild holding the output on a host out of a resource,
+    /// returns, and leaves the observer reading that output until it ends. Only <c>ERROR_INVALID_PARAMETER</c> says no process
+    /// has the id; every other refusal leaves the process unopened, and the wait looks again until its deadline and names
+    /// it.</summary>
+    [Theory]
+    [InlineData(87, true)]                                  // ERROR_INVALID_PARAMETER: no process has the id
+    [InlineData(5, false)]                                  // ERROR_ACCESS_DENIED
+    [InlineData(8, false)]                                  // ERROR_NOT_ENOUGH_MEMORY
+    [InlineData(1450, false)]                               // ERROR_NO_SYSTEM_RESOURCES
+    [InlineData(1455, false)]                               // ERROR_COMMITMENT_LIMIT
+    public void ARefusedOpen_ReadsAsAnEnd_OnlyWhenNoProcessHasTheId(int error, bool ended) =>
+        Assert.Equal(ended, ChildTree.OpenRefusalIsAnEnd(error));
 
     // ── The tree: the child and every process it starts (ChildTree) ─────────────────────────────────────────────
     //
@@ -250,14 +305,14 @@ public sealed class ProcessObservationDriftTests
     public void ATreeReleasedWithoutAKill_Dies_AsWhenItsHostDies()
     {
         string dir = ScratchDirectory.Create("child-tree-release-");
+        HeldProcess? root = null, sleeper = null;
         try
         {
             var psi = Python(Script(dir, "start.py", StartsASleeper));
             psi.RedirectStandardInput = psi.RedirectStandardOutput = true;
-            int root, sleeper;
             using (var tree = ChildTree.Start(psi))
             {
-                root = tree.Root.Id;
+                root = Held(tree.Root.Id);
                 string? said = null;
                 using var read = new ManualResetEventSlim();
                 _ = StreamPump.Run(() =>
@@ -265,16 +320,24 @@ public sealed class ProcessObservationDriftTests
                     try { said = tree.Root.StandardOutput.ReadLine(); }
                     finally { read.Set(); }
                 }, "released tree's stdout");
-                Assert.True(read.Wait(ObservationBudget.UnitMs), $"process {root} named no sleeper within {ObservationBudget.UnitMs} ms");
-                Assert.True(int.TryParse(said, NumberStyles.None, CultureInfo.InvariantCulture, out sleeper),
-                    $"process {root} named no sleeper: it said '{said}'");
-                Assert.Contains(tree.Live(), m => m.Id == sleeper);
+                if (!read.Wait(ObservationBudget.UnitMs))
+                    throw new HarnessNonObservationException($"⛔ HARNESS NON-OBSERVATION — {root} named no sleeper within "
+                        + $"{ObservationBudget.UnitMs} ms ({tree.Describe()}); this is NOT a value mismatch and NOT a compiler verdict.");
+                Assert.True(int.TryParse(said, NumberStyles.None, CultureInfo.InvariantCulture, out int id),
+                    $"{root} named no sleeper: it said '{said}'");
+                sleeper = Held(id);
+                Assert.Contains(tree.Live(), m => m.Id == id);
             }
-            Assert.True(ChildTree.WaitForExitById(root, ObservationBudget.UnitMs), $"process {root} still runs after its tree was released");
-            Assert.True(ChildTree.WaitForExitById(sleeper, ObservationBudget.UnitMs),
-                $"process {sleeper}, which process {root} started, still runs after its tree was released: a dead host would orphan it");
+            AwaitKilled(root.WaitForExit, $"{root}, the root of a released tree", ObservationBudget.UnitMs);
+            AwaitKilled(sleeper.WaitForExit, $"{sleeper}, which {root} started, of a released tree (a dead host would orphan it)",
+                ObservationBudget.UnitMs);
         }
-        finally { ScratchDirectory.Remove(dir); }
+        finally
+        {
+            root?.Dispose();
+            sleeper?.Dispose();
+            ScratchDirectory.Remove(dir);
+        }
     }
 
     /// <summary>⛔ A FILE A GRANDCHILD HOLDS AFTER ITS PARENT EXITS IS READ AFTER THE TREE ENDS. The child starts a grandchild
@@ -328,6 +391,103 @@ public sealed class ProcessObservationDriftTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    /// <summary>⛔ A FILE HELD THROUGH A LINKED DIRECTORY NAMES ITS HOLDER. On Linux the kernel names an open file in
+    /// <c>/proc/&lt;id&gt;/fd</c> by its resolved path, every symbolic link in it followed, so the holder of a file read
+    /// through a linked directory is found by the file's real path; a search by the path as written finds none and reports
+    /// a hold that ended before it was asked. Windows' Restart Manager names a file's users itself.</summary>
+    [Fact]
+    public void AFileHeldThroughALinkedDirectory_IsANonObservationThatNamesItsHolder()
+    {
+        if (!OperatingSystem.IsLinux()) return;
+        string dir = ScratchDirectory.Create("child-tree-linked-holder-");
+        try
+        {
+            string real = Directory.CreateDirectory(Path.Combine(dir, "real")).FullName;
+            string linked = Path.Combine(dir, "linked");
+            Directory.CreateSymbolicLink(linked, real);
+            string file = Path.Combine(linked, "held.txt");
+            File.WriteAllText(file, "x");
+            using var holder = LiveProcess.Start(Python(Script(dir, "hold.py", HoldsUntilStdinCloses), file));
+            Assert.Equal("HELD", holder.ExpectLine());
+            var refused = Assert.Throws<HarnessNonObservationException>(() => HeldFile.ReadAllBytes(file));
+            IReadOnlyList<TreeMember> tree = holder.Tree.Live();
+            Assert.True(tree.Any(m => refused.Message.Contains($"process {m.Id} (", StringComparison.Ordinal)),
+                $"the non-observation names no process of the holder's tree ({string.Join(", ", tree)}): {refused.Message}");
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>A search for a file's holders that could not read every process never calls the hold ended: it says how many
+    /// processes it could not read and names the first <see cref="HeldFile.MaxNamedUnread"/>. Only a search that read every
+    /// process and found no holder says the hold had ended.</summary>
+    [Fact]
+    public void TheHoldersReport_NamesWhatItCouldNotRead_AndCallsAHoldEndedOnlyWhenItReadEveryProcess()
+    {
+        Assert.Equal("no process the platform names (the hold ended before it was asked)", HeldFile.DescribeHolders([], []));
+        List<int> unread = [.. Enumerable.Range(1, HeldFile.MaxNamedUnread + 2)];
+        string none = HeldFile.DescribeHolders([], unread);
+        Assert.DoesNotContain("ended", none, StringComparison.Ordinal);
+        Assert.StartsWith($"no process this host could read; not read: {unread.Count} process(es) whose descriptors this host "
+            + "may not read (1, 2, ", none, StringComparison.Ordinal);
+        Assert.EndsWith($", {HeldFile.MaxNamedUnread}, …)", none, StringComparison.Ordinal);
+        Assert.Equal("process 7 (python3); not read: 1 process(es) whose descriptors this host may not read (1)",
+            HeldFile.DescribeHolders([new TreeMember(7, "python3")], [1]));
+    }
+
+    /// <summary>⛔ AN OUTPUT A PROCESS OUTSIDE THE TREE HOLDS IS A NON-OBSERVATION THAT NAMES IT. On Linux a descendant that
+    /// leaves the group with <c>setsid</c> (Python's <c>start_new_session</c>, node's <c>detached</c>, a daemon) keeps the
+    /// stdout and stderr it inherited, so the group reads empty while the pipes stay open, and a read of the output to its
+    /// end waits for as long as that process lives. The observer reads it <see cref="ProcessObserver.DrainWaitMs"/> after the
+    /// tree has ended and reports <see cref="ProcessOutcome.OutputHeld"/>, naming the holder and returning no output. On
+    /// Windows no process outside the tree can hold the pipe: every descendant is in the job, which nothing leaves.</summary>
+    [Fact]
+    public void AnOutputAProcessOutsideTheTreeHolds_IsANonObservationThatNamesIt()
+    {
+        if (!OperatingSystem.IsLinux()) return;
+        string dir = ScratchDirectory.Create("child-tree-escaped-");
+        int escaped = 0;
+        try
+        {
+            string named = Path.Combine(dir, "escaped.pid");
+            var obs = ProcessObserver.Observe(Python(Script(dir, "escape.py", LeavesTheGroupHoldingItsOutput), named), null,
+                ObservationBudget.OneProcess);
+            escaped = int.Parse(File.ReadAllText(named), NumberStyles.None, CultureInfo.InvariantCulture);
+            Assert.Equal(ProcessOutcome.OutputHeld, obs.Outcome);
+            Assert.Contains($"process {escaped} (", obs.Detail, StringComparison.Ordinal);
+            Assert.Equal("", obs.Stdout);
+        }
+        finally
+        {
+            EndEscaped(escaped);
+            ScratchDirectory.Remove(dir);
+        }
+    }
+
+    /// <summary>⛔ A LIVE PROCESS WHOSE OUTPUT OUTLIVES ITS TREE: ITS KILL RAISES, ITS DISPOSE RECORDS AND RETURNS. The same
+    /// escape under a live process: the explicit kill raises the non-observation naming the process that holds its stderr,
+    /// and the dispose records what did not end and returns, because it runs while a test's own failure may be on its way
+    /// out and every disposal after it must still run (a test disposes its live processes in a loop, then its directory).</summary>
+    [Fact]
+    public void ALiveProcessWhoseOutputOutlivesItsTree_RaisesOnItsKill_AndItsDisposeReturns()
+    {
+        if (!OperatingSystem.IsLinux()) return;
+        string dir = ScratchDirectory.Create("child-tree-escaped-live-");
+        int escaped = 0;
+        try
+        {
+            var root = LiveProcess.Start(Python(Script(dir, "escape.py", LeavesTheGroupHoldingItsOutput)));
+            escaped = int.Parse(root.ExpectLine(), NumberStyles.None, CultureInfo.InvariantCulture);
+            var unended = Assert.Throws<HarnessNonObservationException>(root.Kill);
+            Assert.Contains($"process {escaped} (", unended.Message, StringComparison.Ordinal);
+            root.Dispose();
+        }
+        finally
+        {
+            EndEscaped(escaped);
+            ScratchDirectory.Remove(dir);
+        }
+    }
+
     /// <summary>⛔ A TREE WHOSE ROOT IS KILLED DIES WHOLE, AN ORPHANED GRANDCHILD WITH IT. The child starts a middle process
     /// that starts a sleeper and exits, so the sleeper is an orphan: no process of the tree is its parent. A kill that walks
     /// the root's descendants by parent (<c>Process.Kill(entireProcessTree: true)</c>) misses it, and it runs on holding
@@ -343,16 +503,15 @@ public sealed class ProcessObservationDriftTests
             using var root = LiveProcess.Start(Python(Script(dir, "orphan.py", OrphansASleeper)));
             string said = root.ExpectLine();
             Assert.StartsWith("ORPHANED ", said, StringComparison.Ordinal);
-            int orphan = int.Parse(said["ORPHANED ".Length..], CultureInfo.InvariantCulture);
-            Assert.Contains(root.Tree.Live(), m => m.Id == orphan);
+            using HeldProcess orphan = Held(int.Parse(said["ORPHANED ".Length..], CultureInfo.InvariantCulture));
+            Assert.Contains(root.Tree.Live(), m => m.Id == orphan.Member.Id);
 
             root.Tree.Root.Kill(entireProcessTree: true);                    // the kill by parent
             root.Tree.Root.WaitForExit();
-            Assert.False(ChildTree.WaitForExitById(orphan, 0),
-                $"process {orphan} died with its root: the kill by parent did not miss it, so nothing is proven");
+            Assert.False(orphan.WaitForExit(0), $"{orphan} died with its root: the kill by parent did not miss it, so nothing is proven");
 
-            Assert.Empty(root.Tree.Kill(ObservationBudget.UnitMs));           // the tree's kill leaves no survivor
-            Assert.True(ChildTree.WaitForExitById(orphan, 0), $"process {orphan} outlived its tree's kill");
+            root.Kill();                                                      // the tree's kill: it returns once the tree is empty
+            Assert.True(orphan.WaitForExit(0), $"{orphan} outlived its tree's kill");
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -402,8 +561,10 @@ public sealed class ProcessObservationDriftTests
     /// Windows the child's first act is what libuv does for node's first spawn: it makes a job (breakaway allowed and silent,
     /// kill on close) and joins it; then it starts a child of its own, which breaks away from that job silently. The launch
     /// is not refused, the child's join is not refused, and both processes are in the tree's job, because the child was put
-    /// in it before it ran an instruction and the tree's job lets nothing break away. A job assigned after the start loses
-    /// that race with ERROR_ACCESS_DENIED: the five gate reds of <c>ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm</c>
+    /// in it before it ran an instruction and the tree's job lets nothing break away. That it had run nothing is read, not
+    /// inferred: when it is put in the job, every thread of it is suspended (<see cref="ChildTree.AtBirth"/>), which a child
+    /// started running fails whether or not it wins the race this time. A job assigned after the start loses that race with
+    /// ERROR_ACCESS_DENIED: the five gate reds of <c>ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm</c>
     /// (node running <c>test_wf_r2_review.mjs</c>, whose first statement spawns python), and 25 refusals in 40 starts when
     /// a probe held the assignment back up to 100 ms. On Linux there is no job, and the child and what it starts are in the
     /// tree's process group.</summary>
@@ -413,18 +574,51 @@ public sealed class ProcessObservationDriftTests
         string dir = ScratchDirectory.Create("child-tree-job-");
         try
         {
-            using var root = LiveProcess.Start(Python(Script(dir, "job.py", JoinsAJobOfItsOwnThenStartsAChild)));
+            var atBirth = new List<string>();
+            ChildTree.AtBirth.Value = born =>
+            {
+                foreach (ProcessThread thread in born.Threads)
+                    atBirth.Add(thread.ThreadState == System.Diagnostics.ThreadState.Wait
+                        ? $"thread {thread.Id}: {thread.ThreadState}, {thread.WaitReason}"
+                        : $"thread {thread.Id}: {thread.ThreadState}");
+            };
+            LiveProcess started;
+            try { started = LiveProcess.Start(Python(Script(dir, "job.py", JoinsAJobOfItsOwnThenStartsAChild))); }
+            finally { ChildTree.AtBirth.Value = null; }
+            using var root = started;
+            if (OperatingSystem.IsWindows())
+            {
+                Assert.NotEmpty(atBirth);
+                Assert.All(atBirth, thread => Assert.EndsWith(": Wait, Suspended", thread, StringComparison.Ordinal));
+            }
+
             string said = root.ExpectLine();
             Assert.StartsWith(OperatingSystem.IsWindows() ? "JOINED " : "NOJOB ", said, StringComparison.Ordinal);
-            int child = int.Parse(said[(said.LastIndexOf(' ') + 1)..], CultureInfo.InvariantCulture);
+            using HeldProcess child = Held(int.Parse(said[(said.LastIndexOf(' ') + 1)..], CultureInfo.InvariantCulture));
             IReadOnlyList<TreeMember> members = root.Tree.Live();
             Assert.Contains(members, m => m.Id == root.Id);
-            Assert.Contains(members, m => m.Id == child);
+            Assert.Contains(members, m => m.Id == child.Member.Id);
 
             root.Kill();
-            Assert.True(ChildTree.WaitForExitById(child, 0), $"process {child} outlived its tree's kill");
+            Assert.True(child.WaitForExit(0), $"{child} outlived its tree's kill");
         }
         finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>⛔ A BIRTH THAT FAILS RAISES ITS OWN ERROR, AND ITS UNDOING NEVER REPLACES IT. A root the job cannot take is
+    /// killed and released, and the job released; a kill that fails too is recorded, not raised, so the caller reads why the
+    /// birth failed, and neither release is skipped. Adopting the system process (id 4) fails at its first step, the open of
+    /// its handle, and its kill fails too: both are refused to every caller.</summary>
+    [Fact]
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    public void ABirthThatFails_RaisesItsOwnError_NotTheKillAfterIt()
+    {
+        if (!OperatingSystem.IsWindows()) return;                       // a birth in a job is Windows'
+        bool resumed = false;
+        var refused = Assert.ThrowsAny<Exception>(() => ChildTree.Adopt(4, () => resumed = true));
+        Assert.False(resumed);
+        Assert.DoesNotContain("Process.Kill", refused.StackTrace, StringComparison.Ordinal);
+        Assert.Contains("ChildTree.BornInJob", refused.StackTrace, StringComparison.Ordinal);
     }
 
     // ── The retry of a program that WRITES────────────────────────────────────────────────
@@ -772,6 +966,33 @@ public sealed class ProcessObservationDriftTests
         return path;
     }
 
+    /// <summary>Hold process <paramref name="id"/>, which a witness has just seen running and which ends only with its tree.</summary>
+    private static HeldProcess Held(int id) => ChildTree.Hold(id)
+        ?? throw new Xunit.Sdk.XunitException($"process {id} ended before it was held: it ends only with its tree, so nothing is proven");
+
+    /// <summary>Wait for a process held while it ran to exit after its tree's kill or release. A killed process can outlive
+    /// any wait inside a blocking system call, so one still alive <paramref name="ms"/> later is what the observer's retry
+    /// reads it as, a non-observation naming it, never this test's red; one the kill never reached reads so on every run,
+    /// and the gate holds that red (UNJUDGED TWICE).</summary>
+    private static void AwaitKilled(Func<int, bool> waitForExit, string what, int ms)
+    {
+        if (!waitForExit(ms))
+            throw new HarnessNonObservationException($"⛔ HARNESS NON-OBSERVATION — {what} still ran {ms} ms after its tree's "
+                + "end; this is NOT a value mismatch and NOT a compiler verdict.");
+    }
+
+    /// <summary>End process <paramref name="id"/>, which a witness let leave its tree and no tree's kill reaches; 0 is none.</summary>
+    private static void EndEscaped(int id)
+    {
+        if (id <= 0) return;
+        try
+        {
+            using var escaped = Process.GetProcessById(id);
+            escaped.Kill();
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException) { /* it has ended */ }
+    }
+
     /// <summary>Starts a sleeper that inherits none of this process's handles, names it, and waits for its stdin.</summary>
     private const string StartsASleeper = """
         import subprocess, sys
@@ -821,6 +1042,34 @@ public sealed class ProcessObservationDriftTests
         pid = subprocess.run([sys.executable, '-c', middle, sleeper], capture_output=True, text=True, check=True).stdout.strip()
         print('ORPHANED ' + pid, flush=True)
         sys.stdin.readline()
+        """;
+
+    /// <summary>Starts a child that waits for its stdin, names it, and waits for a line; then closes the child's stdin, waits
+    /// for it to exit, says ENDED, and waits for another line.</summary>
+    private const string EndsItsChildOnALine = """
+        import subprocess, sys
+        child = subprocess.Popen([sys.executable, '-c', 'import sys; sys.stdin.readline()'], stdin=subprocess.PIPE,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        print(child.pid, flush=True)
+        sys.stdin.readline()
+        child.stdin.close()
+        child.wait()
+        print('ENDED', flush=True)
+        sys.stdin.readline()
+        """;
+
+    /// <summary>Starts a sleeper in a session and group of its own (<c>setsid</c>), which keeps the stdout and stderr it
+    /// inherits; then writes the sleeper's id to the file its argument names and exits, or, with no argument, prints the id
+    /// and waits for its stdin.</summary>
+    private const string LeavesTheGroupHoldingItsOutput = """
+        import subprocess, sys
+        escaped = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(3600)'], start_new_session=True)
+        if len(sys.argv) > 1:
+            with open(sys.argv[1], 'w') as f:
+                f.write(str(escaped.pid))
+        else:
+            print(escaped.pid, flush=True)
+            sys.stdin.readline()
         """;
 
     /// <summary>Spins until it has used the processor time its argument names in seconds, says so, and waits for its stdin.</summary>

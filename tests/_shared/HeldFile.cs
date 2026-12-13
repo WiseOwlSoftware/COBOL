@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.ComponentModel;
 using System.Globalization;
+using System.IO.Pipes;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
@@ -54,11 +55,14 @@ internal static class HeldFile
     {
         try
         {
-            string full = Path.GetFullPath(path);               // the Restart Manager and /proc both name a file by its full path
-            IReadOnlyList<TreeMember> holders = OperatingSystem.IsWindows() ? RestartManager.Holders(full)
-                : OperatingSystem.IsLinux() ? DescriptorHolders(full)
-                : throw new PlatformNotSupportedException("a file's holders are read on Windows and Linux");
-            return holders.Count == 0 ? "no process the platform names (the hold ended before it was asked)" : string.Join(", ", holders);
+            // The Restart Manager names a file by its full path; /proc by the path the kernel resolved, every link in it followed.
+            if (OperatingSystem.IsWindows()) return DescribeHolders(RestartManager.Holders(Path.GetFullPath(path)), []);
+            if (OperatingSystem.IsLinux())
+            {
+                var (holders, unread) = DescriptorHolders(RealPath(path), except: 0);
+                return DescribeHolders(holders, unread);
+            }
+            throw new PlatformNotSupportedException("a file's holders are read on Windows and Linux");
         }
         catch (Exception e) when (e is Win32Exception or IOException or UnauthorizedAccessException or PlatformNotSupportedException)
         {
@@ -66,24 +70,81 @@ internal static class HeldFile
         }
     }
 
-    /// <summary>Every process whose open descriptors (<c>/proc/&lt;id&gt;/fd</c>) name <paramref name="full"/>, a full path; a
-    /// process this host may not read is passed over.</summary>
+    /// <summary>The processes other than this one that hold the pipe <paramref name="reader"/> reads a child's output from, as a
+    /// report names them: on Linux each process whose descriptors name the pipe (<c>pipe:[inode]</c>, the link of this
+    /// process's own end). Windows names none: every process that could hold it was in the child's job.</summary>
+    internal static string PipeHolders(StreamReader reader)
+    {
+        if (!OperatingSystem.IsLinux()) return "not named on this platform (every process that could hold it was in the child's job)";
+        try
+        {
+            // The runtime reads a Unix child's output through an anonymous pipe stream whose handle is the descriptor.
+            var pipe = (AnonymousPipeClientStream)reader.BaseStream;
+            string? link = new FileInfo($"/proc/self/fd/{pipe.SafePipeHandle.DangerousGetHandle()}").LinkTarget;
+            if (link is null) return "not named (this process's end of it has no link in /proc/self/fd)";
+            var (holders, unread) = DescriptorHolders(link, except: Environment.ProcessId);
+            return DescribeHolders(holders, unread);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidCastException or ObjectDisposedException)
+        {
+            return $"not named ({e.GetType().Name}: {e.Message})";
+        }
+    }
+
+    /// <summary>How many of the processes a report could not read it names by id.</summary>
+    internal const int MaxNamedUnread = 10;
+
+    /// <summary>The holders of a file or pipe as a report names them. A process whose descriptors this host may not read
+    /// (another user's, on Linux) may be a holder too, so the report says how many there were and names the first
+    /// <see cref="MaxNamedUnread"/>; only a search that read every process and found none says the hold had ended.</summary>
+    internal static string DescribeHolders(IReadOnlyList<TreeMember> holders, IReadOnlyList<int> unread)
+    {
+        string unreadText = unread.Count == 0 ? "" : $"{unread.Count} process(es) whose descriptors this host may not read ("
+            + string.Join(", ", unread.Take(MaxNamedUnread)) + (unread.Count > MaxNamedUnread ? ", …)" : ")");
+        if (holders.Count > 0) return string.Join(", ", holders) + (unread.Count == 0 ? "" : $"; not read: {unreadText}");
+        return unread.Count == 0
+            ? "no process the platform names (the hold ended before it was asked)"
+            : $"no process this host could read; not read: {unreadText}";
+    }
+
+    /// <summary>Every process but <paramref name="except"/> whose open descriptors (<c>/proc/&lt;id&gt;/fd</c>) link to
+    /// <paramref name="target"/>, and every process whose descriptors this host may not read.</summary>
     [SupportedOSPlatform("linux")]
-    private static List<TreeMember> DescriptorHolders(string full)
+    private static (List<TreeMember> Holders, List<int> Unread) DescriptorHolders(string target, int except)
     {
         var holders = new List<TreeMember>();
+        var unread = new List<int>();
         foreach (string entry in Directory.EnumerateDirectories("/proc"))
         {
-            if (!int.TryParse(Path.GetFileName(entry), NumberStyles.None, CultureInfo.InvariantCulture, out int id)) continue;
+            if (!int.TryParse(Path.GetFileName(entry), NumberStyles.None, CultureInfo.InvariantCulture, out int id) || id == except)
+                continue;
             try
             {
-                if (Directory.EnumerateFileSystemEntries(Path.Combine(entry, "fd")).Any(fd => new FileInfo(fd).LinkTarget == full))
+                if (Directory.EnumerateFileSystemEntries(Path.Combine(entry, "fd")).Any(fd => new FileInfo(fd).LinkTarget == target))
                     holders.Add(new TreeMember(id, File.ReadAllText(Path.Combine(entry, "comm")).TrimEnd()));
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* gone, or not this host's to read */ }
+            catch (UnauthorizedAccessException) { unread.Add(id); }
+            catch (IOException) { /* it ended while it was read */ }
         }
-        return holders;
+        return (holders, unread);
     }
+
+    /// <summary><paramref name="path"/> as the kernel names an open file in <c>/proc/&lt;id&gt;/fd</c>: absolute, with every
+    /// symbolic link in it resolved (<c>realpath</c>); its full path when it cannot be resolved.</summary>
+    [SupportedOSPlatform("linux")]
+    private static string RealPath(string path)
+    {
+        IntPtr resolved = RealPathOf(path, IntPtr.Zero);
+        if (resolved == IntPtr.Zero) return Path.GetFullPath(path);
+        try { return Marshal.PtrToStringUTF8(resolved) ?? Path.GetFullPath(path); }
+        finally { Free(resolved); }
+    }
+
+    [DllImport("libc", EntryPoint = "realpath", SetLastError = true)]
+    private static extern IntPtr RealPathOf([MarshalAs(UnmanagedType.LPUTF8Str)] string path, IntPtr resolved);
+
+    [DllImport("libc", EntryPoint = "free")]
+    private static extern void Free(IntPtr pointer);
 
     /// <summary>The Restart Manager's list of the processes that use a file: a session, the file registered, the list read.</summary>
     [SupportedOSPlatform("windows")]

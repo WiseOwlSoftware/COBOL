@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Concurrent;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 
@@ -238,22 +239,43 @@ internal sealed class LiveProcess : IDisposable
 
     /// <summary>End the program as a crash would: every process of its tree is killed, with no CLOSE, no run-unit
     /// termination and no flush. Returns once the tree is empty, every process of it gone with its handles closed, so every
-    /// handle and lock they held is released. A process still alive <see cref="ProcessObserver.SurvivorWaitMs"/> after the
-    /// kill is a non-observation that names it.</summary>
+    /// handle and lock they held is released, and its stderr read to its end. A process still alive
+    /// <see cref="ProcessObserver.SurvivorWaitMs"/> after the kill, or a stderr a process outside the tree still holds open
+    /// <see cref="ProcessObserver.DrainWaitMs"/> after the tree has ended, is a non-observation that names it.</summary>
     public void Kill()
     {
-        IReadOnlyList<TreeMember> survivors = _tree.Kill(ProcessObserver.SurvivorWaitMs);
-        if (survivors.Count > 0)
+        if (KillTree() is { } unended)
             throw new HarnessNonObservationException(
-                $"⛔ HARNESS NON-OBSERVATION — the tree of '{_command}' was killed and {string.Join(", ", survivors)} still ran "
-                + $"{ProcessObserver.SurvivorWaitMs} ms later; this is NOT a value mismatch and NOT a compiler verdict.");
-        _process.WaitForExit();
-        _stderrPump.GetAwaiter().GetResult();
+                $"⛔ HARNESS NON-OBSERVATION — the tree of '{_command}' was killed and {unended}; this is NOT a value mismatch "
+                + "and NOT a compiler verdict.");
     }
 
+    /// <summary>Kill the tree as <see cref="Kill"/> does and release it, recording what did not end in the observation log
+    /// rather than raising it: a dispose runs while the test's own failure may be on its way out, and an exception here
+    /// would replace that failure and skip every disposal after this one.</summary>
     public void Dispose()
     {
-        try { Kill(); }
+        try
+        {
+            if (KillTree() is { } unended) HarnessLog.Record($"NOT-ENDED  {_command} :: disposed: its tree was killed and {unended}");
+        }
+        catch (Exception e) when (e is Win32Exception or IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            HarnessLog.Record($"NOT-ENDED  {_command} :: disposed: its tree's kill failed ({e.GetType().Name}: {e.Message})");
+        }
         finally { _tree.Dispose(); }
+    }
+
+    /// <summary>Kill the tree, wait for it to be empty and then for its stderr to end. Null when both came; otherwise what
+    /// did not end, as a report names it.</summary>
+    private string? KillTree()
+    {
+        using (SurvivingTree survivors = _tree.Kill(ProcessObserver.SurvivorWaitMs))
+            if (!survivors.IsEmpty) return $"{survivors} still ran {ProcessObserver.SurvivorWaitMs} ms later";
+        _process.WaitForExit();                                 // the tree is empty: the root has exited
+        if (!_stderrPump.Wait(ProcessObserver.DrainWaitMs))
+            return $"its stderr was still open {ProcessObserver.DrainWaitMs} ms after the tree ended, held by "
+                + HeldFile.PipeHolders(_process.StandardError);
+        return null;
     }
 }
