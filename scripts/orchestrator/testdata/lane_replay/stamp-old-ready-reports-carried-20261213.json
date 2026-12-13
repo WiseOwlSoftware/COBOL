@@ -1,0 +1,57 @@
+{
+  "why": "The fix-lane reports of 2026-12-13 (E:\\COBOL-coord\\scratch\\reports): 2758 reports, 307 of them READY, none with a ready-check line (every one was written before the READY stamp existed). The newest report of seven branches says READY at the branch tip, all of account mythos (w20262480a-PB6383, w20262480c-PB6445, w20262486b-PB7077, w20262486a-PB7075, w20262482a-PB6679, w20262483b-PB7089, w20262486c-PB7080). A READY branch is READY for a train only when stamped at its HEAD, so none of them rides one until the lane stamps it: each stamp is started in the first tick, read back GREEN, and the next train carries all seven. None is stranded.",
+  "train": "20261213",
+  "account": "mythos",
+  "ready": [],
+  "unstamped": [
+    "worktree-wf_e452c09f-b96-1",
+    "worktree-wf_e452c09f-b96-3",
+    "w20262479a-locate",
+    "w20262477b-gate",
+    "worktree-wf_2327fab6-89e-1",
+    "w20262483b-bounce",
+    "w20262486c-jobs"
+  ],
+  "n": 20,
+  "ticks": 12,
+  "expect": {
+    "phase": "FINISHED",
+    "outcome": "green",
+    "events": [
+      "planned",
+      "released",
+      "finished"
+    ],
+    "not_events": [
+      "fault"
+    ],
+    "train_members": [
+      "worktree-wf_e452c09f-b96-1",
+      "worktree-wf_e452c09f-b96-3",
+      "w20262479a-locate",
+      "w20262477b-gate",
+      "worktree-wf_2327fab6-89e-1",
+      "w20262483b-bounce",
+      "w20262486c-jobs"
+    ],
+    "stamped": [
+      "worktree-wf_e452c09f-b96-1",
+      "worktree-wf_e452c09f-b96-3",
+      "w20262479a-locate",
+      "w20262477b-gate",
+      "worktree-wf_2327fab6-89e-1",
+      "w20262483b-bounce",
+      "w20262486c-jobs"
+    ],
+    "stamps": {
+      "worktree-wf_e452c09f-b96-1": 1,
+      "worktree-wf_e452c09f-b96-3": 1,
+      "w20262479a-locate": 1,
+      "w20262477b-gate": 1,
+      "worktree-wf_2327fab6-89e-1": 1,
+      "w20262483b-bounce": 1,
+      "w20262486c-jobs": 1
+    },
+    "marked": []
+  }
+}

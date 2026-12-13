@@ -24,6 +24,10 @@ THE PHASES (section 7.2), each entered by an event; train_lane.STEPS names the s
   FINISHED  `finished`: terminal
 A `fault` changes no phase: it counts. `marked`, `notified` and `flake` record an effect done, so a repeated step skips
 it.
+
+THE STAMP JOURNALS (section 5.2), one per branch whose READY report the lane stamps, use the same `read` and `append`; a
+round's phases: STAMPING `stamping` (a stamp started), STAMPED `stamped-by-lane`, STAMP_RED `stamp-red`, STAMP_REFUSED
+`stamp-refused`, STAMP_DIED `stamp-died` (it ended with no answer), PARKED `parked` (`fold_stamp`).
 """
 from __future__ import annotations
 
@@ -31,6 +35,7 @@ import dataclasses
 import json
 import pathlib
 import time
+import urllib.parse
 from typing import Any, Iterable
 
 JOURNALS = "trains"
@@ -50,7 +55,18 @@ ENTERS = {"planned": PLANNED, "bisect": PLANNED, "build-failed": NOT_BUILT, "bui
 READ_PHASE = {"GREEN": GREEN, "RED": RED, "HUNG": RED, "NONE": UNJUDGED}
 #: Events that record an effect done inside a phase, entering none.
 WITHIN = ("shelved", "marked", "notified", "fault", "flake")
-EVENTS = (*ENTERS, "gate-read", *WITHIN)
+#: THE STAMP JOURNALS (DESIGN-landing-pipeline.md section 5.2): one per branch whose READY report the train lane stamps,
+#: `<coord>/train-lane/<account>/stamps/<branch, quoted>.jsonl`, written and read as a train's journal is (`append`,
+#: `read`), the stamps' answer files beside it. Every event names the report's HEAD; an event naming another HEAD starts a
+#: new ROUND, and the branch's stamp state is the fold of its newest round (`fold_stamp`). `marked`, `notified`,
+#: `parked` and `fault` mean there what they mean in a train's journal.
+STAMPS = "stamps"
+STAMPING, STAMPED, STAMP_RED, STAMP_REFUSED, STAMP_DIED = (
+    "STAMPING", "STAMPED", "STAMP_RED", "STAMP_REFUSED", "STAMP_DIED")
+#: The event that enters each phase of a round: a stamp started, then its answer read back (or its death).
+STAMP_ENTERS = {"stamping": STAMPING, "stamped-by-lane": STAMPED, "stamp-red": STAMP_RED, "stamp-refused": STAMP_REFUSED,
+                "stamp-died": STAMP_DIED, "parked": PARKED}
+EVENTS = (*ENTERS, "gate-read", *WITHIN, *(e for e in STAMP_ENTERS if e not in ENTERS))
 
 
 class JournalError(ValueError):
@@ -116,7 +132,7 @@ def append(path: pathlib.Path, t: float, event: str, **fields: Any) -> dict[str,
 
 def lane_event(lane: pathlib.Path, t: float, event: str, **fields: Any) -> None:
     """One event of the lane that belongs to no train (lane.jsonl): `waits-on`, `stale`, `plan-fault`, `reshelve-fault`,
-    `adopted`."""
+    `stamp-fault`, `adopted`."""
     lane.mkdir(parents=True, exist_ok=True)
     with (lane / LANE_JOURNAL).open("a", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps({"at": now_iso(t), "t": t, "event": event, **fields}) + "\n")
@@ -289,3 +305,77 @@ def flaked(states: Iterable[State]) -> set[str]:
     """Every check a train of the lane journaled `flake` (DESIGN-landing-pipeline.md section 4, step 5): a later train
     that fails only these is searched again only once an open kb/Work defect names each one."""
     return {c for st in states for c in st.flake or []}
+
+
+# ── the stamp journals ─────────────────────────────────────────────────────────────────────────────────────────────
+@dataclasses.dataclass
+class Stamp:
+    """The fold of a branch's stamp journal: its newest ROUND, the lane's stamp of one READY report at one HEAD."""
+    branch: str
+    head: str
+    phase: str = ""                              # "" until the round's first `stamping`
+    report: str = ""                             # the report the stamps of the round stamp
+    stamp: dict[str, Any] | None = None          # the newest stamp started: {pid, answer, try, launched, report}
+    tries: int = 0                               # the stamps the round started
+    answer: dict[str, Any] | None = None         # the newest stamp's answer, read back (or its death)
+    marked: bool = False                         # its report turned SPLIT under the stamp's red (or skipped)
+    notified: set[str] = dataclasses.field(default_factory=set)
+    faults: int = 0                              # faults in a row
+    last_fault: dict[str, Any] | None = None
+    entered: float = 0.0                         # the time of the event that entered the phase
+    parked: dict[str, Any] | None = None
+
+
+def stamp_slug(branch: str) -> str:
+    """A branch name as one file name (its stamp journal's, its answers')."""
+    return urllib.parse.quote(branch, safe="")
+
+
+def stamp_path(lane: pathlib.Path, branch: str) -> pathlib.Path:
+    return lane / STAMPS / f"{stamp_slug(branch)}.jsonl"
+
+
+def same_head(a: str, b: str) -> bool:
+    """Two spellings of one commit (a report writes 9 or 12 characters of it)."""
+    return bool(a) and bool(b) and (a.startswith(b) or b.startswith(a))
+
+
+def fold_stamp(branch: str, events: Iterable[dict[str, Any]]) -> Stamp | None:
+    """The branch's newest round (`Stamp`), folded from its stamp journal; None for a journal with no event."""
+    st: Stamp | None = None
+    for ev in events:
+        kind, head = ev["event"], str(ev.get("head") or "")
+        if st is None or (head and not same_head(head, st.head)):
+            st = Stamp(branch=branch, head=head)
+        if kind == "stamping":
+            st.stamp = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event", "head")}
+            st.tries = int(ev.get("try") or st.tries + 1)
+            st.report = str(ev.get("report") or st.report)
+        elif kind in ("stamped-by-lane", "stamp-red", "stamp-refused", "stamp-died"):
+            st.answer = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event", "head")}
+        elif kind == "marked":
+            st.marked = True
+        elif kind == "notified":
+            st.notified.add(ev["key"])
+        elif kind == "parked":
+            st.parked = {k: v for k, v in ev.items() if k not in ("seq", "at", "t", "event", "head")}
+        if kind == "fault":
+            st.faults += 1
+            st.last_fault = {k: ev.get(k) for k in ("phase", "type", "text")}
+        else:
+            st.faults, st.last_fault = 0, None
+        if (phase := STAMP_ENTERS.get(kind)) is not None:
+            st.phase, st.entered = phase, float(ev.get("t") or 0)
+    return st
+
+
+def stamp_journals(lane: pathlib.Path) -> dict[str, pathlib.Path]:
+    """{branch: its stamp journal} for every branch the lane has stamped."""
+    d = lane / STAMPS
+    return ({urllib.parse.unquote(p.name.removesuffix(".jsonl")): p for p in sorted(d.glob("*.jsonl"))}
+            if d.is_dir() else {})
+
+
+def stamps(lane: pathlib.Path) -> dict[str, Stamp]:
+    """{branch: its newest round}: what the lane's stamp steps, `status` and lane_health read."""
+    return {b: st for b, p in stamp_journals(lane).items() if (st := fold_stamp(b, read(p))) is not None}

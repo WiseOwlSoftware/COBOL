@@ -1,0 +1,52 @@
+{
+  "why": "A stamp that dies (its process ends with no answer file) is started again once: a lone READY branch with no stamp whose first stamp dies is stamped by the second and carried, two stamps in all. The second branch's two stamps both die: it is PARKED and its account told once, with no third stamp; it rides no train.",
+  "train": "stamp-dies",
+  "account": "mythos",
+  "ready": [],
+  "unstamped": [
+    "b-dies-once",
+    "b-dies-twice"
+  ],
+  "stamps": {
+    "b-dies-once": [
+      "DIED",
+      "WRITTEN"
+    ],
+    "b-dies-twice": [
+      "DIED",
+      "DIED"
+    ]
+  },
+  "ticks": 16,
+  "expect": {
+    "phase": "FINISHED",
+    "outcome": "green",
+    "train_members": [
+      "b-dies-once"
+    ],
+    "stamped": [
+      "b-dies-once"
+    ],
+    "stamps": {
+      "b-dies-once": 2,
+      "b-dies-twice": 2
+    },
+    "stamp_events": {
+      "b-dies-once": [
+        "stamping",
+        "stamp-died",
+        "stamping",
+        "stamped-by-lane"
+      ],
+      "b-dies-twice": [
+        "stamping",
+        "stamp-died",
+        "stamping",
+        "stamp-died",
+        "parked",
+        "notified"
+      ]
+    },
+    "marked": []
+  }
+}
