@@ -77,6 +77,7 @@ sys.path.insert(0, str(REPO / 'scripts' / 'orchestrator'))
 sys.path.insert(0, str(REPO / 'scripts' / 'spec'))
 import coord  # noqa: E402  (the one definition of the stop files and the reports directory)
 import dispatch_ledger  # noqa: E402  (record_dispatch: THE ledger writer)
+import jobs  # noqa: E402  (register: a group's job binds its agent by registration)
 import inflight  # noqa: E402  (computed_file_set: THE computed file set; Claim, IndexPolicy)
 import mailbox  # noqa: E402
 import once_rule  # noqa: E402  (the sentence rule an embedded orientation is held to)  (account_lane: the lane that dispatches the wave)
@@ -303,6 +304,11 @@ def main(argv=None):
         for e in record(cfg, ledger, claim_of=claim_of):
             print(f"recorded {e['slug']} ({', '.join(e['notes'])}): {len(e['files'])} files in "
                   f"{ledger / coord.DISPATCH_LEDGER}")
+            # THE JOB BINDS THE GROUP BY REGISTRATION (DESIGN-landing-pipeline.md section 8.1): its scratch directory is
+            # where its agent's every act lands, read by progress.py however the agent's prompt is worded
+            job = jobs.register(ledger, subject=e['slug'], role='implementer', scratch=str(scratch / e['slug']),
+                                job_id=f"w{cfg['wave']}{str(e['letter']).lower()}-implementer")
+            print(f"registered job {job.id} ({job.scratch})")
     elif rc:
         print(f"check_practices.py RED: nothing recorded in {ledger / coord.DISPATCH_LEDGER}")
     return rc

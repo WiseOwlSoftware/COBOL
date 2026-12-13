@@ -72,6 +72,9 @@ LINES: tuple[tuple[tuple[str, ...], ...], ...] = (
     # the landing lane, its CLI last; the review lane is built on its state, its stops and its survey
     (("coord",), ("landing_verdict", "lane_state"), ("conflict_brief", "lane_decide", "lane_watch"), ("lane_status",),
      ("land_lane",), ("review_lane",)),
+    # the review lane starts a turned-back branch's finisher from the report's own record: the turn-back headings are
+    # the report reader's (reports.TURN_BACKS; DESIGN-landing-pipeline.md section 7.4)
+    (("coord",), ("reports",), ("review_lane",)),
 )
 
 #: Every declared module: its repo-relative file, and the kb/Work step that creates it (None: it exists already).

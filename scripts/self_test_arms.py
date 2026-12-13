@@ -269,6 +269,7 @@ DECLARED: dict[str, tuple[str, ...]] = {
     ),
     'scripts/gate_slot.py': (
         'FIFO order: a later waiter never overtakes a live earlier ticket, a re-gate queues last',
+        "the exclusive stage's widen gives its slot back while it waits, holds every slot, then narrows to one",
         'a killed holder releases its slot',
         'a dead waiter leaves the queue',
         'an orphaned tree is killed (Windows) or keeps its slot until it exits (Linux)',
@@ -415,15 +416,17 @@ DECLARED: dict[str, tuple[str, ...]] = {
 #: run by the landing driver (its `review` step right after its `land` step, on the survey that step
 #: wrote), which the supervisor starts with `landing_driver.py ensure` as a BACKGROUND process from `Start-DriverCall`,
 #: passing the launch of -ClaudeExe and -ReviewAgents, and never waits for (the event loop reads the unit's stream,
-#: ticks the startup watchdog and checks STOP; `-ReviewAgents 0` gives the driver no review step; and
+#: ticks the startup watchdog and checks STOP; the call names the supervisor, whose settings `ensure` records for its
+#: own account lane; `-ReviewAgents 0` gives that lane no review step; and
 #: the enqueue unit's step 2 reads the lane and starts no reviewer (two reviewers would race for one branch). The lane's
 #: own decisions are review_lane.py's self-test's (DECLARED above); the driver's are test_landing_driver.py's.
 WIRING: tuple[tuple[str, str, tuple[str, ...], tuple[str, ...]], ...] = (
     ("scripts/orchestrator/orchestrate.ps1", "function Start-DriverCall",
-     (r"'landing_driver\.py'", r"'ensure'", r"Resolve-Launch \$ClaudeExe", r"Start-PyBackground", r"'--max-agents', \"\$ReviewAgents\""),
+     (r"'landing_driver\.py'", r"'ensure'", r"Resolve-Launch \$ClaudeExe", r"Start-PyBackground", r"'--max-agents', \"\$ReviewAgents\"",
+      r"'--supervisor-pid', \"\$PID\""),
      (r"WaitForExit",)),
     ("scripts/orchestrator/orchestrate.ps1", "function Step-Lane", (r"\bComplete-DriverCall\b", r"\bStart-DriverCall\b"), ()),
-    ("scripts/orchestrator/landing_driver.py", "", (r"review=a\.max_agents > 0",), ()),
+    ("scripts/orchestrator/landing_driver.py", "", (r"\"review\": s\.max_agents > 0",), ()),
     ("scripts/orchestrator/orchestrate.ps1", "", (r"\[int\]\$ReviewAgents\s*=\s*[1-9]\d*",), ()),
     ("scripts/orchestrator/units/enqueue.md", "step 2",
      (r"review_lane\.py status", r"review_lane\.py tick", r"review_lane\.py collect"), ()),

@@ -791,4 +791,211 @@ if _BY_NAME is not None or (_ENUMERATION is not None and _KILL is not None):
           "`Start-Process -PassThru` returns and run `Stop-Process -Id $p.Id` (Bash: `kill $pid`); list in one call "
           "and kill in another if you must look first.")
 
+# 9. a .NET FILE CALL WITH A RELATIVE PATH AFTER A POWERSHELL LOCATION CHANGE. `cd`/`Set-Location`/`Push-Location`
+# move PowerShell's location (`$PWD`) and never the process's current directory, which every .NET API that takes a path
+# resolves a relative path against: it stays where the tool started, the main checkout. So
+# `cd <worktree>; [IO.File]::WriteAllText('tests/x.cs', …)` reads and writes the MAIN CHECKOUT's file: an edit meant
+# for a worktree lands in the main checkout, where it blocks every planner that reads a clean tree. The calls judged
+# (`_dotnet_path_calls`): a static call on a path-taking .NET type (`[IO.File]`, `[IO.Directory]`, `[IO.FileInfo]`,
+# `[IO.StreamWriter]`, `[IO.Path]::GetFullPath`, `[Xml.Linq.XDocument]::Load`, `[Xml.XmlWriter]::Create`,
+# `[IO.Compression.ZipFile]`, `[Reflection.Assembly]::LoadFrom` and kin), the same file types built by `New-Object` or
+# by a cast (`[IO.FileInfo]'x'`, `'x' -as [IO.FileInfo]`), and the instance methods `.Save(…)`, `.Load(…)` (an `[xml]`
+# document), `.MoveTo(…)`, `.CopyTo(…)` (a FileInfo) and `.Replace(dest, backup)` on a receiver that is visibly a file
+# item (a string's `.Replace` is spelled the same). EVERY path argument
+# is judged, each of a two-path method (`Copy`, `Move`, `Replace`, `ExtractToDirectory`): an absolute literal (`'E:/…'`,
+# `"C:\…"`, `\\server`, `/…`), a path built from the location (`$PWD`, `"$PWD/x"`, `(Get-Location)`, `(Resolve-Path …)`,
+# `(Convert-Path …)`, `(Join-Path …)`, `$ExecutionContext…`) or an item's `.FullName` passes (an item built from a
+# relative path, by `::new`, `New-Object` or a cast, is itself judged where it is built); a relative literal or another
+# variable is refused, because the hook cannot know what the variable holds. A step that sets the process directory itself
+# (`[Environment]::CurrentDirectory = …`, `[IO.Directory]::SetCurrentDirectory(…)`) clears the calls after it until the
+# next location change, and a call in a step whose location did not move passes.
+_IO_TYPES = r"(?:System\.)?IO\.(?:File|Directory|FileInfo|DirectoryInfo|StreamWriter|StreamReader|FileStream)"
+_STATIC_PATH_CALL = re.compile(
+    r"\[\s*(" + _IO_TYPES + r"|(?:System\.)?IO\.Path|(?:System\.)?IO\.Compression\.ZipFile|"
+    r"(?:System\.)?Xml\.Linq\.X(?:Document|Element)|(?:System\.)?Xml\.Xml(?:Reader|Writer)|"
+    r"(?:System\.)?Reflection\.Assembly)\s*\]\s*::\s*(\w+)\s*\(", re.I)
+_NEW_OBJECT_PATH = re.compile(r"\bNew-Object\s+(?:-TypeName\s+)?" + _IO_TYPES + r"\b\s*(?:-ArgumentList\s+|-Args\s+)?",
+                              re.I)
+_INSTANCE_PATH_CALL = re.compile(r"(?<!:)\.(?:Save|Load|MoveTo|CopyTo)\s*\(", re.I)
+#: `.Replace(` after a variable or a closing parenthesis: judged only when that receiver is visibly a file item.
+_REPLACE_CALL = re.compile(r"(\$[\w:]+|\))\s*\.Replace\s*\(", re.I)
+_FILE_ITEM = (r"(?:\b(?:Get-Item|gi|Get-ChildItem|gci|ls|dir)\b|\[\s*(?:System\.)?IO\.(?:File|Directory)Info\s*\]|"
+              r"\bNew-Object\s+(?:-TypeName\s+)?(?:System\.)?IO\.(?:File|Directory)Info\b)")
+_FILE_ITEM_RE = re.compile(_FILE_ITEM, re.I)
+_INFO_TYPE = r"\[\s*(?:System\.)?IO\.(?:File|Directory)Info\s*\]"
+#: A cast that builds a file item from its operand: `[IO.FileInfo]'x'`, `[IO.FileInfo]$p`, `[IO.FileInfo](…)`.
+_CAST_PATH = re.compile(_INFO_TYPE + r"(?!\s*::)\s*(?=['\"$(])", re.I)
+#: The same by `-as`: `'x' -as [IO.FileInfo]`.
+_AS_PATH = re.compile(r"""('[^']*'|"[^"]*"|\$[\w:]+)\s+-as\s+""" + _INFO_TYPE, re.I)
+#: The path arguments (by position) of the methods whose paths are not just the first argument.
+_PATH_ARGS = {"copy": (0, 1), "move": (0, 1), "replace": (0, 1, 2), "extracttodirectory": (0, 1),
+              "createfromdirectory": (0, 1), "getcurrentdirectory": (), "getlogicaldrives": ()}
+#: The static calls this rule judges on a type that is not one of the file types (`_IO_TYPES`); its other calls take no path.
+_PATH_METHODS_OF = {"path": {"getfullpath"}, "zipfile": {"extracttodirectory", "createfromdirectory", "open", "openread"},
+                    "xdocument": {"load"}, "xelement": {"load"}, "xmlreader": {"create"}, "xmlwriter": {"create"},
+                    "assembly": {"loadfrom", "loadfile", "unsafeloadfrom"}}
+_SETS_PROCESS_DIR = re.compile(r"\[\s*(?:System\.)?Environment\s*\]\s*::\s*CurrentDirectory\s*=|"
+                               r"\[\s*(?:System\.)?IO\.Directory\s*\]\s*::\s*SetCurrentDirectory\s*\(", re.I)
+_ANCHORED_PATH = re.compile(
+    r"""^\s*["']?(?:[A-Za-z]:[\\/]|\\\\|/)"""                                      # an absolute literal
+    r"""|^\s*\(?\s*"?\s*(?:\$PWD\b|\$\{PWD\}|\$\(\s*\$PWD\b|\$\(\s*Get-Location\b|\$ExecutionContext\b"""
+    r"""|\(?\s*(?:Resolve-Path|Convert-Path|Join-Path|Get-Location)\b)"""         # built from the location
+    r"""|^\s*\(?\s*(?:\$[\w:]+|\(.*\))\.FullName\b""", re.I)                        # an item's absolute name
+
+
+def _quoted_spans(text: str) -> list[tuple[int, int]]:
+    """The spans of PowerShell's string literals in `text` ('…' with '' as a quote, "…" with ` as escape). A `$( )` in a
+    double-quoted string is code, but the shared parser walks it as a step of its own, which this rule judges there."""
+    spans, k = [], 0
+    while k < len(text):
+        q = text[k]
+        if q not in "'\"":
+            k += 1
+            continue
+        j = k + 1
+        while j < len(text):
+            if q == '"' and text[j] == "`":
+                j += 2
+                continue
+            if text[j] == q:
+                if j + 1 < len(text) and text[j + 1] == q:
+                    j += 2
+                    continue
+                break
+            j += 1
+        spans.append((k, j))
+        k = j + 1
+    return spans
+
+
+def _arguments(text: str, k: int, closer: str | None) -> list[str]:
+    """The comma-separated arguments of `text` from `k` up to the `closer` that ends them at depth 0 (`)` for a call's
+    list; None for a `New-Object` argument list, which runs to the step's end), quotes and nested brackets respected."""
+    args, cur, depth, j = [], [], 0, k
+    spans = {a: b for a, b in _quoted_spans(text) if a >= k}
+    while j < len(text):
+        c = text[j]
+        if j in spans:
+            cur.append(text[j:spans[j] + 1])
+            j = spans[j] + 1
+            continue
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            if depth == 0:
+                if c == closer:
+                    break
+            else:
+                depth -= 1
+        elif c == "," and depth == 0:
+            args.append("".join(cur))
+            cur = []
+            j += 1
+            continue
+        cur.append(c)
+        j += 1
+    args.append("".join(cur))
+    return [a.strip() for a in args]
+
+
+def _operand(text: str, k: int) -> str:
+    """The operand that starts at `text[k]`: a quoted string, a parenthesized expression, or a variable with its members."""
+    spans = dict(_quoted_spans(text))
+    if k in spans:
+        return text[k:spans[k] + 1]
+    if text[k] == "(":
+        depth, j = 0, k
+        while j < len(text):
+            if j in spans:
+                j = spans[j] + 1
+                continue
+            depth += {"(": 1, ")": -1}.get(text[j], 0)
+            if depth == 0:
+                return text[k:j + 1]
+            j += 1
+        return text[k:]
+    return re.match(r"\$[\w:{}]*(?:\.\w+)*", text[k:]).group(0)
+
+
+def _file_item_receiver(text: str, m: re.Match) -> bool:
+    """Whether the receiver of the `.Replace(` at `m` is visibly a file item: a parenthesized expression that builds one
+    (`(Get-Item …)`), `$_`/`$PSItem` in a command that lists files, or a variable the command assigns one to."""
+    receiver = m.group(1)
+    if receiver == ")":
+        spans = _quoted_spans(text)
+        depth, j = 0, m.start(1)
+        while j >= 0:
+            if not any(a <= j <= b for a, b in spans):
+                depth += {")": 1, "(": -1}.get(text[j], 0)
+                if depth == 0:
+                    return bool(_FILE_ITEM_RE.search(text[j:m.start(1) + 1]))
+            j -= 1
+        return False
+    if receiver.lower() in ("$_", "$psitem"):
+        return bool(_FILE_ITEM_RE.search(cmd))
+    return bool(re.search(re.escape(receiver) + r"\s*=\s*\(?\s*" + _FILE_ITEM, cmd, re.I))
+
+
+def _dotnet_path_calls(text: str):
+    """Each .NET call in `text` that takes a path, as (the call as written, its path arguments). A call written inside a
+    string literal is text, not a call."""
+    quoted = _quoted_spans(text)
+    found = []
+    for m in _STATIC_PATH_CALL.finditer(text):
+        cls, method = m.group(1).rsplit(".", 1)[-1].lower(), m.group(2).lower()
+        if cls in _PATH_METHODS_OF and method not in _PATH_METHODS_OF[cls]:
+            continue
+        args = _arguments(text, m.end(), ")")
+        if cls == "path" and len(args) > 1:
+            found.append((m, args[1:2]))                     # GetFullPath(path, basePath): the base decides
+        else:
+            found.append((m, [args[i] for i in _PATH_ARGS.get(method, (0,)) if i < len(args)]))
+    for m in _NEW_OBJECT_PATH.finditer(text):
+        args = _arguments(text, m.end(), None)
+        found.append((m, [re.sub(r"^@?\(\s*", "", args[0])]))
+    for m in _INSTANCE_PATH_CALL.finditer(text):
+        args = _arguments(text, m.end(), ")")
+        if not re.fullmatch(r"\d+", args[0]):               # `String.CopyTo(0, chars, 0, n)` copies characters
+            found.append((m, args[:1]))
+    for m in _REPLACE_CALL.finditer(text):
+        if _file_item_receiver(text, m):
+            found.append((m, _arguments(text, m.end(), ")")[:2]))
+    for m in _CAST_PATH.finditer(text):
+        found.append((m, [_operand(text, m.end())]))
+    for m in _AS_PATH.finditer(text):
+        found.append((m, [m.group(1)]))
+    for m, paths in sorted(found, key=lambda f: f[0].start()):
+        if not any(a <= m.end() - 1 <= b for a, b in quoted):     # the call's own end: an `-as` starts at its operand
+            yield m.group(0), paths
+
+
+def _relative_dotnet_call(text: str) -> str | None:
+    """The first .NET call in `text` with a path argument that is not anchored, as written; None when every one is."""
+    for call, paths in _dotnet_path_calls(text):
+        if any(p and not _ANCHORED_PATH.match(p) for p in paths):
+            return call
+    return None
+
+
+_process_dir_set = False
+for _st in STEPS:
+    if _st.shell != shell_location.POWERSHELL:
+        continue
+    if _st.location is not None:
+        _process_dir_set = False         # a location change: the process directory set before it is not this location
+        continue
+    if _SETS_PROCESS_DIR.search(_st.text):
+        _process_dir_set = True
+        continue
+    if _process_dir_set or _st.cwd == ".":
+        continue
+    if (_call := _relative_dotnet_call(_st.text)) is not None:
+        block(f"`{_call[:70]}` follows a PowerShell location change (to `{_st.cwd or 'a directory the line does not fix'}`), "
+              "but .NET resolves a relative path against the PROCESS directory, which `cd`/`Set-Location` never move: "
+              "the call reads or writes the file of the directory the tool started in, the main checkout "
+              "(kb/Work PB7070: a worktree edit written this way landed in the main checkout). Use the Edit or Write tool, "
+              "or an absolute path for EVERY path argument (`(Join-Path $PWD 'x')`, `\"$PWD/x\"`, `(Resolve-Path x).Path`, "
+              "`$item.FullName`, `'E:/…'`), or `Get-Content`/"
+              "`Set-Content`, which resolve against the PowerShell location.")
+
 sys.exit(0)

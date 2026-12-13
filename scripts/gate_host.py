@@ -5,6 +5,7 @@ gate slot, the audit processes, the build, the listings, the test hosts and thei
 from __future__ import annotations
 
 import concurrent.futures
+import dataclasses
 import locale
 import os
 import re
@@ -32,7 +33,8 @@ from gate_slot import GateSlots, Slot  # noqa: E402
 import toolchain  # noqa: E402  — THE reader of toolchain.env, the versions CI and every host run
 import process_job  # noqa: E402  — THE one held process tree: an audit's or a test host's whole tree, stopped as one
 import gate_watchdog  # noqa: E402  — THE hang watchdog: a test host idle over its weights' window is HUNG
-from test_population import GATED_ASSEMBLIES, list_population, scrubbed_env  # noqa: E402
+from test_population import (GATED_ASSEMBLIES, PopulationError, UnreadableTrx, list_population,  # noqa: E402
+                             passed_cases, red_cases, scrubbed_env)
 sys.path.append(str(REPO / "scripts" / "orchestrator"))  # appended: no module of it shadows one of scripts/
 from coord import NEVER_WORK  # noqa: E402  — THE paths that are never work, so never part of a measured tree
 import queue_facts  # noqa: E402  — THE one reader of GitHub's facts: a merge-queue bounce's reds
@@ -68,6 +70,44 @@ GATE_CONFIGURATION = "Debug"
 #: which no gated target reads (the oracle host and the four test projects are in it). `GateBuildDriftTests` of the host
 #: self-test pins it to the solution.
 GATE_BUILD = "WiseOwl.Cobol.Gate.slnf"
+#: The target whose in-process suite rows (ConformanceSuiteTests) the suite lane runs its changed cases through
+#: (`Host.suite_cases`), as the merge group runs them, and the stem of that host's trx and log in the run directory.
+SUITE_ASSEMBLY = "Conformance"
+SUITE_RUN = "suite-cases"
+#: A Conformance suite row's display name (ConformanceSuiteTests.cs): its partition class, its method, and the case's
+#: id among its arguments, `id: "<id>"`.
+SUITE_ROW = re.compile(r'\.ConformanceSuiteTests_P\d+\.\w+\(.*\bid: "([^"]+)"')
+
+
+def suite_case_ids(repo: Path, folders: list[str]) -> list[str]:
+    """The id of every case in these case folders (`lane_classification.suite_case_folders`), read from each `.cob`
+    file's metadata block by this checkout's generator (its one reader of a header); a file with no block (a subprogram
+    a case names) is no case."""
+    if str(harness := REPO / "conformance-suite" / "harness") not in sys.path:
+        sys.path.insert(0, str(harness))
+    import generate  # noqa: PLC0415  (the one reader of a case's header)
+    ids: set[str] = set()
+    for folder in folders:
+        directory = repo / folder
+        for path in sorted(directory.glob("*.cob")) if directory.is_dir() else []:
+            header, _problems = generate.read_header(path.read_text(encoding="utf-8", errors="replace"))
+            if header is not None and header.fields.get("id"):
+                ids.add(str(header.fields["id"]))
+    return sorted(ids)
+
+
+def suite_rows(names: Counter, ids: list[str]) -> tuple[list[str], list[str]]:
+    """(the Conformance suite rows among `names` that run one of `ids`, the ids no row runs): `names` a listing
+    (`--list-tests`, a long name cut short with the truncation mark, which the host's retry hook reads as a prefix) or a
+    trx's passes."""
+    want = set(ids)
+    rows, seen = [], set()
+    for name in sorted(names):
+        m = SUITE_ROW.search(name)
+        if m and m.group(1) in want:
+            rows.append(name)
+            seen.add(m.group(1))
+    return rows, sorted(want - seen)
 
 #: A gated assembly's test processes in one gate, at most: its listing (`Host.listing`), its preflight host
 #: and its population host (`Host.run_host`), each started on the built dll. `selftests/gate/test_host.py` pins it.
@@ -203,6 +243,10 @@ class Host:
         #: The CPU seconds each test host's whole tree used (`watched`), by file stem, and the capture's (`oracle_digests`) under
         #: `CAPTURE_CPU`: what a gate's wall time cannot say, since the hosts and the audits share the box.
         self.cpu: dict[str, float] = {}
+        #: Where this gate's self-test runs write their verdict files (self_tests.py `--verdict-dir`, THE VERDICT FILE):
+        #: the gate's run directory, set once it has one (`Gate._gate`), so its record keeps what each self-test did and
+        #: the landing lane compares a merge-group red with it (land_lane.py `red_facts`). None: the runner's default.
+        self.self_test_verdicts: Path | None = None
 
     def stop_hosts(self) -> int:
         """Stop every test host running now, process trees and all, and every one that starts from now on; returns how many
@@ -221,6 +265,15 @@ class Host:
         """A slot of the GATE pool: the builds and test hosts the cap rations. `abandon` is polled while the gate queues:
         true withdraws its ticket and raises `QueueAbandoned`."""
         return GateSlots.for_repo(self.repo).acquire(label, say=say, abandon=abandon)
+
+    def widen_slot(self, slot: Slot, say: Callable[[str], None]) -> None:
+        """THE EXCLUSIVE STAGE'S HOLD (DESIGN-landing-pipeline.md section 3.2): `slot` comes to hold every slot of the gate pool
+        (`GateSlots.widen`), so no other gate runs beside the stage; `narrow_slot` gives the rest back."""
+        GateSlots.for_repo(self.repo).widen(slot, say=say)
+
+    def narrow_slot(self, slot: Slot) -> None:
+        """The exclusive stage is over: `slot` gives back the slots `widen_slot` took and keeps its own."""
+        slot.narrow()
 
     def peak_commit(self) -> int | None:
         """The peak commit of this gate's slot-held tree so far, in bytes (process_job.bound_peak_bytes):
@@ -248,7 +301,16 @@ class Host:
         if not base or not tree:
             return lane_classification.Lane("full", "no base or no measured tree: the full lane", tooling=True, reads_tooling=True)
         try:
-            return lane_classification.CLASSIFICATION.classify(lane_classification.changed(self.repo, base, tree))
+            lane = lane_classification.CLASSIFICATION.classify(lane_classification.changed(self.repo, base, tree))
+            if lane.name == "full":   # the suite lane is the local gate's alone (lane_classification.suite_lane)
+                status = lane_classification.changed_status(self.repo, base, tree)
+                suite = lane_classification.suite_lane(lane_classification.CLASSIFICATION, status)
+                if suite is not None:
+                    return suite
+                why = lane_classification.suite_refusal(lane_classification.CLASSIFICATION, status)
+                if why and why != "it adds no conformance case":
+                    lane = dataclasses.replace(lane, reason=f"{lane.reason}; not the suite lane: {why}")
+            return lane
         except (subprocess.CalledProcessError, OSError) as e:
             return lane_classification.Lane("full", f"the change could not be listed ({e}): the full lane", tooling=True,
                                    reads_tooling=True)
@@ -511,13 +573,18 @@ class Host:
                 return [f"{name} RED"]
         return []
 
-    @staticmethod
-    def gate_form(name: str, cmd: list[str], change: tuple[str, str] | None) -> list[str]:
-        """An audit's command as THE GATE runs it: the self-tests reuse recorded PASSes (SELF_TESTS_REUSE), and a
+    def verdict_dir(self) -> list[str]:
+        """The arguments that send a self-test run's verdict file into this gate's run directory
+        (`self_test_verdicts`); none before the gate has one."""
+        return ["--verdict-dir", str(self.self_test_verdicts)] if self.self_test_verdicts is not None else []
+
+    def gate_form(self, name: str, cmd: list[str], change: tuple[str, str] | None) -> list[str]:
+        """An audit's command as THE GATE runs it: the self-tests reuse recorded PASSes (SELF_TESTS_REUSE) and write
+        their verdict file into the gate's run directory (`verdict_dir`), and a
         CHANGE_SCOPED audit reads only the `change` (base, measured tree) when the gate knows one, and a BASE_SCOPED one
         judges the committed change from its base."""
         if name == "SELF-TESTS":
-            return [*cmd, SELF_TESTS_REUSE]
+            return [*cmd, SELF_TESTS_REUSE, *self.verdict_dir()]
         if name in CHANGE_SCOPED and change is not None:
             return [*cmd, "--base", change[0], "--tree", change[1]]
         if name in BASE_SCOPED and change is not None:
@@ -577,7 +644,7 @@ class Host:
     def built_self_tests(self, spawn: Spawn) -> tuple[list[str], list[str]]:
         """The self-tests that read the built assemblies (BUILT_SELF_TESTS), after the build. Returns (the RED reasons,
         the output lines): the gate prints them when it joins this, so they never interleave with a leg's report."""
-        rc, text, secs = self._captured(BUILT_SELF_TESTS, spawn)
+        rc, text, secs = self._captured([*BUILT_SELF_TESTS, *self.verdict_dir()], spawn)
         lines = [f"--- post-build self-tests ({secs:.1f}s) ---", *text.rstrip().splitlines()]
         if killed_by_signal(rc) is not None:   # a step terminated from outside is named, and the gate goes on to its verdict
             lines.append(killed_line("POST-BUILD SELF-TESTS", rc, secs))
@@ -593,6 +660,51 @@ class Host:
         Benchmarks project, which no gated target reads (about 10 s of every gate's build)."""
         return subprocess.run(["dotnet", "build", GATE_BUILD, "-v", "quiet"], cwd=self.repo,
                               **spawn()).returncode == 0
+
+    def suite_cases(self, base: str | None, tree: str | None, run: Path, handed: dict[str, str], spawn: Spawn,
+                    say: Callable[[str], None]) -> tuple[bool, str]:
+        """THE SUITE LANE's test (lane_classification.suite_lane): every case of a case folder the change adds a file to
+        (`lane_classification.suite_case_folders`) run as the merge group runs it, by the Conformance target's in-process
+        suite rows (ConformanceSuiteTests over the generator's `wiseowl` manifest, portable or not, judged with no
+        baseline): the target built, its rows of those cases listed (`suite_rows`) and run by its own host (`run_host`)
+        through the one retry channel (ONLY_CASES), handed the suite this gate generated (`handed`). (passed, the line that
+        says what ran); the host's trx and log are `<run>/<SUITE_RUN>.trx` and `.log`."""
+        if not base or not tree or not handed:
+            return False, "no base, no measured tree or no generated suite: the changed cases cannot be named or run"
+        folders = lane_classification.suite_case_folders(lane_classification.changed_status(self.repo, base, tree))
+        ids = suite_case_ids(self.repo, folders)
+        if not ids:
+            return False, f"none of the {len(folders)} case folder(s) the change adds files to holds a case with an id"
+        project = self.repo / GATED_ASSEMBLIES[SUITE_ASSEMBLY]
+        if subprocess.run(["dotnet", "build", str(project), "-v", "quiet"], cwd=self.repo, **spawn()).returncode != 0:
+            return False, f"{GATED_ASSEMBLIES[SUITE_ASSEMBLY]} did not build"
+        try:
+            listed, _ = self.listing(SUITE_ASSEMBLY, spawn, handed)
+        except (PopulationError, OSError, subprocess.SubprocessError) as e:
+            return False, f"the {SUITE_ASSEMBLY} population could not be listed ({e})"
+        rows, missing = suite_rows(listed, ids)
+        if missing:
+            return False, (f"{len(missing)} changed case(s) have no {SUITE_ASSEMBLY} suite row ({', '.join(missing[:3])}): "
+                           "the generated suite does not hold them")
+        only = run / f"only-{SUITE_RUN}.txt"
+        only.write_text("".join(f"{n}\n" for n in rows), encoding="utf-8", newline="\n")
+        rc = self.run_host(SUITE_ASSEMBLY, run, host_env(None, run / f"{SUITE_RUN}.observations.log", only, handed),
+                           spawn, SUITE_RUN, say)
+        trx = run / f"{SUITE_RUN}.trx"
+        try:
+            failed = sorted(red_cases([trx])) if trx.is_file() else []
+            passed = passed_cases([trx]) if trx.is_file() else Counter()
+        except UnreadableTrx as e:
+            return False, f"the {len(ids)} changed case(s) ran, and their results are unreadable ({e})"
+        _, unpassed = suite_rows(passed, ids)
+        said = (f"the {len(ids)} case(s) of {len(folders)} changed case folder(s) ran as {len(rows)} {SUITE_ASSEMBLY} "
+                f"suite row(s): {sum(passed.values())} passed, {len(failed)} failed")
+        if failed:
+            return False, f"{said} ({', '.join(failed[:3])}{' and more' if len(failed) > 3 else ''})"
+        if rc != 0 or not trx.is_file() or unpassed:
+            return False, (f"{said}; the host exited {rc}" + ("" if trx.is_file() else ", with no trx")
+                           + (f", and {len(unpassed)} case(s) passed no row ({', '.join(unpassed[:3])})" if unpassed else ""))
+        return True, said
 
     def listing(self, asm: str, spawn: Spawn, handed: dict[str, str] | None = None) -> tuple[Counter, str]:
         """`asm`'s population (`--list-tests`), its discovery handed the generated outputs its host is handed (`handed`,
@@ -615,6 +727,24 @@ class Host:
         """THE GATE'S PREFLIGHT (scripts/build_targets.json, `buildgraph.Graph.preflight`): each test
         assembly's declared classes, by assembly."""
         return self.graph().preflight()
+
+    def tracked_files(self, run: Path) -> Path:
+        """THE TRACKED-FILE LIST, ONCE PER GATE (DESIGN-landing-pipeline.md section 3.3): `git ls-files -z` at the repository root, run here, in
+        the gate's own process before any test host starts, its bytes written to `<run>/tracked-files.z`; every host is
+        handed the path (TRACKED_FILES). Raises OSError when git fails: a gate that cannot list its tree has a broken
+        checkout to report, never a partial list to hand down."""
+        listed = subprocess.run(["git", "ls-files", "-z"], cwd=self.repo, capture_output=True, check=False)
+        if listed.returncode != 0:
+            raise OSError(f"`git ls-files -z` in {self.repo} exited {listed.returncode}: "
+                          f"{listed.stderr.decode('utf-8', 'replace').strip()}")
+        path = run / TRACKED_FILES_NAME
+        path.write_bytes(listed.stdout)
+        return path
+
+    def exclusive(self) -> tuple[str, ...]:
+        """THE EXCLUSIVE STAGE (scripts/build_targets.json `"stage": "exclusive"`, `buildgraph.Graph.exclusive`;
+        DESIGN-landing-pipeline.md section 3.2): the assemblies whose tests start a build, each run alone after the solution build."""
+        return self.graph().exclusive()
 
     def test_dll(self, asm: str) -> Path:
         """`asm`'s BUILT test assembly, the one thing every gate host starts on: `dotnet test <dll>` runs
@@ -713,8 +843,16 @@ class Host:
         return text, "" if "Thread (" in text else f"{STACK_TOOL} found no managed thread in pids {pids}"
 
 
+#: ⛔ THE TRACKED-FILE LIST HANDED TO EVERY TEST HOST (DESIGN-landing-pipeline.md section 3.3): the path of
+#: the run's `git ls-files -z` output, written once by the gate before any host starts (`Host.tracked_files`).
+#: tests/_shared/TrackedTree.cs reads it instead of starting its own `git ls-files` in every host's loaded minutes.
+TRACKED_FILES = "WISEOWL_COBOL_TRACKED_FILES"
+#: Its file in the run directory.
+TRACKED_FILES_NAME = "tracked-files.z"
+
+
 def host_env(first: Path | None, observations: Path, only: Path | None = None,
-             handed: dict[str, str] | None = None) -> dict[str, str]:
+             handed: dict[str, str] | None = None, tracked: Path | None = None) -> dict[str, str]:
     """⛔ THE ONLY PLACE A TEST HOST'S ENVIRONMENT IS MADE (DESIGN-test-build-ci.md §3.14.3): the scrubbed environment — no stray
     WISEOWL_COBOL_GATE_*, WISEOWL_COBOL_SHARD, VSTest* or RunSettingsFilePath, so nothing can narrow the run — in English,
     with the one ordering channel (FIRST_CLASSES) when this gate has classes to run first, and the one retry channel
@@ -723,10 +861,12 @@ def host_env(first: Path | None, observations: Path, only: Path | None = None,
     on (kb/Work PB5231; `Generations.handed`), so the host runs exactly that suite. The test harness's observation
     log (every retry and non-observation of a child process, tests/_shared/ProcessObserver.cs) goes to `observations`
     in the run directory, one per host, so a non-observation is read beside the host's own log instead of in one temp
-    file every gate on the host appends to."""
+    file every gate on the host appends to. `tracked`: the run's tracked-file list (TRACKED_FILES), when the gate wrote
+    one."""
     order = {FIRST_CLASSES: str(first)} if first is not None else {}
     retry = {ONLY_CASES: str(only)} if only is not None else {}
-    return {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **order, **retry, **(handed or {}),
+    listed = {TRACKED_FILES: str(tracked)} if tracked is not None else {}
+    return {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **order, **retry, **(handed or {}), **listed,
             "WISEOWL_COBOL_HARNESS_LOG": str(observations)}
 
 

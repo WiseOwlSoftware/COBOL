@@ -61,6 +61,8 @@ internal static class OemConsoleCli
             psi.ArgumentList.Add(script);
         }
 
+        // The observation ends when the probe's whole tree has (the shell and the cobol it ran), so the captures are read
+        // after every process that wrote them is gone; one still held then names its holder (HeldFile).
         var r = ProcessObserver.ObserveOrThrow(psi);
         Assert.True(File.Exists(output) && File.Exists(error),
             $"the command produced no capture at all.\nstdout:\n{r.Stdout}\nstderr:\n{r.Stderr}");
@@ -68,13 +70,13 @@ internal static class OemConsoleCli
         if (OperatingSystem.IsWindows())
         {
             // The premise, measured: without cp437 in force a probe of the bytes would pass on a build that re-encodes.
-            string cp = File.ReadAllText(codePage);
+            string cp = HeldFile.ReadAllText(codePage);
             Assert.True(cp.Contains("437", StringComparison.Ordinal),
                 "the probe could not put its own console into cp437, so it was NOT exercising a code page and its green "
                 + $"means nothing. chcp said: {cp}");
         }
 
-        return new Capture(File.ReadAllBytes(output), File.ReadAllBytes(error));
+        return new Capture(HeldFile.ReadAllBytes(output), HeldFile.ReadAllBytes(error));
     }
 
     private static string Quoted(string argument) => $"\"{argument}\"";

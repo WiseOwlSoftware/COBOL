@@ -26,9 +26,10 @@ Non-negotiables:
 - You do not land: PUSH your commits to the branch (`git push origin <branch>`, plain, never forced, never main), then return DONE with the PUSHED head: unpushed commits are not where the review and the landing read the branch. Your commits are unreviewed work, so the branch is reviewed again at its new tip and
   only then landed by the loop's landing lane (`land_lane.py` runs `enqueue.py land`, which refuses an unreviewed tip,
   exit 11; MANDATORY-PRACTICES I10, L9, L12). A stop you resolved with no commit of your own is said so
-  in the report with its cause, and the enqueue unit re-arms it (`land_lane.py rearm`). Never open, queue or merge a
+  in your result's prose with its cause, and the enqueue unit re-arms it (`land_lane.py rearm`). Never open, queue or merge a
   pull request by hand, never push to main (kb/Work PB3023).
-- Never `git stash`; checkpoint with commits and `STATUS.md`. The one exception at your turn cap: with your OWN gate still running on your committed head and nothing uncommitted, hand the gate over instead of stopping: STATUS.md `GATE: pending in <run>`, the report's Status line `Status: GATE-PENDING` with `Gate run: <run>`, and return status GATE-PENDING with `gate_run` and `head` (the rolling wave awaits the run's verdict; MANDATORY-PRACTICES P2); never before the cap, and never for a gate that is not yours.
+- Never write the report's header (its status, its head, its `**Lane:**` line, its account): the lane writes them when it closes your work, from your pushed head and the result you return (`jobs.py finish` when your prompt names your job; the brief's RETURN; DESIGN-landing-pipeline.md section 8.3).
+- Never `git stash`; checkpoint with commits and `STATUS.md`. The one exception at your turn cap: with your OWN gate still running on your committed head and nothing uncommitted, hand the gate over instead of stopping: push that head, STATUS.md `GATE: pending in <run>`, and return DONE with the run in your prose (the landing lane waits for the run at your pushed head and writes the report from its verdict; MANDATORY-PRACTICES P2); never before the cap, and never for a gate that is not yours.
 
 Why these settings (kb/Work PB3023, DESIGN-test-build-ci.md section 3.17.5): the lander role retired with the train;
 what a script cannot decide at the landing is one branch's conflict or red, a smaller job than a train (turn cap 160).
