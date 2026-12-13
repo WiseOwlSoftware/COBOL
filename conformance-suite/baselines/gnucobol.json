@@ -2247,6 +2247,7 @@
       "w85_pb7035_merge_output_procedure_segments": "PASS",
       "w85_pb7035_numval_decimal_point_comma": "PASS",
       "w85_pb7035_random_both_forms_first_reference": "PASS",
+      "w85_pb7035_receive_each_form": "FAIL",
       "w85_pb7035_segment_limit_1": "PASS",
       "w85_pb7035_segment_limit_49": "PASS",
       "w85_pb7035_segment_number_range_and_declaratives": "PASS",
