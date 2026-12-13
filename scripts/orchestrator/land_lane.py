@@ -874,13 +874,13 @@ def _iso(t: str) -> dt.datetime | None:
 # INFRA red has no red case and so no key: it is re-queued once per landing as before.
 # A RED AUDIT OR SELF-TEST IS A RED CASE: the run's failed jobs' log (queue_facts.FAILED_LOG, read by
 # queue_facts.failed_steps) names each failed step; a step that runs a gate audit (gate_audits.ci_step_audits) or prints
-# a `=== <NAME>: RED` verdict line is the case `audit:<NAME>`, and each self-test self_tests.py ran RED is the case
-# `self-test:<path>` (`check_reds`). The branch's GREEN record passed every audit its lane ran (gate_audits.audits_run:
-# SELF-TESTS only when its change touched tooling) and lists every audit, so the rules above classify one too: GENUINE
-# when the record's gate did not run it, RUNNER (a Linux or runner difference: a hook's executable bit, which git on Windows
-# ignores) when it ran GREEN there. THE DECISION: an audit or a self-test is deterministic, never a flake, so a red one
-# NEVER earns the re-queue (`bounce_step`): re-running it meets the same red. It ends the
-# watch BOUNCED, the finisher's, whatever its class. INFRA stays for a failed run whose failed jobs printed no red verdict
+# a red verdict line (`=== <NAME>: RED`, REFUSED, FAIL or HANG; queue_facts.RED_VERDICT) is the case `audit:<NAME>`,
+# and each self-test self_tests.py ran RED is the case `self-test:<path>` (`check_reds`). The branch's GREEN record
+# passed every audit its lane ran (gate_audits.audits_run: SELF-TESTS only when its change touched tooling) and lists
+# every audit, so the rules above classify one too: GENUINE when the record's gate did not run it, RUNNER (a Linux or
+# runner difference: a hook's executable bit, which git on Windows ignores) when it ran GREEN there. THE DECISION: an
+# audit or a self-test is deterministic, never a flake, so a red one NEVER earns the re-queue (`bounce_step`):
+# re-running it meets the same red. It ends the watch BOUNCED, the finisher's, whatever its class. INFRA stays for a failed run whose failed jobs printed no red verdict
 # and hold no red test; a run whose failed jobs' log could not be read is UNCLASSIFIED, never INFRA.
 # EVERY BOUNCED OR HELD END REACHES THE BRANCH'S OWNER THE SAME TICK: a mailbox message to its account's
 # lane (the survey row's owner, owner.py) with the pull request, run, class and reason, and a BOUNCED end marks the
@@ -890,7 +890,7 @@ HOLD_BOUNCE = "hold-for-fix"        # the WatchStep act that holds one whose cau
 CLASSIFY = "classify"               # the WatchStep act that asks for a bounce's class before the watch decides
 FINISH = "finish"                   # the WatchStep act that hands a required check's red before the queue to its finisher
 NAMED = 3                           # how many red cases a class's reason names
-AUDIT_CASE = "audit:"               # the red case of a failed audit step or `=== <NAME>: RED` line: audit:<NAME>
+AUDIT_CASE = "audit:"               # the red case of a failed audit step or red verdict line: audit:<NAME>
 SELF_TEST_CASE = "self-test:"       # the red case of a self-test self_tests.py ran RED: self-test:<path>
 SELF_TESTS = "SELF-TESTS"           # the gate audit a self-test case belongs to (gate_audits.AUDITS)
 

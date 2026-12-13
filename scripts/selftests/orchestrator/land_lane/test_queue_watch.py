@@ -798,6 +798,19 @@ def case_024_pr_2746_a_red_self_test_is_a_red_case_never_infra(expect):
            and classify_red(no_log)[0] == lm.UNCLASSIFIED and "FAILED-LOG.txt" in no_log.unobserved
            and silent.failed == {"audit:LINE ENDINGS"} and classify_red(silent)[0] == lm.RUNNER,
            f"{unrun} {died} {no_log} {silent}")
+    (dest / queue_facts.FAILED_LOG).write_text(
+        "ci-gate\tThe shards' union (test_population.py check)\t2026-12-13T02:47:01.0Z === POPULATION Unit "
+        "(Linux shards): RED — 3 NEVER RAN — 10/13 cases ran ===\n"
+        "audits (citations)\tDEVLOG — one new entry (devlog.py check)\t2026-12-13T02:37:10.0Z === DEVLOG CHECK: "
+        "REFUSED (1 reason(s)) ===\n", encoding="utf-8", newline="\n")
+    ci_only = red_facts(att, pr2746, answers(49056857341))
+    ci_cls, ci_why = classify_red(ci_only)
+    ci_step = bounce_step({}, pr2746, ci_cls, ci_why, ci_only.failed, frozenset())
+    expect("a red check CI runs outside the gate's audits (the shards' population check, the DEVLOG check) is a red "
+           "case by its own verdict line, whatever its label's case: GENUINE (no gate ran it), never INFRA, never re-queued",
+           ci_only.failed == {"audit:POPULATION Unit (Linux shards)", "audit:DEVLOG CHECK"} and ci_cls == lm.GENUINE
+           and ci_step.state == LEFT and ci_step.act == "",
+           f"{ci_only} {ci_cls} {ci_why} {ci_step}")
     (dest / queue_facts.FAILED_LOG).write_text(log, encoding="utf-8", newline="\n")
     import gate_audits  # noqa: PLC0415
     by_step = gate_audits.ci_step_audits((REPO / gate_audits.CI_WORKFLOW).read_text(encoding="utf-8"))

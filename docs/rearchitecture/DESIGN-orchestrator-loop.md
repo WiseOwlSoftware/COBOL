@@ -744,7 +744,8 @@ and leaves a MERGE, GENUINE or UNCLASSIFIED red, or a second red, BOUNCED to the
 (`land_lane.py`, the class section above `watch_step`; `landing_measure.py` records each). A red case is a failed test
 of the run's results OR a red check of its failed jobs' log (`queue_facts.FAILED_LOG`, `failed_steps`):
 each self-test self_tests.py ran RED is `self-test:<path>`, and each audit a failed step runs
-(`gate_audits.ci_step_audits`) or names in a `=== <NAME>: RED` line is `audit:<NAME>` (`land_lane.check_reds`). A check
+(`gate_audits.ci_step_audits`) or names in a red verdict line (`=== <NAME>: RED`, REFUSED, FAIL or HANG, whatever
+its label's case: `queue_facts.RED_VERDICT`) is `audit:<NAME>` (`land_lane.check_reds`). A check
 classifies by the same record (GENUINE when the record's gate did not run it, `gate_audits.audits_run`; RUNNER when it
 ran GREEN there) and is NEVER re-queued: an audit or a self-test is deterministic, so a re-run meets it again. INFRA is a failed run with no red test and no red
 verdict; a run whose failed jobs' log was not fetched is UNCLASSIFIED. **Every BOUNCED end reaches its owner the same
