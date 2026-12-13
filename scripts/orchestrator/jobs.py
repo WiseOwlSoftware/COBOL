@@ -482,7 +482,7 @@ def gate_brief(s: Subject, tip: str, gate_line: str, job_id: str, cdir: pathlib.
     authorization, stop and scratch sentences, the finisher brief's UNTESTED stop with the RED gate's own line, and the
     result returned through `jobs.py finish`."""
     import review_lane  # noqa: PLC0415
-    return (review_lane.AUTH + f"You are the GATE FINISHER for branch {s.branch} (kb/Work PB7080; "
+    return (review_lane.AUTH + f"You are the GATE FINISHER for branch {s.branch} ("
             "DESIGN-landing-pipeline.md section 8.3). Your brief is "
             f"{repo / '.claude' / 'skills' / 'workstream' / 'templates' / 'finisher-brief.md'}: read it WHOLE and follow it, "
             f"the UNTESTED stop first: no GREEN gate covers the tip {tip} because the lane's gate of it read RED ({gate_line}). "
