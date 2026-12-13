@@ -284,8 +284,9 @@ def top_table(eds: tuple[Edition, ...]) -> str:
         notes = ed.part("open work notes")
         harm = f' <span class="dim">({len(notes.data.get("HARM", []))} harm)</span>' if notes.measured else ""
         gap = ed.part("inventory GAP")
-        # a bounded inventory (edition_status.inventory_count): beside a nonzero GAP, the items whose rules have no row yet
-        bound = f' <span class="dim">({e(gap.shown)})</span>' if gap.measured and gap.data.get("gap") and gap.shown else ""
+        # a bounded inventory (edition_status.inventory_count): the count holds the items whose rules have no row yet,
+        # so the cell says what it counts whenever such items are in it, a zero GAP included
+        bound = f' <span class="dim">({e(gap.shown)})</span>' if gap.measured and gap.shown else ""
         rows.append(f'<tr><td><a href="#e{ed.year}">{ed.year}</a></td><td>{verdict_pill(ed)}</td>'
                     + count_cell(gap, bound) + count_cell(ed.part("code reads"))
                     + count_cell(notes, harm) + count_cell(ed.part("catalog prose holes")) + "</tr>")
@@ -355,7 +356,8 @@ def clip(text: str, width: int = EVIDENCE_WIDTH) -> str:
     """`text` whole when it fits `width`, else cut at the last word boundary within it and closed with an ellipsis."""
     if len(text) <= width:
         return text
-    return text[:width].rsplit(" ", 1)[0].rstrip(" ,;:") + " …"
+    head = text[:width].rsplit(" ", 1)[0].rstrip(" ,;:")
+    return (head if len(head) >= width // 2 else text[:width - 2].rstrip()) + " …"
 
 
 def flight_table(branches: list[Branch]) -> str:
@@ -377,7 +379,7 @@ def flight_html(flight: tuple[Branch, ...] | Unmeasured, year: int | None) -> st
 
 def pace_text(headroom: float) -> str:
     """The room left under today's allowance in words: `4.3 points remain today`, or `1.2 points are over it`."""
-    return f"{headroom:.1f} points remain today" if headroom >= 0 else f"{-headroom:.1f} points are over it"
+    return f"{max(0.0, headroom):.1f} points remain today" if round(headroom, 1) >= 0 else f"{-headroom:.1f} points are over it"
 
 
 def pacing_html(budget: dict | Unmeasured, land: dict | Unmeasured) -> str:
@@ -388,7 +390,7 @@ def pacing_html(budget: dict | Unmeasured, land: dict | Unmeasured) -> str:
         quota = (f'<div class="meter-card"><div class="meter-head"><span class="t">Weekly quota, {e(budget["account"])}</span>'
                  f'<span class="v num">{used:g} % used · allowance {allow:g} % (day {budget["day"]}) · '
                  f'{e(budget["decision"])}</span></div><div class="meter"><div class="fill" style="width:'
-                 f'{min(100.0, used):.1f}%"></div></div><p class="note">{used:g} % of the week\'s quota used; today\'s allowance is {allow:g} %, '
+                 f'{min(100.0, used):.1f}%"></div></div><p class="note">about {used:g} % of the week\'s quota used (an estimate from the last meter reading and the usage since); today\'s allowance is {allow:g} %, '
                  f'so {pace_text(float(budget["headroom_pct"]))}.</p></div>')
     if isinstance(land, Unmeasured):
         thru = unmeasured_html(land)

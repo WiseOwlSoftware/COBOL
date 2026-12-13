@@ -56,6 +56,13 @@ def case_02b_a_bounded_inventory_at_zero_gap_is_not_complete(expect):
            C.clip("alpha beta gamma delta", 12) == "alpha beta …" and C.clip("short", 12) == "short")
     expect.equal("the pacing sentence", (C.pace_text(4.28), C.pace_text(-1.24)),
                  ("4.3 points remain today", "1.2 points are over it"))
+    expect.equal("a headroom that rounds to zero is no overrun and no negative zero", C.pace_text(-0.04),
+                 "0.0 points remain today")
+    expect("the top table says what a zero-GAP bounded count counts, never a bare number under Inventory GAP",
+           "89 clauses pending adjudication have no rule row yet" in C.top_table((ed,)))
+    long_token = "a " + "y" * 300
+    expect("a short first word before a long unbroken token keeps the token's head, not a bare word and an ellipsis",
+           C.clip(long_token, 40) == long_token[:38].rstrip() + " …" and C.clip(" " + "x" * 300, 40).strip(" …") != "")
 
 
 def case_03_the_work_in_flight_by_edition(expect):
