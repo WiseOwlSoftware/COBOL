@@ -18,8 +18,13 @@
       *> status 39 (clause VII.1.3.5 GRL2.3f: the OPEN is unsuccessful
       *> because of a conflict between the fixed file attributes and
       *> those specified in the program). The test displays the first
-      *> status, 00 (the creation conflicts with nothing), and whether
-      *> the second is one of the two.
+      *> status, that of OPEN OUTPUT PRT1, 00 (the creation conflicts
+      *> with nothing), and whether the second is one of the two.
+      *> clause XIII.4.5.4 GR18 (record sizes are established when the
+      *> file is created) is the rule the second OPEN strains; that
+      *> two names assigned to one literal reach one file is the
+      *> implementor's meaning of the literal (clause XIII.2.3.3 SR3),
+      *> which the test assumes.
       *> Fails to translate if RECORD CONTAINS or two files assigned
       *> to one name are refused; or with any other second status.
        IDENTIFICATION DIVISION.
@@ -50,11 +55,11 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT1.
+           DISPLAY "OPEN " ST1.
            INITIATE R1.
            GENERATE D1.
            TERMINATE R1.
            CLOSE PRT1.
-           DISPLAY "OPEN " ST1.
            OPEN EXTEND PRT2.
            IF ST2 = "00"
                INITIATE R2
