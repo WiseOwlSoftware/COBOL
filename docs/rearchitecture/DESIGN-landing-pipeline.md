@@ -565,8 +565,8 @@ into a wrong value (both lower 18 to 17; the tree holds 16), and the next gate i
   the merged tree's own scan, and only after verify.py's checks show that scan measured every file; it keeps each entry
   a finding matches, with its reason, and refuses to add one. Its entries are verify.py's identities
   (`baseline_identities`, 5.4), so an entry whose match or ordinal moved is growth and a reworded reason is none. It runs
-  three semgrep scans (the rules' controls, the parse census of the product tree, the rules over it), so a host without
-  semgrep at toolchain.env's version fails it and the tree stays as merged. The edges ratchet's is
+  three semgrep scans (the rules' controls, the parse census of the product tree, the rules over it), so on a host
+  without semgrep it fails and the tree stays as merged. The edges ratchet's is
   `ArchitectureEdgesDriftTests.RatchetCommand`, word for word (a run of `EveryProductDependency` with
   `WISEOWL_COBOL_ARCH_EDGES_RATCHET=1` over the RepoDrift build): it deletes the pairs the walk does not measure, lowers
   `uses` and `walkUses` to what the census and the walk count, deletes a row both count at zero, and keys the file to the
