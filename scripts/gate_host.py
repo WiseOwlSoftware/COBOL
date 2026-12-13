@@ -32,7 +32,8 @@ from gate_slot import GateSlots, Slot  # noqa: E402
 import toolchain  # noqa: E402  — THE reader of toolchain.env, the versions CI and every host run
 import process_job  # noqa: E402  — THE one held process tree: an audit's or a test host's whole tree, stopped as one
 import gate_watchdog  # noqa: E402  — THE hang watchdog: a test host idle over its weights' window is HUNG
-from test_population import GATED_ASSEMBLIES, list_population, scrubbed_env  # noqa: E402
+from test_population import (GATED_ASSEMBLIES, PopulationError, UnreadableTrx, list_population,  # noqa: E402
+                             passed_cases, red_cases, scrubbed_env)
 sys.path.append(str(REPO / "scripts" / "orchestrator"))  # appended: no module of it shadows one of scripts/
 from coord import NEVER_WORK  # noqa: E402  — THE paths that are never work, so never part of a measured tree
 import queue_facts  # noqa: E402  — THE one reader of GitHub's facts: a merge-queue bounce's reds
@@ -68,8 +69,44 @@ GATE_CONFIGURATION = "Debug"
 #: which no gated target reads (the oracle host and the four test projects are in it). `GateBuildDriftTests` of the host
 #: self-test pins it to the solution.
 GATE_BUILD = "WiseOwl.Cobol.Gate.slnf"
-#: The compiler's command-line project, the `cobol` the suite lane runs its added cases on (`Host.suite_cases`).
-SUITE_COMPILER_PROJECT = "src/WiseOwl.Cobol.Cli/WiseOwl.Cobol.Cli.csproj"
+#: The target whose in-process suite rows (ConformanceSuiteTests) the suite lane runs its changed cases through
+#: (`Host.suite_cases`), as the merge group runs them, and the stem of that host's trx and log in the run directory.
+SUITE_ASSEMBLY = "Conformance"
+SUITE_RUN = "suite-cases"
+#: A Conformance suite row's display name (ConformanceSuiteTests.cs): its partition class, its method, and the case's
+#: id among its arguments, `id: "<id>"`.
+SUITE_ROW = re.compile(r'\.ConformanceSuiteTests_P\d+\.\w+\(.*\bid: "([^"]+)"')
+
+
+def suite_case_ids(repo: Path, folders: list[str]) -> list[str]:
+    """The id of every case in these case folders (`lane_classification.suite_case_folders`), read from each `.cob`
+    file's metadata block by this checkout's generator (its one reader of a header); a file with no block (a subprogram
+    a case names) is no case."""
+    if str(harness := REPO / "conformance-suite" / "harness") not in sys.path:
+        sys.path.insert(0, str(harness))
+    import generate  # noqa: PLC0415  (the one reader of a case's header)
+    ids: set[str] = set()
+    for folder in folders:
+        directory = repo / folder
+        for path in sorted(directory.glob("*.cob")) if directory.is_dir() else []:
+            header, _problems = generate.read_header(path.read_text(encoding="utf-8", errors="replace"))
+            if header is not None and header.fields.get("id"):
+                ids.add(str(header.fields["id"]))
+    return sorted(ids)
+
+
+def suite_rows(names: Counter, ids: list[str]) -> tuple[list[str], list[str]]:
+    """(the Conformance suite rows among `names` that run one of `ids`, the ids no row runs): `names` a listing
+    (`--list-tests`, a long name cut short with the truncation mark, which the host's retry hook reads as a prefix) or a
+    trx's passes."""
+    want = set(ids)
+    rows, seen = [], set()
+    for name in sorted(names):
+        m = SUITE_ROW.search(name)
+        if m and m.group(1) in want:
+            rows.append(name)
+            seen.add(m.group(1))
+    return rows, sorted(want - seen)
 
 #: A gated assembly's test processes in one gate, at most: its listing (`Host.listing`), its preflight host
 #: and its population host (`Host.run_host`), each started on the built dll. `selftests/gate/test_host.py` pins it.
@@ -600,42 +637,50 @@ class Host:
         return subprocess.run(["dotnet", "build", GATE_BUILD, "-v", "quiet"], cwd=self.repo,
                               **spawn()).returncode == 0
 
-    def suite_cases(self, base: str | None, tree: str | None, run: Path, suites: Path | None,
-                    spawn: Spawn) -> tuple[bool, str]:
-        """THE SUITE LANE's test (lane_classification.suite_lane): the compiler's command-line project built, and every
-        conformance case the change ADDS run on it by the suite's own harness (conformance-suite/harness/run.py) over the
-        suite this gate generated (`suites`). (passed, the line that says what ran); the harness's output is
-        `<run>/suite-cases.log`."""
-        if not base or not tree or suites is None:
-            return False, "no base, no measured tree or no generated suite: the added cases cannot be named or run"
-        sys.path.insert(0, str(self.repo / "conformance-suite" / "harness"))
-        import generate  # noqa: PLC0415  (the one reader of a case's header)
-        added = sorted(p for p, st in lane_classification.changed_status(self.repo, base, tree).items()
-                       if st == "A" and p.startswith(lane_classification.SUITE_ADDED))
-        ids: list[str] = []
-        for p in added:
-            path = self.repo / p
-            if path.suffix != ".cob" or not path.is_file():
-                continue
-            header, _problems = generate.read_header(path.read_text(encoding="utf-8", errors="replace"))
-            if header is not None and header.fields.get("id"):
-                ids.append(str(header.fields["id"]))
+    def suite_cases(self, base: str | None, tree: str | None, run: Path, handed: dict[str, str], spawn: Spawn,
+                    say: Callable[[str], None]) -> tuple[bool, str]:
+        """THE SUITE LANE's test (lane_classification.suite_lane): every case of a case folder the change adds a file to
+        (`lane_classification.suite_case_folders`) run as the merge group runs it, by the Conformance target's in-process
+        suite rows (ConformanceSuiteTests over the generator's `wiseowl` manifest, portable or not, judged with no
+        baseline): the target built, its rows of those cases listed (`suite_rows`) and run by its own host (`run_host`)
+        through the one retry channel (ONLY_CASES), handed the suite this gate generated (`handed`). (passed, the line that
+        says what ran); the host's trx and log are `<run>/<SUITE_RUN>.trx` and `.log`."""
+        if not base or not tree or not handed:
+            return False, "no base, no measured tree or no generated suite: the changed cases cannot be named or run"
+        folders = lane_classification.suite_case_folders(lane_classification.changed_status(self.repo, base, tree))
+        ids = suite_case_ids(self.repo, folders)
         if not ids:
-            return False, f"none of the {len(added)} added path(s) under conformance-suite/cases/ is a case with an id"
-        project = self.repo / SUITE_COMPILER_PROJECT
+            return False, f"none of the {len(folders)} case folder(s) the change adds files to holds a case with an id"
+        project = self.repo / GATED_ASSEMBLIES[SUITE_ASSEMBLY]
         if subprocess.run(["dotnet", "build", str(project), "-v", "quiet"], cwd=self.repo, **spawn()).returncode != 0:
-            return False, f"{SUITE_COMPILER_PROJECT} did not build"
-        dll = self.built_assembly(project.parent, "cobol")
-        cobol = dll.with_suffix(".exe") if os.name == "nt" else dll.with_suffix("")
-        cmd = [sys.executable, str(self.repo / "conformance-suite" / "harness" / "run.py"), "--compiler", "wiseowl",
-               "--set", f"cobol={cobol}", "--suites", str(suites), "--out", str(run / "suite-cases")]
-        for i in ids:
-            cmd += ["--test", i]
-        p = subprocess.run(cmd, cwd=self.repo, capture_output=True, text=True, encoding="utf-8", errors="replace", **spawn())
-        (run / "suite-cases.log").write_text(p.stdout + p.stderr, encoding="utf-8", newline="\n")
-        verdict = next((ln.strip() for ln in reversed(p.stdout.splitlines()) if ln.startswith("=== CONFORMANCE RUN: ")),
-                       f"run.py exited {p.returncode} with no verdict line")
-        return p.returncode == 0, f"the {len(ids)} added case(s) ran: {verdict}"
+            return False, f"{GATED_ASSEMBLIES[SUITE_ASSEMBLY]} did not build"
+        try:
+            listed, _ = self.listing(SUITE_ASSEMBLY, spawn, handed)
+        except (PopulationError, OSError, subprocess.SubprocessError) as e:
+            return False, f"the {SUITE_ASSEMBLY} population could not be listed ({e})"
+        rows, missing = suite_rows(listed, ids)
+        if missing:
+            return False, (f"{len(missing)} changed case(s) have no {SUITE_ASSEMBLY} suite row ({', '.join(missing[:3])}): "
+                           "the generated suite does not hold them")
+        only = run / f"only-{SUITE_RUN}.txt"
+        only.write_text("".join(f"{n}\n" for n in rows), encoding="utf-8", newline="\n")
+        rc = self.run_host(SUITE_ASSEMBLY, run, host_env(None, run / f"{SUITE_RUN}.observations.log", only, handed),
+                           spawn, SUITE_RUN, say)
+        trx = run / f"{SUITE_RUN}.trx"
+        try:
+            failed = sorted(red_cases([trx])) if trx.is_file() else []
+            passed = passed_cases([trx]) if trx.is_file() else Counter()
+        except UnreadableTrx as e:
+            return False, f"the {len(ids)} changed case(s) ran, and their results are unreadable ({e})"
+        _, unpassed = suite_rows(passed, ids)
+        said = (f"the {len(ids)} case(s) of {len(folders)} changed case folder(s) ran as {len(rows)} {SUITE_ASSEMBLY} "
+                f"suite row(s): {sum(passed.values())} passed, {len(failed)} failed")
+        if failed:
+            return False, f"{said} ({', '.join(failed[:3])}{' and more' if len(failed) > 3 else ''})"
+        if rc != 0 or not trx.is_file() or unpassed:
+            return False, (f"{said}; the host exited {rc}" + ("" if trx.is_file() else ", with no trx")
+                           + (f", and {len(unpassed)} case(s) passed no row ({', '.join(unpassed[:3])})" if unpassed else ""))
+        return True, said
 
     def listing(self, asm: str, spawn: Spawn, handed: dict[str, str] | None = None) -> tuple[Counter, str]:
         """`asm`'s population (`--list-tests`), its discovery handed the generated outputs its host is handed (`handed`,
