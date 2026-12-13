@@ -223,6 +223,7 @@ sys.path.insert(0, str(HERE.parent))
 import buildgraph  # noqa: E402  (scripts/: the build store and its transport to CI, kb/Work PB5235)
 import abi_pin  # noqa: E402  (scripts/: the ABI pin's Failure, the class a merge that could not be completed carries)
 import coord  # noqa: E402
+import detached  # noqa: E402  (scripts/: THE one opener of a file several processes append to, `detached.open_shared_text`)
 import devlog  # noqa: E402  (scripts/: the one definition of a landing's new entry, its pending entries and its stamp)
 import gate_slot  # noqa: E402  (the OS lock: the land lock)
 import landing_measure  # noqa: E402
@@ -739,7 +740,7 @@ def record_blocked(branch: str, wt: pathlib.Path, line: str, say: Say,
     if rep is None:
         say(f"enqueue: no fix-lane report under {rdir} names {branch}; recorded nowhere but here: {line}")
         return
-    with (rdir / rep.name).open("a", encoding="utf-8", newline="\n") as f:
+    with detached.open_shared_text(rdir / rep.name) as f:
         f.write(f"\n{line}\n")
     say(f"enqueue: recorded in {rep.name}: {line}")
 
