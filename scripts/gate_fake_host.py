@@ -84,7 +84,7 @@ class FakeHost(Host):
         self.cases_run: list[str] = []
         self.committed_tree = self.trees[0]  # HEAD's tree: a gate of a clean working tree measures it
         self.slots_taken = 0
-        self.suite_seen = None   # the generated suite the suite lane handed `suite_cases`
+        self.suite_seen = None   # what the suite lane handed `suite_cases`: the generated outputs, by variable
         self.audited = self.built = self.toolchain_checked = False
         self.tooling_seen: bool | None = None   # what `audits` was told about the change
         self.change_seen: tuple[str, str] | None = None   # the (base, measured tree) `audits` was handed (kb/Work PB5225)
@@ -313,13 +313,13 @@ class FakeHost(Host):
         self.events.append("fetch")
         return []
 
-    def suite_cases(self, base, tree, run, suites, spawn):
-        """The planted suite lane's test: `suite-red` plants an added case that fails; it records the suite it was handed."""
+    def suite_cases(self, base, tree, run, handed, spawn, say):
+        """The planted suite lane's test: `suite-red` plants a changed case that fails; it records what it was handed."""
         self.events.append("suite")
-        self.suite_seen = suites
+        self.suite_seen = handed
         if "suite-red" in self.plant:
-            return False, "the 1 added case(s) ran: === CONFORMANCE RUN: RED — planted ==="
-        return True, "the 1 added case(s) ran: === CONFORMANCE RUN: GREEN — planted ==="
+            return False, "the 1 case(s) of 1 changed case folder(s) ran as 4 Conformance suite row(s): 3 passed, 1 failed"
+        return True, "the 1 case(s) of 1 changed case folder(s) ran as 4 Conformance suite row(s): 4 passed, 0 failed"
 
     def build(self, spawn) -> bool:
         self.built = True
