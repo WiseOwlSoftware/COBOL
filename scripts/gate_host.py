@@ -262,6 +262,15 @@ class Host:
         true withdraws its ticket and raises `QueueAbandoned`."""
         return GateSlots.for_repo(self.repo).acquire(label, say=say, abandon=abandon)
 
+    def widen_slot(self, slot: Slot, say: Callable[[str], None]) -> None:
+        """THE EXCLUSIVE STAGE'S HOLD (DESIGN-landing-pipeline.md section 3.2): `slot` comes to hold every slot of the gate pool
+        (`GateSlots.widen`), so no other gate runs beside the stage; `narrow_slot` gives the rest back."""
+        GateSlots.for_repo(self.repo).widen(slot, say=say)
+
+    def narrow_slot(self, slot: Slot) -> None:
+        """The exclusive stage is over: `slot` gives back the slots `widen_slot` took and keeps its own."""
+        slot.narrow()
+
     def peak_commit(self) -> int | None:
         """The peak commit of this gate's slot-held tree so far, in bytes (process_job.bound_peak_bytes):
         the build and every test host, what the commit admission's threshold is measured from. None when no slot bound
@@ -710,6 +719,24 @@ class Host:
         assembly's declared classes, by assembly."""
         return self.graph().preflight()
 
+    def tracked_files(self, run: Path) -> Path:
+        """THE TRACKED-FILE LIST, ONCE PER GATE (DESIGN-landing-pipeline.md section 3.3): `git ls-files -z` at the repository root, run here, in
+        the gate's own process before any test host starts, its bytes written to `<run>/tracked-files.z`; every host is
+        handed the path (TRACKED_FILES). Raises OSError when git fails: a gate that cannot list its tree has a broken
+        checkout to report, never a partial list to hand down."""
+        listed = subprocess.run(["git", "ls-files", "-z"], cwd=self.repo, capture_output=True, check=False)
+        if listed.returncode != 0:
+            raise OSError(f"`git ls-files -z` in {self.repo} exited {listed.returncode}: "
+                          f"{listed.stderr.decode('utf-8', 'replace').strip()}")
+        path = run / TRACKED_FILES_NAME
+        path.write_bytes(listed.stdout)
+        return path
+
+    def exclusive(self) -> tuple[str, ...]:
+        """THE EXCLUSIVE STAGE (scripts/build_targets.json `"stage": "exclusive"`, `buildgraph.Graph.exclusive`;
+        DESIGN-landing-pipeline.md section 3.2): the assemblies whose tests start a build, each run alone after the solution build."""
+        return self.graph().exclusive()
+
     def test_dll(self, asm: str) -> Path:
         """`asm`'s BUILT test assembly, the one thing every gate host starts on: `dotnet test <dll>` runs
         vstest on the assembly with no MSBuild evaluation of the project, which `dotnet test <project> --no-build` repeats at
@@ -807,8 +834,16 @@ class Host:
         return text, "" if "Thread (" in text else f"{STACK_TOOL} found no managed thread in pids {pids}"
 
 
+#: ⛔ THE TRACKED-FILE LIST HANDED TO EVERY TEST HOST (DESIGN-landing-pipeline.md section 3.3): the path of
+#: the run's `git ls-files -z` output, written once by the gate before any host starts (`Host.tracked_files`).
+#: tests/_shared/TrackedTree.cs reads it instead of starting its own `git ls-files` in every host's loaded minutes.
+TRACKED_FILES = "WISEOWL_COBOL_TRACKED_FILES"
+#: Its file in the run directory.
+TRACKED_FILES_NAME = "tracked-files.z"
+
+
 def host_env(first: Path | None, observations: Path, only: Path | None = None,
-             handed: dict[str, str] | None = None) -> dict[str, str]:
+             handed: dict[str, str] | None = None, tracked: Path | None = None) -> dict[str, str]:
     """⛔ THE ONLY PLACE A TEST HOST'S ENVIRONMENT IS MADE (DESIGN-test-build-ci.md §3.14.3): the scrubbed environment — no stray
     WISEOWL_COBOL_GATE_*, WISEOWL_COBOL_SHARD, VSTest* or RunSettingsFilePath, so nothing can narrow the run — in English,
     with the one ordering channel (FIRST_CLASSES) when this gate has classes to run first, and the one retry channel
@@ -817,10 +852,12 @@ def host_env(first: Path | None, observations: Path, only: Path | None = None,
     on (kb/Work PB5231; `Generations.handed`), so the host runs exactly that suite. The test harness's observation
     log (every retry and non-observation of a child process, tests/_shared/ProcessObserver.cs) goes to `observations`
     in the run directory, one per host, so a non-observation is read beside the host's own log instead of in one temp
-    file every gate on the host appends to."""
+    file every gate on the host appends to. `tracked`: the run's tracked-file list (TRACKED_FILES), when the gate wrote
+    one."""
     order = {FIRST_CLASSES: str(first)} if first is not None else {}
     retry = {ONLY_CASES: str(only)} if only is not None else {}
-    return {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **order, **retry, **(handed or {}),
+    listed = {TRACKED_FILES: str(tracked)} if tracked is not None else {}
+    return {**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en", **order, **retry, **(handed or {}), **listed,
             "WISEOWL_COBOL_HARNESS_LOG": str(observations)}
 
 
