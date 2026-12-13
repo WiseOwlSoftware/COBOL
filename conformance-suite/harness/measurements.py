@@ -180,7 +180,8 @@ def load(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[s
             failure = {k: entry[k] for k in FAILURE_FIELDS if k in entry}
             if v not in config.VERDICTS:
                 problems.append((where, f"{v!r} is not one of {', '.join(config.VERDICTS)}"))
-            elif v not in FAILED:
+                continue
+            if v not in FAILED:
                 if failure:
                     problems.append((where, "a bucket for a test that did not FAIL"))
                 continue
