@@ -27,7 +27,7 @@ description: Use BEFORE dispatching any fleet, finisher, implementer or adjudica
 > practice is added THERE, with its reason and measurement, and to `check_practices.py` — nowhere else.
 
 > ⭐ **THE DEFAULT WAY TO RUN THE FIX LANE IS THE ORCHESTRATOR LOOP** (owner decision: it "appears to better handle
-> autonomous progress towards the compiler"). `pwsh scripts/orchestrator/orchestrate.ps1 [-BorrowDays N] [-MaxUnits N] [-Unit wave|campaign|enqueue|decide] [-Cluster <lead>] [-DryRun]
+> autonomous progress towards the compiler"). `pwsh scripts/orchestrator/orchestrate.ps1 [-MaxUnits N] [-Unit wave|campaign|enqueue|decide] [-Cluster <lead>] [-DryRun]
 > [-Watch]` runs one bounded unit per fresh `claude -p` session, chosen by `next_unit.py` from the last handoff and the
 > landing lane's branch survey; what a script can decide is code there (the survey's LANDED and recorded-ABANDONED
 > branches are the supervisor's housekeeping; a `decide` unit runs only for a PARKED row, which no finisher, lane step
@@ -46,8 +46,10 @@ description: Use BEFORE dispatching any fleet, finisher, implementer or adjudica
 > - **The context policy**: past the soft cap (200k) a unit gets `STOP-UNIT` only, so a running fleet finishes
 >   and no new one launches (`dispatch_guard.py` refuses it); the fleet stop comes only with `STOP` or the hard cap (500k).
 > - **The planner** (`plan_wave.py`) plans from branches and worktrees, never from remembered reports; the quota estimate is
->   `budget.py`. `-BorrowDays` is passed only on a grant the owner made for that run; none stands
->   (kb/Work PB5357: no borrowed days on either account, each waits for its day line).
+>   `budget.py`, whose line is borrow 0 (kb/Work PB5357: each account waits for its day line). The one statement of
+>   borrowed days is the owner's grant, the owner's own words recorded with an expiry by `python
+>   scripts/orchestrator/landing_driver.py grant` (DESIGN-landing-pipeline.md section 9.5); every reader of the
+>   quota reads it, and no flag carries borrowed days.
 
 The orchestrator (the session model) dispatches, reconciles, gates and commits; every other job — probe, implement,
 validate, adversarial review, land — is a subagent, and ⭐ **THE MODEL FOLLOWS THE ROLE** (MANDATORY-PRACTICES P1,

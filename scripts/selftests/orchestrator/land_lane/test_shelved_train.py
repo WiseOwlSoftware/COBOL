@@ -252,7 +252,8 @@ def case_035_an_observing_tick_closes_nothing_writes_no_record_and_the_line_says
     branch, number = INCIDENT["branch"], INCIDENT["pr"]
     github = _GitHub({branch: _pr(number, INCIDENT["pr_head"])})
     github.refuse = "HTTP 502: planted"   # a close tried here fails, and its failure is recorded for the health line
-    why = "account1's quota is above the line (hold-day)"   # landing_driver.plan_lane's quota OBSERVE
+    # landing_driver.plan_lane's quota OBSERVE, with no owner's grant in force
+    why = "account1's quota is above the line (hold-day; no owner's grant in force)"
     said = _tick(c, github, observe=why)
     expect("in a tick in which the landing driver observes, a close is a write: nothing is closed, no record of a "
            "close is written, and the line says what it would close and why not",
