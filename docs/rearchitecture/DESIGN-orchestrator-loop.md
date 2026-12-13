@@ -709,6 +709,30 @@ log). No write lands over another's bytes; two writers' lines can still interlea
 runner opens its run's log the same way, and `run_probe.py` its `stderr.txt`, which takes its own timeout line after the
 tree's output.
 
+The same opener serves every file that more than one process or thread appends to, a journal as much as a log. The C
+runtime's own append on Windows (`open(path, "a")`, `os.O_APPEND`) is a seek to the end and then a write, two calls that
+are atomic neither across processes nor across descriptors: two writers that both seek before either writes put their
+records at one offset, and the later overwrites the earlier. Bytes go through `detached.open_shared_log`; text (a JSONL
+journal or ledger, a line of a report) through `detached.open_shared_text`, the same handle under a UTF-8 writer that
+translates nothing (LF line ends). A record is handed over in ONE `write` call and the file is closed or flushed before
+the next, so the system places it whole at the end of the file; a record written in two calls can still be split by a
+neighbour's. The files are the train lane's journals (`train_state.append`, `lane_event`), the landing lane's bounce
+journal, the hand journal and the lease journal (`lane_health.hand_event`, `worktree_lease.journal`), the review lane's
+findings and the R2 collector's records, the dispatch partition record, the landing driver's step record, the blocked
+line `enqueue.py` adds to a fix-lane report, the gate slots' wait ledger, the fuzz tools' result files and pause log,
+and the telemetry sink's day file, which every request thread of the sink appends and `budget.py` estimates the quota
+from. `scripts/selftests/_tree/one_opener/test_no_plain_append.py` holds the tree to it: it reads every live tool's
+syntax tree and fails on a file opened for appending any other way (`open(path, "a")`, `Path.open("a")`, `os.open` with
+`O_APPEND`, a logging file handler, a mode it cannot read) unless its table names the append, which it does for the
+opener itself and the plain control of its self-test, the output and summary files of a CI step, a scratch fixture's own
+git configuration and a test double's one planted line, each a file that no second writer appends to. The replays are
+`detached.py --self-test` arm 9 (four processes and eight threads: every record whole through the opener, records lost
+through the plain append on Windows) and `scripts/selftests/telemetry/otlp_sink/test_concurrent_posts.py` (eight clients
+exporting to the sink at once).
+The sweep reads Python. The PowerShell `Add-Content` of `orchestrate.ps1` (`units.jsonl`, `OWNER-QUESTIONS.md`: the one
+supervisor instance `orchestrate.lock` allows) and of `fuzz_night.ps1` (its night's log) is outside it, each a file one
+process writes.
+
 A run that ends CONFLICT (exit 4) leaves its finisher a CONFLICT BRIEF: no file-set partition removes
 every merge conflict (a declared set is a prediction), so the lane cuts what the conflict costs the finisher. The runner,
 after recording the outcome, writes `<coord>/land-lane/conflicts/<id>.md` (`land_lane.conflict_brief`): the files the
