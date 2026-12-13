@@ -2,7 +2,7 @@
 """Cases of train.py and the measurements it feeds (kb/Work PB6357 items 1 and 3): the READY branches, the membership
 by the merge (`select`: stale, waits, chosen; no file rule), the bisection of a red train, a parked released train, the solo-landing refusal, a real build over a
 scratch repository (adopted when built, a conflict a TrainError, the train's report, its record), the train and group records of landing_measure.py, and
-the shape of enqueue.py's refusal and of the survey's READY state.
+the shape of enqueue.py's refusal, and the survey's READY state read where the train lane takes the branch.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/train/test_train.py"""
 from __future__ import annotations
 
@@ -351,13 +351,22 @@ def case_080_enqueue_refuses_a_solo_landing_before_it_merges_or_queues(expect):
                  ('lnd.add_argument("--solo"' in src and "solo=a.solo" in src and "bool(lane or first)" in land), True)
 
 
-def case_090_the_survey_names_a_ready_branch_and_carries_it_through_a_train(expect):
-    src = (SCRIPTS / "prune_worktrees.py").read_text(encoding="utf-8")
-    expect.equal("READY is a lifecycle state, a carried one (a train branch that contains a READY branch carries it), and is "
-                 "decided from a READY report that covers the tip",
-                 ("'READY'" in src.split("STATES = (", 2)[1].split(")", 1)[0]
-                  and "CARRIED_STATES = ('DECISION', 'READY', 'WAITING FOR REVIEW')" in src
-                  and "rep.ready and rep.head and row.report_since == []" in src), True)
+def case_090_the_survey_reads_ready_exactly_where_the_train_lane_takes_the_branch(expect):
+    """READY is a lifecycle state and a carried one, and the survey's lifecycle reads it for exactly the branches
+    `ready_branches` takes: the newest report says READY and its HEAD is the tip. Neither takes a tip past the HEAD. The
+    survey's replay over a real repository (a train's member, the landing driver's paths) is prune_worktrees.py's own."""
+    import prune_worktrees as pw  # noqa: PLC0415  (the survey's lifecycle, the other reader of a READY report)
+    expect.equal("READY is a lifecycle state, and a carried one: a train branch that contains a READY branch carries it",
+                 ("READY" in pw.STATES, "READY" in pw.CARRIED_STATES), (True, True))
+    d = scratch_dir("train-survey-ready-")
+    rep = _report(d, 1, "a", "PB1", "READY", "b-ready", "abc1234def56")
+    indexed = reports.report_index(d, lambda n: False)
+    for tip in ("abc1234def56" + "7" * 28, "0123456789ab" + "7" * 28):
+        row = pw.Row("b-ready", "UNLANDED", [], [], 1, None, None, 0, 999.0, "", indexed[0], tip=tip)
+        state = pw.lifecycle(row, in_flight_slugs=set(), min_age=180)[0]
+        taken = [r.branch for r in tr.ready_branches([rep], {"b-ready": tip}.get, lambda b: False, accounts=ACCOUNTS)[0]]
+        expect.equal(f"at the tip {tip[:12]} the survey reads READY exactly where the train lane takes the branch",
+                     (state == "READY", taken == ["b-ready"]), (tip.startswith("abc1234def56"),) * 2)
 
 
 def case_100_a_released_unlanded_train_carries_its_members_so_plan_never_picks_them_again(expect):

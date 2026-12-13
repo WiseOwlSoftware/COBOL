@@ -497,6 +497,18 @@ The survey (`prune_worktrees.lifecycle`) keeps deriving a branch's state from th
 attempts and GitHub. Rule 6 is held over it by one table, `landing_states.STATES`, and its drift test: every state the
 survey can return names its owner step, its exit, its deadline and its recovery, and a state with no owner fails.
 
+**The survey reads READY where the train lane takes the branch.** `lifecycle` reads READY by `train.ready_branches`' own
+test: the branch's newest report says READY and its HEAD is the tip (`reports.same_commit`), and the branch is not on
+`main`. The report's coverage (`report_since`) is not that test: it reads a tip past the HEAD by mechanical commits alone
+(a clean merge of `main`, a register-only commit) as covered, the train lane takes no such tip, and a READY row no lane
+takes would hold the driver at its fast cadence. A train carries its READY members whatever its own state, as
+`train.live_trains` does (`prune_worktrees.contained`): a READY member of a released train that reads DECISION is in that
+train, whose own row has the owner. The survey indexes no pending train report, so the members of the train being gated
+read READY, and `landing_driver.paths` names them once, as that train's path. A READY report the tip moved past, by any
+commit, is the table's row "the tip is past the report's head". `close_tip` (8.3) takes a finished report alone
+(`jobs.subjects`), never a READY one, so the survey reads it IN FLIGHT while it is fresh, then DECISION naming the
+commits since the HEAD; it measures `report_since` for a finished or a READY report and for no other.
+
 | State | Owner step | Leaves on | Past its deadline |
 |---|---|---|---|
 | READY | train lane `plan` | a train carries it | the lone bound builds the train |
