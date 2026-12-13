@@ -73,6 +73,7 @@ class Fake:
         rec = self.effects.append
         return WatchEffects(rerun=lambda repo, run: rec(("rerun", repo, run)) or (True, "re-run requested"),
                             requeue=lambda repo, pr, head: rec(("requeue", repo, pr)) or (True, "requeued"),
+                            close=lambda repo, pr, comment: rec(("close", repo, pr, comment)) or (True, "closed"),
                             alert=lambda subject, body, ref: rec(("alert", subject, body)),
                             measure=lambda pr, b, read, cause, act, ok: rec(("measure", pr, b, read, cause, act)),
                             red_facts=lambda att, pr: self.reds.get(att["branch"], RedFacts(unobserved="planted")),

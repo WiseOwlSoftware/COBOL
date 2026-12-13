@@ -205,6 +205,7 @@ def _watch(wt: pathlib.Path, head: str, branch: str, number: int, fetch: Any) ->
     effects = WatchEffects(
         rerun=lambda repo, run: (True, ""),
         requeue=lambda repo, pr, h: done.append(("requeue", pr)) or (True, "requeued"),
+        close=lambda repo, pr, comment: done.append(("close", pr)) or (True, "closed"),
         alert=lambda subject, body, ref: done.append(("alert", subject)),
         measure=lambda *a: None,
         red_facts=lambda a, p: red_facts(a, p, fetch),
