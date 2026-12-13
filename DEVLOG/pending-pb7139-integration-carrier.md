@@ -30,10 +30,13 @@ already running when the branch became carried is read back as a held branch's i
 branch is listed again, then turns its report back.
 
 **What the planner reads.** One owner per subject: what a carried branch owes is its carrier's. The integration answers
-a part's open review findings before it lands, so `plan_wave`'s FINDINGS arm plans no finisher for a branch an
-integration carries, read as `unheld` reads it, and says why: `<branch>: review FINDINGS at its tip;
-integration-<slug> carries it and answers them`. An operator who keeps an idle integration holds its worktree with the
-operator's hold, which reads IN FLIGHT.
+what its parts owe before it lands: unfinished work, open review findings, commits past a report's head. So one test in
+`plan_wave.plan_held`, before every arm, keeps a carried branch off them all, read as `unheld` reads it: each note it
+holds waits with one line, `<branch>: contained in integration-<slug> (a hand integration), which lands it and
+answers what it owes`, and no finisher, rider, awaiting entry or judgment row comes from it. Before the test, the
+planner planned a SPLIT part's finisher and the finisher of a note named past a finished part's head. A TURNED BACK,
+STOPPED or BOUNCED part keeps its own finisher: once that finisher moves it, it is no longer the commit the integration
+merged. An operator who keeps an idle integration holds its worktree with the operator's hold, which reads IN FLIGHT.
 
 **The release.** Once the integration's content is on main, what it carried reads LANDED by content. Once a record
 abandons it (the landing lane's record or a kb/Work note's line), what it carried returns to its own lifecycle: the
@@ -50,11 +53,11 @@ control that reads the same graph with no name declaring an integration, which i
 - THE RELEASE: abandoned by either record, both return to READY and WAITING FOR REVIEW; landed, all four read LANDED.
 
 `test_train_lane.py` case_252 replays the stamp: carried, no stamp and the line said once; abandoned, the stamp starts;
-a RED answered while carried turns the report back once it is abandoned. `test_planner.py` case_030b replays the
-planner: a FINDINGS branch an integration carries gets no finisher, its control plans one, and the abandon plans it
-again.
+a RED answered while carried turns the report back once it is abandoned. `test_planner.py` case_030b and case_030c
+replay the planner: a FINDINGS part, a SPLIT part and a part past its report's head, each carried, get nothing planned
+and wait with the one line; their controls plan each, and the abandon plans each again.
 
-**Left.** The idle integration's own DECISION is read as any DECISION. Only the planner's FINDINGS arm asks whether an
-integration carries a branch; whether its last arm plans a finisher for an unfinished part an integration carries is
-not yet replayed. The live integration `acct1-pipeline-all` is not named `integration-<slug>`, so this rule does not
-read it until the operator names an integration so.
+**Left.** The idle integration's own DECISION is read as any DECISION. The landing lane's `close_tip` reads no
+integration: a carried part whose tip is past its finished report's head is still published and gated. The live
+integration `acct1-pipeline-all` is not named `integration-<slug>`, so this rule does not read it until the operator
+names an integration so.
