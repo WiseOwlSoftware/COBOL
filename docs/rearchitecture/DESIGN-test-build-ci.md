@@ -1004,6 +1004,17 @@ longest first by the committed weights file. The growth trigger reads the
   at the gate's priority, each host leading its own process group so a RED audit stops its whole tree
   (`Host.stop_hosts`). Each host's report is printed through `scripts/test_leg_report.py` (a green host
   its verdict line, a red one its complete output), in a fixed order.
+- **The exclusive stage** (DESIGN-landing-pipeline.md section 3.2): a test that starts a build (`dotnet
+  build|publish|pack|msbuild` with a target) lives in `tests/WiseOwl.Cobol.Tests.BuildGraph/`, the `build-graph` target of
+  `scripts/build_targets.json`, declared `"stage": "exclusive"` and keyed to the build files (`**/*.csproj`, `**/*.props`,
+  `**/*.targets`, `global.json`, `nuget.config`, the analyzer) and its own harness, never the product's sources, so a change that
+  touches none of them finds it up to date. When its key moved, the gate runs it after the solution build and before the
+  preflight (`Legs.exclusive`): it gives its slot back and queues for the whole gate pool (`GateSlots.widen`: a ticket in
+  service order, served when no slot is held, so two widening gates never each hold one slot and wait for the other's), lists
+  and runs the target alone, and narrows back to one slot (`Slot.narrow`) whatever the host did; a hang there ends the gate
+  HUNG with the population not run. The audits go on beside it (they are no test host). `NoBuildInThePopulationDriftTests`
+  (RepoDrift) refuses a build started from any other test project; an MSBuild evaluation (`-getProperty:`/`-getItem:` and no
+  target) is no build.
 - **The gate's build** is `dotnet build WiseOwl.Cobol.Gate.slnf`: the solution less the Benchmarks project, which
   no gated target reads (about 10 s). **The compiler server stays off** (`BUILD_SERVERS_OFF`), a measured choice: a per-gate
   private server (`UseSharedCompilation=true`, `SharedCompilationId` per run) took a cold solution build from 121-131 s to 115 s
@@ -1037,8 +1048,8 @@ longest first by the committed weights file. The growth trigger reads the
   `0x800705AF` or `The paging file is too small…`, ERROR_COMMITMENT_LIMIT 1455; `0x8007000E`, E_OUTOFMEMORY), each naming
   its resource (`commit`, `memory`), and one row the harness prints: a HARNESS NON-OBSERVATION (the child never finished,
   so nothing was learned) whose BOTH attempts ran on a host at least 90 % busy names `cpu` (on such a
-  host a Release build got 8-10 s of processor time in 360 s; a non-observation on a host with processors to spare stays a
-  test red; that row matches text two C# files write, tests/_shared/ProcessObserver.cs and HostLoad.cs, and the
+  host a Release build got 8-10 s of processor time in 360 s; a non-observation on a host with processors to spare is
+  UNOBSERVED, below; that row matches text two C# files write, tests/_shared/ProcessObserver.cs and HostLoad.cs, and the
   host_resources self-test renders the message from their own templates, so a reworded template reds the self-test, not
   a train). SECONDARY rows are what a test sees after one (an empty output, `exit non-zero:` with nothing said,
   `Decoder ran into invalid data`) and count ONLY in a run that also shows a primary signature of the same KIND
@@ -1053,6 +1064,16 @@ longest first by the committed weights file. The growth trigger reads the
   whole. Nothing is retried inside the gate. The record keeps `exhausted`, `unjudged` and `peak_commit_bytes`. The landing
   refuses such a record as it refuses any tip no GREEN record covers (exit 14), and the merge-group classifier reads the
   same table (§3.17.2: a red whose every case is the runner's host running out is INFRA).
+- **A non-observation is UNOBSERVED** (DESIGN-landing-pipeline.md section 3.1). A failed case whose text
+  carries `HarnessNonObservationException` (`gate.UNOBSERVED_MARK`) and that no host-resource signature took learned
+  nothing about the tree (`Gate._unobserved`). A host whose every failed case is one, with a trx that explains its red, is
+  no test red. When nothing else is red the verdict is `NOT RUN [unobserved]` (exit 2, ENVIRONMENT); beside a test red the
+  gate is RED and the record keeps the cases apart (`unobserved`). The train lane gates the same tree again, and the pass
+  carry runs only those cases. The carry hands the earlier run's `unobserved` map to the next gate
+  (`Carry.unobserved`, the record's `unobserved_before`). A case unobserved in both runs, on a host with no resource
+  signature, is `RED — UNJUDGED TWICE`. A run whose host shows a signature is host-exhausted and counts for nothing. A
+  GREEN that observed such a case writes it to `observed_again`, and the train lane holds the release
+  (`train_lane.unfiled_flakes`) until an open kb/Work defect names the case in `flaky_cases` (`work.open_flaky_cases`).
 
 #### 3.14.4 Soundness: the population check — ONE tool for every whole-assembly run
 
