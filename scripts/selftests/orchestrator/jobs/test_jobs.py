@@ -540,7 +540,7 @@ class _Resume(jobs.RealRecover):
 
 
 def case_112_replay_the_review_lane_starts_a_red_gate_s_finisher_then_the_close_waits_then_the_lane_resumes_it(expect):
-    """Review train-20261213T182238Z, finding R1-2: the START itself, beyond the registration. The review lane's tick
+    """Replays review train-20261213T182238Z: the START itself, beyond the registration. The review lane's tick
     starts the registered job: the runner (`jobs.py run`) on a prompt that is the job's brief (the reds and the gate's
     log), the job carrying the finisher's command and the checkout it runs in. While the runner lives the next tick
     starts nothing and the close waits; dead with no result, the jobs step's recovery starts it again, on the lane's
