@@ -2,8 +2,8 @@
 """Cases of pin_growth.py (DESIGN-landing-pipeline.md section 5.4) on planted repositories: a base and a head of every kind
 of pin the declaration names. An entry added with its decision passes, one without is refused, a removed entry passes; an
 entry only the base gained is not the change's; a pin the change drops from the declaration is still read; the design's
-merge (two branches each add an entry where a ceiling read 135) passes where the ceiling read one short; and a pin that
-cannot be read is NOT RUN, never a pass.
+merge (two branches each add an entry where a ceiling read 135) passes where the ceiling read one short; a pin that
+cannot be read is NOT RUN, never a pass; and a change that touches no pin reads none.
 Run: python scripts/self_tests.py --only scripts/selftests/pin_growth/test_pin_growth.py"""
 from __future__ import annotations
 
@@ -200,6 +200,16 @@ def case_h_the_declaration_kinds_are_the_audits(expect):
            "of them", set(DECLARED.values()) == set(pg.KINDS) and pg.decided("r") and pg.decided(["PB1"])
            and not pg.decided("") and not pg.decided([]) and not pg.decided(["PB1", " "]) and not pg.decided(None)
            and not pg.decided(3))
+
+
+def case_i_a_change_that_touches_no_pin_reads_none(expect):
+    repo = _world("pinless")
+    repo.commit("the change", {".gitattributes": "* text=auto eol=lf\n", "DEVLOG/pending-x.md": "## X\n",
+                               "kb/Work/PB1.md": "---\nid: PB1\n---\n"})
+    code, said = _judge(repo)
+    expect("a change that touches no pin, beside a root file that is no JSON, reads no pin and is GREEN (no path asked "
+           "names no file: git_batch.path_ids)",
+           code == 0 and any("PIN GROWTH: GREEN — 0 entr(ies) added in 0 pin file(s)" in s for s in said), str(said))
 
 
 if __name__ == "__main__":
