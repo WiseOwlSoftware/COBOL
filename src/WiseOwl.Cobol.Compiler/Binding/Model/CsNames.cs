@@ -191,6 +191,14 @@ public sealed record ModuleNamespace(string ClrName)
     /// <summary>The registrar class's simple name.</summary>
     public const string RegistrarClass = "__CobolModule";
 
+    /// <summary>The namespace the types of the module whose registrar type is <paramref name="registrar"/> live in (§2023:4.5), or
+    /// null when <paramref name="registrar"/> names no registrar type: the one reading of a repository entry's registrar.</summary>
+    public static ModuleNamespace? OfRegistrar(string? registrar)
+    {
+        string suffix = "." + RegistrarClass;
+        return registrar is not null && registrar.EndsWith(suffix, StringComparison.Ordinal) ? new ModuleNamespace(registrar[..^suffix.Length]) : null;
+    }
+
     /// <summary>The class that holds a main program's <c>Main</c>.</summary>
     public const string MainClass = "Program";
 
