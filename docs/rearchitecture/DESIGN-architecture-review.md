@@ -2893,7 +2893,7 @@ own kind of question, answered over its locations and its cache.
 *Proof:* §4.1, items 1 and 2: every REPO finding's code, position and message, and the emitted C# of every program that
 imports a class. *The stored code reads:* none names the file, since the external repository is no 1985 facility; the
 2002 and 2023 inventory code-locations that name a moved member are re-pointed with it.
-*The types the code has* (PB6676): the three askers are three types in `Binding/Repository/`, one per file, with the
+*The types the code has:* the three askers are three types in `Binding/Repository/`, one per file, with the
 same cut under other names. `RepositoryIndexCache` is the search and implements `IRepositoryProvider` alone.
 `ImportedOoSymbols` is the `IOoImporter`, built over the search; the search never names it. `ExpansionFileInspector`
 holds what `ExpansionPlacementPass` alone asks (`ExpansionsNamed`, `ReferencersOf`, `StateOfExpansionFile` with its
@@ -2901,7 +2901,7 @@ holds what `ExpansionPlacementPass` alone asks (`ExpansionsNamed`, `ReferencersO
 and reads it. `RepositorySearchSpace` carries `OutputAssemblyName`, and `ModuleNamespace.OfRegistrar` is the one
 reading of a registrar's namespace. The placement pass's questions have one type of their own, where the target above
 spread them over the provider, the search space and a static `ExpansionTargetFile`. That type is the R2 finding's cut,
-and it leaves no step owed: the target's two steps (PB7110, PB7111) are retired.
+and it leaves no step owed: the target's two steps are retired.
 
 **The codegen seam, as wired.** A renderer or emitter row below that names its seam as `Render(leaf, EmitContext)` or
 `Emit(leaf, EmitContext)` means `Render(leaf, EmitContext, the declared collaborators)`: each collaborator is a primary-constructor
