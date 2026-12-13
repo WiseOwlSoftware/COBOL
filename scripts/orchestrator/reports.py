@@ -170,6 +170,7 @@ class Report:
     gate_run: str | None = None   # GATE-PENDING: the run directory of the gate its agent handed over
     account: str | None = None    # the header's ACCOUNT field as written, None when it has none
     members: tuple[str, ...] = ()  # a train report's member branches (train_members), () for any other report
+    closed: tuple[str, ...] = ()   # the notes its unlanded branch flips to a terminal status (add_closed_notes), () until read
 
     @property
     def ready(self) -> bool:

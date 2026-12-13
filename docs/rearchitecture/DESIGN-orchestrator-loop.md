@@ -137,7 +137,7 @@ one session.
 | Unit | Model | Starts when | Ends when |
 |---|---|---|---|
 | `wave` | Opus (the orchestrator's judgment; the implementers are routed per group by `model_rules.json`) | no DECISION row needs a judgment, nothing pending to land, and the budget says `go` | its Workflow returned (it starts no lander: the landing lane lands each DONE branch reviewed CLEAN while the wave runs, section 4.9), the ledger refreshed (`python scripts/spec/gen_ledger.py`, `references/landing.md`) and the handoff written |
-| `campaign` | Opus | only with `-Cluster <lead>[,<lead>...]`: a wave-type unit is due (a handoff named `wave` or `campaign`, or nothing else fired), a lead's cluster has a ready note and the last wave-type unit was not a `campaign`; the ready leads take turns (section 3.2, section 9.1) | as `wave`; its prompt is `units/wave.md` with `--cluster <lead>` on the `plan_wave.py` call |
+| `campaign` | Opus | only with `-Cluster <lead>[,<lead>...]`: a wave-type unit is due (a handoff named `wave` or `campaign`, or nothing else fired), a lead's cluster has a ready note the planner can plan and the last wave-type unit was not a `campaign`; the ready leads take turns (section 3.2, section 9.1) | as `wave`; its prompt is `units/wave.md` with `--cluster <lead>` on the `plan_wave.py` call |
 | `enqueue` | Sonnet (kb/Work PB6926: the judgment is in the reviewers and finishers it dispatches) | there is agent work (section 3.2 rule 4: a branch WAITING FOR REVIEW or BOUNCED, a landing lane attempt STOPPED or ENQUEUED and not yet collected), or finished branches while the lane has no current survey (a handoff that says `next_unit: enqueue` starts it only while one of these holds) | every STOPPED lane attempt has its finisher or reviewer dispatched and every ENQUEUED one its leads filed, both collected (`land_lane.py collect`; the ENQUEUED ones the unit was chosen for are collected by next_unit.py once it ends `done`), the leads filed, `prune_worktrees.py --apply` run and the ledger rendered to `{COORD}\ledger.html` (section 14). First it dispatches one read-only `cobol-reviewer` for each branch `prune_worktrees.py` lists WAITING FOR REVIEW (kb/Work PB3027); its prompt is `units/enqueue.md` (kb/Work PB3023) |
 | `decide` | Sonnet | `next_unit.py` finds a DECISION row of the landing lane's survey that no script and no finisher decides, and no `decide` unit that ended `done` was given at its tip (section 3.2 rule 2) | it has acted on every row it was given, each answer changing the row's state: LAND (`enqueue.py land`), FINISH (one `cobol-finisher` dispatched), ABANDON (recorded in the lead note's kb/Work addendum and landed), or an owner question; handed off with `next_unit` null; its prompt is `units/decide.md` |
 | `owner-question` | none | a handoff carries `owner_question` | immediately: the supervisor appends the question to `OWNER-QUESTIONS.md` and STOPS; it never guesses and never starts a session for it |
@@ -256,15 +256,25 @@ No rule chooses a unit to read the quota meter: `budget.py` anchors on the statu
 
 **The campaign rule** (`--cluster <lead>`, repeatable: the supervisor's `-Cluster`, section 9.1) decides the lane of
 every wave-type choice, from rule 3 or rule 5: `campaign` when a lead's cluster has a ready note (`work.py`'s
-`cluster_order`) and the newest `wave` or `campaign` line of `units.jsonl` is not a `campaign`, so campaign waves
-alternate with fix-lane waves; otherwise `wave`. Under the operator's CAMPAIGN-ONLY steer (section 4.8,
+`cluster_order`) that the PLANNER can plan and the newest `wave` or `campaign` line of `units.jsonl` is not a
+`campaign`, so campaign waves alternate with fix-lane waves; otherwise `wave`. THE ONE PREDICATE OF PLANNABLE WORK is
+the planner's (`plan_wave.plannability`, read from a `plan_wave.py --cluster <lead> --dry-run` plan by
+`plan_wave.plannable_cluster`): a lead whose plan places no group (every ready note awaits landing on an unlanded
+branch, waits on a same-member collision with running work, or is held by a dispatch, a blocker or an examination) is
+`waiting`, whatever the register says, and its `waiting` reason carries the planner's own (counts of the notes awaiting
+landing and waiting); the chooser holds no copy of the planner's holds. The leads are asked in turn order, only while a
+campaign unit could run (never after a `between` choice, never of a lead behind one that runs), and the run costs the
+planner's git reads, minutes on a busy tree, against the Opus unit it saves. A planner that cannot read the work (a
+stale checkout, a failed run) says so on stderr and in the choice's reason, and the register alone decides that lead.
+`--work` is a fixture register the planner cannot read, so with it the register alone decides. The fix lane's own
+`wave` choice is not asked. Under the operator's CAMPAIGN-ONLY steer (section 4.8,
 `<coord>/campaign-only.json`) no fix-lane wave runs: a ready lead gets `campaign` whatever ran last, and
 a choice with no ready lead, or with no campaign lane at all, is `idle` (the supervisor waits `-IdleSeconds`, default
 600, with the landing and review lanes ticking, then chooses again); a DECISION row, enqueue and an owner question
 still outrank it. Among several ready leads the one whose own last `campaign` line is
 oldest (never run counts as oldest; ties in `-Cluster` order) takes the turn, and the JSON names it in `cluster`. A
 wave-type choice also carries `campaign` for the lane as a whole: `run`, `between`, `waiting` (no lead has a ready
-note), `landed` (every lead's cluster is landed or retired) or `unknown`. An `enqueue` choice (rule 3 or 4) stays `enqueue`
+note the planner can plan), `landed` (every lead's cluster is landed or retired) or `unknown`. An `enqueue` choice (rule 3 or 4) stays `enqueue`
 in the campaign lane too. With `--cluster` EVERY choice but an owner
 question carries `campaigns` (`{lead: ready | waiting | landed | unknown}`; the supervisor ends a lead's lane at
 `landed`, runs the fix lane alone once no lead is left, and records the map in that unit's `units.jsonl` line) and
@@ -881,7 +891,7 @@ cycle, a reviewer running -> FAST_S, CLEAN -> the next `land` step; FINDINGS and
 **One driver, many paths: the path records.** The decision of PB6579 reads "one driver per path"; the driver is one per
 coordination directory instead, because the paths share what serializes them anyway (one gate slot pool, one train
 cycle at a time, one `-ReviewAgents` cap) and because each lane already keeps a record PER PATH that names its step and its
-head: a train's `cycle.json`, a landing's attempt, a reviewer's or finisher's run, the survey row of a branch. Per-path
+head: a train's journal, a landing's attempt, a reviewer's or finisher's run, the survey row of a branch. Per-path
 processes would duplicate those records and race on the same locks. `landing_driver.paths` reads them into one list, a
 `PathStep` per path (its branch or `train <id>`, the step that moves it next: `gate`, `land`, `review`, `finish`, `merge
 watch` or `build`, its head, and why), each path named once (a train's members are its path). A path is in flight when a
@@ -1258,7 +1268,10 @@ The plannable notes are exactly those `fix_clusters.py --json` lists over `clust
    landing, a finisher, a wait); a newest report on a landed or gone branch decides nothing (`plan_held` drops such a note from
    `newest`), so a live branch whose commit subjects name the note owns it, whoever wrote the report and whether or not it has an
    `account` field, and is never planned over as a fresh cluster; a branch that names one only a report already covers (a `FINDINGS`
-   branch its review finisher's newer report superseded) is skipped, not listed for judgment. Each finisher's `pred` is a fixed paragraph naming the predecessor report, branch, worktree, head and the
+   branch its review finisher's newer report superseded) is skipped, not listed for judgment. **A finished report on an unlanded branch holds only the notes its branch carries**: its lead, each
+   note its commit subjects name (read as surveyed, before a branch a carrier replays in full loses its own entry) and each note the branch flips to a terminal status; a note its dispatch group listed that none of these
+   covers was never started there, so no awaiting, wait or finisher of that report holds it and the cluster arms plan it, as for a landed
+   branch. Each finisher's `pred` is a fixed paragraph naming the predecessor report, branch, worktree, head and the
    branch's class (cherry-pick if unlanded, orient from the report if landed). **A carried branch** is the exception:
    when another `DONE` report's branch, not on main, contains it (`branch_carrier`, `git merge-base --is-ancestor`: a
    same-file successor merged its predecessor), its finisher merges that carrier instead of cherry-picking, because the
@@ -1446,8 +1459,8 @@ itself), ordered by the owner's `tier:` and by `blocked_by:`.
   `conformance-suite`, whose only code is its harness. A
   group's declared set, the one the partition checks, is its notes' declared sets (files and members) plus its
   primary file, which adds the file and never a member
-  (`inflight.collision_set`; DESIGN-architecture-review §8.7), for a fix-lane group too. The clusters holding one dependent's blockers MERGE when they share a depth and fit the cap, so the dependent
-  can follow one chain. Ranking puts the tier first
+  (`inflight.collision_set`; DESIGN-architecture-review §8.7), for a fix-lane group too. Clusters never merge for a dependent: blockers that share no member stay their own groups, and a dependent whose
+  blockers sit in different groups waits, with its reason, for a later wave (a shared file decides nothing; only a shared member is one change). Ranking puts the tier first
   (a cluster's is its lowest note's, and `clusters.lift_tiers` lowers a blocker's cluster to the tier of every cluster
   that waits on it, so a dependent is never lettered before its blockers' groups), then depth, then rows and harm; a
   fix-lane cluster carries no tier and depth 0, so its rank is unchanged. Everything else is the fix lane's mechanism: awaiting landing, finishers, model
@@ -2669,45 +2682,46 @@ adjudicates a finding the lens skeptics SPLIT on (`adjudicate-<pair>--c<j>.jsonl
 split, the majority decides the rest). `r2_collect.py --launch --mix new|old|ab` selects the mix (`ab`: even pairs new, odd pairs
 old, batch 2a's A/B), and `r2_cost.py --measure` records tokens per upheld finding per model family.
 
-**17.6 The train lane: the loop runs the whole cycle (`scripts/orchestrator/train_lane.py`).** The train's commands need a starter, or a READY branch waits for a
-train nothing builds and every non-train landing is refused exit 18 behind it. The train lane is a deterministic
-script, no model and no agent turn, stepped by every landing-lane tick, so by the landing driver's `land` step (section
-4.9.2: a gate that ends is read back and released within one FAST_S, the released branch reviewed by the same cycle's
-`review` step) (`land_lane.step_trains`, after the tick's stops and HALT,
-before it decides its landings, never fatal: a failed step is said and the landings go on). It runs ONE train cycle at a time
-per account (`<coord>/train-lane/<account lane>/cycle.json`, `train_lane.lane_dir`: a train carries only its own account's
-branches and its bisection reads that account's READY list, so only that account's driver steps, bisects or records it):
-**plan** when READY branches no live train carries wait and waiting buys nothing (this account's READY branches only: the lane's `ready()` reads the owners with `owner.Accounts.read`, and says each
-other account's or unknown-owner READY branch it passes over, `train_lane.foreign_skips`) (`train.train_due`, the one rule of when a train is built: N of them,
-or two or more, or ONE that has waited `model_rules.json` `train.lone_wait_min`, 40, the median gap between trains, or
-`train.docs_lone_wait_min`, 120, when its diff is only kb/, DEVLOG/ and docs/, `train.branch_docs_only`; a lone branch always goes
-after its bound, and docs-only branches ride the next train beside the others, so a train carries at least two branches or has waited);
-**build** (`train.select_train`, `train.build`, `train.record_built`); **gate** the train's worktree ONCE,
-`pwsh scripts/build-local.ps1 -Priority BelowNormal` started detached (scripts/detached.py) as a `landing`-class gate, so it waits for
-and holds a gate slot like every loop gate and outlives the tick, its outcome read back from the gate's own records (the worktree's
-gate lock: RUNNING; the newest verdict record at the gated head: GREEN, RED, or a reading such as NOT RUN that says nothing about the
-train); **GREEN**: `train.release_train`, then the review lane reviews the ONE branch and the landing lane lands it with one DEVLOG
-entry, and `record --outcome green` with the bisection's gates; **RED**: `train.shelve` (the `.pending` report becomes `.red`: no
-reader reads it, it carries nothing) and the bisection by halves (`train.bisect_next`), each half built and gated as a subset train
-`<id>-b<k>`; a GREEN subset is released as a train of its own, a RED one shelved, and the search ends on ONE branch, whose newest
-report `train.mark_red` turns SPLIT with the gate's evidence (the wave planner plans its finisher; it is no READY branch until a new
-report covers a new tip), `record --outcome red --bisect-gates K`; every other member is READY again and rides the next train. A
-member is named only by a gate that holds it and failed: one the search left by ELIMINATION (every half gated beside it GREEN) is
-gated alone first, and GREEN there ends the search NOT REPRODUCED, naming nobody, the account told to file the failure as a defect
-(a flake would otherwise be blamed on an innocent member). A gate
-with no verdict is relaunched once; the second time its report is shelved, the account's lane is told (the mailbox) and the lane
-holds an hour before it plans again (`hold.json`), so a host that kills gates is not retried every tick and no operator step is
-needed to resume. **HUNG** (DESIGN-test-build-ci.md section 3.14.16): the gate's hang watchdog killed a test host and
-nothing else was red. A hang is a sample, not a test's verdict, so the train's own hang names nobody: `on_hung` bisects it as a
-RED train from an UNCONFIRMED start (`train.bisect_next`'s `confirmed`), so a member is named only when a gate holding it hangs or
-reds again, and a train of one is gated again alone. A hang in main that comes and goes ends NOT REPRODUCED, and a GREEN
-subset meanwhile lands its members. The record's `hung[].paths` (the directories of the repository assemblies on the hung threads'
-stacks) go to the history and the finisher as evidence and clear nobody: a stack sample holds only the frames on a test thread, never
-the code that made the wait (the compiler that emitted a program blocking in the runtime, a child process), so a path rule would clear
-the guilty member and re-gate the same hanging train every hour. Outcomes go to `history.jsonl`; `train_lane.py status` prints the train in flight. A train the operator builds by
-hand is respected (`live_trains` carries its members). The drift test (scripts/selftests/orchestrator/train_lane) extracts every
-command the solo refusal, the landing lane's waits and a train report tell an operator to run and requires each in
-`train_lane.STARTED_BY`, its starter reached from `step`, and `step` reached from the landing lane's tick.
+**17.6 The train lane: the loop runs the whole cycle (`scripts/orchestrator/train_lane.py`).** The train's commands need a
+starter, or a READY branch waits for a train nothing builds and every non-train landing is refused exit 18 behind it. The
+train lane is a deterministic script, no model and no agent turn, stepped by every landing-lane tick, so by the landing
+driver's `land` step (section 4.9.2) (`land_lane.step_trains`, after the tick's stops and HALT, before it decides its
+landings). Its state machine is DESIGN-landing-pipeline.md section 7, built: each train is ONE append-only journal,
+`<coord>/train-lane/<account lane>/trains/<train id>.jsonl` (`train_state.py`: one writer, a sequence number per event, a
+torn last line ignored), and the open train's phase is the fold of its journal; no cycle or history file is written beside
+it (`hold.json` is the planner's own hold). Each phase's step (`train_lane.STEPS`) is an ENSURE that reads the world first
+and appends the event that enters the next phase, so a crash before the append repeats a step that finds its work done:
+**plan** (no open train; this account's READY branches only, `train_lane.foreign_skips` says the others) decides
+membership BY THE MERGE before any train exists (`train.select`, `git merge-tree` in memory onto origin/main and the members
+already chosen: clean, a member; conflicting with main, stale, its report SPLIT under `## Train merge CONFLICT`;
+conflicting only with a chosen member, it waits READY, journaled `waits-on`), and opens a train (`planned`, with the tips
+and the base) when `train.train_due` says the chosen are due (N of them, two or more, or ONE that has waited
+`model_rules.json` `train.lone_wait_min`, or `train.docs_lone_wait_min` when its diff is only kb/, DEVLOG/ and docs/);
+nobody chosen, no train. **PLANNED** `train.build` on the planned base (a train already built is adopted, a half-built one
+removed and built again; a merge that conflicts there is TrainError CONFLICT, the base moved: the train ends and the lane
+plans again, nothing dropped). **BUILT** ONE gate of the train's worktree, `pwsh scripts/build-local.ps1 -Priority
+BelowNormal` started detached as a `landing`-class gate, unless a gate of that worktree already runs or recorded since the
+phase began (that gate is the launch). **GATING** the outcome read back from the gate's own records. **GREEN**
+`train.release_train` (an ensure: a released report is the result), then **RELEASED**: recorded green, `finished`; the
+review lane reviews the ONE branch and the landing lane lands it with one DEVLOG entry. **RED** (and **HUNG**) the report
+shelved (`train.shelve_train`, an ensure), then the bisection by halves (`train.bisect_next`), each half planned, built and
+gated as a subset `<id>-b<k>` in the same journal; a GREEN subset is released, a RED one shelved, and the search ends
+(**LOCATED**) on ONE branch, whose newest report `train.mark_red` turns SPLIT (an ensure), or on nobody: NOT REPRODUCED
+(the account told to file the failure as a defect), or a subset member not READY. A member is named only by a gate
+that holds it and failed: one left by ELIMINATION is gated alone first. A HUNG train starts the search UNCONFIRMED (a hang
+is a sample, not a verdict); the hung tests and the code on their stacks go to the journal's `gate-read` as evidence and
+clear nobody. **UNJUDGED** a gate with no verdict is relaunched once; the second time the train is HELD an hour, kept with
+its worktree, and gated again from try 1. THE GUARD: a step that raises anything but KeyboardInterrupt (a TrainError, an
+OSError, a SystemExit) is journaled `fault` and ends the tick; FAULT_MAX (3) in a row in one phase PARK the train (its
+report shelved, the account told, the journal ended) and the next tick plans the next train, so a park never holds the
+lane; members parked twice at one phase with one error type ride no train until a kb/Work note carrying that
+`lane_fault` key is closed. `train.py` raises `train.TrainError`, never SystemExit, below `main`. `train_lane.py status`
+prints the open train and the last ones. A train the operator builds by hand is respected (`live_trains` carries its
+members). The drift test (scripts/selftests/orchestrator/train_lane) extracts every command the solo refusal, the landing
+lane's waits and a train report tell an operator to run and requires each in `train_lane.STARTED_BY`, its starter reached
+from `step`; holds each phase's step to its row of `train_lane.PHASE_EFFECTS`; and holds `no_exit_in_library`. The replay
+harness (`scripts/orchestrator/lane_replay.py`, its incidents under `scripts/orchestrator/testdata/lane_replay/`) replays
+the recorded incidents and sweeps a crash before and after every effect of every phase.
 
 **17.7 The gate's audits before READY and before the train's gate.** A train gates the merged tree, so one
 member's audit slip reds every member, and an implementer's cheap audits are the gate's own audits, not a hand-copied subset (work.py check, the semgrep verify,
@@ -2744,7 +2758,7 @@ loss in them, or is retired.
 | Share of actionable notes waiting, and why | `plan_wave.py --dry-run --from-budget` | the plan record `plan_wave.py --json-out` writes (`plan_record`): waiting notes plus the notes of its skipped groups (the group cap, the budget, a missing predecessor), over those plus the notes of its planned groups; notes awaiting landing are not actionable; the reasons are grouped by their leading words |
 | Dollars and gate minutes per landed note | `scripts/telemetry/usage_report.py` (`total_cost`), `landing_measure.py` records | the telemetry `cost_usd` of the events whose `event.timestamp` is inside the window, and the `local_gate_s` of landings merged in it, each over the compiler notes landed: tooling landings spend too, so they are in the numerator only |
 | Duplicate work: notes on two live branches, per 100 notes landed | the fix-lane reports in `<coord>/scratch/reports` (both accounts), the dispatch ledger's `at` and `continues`, `landing-measurements.jsonl`, the train lane's history (`built` and `bisect` members), `git merge-base --is-ancestor` on `origin/main` | a note is carried by a report's branch when it is the report's lead or the report writes a `## PB<id>` section for it that does not say not started, made or done (a dispatch group's listed notes are only dispatched). A branch is a DUPLICATE when an earlier branch of the note was still live when it began (the dispatch time of its group, else its report's write time) and it does not continue that one. An earlier branch is not live when its newest report written before then says SPLIT, when it had merged before (the recorded merge of the branch, or of the train that carried it, else an ancestor of `origin/main`), or when the new branch's ledger group names it in `continues`; a BLOCKED, DONE or READY earlier branch is live. Per 100 is over all notes landed in the window. Reports written in the window count; the full reading (about half a minute of git) is kept in `<coord>/flow-numbers-duplicates.json` for `--brief`, with its age |
-| Trains with no outcome, per 100 built | `<coord>/train-lane/<lane>/history.jsonl` of every lane, `cycle.json` | a train (its `-b<n>` bisection subsets included) with a `built` event, or a `build-failed` event and no `built`, whose first event is inside the window; it has an outcome when a `finished` event says `green` or `red`, otherwise none: build-failed "nothing to build", stopped, hung with no verdict, never finished. The train a lane's `cycle.json` names, younger than `IN_FLIGHT_MAX_H`, is in flight and counted in neither figure; an older one is a wedge and counts as no outcome |
+| Trains with no outcome, per 100 built | the train journals `<coord>/train-lane/<lane>/trains/<id>.jsonl` of every lane (train_state.py), and for a train older than them the lane's retired `history.jsonl` and `cycle.json` | a train (its `-b<n>` bisection subsets included) with a `built` event, or a `build-failed` event and no `built`, whose first event is inside the window; it has an outcome when a `finished` event says `green` or `red`, otherwise none: build-failed "nothing to build", parked, hung with no verdict, never finished. An open train (its journal's fold not terminal; in the retired record the train `cycle.json` names), younger than `IN_FLIGHT_MAX_H`, is in flight and counted in neither figure; an older one is a wedge and counts as no outcome |
 
 An input that cannot be read prints `UNMEASURED` and the reason (git failing, the planner refusing or printing no plan, no
 telemetry file for the window, no landing carrying a gate figure, no compiler note landed); no figure falls back to a

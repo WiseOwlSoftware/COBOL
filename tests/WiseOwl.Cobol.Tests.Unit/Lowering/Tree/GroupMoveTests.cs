@@ -143,6 +143,98 @@ public sealed class GroupMoveTests
         Assert.Contains("N = CobolString.Store(G1.AsImage(), 2);", printed, StringComparison.Ordinal);
     }
 
+    private const string RunTimeWidthSource = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. GMRUNW.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 G1.
+                  05 A PIC X(3).
+                  05 B PIC X(3).
+               01 DA PIC X DYNAMIC LENGTH.
+               01 DN PIC N DYNAMIC LENGTH.
+               01 NI PIC N(6).
+               01 BI PIC 1(16) USAGE BIT.
+               01 L PIC 9 VALUE 2.
+               01 NA PIC N(4).
+               01 NG GROUP-USAGE NATIONAL.
+                  05 N1 PIC N(3).
+               PROCEDURE DIVISION.
+               MAIN-PARA.
+                   MOVE G1 TO DA.
+                   MOVE G1 TO DN.
+                   MOVE G1 TO NI(2:3).
+                   MOVE G1 TO NI(L:).
+                   MOVE G1 TO BI(L:8).
+                   MOVE G1 TO DN(2:).
+                   MOVE "XY" TO DA.
+                   MOVE NI TO DN.
+                   MOVE "XY" TO G1(2:2).
+                   MOVE N"Q" TO NG(2:1).
+                   CALL "GMRUNWIN" USING NA.
+                   STOP RUN.
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. GMRUNWIN.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 G2.
+                  05 C PIC X(4).
+               LINKAGE SECTION.
+               01 AL PIC N ANY LENGTH.
+               PROCEDURE DIVISION USING AL.
+                   MOVE G2 TO AL.
+                   MOVE SPACE TO AL.
+                   MOVE C TO AL.
+                   GOBACK.
+               END PROGRAM GMRUNWIN.
+               END PROGRAM GMRUNW.
+        """;
+
+    /// <summary>⛔ A group MOVE into a receiver whose width is a run-time value is one Move statement node (kb/Work PB6894, PB6878): a dynamic-length receiver takes the
+    /// sending image whole as its new content (§2023:8.5.1.10.4: "the new value becomes the content of the item"), a national one decoding its pairs from it; a national or
+    /// usage-bit slice decodes its positions from the image fitted to the bytes its run-time length occupies (§2023:14.9.25.4 GR4: "there is no conversion of data from one
+    /// form of internal representation to another"; §2023:8.4.3.3.4 GR6: "an elementary data item without the JUSTIFIED clause"), an omitted length running to the end of
+    /// identifier-1 (§2023:8.4.3.3.4 GR5c); and an ANY LENGTH receiver is fitted to its carrier's current length (§2023:13.18.2.4 GR1b). The elementary MOVEs into the same
+    /// receivers are nodes too: the sending characters become a dynamic-length item's whole content, and an ANY LENGTH item is filled or fitted at its carrier's length; and
+    /// so is a store into a slice of a group's image or of a national group's positions.</summary>
+    [Fact]
+    public void TheRunTimeWidthReceivers_AreMoveStatementNodes()
+    {
+        var module = EmitTreeLoweringTests.Lowered(RunTimeWidthSource, dialect: 2023);
+        var recorded = EmitTreeSamples.RecordedInOrder(module).Select(r => r.Op).ToList();
+        var moves = recorded.Where(o => o.Kind == RecordedKind.Statement && o.Node!.Origin == EmitFamily.Move).ToList();
+        Assert.Equal(13, moves.Count);
+        Assert.All(moves, o => Assert.True(o.Holes.IsDefaultOrEmpty));
+        string dump = string.Join("\n", moves.Select(o => EmitTreeDump.Dump(o.Node!)));
+        Assert.DoesNotContain("Unconverted", dump, StringComparison.Ordinal);
+        Assert.DoesNotContain("Line ", dump, StringComparison.Ordinal);
+        string printed = CSharpPrinter.Print(module);
+        string[] expected =
+        [
+            "DA = CobolDynString.Store(G1.AsImage(), ",
+            "DN = CobolDynString.Store(NationalImage.FromStorage(G1.AsImage()), ",
+            // NI(2:3): three national positions, six bytes, decoded from the fitted area
+            "NationalImage.ReadWindow(CobolString.Store(G1.AsImage(), global::System.Math.Max(0, 3) * 2), 0, global::System.Math.Max(0, 3))",
+            // NI(L:): the positions from L to the end of NI's six
+            "global::System.Math.Max(0L, (((long)(6)) - ((long)(CobolPosition<PositionUse.RefMod>.Read(L, _P_",
+            // BI(L:8): eight bit positions, one byte
+            "CobolBits.Unpack(CobolString.Store(G1.AsImage(), (global::System.Math.Max(0, 8) + 7) / 8), global::System.Math.Max(0, 8))",
+            // DN(2:): a dynamic-length item's positions are its current length (§2023:8.5.1.10.4)
+            "global::System.Math.Max(0L, (((long)(DN.Length)) - ((long)(2))) + ((long)(1)))",
+            // AL: the carrier's current length in national positions, two bytes each
+            ".Value = NationalImage.ReadWindow(CobolString.Store(G2.AsImage(), __lnk",
+            "DA = CobolDynString.Store(\"XY\", ",
+            "DN = CobolDynString.Store(NI, ",
+            ".Value = new string(' ', __lnk",
+            ".Value = CobolString.Store(G2.C, __lnk",
+            // a slice of a group's image, and of a national group's positions, spliced and distributed back (§2023:8.4.3.3.3 SR1; §2023:8.4.3.3.4 GR5a)
+            "G1.FromImage(CobolString.SpliceInto(G1.AsImage(), ",
+            "NG.FromNat(CobolString.SpliceInto(NG.AsNat(), ",
+        ];
+        foreach (string line in expected)
+            Assert.Contains(line, printed, StringComparison.Ordinal);
+    }
+
     private const string DeferredSource = """
                IDENTIFICATION DIVISION.
                PROGRAM-ID. GMDEFER.

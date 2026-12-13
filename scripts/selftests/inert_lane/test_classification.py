@@ -276,6 +276,52 @@ def case_26_the_rule_on_a_planted_classification(expect):
                  ["README.md", "docs/a.md", "docs/b/"])
 
 
+#: A 1985 slice's diff as git lists it (abridged): added cases and points records, the gnucobol records
+#: and the points inputs edited, a note addendum and a DEVLOG entry.
+SLICE = {"conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb7030_add_operand_kinds_85.cob": "A",
+         "conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb7030_add_operand_kinds_85.out": "A",
+         "conformance-suite/wiseowl/points/pb7030_add_operand_kinds_85.json": "A",
+         "conformance-suite/baselines/gnucobol.json": "M", "conformance-suite/measurements/gnucobol.json": "M",
+         "conformance-suite/wiseowl/points-inputs.json": "M", "conformance-suite/wiseowl/status-reads/85.json": "M",
+         "kb/Work/PB7030/2026-12-12-slice-outcome.md": "A", "kb/Work/PB7092.md": "A",
+         "DEVLOG/pending-pb7030-1985-slice.md": "A"}
+
+
+def case_27_a_slice_that_only_adds_cases_is_the_suite_lane(expect):
+    lane = lane_classification.suite_lane(real, SLICE)
+    expect.equal("a change that only adds conformance cases, with their points, measurement and status records, a note and a "
+                 "DEVLOG entry, is the SUITE lane (the local gate's; it runs no script self-test), and `classify` "
+                 "still calls it full, so CI runs its whole population",
+                 (lane.name if lane else None, lane.tooling if lane else None, real.classify(list(SLICE)).name),
+                 ("suite", False, "full"))
+
+
+def case_28_an_edited_case_a_harness_or_the_compiler_is_not_the_suite_lane(expect):
+    expect.equal("an edited or deleted case, a harness script, a compiler source, another test, a non-record file under a "
+                 "records directory, or no added case at all is NOT the suite lane",
+                 [lane_classification.suite_lane(real, s) for s in (
+                     {**SLICE, "conformance-suite/cases/7.3.15-FLAG-14/pb1374_flag14_defaults.cob": "M"},
+                     {**SLICE, "conformance-suite/cases/7.3.15-FLAG-14/pb1374_flag14_defaults.out": "D"},
+                     {**SLICE, "conformance-suite/harness/run.py": "M"},
+                     {**SLICE, "src/WiseOwl.Cobol.Compiler/Validation/FlagConformancePass.cs": "M"},
+                     {**SLICE, "tests/WiseOwl.Cobol.Tests.Unit/Some.cs": "A"},
+                     {**SLICE, "conformance-suite/measurements/collect.py": "A"},
+                     {"conformance-suite/baselines/gnucobol.json": "M", "kb/Work/PB7092.md": "A"})],
+                 [None] * 7)
+
+
+def case_29_a_sidecar_beside_an_existing_case_runs_its_folder(expect):
+    sidecar = {"conformance-suite/cases/7.3.15-FLAG-14/pb1374_flag14_defaults.2002.out": "A",
+               "conformance-suite/cases/7.3.15-FLAG-14/copy1.cpy": "A", "kb/Work/PB7092.md": "A"}
+    expect.equal("a change that adds only sidecars (an edition's `.out`, a copybook) beside an existing case is the suite "
+                 "lane, and the cases it runs are those of the folder the sidecars join; a slice runs its added cases' "
+                 "folder once",
+                 (lane_classification.suite_lane(real, sidecar).name, lane_classification.suite_case_folders(sidecar),
+                  lane_classification.suite_case_folders(SLICE)),
+                 ("suite", ["conformance-suite/cases/7.3.15-FLAG-14"],
+                  ["conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT"]))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
