@@ -26,16 +26,18 @@ on disk now, and a step that fails is said and the cycle goes on:
   1. `land`    `land_lane.py tick`: reap, survey, the queue watch (the merge watch, bounces to the finisher), the train
                lane's step (build, gate, release on GREEN, bisection on RED), the landings (`enqueue.py land` at once on a
                clean review);
-  2. `review`  `review_lane.py tick`: the ONE reviewer of a branch the train released, and the ONE finisher of a FINDINGS or
-               CONFLICT stop (a finisher's new head is a new READY report, so the next cycle gates it: round k+1). A lane
-               whose supervisor passed `--max-agents 0` (-ReviewAgents 0) has no review step (`cycle_steps`).
+  2. `review`  `review_lane.py tick`: the ONE reviewer of a branch the train released, and the ONE finisher of a FINDINGS,
+               CONFLICT, REFUSAL or BOUNCE stop (a finisher's new head is a new READY report, so the next cycle gates it:
+               round k+1). A lane whose supervisor passed `--max-agents 0` (-ReviewAgents 0) has no review step
+               (`cycle_steps`).
 A step record (steps.jsonl) and the run record name the lane. After a cycle the driver waits only while it must: FAST_S
 when a lane that acts has a path in flight (`paths`: a step of it runs outside the driver, or the driver's next cycle
 can advance it), IDLE_S when none has. A step that ends GREEN or a gate that finishes is therefore picked up within
 FAST_S, not within a supervisor tick. A branch only the operator can move (a STOPPED landing, a queue watch that has
-ALERTED, a review lane hold at its tip) is no path in flight: polling it every FAST_S moves nothing.
+ALERTED, a bounce HELD for its cause's fix, a review lane hold at its tip) is no path in flight: polling it every FAST_S
+moves nothing.
 
-EACH LANE ACTS OR OBSERVES (docs/rearchitecture/DESIGN-landing-pipeline.md section 9.3), decided for each lane at the
+EACH LANE ACTS OR OBSERVES (docs/rearchitecture/DESIGN-landing-pipeline.md section 9.4), decided for each lane at the
 start of each cycle (`plan_lane`). A lane ACTS unless
   a stop addressed to it stands (`land_lane.loop_stop`: the owner's global stop addresses every lane; the loop's own
     STOP and its fleet stop address the lane of the supervisor that runs or last ran the loop, coord.loop_lane);
@@ -84,13 +86,15 @@ a reviewer's or finisher's run, a survey row). `paths` reads them, for one accou
 path (its branch or train, the step that moves it next, its head, why), which `run.json` carries for each lane after
 every cycle and `status` prints: what each path waits on, and that a dead driver's successor resumes each at the step its
 own record names. An operator's or the enqueue unit's own `land_lane.py tick` still works beside the driver: each lane's
-tick lock makes a tick that meets the driver's step say so and do nothing.
+tick lock makes a tick that meets the driver's step wait for it, up to the lock's bound (`land_lane.take_tick_lock`), and
+say so.
 """
 from __future__ import annotations
 
 import argparse
 import dataclasses
 import datetime as dt
+import io
 import json
 import os
 import pathlib
@@ -105,7 +109,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import account  # noqa: E402  (THE account table: the account a lane's steps run as)
 import coord  # noqa: E402
-import detached  # noqa: E402  (run_bounded: THE one bounded wait on a child; spawn_detached: the driver's own launch)
+import detached  # noqa: E402  (THE one bounded wait on a child, the driver's launch, the opener of a shared log)
 import land_lane  # noqa: E402
 import landing_measure  # noqa: E402  (the step records' one writer and reader)
 import mailbox  # noqa: E402  (PARTIES: the account lanes)
@@ -129,7 +133,7 @@ POLL_S = 5
 #: The host's scheduled task whose action runs `ensure` (module doc, ONE DRIVER): install-driver-task.ps1 registers it
 #: under this name, which it reads from here.
 TASK = "\\WiseOwl\\COBOL landing driver"
-#: The one line that registers it: the owner runs it once, elevated, from the repository root (section 9.3).
+#: The one line that registers it: the owner runs it once, elevated, from the repository root (section 9.4).
 INSTALL_COMMAND = "pwsh -NoProfile -File scripts\\orchestrator\\install-driver-task.ps1 -LogonType Password"
 #: The hand-over record a successor writes (module doc, THE DRIVER FOLLOWS MAIN): {pid, of, at}.
 HANDOVER = "handover.json"
@@ -143,8 +147,10 @@ LANES = mailbox.PARTIES
 
 #: The survey states whose next step the driver's own cycle starts (the train lane builds a READY branch, the landing lane
 #: lands a WAITING TO LAND one, the review lane reviews or finishes the other two). STOPPED waits for the operator (but a
-#: CONFLICT stop the review lane finishes, which `paths` reads from the lane's own rule), and an ENQUEUED or NOT QUEUED
-#: branch is the queue watch's, which `paths` reads from its attempt.
+#: CONFLICT or REFUSAL stop the review lane finishes, which `paths` reads from the lane's own rules), and an ENQUEUED or NOT QUEUED
+#: branch is the queue watch's, which `paths` reads from its attempt. A BOUNCED branch whose queue watch ended at a red
+#: (land_lane.bounce_stop) is in flight only while the review lane's bounce finisher is due: a held one, or one whose
+#: finisher already ran at its head, is the operator's.
 PATH_STATES = ("READY", "WAITING FOR REVIEW", "WAITING TO LAND", "BOUNCED")
 
 #: A lane's steps in the cycle, in order (`cycle_steps`): the measure's own names (landing_measure.DRIVER_STEP_NAMES),
@@ -210,10 +216,11 @@ STEP_OF = {"READY": "build", "WAITING FOR REVIEW": "review", "WAITING TO LAND": 
 def paths(cdir: pathlib.Path, lane: str) -> list[PathStep]:
     """Every path of the account lane `lane` in flight now, one PathStep each (module doc, THE PATH RECORDS), read from
     the lanes' own records: the lane's open train, a landing attempt running, a reviewer or finisher running, a queue
-    watch not yet ended (merged, left or ALERTED), a CONFLICT stop or FINDINGS verdict whose finisher the review lane
-    starts next, and a branch in a PATH_STATES state of the lane's own survey; a branch an uncollected review lane hold
-    at its tip gives to the operator is none. The attempts and the review runs carry no lane, so each is the path of the
-    lane whose survey reads its branch as its own (a branch that survey does not name is no path of the lane). A path
+    watch not yet ended (merged, left or ALERTED), a CONFLICT, REFUSAL or BOUNCE stop or FINDINGS verdict whose finisher
+    the review lane starts next, and a branch in a PATH_STATES state of the lane's own survey, less a BOUNCE stop whose
+    finisher is not due (held for its cause's fix, or its finisher ran at its head); a branch an uncollected review lane
+    hold at its tip gives to the operator is none. The attempts and the review runs carry no lane, so each is the path of
+    the lane whose survey reads its branch as its own (a branch that survey does not name is no path of the lane). A path
     the first of those already names is not listed again from a later one. Empty: nothing of the lane is in flight."""
     import review_lane  # noqa: PLC0415  (imports train: only the cadence needs them)
     import train_lane  # noqa: PLC0415
@@ -254,15 +261,20 @@ def paths(cdir: pathlib.Path, lane: str) -> list[PathStep]:
         state, tip = r.get("state"), str(r.get("tip") or "")
         if any(b == r["name"] and review_lane.same_commit(head, tip) for b, head in held):
             continue
-        # The review lane's own finisher rules (one rule, never a copy): a CONFLICT stop or a FINDINGS verdict whose
-        # finisher its next tick starts is in flight, whatever survey state carries it (a FINDINGS row reads DECISION).
-        cause = review_lane.conflict_cause(r, atts.get(r["name"], []))
+        # The review lane's own finisher rules (one rule, never a copy): a CONFLICT, REFUSAL or BOUNCE stop or a FINDINGS
+        # verdict whose finisher its next tick starts is in flight, whatever survey state carries it (a FINDINGS row reads
+        # DECISION).
+        theirs = atts.get(r["name"], [])
+        cause = review_lane.conflict_cause(r, theirs)
         if cause and r.get("worktree") and review_lane.plan_conflict(r, rs).launch:
             add(PathStep(str(r["name"]), "finish", tip, cause))
+        elif (stop := review_lane.stop_cause(r, theirs)) and r.get("worktree") \
+                and review_lane.plan_stop(stop[0], r, rs).launch:
+            add(PathStep(str(r["name"]), "finish", tip, stop[1]))
         elif r.get("findings_file") and r.get("worktree") and r.get("report") \
                 and (plan := review_lane.plan_findings(r, rs)).launch:
             add(PathStep(str(r["name"]), "finish", tip, f"review FINDINGS: {plan.why}"))
-        elif state in PATH_STATES:
+        elif state in PATH_STATES and land_lane.bounce_stop(r, theirs) is None:
             add(PathStep(str(r["name"]), STEP_OF[state], tip, f"the survey reads {state}"))
     return out
 
@@ -791,7 +803,8 @@ def ensure(cdir: pathlib.Path, repo: pathlib.Path, say: Say = print, *, supervis
     driver reads them at its next cycle. The driver started is the MAIN checkout's (account.main_checkout of `repo`: a
     call from a worktree starts main's code, never the worktree's), in that checkout, detached from the caller
     (detached.spawn_detached: it outlives a caller that ends, its session's end and its console's). Its start is a line
-    of its log, written BEFORE the launch (the driver's own first line, after it, names its pid). Idempotent under the
+    of its log, written BEFORE the launch through the one opener of a shared log (detached.open_shared_log; the
+    driver's own first line, after it, names its pid). Idempotent under the
     driver's OS lock: a dead driver is resumed here, from the lanes' own state; a driver that runs but is older than this
     code is named, with what ends it (`older_driver`). `start` (argv, log, cwd) -> pid is the launch (a self-test seam;
     None: spawn_detached)."""
@@ -812,8 +825,9 @@ def ensure(cdir: pathlib.Path, repo: pathlib.Path, say: Say = print, *, supervis
     log.parent.mkdir(parents=True, exist_ok=True)
     argv = [sys.executable, str(main / "scripts" / "orchestrator" / "landing_driver.py"), "--coord", str(cdir), "drive",
             "--repo", str(main)]
-    with log.open("a", encoding="utf-8", newline="\n") as fh:
-        fh.write(f"{now_iso()} landing_driver.py ensure (pid {os.getpid()}): starting the driver from {main}\n")
+    with detached.open_shared_log(log) as fh:
+        fh.write(f"{now_iso()} landing_driver.py ensure (pid {os.getpid()}): starting the driver from {main}\n"
+                 .encode("utf-8"))
     pid = (start or detached.spawn_detached)(argv, log, cwd=main)
     say(f"driver: started (pid {pid}, {log})")
     return 0
@@ -878,15 +892,17 @@ def status(cdir: pathlib.Path, say: Say = print, registered: Callable[[], bool |
 
 def streams_to_log(argv: list[str]) -> None:
     """With no stderr (pythonw.exe, the scheduled task's action, has no console streams), point stdout and stderr at
-    the driver's log (`log_path` of the `--coord` in `argv`), line by line: what the command says, an argument error and
-    the traceback of an exception that ends it are read there, never lost. Nothing with a stderr of its own is moved."""
+    the driver's log (`log_path` of the `--coord` in `argv`), opened by the one opener of a log a process shares
+    (`detached.open_shared_log`), line by line: what the command says, an argument error and the traceback of an
+    exception that ends it are read there, never lost. Nothing with a stderr of its own is moved."""
     if sys.stderr is not None:
         return
     pre = argparse.ArgumentParser(add_help=False)
     pre.add_argument("--coord")
     log = log_path(coord.coord_dir(pre.parse_known_args(argv)[0].coord))
     log.parent.mkdir(parents=True, exist_ok=True)
-    sys.stdout = sys.stderr = open(log, "a", encoding="utf-8", newline="\n", buffering=1)  # noqa: SIM115 (the process's own)
+    sys.stdout = sys.stderr = io.TextIOWrapper(detached.open_shared_log(log), encoding="utf-8", newline="\n",
+                                               line_buffering=True)
 
 
 def main(argv: list[str] | None = None) -> int:

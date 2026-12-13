@@ -40,7 +40,7 @@ Design: docs/rearchitecture/DESIGN-orchestrator-loop.md. Each iteration, in this
      once in this supervisor's lane, charged to that account's budget) back to back, again within 30 s while a path is in
      flight; the check runs for as long as the supervisor lives, between units, through a budget hold and a failure
      backoff too (Step-Lane), and the driver needs no supervisor: it runs on when this one ends (DESIGN-landing-pipeline.md
-     section 9.3); and the PROGRESS line every -ProgressSeconds (progress.py, in
+     section 9.4); and the PROGRESS line every -ProgressSeconds (progress.py, in
      the background: groups running, done and reviewed, landings, the oldest waiting item; each new stall posted once
      to the mailbox of the lane that dispatched its group), and past -UnitSoftMinutes the unit gets STOP-UNIT as at the context soft cap (the
      owner's hand-off at about 60 minutes; kb/Work PB3638)
@@ -300,7 +300,7 @@ function Start-ProgressTick([string]$unit, [datetime]$started, [string]$ref) {
 # background process, one at a time (one due while one runs is skipped), its lines said (all but "running"), a failure said
 # and the unit continuing. The call names THIS supervisor (--supervisor-pid $PID, the pid of $Lock), and `ensure` records
 # its settings (--claude, --permission-mode, --max-agents, --borrow-days, --telemetry-dir) for this supervisor's account
-# lane while it holds the lock; the driver is bound to no supervisor and serves every lane on its own (design section 9.3
+# lane while it holds the lock; the driver is bound to no supervisor and serves every lane on its own (design section 9.4
 # of DESIGN-landing-pipeline.md). -ReviewAgents 0 gives this supervisor's lane no review step; -LandLaneSeconds 0 calls
 # nothing.
 $script:DriverCall = $null   # the background landing_driver.py ensure in flight: @{ proc; out; err }

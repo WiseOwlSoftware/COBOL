@@ -10,7 +10,7 @@ session-only cron job). The supervisor needs no cron: it owns its own timing (bu
 the next pacing day, the weekly reset time plus 5 minutes) and every unit is a fresh session chained by a handoff file, so a reboot loses at most the unit that was running.
 
 Order: wait for the desktop, ensure the landing driver (`landing_driver.py ensure`, whatever stop stands: the driver serves
-every account lane and observes a lane a stop addresses; DESIGN-landing-pipeline.md section 9.3), honour the STOP file,
+every account lane and observes a lane a stop addresses; DESIGN-landing-pipeline.md section 9.4), honour the STOP file,
 fast-forward the checkout when it is clean, run orchestrate.ps1 in THIS window (so the owner can watch it), and print what
 its exit code means. -DryRun prints each step and starts nothing.
 #>

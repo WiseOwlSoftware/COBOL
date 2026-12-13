@@ -1,20 +1,29 @@
 #!/usr/bin/env python3
 """The landing lane's planted worlds (DESIGN-orchestrator-loop.md section 16.2): `world()` makes the scratch
 directory every case of a process shares, `fresh` a coordination directory in it, `row` a survey row, `Fake` the planted survey,
-recording launcher and liveness oracle (no git, no GitHub, no process), `finish` the runner's own completion of an attempt and
-`wait_runners` the wait for every real runner to exit. No case and no expectation lives here."""
+recording launcher and liveness oracle (no git, no GitHub, no process), `LockClock` the clock a tick lock's wait runs on
+with its planted holder, `finish` the runner's own completion of an attempt and `wait_runners` the wait for every real
+runner to exit, `person_stop` a stop a person wrote and `live_fleet_stop` the loop's fleet stop as a live supervisor
+writes it, `TrainStop` a released train's branch stopped short of main with the review lane's collaborators. No case and
+no expectation lives here."""
 from __future__ import annotations
 
 import selftest_cases
 
-from typing import Any
+from typing import Any, Callable
 import datetime as dt
 import json
+import os
 import pathlib
 import time
-from scratch_repo import scratch_dir
+from scratch_repo import ScratchRepo, scratch_dir
 
-ll = selftest_cases.subject(__file__)   # scripts/orchestrator/land_lane.py
+ll = selftest_cases.subject(__file__)   # scripts/orchestrator/land_lane.py: puts scripts/orchestrator/ on sys.path
+import coord  # noqa: E402
+import owner  # noqa: E402
+import reports  # noqa: E402
+import review_lane as rl  # noqa: E402
+import train  # noqa: E402
 RedFacts = ll.RedFacts
 WatchEffects = ll.WatchEffects
 attempts = ll.attempts
@@ -57,6 +66,7 @@ class Fake:
         self.effects: list[tuple] = []
         self.reds: dict[str, RedFacts] = {}        # each bounced branch's planted facts (red_facts)
         self.held: dict[str, dict] = {}            # the open causes (open_causes)
+        self.lock_clock: LockClock | None = None   # the tick lock's wait: planted, or the real clock and sleep
 
     def survey(self, repo: pathlib.Path, cdir: pathlib.Path) -> tuple[list, list[str], dict | None]:
         return self.rows, [r["name"] for r in self.rows if r["state"] == "WAITING TO LAND"], self.prs
@@ -87,10 +97,28 @@ class Fake:
     def tick(self, cdir: pathlib.Path) -> list[str]:
         before = len(self.started)
         out: list[str] = []
+        waits = {"clock": self.lock_clock, "sleep": self.lock_clock.sleep} if self.lock_clock else {}
         tick(cdir, root, survey=self.survey, start=self.start, alive=self.alive, wait_free=self.wait,
-             effects=self.watch_effects(), now=self.now, say=out.append)
+             effects=self.watch_effects(), now=self.now, say=out.append, **waits)
         self.said = out
         return self.started[before:]
+
+
+class LockClock:
+    """The clock and the sleep a tick lock's wait runs on (land_lane.take_tick_lock), so no case sleeps: each sleep moves
+    the clock. The planted `holder` lets the lock go once the wait has slept `release_after` seconds; None holds it past
+    any wait."""
+    def __init__(self, holder: Any, release_after: float | None):
+        self.t, self.holder, self.release_after = 0.0, holder, release_after
+
+    def __call__(self) -> float:
+        return self.t
+
+    def sleep(self, s: float) -> None:
+        self.t += s
+        if self.holder is not None and self.release_after is not None and self.t >= self.release_after:
+            self.holder.release()
+            self.holder = None
 
 
 def finish(cdir: pathlib.Path, branch: str, rc: int, verdict: str, end_head: str | None = None) -> None:
@@ -106,3 +134,110 @@ def wait_runners(cdir: pathlib.Path) -> None:
     written before it exits), never by a fixed wall-clock ceiling."""
     while any(runner_alive(a) for a in attempts(cdir)):
         time.sleep(0.2)
+
+
+def person_stop(path: pathlib.Path) -> pathlib.Path:
+    """A stop a person wrote (stop.ps1) at `path`: it stands until a person clears it."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("", encoding="utf-8", newline="\n")
+    return path
+
+
+def live_fleet_stop(cdir: pathlib.Path) -> pathlib.Path:
+    """The loop's fleet stop as a live supervisor writes it for its own wind-down, this process its writer
+    (coord.loop_fleet_stop): it stands until it is removed. One that names no live writer is removed by its reader."""
+    born = coord.process_start_time(os.getpid()) or dt.datetime.now(dt.timezone.utc)
+    path = coord.fleet_stop(cdir / "scratch", "loop")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"writer": coord.FLEET_STOP_WRITER, "pid": os.getpid(), "why": "context-hard",
+                                "started_at": (born + dt.timedelta(seconds=1)).isoformat()}),
+                    encoding="utf-8", newline="\n")
+    return path
+
+
+#: Every planted report is account lane `operator`'s, and so is the reading account.
+ACCOUNTS = owner.Accounts("operator", (), {}.get)
+
+
+class TrainStop:
+    """A released train's branch stopped short of main, planted for the review lane: the train's worktree (a scratch
+    repository), its RELEASED report (`train.train_report`, its gate line `gate`) and its members' READY reports at the
+    tips the train merged (`members`: branch -> tip; kb/Work ids PB1, PB2, ... in order), the landing lane's attempts
+    directory (the case plants the attempt that stopped it), and the review lane's collaborators (a recording launcher,
+    liveness, the worktrees' tips, origin's publication, a recording push): no agent, no GitHub, no git but the
+    worktree's own."""
+
+    def __init__(self, name: str, train_id: str, wave: int, gate: str, members: dict[str, str]) -> None:
+        world()
+        self.c, self.branch, self.member_tips = fresh(name), f"train-{train_id}", dict(members)
+        self.rdir = coord.reports_dir(str(self.c))
+        self.rdir.mkdir(parents=True)
+        self.repo = ScratchRepo.init(root / f"wt-{name}")
+        self.repo.commit("the train's tip", allow_empty=True)
+        self.wt = self.repo.path
+        self.members: dict[pathlib.Path, str] = {}
+        ready = []
+        for k, (member, tip) in enumerate(members.items(), start=1):
+            p = self.rdir / f"w1{'abcd'[k - 1]}-PB{k}-report.md"
+            text = (f"READY\n# PB{k}\n**Status:** READY · **branch:** `{member}` · **HEAD:** `{tip}` · **account:** "
+                    f"`operator`\n\n## Rule\nx\n")
+            p.write_text(text, encoding="utf-8", newline="\n")
+            self.members[p] = text
+            ready.append(train.Ready(member, reports.parse_report(p), tip, "operator"))
+        rname, rtext = train.train_report(train_id, self.branch, str(self.wt), "d" * 40, "e" * 40, wave, "PB1", 1, ready,
+                                          {})
+        self.report = self.rdir / rname[:-len(train.PENDING)]
+        self.report_text = rtext.replace(train.GATE_PLACEHOLDER, gate)
+        self.report.write_text(self.report_text, encoding="utf-8", newline="\n")
+        self.adir = ll.lane_dir(self.c) / ll.ATTEMPTS
+        self.adir.mkdir(parents=True)
+        self.tips: dict[str, str] = {}
+        self.live: set[int] = set()
+        self.said: list[str] = []
+        self.pids = iter(range(70000, 80000))
+        self.pushes: list[tuple[str, str]] = []
+
+    def survey(self, tip: str, state: str, **fields: Any) -> None:
+        """The landing tick's survey: the train's branch at `tip`, read `state` (`fields` adds to or overrides its row)."""
+        self.tips[str(self.wt)] = tip
+        row_ = {"name": self.branch, "state": state, "content": "UNIQUE", "tip": tip, "worktree": str(self.wt),
+                "why": "", "lead": None, "report": str(self.report), "conflicts": False, **fields}
+        coord.write_json(ll.survey_path(self.c), {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                                                  "rows": [row_], "landing_order": []})
+
+    def start(self, argv: list[str], log: pathlib.Path) -> int:
+        pid = next(self.pids)
+        self.live.add(pid)
+        return pid
+
+    def tick(self, budget: str = "go", origin: rl.Publication | None = None,
+             brief_for: Callable[[str], str] | None = None) -> list[dict[str, Any]]:
+        """One review lane tick (a CONFLICT finisher's brief from `brief_for`, its files unread): -> the runs it
+        started."""
+        before = {r["id"] for r in rl.runs(self.c)}
+        rl.tick(self.c, pathlib.Path("repo"), budget=lambda: budget, start=self.start,
+                alive=lambda r: r.get("pid") in self.live, tip=self.tips.get,
+                publication_of=lambda wt, b, t: origin or rl.Publication(rl.PUSHED, t),
+                push=lambda wt, b, t: self.pushes.append((b, t)), brief_for=brief_for, files_for=lambda r: None,
+                now=dt.datetime.now(dt.timezone.utc), say=self.said.append)
+        return [r for r in rl.runs(self.c) if r["id"] not in before]
+
+    def end(self, run: dict[str, Any], end_head: str) -> None:
+        """The finisher's runner records its end (rc 0) at `end_head`."""
+        self.live.discard(run.get("pid"))
+        update(run, {"rc": 0, "ended": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                     "end_head": end_head, "verdict": None})
+
+    def untouched(self) -> bool:
+        """The train's released report and every member's report stand as planted, and nothing is shelved."""
+        return (self.report.is_file() and self.report.read_text(encoding="utf-8") == self.report_text
+                and all(p.read_text(encoding="utf-8") == text for p, text in self.members.items())
+                and not list(self.rdir.glob(f"*{train.SHELVED}")))
+
+    def offered(self, head: str) -> tuple[list[str], list[str]]:
+        """What the planner offers the next train, the train's branch at `head`: (the members it offers, the members a
+        live train carries)."""
+        tips = {**self.member_tips, self.branch: head}
+        ready, refused = train.ready_branches(reports.load_reports(self.rdir), tips.get, lambda b: False,
+                                              train.live_trains(self.rdir, tips.get, lambda b: False), accounts=ACCOUNTS)
+        return sorted(r.branch for r in ready), sorted(refused)

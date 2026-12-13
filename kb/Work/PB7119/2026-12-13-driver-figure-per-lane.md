@@ -1,7 +1,7 @@
 # PB7119 — the driver half built on branch pb7116-driver-every-account: a lane nobody drives stops the line; the flow figures left
 
 **What landed (root cause 2).** `lane_health.driver_state(cdir, now, lane)` reads the landing driver's run record for
-each lane (DESIGN-landing-pipeline.md sections 9.3 and 10):
+each lane (DESIGN-landing-pipeline.md sections 9.4 and 10):
 - **ACT**;
 - **OBSERVE** with the cause and why from the lane's plan;
 - **NOT RUNNING**, for any of these:

@@ -8,22 +8,31 @@ It reads the train lanes' journals (`<coord>/train-lane/<account>/trains/*.jsonl
 (`<coord>/landing/hand.jsonl`, `hand_event`) and the landing driver's run record, and prints for each account the last 7
 days: trains planned, red, the red rate; gate-hours read back and those not GREEN; faults in the last 24 hours (a
 train's own `fault` events and the planner's, `plan-fault` and `reshelve-fault` of the lane journal), parked trains, parked
-trains whose report is still unshelved (a park whose shelve keeps failing), trains held twice; the longest an open train has sat in a phase that is not a wait; hand events in 24 hours; the
-open bounces (a branch whose landing journal, `<coord>/landing/<branch slug>.jsonl`, ends in `bounced`: section 9.2),
-each with its age; the driver as that lane sees it (THE DRIVER FIGURE); and MAIN RED (`main-red.json`, train_lane.py: a
-check of a red train failed at its base alone, so the lane plans no train), which always prints ⛔.
+trains whose report is still unshelved (a park whose shelve keeps failing), trains held twice by the gate's hold; the
+cases a gate observed only the second time (`unobserved` events, DESIGN-landing-pipeline.md section 3.1); the longest an
+open train has sat in a phase that is not a wait, in ticks in which the driver acted (`State.acting_s`); the open train
+an OBSERVE hold holds (section 9.2: the ticks in which the driver does not act for the lane), with the phase under the
+hold, how long and why, a plain figure: no deadline runs and no fault counts while it holds, so it is never stalled,
+never a fault and never a hold of the gate's, and it is a stop only as a subject of a lane nobody drives (THE DRIVER
+FIGURE); hand events in 24 hours; the open bounces (a branch whose landing journal, `<coord>/landing/<branch slug>.jsonl`,
+ends in `bounced`: section 9.2), each with its age; the driver as that lane sees it (THE DRIVER FIGURE); and MAIN RED
+(`main-red.json`, train_lane.py: a check of a red train failed at its base alone, so the lane plans no train) and a
+release held for such a case (an open train the lane held in GREEN, its notice sent under `train_lane.held_key`, until a
+defect names it, an OBSERVE hold over it included; printed with the case and its evidence,
+`train_state.unobserved_line`), which always print ⛔.
 Each figure has a threshold in `model_rules.json` `lane_health`; a figure past it prints the line with ⛔
 and the subjects behind it. A lane inside every threshold prints one plain line. A lane has a line when it has a train
 lane journal directory or a survey of its own (`land_lane.survey_path`), so a lane with work and no train still has one.
 
-THE DRIVER FIGURE (section 9.3), per lane, from the landing driver's run record: ACT; OBSERVE with its cause and why
+THE DRIVER FIGURE (section 9.4), per lane, from the landing driver's run record: ACT; OBSERVE with its cause and why
 (the lane's plan in the record); or NOT RUNNING: no run record, a record whose process has ended (`coord.lock_held` on
 its pid and start, never a probe of the driver's lock), a live driver that has written no record for longer than its
 longest step, an idle wait and a hand-over together, or a driver that does not serve the lane. A driver that is not
 running, or a lane that observes for any cause but a stop, prints ⛔ while ANY subject of that lane is not terminal: an
-open train of its journals, or a row of its own survey whose state landing_states does not mark terminal. A stop is a
-person's decision, so a lane stopped on purpose is no alarm. After the lanes' lines, while the host's scheduled task is
-not registered, one more line says so with the one command that registers it (landing_driver.task_line).
+open train of its journals (one an OBSERVE hold holds among them), or a row of its own survey whose state landing_states
+does not mark terminal. A stop is a person's decision, so a lane stopped on purpose is no alarm. After the lanes' lines,
+while the host's scheduled task is not registered, one more line says so with the one command that registers it
+(landing_driver.task_line).
 
 Two figures belong to flow_numbers.py, which owns them, and are read from its last reading (`<coord>/flow-numbers.json`,
 its `trains_no_outcome` `per_100_built` and its `duplicate_work` `notes`) and never computed here: trains with no outcome
@@ -58,7 +67,7 @@ import coord  # noqa: E402
 import lane_measure  # noqa: E402
 from landing_states import STATES  # noqa: E402  (which landing state is terminal)
 import train_state as ts  # noqa: E402
-from train_lane import MAIN_RED  # noqa: E402  (the lane's MAIN RED record: it stops the line)
+from train_lane import MAIN_RED, held_key  # noqa: E402  (MAIN RED stops the line; a held release's notice key)
 from standard_streams import ensure_utf8  # noqa: E402
 
 ACTOR_ENV = "COBOL_LANE_ACTOR"
@@ -102,8 +111,11 @@ class Health:
     parked: list[str] = dataclasses.field(default_factory=list)
     unshelved: list[str] = dataclasses.field(default_factory=list)
     held_twice: list[str] = dataclasses.field(default_factory=list)
+    unobserved: int = 0                  # `unobserved` events of the window: cases observed only the second time
+    held_release: list[str] = dataclasses.field(default_factory=list)   # each case an open train's held release waits on
     stalled_min: float = 0.0
     stalled: str = ""
+    held: str = ""          # the open train an OBSERVE hold holds: the train, the phase under the hold, how long, why
     open: list[str] = dataclasses.field(default_factory=list)   # its trains not terminal, however old: subjects
 
     @property
@@ -160,12 +172,21 @@ def account_health(cdir: pathlib.Path, account: str, now: float, days: float = 7
                     h.wasted_min += float(ev.get("minutes") or 0)
             if ev["event"] == "fault" and t >= now - DAY:
                 h.faults_24h += 1
+            if ev["event"] == "unobserved" and t >= since:
+                h.unobserved += 1
         if st.phase == ts.PARKED and planned >= since:
             h.parked.append(st.train)
-        if sum(1 for ev in events if ev["event"] == "held") >= 2:
+        if sum(1 for ev in events if ev["event"] == "held" and not ts.observe_hold(ev)) >= 2:
             h.held_twice.append(st.train)
-        if not st.terminal and st.phase not in WAITS and (age := (now - st.entered) / 60) > h.stalled_min:
+        if st.held_phase == ts.GREEN and held_key(st) in st.notified:
+            # a held release is its own stop, with its evidence: it waits for a defect, never for the lane, and an OBSERVE
+            # hold over it changes nothing of that
+            h.held_release += [f"{st.subject}: {ts.unobserved_line(ev)}" for ev in st.unobserved.values()]
+        elif not st.terminal and st.phase not in WAITS and (age := st.acting_s(now) / 60) > h.stalled_min:
             h.stalled_min, h.stalled = age, f"{st.train} in {st.phase}"
+        if not st.terminal and st.hold is not None:
+            h.held = (f"{st.train} in {st.held_phase} {(now - float(st.hold['since'])) / 60:.0f} min "
+                      f"({st.hold.get('why')})")
     h.faults_24h += sum(1 for ev in ts.lane_events(lane)
                         if ev.get("event") in LANE_FAULTS and float(ev.get("t") or 0) >= now - DAY)
     return h
@@ -303,12 +324,14 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
             past.append("parked and unshelved (its members stay carried): " + ", ".join(h.unshelved))
         if h.held_twice:
             past.append("held twice: " + ", ".join(h.held_twice))
+        if h.held_release:
+            past.append("release HELD until a kb/Work defect names in `flaky_cases` " + "; ".join(h.held_release))
         if h.stalled_min > rules["stalled_min"]:
             past.append(f"stalled {h.stalled_min:.0f} min: {h.stalled}")
         if hands > rules["hand_24h"]:
             past.append(f"{hands} hand events in 24 h")
         if isinstance(red := coord.read_json(lane / MAIN_RED, None), dict):
-            past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or [])} (no train is planned)")
+            past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or []) or 'its own gate, naming no check'} (no train is planned)")
         if driver.stops and (waiting := h.open + waiting_rows(cdir, name)):
             more = len(waiting) - SUBJECTS_SHOWN
             past.append(f"driver {driver.text} while {len(waiting)} subject(s) of this lane are not terminal: "
@@ -317,9 +340,10 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
             past.append("bounce open: " + ", ".join(f"{b} #{n} {m:.0f} min" for b, n, m in bounces))
         flow_txt = " · ".join(f"{v if v is not None else 'UNMEASURED'} {FLOW_KEYS[k]}" for k, v in flow.items())
         text = (f"{h.account} 7d: {h.trains} trains, {h.red} red ({h.red_pct:.0f} %) · wasted {h.wasted_min / 60:.1f} of "
-                f"{h.gate_min / 60:.1f} gate-h ({h.wasted_pct:.0f} %) · {h.faults_24h} faults 24h, {len(h.parked)} parked · "
-                f"{hands} hand · stalled max {h.stalled_min:.0f} min · {len(bounces)} bounce(s) open · {flow_txt} · "
-                f"driver {driver.text}")
+                f"{h.gate_min / 60:.1f} gate-h ({h.wasted_pct:.0f} %) · {h.unobserved} unobserved · "
+                f"{h.faults_24h} faults 24h, {len(h.parked)} parked · "
+                f"{hands} hand · stalled max {h.stalled_min:.0f} min · " + (f"held {h.held} · " if h.held else "")
+                + f"{len(bounces)} bounce(s) open · {flow_txt} · driver {driver.text}")
         out.append(("⛔ " + text + " — " + "; ".join(past)) if past else text)
     return out or ["no train lane journal yet"]
 

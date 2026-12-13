@@ -12,7 +12,7 @@ improvements as soon as they are available and stable.
 
 `adopt` is called by the supervisor (orchestrate.ps1) BETWEEN units, when no unit runs and no landing-lane tick runs
 either, by autostart.ps1 before the supervisor starts, and by the landing driver between its cycles while no live
-supervisor holds the loop (DESIGN-landing-pipeline.md section 9.3). TWO ADOPTIONS NEVER RUN AT ONCE: `adopt` holds the
+supervisor holds the loop (DESIGN-landing-pipeline.md section 9.4). TWO ADOPTIONS NEVER RUN AT ONCE: `adopt` holds the
 OS lock `<coord>/adopt-main.lock` (ADOPT_LOCK) for its whole decision, and a second one meanwhile keeps the checkout
 and says who adopts. It fetches origin's main into its own ref,
 FETCH_REF, never into the shared remote-tracking ref every other fetch writes (below). It is NOT the only thing that

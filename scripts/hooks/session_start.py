@@ -191,7 +191,7 @@ def skills_block(source: str, lane: str) -> str:
 
 
 #: The lanes whose session ensures the landing driver: the two of the coordination directory (DESIGN-landing-pipeline.md
-#: section 9.3: the one driver serves every account lane and needs no supervisor).
+#: section 9.4: the one driver serves every account lane and needs no supervisor).
 DRIVER_LANES = ("operator", "mythos")
 
 
@@ -247,10 +247,10 @@ def _self_test() -> int:
     class Done:
         returncode, stdout, stderr = 0, "driver: started (pid 7, log)", ""
     said = ensure_driver("operator", run=lambda argv, **kw: seen.append(argv) or Done())
-    check("an attended operator session ensures the landing driver and says what `ensure` said (section 9.3)",
+    check("an attended operator session ensures the landing driver and says what `ensure` said (section 9.4)",
           len(seen) == 1 and seen[0][-1] == "ensure" and "started (pid 7" in said)
     import account
-    check("the `ensure` a session runs is the main checkout's, also from a worktree (section 9.3)",
+    check("the `ensure` a session runs is the main checkout's, also from a worktree (section 9.4)",
           len(seen) == 1 and pathlib.Path(seen[0][1]) == account.main_checkout(REPO) / "scripts" / "orchestrator" /
           "landing_driver.py")
     check("a loop agent or a solo session ensures no driver",

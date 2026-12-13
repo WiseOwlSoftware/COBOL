@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """review_lane.py — THE LOOP'S REVIEW LANE: every branch the survey lists WAITING FOR REVIEW gets ONE read-only
-`cobol-reviewer` in its own headless session, and every CONFLICT stop and review FINDINGS verdict gets ONE `cobol-finisher`, the moment each
-is ready and while whatever unit runs keeps running (DESIGN-orchestrator-loop.md section 4.9.1). The
+`cobol-reviewer` in its own headless session, and every CONFLICT, REFUSAL or BOUNCE stop and review FINDINGS verdict gets ONE
+`cobol-finisher`, the moment each is ready and while whatever unit runs keeps running (DESIGN-orchestrator-loop.md section 4.9.1). The
 sibling of land_lane.py (the landing lane) and built the same way: deterministic, state on disk, a detached runner per
 agent. The lane DISPATCHES agents; it decides nothing a script cannot.
 
@@ -17,12 +17,14 @@ branch) was reviewed only when the loop's next `enqueue` unit ran, and units run
 4,579 s and over two hours. `fix-self-test-wall-leads` was DONE at ~14:00 and still WAITING FOR REVIEW at 16:00, until
 the operator dispatched its reviewer by hand (CLEAN in 187 s). The landing lane already starts every WAITING TO LAND
 branch within its tick; this lane does the same for the two steps before it that need a model. The enqueue unit keeps
-the finishers of every other stop, the leads and the records; it does not start reviews or CONFLICT finishers.
+the finishers of every other stop, the leads and the records; it does not start reviews, CONFLICT, REFUSAL or BOUNCE
+finishers.
 
 WHAT THIS LANE STILL OWNS: the state machine of a branch's review, one step per tick: which branch gets a
 reviewer or a finisher, the agents' runs, holds and stamps. Its cadence is the landing driver's (landing_driver.py): the
 driver's `review` step runs this tick right after its `land` step, again within 30 s while a path is in flight, and reads
-this lane's own finisher rules (`conflict_cause`, `plan_conflict`, `plan_findings`) to know a finisher is due.
+this lane's own finisher rules (`conflict_cause`, `plan_conflict`, `stop_cause`, `plan_stop`, `plan_findings`) to know a
+finisher is due.
 
 THE TICK follows the landing lane's (the landing driver runs it right after its `land` step), because it reads
 the survey that tick wrote (`<coord>/land-lane/survey-<this account's lane>.json`; a survey older than land_lane.SURVEY_MAX_AGE_MIN launches nothing)
@@ -36,10 +38,10 @@ and no second survey is taken. In order:
      loop's STOP or its fleet stop for the loop's lane), or when
      budget.py's decision is not `go`, no agent starts (a running one is stopped by its own runner on a stop file, or
      finishes). The landing lane spends no tokens and ticks through a budget hold; this lane spends the loop's.
-  3. LAUNCH, at most MAX_AGENTS runs alive at once (reviewers and finishers share the cap), the CONFLICT finishers first
-     (a stopped landing, already past its gate and review, costs most to leave), then the reviews in survey order. Each
-     candidate is decided by `plan_review` / `plan_conflict`, from the disk: the survey row, this lane's runs, and every
-     findings file that names the branch (the lease below). The tip is read again just before the launch; a branch that
+  3. LAUNCH, at most MAX_AGENTS runs alive at once (reviewers and finishers share the cap), the CONFLICT, REFUSAL and
+     BOUNCE finishers first (a stopped or bounced landing, already past its gate and review, costs most to leave), then
+     the reviews in survey order. Each candidate is decided by `plan_review` / `plan_conflict` / `plan_stop`, from the
+     disk: the survey row, this lane's runs, and every findings file that names the branch (the lease below). The tip is read again just before the launch; a branch that
      moved since the survey is left for the next tick. A branch another account owns, or whose owner cannot be read,
      reads OTHER ACCOUNT or OWNER UNKNOWN in the survey (owner.py) and no `findings_file`, so it is no
      candidate of any arm, and the tick says each one it passes over (`owner.passed_over`).
@@ -87,12 +89,37 @@ ONE `cobol-finisher` per head whose prompt carries `land_lane.py conflict-brief 
 COLLECTS the exit-4 attempt when it starts the finisher (the unit need not dispatch it). The finisher's commits are
 unreviewed: the branch reads WAITING FOR REVIEW and this lane reviews the new tip, then the landing lane lands it.
 
+THE REFUSAL FINISHER (DESIGN-landing-pipeline.md section 7.4, the STOPPED row): an exit-6 landing attempt (a landing check
+refused the branch, or NO ENTRY) with the branch still at its end head gets ONE `cobol-finisher` per head, a train's
+branch as any other: the refusal leaves the train's report, its members' reports, its gate record and its review as
+they are. Its prompt carries the attempt's brief (`refusal_brief`: its verdict line and the refusing check's own lines
+of its log, `enqueue.refusing_output`), and the lane COLLECTS the exit-6 attempt when it starts it. Its commits take the
+conflict finisher's road: the lane closes the tip (a gate when no GREEN record covers it, jobs.close_tip), this lane
+reviews the new commits, the landing lane lands it. One that ends with the head unchanged is tried once more; then the
+stop's recovery is exhausted: a REFUSAL HOLD (the enqueue unit's or the operator's), and a released train's branch is
+PARKED with it (`park_train`, train.park_released: its report shelved, so the planner offers its members, at the tips the
+train merged, to the next train).
+
+THE BOUNCE FINISHER (DESIGN-landing-pipeline.md section 7.4, the BOUNCED row): a pull request the merge queue removed,
+whose branch the survey reads BOUNCED at the head its latest landing attempt queued, not DIRTY and with no foreseen
+conflict (those are the conflict finisher's), and whose queue watch ENDED at a merge-group red the landing lane leaves to
+a finisher (land_lane.bounce_stop: every red `bounce_step` ends the watch at but a HOLD_BOUNCE, which waits for its
+cause's fix on main and is the operator's alert), gets ONE `cobol-finisher` per head, a train's branch as any other's.
+Its prompt carries the bounce's own record (`bounce_brief`: the watch's last reading and each red it recorded, verbatim,
+with the failed merge-group run and where that run's results are in the worktree, gate_host.CI_BOUNCE_RESULTS, which the
+finisher's gate runs first). The lane collects NOTHING when it starts it: the ENQUEUED attempt's leads and landing
+record stay the enqueue unit's. Its commits take the conflict finisher's road. Its recovery is the refusal finisher's
+(`plan_stop`): one that ends with the head unchanged is tried once more, then a BOUNCE HOLD (the enqueue unit's or the
+operator's: a bounce resolved with no commit is re-armed, `land_lane.py rearm`), and the hold PARKS NOTHING: a train
+dissolved for a red its Windows gate cannot see would be built, gated, reviewed and bounced again, so it stays held, a
+train, for the operator.
+
 THE RUNNER (`run`, detached through scripts/detached.py, the one launch that outlives its caller) starts
 `claude -p --agent <role>` in the main checkout with the prompt on stdin and its stream-json in the run's log, under the
 loop's account (the supervisor exports it to this tick: CLAUDE_CONFIG_DIR is inherited), and ends it on the role's
 CEILING (a STALLED review is read as no verdict) or on a loop stop (STOPPED). Then it records rc, the end head and, for
 a review, the verdict the findings file holds. Each agent's prompt names its OWN scratch directory, created before it
-starts (`<coord>/scratch/<review|conflict>-<branch slug>/`, MANDATORY-PRACTICES P16), and the role's hook
+starts (`<coord>/scratch/<review|conflict|refusal|bounce|findings>-<branch slug>/`, MANDATORY-PRACTICES P16), and the role's hook
 (scripts/hooks/own_scratch.py) refuses a call that names the session scratchpad.
 
 STATE, under `<coord>/review-lane/`:
@@ -103,7 +130,8 @@ STATE, under `<coord>/review-lane/`:
   prompts/<id>.md   the prompt the agent was given (the forensic copy)
   holds/<slug>.json what only the enqueue unit or the operator can resolve: branch, head, why, at, collected
   last-tick.json    when the lane last ticked (`status` says a lane that is not ticking, the enqueue unit ticks it once)
-  tick.lock         an OS lock: one tick at a time
+  tick.lock         an OS lock: one tick at a time; a tick that finds it held waits for it up to the landing lane's
+                    bound (land_lane.take_tick_lock, DESIGN-landing-pipeline.md section 9.3)
 `agent_work` is next_unit.py's reader: the enqueue unit starts for a hold, or for review-lane work while the lane is not
 ticking.
 
@@ -130,10 +158,11 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 import owner  # noqa: E402  (THE owning account of a branch: the lane reviews only its own)
-import land_lane  # noqa: E402  (the lane record's one writer, its stops, its survey, its attempts)
+import land_lane  # noqa: E402  (the lane record's one writer, its stops, its survey, its attempts, the tick lock's take)
 import review_findings  # noqa: E402  (the one reader of the findings files)
-from detached import kill_tree, spawn_detached  # noqa: E402  (THE one way a process outlives its caller)
-from gate_slot import ExclusiveLock  # noqa: E402
+import train  # noqa: E402  (a released train's park: train.park_released)
+from enqueue import EXIT_REFUSED, refusing_output  # noqa: E402  (the landing's refusal and its one reader of the refusing lines)
+from detached import kill_tree, open_shared_log, spawn_detached  # noqa: E402  (THE one way a process outlives its caller, THE one opener of the log it shares)
 from standard_streams import ensure_utf8  # noqa: E402
 
 RUNS = "runs"
@@ -142,11 +171,22 @@ IDLE = "idle"
 TICK_LOCK = "tick.lock"
 LAST_TICK = "last-tick.json"
 REVIEW, CONFLICT, FINDINGS = "review", "conflict", coord.REVIEW_LANE_FINDINGS
+#: The finisher of a REFUSAL stop: an exit-6 landing attempt (a landing check refused the branch, or NO ENTRY).
+REFUSAL = "refusal"
+#: The finisher of a BOUNCE stop: a pull request the merge queue removed, whose queue watch ended at a merge-group red the
+#: landing lane leaves to a finisher (land_lane.bounce_stop).
+BOUNCE = "bounce"
 #: The survey states this lane acts on for a branch's owner (a review, a conflict finisher): a row another account owns,:
 # or whose owner cannot be read, that reads one of these for its owner is passed over with a line.
 REVIEWS = ("WAITING FOR REVIEW", "STOPPED", "BOUNCED")
 #: The agent each kind runs: `.claude/agents/<role>.md` (its model, effort, hooks and turn cap are the role's own).
-ROLE = {REVIEW: "cobol-reviewer", CONFLICT: "cobol-finisher", FINDINGS: "cobol-finisher"}
+ROLE = {REVIEW: "cobol-reviewer", CONFLICT: "cobol-finisher", FINDINGS: "cobol-finisher", REFUSAL: "cobol-finisher",
+        BOUNCE: "cobol-finisher"}
+#: The kinds whose agent commits (every kind but the review): a finished run of one that moved its branch's head is checked
+#: until origin holds that head (`moved_unpublished`, `unpublished_note`).
+FINISHERS = frozenset(ROLE) - {REVIEW}
+#: The landing exit whose STOPPED attempt each stop finisher takes (DESIGN-landing-pipeline.md section 7.4).
+STOP_EXIT = {CONFLICT: land_lane.EXIT_CONFLICT, REFUSAL: EXIT_REFUSED}
 #: The conflicted paths a tool regenerates or re-applies rather than a person resolving them (finisher-brief.md, CONFLICT:
 #: inventory and code-read JSON through record_verdicts.py and code_reads.py, the architecture edges by their ratchet, the
 #: runtime ABI pin by abi_pin.py, a PublicAPI baseline keeping both sides' symbols, and the registers, DEVLOG and kb/Work).
@@ -169,11 +209,12 @@ MAX_AGENTS = 3
 #: reviewer's, not a running one's; a finisher's is the implementer's (wf_rolling_wave.js implementer_ceiling_min 240).
 REVIEWER_CEILING_MIN = 90
 FINISHER_CEILING_MIN = 240
-CEILING_MIN = {REVIEW: REVIEWER_CEILING_MIN, CONFLICT: FINISHER_CEILING_MIN, FINDINGS: FINISHER_CEILING_MIN}
+CEILING_MIN = {REVIEW: REVIEWER_CEILING_MIN, CONFLICT: FINISHER_CEILING_MIN, FINDINGS: FINISHER_CEILING_MIN,
+               REFUSAL: FINISHER_CEILING_MIN, BOUNCE: FINISHER_CEILING_MIN}
 #: A verdict this young is left to its own reviewer to stamp (module doc, THE LEASE); an older unstamped one the lane stamps.
 STAMP_GRACE_MIN = 5
-#: Reviews that may END WITH NO VERDICT at one head before the lane stops trying (a HOLD), and review finishers that may
-#: END WITH THE HEAD UNCHANGED at one head. A run the loop's own stop ended (STOPPED) is not one: it was cut off from
+#: Reviews that may END WITH NO VERDICT at one head before the lane stops trying (a HOLD), and review, refusal and bounce
+#: finishers that may END WITH THE HEAD UNCHANGED at one head. A run the loop's own stop ended (STOPPED) is not one: it was cut off from
 #: outside, and the next tick starts it again.
 ATTEMPT_LIMIT = 2
 #: Review finisher rounds a branch is given: rounds above it block on BLOCKING_AT_CAP.
@@ -339,12 +380,13 @@ def plan_review(row: dict[str, Any], cdir: pathlib.Path, rs: list[dict[str, Any]
     return Plan(True, why, rnd, prev, findings=str(own))
 
 
-def conflict_attempt(row: dict[str, Any], atts: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """The landing attempt that IS the row's CONFLICT stop: the branch's latest, ended exit 4 with the branch still at its
-    end head. It is the only attempt the lane collects when it starts the finisher: for a pull request the queue bounced
-    DIRTY the latest attempt is the ENQUEUED one, whose leads and landing record the enqueue unit still owes."""
+def stop_attempt(row: dict[str, Any], atts: list[dict[str, Any]], rc: int) -> dict[str, Any] | None:
+    """The landing attempt that IS the row's stop of exit `rc` (STOP_EXIT: 4 CONFLICT, 6 REFUSAL): the branch's latest,
+    ended `rc` with the branch still at its end head, a train's branch as any other. It is the only attempt the lane
+    collects when it starts the stop's finisher: for a pull request the queue bounced DIRTY the latest attempt is the
+    ENQUEUED one, whose leads and landing record the enqueue unit still owes."""
     last = atts[-1] if atts else None
-    if row.get("state") == "STOPPED" and last and land_lane.finished(last) and last.get("rc") == land_lane.EXIT_CONFLICT \
+    if row.get("state") == "STOPPED" and last and land_lane.finished(last) and last.get("rc") == rc \
             and row.get("tip") == last.get("end_head"):
         return last
     return None
@@ -353,7 +395,7 @@ def conflict_attempt(row: dict[str, Any], atts: list[dict[str, Any]]) -> dict[st
 def conflict_cause(row: dict[str, Any], atts: list[dict[str, Any]]) -> str | None:
     """Why the row is a CONFLICT stop at its tip, or None: the branch's latest landing attempt ended exit 4 (CONFLICT)
     with the branch still at that attempt's end head, or the survey reads its pull request DIRTY (BOUNCED)."""
-    last = conflict_attempt(row, atts)
+    last = stop_attempt(row, atts, land_lane.EXIT_CONFLICT)
     if last:
         return f"the landing stopped CONFLICT (exit 4): {last.get('verdict') or 'no verdict line'}"
     if row.get("state") == "BOUNCED" and row.get("foreseen"):
@@ -372,6 +414,107 @@ def plan_conflict(row: dict[str, Any], rs: list[dict[str, Any]]) -> Plan:
         return Plan(False, f"its conflict finisher ({started[-1]['id']}) "
                            f"{'is running' if not finished(started[-1]) else 'already ran at this head'}")
     return Plan(True, "a conflict finisher")
+
+
+def refusal_cause(row: dict[str, Any], atts: list[dict[str, Any]]) -> str | None:
+    """Why the row is a REFUSAL stop at its tip, or None: the branch's latest landing attempt ended exit 6 (a landing check
+    refused it, or NO ENTRY) with the branch still at that attempt's end head."""
+    last = stop_attempt(row, atts, EXIT_REFUSED)
+    return f"the landing was refused (exit 6): {last.get('verdict') or 'no verdict line'}" if last else None
+
+
+def bounce_cause(row: dict[str, Any], atts: list[dict[str, Any]]) -> str | None:
+    """Why the row is a BOUNCE stop at its tip, or None: the landing lane's one rule (land_lane.bounce_stop: the survey
+    reads it BOUNCED, not DIRTY and with no foreseen conflict, at the head its latest landing attempt queued, and that
+    attempt's queue watch ended at a merge-group red), less a red HELD for its cause's fix: a HOLD_BOUNCE waits for that
+    fix on main, the operator's alert, which no finisher answers."""
+    stop = land_lane.bounce_stop(row, atts)
+    if stop is None or stop.held:
+        return None
+    pr = (stop.attempt.get("watch") or {}).get("pr") or stop.attempt.get("pr")
+    return (f"the merge queue removed pull request #{pr} ({stop.red.get('removed')}) for a red of merge-group run "
+            f"{stop.red.get('run')}, class {stop.red.get('class')}.")
+
+
+def stop_cause(row: dict[str, Any], atts: list[dict[str, Any]]) -> tuple[str, str] | None:
+    """(kind, why) of the row's REFUSAL or BOUNCE stop at its tip, or None: the stops whose recovery is `plan_stop`."""
+    for kind, cause_of in ((REFUSAL, refusal_cause), (BOUNCE, bounce_cause)):
+        if why := cause_of(row, atts):
+            return kind, why
+    return None
+
+
+def plan_stop(kind: str, row: dict[str, Any], rs: list[dict[str, Any]]) -> Plan:
+    """What the lane does about a REFUSAL or BOUNCE stop (`kind`) at `row['tip']` (module doc, THE REFUSAL FINISHER and
+    THE BOUNCE FINISHER): ONE finisher per head at once, a second where the first ended with the head unchanged (a
+    finisher that moves the head leaves this head behind), then a HOLD: the stop's recovery is exhausted. A finisher a
+    loop stop cut off is started again."""
+    here = [r for r in mine(rs, row["name"], kind) if same_commit(r["head"], row["tip"]) and r.get("outcome") != "STOPPED"]
+    if running := [r for r in here if not finished(r)]:
+        return Plan(False, f"its {kind} finisher ({running[-1]['id']}) is running")
+    if len(here) >= ATTEMPT_LIMIT:
+        return Plan(False, f"{len(here)} {kind} finishers ended at {row['tip'][:12]} with the head unchanged "
+                           f"({here[-1].get('outcome') or 'exit ' + str(here[-1].get('rc'))}): the stop's recovery is "
+                           f"exhausted", hold=True)
+    return Plan(True, f"a {kind} finisher" + (" again: the first ended with the head unchanged" if here else ""))
+
+
+def refusal_brief(a: dict[str, Any]) -> str:
+    """THE ATTEMPT'S BRIEF of a REFUSAL stop: its verdict line and the refusing check's own lines of its log
+    (`enqueue.refusing_output`, never a passing check's). A log with none (NO ENTRY and DEVLOG STAMP FAILED refuse before
+    any check runs) or one that cannot be read leaves the verdict line alone, and the brief says which."""
+    head = (f"landing attempt {a.get('id')} ended exit {a.get('rc')}: {a.get('verdict') or 'no verdict line'} "
+            f"(its log: {a.get('log')})")
+    try:
+        lines = refusing_output(pathlib.Path(str(a["log"])).read_text(encoding="utf-8", errors="replace")) \
+            if a.get("log") else []
+    except OSError as exc:
+        return f"{head}\nIts log cannot be read ({type(exc).__name__}: {exc}): the verdict line is the refusal."
+    if not lines:
+        return f"{head}\nNo landing check's lines precede the refusal: the verdict line is the refusal."
+    return f"{head}\nThe refusing check's own lines:\n" + "\n".join(lines)
+
+
+def bounce_brief(stop: land_lane.BounceStop, worktree: str) -> str:
+    """THE BOUNCE'S BRIEF: the landing lane's own record of the bounce (land_lane.bounce_stop), verbatim: the attempt that
+    queued the pull request, the queue watch's last reading, and each merge-group red the watch recorded, oldest first
+    (its run, GitHub's removal, its class and why, which name the red cases, and what the lane did); then where the
+    failed run's test results are in the worktree (gate_host.CI_BOUNCE_RESULTS: the finisher's gate runs their classes
+    first) and whose results they are by their provenance marker (queue_facts.bounce_source). The class and its why are
+    the lane's words, never restated here."""
+    import gate_host  # noqa: PLC0415  (scripts/: where a bounce's results land)
+    import queue_facts  # noqa: PLC0415  (the one reader of the results' provenance marker)
+    a = stop.attempt
+    w = a.get("watch") or {}
+    run = stop.red.get("run")
+    dest = pathlib.Path(worktree) / gate_host.CI_BOUNCE_RESULTS
+    src = queue_facts.bounce_source(dest)
+    holds = ("it holds no merge-group run's results (no provenance marker)" if src is None else
+             f"it holds merge-group run {src.run}'s results" + ("" if src.run == run else f", not run {run}'s"))
+    reds = [r for r in w.get("reds") or [] if isinstance(r, dict)]
+    return "\n".join([
+        f"landing attempt {a.get('id')} queued pull request #{w.get('pr') or a.get('pr')} at {a.get('end_head')} (its log: "
+        f"{a.get('log')}); its queue watch ended {w.get('state')} at {w.get('at')}: {w.get('why')}",
+        "The watch's merge-group reds, oldest first (the run; GitHub's removal; the class: its why; what the lane did):",
+        *(f"- run {r.get('run')}; {r.get('removed')}; {r.get('class')}: {r.get('why')}; {r.get('act')}"
+          + ("" if r.get("ok", True) else " FAILED") for r in reds),
+        f"The failed run's test results: {dest} (gate_host.CI_BOUNCE_RESULTS: your gate runs their classes first); "
+        f"{holds}. `gh run view {run} --log-failed` names the failed job, step and test."])
+
+
+def park_train(cdir: pathlib.Path, row: dict[str, Any], why: str, say: Say) -> pathlib.Path | None:
+    """A released train's branch whose stop's recovery is exhausted is PARKED (`train.park_released`, an ensure): its
+    report shelved under `## Parked`, so the planner offers its members to the next train. Any other branch is left as
+    it is. A failure is said, and the next tick's hold tries again. -> the shelved report, or None."""
+    try:
+        shelved = train.park_released(row["name"], why, coord.reports_dir(str(cdir)))
+    except (OSError, train.TrainError) as exc:
+        say(f"review lane: {row['name']}: the train could not be parked ({type(exc).__name__}: {exc}); the next tick "
+            f"tries again")
+        return None
+    if shelved is not None:
+        say(f"review lane: {row['name']}: the train is PARKED ({shelved.name}): its members ride the next train")
+    return shelved
 
 
 def plan_findings(row: dict[str, Any], rs: list[dict[str, Any]]) -> Plan:
@@ -457,16 +600,33 @@ def review_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path) -> 
               "<head>` and the stamp line review_findings.py stamp wrote; the LEAD lines verdict printed are in the report.")
 
 
+#: Each stop finisher's start (`finisher_prompt`): the stop of finisher-brief.md it follows first, and the title of the
+#: brief its prompt ends with.
+STOP_BRIEF = {
+    CONFLICT: ("the CONFLICT stop first", "THE CONFLICT BRIEF (`land_lane.py conflict-brief`, verbatim)"),
+    REFUSAL: ("the DEVLOG (exit 6) stop first, whichever landing check refused it (the lines below name it)",
+              "THE REFUSAL (the landing attempt's verdict line and the refusing check's own lines of its log, verbatim)"),
+    BOUNCE: ("the BOUNCED stop first, on the class and why the landing lane recorded (the lines below)",
+             "THE BOUNCE (the landing lane's record of the pull request's queue watch and its merge-group reds, verbatim)"),
+}
+
+
 def finisher_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, stop: str, brief: str) -> str:
-    return (AUTH + f"You are the CONFLICT FINISHER for branch {r['branch']} (kb/Work PB3608, PB3640). Your brief is "
+    """The prompt of a stop's finisher, carrying the stop's brief (STOP_BRIEF): a CONFLICT finisher's is the conflict
+    brief, a REFUSAL finisher's the refusing check's own lines (`refusal_brief`), a BOUNCE finisher's the bounce's own
+    record (`bounce_brief`)."""
+    first, title = STOP_BRIEF[r["kind"]]
+    return (AUTH + f"You are the {r['kind'].upper()} FINISHER for branch {r['branch']} (kb/Work PB3608, "
+            f"PB3640). Your brief is "
             f"{repo / '.claude' / 'skills' / 'workstream' / 'templates' / 'finisher-brief.md'}: read it WHOLE and follow it, "
-            f"the CONFLICT stop first. Branch {r['branch']}; worktree {r['worktree']}; its report {r['report']}; the stop: "
+            f"{first}; a train's branch (`train-<id>`) is fixed on the train's own branch, never on a member's. Branch "
+            f"{r['branch']}; worktree {r['worktree']}; its report {r['report']}; the stop: "
             f"{stop} {stop_line(cdir)}checkpoint-commit, write STATUS.md NEXT and your report, and stop with SPLIT. "
             + scratch_line(r) +
             "This is a headless session with no StructuredOutput tool: your LAST message is the line `FINISHER RESULT: "
             "<DONE|SPLIT|BLOCKED|GATE-PENDING> <head> <gate verdict line>`, the same details in your report; DONE means your "
             f"commits are PUSHED to the branch (`git push origin {r['branch']}`, never main) and <head> is the pushed head. "
-            "THE CONFLICT BRIEF (`land_lane.py conflict-brief`, verbatim):\n\n" + brief)
+            f"{title}:\n\n" + brief)
 
 
 def findings_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path) -> str:
@@ -519,8 +679,10 @@ def hold(cdir: pathlib.Path, row: dict[str, Any], why: str, say: Say, *, kind: s
          findings: str | pathlib.Path | None = None) -> None:
     """Record that the lane stops acting on `row`'s branch at its tip (idempotent per head: the first record, and the
     unit's `collected`, stand); the operator is told once through the mailbox. `kind` says who resolves it
-    (units/enqueue.md step 2, By hold): a REVIEW or CONFLICT hold the enqueue unit or the operator, a FINDINGS hold the
-    planner (`prune_worktrees.findings_handed_back`). `findings` is the findings file the hold concerns (default: the lane's own file)."""
+    (units/enqueue.md step 2, By hold): a REVIEW, CONFLICT, REFUSAL or BOUNCE hold the enqueue unit or the operator (a
+    REFUSAL hold of a released train's branch comes with the train's park, `park_train`; a BOUNCE hold parks nothing),
+    a FINDINGS hold the planner (`prune_worktrees.findings_handed_back`). `findings` is the findings file the hold
+    concerns (default: the lane's own file)."""
     path = lane_dir(cdir) / coord.REVIEW_LANE_HOLDS / f"{land_lane.slug(row['name'])}.json"
     old = coord.read_json(path, None)
     if isinstance(old, dict) and same_commit(old.get("head"), row["tip"]):
@@ -621,7 +783,7 @@ def publish(cdir: pathlib.Path, r: dict[str, Any], say: Say, publication_of: Pub
 def moved_unpublished(r: dict[str, Any], rows: dict[str, dict[str, Any]]) -> bool:
     """A finished finisher run that moved its branch's head and whose branch still stands at that head, with origin not
     yet confirmed to hold it: the runs `publish` checks every tick."""
-    return (finished(r) and r["kind"] in (CONFLICT, FINDINGS) and bool(r.get("end_head")) and r.get("outcome") != "STOPPED"
+    return (finished(r) and r["kind"] in FINISHERS and bool(r.get("end_head")) and r.get("outcome") != "STOPPED"
             and not r.get("published") and not same_commit(r["end_head"], r["head"]) and r["branch"] in rows
             and same_commit(rows[r["branch"]].get("tip"), r["end_head"]))
 
@@ -747,13 +909,14 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
          publication_of: PublicationOf = publication, push: PushTip = push_tip,
          argv_for: Callable[[str], list[str]] | None = None,
          brief_for: Callable[[str], str] | None = None, files_for: Callable[[dict[str, Any]], list[str] | None] | None = None,
-         now: dt.datetime | None = None, say: Say = print) -> int:
+         now: dt.datetime | None = None, say: Say = print, clock: Callable[[], float] = time.monotonic,
+         sleep: Callable[[float], None] = time.sleep) -> int:
     now = now or land_lane.now_utc()
     d = lane_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
-    lock = ExclusiveLock.try_take(d / TICK_LOCK, f"review_lane.py tick (pid {os.getpid()}, {land_lane.now_utc():%Y-%m-%d %H:%M:%S}Z)")
+    lock = land_lane.take_tick_lock(d / TICK_LOCK, f"review_lane.py tick (pid {os.getpid()}, "
+                                    f"{land_lane.now_utc():%Y-%m-%d %H:%M:%S}Z)", "review lane", say, clock=clock, sleep=sleep)
     if lock is None:
-        say(f"review lane: a tick is already running ({ExclusiveLock.holder(d / TICK_LOCK)}); nothing done")
         return 0
     with lock:
         unreadable: list[str] = []
@@ -802,6 +965,21 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
                 plan = plan_conflict(row, rs)
                 if plan.launch:
                     cands.append((CONFLICT, row, plan, cause))
+        for row in rows:   # the refusal and bounce finishers beside the conflict ones: a stopped or bounced landing, a
+            # train's as any other's
+            stop = stop_cause(row, atts.get(row["name"], []))
+            if not stop or not row.get("worktree"):
+                continue
+            kind, cause = stop
+            plan = plan_stop(kind, row, rs)
+            if plan.hold:
+                hold(cdir, row, plan.why, say, kind=kind)
+                if kind == REFUSAL:   # a BOUNCE hold parks nothing (module doc, THE BOUNCE FINISHER)
+                    park_train(cdir, row, plan.why, say)
+            elif plan.launch:
+                cands.append((kind, row, plan, cause))
+            else:
+                say(f"review lane: {row['name']}: {plan.why}")
         for row in rows:   # the findings finishers after the conflict ones, before the reviews: a branch past its gate and review
             if not row.get("findings_file") or not row.get("worktree") or not row.get("report"):
                 continue
@@ -845,22 +1023,24 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             if tip(row["worktree"]) != row["tip"]:
                 say(f"review lane: {row['name']}: moved since the survey; left for the next tick")
                 continue
-            brief = (brief_for or (lambda b: conflict_brief_text(cdir, b)))(row["name"]) if kind == CONFLICT else ""
+            stop = stop_attempt(row, atts.get(row["name"], []), STOP_EXIT[kind]) if kind in STOP_EXIT else None
+            bounced = land_lane.bounce_stop(row, atts.get(row["name"], [])) if kind == BOUNCE else None
+            brief = ((brief_for or (lambda b: conflict_brief_text(cdir, b)))(row["name"]) if kind == CONFLICT else
+                     refusal_brief(stop) if kind == REFUSAL and stop else
+                     bounce_brief(bounced, row["worktree"]) if bounced else "")
             model = conflict_model((files_for or conflict_files)(row)) if kind == CONFLICT else None
             argv = (argv_for or (lambda k: claude_argv(list(claude), k, mode, model)))(kind)
             try:
                 rec = launch(cdir, repo, kind, row, plan,
                              lambda r: {REVIEW: lambda: review_prompt(r, cdir, repo), FINDINGS: lambda: findings_prompt(r, cdir, repo),
-                                        CONFLICT: lambda: finisher_prompt(r, cdir, repo, cause, brief)}[kind](),
+                                        **dict.fromkeys(STOP_BRIEF, lambda: finisher_prompt(r, cdir, repo, cause, brief))}[kind](),
                              argv, start)
             except OSError as exc:
                 failed += 1
                 say(f"review lane: {row['name']}: the runner did not start ({exc})")
                 continue
-            if kind == CONFLICT:   # the unit need not dispatch what the lane did: the exit-4 attempt only, never an ENQUEUED one
-                stop = conflict_attempt(row, atts.get(row["name"], []))
-                if stop and not stop.get("collected"):
-                    land_lane.update(stop, {"collected": True})
+            if stop and not stop.get("collected"):   # the unit need not dispatch what the lane did: the stopped attempt only, never an ENQUEUED one
+                land_lane.update(stop, {"collected": True})
             rs.append(rec)
             say(f"review lane: {row['name']} @{row['tip'][:12]}: {ROLE[kind]} started ({plan.why}"
                 f"{f'; on {model}' if model else ''}; pid {rec['pid']}, {rec['log']})")
@@ -878,7 +1058,7 @@ def run_agent(path: pathlib.Path) -> int:
     cdir = path.resolve().parents[2]   # <coord>/review-lane/runs/<id>.json
     outcome = None
     env = {**os.environ, "COBOL_COORD_DIR": str(cdir), coord.LOOP_UNIT_ENV: LANE_UNIT}
-    with open(rec["prompt"], "rb") as prompt, open(rec["log"], "ab") as log:
+    with open(rec["prompt"], "rb") as prompt, open_shared_log(rec["log"]) as log:
         # its own session on POSIX: kill_tree's tree there is the process group, which the agent must lead
         proc = subprocess.Popen(rec["argv"], cwd=rec.get("cwd") or None, stdin=prompt, stdout=log, stderr=subprocess.STDOUT,
                                 env=env, start_new_session=os.name != "nt")
@@ -931,8 +1111,9 @@ def agent_work(cdir: pathlib.Path, now: dt.datetime | None = None) -> list[str]:
     surveyed = land_lane.view(cdir)
     fresh = surveyed.survey_age_min(now)
     if (age is None or age > LANE_STALE_MIN) and fresh is not None and fresh <= land_lane.SURVEY_MAX_AGE_MIN:
+        atts = land_lane.by_branch(land_lane.attempts(cdir))
         waiting = [r["name"] for r in surveyed.rows if r.get("state") == "WAITING FOR REVIEW" or r.get("findings_file")
-                   or (r.get("state") == "BOUNCED" and r.get("conflicts"))]
+                   or (r.get("state") == "BOUNCED" and r.get("conflicts")) or bounce_cause(r, atts.get(r["name"], []))]
         if waiting:
             out.append(f"the review lane is not ticking and branches wait for it: {', '.join(waiting)}")
     return out
@@ -955,7 +1136,7 @@ def collect(cdir: pathlib.Path, branches: list[str], say: Say = print) -> int:
 def unpublished_note(r: dict[str, Any], publication_of: PublicationOf) -> str:
     """A finished finisher that moved its head and whose end head origin does not hold, in the one predicate's words (the
     status line never reads such a branch as in hand)."""
-    if not (finished(r) and r["kind"] in (CONFLICT, FINDINGS) and r.get("end_head") and not r.get("published")
+    if not (finished(r) and r["kind"] in FINISHERS and r.get("end_head") and not r.get("published")
             and not same_commit(r["end_head"], r["head"])):
         return ""
     pub = publication_of(r.get("worktree"), r["branch"], r["end_head"])

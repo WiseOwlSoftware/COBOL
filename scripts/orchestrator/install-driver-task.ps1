@@ -6,7 +6,7 @@ Register (or remove) the scheduled task through which the host, not a session, k
 the OWNER, once, from an elevated PowerShell. It registers nothing unless run, and -WhatIf prints the task.
 
 .DESCRIPTION
-DESIGN-landing-pipeline.md section 9.3: `landing_driver.py ensure` is the one way the driver starts, and this task is
+DESIGN-landing-pipeline.md section 9.4: `landing_driver.py ensure` is the one way the driver starts, and this task is
 the caller that needs no session. Its action runs `ensure` from the MAIN checkout (account.main_checkout, so a run from
 a worktree still names the checkout the lanes run from) under pythonw.exe, which opens no window. It runs at startup, at
 logon and every 5 minutes. `ensure` is idempotent under the driver's OS lock, so each run finds the driver or starts it.
@@ -83,7 +83,7 @@ function New-DriverTaskXml([string]$Pythonw, [string]$Main, [string]$User, [stri
 <?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>Keeps the WiseOwl COBOL landing driver running: landing_driver.py ensure (DESIGN-landing-pipeline.md section 9.3). Registered by scripts/orchestrator/install-driver-task.ps1.</Description>
+    <Description>Keeps the WiseOwl COBOL landing driver running: landing_driver.py ensure (DESIGN-landing-pipeline.md section 9.4). Registered by scripts/orchestrator/install-driver-task.ps1.</Description>
     <URI>$(& $e "$TaskPath$TaskName")</URI>
   </RegistrationInfo>
   <Triggers>
