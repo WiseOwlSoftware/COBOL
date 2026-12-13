@@ -55,14 +55,14 @@ early) + `OoConformance` (the §2023:9.3.8.2/§2023:9.3.11 validator; `ValidateI
 `AdapterPair` list, threaded via `BoundCompilation.OoAdapters` to the interface emitter) + `OoDriver` (the
 bind bodies: interface prototype data, class OBJECT/FACTORY halves + signatures, method-body rosters — owned
 and sequenced by `BinderDriver.Bind`; the former emitter-hosted `IOoBindHost` seam is DELETED) +
-`NamingConvention` (the ONE home for `__GET_`/`__SET_`, `__FACTORY_`/`__Instance`, the
-`::EXT::`/`::INST::`/`::FACT::` file-key bands (an INST or FACT file is minted per OBJECT, so a subclass's factory has its own connector, §2023:9.3.9), which follow the class's run-unit root `OoClassSymbol.RunUnitKey`
-(`ProgramTable.ClassPath` of the EXTERNALIZED name, never the declared C# name) — the runtime's `::EXT::` recognition is the documented wire
-contract — and EVERY synthesized C# name that embeds a user-defined word: each such family carries a NON-EMPTY
+`NamingConvention` (the ONE home for `__GET_`/`__SET_`, `__FACTORY_`/`__Instance`, and EVERY synthesized C# name that embeds a user-defined word: each such family carries a NON-EMPTY
 tag (`__formal_` for a method formal's `ref` parameter, `__addr_`, `__fkey_`, `__cap_`, `__dbg_`, `__new_`,
 `__sum_`), listed once in `CobolWordDerivedPrefixes`; `SynthesizedNameFamilyDriftTests` proves no emitter-fixed
 `__X` member enters a family and no site derives an untagged `"__" + word` — the shape that turned a formal named
-N into the paragraph-count constant `__N`). Statement binding is the P7 collaborator `Binding/Procedure/Verbs/OoBinder.cs`; emission is the P7
+N into the paragraph-count constant `__N`). The file-connector key bands (`::EXT::`, `::INST::`, `::FACT::`, `::SORT::`) are declared
+once, in the runtime (`Runtime.IO.FileRegistryKey`, which `FileRegistry` reads back), and one rule keys every owner's files
+(`Binding/Model/FileConnectorKey.Qualify`): an INST or FACT host file is minted per OBJECT, so a subclass's factory has its own connector
+(§2023:9.3.9), under the class's run-unit root `OoClassSymbol.RunUnitKey` (`ProgramTable.ClassPath` of the EXTERNALIZED name). Statement binding is the P7 collaborator `Binding/Procedure/Verbs/OoBinder.cs`; emission is the P7
 collaborator `Lowering/Verbs/OoEmitter.cs`. The former ambient flags are gone: `ActiveMethodScope` push/pops
 via `BinderContext.EnterMethodScope`; the class-unit and owner-class facts (`OoDataBinder.IsClassUnit`, `OoDataBinder.OwnerClassName`) are read from the `init`-only `DataBinder.OoRole`;
 per-binder configuration set by `OoDriver` at construction. P9's feature closes: ANY LENGTH §2023:13.18.2

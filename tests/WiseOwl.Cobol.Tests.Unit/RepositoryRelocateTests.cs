@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
 using Xunit;
@@ -40,9 +41,9 @@ public sealed class RepositoryRelocateTests : WiseOwlCobolTestBase
         File.WriteAllBytes(path, replacement);
         File.SetLastWriteTimeUtc(path, stamp);
         var edition = new EditionContext(2023);
-        var provider = new MetadataRepositoryProvider(
+        var provider = new RepositoryIndexCache(
             new RepositorySearchSpace([TempDir], DirectoriesNamed: true, [], OutputPath: null, Check: false, new Inputs()), edition);
-        var load = typeof(MetadataRepositoryProvider).GetMethod("Load", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var load = typeof(RepositoryIndexCache).GetMethod("Load", BindingFlags.Instance | BindingFlags.NonPublic)!;
         Assert.Null(load.Invoke(provider, [entry, true, false]));
         return edition.Records.Select(d => $"{d.Code} {d.Message}").ToList();
     }
