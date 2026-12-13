@@ -4614,6 +4614,25 @@ def case_245_pb7087_a_replayed_branch_still_holds_its_carried_notes(expect):
                  ([], ["PB9303", "PB9304"]))
 
 
+def case_246_a_dispatch_that_continues_a_branch_in_place_never_holds_it(expect):
+    # A finisher that continues a branch IN PLACE (it pushes to the branch it continues; its report names that branch) is
+    # that branch's own landing: the chain rule held train-20261213T002418Z IN FLIGHT behind itself for 45 minutes after its
+    # CLEAN review, with no other link to land it.
+    def rows(branch):
+        rep = prune.IndexedReport(TMP / "w9500a-PB1-report.md", "DONE", "PB1", False, 600.0, finished=True)
+        return [prune.Row("train-x", "UNLANDED", [], [], 3, "E:/w/train", None, 0, 600.0, "x", state="WAITING TO LAND",
+                          report=rep if branch == "train-x" else None),
+                prune.Row("worktree-next", "UNLANDED", [], [], 3, "E:/w/next", None, 0, 600.0, "x", state="WAITING TO LAND",
+                          report=rep if branch == "worktree-next" else None)]
+    chain = [prune.ChainRecord("w9500a", ("PB1",), ("train-x",), ())]
+    in_place, onto = rows("train-x"), rows("worktree-next")
+    prune.chain_links(in_place, chain)
+    prune.chain_links(onto, chain)
+    expect.equal("a dispatch continuing a branch in place leaves it WAITING TO LAND; one that continued it onto another "
+                 "branch holds it IN FLIGHT for that branch's landing",
+                 (in_place[0].state, onto[0].state), ("WAITING TO LAND", "IN FLIGHT"))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
