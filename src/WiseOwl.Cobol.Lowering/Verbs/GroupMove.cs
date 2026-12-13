@@ -40,7 +40,9 @@ internal readonly record struct GroupMoveRoute(GroupMoveArm Arm, IReadOnlyList<(
 /// <c>CobolString.Store</c>); the aligned-leaves arm (each leaf pair an elementary store); the leaves arm of two record structs of one strong type
 /// (<c>WithLeaves(AsLeaves())</c>). Into an elementary receiver from a group (<see cref="MoveKind.GroupToElementary"/>): a fixed-width alphanumeric, edited, national or
 /// boolean receiver, whose storage area takes the image fitted to its width, right-justified for a JUSTIFIED receiver (§2023:13.18.32.4 GR2), and whose characters are
-/// decoded from that area by its usage (a national item's UTF-16BE pairs, a usage-bit item's packed bits; a boolean item's characters made boolean positions, D-B5). A
+/// decoded from that area by its usage (a national item's UTF-16BE pairs, a usage-bit item's packed bits; a boolean item's characters made boolean positions, D-B5); a
+/// numeric receiver, held as its image or decoded into its native carrier; a receiver of a run-time width: a reference-modified slice over the slice's run-time length, a
+/// dynamic-length item taking the image whole as its content (§2023:8.5.1.10.4), an ANY LENGTH item fitted to its carrier's length (§2023:13.18.2.4 GR1b). A
 /// sending image is a group's <c>AsImage()</c>, an alphanumeric, edited or boolean item's characters, a usage-bit item's packed bits, a national item's UTF-16BE pairs
 /// (D-N1), a native fixed-point item's <c>CobolNum.FormatImage</c> bytes, a numeric literal's digits (<c>CobolNum.GroupDigits</c>, docs/CONFORMANCE.md D-B4), an
 /// alphanumeric literal's characters or a national literal's pairs.</para>
@@ -127,13 +129,23 @@ internal static class GroupMove
         // to identifier-1's width (MoveEmitter.EmitGroupToElementaryMove's first arm).
         if (target is RefModPlace slice)
         {
-            if (!ReceivingStore.IsCharacterSlice(slice) || SenderImage(tree, sender) is not { } sliced) return false;
-            statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, slice, sliced, StringType, value => ReceivingStore.SliceStorageArea(tree.Places, slice, value));
+            if (SenderImage(tree, sender) is not { } sliced) return false;
+            statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, slice, sliced, StringType, value => ReceivingStore.SliceStorageArea(b, tree.Places, slice, value));
+            return statement is not null;
+        }
+        var item = target.Item;
+        // §2023:14.9.25.4 GR8 before the fit: a dynamic-length receiver takes the sending image whole as its new content (§2023:8.5.1.10.4), and an ANY LENGTH receiver is
+        // fitted to its carrier's current length (§2023:13.18.2.4 GR1b), MoveEmitter.EmitGroupToElementaryMove's two arms of a run-time width.
+        if (item.IsDynamicLength || item.IsAnyLength)
+        {
+            if (SenderImage(tree, sender) is not { } whole) return false;
+            statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, whole, StringType, value => item.IsDynamicLength
+                ? ReceivingStore.DynamicContent(b, tree.Places, target, value)
+                : ReceivingStore.AnyLengthStorageArea(b, tree.Places, target, value));
             return statement is not null;
         }
         if (!ReceivingStore.IsStorageArea(target)) return false;
         if (SenderImage(tree, sender) is not { } image) return false;
-        var item = target.Item;
         statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, image, StringType,
             value => ReceivingStore.StorageArea(b, tree.Places, target, AlphanumericMove.Fit(b, value, item.ByteWidth, item.Justified), booleanPositions: true));
         return statement is not null;

@@ -218,9 +218,10 @@ def _read_label(path: Path) -> str:
 
 
 class ExclusiveLock:
-    """An exclusive OS lock on ONE file, taken WITHOUT waiting — the gate driver's per-worktree gate lock
-    (DESIGN-test-build-ci.md §3.14.12 item 1). The same primitive as a slot: the OS drops it when its holder dies, so
-    no stale-pid cleanup exists, and the holder's label at the start of the file names it to the gate it refuses."""
+    """An exclusive OS lock on ONE file — the gate driver's per-worktree gate lock (DESIGN-test-build-ci.md §3.14.12
+    item 1), taken WITHOUT waiting (`try_take`); `take` is the one bounded wait for one (a run root's lock, a lane's
+    tick lock). The same primitive as a slot: the OS drops it when its holder dies, so no stale-pid cleanup exists, and
+    the holder's label at the start of the file names it to the gate it refuses."""
 
     def __init__(self, path: Path, fd: int):
         self.path, self._fd = path, fd
@@ -239,6 +240,20 @@ class ExclusiveLock:
             os.close(fd)
             raise
         return cls(path, fd)
+
+    @classmethod
+    def take(cls, path: Path, label: str, wait_s: float, *, poll_s: float, clock: Callable[[], float] = time.monotonic,
+             sleep: Callable[[float], None] = time.sleep) -> "ExclusiveLock | None":
+        """The lock, tried every `poll_s` until it is free or `wait_s` has passed on `clock`; None when its holder kept it
+        that long (its label: `holder(path)`). `clock` and `sleep` are the wait's own, so a self-test plants both and never
+        sleeps."""
+        deadline = clock() + wait_s
+        while (lock := cls.try_take(path, label)) is None:
+            left = deadline - clock()
+            if left <= 0:
+                return None
+            sleep(min(poll_s, left))
+        return lock
 
     @staticmethod
     def holder(path: Path) -> str:
@@ -572,6 +587,8 @@ class Slot:
     label: str = ""
     taken_at: float = field(default_factory=time.monotonic, repr=False)
     pool: str = GATE_POOL.name
+    #: The other slots of the pool this holder took for the exclusive stage (`GateSlots.widen`), given back by `narrow`.
+    _extra: list[int] = field(default_factory=list, repr=False)
 
     def spawn_kwargs(self, **kwargs) -> dict:
         """`subprocess` keyword arguments that keep a child inside the slot for exactly as long as it lives.
@@ -593,7 +610,15 @@ class Slot:
         kind = "" if self.pool == GATE_POOL.name else f"{self.pool} "
         return f"{kind}slot {self.index + 1} of {self.count} (ticket {self.ticket}, waited {self.waited_s:.1f} s)"
 
+    def narrow(self) -> None:
+        """Give back the other slots `GateSlots.widen` took, keeping this one: the exclusive stage is over."""
+        while self._extra:
+            fd = self._extra.pop()
+            _unlock(fd)
+            os.close(fd)
+
     def release(self) -> None:
+        self.narrow()
         if self._fd >= 0:
             if self.directory is not None:
                 try:
@@ -829,6 +854,59 @@ class GateSlots:
             raise
         say(f"gate-slot: took {slot.describe()}")
         return slot
+
+    def widen(self, slot: Slot, say: Callable[[str], None] = print, gate_class: str | None = None) -> None:
+        """⛔ THE EXCLUSIVE STAGE'S HOLD (DESIGN-landing-pipeline.md section 3.2): the holder of `slot` comes
+        to hold EVERY slot of the pool, so no other gate runs while it does. It gives its own slot back first and queues
+        for the pool whole: a ticket in service order, served once every ticket ahead of it is served and no slot of the
+        pool is held, and then it locks every slot below the cap in force. Giving its slot back first is what keeps two
+        widening gates from each holding one slot and waiting for the other's. `slot` is rebound in place to the first slot
+        taken and keeps the rest as its extras until `Slot.narrow` (or its release) gives them back; its hold is still
+        measured from its first take. The wait is paid only by a gate with an exclusive target to run."""
+        gate_class = gate_class or gate_class_from_env()
+        if gate_class not in GATE_CLASSES:
+            raise ValueError(f"{gate_class!r} is not a gate class ({', '.join(GATE_CLASSES)})")
+        if slot._fd < 0 or slot._extra:
+            raise ValueError(f"widen: {slot.describe()} is not one held slot")
+        start = time.monotonic()
+        seq, ticket_fd = self._take_ticket(slot.label, gate_class)
+        _unlock(slot._fd)
+        os.close(slot._fd)
+        slot._fd = -1
+        beat = self.heartbeat()
+        say(f"gate-slot: the exclusive stage gave back {slot.describe()} and waits for every slot of the "
+            f"{self.pool.name} pool (ticket {seq})")
+        beat.mark()
+        try:
+            while True:
+                cap = self.settings().effective_cap(self.pool)
+                if not self._tickets_ahead(seq, gate_class) and not self._held():
+                    taken: list[int] = []
+                    for k in range(cap):
+                        fd = _open(self._slot_path(k))
+                        if not _try_lock(fd):
+                            os.close(fd)
+                            break
+                        _write_label(fd, slot.label)
+                        taken.append(fd)
+                    if len(taken) == cap:
+                        break
+                    for fd in taken:   # another holder took one between the look and the take: wait as a full pool does
+                        _unlock(fd)
+                        os.close(fd)
+                if beat.due():
+                    say(f"gate-slot: the exclusive stage still waits for every slot ({time.monotonic() - start:.0f} s; "
+                        f"ticket {seq}, cap {cap}, held {self._held()})")
+                time.sleep(self.poll_s)
+        except BaseException:
+            self._drop_ticket(seq, ticket_fd, gate_class)
+            raise
+        slot.index, slot.count, slot._fd, slot._extra = 0, cap, taken[0], taken[1:]
+        self._drop_ticket(seq, ticket_fd, gate_class)
+        if not IS_WINDOWS:
+            os.set_inheritable(slot._fd, True)
+        say(f"gate-slot: the exclusive stage holds all {cap} slot(s) of the {self.pool.name} pool "
+            f"(waited {time.monotonic() - start:.1f} s)")
 
     def _held(self, held_s: dict[int, float] | None = None) -> dict[int, str]:
         """EVERY held slot's label, by index: every slot file is probed, not only those below the cap. `held_s`, when
@@ -1326,6 +1404,40 @@ def self_test() -> int:
             order = log.read_text().split()
             assert order == ["W1", "W2", "W3", "H-again"], f"served out of ticket order: {order}"
 
+        def widen_all() -> None:
+            # THE EXCLUSIVE STAGE'S HOLD (DESIGN-landing-pipeline.md section 3.2): a holder that widens gives its own slot back while it waits (so
+            # two widening gates never each hold one and wait for the other's), takes every slot once the other holder
+            # leaves, and narrows back to one.
+            repo, _ = make_repo("widen", one_slot=False)
+            GateSettings.write(slot_dir(repo), "cap", 2, None, "self-test: the widen arm uses two slots", "self-test")
+            go = root / "widen.go"
+            h = gate(repo, "H", hold(go))
+            h.expect(r"^held pid=")
+            slots = GateSlots(slot_dir(repo), poll_s=0.05)
+            got = slots._try_slot("W", 2)
+            assert got is not None, f"the second slot was not free: {slots._held()}"
+            mine = Slot(got[0], 2, 0, 0.0, got[1], slots.directory, "W")
+            said: list[str] = []
+            widening = threading.Thread(target=lambda: slots.widen(mine, say=said.append), daemon=True)
+            widening.start()
+            _wait_until(lambda: any("waits for every slot" in line for line in said), "the widening holder's wait")
+            try:
+                waiting = [v.split(" ")[0] for v in slots._held().values()]
+                assert waiting == ["H"], f"the widening holder kept its slot while it waited: {slots._held()}"
+                go.touch()
+                assert h.finish() == 0, f"the holder exited non-zero; saw {h.seen}"
+                widening.join(_GUARD_S)
+                assert not widening.is_alive(), f"the widening holder never took the pool: {said}"
+                held = slots._held()
+                assert sorted(held) == [0, 1] and set(held.values()) == {"W"}, f"not every slot: {held}"
+                mine.narrow()
+                assert list(slots._held()) == [mine.index], f"narrow kept more than its own slot: {slots._held()}"
+            finally:
+                go.touch()
+                widening.join(_GUARD_S)
+                mine.release()
+            assert slots._held() == {}, f"release left a slot held: {slots._held()}"
+
         def class_order() -> None:
             # Two gates of each class queue, interleaved, behind one holder at cap 1: the landing gates (marked as
             # enqueue.py marks its gate: CLASS_ENV=landing) are served first, then the fix gates (a review or gate
@@ -1787,6 +1899,8 @@ def self_test() -> int:
 
         print(f"gate_slot.py --self-test ({'Windows Job object' if IS_WINDOWS else 'Linux flock'} arm)")
         arm("FIFO order: a later waiter never overtakes a live earlier ticket, a re-gate queues last", fifo)
+        arm("the exclusive stage's widen gives its slot back while it waits, holds every slot, then narrows to one",
+            widen_all)
         arm("a killed holder releases its slot", killed_holder)
         arm("a dead waiter leaves the queue", dead_waiter)
         arm("an orphaned tree is killed (Windows) or keeps its slot until it exits (Linux)", orphaned_tree)
@@ -1818,7 +1932,7 @@ def self_test() -> int:
     if failures:
         print(f"gate_slot.py --self-test: RED — {len(failures)} arm(s) failed")
         return 1
-    print("gate_slot.py --self-test: ALL GREEN — 18 arms")
+    print("gate_slot.py --self-test: ALL GREEN — 19 arms")
     return 0
 
 

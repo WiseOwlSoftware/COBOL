@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Roslyn;
+using System.Collections.Immutable;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -36,16 +37,28 @@ internal sealed class ReportWriterEmitter(
     private DataEmitter? _data;
     private DataEmitter Data => _data ??= new DataEmitter(ctx);
 
-    /// <summary>Emit the per-report class members: the engine field, the NumProfile statics of the numeric
+    /// <summary>The per-report class members: the engine field, the NumProfile statics of the numeric
     /// printable items (synthetic items live outside the storage forest, so <c>RecordStructEmitter.ProfiledItems</c>
-    /// never sees them), and the per-line compose methods.</summary>
-    public void EmitReportMembers(CodeWriter w)
+    /// never sees them), and the per-group presence probes and per-line compose methods, which are the report writer's
+    /// statement text (each a run of it). Member nodes of the program class (<see cref="EmitContext.Tree"/>) or, in an OO
+    /// class half, of the class's text, which <paramref name="w"/> records the probes and compose methods into.</summary>
+    public ImmutableArray<EmitMember> EmitReportMembers(CodeWriter w)
     {
         var reports = ctx.Data.Reports.Declared;
-        if (reports.Count == 0) return;
-        w.Line();
+        if (reports.Count == 0) return [];
+        var b = ctx.Tree?.Builder ?? new EmitBuilder();   // an OO class half stands in no program class: its members are written into its text
+        using var scope = b.Family(EmitFamily.ReportScreenCommunicationSections);
+        var members = ImmutableArray.CreateBuilder<EmitMember>();
+        Comment Note(string text) => b.Stamp(new Comment(text, CommentPlacement.EndOfLine));
+        FieldDecl Profile(string name, PicInfo pic) => b.Stamp(new FieldDecl(name, RuntimeRefs.Types.NumProfile, Nullability.Oblivious, IsStatic: true, IsReadOnly: true,
+            Visibility.Private, [], NumProfileTree.Of(pic, ctx.SignEncoding)));
         foreach (var r in reports)
-            w.Line($"private CobolReport {RuntimeApi.ReportEngine(r.CsIndex)} = null!;   // RD {r.Name} (ISO §2023:13.14) — constructed in __Activate");
+            members.Add(b.Stamp(new FieldDecl(RuntimeApi.ReportEngineField(r.CsIndex), RuntimeRefs.Types.CobolReport, Nullability.Oblivious, false, false, Visibility.Private, [],
+                b.Constant(RuntimeRefs.Types.CobolReport, null))) with
+            {
+                BlankLinesBefore = members.Count == 0 ? 1 : 0,
+                Comments = [Note($"RD {r.Name} (ISO §2023:13.14) — constructed in __Activate")],
+            });
         // The NumProfile of each SUM counter's implicitly-defined register (ISO §2023:13.18.54.4 GR1 — "a conceptual
         // data item that behaves as a data item of the category numeric"). Like a printable item, the register
         // lives OUTSIDE the storage forest, so RecordStructEmitter.ProfiledItems never sees it — and unlike a printable
@@ -54,29 +67,31 @@ internal sealed class ReportWriterEmitter(
         foreach (var r in reports)
             foreach (var family in r.SumFamilies)
                 if (family.Register.Pic is { } rpic)
-                    w.Line($"private static readonly NumProfile {family.Register.ProfileName} = {EmitHole.Text(NumProfileTree.Of(rpic, ctx.SignEncoding))};"
-                        + $"   // {r.Name} sum counter {family.BaseId}{(family.Count > 1 ? $"..{family.BaseId + family.Count - 1}" : "")}"
-                        + $"{(family.Name is null ? "" : $" '{family.Name}'")} (ISO §2023:13.18.54.4 GR1)");
+                    members.Add(Profile(family.Register.ProfileName, rpic) with
+                    {
+                        Comments = [Note($"{r.Name} sum counter {family.BaseId}{(family.Count > 1 ? $"..{family.BaseId + family.Count - 1}" : "")}"
+                            + $"{(family.Name is null ? "" : $" '{family.Name}'")} (ISO §2023:13.18.54.4 GR1)")],
+                    });
         // The NumProfile of each report's PAGE-COUNTER register (ISO §2023:8.4.3.15.4 GR1 — a temporary unsigned
         // integer data item maintained per report). Same reason as the sum counter above: the register lives
         // outside the storage forest and §2023:8.4.3.15.3 SR1 makes it a RECEIVER, so its store needs a profile.
         foreach (var r in reports)
             if (r.PageCounterRegister.Pic is { } ppic)
-                w.Line($"private static readonly NumProfile {r.PageCounterRegister.ProfileName} = {EmitHole.Text(NumProfileTree.Of(ppic, ctx.SignEncoding))};"
-                    + $"   // {r.Name} PAGE-COUNTER (ISO §2023:8.4.3.15.4 GR1)");
+                members.Add(Profile(r.PageCounterRegister.ProfileName, ppic) with { Comments = [Note($"{r.Name} PAGE-COUNTER (ISO §2023:8.4.3.15.4 GR1)")] });
         foreach (var r in reports)
             foreach (var (group, gi) in r.Groups.Select((g, i) => (g, i)))
             {
-                EmitPresenceProbe(r, group, gi, w);
+                members.AddRange(EmitPresenceProbe(r, group, gi, w));
                 foreach (var (line, li) in group.Lines.Select((l, i) => (l, i)))
                 {
                     // Profiles first (declaration order is irrelevant for statics, but keep them adjacent).
                     foreach (var f in line.Fields)
                         if (f.PrintItem.Pic is { Category: PicCategory.Numeric, IsFloat: false } pic)
-                            w.Line($"private static readonly NumProfile {f.PrintItem.ProfileName} = {EmitHole.Text(NumProfileTree.Of(pic, ctx.SignEncoding))};");
-                    EmitCompose(r, group, gi, line, li, w);
+                            members.Add(Profile(f.PrintItem.ProfileName, pic));
+                    members.AddRange(EmitCompose(r, group, gi, line, li, w));
                 }
             }
+        return members.ToImmutable();
     }
 
     /// <summary>⛔ ONE PRESENCE SNAPSHOT PER GROUP PRESENTATION — the slots of one report group's
@@ -169,11 +184,12 @@ internal sealed class ReportWriterEmitter(
     }
 
     /// <summary>The per-group presence probe the engine runs once per presentation (see <see cref="PresencePlan"/>);
-    /// nothing for a group with no conditioned entry.</summary>
-    private void EmitPresenceProbe(ReportModel r, ReportGroupModel group, int gi, CodeWriter w)
+    /// nothing for a group with no conditioned entry. The report writer's text, a run of members.</summary>
+    private ImmutableArray<EmitMember> EmitPresenceProbe(ReportModel r, ReportGroupModel group, int gi, CodeWriter w)
     {
         var plan = PlanOf(r, group);
-        if (plan.Tests.Count == 0) return;
+        if (plan.Tests.Count == 0) return [];
+        var run = w.OpenMembers();
         using (w.Block($"private void __RPT_P_{r.CsIndex}_{gi}(bool[] __p)   // {r.Name} {group.Kind} presence (ISO §2023:13.18.41.4 GR2 / §2023:13.18.38.4 GR13)"))
             for (int k = 0; k < plan.Tests.Count; k++)
             {
@@ -187,6 +203,7 @@ internal sealed class ReportWriterEmitter(
                     w.Line($"__p[{k}] = {expr};");
                 }
             }
+        return run.Close();
     }
 
     /// <summary>How many presence slots a printable item takes: one per placement when its PRESENT WHEN chain names a counter
@@ -201,9 +218,10 @@ internal sealed class ReportWriterEmitter(
     /// (§2023:13.18.41.4 GR2b — an absent item places nothing and never advances the horizontal counter, GR3f);
     /// a multiple COLUMN entry places once per operand (§2023:13.18.14.4 GR12) with its VARYING counters stepped
     /// per repetition (§2023:13.18.64.4 GR3); a relative (PLUS) operand places against the line's horizontal
-    /// counter (§2023:13.18.14.4 GR7/GR8/GR9).</summary>
-    private void EmitCompose(ReportModel r, ReportGroupModel group, int gi, ReportLineModel line, int li, CodeWriter w)
+    /// counter (§2023:13.18.14.4 GR7/GR8/GR9). The report writer's text, a run of members.</summary>
+    private ImmutableArray<EmitMember> EmitCompose(ReportModel r, ReportGroupModel group, int gi, ReportLineModel line, int li, CodeWriter w)
     {
+        var run = w.OpenMembers();
         using (w.Block($"private string __RPT_C_{r.CsIndex}_{gi}_{li}()   // {r.Name} {group.Kind} line {li + 1}"))
         {
             w.Line($"var __ln = {RuntimeApi.ReportNewLine(r.CsIndex)};");
@@ -222,6 +240,7 @@ internal sealed class ReportWriterEmitter(
                 EmitFieldPlacements(r, gi, PresencePlan.SlotOf(PlanOf(r, group).Fields, f), f, needsHc, w);
             w.Line("return __ln.ToString();");
         }
+        return run.Close();
     }
 
     /// <summary>Emit one printable entry's placements into the compose body (see <see cref="EmitCompose"/>).
@@ -1102,21 +1121,47 @@ internal sealed class ReportWriterEmitter(
         return false;
     }
 
-    /// <summary>Emit, for every report <paramref name="unit"/> can see whose GR4 chain has a qualifying
-    /// declarative, the selector the engine asks just before producing each group (§2023:14.9.49.4 GR8): the unit's
+    /// <summary>The members, for every report <paramref name="unit"/> can see whose GR4 chain has a qualifying
+    /// declarative, of the selector the engine asks just before producing each group (§2023:14.9.49.4 GR8): the unit's
     /// own declarative for the group — any, when the statement is this unit's (GR4 a)); only a GLOBAL one when
     /// the walk arrived from a contained program (GR4 b)) — run in THIS instance (the declaring program's data,
     /// §2023:8.4.6.2), else the next container outward. Records the reports whose statements pass it in
-    /// <see cref="DispatchState.BeforeReportingSelectors"/>.</summary>
-    public void EmitBeforeReportingSelectors(BoundUnit unit, CodeWriter w)
+    /// <see cref="DispatchState.BeforeReportingSelectors"/>. Nodes of the program class (<see cref="EmitContext.Tree"/>).</summary>
+    public ImmutableArray<EmitMember> EmitBeforeReportingSelectors(BoundUnit unit)
     {
         dispatch.BeforeReportingSelectors.Clear();
-        EmitSelectors(unit.Bound.Declaratives ?? [], unit.Data.Reports.Visible,
-            r => ChainSelects(unit, r, globalOnly: false),
-            r => unit.Data.Reports.Depth(r) > 0 && ChainSelects(unit.Parent, r, globalOnly: true)
-                ? $"return {RuntimeApi.OuterChain(1)}{SelectorName(r)}(__gi, true);   // GR4 b) — the next directly containing source element"
-                : "return false;   // no qualifying declarative — the group is produced with none (GR4 b) exhausted)",
-            asLocal: false, w);
+        var tree = ctx.Tree ?? throw new InvalidOperationException("ReportWriterEmitter: a program's USE BEFORE REPORTING selectors are members of its program class, which has a tree");
+        var b = tree.Builder;
+        var self = tree.Self;
+        using var family = b.Family(EmitFamily.ReportWriter);
+        var members = ImmutableArray.CreateBuilder<EmitMember>();
+        var decls = unit.Bound.Declaratives ?? [];
+        foreach (var r in unit.Data.Reports.Visible)
+        {
+            if (!ChainSelects(unit, r, globalOnly: false)) continue;
+            dispatch.BeforeReportingSelectors.Add(r);
+            EmitStmt tail;
+            if (unit.Data.Reports.Depth(r) > 0 && ChainSelects(unit.Parent, r, globalOnly: true))
+            {
+                // GR4 b): the next directly containing source element's selector, through this class's container field
+                var outer = new ModuleType(ProgramClassEmitter.QualifiedClassName(unit.Parent!));
+                var container = b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, RuntimeApi.OuterField, outer, false)));
+                tail = b.Commented(b.Return(b.Call(SelectorMethod(outer, r), container, b.Load(b.ParamAt(0, "__gi", SelectorInt)), b.Constant(SelectorBool, true))),
+                    "GR4 b) — the next directly containing source element");
+            }
+            else tail = b.Commented(b.Return(b.Constant(SelectorBool, false)), "no qualifying declarative — the group is produced with none (GR4 b) exhausted)");
+            members.Add(b.Stamp(new FieldDecl(SelectorField(r), SelectorDelegate, Nullability.Nullable, false, false, Visibility.Private, [])) with
+            {
+                BlankLinesBefore = 1,
+                Comments = [b.Stamp(new Comment($"RD {r.Name}: the cached selector (ISO §2023:14.9.49.4 GR4)", CommentPlacement.EndOfLine))],
+            });
+            var body = SelectorBody(b, decls, r, i => [b.Do(dispatch.RunUseNode(b, self, i, decls[i].Range, ecState.Active)), b.Return(b.Constant(SelectorBool, true))], tail);
+            members.Add(b.Stamp(new MethodDecl(SelectorName(r), SelectorParameters(b), SelectorBool, Nullability.Oblivious, false, Visibility.Public, body, [])) with
+            {
+                Comments = [b.Stamp(new Comment($"RD {r.Name} — ISO §2023:14.9.49.4 GR4 / GR8", CommentPlacement.OwnLine))],
+            });
+        }
+        return members.ToImmutable();
     }
 
     /// <summary>The METHOD's half of §2023:14.9.49.4 GR4: a method is a source element of its own
@@ -1124,44 +1169,63 @@ internal sealed class ReportWriterEmitter(
     /// TERMINATE statements select over ITS declaratives — GR4 a) — and, being contained in no source element with a
     /// procedure division (§2023:14.2.2 SR12/SR13), GR4 b)'s outward walk has nowhere to go. The selectors are LOCAL
     /// FUNCTIONS of the method (they call its local <c>__RunUse</c> and capture its data), over the reports its
-    /// class half owns. The caller restores <see cref="DispatchState.BeforeReportingSelectors"/> after the body.</summary>
-    public void EmitMethodBeforeReportingSelectors(IReadOnlyList<BoundDeclarative> decls, CodeWriter w)
+    /// class half owns: the same nodes as a program's, handed to the method's text (<paramref name="text"/>), since no node declares a local
+    /// function (kb/Work PB6907). The caller restores <see cref="DispatchState.BeforeReportingSelectors"/> after the body.</summary>
+    public void EmitMethodBeforeReportingSelectors(IReadOnlyList<BoundDeclarative> decls, LocalSelectorText text)
     {
         dispatch.BeforeReportingSelectors.Clear();
-        EmitSelectors(decls, ctx.Data.Reports.Visible,
-            r => decls.Any(d => d.ReportGroup is { } g && r.Groups.Contains(g)),
-            _ => "return false;   // a method has no containing source element (GR4 b) exhausted)",
-            asLocal: true, w);
-    }
-
-    /// <summary>The ONE selector emitter (programs: members; methods: local functions). Emits, for every report of
-    /// <paramref name="reports"/> that <paramref name="selects"/>, the cached-delegate slot and the
-    /// <c>__BeforeReporting_*</c> switch over <paramref name="decls"/>, ending in <paramref name="tail"/>.</summary>
-    private void EmitSelectors(IReadOnlyList<BoundDeclarative> decls, IEnumerable<ReportModel> reports,
-        Func<ReportModel, bool> selects, Func<ReportModel, string> tail, bool asLocal, CodeWriter w)
-    {
-        foreach (var r in reports)
+        var b = new EmitBuilder();   // an OO method stands in no program class: its local functions are fragments of its text
+        using var family = b.Family(EmitFamily.ReportWriter);
+        foreach (var r in ctx.Data.Reports.Visible)
         {
-            if (!selects(r)) continue;
+            if (!decls.Any(d => d.ReportGroup is { } g && r.Groups.Contains(g))) continue;
             dispatch.BeforeReportingSelectors.Add(r);
-            w.Line();
-            w.Line($"{(asLocal ? "" : "private ")}global::System.Func<int, bool>? {SelectorField(r)}{(asLocal ? " = null" : "")};   // RD {r.Name}: the cached selector (ISO §2023:14.9.49.4 GR4)");
-            using (w.Block($"{(asLocal ? "" : "public ")}bool {SelectorName(r)}(int __gi, bool __globalOnly)   // RD {r.Name} — ISO §2023:14.9.49.4 GR4 / GR8"))
-            {
-                var cases = new List<string>();
-                var seen = new HashSet<int>();
-                for (int i = 0; i < decls.Count; i++)
-                    if (decls[i].ReportGroup is { } g && r.Groups.IndexOf(g) is var gi and >= 0 && seen.Add(gi))
-                        cases.Add(decls[i].Global
-                            ? $"case {gi}: {dispatch.RunUseCall(i, decls[i].Range)}; return true;   // USE GLOBAL BEFORE REPORTING {g.Name}"
-                            : $"case {gi}: if (!__globalOnly) {{ {dispatch.RunUseCall(i, decls[i].Range)}; return true; }} break;   // USE BEFORE REPORTING {g.Name} (GR4 a) only)");
-                if (cases.Count > 0)
-                    using (w.Block("switch (__gi)"))
-                        foreach (string c in cases) w.Line(c);
-                w.Line(tail(r));
-            }
+            text.Slot(b.Commented(b.LocalDecl(b.NewLocal(SelectorField(r), SelectorDelegate), b.Constant(SelectorDelegate, null)),
+                $"RD {r.Name}: the cached selector (ISO §2023:14.9.49.4 GR4)"));
+            var tail = b.Commented(b.Return(b.Constant(SelectorBool, false)), "a method has no containing source element (GR4 b) exhausted)");
+            var body = SelectorBody(b, decls, r, i => [text.RunUse(i), b.Return(b.Constant(SelectorBool, true))], tail);
+            text.LocalFunction($"bool {SelectorName(r)}(int __gi, bool __globalOnly)   // RD {r.Name} — ISO §2023:14.9.49.4 GR4 / GR8", body);
         }
     }
+
+    /// <summary>An OO method's text, where its USE BEFORE REPORTING selectors stand (<see cref="EmitMethodBeforeReportingSelectors"/>): the cached-delegate slot's
+    /// declaration, a local function's header and body, and the run of a declarative through the method's local <c>__RunUse</c>.</summary>
+    internal sealed record LocalSelectorText(Action<EmitStmt> Slot, Action<string, Block> LocalFunction, Func<int, EmitStmt> RunUse);
+
+    /// <summary>The ONE selector body (programs: a member; methods: a local function): the switch over the groups of
+    /// <paramref name="r"/> that <paramref name="decls"/> name, each case running its declarative through <paramref name="runUse"/> — any
+    /// declarative for a statement of this element, only a GLOBAL one for a walk from a contained program (<c>__globalOnly</c>, GR4 b)) — then
+    /// <paramref name="tail"/>.</summary>
+    private static Block SelectorBody(EmitBuilder b, IReadOnlyList<BoundDeclarative> decls, ReportModel r, Func<int, ImmutableArray<EmitStmt>> runUse, EmitStmt tail)
+    {
+        var sections = ImmutableArray.CreateBuilder<SwitchSection>();
+        var seen = new HashSet<int>();
+        for (int i = 0; i < decls.Count; i++)
+            if (decls[i].ReportGroup is { } g && r.Groups.IndexOf(g) is var gi and >= 0 && seen.Add(gi))
+            {
+                var run = runUse(i);
+                sections.Add(b.Section([gi], decls[i].Global
+                    ? b.Block([b.Commented(run[0], $"USE GLOBAL BEFORE REPORTING {g.Name}", CommentPlacement.OwnLine), .. run[1..]])
+                    : b.Block(b.Commented(b.If(b.Unary(UnaryOp.Not, b.Load(b.ParamAt(1, "__globalOnly", SelectorBool))), b.Block(run)),
+                        $"USE BEFORE REPORTING {g.Name} (GR4 a) only)", CommentPlacement.OwnLine))));
+            }
+        return sections.Count == 0
+            ? b.Block(tail)
+            : b.Block(b.Switch(b.Load(b.ParamAt(0, "__gi", SelectorInt)), sections.ToImmutable()), tail);
+    }
+
+    /// <summary>The selector <see cref="SelectorName"/> of <paramref name="r"/> declared by the program class <paramref name="type"/>.</summary>
+    private static MethodRef SelectorMethod(ModuleType type, ReportModel r) => new(type, SelectorName(r), [SelectorInt, SelectorBool], SelectorBool, false, 0);
+
+    /// <summary>A selector's parameters: the group's ordinal in its report and whether the walk arrived from a contained program.</summary>
+    private static ImmutableArray<ParameterDecl> SelectorParameters(EmitBuilder b) =>
+        [b.Stamp(new ParameterDecl("__gi", SelectorInt, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("__globalOnly", SelectorBool, Nullability.Oblivious, null))];
+
+    private static readonly PrimitiveType SelectorInt = new(Primitive.Int32);
+    private static readonly PrimitiveType SelectorBool = new(Primitive.Boolean);
+
+    /// <summary>The engine's selector delegate, <c>Func&lt;int, bool&gt;</c> (<see cref="SelectorField"/>).</summary>
+    private static readonly EmitType SelectorDelegate = new GenericInstance(RuntimeRefs.Types.Func_2, [SelectorInt, SelectorBool]);
 
     /// <summary>The engine argument a GENERATE / TERMINATE passes: this unit's cached selector for
     /// <paramref name="r"/>, or nothing when no declarative in its GR4 chain names a group of the report.</summary>

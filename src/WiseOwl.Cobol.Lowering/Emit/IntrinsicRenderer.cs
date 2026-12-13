@@ -1265,10 +1265,10 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     // ── table(ALL) arguments — the enumeration seam (ISO §2023:15.3) ─────────────────────────────
 
     /// <summary>The C# expression enumerating a table(ALL) argument's elements as a <c>T[]</c>:
-    /// <c>CobolTable.AllArgs</c> over the place's ranges — each a lambda over the index vector, so a nested
+    /// <c>IntrinsicArguments.AllArgs</c> over the place's ranges — each a lambda over the index vector, so a nested
     /// dynamic-capacity table's capacity reads the OUTER occurrence's — with the element rendered by
     /// <paramref name="element"/> from the element operand (its subscripts are the index variable's slots).</summary>
-    /// <param name="lead">When given, renders the FIRST enumerated element instead (<c>CobolTable.AllArgs</c>'s
+    /// <param name="lead">When given, renders the FIRST enumerated element instead (<c>IntrinsicArguments.AllArgs</c>'s
     /// lead lambda) — the table(ALL) is the leading argument and its first element is argument-1.</param>
     private static string AllArgsExpr(TableAllPlace all, string csType, Func<BoundOperand, string> element,
         Func<BoundOperand, string>? lead = null)
@@ -1281,7 +1281,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <summary>The argument list from position <paramref name="from"/> on as ONE <c>T[]</c> expression when a
     /// table(ALL) argument is among them (else null — the caller keeps its comma-list form, byte-identical to
     /// before): runs of written operands become array literals, each ALL an <see cref="AllArgsExpr"/>, joined
-    /// in source order by <c>CobolTable.ArgConcat</c> — the ONE array a <c>params ReadOnlySpan&lt;T&gt;</c> body takes.</summary>
+    /// in source order by <c>IntrinsicArguments.ArgConcat</c> — the ONE array a <c>params ReadOnlySpan&lt;T&gt;</c> body takes.</summary>
     /// <param name="lead">When given, renders the list's FIRST argument (the operand at <paramref name="from"/>, or
     /// the first element that operand's table(ALL) enumerates) — a leading argument with its own intake.</param>
     internal string? ArgArray(BoundIntrinsicCall ic, int from, string csType, Func<BoundOperand, string> render,
@@ -1309,7 +1309,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     /// <param name="lead">The LEADING argument's own intake (PRESENT-VALUE's screened discount base), in place of
     /// <paramref name="render"/>. ⛔ Also when that argument is itself a table(ALL): the lead then
     /// renders the enumeration's FIRST element — argument-1 (ISO §2023:15.3 AR14's left-to-right order) — from the
-    /// element operand, inside the walk (<c>CobolTable.AllArgs</c>'s lead lambda), before it joins the list.
+    /// element operand, inside the walk (<c>IntrinsicArguments.AllArgs</c>'s lead lambda), before it joins the list.
     /// Screening the list's <c>[0]</c> instead read a binary64 image: a legal rate −0.99999999999999999999 had
     /// already become −1.0 there and was refused under §2023:15.74.3 r2.</param>
     private string LeadThenTail(BoundIntrinsicCall ic, string method, string prefix, string csType, Func<BoundOperand, string> render, string mid = "", Func<BoundOperand, string>? lead = null)
@@ -1323,7 +1323,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         return RuntimeApi.Intrinsic(method, $"{prefix}{(lead ?? render)(ic.Args[0])}, {mid}{tail}");
     }
 
-    /// <summary>A fresh name for a <c>CobolTable.With</c> binding — nested bindings must not shadow.</summary>
+    /// <summary>A fresh name for a <c>IntrinsicArguments.With</c> binding — nested bindings must not shadow.</summary>
     private string NextWithVar() => $"__xs{_withSerial++}";
     private int _withSerial;
 

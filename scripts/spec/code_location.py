@@ -947,21 +947,20 @@ def working_tree(root: pathlib.Path) -> Tree:
     return Tree(read, "the working tree")
 
 
-class PinnedTree(Tree):
-    """The tree of the commit `pin` of the repository at `root`, read through ONE `git cat-file --batch` process."""
+class CatFileReader:
+    """ONE `git cat-file --batch` process of the repository at `root`, started by the first read: it answers
+    `<commit>:<path>` for any commit, so every pin of the repository reads through the one process."""
 
-    def __init__(self, root: pathlib.Path, pin: str):
+    def __init__(self, root: pathlib.Path):
+        self.root = root
         self._proc: subprocess.Popen[bytes] | None = None
-        self._ahead: dict[str, str] = {}   # path -> blob id, named by `read_ahead` and not yet in hand (`take_ahead`)
-        self.root, self.pin = root, pin
-        super().__init__(self._cat, f"the pin {pin[:10]}")
 
-    def _cat(self, path: str) -> str | None:
+    def read(self, spec: str) -> str | None:
+        """The text of the file `spec` (`<commit>:<path>`) names, or None when it names no file."""
         if self._proc is None:
             self._proc = subprocess.Popen(["git", "-C", str(self.root), "cat-file", "--batch"],
                                           stdin=subprocess.PIPE, stdout=subprocess.PIPE)
         assert self._proc.stdin is not None and self._proc.stdout is not None
-        spec = f"{self.pin}:{path}"
         try:
             self._proc.stdin.write(f"{spec}\n".encode("utf-8"))
             self._proc.stdin.flush()
@@ -995,6 +994,28 @@ class PinnedTree(Tree):
         return git_batch.GitError(f"git cat-file --batch in {self.root} ended (exit {code}) before answering {spec}: "
                                   "its own message is above (a partial clone's lazy fetch of an absent blob failing ends it)")
 
+    def close(self) -> None:
+        if self._proc is not None:
+            assert self._proc.stdin is not None
+            try:
+                self._proc.stdin.close()
+            except OSError:   # BrokenPipeError; EINVAL on Windows
+                pass   # it ended already; a read that it left unanswered raised then (`_died`)
+            self._proc.wait()
+            self._proc = None
+
+
+class PinnedTree(Tree):
+    """The tree of the commit `pin` of the repository at `root`, read through a `CatFileReader`: the one a `PinnedTrees`
+    hands it, or its own when it is made alone (which `close` then ends)."""
+
+    def __init__(self, root: pathlib.Path, pin: str, reader: CatFileReader | None = None):
+        self._reader = reader if reader is not None else CatFileReader(root)
+        self._owns_reader = reader is None
+        self._ahead: dict[str, str] = {}   # path -> blob id, named by `read_ahead` and not yet in hand (`take_ahead`)
+        self.root, self.pin = root, pin
+        super().__init__(lambda path: self._reader.read(f"{self.pin}:{path}"), f"the pin {pin[:10]}")
+
     def read_ahead(self, paths: Iterable[str]) -> list[str]:
         """The blob ids of the files `paths` names at the pin that no read has asked for yet, each path's text cached
         through `git_batch.path_ids` (trees only: no blob is fetched) once its blob is in hand: the caller reads the blobs
@@ -1018,22 +1039,17 @@ class PinnedTree(Tree):
         self._ahead = {}
 
     def close(self) -> None:
-        if self._proc is not None:
-            assert self._proc.stdin is not None
-            try:
-                self._proc.stdin.close()
-            except OSError:   # BrokenPipeError; EINVAL on Windows
-                pass   # it ended already; a read that it left unanswered raised then (`_died`)
-            self._proc.wait()
-            self._proc = None
+        if self._owns_reader:
+            self._reader.close()
 
 
 class PinnedTrees:
-    """The trees of the commits of the repository at `root` one run reads, each through its one `git cat-file` process
-    (`PinnedTree`), and whether each pin is a commit at all; a context manager that closes them."""
+    """The trees of the commits of the repository at `root` one run reads, all through its one `git cat-file` process
+    (`CatFileReader`), and whether each pin is a commit at all; a context manager that closes it."""
 
     def __init__(self, root: pathlib.Path):
         self.root = root
+        self._reader = CatFileReader(root)
         self._trees: dict[str, PinnedTree] = {}
         self._commits: dict[str, bool] = {}
 
@@ -1045,7 +1061,7 @@ class PinnedTrees:
 
     def at(self, pin: str) -> PinnedTree:
         if pin not in self._trees:
-            self._trees[pin] = PinnedTree(self.root, pin)
+            self._trees[pin] = PinnedTree(self.root, pin, self._reader)
         return self._trees[pin]
 
     def read_ahead(self, wanted: Iterable[tuple[str, str]]) -> None:
@@ -1065,9 +1081,8 @@ class PinnedTrees:
             t.take_ahead(data)
 
     def close(self) -> None:
-        for t in self._trees.values():
-            t.close()
         self._trees.clear()
+        self._reader.close()
 
     def __enter__(self) -> "PinnedTrees":
         return self

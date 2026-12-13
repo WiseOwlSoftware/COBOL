@@ -30,8 +30,8 @@ description: Use BEFORE dispatching any fleet, finisher, implementer or adjudica
 > autonomous progress towards the compiler"). `pwsh scripts/orchestrator/orchestrate.ps1 [-BorrowDays N] [-MaxUnits N] [-Unit wave|campaign|enqueue|decide] [-Cluster <lead>] [-DryRun]
 > [-Watch]` runs one bounded unit per fresh `claude -p` session, chosen by `next_unit.py` from the last handoff and the
 > landing lane's branch survey; what a script can decide is code there (the survey's LANDED and recorded-ABANDONED
-> branches are the supervisor's housekeeping; a `decide` unit runs only for a DECISION row no finisher owns, once per
-> tip); each unit loads THIS skill and follows `scripts/orchestrator/units/*.md`. Design:
+> branches are the supervisor's housekeeping; a `decide` unit runs only for a PARKED row, which no finisher, lane step
+> or job owns, once per tip); each unit loads THIS skill and follows `scripts/orchestrator/units/*.md`. Design:
 > `docs/rearchitecture/DESIGN-orchestrator-loop.md`. What it already does, so no session hand-rolls it:
 > - **The supervisor owns each unit's lifetime**: the prompt is the first stream-json message and stdin stays open, because
 >   a one-shot `claude -p` terminates background tasks 600 s after its model ends a turn (wave 1017's fleet died that way).
@@ -69,7 +69,7 @@ effort, turn cap, 1-hour prompt cache and — for the read-only roles — a hook
 
 ## 2. Caps, the gate, and the rolling wave
 
-- Turn caps: 160 for any read-only agent, 400 for an implementer; at the cap, checkpoint and return `SPLIT`. A job that will not fit is SPLIT, never extended. The one exception (MANDATORY-PRACTICES P2): an implementer or finisher whose gate still runs at the cap returns `GATE-PENDING` with the gate's run directory, and the rolling wave awaits that run's verdict file instead of a finisher re-running it.
+- Turn caps: 160 for any read-only agent, 400 for an implementer; at the cap, checkpoint and return `SPLIT`. A job that will not fit is SPLIT, never extended. The one exception (MANDATORY-PRACTICES P2): an implementer whose gate still runs at the cap returns `GATE-PENDING` with the gate's run directory, and the rolling wave awaits that run's verdict file instead of a finisher re-running it; a finisher pushes that head and returns DONE, and the landing lane waits for the run there.
 - One mechanism per implementer; the fill unit is a GROUP computed by `fix_clusters.py` (never hand-picked), orientation through `orient.py` before any source is read. Budget: at most as many implementers as the gate pool's cap in force (plan_wave.py `wave_concurrency`; no hand-set number, and not reduced by the slots held when the wave is planned) + one 4-wide read-only chunk; never a 16-wide `pipeline`; a fleet over ~40 agents is split.
 - ⭐ **TRAINS (kb/Work PB6357, owner decision): an implementer runs NO whole-population gate**: targeted tests, then `READY`; the loop's `train_lane.py` gates N READY branches once as one train (`references/rolling-wave.md`).
 - The gate (one shape, kb/Work PB3022): `build-local.ps1 -Priority BelowNormal`, the whole Windows population, nothing run on Linux (I8); the landing gates nothing: `enqueue.py land` reads that gate's record (exit 14 when a tip has none; exit 12 while a gate of the worktree runs), and CI's merge group is the first run of the merged tree, Linux, Release and GitHub's runners, each of its reds classified by the landing lane against that record (INFRA and RUNNER re-queued once, MERGE and GENUINE to a finisher; MANDATORY-PRACTICES I1, I2, L1, L2, L12).

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -56,11 +57,14 @@ public sealed partial class DataBinder
         {
             // COBOL-2014 introduction gate: VersionConformancePass ParseArm.VisitOccursClause (rearch 14g.3,
             // recognition — once per source occursClause; a per-DataItem bound-arm walk would over-count TYPE clones).
-            string? capName = null; int? fromCap = null; int? toCap = null; bool initialized = false;
+            string? capName = null, capWritten = null; int? fromCap = null; int? toCap = null; bool initialized = false;
             foreach (var ph in occ.occursDynamicPhrase())
             {
                 if (ph.CAPACITY() is not null && ph.dataReference() is { } capRef)
+                {
                     capName = CapacityRegisterName(capRef, where);
+                    capWritten = capName is null ? null : CobolWordRule.WrittenSpelling(capRef, capName);
+                }
                 else if (ph.INITIALIZED() is not null) initialized = true;
                 else if (ph.FROM() is not null && ph.integerOperand() is { } fl)
                 {
@@ -74,7 +78,7 @@ public sealed partial class DataBinder
             var dyn = new OccursSpec
             {
                 Min = fromCap ?? 0, Max = 0, IsDynamic = true,
-                CapacityName = capName, InitialCap = fromCap, ExpectedMax = toCap, Initialized = initialized,
+                CapacityName = capName, CapacityNameWritten = capWritten, InitialCap = fromCap, ExpectedMax = toCap, Initialized = initialized,
             };
             dyn.Keys.AddRange(keys);
             return dyn;

@@ -227,6 +227,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
 
     private static readonly EmitType CellType = RuntimeRefs.Types.StorageCell;
     private static readonly PrimitiveType Str = new(Primitive.String);
+    private static readonly PrimitiveType Int = new(Primitive.Int32);
+    private static readonly PrimitiveType Bool = new(Primitive.Boolean);
+    private static readonly PrimitiveType Void = new(Primitive.Void);
 
     private static Comment Note(EmitBuilder b, string text) => b.Stamp(new Comment(text, CommentPlacement.EndOfLine));
 
@@ -771,7 +774,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             if (WantsExternalDescribes(data) && roster.Count > 0)
                 w.Member(ExternalDescribes(members, data, describerPath, classHalf: true));
             foreach (var member in PointerBackings(members, data, self)) w.Member(member);   // BASED bridges + ADDRESS-OF cells of object/factory AND method data
-            U.ReportWriter.EmitReportMembers(w);              // M2-OO-1i review: a class REPORT SECTION's engine fields + compose methods (Report Writer is complete)
+            foreach (var member in U.ReportWriter.EmitReportMembers(w)) w.Member(member);   // M2-OO-1i review: a class REPORT SECTION's engine fields + compose methods (Report Writer is complete)
             EmitFileMembers(csName, data, bound, w);   // M2-OO-1i: object/factory file connectors + report construction register in an emitted ctor
             // A method file verb under >>TURN EC-I-O … CHECKING emits an __IoCheckEc call (§2023:9.1.13.1 fatal-status
             // default); the class type must declare it. A class has no USE declaratives (Declaratives == null), so
@@ -1151,10 +1154,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// identifier-2 value, and deliver RETURNING (GR8) through the receiver's own storage form. Every identifier
     /// argument's box is LIVE over the argument (SR6 — all BY REFERENCE; §2023:14.2.3 GR8): the callee's
     /// formal is a view over it and its area is the argument's cell, so there is no copy-out.</summary>
-    public void EmitUniversalInvoke(BoundInvokeUniversal statement)
+    public void EmitUniversalInvoke(BoundInvokeUniversal u)
     {
         var w = Ctx.Writer;
-        var u = IdentifyOperands(statement);
         int id = Ctx.Names.NextStoreTmp();
         // A spelled OMITTED argument boxes as the omitted sentinel; a forwarded formal (§2023:8.8.4.8.4 GR1c) boxes its
         // presence and is read only when present (§2023:14.9.23.4 GR10's "except as an argument").
@@ -1375,7 +1377,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             var subjPlace = Places.Of(subject);
             string getExpr = subjPlace is null ? subject.ClrName : PlaceRenderer.Read(subjPlace);
             // An accessor is a method activation too (§2023:14.9.23.4 GR7d) — its external-item check precedes its body.
-            string check = MethodExternalCheck(m) is { } mx ? mx + " " : "";
+            var checks = new EmitBuilder();
+            using var family = checks.Family(EmitFamily.ObjectOrientedStatements);
+            string check = MethodExternalCheck(checks, m) is { } mx ? EmitHole.Text(mx) + "; " : "";
             if (m.Accessor == 'G')
                 w.Line(check.Length == 0
                     ? $"public {mods}{retType} {name}() => {getExpr};   // PROPERTY {m.PropertyName} GET (§2023:13.18.42.4 GR1)"
@@ -1394,25 +1398,32 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             w.Line();
             return;
         }
-        using (w.Block($"public {mods}{retType} {name}({sig})   // METHOD-ID {m.Name} (ISO §2023:11.7)"))
+        w.Line($"public {mods}{retType} {name}({sig})   // METHOD-ID {m.Name} (ISO §2023:11.7)");
         {
+            // The body is nodes of the object-oriented statements family (kb/Work PB7003). What the formals, the data pointers, the boundary values and the
+            // statements still write as text stands in it as runs of that text: the per-activation data-pointer seeds and their restore, the storage of the
+            // activation (its formals' adaptation and its locals), the dispatcher with its selection machinery (DispatchEmitter.EmitDispatchMethod), the copy-out
+            // and the RETURNING delivery.
+            var b = new EmitBuilder();
+            using var family = b.Family(EmitFamily.ObjectOrientedStatements);
+            var body = ImmutableArray.CreateBuilder<EmitStmt>();
             // ⛔ THE METHOD IS ITS OWN SOURCE ELEMENT: its declaratives, handlers,
             // automatic propagation, header RAISING census and formals are in force for its whole body, over the class half's,
             // and the end of this block restores the half's by construction (ElementEmissionScope.OfMethod).
             using var methodElement = Ctx.EnterElement(ElementEmissionScope.OfMethod(Ctx.Element, m, boundMethod, bound));
-            string __mLit = CSharpLiteral.Format(m.Name.ToUpperInvariant(), quote: true);
-            string __cLit = CSharpLiteral.Format(m.Owner.Name.ToUpperInvariant(), quote: true);
+            var methodName = b.Constant(Str, m.Name.ToUpperInvariant());
+            var className = b.Constant(Str, m.Owner.Name.ToUpperInvariant());
             // §2023:14.9.23.4 GR7b: "If the method is not found or the resources necessary to execute the
             // method are not available, the EC-OO-METHOD exception condition is set to exist, the method invocation is not
             // successful" — the resource is the stack the activation needs (ActivationStack), asked first, as GR7 b)
             // precedes d). Here, in the body, for the reason the frame push below is: a method is reached by a typed direct
             // call, by __CobolInvoke and by an inline invocation, and this is the one place all three pass through.
-            w.Line(RuntimeApi.MethodActivationResources(__mLit, __cLit) + ";   // §2023:14.9.23.4 GR7 b) — the activation's stack");
+            body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ActivationStack.RequireForMethod, null, methodName, className)), "§2023:14.9.23.4 GR7 b) — the activation's stack"));
             // §2023:14.9.23.4 GR7d BEFORE e): the external items are checked as part of the ACTIVATION ATTEMPT, so a
             // violation leaves before control is transferred — no module-stack frame, no storage seeded, no statement
             // run ("the method invocation is not successful").
-            if (MethodExternalCheck(m) is { } extCheck)
-                w.Line(extCheck + "   // §2023:14.9.23.4 GR7 d) — the method activation's §2023:14.8.4 external-item check");
+            if (MethodExternalCheck(b, m) is { } extCheck)
+                body.Add(b.Commented(b.Do(extCheck), "§2023:14.9.23.4 GR7 d) — the method activation's §2023:14.8.4 external-item check"));
             // ⛔ THE METHOD IS A RUNTIME ELEMENT AND MUST APPEAR ON THE MODULE-NAME STACK.
             // §2023:15.65.4 RV5 names the four activation mechanisms outright — "This may be by a CALL statement, an
             // INVOKE statement, a function reference, or an inline invocation" — and INVOKE was the one missing,
@@ -1426,7 +1437,12 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // universal __CobolInvoke switch, and by an inline invocation — one mechanism, not three arms.
             // Frame = (method name, declaring class as the compilation unit's outermost element, not nested), so
             // r7 CURRENT yields the class, r5 ACTIVATING the invoker, and r9 STACK the full chain.
-            w.Line($"var __ms = {RuntimeApi.ModuleStack()}; __ms.Push({__mLit}, {__cLit}, false, true);   // §2023:15.65.4 RV5 — INVOKE is an activation; §2023:8.6.6: a method is always recursive");
+            var stack = b.NewLocal("__ms", RuntimeRefs.Types.ModuleStack);
+            EmitExpr Stack() => b.Load(b.LocalAt(stack));
+            body.Add(b.LocalDecl(stack, b.Call(RuntimeRefs.CobolModule.get_Stack, null)));
+            body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ModuleStack.Push, Stack(), methodName, className, b.Constant(Bool, false), b.Constant(Bool, true),
+                    b.Constant(RuntimeRefs.ModuleStack.Push.ParameterTypes[4], null))),
+                "§2023:15.65.4 RV5 — INVOKE is an activation; §2023:8.6.6: a method is always recursive"));
             // ⛔ THE METHOD'S OWN OPTIONS AND LOCAL-STORAGE ROOTS GOVERN ITS LOCAL-STORAGE INITIAL STATE:
             // §2023:13.6.4 GR2 sends LOCAL-STORAGE to §2023:11.9.10, whose GR2 applies the OPTIONS INITIALIZE clause of the source
             // element — this method's own OPTIONS paragraph, else the class's (§2023:11.9.4 GR1) — to "the storage allocated
@@ -1440,16 +1456,22 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // fresh, and restore in the activation's finally — so a recursive INVOKE on the same object neither
             // inherits nor clobbers its caller's based address or LOCAL-STORAGE cell (§2023:8.6.4; §2023:8.6.5).
             var ptrSeeds = ActivationPointerSeeds(Ctx.Data, m.Binding!.LocalRoots.Concat(m.Binding!.LinkageRoots)).ToList();
-            for (int i = 0; i < ptrSeeds.Count; i++)
-                w.Line($"{ptrSeeds[i].Type} __ptrSv{i} = {ptrSeeds[i].Member}; {ptrSeeds[i].Member} = {ptrSeeds[i].Fresh};   // per-activation data-pointer storage (ISO §2023:8.6.4)");
+            if (ptrSeeds.Count > 0)
+            {
+                var seeds = w.OpenStatements();
+                for (int i = 0; i < ptrSeeds.Count; i++)
+                    w.Line($"{ptrSeeds[i].Type} __ptrSv{i} = {ptrSeeds[i].Member}; {ptrSeeds[i].Member} = {ptrSeeds[i].Fresh};   // per-activation data-pointer storage (ISO §2023:8.6.4)");
+                body.Add(seeds.Close());
+            }
             // The ACTIVATION's nonfatal selector (the method twin of ProgramTable's install): a
             // condition raised at a RUNTIME site while this method executes selects over THIS method's declaratives
             // (§2023:14.9.49.4 GR4a), never its invoker's. Installed on the method's own frame where its selection is in
             // scope (below); the frame's pop in the activation's finally hands back the invoker's. Only an
             // EC-model group raises through it.
             bool nfInstall = ecState.Active && (m.Binding!.EntryPc <= m.Binding!.EndPc || boundMethod.Declaratives.Count > 0);
-            w.Line("try");
-            w.Line("{");
+            // The activation: its storage, its statements, its copy-out and its RETURNING delivery, in a try whose finally ends it.
+            var activation = ImmutableArray.CreateBuilder<EmitStmt>();
+            var storage = w.OpenStatements();
             if (Ctx.Data.Configuration.Classification is { } cls)
                 // The class's CHARACTER CLASSIFICATION, resolved at THIS method's activation (ISO §2023:12.3.6.4 GR8; §2023:14.6.6 GR2 —
                 // a method is a runtime element) into a local the method's dispatch local function captures.
@@ -1589,6 +1611,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             foreach (var root in m.Binding!.LocalRoots.Concat(m.Binding!.LinkageRoots))
                 foreach (var idx in IndexDeclaration.Under(root))
                     w.Line($"long {idx.Cell} = 1;   // INDEX-NAME {idx.Name} (LOCAL/LINKAGE table cell, §2023:8.6.4)");
+            activation.Add(storage.Close());
             // ⛔ THE METHOD IS ITS OWN SELECTION SCOPE (design SSOT §9.10). §2023:14.9.49.4 GR3 selects
             // over "the USE statements in the source element" and GR4 a) makes that the element containing the
             // raising statement — this method. So the per-unit selection state is set to THIS method's for the
@@ -1624,7 +1647,16 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 // declarative sections (DeclStartPc), entered only through the method's own __RunUse.
                 // The method's GR4 a) USE BEFORE REPORTING selectors — declared BEFORE the dispatch
                 // local function whose GENERATE/TERMINATE statements capture the cached-delegate slot.
-                U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls, w);
+                var dispatcher = w.OpenStatements();
+                U.ReportWriter.EmitMethodBeforeReportingSelectors(mDecls, new ReportWriterEmitter.LocalSelectorText(
+                    Slot: slot => { w.Line(); w.Node(slot); },
+                    LocalFunction: (header, selector) => { w.Line(header); w.Node(selector); },
+                    RunUse: i =>
+                    {
+                        var run = w.OpenStatements();
+                        w.Line($"{dispatch.RunUseCall(i, mDecls[i].Range)};");
+                        return run.Close();
+                    }));
                 if (methodSelects)
                     // The ONE selection-machinery emitter, as LOCAL FUNCTIONS of this method (they call the local
                     // __MDispatch and capture the method's data). __useActive is sized to the declaratives plus the
@@ -1644,24 +1676,33 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                 else
                     U.Dispatch.EmitDispatchMethod(bound, w, $"int __MDispatch(int __startPc, int __exitPc, bool {DispatchState.DirectParam} = false)",
                         m.Binding!.DeclStartPc, m.Binding!.EndPc, inMethod: true);
+                activation.Add(dispatcher.Close());
                 dispatch.BeforeReportingSelectors.Clear();   // the selectors are this method's locals — no other unit's statement may name them
                 // The ACTIVATION boundary's checking scope (the INVOKE twin of ProgramTable.CallProgram):
                 // the method's statements are its own source text (§2023:7.3.25.4 GR6), so they start from all-off whatever
                 // guard the INVOKE ran under, and the activator's flags come back on return. Taken HERE, after
                 // __CobolInvoke's §2023:14.9.23.4 GR7c check has read the activator's EC-OO-UNIVERSAL half.
-                string restore = $"{RuntimeApi.Access.ExceptionStateRestoreChecking}(__ckM);";
-                w.Line($"var __ckM = {RuntimeApi.Access.ExceptionStatePushAllCheckingOff}();   // the method's checking baseline (§2023:7.3.25.4 GR6)");
+                var baseline = b.NewLocal("__ckM", RuntimeRefs.Types.CheckingFlags);
+                activation.Add(b.Commented(b.LocalDecl(baseline, b.Call(RuntimeRefs.ExceptionState.PushAllCheckingOff, null)), "the method's checking baseline (§2023:7.3.25.4 GR6)"));
+                EmitStmt Restore() => b.Do(b.Call(RuntimeRefs.ExceptionState.RestoreChecking, null, b.Load(b.LocalAt(baseline))));
                 if (nfInstall)
-                    w.Line($"__ms.{RuntimeApi.Access.ModuleStackInstallSelector}(" + (U.Ec.UnitHasDispatchFunnel
-                        ? $"new NonfatalSelectorFn(__ec => {U.Ec.EcDispatchExpr("__ec", "\"\"")}));"
-                        : $"{RuntimeApi.Access.NonfatalSelectorFnNone});")
-                        + "   // this method's USE selection for a runtime-site nonfatal raise (§2023:14.9.49.4 GR4 a))");
+                {
+                    // the selector over this method's declaratives: the EC funnel's selection (EcEmitter's text), or none
+                    EmitExpr selector = U.Ec.UnitHasDispatchFunnel
+                        ? b.Text($"new NonfatalSelectorFn(__ec => {U.Ec.EcDispatchExpr("__ec", "\"\"")})", RuntimeRefs.Types.NonfatalSelectorFn)
+                        : b.Load(b.FieldAt(null, RuntimeRefs.NonfatalSelectorFn.None));
+                    activation.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ModuleStack.InstallSelector, Stack(),
+                            b.Convert(selector, RuntimeRefs.ModuleStack.InstallSelector.ParameterTypes[0], ConversionKind.Reference))),
+                        "this method's USE selection for a runtime-site nonfatal raise (§2023:14.9.49.4 GR4 a))"));
+                }
                 // No frame-stack floor here: the method's ModuleStack push is the boundary the exception-checking
                 // PERFORM's WHEN frames stop at, for EVERY method (ExceptionEngine.RunTopFrame).
-                string run = $"__MDispatch({m.Binding!.EntryPc}, {m.Binding!.EndPc}, {DispatchState.DirectParam}: true);";
+                // The local function __MDispatch is the dispatcher's text, so its call is that text's expression.
+                EmitStmt Run() => b.Do(b.Text($"__MDispatch({m.Binding!.EntryPc}, {m.Binding!.EndPc}, {DispatchState.DirectParam}: true)", Int));
+                const string returnsHere = "GOBACK / falling off the last paragraph returns HERE (§2023:14.9.18.4 GR4; deep-dive D8)";
                 if (copyOut.Count == 0)
-                    w.Line($"try {{ {run} }} catch (MethodReturn) {{ }} finally {{ {restore} }}   "
-                        + "// GOBACK / falling off the last paragraph returns HERE (§2023:14.9.18.4 GR4; deep-dive D8)");
+                    activation.Add(b.Commented(b.Try(b.Block(Run()), [b.Catch(RuntimeRefs.Types.MethodReturn, null, null, b.Block())], b.Block(Restore())), returnsHere,
+                        CommentPlacement.OwnLine));
                 else
                 {
                     // ⛔ THE ACTIVATION ENDS TWO WAYS THAT OWE THE COPY-OUT (the CALL twin is
@@ -1669,16 +1710,19 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
                     // format 1 SORT whose range invoked it (§2023:14.9.40.4 GR17), whose signal unwinds it to the statement's
                     // landing — after which the invoker resumes, and the method's stores through a copied BY REFERENCE
                     // formal must reach it (§2023:14.2.3 GR8). A condition that terminates the run unit owes nothing.
-                    w.Line("bool __ended = false;   // returned, or ended with a terminated SORT's range (§2023:14.9.40.4 GR17)");
-                    w.Line($"try {{ {run} __ended = true; }} catch (MethodReturn) {{ __ended = true; }}   "
-                        + "// GOBACK / falling off the last paragraph returns HERE (§2023:14.9.18.4 GR4; deep-dive D8)");
-                    w.Line($"catch ({RuntimeApi.SortTerminationSignalType}) when ({RuntimeApi.SortTerminationEndsActivation("__ended")}) {{ throw; }}   // the filter declines (never runs): the signal goes on");
-                    using (w.Block("finally"))
-                    {
-                        w.Line(restore);
-                        using (w.Block("if (__ended)"))
-                            foreach (var line in copyOut) w.Line(line);
-                    }
+                    var ended = b.NewLocal("__ended", Bool);
+                    EmitStmt Ended() => b.Do(b.Store(b.LocalAt(ended), b.Constant(Bool, true)));
+                    activation.Add(b.Commented(b.LocalDecl(ended, b.Constant(Bool, false)), "returned, or ended with a terminated SORT's range (§2023:14.9.40.4 GR17)"));
+                    var stored = w.OpenStatements();
+                    foreach (var line in copyOut) w.Line(line);
+                    activation.Add(b.Commented(b.Try(b.Block(Run(), Ended()),
+                        [
+                            b.Catch(RuntimeRefs.Types.MethodReturn, null, null, b.Block(Ended())),
+                            // the filter declines (never runs): the signal goes on
+                            b.Catch(RuntimeRefs.Types.SortTerminationSignal, null,
+                                b.Call(RuntimeRefs.SortTerminationSignal.EndsActivation, null, b.AddressOf(b.LocalAt(ended))), b.Block(b.Rethrow())),
+                        ],
+                        b.Block(Restore(), b.If(b.Load(b.LocalAt(ended)), b.Block(stored.Close())))), returnsHere, CommentPlacement.OwnLine));
                     copyOut.Clear();   // stored back above, whichever way the activation ended
                 }
             }
@@ -1688,21 +1732,33 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
             // renders the statements. An emission error abandons the whole compile, so no finally is owed.
             methodOptions?.Dispose();
             // A method with no statements to run has no dispatch, so its copy-out is the plain store-back here.
-            foreach (var line in copyOut) w.Line(line);
             // RETURNING (§2023:14.9.23.4 GR8) — a Tier-B REDEFINES canonical returns its string backing, as above.
-            if (m.Binding!.Returning is { } r)
+            if (copyOut.Count > 0 || m.Binding!.Returning is not null)
             {
-                string src = MethodBoundaryValue(fields, r, "OO method RETURNING delivery");
-                w.Line($"return {OoReturnConversion(m, r)}{src};   // the invocation result (§2023:14.9.23.4 GR8)");
+                var delivery = w.OpenStatements();
+                foreach (var line in copyOut) w.Line(line);
+                if (m.Binding!.Returning is { } r)
+                {
+                    string src = MethodBoundaryValue(fields, r, "OO method RETURNING delivery");
+                    w.Line($"return {OoReturnConversion(m, r)}{src};   // the invocation result (§2023:14.9.23.4 GR8)");
+                }
+                activation.Add(delivery.Close());
             }
-            // Close the activation try. The finally must cover every exit — the RETURNING `return` above, a
-            // GOBACK's return (direct, or MethodReturn), and an exception propagating to the invoker — or the stack leaks a
-            // frame and every later MODULE-NAME reads one element too deep.
-            w.Line("}");
+            // The activation's finally covers every exit — the RETURNING `return` above, a GOBACK's return (direct, or MethodReturn), and an
+            // exception propagating to the invoker — or the stack leaks a frame and every later MODULE-NAME reads one element too deep.
             // This activation's cells end BEFORE the activator's are restored (§2023:8.6.4 / §2023:8.6.5): a pointer
             // taken into the method's LOCAL-STORAGE is not a valid address once the method returns.
-            string ptrRestore = string.Concat(ptrSeeds.Select((p, i) => $"{(p.End is null ? "" : p.End + " ")}{p.Member} = __ptrSv{i}; "));
-            w.Line($"finally {{ {ptrRestore}__ms.Pop(); }}   // §2023:15.65.4 — the activation ends with the method, and its frame's facts with it (kb/Work PB6294)");
+            var ending = ImmutableArray.CreateBuilder<EmitStmt>();
+            if (ptrSeeds.Count > 0)
+            {
+                var restore = w.OpenStatements();
+                w.Line(string.Concat(ptrSeeds.Select((p, i) => $"{(p.End is null ? "" : p.End + " ")}{p.Member} = __ptrSv{i}; ")));
+                ending.Add(restore.Close());
+            }
+            ending.Add(b.Do(b.Call(RuntimeRefs.ModuleStack.Pop, Stack())));
+            body.Add(b.Commented(b.Try(b.Block(activation.ToImmutable()), [], b.Block(ending.ToImmutable())),
+                "§2023:15.65.4 — the activation ends with the method, and its frame's facts with it (kb/Work PB6294)", CommentPlacement.OwnLine));
+            w.Node(b.Block(body.ToImmutable()));
         }
         w.Line();
     }
@@ -1710,10 +1766,18 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <summary>The method activation's §2023:14.8.4 external-item check (§2023:14.9.23.4 GR7d): the containing
     /// half's registrations (<c>__DescribeExternals</c>, emitted by <see cref="EmitTypeHalf"/> under the same
     /// <see cref="WantsExternalDescribes"/> test) run by the activation boundary with THIS method's §2023:14.8.4.1 mask. Null
-    /// when the half describes nothing — a group with no EC-EXTERNAL TURN, or a half with no external items.</summary>
-    private string? MethodExternalCheck(OoMethodSymbol m) => WantsExternalDescribes(Ctx.Data)
-        ? $"{RuntimeApi.Access.ExternalStoreDescribeAtMethodActivation}(__DescribeExternals, {m.Checking.ExternalCheckMask});"
-        : null;
+    /// when the half describes nothing — a group with no EC-EXTERNAL TURN, or a half with no external items. The call is a node built with
+    /// <paramref name="b"/>; the half (<see cref="EmitContext.UnitType"/>) declares <c>__DescribeExternals</c>.</summary>
+    private Call? MethodExternalCheck(EmitBuilder b, OoMethodSymbol m)
+    {
+        if (!WantsExternalDescribes(Ctx.Data)) return null;
+        var half = new ModuleType(Ctx.UnitType
+            ?? throw new InvalidOperationException($"OoEmitter: the method '{m.SourceName}' is emitted where no class half is open"));
+        var describe = RuntimeRefs.ExternalStore.DescribeAtMethodActivation;
+        return b.Call(describe, null,
+            b.MethodGroup(new MethodRef(half, "__DescribeExternals", [Int], Void, isStatic: true, genericArity: 0), describe.ParameterTypes[0]),
+            b.Constant(Int, m.Checking.ExternalCheckMask));
+    }
 
     /// <summary>The C# (return-type, parameter-list) of a method or prototype — ONE builder shared by class
     /// method emission, interface member emission, and the covariant adapters, so the three can never drift
@@ -1911,40 +1975,11 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
         OoIsActiveClassFormal(formal) ? "CobolObject?" : OoCrossingType(formal);
 
 
-    /// <summary>⛔ ITEM IDENTIFICATION, ONCE, AT THE BEGINNING (ISO §2023:14.9.23.4 GR7 a: "Arithmetic-expression-1,
-    /// boolean-expression-1, identifier-1, identifier-2, identifier-3, and identifier-5 are evaluated and item
-    /// identification is done for identifier-4 at the beginning of the execution of the INVOKE statement"; §2023:14.6.4 GR7):
-    /// the receiver, every BY REFERENCE / BY CONTENT identifier argument and the RETURNING
-    /// identifier have their run-time address fragments frozen into locals by <see cref="PlaceIdentification"/>
-    /// before the call, so a method that changes the subscript of identifier-4 through a BY REFERENCE argument
-    /// (<c>INVOKE O "M" USING I RETURNING T(I)</c>) still delivers into the occurrence the statement identified.
-    /// The CALL lane owns the same rule (§2023:14.9.4.4 GR3a) through the same mechanism.</summary>
-    private BoundInvoke IdentifyOperands(BoundInvoke inv)
-    {
-        var hoist = PlaceIdentification.Hoister(Ctx);
-        var receiver = inv.Receiver is null ? null : PlaceIdentification.Freeze(inv.Receiver, hoist);
-        var args = inv.Args?.Select(a => a.Source is { } src ? a with { Source = PlaceIdentification.Freeze(src, hoist) } : a).ToList();
-        var returning = inv.Returning is null ? null : PlaceIdentification.Freeze(inv.Returning, hoist);
-        return inv with { Receiver = receiver, Args = args, Returning = returning };
-    }
-
-    /// <summary>The universal-receiver INVOKE's item identification — the same GR7 a) rule, the same mechanism.</summary>
-    private BoundInvokeUniversal IdentifyOperands(BoundInvokeUniversal u)
-    {
-        var hoist = PlaceIdentification.Hoister(Ctx);
-        var receiver = PlaceIdentification.Freeze(u.Receiver, hoist);
-        var methodSource = u.MethodSource is null ? null : PlaceIdentification.Freeze(u.MethodSource, hoist);
-        var args = u.Args.Select(a => a.Source is { } src ? a with { Source = PlaceIdentification.Freeze(src, hoist) } : a).ToList();
-        var returning = u.Returning is null ? null : PlaceIdentification.Freeze(u.Returning, hoist);
-        return u with { Receiver = receiver, MethodSource = methodSource, Args = args, Returning = returning };
-    }
-
     /// <summary>Emit one bound INVOKE (deep-dive D5/D6 — the binder already resolved the call form and
     /// validated §2023:14.8.2 strict conformance; this renders the type-preserving marshaling).</summary>
-    public void EmitInvoke(BoundInvoke statement)
+    public void EmitInvoke(BoundInvoke inv)
     {
         var w = Ctx.Writer;
-        var inv = IdentifyOperands(statement);
         switch (inv.Form)
         {
             case InvokeForm.New:
@@ -2016,7 +2051,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState,
     /// parameter occupies the same storage area as the argument"): each access reads the argument in the
     /// formal's crossing form (the arm chain below) and each store reaches it back (<see cref="InvokeArgumentStore"/>),
     /// so there is no copy-out, and its area is the cell it lives in (an area formal is laid over it). Subscripts
-    /// evaluate once at the beginning (GR7a — <see cref="IdentifyOperands"/> froze them). Every other argument is a
+    /// evaluate once at the beginning (GR7a — the binder's <c>BoundIdentify</c> froze them). Every other argument is a
     /// detached cell: BY CONTENT crossings CONVERT into the formal's description per §2023:14.8.2.3.3 (COMPUTE/MOVE/SET),
     /// composing the formal's value/image through the OWNER class's internal profiles (<c>{OWNER}._P_n</c>). The
     /// RETURNING delivery follows the call — identifier-4's store is the FINAL effect (GR8).</summary>

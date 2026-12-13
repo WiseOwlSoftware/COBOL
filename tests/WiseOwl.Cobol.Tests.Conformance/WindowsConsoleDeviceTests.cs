@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Runtime.Versioning;
 using System.Text;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -89,6 +90,7 @@ public sealed class WindowsConsoleDeviceTests
 
     /// <summary>Run <paramref name="body"/> (script lines) after putting the console in code page 437, with the code-page
     /// probe before and after it; return the plain console text and the code pages the two probes read.</summary>
+    [SupportedOSPlatform("windows")]
     private static (string Text, List<(int In, int Out)> Probes) RunOnConsole(string dir, string body, string typed)
     {
         string probe = $"dotnet \"{Path.Combine(dir, "CPPROBE.dll")}\"";
@@ -201,7 +203,9 @@ public sealed class WindowsConsoleDeviceTests
             };
             if (onFile.Length > 0)
             {
-                byte[] bytes = File.ReadAllBytes(captured);
+                // Read after the run's whole tree has ended (WindowsPseudoConsole.Run); a hold left then is a process
+                // outside the tree's, raised as the non-observation that names it.
+                byte[] bytes = HeldFile.ReadAllBytes(captured);
                 Assert.Equal(onFile, new UTF8Encoding(false, throwOnInvalidBytes: true).GetString(bytes).TrimEnd('\r', '\n'));
                 Assert.Equal(onFileHex, Convert.ToHexString(bytes.Where(b => b is not (0x0D or 0x0A)).ToArray()));
                 Assert.Contains(onConsole, text);

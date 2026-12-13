@@ -9,8 +9,9 @@ Proves, against a coordination directory built from units.jsonl lines:
   - a handoff's `enqueue` is a request: it runs the unit only while rule 5 finds agent work, so a
     handoff that names it to wait for a merge, with only WAITING TO LAND / ENQUEUED / NOT QUEUED rows in the survey,
     runs the wave; every other named unit is still an order;
-  - rule 2 and the housekeeping, end to end through the survey file: a DECISION row needing a judgment starts a
-    `decide` unit (outranking a named unit), a done decide unit's row at the same tip is not asked again, and the
+  - rule 2 and the housekeeping, end to end through the survey file: a PARKED row starts a `decide` unit (outranking
+    a named unit), a done decide unit's row at the same tip is not asked again, a DECISION row the landing lane closes
+    and a parked row a job has (read from the job records, which the survey may predate) ask no unit, and the
     LANDED and recorded-ABANDONED rows become the housekeeping (the triage itself: selftests/orchestrator/next_unit);
   - a unit that failed or ended split leaves its branches to the survey: no rule reads its outcome;
   - `enqueue_chains` finds the runs of consecutive enqueue units (the drift measure; a retired meter line in the
@@ -78,9 +79,12 @@ check("the history's retired meter lines change nothing", (c["unit"], "meter_unr
 # rule 5 and the REVIEW LANE: a branch WAITING FOR REVIEW is the review lane's while it ticks; the enqueue
 # unit starts for its holds, or for the branch while the lane is not ticking (the unit then ticks it once).
 def lane_case(case: str, ticked_min_ago: float | None, holds: list[dict], handoff: dict | None = None,
-              rows: list[dict] | None = None, lines: list[dict] | None = None) -> dict:
+              rows: list[dict] | None = None, lines: list[dict] | None = None, jobs: list[dict] | None = None) -> dict:
     cdir = coord(case, lines or [])
     real = dt.datetime.now(dt.timezone.utc)
+    for j in jobs or []:   # job records (jobs.py), as `jobs.py decide` registers them
+        (cdir / "jobs").mkdir(exist_ok=True)
+        (cdir / "jobs" / f"{j['id']}.json").write_text(json.dumps(j), encoding="utf-8", newline="\n")
     (cdir / "land-lane").mkdir()
     rows = rows if rows is not None else [
         {"name": "w1a", "state": "WAITING FOR REVIEW", "tip": "a1", "worktree": "wt", "conflicts": False}]
@@ -137,19 +141,22 @@ for name in ("campaign", "wave"):
     check(f"a handoff naming {name} still runs it", c["unit"], name)
 
 # RULE 2 AND THE HOUSEKEEPING, through the landing lane's survey file
-decision = {"name": "w3a", "state": "DECISION", "tip": "t1", "worktree": "wt", "conflicts": False, "finisher": False}
+decision = {"name": "w3a", "state": "DECISION", "tip": "t1", "worktree": "wt", "conflicts": False, "finisher": False,
+            "parked": True}
 rows = [decision,
-        {"name": "w3b", "state": "DECISION", "tip": "t2", "worktree": "wt", "conflicts": False, "finisher": True},
-        {"name": "w3c", "state": "DECISION", "tip": "t3", "worktree": "wt", "conflicts": False, "finisher": False},
+        {"name": "w3b", "state": "DECISION", "tip": "t2", "worktree": "wt", "conflicts": False, "finisher": True,
+         "parked": False},
+        {"name": "w3c", "state": "DECISION", "tip": "t3", "worktree": "wt", "conflicts": False, "finisher": False,
+         "parked": True},
         {"name": "w3e", "state": "LANDED", "tip": "t5", "worktree": "wt", "conflicts": False},
         {"name": "w3f", "state": "DECISION", "tip": "t6", "worktree": "wt", "conflicts": False, "finisher": False,
-         "foreign": "OTHER ACCOUNT"}]
+         "parked": True, "foreign": "OTHER ACCOUNT"}]
 named_wave = {**wait_handoff, "next_unit": "wave", "next_unit_reason": "more fixes"}
 c = lane_case("decide", 1, [], handoff=named_wave, rows=rows)
 check("a DECISION row needing a judgment starts a decide unit, outranking a named wave, at its tip only",
       (c["unit"], c["decision_rows"]), ("decide", ["w3a@t1"]))
 check("the housekeeping: the LANDED row and the recorded ABANDONED one; never the finisher's or another account's",
-      c["housekeeping"], {"landed": 1, "abandon": ["w3c"]})
+      c["housekeeping"], {"landed": 1, "shelved": 0, "abandon": ["w3c"]})
 check("no row answered before: nothing held", "held" in c, False)
 answered = {**unit("decide", 5), "handoff_outcome": "done", "decision_rows": ["w3a@t1"]}
 c = lane_case("decided", 1, [], handoff=named_wave, rows=rows, lines=[answered])
@@ -159,6 +166,20 @@ c = lane_case("decided-moved", 1, [], handoff=named_wave, rows=[{**decision, "ti
 check("the same branch at a new tip is a new question", (c["unit"], c["decision_rows"]), ("decide", ["w3a@t9"]))
 c = lane_case("decide-failed", 1, [], handoff=named_wave, rows=rows, lines=[{**answered, "handoff_outcome": "failed"}])
 check("a decide unit that failed answered nothing: its row is asked again", c["unit"], "decide")
+closes = {**decision, "name": "w3g", "tip": "t7", "parked": False}
+c = lane_case("lane-closes", 1, [], handoff=named_wave, rows=[closes])
+check("a DECISION row the landing lane closes (a tip past a finished report's head) asks no decide unit",
+      c["unit"], "wave")
+started = dt.datetime.now(dt.timezone.utc).timestamp()
+finish = {"id": "decide-w3a-t1", "subject": "w3a", "role": "decide", "started": started, "heartbeat": started,
+          "argv": ["claude", "-p"]}
+c = lane_case("job-has", 1, [], handoff=named_wave, rows=rows, lines=[answered], jobs=[finish])
+check("the decide unit's FINISH job has its row, and the survey predates it: neither held for the operator nor asked",
+      (c["unit"], c.get("held")), ("wave", None))
+c = lane_case("job-blocked", 1, [], handoff=named_wave, rows=rows, lines=[answered],
+              jobs=[{**finish, "outcome": "BLOCKED", "prose": "the merge cannot be resolved without the owner"}])
+check("a FINISH job that ended BLOCKED has nothing: the row answered at that tip is held for the operator",
+      (c["unit"], c.get("held")), ("wave", ["w3a@t1"]))
 c = choose(coord("no-survey", []))
 check("no landing-lane survey: no DECISION row read and no housekeeping, said",
       (c["unit"], c["housekeeping"], "no survey" in c.get("survey", "")), ("wave", {}, True))
@@ -178,6 +199,28 @@ check("enqueue_chains finds the runs of two or more", [(x["units"], x["hours"]) 
 check("enqueue_chains names each run by its first unit's start", chains[0]["started_at"], chain_lines[1]["started_at"])
 check("enqueue_chains reports a lone enqueue as no chain", next_unit.enqueue_chains(chain_lines[:2]), [])
 check("enqueue_chains ends a run at the history's end", len(next_unit.enqueue_chains(chain_lines[-2:])), 1)
+
+# THE STALL BACK-OFF, on the stall of record: six campaign units in 30 minutes, each done in under 300 s and dispatching
+# nothing, the stall named and the same unit chosen again.
+spin = [{**timed("campaign", 30 - 5 * i, 4), "handoff_outcome": "done",
+         "reason": "campaign PB1: 11 ready note(s)"} for i in range(6)]
+sdir = coord("stall-hold", spin)
+first = next_unit.hold_for_stall(sdir, spin, "inputs-1", NOW)
+check("a stall holds the loop at once: the choice is idle, naming the back-off", (first or {}).get("unit"), "idle")
+again = next_unit.hold_for_stall(sdir, spin, "inputs-1", NOW + dt.timedelta(minutes=5))
+check("while nothing the choice reads has changed, the loop stays idle (no seventh campaign unit)",
+      ((again or {}).get("unit"), "stall back-off" in (again or {}).get("reason", "")), ("idle", True))
+moved = next_unit.hold_for_stall(sdir, spin, "inputs-2", NOW + dt.timedelta(minutes=10))
+check("a change to main, the register or the ledger lets one unit be chosen", moved, None)
+check("and if that unit is a no-op too, the hold takes the new inputs and idles again",
+      (next_unit.hold_for_stall(sdir, spin, "inputs-2", NOW + dt.timedelta(minutes=15)) or {}).get("unit"), "idle")
+mixed = spin[:-1] + [{**timed("wave", 1, 40), "handoff_outcome": "done"}]
+check("a loop that is not stalled is never held, and its hold is cleared",
+      (next_unit.hold_for_stall(sdir, mixed, "inputs-2", NOW), (sdir / next_unit.STALL_HOLD).exists()), (None, False))
+sdir2 = coord("stall-hold-ledger", spin)
+check("the inputs move with the dispatch ledger", next_unit.stall_inputs(sdir2, WORK) == (
+    (sdir2 / "inflight-groups.json").write_text('{"groups": []}', encoding="utf-8", newline="\n"),
+    next_unit.stall_inputs(sdir2, WORK))[1], False)
 
 if fails:
     print("\n".join("FAIL: " + f for f in fails))
