@@ -399,11 +399,12 @@ def case_050_the_driver_figure_is_per_lane_and_stops_the_line_while_a_lane_nobod
     expect("the lane with a waiting row of its own stops on it; the other account's row and a landed one are no subjects",
            "while 1 subject(s) of this lane are not terminal: o1 WAITING FOR REVIEW" in _line(cdir, "operator")
            and "x1" not in _line(cdir, "operator"), _line(cdir, "operator"))
-    quota = {"mode": ld.OBSERVE, "cause": ld.QUOTA, "why": "account2's quota is above the line (hold-day)"}
+    quota = {"mode": ld.OBSERVE, "cause": ld.QUOTA,
+             "why": f"account2's quota is above the line (hold-day; {ld.NO_GRANT})"}
     _run(cdir, lanes={"operator": quota, "mythos": {"mode": ld.ACT}})
     expect("a lane that observes on its quota stops on its waiting row, naming the cause and why",
            _line(cdir, "operator").startswith("⛔ ") and "driver OBSERVE (quota: account2's quota is above the line "
-           "(hold-day)) while 1 subject(s)" in _line(cdir, "operator"), _line(cdir, "operator"))
+           "(hold-day; no owner's grant in force)) while 1 subject(s)" in _line(cdir, "operator"), _line(cdir, "operator"))
     expect("the lane that acts prints a plain line", _line(cdir, "mythos").startswith("mythos 7d:")
            and _line(cdir, "mythos").endswith("driver ACT"), _line(cdir, "mythos"))
     _run(cdir, lanes={"operator": {"mode": ld.OBSERVE, "cause": ld.STOP, "why": "STOP (the owner)"}, "mythos": {"mode": ld.ACT}})

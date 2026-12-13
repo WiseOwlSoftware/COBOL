@@ -993,8 +993,8 @@ def case_240_replay_the_caller_that_ends_the_driver_outlives_it_acts_and_the_nex
                      (detached.pid_alive(driver), starts, any(f"(pid {driver})" in s for s in said)), (True, [], True))
         expect("one driver holds the lock: the one the first `ensure` started",
                f"(pid {driver})" in ExclusiveLock.holder(ld.driver_dir(c) / ld.LOCK), ExclusiveLock.holder(ld.driver_dir(c) / ld.LOCK))
-        plans = [ld.plan_lane(c, Path("repo"), lane, ld.lane_account(c), ld.settings_in_force(c), lambda *a: "go",
-                              lambda *a: "") for lane in ld.LANES]
+        plans = [ld.plan_lane(c, Path("repo"), lane, ld.lane_account(c), ld.settings_in_force(c),
+                              lambda *a: ld.QuotaRead("go"), lambda *a: "") for lane in ld.LANES]
         expect.equal("with its caller gone, the driver's next cycle still ACTS for every lane, on the tick defaults",
                      [(p.lane, p.mode, p.args) for p in plans], [(lane, ld.ACT, ()) for lane in ld.LANES])
     finally:
