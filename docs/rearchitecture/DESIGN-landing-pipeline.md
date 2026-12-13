@@ -646,8 +646,8 @@ environment and its pid.
   (`<train>-c`); the account's probe worktree, which every train of the lane probes in, is held by the lane itself
   (`train-lane <account>`). The build creates the subject's worktree born leased, or takes the lease of the one standing
   (`train.build`'s `lock`; `train.adopt` gives back the train's own lease before git removes a half-built worktree); the
-  gate and the probe take theirs before they start (`take_lease`). Each take is journaled `leased`, and the lease is
-  held across the train's phases. The gate the lane starts presents the lease (`WISEOWL_COBOL_LEASE` in its
+  gate and the probe take theirs before they start (`take_lease`). Each take is journaled `leased` (a take that
+  resumes the lease the journal holds is not journaled again), and the lease is held across the train's phases. The gate the lane starts presents the lease (`WISEOWL_COBOL_LEASE` in its
   environment) and nests its own over it; the probe gets it as `--lease` and nests a `probe` lease, its process the
   heartbeat (MAIN RED's probe, started by the planner with no train open, takes its own alone).
 - **The resume rule** (section 7.3, `worktree_lease.own`). After a crash the lane takes again, by kind and holder: a lease
@@ -658,11 +658,12 @@ environment and its pid.
   takes a live lease over.
 - **Given back** (`worktree_lease.surrender`: on top, or under stale layers set aside). At RELEASED the released subject's
   worktree is handed over, journaled `unleased`: from then it is the review and landing lanes'. Every lease a train holds
-  when it ends (FINISHED, PARKED) is given back by the planner the step after (`unlease_ended`); one lying under a gate or
-  probe still running waits for that holder to end and write it back; one whose worktree was removed is journaled
-  `unleased` gone.
-- **The train's lease and a finisher's.** A finisher the review lane (or the `decide` unit) starts on a train's branch
-  works in the train's worktree. The train lane holds that worktree from its build to its release, so a finisher's take
+  when it ends (FINISHED, PARKED) is given back by the planner the step after (`unlease_ended`), before it reads MAIN
+  RED, so MAIN RED's probe finds the probe worktree free; one lying under a gate or probe still running waits for that
+  holder to end and write it back; one the lock does not hold (taken over, or its worktree removed) is journaled given
+  back. A take that finds its worktree removed journals `unleased` with `gone`: the lease went with it.
+- **The train's lease and a finisher's.** A finisher the review lane starts on a train's branch works in the train's
+  worktree. The train lane holds that worktree from its build to its release, so a finisher's take
   before the release is refused, naming the train; after the release the lane never acts in it again. While the landing
   is STOPPED or BOUNCED and a finisher works, the finisher's `job` lease holds the worktree: its own gate nests under it
   (presented), `enqueue.py land` is refused while it stands, and any act of the lane there would be refused at its take.
