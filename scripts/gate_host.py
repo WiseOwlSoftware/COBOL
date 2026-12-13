@@ -632,7 +632,7 @@ class Host:
         for i in ids:
             cmd += ["--test", i]
         p = subprocess.run(cmd, cwd=self.repo, capture_output=True, text=True, encoding="utf-8", errors="replace", **spawn())
-        (run / "suite-cases.log").write_text(p.stdout + p.stderr, encoding="utf-8")
+        (run / "suite-cases.log").write_text(p.stdout + p.stderr, encoding="utf-8", newline="\n")
         verdict = next((ln.strip() for ln in reversed(p.stdout.splitlines()) if ln.startswith("=== CONFORMANCE RUN: ")),
                        f"run.py exited {p.returncode} with no verdict line")
         return p.returncode == 0, f"the {len(ids)} added case(s) ran: {verdict}"
