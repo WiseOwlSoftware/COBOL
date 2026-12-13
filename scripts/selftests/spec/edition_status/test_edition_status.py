@@ -73,7 +73,7 @@ def case_03b_an_open_note_that_declares_none_is_unmeasured(expect):
     (d / "PB3.md").write_text(F.note("PB3", editions="[1977]"), encoding="utf-8", newline="\n")
     p = C.work_part(1985, d)
     expect.equal("never a count", p.count, None)
-    expect("the reason names each undeclared note", "2 non-terminal note(s) declare no editions" in p.why
+    expect("the reason names each undeclared note", "2 open notes name no edition" in p.why
            and "PB2 PB3" in p.why, p.why)
     expect.equal("so the edition is not complete",
                  C.verdict(1985, [*(C.Part(n, 0) for n in F.NAMES[:2]), p, C.Part(F.NAMES[3], 0)])[0], False)
@@ -110,12 +110,22 @@ def case_05b_a_bounded_inventory_is_never_zero(expect):
     expect.equal("no GAP with clauses pending is not zero", bounded.count, 89)
     parts = [bounded, *(C.Part(n, 0) for n in F.NAMES[1:])]
     expect.equal("and the verdict names the bound beside the GAP", C.verdict(2002, parts),
-                 (False, "=== EDITION 2002: NOT COMPLETE — 0 inventory GAP + 89 clauses pending adjudication ==="))
+                 (False, "=== EDITION 2002: NOT COMPLETE — 89 clauses pending adjudication have no rule row yet ==="))
     both = C.inventory_count([{"state": "GAP"}], {"clauses pending adjudication": 2, "rule-shaped headings untyped": 3})
     expect.equal("every pending item counts", (both.count, both.data["gap"]), (6, 1))
     real = C.inventory_part(2002)
     expect.equal("the real part carries the edition's bound, read by the one reader",
                  real.data["bound"], C.inventory_view.pending(C.inventory_schema.load_schema().edition(2002)))
+
+
+def case_05c_the_zero_cases_say_so_plainly(expect):
+    expect.equal("the newest edition owes nothing", C.code_reads_part(2023).lines, ("none owed: 2023's rows carry their own verdicts",))
+    expect.equal("an edition no reader reads says what the check reads",
+                 C.status(2014)[3].why,
+                 "this check reads only the 1985 and 2002 texts")
+    expect.equal("no inventory rows for 2014", C.status(2014)[0].why.split(";")[0], "the inventory has no 2014 rows yet")
+    none = C.inventory_count([{"state": "OK"}], {})
+    expect.equal("no GAP states none, not a zero count", none.lines, ("none of the 1 rule rows is in state GAP",))
 
 
 def case_06_the_prose_holes_of_a_planted_1985_transcription(expect):
@@ -148,7 +158,7 @@ def case_06b_no_hole_says_every_paragraph_is_covered(expect):
     expect.equal("a zero count states the result, never a count of nothing followed by an empty list", part.lines,
                  ("all 4321 printed paragraphs of the normative region are covered: each is in a catalog row at or "
                   "under its locator, or in a unit or block disposed on its UPHELD record",
-                  "covered: 4000 by a catalog row · 321 by an UPHELD disposition (kb/Work PB6001)"))
+                  "covered: 4000 by a catalog row · 321 by an UPHELD disposition"))
 
 
 def case_07_a_catalog_row_the_walk_does_not_reach_refuses(expect):
