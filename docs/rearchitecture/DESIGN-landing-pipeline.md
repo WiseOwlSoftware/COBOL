@@ -1341,10 +1341,12 @@ Three rules bind the hand verbs that write what a tick writes.
 - **A step that acts is one hand event.** It appends one line to `<coord>/landing/hand.jsonl` through
   `lane_health.hand_event`, the writer of every lane verb run by hand (section 10), after its reads and before it steps; a
   step that a stop or the lock refuses writes none.
-- **A verb that rewrites a record a tick also writes re-reads it under the record's lock.** `review_lane.py collect`
-  marks a hold collected through `land_lane.update`, which re-reads the hold under its own lock and sets `collected` only
-  on the hold the unit handled, the head it read. A hold the review tick replaced at a new head, or removed, since the unit
-  read it is left as the tick left it, never written over or written back, and `collect` says so and exits 1.
+- **A verb that rewrites a record a tick also writes re-reads it under the record's lock, and the tick writes it under
+  the same lock.** `review_lane.py collect` marks a hold collected through `land_lane.update`, which re-reads the hold
+  under its own lock and sets `collected` only on a hold that is still there and still names the head the unit read. The
+  review tick writes a hold (`review_lane.hold`) and removes one whose head moved (`review_lane.drop_stale_holds`) under
+  that same lock, so a hold the tick replaced at a new head, or removed, since the unit read it is left as the tick left
+  it, never written over or written back; `collect` says so and exits 1.
 
 The bound is measured from the landing driver's `steps.jsonl` over three days. The land step held the landing lane's
 lock 47.5 % of the time the driver ran: 2178 steps, median 34 s, 90th percentile 79 s, 99th 185 s, longest 407 s. The

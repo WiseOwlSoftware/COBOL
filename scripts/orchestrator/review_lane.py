@@ -130,7 +130,9 @@ STATE, under `<coord>/review-lane/`:
                     prev_head, findings, scratch (the agent's own directory, `scratch_path`), argv, log, prompt, pid; at its end rc, ended, outcome (DIED, STALLED, STOPPED),
                     end_head, verdict. Written through `land_lane.update` (the one writer of a lane record).
   prompts/<id>.md   the prompt the agent was given (the forensic copy)
-  holds/<slug>.json what only the enqueue unit or the operator can resolve: branch, head, why, at, collected
+  holds/<slug>.json what only the enqueue unit or the operator can resolve: branch, head, why, at, collected. Written by the
+                    tick (`hold`, `drop_stale_holds`) and marked collected by `collect` (`land_lane.update`), each under
+                    the hold's own lock, `holds/<slug>.lock`, so no write undoes another's.
   last-tick.json    when the lane last ticked (`status` says a lane that is not ticking, the enqueue unit ticks it once)
   tick.lock         an OS lock: one tick at a time; a tick that finds it held waits for it up to the landing lane's
                     bound (land_lane.take_tick_lock, DESIGN-landing-pipeline.md section 9.3)
@@ -731,17 +733,30 @@ def hold(cdir: pathlib.Path, row: dict[str, Any], why: str, say: Say, *, kind: s
     a FINDINGS hold the planner (`prune_worktrees.findings_handed_back`). `findings` is the findings file the hold
     concerns (default: the lane's own file)."""
     path = lane_dir(cdir) / coord.REVIEW_LANE_HOLDS / f"{land_lane.slug(row['name'])}.json"
-    old = coord.read_json(path, None)
-    if isinstance(old, dict) and same_commit(old.get("head"), row["tip"]):
-        return
     path.parent.mkdir(parents=True, exist_ok=True)
-    coord.write_json(path, {"branch": row["name"], "head": row["tip"], "kind": kind, "why": why, "collected": False,
-                            # a hand-dispatched reviewer records here; a FINDINGS hold's finisher answers its verdict
-                            "findings": str(findings or findings_path(cdir, row["name"])),
-                            "at": land_lane.now_utc().isoformat(timespec="seconds")})
+    with coord.locked(path.parent, f"{path.stem}.lock"):   # the hold's own lock: `collect` marks a hold under it
+        old = coord.read_json(path, None)
+        if isinstance(old, dict) and same_commit(old.get("head"), row["tip"]):
+            return
+        coord.write_json(path, {"branch": row["name"], "head": row["tip"], "kind": kind, "why": why, "collected": False,
+                                # a hand-dispatched reviewer records here; a FINDINGS hold's finisher answers its verdict
+                                "findings": str(findings or findings_path(cdir, row["name"])),
+                                "at": land_lane.now_utc().isoformat(timespec="seconds")})
     say(f"review lane: {row['name']} @{row['tip'][:12]}: HOLD — {why}")
     land_lane.notify_account(cdir, f"Review lane holds {row['name']}", f"{row['name']} at {row['tip']}: {why}",
                               str(path), say)
+
+
+def drop_stale_holds(cdir: pathlib.Path, named: dict[str, dict[str, Any]]) -> None:
+    """A hold lasts while the branch is at its head: remove each whose branch is gone from the survey `named` or has moved.
+    Each is removed under its own lock, which `hold` takes to write a hold and `land_lane.update` takes to mark one
+    collected (`collect`), so a mark is never written over a hold the tick removed, nor over the next hold it wrote."""
+    for h in coord.review_lane_holds(cdir):
+        row = named.get(h["branch"])
+        if row is None or not same_commit(row["tip"], h["head"]):
+            gone = pathlib.Path(h["_path"])
+            with coord.locked(gone.parent, f"{gone.stem}.lock"):
+                gone.unlink(missing_ok=True)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -1061,10 +1076,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
         named = {r["name"]: r for r in rows}
         judge(cdir, runs(cdir), named, say, publication_of, push)
         rs = runs(cdir)
-        for h in coord.review_lane_holds(cdir):   # a hold lasts while the branch is at its head
-            row = named.get(h["branch"])
-            if row is None or not same_commit(row["tip"], h["head"]):
-                pathlib.Path(h["_path"]).unlink(missing_ok=True)
+        drop_stale_holds(cdir, named)
         why = land_lane.loop_stop(cdir, owner.mine(cdir))
         if why:
             say(f"review lane: {why}: no agent starts")
@@ -1281,9 +1293,10 @@ def agent_work(cdir: pathlib.Path, now: dt.datetime | None = None) -> list[str]:
 
 def collect(cdir: pathlib.Path, branches: list[str], say: Say = print) -> int:
     """The enqueue unit has handled these branches' holds. Each is marked through `land_lane.update`, which re-reads the
-    hold under its own lock and sets `collected` only on the hold that was handled (the head the unit read): a hold the tick
-    replaced at a new head, or removed, since it was read is left as the tick left it, never written over or written back,
-    and is said as not collected (exit 1)."""
+    hold under its own lock and sets `collected` only on the hold that was handled (the head the unit read). The tick writes
+    a hold (`hold`) and removes one (`drop_stale_holds`) under the same lock, so a hold it replaced at a new head, or removed,
+    since the unit read it is left as the tick left it, never written over or written back, and is said as not collected
+    (exit 1)."""
     rc = 0
     for b in branches:
         mine_ = [h for h in coord.review_lane_holds(cdir) if h["branch"] == b and not h.get("collected")]
@@ -1703,6 +1716,41 @@ def self_test() -> int:
                        and now_h.get("collected") is False, str(now_h))
             else:
                 expect("the hold the tick removed is not written back", now_h is None and not path_h.exists(), str(now_h))
+        # the tick's own writes of a hold take the lock `land_lane.update` marks it under: while `update` holds it, a hold at
+        # a new head and the removal of a hold wait for it, and fail loudly when it stays held (the stale-lock age is raised
+        # past any clock the self-test is run under, the wait cut short)
+        ck = fresh()
+        hold(ck, row("H2", "BOUNCED", "h1h1h1h"), "the unit's to handle", lambda _m: None)
+        under: list[str] = []
+
+        def the_tick_writes(_fresh: dict[str, Any]) -> dict[str, Any]:
+            for what, act in (("a hold at a new head", lambda: hold(ck, row("H2", "BOUNCED", "h2h2h2h"), "next", lambda _m: None)),
+                              ("the removal of a hold", lambda: drop_stale_holds(ck, {}))):
+                try:
+                    act()
+                    under.append(f"{what}: written")
+                except SystemExit:
+                    under.append(f"{what}: waited")
+            return {}
+        lock_bounds = (coord.LOCK_WAIT_S, coord.LOCK_STALE_S)
+        coord.LOCK_WAIT_S, coord.LOCK_STALE_S = 0.2, 1e12
+        try:
+            land_lane.update(coord.review_lane_holds(ck)[0], the_tick_writes)
+        finally:
+            coord.LOCK_WAIT_S, coord.LOCK_STALE_S = lock_bounds
+        left = coord.review_lane_holds(ck)
+        expect("while `collect`'s `land_lane.update` holds a hold's lock, the tick's write of a hold at a new head and its "
+               "removal of a hold wait for it and write nothing",
+               under == ["a hold at a new head: waited", "the removal of a hold: waited"]
+               and [(x["head"], x["collected"]) for x in left] == [("h1h1h1h", False)], f"{under} {left}")
+        hold(ck, row("H2", "BOUNCED", "h2h2h2h"), "next", lambda _m: None)
+        expect("the lock let go, the tick writes the hold at the new head", [x["head"] for x in coord.review_lane_holds(ck)] == ["h2h2h2h"],
+               str(coord.review_lane_holds(ck)))
+        drop_stale_holds(ck, {"H2": row("H2", "BOUNCED", "h2h2h2h")})
+        expect("a hold whose branch is at its head is kept, and one whose branch moved or left the survey is removed",
+               len(coord.review_lane_holds(ck)) == 1
+               and (drop_stale_holds(ck, {"H2": row("H2", "BOUNCED", "h3h3h3h")}), not coord.review_lane_holds(ck))[1],
+               str(coord.review_lane_holds(ck)))
         # the lane collects ONLY the exit-4 attempt; a DIRTY bounce's latest attempt is the ENQUEUED one, still owed
         # its leads and landing record. A finisher a loop stop cut off is started again, not held.
         c10b = fresh()
