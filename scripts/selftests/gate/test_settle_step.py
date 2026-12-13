@@ -5,7 +5,10 @@ ratchet runs when the gate tests RepoDrift; a settle commit becomes the head the
 audits fixed again there, the head it began with recorded as `settled_from`); the commit waits for the audits of the
 head the gate began with, and a RED one keeps the tree as merged; a settle that changes nothing, a target up to date and
 a worktree no settler may commit in change nothing, and a settle refused or ended or a settler that fails is named, with
-its cause, in the record and the verdict line; a target whose key the settle moved is tested."""
+its cause, in the record and the verdict line; a target whose key the settle moved is tested. After a settle the loss
+history the verdict judges by is the settle commit's (section 3.1): a loss at the head the gate began with is another
+key's, so it makes no loss at the settle commit UNJUDGED TWICE and holds no release, and a loss an earlier run left at
+the settle commit's key does both."""
 import json
 import sys
 
@@ -24,6 +27,16 @@ SETTLED_KEYS = {"tree-settled": {"Conformance": "tree-1", "Unit": "tree-1", "Cha
 
 def _record(root, name: str) -> dict:
     return json.loads((run_dirs(root / name / "runs")[-1] / VERDICT_FILE).read_text(encoding="utf-8"))
+
+
+def _regate(root, sink, name: str, **fake):
+    """One gate more in the worktree directory `name` (its first gate makes it): the gate carries the runs before it,
+    as a gate of one worktree again does."""
+    d = root / name
+    d.mkdir(exist_ok=True)
+    host = FakeHost(d, d / "gate.lock", **fake)
+    sink.clear()
+    return Gate(host, d / "runs", say=sink.append).run()
 
 
 def case_00_the_settle_commit_is_the_head_the_gate_measures(expect):
@@ -127,6 +140,56 @@ def case_04_the_list_and_both_stages_read_the_settle_commit(expect):
            and h.hosts_run[0] == "BuildGraph" and h.hosts_run[1] == "preflight-Characterization"
            and sorted(h.hosts_run[2:]) == sorted(a for a in fixtures.RAN if a != "Characterization")
            and len(h.cases_run) == len(set(h.cases_run)), f"{o.line} {h.listed_at} {h.hosts_run} {h.events}")
+
+
+def case_05_a_loss_at_the_head_the_gate_began_with_is_another_key_s(expect):
+    """A loss counts only at the key it was observed at (DESIGN-landing-pipeline.md section 3.1). The worktree's first
+    gate leaves RepoDrift's N.Drift.A UNOBSERVED at tree-1; the next gate settles, which moves RepoDrift's key, so the
+    loss history it judges by is the settle commit's, where no run has measured RepoDrift."""
+    root, sink, gate, said = fixtures.world()
+    settling = {"trees": ["tree-1", "tree-settled"], "keys": SETTLED_KEYS}
+    first = _regate(root, sink, "lost-again", plant={"unobserved"})
+    o = _regate(root, sink, "lost-again", plant={"settle", "unobserved"}, **settling)
+    rec = _record(root, "lost-again")
+    expect("the first gate leaves N.Drift.A UNOBSERVED at tree-1, measured with nothing to settle: NOT RUN "
+           "[unobserved]",
+           first.verdict == "NOT RUN [unobserved]" and first.settled_from is None
+           and first.unobserved == {"RepoDrift": ["N.Drift.A"]}, first.line)
+    expect("N.Drift.A UNOBSERVED at the settle commit is a first loss there: NOT RUN [unobserved], never RED — "
+           "UNJUDGED TWICE, and the record carries no loss of the head the gate began with",
+           o.verdict == "NOT RUN [unobserved]" and o.exit_code == 2 and o.settled_from == "head-1"
+           and "UNJUDGED TWICE:" not in o.line and o.unobserved == {"RepoDrift": ["N.Drift.A"]}
+           and o.unobserved_before == rec["unobserved_before"] == {}, o.line)
+    _regate(root, sink, "passed-after", plant={"unobserved"})
+    o = _regate(root, sink, "passed-after", plant={"settle"}, **settling)
+    expect("N.Drift.A observed and passed at the settle commit holds no release: GREEN, nothing observed again",
+           o.verdict == "GREEN" and o.settled_from == "head-1" and o.observed_again == {}
+           and "OBSERVED AND PASSED" not in o.line, o.line)
+
+
+def case_06_a_loss_left_at_the_settle_commit_s_key_counts_there(expect):
+    """The other way: the worktree's first gate settled and left N.Drift.A UNOBSERVED at the settle commit's key; the
+    next gate begins at the head that settle was made over and settles to the same tree. Before its settle the loss
+    history holds nothing of RepoDrift (another key); after it, N.Drift.A."""
+    root, sink, gate, said = fixtures.world()
+    settling = {"trees": ["tree-1", "tree-settled"], "keys": SETTLED_KEYS}
+    first = _regate(root, sink, "twice", plant={"settle", "unobserved"}, **settling)
+    o = _regate(root, sink, "twice", plant={"settle", "unobserved"}, **settling)
+    expect("the first gate measures its settle commit and leaves N.Drift.A UNOBSERVED there: NOT RUN [unobserved]",
+           first.verdict == "NOT RUN [unobserved]" and first.settled_from == "head-1"
+           and first.unobserved == {"RepoDrift": ["N.Drift.A"]}, first.line)
+    expect("N.Drift.A UNOBSERVED again at the settle commit's key is RED — UNJUDGED TWICE, exit 1, and the record "
+           "carries the loss the first gate left there",
+           o.verdict == "RED" and o.exit_code == 1 and o.settled_from == "head-1"
+           and "UNJUDGED TWICE: 1 case(s)" in o.line and "RepoDrift: N.Drift.A" in o.line
+           and o.unobserved_before == _record(root, "twice")["unobserved_before"] == {"RepoDrift": ["N.Drift.A"]},
+           o.line)
+    _regate(root, sink, "held", plant={"settle", "unobserved"}, **settling)
+    o = _regate(root, sink, "held", plant={"settle"}, **settling)
+    expect("N.Drift.A observed and passed at the settle commit's key after a loss there is GREEN and holds the release "
+           "until its defect exists: observed again",
+           o.verdict == "GREEN" and o.settled_from == "head-1" and o.observed_again == {"RepoDrift": ["N.Drift.A"]}
+           and "OBSERVED AND PASSED here (N.Drift.A)" in o.line, o.line)
 
 
 if __name__ == "__main__":

@@ -132,7 +132,9 @@ UNOBSERVED cases run without their population; an assembly whose host died or wa
 nothing else, because the other assemblies' passes are carried. `gate_reuse` hands the second gate what the first could
 not judge at every key both share, whether or not the first passed anything there (a hung host writes no trx, and a
 preflight that hung ran no population): `Carry.unobserved`, `Carry.hung` and `Carry.died`, the record's
-`unobserved_before`, `hung_before` and `died_before`. The verdict rule gains one arm, **`RED — UNJUDGED TWICE`**
+`unobserved_before`, `hung_before` and `died_before`. After a settle (section 5.3) the loss history is the settle
+commit's: the gate reads the three again from the carry at the settle commit's keys (`Gate._losses_carried`), so a
+loss counts only at the key it was observed at. The verdict rule gains one arm, **`RED — UNJUDGED TWICE`**
 (`Gate._twice`, wherever a gate ends for a lost host: the exclusive stage, the preflight, the verdict): a case UNOBSERVED
 in the carried run and UNOBSERVED again; a host HUNG again in a name the first hang named (`gate_reuse.hang_names`: the
 tests its stacks name, or the host itself, `<assembly> host hung`, when they name none, as a hang of an awaited test

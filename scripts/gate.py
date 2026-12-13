@@ -466,10 +466,7 @@ class Gate:
                 return self._audit_red(out, run, "the audits are the only work this gate has, and one is RED: NO TEST RAN")
             return self._finish(out, run, *self.generations.all_up_to_date(out, run, started))
         carry = self.passes.carry(run, out, todo)
-        if carry is not None:
-            out.unobserved_before = {a: sorted(c) for a, c in carry.unobserved.items() if c}
-            out.hung_before = {a: sorted(c) for a, c in carry.hung.items() if c}
-            out.died_before = {a: sorted(c) for a, c in carry.died.items() if c}
+        self._losses_carried(out, carry)
         if todo:   # the GnuCOBOL corpus is a test host's: a gate that runs none fetches nothing
             out.reasons += self.host.fetch_corpus(_no_slot, self.say)
         if self._audits_known_red(out):
@@ -562,6 +559,18 @@ class Gate:
         return self._finish(out, run, "GREEN", f"SUITE LANE: {lane.reason}; the audits are GREEN, and {line}; no "
                             f"slot or whole population ran · toolchain {out.toolchain} (run {run.name})", 0)
 
+    @staticmethod
+    def _losses_carried(out: Outcome, carry: Carry | None) -> None:
+        """THE LOSS HISTORY THE VERDICT JUDGES BY (DESIGN-landing-pipeline.md section 3.1), read from `carry`, the
+        earlier runs of this worktree at each target's key: the cases they left UNOBSERVED (`unobserved_before`), the
+        names their hangs named (`hung_before`) and the runs whose host DIED (`died_before`); empty when no run
+        qualifies. A loss counts only at the key it was observed at, so the gate reads the history wherever it fixes its
+        keys: at the head it began with (`_gate`) and again at a settle commit (`_settle`)."""
+        unobserved, hung, died = (carry.unobserved, carry.hung, carry.died) if carry is not None else ({}, {}, {})
+        out.unobserved_before = {a: sorted(c) for a, c in unobserved.items() if c}
+        out.hung_before = {a: sorted(c) for a, c in hung.items() if c}
+        out.died_before = {a: sorted(c) for a, c in died.items() if c}
+
     def _settle(self, out: Outcome, run: Path, spawn: Spawn, todo: list[str],
                 carry: Carry | None) -> tuple[Outcome | None, list[str], Carry | None]:
         """⭐ THE BUILT SETTLERS (DESIGN-landing-pipeline.md section 5.3), after the build and before everything that
@@ -570,8 +579,9 @@ class Gate:
         `todo`) runs over the built tree, and what it lowered is committed as the one `settle:` commit.
         THE GATE SETTLES BEFORE IT FIXES THE HEAD IT MEASURES: the commit waits for the audits started at the head the gate
         began with, and a RED one puts the settle back (the gate then ends RED on it, at the tree as merged); after the
-        commit the head, its trees, every target's key, the targets to test and the passes carried are fixed again at the
-        settle commit, the audits run again there, and the record names the head the gate began with (`settled_from`).
+        commit the head, its trees, every target's key, the targets to test, the passes carried and the loss history the
+        verdict judges by (`_losses_carried`) are fixed again at the settle commit, the audits run again there, and the
+        record names the head the gate began with (`settled_from`).
         A settler that fails, or a worktree no settler may commit in (`settle.SettleError`), leaves the tree as merged,
         which the drift stage judges, and the record and the verdict line say why (`unsettled`). Returns (an end of the
         gate or None, the targets to test, the passes carried)."""
@@ -614,7 +624,9 @@ class Gate:
             self.say(f"build-local: {asm} is no longer UP TO DATE: the settle commit moved its key")
             del out.up_to_date[asm]
         todo = [asm for asm in GATED_ASSEMBLIES if asm not in out.up_to_date]
-        return None, todo, self.passes.carry(run, out, todo)
+        carry = self.passes.carry(run, out, todo)
+        self._losses_carried(out, carry)
+        return None, todo, carry
 
     def _tested(self, out: Outcome, run: Path, slot: Slot, started: float, carry: Carry | None,
                 todo: list[str]) -> Outcome:
