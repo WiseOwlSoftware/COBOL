@@ -231,6 +231,7 @@ public sealed class HungChildStacksTests(HungChildStacksTests.BlockedChild child
         var budget = ObservationBudget.For(UnitMs, children: 0, parallel: 1, "a blocked child");
 
         var obs = ProcessObserver.Observe(Start("wait", lockName), null, budget);
+        obs.Survivor?.Dispose();                            // a survivor is the retry's to wait for, and this test runs no retry
 
         Assert.True(obs.Outcome is ProcessOutcome.TimedOut or ProcessOutcome.SurvivedKill, $"{obs.Outcome}: {obs.Detail}");
         Assert.Contains("stacks: ", obs.Detail, StringComparison.Ordinal);

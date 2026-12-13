@@ -110,6 +110,14 @@ internal static class WindowsPseudoConsole
     /// normalized to <c>\n</c>.</summary>
     public static string Plain(string vt) => VtSequence.Replace(vt, "").ReplaceLineEndings("\n");
 
+    /// <summary>A run that did not complete: a non-observation, recorded in the observation log, never a failed assertion.</summary>
+    private static HarnessNonObservationException NotObserved(string what)
+    {
+        HarnessLog.Record($"NON-OBSERVATION  pseudoconsole :: {what}");
+        return new HarnessNonObservationException(
+            $"⛔ HARNESS NON-OBSERVATION — {what}; this is NOT a value mismatch and NOT a compiler verdict (the observation log at {HarnessLog.Path}).");
+    }
+
     /// <summary>Run <paramref name="commandLine"/> (a full Windows command line, e.g. <c>cmd.exe /c "…"</c>) on a new
     /// pseudoconsole with <paramref name="input"/> typed at its keyboard, and return its exit code and everything it wrote
     /// to the console (VT stream, UTF-8). ⚠ THE CONSOLE'S LAST OUTPUT IS NOT WHERE THE CHILD'S EXIT PUTS IT: the host
@@ -193,7 +201,7 @@ internal static class WindowsPseudoConsole
                 }
                 // The pseudoconsole closed its end (end of output), or a run that timed out disposed the handle under this
                 // thread (the finally below): either way there is no more output, and an unhandled exception on a thread
-                // would take the whole test host down with it instead of reporting the TimeoutException.
+                // would take the whole test host down with it instead of reporting the non-observation.
                 catch (Exception e) when (e is IOException or ObjectDisposedException) { }
             }) { IsBackground = true, Name = "pseudoconsole-output" };
             reader.Start();
@@ -206,17 +214,20 @@ internal static class WindowsPseudoConsole
 
                 if (!sentinelSeen.Wait(budget.Ms) || !tree.WaitForEnd(budget.Ms))
                 {
+                    // Read before the kill, as the observer reads its own: the tree's time and processes, and where each
+                    // process of it waits (its managed stacks, in a file beside the observation log). A kill ends the evidence.
                     string used = tree.Describe();
-                    IReadOnlyList<TreeMember> survivors = tree.Kill(ProcessObserver.KillWaitMs);
-                    string alive = survivors.Count == 0 ? ""
-                        : $"; its tree was killed and {string.Join(", ", survivors)} still ran {ProcessObserver.KillWaitMs} ms later";
-                    throw new TimeoutException($"the pseudoconsole child did not finish within {budget}: {commandLine}; {used}{alive}");
+                    string stacks = HungChildStacks.Capture(tree.Live());
+                    using SurvivingTree survivors = tree.Kill(ProcessObserver.KillWaitMs);
+                    string alive = survivors.IsEmpty ? ""
+                        : $"; its tree was killed and {survivors} still ran {ProcessObserver.KillWaitMs} ms later";
+                    throw NotObserved($"the pseudoconsole child did not finish within {budget}: {commandLine}; {used}; {stacks}{alive}");
                 }
             }
             GetExitCodeProcess(process.hProcess, out uint exit);
             ClosePseudoConsole(pty);
             pty = IntPtr.Zero;
-            if (!reader.Join(budget.Ms)) throw new TimeoutException($"the pseudoconsole output did not end within {budget}");
+            if (!reader.Join(budget.Ms)) throw NotObserved($"the pseudoconsole output did not end within {budget}: {commandLine}");
             return ((int)exit, new UTF8Encoding(false).GetString(captured.ToArray()));
         }
         finally

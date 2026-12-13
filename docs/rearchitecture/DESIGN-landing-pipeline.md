@@ -190,10 +190,12 @@ holds. The unit of observation is the child's tree.
   cannot give, a Windows pseudoconsole's (`PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE`), `WindowsPseudoConsole` starts with
   `CreateProcessW`, suspended, and `ChildTree.Adopt` makes it a tree before it runs: put in a job of its own, then
   resumed. Its run returns once the whole tree has ended, so a process its script left running (`start /b`) has finished
-  writing before the console-device tests read their capture (through `HeldFile`), and a run out of time kills the tree
-  and names it. The RepoDrift sweep `ProcessObservationDriftTests.NoTestSource_StartsAChildOutsideTheLauncher` reads
-  every committed C# source under `tests/` for a start by the runtime (`Process`'s and `SafeProcessHandle`'s starts, the
-  start-arguments types, `new Process`) or by the operating system's own call, called or bound (`CreateProcess*`,
+  writing before the console-device tests read their capture (through `HeldFile`), and a run out of time reads the
+  tree's time, processes and managed stacks, kills it, and raises the non-observation naming them, as the observer does.
+  The RepoDrift sweep `ProcessObservationDriftTests.NoTestSource_StartsAChildOutsideTheLauncher` reads every committed
+  C# source under `tests/` for a start by the runtime (`Process`'s and `SafeProcessHandle`'s starts, the start-arguments
+  types, a `Process` made to be started: `new Process` or `new System.Diagnostics.Process`, or a `StartInfo =` as a
+  target-typed `new()` takes it) or by the operating system's own call, called or bound (`CreateProcess*`,
   `posix_spawn`, `fork`, `exec*`), and for `ChildTree.Start` or `ChildTree.Adopt`, and allows each only where it names
   its reason: the launcher; `WindowsPseudoConsole`; the planted program of `HungChildStacksTests`, whose own starts run
   inside its tree; the store's fork churn in `CommitRollbackRuntimeTests`, which must inherit every handle;
@@ -208,7 +210,12 @@ holds. The unit of observation is the child's tree.
   `ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm`; 25 refusals in 40 starts with the assignment held back
   up to 100 ms). The host's death closes the job's last handle and the tree dies with it, so every child a test starts
   dies with its host; a process the product itself starts inside a test host (`ServerActivation`'s servers) is its run
-  unit's to end, and whatever outlives a host is ended by the gate's own job (`scripts/process_job.py`).
+  unit's to end, and whatever outlives a host is ended by the gate's own job (`scripts/process_job.py`). A birth that
+  fails is undone (`ChildTree.Abandon`): the root is killed, since one the job refused would wait suspended for ever, and
+  released, the job is released, and the caller reads the birth's own error; a kill that fails too is recorded in the
+  observation log, never raised in its place. .NET's suspended start keeps the root's first thread in its
+  `SafeProcessHandle`, resumes it there (`Resume`), and closes it when that handle is released (with the `Process`); the
+  pseudoconsole's `CreateProcessW` thread handle is `WindowsPseudoConsole`'s, closed when its run ends.
 - **Why .NET's start and not a `CreateProcessW` of the harness's with `PROC_THREAD_ATTRIBUTE_JOB_LIST`** (decision).
   The explicit handle list (`InheritedHandles`: the three standard handles and nothing else) is started under the shared
   side of .NET's process-start lock, and a start that inherits every inheritable handle (`ServerActivation`, run in a test
@@ -232,6 +239,17 @@ holds. The unit of observation is the child's tree.
   from the list before it closes that process's handles (`scripts/process_job.py` measured it, 18 kills of 50); on Linux
   when the group holds no live process, which `kill(-group, 0)` answering `ESRCH` says with no read of `/proc` (the common
   end), and a group seen empty is never read or signaled again, because its id may then lead another process's group.
+  The Linux kill makes the same probe immediately before its signal, since a kill on a timeout follows seconds of
+  diagnostics.
+  A listed process the Windows wait cannot open has ended only when `OpenProcess` answers `ERROR_INVALID_PARAMETER` (no
+  process has the id); any other refusal (access denied, a resource the host has run out of) leaves a live process
+  unopened, and the wait looks again until its deadline and names it (`ChildTree.OpenRefusalIsAnEnd`). What the Windows
+  wait does not see, by decision: a process it never listed, born after its last listing and gone from the list before
+  the next (one the kill ends as it is created, a short-lived grandchild that exits while its parent is waited on), can
+  still be closing its handles when the wait returns. Only a completion port on the job (`JOB_OBJECT_MSG_NEW_PROCESS`)
+  names every process born in it, and its messages are documented as not guaranteed to arrive, so it would not close
+  the gap; the measured reds were long-lived holders, each listed and held, and a file such a process still holds makes
+  the read after it (`HeldFile`) or the retry's directory reset a non-observation, never a red.
   The observer waits for the root and then for the tree within the budget. A tree
   still alive at the budget is killed and the attempt is `TimedOut`, its detail "its tree had used X s of processor time;
   N live process(es): process <id> (<name>), …" and the line naming the file of the managed stacks of every process of
@@ -239,14 +257,31 @@ holds. The unit of observation is the child's tree.
   them, which a walk of parent ids from the root misses. On Linux, Yama's ptrace scope 1 (Ubuntu's default: CI's and
   WSL's) lets the host read only its own descendants, so an orphan the kernel has given to another parent is named in the
   file with the reason it was not read. A process of the tree still alive `KillWaitMs` after the kill makes it
-  `SurvivedKill`, which names every survivor (`SurvivingTree`) for the retry to wait for by id. The retry's directory
-  reset therefore runs after the tree has ended, with no killed process holding a file of it.
+  `SurvivedKill`, which names every survivor and carries it held (`SurvivingTree` of `HeldProcess`: on Windows the handle
+  the wait opened before the kill, moved out of the tree's hold; on Linux its id and its start time), so the retry waits
+  on what it holds after the tree is released, never on an id another process may have taken, and releases it after.
+  The survivors are the processes not seen to end when the wait ran out, each held handle read at that moment, so a
+  process that ended while another was waited on is not among them; a listed process the host could not open is named
+  as one whose end cannot be seen. The retry's directory reset therefore runs after the tree has ended, with no killed
+  process holding a file of it.
+- **The output is read to its end, bounded.** Once the tree has ended no process of it can write the child's pipes, so
+  their end comes as soon as the pumps run, and the observer reads them `DrainWaitMs` (5 s) more. A process outside the
+  tree that still holds one (on Linux, a descendant that left the group with `setsid`, keeping the stdout it inherited:
+  Python's `start_new_session`, node's `detached`, a daemon) makes the attempt `OutputHeld`, a non-observation whose
+  detail names the processes whose `/proc/<id>/fd` link to the pipe, and its output is not returned. `LiveProcess`'s
+  kill reads its stderr the same way and raises the same non-observation. Its dispose kills as its kill does and records
+  what did not end in the observation log instead of raising it: a dispose runs while the test's own failure may be on
+  its way out, and a test disposes its live processes in a loop before its directory. `LiveProcess.WaitForExit` waits
+  for the program itself, unbounded by its own design: a message server the program activates outlives it
+  (DESIGN-message-control.md 5.4.5), and its kill at the dispose ends the tree.
 - **A file read after the child is read after the tree.** `OemConsoleCli.Run` reads its captures through `HeldFile` once
   the observation has returned, and `WindowsConsoleDeviceTests` once the pseudoconsole's tree has ended. A read another
   process refuses then (Windows: a sharing or lock violation; Linux:
   `EWOULDBLOCK` from the advisory lock .NET takes for a `FileShare`) is a `HarnessNonObservationException` that names the
-  holders (Windows: the Restart Manager's `RmGetList`; Linux: the processes whose `/proc/<id>/fd` name the file), never an
-  `IOException`.
+  holders (Windows: the Restart Manager's `RmGetList`; Linux: the processes whose `/proc/<id>/fd` name the file by its
+  real path, every symbolic link in it resolved with `realpath`, as the kernel names it), never an `IOException`. A
+  process whose descriptors the host may not read (another user's) may hold it too, so the report counts those and names
+  the first ten; only a search that read every process and found no holder says the hold had ended.
 - **A tree a child leaves running is the child's.** A daemon the child starts and leaves (an MSBuild node kept for reuse,
   a compiler server) keeps the tree alive to the budget, so a test that runs such a tool turns the reuse off, as
   `AnalyzerBuildsOnceDriftTests` does (`-nodeReuse:false`, `UseSharedCompilation=false`).
@@ -254,8 +289,15 @@ holds. The unit of observation is the child's tree.
   stands for and the record it replays: a grandchild that holds a file after its parent exits (file in use); a
   file still held after the tree names its holder; an orphaned grandchild dies with its tree's kill while a kill by parent
   misses it, and a shell whose child burns processor time reads the tree's (child-no-output); a child that makes a job
-  of its own at its start is in the tree with what it starts (the five `ArchReviewFleetDriftTests` reds); a tree released
-  without a kill dies, as with its host. Beside them, Unit's `HungChildStacksTests` captures an orphaned grandchild's
+  of its own at its start is in the tree with what it starts, every thread of it read suspended when it is put in the
+  job (`ChildTree.AtBirth`), which a child started running fails whether or not it wins the race (the five
+  `ArchReviewFleetDriftTests` reds); a tree released without a kill dies, as with its host. The mechanisms the tree's
+  wait rests on have theirs: a held process is seen alive while it runs and ended after the kill; a wait that runs out
+  names the processes alive then and not a child that ended before it; only `ERROR_INVALID_PARAMETER` reads as an end; a
+  birth that fails raises its own error, not the kill after it; a file held through a linked directory names its holder,
+  and a holders report that could not read every process never calls the hold ended; an output a process outside the
+  tree holds is `OutputHeld` naming it, and a live process's kill raises while its dispose records and returns (Linux:
+  no other platform lets a descendant leave the tree). Beside them, Unit's `HungChildStacksTests` captures an orphaned grandchild's
   stack with its root's (child-no-output), and Conformance's `WindowsPseudoConsoleTests` (Windows: no other platform has
   a pseudoconsole) reads a file that a process its script left running finishes writing after the script has ended (file
   in use).

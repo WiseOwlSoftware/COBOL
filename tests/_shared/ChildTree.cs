@@ -16,6 +16,79 @@ internal readonly record struct TreeMember(int Id, string Name)
 }
 
 /// <summary>
+/// A process held so a wait sees its own end however late the wait comes, never the end of a process given its id after
+/// it: on Windows a handle to its process object, opened while it ran, which keeps its id from going to another process
+/// while it is held; on Linux its id and its start time, which a later process with the id does not share. A process that
+/// could not be opened is held by its id alone, and its end is never seen: its wait answers false, so a report names it
+/// rather than passing it over.
+/// </summary>
+internal sealed class HeldProcess : IDisposable
+{
+    private readonly Func<int, bool> _waitForExit;
+    private readonly IDisposable? _hold;
+    private readonly string? _unseen;
+
+    /// <param name="member">The process, as a report names it.</param>
+    /// <param name="waitForExit">Waits up to its argument's milliseconds for the process to exit; true when it has.</param>
+    /// <param name="hold">What keeps the process's identity while it is held (a handle), released by <see cref="Dispose"/>.</param>
+    internal HeldProcess(TreeMember member, Func<int, bool> waitForExit, IDisposable? hold = null)
+    {
+        Member = member;
+        _waitForExit = waitForExit;
+        _hold = hold;
+    }
+
+    private HeldProcess(TreeMember member, string unseen) : this(member, _ => false) => _unseen = unseen;
+
+    /// <summary>A process whose end this host cannot see, for the reason <paramref name="unseen"/> gives.</summary>
+    public static HeldProcess Unseen(TreeMember member, string unseen) => new(member, unseen);
+
+    public TreeMember Member { get; }
+
+    /// <summary>Wait up to <paramref name="milliseconds"/> for the process to exit; true when it has.</summary>
+    public bool WaitForExit(int milliseconds) => _waitForExit(milliseconds);
+
+    public void Dispose() => _hold?.Dispose();
+
+    public override string ToString() => _unseen is null ? Member.ToString() : $"{Member}, whose end cannot be seen ({_unseen})";
+}
+
+/// <summary>
+/// The processes of a tree still alive when a wait for its end ran out, each held (<see cref="HeldProcess"/>). It outlives
+/// the tree it came from: a killed tree is released at once, and the retry waits for these afterwards, on what they hold,
+/// never by an id another process may have taken. Disposing it releases what it holds.
+/// </summary>
+internal sealed class SurvivingTree(IReadOnlyList<HeldProcess> processes) : IDisposable
+{
+    /// <summary>The processes still alive when the wait ran out.</summary>
+    public IReadOnlyList<TreeMember> Processes { get; } = [.. processes.Select(p => p.Member)];
+
+    /// <summary>Whether none was: the tree had ended.</summary>
+    public bool IsEmpty => processes.Count == 0;
+
+    /// <summary>Wait up to <paramref name="milliseconds"/>, in all, for every one of them to exit; true when all have. The
+    /// first wait has the whole allowance, and each next one what is left of it.</summary>
+    public bool WaitForExit(int milliseconds)
+    {
+        long deadline = Environment.TickCount64 + milliseconds;
+        int allowance = milliseconds;
+        foreach (HeldProcess process in processes)
+        {
+            if (!process.WaitForExit(allowance)) return false;
+            allowance = (int)Math.Max(0, deadline - Environment.TickCount64);
+        }
+        return true;
+    }
+
+    public void Dispose()
+    {
+        foreach (HeldProcess process in processes) process.Dispose();
+    }
+
+    public override string ToString() => string.Join(", ", processes);
+}
+
+/// <summary>
 /// ⛔ THE ONE LAUNCHER OF A TEST'S CHILD, AND THE TREE OF PROCESSES IT OWNS (DESIGN-landing-pipeline.md §3.3). The two
 /// child-process instruments, <see cref="ProcessObserver"/> and <see cref="LiveProcess"/>, start every child a test runs
 /// through <see cref="Start"/>; the one child .NET's start cannot give, a Windows pseudoconsole's, is started suspended by
@@ -97,8 +170,13 @@ internal sealed class ChildTree : IDisposable
     [SupportedOSPlatform("windows")]
     public static ChildTree Adopt(int id, Action resume) => BornInJob(() => Process.GetProcessById(id), _ => resume());
 
+    /// <summary>A look at a Windows root between its start and its assignment to the tree's job, for the witness that it has
+    /// run nothing by then (every thread of it suspended). Set only by that witness, for its own flow.</summary>
+    internal static readonly AsyncLocal<Action<Process>?> AtBirth = new();
+
     /// <summary>The birth of a Windows tree: the root <paramref name="suspended"/> gives, not yet run, is put in a job of its
-    /// own and then <paramref name="resume"/>d. A root that cannot be put in the job is killed, and the job released.</summary>
+    /// own and then <paramref name="resume"/>d. A birth that fails is undone (<see cref="Abandon"/>), and its own error is
+    /// what the caller sees.</summary>
     [SupportedOSPlatform("windows")]
     private static ChildTree BornInJob(Func<Process> suspended, Action<Process> resume)
     {
@@ -107,20 +185,35 @@ internal sealed class ChildTree : IDisposable
         try
         {
             root = suspended();
+            AtBirth.Value?.Invoke(root);
             job.Assign(root.SafeHandle);
             resume(root);
             return new ChildTree(root, job);
         }
         catch
         {
-            if (root is not null)
-            {
-                try { root.Kill(); } catch (InvalidOperationException) { /* it ended first */ }
-                root.Dispose();
-            }
-            job.Dispose();
+            Abandon(root, job);
             throw;
         }
+    }
+
+    /// <summary>Undo a birth that failed: the root, when one was started, is killed (one the job refused is suspended outside
+    /// any tree and would wait for ever) and released, and the job is released. A kill that fails too is recorded in the
+    /// observation log and never replaces the birth's own error.</summary>
+    [SupportedOSPlatform("windows")]
+    private static void Abandon(Process? root, JobMembers job)
+    {
+        try
+        {
+            if (root is null) return;
+            try { root.Kill(); }
+            catch (Exception e)
+            {
+                HarnessLog.Record($"BIRTH-UNDONE  process {root.Id} :: its kill after a failed birth failed too ({e.GetType().Name}: {e.Message})");
+            }
+            finally { root.Dispose(); }
+        }
+        finally { job.Dispose(); }
     }
 
     /// <summary>The tree's live processes, the root among them while it runs.</summary>
@@ -153,12 +246,20 @@ internal sealed class ChildTree : IDisposable
     public bool WaitForEnd(int ms)
     {
         long deadline = Environment.TickCount64 + ms;
-        return Root.WaitForExit(ms) && _members.AwaitEnd(deadline).Count == 0;
+        if (!Root.WaitForExit(ms)) return false;
+        using SurvivingTree left = _members.AwaitEnd(deadline);
+        return left.IsEmpty;
     }
 
+    /// <summary>Wait up to <paramref name="ms"/> for the tree to be empty, without a kill. Returns the processes alive when
+    /// the wait ended, held (none when the tree has ended): a process that ended while another was waited on is not among
+    /// them.</summary>
+    public SurvivingTree AwaitEnd(int ms) => _members.AwaitEnd(Environment.TickCount64 + ms);
+
     /// <summary>Kill every process of the tree and wait up to <paramref name="ms"/> for it to be empty. Returns the processes
-    /// still alive then: none, or the survivors a report names.</summary>
-    public IReadOnlyList<TreeMember> Kill(int ms) => _members.KillAndAwaitEnd(Environment.TickCount64 + ms);
+    /// still alive then, held so a later wait sees their own end after the tree is released: none, or the survivors a report
+    /// names.</summary>
+    public SurvivingTree Kill(int ms) => _members.KillAndAwaitEnd(Environment.TickCount64 + ms);
 
     /// <summary>Kill what is left of the tree without waiting, as the host's death would, and release it.</summary>
     public void Dispose()
@@ -167,21 +268,23 @@ internal sealed class ChildTree : IDisposable
         Root.Dispose();
     }
 
-    /// <summary>Wait up to <paramref name="ms"/> for the process <paramref name="id"/> to exit; true when it has, or when no
-    /// process has the id. On Windows a process has exited once its process object is signaled, after its handles are closed;
-    /// on Linux once <c>/proc</c> has no entry for it or reads it a zombie.</summary>
-    public static bool WaitForExitById(int id, int ms)
+    /// <summary>Hold process <paramref name="id"/>, which runs now, so a later wait sees its own end however late it comes
+    /// (<see cref="HeldProcess"/>): a witness holds a process of a tree while it runs and waits for it after the tree's kill
+    /// or release. Null when no process runs with the id; a process this host may not open fails loudly.</summary>
+    public static HeldProcess? Hold(int id)
     {
-        if (OperatingSystem.IsWindows()) return JobMembers.WaitForExitById(id, ms);
-        if (!OperatingSystem.IsLinux()) throw new PlatformNotSupportedException("a process is read by id on Windows and Linux");
-        long deadline = Environment.TickCount64 + ms;
-        while (GroupMembers.Running(id))
-        {
-            if (Environment.TickCount64 >= deadline) return false;
-            Thread.Sleep(PollMs);
-        }
-        return true;
+        if (OperatingSystem.IsWindows()) return JobMembers.Hold(id);
+        if (!OperatingSystem.IsLinux()) throw new PlatformNotSupportedException("a process is held on Windows and Linux");
+        return GroupMembers.Hold(id);
     }
+
+    /// <summary>Whether a refusal to open a process by its id says the process has ended: only <c>ERROR_INVALID_PARAMETER</c>
+    /// (87), which <c>OpenProcess</c> gives for an id no process has. Any other refusal (access denied, or a resource the host
+    /// has run out of) leaves a live process unopened, and a wait that read it as ended would return while that process still
+    /// held the tree's files and pipes.</summary>
+    internal static bool OpenRefusalIsAnEnd(int error) => error == ErrorInvalidParameter;
+
+    private const int ErrorInvalidParameter = 87;
 
     private static int Remaining(long deadline) => (int)Math.Clamp(deadline - Environment.TickCount64, 0, int.MaxValue);
 
@@ -195,11 +298,11 @@ internal sealed class ChildTree : IDisposable
         public abstract TimeSpan ProcessorTime();
 
         /// <summary>Wait until the tree is empty or <paramref name="deadline"/> (an <see cref="Environment.TickCount64"/>)
-        /// passes. Returns the processes still alive then: none when the tree is empty.</summary>
-        public abstract IReadOnlyList<TreeMember> AwaitEnd(long deadline);
+        /// passes. Returns the processes alive then, held and no longer the tree's to release: none when the tree is empty.</summary>
+        public abstract SurvivingTree AwaitEnd(long deadline);
 
         /// <summary>Kill every process of the tree and wait as <see cref="AwaitEnd"/> does.</summary>
-        public abstract IReadOnlyList<TreeMember> KillAndAwaitEnd(long deadline);
+        public abstract SurvivingTree KillAndAwaitEnd(long deadline);
 
         /// <summary>Kill what is left without waiting and release what the tree holds.</summary>
         public abstract void Dispose();
@@ -211,7 +314,12 @@ internal sealed class ChildTree : IDisposable
     /// file after the list reads empty (<c>scripts/process_job.py</c> measured it, 18 kills of 50). A process object is
     /// signaled only once its handle table is run down, and a handle open on it keeps its id from going to another process,
     /// so the wait holds a <c>SYNCHRONIZE</c> handle to every process the job lists, opened BEFORE a kill, and the tree has
-    /// ended when the list holds no process this wait has not seen signaled.
+    /// ended when the list holds no process this wait has not seen signaled. A process the wait never listed is never held:
+    /// one born after the last listing and gone from the list before the next (a process the kill ends as it is created, a
+    /// short-lived grandchild that exits while its parent is waited on) can still be closing its handles when the wait
+    /// returns. Only a completion port on the job (<c>JOB_OBJECT_MSG_NEW_PROCESS</c>) names every process born in it, and its
+    /// messages are not guaranteed to arrive, so it would not close that gap either; a file such a process still holds is
+    /// read through <see cref="HeldFile"/>, which names the holder in a non-observation.
     /// </summary>
     [SupportedOSPlatform("windows")]
     private sealed class JobMembers : Members
@@ -222,7 +330,6 @@ internal sealed class ChildTree : IDisposable
         private const uint JobObjectLimitKillOnJobClose = 0x2000;
         private const uint Synchronize = 0x0010_0000;
         private const uint ProcessQueryLimitedInformation = 0x1000;
-        private const int ErrorAccessDenied = 5;
         private const int ErrorMoreData = 234;
         private const uint WaitObject0 = 0;
 
@@ -274,36 +381,65 @@ internal sealed class ChildTree : IDisposable
             return TimeSpan.FromTicks(info.TotalUserTime + info.TotalKernelTime);   // both in 100 ns units, a tick's
         }
 
-        public override IReadOnlyList<TreeMember> AwaitEnd(long deadline)
+        public override SurvivingTree AwaitEnd(long deadline)
         {
             var ended = new HashSet<int>();
             while (true)
             {
-                bool unopened = HoldListed();
+                List<Unopened> unopened = HoldListed();
                 var pending = _held.Where(h => !ended.Contains(h.Key)).ToList();
                 foreach (var (id, handle) in pending)
                 {
-                    if (WaitForSingleObject(handle, (uint)Remaining(deadline)) != WaitObject0)
-                        return [.. _held.Keys.Where(k => !ended.Contains(k)).Select(k => new TreeMember(k, NameOf(k)))];
+                    if (WaitForSingleObject(handle, (uint)Remaining(deadline)) != WaitObject0) return Survivors(ended, unopened);
                     ended.Add(id);
                 }
                 if (pending.Count > 0) continue;                // every process it held has ended: list the job again
-                if (!unopened)
+                if (unopened.Count == 0)
                 {
                     Release();
-                    return [];
+                    return new SurvivingTree([]);
                 }
-                if (Environment.TickCount64 >= deadline)
-                    return [.. ListedIds().Where(id => !ended.Contains(id)).Select(id => new TreeMember(id, NameOf(id)))];
-                Thread.Sleep(PollMs);                           // a listed process it cannot open: look again
+                if (Environment.TickCount64 >= deadline) return Survivors(ended, unopened);
+                Thread.Sleep(PollMs);                           // a listed process it could not open: look again
             }
         }
 
-        public override IReadOnlyList<TreeMember> KillAndAwaitEnd(long deadline)
+        public override SurvivingTree KillAndAwaitEnd(long deadline)
         {
             HoldListed();                                       // ⛔ before the kill: a killed process leaves the list first
             if (!TerminateJobObject(_job, KilledExitCode)) throw Failure("TerminateJobObject", Marshal.GetLastPInvokeError());
             return AwaitEnd(deadline);
+        }
+
+        /// <summary>The processes of the tree the wait did not see end by its deadline: each held process whose object is
+        /// not signaled NOW (one that ended while another was waited on is not a survivor), moved out of the tree's hold
+        /// into the survivors' so it outlives the tree's release, and each listed process this host could not open.</summary>
+        private SurvivingTree Survivors(HashSet<int> ended, List<Unopened> unopened)
+        {
+            var survivors = new List<HeldProcess>();
+            foreach (var (id, handle) in _held.Where(h => !ended.Contains(h.Key)).ToList())
+            {
+                if (WaitForSingleObject(handle, 0) == WaitObject0) continue;
+                _held.Remove(id);
+                survivors.Add(Holding(new TreeMember(id, NameOf(id)), handle));
+            }
+            foreach (var (id, error) in unopened)
+                survivors.Add(HeldProcess.Unseen(new TreeMember(id, NameOf(id)), $"not opened: {Failure("OpenProcess", error).Message}"));
+            return new SurvivingTree(survivors);
+        }
+
+        /// <summary>A process held by its <paramref name="handle"/>, which its wait waits on and its release closes.</summary>
+        private static HeldProcess Holding(TreeMember member, SafeProcessHandle handle) =>
+            new(member, ms => WaitForSingleObject(handle, (uint)Math.Max(0, ms)) == WaitObject0, handle);
+
+        /// <summary><see cref="ChildTree.Hold"/> on Windows: a <c>SYNCHRONIZE</c> handle to the process, opened by id.</summary>
+        public static HeldProcess? Hold(int id)
+        {
+            SafeProcessHandle handle = OpenProcess(Synchronize | ProcessQueryLimitedInformation, false, id);
+            if (!handle.IsInvalid) return Holding(new TreeMember(id, NameOf(id)), handle);
+            int error = Marshal.GetLastPInvokeError();
+            handle.Dispose();
+            return OpenRefusalIsAnEnd(error) ? null : throw Failure($"OpenProcess({id})", error);
         }
 
         public override void Dispose()
@@ -318,22 +454,32 @@ internal sealed class ChildTree : IDisposable
             _held.Clear();
         }
 
-        /// <summary>Open every process the job lists that this host does not hold yet. True when a listed process that has
-        /// not ended could not be opened, so the wait cannot see its end and must look again.</summary>
-        private bool HoldListed()
+        /// <summary>A process the job listed that this host could not open, and the refusal's Win32 error.</summary>
+        private readonly record struct Unopened(int Id, int Error);
+
+        /// <summary>Open every process the job lists that this host does not hold yet. Returns each listed process it could
+        /// not open and that is not known to have ended (<see cref="OpenRefusalIsAnEnd"/>), or whose membership it could not
+        /// read: the wait cannot see its end, so it looks again until its deadline, and names it if it is listed then.</summary>
+        private List<Unopened> HoldListed()
         {
-            bool unopened = false;
+            var unopened = new List<Unopened>();
             foreach (int id in ListedIds())
             {
                 if (_held.ContainsKey(id)) continue;
                 SafeProcessHandle handle = OpenProcess(Synchronize | ProcessQueryLimitedInformation, false, id);
                 if (handle.IsInvalid)
                 {
-                    unopened |= Marshal.GetLastPInvokeError() == ErrorAccessDenied;   // any other refusal: no such process, it has ended
+                    int error = Marshal.GetLastPInvokeError();
                     handle.Dispose();
+                    if (!OpenRefusalIsAnEnd(error)) unopened.Add(new Unopened(id, error));
                     continue;
                 }
-                if (IsProcessInJob(handle, _job, out bool inJob) && inJob) _held[id] = handle;
+                if (!IsProcessInJob(handle, _job, out bool inJob))
+                {
+                    unopened.Add(new Unopened(id, Marshal.GetLastPInvokeError()));
+                    handle.Dispose();
+                }
+                else if (inJob) _held[id] = handle;
                 else handle.Dispose();                          // the id went to a process outside the tree after it was listed
             }
             return unopened;
@@ -361,13 +507,6 @@ internal sealed class ChildTree : IDisposable
                     ids.Add(IntPtr.Size == 8 ? (int)BitConverter.ToInt64(buffer, 8 + 8 * i) : BitConverter.ToInt32(buffer, 8 + 4 * i));
                 return ids;
             }
-        }
-
-        public static bool WaitForExitById(int id, int ms)
-        {
-            using SafeProcessHandle handle = OpenProcess(Synchronize, false, id);
-            if (handle.IsInvalid) return Marshal.GetLastPInvokeError() != ErrorAccessDenied;   // no such process: it has ended
-            return WaitForSingleObject(handle, (uint)Math.Max(0, ms)) == WaitObject0;
         }
 
         private static string NameOf(int id)
@@ -502,22 +641,22 @@ internal sealed class ChildTree : IDisposable
             return _processorTime;
         }
 
-        public override IReadOnlyList<TreeMember> AwaitEnd(long deadline)
+        public override SurvivingTree AwaitEnd(long deadline)
         {
             for (int poll = PollMs; ; poll = Math.Min(poll * 2, MaxPollMs))
             {
-                IReadOnlyList<TreeMember> live = Empty() ? [] : Live();
+                List<GroupProcess> live = Empty() ? [] : [.. Scan().Where(p => !p.Zombie)];
                 if (live.Count == 0)
                 {
                     _ended = true;
-                    return live;
+                    return new SurvivingTree([]);
                 }
-                if (Environment.TickCount64 >= deadline) return live;
+                if (Environment.TickCount64 >= deadline) return new SurvivingTree([.. live.Select(Holding)]);
                 Thread.Sleep(Math.Min(poll, Remaining(deadline)));
             }
         }
 
-        public override IReadOnlyList<TreeMember> KillAndAwaitEnd(long deadline)
+        public override SurvivingTree KillAndAwaitEnd(long deadline)
         {
             KillGroup();
             return AwaitEnd(deadline);
@@ -533,15 +672,39 @@ internal sealed class ChildTree : IDisposable
         /// <c>/proc</c>.</summary>
         private bool Empty() => _ended || (SysKill(-group, NoSignal) != 0 && Marshal.GetLastPInvokeError() == NoSuchProcess);
 
+        /// <summary>Kill the group. It is probed IMMEDIATELY before the signal: a kill on a timeout follows seconds of
+        /// diagnostics, and a group that emptied in them is read empty and never signaled, its id being free to lead
+        /// another process's group.</summary>
         private void KillGroup()
         {
-            if (_ended || SysKill(-group, SigKill) == 0) return;
+            if (Empty())
+            {
+                _ended = true;
+                return;
+            }
+            if (SysKill(-group, SigKill) == 0) return;
             int error = Marshal.GetLastPInvokeError();
             if (error != NoSuchProcess) throw new Win32Exception(error, $"kill(-{group}, SIGKILL) failed: errno {error}");
         }
 
-        /// <summary>Whether the process <paramref name="id"/> runs: <c>/proc</c> has it and does not read it a zombie.</summary>
-        public static bool Running(int id) => Stat(id) is { } stat && !stat.Zombie;
+        /// <summary>A process of the group held by its id and its start time, which a later process with the id does not
+        /// share: its wait reads <c>/proc</c> until the id has no entry, reads a zombie, or reads another process.</summary>
+        private static HeldProcess Holding(GroupProcess process) =>
+            new(process.Member, ms => AwaitGone(process.Member.Id, process.StartTime, Environment.TickCount64 + ms));
+
+        /// <summary><see cref="ChildTree.Hold"/> on Linux: the process's id and start time, read from <c>/proc</c>; null
+        /// when it has no entry or reads a zombie, which has exited.</summary>
+        public static HeldProcess? Hold(int id) => Stat(id) is { Zombie: false } process ? Holding(process) : null;
+
+        private static bool AwaitGone(int id, long startTime, long deadline)
+        {
+            for (int poll = PollMs; ; poll = Math.Min(poll * 2, MaxPollMs))
+            {
+                if (Stat(id) is not { Zombie: false } process || process.StartTime != startTime) return true;
+                if (Environment.TickCount64 >= deadline) return false;
+                Thread.Sleep(Math.Min(poll, Remaining(deadline)));
+            }
+        }
 
         /// <summary>Every process of the group, zombies included (their processor time is not yet any parent's).</summary>
         private IEnumerable<GroupProcess> Scan()
@@ -554,8 +717,9 @@ internal sealed class ChildTree : IDisposable
         }
 
         /// <summary><c>/proc/&lt;id&gt;/stat</c>, read; null when the process has gone. The fields after the program's name,
-        /// which may hold spaces and parentheses, are split after its LAST closing parenthesis: state, parent, group, …, and
-        /// the four processor times (its own user and system, its reaped children's user and system) at 11 to 14.</summary>
+        /// which may hold spaces and parentheses, are split after its LAST closing parenthesis: state, parent, group, …, the
+        /// four processor times (its own user and system, its reaped children's user and system) at 11 to 14, and its start
+        /// time, in clock ticks since the host booted, at 19.</summary>
         private static GroupProcess? Stat(int id)
         {
             string text;
@@ -568,10 +732,10 @@ internal sealed class ChildTree : IDisposable
             long ticks = 0;
             for (int i = 11; i <= 14; i++) ticks += long.Parse(fields[i], CultureInfo.InvariantCulture);
             return new GroupProcess(new TreeMember(id, text[(open + 1)..close]), int.Parse(fields[2], CultureInfo.InvariantCulture),
-                fields[0] is "Z" or "X", ticks);
+                fields[0] is "Z" or "X", ticks, long.Parse(fields[19], CultureInfo.InvariantCulture));
         }
 
-        private sealed record GroupProcess(TreeMember Member, int Group, bool Zombie, long Ticks);
+        private sealed record GroupProcess(TreeMember Member, int Group, bool Zombie, long Ticks, long StartTime);
 
         [DllImport("libc", EntryPoint = "kill", SetLastError = true)]
         private static extern int SysKill(int pid, int signal);
