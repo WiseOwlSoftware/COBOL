@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;                // ParserRuleContext — the source-element walk
 using WiseOwl.Cobol.Compiler.Binding;
-using WiseOwl.Cobol.Compiler.Binding.NameTables;              // FlagState / PictureAnalyzer / EditionContext
+using WiseOwl.Cobol.Compiler.Binding.NameTables;              // FlagState
 using WiseOwl.Cobol.Compiler.Binding.Bound;        // BoundDeclarative (a unit's or method's USE declaratives)
 using WiseOwl.Cobol.Compiler.Binding.Model;        // Usage / PicCategory / PicInfo
 using WiseOwl.Cobol.Compiler.Binding.Passes;       // GroupBindContext
@@ -67,8 +67,9 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     private readonly List<SourceElement> _elements = [];
     private SourceElement? _currentElement;
     private readonly IReadOnlySet<object> _activationSites;
-    /// <summary>The item each data description entry bound to (null for none), the binders' own record of it: the description a
-    /// TYPE clause stands for is the item's, never the clauses written on the entry (§2023:13.18.57.4 GR1).</summary>
+    /// <summary>The item each data description entry bound to (null for none), the binders' own record of it: the entry's
+    /// completed description, which the pass reads instead of the clauses written on the entry (a TYPE clause's description is
+    /// the item's, §2023:13.18.57.4 GR1).</summary>
     private readonly Func<CobolParserCore.DataDescriptionEntryContext, DataItem?> _itemOf;
 
     /// <summary>One source element's own line span (its contained source units' text is inside it but not part of it —
@@ -85,10 +86,6 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     private static readonly IReadOnlySet<string> EcProgramFamily =
         new HashSet<string>(CobolNames.Comparer)
         { "EC-ALL", "EC-PROGRAM", "EC-PROGRAM-ARG-OMITTED", "EC-PROGRAM-NOT-FOUND" };
-    // A discard EditionContext so the reused PictureAnalyzer (the ONE picture-category mechanism) can classify a
-    // parse-tree PICTURE string WITHOUT re-emitting its bind-time diagnostics to the real sink. At 2023 (the
-    // superset) so no legal symbol is spuriously rejected; the picture was already validated during binding.
-    private readonly EditionContext _discard = new(2023);
 
     private FlagConformancePass(FlagState flag, IDiagnosticSink sink,
         OnOffDirectiveState refModZl, TurnState turn, ResolvedOperands resolved, IReadOnlySet<object> activationSites,
@@ -348,34 +345,28 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
                 "the reference modification (>>REF-MOD-ZERO-LENGTH unspecified and EC-BOUND-REF-MOD checking on)");
     }
 
-    // ── The VALUE-clause data options — anchored at the VALUE clause's source line (the flaggable syntax). k
-    //    reaches ANY real data item; g/l/j reach numeric-edited items (a PICTURE-string property, §2023:13.18.40, via the
-    //    ONE PictureAnalyzer). FILLER-safe (no name lookup). ──
+    // ── The VALUE-clause data options — anchored at the VALUE clause's source line (the flaggable syntax). The VALUE clause
+    //    is the one WRITTEN on the entry; the description it applies to is the item the data binder bound the entry to
+    //    (DescriptionDemand.ItemOf): its completed description, with a TYPE clause expanded (§2023:13.18.57.4 GR1), a group's
+    //    USAGE applied to its elementary items (§2023:13.18.60.4 GR1) and the category a BLANK WHEN ZERO clause, the unit's
+    //    CURRENCY SIGN and DECIMAL-POINT IS COMMA give the PICTURE (§2023:13.18.8.4 GR2, §2023:13.18.40). The pass derives
+    //    none of it from the clauses. An entry that described no item (a 66 or 88 entry, a malformed one) has no
+    //    description to flag. k reaches every data item; g/l/j reach numeric-edited items. ──
     public override object? VisitDataDescriptionEntry(CobolParserCore.DataDescriptionEntryContext ctx)
     {
-        var (picture, value, usage, blankWhenZero) = Clauses(ctx);
-        if (value is not null)
+        if (WrittenValue(ctx) is { } value && _itemOf(ctx) is { } item)
         {
             int line = value.Start.Line;
             var fig = FirstDescendant<CobolParserCore.FigurativeConstantContext>(value);
 
-            // k VALUE-FIG-CON-LENGTH (§2023:7.3.15.4 GR4 k; E.2 item 11) — a figurative constant VALUE on a data item
-            // with NO SPECIFIED LENGTH: no PICTURE, no length-implying USAGE (DISPLAY/absent gives none without a
-            // PICTURE; COMP-*/INDEX/POINTER/… imply one), and NOT a group (a group's figurative VALUE is filled to
-            // the subordinates' length, §2023:13.18.63.3 SR13). Applies to any real data item (levels 1-49, 77); a
-            // level-88 condition-name reaches here via valueClause and is excluded.
-            // An entry with a TYPE clause is described as though the type declaration's description were coded in its place
-            // (§2023:13.18.57.4 GR1): its length and category are the bound item's, which the TYPE expansion gave it.
-            var typed = TypedItem(ctx);
-            if (fig is not null && IsRealDataLevel(ctx)
-                && (typed is not null ? typed.Pic is null && typed.Children.Count == 0
-                    : picture is null && UsageGivesNoLength(usage) && !HasSubordinates(ctx)))
+            // k VALUE-FIG-CON-LENGTH (§2023:7.3.15.4 GR4 k; E.2 item 11): a figurative constant in the VALUE clause of a data
+            // item with no specified length.
+            if (fig is not null && HasNoSpecifiedLength(item))
                 Flag(FlagOption.Flag14ValueFigConLength, line,
                     "a figurative constant in the VALUE clause of a data item with no specified length");
 
-            // g/l/j — numeric-edited items only.
-            if (typed is not null ? typed.Pic is { Category: PicCategory.NumericEdited }
-                : picture is not null && IsNumericEditedPicture(picture, blankWhenZero))
+            // g/l/j: numeric-edited items only.
+            if (item.Pic is { Category: PicCategory.NumericEdited })
             {
                 if (fig is not null)
                 {
@@ -598,86 +589,19 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         }
     }
 
-    /// <summary>The item an entry with a written TYPE clause bound to, its description the type declaration's (§2023:13.18.57.4 GR1),
-    /// or null for an entry written without one, whose description is its own clauses.</summary>
-    private DataItem? TypedItem(CobolParserCore.DataDescriptionEntryContext ctx) =>
-        _itemOf(ctx) is { WrittenTypeName: not null } item ? item : null;
+    /// <summary>The VALUE clause written on the entry, or null: the flaggable syntax, whose line anchors the warning.</summary>
+    private static CobolParserCore.ValueClauseContext? WrittenValue(CobolParserCore.DataDescriptionEntryContext ctx)
+        => ctx.dataDescriptionBody()?.dataDescriptionClauses()?.dataDescriptionClause()
+            .Select(clause => clause.valueClause()).LastOrDefault(value => value is not null);
 
-    /// <summary>The entry's PICTURE string, VALUE clause, and USAGE clause (each null when absent), and whether it
-    /// carries a BLANK WHEN ZERO clause — read once from the data-description clauses.</summary>
-    private static (string? Picture, CobolParserCore.ValueClauseContext? Value, CobolParserCore.UsageClauseContext? Usage,
-        bool BlankWhenZero) Clauses(CobolParserCore.DataDescriptionEntryContext ctx)
-    {
-        var list = ctx.dataDescriptionBody()?.dataDescriptionClauses()?.dataDescriptionClause();
-        string? pic = null;
-        CobolParserCore.ValueClauseContext? value = null;
-        CobolParserCore.UsageClauseContext? usage = null;
-        bool blankWhenZero = false;
-        if (list is not null)
-            foreach (var c in list)
-            {
-                if (c.pictureClause()?.PIC_STRING() is { } ps) pic = ps.GetText();
-                if (c.valueClause() is { } vc) value = vc;
-                if (c.usageClause() is { } uc) usage = uc;
-                if (c.blankWhenZeroClause() is not null) blankWhenZero = true;
-            }
-        return (pic, value, usage, blankWhenZero);
-    }
-
-    /// <summary>Whether the entry's PICTURE classifies as <see cref="PicCategory.NumericEdited"/> via the ONE
-    /// <see cref="PictureAnalyzer"/> (discard sink; §2023:13.18.40) — the category of the ITEM, not of the character-string
-    /// alone: a BLANK WHEN ZERO clause on a numeric picture "defines the item as numeric-edited" (§2023:13.18.8.4 GR2), so
-    /// the clause is threaded to the analyzer that applies that rule. The unit's CURRENCY SIGN set is threaded too
-    /// (a picture editing with a non-default currency symbol is numeric-edited all the same), and so is
-    /// DECIMAL-POINT IS COMMA, because the §2023:13.18.40.3 composition validator reads it: without it a grouped
-    /// comma-mode picture (`9.999,99`) fails composition here and recovers to Alphanumeric, which would turn this
-    /// classifier's answer from a rare false-negative into a systematic one (ISO §2023:13.18.40.3 SR13).</summary>
-    private bool IsNumericEditedPicture(string picture, bool blankWhenZero)
-        => PictureAnalyzer.Analyze(picture, Usage.Display, _discard, "a flagged VALUE clause",
-                currencies: _procedure?.Configuration.CurrencySigns, blankWhenZero: blankWhenZero,
-                decimalPointIsComma: _procedure?.Configuration.DecimalPointIsComma ?? false).Category
-            == PicCategory.NumericEdited;
-
-    /// <summary>Whether an item with NO PICTURE has no length from its USAGE either: DISPLAY (explicit or absent —
-    /// the default) has no length without a PICTURE, while every other usage (COMP-*, INDEX, POINTER family, the
-    /// float/binary families, …) implies a fixed length. Detected from the usage keyword text.</summary>
-    private static bool UsageGivesNoLength(CobolParserCore.UsageClauseContext? usage)
-        => usage is null || usage.GetText().ToUpperInvariant().EndsWith("DISPLAY", StringComparison.Ordinal);
-
-    /// <summary>A real data-item level (1–49 or the independent 77) — excludes 66 (RENAMES), 78 (CONSTANT), and
-    /// 88 (condition-name), none of which is a length-bearing data item.</summary>
-    private static bool IsRealDataLevel(CobolParserCore.DataDescriptionEntryContext ctx)
-    {
-        int lvl = Level(ctx);
-        return (lvl >= 1 && lvl <= 49) || lvl == 77;
-    }
-
-    private static int Level(CobolParserCore.DataDescriptionEntryContext ctx)
-        => ctx.levelNumber().Value() ?? 0;
-
-    /// <summary>Whether the entry is a GROUP item — the immediately-following sibling entry is a real subordinate
-    /// data item (level 2–49, deeper than this entry). A following 66/88 entry is NOT a subordinate.</summary>
-    private static bool HasSubordinates(CobolParserCore.DataDescriptionEntryContext ctx)
-    {
-        if (NextEntry(ctx) is not { } next) return false;
-        int nl = Level(next);
-        return nl > Level(ctx) && nl is >= 2 and <= 49;
-    }
-
-    /// <summary>The next sibling <c>dataDescriptionEntry</c> in the same container (entries are a FLAT list — data
-    /// nesting is by level number, not parse structure), or null.</summary>
-    private static CobolParserCore.DataDescriptionEntryContext? NextEntry(CobolParserCore.DataDescriptionEntryContext ctx)
-    {
-        if (ctx.Parent is not { } parent) return null;
-        bool found = false;
-        for (int i = 0; i < parent.ChildCount; i++)
-        {
-            var child = parent.GetChild(i);
-            if (found && child is CobolParserCore.DataDescriptionEntryContext next) return next;
-            if (ReferenceEquals(child, ctx)) found = true;
-        }
-        return null;
-    }
+    /// <summary>Whether the bound item has no specified length: it is not a group (a group whose VALUE clause specifies a
+    /// figurative constant, §2023:13.18.63.3 SR13, has its subordinates' length), and no PICTURE clause and no length-fixing
+    /// USAGE describes it.
+    /// A PICTURE synthesized from a picture-less USAGE, its own or its group's, specifies the length that usage fixes
+    /// (§2023:13.16.3 SR8, §2023:13.18.60.4 GR1); a PICTURE the VALUE clause implies (§2023:13.16.3 SR9) specifies none,
+    /// for it is the length of the figurative constant itself.</summary>
+    private static bool HasNoSpecifiedLength(DataItem item)
+        => !item.HasSubordinates && (item.Pic is null || item.PicIsValueImplied);
 
     /// <summary>Whether a numeric-edited VALUE clause is a plain LITERAL (numeric or nonnumeric — the caller has
     /// already excluded figurative constants) that contains NO editing symbols (j VALUE-EDITING). A numeric literal
