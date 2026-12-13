@@ -733,7 +733,7 @@ def ensure(cdir: pathlib.Path, repo: pathlib.Path, say: Say = print, *, supervis
     argv = [sys.executable, str(main / "scripts" / "orchestrator" / "landing_driver.py"), "--coord", str(cdir), "drive",
             "--repo", str(main)]
     pid = (start or spawn_detached)(argv, log, cwd=main)
-    with log.open("a", encoding="utf-8") as fh:
+    with log.open("a", encoding="utf-8", newline="\n") as fh:
         fh.write(f"{now_iso()} landing_driver.py ensure (pid {os.getpid()}): started the driver, pid {pid}, from {main}\n")
     say(f"driver: started (pid {pid}, {log})")
     return 0
