@@ -49,8 +49,9 @@ def _wiring(root: Path) -> list[str]:
          "an earlier __pycache__ that CI's watch sees (PB4395 review R2-1)")
     for module, source, wants in (
             ("scripts/gate_host.py", host, ("import lane_classification", "lane_classification.CLASSIFICATION.classify(",
-                                            "if tooling or name not in TOOLING_ONLY")),
-            ("scripts/gate_audits.py", audit_list, ('TOOLING_ONLY = ("SELF-TESTS",)',))):
+                                            "return audits_run(tooling)")),
+            ("scripts/gate_audits.py", audit_list, ('TOOLING_ONLY = ("SELF-TESTS",)',
+                                                    "if tooling or name not in TOOLING_ONLY"))):
         for want in wants:
             need(want in source, f"{module} no longer says `{want}`")
     for want in ("return self._inert(out, run, lane)",
