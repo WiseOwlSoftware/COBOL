@@ -398,7 +398,7 @@ def carried(branch, lost, graph: Ancestry, repo=REPO, coord_dir: pathlib.Path | 
     marks = git('cherry', 'origin/main', branch, cwd=repo)
     signs = [line[:1] for line in marks.stdout.splitlines() if line.strip()]
     if marks.returncode == 0 and signs and set(signs) == {'-'} and not lost:
-        return f'every one of its {len(signs)} commit(s) is patch-equivalent to a commit on main (git cherry)'
+        return (f'its one commit is patch-equivalent to a commit on main (git cherry)' if len(signs) == 1 else f'every one of its {len(signs)} commits is patch-equivalent to a commit on main (git cherry)')
     return ''
 
 
@@ -609,7 +609,7 @@ class Hold:
     def describe(self, today: dt.date) -> str:
         age = f'{(today - self.set_on).days} days ago' if self.set_on else 'on no recorded day'
         when = f're-ask {self.reask_on}' if self.reask_on else 'no re-ask date'
-        return f'HELD by {self.setter}, set {age} ({when}): {self.reason}'
+        return f'HELD by {self.setter}, set {age}, {when}: {self.reason}'
 
 
 def hold_of(reason: str | None) -> Hold | None:
@@ -647,6 +647,11 @@ def live_lock(reason: str | None, alive: Callable[[int], str | None] = coord.pro
     return lock_kind(reason, alive) not in (None, 'dead agent')
 
 
+def _count(n: int, noun: str) -> str:
+    """`n` of `noun`, with the noun in the plural unless n is one."""
+    return f'{n} {noun}' if n == 1 else f'{n} {noun}s'
+
+
 def lock_owner(reason: str, today: dt.date | None = None) -> str:
     """Who holds a LIVE lock (live_lock true), in words for the survey and the planner: a hold with its
     setter, age and reason; a live agent with its lock; a hand lock as one."""
@@ -654,7 +659,7 @@ def lock_owner(reason: str, today: dt.date | None = None) -> str:
     if h:
         return f"an operator's hold, not an agent ({h.describe(today or dt.date.today())})"
     if LOCK_PID.search(reason):
-        return f'a live agent ({reason})'
+        return f'a live agent, {reason}'
     return f'a lock placed by hand with no pid and no HELD reason ({reason or "no reason"})'
 
 
@@ -1047,11 +1052,11 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
     if slug:
         return 'IN FLIGHT', f'dispatch ledger: group {slug} is still in flight'
     fresh = row.age_min < min_age
-    touched = f'touched {row.age_min:.0f} min ago (under --min-age {min_age})'
+    touched = f'changed {row.age_min:.0f} min ago, too recent to judge with --min-age {min_age}'
     if row.content == 'DETACHED':
         return ('IN FLIGHT', touched) if fresh else (
             'DECISION', f'detached worktree at {row.last_commit}, idle {row.age_min / 60:.1f} h'
-            + (f', {row.dirty} uncommitted path(s)' if row.dirty else '') + ': remove it when no fleet reads it')
+            + (f', {_count(row.dirty, "uncommitted path")}' if row.dirty else '') + ': remove it when no fleet reads it')
     # LANDED is "its work is on main", so it needs a branch that HAD work: LANDED content (not an ancestor, yet merging it
     # changes nothing) always did, and a MERGED tip off main's own line is a commit a pull request brought in. A MERGED tip ON
     # that line (a branch cut from main a moment ago, or fast-forwarded to it) carries nothing, so the age alone keeps it
@@ -1059,7 +1064,7 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
     # reads LANDED and `apply` keeps it until --min-age.
     if row.content in LANDED_CONTENT and not row.dirty and (not fresh or not row.on_main_line):
         return 'LANDED', (f'{row.content}{f" ({row.how})" if row.how else ""}: its work is on main; --apply deletes it'
-                          + (f' once it is idle {min_age} min ({touched})' if fresh else ''))
+                          + (f' once it is idle {min_age} min; it {touched}' if fresh else ''))
     rep = row.report
     if row.content not in LANDED_CONTENT and rep and rep.finished:
         # A FINISHED report (reports.Report.finished) decides the branch only where it COVERS the tip: its HEAD is the
@@ -1075,7 +1080,7 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
         uncovered = ('the report names no HEAD and carries no review stamp, so it describes no commit of the branch'
                      if not rep.head else
                      f'the report\'s HEAD {rep.head[:12]} is not a commit of this branch' if row.report_since is None else
-                     f'{len(row.report_since)} commit(s) since the report\'s HEAD {rep.head[:12]} that no report '
+                     f'{_count(len(row.report_since), "commit")} since the report\'s HEAD {rep.head[:12]} that no report '
                      f'describes (newest {row.report_since[0][:12]}): a resumed agent rewrites its report'
                      if row.report_since else '')
         if uncovered:
@@ -1088,7 +1093,7 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
         if covered and rv.verdict == 'FINDINGS':
             late = (f' (the report is {rep.age_min / 60:.0f} h old: the finisher is overdue, the landing is not)'
                     if rep.age_min > stale_hours * 60 else '')
-            return 'DECISION', (f'{rep.name}: {rep.status}, but its branch review found {rv.findings} finding(s) '
+            return 'DECISION', (f'{rep.name}: {rep.status}, but its branch review found {_count(rv.findings, "finding")} '
                                 f'({rv.file}): a finisher answers them: the review lane starts it (lane_findings_file, kb/Work '
                                 f'PB6578), else the next wave plans it (plan_wave.py, kb/Work PB3027){late}; ' + evidence(row))
         unreviewed = ('no review stamp' if rv is None else
@@ -1105,14 +1110,14 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
 
 
 def evidence(row: Row) -> str:
-    ev = [row.content + (f' ({len(row.absent)} added file(s) absent from main, e.g. {row.absent[0]})' if row.absent else '')
+    ev = [row.content + (f' ({_count(len(row.absent), "added file")} absent from main, e.g. {row.absent[0]})' if row.absent else '')
           + (f' (names not on main: {" ".join(row.lost[:5])})' if row.content == 'CHECK' else ''),
-          f'{row.ahead} commit(s) ahead', f'idle {row.age_min / 60:.1f} h', f'last: {row.last_commit}']
+          f'{_count(row.ahead, "commit")} ahead', f'idle {row.age_min / 60:.1f} h', f'last: {row.last_commit}']
     if row.origin:
         ev.insert(0, 'a branch of origin' + (' that origin moved on past its local branch' if row.name.startswith('origin/')
                                              else ' with no local branch') + ' (kb/Work PB3413)')
     if row.dirty:
-        ev.append(f'{row.dirty} uncommitted path(s) in its worktree')
+        ev.append(f'{_count(row.dirty, "uncommitted path")} in its worktree')
     if row.lock is not None:
         ev.append(f'stale lock ({row.lock})')
     rep = row.report
@@ -1346,7 +1351,7 @@ def foreign_rows(rows: list[Row]) -> dict[str, str]:
         if r.state == r.foreign:
             return f'{r.foreign}: {r.why}'
         if r.owner:
-            return f'{r.foreign}: the account lane `{r.owner}` owns it ({r.state}: {r.why})'
+            return f'{r.foreign}: the `{r.owner}` account runs it, not this account ({r.state}: {r.why})'
         return f'{r.foreign}: ⛔ its owner cannot be read; {owner_mod.REMEDY} ({r.state}: {r.why})'
     return {r.name: why(r) for r in rows if r.foreign}
 
@@ -1424,12 +1429,11 @@ def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], wo
         c = next((c for c in carriers if c.tip != r.tip and r.tip in graph.beyond(c.tip)), None)
         if c:
             r.state, r.carrier = 'IN FLIGHT', c.name
-            r.why = f'contained in {c.name} ({c.state}): its work lands through that branch; ' + evidence(r)
+            r.why = f'contained in {c.name} ({c.state}), which lands it; ' + evidence(r)
         elif r.name in replayable and (rp := replay.get(r.name)) and rp.carrier:
             r.state, r.carrier = 'IN FLIGHT', rp.carrier
-            r.why = (f'replayed by {rp.carrier} ({by_name[rp.carrier].state}): every commit of it is on that branch, '
-                     f'patch-equivalent or identical, so its work lands through it and the planner plans no finisher '
-                     f'of its own (kb/Work PB3170, PB3652); ' + evidence(r))
+            r.why = (f'replayed by {rp.carrier} ({by_name[rp.carrier].state}): every commit is also on that branch, '
+                     f'which lands them (kb/Work PB3170, PB3652); ' + evidence(r))
 
 
 def survey_replays(rows: list[Row], reports: list[IndexedReport], graph: Ancestry,
@@ -1776,7 +1780,7 @@ def prune_stale_remote_refs(*, repo=REPO, say: Callable[[str], None] = print) ->
         return 0
     dropped = len(before - tracking())
     if dropped:
-        say(f'pruned {dropped} remote-tracking ref(s) whose branch origin no longer holds')
+        say(f'pruned {_count(dropped, "remote-tracking ref")} whose branch origin no longer holds')
     return dropped
 
 
@@ -1820,7 +1824,7 @@ def apply(rows: list[Row], *, repo=REPO, include_locked: bool = False, abandon: 
         if r.content == 'DETACHED':
             continue
         if r.state == 'LANDED' and r.age_min < min_age:   # the age guards the deletion: an agent may still use the worktree
-            say(f'LANDED, kept: {r.name} touched {r.age_min:.0f} min ago (under --min-age {min_age})')
+            say(f'LANDED, kept: {r.name} changed {r.age_min:.0f} min ago, too recent to judge with --min-age {min_age}')
         elif r.state == 'LANDED' or (include_locked and r.state == 'IN FLIGHT' and hand_locked(r)):
             doomed.append(r)
     by_name = {r.name: r for r in rows}
@@ -2586,7 +2590,7 @@ def self_test() -> int:
         check('Review CLEAN at' in rows['no-head'].why and rows['no-head'].report.head == lane_at['no-head'],
               f'a report whose HEAD gives no sha is covered by the head its CLEAN stamp names (PB3476): '
               f'{rows["no-head"].why}')
-        check('1 commit(s) since the report' in rows['resumed'].why,
+        check('1 commit since the report' in rows['resumed'].why,
               f'a commit after the report that no report describes is a DECISION, counted: {rows["resumed"].why}')
         check(rows['landed-content'].content == 'LANDED', 'a branch re-applied on main classifies LANDED by content')
         # a merged branch touched a minute ago reads LANDED when it carried work (its tip is off main's
@@ -2595,7 +2599,7 @@ def self_test() -> int:
               and not rows['merged-own'].on_main_line
               and all(rows[b].on_main_line for b in ('merged', 'merged-bare', 'merged-ff')),
               'the fixture: three merged branches touched a minute ago; only merged-own has a commit of its own')
-        check('idle 180 min' in rows['merged-own'].why and 'touched' in rows['merged-own'].why,
+        check('idle 180 min' in rows['merged-own'].why and 'changed' in rows['merged-own'].why,
               f'a fresh LANDED row says why --apply keeps it: {rows["merged-own"].why}')
         check(not any(rows[b].why.startswith('MERGED') for b in ('merged-bare', 'merged-ff')),
               'a merged branch with no commit of its own reads by its age, not by "its work is on main"')
@@ -2612,13 +2616,13 @@ def self_test() -> int:
         check('uncommitted' in rows['dirty-merged'].why, 'a dirty landed worktree is a DECISION, with the reason')
         check('no review stamp' in rows['unreviewed'].why, 'a DONE branch with no review stamp waits for its reviewer')
         check('but the branch is at' in rows['reviewed-moved'].why, 'a stamp at an older head is unreviewed work, said so')
-        check('2 finding(s)' in rows['review-findings'].why and 'finisher' in rows['review-findings'].why,
+        check('2 findings' in rows['review-findings'].why and 'finisher' in rows['review-findings'].why,
               'a FINDINGS stamp is a finisher DECISION, with the findings file')
         # The planner reads THIS survey's coverage (Coverage.review), so a FINDINGS
         # stamp at a head the branch moved past is WAITING FOR REVIEW to both and gets no finisher; one followed only by
         # the DEVLOG stamp still covers its tip, and gets its finisher
         import plan_wave  # noqa: PLC0415  (it imports this module back)
-        check('Review FINDINGS at' in rows['findings-moved'].why and 'finding(s)' in rows['findings-stamped'].why,
+        check('Review FINDINGS at' in rows['findings-moved'].why and 'finding' in rows['findings-stamped'].why,
               f'a FINDINGS stamp at an older head is unreviewed work; one followed only by the DEVLOG stamp covers: '
               f'{rows["findings-moved"].why} / {rows["findings-stamped"].why}')
         coverage = Coverage(list(rows.values()), repo=repo)
@@ -2648,7 +2652,7 @@ def self_test() -> int:
                       for n, b in (('PB50', 'findings-moved'), ('PB51', 'findings-stamped'), ('PB52', 'findings-resumed'))),
               f'the planner and lifecycle() read one FINDINGS branch one way (PB3446): planner {said}, survey '
               f'{[rows[b].state for b in ("findings-moved", "findings-stamped", "findings-resumed")]}')
-        check('1 commit(s) since the report' in rows['findings-resumed'].why,
+        check('1 commit since the report' in rows['findings-resumed'].why,
               f'a FINDINGS report followed by a commit no report describes is a DECISION: {rows["findings-resumed"].why}')
         # the survey's promise "a finisher answers them, and the next wave plans it" holds for a lead the
         # fix lane's clusters do not hold (a `process_only` note, or one only its branch has), and for a report over
@@ -2700,7 +2704,7 @@ def self_test() -> int:
               f'and the touch: {lock_set}')
         check("an operator's hold, not an agent (HELD by the operator, set " in rows['agent-held'].why
               and 'live agent' not in rows['agent-held'].why
-              and 'a live agent (claude agent live (pid 101))' in rows['agent-live'].why,
+              and 'a live agent, claude agent live (pid 101)' in rows['agent-live'].why,
               f"a HELD lock reads as an operator's hold with its setter and reason, a pid lock as a live agent (PB6496): "
               f"{rows['agent-held'].why} / {rows['agent-live'].why}")
         # the three lock kinds and the hold's re-ask date, as pure functions
@@ -2724,7 +2728,7 @@ def self_test() -> int:
         lines = hold_lines([Tree('E:/w/a', 'a', h1.reason, ''), Tree('E:/w/pin', None, h2.reason, ''),
                             Tree('E:/w/c', 'c', 'claude agent (pid 3)', ''), Tree('E:/w/d', 'd', None, '')], today)
         check(len(lines) == 2 and lines[0].startswith('⛔ OWNER QUESTION: keep or release? (detached) pin — HELD by Mythos session')
-              and lines[1].startswith('a — HELD by the resume unit, set 2 days ago (re-ask 2026-12-10)'),
+              and lines[1].startswith('a — HELD by the resume unit, set 2 days ago, re-ask 2026-12-10:'),
               f"hold_lines lists every hold, a due one first as the owner's question, and no other lock: {lines}")
         # no hold. A predecessor reviewed CLEAN keeps its own lifecycle inside an unreviewed successor;
         # a successor carrying another note's unanswered FINDINGS waits on that branch; a finisher of the SAME note
@@ -3161,7 +3165,7 @@ def self_test() -> int:
         check(not any('gh-readonly-queue' in name for name in rows),
               f'the merge queue\'s own branches are no one\'s work and get no row: {sorted(rows)}')
         check(not {'merged', 'landed-content', 'agent-dead', 'orphan', 'carried', 'picked', 'picked-stamped'} & left, f'LANDED/abandoned branches remain: {sorted(left)}')
-        check('merged-own' in left and any('LANDED, kept: merged-own touched' in l for l in out),
+        check('merged-own' in left and any('LANDED, kept: merged-own changed' in l for l in out),
               f'--apply keeps a LANDED branch touched inside --min-age, and says so (kb/Work PB3609): {out}')
         check({b for b, s in want.items() if s != 'LANDED' and b != 'orphan' and not b.startswith('(')
                and not rows[b].origin} <= left,
