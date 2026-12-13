@@ -612,9 +612,17 @@ The driver therefore serves every account, acts on its own, and is started by th
 - **A lane acts unless something says it cannot**, read each cycle in this order (`plan_lane`); an OBSERVE names its
   cause (`stop`, `quota`, `account`) and why:
   1. *A stop addressed to it* (`land_lane.loop_stop(cdir, lane)`, which the landing tick and the review lane read for
-     their own lane too). The owner's global stop addresses every lane. The loop's STOP and its fleet stop address the
-     lane of the supervisor that runs or last ran the loop (`coord.loop_lane`, from `landing-driver/supervisor.json`,
-     which outlives its supervisor), and every lane while no supervisor has recorded one.
+     their own lane too, and `review_lane.stop_line` names to the agents of that lane). The owner's global stop
+     addresses every lane. The loop's STOP and its fleet stop address the lane of the supervisor that runs or last ran
+     the loop, and every lane while no supervisor has recorded one (`coord.loop_lane`, `coord.loop_addresses`). That
+     lane is the one the supervisor's lock names: Take-Lock records `owner.py --lane` in `orchestrate.lock` as the
+     supervisor takes the loop, and as it ends Release-Lock moves the lock to `orchestrate.last.json`, so its lane
+     outlives it. A lock without a lane (a supervisor older than this code) is never read past. A stop a person wrote
+     (the loop's STOP, the global one) stands until a person clears it (`stop.ps1 -Clear`). The fleet stop
+     `scratch/STOP-loop` is the supervisor's own, for its wind-down (the hard context cap, or a person's STOP): it
+     records its writer (`{writer, pid, started_at, why}`) and ends with that supervisor, which removes it as it ends; a
+     reader that finds its writer ended removes it (`coord.loop_fleet_stop`; a fleet stop that names no writer is the
+     loop lock's holder's). The OBSERVE line names who wrote the stop.
   2. *Its account's quota above its line*: `budget.py` read as that account, at 0 borrowed days unless a live
      supervisor of that lane passed others. A quota that cannot be read counts as above the line.
   3. *The driver cannot act as its account* (`can_act`): the account's config directory exists and names a signed-in
@@ -623,26 +631,44 @@ The driver therefore serves every account, acts on its own, and is started by th
 
   The agents a lane starts are started exactly as its own tick starts them: the driver adds no permission mode, model
   or cap.
+- **A step runs in the host's environment, never a session's** (`step_env`). A driver that a session's `ensure` started
+  inherits that session's environment. A step gets the driver's own environment without what a Claude Code session
+  exports (`CLAUDECODE`, `CLAUDE_PID`, `CLAUDE_EFFORT`, `AI_AGENT` and every `CLAUDE_CODE_*` name), with the host's own
+  `CLAUDE_CODE_*` settings put back (`host_env`: the machine's and then the user's persistent environment, as the
+  scheduled task's process gets them), and the lane's `CLAUDE_CONFIG_DIR`.
+- **Every child the driver waits on is bounded and unattended** (`detached.run_bounded`, the one bounded wait): a step,
+  `can_act`'s checks, the HEAD reading, `adopt_main`'s git and gh, and the task query. It runs with every prompt turned
+  off and with git ending a stalled transfer itself (`GIT_HTTP_LOW_SPEED_LIMIT`, `GIT_HTTP_LOW_SPEED_TIME`). At its
+  deadline its whole tree is killed and its pipes are read for a bounded time: `subprocess.run(timeout=)` kills the
+  child alone, and a grandchild that inherited its pipes (git's `git-remote-https`) would keep the wait open.
 - **The supervisor configures; it does not own.** No driver is bound to a supervisor, and none ends with one. The
   supervisor's `ensure --supervisor-pid $PID` passes `--claude`, `--permission-mode`, `--max-agents`, `--borrow-days`
   and `--telemetry-dir`; `ensure` records them, with the supervisor and its lane, in `landing-driver/supervisor.json`
   when that supervisor holds the loop's lock (`configure`), and they are that lane's settings for as long as it holds
-  the lock (`settings_in_force`). `--max-agents 0` (`-ReviewAgents 0`) gives that lane no review step. Every other lane,
-  and every lane whose supervisor is gone, runs on the lanes' own tick defaults at 0 borrowed days. Settings passed
-  without `--supervisor-pid` are refused; `-LandLaneSeconds 0` calls nothing.
+  the lock (`settings_in_force`). The lane is the one the supervisor's lock names, never the environment of the
+  `ensure` that passes the settings; a lock that names no lane records nothing, and says so. `--max-agents 0`
+  (`-ReviewAgents 0`) gives that lane no review step. Every other lane, and every lane whose supervisor is gone, runs
+  on the lanes' own tick defaults at 0 borrowed days. Settings passed without `--supervisor-pid` are refused;
+  `-LandLaneSeconds 0` calls nothing.
 - **`ensure` is the one way the driver starts.** Anything may call it, and it is idempotent under the driver's OS lock
   (`landing-driver/driver.lock`): the supervisor every lane period, the session-start hook, `autostart.ps1` (before its
   STOP check) and the scheduled task `install-driver-task.ps1` registers. It starts the MAIN checkout's driver
   (`account.main_checkout`: a call from a worktree never starts a branch's code), in that checkout, and writes the start
-  to `<coord>/logs/landing-driver.log`. The driver outlives its caller (`detached.spawn_detached`, whose self-test
-  proves each case on Windows): a session that ends (its tree is killed; the session host's job, which kills on close,
-  lets the driver break away); a console that ends (the driver owns a console and a process group of its own); a
-  scheduled task's action that exits (Task Scheduler's job of a task refuses breakaway, so the driver stays in it, which
-  the launcher writes to the log: it outlives the action's exit and ends only if the task is ended or stopped, so the
-  task has no execution time limit). A caller under the windowless interpreter (`pythonw.exe`, the task's action) starts
-  the driver under its console twin (`detached.console_interpreter`), so nothing the driver starts opens a window. A
-  caller inside a job that kills on close and refuses breakaway (the gate's own) would see the driver end with that job;
-  the log says so.
+  to `<coord>/logs/landing-driver.log` before the launch. The driver writes to the log through the handle it inherits
+  from the launch, which on Windows writes at that handle's own offset, so a line written after the launch would lie
+  under the driver's first line. A driver under `pythonw.exe` has no stdout or stderr: `main` points both at the log
+  (`streams_to_log`), so what a verb says, an argument error and the traceback that ends it are read there. A running
+  driver older than this code (its run record names no lanes) holds the lock, so `ensure` starts none; `ensure`,
+  `status` and the health line name it and what ends it (`older_driver`). The driver outlives its caller
+  (`detached.spawn_detached`, whose self-test proves each case on Windows): a session that ends (its tree is killed;
+  the session host's job, which kills on close, lets the driver break away); a console that ends (the driver owns a
+  console and a process group of its own); a scheduled task's action that exits (Task Scheduler's job of a task
+  refuses breakaway, so the driver stays in it, which the launcher writes to the log: it outlives the action's exit
+  and ends only if the task is ended or stopped, so the task has no execution time limit). A caller under the
+  windowless interpreter (`pythonw.exe`, the task's action) starts the driver under its console twin
+  (`detached.console_interpreter`), so nothing the driver starts opens a window. A caller inside a job that kills on
+  close and refuses breakaway (the gate's own) would see the driver end with that job; the log says so; a launch that
+  fails for any other reason raises.
 - **It adopts main itself when no supervisor does** (`follow_main`, between cycles). While a live supervisor holds the
   loop's lock, adoption is the supervisor's (between its units); with none, the driver runs the same adoption
   (`adopt_main.adopt`, the AVAILABLE and STABLE rule of DESIGN-orchestrator-loop.md section 4.10) and says its line when
@@ -652,14 +678,20 @@ The driver therefore serves every account, acts on its own, and is started by th
   the process, as `SUPERVISOR_FILES` names the supervisor's); when the checkout's HEAD has changed one of them since the
   driver started, whoever moved it, the driver hands over: it starts `drive --successor-of <pid>` on the adopted code,
   the successor records `landing-driver/handover.json` naming its predecessor, and the predecessor ends, its lock released
-  as it exits; the successor takes the lock once its predecessor is gone. The lock is handed over and never left behind,
-  and two drivers cannot both hold it. A successor that does not start or record within `HANDOVER_S` leaves the old
-  driver driving, said, and none is started again at that commit.
+  as it exits. The successor waits up to `HANDOVER_S` for that lock (`take_lock`): the lock is the predecessor's
+  liveness, never its pid, which the system may have handed to another process. A fresh driver waits for the lock the
+  same way, so an `ensure` holding it for the instant of its probe delays it and never ends it; `wake` takes no lock
+  and reads whether a driver runs from its run record (`running`: `coord.lock_held` on its pid and start). The lock is
+  handed over and never left behind, and two drivers cannot both hold it. A successor that does not start or record
+  within `HANDOVER_S` leaves the old driver driving, said, and none is started again at that commit. A commit the driver
+  could not read as it started is never taken as current: HEAD is read again after every cycle, and once it reads, the
+  driver's own code counts as changed and it hands over; until then it says so once and drives on.
 - **The health line knows a lane nobody drives.** `lane_health.driver_state` reads, per lane, the run record: ACT;
   OBSERVE with its cause and why (the lane's plan in the record); or NOT RUNNING, for no record, a record whose process
   has ended (`coord.lock_held` on its pid and start, never a probe of the driver's lock), a live driver silent for
   longer than its longest step, an idle wait and a hand-over together (`driver_stale_s`, read from the driver's own
-  constants), or a driver that does not serve the lane. NOT RUNNING, or OBSERVE for any cause but a stop, prints ⛔ while
+  constants), a driver older than this code (`older_driver`), or a driver that does not serve the lane. NOT RUNNING, or
+  OBSERVE for any cause but a stop, prints ⛔ while
   any subject of that lane is not terminal: an open train of its journals, or a row of its own survey whose state
   `landing_states` does not mark terminal (a row of another account is not its own). A stop is a person's decision,
   so a lane stopped on purpose is no alarm. A lane with a survey and no train journal still has its line.
@@ -667,22 +699,34 @@ The driver therefore serves every account, acts on its own, and is started by th
   the scheduled task `\WiseOwl\COBOL landing driver` and is the owner's to run (elevated: only an administrator may
   create a boot trigger); it registers nothing unless run. Its action runs the main checkout's `landing_driver.py ensure`
   under `pythonw.exe`, with `ensure` idempotent under the driver's lock. Its triggers are at startup, at logon and every
-  5 minutes. Its settings are: no execution time limit (the driver lives in the task's job), a new instance ignored,
-  a missed start run when the host is next available, and no idle, battery or network condition. The logon type decides
-  what runs with nobody logged on:
+  5 minutes. Its settings are: no execution time limit (the driver lives in the task's job); a new instance run beside
+  any that still runs (`Parallel`), so no instance that has not ended, whether it waits on the driver in its job or on
+  an `ensure` that hangs, keeps the next start from running; a missed start run when the host is next available; and
+  no idle, battery or network condition. The logon type decides what runs with nobody logged on:
   - `Interactive` (the default) stores no credential, and nothing runs before a logon.
   - `S4U` runs, but without the user's stored secrets, so each lane observes on `can_act` until a logon.
-  - `Password` runs with every secret, and Task Scheduler stores the password.
+  - `Password` runs with every secret, and Task Scheduler stores the password. The password reaches
+    `Register-ScheduledTask` as text and the script drops it as that call returns; PowerShell module logging, where it
+    is on for the ScheduledTasks module, records it with the call's parameters (the help says so).
 
-  `-WhatIf` prints the task's XML, which `test_install_driver_task.ps1` checks.
+  `-WhatIf` prints the task's XML, which `test_install_driver_task.ps1` checks. The ScheduledTasks functions are a
+  module's (CDXML), out of reach of the script's `$ErrorActionPreference` when it runs from a prompt, so each call
+  states `-ErrorAction Stop`, and the script says the task is registered only once it has read it back
+  (`Register-DriverTask`), and removed only once it has found it gone (`Unregister-DriverTask`); the test replays a
+  failure of each against planted module functions.
 
   Nothing else registers, changes or removes the task: no lane, hook, `ensure`, `autostart.ps1` or test does, and a
-  drift test holds every script but the installer to naming no command that changes a scheduled task. The driver only
-  asks (`landing_driver.task_registered`, `schtasks /Query`). While the task is not registered, the lanes' health line
-  and `landing_driver.py status` print `landing_driver.task_line`, which names the task and the one line to run,
-  elevated, from the repository root (`landing_driver.INSTALL_COMMAND`):
+  drift test holds every script but the installer to naming no route that changes a scheduled task, in any case: the
+  ScheduledTasks and ScheduledJob cmdlets, `schtasks`, and the Task Scheduler's COM object (`Schedule.Service`). The
+  driver only asks (`landing_driver.task_registered`, `schtasks /Query`). While the task is not registered, the lanes'
+  health line and `landing_driver.py status` print `landing_driver.task_line`, which names the task and the one line to
+  run, elevated, from the repository root (`landing_driver.INSTALL_COMMAND`):
 
   `pwsh -NoProfile -File scripts\orchestrator\install-driver-task.ps1 -LogonType Password`
+- **At the cutover** a person ends what runs older code: the hand loop (`lanes-loop.sh`), and any driver older than
+  this code (`older_driver` names its pid; ending it ends it, and the next `ensure` starts the main checkout's driver).
+  Every live worktree merges main, so no supervisor or session in it runs an older `ensure`, which starts its own
+  checkout's driver.
 
 ## 10. Observability (W1)
 

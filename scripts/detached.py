@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """detached.py — THE ONE WAY a script starts a process that must OUTLIVE ITS CALLER.
 
-    from detached import spawn_detached
+    from detached import spawn_detached, run_bounded
     pid = spawn_detached([sys.executable, "tool.py", ...], log_path, cwd=repo)
+    p = run_bounded(["git", "fetch", ...], 120, cwd=repo)      # its opposite: below
     python scripts/detached.py --self-test
 
 Two callers need it: the loop's landing lane starts each `enqueue.py land` so that a supervisor tick that ends does not
@@ -26,7 +27,14 @@ the target's parent is gone before anyone walks the caller's tree, and no walk f
     caller that runs under pythonw (a scheduled task's action) still starts a target that owns a console.
   * POSIX: the target starts a new session (no signal to the caller's process group reaches it) and is re-parented to
     init when the launcher exits.
-The target's stdin is the null device and its stdout and stderr are APPENDED to `log`."""
+The target's stdin is the null device and its stdout and stderr are APPENDED to `log`.
+
+ITS OPPOSITE, A CHILD THAT MUST NOT OUTLIVE ITS DEADLINE, is `run_bounded`: THE ONE BOUNDED WAIT on a child whose output
+the caller reads (the landing driver's steps and account checks, adopt_main's git and gh). At the deadline it kills the
+child's whole tree (`kill_tree`) before it reads the pipes again, and that read is bounded too. subprocess.run(timeout=)
+kills the child alone, so a grandchild that inherited its pipes (git's git-remote-https on a stalled read) lives on, and
+on Windows run then reads those pipes with no limit: the caller would wait for as long as the grandchild lived. Every
+such child runs UNATTENDED."""
 from __future__ import annotations
 
 import json
@@ -36,10 +44,21 @@ import signal
 import subprocess
 import sys
 import time
+from typing import Mapping
 from standard_streams import ensure_utf8
 
 #: The launcher's one answer line: `DETACHED <json>` with the target's pid and whether it left the caller's job.
 ANSWER = "DETACHED "
+#: Windows' answer to CREATE_BREAKAWAY_FROM_JOB in a job that refuses breakaway (ERROR_ACCESS_DENIED). Any other error
+#: of that launch (a program or a working directory that is not there) is that error, never a refusal.
+REFUSED_BREAKAWAY = 5
+#: What every child a script waits on unattended runs with (`run_bounded`): no prompt waits for a person (git's, the Git
+#: Credential Manager's, the GitHub CLI's), and git ends an HTTP transfer slower than GIT_HTTP_LOW_SPEED_LIMIT bytes a
+#: second for GIT_HTTP_LOW_SPEED_TIME seconds itself, so a stalled read fails long before its caller's deadline.
+UNATTENDED = {"GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never", "GH_PROMPT_DISABLED": "1",
+              "GIT_HTTP_LOW_SPEED_LIMIT": "1000", "GIT_HTTP_LOW_SPEED_TIME": "60"}
+#: How long `run_bounded` reads the pipes of a tree it killed: they close as the tree dies.
+KILLED_READ_S = 10
 
 
 def _launch(spec: dict) -> int:
@@ -54,7 +73,9 @@ def _launch(spec: dict) -> int:
             base = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
             try:
                 p = subprocess.Popen(spec["argv"], creationflags=base | subprocess.CREATE_BREAKAWAY_FROM_JOB, **kw)
-            except OSError:  # the caller's job refuses breakaway: the target stays in it
+            except OSError as exc:
+                if getattr(exc, "winerror", None) != REFUSED_BREAKAWAY:
+                    raise
                 out.write(f"detached.py: the caller's job refused breakaway, so {spec['argv'][0]} stays in it and "
                           "ends when that job ends\n".encode("utf-8"))
                 out.flush()
@@ -156,6 +177,27 @@ def kill_tree(pid: int) -> None:
         raise ChildProcessError(f"kill_tree: process {pid} leads no process group (it was started without "
                                 "start_new_session), so it alone was killed and what it started may live on "
                                 "(kb/Work PB4072)") from None
+
+
+def run_bounded(argv: list[str], timeout: float, *, cwd: str | os.PathLike | None = None,
+                env: "Mapping[str, str] | None" = None) -> subprocess.CompletedProcess:
+    """Run `argv` UNATTENDED (in `env`, else this process's environment, with UNATTENDED over it) and wait for it at
+    most `timeout` seconds (module doc, ITS OPPOSITE): its exit code, stdout and stderr, each read whole. At the deadline
+    its whole tree is killed (`kill_tree`; it leads a process group of its own on POSIX), what its pipes still hold is
+    read for at most KILLED_READ_S, and subprocess.TimeoutExpired is raised. A program that cannot start raises OSError."""
+    p = subprocess.Popen([str(a) for a in argv], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                         text=True, encoding="utf-8", errors="replace", cwd=cwd,
+                         env={**(os.environ if env is None else env), **UNATTENDED}, start_new_session=os.name != "nt")
+    try:
+        out, err = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        kill_tree(p.pid)
+        try:
+            p.communicate(timeout=KILLED_READ_S)
+        except subprocess.TimeoutExpired:
+            pass   # a process outside the tree still holds a pipe: its reader threads are left to it, never the caller
+        raise subprocess.TimeoutExpired(p.args, timeout) from None
+    return subprocess.CompletedProcess(p.args, p.returncode, out, err)
 
 
 def _wait_for(predicate, what: str, limit_s: float = 120.0) -> None:
@@ -400,13 +442,18 @@ def self_test() -> int:
                f"alive {alive_after_kill}; log {log.read_text(encoding='utf-8', errors='replace')!r}")
         survivor = None
 
-        # 2. a target that cannot start is the caller's error, never a pid of nothing
+        # 2. a target that cannot start is the caller's error, never a pid of nothing, and never read as a job that
+        #    refused breakaway: only ERROR_ACCESS_DENIED is that refusal (REFUSED_BREAKAWAY), so its log says none
+        never = root / "never.log"
         try:
-            spawn_detached([str(root / "no-such-program.exe")], root / "never.log")
+            spawn_detached([str(root / "no-such-program.exe")], never)
             refused = False
         except OSError:
             refused = True
         expect("a target that cannot start raises OSError (the launcher's answer is missing)", refused)
+        said = never.read_text(encoding="utf-8", errors="replace") if never.exists() else ""
+        expect("... and its log says no refused breakaway: the launch failed, the job refused nothing",
+               "refused breakaway" not in said, said)
 
         # 3. a launch opens no window: the target OWNS a console with no visible window, so every
         #    console program it starts (enqueue.py, git, pwsh, dotnet) shares it. Under DETACHED_PROCESS the target has
@@ -468,6 +515,37 @@ def self_test() -> int:
             expect("a live process that refuses kill(pid, 0) with EPERM (another user's) reads as running; nothing raises",
                    said == "True", said)
         expect("a pid no process has reads dead", pid_alive(2 ** 22 + 12345) is False)
+
+        # 6. a bounded wait kills the child's WHOLE TREE at its deadline (run_bounded): here a grandchild that inherited
+        #    the child's pipes and outlives it, as git's git-remote-https does on a stalled read. subprocess.run(timeout=)
+        #    kills the child alone, so the grandchild finishes its sleep and writes its mark (and on Windows run waits for
+        #    it). A deadline that came before the grandchild started proves nothing, so it is lengthened until one did:
+        #    no time limit decides the verdict.
+        gpid, gdone = root / "grandchild.pid", root / "grandchild.done"
+        grandchild = ("import os, pathlib, time\n"
+                      f"tmp = pathlib.Path({str(gpid)!r} + '.tmp')\n"
+                      "tmp.write_text(str(os.getpid()), encoding='utf-8')\n"
+                      f"os.replace(tmp, {str(gpid)!r})\n"
+                      "time.sleep(60)\n"
+                      f"pathlib.Path({str(gdone)!r}).write_text('finished', encoding='utf-8')\n")
+        child = f"import subprocess, sys\nsubprocess.Popen([sys.executable, '-c', {grandchild!r}]).wait()\n"
+        timed_out, limit = False, 4
+        while not gpid.exists() and limit <= 64:
+            try:
+                run_bounded([sys.executable, "-c", child], limit)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+            limit *= 4
+        grand = int(gpid.read_text(encoding="utf-8"))
+        _wait_for(lambda: not pid_alive(grand), "the grandchild's end")
+        expect("a bounded wait kills the whole tree at its deadline: the grandchild holding the child's pipes never "
+               "finishes, and the wait raises TimeoutExpired", timed_out and not gdone.exists(),
+               f"timed out {timed_out}; the grandchild finished {gdone.exists()}")
+        p = run_bounded([sys.executable, "-c", "import os, sys; print(os.environ['GIT_TERMINAL_PROMPT']); "
+                         "print('to stderr', file=sys.stderr); sys.exit(3)"], 60)
+        expect("a child that ends in time gives its exit code, stdout and stderr apart, and runs UNATTENDED",
+               (p.returncode, p.stdout.strip(), p.stderr.strip()) == (3, UNATTENDED["GIT_TERMINAL_PROMPT"], "to stderr"),
+               repr(p))
     finally:
         if survivor is not None and pid_alive(survivor):
             kill_tree(survivor)

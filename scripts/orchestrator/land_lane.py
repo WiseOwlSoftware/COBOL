@@ -1514,19 +1514,21 @@ def stop_reason(cdir: pathlib.Path) -> str | None:
 
 def loop_stop(cdir: pathlib.Path, lane: str) -> str | None:
     """Why no agent of the account lane `lane` may start: a stop ADDRESSED to it (DESIGN-landing-pipeline.md section
-    9.3). The owner's global stop addresses every lane. The loop's STOP and its fleet stop `scratch/STOP-loop` address
-    the lane of the supervisor that runs or last ran the loop (coord.loop_lane), and every lane while no supervisor has
-    recorded its lane. `stop_reason` is this without HALT, which is the landing's alone. THE one reader of the three:
-    the review lane (review_lane.py) starts no reviewer or finisher under any of them either, and the landing driver
-    observes a lane under one."""
+    9.3), naming who wrote it. The owner's global stop addresses every lane. The loop's STOP and its fleet stop
+    `scratch/STOP-loop` address the lane of the supervisor that runs or last ran the loop (coord.loop_addresses), and
+    every lane while no supervisor has recorded its lane. A STOP a person wrote (stop.ps1) stands until a person clears
+    it; the fleet stop is the supervisor's own and ends with it (coord.loop_fleet_stop). `stop_reason` is this without
+    HALT, which is the landing's alone. THE one reader of the three: the review lane (review_lane.py) starts no reviewer
+    or finisher under any of them either, and the landing driver observes a lane under one."""
     if (g := coord.global_stop(str(cdir))).exists():
-        return f"the owner's global STOP ({g})"
-    loop = coord.loop_lane(cdir)
-    if loop not in (None, lane):
+        return f"the owner's global STOP ({g}), a person's (stop.ps1 -Global): it stands until stop.ps1 -Clear -Global"
+    if not coord.loop_addresses(cdir, lane):
         return None
-    for path, what in ((cdir / "STOP", "the loop's STOP"), (coord.fleet_stop(cdir / "scratch", "loop"), "the loop's fleet stop")):
-        if path.exists():
-            return f"{what} ({path})" + ("" if loop else "; no supervisor has recorded its lane, so it stops every lane")
+    every = "" if coord.loop_lane(cdir) else "; no supervisor has recorded its lane, so it stops every lane"
+    if (s := cdir / "STOP").exists():
+        return f"the loop's STOP ({s}), a person's (stop.ps1): it stands until stop.ps1 -Clear{every}"
+    if fleet := coord.loop_fleet_stop(cdir):
+        return f"the loop's fleet stop {fleet}{every}"
     return None
 
 

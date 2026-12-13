@@ -1,9 +1,11 @@
 #Requires -Version 7.0
 # SELF-TEST-PLATFORM: windows — the subject defines a Windows Task Scheduler task (Register-ScheduledTask, pythonw.exe)
-# Self-test for install-driver-task.ps1, by -WhatIf alone: the task it prints is the task it would register (the
-# triggers, the settings, the principal of each logon type, the action), and every cmdlet and program that could
-# register, change, start, stop or remove a task, or ask for a password, is shadowed here by a tripwire, so nothing is
-# registered, started or removed on this host.
+# Self-test for install-driver-task.ps1, by -WhatIf: the task it prints is the task it would register (the triggers,
+# the settings, the principal of each logon type, the action), and every cmdlet and program that could register, change,
+# start, stop or remove a task, or ask for a password, is shadowed here by a tripwire, so nothing is registered, started
+# or removed on this host. Then its registration and removal, dot-sourced as from a prompt, against planted ScheduledTasks
+# functions that fail as the real ones do there (a module's function reads the session's $ErrorActionPreference): a failure stops
+# them and nothing reads as registered or removed.
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 $repo = Split-Path (Split-Path $here -Parent) -Parent
@@ -49,7 +51,7 @@ if ($null -ne $t) {
         $task.Triggers.TimeTrigger.StartBoundary -match '^\d{4}-\d\d-\d\dT\d\d:\d\d:00$')
     $s = $task.Settings
     Check 'no execution time limit (the driver stays in the task''s job)' ($s.ExecutionTimeLimit -eq 'PT0S')
-    Check 'a new instance is ignored while one runs' ($s.MultipleInstancesPolicy -eq 'IgnoreNew')
+    Check 'a new instance runs beside any that still runs (an instance that has not ended never blocks the next)' ($s.MultipleInstancesPolicy -eq 'Parallel')
     Check 'a missed start runs when the host is next available' ($s.StartWhenAvailable -eq 'true')
     Check 'no idle, battery or network condition' (
         $s.RunOnlyIfIdle -eq 'false' -and $s.IdleSettings.StopOnIdleEnd -eq 'false' -and $s.DisallowStartIfOnBatteries -eq 'false' -and
@@ -84,6 +86,82 @@ Check 'the help states each logon choice''s consequence' (
     $help -match 'A changed password stops the task' -and $help -match 'elevated PowerShell')
 
 Check "no tripwire fired: nothing was registered, changed, started, stopped or removed, and no password asked for ($($script:tripped -join ', '))" ($script:tripped.Count -eq 0)
+
+# A FAILURE STOPS THE REGISTRATION AND THE REMOVAL. Run from a prompt (`& install-driver-task.ps1`), the installer's
+# $ErrorActionPreference = 'Stop' is its own scope's and the session's stays Continue (under `pwsh -File` the script's is
+# the session's). The ScheduledTasks functions are a module's (CDXML), and a module's function reads the session's
+# preference, so an error they write passes on unless the call states -ErrorAction Stop. CONTROL: the real
+# Get-ScheduledTask, asked about a task that does not exist (it reads and changes nothing), passes its error on there.
+# Then the real module is unloaded and kept from loading again, and planted functions of a module of their own fail the
+# same way, record their calls and touch no task; the installer is dot-sourced into that scope.
+Remove-Item -Path Function:\Register-ScheduledTask, Function:\Unregister-ScheduledTask   # this script's tripwires
+$global:ErrorActionPreference = 'Continue'
+try {
+    & {
+        $ErrorActionPreference = 'Stop'   # the installer's own scope, as from a prompt
+        $passed = $false
+        try { $null = Get-ScheduledTask -TaskName 'no such task' -TaskPath '\WiseOwl\NoSuchPath\' 2>$null; $passed = $true } catch { }
+        Check 'CONTROL: run as from a prompt, the real Get-ScheduledTask''s error passes on through the script''s $ErrorActionPreference = Stop' $passed
+        Import-Module Microsoft.PowerShell.Management, Microsoft.PowerShell.Utility
+        Remove-Module ScheduledTasks
+        $PSModuleAutoLoadingPreference = 'None'   # a call below resolves to a planted function or to nothing
+        New-Module -Name 'PlantedScheduledTasks' -ScriptBlock {
+            $script:calls = [Collections.Generic.List[string]]::new(); $script:fail = ''; $script:present = $false
+            function Set-PlantedTasks([string]$Fail, [bool]$Present) { $script:fail = $Fail; $script:present = $Present; $script:calls.Clear() }
+            function Get-PlantedCalls { return ($script:calls -join ' ') }
+            function Register-ScheduledTask {
+                [CmdletBinding()] param($Xml, $TaskName, $TaskPath, $User, $Password, [switch]$Force)
+                $script:calls.Add('register')
+                if ($script:fail -eq 'register') { Write-Error 'planted: Access is denied.'; return }
+                $script:present = $script:fail -ne 'not kept'
+            }
+            function Unregister-ScheduledTask {
+                [CmdletBinding(SupportsShouldProcess)] param($TaskName, $TaskPath)
+                $script:calls.Add('unregister')
+                if ($script:fail -eq 'unregister') { Write-Error 'planted: Access is denied.'; return }
+                $script:present = $script:fail -eq 'not removed'
+            }
+            function Get-ScheduledTask {
+                [CmdletBinding()] param($TaskName, $TaskPath)
+                $script:calls.Add('get')
+                if ($script:present) { return [pscustomobject]@{ TaskName = $TaskName; TaskPath = $TaskPath } }
+                Write-Error "No MSFT_ScheduledTask objects found with property 'TaskName' equal to '$TaskName'."
+            }
+            Export-ModuleMember -Function *
+        } | Import-Module -Force
+        $real = @('Register-ScheduledTask', 'Unregister-ScheduledTask', 'Get-ScheduledTask') |
+            Where-Object { (Get-Command $_ -ErrorAction SilentlyContinue).ModuleName -ne 'PlantedScheduledTasks' }
+        Check "the planted functions are the ones a call resolves to (else nothing below runs): $real" (-not $real)
+        if ($real) { return }
+        Set-PlantedTasks 'register' $true
+        $passed = $false
+        try { Register-ScheduledTask -Xml 'x' -TaskName 'n' -TaskPath '\' 2>$null; $passed = $true } catch { }
+        Check 'CONTROL: a planted function''s error passes on there too' $passed
+        . $installer
+        $register = @{ Xml = 'x'; TaskName = 'COBOL landing driver'; TaskPath = '\WiseOwl\'; Force = $true }
+        foreach ($arm in @(
+                @('register', $true, 'a registration that fails, beside the task an earlier run registered'),
+                @('not kept', $false, 'a registration that reports no error, with no task registered after it'))) {
+            Set-PlantedTasks $arm[0] $arm[1]
+            $said = $null
+            try { $said = Register-DriverTask $register 2>$null } catch { $said = "threw: $_" }
+            Check "$($arm[2]): it stops, and nothing reads as registered ($said; $(Get-PlantedCalls))" ("$said" -like 'threw: *')
+        }
+        Set-PlantedTasks '' $false
+        $t = Register-DriverTask $register
+        Check "a registration that succeeds is read back ($(Get-PlantedCalls))" ($t.TaskName -eq 'COBOL landing driver' -and (Get-PlantedCalls) -eq 'register get')
+        foreach ($arm in @(@('unregister', 'a removal that fails'), @('not removed', 'a removal that reports no error, with the task still registered'))) {
+            Set-PlantedTasks $arm[0] $true
+            $said = 'returned'
+            try { Unregister-DriverTask 'COBOL landing driver' '\WiseOwl\' 2>$null } catch { $said = "threw: $_" }
+            Check "$($arm[1]): it stops, and nothing reads as removed ($said; $(Get-PlantedCalls))" ($said -like 'threw: *')
+        }
+        Set-PlantedTasks '' $true
+        Unregister-DriverTask 'COBOL landing driver' '\WiseOwl\'
+        Check "a removal that succeeds is checked gone ($(Get-PlantedCalls))" ((Get-PlantedCalls) -eq 'unregister get')
+        Remove-Module PlantedScheduledTasks
+    }
+} finally { $global:ErrorActionPreference = 'Stop' }
 
 foreach ($f in $failed) { Write-Host "FAIL: $f" }
 Write-Host "install-driver-task self-test: $($checks - $failed.Count)/$checks checks $(if ($failed.Count) { 'RED' } else { 'OK' })"

@@ -32,26 +32,83 @@ per account with the briefing session's seven decisions, each built with its des
    addendum of this date).
 7. **`install-driver-task.ps1`** defines the host's task:
    - triggers: at startup, at logon and every 5 minutes;
-   - settings: no time limit, a new instance ignored, a missed start run when the host is next available, and no
-     idle or battery condition;
+   - settings: no time limit, a new instance run beside one that still runs (`Parallel`), a missed start run when
+     the host is next available, and no idle or battery condition;
    - logon type: Interactive, S4U or Password, with each consequence stated in the help;
    - `-WhatIf` prints the XML and registers nothing.
 
+**The design review's fourteen findings**, each verified in the code first and fixed at its root, with the case that
+fails on a copy of the branch with that fix undone (the controls):
+
+1. **The task ignored a new instance while one ran**, so an instance that never ended (an `ensure` that hangs, or
+   the driver in the task's job) kept every later start from running. It is `Parallel`; `ensure` is idempotent.
+   Case: `test_install_driver_task.ps1`.
+2. **A bounded wait that did not bound.** `subprocess.run(timeout=)` kills the child alone and then reads its pipes
+   with no limit on Windows, and git's `git-remote-https` inherits them. `detached.run_bounded` is the one bounded
+   wait: unattended, git's own stall limits set, the whole tree killed at the deadline, the pipes read for a bounded
+   time. Every child the driver waits on uses it (`_run`, `can_act`, `_head`, `task_registered`, `adopt_main._git`,
+   `adopt_main.real_gh`). Case: `detached.py --self-test`, "a bounded wait kills the whole tree at its deadline";
+   with `subprocess.run` in its place, the grandchild finishes.
+3. **The fleet stop outlived the supervisor that wrote it.** A stop a person writes stands until a person clears
+   it; `scratch/STOP-loop` records its writer (orchestrate.ps1 `Write-FleetStop`), which removes it as it ends
+   (`Remove-OwnFleetStop`), and a reader that finds its writer ended removes it (`coord.loop_fleet_stop`). The
+   OBSERVE line names the writer. Cases: `test_landing_driver.py` case 040, "REPLAY: the fleet stop of a supervisor
+   that has ended"; `test_orchestrate_winddown.ps1`, "the supervisor's own fleet stop ended with it".
+4. **The lane was recorded only by `configure`.** Take-Lock records `owner.py --lane` in `orchestrate.lock`, and
+   Release-Lock keeps the lock as `orchestrate.last.json`; `coord.loop_lane` reads the lane there, and `configure`
+   records settings for that lane. `review_lane.stop_line` names the loop's stops only to the lane they address.
+   Cases: case 040's replay (an earlier mythos supervisor's settings on record, the operator's supervisor holding
+   the loop), case 080, `review_lane.py --self-test`, `test_owner.py` case 080.
+5. **A failed registration passed as success.** The ScheduledTasks functions are CDXML, out of reach of the script's
+   `$ErrorActionPreference` when it runs from a prompt (under `pwsh -File` the script's preference is the
+   session's). `-ErrorAction Stop` on each call, and the task read back before "registered" (`Register-DriverTask`)
+   and checked gone before "removed" (`Unregister-DriverTask`). Case: the test's planted-module arms, after a
+   control that the real `Get-ScheduledTask`'s error passes on there.
+6. **Lock hand-over races.** (a) The successor judged its predecessor by its pid, which the system can hand on; it
+   now waits for the lock (`take_lock`). (b) A fresh driver tried the lock once, so an `ensure`'s probe could end
+   it; it waits `HANDOVER_S`, and `wake` takes no lock (`running`). Cases: 260's replay with a live pid, 050's
+   replay with a probe released on the third second, 050's "`wake` takes no lock".
+7. **An unread start commit read as current.** It counts as changed once HEAD reads, and is said once while HEAD
+   cannot be read. Case 265.
+8. **A driver older than this code holds the lock.** `ensure`, `status` and the health line name it and what ends
+   it (`older_driver`); section 9.3's cutover says live worktrees merge main. Cases 235 and `test_lane_health.py`
+   case 050.
+9. **`ensure`'s log line lay under the driver's first line** (an inherited handle writes at its own offset). The
+   line is written before the launch. Case 230's replay launches for real.
+10. **pythonw has no stderr.** `streams_to_log` points stdout and stderr at the driver's log. Case 290.
+11. **`except OSError` in the launcher was too broad.** Only `REFUSED_BREAKAWAY` (error 5) is the refusal; any other
+   error raises. Case: `detached.py --self-test`, "its log says no refused breakaway".
+12. **The plaintext password lingered.** Dropped as the call returns; the help says what module logging records.
+13. **The drift sweep missed routes.** Case-insensitive, with the ScheduledJob cmdlets and the COM object; planted
+   lines hold the pattern. Case 280 (the committed pattern finds none of the six planted routes).
+14. **Replays that missed the real trigger.** Case 200 launches for real; case 230 replays finding 9; case 260 runs
+   a live pid (6a) and case 050 a held probe (6b).
+
+**A step's environment** (decided here). A step runs in the host's environment, never a session's: `step_env` drops
+what a Claude Code session exports (`CLAUDECODE`, `CLAUDE_PID`, `CLAUDE_EFFORT`, `AI_AGENT`, every `CLAUDE_CODE_*`)
+and puts back the host's own `CLAUDE_CODE_*` settings (`host_env`, the registry's machine and user environment), so a
+driver a session started runs its steps as the scheduled task's would. Case 205.
+
+**Filed on the way.** PB7129: seven scripts whose help block never parses.
+
 **Sites:**
 - `scripts/orchestrator/landing_driver.py` (whole: the driver is rebuilt to serve every account lane with no session);
-- `scripts/detached.py` (`spawn_detached`, `console_interpreter`, `_launch`, `_windows_caller_arms`);
-- `scripts/orchestrator/adopt_main.py` (`adopt`, `supervisor_files_changed`, `ADOPT_LOCK`);
+- `scripts/detached.py` (`spawn_detached`, `console_interpreter`, `_launch`, `_windows_caller_arms`, `run_bounded`);
+- `scripts/orchestrator/adopt_main.py` (`adopt`, `supervisor_files_changed`, `ADOPT_LOCK`, `_git`, `real_gh`);
 - `scripts/orchestrator/landing_measure.py` (`record_step`, `step_gaps`);
 - `scripts/orchestrator/lane_health.py` (`driver_state`, `driver_stale_s`, `waiting_rows`, `lanes_of`, `lines`, `main`);
 - `scripts/orchestrator/land_lane.py` (`loop_stop`, `view`);
-- `scripts/orchestrator/review_lane.py` (`tick`, `run_agent`);
-- `scripts/orchestrator/coord.py` (`LOOP_SUPERVISOR`, `loop_lane`);
-- `scripts/orchestrator/orchestrate.ps1` (`Start-DriverCall`);
+- `scripts/orchestrator/review_lane.py` (`tick`, `run_agent`, `stop_line`);
+- `scripts/orchestrator/coord.py` (`LOOP_SUPERVISOR`, `LOOP_LAST`, `FLEET_STOP_WRITER`, `loop_lane`, `loop_addresses`,
+  `loop_fleet_stop`);
+- `scripts/orchestrator/owner.py` (`main`);
+- `scripts/orchestrator/orchestrate.ps1` (`Start-DriverCall`, `Take-Lock`, `Release-Lock`, `Write-FleetStop`,
+  `Remove-OwnFleetStop`, `Restart-Supervisor`);
 - `scripts/orchestrator/autostart.ps1` (whole: a script with no functions, whose order gains the `ensure` call);
 - `scripts/orchestrator/install-driver-task.ps1` (whole: a new script);
 - `scripts/hooks/session_start.py` (`ensure_driver`);
 - `docs/rearchitecture/DESIGN-landing-pipeline.md` (sections 7.2, 9.2, 9.3, 10);
-- `docs/rearchitecture/DESIGN-orchestrator-loop.md` (sections 4.9, 4.9.1, 4.9.2, 4.10, 10a).
+- `docs/rearchitecture/DESIGN-orchestrator-loop.md` (sections 2, 4, 4.6, 4.9, 4.9.1, 4.9.2, 4.10, 10a).
 
 **Witnesses.** Each replay fails on the code before it.
 
@@ -78,10 +135,9 @@ per account with the briefing session's seven decisions, each built with its des
   `pwsh -NoProfile -File scripts\orchestrator\install-driver-task.ps1 -LogonType Password`. Nothing else registers,
   changes or removes the task. The driver only asks (`task_registered`, `schtasks /Query`), and case 280 holds every
   other script to naming no command that changes a scheduled task.
-- **The cutover is a person's.** It stops the hand loop (`lanes-loop.sh`) and the driver that runs the base's
-  code.
-- **Review-agent prompts.** `review_lane.stop_line` still tells a review agent to stop on `scratch/STOP-loop`
-  whatever its lane. It is outside this branch's sites.
+- **The cutover is a person's.** It stops the hand loop (`lanes-loop.sh`) and any driver older than this code
+  (`older_driver` names its pid), and every live worktree merges main, so no supervisor or session in a worktree runs
+  an older `ensure`, which starts its own checkout's driver.
 - **Section 0 of the landing design.** Row "The driver observes while the loop is stopped" cites
   `landing_driver.mode`, which no longer exists. Row 8 of section 0.1 has its driver half built. Both are the
   designer's to edit.
