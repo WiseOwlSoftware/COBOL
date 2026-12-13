@@ -4,7 +4,9 @@
     python scripts/orchestrator/lane_measure.py [--account mythos] [--since 20261129T000000Z] [--until <train id>] [--json]
 
 The measurement the landing-pipeline design was decided on, as a command: per account, the trains built and their outcomes, the gates
-by verdict class with their gate-hours, the bisection's subset gates, and the red rate by train size.
+by verdict class with their gate-hours, the whole-population gates spent on attribution (the halves' subsets `-b<k>` and the
+base's control `-c`, section 4), the probes the search ran, the members it named with no control probe at the base, and the
+red rate by train size.
 
 Two readings, one result. A train with a journal (`<coord>/train-lane/<account>/trains/<id>.jsonl`, train_state.py) is
 read from it: its members from `built` (or `bisect`), its outcome from `finished`, each gate from `gate-read` (class and
@@ -43,13 +45,14 @@ CLASSES = ("GREEN", "RED", "HUNG", "NONE")
 
 @dataclasses.dataclass(frozen=True)
 class Gate:
-    subject: str          # the train id, or `<id>-b<k>` for a bisection subset
+    subject: str          # the train id, `<id>-b<k>` for a half, `<id>-c` for the base's control
     cls: str              # one of CLASSES
     minutes: float
 
     @property
     def subset(self) -> bool:
-        return "-b" in self.subject
+        """A whole-population gate spent on attribution: a half or the base's control (never a train's own gate)."""
+        return "-b" in self.subject or self.subject.endswith("-c")
 
 
 @dataclasses.dataclass
@@ -59,6 +62,8 @@ class Train:
     outcome: str | None   # green | red | None (no `finished`)
     gates: list[Gate]
     source: str           # journal | legacy
+    probes: int = 0       # the search's probes (journal only)
+    unprobed_names: int = 0   # members named with no control probe at the base nor a base gate (journal only)
 
 
 def stamp(s: str) -> float:
@@ -103,8 +108,9 @@ def legacy_trains(history: pathlib.Path, logs: dict[str, list[Gate]]) -> list[Tr
     for tid, evs in by.items():
         built = next((e for e in evs if e["event"] == "built" and e["train"] == tid), None)
         fin = next((e for e in evs if e["event"] == "finished"), None)
+        # the legacy search had no control at the base: every member it named was named without one
         out.append(Train(tid, list(built["members"]) if built else [], fin["outcome"] if fin else None,
-                         logs.get(tid, []), "legacy"))
+                         logs.get(tid, []), "legacy", unprobed_names=1 if fin and fin.get("red") else 0))
     return out
 
 
@@ -115,7 +121,10 @@ def journal_train(path: pathlib.Path) -> Train | None:
         return None
     built = next((e for e in events if e["event"] == "built" and e.get("subject") == st.train), None)
     gates = [Gate(str(e["subject"]), str(e["class"]), float(e.get("minutes") or 0)) for e in events if e["event"] == "gate-read"]
-    return Train(st.train, list(built["merged"]) if built else [], st.outcome if st.terminal else None, gates, "journal")
+    controlled = any((e["event"] == "probe" and e.get("target") == "base") or e["event"] == "control" for e in events)
+    named = sum(len(e.get("named") or ({e["red"]: 0} if e.get("red") else {})) for e in events if e["event"] == "located")
+    return Train(st.train, list(built["merged"]) if built else [], st.outcome if st.terminal else None, gates, "journal",
+                 probes=sum(1 for e in events if e["event"] == "probe"), unprobed_names=0 if controlled else named)
 
 
 def trains(cdir: pathlib.Path, account: str) -> list[Train]:
@@ -145,6 +154,7 @@ def measure(ts_: Iterable[Train]) -> dict[str, Any]:
         "gate_hours": hours(gates), "not_green_hours": hours([g for g in gates if g.cls != "GREEN"]),
         "subset_gates": len(subsets), "subset_hours": hours(subsets),
         "subset_green": sum(g.cls == "GREEN" for g in subsets),
+        "probes": sum(t.probes for t in tl), "named_without_control": sum(t.unprobed_names for t in tl),
         "red_by_size": {str(k): f"{v[0]}/{v[1]}" for k, v in sorted(by_size.items())},
         "sources": dict(collections.Counter(t.source for t in tl)),
     }
@@ -154,7 +164,8 @@ def render(account: str, m: dict[str, Any]) -> list[str]:
     return [f"{account}: {m['built']} trains built ({m['trains']} records): {m['green']} green, {m['red']} red, "
             f"{m['no_outcome']} with no outcome",
             f"  {m['gates']} gates {m['by_class']}: {m['gate_hours']} gate-h, {m['not_green_hours']} not green",
-            f"  bisection: {m['subset_gates']} subset gates, {m['subset_hours']} h, {m['subset_green']} green",
+            f"  attribution: {m['subset_gates']} subset gates, {m['subset_hours']} h, {m['subset_green']} green; "
+            f"{m['probes']} probes; {m['named_without_control']} named with no control probe",
             f"  red by size: {m['red_by_size']}",
             f"  read from: {m['sources']}"]
 

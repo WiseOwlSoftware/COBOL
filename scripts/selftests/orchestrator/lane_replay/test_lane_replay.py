@@ -59,6 +59,33 @@ def case_030_the_sweep_catches_a_lane_that_launches_twice(expect):
                  (base.outcome()["launches"], w.outcome()["launches"]), ([(("a", "b"), 1)], [(("a", "b"), 2)]))
 
 
+def case_040_recorded_red_trains_are_searched_again_by_their_measured_mechanism(expect):
+    """The acceptance figure's reading (`recorded`) over a planted measurement: a main red (C) the old search blamed on its
+    member with one subset gate, and a member's own red (A) it found with two, are each located by probes alone; a
+    non-observation (D) with no member named is searched through the base's gate and the halves."""
+    import json
+    d = scratch_dir("replay-recorded-")
+    gate = {"v_kind": "RED", "gate_min": 30.0}
+    trains = [
+        {"train": "20261129T031339Z", "outcome": "red", "members": ["m1", "m2"], "red_member": "m1", "gates": [gate],
+         "bisect_subsets": [{"gates": [{"gate_min": 1.2}]}]},
+        {"train": "20261129T044350Z", "outcome": "red", "members": ["a1", "a2", "a3"], "red_member": "a3", "gates": [gate],
+         "bisect_subsets": [{"gates": [{"gate_min": 20.0}]}, {"gates": [{"gate_min": 20.0}]}]},
+        {"train": "20261204T071813Z", "outcome": "red", "members": ["d1", "d2"], "red_member": None, "gates": [gate],
+         "bisect_subsets": [{"gates": [{"gate_min": 10.0}]}]},
+        {"train": "20261205T000000Z", "outcome": "green", "members": ["g1"], "gates": [gate], "bisect_subsets": []}]
+    mech = {"20261129T031339Z": "C common cause", "20261129T044350Z": "A multi-member", "20261204T071813Z": "D host"}
+    (d / "trains.jsonl").write_text("".join(json.dumps(t) + "\n" for t in trains), encoding="utf-8", newline="\n")
+    (d / "classified.jsonl").write_text("".join(json.dumps({"train": k, "base": k, "mechanism": v}) + "\n"
+                                                for k, v in mech.items()), encoding="utf-8", newline="\n")
+    got = lr.recorded(d, d / "worlds")
+    expect.equal("three red trains; four recorded subset gates before; C and A take none after; D takes the base's gate and "
+                 "its two halves; nobody is named with no control; the main red is MAIN RED",
+                 (got["red_trains"], got["before_gates"], got["by_mechanism"]["C"]["after"], got["by_mechanism"]["A"]["after"],
+                  got["by_mechanism"]["D"]["after"], got["named_without_control"], got["main_red"]),
+                 (3, 4, 0, 0, 3, 0, 1))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

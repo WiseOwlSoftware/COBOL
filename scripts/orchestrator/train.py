@@ -59,13 +59,15 @@ again; a red no member's path explains, and a red self-test (gate_audits.TEST_RU
 changed inputs, never the change that broke it), is left to the gate and its bisection. `release` writes the gated tip as the report's
 HEAD and lists the commits made on the train after its build (`**built:**` is the build's head).
 
-THE GATE RED. A red train is bisected by halves (`bisect`): the first half of the members is gated as its own train
-(`build --members`), GREEN means the red is in the second half, RED means the first; the search ends on ONE branch, which
-drops to the next train (`mark_red`: its report turns SPLIT with the gate's evidence, so the wave planner plans its
-finisher, and it is no READY branch until a new report covers a new tip) while the rest are re-gated as that next train.
-A red train's or subset's report is shelved (`shelve`: `.pending` becomes `.red`, which no reader reads and no live
-train counts). About log2(N) gates for one red branch. `record` writes the train and its gates into landing_measure's train file, the figures
-N is moved by.
+THE GATE RED. A red train is located by `locate` (DESIGN-landing-pipeline.md section 4; the train lane runs what it asks):
+probes of the gate's failed checks at the base (a check failing there is MAIN RED), with each member alone, then on
+prefixes of the merge; only a red no probe reproduces is searched with whole-population gates, the base's own and then
+halves (`bisect_next`: the first half gated as its own train, `build --members`; GREEN means the red is in the second
+half, RED means the first). Each named branch drops to the next train (`mark_red`: its report turns SPLIT with the
+evidence, so the wave planner plans its finisher, and it is no READY branch until a new report covers a new tip) while
+the rest are gated as the remainder train. A red train's or subset's report is shelved (`shelve`: `.pending` becomes
+`.red`, which no reader reads and no live train counts). `record` writes the train and its gates into landing_measure's
+train file, the figures N is moved by.
 
 THE LANDING REFUSED. A released train that `enqueue.py land` refuses exit 6 (a landing check its gate did not run, or NO
 ENTRY) is STOPPED like any other branch (DESIGN-landing-pipeline.md section 7.4): its report, its members' reports, its
@@ -344,6 +346,142 @@ def bisect_next(state: dict, green: bool | None) -> dict:
     if hi - lo == 1:
         return {**out, "red": members[lo]} if confirmed else {**out, "ask": [members[lo]]}
     return {**out, "ask": members[lo:lo + (hi - lo + 1) // 2]}
+
+
+#: A probe's answer for one check (scripts/probe.py). Only PASS and FAIL are observations; UNOBSERVED and NOT RUN answer
+#: nothing and are taken again once (PROBE_TRIES), and a check no probe could observe goes to the whole-population control.
+PASS, FAIL, UNOBSERVED, NOT_RUN = "PASS", "FAIL", "UNOBSERVED", "NOT RUN"
+PROBE_TRIES = 2
+#: The probe targets: the base alone, the base with one member merged, the base with a prefix of the members merged.
+BASE, MEMBER, PREFIX = "base", "member", "prefix"
+
+
+def observed(probes: Sequence[Mapping[str, Any]], target: str, members: Sequence[str],
+             checks: Sequence[str]) -> tuple[dict[str, str], list[str], list[str]]:
+    """What the probes of (`target`, `members`) observed of `checks` -> ({check: PASS|FAIL}, the checks to probe (again),
+    the checks PROBE_TRIES probes could not observe)."""
+    seen: dict[str, str] = {}
+    tries: dict[str, int] = {}
+    for p in probes:
+        if p.get("target") != target or list(p.get("members") or []) != list(members):
+            continue
+        for c, a in (p.get("answers") or {}).items():
+            if a in (PASS, FAIL):
+                seen[c] = a
+            else:
+                tries[c] = tries.get(c, 0) + 1
+    left = [c for c in checks if c not in seen]
+    return seen, [c for c in left if tries.get(c, 0) < PROBE_TRIES], [c for c in left if tries.get(c, 0) >= PROBE_TRIES]
+
+
+def locate(failed: Sequence[str], members: Sequence[str], probes: Sequence[Mapping[str, Any]],
+           control: Mapping[str, Any] | None = None, probe_first: bool = True, confirmed: bool = True,
+           offenders: Mapping[str, tuple[str, str]] | None = None) -> dict[str, Any]:
+    """THE SEARCH OF A RED TRAIN (DESIGN-landing-pipeline.md section 4). Pure: the lane runs what it asks and journals each
+    answer. `failed`: the checks of the train's red gate (F); `members`: in merge order; `probes`: every probe so far, each
+    {target, members, answers: {check: PASS|FAIL|UNOBSERVED|NOT RUN}}; `control`: the base's whole-population gate once
+    read ({class: GREEN or RED, failed: the probe-spelled checks it failed}; a HUNG control is a sample the lane gates
+    again, never an answer); `probe_first`: False when no probe can answer (a HUNG gate is a sample, not a check), so the
+    search starts at step 4; `confirmed`: False when the train's red is a sample (a hang), so even a train of one is
+    gated again alone before its member is named; `offenders`: {member: (path, line)}, each member a finding line of the
+    red gate names a changed path of (`path_offenders`, step 0): they are named at once, with no probe and no gate.
+    -> the next thing to do:
+      {"probe": {"target", "members", "checks"}}  a probe of the base (step 1), one member (2) or a prefix of the merge (3);
+      {"control": True}                           the base's whole-population gate (4);
+      {"halves": True}                            the train searched by halves with whole-population gates (4);
+      {"located": {"named": {member: [checks]}, "beside": {member: [the members merged before it]}, "main": [checks],
+                   "main_red": whether the base itself is red (a RED control may name no probe-spelled check), "why"}}.
+    Past step 0, a member is named only when a check passes at the base and fails with it, both observed by a probe. A probe's red on
+    a check outside F is no answer to this search: only the checks of F are asked and read."""
+    F = list(dict.fromkeys(failed))
+    n = len(members)
+    if probe_first and (named_by := [m for m in members if m in (offenders or {})]):
+        hits = {m: (offenders or {})[m] for m in named_by}
+        return {"located": {"named": {m: F or [line] for m, (_, line) in hits.items()}, "beside": {}, "main": [],
+                            "why": "the red gate's finding names a path its member changes: "
+                                   + "; ".join(f"{line.strip()[:200]} names {path}, which {m} changes"
+                                               for m, (path, line) in hits.items())}}
+    if probe_first and F:
+        seen, todo, lost = observed(probes, BASE, [], F)
+        if todo:
+            return {"probe": {"target": BASE, "members": [], "checks": todo}}
+        main = [c for c in F if seen.get(c) == FAIL]
+        left = [c for c in F if seen.get(c) == PASS]
+        named: dict[str, list[str]] = {}
+        beside: dict[str, list[str]] = {}
+        for m in members:
+            seen, todo, gone = observed(probes, MEMBER, [m], left)
+            if todo:
+                return {"probe": {"target": MEMBER, "members": [m], "checks": todo}}
+            if fails := [c for c in left if seen.get(c) == FAIL]:
+                named[m] = fails
+            lost += [c for c in gone if c not in lost]
+        unexplained = [c for c in left if c not in lost and not any(c in v for v in named.values())]
+        if unexplained and n > 1:
+            found = _shortest_failing_prefix(probes, members, unexplained)
+            if "probe" in found:
+                return found
+            if (k := found.get("k")) is not None:
+                red = members[k - 1]
+                seen, _, _ = observed(probes, PREFIX, members[:k], unexplained)
+                named[red] = [*named.get(red, []), *(c for c in unexplained if seen.get(c) == FAIL and c not in named.get(red, []))]
+                beside[red] = list(members[:k - 1])
+        if named or main:
+            rest = [c for c in F if c not in main and not any(c in v for v in named.values())]
+            said = [*(f"{c} fails at the base (MAIN RED)" for c in main),
+                    *(f"{', '.join(v)} passes at the base and fails with {m}"
+                      + (f" merged after {', '.join(beside[m])}" if m in beside else "") for m, v in named.items())]
+            why = "a probe reproduced the red: " + "; ".join(said)
+            if rest:
+                why += f"; no probe reproduced {', '.join(rest)}, which the remainder's gate tests again"
+            return {"located": {"named": named, "beside": beside, "main": main, "main_red": bool(main), "why": why}}
+    # step 4: no probe reproduced the red, so the whole population is its control
+    if control is None:
+        return {"control": True}
+    if control.get("class") == "RED":
+        failed = list(control.get("failed") or [])
+        checks = [c for c in failed if c in F] or failed
+        return {"located": {"named": {}, "beside": {}, "main": checks, "main_red": True,
+                            "why": "the base's own whole-population gate is RED (MAIN RED)"
+                                   + ("" if checks else ", naming no check a probe can ask: the record clears when "
+                                                        "origin/main moves")}}
+    if control.get("class") != "GREEN":
+        raise ValueError(f"the base's control reads {control.get('class')}: only a GREEN or RED control is an answer "
+                         "(a HUNG one is a sample, gated again)")
+    if n == 1 and confirmed:
+        return {"located": {"named": {members[0]: F or ["the train's gate"]}, "beside": {}, "main": [],
+                            "why": "no probe reproduced the red; the base's whole-population gate is GREEN and this train "
+                                   "of one is RED: its member"}}
+    return {"halves": True}
+
+
+def _shortest_failing_prefix(probes: Sequence[Mapping[str, Any]], members: Sequence[str],
+                             checks: list[str]) -> dict[str, Any]:
+    """Step 3: the shortest prefix of the merge, by halves, on which a probe fails a check of `checks` (a prefix of one
+    is its member alone, which passed). -> {"probe": ...} to ask, {"k": its length}, or {} when the whole merge passes or
+    cannot be observed (the red is the population's: step 4)."""
+    def answer(k: int) -> bool | None | dict[str, Any]:
+        seen, todo, _ = observed(probes, PREFIX, members[:k], checks)
+        if any(seen.get(c) == FAIL for c in checks):
+            return True
+        if todo:
+            return {"probe": {"target": PREFIX, "members": list(members[:k]), "checks": todo}}
+        return False if all(seen.get(c) == PASS for c in checks) else None
+    whole = answer(len(members))
+    if isinstance(whole, dict):
+        return whole
+    if whole is not True:
+        return {}
+    lo, hi = 1, len(members)
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        got = answer(mid)
+        if isinstance(got, dict):
+            return got
+        if got is None:
+            return {}
+        lo, hi = (lo, mid) if got else (mid, hi)
+    return {"k": hi}
 
 
 def waiting_ready(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
@@ -635,18 +773,38 @@ def audit_offenders(run: AuditRun, paths: dict[str, Iterable[str]]) -> dict[str,
 
 def path_offenders(lines: Iterable[str], paths: dict[str, Iterable[str]]) -> dict[str, tuple[str, str]]:
     """{member: (the path, the first line naming it)} — each member a line of a CHECK's finding names a path of
-    (`paths`: {member: every path it changes against the train's base}), matched on a path boundary with either slash.
-    The one attribution of a check's red to a member: a train's audit pre-check (`audit_offenders`) and a refusal at
-    enqueue (`refuse`)."""
+    (`paths`: {member: every path it changes against the train's base}), matched on a path boundary with either slash
+    (`names_path`). The one attribution of a check's red to a member: a train's audit pre-check (`audit_offenders`), the
+    search's first step (`locate`'s `offenders`) and a refusal at enqueue (`refuse`)."""
     out: dict[str, tuple[str, str]] = {}
     for line in lines:
-        flat = line.replace("\\", "/")
+        tokens = path_tokens(line)
         for member, changed_paths in paths.items():
-            hit = next((p for p in changed_paths
-                        if re.search(r"(?<![\w./-])" + re.escape(p) + r"(?![\w/-])", flat)), None)
+            hit = next((p for p in changed_paths if any(names_path(t, p) for t in tokens)), None)
             if hit is not None and member not in out:
                 out[member] = (hit, line)
     return out
+
+
+def path_tokens(line: str) -> list[str]:
+    """The path-shaped words of a finding line, either slash read as `/`, a sentence's closing period dropped (`a:4:`,
+    `'…'` and `#Member` end a word: they are not path characters)."""
+    return [w.rstrip(".") for w in re.findall(r"[\w./-]+", line.replace("\\", "/")) if "/" in w or "." in w]
+
+
+def names_path(token: str, path: str) -> bool:
+    """A finding's word names the repository path `path` when it IS the path, or spells it ABSOLUTELY (a CI log's
+    `/home/runner/work/COBOL/COBOL/.githooks/pre-commit`, a Windows `E:/COBOL/...` whose drive the colon split off), or
+    spells it relative to its top-level directory (a tool run there, as generate.py prints `cases/<dir>/<file>` of
+    `conformance-suite/`). A relative word that is only some other suffix of the path, or a prefix of it, names nothing,
+    and an absolute word names no top-level file (`/…/src/A.cs` ends with `/A.cs`, and nothing in the word says where the
+    checkout's root is)."""
+    if token == path:
+        return True
+    if token.startswith("/") and "/" in path and token.endswith("/" + path):
+        return True
+    _, sep, below = path.partition("/")
+    return bool(sep) and "/" in token and token == below
 
 
 def train_reports(reports_dir: pathlib.Path) -> list[pathlib.Path]:

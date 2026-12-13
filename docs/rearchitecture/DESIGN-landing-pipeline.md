@@ -14,11 +14,11 @@ workstream (W1 to W11, section 12).
 | Part | Section | Workstream | State |
 |---|---|---|---|
 | The lane journal, the lane-health line and the measurement | 10 | W1 | BUILT (`gate-read` checks, `hand.jsonl`, `lane_measure.py`, `lane_health.py`, the probe's `lanes  :`; the figures of W2 to W6, W10 and W11 arrive with their events) |
-| An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | W2 | designed |
-| Locate by probe with a base control; MAIN RED stops the line | 4 | W3 | designed |
-| Build-spawning tests run in their own keyed target, alone | 3.2 | W4 | designed |
+| An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | W2 | UNOBSERVED and UNJUDGED TWICE BUILT; host-died re-run and held-release notice designed |
+| Locate by probe with a base control; MAIN RED stops the line | 4 | W3 | BUILT (`probe.py`, `train.locate`, the base control `<id>-c` cached in `controls/`, `main-red.json` and `train_lane.main_red_stands`; the finisher job for `main` waits for W9) |
+| Build-spawning tests run in their own keyed target, alone | 3.2 | W4 | BUILT |
 | The drift stage before the population; READY is a stamp | 5.1, 5.2 | W5 | built but `Report.ready` requiring the stamp and the lane's detached stamp |
-| The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | designed |
+| The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | list BUILT; tree designed |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | W7 | BUILT (`train_state.py`, `train_lane.py`, `train.select`, `lane_replay.py`; DESIGN-orchestrator-loop.md 17.6) |
 | Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | built but the edges ratchet's settler and the base-scoped growth audit |
 | Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | designed |
@@ -167,8 +167,9 @@ props or targets file changes, and the test pays a nested Release build in the m
 - The gate runs the target in an **exclusive stage**: after the solution build and before the preflight, with no other
   host of this gate started and no other gate running. `build_targets.json` declares the stage (`"stage":
   "exclusive"`); `gate_legs` runs exclusive targets one at a time, and for the stage the gate takes every slot of
-  `gate_slot` (it waits in the FIFO for the other slot to empty, then gives the extra slots back). The wait is paid only
-  by a change that touches a build file.
+  `gate_slot` (`GateSlots.widen`: it gives its own slot back and waits in the FIFO until no slot is held, so two gates that
+  both widen never each hold one slot and wait for the other's; then it holds every slot and gives the extras back with
+  `Slot.narrow`). The wait is paid only by a change that touches a build file.
 - The new assembly is added where every test assembly is named: the solution, `build_targets.json`, the weights file and
   the CI workflow's shards.
 - The drift test `NoBuildInThePopulationDriftTests` scans every other test project for a child process whose file name
@@ -188,6 +189,8 @@ build keeps its analyzer dll open so the retry cannot reset the directory.
   names the survivor.
 - A file the test reads after the child (`OemConsoleCli.Run`) is read after the tree is empty. A file still held then is
   a `HarnessNonObservationException` that names the holder, never an `IOException`.
+- The job is the child's from its birth (`CreateProcessW` with `PROC_THREAD_ATTRIBUTE_JOB_LIST`): `HostBoundChildren`
+  records why a job assigned after `Process.Start` loses a race to a child that has made a job of its own.
 - `TrackedTree` reads the file `WISEOWL_COBOL_TRACKED_FILES` names when it is set. The gate writes it once per run
   (`git ls-files -z` in the gate's own process, before any host) and sets the variable in `gate_host.host_env`. Outside a
   gate the test lists the tree itself, as now. One process the 51 files of tests depended on, per host, is gone from the
@@ -199,14 +202,25 @@ Bisection answers "which member" by gating halves through the whole population. 
 train's gate named, and it has three possible answers the halves cannot tell apart: a member, `main`, or nobody.
 
 **The probe** (`scripts/probe.py`; a targeted helper like `preflight.py`, not a gate shape: it writes no gate record and
-nothing carries from it). `probe.run(worktree, commit, checks)` checks the commit out in a probe worktree, builds with the
-gate's incremental build, runs exactly the named checks (test cases through the gate's own host and retry file; a named
-audit through `gate.py --audits-only`) inside a gate slot of the `landing` class, and answers per check PASS, FAIL,
-UNOBSERVED or NOT RUN. One probe worktree per account is reused, so each build is incremental over the last.
+nothing carries from it). `probe.run(worktree, base, merge, checks)` checks the base out in a probe worktree
+(`.claude/worktrees/lane-probe-<account>`), merges the tips in order, builds with the gate's incremental build, runs
+exactly the named checks (test cases through the gate's own host and retry file; a named audit through `gate.py
+--audits-only`) inside a gate slot of the `landing` class, and answers per check PASS, FAIL, UNOBSERVED or NOT RUN (a merge
+that conflicts or a build that fails: NOT RUN). One probe worktree per account is reused, so each build is incremental
+over the last. The lane starts it detached and reads its answer file (`probe.launch`, an ensure on that file, and
+`probe.answer`; a probe dead with no answer answers nothing). A check is spelled `<assembly>::<case>` or
+`audit::<NAME>`: the train's gate read gives them (`train_lane.gate_checks`: each failed case of the run's trx files, the
+preflight's included, and each red audit, at most MAX_CHECKS).
 
 **The search** (`train.locate`, pure; the lane runs its probes). F is the set of failed checks of the train's RED gate
 (FAILED cases, UNJUDGED TWICE cases and hosts, red audits no path explained); B the train's base; M its members in merge order.
 
+0. **The red's paths.** The gate read journals the FINDINGS, the lines its verdict itemizes under its first (a
+   generator's `REFUSED cases/<dir>/<file>.cob:4: ...`; `train_lane.gate_checks`). Each member one of them names a path
+   of, against B (`train.path_offenders`: the path itself, its absolute spelling such as a CI log's
+   `/home/runner/work/COBOL/COBOL/.githooks/pre-commit`, or its spelling relative to its top-level directory, as
+   generate.py prints a case of `conformance-suite/`), is named at once with that line, with no probe and no gate; the
+   members not named ride the remainder. A HUNG gate is a sample and skips this step.
 1. **Control.** Probe B with F. Each check that fails at B is `main`'s: it leaves F and enters the MAIN RED record
    (below). The result is cached by (B, check) for every train built on B.
 2. **Each member alone.** For each member, a train of one included, probe B merged with that member, with the F that is
@@ -215,31 +229,44 @@ UNOBSERVED or NOT RUN. One probe worktree per account is reused, so each build i
 3. **The merge.** If F is not explained (some check passed at B and with every member alone), probe the prefixes of M
    in merge order, by halves, to the shortest prefix that fails: its last member is named "red beside" the members before
    it, which are not blamed.
-4. **Red only in the population.** If no probe fails a check of F, the red needs the whole population beside it (an
-   order, a shared resource), and a probe cannot be its control. The control is then a whole-population gate of B itself,
-   once per base (its record is cached by B's tree, and the gate of the train that made B answers it when that record
-   covers B's tree). RED on a check of F there: MAIN RED. GREEN: the train's own gate against it is a full control. A
-   train of one names its member; a longer train is searched by halves with whole-population gates, the one case that
-   still pays them, and `lane_health` counts each.
+4. **Red only in the population.** If no probe fails a check of F (or F is empty: a red that named no check, or a HUNG
+   gate, which is a sample a probe cannot answer), the red needs the whole population beside it (an order, a shared
+   resource), and a probe cannot be its control. The control is then a whole-population gate of B itself (`<id>-c`, a
+   worktree detached at B with no member), once per base: its reading is cached in `<lane>/controls/<B>.json` for every
+   train built on B. RED there: MAIN RED, its checks the probe-spelled checks that gate failed (never its reasons: a leg
+   or a points record is no check a probe can ask). HUNG there is a sample, not B's verdict: the control is gated again
+   as a gate with no verdict is (UNJUDGED), never cached and never MAIN RED. GREEN: the train's own gate against it is a
+   full control. A train of one names
+   its member (a HUNG one is gated again alone first); a longer train is searched by halves with whole-population gates,
+   the one case that still pays them, and `lane_measure` counts each (`-b<k>` and `-c` are its attribution gates).
+   When probes named somebody or MAIN RED, a check of F they did not reproduce is not searched further: it is said in
+   the `located` event, and the remainder's one gate tests it again.
 5. **Unreproduced.** When the halves of step 4 are all GREEN, nothing reproduced the red and nobody is named. The lane
    journals `flake` with the check; the green halves are released as trains, and the check must be named by an open
-   kb/Work defect (`flaky_cases`, as in 3.1) before a later train that fails it the same way is searched again.
+   kb/Work defect (`flake_filed`: an open defect note that names the case or audit) before a later train that fails it the
+   same way is searched again: until then such a train is located as a recurring flake, naming nobody, and the planner
+   holds HOLD_MIN.
 
 An UNOBSERVED or NOT RUN probe answers nothing and is taken again once; a second one sends the search to step 4.
 A probe counts as a reproduction only on a check of F: a different red in a probe is journaled and decides nothing here
 (the subset red on another case that the bisection counted as a reproduction).
 
-**After the search.** Each named member's report turns SPLIT with the probe's evidence (`train.mark_red`, as now). The
-members not named are built as the remainder train and gated once; that gate is the only whole-population gate a red
+**After the search.** Each named member's report turns SPLIT with the probe's evidence (`train.mark_red`, as now); a
+named member that is not READY (a newer report covers a new tip) is not marked. The members not named are built as the
+remainder train and gated once (the parent's `finished` names it, and `ensure_remainder` writes its `planned`, at once or
+on the planner's next pass after a crash between the two); that gate is the only whole-population gate a red
 train adds when a probe reproduces the red. Expected cost of a red train of n members: its red gate, 1 + n probes of a
 few minutes, one remainder gate, against the measured 3.6 gates per partly released train.
 
 **MAIN RED stops the line.** A check that fails at the base means every train fails it. The lane writes
 `<coord>/train-lane/<account>/main-red.json` (the base, the checks, the probe's log), builds no train while it stands,
 tells the account's lane, and `lane_health` prints ⛔. The record clears when a probe of the checks at a newer
-`origin/main` passes (tried when `main` moves). The fix is the account's (`--fix-first`) where jobs (section 8) are not built; where they are, the lane
-dispatches a finisher job for `main` itself. A train already LOCATED keeps its place: its remainder waits in the phase
-HELD (section 7.2) and is built when the record clears.
+`origin/main` passes (tried when `main` moves); a record whose control named no check a probe can ask clears when
+`main` moves, since nothing can be probed and the new base gets its own control from the next red train. The fix is the account's (`--fix-first`) where jobs (section 8) are not built; where they are, the lane
+dispatches a finisher job for `main` itself. A train LOCATED on MAIN RED plans no remainder: its members, unmarked, stay
+the oldest READY branches, so the first train planned when the record clears carries them on the new `main` (a remainder
+built on the red base would only fail again). The record's probe at a newer head that observes nothing PROBE_TRIES times
+moves its base to that head, as a FAIL does.
 
 ## 5. Pins, the preflight and READY
 
@@ -265,6 +292,8 @@ classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTab
 - `buildgraph.DRIFT_STAGE_EXCLUDED` leaves two classes to the population, each with why: the build-spawning
   `AnalyzerBuildsOnceDriftTests` (section 3.2) and `BothRunnersVerdictDriftTests`, the suite's in-process judgement,
   which pins no file and weighs 1,107 s of the layer's measured class time.
+- An assembly of the exclusive stage (section 3.2) has no preflight host and no drift stage: that stage has already run
+  it whole, alone, its drift classes with it, so the gate hands the preflight only the rest of the population.
 - The set is computed from the built assemblies' listings by one function (`buildgraph.Graph.drift_stage`); the BUILD
   TARGETS audit holds the `drift_stage` additions to classes that exist. `lane_health` prints the stage's median wall
   time and ⛔ past 6 minutes, the point at which the stage's members are chosen again by measured red history.
@@ -366,9 +395,10 @@ ignores a torn last line. `cycle.json` and `history.jsonl` are gone: the cycle i
 | GATING | `gate-launched` | `read_gate` | `gate-read` (run, class, minutes, checks) | the gate lock's holder dead and no record: `gate-read` class NONE |
 | GREEN | `gate-read` GREEN | `ensure_released` | `released` (report) | 2 ticks; fault |
 | RELEASED | `released` | `ensure_recorded` | `finished` green | 2 ticks; fault |
-| UNJUDGED | `gate-read` NOT RUN, HUNG or NONE | `ensure_gate` (try k+1) in the same worktree; after GATE_TRIES, `ensure_hold` (HOLD_MIN) and then try 1 again, the train kept | `gate-launched`; `held` | none: the hold is the wait, and `lane_health` prints ⛔ at the second hold of one train |
-| RED | `gate-read` RED (UNJUDGED TWICE included) | `ensure_shelved`, then `locate` | `probe` events; `located` (named, main, remainder, flake) | a probe that neither ends nor dies: fault |
-| LOCATED | `located` | `ensure_marked` for each named member, `ensure_main_red`, then `ensure_remainder` | `finished` red, carrying the remainder's train id when there is one: the event ends this journal and the remainder's `planned` opens the next | 2 ticks; fault |
+| UNJUDGED | `gate-read` NOT RUN or NONE, or HUNG of the base's control `<id>-c` (a sample, never MAIN RED) | `ensure_gate` (try k+1) in the same worktree; after GATE_TRIES, `ensure_hold` (HOLD_MIN) and then try 1 again, the train kept | `gate-launched`; `held` | none: the hold is the wait, and `lane_health` prints ⛔ at the second hold of one train |
+| RED | `gate-read` RED (UNJUDGED TWICE included), or HUNG of the train or a half; `probe`; `control` | `ensure_shelved`, then `search` (`train.locate`) | `probe-launched`; `bisect` (the base's control `<id>-c`, or a half); `control` (cached); `located` (named, beside, main, main_red, flake) | 2 ticks; fault |
+| PROBING | `probe-launched` (target, members, checks, the answer file) | `read_probe` | `probe` (an answer per asked check) | PROBE_MAX_S; then fault: a probe that neither ends nor dies |
+| LOCATED | `located` | `ensure_marked`: each named member marked, MAIN RED written (`main-red.json`, notified `main-red`), a `flake` journaled, then `finish` and `ensure_remainder` | `finished` red, carrying the remainder's train id when there is one: the event ends this journal and the remainder's `planned` opens the next | 2 ticks; fault |
 | HELD | `held` (the hold, MAIN RED, or the driver in OBSERVE) | the step the train was in, when the cause clears | the cause's end | none: no deadline runs while a train is HELD |
 | PARKED | `parked` (why) | none: terminal for the lane | | ⛔ in `lane_health` until a later train carries its members green |
 | FINISHED | `finished` | none: terminal | | |

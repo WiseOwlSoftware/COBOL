@@ -507,6 +507,33 @@ def case_130_the_audits_only_output_is_read_as_the_gate_prints_it(expect):
                  ({}, {}))
 
 
+def case_132_a_path_is_named_in_a_ci_log_s_absolute_spelling_and_a_tool_s_relative_one(expect):
+    # The FAIL lines of a merge group's failed log on Linux: the repository spelled from the runner's
+    # checkout, so `.githooks/pre-commit` stands after `/home/runner/work/COBOL/COBOL/`.
+    ci = ["audits (selftests)\tScript self-tests\t2026-12-13T02:37:10.5571365Z     FAIL     git's pre-commit hook refuses "
+          "the mid-gate commit: hint: The '/home/runner/work/COBOL/COBOL/.githooks/pre-commit' hook was ignored because "
+          "it's not set as executable.",
+          "audits (selftests)\tScript self-tests\t2026-12-13T02:37:10.5582300Z     === "
+          "scripts/selftests/hooks/lease_commit_guard/test_guard.py: FAIL (2 cases, 11 expectations, 1 failed) ==="]
+    members = {"b-hook": [".githooks/pre-commit"], "b-test": ["scripts/selftests/hooks/lease_commit_guard/test_guard.py"],
+               "b-other": ["githooks/pre-commit", "COBOL/.githooks/pre-commi"]}
+    expect.equal("a CI log's absolute spelling names the member that changes the repository path; the test's own path "
+                 "names its member; a path the absolute one only ends with at no boundary, or a prefix of it, does not",
+                 {m: p for m, (p, _) in tr.path_offenders(ci, members).items()},
+                 {"b-hook": ".githooks/pre-commit", "b-test": "scripts/selftests/hooks/lease_commit_guard/test_guard.py"})
+    expect.equal("a Windows absolute path names it too (the drive's colon ends a word)",
+                 sorted(tr.path_offenders(["E:\\COBOL\\.claude\\worktrees\\x\\src\\A.cs(12,3): error"],
+                                          {"b": ["src/A.cs"], "c": ["A.cs"]})), ["b"])
+    refused = ["REFUSED cases/7.3.15-FLAG-14/pb6679-flag14-national-no-picture.cob:4: accept lists every edition from "
+               "2023 on: write {from: 2023}"]
+    expect.equal("a generator's path relative to conformance-suite/ names the member that added the case; the same "
+                 "relative words under another top-level directory, or deeper, do not",
+                 sorted(tr.path_offenders(refused, {
+                     "b-case": ["conformance-suite/cases/7.3.15-FLAG-14/pb6679-flag14-national-no-picture.cob"],
+                     "b-deep": ["x/conformance-suite/cases/7.3.15-FLAG-14/pb6679-flag14-national-no-picture.cob"],
+                     "b-file": ["pb6679-flag14-national-no-picture.cob"]})), ["b-case"])
+
+
 def case_135_a_red_self_test_names_no_culprit_so_it_blames_nobody(expect):
     # A red self-test's line lists the inputs changed since its newest PASS and its
     # output a traceback through the code; A changed one input harmlessly, B broke the test. Neither line says who.
