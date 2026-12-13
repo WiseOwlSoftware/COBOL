@@ -264,6 +264,31 @@ def case_050_the_driver_figure_is_per_lane_and_stops_the_line_while_a_lane_nobod
            "PLANNED" in _line(cdir, "mythos"), _line(cdir, "mythos"))
 
 
+def case_060_the_line_prints_the_one_install_command_while_the_host_s_task_is_not_registered(expect):
+    """Section 9.3: after the lanes' lines, while the host's scheduled task is not registered, the health line prints the
+    one command that registers it (landing_driver.task_line); registered, or not to be asked, it prints nothing more.
+    The task is asked through a planted answer here, never of the host."""
+    import contextlib
+    import io
+    import landing_driver as ld
+    cdir, lane = _world()
+    _train(lane, "G1", NOW - 3600)
+    real = ld.task_registered
+    out = {}
+    try:
+        for registered in (False, True, None):
+            ld.task_registered = lambda r=registered: r
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                lh.main(["--coord", str(cdir)])
+            out[registered] = buf.getvalue().splitlines()
+    finally:
+        ld.task_registered = real
+    expect.equal("not registered: the lane's line, then the task's line with the command", out[False][-1], ld.task_line(False))
+    expect(f"... which is {ld.INSTALL_COMMAND!r}", ld.INSTALL_COMMAND in out[False][-1], out[False])
+    expect.equal("registered, or not to be asked: the lane's line alone", (len(out[True]), len(out[None])), (1, 1))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

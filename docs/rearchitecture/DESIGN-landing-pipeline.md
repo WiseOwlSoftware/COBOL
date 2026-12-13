@@ -676,6 +676,14 @@ The driver therefore serves every account, acts on its own, and is started by th
 
   `-WhatIf` prints the task's XML, which `test_install_driver_task.ps1` checks.
 
+  Nothing else registers, changes or removes the task: no lane, hook, `ensure`, `autostart.ps1` or test does, and a
+  drift test holds every script but the installer to naming no command that changes a scheduled task. The driver only
+  asks (`landing_driver.task_registered`, `schtasks /Query`). While the task is not registered, the lanes' health line
+  and `landing_driver.py status` print `landing_driver.task_line`, which names the task and the one line to run,
+  elevated, from the repository root (`landing_driver.INSTALL_COMMAND`):
+
+  `pwsh -NoProfile -File scripts\orchestrator\install-driver-task.ps1 -LogonType Password`
+
 ## 10. Observability (W1)
 
 - **Events.** The train journal's `gate-read` carries the gate's class, its minutes from launch to verdict, its failed
