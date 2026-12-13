@@ -66,6 +66,11 @@ public sealed class HungChildStacksTests(HungChildStacksTests.BlockedChild child
     /// <summary>The unit this test chooses: short, so the child costs one budget; the assertion is on the detail, never the time.</summary>
     private const int UnitMs = 3_000;
 
+    /// <summary>A lock name of the test's own, in the global namespace: the child leads a session of its own on Linux
+    /// (<see cref="ChildTree"/>), and .NET scopes a name without the <c>Global\</c> prefix to the session there, so the child
+    /// would wait on a lock nobody holds.</summary>
+    private static string LockName() => @"Global\wiseowl-pb6964-" + Guid.NewGuid().ToString("N");
+
     private ProcessStartInfo Start(string lockName)
     {
         var psi = new ProcessStartInfo("dotnet");
@@ -79,7 +84,7 @@ public sealed class HungChildStacksTests(HungChildStacksTests.BlockedChild child
     [Fact]
     public void ACapturedStack_NamesTheLockWaitOfABlockedChild()
     {
-        string lockName = "wiseowl-pb6964-" + Guid.NewGuid().ToString("N");
+        string lockName = LockName();
         using var held = new Mutex(true, lockName);
         using var blocked = LiveProcess.StartExpecting(Start(lockName), out string? said);
         Assert.Equal("waiting", said);
@@ -126,7 +131,7 @@ public sealed class HungChildStacksTests(HungChildStacksTests.BlockedChild child
     [Fact]
     public void ATimeoutOfAManagedChild_NamesItsStackFile()
     {
-        string lockName = "wiseowl-pb6964-" + Guid.NewGuid().ToString("N");
+        string lockName = LockName();
         using var held = new Mutex(true, lockName);
         var budget = ObservationBudget.For(UnitMs, children: 0, parallel: 1, "a blocked child");
 
