@@ -31,8 +31,9 @@ leads, the records and the ledger.
    scripts/orchestrator/review_lane.py tick` ONCE (the same deterministic lane: it starts exactly what a supervisor tick
    would; on a survey older than `land_lane.SURVEY_MAX_AGE_MIN` it starts nothing and says so) and read `status` again. A CLEAN stamp makes the row WAITING TO LAND for step
    3; a FINDINGS stamp makes it a DECISION row whose finisher the review lane starts at once (review_lane.py), or the next wave plans (plan_wave.py) for the capped round. Never fix a finding
-   here. By hold: reviewers that ended with no verdict at one head (STALLED at the ceiling, killed, a stalled model),
-   or a findings file torn other than by a cut-off append: dispatch ONE read-only `cobol-reviewer` yourself (Agent
+   here. By hold: reviewers that ended with no verdict at one head (STALLED at their deadline, killed, a stalled model),
+   a reviewer job its recovery PARKED (its agent died three times; the HOLD line names its logs), or a findings
+   file torn other than by a cut-off append: dispatch ONE read-only `cobol-reviewer` yourself (Agent
    tool, model opus) whose prompt gives the branch, its worktree, its tip, its report, the findings file (the
    hold's own, which `status` prints on its HOLD line; for an UNREVIEWED branch, which has no hold, the lane's own name for
    it, `<coord>/scratch/review-<branch>.jsonl` with every run of characters outside A-Z a-z 0-9 . _ - in the branch name

@@ -2,10 +2,10 @@
 """Cases of jobs.py (DESIGN-landing-pipeline.md section 8) and the replays of its recorded incidents
 (`fixtures.INCIDENTS`): a group bound by its job's registration, never by its prompt;
 a dead job resumed twice and then parked; the lane closing a tip past the report's head (the head read from the pushed
-branch, the worktree a finished job names, a review-lane finisher's run holding the close until it ends); the
+branch, the worktree a finished job names, a review-lane finisher's job holding the close until it ends); the
 DECISION class (an enqueued answer, the lead field); a bounce while the driver observes; a RED gate at the lane's
-close, whose finisher job the review lane starts and the lane bounds. Each replay fails on the code before the change
-(its control arm shows the old reading).
+close, whose finisher job the review lane starts and the lane bounds; the runner of a job whose exit is its result.
+Each replay fails on the code before the change (its control arm shows the old reading).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/jobs/test_jobs.py"""
 from __future__ import annotations
 
@@ -104,9 +104,11 @@ class Recover:
         self.parked.append(why)
 
 
-def case_020_a_conflict_finisher_dead_after_its_merge_commit_is_resumed_at_it_then_parked(expect):
-    """The design's recorded case (section 8.2): conflict finishers 000781 and 000782 died after committing a merge of
-    main and nothing resumed them for 8 h. The lane resumes the job within the tick that sees it dead, at that commit."""
+def case_020_a_dead_job_is_resumed_at_the_commits_since_its_start_then_parked(expect):
+    """Section 8.2's rule over a job that carries its agent's command: dead with no result, it is resumed within the
+    step that sees it dead, at the commits since its start head (here a merge of main, the commit conflict finishers
+    000781 and 000782 left when they died), then parked after RESUME_MAX. The planted job stands for any job the lane
+    starts; the review lane's own conflict finisher is a run of that lane, which its own rule recovers (section 8.2)."""
     c = _cdir("recover")
     j = jobs.register(c, subject="w1a-branch", role="conflict", now=NOW, worktree="E:/wt/w1a", head="0ld",
                       job_id="000781-conflict", pid=777)
@@ -221,6 +223,7 @@ class World:
 
     def finisher(self, s, tip, line):
         self.finishers.append((s.branch, tip))
+        return f"finisher job red-{s.branch}-{tip} registered with them"
 
     def prose(self, s):
         return "merged main; no conflict"
@@ -303,8 +306,11 @@ def case_060_close_tip_waits_for_a_live_job_gates_an_ungated_tip_and_sends_a_red
     w = _world(origin={"b": "n3w"}, wt_head={"wt": "n3w"}, gates={"n3w": ("RUNNING", "gate lock held")})
     expect.equal("a gate running is waited for, never launched twice", (jobs.close_tip(s, w).state, w.launched), ("GATING", []))
     w = _world(origin={"b": "n3w"}, wt_head={"wt": "n3w"}, gates={"n3w": ("RED", "run 7: RED")})
-    expect.equal("a RED gate starts a finisher job with the reds and writes nothing",
-                 (jobs.close_tip(s, w).state, w.finishers, w.written), ("FINISHER", [("b", "n3w")], []))
+    red = jobs.close_tip(s, w)
+    expect.equal("a RED gate asks the finisher effect, writes nothing, and its line says what the effect did with "
+                 "the reds", (red.state, w.finishers, w.written, red.why),
+                 ("FINISHER", [("b", "n3w")], [], "the gate of n3w is RED (run 7: RED): finisher job red-b-n3w registered "
+                                                  "with them"))
     covered = jobs.Subject("b", "wt", "r.md", "0ld", "n3w", past_head=False)
     w = _world(origin={"b": "n3w"}, wt_head={"wt": "n3w"}, gates={"n3w": ("GREEN", "run 8: GREEN")})
     expect.equal("a tip past the head only by mechanical commits (a merge of main, a DEVLOG stamp) is covered: nothing",
@@ -312,18 +318,20 @@ def case_060_close_tip_waits_for_a_live_job_gates_an_ungated_tip_and_sends_a_red
 
 
 def case_065_replay_a_review_lane_finisher_running_on_the_branch_holds_the_close_until_its_run_ends(expect):
-    """Section 8.3: the close waits for an agent of either registry. The recorded bounce finisher (fixtures) had
-    committed its fix, its tree clean, while its run went on: the close must wait, naming the run, and go on once the
-    run has ended. `live` is the real one (`RealClose.live` over the planted run record and a worktree with no gate, job
-    or lock); the other effects are planted, so nothing is pushed or gated for real."""
+    """Section 8.3: the close waits for a job with no result on the branch, the review lane's agents included (each
+    is a job, section 8.1). The recorded bounce finisher (fixtures) had committed its fix, its tree clean, while its agent
+    went on: the close must wait, naming the job, and go on once the job has ended. `live` is the real one
+    (`RealClose.live` over the planted job record and a worktree with no gate or lock); the other effects are planted,
+    so nothing is pushed or gated for real."""
     inc = _incident("finisher-running-at-the-close-20261213T161333Z")
     c = _cdir("running")
-    wt = ScratchRepo.init(c.parent / "wt" / inc["run"]["branch"]).path   # a worktree no gate, job or lock holds
-    runs = c / "review-lane" / "runs"
-    runs.mkdir(parents=True)
-    path = runs / f"{inc['run']['id']}.json"
-    coord.write_json(path, {**inc["run"], "head": inc["report_head"], "worktree": str(wt)})
-    s = jobs.Subject(inc["run"]["branch"], str(wt), "r.md", inc["report_head"], inc["tip"], past_head=True)
+    run = inc["run"]
+    wt = ScratchRepo.init(c.parent / "wt" / run["branch"]).path   # a worktree no gate or lock holds
+    job = jobs.register(c, subject=run["branch"], role=review_lane.JOB_ROLE[run["kind"]], job_id=run["id"],
+                        now=dt.datetime.fromisoformat(run["started"]).timestamp(), worktree=str(wt),
+                        branch=run["branch"], head=inc["report_head"], pid=run["pid"],
+                        argv=["claude", "-p", "--agent", review_lane.ROLE[run["kind"]]], ends_at_exit=True)
+    s = jobs.Subject(run["branch"], str(wt), "r.md", inc["report_head"], inc["tip"], past_head=True)
 
     class Real(World):
         def live(self, subject):
@@ -331,17 +339,20 @@ def case_065_replay_a_review_lane_finisher_running_on_the_branch_holds_the_close
     w = Real(origin={s.branch: inc["report_head"]}, wt_head={str(wt): inc["tip"]}, gates={})
     got = jobs.close_tip(s, w)
     exp = inc["expect"]
-    expect.equal("the finisher's run has not ended: the close WAITS, naming the run and its kind, and publishes and "
-                 "gates nothing", (got.state, inc["run"]["id"] in got.why and "(bounce)" in got.why, w.published,
+    expect.equal("the finisher's job has no result: the close WAITS, naming the job and its role, and publishes and "
+                 "gates nothing", (got.state, run["id"] in got.why and "(bounce)" in got.why, w.published,
                                    w.launched), (exp["running"], True, [], []))
     elsewhere = jobs.Subject("b1-merged", str(wt), "r.md", inc["report_head"], inc["tip"], past_head=True)
-    expect.equal("a run in the subject's worktree holds it under another branch name too",
+    expect.equal("a job in the subject's worktree holds it under another branch name too",
                  jobs.close_tip(elsewhere, Real(origin={}, wt_head={}, gates={})).state, "WAIT")
-    coord.write_json(path, {**inc["run"], "head": inc["report_head"], "worktree": str(wt), **inc["ended"]})
+    ended = inc["ended"]
+    jobs.end_start(c, job.id, rc=ended["rc"], end_head=ended["end_head"],
+                   now=dt.datetime.fromisoformat(ended["ended"]).timestamp())
     w = Real(origin={s.branch: inc["report_head"]}, wt_head={str(wt): inc["tip"]}, gates={})
     got = jobs.close_tip(s, w)
-    expect.equal("the run ended: the close goes on (the tip published and gated by the lane)",
-                 (got.state, w.published, w.launched), (exp["ended"], [(s.branch, inc["tip"])], [str(wt)]))
+    expect.equal("the job ended (its runner recorded the end of its start): the close goes on (the tip published and "
+                 "gated by the lane)", (jobs.get(c, job.id).outcome, got.state, w.published, w.launched),
+                 (jobs.ENDED, exp["ended"], [(s.branch, inc["tip"])], [str(wt)]))
 
 
 # ── replay 3: the DECISION class ────────────────────────────────────────────────────────────────────────────────────
@@ -505,11 +516,12 @@ def case_110_a_red_gate_at_the_close_is_a_finisher_job_the_review_lane_starts_an
                   jobs.start_registered(c, job.id, said.append, spawn=lambda argv, log: 4243), jobs.get(c, job.id).pid),
                  (0, 0, 4242))
     jobs.finish(c, job.id, "DONE", prose="the finisher's fix")
-    jobs.RealClose(c, REPO, said.append).finisher(_red_subject(c, wt, tip), tip, f"run {run.name}: RED")
-    expect.equal("its DONE at a tip whose gate is still RED parks the branch (ended short: the `decide` unit's), and "
-                 "registers no second job at that tip",
+    line = jobs.RealClose(c, REPO, said.append).finisher(_red_subject(c, wt, tip), tip, f"run {run.name}: RED")
+    expect.equal("its DONE at a tip whose gate is still RED parks the branch (ended short: the `decide` unit's), "
+                 "registers no second job at that tip, and the close's words say so",
                  (jobs.get(c, job.id).outcome, getattr(jobs.ended_short(RED["branch"], jobs.load(c)), "id", None),
-                  len(jobs.load(c)), any(f"{job.id} PARKED" in s for s in said)), ("PARKED", job.id, 1, True))
+                  len(jobs.load(c)), f"{job.id} PARKED" in str(line), "the branch is parked" in str(line)),
+                 ("PARKED", job.id, 1, True, True))
     c3, wt3, run3 = _red_world("red-gate-bound")
     fx = jobs.RealClose(c3, REPO, said.append)
     for t in RED["tips"]:   # each finisher pushes a new tip, and the gate of each is RED
@@ -520,6 +532,127 @@ def case_110_a_red_gate_at_the_close_is_a_finisher_job_the_review_lane_starts_an
     ended = [(j.head, j.outcome) for j in jobs.load(c3)]
     expect.equal("a new tip's RED gate gets a new job until RED_GATE_MAX are open; the next RED parks the newest",
                  ended, [(RED["tips"][0], "DONE"), (RED["tips"][1], "PARKED")])
+
+
+class _Resume(jobs.RealRecover):
+    """The jobs step's recovery effects with the worktree's git answers planted: its start is the real one (`launch`)."""
+
+    def commits(self, worktree, since):
+        return []
+
+    def clean(self, worktree):
+        return True
+
+
+def case_112_replay_the_review_lane_starts_a_red_gate_s_finisher_then_the_close_waits_then_the_lane_resumes_it(expect):
+    """Replays review train-20261213T182238Z: the START itself, beyond the registration. The review lane's tick
+    starts the registered job: the runner (`jobs.py run`) on a prompt that is the job's brief (the reds and the gate's
+    log), the job carrying the finisher's command and the checkout it runs in. While the runner lives the next tick
+    starts nothing and the close waits; dead with no result, the jobs step's recovery starts it again, on the lane's
+    preamble above the same brief."""
+    import detached  # noqa: PLC0415  (scripts/: the one detached launch, which `launch` imports when it starts)
+    import prune_worktrees as pw  # noqa: PLC0415  (scripts/: the survey's row, as the landing lane writes it)
+    c, wt, run = _red_world("red-start")
+    ScratchRepo.init(wt)   # a worktree, so the close's real `live` reads its gate lock: no gate holds it
+    tip, said, started = RED["tips"][0], [], []
+    s = _red_subject(c, wt, tip)
+    fx = jobs.RealClose(c, REPO, said.append)
+    fx.finisher(s, tip, f"run {run.name}: RED")
+    jid = jobs.red_gate_id(RED["branch"], tip)
+    at = lambda sec: dt.datetime.fromtimestamp(jobs.get(c, jid).started + sec, dt.timezone.utc)  # noqa: E731
+    row = pw.Row(RED["branch"], "UNLANDED", [], [], 1, str(wt), None, 0, 1.0, "x", state="IN FLIGHT",
+                 why=f"job {jid} has it", tip=tip)
+
+    def tick(now: dt.datetime) -> int:
+        land_lane.lane_dir(c).mkdir(parents=True, exist_ok=True)
+        coord.write_json(land_lane.survey_path(c), {"at": now.isoformat(timespec="seconds"),
+                                                    "rows": land_lane.row_dicts([row], None, c), "landing_order": []})
+        return review_lane.tick(c, REPO, budget=lambda: "go", tip=lambda w: tip, now=now,
+                                start=lambda argv, log: started.append((argv, log)) or os.getpid(), say=said.append)
+    rc = tick(at(jobs.DUE_GRACE_S + 5))
+    job, prompt = jobs.get(c, jid), jobs.jobs_dir(c) / f"{jid}-0.md"
+    expect.equal("the tick starts the registered job once: this checkout's jobs.py runs it on its prompt, into its "
+                 "first log", (rc, [(Path(a[1]), a[2:], log) for a, log in started]),
+                 (0, [(Path(jobs.__file__).resolve(), ["--coord", str(c), "run", jid, "--prompt", str(prompt)],
+                       c / "logs" / f"job-{jid}-0.log")]))
+    brief = Path(job.brief).read_text(encoding="utf-8")
+    expect.equal("the prompt the runner runs is the brief: the reds and the gate's log",
+                 (prompt.read_text(encoding="utf-8") == brief, "- N.T.Fail" in brief, str(run / gate_runs.LOG_FILE) in brief),
+                 (True, True, True))
+    expect.equal("the job runs the finisher's command in the checkout, its runner's pid recorded",
+                 (job.argv[:4], job.cwd, job.pid), (["claude", "-p", "--agent", "cobol-finisher"], str(REPO), os.getpid()))
+    tick(at(jobs.DUE_GRACE_S + 65))
+    expect.equal("while its runner lives the next tick starts nothing, the jobs step leaves it alone and the close waits",
+                 (len(started), jobs.recover(c, jobs.get(c, jid), Recover([]), time.time(), said.append),
+                  fx.live(s)), (1, "alive", f"job {jid} ({jobs.RED_GATE}) is alive"))
+    spawned, real = [], detached.spawn_detached
+    detached.spawn_detached = lambda argv, log: spawned.append(argv) or 4343
+    try:
+        got = jobs.recover(c, jobs.get(c, jid), _Resume(c, said.append), time.time(), said.append,
+                           pid_alive=lambda pid: False)
+    finally:
+        detached.spawn_detached = real
+    again = jobs.jobs_dir(c) / f"{jid}-1.md"
+    text = again.read_text(encoding="utf-8") if again.is_file() else ""
+    expect.equal("its runner dead with no result, the jobs step's recovery starts it again: the runner on a new prompt, "
+                 "the lane's preamble above the same brief",
+                 (got, [a[2:] for a in spawned], text.startswith("RESUMED BY THE LANE"), text.endswith(brief),
+                  jobs.get(c, jid).pid, jobs.get(c, jid).resumes),
+                 ("resumed", [["--coord", str(c), "run", jid, "--prompt", str(again)]], True, True, 4343, 1))
+
+
+def case_114_a_red_gate_that_asks_no_finisher_again_parks_the_done_it_answers_and_says_so(expect):
+    """Section 8.3, every way the close's RED arm ends, each said in the close's line: a tip whose finisher job has no
+    result keeps it; a `decide` job's DONE at a tip whose red-gate job ended BLOCKED is the DONE the close answers, so it
+    is PARKED and the branch is the `decide` unit's again (the code before parked nothing, and the `decide` job held the
+    branch IN FLIGHT with no agent); RED_GATE_MAX counts the red-gate jobs since the lane last closed the branch, so a
+    new tip's RED after a close gets its finisher (the code before counted the jobs before the close, parked one of
+    them again and left the branch with no finisher and not parked)."""
+    c, wt, run = _red_world("red-park")
+    tip, line = RED["tips"][0], f"run {run.name}: RED"
+    fx = jobs.RealClose(c, REPO, lambda said: None)
+    s = _red_subject(c, wt, tip)
+    jid = jobs.red_gate_id(RED["branch"], tip)
+    first, again = fx.finisher(s, tip, line), fx.finisher(s, tip, line)
+    expect.equal("a RED tip with no finisher job: one registered; asked again before it ends, nothing registered",
+                 len(jobs.load(c)), 1)
+    expect.equal("... and the words say which: the job registered, then the job that has the reds",
+                 (str(first).startswith(f"finisher job {jid} registered"), again),
+                 (True, f"its finisher job {jid} has no result yet: the review lane starts it"))
+    jobs.finish(c, jid, "BLOCKED", prose="the reds are not this branch's")
+    decided = jobs.register(c, subject=RED["branch"], role=jobs.DECIDE, now=fx.now + 60, worktree=str(wt),
+                            branch=RED["branch"], head=tip, job_id="decide-w7r-1", why="the decide unit's FINISH")
+    jobs.finish(c, decided.id, "DONE", prose="decided: the gate is the tip's", worktree=str(wt), branch=RED["branch"])
+    expect.equal("CONTROL: the `decide` job's DONE, while unclosed, holds the branch (IN FLIGHT): the reading the code "
+                 "before kept for good, as its close parked nothing",
+                 getattr(jobs.holding(c, RED["branch"], fx.now + 120), "id", None), decided.id)
+    words = str(fx.finisher(dataclasses.replace(s, job=decided.id), tip, line))
+    expect.equal("the RED at that tip asks no finisher again: the `decide` job's DONE it answers is PARKED, and the "
+                 "branch is the `decide` unit's again (no job holds it)",
+                 (jobs.get(c, decided.id).outcome, getattr(jobs.ended_short(RED["branch"], jobs.load(c)), "id", None),
+                  jobs.holding(c, RED["branch"], fx.now + 120), len(jobs.load(c))), ("PARKED", decided.id, None, 2))
+    expect.equal("... and the words say so", (f"decide job {decided.id} PARKED" in words, "the branch is parked" in words),
+                 (True, True))
+    c2, wt2, run2 = _red_world("red-since-close")
+    fx2, line2 = jobs.RealClose(c2, REPO, lambda said: None), f"run {run2.name}: RED"
+    for t in RED["tips"][:2]:   # two finishers' DONEs, the gate of each new tip RED
+        fx2.finisher(_red_subject(c2, wt2, t), t, line2)
+        jobs.finish(c2, jobs.red_gate_id(RED["branch"], t), "DONE", prose=f"fixed at {t}")
+    bound = str(fx2.finisher(_red_subject(c2, wt2, RED["tips"][2]), RED["tips"][2], line2))
+    expect.equal("RED_GATE_MAX of them since the last close: the newest DONE is PARKED, the branch parked, said",
+                 (jobs.get(c2, jobs.red_gate_id(RED["branch"], RED["tips"][1])).outcome, "PARKED" in bound,
+                  "the branch is parked" in bound), ("PARKED", True, True))
+    d = jobs.register(c2, subject=RED["branch"], role=jobs.DECIDE, now=fx2.now + 60, worktree=str(wt2),
+                      branch=RED["branch"], head=RED["tips"][2], job_id="decide-w7r-2", why="the decide unit's FINISH")
+    jobs.finish(c2, d.id, "DONE", prose="fixed the reds", worktree=str(wt2), branch=RED["branch"])
+    jobs.close_job(c2, d.id, "d7d7d7d7d7d7d7d7")   # its tip's gate GREEN: the lane closed the branch
+    later, new_tip = jobs.RealClose(c2, REPO, lambda said: None, fx2.now + 120), "e7e7e7e7e7e7e7e7"
+    words = str(later.finisher(_red_subject(c2, wt2, new_tip), new_tip, line2))
+    nid = jobs.red_gate_id(RED["branch"], new_tip)
+    expect.equal("after the lane's close, a later tip's RED gets its own finisher job, and the words say so",
+                 (jobs.get(c2, nid) is not None, words.startswith(f"finisher job {nid} registered")), (True, True))
+    expect.equal("... the count of RED_GATE_MAX starts again at the close",
+                 [j.id for j in jobs.red_since_close(RED["branch"], jobs.load(c2))], [nid])
 
 
 def case_120_the_runner_opens_the_log_it_shares_with_its_agent_through_the_one_opener(expect):
@@ -542,6 +675,82 @@ def case_120_the_runner_opens_the_log_it_shares_with_its_agent_through_the_one_o
         detached.open_shared_log, jobs.POLL_S = real, poll
     expect.equal("the agent ran with its output in the job's log, opened by the one opener of a shared log",
                  (rc, opened, log.read_text(encoding="utf-8").strip()), (0, [log], "the agent says"))
+
+
+#: An agent for the runner's cases: it reads its prompt, records the loop-session mark it was given, then exits 0
+#: (`ok`), exits 3 (`fail`), or sleeps far past any case (`hang`, whose own exit after the sleep is 3).
+STUB = ("import os, pathlib, sys, time\nmode = sys.argv[1]\nsys.stdin.read()\n"
+        f"pathlib.Path(sys.argv[0] + '.' + mode + '.unit').write_text(os.environ.get({coord.LOOP_UNIT_ENV!r}, ''), "
+        "encoding='utf-8')\nif mode == 'hang':\n    time.sleep(600)\nsys.exit(0 if mode == 'ok' else 3)\n")
+
+
+def case_125_the_runner_ends_a_job_whose_exit_is_its_result_and_stops_its_agent_past_its_deadline_or_on_a_stop(expect):
+    """Section 8.1, THE RUNNER (`run_job`): a job whose exit is its result (`ends_at_exit`: the review lane's reviewer
+    and finishers) is ENDED by its runner with its exit code, its worktree's head and a reviewer's verdict for its
+    round; its agent runs as a loop session (LANE_UNIT: it answers no inbox and holds no watcher past its result). An
+    agent past the job's deadline is killed and the job ENDED STALLED; a loop stop kills it and the job is ENDED
+    STOPPED. Any other job's agent past its deadline is killed and the job left with no result for its recovery, saying
+    why; a loop stop ends no such agent (it reads the stops itself). A killed agent's exit code is the kill's: the hang
+    agent's own exit after its sleep is 3, so an exit 3 would be an agent the kill never reached."""
+    import mailbox  # noqa: PLC0415  (scripts/orchestrator: the inbox rule the lane's sessions must fall outside)
+    import review_findings  # noqa: PLC0415  (scripts/orchestrator: the reviewer's findings file)
+    c = _cdir("runner-lane")
+    stub = c.parent / "stub.py"
+    stub.write_text(STUB, encoding="utf-8", newline="\n")
+    wt = ScratchRepo.init(c.parent / "wt-U1")
+    wt.commit("the reviewed head", allow_empty=True)
+    head = wt.git("rev-parse", "HEAD")
+
+    def planted(cdir: Path, name: str, mode: str, *, role: str = "reviewer", ends: bool = True,
+                deadline: float | None = None, findings: Path | None = None, worktree: str | None = None) -> Path:
+        jobs.register(cdir, subject=name, role=role, job_id=name, head=head, worktree=worktree,
+                      argv=[sys.executable, str(stub), mode], deadline_min=deadline, ends_at_exit=ends, round=1,
+                      findings=str(findings) if findings else None)
+        prompt = cdir / f"{name}.prompt"
+        prompt.write_text("the brief\n", encoding="utf-8", newline="\n")
+        return prompt
+
+    fp = c / "scratch" / "review-U1.jsonl"
+    review_findings.start(fp, 1, "U1", head, "lane-review-U1-r1-1")
+    review_findings.verdict(fp, 1)
+    poll = jobs.POLL_S
+    jobs.POLL_S = 0.05
+    try:
+        rc1 = jobs.run_job(c, "U1", planted(c, "U1", "ok", findings=fp, worktree=str(wt.path)))
+        u1 = jobs.get(c, "U1")
+        expect.equal("a reviewer that exits 0 is ENDED with its exit code, its worktree's head and the verdict its "
+                     "findings file holds for its round", (rc1, u1.outcome, u1.rc, u1.end_head, u1.verdict, u1.end),
+                     (0, jobs.ENDED, 0, head, "CLEAN", None))
+        unit = (c.parent / "stub.py.ok.unit").read_text(encoding="utf-8")
+        expect("the runner marks its agent a loop session, so it answers no inbox and holds no watcher past its result",
+               unit == jobs.LANE_UNIT and mailbox.lane(c, {coord.LOOP_UNIT_ENV: unit}) is None, repr(unit))
+        rc2 = jobs.run_job(c, "U2", planted(c, "U2", "fail", findings=c / "scratch" / "review-U2.jsonl"))
+        u2 = jobs.get(c, "U2")
+        expect.equal("a failed agent: ENDED with its exit code and no verdict", (rc2, u2.outcome, u2.rc, u2.verdict),
+                     (3, jobs.ENDED, 3, None))
+        jobs.run_job(c, "U3", planted(c, "U3", "hang", deadline=0.0001))
+        u3 = jobs.get(c, "U3")
+        expect("an agent past its deadline is KILLED (its exit code is the kill's) and its job ENDED STALLED",
+               (u3.outcome, u3.end) == (jobs.ENDED, jobs.STALLED) and u3.rc not in (3, None), str(u3))
+        jobs.run_job(c, "U4", planted(c, "U4", "hang", role="conflict", ends=False, deadline=0.0001))
+        u4 = jobs.get(c, "U4")
+        expect("a job that returns through `finish`, its agent past its deadline: KILLED, the job left with no result "
+               "for its recovery, its `why` saying so",
+               (u4.outcome, u4.end) == (None, jobs.STALLED) and u4.rc not in (3, None)
+               and "past its deadline" in u4.why, str(u4))
+        cs = _cdir("runner-stop")
+        (cs / "STOP").write_text("", encoding="utf-8", newline="\n")
+        jobs.run_job(cs, "V1", planted(cs, "V1", "hang"))
+        v1 = jobs.get(cs, "V1")
+        expect("a loop stop KILLS the agent of a job whose exit is its result (its exit code is the kill's), and the job "
+               "is ENDED STOPPED", (v1.outcome, v1.end) == (jobs.ENDED, jobs.STOPPED) and v1.rc not in (3, None),
+               str(v1))
+        rc_v2 = jobs.run_job(cs, "V2", planted(cs, "V2", "ok", role="conflict", ends=False))
+        v2 = jobs.get(cs, "V2")
+        expect.equal("a loop stop ends no agent of a job that returns through `finish`: it ran to its own exit",
+                     (rc_v2, v2.outcome, v2.end), (0, None, None))
+    finally:
+        jobs.POLL_S = poll
 
 
 if __name__ == "__main__":

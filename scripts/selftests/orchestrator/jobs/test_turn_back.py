@@ -92,7 +92,7 @@ def _survey(c: Path, row: pw.Row, lane_jobs: list) -> list[dict]:
 def _tick(c: Path, inc: dict, dicts: list[dict], started: list, said: list, budget=lambda: "go") -> int:
     """One review lane tick over the planted survey: its agents' command fixed, its spawn recorded."""
     return review_lane.tick(c, REPO, budget=budget, start=lambda argv, log: started.append(argv) or 61000 + len(started),
-                            alive=lambda r: False, tip={d["worktree"]: d["tip"] for d in dicts}.get,
+                            tip={d["worktree"]: d["tip"] for d in dicts}.get,
                             argv_for=lambda k: ["claude", "-p", "--agent", review_lane.ROLE[k], "--session-id", "S1"],
                             brief_for=lambda b: f"THE CONFLICT BRIEF of {b}",
                             files_for=lambda row: list(inc.get("conflicted") or []), now=T0, say=said.append)
@@ -139,6 +139,7 @@ class CloseWorld:
 
     def finisher(self, s, tip, line):
         self.finishers.append(tip)
+        return f"a finisher job of {tip} registered"
 
     def prose(self, s):
         return "merged origin/main and resolved the conflict"
