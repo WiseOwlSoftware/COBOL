@@ -66,8 +66,10 @@ THE PHASES:
 MAIN RED STOPS THE LINE. While `main-red.json` stands the planner plans no train but the one that carries its fix: the
 branch of the lane's finisher job for `main` (jobs.main_red: the review lane starts it, the jobs step writes its branch
 READY), alone, its `planned` carrying the record (`fixes`); a red of that train on the record's own checks names its
-member at once. When `origin/main` moves the planner probes the checks there, and the record clears when they pass
-(DESIGN-landing-pipeline.md section 4.1).
+member at once. One red base has one finisher job, whichever account's lane reads it, from the record's birth until its
+fix is on main: a record born while another standing record names a job whose fix is on its way names that job
+(`fix_on_its_way`), so no lane starts a second. When `origin/main` moves the planner probes the checks there, and the
+record clears when they pass (DESIGN-landing-pipeline.md section 4.1).
 THE STAMP (DESIGN-landing-pipeline.md section 5.2). A train carries only a READY report stamped at its HEAD
 (reports.Report.ready); the lane stamps every other READY report itself, so none is stranded. Every tick first reads the
 stamps in flight back (`read_stamps`: by the answer file and the process, as a gate is read back; an observing tick
@@ -284,7 +286,7 @@ PHASE_EFFECTS: dict[str, tuple[str, ...]] = {
     ts.PROBING: ("probe_answer",),
     ts.UNJUDGED: ("gate_since", "launch", "notify", "lease"),
     ts.HELD: ("gate_since", "launch", "lease"),
-    ts.LOCATED: ("ready", "mark", "notify", "record"),
+    ts.LOCATED: ("ready", "mark", "notify", "record", "on_main"),
     ts.PARKED: ("shelve", "notify"),
     STAMP_READ: ("stamp_answer",),
     STAMP: ("unstamped", "stamp", "mark", "notify"),
@@ -605,14 +607,14 @@ def ensure_remainder(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
 def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> tuple[dict[str, Any], jobs.MainRed] | None:
     """MAIN RED STOPS THE LINE (DESIGN-landing-pipeline.md section 4.1): while `main-red.json` stands the planner plans
     no train but its fix's (`plan`), and who has the red is the one rule's answer (`jobs.main_red`, over the job records
-    and this tick's survey, whose row of a fix turned back makes it the turn-back rule's), which the waiting
-    line says: the record names the job that has it (`job`, written here once one does, and kept when the base moves
-    until its fix has gone to main, `fix_landed`), and a job that ended short, or a fix the turn-back rule parked, is
-    told to the account once (`main-red-told` in the lane journal). When origin/main moves past its base, the checks are
-    probed there; all PASS clears the record, a FAIL moves its base to the new head (main is still red), a probe that
-    observes nothing PROBE_TRIES times does the same. A record with no check (a RED control that named none a probe can
-    ask) clears when origin/main moves: nothing can be probed, and the new base gets its own control from the next red
-    train.
+    and this tick's survey, whose row of a fix turned back makes it the turn-back rule's), which the waiting line says:
+    the record names the job that has it (`job`: born naming a job whose fix is on its way, `fix_on_its_way`; written
+    here once one does, and kept when the base moves until its fix has gone to main, `fix_landed`), and a job that ended
+    short, or a fix the turn-back rule parked, is told to the account once (`main-red-told` in the lane journal). When
+    origin/main moves past its base, the checks are probed there; all PASS clears the record, a FAIL moves its base to
+    the new head (main is still red), a probe that observes nothing PROBE_TRIES times does the same. A record with no
+    check (a RED control that named none a probe can ask) clears when origin/main moves: nothing can be probed, and the
+    new base gets its own control from the next red train.
     -> (the record, who has it) while it stands, else None."""
     path = lane / MAIN_RED
     rec = coord.read_json(path, None)
@@ -721,6 +723,27 @@ def fix_landed(red: jobs.MainRed, fx: Effects) -> bool:
     turned back, or never closed has not, and neither has one git cannot tell. A base that moves after that is a new
     red, a new job's."""
     return red.job is not None and bool(red.job.closed) and fx.on_main(str(red.job.closed))
+
+
+def fix_on_its_way(lane: pathlib.Path, fx: Effects) -> jobs.MainRed | None:
+    """ONE RED BASE, ONE FINISHER JOB (DESIGN-landing-pipeline.md section 4.1), whichever account's lane reads it, from
+    the record's birth until its fix is on main: the newest job a standing MAIN RED record of the lanes names
+    (`<coord>/train-lane/*/main-red.json`, its `job`) while its fix has not gone to main, read by the one rule
+    (`jobs.main_red`: the job and its branch's newest finisher job) and `fix_landed`; else None. The record born while
+    one stands names that job (`ensure_marked`), so no lane's review lane starts a second job beside a fix on its way:
+    a live job is the rule's own reading of any record, but a closed one needs `origin/main` to tell."""
+    every = jobs.load(lane.parents[1])
+    found: jobs.MainRed | None = None
+    for path in sorted(lane.parent.glob(f"*/{MAIN_RED}")):
+        rec = coord.read_json(path, None)
+        if not isinstance(rec, dict) or not rec.get("job"):
+            continue
+        red = jobs.main_red(rec, every, fx.now(), fx.account)
+        if red.job is None or fix_landed(red, fx):   # no job, or its fix is on main already
+            continue
+        if found is None or found.job is None or red.job.started > found.job.started:
+            found = red
+    return found
 
 
 def ensure_built(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
@@ -1145,8 +1168,11 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
     main = list(loc.get("main") or [])
     main_red = bool(main) or bool(loc.get("main_red"))
     if main_red and not any(e == "main-red" for e in st.notified):
+        # one red base, one finisher job: a red whose fix is on its way, any account's, is born naming that job
+        has = fix_on_its_way(lane, fx) if main else None
         coord.write_json(lane / MAIN_RED, {"base": st.base, "checks": main, "train": st.train, "journal": str(journal),
-                                           "at": now_iso(fx.now()), "tries": 0})
+                                           "at": now_iso(fx.now()), "tries": 0,
+                                           **({"job": has.job_id} if has is not None else {})})
         fx.notify(f"Train lane: ⛔ MAIN RED at {st.base[:12]}",
                   f"train {st.train}'s red reproduces on its base alone: "
                   + (f"{', '.join(main)} fail at origin/main {st.base[:12]} ({loc.get('why')}). Every train would fail "
@@ -1154,7 +1180,9 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
                      if main else
                      f"origin/main {st.base[:12]}'s own gate is red ({loc.get('why')}). The lane plans no train until "
                      "main moves; the next red train's control then decides the new base.")
-                  + (" The lane's finisher job for main takes it (DESIGN-landing-pipeline.md section 4.1): the review "
+                  + (f" A finisher job has this red already, its fix not yet on main (DESIGN-landing-pipeline.md "
+                     f"section 4.1), so the review lane starts none: {has.why}." if has is not None else
+                     " The lane's finisher job for main takes it (DESIGN-landing-pipeline.md section 4.1): the review "
                      "lane starts it, and the train of its fix is the one train the lane plans while the record stands."
                      if main else " It names no check a finisher could be told to fix: fix main (--fix-first).")
                   + f" The journal: {journal}.")

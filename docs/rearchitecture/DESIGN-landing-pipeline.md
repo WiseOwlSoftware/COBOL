@@ -446,16 +446,20 @@ so.
 **Who has the red** is one rule, `jobs.main_red`, over the record, the job records and the fix's row of the landing
 lane's survey, never a second record: the review lane's START, the train lane's planner and its waiting line, and
 `lane_health` read it, and the survey reads the job as it reads any (`jobs.holding`: the branch is IN FLIGHT while the
-job has it, and until the lane closes its DONE). The red's job is the job the record names (`job`: the train lane
-writes it once a job has the red, and keeps it when the base moves until the fix has gone to main,
-`train_lane.fix_landed`: `origin/main` holds the commit at which the lane closed the newest finisher job of its branch,
-whichever account's train carried it), else the job of the record's base, else a `main` job that started and has no
-outcome. So a fix READY, in a train or in the merge queue when `main` moves is still the one the planner may plan, and
-no second job starts beside a live one or beside a fix on its way to main. Its state is its branch's newest finisher
-job's, and while the fix's report stands turned back, the turn-back rule's (`jobs.turn_back`, 7.4), read from the fix's
-row of the survey (`turned_back`, `report_head`, `turn_backs`): a turn-back whose finisher job the review lane has yet
-to start is WAIT, and one the rule parks is PARKED. A survey that is not read, or holds no row of the fix, leaves the
-job records alone to answer, and never changes a START. Its steps:
+job has it, and until the lane closes its DONE). One red base has one finisher job, whichever account's lane reads
+it, from the record's birth until its fix is on main. The red's job is the job the record names (`job`), else the job
+of the record's base, else a `main` job that started and has no outcome. The train lane writes `job` when the record
+is born, naming the newest job a standing record of any account's lane names while its fix has not gone to main
+(`train_lane.fix_on_its_way`, the one rule's reading of each such record, so a fix another account's job closed READY
+and its train carries is the red's job in every lane that reads the red, and no second job starts beside it), and
+once a job has the red; it keeps `job` when the base moves until the fix has gone to main (`train_lane.fix_landed`:
+`origin/main` holds the commit at which the lane closed the newest finisher job of its branch, whichever account's
+train carried it). So a fix READY, in a train or in the merge queue when `main` moves is still the one the planner may
+plan, and no second job starts beside a live one or beside a fix on its way to main. Its state is its branch's
+newest finisher job's, and while the fix's report stands turned back, the turn-back rule's (`jobs.turn_back`, 7.4),
+read from the fix's row of the survey (`turned_back`, `report_head`, `turn_backs`): a turn-back whose finisher job the
+review lane has yet to start is WAIT, and one the rule parks is PARKED. A survey that is not read, or holds no row of
+the fix, leaves the job records alone to answer, and never changes a START. Its steps:
 
 - NONE: the record names no check a probe can ask: the account's.
 - START: no job has the red: the review lane registers and starts it; a job registered and never started is started
