@@ -104,7 +104,7 @@ AUDITS = (
     # no two tracked paths (or directories above them) differ only in letter case, which a case-insensitive
     # checkout folds into one and Linux keeps apart. A fact about the committed tree's names, an audit like CONFLICT MARKERS.
     ("CASE COLLISIONS", ["scripts/case_collisions.py", "--check"]),
-    # kb/Work PB7091: every tracked file under `.githooks/` is 100755 in the index, the mode Linux git needs to run a hook
+    # every tracked file under `.githooks/` is 100755 in the index, the mode Linux git needs to run a hook
     # (Windows ignores the mode, so a 100644 hook passes the local gate and is skipped on Linux). A fact about the committed tree.
     ("HOOK MODES", ["scripts/hook_modes.py", "--check"]),
     # the public-API baselines list no symbol twice (RS0025 fails the Release build on one) and every
