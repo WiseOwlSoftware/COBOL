@@ -87,14 +87,22 @@ public sealed class WindowsConsoleDeviceTests
 
     private static string Cmd() => Environment.GetEnvironmentVariable("ComSpec") ?? "cmd.exe";
 
-    /// <summary>Run <paramref name="body"/> (script lines) after putting the console in code page 437, with the code-page
-    /// probe before and after it; return the plain console text and the code pages the two probes read.</summary>
+    /// <summary>The processes the script starts one after another: chcp, the probe, the body's one command, the probe.</summary>
+    private const int ScriptSteps = 4;
+
+    /// <summary>Run <paramref name="body"/> (one command) after putting the console in code page 437, with the code-page
+    /// probe before and after it; return the plain console text and the code pages the two probes read. The run's budget is
+    /// the harness rule's for a process with <see cref="ScriptSteps"/> serial children (<see cref="ObservationBudget.ForChildren"/>):
+    /// one unit for the console's own child and one for each step, a compile of the body's program among them.</summary>
     private static (string Text, List<(int In, int Out)> Probes) RunOnConsole(string dir, string body, string typed)
     {
+        Assert.False(body.Contains('\n') || body.Contains('\r') || body.Contains('&'),
+            $"the body is one command, so the script runs {ScriptSteps} steps: {body}");
         string probe = $"dotnet \"{Path.Combine(dir, "CPPROBE.dll")}\"";
         string script = Path.Combine(dir, "run.cmd");
         File.WriteAllText(script, "@echo off\r\nchcp 437 >nul\r\n" + probe + "\r\n" + body + "\r\n" + probe + "\r\necho " + Sentinel + "\r\n");
-        var (exit, vt) = WindowsPseudoConsole.Run($"\"{Cmd()}\" /d /c call \"{script}\"", dir, typed, Sentinel);
+        var budget = ObservationBudget.ForChildren(ScriptSteps, parallel: 1, "a console script: chcp, the probe, one command, the probe");
+        var (exit, vt) = WindowsPseudoConsole.Run($"\"{Cmd()}\" /d /c call \"{script}\"", dir, typed, Sentinel, budget);
         string text = WindowsPseudoConsole.Plain(vt);
         Assert.True(exit == 0, $"the script exited {exit}; console text:\n{text}");
         var probes = CodePages.Matches(text).Select(m => (int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value))).ToList();
