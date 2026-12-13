@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """Cases of lane_health.py over planted train journals: a healthy lane prints one plain line; each figure past its
-threshold prints ⛔ with the subject behind it, and MAIN RED and a held release (its case and evidence) always do; the two figures flow_numbers.py owns are read from its reading, never
-computed; a hand event is journaled only without the driver's actor mark.
+threshold prints ⛔ with the subject behind it, and MAIN RED and a held release (its case and evidence) always do; the
+two figures flow_numbers.py owns are asked of it over what its writers write (the train journals, the duplicate-work
+reading its `duplicate_reading` keeps) and never computed here, and one it cannot measure prints its reason; a hand
+event is journaled only without the driver's actor mark; the driver figure is each lane's own, and a lane nobody
+drives stops the line while it has work; the line names the one command that registers the host's task while it is
+not registered; a train the driver's OBSERVE holds prints as held, never as stalled or a fault, and a held release
+under that hold still prints ⛔ with its case.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/lane_health/test_lane_health.py"""
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import sys
@@ -14,9 +20,11 @@ from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
 
 lh = selftest_cases.subject(__file__)   # scripts/orchestrator/lane_health.py
+import flow_numbers as fn  # noqa: E402
 import train_state as ts  # noqa: E402
 
 NOW = 1_797_000_000.0
+END = dt.datetime.fromtimestamp(NOW, dt.timezone.utc)
 RULES = {"red_rate_pct": 15, "wasted_pct": 20, "faults_24h": 0, "stalled_min": 30, "hand_24h": 2}
 
 
@@ -32,13 +40,52 @@ def _train(lane, tid, t, outcome="green", gate_class="GREEN", minutes=60.0, extr
         ts.append(jp, t + 50, "finished", outcome=outcome, bisect_gates=0, red=None)
 
 
+#: No process has this id (detached.py's own self-test reads it dead).
+DEAD_PID = 2 ** 22 + 12345
+
+
+def _run(cdir, age_s=60.0, pid=None, lanes=None, older=False):
+    """The landing driver's run record (landing_driver.write_run) of a driver that is this test's process (`pid`
+    None), last written `age_s` before NOW, with each lane's plan (`lanes`; default the mythos lane acting), or none at
+    all (`older`: a driver older than this code). Its start comes from the process's own start time, never the wall
+    clock (the gate shifts the clock: self_test_clock.py)."""
+    born = lh.coord.process_start_time(os.getpid()) or dt.datetime.now(dt.timezone.utc)
+    rec = {"pid": os.getpid() if pid is None else pid, "started": (born + dt.timedelta(seconds=1)).isoformat(),
+           "at": ts.now_iso(NOW - age_s).replace("Z", "+00:00"), "lane": None, "step": None,
+           **({} if older else {"lanes": {"mythos": {"mode": "ACT"}} if lanes is None else lanes})}
+    (cdir / "landing-driver").mkdir(parents=True, exist_ok=True)
+    (cdir / "landing-driver" / "run.json").write_text(json.dumps(rec), encoding="utf-8", newline="\n")
+
+
 def _world(driver_age_s=60.0):
     cdir = scratch_dir("lane-health-")
     lane = cdir / "train-lane" / "mythos"
-    (cdir / "landing-driver").mkdir(parents=True)
-    (cdir / "landing-driver" / "run.json").write_text(
-        json.dumps({"at": ts.now_iso(NOW - driver_age_s).replace("Z", "+00:00")}), encoding="utf-8", newline="\n")
+    _run(cdir, driver_age_s)
     return cdir, lane
+
+
+def _no_git(argv):
+    raise AssertionError(f"this world asks no git: {argv}")
+
+
+def _unmerged(branch, head):
+    """The merge time `duplicate_reading` is handed in place of git's: no branch of this world has merged."""
+    return None
+
+
+def _keep_duplicates(cdir, at, reports=()):
+    """The duplicate-work reading kept the way its owner keeps it: `flow_numbers.duplicate_reading` over the DONE
+    fix-lane reports planted in the reports directory (`reports`: file name, branch, write time; the note a report
+    carries is the lead its name gives), taken at `at`, with no git."""
+    root = lh.coord.reports_dir(str(cdir))
+    root.mkdir(parents=True, exist_ok=True)
+    for name, branch, written in reports:
+        path = root / name
+        path.write_text(f"DONE\n**Status:** DONE.\n**account:** `operator`\n**Branch:** {branch} (pushed). **Head:** {'a' * 40}\n\n"
+                        f"## {name.split('-')[1]} (landed)\n", encoding="utf-8", newline="\n")
+        os.utime(path, (written, written))
+    when = dt.datetime.fromtimestamp(at, dt.timezone.utc)
+    return fn.duplicate_reading(cdir, when - dt.timedelta(days=7), when, ["PB1", "PB2"], _no_git, _unmerged, False)
 
 
 def case_010_a_healthy_lane_prints_one_plain_line(expect):
@@ -49,11 +96,16 @@ def case_010_a_healthy_lane_prints_one_plain_line(expect):
     expect.equal("ten green trains: one line, no ⛔, its figures read from the journals",
                  (len(got), got[0].startswith("mythos 7d: 10 trains, 0 red (0 %) · wasted 0.0 of 10.0 gate-h"), "⛔" in got[0],
                   "driver ACT" in got[0]), (1, True, False, True))
-    expect("the two figures flow_numbers.py owns print UNMEASURED with no reading of them, never a computed 0",
-           "UNMEASURED trains with no outcome per 100 built" in got[0], got[0])
-    (cdir / lh.FLOW_CACHE).write_text(json.dumps({"trains_no_outcome": {"per_100_built": 3.0}, "duplicate_work": {"notes": 0}}), encoding="utf-8", newline="\n")
-    expect("with flow_numbers.py's reading they print its values",
-           "3.0 trains with no outcome per 100 built · 0 notes on two branches" in lh.lines(cdir, NOW, RULES)[0])
+    expect("the trains with no outcome are asked of flow_numbers.py over the same journals: ten finished trains are 0.0 per 100 built",
+           "· 0.0 trains with no outcome per 100 built ·" in got[0], got[0])
+    why = fn.kept_duplicates(cdir, END)[fn.UNMEASURED]
+    expect("a duplicate-work reading nobody has kept prints its owner's reason, never a bare UNMEASURED and never a computed 0",
+           f"notes on two branches UNMEASURED ({why}) · driver ACT" in got[0], got[0])
+    _keep_duplicates(cdir, NOW - 3 * 3600)
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect("the reading its owner kept prints its count and its age, and the line stays plain",
+           "· 0.0 trains with no outcome per 100 built · 0 notes on two branches (3 h old) · driver ACT" in line
+           and "⛔" not in line, line)
 
 
 def case_020_each_threshold_prints_its_stop_and_subject(expect):
@@ -79,11 +131,16 @@ def case_020_each_threshold_prints_its_stop_and_subject(expect):
                         ("a parked train", "parked: P1"), ("a train held twice", "held twice: H1"),
                         ("a stalled train", "stalled 90 min: S1 in GREEN"), ("hand events", "3 hand events in 24 h")):
         expect(f"{label} past its threshold is named after the ⛔", line.startswith("⛔ ") and part in line, line)
+    expect("the flow figure beside the stops is its owner's count over the same journals: the parked train is the one of "
+           "seven built without an outcome (the held one is in flight, the one never built is no train built)",
+           "14.3 trains with no outcome per 100 built" in line, line)
     cdir2, lane2 = _world(driver_age_s=3600)
     jp = ts.journal_path(lane2, "S2")
     ts.append(jp, NOW - 100 * 60, "planned", train="S2", members=[["b", "1" * 12]], base="b")
-    expect("a stopped driver while a train sits in a phase that acts is a stop",
-           "driver STOPPED" in lh.lines(cdir2, NOW, RULES)[0] and "while S2 in PLANNED" in lh.lines(cdir2, NOW, RULES)[0])
+    line = lh.lines(cdir2, NOW, RULES)[0]
+    expect("a live driver that has written no record for longer than its longest silence is not running, a stop while "
+           "a train of the lane is open", line.startswith("⛔ ") and "has written no run record for 60 min) while 1 "
+           "subject(s) of this lane are not terminal: train S2 in PLANNED" in line, line)
     cdir3, lane3 = _world()
     _train(lane3, "G9", NOW - 7200)
     lh.coord.write_json(lane3 / lh.MAIN_RED, {"base": "abcdef123456789", "checks": ["Unit::T.Main"], "train": "R9"})
@@ -173,17 +230,20 @@ def _stamp(t):
 
 
 def _retired(cdir, lane, rows):
-    """Plant the lane's retired record and nothing else: a `built` line per (id, outcome, gate class, minutes), its
-    `finished` line when it has an outcome, and its gate log, written `minutes` after the run's stamp."""
+    """Plant the lane's retired record and nothing else, each line stamped `at` as the retired lane wrote it: a `built`
+    line per (id, outcome, gate class, minutes), its `finished` line when it has an outcome, and its gate log, written
+    `minutes` after the run's stamp."""
     lm = lh.lane_measure
     lane.mkdir(parents=True, exist_ok=True)
     logs = cdir / lm.LOGS
     logs.mkdir(exist_ok=True)
-    history = [{"event": "build-failed", "train": _stamp(NOW - 7200), "why": "no member merged: nothing to build"}]
+    history = [{"at": ts.now_iso(NOW - 7200), "event": "build-failed", "train": _stamp(NOW - 7200),
+                "why": "no member merged: nothing to build"}]
     for tid, outcome, cls, minutes in rows:
-        history.append({"event": "built", "train": tid, "members": ["b"]})
+        history.append({"at": ts.now_iso(lm.stamp(tid)), "event": "built", "train": tid, "members": ["b"]})
         if outcome:
-            history.append({"event": "finished", "train": tid, "outcome": outcome})
+            history.append({"at": ts.now_iso(lm.stamp(tid) + minutes * 60), "event": "finished", "train": tid,
+                            "outcome": outcome})
         log = logs / f"train-lane-{tid}-gate1.log"
         log.write_text(f"run directory w/TestResults/build-local/000001-{tid}\n{lm.VERDICT} {cls} — x ===\n",
                        encoding="utf-8", newline="\n")
@@ -221,6 +281,226 @@ def case_040_the_trains_older_than_the_journals_are_trains_of_the_window(expect)
         lh.lane_measure.trains = real
     expect.equal("a retired record last written before the window names no train of it, and no log is read to learn so",
                  (got, reads), ([], []))
+
+
+def _survey(cdir, lane, *rows, foreign=""):
+    """The lane's own survey (land_lane.survey_path): one row per (branch, state)."""
+    import land_lane
+    land_lane.lane_dir(cdir).mkdir(parents=True, exist_ok=True)
+    rec = lh.coord.read_json(land_lane.survey_path(cdir, lane), None) or {"at": "2026-12-01T10:00:00+00:00", "rows": []}
+    rec["rows"] += [{"name": n, "state": s, "foreign": foreign} for n, s in rows]
+    lh.coord.write_json(land_lane.survey_path(cdir, lane), rec)
+
+
+def _line(cdir, lane):
+    return next(x for x in lh.lines(cdir, NOW, RULES) if x.lstrip("⛔ ").startswith(f"{lane} 7d:"))
+
+
+def case_050_the_driver_figure_is_per_lane_and_stops_the_line_while_a_lane_nobody_drives_has_work(expect):
+    """Section 9.4 decision 6: each lane's line names the driver as that lane sees it (ACT, OBSERVE with its cause and
+    why, or NOT RUNNING and why); a driver that is not running, or a lane that observes for any cause but a stop, prints
+    ⛔ while any subject of the lane is not terminal (an open train, or a row of its own survey in a state that is not)."""
+    import landing_driver as ld
+    cdir = scratch_dir("lane-health-driver-")
+    _survey(cdir, "operator", ("o1", "WAITING FOR REVIEW"), ("o2", "LANDED"))
+    _survey(cdir, "operator", ("x1", "IN FLIGHT"), foreign="OTHER ACCOUNT")
+    _survey(cdir, "mythos", ("m1", "LANDED"))
+    expect.equal("a lane with a survey and no train journal has a line; with no run record both lanes read NOT RUNNING",
+                 [(x.startswith("⛔ "), x.lstrip("⛔ ").split(" 7d:")[0], "driver NOT RUNNING (no run record)" in x)
+                  for x in lh.lines(cdir, NOW, RULES)], [(False, "mythos", True), (True, "operator", True)])
+    expect("the lane with a waiting row of its own stops on it; the other account's row and a landed one are no subjects",
+           "while 1 subject(s) of this lane are not terminal: o1 WAITING FOR REVIEW" in _line(cdir, "operator")
+           and "x1" not in _line(cdir, "operator"), _line(cdir, "operator"))
+    quota = {"mode": ld.OBSERVE, "cause": ld.QUOTA, "why": "account2's quota is above the line (hold-day)"}
+    _run(cdir, lanes={"operator": quota, "mythos": {"mode": ld.ACT}})
+    expect("a lane that observes on its quota stops on its waiting row, naming the cause and why",
+           _line(cdir, "operator").startswith("⛔ ") and "driver OBSERVE (quota: account2's quota is above the line "
+           "(hold-day)) while 1 subject(s)" in _line(cdir, "operator"), _line(cdir, "operator"))
+    expect("the lane that acts prints a plain line", _line(cdir, "mythos").startswith("mythos 7d:")
+           and _line(cdir, "mythos").endswith("driver ACT"), _line(cdir, "mythos"))
+    _run(cdir, lanes={"operator": {"mode": ld.OBSERVE, "cause": ld.STOP, "why": "STOP (the owner)"}, "mythos": {"mode": ld.ACT}})
+    expect("a lane stopped on purpose is no alarm, however much waits", not _line(cdir, "operator").startswith("⛔")
+           and _line(cdir, "operator").endswith("driver OBSERVE (stop: STOP (the owner))"), _line(cdir, "operator"))
+    _run(cdir, lanes={"mythos": {"mode": ld.ACT}})
+    expect("a driver that does not serve the lane is not running for it",
+           "driver NOT RUNNING (the driver, pid" in _line(cdir, "operator") and "does not serve this lane) while" in
+           _line(cdir, "operator"), _line(cdir, "operator"))
+    _run(cdir, older=True)
+    expect("a live driver older than this code (its run record names no lanes) is named, with what ends it",
+           f"driver NOT RUNNING (pid {os.getpid()} is a driver older than this code" in _line(cdir, "operator")
+           and f"ending pid {os.getpid()} ends it now" in _line(cdir, "operator"), _line(cdir, "operator"))
+    _run(cdir, pid=DEAD_PID, lanes={"operator": {"mode": ld.ACT}, "mythos": {"mode": ld.ACT}})
+    expect("a run record whose process has ended is a driver not running, read from the process, never the record's age",
+           f"driver NOT RUNNING (its process, pid {DEAD_PID}, has ended) while" in _line(cdir, "operator"),
+           _line(cdir, "operator"))
+    for age, want in ((lh.driver_stale_s() - 60, "driver ACT"), (lh.driver_stale_s() + 60, "has written no run record")):
+        _run(cdir, age_s=age, lanes={"operator": {"mode": ld.ACT}, "mythos": {"mode": ld.ACT}})
+        expect(f"a live driver silent for {age} s: {want} (its longest silence is a step, an idle wait and a hand-over)",
+               want in _line(cdir, "operator"), _line(cdir, "operator"))
+    _survey(cdir, "operator", *((f"w{k}", "IN FLIGHT") for k in range(4)))
+    _run(cdir, pid=DEAD_PID)
+    expect("more waiting subjects than it names are counted",
+           "while 5 subject(s) of this lane are not terminal: o1 WAITING FOR REVIEW, w0 IN FLIGHT, w1 IN FLIGHT and 2 more"
+           in _line(cdir, "operator"), _line(cdir, "operator"))
+    expect("a lane whose subjects are all terminal prints no ⛔ even with no driver",
+           not _line(cdir, "mythos").startswith("⛔") and "driver NOT RUNNING" in _line(cdir, "mythos"), _line(cdir, "mythos"))
+    lane = cdir / "train-lane" / "mythos"
+    ts.append(ts.journal_path(lane, "S9"), NOW - 9 * DAYS, "planned", train="S9", members=[["b", "1" * 12]], base="b")
+    expect("an open train is a subject however old", "while 1 subject(s) of this lane are not terminal: train S9 in "
+           "PLANNED" in _line(cdir, "mythos"), _line(cdir, "mythos"))
+
+
+def case_060_the_line_prints_the_one_install_command_while_the_host_s_task_is_not_registered(expect):
+    """Section 9.4: after the lanes' lines, while the host's scheduled task is not registered, the health line prints the
+    one command that registers it (landing_driver.task_line); registered, or not to be asked, it prints nothing more.
+    The task is asked through a planted answer here, never of the host."""
+    import contextlib
+    import io
+    import landing_driver as ld
+    cdir, lane = _world()
+    _train(lane, "G1", NOW - 3600)
+    real = ld.task_registered
+    out = {}
+    try:
+        for registered in (False, True, None):
+            ld.task_registered = lambda r=registered: r
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                lh.main(["--coord", str(cdir)])
+            out[registered] = buf.getvalue().splitlines()
+    finally:
+        ld.task_registered = real
+    expect.equal("not registered: the lane's line, then the task's line with the command", out[False][-1], ld.task_line(False))
+    expect(f"... which is {ld.INSTALL_COMMAND!r}", ld.INSTALL_COMMAND in out[False][-1], out[False])
+    expect.equal("registered, or not to be asked: the lane's line alone", (len(out[True]), len(out[None])), (1, 1))
+
+def case_070_a_train_held_by_observe_is_held_never_stalled_and_never_a_fault(expect):
+    """Section 9.2: a train the driver's OBSERVE holds prints as held, plainly. The time under a hold is no time in its
+    phase (no deadline runs), so it is never stalled; an OBSERVE hold is not the gate's, so two are not `held twice`;
+    it counts no fault. Only a driver that is not running beside a held train is a stop (THE DRIVER FIGURE: a lane
+    stopped on purpose is no alarm)."""
+    import landing_driver as ld
+    why = "the landing driver observes (the loop's STOP)"
+    stopped = {"mythos": {"mode": ld.OBSERVE, "cause": ld.STOP, "why": "the loop's STOP"}}
+    cdir, lane = _world()
+    _train(lane, "G1", NOW - 7200)
+    jp = ts.journal_path(lane, "O1")      # in RED 100 min, 85 of them in two holds: 15 min of acting time
+    ts.append(jp, NOW - 110 * 60, "planned", train="O1", members=[["b", "1" * 12]], base="b")
+    ts.append(jp, NOW - 100 * 60, "gate-read", subject="O1", **{"class": "RED"}, detail="d", minutes=10, members=["b"])
+    for start, end in ((95, 60), (55, 5)):
+        ts.append(jp, NOW - start * 60, "held", cause=ts.OBSERVE, why=why)
+        ts.append(jp, NOW - end * 60, ts.HOLD_ENDED, cause=ts.OBSERVE, why=why, phase=ts.RED, held_min=start - end)
+    h = lh.account_health(cdir, "mythos", NOW)
+    expect.equal("a train in RED 100 min, 85 of them held, has sat 15 min in RED; two OBSERVE holds are not held twice; "
+                 "no fault", (round(h.stalled_min), h.stalled, h.held_twice, h.faults_24h, h.held),
+                 (15, "O1 in RED", [], 0, ""))
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect("inside every threshold: one plain line", not line.startswith("⛔") and "stalled max 15 min" in line, line)
+    cdir, lane = _world()
+    _run(cdir, lanes=stopped)
+    _train(lane, "G2", NOW - 7200)
+    jp = ts.journal_path(lane, "O2")      # its gate launched 70 min ago, held for the last 50
+    ts.append(jp, NOW - 80 * 60, "planned", train="O2", members=[["c", "2" * 12]], base="b")
+    ts.append(jp, NOW - 70 * 60, "gate-launched", subject="O2", **{"try": 1}, pid=1, launched=NOW - 70 * 60, worktree="w",
+              head="h", members=["c"])
+    ts.append(jp, NOW - 50 * 60, "held", cause=ts.OBSERVE, why=why)
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect("the open hold prints as held, with the phase under it, how long and why, and no ⛔: not stalled, no fault",
+           not line.startswith("⛔") and f"stalled max 0 min · held O2 in GATING 50 min ({why}) · " in line
+           and "0 faults 24h" in line and "driver OBSERVE (stop: the loop's STOP)" in line, line)
+    _run(cdir, pid=DEAD_PID, lanes=stopped)
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect("a driver not running while a train is held is a stop, naming the held train",
+           line.startswith("⛔ mythos") and f"held O2 in GATING 50 min ({why}) · " in line
+           and f"driver NOT RUNNING (its process, pid {DEAD_PID}, has ended) while 1 subject(s) of this lane are not "
+           f"terminal: train O2 in {ts.HELD}" in line, line)
+
+
+def case_075_a_held_release_the_driver_observes_still_prints_its_case_and_is_no_stall(expect):
+    """Sections 3.1 and 9.2: a release held for its defect stays a stop with its case and evidence while the driver
+    observes. The OBSERVE hold keeps the phase under it (GREEN) and the read's notice key (`train_lane.held_key`), so it
+    neither hides the held release nor turns it into a stall; the train prints as held."""
+    import landing_driver as ld
+    why = "the landing driver observes (the loop's STOP)"
+    cdir, lane = _world()
+    _run(cdir, lanes={"mythos": {"mode": ld.OBSERVE, "cause": ld.STOP, "why": "the loop's STOP"}})
+    _train(lane, "G1", NOW - 7200)
+    jp = ts.journal_path(lane, "H3")       # GREEN for four hours, its release held; held by OBSERVE for the last two
+    ts.append(jp, NOW - 300 * 60, "planned", train="H3", members=[["b-a", "1" * 12]], base="b")
+    ts.append(jp, NOW - 240 * 60, "gate-read", subject="H3", **{"class": "GREEN"}, detail="d", minutes=20, members=["b-a"],
+              run="000002-20261213T010000Z", host="no resource signature", again=["N.Flaky.C"])
+    ts.append(jp, NOW - 239 * 60, "unobserved", subject="H3", case="N.Flaky.C", members=["b-a"],
+              lost=[{"run": "000001-20261213T000000Z", "host": "no resource signature"}],
+              observed={"run": "000002-20261213T010000Z", "host": "no resource signature"})
+    ts.append(jp, NOW - 239 * 60, "notified", key=lh.held_key(ts.fold(ts.read(jp))))
+    ts.append(jp, NOW - 120 * 60, "held", cause=ts.OBSERVE, why=why)
+    st = ts.fold(ts.read(jp))
+    expect.equal("under the OBSERVE hold the train is HELD over GREEN, and the read's notice key still names its notice",
+                 (st.phase, st.held_phase, lh.held_key(st) in st.notified), (ts.HELD, ts.GREEN, True))
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect("the held release is still a stop naming its case and evidence, and the train prints as held, never stalled",
+           line.startswith("⛔ ") and "release HELD until a kb/Work defect names in `flaky_cases` H3: N.Flaky.C: not "
+           "judged in 000001-20261213T000000Z (no resource signature)" in line and "stalled max 0 min" in line
+           and f"held H3 in GREEN 120 min ({why})" in line, line)
+
+
+def case_080_the_flow_figures_are_asked_of_their_owner_over_what_its_writers_write(expect):
+    """Section 10: trains with no outcome per 100 built and the notes on two branches belong to flow_numbers.py, which the
+    line asks. The worlds are the ones its writers make (train journals through train_state, the duplicate-work reading
+    through `duplicate_reading` over fix-lane reports), never a file of the reader's own shape; a lane with a journal and
+    a kept reading prints two numbers, and the brief line of flow_numbers.py reads the same two."""
+    cdir, lane = _world()
+    _run(cdir, lanes={"mythos": {"mode": "ACT"}, "operator": {"mode": "ACT"}})
+    parked = [("parked", {"phase": "GREEN", "type": "TrainError", "text": "x", "errors": []})]
+    for k in range(3):
+        _train(lane, f"G{k}", NOW - 3600 * (k + 2))
+    _train(lane, "P1", NOW - 5 * 3600, outcome=None, extra=parked)
+    _train(lane, "P2", NOW - 6.9 * DAYS, outcome=None, extra=parked)      # built inside the line's 7 days
+    _train(lane, "P3", NOW - 7.1 * DAYS, outcome=None, extra=parked)      # built outside them
+    _train(cdir / "train-lane" / "operator", "Q1", NOW - 3600)            # the figure is over the trains of every lane
+    _keep_duplicates(cdir, NOW - 3 * 3600, [("w1a-PB1-report.md", "branch-a", NOW - 5 * 3600),
+                                              ("w1b-PB1-report.md", "branch-b", NOW - 4 * 3600)])
+    flow = "33.3 trains with no outcome per 100 built · 1 notes on two branches (3 h old)"
+    expect.equal("six trains were built in the 7 days (P3 was not), two of them with no outcome; one note is on two branches "
+                 "and its reading is 3 hours old: each lane's line prints the two numbers",
+                 [flow in x for x in lh.lines(cdir, NOW, RULES)], [True, True])
+    m = fn.measure(7, END, cdir, scratch_dir("lane-health-telemetry-"), run=lambda argv: (128, "no git here"),
+                   brief=True)
+    expect.equal("flow_numbers.py's brief line reads the same two figures of the same directory",
+                 (round(m["trains_no_outcome"]["per_100_built"], 1), m["duplicate_work"]["notes"], m["duplicate_work"]["age_h"]),
+                 (33.3, 1, 3.0))
+
+
+def case_085_a_figure_its_owner_cannot_measure_prints_the_owners_reason_never_a_number(expect):
+    """Section 10: a figure its owner cannot measure (no train record, no train built in the window, no reading kept, a
+    reading that cannot be read) prints its words, then the owner's own wording of why (`flow_numbers.why_unmeasured`:
+    UNMEASURED and the reason), never a bare UNMEASURED and never a computed 0."""
+    since = END - dt.timedelta(days=7)
+    bare, lane_b = _world()
+    lane_b.mkdir(parents=True)
+    trains, dups = fn.train_figures(bare, since, END), fn.kept_duplicates(bare, END)
+    line = lh.lines(bare, NOW, RULES)[0]
+    expect("no train record and no kept reading: each figure's words stand beside its owner's wording of the reason",
+           f"trains with no outcome per 100 built {fn.why_unmeasured(trains)} · notes on two branches {fn.why_unmeasured(dups)}"
+           in line, line)
+    expect("... and that wording is UNMEASURED with the owner's whole reason in parentheses",
+           f"UNMEASURED ({trains[fn.UNMEASURED]})" in line and f"UNMEASURED ({dups[fn.UNMEASURED]})" in line, line)
+    expect("... and neither figure is a number", "0.0 trains" not in line and "0 notes" not in line, line)
+    old, lane_o = _world()
+    _train(lane_o, "O1", NOW - 8 * DAYS)
+    none_built = fn.train_figures(old, since, END)
+    expect("journals that all lie before the window: no train of it was built, so the figure says so, never 0.0",
+           none_built == fn.unmeasured("no train was built in the window")
+           and f"trains with no outcome per 100 built {fn.why_unmeasured(none_built)}" in lh.lines(old, NOW, RULES)[0], none_built)
+    cdir, lane = _world()
+    _train(lane, "G1", NOW - 3600)
+    _keep_duplicates(cdir, NOW - 3600)
+    (cdir / fn.DUPLICATES_CACHE).write_text("{not json", encoding="utf-8", newline="\n")
+    unreadable = fn.kept_duplicates(cdir, END)
+    expect("a kept reading that cannot be read is its owner's reason, and the line still prints with the trains figure",
+           "unreadable" in unreadable[fn.UNMEASURED]
+           and f"0.0 trains with no outcome per 100 built · notes on two branches {fn.why_unmeasured(unreadable)}"
+           in lh.lines(cdir, NOW, RULES)[0], unreadable)
 
 
 if __name__ == "__main__":

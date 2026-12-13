@@ -12,6 +12,7 @@ from standard_streams import ensure_utf8
 import fixtures
 from scratch_repo import ScratchRepo
 import coord
+import detached
 import os
 import pathlib
 import subprocess
@@ -106,8 +107,9 @@ def case_002_a_runner_that_died_after_committing_is_retried_f(expect):
 def case_004_the_runner_s_own_line_follows_enqueue_s_whole_in_the_log(expect):
     # Replays the landing log of attempt 001666 (exit 6, NO ENTRY) through the real launch path: `enqueue.py land`, here a
     # planted child, writes its gate record's line and its verdict line; the detached runner then prints its own end
-    # line through the stdout the launcher handed it. The log begins with the child's first line, whole, and the
-    # runner's line follows the child's last.
+    # line through the stdout the launcher handed it. The log begins with the child's first line, whole (after the
+    # launcher's own line, which is always the first, when the caller's job refused breakaway: detached.REFUSED_NOTE),
+    # and the runner's line follows the child's last.
     c = fresh("runner-line-follows")
     gate_line = (f"enqueue: {head[:12]} is covered by the GREEN local gate run 000003-20261213T000455Z at {head[:12]}; the "
                  "merge with main is the merge queue's to test (the landing gates nothing)")
@@ -120,6 +122,7 @@ def case_004_the_runner_s_own_line_follows_enqueue_s_whole_in_the_log(expect):
     a = (attempts(c) or [{}])[0]
     log = a.get("log")
     lines = pathlib.Path(log).read_text(encoding="utf-8", errors="replace").splitlines() if log else []
+    lines = lines[1:] if lines[:1] and lines[0].startswith(detached.REFUSED_NOTE) else lines
     expect("the landing log begins with enqueue's first line, whole; the runner's end line follows enqueue's verdict line",
            a.get("rc") == 6 and lines == [gate_line, said, f"land lane: attempt {a.get('id')} ended exit 6: {a.get('verdict')}"],
            f"{lines!r} {a}"[:900])

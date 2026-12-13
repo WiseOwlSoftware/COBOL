@@ -32,6 +32,10 @@ it is `queued`, counted apart from `running`, and neither mailed as a STALL nor 
 ORPHANED when its wave has begun (a group of it left an act or a report) and has left none for `ORPHAN_IDLE_MIN` minutes with
 no group running, so its runner is gone and will never start it: `answer_orphans` writes the `NOT STARTED` report that answers
 its dispatch, so the notes it holds return to the planner (an unanswered dispatch holds its notes, `held_by_dispatch`).
+A GROUP'S JOB BINDS IT BY REGISTRATION (DESIGN-landing-pipeline.md section 8.1, jobs.py): the dispatch registers a job
+for each group (make_dispatch_specs.py, or `jobs.py register` by hand) naming its scratch directory, wherever that is;
+the newest act there and the job's heartbeat are acts of the group, and a group whose job is alive is RUNNING, never
+queued, NOT STARTED or ENDED, however its agent's prompt is worded.
 START EVIDENCE, NOT THE LEDGER. A group's agent is read from its transcript (agent_evidence.group_agents:
 every account's subagent transcripts, bound to a group by the dispatch spec name the prompt carries; a Workflow journal
 says how the agent ended), and a transcript's mtime is an act of its group. A group whose newest agent ENDED more than
@@ -81,6 +85,7 @@ import group_sizes  # noqa: E402  (THE history of the groups' run times)
 import landing_measure  # noqa: E402
 import reports  # noqa: E402  (THE fleet-report reader: a report, a ledger group's slug, "answered")
 import agent_evidence  # noqa: E402  (THE reader of a group's start evidence: its agent's transcript)
+import jobs  # noqa: E402  (a group's job: its registration binds the group's acts, section 8.1)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -207,6 +212,7 @@ def progress(cdir: pathlib.Path, since: float, now: float | None = None,
     ledger = [g for g in coord.ledger_groups(cdir) if not g.get("claim")]
     ats = [g["at"] for g in ledger if isinstance(g.get("at"), (int, float))]
     agents = agent_evidence.group_agents(min(ats), agent_dirs) if ats else {}
+    registered = jobs.load(cdir)
     groups: dict[str, int] = {"running": 0, "queued": 0, "not_started": 0, "ended": 0, "clean": 0, "findings": 0,
                               "unreviewed": 0, "other": 0}
     ended: list[dict] = []     # {slug, wave, letter, notes, lane, agent, how, worktree, gone, minutes}: no report will come
@@ -241,7 +247,11 @@ def progress(cdir: pathlib.Path, since: float, now: float | None = None,
         agent = agents.get((wave, str(g["letter"]).lower()))
         if agent is not None:
             acts = max(acts, agent.last_act)   # a model call appends to the transcript: it is an act of the group
-        if not mine and agent is not None and agent.ended and not agent_evidence.holds_group(agent, now):
+        job = jobs.for_subject(cdir, slug, registered)
+        held = job is not None and jobs.alive(job, now)
+        if job is not None:   # an act in the job's registered scratch, or a heartbeat after its registration
+            acts = max(acts, jobs.scratch_act(job.scratch), job.heartbeat if job.heartbeat > job.started else 0.0)
+        if not mine and not held and agent is not None and agent.ended and not agent_evidence.holds_group(agent, now):
             # its agent returned or died and wrote no report, and no newer agent took the group: no report will come
             groups["ended"] += 1
             wave_act[wave] = max(wave_act.get(wave, 0.0), acts)

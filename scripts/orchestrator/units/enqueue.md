@@ -111,10 +111,14 @@ leads, the records and the ledger.
    "<what resolved it>"` (the lane lands it once more at the same head, on its next tick; steps 2 and 4 say when).
 4. FINISHERS. For each branch that stopped in step 3, and each BOUNCED branch `land_lane.py status --json` names in its
    `agent_work` (`bounced: ...`: a pull request a required check failed on before the queue took it, or one the lane did
-   not queue at that head; GitHub's reason named), dispatch ONE `cobol-finisher` (Agent tool, model opus; all
-   of them in one message) with `.claude/skills/workstream/templates/finisher-brief.md`, its prompt naming the branch,
-   its worktree, its report, the stop line verbatim (or the PR number and the bounce reason, with the merge group's
-   failed run from `gh run list --event merge_group --limit 20`) and both stop files. NOT a `CONFLICT` (exit 4) or a
+   not queue at that head; GitHub's reason named), start ONE finisher JOB, never an Agent-tool dispatch (a job is what
+   the lanes supervise, resume and close: DESIGN-landing-pipeline.md section 8). Write its brief to a file in the
+   scratch directory from `.claude/skills/workstream/templates/finisher-brief.md`, naming the branch, its worktree, its
+   report, the stop line verbatim (or the PR number and the bounce reason, with the merge group's failed run from
+   `gh run list --event merge_group --limit 20`) and both stop files, then `python scripts/orchestrator/jobs.py register
+   --subject <branch> --role stop --agent cobol-finisher --model opus --worktree <worktree> --branch <branch> --head
+   <tip> --brief <file> --why "<the stop line>"` and `python scripts/orchestrator/jobs.py start <the id it printed>` (the
+   review lane starts a registered job nobody started: `jobs.due`). NOT a `CONFLICT` (exit 4) or a
    refusal (exit 6, its finisher briefed by the refusing check's own lines), not a BOUNCE stop (the review lane's
    bounce finisher, briefed by the queue watch's record) or a bounce HELD for its cause's fix, and not
    a BOUNCED pull request that conflicts with main (merge state DIRTY), or a queued one whose head the survey FORESEES
@@ -122,11 +126,12 @@ leads, the records and the ledger.
    conflict, refusal and bounce finishers took those
    the moment they stopped, a conflict's with `python scripts/orchestrator/land_lane.py conflict-brief <branch>` verbatim (the conflicted files, the commits main gained on them since the branch's merge base, the notes on both sides
    and each one's newest report). Only when its hold says it could not resolve one (step 2) do you
-   dispatch the conflict finisher yourself, with that brief in the prompt. The finisher fixes the branch at
+   start the conflict finisher's job yourself (as above, `--role conflict`), with that brief in its file. The finisher fixes the branch at
    its root, gates it and returns DONE; it never lands: its commits are unreviewed, so the branch reads WAITING FOR
    REVIEW and the review lane reviews the new tip before the landing lane lands it (`enqueue.py land`
    refuses an unreviewed tip with exit 11, UNREVIEWED: never a finisher's case to work around). Stay until every
-   finisher returns. A finisher that resolved its stop with NO commit of its own (a bounce it attributes to
+   finisher's job returns (`jobs.py list`: DONE or BLOCKED, its prose in its record); the landing lane closes a DONE
+   (section 8.3). A finisher that resolved its stop with NO commit of its own (a bounce it attributes to
    infrastructure or load timing; a red already on main) leaves the head unchanged, so the lane would never land it
    again by itself: re-arm it (`land_lane.py rearm <branch> --why "<the finisher's finding>"`) when the cause is gone,
    and for a red still on main name it in the handoff and re-arm it once main carries the fix.
