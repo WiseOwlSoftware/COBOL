@@ -1,0 +1,25 @@
+## A refused train stays a train: a landing check's exit 6 is a STOPPED row the review lane finishes (PB7120)
+
+Three GREEN trains, each reviewed CLEAN, were dissolved when `enqueue.py land` refused them exit 6 (attempts 001657 and
+001658, the conformance suite's `coverage.py --check`; 001666, NO ENTRY): the landing runner called `train.refuse`,
+which shelved each released report and released every member, so their GREEN gates (305.3 minutes and the third
+train's own) and 9 review rounds were thrown away and 8 members waited for new trains. The STOPPED row of
+DESIGN-landing-pipeline.md 7.4 named the review lane as the refusal's owner; the review lane took only exit 4, and three
+enqueue units (882 s) read two of the stops and dispatched no finisher (kb/Work PB7104/2026-12-13-dissolved-green-trains.md).
+
+**The mechanism.** `train.refuse`, `Refusal`, the `## Refused at enqueue` turn and `land_lane.refuse_train` are deleted:
+the runner records the stop and touches no report. Every exit-6 stop is the review lane's (`REFUSAL`, beside
+`CONFLICT`): one refusal finisher per head on the stopped branch, a train's own branch for a train, its prompt the
+attempt's verdict line and the refusing check's own lines (`refusal_brief` over `enqueue.refusing_output`), the attempt
+collected when it starts. A finisher that ends with the head unchanged runs once more, the second is a REFUSAL hold, and
+a released train's hold parks it (`train.park_released`: the report shelved under `## Parked`), so the planner offers its
+members to the next train. The guards are the review lane's: a stop file, OBSERVE and the quota line start nothing.
+`landing_driver.paths` reads a due refusal finisher as a path in flight.
+
+**Replays.** `scripts/selftests/orchestrator/land_lane/test_refused_train.py` replays the three attempts from their
+records and logs (6 cases, red on the base): the train's and its members' reports stand, one finisher on the train's
+branch briefed by exactly the refusing lines, none on the next tick or in OBSERVE, none under a stop or above the quota
+line, the park and the planner's offer, a finisher's moved head published and reviewed.
+
+**Found on the way:** the attempt logs' first lines are overwritten by the runner's own lines on Windows (a handle
+inherited by another process carries no append mode), kb/Work PB7122.
