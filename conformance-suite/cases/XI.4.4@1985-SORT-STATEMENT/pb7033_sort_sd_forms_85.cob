@@ -9,10 +9,12 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> §1985:XI.2.3.3 SR2: after the file-name of a sort file "only the
+      *> §1985:XI.2.3.3 SR2: after the file-name of a sort file "only
+      *> the
       *> ASSIGN clause is permitted to follow file-name-1 in the
       *> FILE-CONTROL paragraph": S1 to S6 carry ASSIGN alone.
-      *> §1985:XI.3.2.3 SR1 and XI.3.1.1: the SD level indicator precedes
+      *> §1985:XI.3.2.3 SR1 and XI.3.1.1: the SD level indicator
+      *> precedes
       *> each sort file-name, and the clauses of the SD entry are RECORD
       *> and DATA RECORDS in the forms of §1985:XI.3.2.2, written in
       *> turn: CONTAINS integer CHARACTERS, IS VARYING IN SIZE FROM TO
@@ -29,7 +31,8 @@
       *> each clause naming a sort file with a file its SORT does not
       *> use. The format of §1985:XI.2.4.2 allows the words AREA and FOR
       *> to be omitted; the three clauses omit them in turn.
-      *> §1985:XI.1.2.1 p1: a sort file "may be considered as an internal
+      *> §1985:XI.1.2.1 p1: a sort file "may be considered as an
+      *> internal
       *> file which is created (RELEASE statement) from the input file,
       *> processed (SORT statement), and then made available (RETURN
       *> statement) to the output file": the first statement releases
@@ -44,6 +47,14 @@
       *> BBB03 after AAA02 and AAA04 in the order released.
       *> The program fixes its collating sequence, ISO-SEQ (STANDARD-1),
       *> so the nonnumeric keys compare in a sequence the program names.
+      *> The statement forms of the format also vary in the words
+      *> THROUGH and THRU, IS, ON and KEY, a second ON phrase, two keys
+      *> under one ON phrase and two USING files: the second SORT S1
+      *> sorts on K1 and K1B ascending and K1C descending, the third on
+      *> K1 alone with ON and KEY left out and the words IS and THROUGH
+      *> written. K1B is "0" in every record and K1C is the last digit
+      *> of the tag, so the second sort puts AAA004, AAA002, BBB003 and
+      *> BBB001 in that order.
       *> The legs fail if a form is refused, a sorted file is out of
       *> order, equal keys swap, or a GIVING file lacks a record.
        IDENTIFICATION DIVISION.
@@ -68,8 +79,10 @@
            SELECT X-FILE ASSIGN TO "PB7033SX".
            SELECT Y-FILE ASSIGN TO "PB7033SY".
            SELECT Z-FILE ASSIGN TO "PB7033SZ".
+           SELECT W-FILE ASSIGN TO "PB7033SW".
+           SELECT IN2-FILE ASSIGN TO "PB7033SJ".
        I-O-CONTROL.
-           SAME SORT AREA FOR S1 X-FILE
+           SAME SORT AREA FOR S1 X-FILE W-FILE
            SAME SORT-MERGE AREA S2 Y-FILE
            SAME RECORD S3 Z-FILE.
        DATA DIVISION.
@@ -79,7 +92,8 @@
            DATA RECORD IS R1.
        01  R1.
            05  K1 PIC X(3).
-           05  FILLER PIC X(2).
+           05  K1B PIC X.
+           05  K1C PIC X.
        SD  S2
            RECORD IS VARYING IN SIZE FROM 3 TO 5 CHARACTERS
                DEPENDING ON LEN2
@@ -121,9 +135,14 @@
        01  Y-REC PIC X(5).
        FD  Z-FILE.
        01  Z-REC PIC X(5).
+       FD  W-FILE.
+       01  W-REC PIC X(5).
+       FD  IN2-FILE.
+       01  IN2-REC PIC X(5).
        WORKING-STORAGE SECTION.
        01  EOF-FLAG PIC X.
        01  PFX PIC X(3).
+       01  PFX1 PIC X(3) VALUE "S1A".
        01  LEN2 PIC 9(4).
        01  LEN3 PIC 9(4).
        01  WS-REC PIC X(5).
@@ -136,10 +155,20 @@
                COLLATING SEQUENCE IS ISO-SEQ
                INPUT PROCEDURE IS IN1-PROC THRU IN1-END
                OUTPUT PROCEDURE IS OUT1-PROC.
+           MOVE "S1B" TO PFX1.
+           SORT S1 ON ASCENDING KEY K1 K1B
+               ON DESCENDING KEY K1C
+               INPUT PROCEDURE IS IN1-PROC THROUGH IN1-END
+               OUTPUT PROCEDURE OUT1-PROC THRU OUT1-END.
+           MOVE "S1C" TO PFX1.
+           SORT S1 ASCENDING K1 WITH DUPLICATES IN ORDER
+               INPUT PROCEDURE IN1-PROC
+               OUTPUT PROCEDURE IS OUT1-PROC THROUGH OUT1-END.
+           MOVE "S1A" TO PFX1.
            SORT S2 ON DESCENDING KEY K2
-               DUPLICATES ORDER
+               DUPLICATES
                SEQUENCE ISO-SEQ
-               USING IN-FILE GIVING OUT-FILE OUT-B.
+               USING IN-FILE IN2-FILE GIVING OUT-FILE OUT-B.
            MOVE "S2A" TO PFX.
            PERFORM SHOW-OUT.
            MOVE "S2B" TO PFX.
@@ -167,6 +196,10 @@
            MOVE "BBB22" TO IN-REC.
            WRITE IN-REC.
            CLOSE IN-FILE.
+           OPEN OUTPUT IN2-FILE.
+           MOVE "DDD44" TO IN2-REC.
+           WRITE IN2-REC.
+           CLOSE IN2-FILE.
        SHOW-SEC SECTION.
        SHOW-OUT.
            OPEN INPUT OUT-FILE.
@@ -203,6 +236,8 @@
            MOVE "N" TO EOF-FLAG.
            PERFORM UNTIL EOF-FLAG = "Y"
                RETURN S1 AT END MOVE "Y" TO EOF-FLAG
-                   NOT AT END DISPLAY "S1  " R1
+                   NOT AT END DISPLAY PFX1 " " R1
                END-RETURN
            END-PERFORM.
+       OUT1-END.
+           EXIT.

@@ -6,15 +6,19 @@
       *> source-format: fixed
       *>---
       *> §1985:X.5.2.3 SR1: "Literal-1 must be a nonnumeric literal":
-      *> calls 1, 3, 4 and 5 name the program by one. SR2: "Identifier-1
-      *> must be defined as an alphanumeric data item such that its value
+      *> calls 1, 3, 4, 5, 6 and 7 name the program by one. SR2:
+      *> "Identifier-1
+      *> must be defined as an alphanumeric data item such that its
+      *> value
       *> can be a program-name": call 2 names it by PN, PIC X(9) holding
-      *> PB7033-CB. SR4: "Identifier-2 must not be a function-identifier":
+      *> PB7033-CB. SR4: "Identifier-2 must not be a
+      *> function-identifier":
       *> every parameter is a data-name. The USING phrase is written
       *> without BY (call 1), with BY REFERENCE and BY CONTENT (call 2),
       *> with BY CONTENT alone (call 3), and the exception phrases are
       *> omitted (call 1), written with ON (calls 2 and 4) and written
-      *> without ON (call 3).
+      *> without ON (call 3). Calls 6 and 7 omit the words BY and ON:
+      *> USING REFERENCE and CONTENT, and OVERFLOW.
       *> §1985:X.5.2.4 GR12: BY CONTENT and BY REFERENCE "are transitive
       *> across the parameters which follow them until another ... is
       *> encountered", and BY REFERENCE is assumed when neither precedes
@@ -55,6 +59,15 @@
            END-CALL.
            CALL "PB7033-NONE"
                EXCEPTION DISPLAY "5 EXCEPTION TAKEN"
+           END-CALL.
+           MOVE "ONE" TO P1.
+           MOVE "TWO" TO P2.
+           CALL "PB7033-CB" USING REFERENCE P1 CONTENT P2
+               OVERFLOW DISPLAY "6 UNEXPECTED OVERFLOW"
+           END-CALL.
+           DISPLAY "6 " P1 " " P2.
+           CALL "PB7033-NONE"
+               OVERFLOW DISPLAY "7 OVERFLOW TAKEN"
            END-CALL.
            STOP RUN.
        IDENTIFICATION DIVISION.

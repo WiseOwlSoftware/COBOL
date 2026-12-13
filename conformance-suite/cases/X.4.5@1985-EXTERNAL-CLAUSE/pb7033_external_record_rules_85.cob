@@ -5,8 +5,10 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> §1985:X.4.5.3 SR1: the EXTERNAL clause "may be specified only in
-      *> file description entries ... or in record description entries in
+      *> §1985:X.4.5.3 SR1: the EXTERNAL clause "may be specified only
+      *> in
+      *> file description entries ... or in record description entries
+      *> in
       *> the Working-Storage Section": EXT-FILE and EXT-A, EXT-B below.
       *> SR2: the data-names of the 01 entries that include EXTERNAL
       *> (EXT-A and EXT-B) differ. SR3: the VALUE clause is not used in

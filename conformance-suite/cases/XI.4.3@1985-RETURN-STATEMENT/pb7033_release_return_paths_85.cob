@@ -5,7 +5,8 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> §1985:XI.4.2.3 SR1: record-name-1 of RELEASE "must be the name of
+      *> §1985:XI.4.2.3 SR1: record-name-1 of RELEASE "must be the name
+      *> of
       *> a logical record in a sort-merge file description entry and it
       *> may be qualified": SR-REC is written alone and as SR-REC OF
       *> SRT-FILE. SR3: identifier-1 of FROM is a function-identifier

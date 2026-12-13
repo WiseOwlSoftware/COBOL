@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7033_global_data_rules_85
-      *> rules: [1985-SR-X.4.6.3-2, 1985-SR-X.4.6.3-3, 1985-GR-X.4.6.4-3]
+      *> rules: [1985-SR-X.4.6.3-2, 1985-SR-X.4.6.3-3, 1985-GR-X.4.6.4-3,
+      *>     1985-GR-X.4.3.1-p1]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -8,17 +9,25 @@
       *> description entries for any two data items for which the same
       *> data-name is specified must not include the GLOBAL clause":
       *> GNAME is specified in GREC (which includes GLOBAL) and in LREC
-      *> (which does not), so at most one of the two includes it; each is
+      *> (which does not), so at most one of the two includes it; each
+      *> is
       *> named by qualification. SR3: the files SF1 and SF2 are named in
       *> a SAME RECORD AREA clause and neither their file description
       *> entries nor their records include GLOBAL. §1985:X.4.6.4 GR3:
       *> "If the GLOBAL clause is used in a data description entry which
       *> contains the REDEFINES clause, it is only the subject of that
-      *> REDEFINES clause which possesses the global attribute": ALT, the
+      *> REDEFINES clause which possesses the global attribute": ALT,
+      *> the
       *> subject, is global and is read in the contained program, which
       *> declares a BASE of its own, so that BASE is the object of the
       *> REDEFINES in the container and is not seen in the contained
       *> program.
+      *> §1985:X.4.3.1 p1: the level 01 entry of the Working-Storage
+      *> Section "determines whether the data record and its subordinate
+      *> data items have local names or global names": GDEEP,
+      *> subordinate
+      *> to the global GREC, is read in the contained program by its
+      *> plain name, and the GNAME of the local LREC is not.
       *> The legs fail if the contained program reads the container's
       *> BASE or LREC instead of its own item, cannot read ALT, or the
       *> shared record area of SF1 and SF2 does not carry the record.

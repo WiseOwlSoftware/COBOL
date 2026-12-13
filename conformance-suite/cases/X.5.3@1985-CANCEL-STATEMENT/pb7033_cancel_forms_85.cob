@@ -6,7 +6,8 @@
       *>---
       *> §1985:X.5.3.3 SR1: "Literal-1 must be a nonnumeric literal":
       *> steps 3 and 9 name PB7033-CB and PB7033-CC by literals. SR2:
-      *> "Identifier-1 must reference an alphanumeric data item": steps 6
+      *> "Identifier-1 must reference an alphanumeric data item": steps
+      *> 6
       *> and 9 name PB7033-CB by PN, PIC X(9). The format of
       *> §1985:X.5.3.2 repeats the operand, and step 9 writes a literal
       *> and an identifier in one statement.
@@ -16,11 +17,13 @@
       *> initial state": the counter of PB7033-CB restarts at 1 after
       *> each CANCEL of it. GR8: "No action is taken when an explicit or
       *> implicit CANCEL statement is executed naming a program that has
-      *> not been called in this run unit": PB7033-CC is never called, and
+      *> not been called in this run unit": PB7033-CC is never called,
+      *> and
       *> control passes to the next statement.
       *> The legs fail if a CANCEL form is refused, a cancelled program
       *> keeps its counter (a line reads "CB 3"), or CANCEL of the
-      *> uncalled program stops the run or prevents the cancelling of the
+      *> uncalled program stops the run or prevents the cancelling of
+      *> the
       *> other operand of step 9.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7033-CA.

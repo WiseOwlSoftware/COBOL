@@ -4,7 +4,8 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> §1985:X.5.6.2 prints USE [GLOBAL] BEFORE REPORTING identifier-1:
+      *> §1985:X.5.6.2 prints USE [GLOBAL] BEFORE REPORTING
+      *> identifier-1:
       *> the declarative CF-SEC below writes GLOBAL. §1985:X.5.6.4 GR1
       *> gives the order of precedence for selecting a declarative when
       *> programs are contained in others: the declarative within the

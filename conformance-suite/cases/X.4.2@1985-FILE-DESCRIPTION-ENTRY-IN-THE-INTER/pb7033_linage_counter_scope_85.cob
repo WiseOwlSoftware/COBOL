@@ -7,10 +7,12 @@
       *> §1985:X.4.2.4 GR1: "If the file description entry for a
       *> sequential file contains the LINAGE clause and the EXTERNAL
       *> clause, the LINAGE-COUNTER data item is an external data item.
-      *> If the file description entry for a sequential file contains the
+      *> If the file description entry for a sequential file contains
+      *> the
       *> LINAGE clause and the GLOBAL clause, the special register
       *> LINAGE-COUNTER is a global name." GL-FILE is GLOBAL and EX-FILE
-      *> is EXTERNAL, each with LINAGE IS 5 LINES, so each counter is one
+      *> is EXTERNAL, each with LINAGE IS 5 LINES, so each counter is
+      *> one
       *> digit. §1985:VII.3.7.4 GR9d: the counter "is automatically set
       *> to one at the time an OPEN statement with the OUTPUT phrase is
       *> executed", and GR9c.3 of the same rule: a WRITE without
