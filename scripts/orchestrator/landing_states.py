@@ -48,6 +48,9 @@ TURNED_BACK = "TURNED BACK"
 #: A branch carrying a note that a better-evidenced live branch also carries (section 7.5, `holds`): it waits for that
 #: branch, which the survey names.
 HELD = "HELD"
+#: A train's branch whose train report is shelved (train.shelved_branches): the train is over, and `prune_worktrees.py
+#: --apply` removes the branch.
+SHELVED = "SHELVED"
 
 STATES: dict[str, State] = {
     "IN FLIGHT": State("the job that has it (jobs.py: its heartbeat): a dispatch's, or a parked branch's `decide` job",
@@ -91,6 +94,8 @@ STATES: dict[str, State] = {
     "OWNER UNKNOWN": State("the operator (owner.py names why it cannot be read)", "an owner the branch's report names",
                            None, "⛔ every probe"),
     "LANDED": State("none: terminal", "", None, "", terminal=True),
+    SHELVED: State("none: terminal (`prune_worktrees.py --apply`, the chooser's housekeeping, removes it once idle)", "",
+                   None, "", terminal=True),
 }
 
 
@@ -154,7 +159,8 @@ def abandon_refusal(branch: Evidence, live: Iterable[Evidence], owner_words: str
 
 # ── section 7.5: the held loser ──────────────────────────────────────────────────────────────────────────────────────
 #: The survey states in which a branch is never held: an agent works on it (IN FLIGHT), or the merge queue has it
-#: (ENQUEUED). The rule holds it once it leaves them.
+#: (ENQUEUED). The rule holds it once it leaves them. A branch a job has (jobs.holding: a turned-back branch's running
+#: finisher, whatever its state reads) is never held either (prune_worktrees.hold_rows).
 UNHELD = ("IN FLIGHT", "ENQUEUED")
 #: What the landing lane does with a held branch (`hold_step`): keep holding it, abandon it, or let it go on.
 HOLD, ABANDON, RELEASE = "HOLD", "ABANDON", "RELEASE"
@@ -177,19 +183,20 @@ class Hold:
                 + f"; {self.rows[0]}; {self.rows[1]}")
 
 
-def holds(carriers: dict[str, list[Evidence]], parked: set[str], unheld: set[str], standing: dict[str, Hold],
+def holds(carriers: dict[str, list[Evidence]], cannot_win: set[str], unheld: set[str], standing: dict[str, Hold],
           related: Callable[[str, str], bool]) -> dict[str, Hold]:
-    """THE HOLD (section 7.5). `carriers`: {note: the Evidence of every live branch carrying it}; `parked`: the branches
-    a lane parked, which go nowhere and so never hold another; `unheld`: the branches in an UNHELD state; `standing`: the
-    holds the landing lane recorded whose step is not RELEASE (`hold_step`), each kept whatever the order says now, so a
-    held branch never holds its own winner; `related(a, b)`: one branch's tip contains the other's, so they are one line
-    of work and neither holds the other (the one lands through, or before, the other). Of each note's carriers, the
-    first `prefer` ranks that is neither parked nor held goes on, and it holds every carrier it outranks but an unheld
-    or a related one. -> {held branch: its Hold}."""
+    """THE HOLD (section 7.5). `carriers`: {note: the Evidence of every live branch carrying it}; `cannot_win`: the
+    branches that never hold another (one a lane parked goes nowhere; one a recorded hold holds while it is unheld for a
+    survey would hold its own winner); `unheld`: the branches an agent or the queue has (an UNHELD state, or a job that
+    has it); `standing`: the holds the landing lane recorded whose step is not RELEASE (`hold_step`) and whose branch is
+    not unheld, each kept whatever the order says now, so a held branch never holds its own winner; `related(a, b)`: one
+    branch's tip contains the other's, so they are one line of work and neither holds the other (the one lands through,
+    or before, the other). Of each note's carriers, the first `prefer` ranks that can win and is not held goes on, and it
+    holds every carrier it outranks but an unheld or a related one. -> {held branch: its Hold}."""
     out = dict(standing)
     for note, carried in sorted(carriers.items()):
         ranked = prefer(carried)
-        win = next((i for i, e in enumerate(ranked) if e.branch not in parked and e.branch not in out), None)
+        win = next((i for i, e in enumerate(ranked) if e.branch not in cannot_win and e.branch not in out), None)
         if win is None:
             continue
         w = ranked[win]

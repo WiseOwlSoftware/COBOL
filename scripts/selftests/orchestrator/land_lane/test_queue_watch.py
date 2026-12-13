@@ -754,6 +754,49 @@ def case_023_review_round_2_kb_work_pb5483_a_runner_red_of_mo(expect):
            f"{landed_read} {named_by_hand} {by_hand_released}")
 
 
+def case_024_queue_watch_a_held_branch_is_re_queued_by_nobody(expect):
+    # The rule of evidence holds a branch (DESIGN-landing-pipeline.md section 7.5): no starter starts anything on it,
+    # and a re-queue is a start. An INFRA red (re-queued once for a branch nobody holds: case_020) and a pull request
+    # that left the queue (re-queued: case_008) of a branch the survey reads HELD are read, classified and recorded,
+    # never re-queued, each saying why; the CONTROL arm is the same two branches unheld.
+    out: dict[str, tuple] = {}
+    for arm in ("held", "free"):
+        c = fresh(f"held-watch-{arm}")
+        red, gone = f"w24{arm}red", f"w24{arm}gone"
+        f = Fake([row(red, "WAITING TO LAND", "k0"), row(gone, "WAITING TO LAND", "k0")])
+        f.tick(c)
+        for b in (red, gone):
+            finish(c, b, 0, "ENQUEUED", end_head="k1")
+        f.live.clear()
+        f.rows = [row(red, "BOUNCED", "k1"), row(gone, "ENQUEUED", "k1")]
+        if arm == "held":
+            f.rows = [{**r, "state": "HELD", "why": "HELD by w24kept: it carries PB1 with better evidence"}
+                      for r in f.rows]
+        f.reds = {red: RedFacts(run=7201, conclusion="failure")}
+        n = {red: 1201, gone: 1202}
+        queued = queue_facts.PullRequest(n[gone], "u", "k1", True, "", "BLOCKED", "", (green_gate,), "o/r")
+        bounced = queue_facts.PullRequest(n[red], "u", "k1", False, "", "BLOCKED", "FAILED_CHECKS at 2026-10-31T10:00:00Z",
+                                          (green_gate,), "o/r")
+        f.prs, f.now = {red: bounced, gone: queued}, t("19:00")
+        f.tick(c)
+        said = list(f.said)
+        f.prs, f.now = {red: dataclasses.replace(bounced, in_queue=True, removed=""),
+                        gone: dataclasses.replace(queued, in_queue=False, merge_state="CLEAN")}, t("19:10")
+        f.tick(c)
+        said += f.said
+        w = next(a for a in attempts(c) if a["branch"] == red).get("watch") or {}
+        out[arm] = (sorted(e[2] for e in f.effects if e[0] == "requeue"),
+                    [e[5] for e in f.effects if e[0] == "red"], w.get("state"), w.get("why", ""), said, n)
+    held, free = out["held"], out["free"]
+    expect("queue watch: a HELD branch's INFRA red is classified and recorded, never re-queued: its watch ends saying "
+           "the survey reads it HELD; its pull request out of the queue is not re-queued, said",
+           held[0] == [] and held[1] == ["finisher"] and held[2] == LEFT
+           and "NOT re-queued: the survey reads it HELD" in held[3]
+           and any("NOT acted on: the survey reads it HELD" in s for s in held[4]), str(held))
+    expect.equal("CONTROL: the same two branches unheld are re-queued, each once",
+                 (free[0], free[1]), (sorted(free[5].values()), ["requeue"]))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

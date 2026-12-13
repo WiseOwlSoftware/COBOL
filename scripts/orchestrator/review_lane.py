@@ -182,6 +182,9 @@ REFUSAL = "refusal"
 BOUNCE = "bounce"
 #: A TURNED BACK branch's finisher (DESIGN-landing-pipeline.md section 7.4): a job (jobs.py), never a run record.
 TURN_BACK = jobs.TURN_BACK
+#: A lane job registered with its command and brief and never started (jobs.due): a red gate's finisher at the lane's
+#: close (DESIGN-landing-pipeline.md section 8.3), or a job whose own starter did not start it. Its START is this lane's.
+DUE = "due"
 #: The survey states this lane acts on for a branch's owner (a review, a conflict finisher): a row another account owns,:
 # or whose owner cannot be read, that reads one of these for its owner is passed over with a line.
 REVIEWS = ("WAITING FOR REVIEW", "STOPPED", "BOUNCED")
@@ -933,8 +936,11 @@ def conflict_brief_text(cdir: pathlib.Path, branch: str) -> str:
 
 
 def turn_back_section(text: str, heading: str) -> str:
-    """The NEWEST `heading` section of a report's text, heading line included: the lane's own record of a turn-back."""
+    """The NEWEST `heading` section of a report's text, heading line included: the lane's own record of a turn-back.
+    A report that no longer carries `heading` (rewritten since the survey read it) raises ValueError, naming it."""
     lines = text.splitlines()
+    if heading not in lines:
+        raise ValueError(f"the report no longer carries `{heading}`")
     at = max(i for i, line in enumerate(lines) if line == heading)
     end = next((i for i in range(at + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
     return "\n".join(lines[at:end]).rstrip()
@@ -954,6 +960,18 @@ def turn_back_starts(rows: list[dict[str, Any]], lane_jobs: list[jobs.Job], now:
     return out
 
 
+def due_starts(rows: list[dict[str, Any]], lane_jobs: list[jobs.Job], mine: str,
+               now: dt.datetime) -> list[tuple[dict[str, Any], jobs.Job]]:
+    """The survey rows whose newest job this lane STARTs (jobs.due: registered with its command and brief, never
+    started): this account's own job on a branch this account owns, a red gate's finisher at the lane's close
+    (DESIGN-landing-pipeline.md section 8.3) or a job whose own starter did not start it. A turned-back branch's job is
+    `turn_back_starts`'s."""
+    newest = {j.subject: j for j in lane_jobs}   # in start order (jobs.load): each subject's newest job
+    return [(row, job) for row in rows
+            if not row.get("foreign") and (job := newest.get(row["name"])) is not None and job.account == mine
+            and job.role != jobs.TURN_BACK and jobs.due(job, now.timestamp())]
+
+
 def start_turn_back(cdir: pathlib.Path, repo: pathlib.Path, row: dict[str, Any], job_id: str, argv: list[str],
                     conflict: Callable[[str], str], start: Callable[[list[str], pathlib.Path], int],
                     now: dt.datetime, say: Say) -> jobs.Job:
@@ -962,7 +980,7 @@ def start_turn_back(cdir: pathlib.Path, repo: pathlib.Path, row: dict[str, Any],
     command, and its first start (jobs.start_registered, which `jobs.py run` runs to the deadline of the state's row)."""
     scratch = scratch_path(cdir, TURN_BACK, row["name"])
     scratch.mkdir(parents=True, exist_ok=True)   # the agent's own directory exists before it starts
-    text = pathlib.Path(row["report"]).read_text(encoding="utf-8")
+    text = reports_mod.read_text(pathlib.Path(row["report"]))
     merge = row["turned_back"] == reports_mod.MERGE_CONFLICT
     brief = jobs.jobs_dir(cdir) / f"{job_id}-brief.md"
     brief.parent.mkdir(parents=True, exist_ok=True)
@@ -1028,8 +1046,8 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
         # and each one is said once per tick
         for line in owner.passed_over(rows, REVIEWS, "review lane"):
             say(line)
-        lane_jobs = jobs.load(cdir)   # a TURNED BACK branch's finisher is a job: it holds a slot while it is alive
-        slots = max_agents - sum(1 for r in rs if not finished(r)) - jobs.turn_backs_running(lane_jobs, now.timestamp())
+        lane_jobs = jobs.load(cdir)   # a turned-back branch's or a red gate's finisher is a job: a slot while alive
+        slots = max_agents - sum(1 for r in rs if not finished(r)) - jobs.lane_finishers_running(lane_jobs, now.timestamp())
         if slots <= 0:
             busy = {r.get("branch") for r in rs if not finished(r)}
             waiting = sorted(r["name"] for r in rows if r.get("state") == "WAITING FOR REVIEW" and r["name"] not in busy)
@@ -1073,6 +1091,9 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
                 say(f"review lane: {row['name']}: {plan.why}")
         for row, tb in turn_back_starts(rows, lane_jobs, now):   # a turned-back branch's finisher job, after the others'
             cands.append((TURN_BACK, row, Plan(True, tb.why), tb.job_id))
+        for row, job in due_starts(rows, lane_jobs, owner.mine(cdir), now):   # a registered lane job never started
+            cands.append((DUE, row, Plan(True, f"job {job.id} ({job.role}) is registered and not started: {job.why}"),
+                          job.id))
         for row in rows:
             if row.get("state") != "WAITING FOR REVIEW" or not row.get("worktree") or not row.get("report"):
                 continue
@@ -1103,6 +1124,13 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             return 0
         failed = 0
         for kind, row, plan, cause in cands[:slots]:
+            if kind == DUE:   # the job carries its own command, brief and worktree: the row's tip decides nothing
+                try:
+                    failed += 1 if jobs.start_registered(cdir, cause, say, start, now.timestamp()) else 0
+                except OSError as exc:
+                    failed += 1
+                    say(f"review lane: {row['name']}: job {cause} did not start ({exc})")
+                continue
             if tip(row["worktree"]) != row["tip"]:
                 say(f"review lane: {row['name']}: moved since the survey; left for the next tick")
                 continue
@@ -1113,7 +1141,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
             if kind == TURN_BACK:
                 try:
                     job = start_turn_back(cdir, repo, row, cause, argv, briefs, start, now, say)
-                except OSError as exc:
+                except (OSError, ValueError) as exc:   # its report gone, or no longer carrying the turn-back it read
                     failed += 1
                     say(f"review lane: {row['name']}: its turn-back finisher job did not start ({exc})")
                     continue

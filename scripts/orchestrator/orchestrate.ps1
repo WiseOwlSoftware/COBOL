@@ -307,8 +307,8 @@ function Start-DriverCall {
 # resumed whether or not an LLM unit runs. It says a finished call, and starts one when -LandLaneSeconds have passed since
 # the last (-Now: at once, as a unit starts). It starts nothing under STOP: the callers check STOP first, and `ensure` itself
 # starts no driver under any stop file.
-# THE HOUSEKEEPING next_unit.py chose (design section 3.2): `prune_worktrees.py --apply` deletes the survey's LANDED
-# branches once idle, and `--abandon` each DECISION branch a kb/Work note records ABANDONED. A script's work between
+# THE HOUSEKEEPING next_unit.py chose (design section 3.2): `prune_worktrees.py --apply` deletes the survey's LANDED and
+# SHELVED branches once idle, and `--abandon` each DECISION branch a kb/Work note records ABANDONED. A script's work between
 # units; a failure is said and the next choice asks again.
 function Invoke-Housekeeping($choice) {
     $hk = if ($choice.PSObject.Properties['housekeeping']) { $choice.housekeeping } else { $null }
@@ -318,7 +318,7 @@ function Invoke-Housekeeping($choice) {
     try {
         $out = Invoke-Py $pa
         $did = @($out -split "`r?`n" | Where-Object { $_ -match '^(removed|abandoning|not abandoned|could not|skipped)' })
-        Say "housekeeping ($($hk.landed) LANDED, $(@($hk.abandon).Count) recorded ABANDONED): $($did -join '; ')"
+        Say "housekeeping ($($hk.landed) LANDED, $($hk.shelved) SHELVED, $(@($hk.abandon).Count) recorded ABANDONED): $($did -join '; ')"
     } catch { Say "housekeeping failed (the loop continues; the next choice asks again): $_" }
 }
 
@@ -332,7 +332,7 @@ function Send-Held($choice) {
     foreach ($key in @($choice.held)) {
         try { [void](Invoke-Py @((Join-Path $Here 'mailbox.py'), '--coord', $CoordDir, 'send', '--to', 'account', '--from', 'loop',
             '--kind', 'question', '--subject', "DECISION row still undecided after a decide unit: $key",
-            '--body', "A decide unit answered $key (units.jsonl decision_rows) and the branch survey still reads it DECISION at that tip: its answer changed nothing. Decide it (land it with enqueue.py land, dispatch its finisher, or record it ABANDONED in its kb/Work note); the loop asks no unit about it again at this tip.",
+            '--body', "A decide unit answered $key (units.jsonl decision_rows) and the branch survey still reads it DECISION at that tip: its answer changed nothing. Decide it (land it with enqueue.py land, start its finisher job with jobs.py decide <branch> --brief <file>, or record it ABANDONED in its kb/Work note); the loop asks no unit about it again at this tip.",
             '--ref', $UnitsLog, '--session', "orchestrate.ps1 pid $PID", '--unless-pending')) }
         catch { Say "held row $key not posted to the mailbox (the loop continues): $_" }
     }

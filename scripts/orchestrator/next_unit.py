@@ -287,6 +287,7 @@ class Triage:
                            # unit's FINISH): the job's until it returns, neither held nor asked
     lane_closes: list[str] = dataclasses.field(default_factory=list)   # finished branches whose tip is past the
                            # report's head (prune_worktrees.lane_closes): the landing lane closes them (section 8.3)
+    shelved: int = 0       # SHELVED rows (a train that is over): `prune_worktrees.py --apply` deletes each once idle
 
 
 def row_key(row: dict) -> str:
@@ -360,7 +361,8 @@ def triage(rows: list[dict], answered: set[str], abandoned: Callable[[list[str]]
             out["answered"].append(row_key(r))
         else:
             out["decide"].append(row_key(r))
-    return Triage(**out, landed=sum(r.get("state") == "LANDED" for r in own))
+    return Triage(**out, landed=sum(r.get("state") == "LANDED" for r in own),
+                  shelved=sum(r.get("state") == "SHELVED" for r in own))
 
 
 def survey_triage(cdir: pathlib.Path, history: list[dict], work_dir: pathlib.Path,
@@ -385,9 +387,9 @@ def survey_triage(cdir: pathlib.Path, history: list[dict], work_dir: pathlib.Pat
 
 def housekeeping(t: Triage | None) -> dict:
     """What the supervisor runs before the unit (`prune_worktrees.py --apply [--abandon B ...]`), or {} for nothing."""
-    if t is None or not (t.landed or t.abandon):
+    if t is None or not (t.landed or t.shelved or t.abandon):
         return {}
-    return {"landed": t.landed, "abandon": t.abandon}
+    return {"landed": t.landed, "shelved": t.shelved, "abandon": t.abandon}
 
 
 def decide_choice(t: Triage | None) -> dict | None:

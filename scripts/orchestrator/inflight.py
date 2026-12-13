@@ -438,8 +438,9 @@ def survey_states(rows: Iterable[Any]) -> dict[str, str]:
     return {r.name: OVERFLOW_HELD if r.overflow else r.state for r in rows}
 
 
-#: ... and the state whose work is on main already: nothing in flight.
-GONE_STATES = ("LANDED",)
+#: ... and the states whose work is on main already (LANDED) or whose train is over (SHELVED: its members ride later
+#: trains on their own branches, which the set holds): nothing in flight.
+GONE_STATES = ("LANDED", "SHELVED")
 
 
 def classify_inflight(busy: dict[str, set[str]], meta: dict[str, dict], reports: list[Report],
@@ -451,7 +452,7 @@ def classify_inflight(busy: dict[str, set[str]], meta: dict[str, dict], reports:
         link it holds only for its overflow (OVERFLOW_HELD, survey_states), is FINISHED work (CONTINUED_STATES): it
         carries the newest report whose branch field names it, and a group meeting it is planned as its CONTINUATION
         (plan(): merge it first);
-      - one the survey reads LANDED is dropped (its work is on main);
+      - one the survey reads LANDED or SHELVED is dropped (GONE_STATES: its work is on main, or its train is over);
       - a dispatch-ledger group a report answers never reaches it (inflight_file_sets drops it at source 3, the one
         rule the landing check shares), so every dispatch owner here is DISPATCHED, NO REPORT YET;
       - everything else is RUNNING, and a note whose claim shares a member with it waits (`waits`): a dispatch with no
