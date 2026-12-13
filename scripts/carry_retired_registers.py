@@ -447,13 +447,15 @@ def _selftest_records_cases(check: Callable[[bool, str], None]) -> None:
     main_records = _selftest_read_back(repo.path)
     first = repo.git("rev-list", "--max-parents=0", "HEAD").strip()
 
-    def branch(name: str, records: tuple[dict, dict, dict]) -> list[str]:
-        """A branch from the base that writes `records` in the retired shape, merging main: what the resolver says."""
+    def branch(name: str, records: tuple[dict, dict, dict], edited: int = 3) -> list[str]:
+        """A branch from the base that writes `records` in the retired shape, merging main: what the resolver says.
+        `edited`: how many of the three single files `records` changes, each a modify/delete conflict of the merge."""
         repo.git("checkout", "-q", "-b", name, first)
         repo.commit(f"{name}: the single files edited", _selftest_records(*records))
         started = repo.run("merge", "--no-ff", "--no-commit", main_head)
-        check(started.returncode != 0 and started.stdout.count("CONFLICT (modify/delete)") == 3,
-              f"{name}: the merge is a modify/delete conflict in each of the three records ({started.stdout.strip()[:200]})")
+        check(started.returncode != 0 and started.stdout.count("CONFLICT (modify/delete)") == edited,
+              f"{name}: the merge is a modify/delete conflict in each of the {edited} records it edited "
+              f"({started.stdout.strip()[:200]})")
         out: list[str] = []
         out.append(str(carry(repo.path, out.append)))
         return out
@@ -471,7 +473,7 @@ def _selftest_records_cases(check: Callable[[bool, str], None]) -> None:
           and json.loads((repo.path / STATUS_READS[0].directory / "b30_inspect_forms_85.json").read_text("utf-8"))
           == critical_status.entry_of("i-b30_inspect_forms_85", "r1", critical_status.USE_ENDS_RUN),
           "(a) each added entry is its own file holding the branch's exact entry")
-    union = json.loads(json.dumps(main_records))
+    union = tuple(json.loads(json.dumps(main_records)))     # the read-back is a tuple, and JSON gives back a list
     union[0]["85"]["b30_inspect_forms_85"] = "FAIL"
     union[1]["85"]["verdicts"] = dict(sorted({**union[1]["85"]["verdicts"], "b30_inspect_forms_85": "FAIL"}.items()))
     union[1]["85"]["failures"] = dict(sorted({**union[1]["85"]["failures"], "b30_inspect_forms_85": {
@@ -479,6 +481,21 @@ def _selftest_records_cases(check: Callable[[bool, str], None]) -> None:
     union[2]["b30_inspect_forms_85"] = {"inputs": "i-b30_inspect_forms_85", "verdict": critical_status.USE_ENDS_RUN}
     check(_selftest_read_back(repo.path) == union, "(a) the merged records are the union, by value: main's own test and "
                                                    "re-record, the branch's test, and every base entry")
+    repo.git("commit", "-q", "--no-edit")
+    # (a) A branch that added a test to ONE record alone (a status read): that record is the merge's only conflict, and
+    # the other two single files take main's deletion in the merge itself.
+    one = json.loads(json.dumps(base))
+    one[2]["b50_open_forms_85"] = {"inputs": "i-b50", "verdict": critical_status.USE_ENDS_RUN}
+    said = branch("one-record", tuple(one), edited=1)
+    check(said[-1] == "0" and len(said) == 2 and said[0].startswith(f"carry: {STATUS_READS[0].single} -> ")
+          and "added 1, changed 0, removed 0, conflicts 0" in said[0],
+          f"(a) a branch that touched one record alone: that record is carried, and only it ({said})")
+    check(not repo.git("ls-files", "-u").strip()
+          and not any((repo.path / r.single).exists() for r in SELFTEST_RECORDS),
+          "(a) one record alone: nothing is left unmerged, and no single file stays")
+    got = _selftest_read_back(repo.path)
+    check(got[:2] == main_records[:2] and got[2] == {**main_records[2], "b50_open_forms_85": one[2]["b50_open_forms_85"]},
+          "(a) one record alone: the status reads gain the branch's entry, and the other two records are main's")
     repo.git("commit", "-q", "--no-edit")
     # (b) A branch that CHANGES an entry main left as it was.
     changed = json.loads(json.dumps(base))
