@@ -132,8 +132,8 @@ def case_e_the_tree_moving_during_the_checks_writes_nothing(expect):
 
 
 # ── the train lane's form ──────────────────────────────────────────────────────────────────────────────────────────
-#: The audits of a member whose tree generate.py refuses, as train 20261213T013219Z's subset gate b1 printed them
-#: (E:\COBOL-coord\logs\train-lane-20261213T013219Z-b1-gate1.log, the audits of the subset holding
+#: The audits of a member whose tree generate.py refuses, as the record
+#: E:\COBOL-coord\logs\train-lane-20261213T013219Z-b1-gate1.log printed them (the audits of the subset gate that held
 #: worktree-wf_b67b516c-edd-5), closed by the verdict line `gate.py --audits-only` prints for a red run.
 RECORDED_AUDITS_RED = (
     "--- audit WORK REGISTER (31.8s) ---\n"
@@ -310,7 +310,7 @@ def case_h_a_lease_another_holder_keeps_is_waited_for_and_the_report_is_read_aga
     h = _Host(repo, takes={repo.path: ["lease"]}, on_sleep=lambda: _set_status(report, "SPLIT"))
     got = rd.lane_stamp(report, fallback, h.host(), say=lambda s: None)
     expect("the report stops being READY while it waits: REFUSED, nothing run",
-           got["verdict"] == rd.REFUSED and "no longer says READY" in got["why"] and h.log[-1][0] == "sleep", got)
+           got["verdict"] == rd.REFUSED and "does not say READY" in got["why"] and h.log[-1][0] == "sleep", got)
 
     repo, report, fallback = _lane("lane-abandoned")
     own, head = str(repo.path), repo.git("rev-parse", "HEAD")

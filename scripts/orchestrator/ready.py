@@ -236,11 +236,11 @@ def lane_stamp(report: pathlib.Path, fallback: pathlib.Path, host: Host, say: Sa
     fell: list[dict[str, str]] = []
 
     def settled() -> dict[str, Any] | None:
-        """The answer the report gives with nothing run: stamped at its HEAD meanwhile, or no longer READY at it."""
+        """The answer the report gives with nothing run: it is stamped at its HEAD, or it is not READY at that HEAD."""
         r = reports.parse_report(report)
         if r is None or r.status != "READY" or not reports.same_commit(r.head, head):
             return {"verdict": REFUSED, "head": head,
-                    "why": f"{report.name} no longer says READY at {head}: {(r.status or 'no status') if r else 'gone'}"}
+                    "why": f"{report.name} does not say READY at {head}: {(r.status or 'no status') if r else 'gone'}"}
         if r.stamped:
             return {"verdict": WRITTEN, "head": head, "line": "", "already": True,
                     "why": f"{report.name} is stamped at {head}: nothing ran"}
