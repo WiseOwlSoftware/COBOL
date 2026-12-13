@@ -1119,10 +1119,10 @@ def case_0900_a_red_member_the_survey_holds_is_marked_from_the_trains_record(exp
         w.run_out()
         return w
 
-    def skips(w: World, i: int) -> list[bool]:
-        """Whether each `marked` event of the i-th train built is a skip."""
-        events = ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), w.built[i][0]))
-        return [bool(e.get("skipped")) for e in events if e["event"] == "marked"]
+    def skips(w: World) -> list[list[bool]]:
+        """Each train built, in order: whether each `marked` event of its journal is a skip."""
+        journals = [ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), sid)) for sid, _ in w.built]
+        return [[bool(e.get("skipped")) for e in events if e["event"] == "marked"] for events in journals]
 
     def held(w: World) -> None:
         w.held.add("b-c")        # the survey reads b-c HELD from here on: no starter takes it
@@ -1131,16 +1131,17 @@ def case_0900_a_red_member_the_survey_holds_is_marked_from_the_trains_record(exp
         w.readies = [dataclasses.replace(r, tip="e" * 12) if r.branch == "b-c" else r for r in w.readies]
 
     w = run(held)
-    expect.equal("the probes name b-c and the survey holds it: it is marked, not passed over, the train is recorded red, "
-                 "and the rest ride as the remainder",
-                 (w.marked, skips(w, 0), [r[1] for r in w.records][:1], w.built[1][1]),
-                 (["b-c"], [False], ["red"], ["b-a", "b-b"]))
+    expect.equal("the probes name b-c and the survey holds it: the first train marks it (not a skip) and is recorded red, "
+                 "and the rest ride as the remainder, which is gated green",
+                 (w.marked, skips(w), [m for _, m in w.built], [r[1] for r in w.records]),
+                 (["b-c"], [[False], []], [["b-a", "b-b", "b-c"], ["b-a", "b-b"]], ["red", "green"]))
     w = run(newer_tip)
     expect.equal("CONTROL: b-c is READY at a newer tip, which the first train did not gate: that train does not mark it "
-                 "(journaled as skipped) and is recorded red, the rest ride as the remainder, and b-c rides a later "
-                 "train, the one that gates its newer tip, which marks it",
-                 (skips(w, 0), [r[1] for r in w.records], w.built[1][1], w.built[2][1], skips(w, 2), w.marked),
-                 ([True], ["red", "green", "red"], ["b-a", "b-b"], ["b-c"], [False], ["b-c"]))
+                 "(a skip) and is recorded red, the rest ride as the remainder, and b-c rides a third train, the one "
+                 "that gates its newer tip, which marks it",
+                 (w.marked, skips(w), [m for _, m in w.built], [r[1] for r in w.records]),
+                 (["b-c"], [[True], [], [False]], [["b-a", "b-b", "b-c"], ["b-a", "b-b"], ["b-c"]],
+                  ["red", "green", "red"]))
 
 
 class RedWorld:
