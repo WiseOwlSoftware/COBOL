@@ -450,31 +450,51 @@ internal sealed class ChildTree : IDisposable
     }
 
     /// <summary>The tree as a Linux process group whose id is the root's: every process <c>/proc</c> reads in the group, a zombie
-    /// excepted. The kill is one <c>kill(-group, SIGKILL)</c>, and the end is the group read empty.</summary>
+    /// excepted. The kill is one <c>kill(-group, SIGKILL)</c>, and the end is the group read empty. A group read empty is
+    /// never read or signaled again: its id may then go to another process's group.</summary>
     [SupportedOSPlatform("linux")]
     private sealed class GroupMembers(int group) : Members
     {
         private const int SigKill = 9;
+        private const int NoSignal = 0;                         // kill's existence probe: no signal is sent
         private const int NoSuchProcess = 3;                    // ESRCH: the group has no process left
         private const int ClockTicksName = 2;                   // _SC_CLK_TCK
+
+        /// <summary>The longest sleep of a wait for a group that has not ended: each look reads every <c>/proc/&lt;id&gt;/stat</c>
+        /// of the host, so a wait for a lingering process looks ever less often, up to this.</summary>
+        private const int MaxPollMs = 200;
 
         /// <summary>The clock ticks per second <c>/proc</c> counts processor time in.</summary>
         private static readonly Lazy<long> ClockTicks = new(() => SysConf(ClockTicksName) is > 0 and long ticks
             ? ticks
             : throw new Win32Exception(Marshal.GetLastPInvokeError(), "sysconf(_SC_CLK_TCK) failed"));
 
-        public override IReadOnlyList<TreeMember> Live() => [.. Scan().Where(p => !p.Zombie).Select(p => p.Member)];
+        /// <summary>The group was read empty.</summary>
+        private bool _ended;
 
-        public override TimeSpan ProcessorTime() =>
-            TimeSpan.FromSeconds(Scan().Sum(p => p.Ticks) / (double)ClockTicks.Value);
+        /// <summary>The group's processor time when it was last read: what an ended group reports.</summary>
+        private TimeSpan _processorTime;
+
+        public override IReadOnlyList<TreeMember> Live() => _ended ? [] : [.. Scan().Where(p => !p.Zombie).Select(p => p.Member)];
+
+        public override TimeSpan ProcessorTime()
+        {
+            if (!_ended) _processorTime = TimeSpan.FromSeconds(Scan().Sum(p => p.Ticks) / (double)ClockTicks.Value);
+            return _processorTime;
+        }
 
         public override IReadOnlyList<TreeMember> AwaitEnd(long deadline)
         {
-            while (true)
+            for (int poll = PollMs; ; poll = Math.Min(poll * 2, MaxPollMs))
             {
-                IReadOnlyList<TreeMember> live = Live();
-                if (live.Count == 0 || Environment.TickCount64 >= deadline) return live;
-                Thread.Sleep(PollMs);
+                IReadOnlyList<TreeMember> live = Empty() ? [] : Live();
+                if (live.Count == 0)
+                {
+                    _ended = true;
+                    return live;
+                }
+                if (Environment.TickCount64 >= deadline) return live;
+                Thread.Sleep(Math.Min(poll, Remaining(deadline)));
             }
         }
 
@@ -489,9 +509,14 @@ internal sealed class ChildTree : IDisposable
             if (Live().Count > 0) KillGroup();
         }
 
+        /// <summary>Whether the group holds no process at all, a zombie included: <c>kill(-group, 0)</c> answers ESRCH. The
+        /// common end (the root exited and was reaped, and started nothing that outlived it) is then known with no read of
+        /// <c>/proc</c>.</summary>
+        private bool Empty() => _ended || (SysKill(-group, NoSignal) != 0 && Marshal.GetLastPInvokeError() == NoSuchProcess);
+
         private void KillGroup()
         {
-            if (SysKill(-group, SigKill) == 0) return;
+            if (_ended || SysKill(-group, SigKill) == 0) return;
             int error = Marshal.GetLastPInvokeError();
             if (error != NoSuchProcess) throw new Win32Exception(error, $"kill(-{group}, SIGKILL) failed: errno {error}");
         }
