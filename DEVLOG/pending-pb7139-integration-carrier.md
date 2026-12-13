@@ -1,0 +1,46 @@
+## A hand integration is a carrier from the moment its branch exists, in every state
+
+kb/Work PB7139, built from docs/rearchitecture/DESIGN-landing-pipeline.md section 6.2 (new) and section 7.4.
+
+**The incident.** An operator's agent built a hand integration, `acct1-pipeline-all`: one branch that merges several
+finished branches so that they land as one pull request after one gate. It was pushed at about 18:40Z with the READY
+branch `w20262477c-pins` merged into it. The survey carried a branch only through a carrier a report names, and no
+report named the integration for 2.7 hours. At 21:27Z the train lane took the READY pins branch into a train of its own.
+That train's merge with main conflicted, and the lane started a turn-back finisher job on the pins branch: a second pins
+half, which the operator ended by hand. Once a report did name the integration, a survey with every branch idle past
+`--min-age` read the integration DECISION, which carries nothing, so the held train `train-20261213T182238Z`, whose
+head the integration had merged, read WAITING FOR REVIEW and would have drawn a reviewer.
+
+**The declaration is the name.** A branch named `integration-<slug>` is a hand integration
+(`landing_states.INTEGRATION_PREFIX`). Nothing else declares one, so there is no second act to forget, and the lanes
+read it at the first survey after the branch exists, as they read `train-<id>` for their own trains.
+
+**What the survey reads.** `prune_worktrees.contained` reads an integration's row (a tip, content not on main, no
+abandon record) as the carrier of every branch the survey can read as carried whose tip its tip contains, whatever the
+integration's own state: IN FLIGHT while it changes, DECISION once idle. The carried row reads IN FLIGHT with the line
+`contained in integration-<slug> (a hand integration, <its state>), which lands it`. A carrier a report names comes
+first, then a train that lists the READY branch, then an integration, then the replay arm. A report-less branch of any
+other name still carries nothing, so a successor in flight never holds its READY predecessor.
+
+**What the train lane reads.** The train lane reads READY branches from the reports, so the survey alone does not stop
+it. `train_lane.unheld` now also drops a READY branch the landing tick's survey reads as carried by an integration
+(`landing_states.integration_carried`), and says so.
+
+**The release.** Once the integration's content is on main, what it carried reads LANDED by content. Once a record
+abandons it (the landing lane's record or a kb/Work note's line), what it carried returns to its own lifecycle: the
+READY branch rides a train again and the held train waits for its reviewer.
+
+**The replays.** `scripts/prune_worktrees.py --self-test` builds the incident's graph: a READY branch, a held train with a
+FINDINGS stamp at an older head and its finisher's commit past it, and `integration-all` merging both. Each arm has a
+control that reads the same graph with no name declaring an integration, which is the reading before this change:
+- THE TAKE: the fresh, report-less integration carries the READY branch, and the train lane offers no train a READY
+  branch. Control: READY, and the train lane offers it.
+- THE IDLE CARRIER: idle, with no report and with a status-less report naming it, the integration reads DECISION and
+  still carries both. Control: the held train reads WAITING FOR REVIEW.
+- THE CONTROL: the same graph under the name `acct1-pipeline-all` carries nothing.
+- THE RELEASE: abandoned by either record, both return to READY and WAITING FOR REVIEW; landed, all four read LANDED.
+
+**Left.** A carried READY report with no stamp at its HEAD is still stamped once, because the stamp reads the reports.
+GREEN leaves it carried, and RED leaves a SPLIT the integration still carries. The idle integration's own DECISION is
+read as any DECISION. The live integration `acct1-pipeline-all` is not named `integration-<slug>`, so this rule does not
+read it until the operator names an integration so.

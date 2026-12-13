@@ -17,6 +17,8 @@ ask: a branch that `prefer` ranks above a live branch carrying the same note is 
 `holds` is the held loser of section 7.5: every carrier the first unparked one outranks is HELD (no agent, no gate, no
 train) until it lands, and `hold_step` says what the landing lane does with a hold it recorded; `held` is the question
 every starter asks of the survey's rows.
+INTEGRATION_PREFIX names a hand integration (section 6.2): `integration` is the one test of a branch's name, and
+`integration_carried` reads the survey's rows that one carries, which no train takes.
 """
 from __future__ import annotations
 
@@ -51,13 +53,18 @@ HELD = "HELD"
 #: A train's branch whose train report is shelved (train.shelved_branches): the train is over, and `prune_worktrees.py
 #: --apply` removes the branch.
 SHELVED = "SHELVED"
+#: A HAND INTEGRATION (section 6.2): the operator's one landing of several branches. Its name is its one declaration, so
+#: the survey reads a branch named `integration-<slug>` as the carrier of every branch its tip contains, whatever its own
+#: state, from the moment it exists until it lands or is abandoned (prune_worktrees.contained).
+INTEGRATION_PREFIX = "integration-"
 
 STATES: dict[str, State] = {
     "IN FLIGHT": State("the job that has it (jobs.py: its heartbeat): a dispatch's, or a parked branch's `decide` job",
                        "its report (a `decide` job's DONE: the lane's close), or the job's death",
                        30, "progress.py: ENDED or NOT STARTED, and the planner continues the notes; a `decide` job: "
                            "jobs.recover"),
-    "READY": State("train lane `plan`", "a train carries it", 2 * TICK_MIN, "the lone bound builds the train"),
+    "READY": State("train lane `plan`", "a train carries it, or a hand integration does (section 6.2)", 2 * TICK_MIN,
+                   "the lone bound builds the train"),
     "in a train": State("the train's journal (train_lane.py)", "`finished`, `parked`, or named",
                         None, "section 7.3: a fault, then a park"),
     "WAITING FOR REVIEW": State("review lane `launch` (a reviewer, a run of the review lane)", "the stamp at the tip",
@@ -224,16 +231,32 @@ def hold_step(winner: str | None, note_landed: bool) -> str:
     return HOLD
 
 
+def _field(row, key: str):
+    """One field of a survey row, the survey's as the lanes read it (`land_lane.row_dicts`) or as the survey returns it
+    (`prune_worktrees.Row`)."""
+    return row.get(key) if isinstance(row, dict) else getattr(row, key, None)
+
+
 def held(rows: Iterable) -> dict[str, str]:
     """{branch: why} of every survey row the rule holds (state HELD, the why naming the branch that holds it): THE
     question every starter asks before it starts an agent, a gate, a train or a landing on a branch (section 7.5). A row
-    is the survey's as the lanes read it (`land_lane.row_dicts`) or as the survey returns it (`prune_worktrees.Row`)."""
-    out = {}
-    for r in rows:
-        get = r.get if isinstance(r, dict) else (lambda k, r=r: getattr(r, k, None))
-        if get("state") == HELD:
-            out[str(get("name"))] = str(get("why") or "")
-    return out
+    is read by `_field`."""
+    return {str(_field(r, "name")): str(_field(r, "why") or "") for r in rows if _field(r, "state") == HELD}
+
+
+def integration(name: str) -> bool:
+    """Whether the survey row `name` is a hand integration's branch (section 6.2): INTEGRATION_PREFIX and a slug, the
+    local branch or origin's copy of it, which the survey names `origin/<branch>` (prune_worktrees.Row.origin)."""
+    branch = name.removeprefix("origin/")
+    return branch.startswith(INTEGRATION_PREFIX) and len(branch) > len(INTEGRATION_PREFIX)
+
+
+def integration_carried(rows: Iterable) -> dict[str, str]:
+    """{branch: why} of every survey row a hand integration carries (section 6.2): IN FLIGHT, its `carrier` an
+    integration's (prune_worktrees.contained), the why naming the integration and its state. The integration lands it,
+    so no train takes it (train_lane.unheld). A row is read by `_field`."""
+    return {str(_field(r, "name")): str(_field(r, "why") or "") for r in rows
+            if _field(r, "state") == "IN FLIGHT" and integration(str(_field(r, "carrier") or ""))}
 
 
 def abandon_text(branch: str, by: str, why: str, rows: Iterable[str]) -> str:

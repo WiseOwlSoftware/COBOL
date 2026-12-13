@@ -359,12 +359,15 @@ def step(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
 
 
 def unheld(ready: list[train.Ready], cdir: pathlib.Path, say: Say) -> list[train.Ready]:
-    """The READY branches a train may carry: one the landing lane's survey reads HELD (landing_states.held over
-    land_lane.view, the survey the tick this step runs in wrote: DESIGN-landing-pipeline.md section 7.5) rides none while
-    the better-evidenced branch carrying its note goes on, and is said."""
+    """The READY branches a train may carry, by the landing lane's survey (land_lane.view, the survey the tick this step
+    runs in wrote): one it reads HELD (landing_states.held: DESIGN-landing-pipeline.md section 7.5) rides none while the
+    better-evidenced branch carrying its note goes on, and one a hand integration carries
+    (landing_states.integration_carried: section 6.2) rides none while that integration stands, since the integration
+    lands it. Each is said."""
     import land_lane  # noqa: PLC0415  (it imports this module back, lazily)
     import landing_states  # noqa: PLC0415
-    held = landing_states.held(land_lane.view(cdir).rows)
+    rows = land_lane.view(cdir).rows
+    held = {**landing_states.integration_carried(rows), **landing_states.held(rows)}
     for r in ready:
         if r.branch in held:
             say(f"train lane: {r.branch}: rides no train: {held[r.branch]}")
