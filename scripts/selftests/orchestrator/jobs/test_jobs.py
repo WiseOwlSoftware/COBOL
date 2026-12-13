@@ -2,8 +2,9 @@
 """Cases of jobs.py (DESIGN-landing-pipeline.md section 8) and the replays of its recorded incidents
 (`fixtures.INCIDENTS`): a group bound by its job's registration, never by its prompt;
 a dead job resumed twice and then parked; the lane closing a tip past the report's head (the head read from the pushed
-branch, the worktree a finished job names); the DECISION class (an enqueued answer, the lead field); a bounce while the
-driver observes. Each replay fails on the code before the change (its control arm shows the old reading).
+branch, the worktree a finished job names, a review-lane finisher's run holding the close until it ends); the
+DECISION class (an enqueued answer, the lead field); a bounce while the driver observes. Each replay fails on the
+code before the change (its control arm shows the old reading).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/jobs/test_jobs.py"""
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ import time
 from pathlib import Path
 
 import selftest_cases
-from scratch_repo import scratch_dir
+from scratch_repo import ScratchRepo, scratch_dir
 from standard_streams import ensure_utf8
 
 jobs = selftest_cases.subject(__file__)   # scripts/orchestrator/jobs.py
@@ -298,6 +299,39 @@ def case_060_close_tip_waits_for_a_live_job_gates_an_ungated_tip_and_sends_a_red
     w = _world(origin={"b": "n3w"}, wt_head={"wt": "n3w"}, gates={"n3w": ("GREEN", "run 8: GREEN")})
     expect.equal("a tip past the head only by mechanical commits (a merge of main, a DEVLOG stamp) is covered: nothing",
                  (jobs.close_tip(covered, w).state, w.written), ("NOTHING", []))
+
+
+def case_065_replay_a_review_lane_finisher_running_on_the_branch_holds_the_close_until_its_run_ends(expect):
+    """Section 8.3: the close waits for an agent of either registry. The recorded bounce finisher (fixtures) had
+    committed its fix, its tree clean, while its run went on: the close must wait, naming the run, and go on once the
+    run has ended. `live` is the real one (`RealClose.live` over the planted run record and a worktree with no gate, job
+    or lock); the other effects are planted, so nothing is pushed or gated for real."""
+    inc = _incident("finisher-running-at-the-close-20261213T161333Z")
+    c = _cdir("running")
+    wt = ScratchRepo.init(c.parent / "wt" / inc["run"]["branch"]).path   # a worktree no gate, job or lock holds
+    runs = c / "review-lane" / "runs"
+    runs.mkdir(parents=True)
+    path = runs / f"{inc['run']['id']}.json"
+    coord.write_json(path, {**inc["run"], "head": inc["report_head"], "worktree": str(wt)})
+    s = jobs.Subject(inc["run"]["branch"], str(wt), "r.md", inc["report_head"], inc["tip"], past_head=True)
+
+    class Real(World):
+        def live(self, subject):
+            return jobs.RealClose(c, Path("repo"), lambda line: None, NOW).live(subject)
+    w = Real(origin={s.branch: inc["report_head"]}, wt_head={str(wt): inc["tip"]}, gates={})
+    got = jobs.close_tip(s, w)
+    exp = inc["expect"]
+    expect.equal("the finisher's run has not ended: the close WAITS, naming the run and its kind, and publishes and "
+                 "gates nothing", (got.state, inc["run"]["id"] in got.why and "(bounce)" in got.why, w.published,
+                                   w.launched), (exp["running"], True, [], []))
+    elsewhere = jobs.Subject("b1-merged", str(wt), "r.md", inc["report_head"], inc["tip"], past_head=True)
+    expect.equal("a run in the subject's worktree holds it under another branch name too",
+                 jobs.close_tip(elsewhere, Real(origin={}, wt_head={}, gates={})).state, "WAIT")
+    coord.write_json(path, {**inc["run"], "head": inc["report_head"], "worktree": str(wt), **inc["ended"]})
+    w = Real(origin={s.branch: inc["report_head"]}, wt_head={str(wt): inc["tip"]}, gates={})
+    got = jobs.close_tip(s, w)
+    expect.equal("the run ended: the close goes on (the tip published and gated by the lane)",
+                 (got.state, w.published, w.launched), (exp["ended"], [(s.branch, inc["tip"])], [str(wt)]))
 
 
 # ── replay 3: the DECISION class ────────────────────────────────────────────────────────────────────────────────────
