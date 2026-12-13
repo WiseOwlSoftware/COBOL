@@ -730,8 +730,9 @@ The driver therefore serves every account, acts on its own, and is started by th
   `python scripts/orchestrator/flow_numbers.py` takes it, and the line never runs it. The first call reads the journals and
   the retired record, as `account_health` does, and the second reads one file: both take well under a second on the
   coordination directory, so the line asks them directly. A figure its owner cannot measure (no train record, no train
-  built in the window, no reading kept, a reading that cannot be read) prints its words, `UNMEASURED` and the owner's
-  reason in brackets, never a bare `UNMEASURED` and never a number. The window is `WINDOW_DAYS`, which `account_health`'s
+  built in the window, no reading kept, a reading that cannot be read) prints its words, then
+  `flow_numbers.why_unmeasured` (`UNMEASURED` and the owner's reason in brackets, the wording the report and `--brief` print
+  too), never a bare `UNMEASURED` and never a number. The window is `WINDOW_DAYS`, which `account_health`'s
   default and the `7d` of the line also read.
 
 ## 11. The replay harness (W7)
