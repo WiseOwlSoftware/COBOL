@@ -45,7 +45,8 @@ ask, the red is a `main` job's, `main_id(base)`: one per red base, so two ticks 
 names no check, the account's): the review lane STARTs the job on the lane's own branch (`main_branch`), the jobs step
 closes its DONE READY at the tip, ungated and with no stamp there (`main_subjects`: the lane writes the branch's first
 report, `main_report`, its lead the note the finisher filed, `main_lead`), the train lane stamps it and plans the train
-of that branch alone, and `lane_health` names the job.
+of that branch alone, and `lane_health` names the job. A fix a train turned back is the turn-back rule's while its
+report stands so (`turn_back`): its PARKED is the red's.
 
 A JOB'S FIRST START. A job registered with its agent's command and brief and never started (`due`) is started by the
 review lane's START, the step that starts a turned-back branch's job, within its MAX_AGENTS (`lane_finishers_running`),
@@ -455,10 +456,12 @@ def turn_back(branch: str, head: str, n: int, jobs: Iterable[Job], now: float,
 class MainRed:
     """Who has MAIN RED now (`main_red`): NONE (the record names no check a probe can ask: the account's), START (the
     review lane starts the lane's finisher job for `main`), THEIRS (another account's job has it: this lane starts
-    none), WAIT (the job, or a later finisher job of its branch, has no result: alive, registered, or dead and resumed),
-    CLOSE (it returned DONE: the jobs step writes its branch READY), RIDES (closed: the train lane plans the train of
-    its branch alone) or PARKED (it ended short: the red is the account's again). `job_id` is the `main` job's id, and
-    `job` the job the step reads: the `main` job, or a later finisher job of its branch; None before one is registered."""
+    none), WAIT (the job, or a later finisher job of its branch, has no result: alive, registered, or dead and resumed;
+    or a train turned the fix back and the review lane has yet to start its finisher job), CLOSE (it returned DONE: the
+    jobs step writes its branch READY), RIDES (closed: the train lane plans the train of its branch alone) or PARKED (it
+    ended short, or the turn-back rule parked the fix: the red is the account's again). `job_id` is the `main` job's id,
+    and `job` the job the step reads: the `main` job, or a later finisher job of its branch; None before one is
+    registered."""
     step: str
     job_id: str
     branch: str
@@ -489,14 +492,18 @@ def job_age(job: Job, now: float) -> str:
 
 
 def main_red(rec: dict[str, Any], jobs: Iterable[Job], now: float, mine: str,
-             pid_alive: Callable[[int], bool] = pid_alive) -> MainRed:
+             pid_alive: Callable[[int], bool] = pid_alive, rows: Iterable[dict[str, Any]] | None = None) -> MainRed:
     """THE ONE RULE OF WHO HAS MAIN RED (DESIGN-landing-pipeline.md section 4.1), over the train lane's record (`rec`,
     `main-red.json`) and the job records, never a second record: the review lane's START, the train lane's planner and
     its waiting line, and lane_health read it. The red's job is the `main` job the record names (`job`: the train lane
     writes it once a job has the red, and keeps it while the base moves and the fix has not landed), else the job of the
     record's base (`main_id`), else a `main` job that started and has no result: never a second job beside a live one.
-    Its state is its branch's newest finisher job's (a turn-back's, once a train turned the fix back). `mine` is the
-    reading account (owner.mine): another account's job is THEIRS, whatever its state."""
+    Its state is its branch's newest finisher job's (a turn-back's, once a train turned the fix back), and while the
+    fix's report stands turned back, the turn-back rule's (`turn_back`, section 7.4), read from the fix's row of the
+    landing lane's survey (`rows`, land_lane.row_dicts: `turned_back`, `report_head`, `turn_backs`): PARKED once that rule
+    parks it, WAIT while the review lane has yet to start its finisher job. Rows that are not read, or hold no row of the
+    fix, leave the job records alone to answer; they never change a START. `mine` is the reading account (owner.mine):
+    another account's job is THEIRS, whatever its state."""
     base = str(rec.get("base") or "")
     if not rec.get("checks"):
         return MainRed("NONE", "", "", "the record names no check a probe can ask, so no finisher is told what to fix: "
@@ -513,7 +520,14 @@ def main_red(rec: dict[str, Any], jobs: Iterable[Job], now: float, mine: str,
         step, last, why = "START", job, f"job {job.id} is registered and not started: the review lane starts it"
     else:
         last = [j for j in jobs if j.subject == job.subject and j.role in FINISHER_ROLES][-1]
-        if last.outcome is None:
+        row = next((r for r in rows or () if r.get("name") == branch), None)
+        if row is not None and row.get("turned_back") and row.get("report_head"):
+            tb = turn_back(branch, str(row["report_head"]), int(row.get("turn_backs") or 0), jobs, now, pid_alive)
+            last = next((j for j in jobs if j.id == tb.job_id), last)
+            step = "WAIT" if tb.step == "START" else tb.step
+            why = (f"{branch} was turned back under `{row['turned_back']}`: {tb.why}"
+                   + (": the red is the account's again" if tb.step == "PARKED" else ""))
+        elif last.outcome is None:
             step, why = "WAIT", (
                 f"job {last.id} ({last.role}) is alive, {job_age(last, now)}" if alive(last, now, pid_alive) else
                 f"job {last.id} ({last.role}) is registered and not started: the review lane starts it"

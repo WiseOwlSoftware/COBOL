@@ -249,6 +249,7 @@ class Effects:
     probe_answer: Callable[[dict[str, Any], float], tuple[str, dict[str, str], str]]   # the launched probe -> (RUNNING|DONE, answers, detail)
     build_control: Callable[[str, str], dict[str, Any]]           # (subject, base) -> the base's own worktree, as `build` answers
     main_head: Callable[[], str]                                  # origin/main's head now
+    on_main: Callable[[str], bool]                                # origin/main holds this commit (False: git cannot tell)
     flake_filed: Callable[[str], bool]                            # an open kb/Work defect names this check
     changed: Callable[[str, str], list[str]]                      # (base, tip) -> every path the tip changes against the base
     survey: Callable[[], tuple[list[dict[str, Any]] | None, str]]  # this tick's survey rows (`tick_survey`), or (None, why they were not read)
@@ -269,7 +270,7 @@ class Effects:
 PHASE_EFFECTS: dict[str, tuple[str, ...]] = {
     "plan": ("shelve", "ready", "carried", "size", "docs_only", "select", "mark", "lane_fault_closed", "main_head",
              "survey", "shares", "unstamped",
-             "probe", "probe_answer", "unlease", "notify"),
+             "probe", "probe_answer", "unlease", "notify", "on_main"),
     ts.OBSERVE: ("outcome", "hang", "probe_answer", "stamp_answer"),
     ts.PLANNED: ("build", "record_built", "build_control"),
     ts.NOT_BUILT: ("notify",),
@@ -457,7 +458,7 @@ def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
             say(f"train lane: ⛔ MAIN RED: its fix {fix} "
                 + ("rides a train on its way to main: no other train is planned until main moves" if fix in fx.carried()
                    else "went to main: no train is planned until the probe at the new head answers"
-                   if fix_landed(lane, stands[1], fx) else
+                   if fix_landed(stands[1], fx) else
                    "is READY and the lane stamps it (section 5.2): no train is planned until its stamp is GREEN"
                    if fix in stamps_owed(lane, fx.unstamped()) else "is not READY: no train is planned until it is"))
             return False
@@ -599,10 +600,11 @@ def ensure_remainder(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
 
 def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> tuple[dict[str, Any], jobs.MainRed] | None:
     """MAIN RED STOPS THE LINE (DESIGN-landing-pipeline.md section 4.1): while `main-red.json` stands the planner plans
-    no train but its fix's (`plan`), and who has the red is the one rule's answer (`jobs.main_red`), which the waiting
+    no train but its fix's (`plan`), and who has the red is the one rule's answer (`jobs.main_red`, over the job records
+    and this tick's survey, whose row of a fix a train turned back makes it the turn-back rule's), which the waiting
     line says: the record names the job that has it (`job`, written here once one does, and kept when the base moves
-    until its fix has gone to main, `fix_landed`), and a job that ended short is told to the account once
-    (`main-red-told` in the lane journal). When origin/main moves past its base, the checks are probed there; all PASS
+    until its fix has gone to main, `fix_landed`), and a job that ended short, or a fix the turn-back rule parked, is
+    told to the account once (`main-red-told` in the lane journal). When origin/main moves past its base, the checks are probed there; all PASS
     clears the record, a FAIL moves its base to the new head (main is still red), a probe that observes nothing
     PROBE_TRIES times does the same. A record with no check (a RED control that named none a probe can ask) clears when
     origin/main moves: nothing can be probed, and the new base gets its own control from the next red train.
@@ -611,7 +613,8 @@ def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> tuple[dict[str
     rec = coord.read_json(path, None)
     if not isinstance(rec, dict):
         return None
-    red = jobs.main_red(rec, jobs.load(lane.parents[1]), fx.now(), fx.account)
+    rows, _ = fx.survey()
+    red = jobs.main_red(rec, jobs.load(lane.parents[1]), fx.now(), fx.account, rows=rows)
     if red.step not in ("NONE", "START") and rec.get("job") != red.job_id:
         rec = {**rec, "job": red.job_id}
         coord.write_json(path, rec)
@@ -662,13 +665,13 @@ def main_red_stands(lane: pathlib.Path, fx: Effects, say: Say) -> tuple[dict[str
     if observed or tries >= train.PROBE_TRIES:
         # the job that has the red keeps it at the new base while its fix has not gone to main: a fix READY, in a
         # train or in the merge queue is still the one train the planner may plan, never a second job's
-        gone = fix_landed(lane, red, fx)
+        gone = fix_landed(red, fx)
         rec = {**{k: v for k, v in keep.items() if not (gone and k == "job")}, "base": head, "tries": 0}
         coord.write_json(path, rec)
         say(f"train lane: ⛔ MAIN RED stands at {head[:12]}: " + (detail if observed else "the probe observed nothing")
             + (f"; its fix {red.branch} went to main and did not clear it: the red at the new base is a new job's"
                if gone else ""))
-        return rec, jobs.main_red(rec, jobs.load(lane.parents[1]), fx.now(), fx.account) if gone else red
+        return rec, jobs.main_red(rec, jobs.load(lane.parents[1]), fx.now(), fx.account, rows=rows) if gone else red
     coord.write_json(path, {**keep, "tries": tries})
     say(f"train lane: ⛔ MAIN RED: the probe at {head[:12]} observed nothing ({detail}); it is taken again")
     return rec, red
@@ -706,15 +709,13 @@ def main_red_evidence(rec: dict[str, Any]) -> str:
     return "\n".join(lines or ["- the journal holds no probe of the base and no control: probe the checks there"]) + "\n"
 
 
-def fix_landed(lane: pathlib.Path, red: jobs.MainRed, fx: Effects) -> bool:
-    """The fix of MAIN RED went to main (DESIGN-landing-pipeline.md section 4.1): its job is closed (RIDES), the newest
-    train of this lane that carried its branch released it, and no live train carries it now, nor is it READY again (a
-    released train parked returns its members). A base that moves after that is a new red, a new job's."""
-    if red.step != "RIDES":
-        return False
-    trains = [st for st in ts.history(lane) if red.branch in {m[0] for m in st.members}]
-    return (bool(trains) and red.branch in trains[-1].released_members and red.branch not in fx.carried()
-            and red.branch not in {r.branch for r in fx.ready()})
+def fix_landed(red: jobs.MainRed, fx: Effects) -> bool:
+    """The fix of MAIN RED went to main (DESIGN-landing-pipeline.md section 4.1): origin/main holds the commit at which
+    the lane closed the newest finisher job of its branch (`Job.closed`, the tip its READY report names and a train
+    carries), whichever account's train carried it. A fix still on its way (READY, in a train, in the merge queue),
+    turned back, or never closed has not, and neither has one git cannot tell. A base that moves after that is a new
+    red, a new job's."""
+    return red.job is not None and bool(red.job.closed) and fx.on_main(str(red.job.closed))
 
 
 def ensure_built(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
@@ -1877,6 +1878,9 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         _, head = train.git("rev-parse", "origin/main")
         return head
 
+    def on_main(commit: str) -> bool:
+        return train.git("merge-base", "--is-ancestor", commit, "origin/main")[0] == 0
+
     def record_built(tid: str, n: int, built: dict[str, Any]) -> None:
         merged = [m for m in members_of([[b, ""] for b in built["merged"]])]
         train.record_built(cdir, tid, n, merged, built["dropped"])
@@ -1894,7 +1898,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         notify=notify, lane_fault_closed=lambda key: lane_fault_closed(key, repo),
         probe=lambda req, answer: probe_mod.launch(probe_wt, req, answer),
         probe_answer=lambda p, now: probe_mod.answer(p), build_control=build_control, main_head=main_head,
-        flake_filed=lambda check: flake_filed(check, repo), changed=train._changed_since,
+        on_main=on_main, flake_filed=lambda check: flake_filed(check, repo), changed=train._changed_since,
         survey=lambda: tick_survey(cdir), shares=lambda base, a, b: shares_unlanded(base, a, b, repo), lease=lease,
         unlease=lambda wt, lease_id: worktree_lease.surrender(wt, lease_id), probe_worktree=str(probe_wt),
         unstamped=unstamped, stamp=stamp, stamp_answer=ready_mod.answer, account=account)

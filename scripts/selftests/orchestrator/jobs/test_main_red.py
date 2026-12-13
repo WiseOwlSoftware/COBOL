@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Cases of MAIN RED's finisher job (DESIGN-landing-pipeline.md section 4.1): the one rule of who has the red
-(`jobs.main_red`); the review lane's tick that registers and starts ONE job for a record with checks, on the lane's own
+(`jobs.main_red`), and its reading of a fix a train turned back, the turn-back rule's while its report stands so; the
+review lane's tick that registers and starts ONE job for a record with checks, on the lane's own
 branch made from origin/main at the base, from the lane's own brief (the checks as the probe spells them, the red
 train's evidence, the return through `jobs.py finish`), and a second tick, the other account's lane and a dead job's
 recovery that start none beside it; a record that names no check, which stays the account's; the lane's close of the
@@ -251,6 +252,37 @@ def case_010_the_one_rule_of_who_has_main_red(expect):
                  [jobs.main_red(moved, [done, later], t + 120, "mythos", pid_alive=up).step,
                   jobs.main_red(moved, [done, dataclasses.replace(later, outcome="BLOCKED")], t + 120, "mythos").step],
                  ["WAIT", "PARKED"])
+
+
+def case_011_a_fix_a_train_turned_back_reads_the_turn_back_rule_while_its_report_stands_so(expect):
+    base, tip = "a" * 40, "c" * 40
+    jid, branch, t = jobs.main_id(base), jobs.main_branch(base), T0.timestamp()
+    rec = {"base": base, "checks": CHECKS, "job": jid}
+    done = _job(jid, branch, outcome="DONE", closed=tip)
+
+    def row(n: int, name: str = branch) -> dict:
+        """The survey's row of the fix a train turned back the `n`-th time at `tip` (land_lane.row_dicts)."""
+        return {"name": name, "state": "TURNED BACK", "turned_back": reports.GATE_RED, "report_head": tip,
+                "turn_backs": n}
+
+    first = jobs.main_red(rec, [done], t, "mythos", rows=[row(1)])
+    expect.equal("a train turned the closed fix back and the review lane has yet to start its finisher job: WAIT, saying "
+                 "so, never RIDES and never a second START",
+                 (first.step, first.job_id, f"{branch} was turned back under `{reports.GATE_RED}`" in first.why,
+                  "the review lane starts one" in first.why), ("WAIT", jid, True, True))
+    again = _job(jobs.turn_back_id(branch, tip, 1), branch, role=jobs.TURN_BACK, outcome="DONE", closed=tip,
+                 started_at=t + 60)
+    parked = jobs.main_red(rec, [done, again], t + 120, "mythos", rows=[row(2)])
+    expect.equal("its turn-back finisher returned DONE at the same head and a train turned it back again: the turn-back "
+                 "rule parks it, so the red is the account's again (PARKED, the step reading that job)",
+                 (parked.step, parked.job.id if parked.job else None,
+                  "returned DONE at this head and a train turned it back again" in parked.why,
+                  parked.why.endswith("the red is the account's again")), ("PARKED", again.id, True, True))
+    expect.equal(f"a report turned back {jobs.TURN_BACK_MAX} times with no landing between them: PARKED",
+                 jobs.main_red(rec, [done], t, "mythos", rows=[row(jobs.TURN_BACK_MAX)]).step, "PARKED")
+    expect.equal("the survey unread, or holding no row of the fix: the job records alone answer (RIDES)",
+                 [jobs.main_red(rec, [done, again], t + 120, "mythos", rows=r).step
+                  for r in (None, [], [row(2, name="b-other")])], ["RIDES"] * 3)
 
 
 # ── the review lane's START ─────────────────────────────────────────────────────────────────────────────────────────

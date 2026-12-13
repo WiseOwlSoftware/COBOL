@@ -119,7 +119,8 @@ class World:
     same way by a whole gate and by a probe unless said: `red` members each fail `Unit::<member>.red`; `main_red` checks
     fail at the base until main moves (`main_moves`: the tick at which origin/main's head becomes `moved`, where they
     pass), and `main_job` plants the finisher job of that red (jobs.main_id of the base) ended so, which the planner's
-    rule of who has the red reads (DESIGN-landing-pipeline.md section 4.1); `merge_only`: {check: [members]} fails only with all of them merged; `flaky`: {check: k} fails the whole gate of
+    rule of who has the red reads (DESIGN-landing-pipeline.md section 4.1): a DONE one closed, its fix READY nowhere and
+    never on main (`on_main` holds no commit); `merge_only`: {check: [members]} fails only with all of them merged; `flaky`: {check: k} fails the whole gate of
     each of the first k trains and never a probe or a subset (a red only the population shows); `population`: {check:
     [members]} fails every whole-population gate holding them and never a probe; `unobserved`: the first
     probes that answer UNOBSERVED; `findings`: {member: [check, line]} fails the check wherever the member is merged, and a
@@ -164,7 +165,8 @@ class World:
         self.cdir.mkdir(parents=True, exist_ok=True)
         if main_job is not None:
             jobs.save(self.cdir, jobs.Job(jobs.main_id("base"), jobs.main_branch("base"), jobs.MAIN, EPOCH, EPOCH,
-                                          pid=1, outcome=main_job, argv=["claude"], account=account, why="planted"))
+                                          pid=1, outcome=main_job, argv=["claude"], account=account, why="planted",
+                                          closed="c" * 40 if main_job == "DONE" else None))
         rdir = root / "reports"
         rdir.mkdir(exist_ok=True)
         self.t = EPOCH
@@ -509,6 +511,7 @@ class World:
                "mark": self._mark, "record": self._record, "notify": lambda s, b: self.notes.append(s),
                "lane_fault_closed": lambda k: k in self.closed_faults, "probe": self._probe,
                "probe_answer": self._probe_answer, "build_control": self._build_control, "main_head": self.head,
+               "on_main": lambda commit: False,
                "flake_filed": lambda c: c in self.filed, "changed": self._changed,
                "survey": lambda: ([{"name": "in-flight", "state": "IN FLIGHT", "owner": self.account, "tip": "f" * 12}], ""),
                "shares": lambda base, a, b: False, "lease": self._lease, "unlease": self._unlease,
@@ -634,6 +637,7 @@ SCENARIOS: dict[str, dict[str, Any]] = {
     "red-beside": {"ready": ["a", "b", "c"], "merge_only": {"Unit::T.pair": ["a", "c"]}},
     "main-red": {"ready": ["a", "b"], "main_red": ["Unit::T.main"], "main_moves": 8},
     "main-red-parked": {"ready": ["a", "b"], "main_red": ["Unit::T.main"], "main_moves": 8, "main_job": "BLOCKED"},
+    "main-red-rides": {"ready": ["a", "b"], "main_red": ["Unit::T.main"], "main_moves": 8, "main_job": "DONE"},
     "unobserved": {"ready": ["a", "b"], "red": ["b"], "unobserved": 2},
     "flake-recurs": {"ready": ["a", "b", "c", "d"], "n": 2, "flaky": {"Unit::T.flaky": 2}},
     "unreproduced": {"ready": ["a", "b"], "verdicts": {"train#1": "RED"}},
