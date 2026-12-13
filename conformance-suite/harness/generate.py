@@ -1500,10 +1500,11 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         reader.refuse(path, 1, message)
     # The harness's configuration (§5): every adapter, profile and baseline, against what only the repository knows.
     held_suites = suite_ids(reader.cases, inputs.editions)
+    recorded = config.load_baselines(root)
     for rel, message in config.check_tree(root, inputs.editions, inputs.requirable, inputs.implementor_defined,
-                                          held_suites):
+                                          held_suites, recorded):
         reader.refuse(rel, 1, message)
-    for rel, message in config.stale_records(root, held_suites):
+    for rel, message in config.stale_records(recorded, held_suites):
         reader.stale.append(Refusal(rel, 1, message))
     # The run's own reading of every portable test that declares a file: none may go on past a critical I-O status, which the
     # implementor determines (§3.3, kb/Work PB6883).

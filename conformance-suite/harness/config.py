@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -416,18 +417,25 @@ def sidecar_name(key: str) -> str:
 def load_sidecars(directory: Path, root: Path) -> tuple[dict[str, Any], list[tuple[str, str]]]:
     """A one-file-per-test registry (§4): key -> the entry its file holds, and the problems of the directory, each `(its
     path relative to root, what is wrong)`: a file that is not `<key>.json`, a subdirectory, a file that is not JSON. An
-    absent directory holds no entry."""
+    absent directory holds no entry. The one listing gives each name its kind (`os.scandir`), so a file costs its read
+    alone, not a stat beside it."""
     entries: dict[str, Any] = {}
     problems: list[tuple[str, str]] = []
-    for f in sorted(directory.iterdir() if directory.is_dir() else (), key=lambda f: f.name):
-        where = f.relative_to(root).as_posix()
-        if not f.is_file() or f.suffix != ".json" or f.name.startswith("."):
-            problems.append((where, "a registry directory holds one `<test id>.json` per test and nothing else"))
+    try:
+        with os.scandir(directory) as listing:
+            found = sorted(listing, key=lambda entry: entry.name)
+    except (FileNotFoundError, NotADirectoryError):
+        return entries, problems
+    for entry in found:
+        if not entry.is_file() or not entry.name.endswith(".json") or entry.name.startswith("."):
+            problems.append(((directory / entry.name).relative_to(root).as_posix(),
+                             "a registry directory holds one `<test id>.json` per test and nothing else"))
             continue
         try:
-            entries[sidecar_key(f.name)] = json.loads(f.read_text(encoding="utf-8"))
+            with open(entry.path, encoding="utf-8") as f:
+                entries[sidecar_key(entry.name)] = json.load(f)
         except ValueError as e:
-            problems.append((where, f"is not JSON: {e}"))
+            problems.append(((directory / entry.name).relative_to(root).as_posix(), f"is not JSON: {e}"))
     return entries, problems
 
 
@@ -463,7 +471,8 @@ def load_editions(directory: Path, root: Path,
     edition's directory (and the record's `header` file, which the record's own reader reads), and each edition's
     `load_sidecars` problems. An absent directory is no record (None)."""
     try:
-        listing = sorted(directory.iterdir(), key=lambda p: p.name)
+        with os.scandir(directory) as listing:
+            found = sorted(listing, key=lambda entry: entry.name)
     except FileNotFoundError:
         return None, []
     except NotADirectoryError:
@@ -471,14 +480,14 @@ def load_editions(directory: Path, root: Path,
                        "`<edition>/<test id>.json` under a directory of this name")]
     editions: dict[str, dict[str, Any]] = {}
     problems: list[tuple[str, str]] = []
-    for d in listing:
-        if d.name == header:
+    for entry in found:
+        if entry.name == header:
             continue
-        if not d.is_dir():
-            problems.append((d.relative_to(root).as_posix(), "a record holds one directory per edition, each holding "
-                             "one `<test id>.json` per test, and nothing else"))
+        if not entry.is_dir():
+            problems.append(((directory / entry.name).relative_to(root).as_posix(), "a record holds one directory per "
+                             "edition, each holding one `<test id>.json` per test, and nothing else"))
             continue
-        editions[d.name], bad = load_sidecars(d, root)
+        editions[entry.name], bad = load_sidecars(directory / entry.name, root)
         problems += bad
     return editions, problems
 
@@ -537,22 +546,27 @@ def write_baseline(root: Path, compiler: str, verdicts: dict[str, dict[str, str]
                    {e: {t: {"verdict": v} for t, v in tests.items()} for e, tests in verdicts.items()})
 
 
-def baselines(root: Path) -> list[str]:
-    """What `baselines/` under the suite `root` holds, by name: one directory per compiler with a baseline."""
+#: Every baseline under a suite, by the name `baselines/` holds it under: `_baseline`'s pair (`load_baselines`).
+Baselines = dict[str, tuple[dict[str, dict[str, str]] | None, list[tuple[str, str]]]]
+
+
+def load_baselines(root: Path) -> Baselines:
+    """Every baseline under the suite `root`, read once for every check of them: one directory per compiler with a
+    baseline, and anything else `baselines/` holds, which `_baseline` refuses."""
     try:
-        return sorted(p.name for p in (root / BASELINES).iterdir())
+        names = sorted(p.name for p in (root / BASELINES).iterdir())
     except FileNotFoundError:
-        return []
+        return {}
+    return {name: _baseline(root, name) for name in names}
 
 
-def stale_records(root: Path, suites: dict[str, set[str]]) -> list[tuple[str, str]]:
-    """Every baseline entry naming a test its edition's suite no longer holds (a test withdrawn or renamed), as `(relative
-    path, message)`. Such an entry says nothing wrong about the tests: only the record is out of date, and `run.py
-    --record-baseline` is what brings it up to date, so the generator reports it without refusing to write the suites that
-    run needs (kb/Work PB6900)."""
+def stale_records(recorded: Baselines, suites: dict[str, set[str]]) -> list[tuple[str, str]]:
+    """Every baseline entry (`load_baselines`) naming a test its edition's suite does not hold (a test withdrawn or
+    renamed), as `(relative path, message)`. Such an entry says nothing wrong about the tests: only the record is out of
+    date, and `run.py --record-baseline` is what brings it up to date, so the generator reports it without refusing to
+    write the suites that run needs (kb/Work PB6900)."""
     out: list[tuple[str, str]] = []
-    for compiler in baselines(root):
-        verdicts, _ = _baseline(root, compiler)
+    for compiler, (verdicts, _) in recorded.items():
         for edition, tests in (verdicts or {}).items():
             if edition in suites:
                 out += [(f"{BASELINES}/{compiler}/{edition}/{sidecar_name(t)}",
@@ -563,12 +577,12 @@ def stale_records(root: Path, suites: dict[str, set[str]]) -> list[tuple[str, st
 
 def check_tree(root: Path, editions: list[str], requirable: frozenset[str],
                implementor_defined: dict[int, tuple[str, ...]],
-               suites: dict[str, set[str]]) -> list[tuple[str, str]]:
-    """Every problem of every adapter, profile and baseline under `root`, as `(relative path, message)`: the shape
-    of each, an adapter naming no profile or mapping an edition its profile supports to nothing, a baseline of no
-    adapter or of an edition that is no suite, and anything `baselines/` holds that is no compiler's directory (a
-    baseline naming a test its edition's suite does not hold is `stale_records`, not a problem of the tree: the recorder
-    removes it). `suites`: edition -> its test ids."""
+               suites: dict[str, set[str]], recorded: Baselines) -> list[tuple[str, str]]:
+    """Every problem of every adapter and profile under `root` and every baseline of `recorded` (`load_baselines`), as
+    `(relative path, message)`: the shape of each, an adapter naming no profile or mapping an edition its profile
+    supports to nothing, a baseline of no adapter or of an edition that is no suite, and anything `baselines/` holds that
+    is no compiler's directory (a baseline naming a test its edition's suite does not hold is `stale_records`, not a
+    problem of the tree: the recorder removes it). `suites`: edition -> its test ids."""
     out: list[tuple[str, str]] = []
     profiles: dict[str, Profile] = {}
     for path in sorted((root / "profiles").glob("*.json")):
@@ -593,9 +607,8 @@ def check_tree(root: Path, editions: list[str], requirable: frozenset[str],
                 out.append((f"adapters/{path.name}", f"its profile supports {e}, which editions does not map"))
     # The loaders name the file in each problem (a run reports them alone); here the path already does.
     out = [(rel, message.removeprefix(f"{Path(rel).name}: ")) for rel, message in out]
-    for name in baselines(root):
+    for name, (verdicts, problems) in recorded.items():
         rel = f"{BASELINES}/{name}"
-        verdicts, problems = _baseline(root, name)
         out += problems
         if any(where == rel for where, _ in problems):
             continue                        # no record at all: a file where a compiler's directory belongs

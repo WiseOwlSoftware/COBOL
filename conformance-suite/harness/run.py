@@ -1422,9 +1422,11 @@ def self_test() -> int:
                                                                          newline="\n")
         (root / "baselines" / "retired.json").write_text(json.dumps(
             {"compiler": "retired", "verdicts": {"85": {"ghost": "PASS"}}}), encoding="utf-8", newline="\n")
+        recorded = config.load_baselines(root)
         found = [f"{p}: {m}" for p, m in config.check_tree(root, ["85", "2002", "2014", "2023"],
                                                             frozenset({"A.4.4", "A.4.11", "A.3-15"}), {9: ("one", "two")},
-                                                            {"85": set(expected) - {"gone"}, "2023": set(expected)})]
+                                                            {"85": set(expected) - {"gone"}, "2023": set(expected)},
+                                                            recorded)]
         for needle in ("adapters/bad.json: compile uses {nope}", "adapters/bad.json: diagnostic is a regular expression",
                        "profiles/lax.json: editions are listed in ascending order",
                        "profiles/lax.json: A.4.99 is not an Annex A.4 module", "profiles/lax.json: modules names A.4.",
@@ -1432,7 +1434,7 @@ def self_test() -> int:
                        "baselines/orphan: a baseline of 'orphan', which has no adapter",
                        "baselines/retired.json: a file where a record of one file per test belongs"):
             check(f"arm: the configuration audit reports {needle!r}", any(f.startswith(needle) for f in found), found)
-        stale = [f"{p}: {m}" for p, m in config.stale_records(root, {"85": set(expected) - {"gone"}, "2023": set(expected)})]
+        stale = [f"{p}: {m}" for p, m in config.stale_records(recorded, {"85": set(expected) - {"gone"}, "2023": set(expected)})]
         check("arm: a baseline naming a test its suite no longer holds is a stale record, not a problem of the tree",
               any(s.startswith("baselines/stub/85/gone.json: 85 gone: no test of the 85 suite") for s in stale)
               and not any("no test of the" in f for f in found), stale + found)
