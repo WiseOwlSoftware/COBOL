@@ -621,7 +621,8 @@ the landings it already started run on, detached, and every removal the merge qu
 `<coord>/landing/<branch slug>.jsonl` (`land_lane.journal_bounces`), watched attempt or not; `lane_health.py` prints each
 open bounce with its age. The tick's step 5 closes every tip past its finished report's head (`jobs.close_tip`,
 DESIGN-landing-pipeline.md section 8.3): the lane, not an agent, writes the report's head. A tick an operator or the enqueue unit runs by hand still works beside the
-driver: `tick.lock`, an OS lock, lets one tick run at a time from anywhere, and a second says so and does nothing.
+driver: `tick.lock`, an OS lock, lets one tick run at a time from anywhere; a second waits for it up to its bound and
+then says so and does nothing (`land_lane.take_tick_lock`, DESIGN-landing-pipeline.md section 9.3).
 `test_orchestrate_lane.ps1` drives a failure backoff over a fake `python` that records each `ensure` (the Nth creates STOP:
 the wait ends and no further call starts), and `landing_rules.py --self-test` holds that `Step-Lane` is called from
 `Invoke-Unit`, `Wait-Until` (after its STOP check) and the loop, and that `orchestrate.ps1` names no lane's script. A tick:
@@ -2700,7 +2701,8 @@ old, batch 2a's A/B), and `r2_cost.py --measure` records tokens per upheld findi
 starter, or a READY branch waits for a train nothing builds and every non-train landing is refused exit 18 behind it. The
 train lane is a deterministic script, no model and no agent turn, stepped by every landing-lane tick, so by the landing
 driver's `land` step (section 4.9.2) (`land_lane.step_trains`, after the tick's stops and HALT, before it decides its
-landings). Its state machine is DESIGN-landing-pipeline.md section 7, built: each train is ONE append-only journal,
+landings); a tick under a stop, HALT or OBSERVE runs its read-only half instead, which holds the open train and reads its
+gate or probe back (`land_lane.observe_trains`, DESIGN-landing-pipeline.md section 9.2). Its state machine is DESIGN-landing-pipeline.md section 7, built: each train is ONE append-only journal,
 `<coord>/train-lane/<account lane>/trains/<train id>.jsonl` (`train_state.py`: one writer, a sequence number per event, a
 torn last line ignored), and the open train's phase is the fold of its journal; no cycle or history file is written beside
 it (`hold.json` is the planner's own hold). Each phase's step (`train_lane.STEPS`) is an ENSURE that reads the world first
