@@ -473,6 +473,8 @@ TURNED BACK under `## Train gate RED`, whose finisher job (7.4) is the lane's wi
 beside a live one. A red on other checks is searched as any red, and a check the search finds failing at the base names
 the fix too: while the record stands its job has `main`'s red, so the search writes no second record. When the train
 lands, `origin/main` moves and the record clears by its probe; the next plan carries the READY branches that waited.
+While the fix rides its train, or has gone to main and the probe at the new head has not answered, the planner plans
+nothing and its line says which.
 
 ## 5. Pins, the preflight and READY
 

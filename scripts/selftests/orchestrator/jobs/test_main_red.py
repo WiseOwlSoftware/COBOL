@@ -259,12 +259,13 @@ def case_020_a_record_with_checks_starts_one_job_on_the_lane_s_branch_from_the_l
     started, said = [], []
     _tick(p, started, said)
     got = jobs.load(p.c)
+    deadline = coord.rules()["train"].get("main_fix_deadline_min")
     expect.equal("the review lane's tick registers ONE job for main: its id and branch functions of the base, the "
                  "finisher's command run in the repository, its deadline model_rules.json's, this account's, at the base",
                  [(j.id, j.role, j.subject, j.branch, j.worktree, j.head, j.argv, j.cwd, j.deadline_min, j.account)
                   for j in got],
-                 [(p.jid, jobs.MAIN, p.branch, p.branch, str(p.worktree), p.base, ARGV, str(p.repo.path),
-                   coord.rules()["train"]["main_fix_deadline_min"], owner.mine(p.c))])
+                 [(p.jid, jobs.MAIN, p.branch, p.branch, str(p.worktree), p.base, ARGV, str(p.repo.path), deadline,
+                   owner.mine(p.c))])
     expect.equal("it starts it once: the runner is `jobs.py run` on the job",
                  (len(started), started[0][2:6] if started else None), (1, ["--coord", str(p.c), "run", p.jid]))
     w = ScratchRepo(p.worktree)
