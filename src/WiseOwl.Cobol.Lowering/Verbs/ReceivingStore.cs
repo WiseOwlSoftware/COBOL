@@ -198,8 +198,8 @@ internal static class ReceivingStore
     /// <summary>An elementary receiver of fixed width whose characters are decoded from its storage area with no numeric carrier: the string-backed arms of
     /// <see cref="StorageArea"/> and <see cref="VerbatimStorageArea"/> that <see cref="StorageCharacters(EmitBuilder, DataItem, EmitExpr, bool)"/> states as nodes. Alphanumeric,
     /// alphanumeric-edited, numeric-edited, national or boolean, of usage display, national or bit. Not dynamic-length or ANY LENGTH (§2023:8.5.1.10.4's whole content and the
-    /// carrier's run-time width: kb/Work PB6894), not numeric (a native carrier takes <c>NumericRenderer.CarrierOfImage</c>'s decode, kb/Work PB6894; an item stored as its
-    /// image is a numeric shape this store does not convert yet). A group MOVE into an elementary item and a READ into an elementary record area ask it.</summary>
+    /// carrier's run-time width: <see cref="DynamicContent"/>, <see cref="AnyLengthStorageArea"/>), not numeric (<see cref="IsStorageArea"/>'s other arm). A group MOVE into an
+    /// elementary item and a READ into an elementary record area ask it.</summary>
     internal static bool IsCharacterArea(Place target) =>
         target.ImageCapable
         && target.Item is { IsGroup: false, IsDynamicLength: false, IsAnyLength: false, StoreAsImage: false } item
@@ -207,7 +207,7 @@ internal static class ReceivingStore
 
     /// <summary>An elementary receiver of fixed width whose storage area <see cref="StorageArea(EmitBuilder, PlaceTree, Place, EmitExpr, bool)"/> stores as nodes: every
     /// <see cref="IsCharacterArea"/> receiver, and a numeric one (§2023:14.9.25.4 GR4 and §2023:14.9.30.4 GR13c take its storage unconverted), held as its image or decoded into
-    /// its native carrier. Not dynamic-length or ANY LENGTH (kb/Work PB6894).</summary>
+    /// its native carrier. Not dynamic-length or ANY LENGTH (<see cref="DynamicContent"/>, <see cref="AnyLengthStorageArea"/>).</summary>
     internal static bool IsStorageArea(Place target) =>
         IsCharacterArea(target)
         || target.ImageCapable && target.Item is { IsGroup: false, IsDynamicLength: false, IsAnyLength: false, Pic.Category: PicCategory.Numeric };
@@ -236,30 +236,81 @@ internal static class ReceivingStore
     /// <c>CobolBits.Unpack</c>, any other the bytes as they are; and, for a store of characters into the item's own storage, a boolean item that is not usage bit converts those
     /// characters to boolean positions (<c>CobolBool.FromCharacters</c>, determination D-B5). A store of bytes other descriptions share (<see cref="VerbatimStorageArea"/>) passes
     /// <paramref name="booleanPositions"/> false. The position count is <see cref="StoragePositions(DataItem)"/>: <see cref="IsCharacterArea"/> admits no ANY LENGTH item.</summary>
-    internal static EmitExpr StorageCharacters(EmitBuilder b, DataItem item, EmitExpr area, bool booleanPositions)
+    internal static EmitExpr StorageCharacters(EmitBuilder b, DataItem item, EmitExpr area, bool booleanPositions) =>
+        StorageCharacters(b, item, area, () => b.Constant(NodeInt, StoragePositions(item)), booleanPositions);
+
+    /// <summary><see cref="StorageCharacters(EmitBuilder, DataItem, EmitExpr, bool)"/> over a position count <paramref name="positions"/> builds, an <c>int</c> (one fresh
+    /// node each time it is asked): a receiver whose count is a run-time value, an ANY LENGTH item's carrier length or a slice's length.</summary>
+    private static EmitExpr StorageCharacters(EmitBuilder b, DataItem item, EmitExpr area, Func<EmitExpr> positions, bool booleanPositions)
     {
-        var positions = b.Constant(NodeInt, StoragePositions(item));
         var decoded = item.OperandPic switch
         {
-            { Usage: Usage.National } => b.Call(RuntimeRefs.NationalImage.ReadWindow, null, area, b.Constant(NodeInt, 0), positions),
-            { Usage: Usage.Bit } => b.Call(RuntimeRefs.CobolBits.Unpack, null, area, positions),
+            { Usage: Usage.National } => b.Call(RuntimeRefs.NationalImage.ReadWindow, null, area, b.Constant(NodeInt, 0), positions()),
+            { Usage: Usage.Bit } => b.Call(RuntimeRefs.CobolBits.Unpack, null, area, positions()),
             _ => area,
         };
         return booleanPositions && item.OperandPic is { Category: PicCategory.Boolean, Usage: not Usage.Bit } ? b.Call(RuntimeRefs.CobolBool.FromCharacters, null, decoded) : decoded;
     }
 
+    /// <summary><see cref="StorageBytes(DataItem, string)"/> as nodes: the bytes <paramref name="positions"/> positions of <paramref name="item"/>'s usage occupy, an <c>int</c>.</summary>
+    private static EmitExpr StorageBytes(EmitBuilder b, DataItem item, EmitExpr positions) => item.OperandPic switch
+    {
+        { Usage: Usage.National } => b.Binary(BinaryOp.Multiply, positions, b.Constant(NodeInt, RuntimeApi.BytesPerNational)),
+        { Usage: Usage.Bit } => b.Binary(BinaryOp.Divide, b.Binary(BinaryOp.Add, positions, b.Constant(NodeInt, BitLayout.BitsPerCharacter - 1)),
+            b.Constant(NodeInt, BitLayout.BitsPerCharacter)),
+        _ => positions,
+    };
+
+    /// <summary><see cref="StorageArea(Place, string, string)"/> into an ANY LENGTH receiver, as nodes (<c>MoveEmitter.EmitGroupToElementaryMove</c>'s ANY LENGTH arm): the
+    /// sending image fitted, right-justified for a JUSTIFIED receiver, to the bytes the receiver's positions occupy, its characters decoded from that area over the same
+    /// positions, both the carrier's current length (<see cref="AnyLengthWidth"/>, §2023:13.18.2.4 GR1b). An ANY LENGTH item is of class alphanumeric, national or boolean
+    /// (§2023:13.18.2.3 SR1), never numeric, so its characters are stored as they are. Null when the receiver has no tree.</summary>
+    internal static EmitStmt? AnyLengthStorageArea(EmitBuilder b, PlaceTree places, Place target, EmitExpr image)
+    {
+        var item = target.Item;
+        if (!item.IsAnyLength || item.OperandPic is not { Category: not PicCategory.Numeric } || !places.TryRead(target, out _)) return null;
+        EmitExpr Width() => AnyLengthWidth(b, places, target);
+        var area = AlphanumericMove.Fit(b, image, StorageBytes(b, item, Width()), item.Justified);
+        return places.TryWrite(target, StorageCharacters(b, item, area, Width, booleanPositions: true), out var store) ? store : null;
+    }
+
+    /// <summary>The store of a storage image that is a DYNAMIC-LENGTH receiver's whole new content, as nodes (<c>MoveEmitter.EmitGroupToElementaryMove</c>'s dynamic-length arm):
+    /// <see cref="ContentCharacters"/>' decode (a national item's UTF-16BE pairs, <c>NationalImage.FromStorage</c>, design D-N8) stored by <see cref="Characters"/>'
+    /// dynamic-length arm, <c>CobolDynString.Store</c> at the item's maximum (§2023:8.5.1.10.4: "the new value becomes the content of the item"; "If the maximum length is
+    /// reached, the value is truncated on the right as necessary"). Null when the receiver has no tree.</summary>
+    internal static EmitStmt? DynamicContent(EmitBuilder b, PlaceTree places, Place target, EmitExpr image)
+    {
+        var item = target.Item;
+        if (!item.IsDynamicLength) return null;
+        var content = item.OperandPic is { Usage: Usage.National } ? b.Call(RuntimeRefs.NationalImage.FromStorage, null, image) : image;
+        return places.TryWrite(target, DynamicCharacters(b, item, content), out var store) ? store : null;
+    }
+
+    /// <summary><see cref="Characters"/>' dynamic-length arm as nodes: <paramref name="characters"/> become the whole new content of the dynamic-length <paramref name="target"/>,
+    /// truncated on the right at its maximum (§2023:8.5.1.10.4: "If the maximum length is reached, the value is truncated on the right as necessary"), <c>CobolDynString.Store</c>.</summary>
+    internal static EmitExpr DynamicCharacters(EmitBuilder b, DataItem target, EmitExpr characters) =>
+        b.Call(RuntimeRefs.CobolDynString.Store, null, characters, b.Constant(NodeInt, target.DynMaxSize));
+
+    /// <summary><see cref="AnyLengthWidth(Place)"/> as nodes: the <c>Length</c> of the ANY LENGTH <paramref name="target"/>'s read, its carrier's current length
+    /// (§2023:13.18.2.4 GR1b). Throws <see cref="UnbuiltPlaceException"/> when the place has no tree.</summary>
+    internal static EmitExpr AnyLengthWidth(EmitBuilder b, PlaceTree places, Place target) => b.Call(RuntimeRefs.String.get_Length, places.Read(target));
+
     private static readonly PrimitiveType NodeInt = new(Primitive.Int32);
 
-    /// <summary>A reference-modified receiver whose storage area holds its characters (<see cref="AreaHoldsCharacters"/>): the slices <see cref="SliceStorageArea(PlaceTree, RefModPlace, EmitExpr)"/>
-    /// stores as nodes. A national or usage-bit slice decodes its pairs or bits from an area fitted to the slice's run-time length in bytes, which stays
-    /// <see cref="SliceStorageArea(RefModPlace, string)"/>'s text (kb/Work PB6878).</summary>
-    internal static bool IsCharacterSlice(RefModPlace slice) => AreaHoldsCharacters(slice.Item);
-
-    /// <summary><see cref="SliceStorageArea(RefModPlace, string)"/> as nodes for a slice <see cref="IsCharacterSlice"/> admits: the area's bytes are the slice's characters, so the
-    /// slice's own store (<see cref="PlaceTree.Write"/>'s splice, §2023:14.6.8's alignment over the slice's run-time length, a boolean slice's positions converted there)
-    /// takes them unfitted (§2023:8.4.3.3.4 GR6: "an elementary data item without the JUSTIFIED clause"). Null when a place has no tree.</summary>
-    internal static EmitStmt? SliceStorageArea(PlaceTree places, RefModPlace slice, EmitExpr area) =>
-        IsCharacterSlice(slice) && places.TryWrite(slice, area, out var store) ? store : null;
+    /// <summary><see cref="SliceStorageArea(RefModPlace, string)"/> as nodes: a slice whose storage area holds its characters (<see cref="AreaHoldsCharacters"/>) takes the area's
+    /// bytes unfitted, because the slice's own store (<see cref="PlaceTree.Write"/>'s splice, §2023:14.6.8's alignment over the slice's run-time length, a boolean slice's
+    /// positions converted there) fits them (§2023:8.4.3.3.4 GR6: "an elementary data item without the JUSTIFIED clause"). A national or usage-bit slice decodes its pairs or bits
+    /// from the area fitted to the bytes its positions occupy, the positions being the slice's run-time length floored at zero (<see cref="PlaceTree.SlicePositions"/>), and the
+    /// splice converts a boolean slice's characters itself. Null when a place has no tree.</summary>
+    internal static EmitStmt? SliceStorageArea(EmitBuilder b, PlaceTree places, RefModPlace slice, EmitExpr area)
+    {
+        var item = slice.Item;
+        if (AreaHoldsCharacters(item)) return places.TryWrite(slice, area, out var store) ? store : null;
+        if (!PlaceTree.TryBuild(() => places.SlicePositions(slice), out _)) return null;
+        EmitExpr Positions() => b.Call(RuntimeRefs.Math.Max_Int32_Int32, null, b.Constant(NodeInt, 0), places.SlicePositions(slice));
+        var fitted = AlphanumericMove.Fit(b, area, StorageBytes(b, item, Positions()), justified: false);
+        return places.TryWrite(slice, StorageCharacters(b, item, fitted, Positions, booleanPositions: false), out var decoded) ? decoded : null;
+    }
 
     /// <summary>The CHARACTERS a DYNAMIC-LENGTH item takes from a storage image that is its whole new content — the
     /// decode half of <see cref="StorageArea"/> for the receiver with no position count of its own (§2023:8.5.1.10.4: "The
