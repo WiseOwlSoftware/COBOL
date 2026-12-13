@@ -37,6 +37,10 @@ in the same change, and the run records on the live directory are adopted once b
   the enqueue unit (its holds), not to the `decide` unit: a review its agents cannot finish is no judgment on the
   branch (8.2).
 - DIED exists only on an adopted run and counts as an ended attempt, as it did (8.1, 8.2).
+- The survey reads a lane job like any job of its branch: one with no result has the branch (`jobs.holding`), so a
+  parked branch a lane agent works on reads IN FLIGHT and no unit is asked about it beside the agent; a lane finisher's
+  ENDED after a BLOCKED or PARKED job is the newest finisher job (`jobs.ended_short`, over `FINISHER_ROLES`, which
+  named these roles already), so the close reads its tip again (8.2).
 - Adoption: the job keeps the run's id; its account is the survey row's owner, else this account; a live run's old
   runner is read through `coord.runs_python` (the adoption beats its job), and its end is read by folding the record
   that runner writes again at its exit (`land_lane.update` writes a record it does not find), so the runs directory
@@ -53,12 +57,13 @@ in the same change, and the run records on the live directory are adopted once b
   live runs alive under their runners and given no second agent, an end written after the adoption recorded, a runner
   gone resumed; the driver's paths, `agent_work`, the stall lines and `status` equal the answers the run-record
   readers gave over the same directory (pinned from that code).
+- On the code before (274df4f7ad, the same case file run over a copy of it), each fails on what it does: A and B, the
+  tick starts its agent as a run and registers no job (`got ([], 1)`), so no recovery reaches it; C, the lane starts a
+  third reviewer and keeps a run record; D and E, no record is adopted (`got ([], [the nine run files])`).
 
 **Left, and why.**
 - `units/enqueue.md` step 4 writes a stop job's brief before `jobs.py register` names it; not this change's.
 - The jobs directory takes the adopted records (849 on the live directory when read) and keeps every ended job: no
   retention rule exists for jobs, and every `jobs.load` reads them all.
-- The survey now sees the review lane's agents as jobs: a lane agent at work holds its branch (`jobs.holding`), and a
-  newer ENDED lane finisher stands before an older BLOCKED or PARKED job of the branch (`jobs.ended_short`).
 - An old runner that writes its end between the jobs step's adoption and its recovery can have its finished session
   resumed once; the window is the step's own milliseconds, and only while adopted runners run.

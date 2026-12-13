@@ -803,9 +803,12 @@ DIED counts as one that ended. A released train's REFUSAL hold parks the train; 
 7.4). A review lane job its recovery PARKED at the head it started at is the hold of its kind at once, naming the job
 and its logs, and no third agent starts: a reviewer's branch, like a stop's, is then the enqueue unit's (its holds,
 `review_lane.agent_work`), since a review its agents cannot finish is no judgment on the branch. A finisher PARKED after
-it moved the head leaves a tip no lane closes (`jobs.ended_short`), and the survey reads the branch parked. A resumed
-reviewer whose agent died mid-append finds its findings file torn at the last line, which every writer refuses: it ends
-with no verdict, and the round starts again mended.
+it moved the head leaves a tip no lane closes (`jobs.ended_short`), and the survey reads the branch parked. The survey
+reads a lane job like any job of its branch: one with no result has the branch (`jobs.holding`: a parked branch reads IN
+FLIGHT, and no unit is asked about it), and a lane finisher that ENDED after a BLOCKED or PARKED job is the branch's
+newest finisher job (`jobs.ended_short`), so its tip is the close's again. A resumed reviewer whose agent died
+mid-append finds its findings file torn at the last line, which every writer refuses: it ends with no verdict, and the
+round starts again mended.
 
 ### 8.3 The lane closes a job and writes the head
 

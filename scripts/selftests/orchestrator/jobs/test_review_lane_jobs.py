@@ -384,6 +384,10 @@ def case_050_replay_the_readers_answer_over_the_adopted_directory_as_over_the_ru
     said: list[str] = []
     with Runners(set(RUNNER_PIDS.values())):
         spawned = _jobs_step(c, rows, said)
+    expect.equal("one jobs step adopted every record, left none and started nothing (the live runs' runners run)",
+                 (sorted(j.id for j in jobs.load(c)),
+                  [p.name for p in (review_lane.lane_dir(c) / "runs").glob("*.json")], spawned.argvs),
+                 (sorted(records), [], []))
     root = str(c.parent)
 
     def norm(line: str) -> str:
@@ -397,9 +401,6 @@ def case_050_replay_the_readers_answer_over_the_adopted_directory_as_over_the_ru
            "status": [norm(s) for s in review_lane.status_lines(
                c, at, publication_of=lambda wt, b, t: review_lane.Publication(review_lane.PUSHED, t))],
            "stall": [norm(s) for s in stall]}
-    expect.equal("one jobs step adopted every record, left none and started nothing (the live runs' runners run)",
-                 (sorted(j.id for j in js), [p.name for p in (review_lane.lane_dir(c) / "runs").glob("*.json")],
-                  spawned.argvs), (sorted(records), [], []))
     for what in ("paths", "agent_work", "status", "stall"):
         expect.equal(f"{what}: the same answers over the adopted directory as the run-record readers gave",
                      got[what], inc["pinned"][what])
