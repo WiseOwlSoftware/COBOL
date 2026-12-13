@@ -12,9 +12,10 @@ holding the tip's whole sha, one round per sha; a branch the survey holds stampe
 hold is released, over the real effects; the stamp's RED the fifth turn-back: the real mark writes it, and a READY
 written again at the head it found red stamped again, then PARKED), the verb `step` run by hand (a taker of the landing
 lane's tick lock: it steps inside it, waits for a holder that lets go, ends 1 doing nothing when the wait runs out or a
-stop stands, and journals one hand event when it acts; two at once launch one gate; `status` removes no hold), and the drift tests: every command a loop refusal, wait or train
-report tells an operator to run is started by a function of this lane that `step` reaches, and every caller of the lane's
-`real_step` holds the tick lock. The crash sweep and the recorded incidents are lane_replay's.
+stop stands, and journals one hand event when it acts; two at once launch one gate; `status` removes no hold), and the
+drift tests: every command a loop refusal, wait or train report tells an operator to run is started by a function of this
+lane that `step` reaches, and every caller of the lane's `real_step` holds the tick lock. The crash sweep and the recorded
+incidents are lane_replay's.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/train_lane/test_train_lane.py"""
 from __future__ import annotations
 

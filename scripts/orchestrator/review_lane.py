@@ -1356,7 +1356,8 @@ def collect(cdir: pathlib.Path, branches: list[str], say: Say = print) -> int:
             rc = 1
         for h in mine_:
             path, head = pathlib.Path(h["_path"]), h.get("head")
-            land_lane.update(h, lambda fresh: {"collected": True} if path.is_file() and same_commit(fresh.get("head"), head) else {})
+            land_lane.update(h, lambda fresh: ({"collected": True}
+                                               if path.is_file() and same_commit(fresh.get("head"), head) else {}))
             if h.get("collected"):
                 say(f"review lane: {b}: hold collected")
             else:
