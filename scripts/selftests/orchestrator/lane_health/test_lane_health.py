@@ -128,6 +128,62 @@ def case_030_a_hand_event_is_journaled_only_without_the_drivers_mark(expect):
     expect.equal("and counted in the last 24 hours", lh.hand_count(cdir, NOW + 60), 1)
 
 
+def _stamp(t):
+    """The id the retired lane gave a train built at `t`: the stamp of its build."""
+    return ts.now_iso(t).replace("-", "").replace(":", "")
+
+
+def _retired(cdir, lane, rows):
+    """Plant the lane's retired record and nothing else: a `built` line per (id, outcome, gate class, minutes), its
+    `finished` line when it has an outcome, and its gate log, written `minutes` after the run's stamp."""
+    lm = lh.lane_measure
+    lane.mkdir(parents=True, exist_ok=True)
+    logs = cdir / lm.LOGS
+    logs.mkdir(exist_ok=True)
+    history = [{"event": "build-failed", "train": _stamp(NOW - 7200), "why": "no member merged: nothing to build"}]
+    for tid, outcome, cls, minutes in rows:
+        history.append({"event": "built", "train": tid, "members": ["b"]})
+        if outcome:
+            history.append({"event": "finished", "train": tid, "outcome": outcome})
+        log = logs / f"train-lane-{tid}-gate1.log"
+        log.write_text(f"run directory w/TestResults/build-local/000001-{tid}\n{lm.VERDICT} {cls} — x ===\n",
+                       encoding="utf-8", newline="\n")
+        os.utime(log, (lm.stamp(tid) + minutes * 60, lm.stamp(tid) + minutes * 60))
+    (lane / lm.LEGACY_HISTORY).write_text("".join(json.dumps(r) + "\n" for r in history), encoding="utf-8", newline="\n")
+
+
+def case_040_the_trains_older_than_the_journals_are_trains_of_the_window(expect):
+    cdir, lane = _world()
+    green1, red, green2 = (_stamp(NOW - 3600 * k) for k in (30, 20, 10))
+    _retired(cdir, lane, [(green1, "green", "GREEN", 60.0), (red, "red", "RED", 30.0), (green2, "green", "GREEN", 60.0),
+                          (_stamp(NOW - 9 * DAYS), "red", "RED", 90.0)])
+    expect("the replayed lane has no journal: its trains are named by its retired record alone", not ts.journals(lane))
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect("a lane that ran three trains in the window, one red, prints them and stops on its red rate, never 0 trains; "
+           "the train older than the window and the record that built nothing are not counted",
+           line.startswith("⛔ mythos 7d: 3 trains, 1 red (33 %) · wasted 0.5 of 2.5 gate-h (20 %)")
+           and "red rate 33 % > 15 %" in line, line)
+    _train(lane, red, lh.lane_measure.stamp(red))                        # the same train, with a journal that ends green
+    _train(lane, "J1", NOW - 3600)
+    h = lh.account_health(cdir, "mythos", NOW)
+    expect.equal("a train with a journal is read from its journal alone, and the two forms add up: no train is counted twice",
+                 (h.trains, h.red, round(h.gate_min), round(h.wasted_min)), (4, 0, 240, 0))
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect("and the lane inside every threshold prints one plain line",
+           line.startswith("mythos 7d: 4 trains, 0 red (0 %) · wasted 0.0 of 4.0 gate-h"), line)
+    cdir2, lane2 = _world()
+    _retired(cdir2, lane2, [(_stamp(NOW - 9 * DAYS), "red", "RED", 90.0)])
+    os.utime(lane2 / lh.lane_measure.LEGACY_HISTORY, (NOW - 8 * DAYS, NOW - 8 * DAYS))
+    reads, real = [], lh.lane_measure.trains
+    lh.lane_measure.trains = lambda *a: reads.append(a) or real(*a)
+    try:
+        got = lh.retired_trains(cdir2, "mythos", NOW - 7 * DAYS)
+    finally:
+        lh.lane_measure.trains = real
+    expect.equal("a retired record last written before the window names no train of it, and no log is read to learn so",
+                 (got, reads), ([], []))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

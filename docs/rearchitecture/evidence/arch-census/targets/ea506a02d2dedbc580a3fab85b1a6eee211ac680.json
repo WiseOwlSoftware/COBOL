@@ -1,7 +1,7 @@
 {
  "schema": 2,
  "census": "ea506a02d2dedbc580a3fab85b1a6eee211ac680",
- "source": "DESIGN-architecture-review.md §8.3 (14)-(21): the god-class candidates the R0 record 79a4b6c58 does not hold, designed at origin/main d491e69e3f. Every record is a `designed` record (a later record's finding ids are not the R0 record's, and the notes' census_ids are), so the file is rendered with the R0 findings file, whose findings are all filed: python scripts/arch/file_census_notes.py docs/rearchitecture/evidence/arch-census/79a4b6c58bcae74f5b22964457b2c890a0b85ed4.findings.json --ids <ids> --targets <this file> [--rerender]",
+ "source": "DESIGN-architecture-review.md §8.3 (14)-(24): the god-class candidates the R0 record 79a4b6c58 does not hold, (14)-(21) designed at origin/main d491e69e3f and (22)-(24) at origin/main 622b2a89e5. Every record is a `designed` record (a later record's finding ids are not the R0 record's, and the notes' census_ids are), so the file is rendered with the R0 findings file, whose findings are all filed: python scripts/arch/file_census_notes.py docs/rearchitecture/evidence/arch-census/79a4b6c58bcae74f5b22964457b2c890a0b85ed4.findings.json --ids <ids> --targets <this file> [--rerender]",
  "targets": {},
  "designed": [
   {
@@ -437,6 +437,192 @@
     "PB2417"
    ],
    "note": "without it neither later extraction compiles without a reference back into DispatchEmitter: EmitDebugRunner and UseMachinery both call BoundedDispatch, which reads DispatchState; EmitFamilies.cs names the moved members by file; a stored older-edition code read that names a moved member is kept only by `code_reads.py resite`, which accepts a member whose text equals the text at the read's pin; a member edited since its pin, or edited by the wave, owes that row's re-read on the wave's branch (`code_reads.py plan`, a reader and a refuter, `import --replace`), which a plain implementer cannot do (kb/Work PB6510) and without which `code_read_landing.py` refuses the landing; the inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change"
+  },
+  {
+   "key": "E-arith-store",
+   "wave": "extract",
+   "what": "ArithmeticEmitter step 1 of 3 (DESIGN-architecture-review §8.3 (22)): the numeric store every storing statement calls leaves for NumericStoreEmitter",
+   "sites": [
+    "`src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs` (`StoreArith`, `Narrow`, `NarrowingOf`, `LongDigits`, `BwzFlag`, `ScaleOf`, `EditCfg`, `FloatEditedSubsidiary`, `StoreNarrowing`)",
+    "`src/WiseOwl.Cobol.Lowering/UnitEmitters.cs` (`UnitEmitters`)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs` (`StringEmitter`)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs` (`SortEmitter`)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs` (`SetEmitter`)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs` (`KeyedIoEmitter`)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/TableHoldEmitter.cs` (`TableHoldEmitter`)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs` (`ReadEmitter`)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/MessagingEmitter.cs` (`MessagingEmitter`)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs` (`InspectEmitter`)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs` (`SequentialIoEmitter`)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs` (whole: it calls the store's statics)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/NumericMove.cs` (whole: it calls the store's statics and names StoreNarrowing)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/MovedRecordBuilder.cs` (whole: it calls the store's statics)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs` (whole: it calls the store's statics)",
+    "`src/WiseOwl.Cobol.Lowering/Roslyn/PlaceRenderer.cs` (whole: it calls the store's statics)",
+    "`src/WiseOwl.Cobol.Lowering/Tree/EmitFamilies.cs` (`All`)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs` (new)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/StoreNarrowing.cs` (new)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/CarrierLandingFormTests.cs` (whole: the test reads ArithmeticEmitter.cs by path and names what the wave moves)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/DivideQuotientOneFormerDriftTests.cs` (whole: the test reads ArithmeticEmitter.cs by path and names what the wave moves)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/ExactWideSettlementDriftTests.cs` (whole: the test reads ArithmeticEmitter.cs by path and names what the wave moves)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/FloatItemSdidiLiftDriftTests.cs` (whole: the test reads ArithmeticEmitter.cs by path and names what the wave moves)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/ReceiverBracketDriftTests.cs` (whole: the test reads ArithmeticEmitter.cs by path and names what the wave moves)"
+   ],
+   "targets": [
+    "NumericStoreEmitter (Lowering/Verbs, lowering; constructed over EmitContext, NumericRenderer and EcState): StoreArith, the one store of an arithmetic value into a receiver by its category (floating-point edited, locale-edited, masked edited, binary floating-point, fixed-point), checked or not by the landing variable EcState holds, with the facts the store and the MOVE path both read (Narrow, NarrowingOf, LongDigits, BwzFlag, ScaleOf)",
+    "StoreNarrowing in a file of its own",
+    "EditCfg, a private forwarder of EmitContext.EditCfg, is deleted and not moved (CLAUDE.md rule 4): the store's uses and FloatEditedSubsidiary call EmitContext.EditCfg, as ElementaryMoveConverter and MovedRecordBuilder do",
+    "ArithmeticEmitter takes NumericStoreEmitter at construction and keeps the statements, the size-error scope and DIVIDE REMAINDER until steps 2 and 3"
+   ],
+   "seam": "NumericStoreEmitter.StoreArith(Place, NumX, CobolRounding) and the statics Narrow, NarrowingOf, LongDigits, BwzFlag and ScaleOf, every name unchanged; UnitEmitters builds it before ArithmeticEmitter, and the nine emitters that took ArithmeticEmitter only to store (StringEmitter, SortEmitter, SetEmitter, KeyedIoEmitter, TableHoldEmitter, ReadEmitter, MessagingEmitter, InspectEmitter, and SequentialIoEmitter, which hands it to ReadEmitter) take NumericStoreEmitter instead",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417"
+   ],
+   "note": "the store reads the size-error scope only through EcState (SizeErrLandingVar, SizeErrEcVar), so it leaves first and alone, and no call runs from it to ArithmeticEmitter; EmitFamilies.cs assigns ArithmeticEmitter.cs to the Arithmetic family by file, and the two new files join that row; the comments of other files that name a moved member name its new owner; StoreArith was edited after the pin of every stored 1985 read that names it, so the rows that name it owe the re-read, and BwzFlag matches its pin and is re-sited: a stored older-edition code read that names a moved member is kept only by `code_reads.py resite`, which accepts a member whose text equals the text at the read's pin; a member edited since its pin, or edited by the wave, owes that row's re-read on the wave's branch (`code_reads.py plan`, a reader and a refuter, `import --replace`), which a plain implementer cannot do (kb/Work PB6510) and without which `code_read_landing.py` refuses the landing; the inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change; the statement bodies change their calls in place and move nowhere, so the reads that name them stand; the documents that name a moved member by its owner (docs/NUMERIC_DESIGN.md, docs/CONDITIONS_EXCEPTIONS_DESIGN.md, docs/DATA_MODEL_DESIGN.md) name the new owner in the same change (CLAUDE.md rule 6); the new type keeps the constructor parameter names its members read (ctx, num, ecState), and an accessibility modifier is no part of a member's digest, so a member unchanged since its pin stays a pure move"
+  },
+  {
+   "key": "E-arith-size-scope",
+   "wave": "extract",
+   "what": "ArithmeticEmitter step 2 of 3 (DESIGN-architecture-review §8.3 (22)): the size-error scope of an arithmetic statement leaves for SizeErrorScope",
+   "sites": [
+    "`src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs` (`EmitArith`, `WriteSizeCatches`, `GuardedStore`, `ReceiverStore`, `KeepsOnProhibitedInexact`, `EmitProhibitedInexactKeep`, `TakenBy`, `EmitDivideRemainder`)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs` (`CorrespondingEmitter`)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs` (`ReportWriterEmitter`)",
+    "`src/WiseOwl.Cobol.Lowering/UnitEmitters.cs` (`UnitEmitters`)",
+    "`src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs` (`ProhibitedInexactKeepCatch`)",
+    "`src/WiseOwl.Cobol.Lowering/Tree/EmitFamilies.cs` (`All`)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs` (new)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/ArithmeticOneInitialEvaluationDriftTests.cs` (whole: the test names EmitProhibitedInexactKeep by its owner)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/EcSizeGuardDriftTests.cs` (whole: the test names what the wave moves)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/CarrierLandingFormTests.cs` (whole: the test reads ArithmeticEmitter.cs by path and names what the wave moves)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/DivideQuotientOneFormerDriftTests.cs` (whole: the test reads ArithmeticEmitter.cs by path and names what the wave moves)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/ExactWideSettlementDriftTests.cs` (whole: the test reads ArithmeticEmitter.cs by path and names what the wave moves)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/FloatItemSdidiLiftDriftTests.cs` (whole: the test reads ArithmeticEmitter.cs by path and names what the wave moves)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/ReceiverBracketDriftTests.cs` (whole: the test reads ArithmeticEmitter.cs by path and names what the wave moves)"
+   ],
+   "targets": [
+    "SizeErrorScope (Lowering/Verbs, lowering; constructed over EmitContext, EcState, EcEmitter, ReceiverBracketEmitter, DebugTriggerEmitter and IStatementSink): the two-phase shape of a statement that takes size error conditions (EmitArith: the flag, the outer try of the initial evaluation, the catches by what the statement takes, the EC-SIZE handling and the ON SIZE ERROR pair), one receiver's guarded compute and store (GuardedStore, ReceiverStore), the unchecked keep of a PROHIBITED resultant (KeepsOnProhibitedInexact, EmitProhibitedInexactKeep), the conditions a render takes (TakenBy), and the REMAINDER store gated on the statement's flag, which EmitDivideRemainder writes from EcState, the debug flags and the brackets (GatedStore)",
+    "ArithmeticEmitter keeps the statements and holds no EcState, EcEmitter, ReceiverBracketEmitter, DebugTriggerEmitter or IStatementSink"
+   ],
+   "seam": "SizeErrorScope.EmitArith(SizeErrorPhrase?, Action<bool> emitStores, bool readsFlag = false) and its form for an expression that is no arithmetic statement (a position value); GuardedStore(bool inSizeError, Place, CobolRounding, Action<Place>); GatedStore(bool inSizeError, Place, Action<Place>); TakenBy(bool) -> SizeChecks; the static EmitProhibitedInexactKeep(CodeWriter, NameAllocator, Action); the scope takes each store as a delegate and never names NumericStoreEmitter or ArithmeticEmitter",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417",
+    "E-arith-store"
+   ],
+   "note": "CorrespondingEmitter's EmitArith call and ReportWriterEmitter's three EmitProhibitedInexactKeep calls name the scope in the same change, and CorrespondingEmitter keeps ArithmeticEmitter for StoreInPlace alone; GatedStore is the gated block of EmitDivideRemainder moved line for line, so the DESIGN-architecture-review §4.1 capture shows no emitted line changed; the comment of RuntimeApi.ProhibitedInexactKeepCatch that names the keep's emitter names the scope (kb/Work PB4032 is that comment's defect); at this tree EmitArith was edited after the pins of twelve of the eighteen stored 1985 reads that name it, so those rows owe the re-read, and GuardedStore, ReceiverStore and WriteSizeCatches match their pins and are re-sited: a stored older-edition code read that names a moved member is kept only by `code_reads.py resite`, which accepts a member whose text equals the text at the read's pin; a member edited since its pin, or edited by the wave, owes that row's re-read on the wave's branch (`code_reads.py plan`, a reader and a refuter, `import --replace`), which a plain implementer cannot do (kb/Work PB6510) and without which `code_read_landing.py` refuses the landing; the inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change; the documents that name a moved member by its owner (docs/NUMERIC_DESIGN.md, docs/REPORT_WRITER_DESIGN.md, docs/OO_DESIGN.md, docs/CONDITIONS_EXCEPTIONS_DESIGN.md) name the new owner in the same change (CLAUDE.md rule 6); the new type keeps the constructor parameter names its members read (ctx, ecState, ec, brackets, debug, statements), and an accessibility modifier is no part of a member's digest, so a member unchanged since its pin stays a pure move"
+  },
+  {
+   "key": "E-arith-divide-remainder",
+   "wave": "extract",
+   "what": "ArithmeticEmitter step 3 of 3 (DESIGN-architecture-review §8.3 (22)): DIVIDE REMAINDER and its subsidiary quotient leave for DivideRemainderEmitter",
+   "sites": [
+    "`src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs` (`EmitDivideRemainder`, `SubsidiaryForm`, `SubsidiaryShape`, `SubsidiaryShapeOf`, `UnsignedSubsidiary`, `NativeSubsidiaryQuotient`, `CarriedSubsidiaryQuotient`, `TakesExactSubsidiary`, `FixedPointSubsidiary`, `FloatEditedSubsidiary`, `BinaryFloatSubsidiary`, `FinalQuotient`, `Snapshot`)",
+    "`src/WiseOwl.Cobol.Lowering/StatementEmitter.cs` (`StatementEmitter`)",
+    "`src/WiseOwl.Cobol.Lowering/UnitEmitters.cs` (`UnitEmitters`)",
+    "`src/WiseOwl.Cobol.Lowering/Tree/EmitFamilies.cs` (`All`)",
+    "`src/WiseOwl.Cobol.Lowering/Verbs/DivideRemainderEmitter.cs` (new)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/CarrierLandingFormTests.cs` (whole: the test reads ArithmeticEmitter.cs by path and names what the wave moves)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/DivideQuotientOneFormerDriftTests.cs` (whole: the test reads ArithmeticEmitter.cs by path and names what the wave moves)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/ExactWideSettlementDriftTests.cs` (whole: the test reads ArithmeticEmitter.cs by path and names what the wave moves)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/FloatItemSdidiLiftDriftTests.cs` (whole: the test reads ArithmeticEmitter.cs by path and names what the wave moves)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/ReceiverBracketDriftTests.cs` (whole: the test reads ArithmeticEmitter.cs by path and names what the wave moves)"
+   ],
+   "targets": [
+    "DivideRemainderEmitter (Lowering/Verbs, lowering; constructed over EmitContext, NumericRenderer, ArithmeticEmitter, SizeErrorScope and NumericStoreEmitter): the statement's body and the subsidiary quotient of §2023:14.9.12.4 GR6: the shape of identifier-3 under truncation (SubsidiaryForm, SubsidiaryShape, SubsidiaryShapeOf), the native and the carried lane, the three subsidiaries by form, the exact-sender test and the 1985 sign rule (UnsignedSubsidiary)",
+    "ArithmeticEmitter keeps ADD, SUBTRACT, MULTIPLY, DIVIDE and COMPUTE, with FinalQuotient and Snapshot, which the REMAINDER emitter asks as CorrespondingEmitter asks StoreInPlace"
+   ],
+   "seam": "DivideRemainderEmitter.EmitDivideRemainder(BoundDivideRemainder), called by StatementEmitter's dispatch arm; ArithmeticEmitter.FinalQuotient(NumX, NumX, ReceiverContext) and Snapshot(NumX), internal: the one former of a quotient and the one materialization of an initial evaluation; the dependency runs from the REMAINDER emitter to the statements' emitter, never back",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417",
+    "E-arith-size-scope"
+   ],
+   "note": "no second former and no copy of Snapshot is made (CLAUDE.md rule 4): DivideQuotientOneFormerDriftTests pins that DIVIDE GIVING and DIVIDE REMAINDER ask one former, and it reads both files after the step; EmitDivideRemainder, CarriedSubsidiaryQuotient, NativeSubsidiaryQuotient and UnsignedSubsidiary were edited after their 1985 reads' pins, and each member of the family that calls Snapshot, FinalQuotient, TakenBy or the store is edited by the wave, so the five REMAINDER rows of the 1985 inventory that name them owe the re-read: a stored older-edition code read that names a moved member is kept only by `code_reads.py resite`, which accepts a member whose text equals the text at the read's pin; a member edited since its pin, or edited by the wave, owes that row's re-read on the wave's branch (`code_reads.py plan`, a reader and a refuter, `import --replace`), which a plain implementer cannot do (kb/Work PB6510) and without which `code_read_landing.py` refuses the landing; the inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change; the documents that name a moved member by its owner (docs/NUMERIC_DESIGN.md) name the new owner in the same change (CLAUDE.md rule 6)"
+  },
+  {
+   "key": "E-repository-provider-files",
+   "wave": "extract",
+   "what": "MetadataRepositoryProvider step 1 of 2 (DESIGN-architecture-review §8.3 (24)): the provider and the three types of its file join Binding/Repository, one type per file, and the probe of an expansion's target file leaves for ExpansionTargetFile",
+   "sites": [
+    "`src/WiseOwl.Cobol.Compiler/Binding/MetadataRepositoryProvider.cs` (whole: the file moves to Binding/Repository and its three other types leave it)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs` (whole: it names the nested types and asks the output facts)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs` (whole: it names the moved types)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/BindSession.cs` (whole: it names the moved types)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs` (whole: it names the moved types)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs` (whole: it names RepositoryFamily)",
+    "`src/WiseOwl.Cobol.Compiler/CompilerDriver.cs` (whole: it builds the search space, named through its namespace)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs` (whole: its summary names the provider)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryCodec.cs` (whole: its summary names the provider)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Repository/MetadataRepositoryProvider.cs` (new)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositorySearchSpace.cs` (new)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryFamily.cs` (new)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryEntryOrigin.cs` (new)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Repository/PublishedExpansion.cs` (new)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionTargetFile.cs` (new)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/RepositoryRelocateTests.cs` (whole: the test reaches the provider's Load by reflection)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/RepositorySchemaDriftTests.cs` (whole: the test reads MetadataRepositoryProvider.cs by path)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/ThrowArmRatchetDriftTests.cs` (whole: its table names files by path)"
+   ],
+   "moves": [
+    "WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider",
+    "WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.StateOfExpansionFile",
+    "WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.ExpansionsNamed",
+    "WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.ReferencersOf"
+   ],
+   "targets": [
+    "MetadataRepositoryProvider, RepositorySearchSpace, RepositoryFamily and RepositoryEntryOrigin, each in the file its name states under Binding/Repository (namespace WiseOwl.Cobol.Compiler.Binding.Repository; DESIGN-architecture-review §8.2 rules 1 and 3), beside the reader, the codec and the placement pass they work with",
+    "PublishedExpansion, top-level (the nested record ExpansionPlacementPass names)",
+    "ExpansionTargetFile (Binding/Repository, static): StateOf, what the file an expansion would be written to holds, with the ExpansionTargetState enum (the nested TargetFile); it reads the search space's input record and no state of the provider",
+    "RepositorySearchSpace gains the full output path, resolved once when the search space is made, and the two facts read from it, OutputDirectory and OutputAssemblyName; the provider, the placement pass and the REPO-6 test read them there",
+    "RepositoryFamily's file gains the family's word in a finding (KindWord, private to the provider), which the search and the import both write",
+    "the provider keeps ExpansionsNamed and ReferencersOf: questions of the search space, answered over its locations and its cache as ByName and ByWord are"
+   ],
+   "seam": "ExpansionTargetFile.StateOf(RepositorySearchSpace, string path, string externalizedName) -> (ExpansionTargetState State, string? Why); RepositorySearchSpace.OutputDirectory and OutputAssemblyName; the family's word, an extension of RepositoryFamily; ExpansionPlacementPass takes the search space beside the provider",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417"
+   ],
+   "note": "compiler.binding holds both namespaces (docs/rearchitecture/architecture-edges.json), so the move adds no pair to any row; every file that names a moved type gains the namespace import in the same change (CompilerDriver names the search space through its namespace, RepositoryPrototypeBinder names RepositoryFamily), and no alias stays in WiseOwl.Cobol.Compiler.Binding (CLAUDE.md rule 4); the provider resolves the output path in its constructor and the search space is made before it, in the same working directory, so the path is the same one; the three tests that name the file by path or reach Load by reflection name the new path; docs/rearchitecture/DESIGN-external-repository.md and docs/INTERPROGRAM_DESIGN.md, which name the provider's file and members, are brought to the new places in the same change (CLAUDE.md rule 6); no stored 1985 code read names the file (the external repository is no facility of that edition), and the 2002 and 2023 inventory code-locations (tests/version-matrix/inventory*) that name it are re-pointed in the same change"
+  },
+  {
+   "key": "E-repository-oo-importer",
+   "wave": "extract",
+   "what": "MetadataRepositoryProvider step 2 of 2 (DESIGN-architecture-review §8.3 (24)): the class and interface import leaves the repository search for RepositoryOoImporter",
+   "sites": [
+    "`src/WiseOwl.Cobol.Compiler/Binding/MetadataRepositoryProvider.cs` (`Class`, `Interface`, `Skeleton`, `Refused`, `Searched`, `Locate`, `NamespaceCollision`, `Complete`, `MethodOf`, `ModuleOf`, `ByName`, `Hit`, `Decode`, `Unanswered`, `RefusedByName`, `UseClassTable`, `Table`)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs` (whole: it builds the provider and hands the class table its importer)",
+    "`src/WiseOwl.Cobol.Compiler/Oo/IOoImporter.cs` (whole: its summary names the implementation)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs` (whole: its summaries name the moved members)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Model/CsNames.cs` (`ModuleNamespace`)",
+    "`src/WiseOwl.Cobol.Compiler/Binding/Repository/RepositoryOoImporter.cs` (new)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/ThrowArmRatchetDriftTests.cs` (whole: its table counts the throw arm of MethodOf by file)",
+    "`tests/WiseOwl.Cobol.Tests.Unit/RepositorySchemaDriftTests.cs` (whole: the test reads MetadataRepositoryProvider.cs by path)"
+   ],
+   "moves": [
+    "WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.Class",
+    "WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.Interface",
+    "WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.MethodOf",
+    "WiseOwl.Cobol.Compiler.Binding.MetadataRepositoryProvider.Locate"
+   ],
+   "targets": [
+    "RepositoryOoImporter (Binding/Repository, compiler.binding; constructed over the provider, the search space and the EditionContext): the IOoImporter, every member of it: Class, Interface and Skeleton, the two the interface shares with the search by explicit implementation (Refused, Searched), the namespace of the publishing module and the REPO-6 collision (Locate, NamespaceCollision), and the second half of each import (the two Complete, MethodOf), which builds symbols over the decoded forest",
+    "ModuleNamespace gains the one reading of a module's namespace from its registrar type, written twice in the provider (ModuleOf, which ExpansionsNamed also asks, and inline in Locate)",
+    "MetadataRepositoryProvider keeps the search: the locations, the caches, the answers by name and by word with their refusals, the load with its re-locate, the decode against the group's class table and the findings; it implements IRepositoryProvider alone"
+   ],
+   "seam": "the importer asks the provider for the hit a name answers (ByName, its Hit record top-level as RepositoryHit), to remember a refusal (Refuse(family, identity)), for RefusedByName and Searched, to decode a record or report an identity nothing answers (Decode, Unanswered), and for the class table of the bind (Table, internal: UseClassTable stays the provider's, the first table given stays the one, and the importer reads that table and no argument's); it reads OutputAssemblyName on the search space and the family's word on RepositoryFamily; the provider names no symbol type but the class table it decodes against, and never the importer",
+   "order": "A",
+   "order_text": "A: a wave between fix-lane trains (the file-set partition, DESIGN-architecture-review §8.7: dispatched only when its file set collides with no in-flight train and no open external-repository slice)",
+   "blocked_by": [
+    "PB2417",
+    "E-repository-provider-files"
+   ],
+   "note": "the importer is born in Binding/Repository, after step 1 put the output facts on the search space and the family's word on RepositoryFamily, so it takes nothing of the provider's but the search; BinderDriver builds the importer over the provider and gives it to the class table where it gives the provider; the proof is DESIGN-architecture-review §4 items 1 and 2: every REPO finding's code, position and message unchanged; docs/rearchitecture/DESIGN-external-repository.md, which names the provider as the importer and its Class and MethodOf, names the importer in the same change (CLAUDE.md rule 6); no stored 1985 code read names the file, and the 2002 and 2023 inventory code-locations (tests/version-matrix/inventory*) that name a moved member are re-pointed in the same change"
   }
  ]
 }

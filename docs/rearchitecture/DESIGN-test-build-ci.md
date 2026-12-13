@@ -2823,7 +2823,10 @@ demand and not committed.
   branch carries into its one entry, oldest first, each body under its own title (MANDATORY-PRACTICES L8); a predecessor
   reviewed CLEAN lands on its own instead, a branch is landed ONCE (the survey holds a WAITING TO LAND
   successor behind its predecessor, `enqueue.py land` waits with exit 15 while an open pull request already adds the stamped
-  entry of a pending title the branch carries, and `stamp` drops a pending entry whose title is already a stamped entry). The
+  entry of a pending title the branch carries, and `stamp` drops a pending entry whose title is already a stamped entry).
+  A branch that already ADDS one stamped entry against origin/main (an earlier landing attempt stamped it and its pull
+  request is open) and carries a pending entry (a finisher that continued it in place) folds the pending entry into that
+  entry, its number and time kept, each body under its own title: one landing, one entry, never a second number. The
   stamp is all or nothing: its git writes retry on `index.lock`, a failure restores the pending bytes and resets the
   index (exit 3, which `land` maps to exit 2), and an interrupted stamp is completed by the next run.
 - **Line endings (kb/Work PB3029; owner decision: "standardize on a single line-ending format"): LF everywhere.** `.gitattributes`
