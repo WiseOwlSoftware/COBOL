@@ -437,6 +437,13 @@ def plan_held(s: PlanState) -> None:
             # now would re-run the same gate at the same head (wave 1150 group A).
             waiting[nid] = (f"its gate is still running (run {r.gate_run}): the wave that dispatched {r.slug} awaits "
                             f"the verdict; a GREEN one finishes the report, any other end plans a finisher")
+        elif r.turned_back and cls not in LANDED_CLASSES:
+            # A BRANCH A LANE TURNED BACK IS THE LANE'S (DESIGN-landing-pipeline.md section 7.4): its implementer
+            # finished, a train turned its READY report SPLIT, and the review lane's own finisher job (jobs.turn_back)
+            # takes it back to READY or parks it as a DECISION; a finisher planned here would be a second owner
+            waiting[nid] = (f"TURNED BACK: a lane turned {r.slug} SPLIT under `{r.turned_back}`: the lane's own finisher "
+                            f"job takes branch {r.branch} (the survey reads TURNED BACK, or DECISION once the lane parks "
+                            f"it), never a planned finisher")
         # A FINISHED report whose branch LANDED (a READY or DONE one naming notes it did not start) is no finisher's:
         # nothing of those notes is on a branch to continue, so they are the cluster arms' to plan, by
         # their blocked_by depth. One finisher group, never split, would hold notes of several depths of a chain, and the

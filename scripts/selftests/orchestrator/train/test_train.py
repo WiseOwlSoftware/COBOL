@@ -417,7 +417,7 @@ def case_105_a_train_refused_at_enqueue_releases_its_members_and_a_newer_ready_w
                  "member to the next train (a refusal that names no member's path blames no member)",
                  (first and first.shelved.name, first and first.ready, first and first.split,
                   tr.live_trains(d, tips.get, lambda br: False),
-                  first and tr.REFUSED in first.shelved.read_text(encoding="utf-8")),
+                  first and reports.REFUSED in first.shelved.read_text(encoding="utf-8")),
                  ("w1t1-PB1-report.md.red", ["b-a", "b-b"], [], {}, True))
     ready, _ = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False,
                                  tr.live_trains(d, tips.get, lambda br: False), accounts=ACCOUNTS)
@@ -464,7 +464,7 @@ def case_105_a_train_refused_at_enqueue_releases_its_members_and_a_newer_ready_w
                  "once, the line quoted (a landing check is deterministic: it would refuse the same tip again); the others, "
                  "a member a passing check's warning names among them, are READY again",
                  (third and third.ready, third and third.split, newest["b-b"].status, newest["b-a"].status,
-                  tr.REFUSED in text_b, "naming src/B.cs" in text_b),
+                  reports.REFUSED in text_b, "naming src/B.cs" in text_b),
                  (["b-a"], ["b-b"], "SPLIT", "READY", True, True))
     expect.equal("a branch with no released train report is refused nothing", tr.refuse("train-none", "x", d, tips.get), None)
 

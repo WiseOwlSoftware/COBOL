@@ -127,6 +127,10 @@ who acts next:
                    the branch waits for a TRAIN (scripts/orchestrator/train.py), which merges N such branches, gates them
                    once, has them reviewed once and lands them once. A READY branch a train branch contains is IN FLIGHT,
                    carried by it, and reads LANDED once the train has.
+  TURNED BACK      its newest report is SPLIT under a lane's turn-back heading (reports.TURN_BACKS: a train dropped it,
+                   its search named it red, or the landing refused it), whatever its age: the lane's own finisher job
+                   owns it (jobs.turn_back; docs/rearchitecture/DESIGN-landing-pipeline.md section 7.4) until that job
+                   closes it READY, or the lane parks it, when it reads DECISION.
   DECISION         everything else: a person or the operator decides — land it (via a finisher when SPLIT), or ABANDON it
                    with the decision recorded in its kb/Work note — and then it is deleted. Each row prints its evidence.
   OTHER ACCOUNT    (owner.py) the survey is read FOR one account (live_survey's `account`, the lane this
@@ -211,6 +215,7 @@ import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by 
 import gate_slot  # noqa: E402  (scripts/: THE reader of the git common dir)
 import git_batch  # noqa: E402  (scripts/: THE batched git reads, one process for many objects)
 import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of main)
+import jobs as jobs_mod  # noqa: E402  (the job records, and the one rule of a TURNED BACK branch: jobs.turn_back)
 from devlog import ENTRY_NAME, PENDING_NAME  # noqa: E402  (scripts/: THE names of a DEVLOG entry, stamped and pending)
 from git_batch import Ancestry  # noqa: E402
 import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
@@ -232,13 +237,13 @@ METH = re.compile(r'^\+\s*(?:' + csharp_modifiers.alternation(csharp_modifiers.M
                   r'[\w<>\[\],.?()\s]+?\s+(\w+)\s*\(')
 TEST = re.compile(r'^\+\s*public (?:async )?(?:void|Task)\s+(\w+)\s*\(')
 LANDED_CONTENT = ('MERGED', 'LANDED')
-STATES = ('IN FLIGHT', 'READY', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPED', 'ENQUEUED', 'NOT QUEUED', 'BOUNCED', 'LANDED',
-          'DECISION', owner_mod.OTHER_ACCOUNT, owner_mod.OWNER_UNKNOWN)
+STATES = ('IN FLIGHT', 'READY', 'TURNED BACK', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPED', 'ENQUEUED', 'NOT QUEUED',
+          'BOUNCED', 'LANDED', 'DECISION', owner_mod.OTHER_ACCOUNT, owner_mod.OWNER_UNKNOWN)
 #: THE STATES SOMEONE OF THE READING ACCOUNT WOULD ACT ON: a train, a reviewer, a landing, a finisher or
 #: a decision. A row in one of them whose branch another account owns reads OTHER ACCOUNT instead, and one whose owner
 #: cannot be read OWNER UNKNOWN (assign_owners; Row.own_state keeps the state it reads for its owner). IN FLIGHT, the
 #: queue's states and LANDED keep their own: nobody of either account acts on those.
-FOREIGN_OVER = ('READY', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPED', 'BOUNCED', 'DECISION')
+FOREIGN_OVER = ('READY', 'TURNED BACK', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPED', 'BOUNCED', 'DECISION')
 #: live_survey's default `account`: the lane this process runs as (owner.mine).
 MINE = object()
 LOCK_PID = re.compile(r'\(pid (\d+)\)')
@@ -996,11 +1001,13 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
               live: Callable[[str | None], bool] = live_lock,
               prs: dict[str, PullRequest] | None = None, lane: Lane | None = None,
               now: dt.datetime | None = None,
-              foreseen: dict[str, git_merge.Foreseen] | None = None) -> tuple[str, str]:
+              foreseen: dict[str, git_merge.Foreseen] | None = None,
+              lane_jobs: Iterable[jobs_mod.Job] = ()) -> tuple[str, str]:
     """THE lifecycle rule (module doc), as a pure function of what the survey measured: (state, the evidence). `lane`:
     the landing lane's view (land_lane.view: each branch's newest attempt and its class, the pending re-arms). `prs`:
     queue_facts.read's answer, None when GitHub was not observed (the git-only lifecycle). `now`:
-    the time a NOT QUEUED row's wait is measured to (default: now). `foreseen`: foresee_queued's answer."""
+    the time a NOT QUEUED row's wait is measured to (default: now). `foreseen`: foresee_queued's answer. `lane_jobs`:
+    the coordination directory's jobs (jobs.load), which a TURNED BACK branch's owner step reads (jobs.turn_back)."""
     if live(row.lock):
         return 'IN FLIGHT', f'worktree locked by {lock_owner(row.lock or "")}'
     pr = (prs or {}).get(row.name)
@@ -1099,6 +1106,16 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
         # THE TRAIN'S INPUT (kb/Work PB6357 item 1): an implementer's READY report covering the tip. It runs no
         # whole-population gate and takes no review of its own; train.py gates it once with its siblings
         return 'READY', f'{rep.name}: READY, waits for a train (train.py plan; kb/Work PB6357)'
+    if row.content not in LANDED_CONTENT and rep and rep.turned_back and rep.head and not rep.lead_terminal:
+        # TURNED BACK (DESIGN-landing-pipeline.md section 7.4): a lane turned the READY report SPLIT, so the implementer's
+        # work is done and the lane's own finisher job owns the branch (jobs.turn_back, the one rule), whatever the
+        # worktree's age, until the lane parks it: then it is a DECISION, the `decide` unit's
+        tb = jobs_mod.turn_back(row.name, rep.head, rep.turn_backs, lane_jobs,
+                                (now or dt.datetime.now(dt.timezone.utc)).timestamp())
+        said = f'{rep.name}: SPLIT by a lane under `{rep.turned_back}`'
+        if tb.step == 'PARKED':
+            return 'DECISION', f'{said}, and {tb.why}: the lane parked it; ' + evidence(row)
+        return 'TURNED BACK', f'{said}: {tb.why}'
     if fresh:
         return 'IN FLIGHT', touched
     return 'DECISION', evidence(row)
@@ -1278,6 +1295,7 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
             + list(pool.map(measure_origin, remote_rows)))
     import land_lane  # noqa: PLC0415  (scripts/orchestrator: it imports this module back; its attempt reader, never its text)
     lane = land_lane.view(pathlib.Path(coord_dir) if coord_dir else coord.coord_path())
+    lane_jobs = jobs_mod.load(pathlib.Path(coord_dir) if coord_dir else coord.coord_path())
     prs = prs.result() if isinstance(prs, Future) else prs
     queue_foreseen = foresee_queued(prs, repo)
 
@@ -1297,7 +1315,7 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
     pool.shutdown()
     for r in rows:
         r.state, r.why = lifecycle(r, in_flight_slugs=set(slugs), min_age=min_age, stale_hours=stale_hours, live=live,
-                                   prs=prs, lane=lane, foreseen=queue_foreseen)
+                                   prs=prs, lane=lane, foreseen=queue_foreseen, lane_jobs=lane_jobs)
         if r.state == 'BOUNCED' and r.name in queue_foreseen and prs and r.name in prs and prs[r.name].in_queue:
             r.foreseen = (tuple((b, prs[b].head) for b in queue_foreseen[r.name].ahead)
                           or (('origin/main', 'origin/main'),))

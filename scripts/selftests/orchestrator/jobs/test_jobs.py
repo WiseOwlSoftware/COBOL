@@ -202,11 +202,11 @@ class World:
     def commits(self, wt, since, tip):
         return [f"{tip} the finisher's commit"]
 
-    def write(self, s, tip, line, commits, prose):
+    def write(self, s, tip, line, commits, prose, status):
         self.written.append((s.branch, tip))
         moved = s.report_branch and s.report_branch != s.branch
         reports.write_lane_head(Path(s.report), tip, s.report_head, line, commits, prose,
-                                branch=s.branch if moved else None, worktree=s.worktree if moved else None)
+                                branch=s.branch if moved else None, worktree=s.worktree if moved else None, status=status)
 
     def finisher(self, s, tip, line):
         self.finishers.append((s.branch, tip))

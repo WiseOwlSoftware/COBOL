@@ -634,6 +634,10 @@ def row_dicts(rows: list, prs: dict | None, cdir: pathlib.Path) -> list[dict[str
              # commits of the tip that no report describes, mechanical ones aside (prune_worktrees.report_since)
              "past_head": bool(r.report_since),
              "finished": bool(r.report and r.report.finished),
+             # the turn-back a TURNED BACK row's finisher job answers, and how many the report carries: its job's id
+             # (jobs.turn_back_id) and the brief the review lane writes read them
+             "turned_back": r.report.turned_back if r.report else None,
+             "turn_backs": r.report.turn_backs if r.report else 0,
              "findings_file": prune_worktrees.lane_findings_file(r, cdir),
              # a DECISION row a finisher answers (the planner's or the review lane's): no `decide` unit for it
              "finisher": prune_worktrees.finisher_answers(r),

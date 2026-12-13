@@ -83,7 +83,7 @@ import coord  # noqa: E402
 import owner  # noqa: E402  (THE owning account of a branch: the lane trains only its own)
 import train  # noqa: E402
 import train_state as ts  # noqa: E402
-from reports import same_commit  # noqa: E402
+from reports import GATE_RED, MERGE_CONFLICT, same_commit  # noqa: E402  (the turn-back headings: reports.TURN_BACKS)
 from standard_streams import ensure_utf8  # noqa: E402
 
 LANE_DIR = "train-lane"
@@ -283,11 +283,13 @@ def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
     n, _ = fx.size()
     sel = fx.select(ready, n)
     for branch, conflict in sel.stale.items():
-        fx.mark(branch, train.MERGE_CONFLICT_SECTION,
+        fx.mark(branch, MERGE_CONFLICT,
                 f"`train.select` merged this branch onto main ({sel.base[:12]}) and {conflict}: it is stale against main. "
-                "Merge main, resolve the conflict, and report READY at the new head; then it rides the next train.")
+                "Merge main and resolve the conflict; the lane writes READY at the new head when its finisher job closes, "
+                "and it rides the next train.")
         ts.lane_event(lane, t, "stale", branch=branch, base=sel.base, conflict=conflict)
-        say(f"train lane: {branch}: stale against main ({conflict}); its report is SPLIT (its finisher merges main)")
+        say(f"train lane: {branch}: stale against main ({conflict}); its report is SPLIT: TURNED BACK, the lane's "
+            "finisher job merges main")
     tips = {r.branch: r.tip for r in ready}
     last_wait = {e["branch"]: (e.get("member"), e.get("tip")) for e in ts.lane_events(lane) if e.get("event") == "waits-on"}
     for branch, member in sel.waits.items():
@@ -731,8 +733,9 @@ def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bo
                f"{loc.get('why')}" + (f" (it was merged after {', '.join(beside[red])}, which are not blamed)"
                                       if beside.get(red) else "")
                + (f". The probes: {'; '.join(evidence)}" if evidence else "")
-               + f". The journal: {journal}. Fix it at its root and report again; it rides the next train (kb/Work PB6398).")
-        fx.mark(red, train.GATE_RED_SECTION, why)
+               + f". The journal: {journal}. Fix it at its root; the lane writes READY at the new head when its finisher "
+                 "job closes, and it rides the next train (kb/Work PB6398).")
+        fx.mark(red, GATE_RED, why)
         _append(lane, st, fx, "marked", branch=red)
         return True
     main = list(loc.get("main") or [])

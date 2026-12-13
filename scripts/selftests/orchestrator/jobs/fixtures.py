@@ -120,3 +120,51 @@ INCIDENTS: dict[str, dict] = {'bounce-while-stopped-20261213': {'why': 'Pull req
                                                          'group {LETTER}; your brief is in the scratch directory.',
                                     'expect': {'running': 3, 'not_started': 0, 'ended': 0, 'posted': []},
                                     'without_registration': {'not_started': 3}}}
+
+#: The recorded TURN-BACKS the TURNED BACK cases replay (section 7.4): a READY report a lane turned SPLIT, as the lane
+#: left it, and the branch's idle time in the survey that read it. `control` is what the code before section 7.4's
+#: TURNED BACK read for that row: a DECISION nobody owned. The note ids of the reports are PB1 and PB2; the rest is the
+#: record's own.
+TURN_BACKS: dict[str, dict] = {
+    # Train 20261213T005509Z's build dropped this member for its merge conflict (train-lane/mythos/history.jsonl,
+    # `built` at 2026-12-13T00:55:09Z) and turned its report SPLIT; land-lane/survey-mythos.json at
+    # 2026-12-13T09:30:43Z read it DECISION, idle 16.1 h.
+    'dropped-at-build-20261213T005509Z': {
+        'report': 'w20262471c-PB1-report.md',
+        'branch': 'worktree-wf_6973dfb2-66e-4',
+        'worktree': r'E:\COBOL\.claude\worktrees\wf_6973dfb2-66e-4',
+        'base': 'a3a2582cac3f8af64bae54e79e859328afd0b522',
+        'head': 'ae5bcc65cbc546764b18699ff838a7a80d4a1c09',
+        'first_line': '# PB1 — implementer report',
+        'status_line': '**Status:** SPLIT · **turns:** about 95 of 400 · **worktree:** '
+                       r'`E:\COBOL\.claude\worktrees\wf_6973dfb2-66e-4` · **branch:** `worktree-wf_6973dfb2-66e-4` · '
+                       '**base:** `a3a2582cac3f8af64bae54e79e859328afd0b522` · '
+                       '**HEAD:** `ae5bcc65cbc546764b18699ff838a7a80d4a1c09` · **account:** `mythos`',
+        'heading': '## Train merge CONFLICT',
+        'section': 'its merge conflicts (Auto-merging src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs): a finisher '
+                   'merges main and resolves it, then the next train',
+        'conflicted': ['src/WiseOwl.Cobol.Lowering/Roslyn/RuntimeApi.cs'],
+        'idle_h': 16.1,
+        'control': 'DECISION'},
+    # Train 20261213T013219Z's gate was RED and its bisection (3 subset gates) named this member (history.jsonl,
+    # `finished` red at 2026-12-13T03:15:32Z), and the lane turned its report SPLIT; the survey of 2026-12-13T09:30:43Z
+    # read it idle 12.4 h (IN FLIGHT there only as the content of a later train, which no case plants).
+    'named-red-20261213T013219Z': {
+        'report': 'w20262476d-PB2-report.md',
+        'branch': 'worktree-wf_b67b516c-edd-5',
+        'worktree': r'E:\COBOL\.claude\worktrees\wf_b67b516c-edd-5',
+        'base': '17e1dc2a65',
+        'head': '95cd2eca231642a734a7d10a314ca8981457860b',
+        'first_line': 'SPLIT\n# PB2 — implementer report',
+        'status_line': '**Status:** SPLIT · **account:** `mythos` · **turns:** ~75 of 400 · **worktree:** '
+                       r'`E:\COBOL\.claude\worktrees\wf_b67b516c-edd-5` · **branch:** `worktree-wf_b67b516c-edd-5` · '
+                       '**base:** `17e1dc2a65` · **HEAD:** `95cd2eca231642a734a7d10a314ca8981457860b`',
+        'heading': '## Train gate RED',
+        'section': "train 20261213T013219Z's gate failed (RED or HUNG) and its bisection (3 subset gate(s)) ended on "
+                   'this branch (the gate of 20261213T013219Z-b3: '
+                   r'E:\COBOL-coord\logs\train-lane-20261213T013219Z-b3-gate1.log). Fix it at its root and report '
+                   'again; it rides the next train (kb/Work PB3).',
+        'gate_log': r'E:\COBOL-coord\logs\train-lane-20261213T013219Z-b3-gate1.log',
+        'idle_h': 12.4,
+        'control': 'DECISION'},
+}
