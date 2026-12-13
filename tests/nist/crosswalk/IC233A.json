@@ -49,7 +49,6 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
@@ -111,7 +110,7 @@
     "1985-FMT-X.5.5.2",
     "1985-GR-X.5.5.4-1"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test USE 1) runs CALL (line 386); EXIT PROGRAM (line IC233A-1:511); OPEN INPUT TEST-FILE (line IC233A-1:508); READ TEST-FILE (line IC233A-1:509); the nested source programs (IC233A, IC233A-1, §1985:X.2); the GLOBAL clause of TEST-FILE (§1985:X.4.6); the USE procedure SECT-IC233A-001 (§1985:VII.4.6); USE GLOBAL (§1985:X.5.5); its reference X-34 5.5.4 GR(1)B (X 5.5.4); its rows are each such statement's format and general rules (§1985:X.5, §1985:VII.4) with the called program's header, linkage, state and shared data and the clauses named (INTER-PROGRAM COMMUNICATION module) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test USE 1) runs CALL (line 386); EXIT PROGRAM (line IC233A-1:511); OPEN INPUT TEST-FILE (line IC233A-1:508); READ TEST-FILE (line IC233A-1:509); the nested source programs (IC233A, IC233A-1, §1985:X.2); the GLOBAL clause of TEST-FILE (§1985:X.4.6); the USE procedure SECT-IC233A-001 (§1985:VII.4.6); USE GLOBAL (§1985:X.5.5); its reference X-34 5.5.4 GR(1)B (X 5.5.4); its rows are each such statement's format and general rules (§1985:X.5, §1985:VII.4) with the called program's header, linkage, state and shared data and the clauses named (INTER-PROGRAM COMMUNICATION module) (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   }
  ]
 }

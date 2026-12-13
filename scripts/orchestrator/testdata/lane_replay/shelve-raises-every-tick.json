@@ -1,0 +1,24 @@
+{
+  "why": "The second half of the 12-12 wedge: an effect that raises SystemExit on every tick (`train.pending_report` with no pending report). It must be journaled as a fault each time, park the train after FAULT_MAX in a row, and never hold the lane: the next tick plans a train of the members again; a second park at the same phase with the same error holds those members (not the lane) until a note carrying the lane fault key is closed.",
+  "train": "20261212T110000Z",
+  "account": "mythos",
+  "ready": ["b-a", "b-b"],
+  "members": {"20261212T110000Z": ["b-a", "b-b"]},
+  "launched": ["20261212T110000Z"],
+  "journal": [
+    {"event": "planned", "train": "20261212T110000Z", "members": [["b-a", "111111111111"], ["b-b", "222222222222"]], "base": "base", "why": "2 READY branches form a train", "n": 4},
+    {"event": "built", "subject": "20261212T110000Z", "merged": ["b-a", "b-b"]},
+    {"event": "gate-launched", "subject": "20261212T110000Z", "try": 1, "pid": 1, "members": ["b-a", "b-b"]},
+    {"event": "gate-read", "subject": "20261212T110000Z", "class": "RED", "detail": "run 000001: RED", "minutes": 40.0, "members": ["b-a", "b-b"]}
+  ],
+  "red": ["b-a"],
+  "crash": {"phase": "RED", "effect": "shelve", "when": "before", "kind": "SystemExit", "times": 0},
+  "ticks": 30,
+  "expect": {
+    "phase": "PARKED",
+    "events": ["fault", "parked"],
+    "not_events": ["finished"],
+    "planned_again": ["b-a", "b-b"],
+    "lane_free": true
+  }
+}

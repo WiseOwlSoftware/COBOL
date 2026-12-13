@@ -21,14 +21,14 @@ each runs the code on disk now, and a step that fails is said and the cycle goes
   1. `land`    `land_lane.py tick`: reap, survey, the queue watch (the merge watch, bounces to the finisher), the train
                lane's step (build, gate, release on GREEN, bisection on RED), the landings (`enqueue.py land` at once on a
                clean review);
-  2. `review`  `review_lane.py tick`: the ONE reviewer of a branch the train released, and the ONE finisher of a FINDINGS or
-               CONFLICT stop (a finisher's new head is a new READY report, so the next cycle gates it: round k+1). A
-               supervisor run with -ReviewAgents 0 starts a driver with no review step (`cycle_steps`).
+  2. `review`  `review_lane.py tick`: the ONE reviewer of a branch the train released, and the ONE finisher of a FINDINGS,
+               CONFLICT, REFUSAL or BOUNCE stop (a finisher's new head is a new READY report, so the next cycle gates it:
+               round k+1). A supervisor run with -ReviewAgents 0 starts a driver with no review step (`cycle_steps`).
 After a cycle the driver waits only while it must: FAST_S when a path is in flight (`paths`: a step of it runs outside
 the driver, or the driver's next cycle can advance it), IDLE_S when nothing is. A step that ends GREEN or a gate that
 finishes is therefore picked up within FAST_S, not within a supervisor tick. A branch only the operator can move (a STOPPED
-landing, a queue watch that has ALERTED, a review lane hold at its tip) is no path in flight: polling it every FAST_S moves
-nothing.
+landing, a queue watch that has ALERTED, a bounce HELD for its cause's fix, a review lane hold at its tip) is no path in
+flight: polling it every FAST_S moves nothing.
 
 A NEW PATH WAKES THE DRIVER(the rolling wave's hand-off). A path starts when an implementer returns READY or
 DONE. The rolling wave reviews nothing itself (wf_rolling_wave.js): for that return it runs `wake`, which writes
@@ -46,14 +46,14 @@ the lanes unattended, and a restarted supervisor's own `ensure` starts a driver 
 
 ONE DRIVER, RESUMED WHEN DEAD. `<coord>/landing-driver/driver.lock` is an OS lock (gate_slot.ExclusiveLock) the driver holds
 for its life: a second `drive` finds it taken and ends, and a killed driver's lock is released by the OS, so `ensure` (what
-the supervisor runs every lane period) starts a new one that continues from the lanes' own on-disk state (cycle.json, the
+the supervisor runs every lane period) starts a new one that continues from the lanes' own on-disk state (a train's journal, the
 attempt records, the review runs): a killed driver costs one step. `run.json` names the driver, its pid and the step it is
 in, written BEFORE the step starts; `steps.jsonl` records the start and end of every step (landing_measure.record_step,
 the measure's one writer), which `landing_measure.py gaps` and `summary` read.
 
 THE PATH RECORDS. The driver is one process per coordination directory, not one per path: the paths share one gate slot
 pool, one train cycle and one review-agent cap, and each lane already keeps a record PER PATH that names its step and head
-(a train's `cycle.json`, a landing's attempt, a reviewer's or finisher's run, a survey row). `paths` reads them into one
+(a train's journal, a landing's attempt, a reviewer's or finisher's run, a survey row). `paths` reads them into one
 list, a `PathStep` per path (its branch or train, the step that moves it next, its head, why), which `run.json` carries
 after every cycle and `status` prints: what each path waits on, and that a dead driver's successor resumes each at the
 step its own record names. An operator's or the enqueue unit's own `land_lane.py tick` still works beside the driver: each
@@ -96,8 +96,10 @@ POLL_S = 5
 
 #: The survey states whose next step the driver's own cycle starts (the train lane builds a READY branch, the landing lane
 #: lands a WAITING TO LAND one, the review lane reviews or finishes the other two). STOPPED waits for the operator (but a
-#: CONFLICT stop the review lane finishes, which `paths` reads from the lane's own rule), and an ENQUEUED or NOT QUEUED
-#: branch is the queue watch's, which `paths` reads from its attempt.
+#: CONFLICT or REFUSAL stop the review lane finishes, which `paths` reads from the lane's own rules), and an ENQUEUED or NOT QUEUED
+#: branch is the queue watch's, which `paths` reads from its attempt. A BOUNCED branch whose queue watch ended at a red
+#: (land_lane.bounce_stop) is in flight only while the review lane's bounce finisher is due: a held one, or one whose
+#: finisher already ran at its head, is the operator's.
 PATH_STATES = ("READY", "WAITING FOR REVIEW", "WAITING TO LAND", "BOUNCED")
 
 #: The cycle's steps, in order (`cycle_steps`): the measure's own names (landing_measure.DRIVER_STEP_NAMES), whose gap rule
@@ -150,9 +152,11 @@ STEP_OF = {"READY": "build", "WAITING FOR REVIEW": "review", "WAITING TO LAND": 
 def paths(cdir: pathlib.Path) -> list[PathStep]:
     """Every path in flight now, one PathStep each (module doc, THE PATH RECORDS), read from the lanes' own records: the
     train cycle, a landing attempt running, a reviewer or finisher running, a queue watch not yet ended (merged, left or
-    ALERTED), a CONFLICT stop or FINDINGS verdict whose finisher the review lane starts next, and a branch in a PATH_STATES
-    survey state; a branch an uncollected review lane hold at its tip gives to the operator is none. A path the first of those already names is not listed again from a later one. Empty: nothing is in flight
-    (the driver waits IDLE_S)."""
+    ALERTED), a CONFLICT, REFUSAL or BOUNCE stop or FINDINGS verdict whose finisher the review lane starts next, and a
+    branch in a PATH_STATES survey state, less a BOUNCE stop whose finisher is not due (held for its cause's fix, or its
+    finisher ran at its head); a branch an uncollected review lane hold at its tip gives to the operator is none. A path
+    the first of those already names is not listed again from a later one. Empty: nothing is in flight (the driver
+    waits IDLE_S)."""
     import review_lane  # noqa: PLC0415  (imports train: only the cadence needs them)
     import owner  # noqa: PLC0415  (the train in flight is this account's own)
     import train_lane  # noqa: PLC0415
@@ -163,12 +167,12 @@ def paths(cdir: pathlib.Path) -> list[PathStep]:
         if not seen.intersection(names or (p.path,)):
             out.append(p)
         seen.update(names or (p.path,))
-    c = train_lane.read_cycle(cdir, owner.mine(cdir))
-    if c is not None:
-        members = [str(m) for m in c.get("members") or []]
-        sub = f", bisecting ({c['bisect']})" if c.get("bisect") else ""
-        add(PathStep(f"train {c.get('train')}", "gate", str((c.get("gate") or {}).get("head") or ""),
-                     f"the train lane's cycle: {len(members)} member(s){sub}"), f"train {c.get('train')}", *members)
+    st = train_lane.open_train(cdir, owner.mine(cdir))
+    if st is not None:
+        members = [m[0] for m in st.members]
+        sub = f", bisecting ({st.subject})" if st.bisect is not None else ""
+        add(PathStep(f"train {st.train}", "gate", str((st.gate or st.built or {}).get("head") or ""),
+                     f"the train lane's open train: {st.phase}, {len(members)} member(s){sub}"), f"train {st.train}", *members)
     lane, rs = land_lane.view(cdir), review_lane.view(cdir).runs
     for a, cls in lane.latest:
         if cls == "running":
@@ -188,15 +192,20 @@ def paths(cdir: pathlib.Path) -> list[PathStep]:
         state, tip = r.get("state"), str(r.get("tip") or "")
         if any(b == r["name"] and review_lane.same_commit(head, tip) for b, head in held):
             continue
-        # The review lane's own finisher rules (one rule, never a copy): a CONFLICT stop or a FINDINGS verdict whose
-        # finisher its next tick starts is in flight, whatever survey state carries it (a FINDINGS row reads DECISION).
-        cause = review_lane.conflict_cause(r, atts.get(r["name"], []))
+        # The review lane's own finisher rules (one rule, never a copy): a CONFLICT, REFUSAL or BOUNCE stop or a FINDINGS
+        # verdict whose finisher its next tick starts is in flight, whatever survey state carries it (a FINDINGS row reads
+        # DECISION).
+        theirs = atts.get(r["name"], [])
+        cause = review_lane.conflict_cause(r, theirs)
         if cause and r.get("worktree") and review_lane.plan_conflict(r, rs).launch:
             add(PathStep(str(r["name"]), "finish", tip, cause))
+        elif (stop := review_lane.stop_cause(r, theirs)) and r.get("worktree") \
+                and review_lane.plan_stop(stop[0], r, rs).launch:
+            add(PathStep(str(r["name"]), "finish", tip, stop[1]))
         elif r.get("findings_file") and r.get("worktree") and r.get("report") \
                 and (plan := review_lane.plan_findings(r, rs)).launch:
             add(PathStep(str(r["name"]), "finish", tip, f"review FINDINGS: {plan.why}"))
-        elif state in PATH_STATES:
+        elif state in PATH_STATES and land_lane.bounce_stop(r, theirs) is None:
             add(PathStep(str(r["name"]), STEP_OF[state], tip, f"the survey reads {state}"))
     return out
 
@@ -337,6 +346,8 @@ def drive(cdir: pathlib.Path, repo: pathlib.Path, lane_args: list[str], sup: dic
     """THE DRIVER (module doc), bound to the supervisor `sup` (the {pid, started_at} of the loop lock `ensure` read).
     `once` runs a single cycle (a self-test seam); `review` False runs no review step (-ReviewAgents 0)."""
     from gate_slot import ExclusiveLock  # noqa: PLC0415  (scripts/)
+    import lane_health  # noqa: PLC0415  (the actor mark: a lane verb the driver's steps run is no hand event)
+    os.environ[lane_health.ACTOR_ENV] = "landing-driver"
     d = driver_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
     lock = ExclusiveLock.try_take(d / LOCK, f"landing_driver.py drive (pid {os.getpid()}, {now_iso()})")

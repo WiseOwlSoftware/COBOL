@@ -166,8 +166,9 @@ MARKDOWN_ENTRY = "**/*.md"
 
 
 #: ⛔ THE LANES, cheapest first (module docstring): `inert` runs the audits; `tooling` the audits with the script
-#: self-tests; `full` (the code lane) the build and the gated whole populations beside the audits.
-LANES = ("inert", "tooling", "full")
+#: self-tests; `suite` (the local gate's alone, `suite_lane`) the audits, the generator and the ADDED conformance cases on
+#: the built compiler; `full` (the code lane) the build and the gated whole populations beside the audits.
+LANES = ("inert", "tooling", "suite", "full")
 
 
 #: The lanes whose gate runs no compiler test, so its record keeps no test result: no compiler test reads the change.
@@ -187,8 +188,8 @@ class Lane:
     reads_tooling: bool
 
     def __post_init__(self) -> None:
-        if (self.name not in LANES or (self.name == "inert" and self.reads_tooling) or (self.name == "tooling" and not self.tooling)
-                or (self.tooling and not self.reads_tooling)):
+        if (self.name not in LANES or (self.name in ("inert", "suite") and self.reads_tooling)
+                or (self.name == "tooling" and not self.tooling) or (self.tooling and not self.reads_tooling)):
             raise ValueError(f"no such lane: {self.name!r} with tooling={self.tooling}, reads_tooling={self.reads_tooling}")
 
     @property
@@ -578,6 +579,71 @@ CLASSIFICATION = Classification(inert={
        "kb/": "work.py check and work_inventory.py (the WORK REGISTER audit), rendered_views.py --check, in every lane; "
               "make_dispatch_specs' and ledger_plan's self-tests read the register",
    })
+
+
+#: ⭐ THE SUITE LANE (docs/rearchitecture/DESIGN-test-build-ci.md §3.18): a change that only ADDS conformance cases, with the
+#: records that grow with them, runs no whole population locally: the audits (the generator's refusals, the points records
+#: and the coverage among them), the generator, and the added cases on the built compiler. A case is a test of the
+#: compiler, so the merge group's whole population is the net, as for every lane. The local gate alone takes this lane
+#: (`gate_host.Host.lane`): `classify`, which CI's `changes` job reads, still calls such a change the full lane. An ADDED
+#: file under SUITE_ADDED, a .json or .md file under SUITE_RECORDS, and an inert path are the lane's; anything else (an
+#: edited or deleted case, a harness script, the compiler, another test) is not.
+SUITE_ADDED = ("conformance-suite/cases/",)
+SUITE_RECORDS = ("conformance-suite/baselines/", "conformance-suite/measurements/", "conformance-suite/wiseowl/points/",
+                 "conformance-suite/wiseowl/points-inputs.json", "conformance-suite/wiseowl/status-reads/",
+                 "tests/nist/crosswalk/", "kb/Work/", "DEVLOG/pending-")
+SUITE_RECORD_SUFFIXES = (".json", ".md")
+
+
+#: A refusal case's expected diagnostics, `<id>.json`: the suite lane's when it belongs to a case the change ADDS.
+SUITE_DIAGNOSTICS = "conformance-suite/wiseowl/diagnostics/"
+
+
+def suite_refusal(classification: Classification, status: dict[str, str]) -> str | None:
+    """Why a change whose paths map to their git status letter (A, M, D, ...) is NOT the suite lane, naming the first path
+    that keeps it out, or None when it is: at least one ADDED case file, and every path an added case file, the expected
+    diagnostics of an added case, a record, or inert."""
+    added = [p for p, st in status.items() if st == "A" and p.startswith(SUITE_ADDED)]
+    if not added:
+        return "it adds no conformance case"
+    added_ids = {Path(p).stem for p in added}
+    for p, st in sorted(status.items()):
+        if p.startswith(SUITE_ADDED):
+            if st != "A":
+                return f"it {'edits' if st == 'M' else 'deletes' if st == 'D' else 'changes'} an existing case file, {p}"
+        elif p.startswith(SUITE_DIAGNOSTICS):
+            if st != "A" or Path(p).stem not in added_ids:
+                return f"{p} is the expected diagnostics of a case it does not add"
+        elif not ((p.startswith(SUITE_RECORDS) and p.endswith(SUITE_RECORD_SUFFIXES)) or classification.is_inert(p)):
+            return f"{p} is neither an added case, its record, nor inert"
+    return None
+
+
+def suite_lane(classification: Classification, status: dict[str, str]) -> Lane | None:
+    """The suite lane of a change (`suite_refusal` says why not), or None when it is not one."""
+    if suite_refusal(classification, status) is not None:
+        return None
+    added = [p for p, st in status.items() if st == "A" and p.startswith(SUITE_ADDED)]
+    return Lane("suite", f"{len(added)} of {len(status)} changed path(s) add conformance cases, e.g. {added[0]}, and the "
+                "rest are their records or inert: the audits, the generator and the added cases on the built compiler",
+                tooling=False, reads_tooling=False)
+
+
+def suite_case_folders(status: dict[str, str]) -> list[str]:
+    """THE CASES THE SUITE LANE RUNS, by folder: every folder under SUITE_ADDED that the change ADDS a file to (status as
+    `suite_lane` reads it). A file added beside an existing case (an edition's `.out`, a `.in`, a copybook, a file a case
+    names) changes the cases of its folder as much as an added `.cob` does, so every case of the folder runs: the simplest
+    superset that holds every changed case."""
+    return sorted({p.rsplit("/", 1)[0] for p, st in status.items() if st == "A" and p.startswith(SUITE_ADDED) and "/" in p})
+
+
+def changed_status(root: Path, base: str, head: str = "HEAD") -> dict[str, str]:
+    """Each path `head` changes against `base`, to its git status letter (no renames: a rename is a delete and an add).
+    Raises CalledProcessError."""
+    out = subprocess.run(["git", "-C", str(root), "diff", "--name-status", "--no-renames", "-z", base, head],
+                         capture_output=True, check=True).stdout
+    fields = [f for f in out.decode("utf-8").split("\0") if f]
+    return {fields[i + 1]: fields[i][0] for i in range(0, len(fields) - 1, 2)}
 
 
 def changed(root: Path, base: str, head: str = "HEAD") -> list[str]:

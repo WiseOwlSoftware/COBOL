@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Cases of train.py and the measurements it feeds (kb/Work PB6357 items 1 and 3): the READY branches, the selection
-of the first N (no file rule), the bisection of a red train, the solo-landing refusal, a real build over a scratch repository (a conflicting
-member DROPPED to the next train, its report SPLIT, the train's report, its record), the train and group records of landing_measure.py, and
+"""Cases of train.py and the measurements it feeds (kb/Work PB6357 items 1 and 3): the READY branches, the membership
+by the merge (`select`: stale, waits, chosen; no file rule), the bisection of a red train, a parked released train, the solo-landing refusal, a real build over a
+scratch repository (adopted when built, a conflict a TrainError, the train's report, its record), the train and group records of landing_measure.py, and
 the shape of enqueue.py's refusal and of the survey's READY state.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/train/test_train.py"""
 from __future__ import annotations
@@ -50,18 +50,88 @@ def case_010_a_ready_report_is_ready_never_finished(expect):
                  (rep.status, rep.ready, rep.finished, done.ready, done.finished), ("READY", True, False, False, True))
 
 
-def case_020_the_train_is_the_first_n_ready_branches_whatever_files_they_share(expect):
-    a, b, c, d, e = (_ready(x) for x in ("b-a", "b-b", "b-c", "b-d", "b-e"))
-    chosen, waits = tr.select_train([a, b, c, d, e], 3)
-    expect.equal("the train takes the first N READY branches; a shared file holds none (kb/Work PB6517: build's merge is the "
-                 "test of a real overlap)", [x.branch for x in chosen], ["b-a", "b-b", "b-c"])
-    expect.equal("one past N waits for room, and nothing else waits",
-                 waits, {"b-d": "past the train size 3: the next train", "b-e": "past the train size 3: the next train"})
-    chosen, waits = tr.select_train([a, b, c, d, e], 20)
-    expect.equal("N is a ceiling, never a quota", ([x.branch for x in chosen], waits), (["b-a", "b-b", "b-c", "b-d", "b-e"], {}))
+def case_020_select_decides_membership_by_the_merge(expect):
+    a, b, c, d, e = (_ready(x, tip=x) for x in ("b-a", "b-b", "b-c", "b-d", "b-e"))
+    clean = lambda ours, theirs: (True, f"{ours}+{theirs}")  # noqa: E731
+    sel = tr.select([a, b, c, d, e], 3, "base", clean)
+    expect.equal("every merge clean: the train takes the first N READY branches in order; a shared file holds none "
+                 "(kb/Work PB6517: only a merge that really conflicts does)",
+                 ([x.branch for x in sel.chosen], dict(sel.stale), dict(sel.waits)), (["b-a", "b-b", "b-c"], {}, {}))
+    expect.equal("one past N waits for room", dict(sel.over),
+                 {"b-d": "past the train size 3: the next train", "b-e": "past the train size 3: the next train"})
+    expect.equal("N is a ceiling, never a quota", [x.branch for x in tr.select([a, b, c, d, e], 20, "base", clean).chosen],
+                 ["b-a", "b-b", "b-c", "b-d", "b-e"])
+
+    def merge(ours: str, theirs: str) -> tuple[bool, str]:
+        if theirs == "b-b" and ours == "base":
+            return False, "its merge conflicts in src/B.cs"           # b-b: stale against main
+        if theirs == "b-c" and "b-a" in ours:
+            return False, "its merge conflicts in src/A.cs"           # b-c: clean on main, conflicts with b-a
+        return True, f"{ours}+{theirs}"
+    sel = tr.select([a, b, c, d], 20, "base", merge)
+    expect.equal("a branch that conflicts with the base is stale (SPLIT, its finisher merges main); one that conflicts only "
+                 "with a chosen member waits READY on that member; the rest are the train (DESIGN-landing-pipeline.md 7.2)",
+                 ([x.branch for x in sel.chosen], dict(sel.stale), dict(sel.waits), sel.base),
+                 (["b-a", "b-d"], {"b-b": "its merge conflicts in src/B.cs"}, {"b-c": "b-a"}, "base"))
+    sel = tr.select([b], 20, "base", merge)
+    expect.equal("when nobody merges clean, nobody is chosen: no train is planned, so none is built with no outcome",
+                 (sel.chosen, list(sel.stale)), ((), ["b-b"]))
     expect.equal("a READY branch carries no file set for a selection rule to read (the file-disjoint rule is gone)",
                  [f.name for f in dataclasses.fields(tr.Ready)], ["branch", "report", "tip", "owner"])
-    expect.equal("a train of none is none", tr.select_train([], 5), ([], {}))
+    expect.equal("a train of none is none", tr.select([], 5, "base", clean).chosen, ())
+
+
+def case_025_select_and_build_over_a_real_repository(expect):
+    """`merge_in_memory` (git merge-tree) against a scratch repository: stale, waits, clean; then `build` merges what select
+    proved, adopts a train it already built, removes a half-built one, and refuses a conflict as TrainError CONFLICT."""
+    d = scratch_dir("train-select-")
+    repo = ScratchRepo.init(d / "repo")
+    repo.commit("base", {"src/A.cs": "a\n", "src/B.cs": "b\n", "src/C.cs": "c\n"})
+    repo.origin(d / "origin.git")
+
+    def branch(name: str, rel: str, text: str) -> None:
+        repo.git("checkout", "-q", "-b", name, "main")
+        repo.commit(name, {rel: text, f"DEVLOG/pending-{name}.md": f"## {name}\n"})
+        repo.git("checkout", "-q", "main")
+    branch("b-a", "src/A.cs", "a1\n")
+    branch("b-old", "src/C.cs", "c1\n")
+    branch("b-clash", "src/A.cs", "a2\n")
+    branch("b-b", "src/B.cs", "b1\n")
+    repo.commit("main moves C", {"src/C.cs": "c-main\n"})           # b-old is now stale against main
+    repo.git("push", "-q", "origin", "main")
+    repo.git("fetch", "-q", "origin")
+    rdir = d / "reports"
+    rdir.mkdir()
+    ms = [tr.Ready(b, _report(rdir, 1, b[-1], f"PB{i}", "READY", b, repo.git("rev-parse", b)), repo.git("rev-parse", b), "operator")
+          for i, b in enumerate(["b-a", "b-old", "b-clash", "b-b"], 1)]
+    saved = tr.REPO
+    tr.REPO = repo.path
+    try:
+        base = repo.git("rev-parse", "origin/main")
+        sel = tr.select(ms, 20, base, tr.merge_in_memory)
+        expect.equal("git merge-tree decides: b-old stale against main (C.cs), b-clash waits on b-a (A.cs), b-a and b-b ride",
+                     ([m.branch for m in sel.chosen], {k: "src/C.cs" in v for k, v in sel.stale.items()}, dict(sel.waits)),
+                     (["b-a", "b-b"], {"b-old": True}, {"b-clash": "b-a"}))
+        expect.equal("select made no worktree and moved no ref",
+                     (repo.git("rev-parse", "main") == base, repo.git("worktree", "list").count("\n")), (True, 0))
+        first = tr.build(list(sel.chosen), "T1", d / "wt", 1, 1, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base)
+        again = tr.build(list(sel.chosen), "T1", d / "wt", 1, 1, rdir, audits=lambda wt, b: 1 / 0, base=base)
+        expect.equal("a train already built is adopted, not built again (no audit run, the same members)",
+                     ([m.branch for m in again[1]], again[0], again[2]), ([m.branch for m in first[1]], "train-T1", {}))
+        repo.git("worktree", "add", "-q", "-b", "train-T2", str(d / "wt2"), base)          # a build that died midway
+        tr.build([ms[0]], "T2", d / "wt2", 1, 2, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base)
+        expect.equal("a half-built train (its branch and worktree, no report) is removed and built again",
+                     ((d / "wt2/src/A.cs").read_text(), tr.pending_report("T2", rdir).is_file()), ("a1\n", True))
+        try:
+            tr.build([ms[0], ms[2]], "T3", d / "wt3", 1, 3, rdir, audits=lambda wt, b: GREEN_AUDITS, base=base)
+            kind = None
+        except tr.TrainError as exc:
+            kind = exc.kind
+        expect.equal("a merge that conflicts at the build is TrainError CONFLICT: nothing is dropped, and the member's report "
+                     "stays READY (the lane plans again)",
+                     (kind, reports.parse_report(ms[2].report.path).ready), ("CONFLICT", True))
+    finally:
+        tr.REPO = saved
 
 
 def case_030_a_red_train_is_bisected_by_halves_to_one_branch(expect):
@@ -166,7 +236,7 @@ def case_050_a_solo_landing_is_refused_while_ready_branches_wait(expect):
                  (True, True, False))
 
 
-def case_060_build_merges_the_train_drops_a_conflict_and_writes_its_report(expect):
+def case_060_build_merges_the_train_and_writes_its_report(expect):
     d = scratch_dir("train-build-")
     repo = ScratchRepo.init(d / "repo")
     repo.commit("base", {"src/A.cs": "a\n", "src/B.cs": "b\n", "src/C.cs": "c\n"})
@@ -180,11 +250,10 @@ def case_060_build_merges_the_train_drops_a_conflict_and_writes_its_report(expec
         repo.git("checkout", "-q", "main")
     branch("b-a", "src/A.cs", "a1\n")
     branch("b-b", "src/B.cs", "b1\n")
-    branch("b-clash", "src/A.cs", "a2\n")        # edits the same lines of A as b-a: its merge conflicts after b-a
     rdir = d / "reports"
     rdir.mkdir()
     ms = [tr.Ready(b, _report(rdir, 1, b[-1], f"PB{i}", "READY", b, repo.git("rev-parse", b)), repo.git("rev-parse", b), "operator")
-          for i, b in enumerate(["b-a", "b-b", "b-clash"], 1)]
+          for i, b in enumerate(["b-a", "b-b"], 1)]
     saved = tr.REPO
     tr.REPO = repo.path
     settled: list[tuple[Path, str]] = []   # (worktree, its head) each time the build settles (DESIGN-landing-pipeline.md section 5.3)
@@ -197,17 +266,8 @@ def case_060_build_merges_the_train_drops_a_conflict_and_writes_its_report(expec
                  [(w, h) for w, h in settled], [(d / "wt", repo.git("rev-parse", "train-T1"))])
     expect.equal("the train branch is train-<id>, holding the members that merged", (branch_, [m.branch for m in merged]),
                  ("train-T1", ["b-a", "b-b"]))
-    expect.equal("a member whose merge conflicts is aborted and dropped to the next train, with the reason",
-                 (sorted(dropped), "conflicts" in dropped.get("b-clash", "") and "next train" in dropped.get("b-clash", "")),
-                 (["b-clash"], True))
-    clash = reports.parse_report(ms[2].report.path)
-    expect.equal("... and its READY report turns SPLIT under `## Train merge CONFLICT`, so the planner plans its finisher and no "
-                 "later train retakes the conflicting tip (kb/Work PB6517 review R1-1); the members that merged stay READY",
-                 (clash.status, clash.ready, "## Train merge CONFLICT" in ms[2].report.path.read_text(encoding="utf-8"),
-                  [reports.parse_report(m.report.path).ready for m in ms[:2]]),
-                 ("SPLIT", False, True, [True, True]))
     wt = ScratchRepo(d / "wt")
-    expect.equal("the worktree is left clean (the aborted merge left nothing), with every merged member's work and both pending "
+    expect.equal("the worktree is left clean, with every merged member's work and both pending "
                  "DEVLOG entries (the stamp folds them into the train's one entry)",
                  (wt.git("status", "--porcelain"), (d / "wt/src/A.cs").read_text(), (d / "wt/src/B.cs").read_text(),
                   sorted(p.name for p in (d / "wt/DEVLOG").glob("pending-*.md"))),
@@ -221,18 +281,18 @@ def case_060_build_merges_the_train_drops_a_conflict_and_writes_its_report(expec
         seen = []
         try:
             out = tr.release(pend, lambda w, h, b_, ok=ok, line=line: (seen.append((w, h, b_)) or (ok, line)))
-        except SystemExit as exc:
+        except tr.TrainError as exc:
             out = None
             msg = str(exc)
         if not ok:
             expect.equal("a train whose gate is not GREEN at its tip is NOT released: no report, the pending file stays",
-                         (out, msg.startswith("NOT RELEASED"), pend.is_file(), (rdir / "w1t1-PB1-report.md").exists()),
+                         (out, msg.startswith("NOT_GREEN: NOT RELEASED"), pend.is_file(), (rdir / "w1t1-PB1-report.md").exists()),
                          (None, True, True, False))
     rep = reports.parse_report(rdir / "w1t1-PB1-report.md")
     expect.equal("a GREEN gate at the train worktree's tip releases it: the report is DONE, names the train branch and head (so the "
-                 "review lane reviews the ONE branch), every member and the dropped one, and carries the gate evidence",
+                 "review lane reviews the ONE branch), every member, and carries the gate evidence",
                  (rep is not None and rep.finished, rep and rep.branch, rep and rep.head and rep.head.startswith(wt.git("rev-parse", "HEAD")[:12]),
-                  all(b in (rdir / "w1t1-PB1-report.md").read_text(encoding="utf-8") for b in ("b-a", "b-b", "b-clash", "run 000002 covers it")),
+                  all(b in (rdir / "w1t1-PB1-report.md").read_text(encoding="utf-8") for b in ("b-a", "b-b", "run 000002 covers it")),
                   pend.exists(), str(seen[0][0]) == str(d / "wt")),
                  (True, "train-T1", True, True, False, True))
 
@@ -325,92 +385,51 @@ def case_100_a_released_unlanded_train_carries_its_members_so_plan_never_picks_t
            "carried = live_trains(coord.reports_dir()" in body and "ready_branches(reps, tip_of, landed, carried, accounts=accounts)" in body)
 
 
-def case_105_a_train_refused_at_enqueue_releases_its_members_and_a_newer_ready_wins(expect):
-    # A train refused at enqueue (exit 6 by code_read_landing.py) releases its members: a member that re-reports READY
-    # at a new head can be taken by a train, and is never "carried by train ..." for a refused one.
-    d = scratch_dir("train-refused-")
+def case_105_a_member_at_a_new_tip_rides_the_next_train_and_a_parked_train_carries_nothing(expect):
+    # A released train carries its members at the tips it merged; a member whose agent went on (a newer READY report at a
+    # new head) is not carried. A released train PARKED (its stop's recovery exhausted, `park_released`) carries nothing:
+    # each member is READY for the next train, its own report untouched, and the train's gate stays in its report.
+    d = scratch_dir("train-parked-")
     a = _report(d, 1, "a", "PB1", "READY", "b-a", "1111111")
     b = _report(d, 1, "b", "PB2", "READY", "b-b", "2222222")
     ms = [tr.Ready("b-a", a, "11111119", "operator"), tr.Ready("b-b", b, "22222229", "operator")]
-
-    def released(tid: str, k: int, members) -> None:
-        name, text = tr.train_report(tid, f"train-{tid}", str(d / "wt"), "f" * 40, "e" * 40, 1, "PB1", k, members, {})
-        (d / name[:-len(tr.PENDING)]).write_text(text.replace(tr.GATE_PLACEHOLDER, "GREEN: run 3"), encoding="utf-8",
-                                                 newline="\n")
-
-    released("T8", 1, ms)
-    tips = {"b-a": "11111119", "b-b": "22222229", "train-T8": "e" * 40, "train-T9": "e" * 40}
+    name, text = tr.train_report("T8", "train-T8", str(d / "wt"), "f" * 40, "e" * 40, 1, "PB1", 1, ms, {})
+    released = d / name[:-len(tr.PENDING)]
+    released.write_text(text.replace(tr.GATE_PLACEHOLDER, "GREEN: run 3"), encoding="utf-8", newline="\n")
+    pending_name, pending_text = tr.train_report("T9", "train-T9", str(d / "wt9"), "f" * 40, "9" * 40, 1, "PB2", 2,
+                                                 [ms[1]], {})
+    pending = d / pending_name
+    pending.write_text(pending_text, encoding="utf-8", newline="\n")
+    tips = {"b-a": "11111119", "b-b": "22222229", "train-T8": "e" * 40}
     expect.equal("a released, unlanded train carries its members at the tips it merged",
                  tr.live_trains(d, tips.get, lambda br: False), {"b-a": "T8", "b-b": "T8"})
-    a2 = _report(d, 2, "a", "PB1", "READY", "b-a", "aaaa1111")   # A's agent went on: a newer READY report at a new head
+    _report(d, 2, "a", "PB1", "READY", "b-a", "aaaa1111")   # A's agent went on: a newer READY report at a new head
     tips["b-a"] = "aaaa1111f"
     ready, refused = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False,
                                        tr.live_trains(d, tips.get, lambda br: False), accounts=ACCOUNTS)
     expect.equal("a member whose tip is no longer the one the train merged is not carried: its newer READY rides the next "
                  "train, and the member still at its merged tip stays carried",
                  ([r.branch for r in ready], sorted(refused)), (["b-a"], ["b-b"]))
-    changes = {"11111119": ["src/A.cs"], "aaaa1111f": ["src/A.cs"], "22222229": ["src/B.cs", "kb/Work/PB2.md"]}
-    asked: list[tuple[str, str]] = []
-
-    def changed_since(base: str, tip: str) -> list[str]:
-        asked.append((base, tip))
-        return changes[tip]
-    first = tr.refuse("train-T8", "code_read_landing.py: 25 stored code reads name code the move took away", d, tips.get,
-                      changed_since=changed_since)
-    expect.equal("a released train refused at enqueue is shelved with the refusal, carries nothing, and returns every "
-                 "member to the next train (a refusal that names no member's path blames no member)",
-                 (first and first.shelved.name, first and first.ready, first and first.split,
-                  tr.live_trains(d, tips.get, lambda br: False),
-                  first and tr.REFUSED in first.shelved.read_text(encoding="utf-8")),
-                 ("w1t1-PB1-report.md.red", ["b-a", "b-b"], [], {}, True))
-    ready, _ = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False,
-                                 tr.live_trains(d, tips.get, lambda br: False), accounts=ACCOUNTS)
-    expect.equal("... so both are READY branches again", sorted(r.branch for r in ready), ["b-a", "b-b"])
-    expect.equal("the members' paths are measured from the train's base at the tips it merged, only for a member still there",
-                 sorted(asked), [("ffffffffffff", "22222229")])
-    released("T9", 2, [tr.Ready("b-a", a2, "aaaa1111f", "operator"), ms[1]])
-    second = tr.refuse("train-T9", "code_read_landing.py: the same 25 code reads", d, tips.get, changed_since=changed_since)
-    newest = tr.newest_by_branch(reports.load_reports(d))
-    expect.equal("a SECOND refusal at the same tips that names no member's path still blames nobody (branch review R1-1 of "
-                 "PB6501: an innocent member sent to a finisher with nothing to fix); the next train's pre-check and gate "
-                 "run the same checks and attribute a repeat",
-                 (second and second.ready, second and second.split, newest["b-b"].status, newest["b-a"].status),
-                 (["b-a", "b-b"], [], "READY", "READY"))
-    released("T10", 3, [tr.Ready("b-a", a2, "aaaa1111f", "operator"), ms[1]])
-    # The log as `enqueue.py land` writes it (the refused train log of a land-lane
-    # attempt): a PASSING landing_check.py prints an in-flight overlap warning naming src/A.cs, then the refusing
-    # code_read_landing.py names src\B.cs. Only the refusing check's lines are evidence (`enqueue.refusing_output`).
-    import enqueue  # noqa: PLC0415  (the writer of the landing's log and of its one reader)
-    printed = {"orchestrator/landing_check.py": "⚠ landing check: edits src/A.cs#A.Run with worktree wf-x: this landing "
-                                                "proceeds\n=== LANDING CHECK: PASS (0 stop(s), 1 warning(s)) ===",
-               "spec/code_read_landing.py": "⛔ code_read_landing: this change moves code ...\n"
-                                            "    VII.4.3-SR2: src\\B.cs#Binder.Run no longer resolves"}
-    said: list[str] = []
-
-    def run(check, args) -> int:
-        said.extend(printed.get(check.command[0], "").splitlines())
-        return 1 if check.command[0] == "spec/code_read_landing.py" else 0
-    rc = enqueue.run_checks("S", "B", run, say=said.append)
-    log = "\n".join(said)
-    evidence = "\n".join(enqueue.refusing_output(log))
-    expect.equal("the refusing check's own lines are its evidence: never a passing check's warning, nor enqueue's verdict; "
-                 "a log written before the check marks yields none",
-                 (rc, "src/A.cs" in evidence, "src\\B.cs" in evidence, "⛔ enqueue" in evidence,
-                  enqueue.refusing_output("⚠ landing check: edits src/A.cs\n⛔ code_read_landing: src/B.cs")),
-                 (6, False, True, False, []))
-    expect.equal("the whole log would name both members (what the refusal must not read)",
-                 sorted(tr.path_offenders(log.splitlines(), {"b-a": ["src/A.cs"], "b-b": ["src/B.cs"]})), ["b-a", "b-b"])
-    third = tr.refuse("train-T10", "CODE READS refused (above)", d, tips.get, evidence=evidence,
-                      changed_since=changed_since)
-    newest = tr.newest_by_branch(reports.load_reports(d))
-    text_b = newest["b-b"].path.read_text(encoding="utf-8")
-    expect.equal("a refusal whose refusing check names a path a member changes (either slash) turns THAT member SPLIT at "
-                 "once, the line quoted (a landing check is deterministic: it would refuse the same tip again); the others, "
-                 "a member a passing check's warning names among them, are READY again",
-                 (third and third.ready, third and third.split, newest["b-b"].status, newest["b-a"].status,
-                  tr.REFUSED in text_b, "naming src/B.cs" in text_b),
-                 (["b-a"], ["b-b"], "SPLIT", "READY", True, True))
-    expect.equal("a branch with no released train report is refused nothing", tr.refuse("train-none", "x", d, tips.get), None)
+    members = {q: q.read_text(encoding="utf-8") for q in sorted(d.glob("w[12][ab]-PB*-report.md"))}
+    shelved = tr.park_released("train-T8", "2 refusal finishers ended at eeeeeeeeeeee with the head unchanged", d)
+    parked = shelved.read_text(encoding="utf-8") if shelved else ""
+    expect.equal("a released train PARKED is shelved under `## Parked` with the reason; its gate stays in its report",
+                 (shelved and shelved.name, released.exists(), parked.endswith(
+                     f"{tr.PARKED_SECTION}\n2 refusal finishers ended at eeeeeeeeeeee with the head unchanged\n"),
+                  "GREEN: run 3" in parked),
+                 (released.name + tr.SHELVED, False, True, True))
+    ready, refused = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False,
+                                       tr.live_trains(d, tips.get, lambda br: False), accounts=ACCOUNTS)
+    expect.equal("... so it carries nothing: the planner offers every member to the next train (b-a at its newer READY, b-b "
+                 "at the tip the train merged), and no member's own report is touched",
+                 (tr.live_trains(d, tips.get, lambda br: False), sorted(r.branch for r in ready), sorted(refused),
+                  all(q.read_text(encoding="utf-8") == s for q, s in members.items()), len(members)),
+                 ({}, ["b-a", "b-b"], [], True, 3))
+    expect.equal("parking is an ensure: a train already parked, a branch with no train report and a train still being "
+                 "gated (a pending report) park nothing",
+                 (tr.park_released("train-T8", "again", d), tr.park_released("b-a", "x", d),
+                  tr.park_released("train-T9", "x", d), pending.is_file()),
+                 (None, None, None, True))
 
 
 def case_110_a_train_s_gates_are_counted_from_its_gate_records(expect):
@@ -556,7 +575,7 @@ def case_140_build_drops_the_member_an_audit_red_names_before_the_gate(expect):
     expect("ONE build path: the train lane's real build is `train.build` with its defaults, so the loop's trains run the real "
            "pre-check (`gate_audits`) and the real drop (`mark_red`), never a planted or skipped one",
            params["audits"].default is tr.gate_audits and params["mark"].default is None
-           and "train.build(members, tid, wt, wave, k, rdir)" in lane_src and "audits=" not in lane_src)
+           and "train.build(members, sid, wt, wave, k, rdir, base=base)" in lane_src and "audits=" not in lane_src)
     (d / "two").mkdir()
     repo2, rdir2, ms2 = _scratch_train(d / "two", {"b-x": {"src/A.cs": "a1\n"}})
     unexplained = tr.AuditRun(tr.AUDITS_VERDICT + "RED — WORK REGISTER RED ===", ("WORK REGISTER",),

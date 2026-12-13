@@ -153,7 +153,7 @@ def row_field_problems(ed: Edition, rules: list[dict[str, Any]], records: dict[s
     """Each rule whose row fields (the schema's `row-fields`) its kind requires and the store does not
     decide, or decides outside the field's rule: the validator DESIGN-conformance-suite.md section 6.1 says requires them."""
     return [Problem(rule["id"], f"row field: {why}", row_field=True) for rule in rules
-            for why in schema.row_field_errors(rule["kind"], records.get(rule["id"], {}), ed.row_fields)]
+            for why in schema.row_field_errors(rule["kind"], {**records.get(rule["id"], {}), "section": rule[ed.locator]}, ed.row_fields)]
 
 
 def join(ed: Edition, rules: list[dict[str, Any]], records: dict[str, dict[str, Any]], schema: Schema,
@@ -320,18 +320,24 @@ def pending(ed: Edition, tree: Tree = WORKING_TREE) -> dict[str, int]:
     `pending-units`, a count); {} when the count is the whole denominator. THE one reading of the bound: `lower_bound`
     prints it and `edition_status.inventory_part` counts it."""
     out = ed.outside(tree)
-    counts = {what: len(v) for v, what in ((out.get("pending-clauses", []), "clauses pending adjudication"),
-                                           (out.get("untyped-headings", []), "rule-shaped headings untyped")) if v}
+    counts = {what: len(v) for v, what in ((out.get("pending-clauses", []), "clauses awaiting adjudication"),
+                                           (out.get("untyped-headings", []), "rule-shaped headings awaiting a type")) if v}
     if units := out.get("pending-units", 0):
-        counts["units of unnumbered text pending"] = units
+        counts["units of unnumbered text"] = units
     return counts
+
+
+def bound_text(bound: dict[str, int]) -> str:
+    """`pending`'s items as one plain clause (`2308 units of unnumbered text have no rule row yet`); "" when there are none.
+    THE one wording of the bound, shared by `lower_bound` and `edition_status.inventory_count`."""
+    return (", ".join(f"{n} {what}" for what, n in bound.items()) + " have no rule row yet") if bound else ""
 
 
 def lower_bound(ed: Edition, tree: Tree = WORKING_TREE) -> str:
     """The note every printed rule count of `ed` carries while its count is a lower bound (`pending`); "" when the count
     is the whole denominator."""
-    parts = [f"{n} {what}" for what, n in pending(ed, tree).items()]
-    return f" (a lower bound: {', '.join(parts)})" if parts else ""
+    text = bound_text(pending(ed, tree))
+    return f" (a lower bound: {text})" if text else ""
 
 
 def summary() -> list[str]:

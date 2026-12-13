@@ -281,10 +281,17 @@ def growth() -> list[str]:
 
 
 def flow() -> list[str]:
-    """THE FOUR FLOW NUMBERS every tooling change is judged against (DESIGN-orchestrator-loop.md section 18): compiler notes
-    landed per day, hours from actionable to merged, the share waiting, dollars and gate minutes per landed note. The rule
-    lives in flow_numbers.py; the probe prints its --brief line, whose waiting share is the last full reading's."""
+    """THE FLOW NUMBERS every tooling change is judged against (DESIGN-orchestrator-loop.md section 18): compiler notes
+    landed per day, hours from actionable to merged, the share waiting, dollars and gate minutes per landed note, notes
+    on two live branches (duplicate work) and trains with no outcome. The rule lives in flow_numbers.py; the probe prints
+    its --brief line, whose waiting share and duplicate-work count are the last full reading's."""
     return [f"flow : {l}" for l in py("scripts/orchestrator/flow_numbers.py", "--brief").lines]
+
+
+def lanes() -> list[str]:
+    """THE LANES' HEALTH (DESIGN-landing-pipeline.md section 10): one line per account from the train journals, ⛔ with the
+    subjects behind any figure past its `model_rules.json` `lane_health` threshold. The rule lives in lane_health.py."""
+    return [f"lanes  : {l}" for l in py("scripts/orchestrator/lane_health.py").lines]
 
 
 def ci_disabled() -> list[str]:
@@ -405,6 +412,7 @@ SECTIONS: list[tuple[str, Section]] = [
     ("slots", slots),
     ("growth", growth),
     ("flow", flow),
+    ("lanes", lanes),
     ("ci disabled", ci_disabled),
     ("ci main", ci_main),
     ("merge queue", merge_queue),
