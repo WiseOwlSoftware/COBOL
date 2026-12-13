@@ -2083,11 +2083,12 @@ def delete_origin(branch: str, *, expect: str = '', repo=REPO, say: Callable[[st
 
 
 def green_at_tip(row: Row) -> bool:
-    """A GREEN local gate record covers the row's tip (enqueue.tested_locally, the evidence a landing reads)."""
+    """A GREEN local gate record covers the row's tip (enqueue.tested_locally, the evidence a landing reads, against
+    origin/main: a record at an ancestor covers the tip only when every commit since is main's or mechanical)."""
     if not row.worktree or not row.tip:
         return False
     import enqueue  # noqa: PLC0415  (it imports this module back, lazily)
-    return enqueue.tested_locally(pathlib.Path(row.worktree), row.tip, row.tip).ok
+    return enqueue.tested_locally(pathlib.Path(row.worktree), row.tip).ok
 
 
 def apply(rows: list[Row], *, repo=REPO, include_locked: bool = False, abandon: list[str] = (), min_age: int = 180,
