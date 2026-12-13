@@ -68,6 +68,8 @@ GATE_CONFIGURATION = "Debug"
 #: which no gated target reads (the oracle host and the four test projects are in it). `GateBuildDriftTests` of the host
 #: self-test pins it to the solution.
 GATE_BUILD = "WiseOwl.Cobol.Gate.slnf"
+#: The compiler's command-line project, the `cobol` the suite lane runs its added cases on (`Host.suite_cases`).
+SUITE_COMPILER_PROJECT = "src/WiseOwl.Cobol.Cli/WiseOwl.Cobol.Cli.csproj"
 
 #: A gated assembly's test processes in one gate, at most: its listing (`Host.listing`), its preflight host
 #: and its population host (`Host.run_host`), each started on the built dll. `selftests/gate/test_host.py` pins it.
@@ -248,7 +250,11 @@ class Host:
         if not base or not tree:
             return lane_classification.Lane("full", "no base or no measured tree: the full lane", tooling=True, reads_tooling=True)
         try:
-            return lane_classification.CLASSIFICATION.classify(lane_classification.changed(self.repo, base, tree))
+            lane = lane_classification.CLASSIFICATION.classify(lane_classification.changed(self.repo, base, tree))
+            if lane.name == "full":   # the suite lane is the local gate's alone (lane_classification.suite_lane)
+                lane = lane_classification.suite_lane(lane_classification.CLASSIFICATION,
+                                                      lane_classification.changed_status(self.repo, base, tree)) or lane
+            return lane
         except (subprocess.CalledProcessError, OSError) as e:
             return lane_classification.Lane("full", f"the change could not be listed ({e}): the full lane", tooling=True,
                                    reads_tooling=True)
@@ -593,6 +599,43 @@ class Host:
         Benchmarks project, which no gated target reads (about 10 s of every gate's build)."""
         return subprocess.run(["dotnet", "build", GATE_BUILD, "-v", "quiet"], cwd=self.repo,
                               **spawn()).returncode == 0
+
+    def suite_cases(self, base: str | None, tree: str | None, run: Path, suites: Path | None,
+                    spawn: Spawn) -> tuple[bool, str]:
+        """THE SUITE LANE's test (lane_classification.suite_lane): the compiler's command-line project built, and every
+        conformance case the change ADDS run on it by the suite's own harness (conformance-suite/harness/run.py) over the
+        suite this gate generated (`suites`). (passed, the line that says what ran); the harness's output is
+        `<run>/suite-cases.log`."""
+        if not base or not tree or suites is None:
+            return False, "no base, no measured tree or no generated suite: the added cases cannot be named or run"
+        sys.path.insert(0, str(self.repo / "conformance-suite" / "harness"))
+        import generate  # noqa: PLC0415  (the one reader of a case's header)
+        added = sorted(p for p, st in lane_classification.changed_status(self.repo, base, tree).items()
+                       if st == "A" and p.startswith(lane_classification.SUITE_ADDED))
+        ids: list[str] = []
+        for p in added:
+            path = self.repo / p
+            if path.suffix != ".cob" or not path.is_file():
+                continue
+            header, _problems = generate.read_header(path.read_text(encoding="utf-8", errors="replace"))
+            if header is not None and header.fields.get("id"):
+                ids.append(str(header.fields["id"]))
+        if not ids:
+            return False, f"none of the {len(added)} added path(s) under conformance-suite/cases/ is a case with an id"
+        project = self.repo / SUITE_COMPILER_PROJECT
+        if subprocess.run(["dotnet", "build", str(project), "-v", "quiet"], cwd=self.repo, **spawn()).returncode != 0:
+            return False, f"{SUITE_COMPILER_PROJECT} did not build"
+        dll = self.built_assembly(project.parent, "cobol")
+        cobol = dll.with_suffix(".exe") if os.name == "nt" else dll.with_suffix("")
+        cmd = [sys.executable, str(self.repo / "conformance-suite" / "harness" / "run.py"), "--compiler", "wiseowl",
+               "--set", f"cobol={cobol}", "--suites", str(suites), "--out", str(run / "suite-cases")]
+        for i in ids:
+            cmd += ["--test", i]
+        p = subprocess.run(cmd, cwd=self.repo, capture_output=True, text=True, encoding="utf-8", errors="replace", **spawn())
+        (run / "suite-cases.log").write_text(p.stdout + p.stderr, encoding="utf-8")
+        verdict = next((ln.strip() for ln in reversed(p.stdout.splitlines()) if ln.startswith("=== CONFORMANCE RUN: ")),
+                       f"run.py exited {p.returncode} with no verdict line")
+        return p.returncode == 0, f"the {len(ids)} added case(s) ran: {verdict}"
 
     def listing(self, asm: str, spawn: Spawn, handed: dict[str, str] | None = None) -> tuple[Counter, str]:
         """`asm`'s population (`--list-tests`), its discovery handed the generated outputs its host is handed (`handed`,
