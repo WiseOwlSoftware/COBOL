@@ -1077,26 +1077,23 @@ def shelve(report: pathlib.Path, why: str) -> pathlib.Path:
     return out
 
 
-#: The heading of a READY report whose stamp the train lane ran and found red (train_lane.ensure_stamps), written
-#: `## Ready stamp RED at <head>`: the head it names makes the section one per head.
-STAMP_RED_SECTION = "## Ready stamp RED"
-
-
 def mark_red(report: Report, why: str, heading: str = reports_mod.GATE_RED) -> None:
     """The member a red train's search named drops to the next train: its own newest report turns SPLIT (`turn_split`)
-    under `heading` (reports.GATE_RED, or reports.AUDIT_RED for build's audit pre-check) naming the evidence."""
+    under `heading` (reports.GATE_RED; reports.AUDIT_RED for build's audit pre-check; the train lane's READY stamp's
+    `reports.stamp_red_heading`) naming the evidence."""
     turn_split(report, heading, why)
 
 
 def turn_split(report: Report, heading: str, why: str) -> None:
     """THE TURN-BACK (DESIGN-landing-pipeline.md section 7.4, TURNED BACK): the status READY of a member's own newest
-    report becomes SPLIT and a `heading` section (one of reports.TURN_BACKS, the one vocabulary the report reader reads
-    a turn-back by) says why, so the branch is no READY branch any more and the lane's finisher job takes it; the lane
-    writes READY at its new head when that job closes. An ENSURE (section 7.3): a SPLIT report whose newest turn-back is
-    `heading` is left as it is, and a report the lane wrote READY again is turned back again under a new section;
-    TrainError NOT_READY when it is neither; ValueError for a heading outside the vocabulary."""
-    if heading not in reports_mod.TURN_BACKS:
-        raise ValueError(f"{heading!r} is no turn-back heading ({', '.join(reports_mod.TURN_BACKS)})")
+    report becomes SPLIT and a `heading` section (a turn-back heading: `reports.is_turn_back`, the one reading the
+    report reader reads a turn-back by) says why, so the branch is no READY branch any more and the lane's finisher job
+    takes it; the lane writes READY at its new head when that job closes. An ENSURE (section 7.3): a SPLIT report whose
+    newest turn-back is `heading` is left as it is, and a report the lane wrote READY again is turned back again under a
+    new section; TrainError NOT_READY when it is neither; ValueError for a heading that is no turn-back heading."""
+    if not reports_mod.is_turn_back(heading):
+        raise ValueError(f"{heading!r} is no turn-back heading ({', '.join(reports_mod.TURN_BACKS)}, or "
+                         f"`{reports_mod.stamp_red_heading('<head>')}` with a head)")
     text = reports_mod.read_text(report.path)
     lines = text.split("\n")
     header = reports_mod.header_lines(lines)
