@@ -10,7 +10,8 @@ section 6.3, kb/Work PB6049).
 THE UNIT is NIST's own test (section 6.3): one paragraph-name test (a distinct `MOVE "<name>" TO PAR-NAME` literal of a
 program, blanks trimmed) and one expected flag (a `Message expected for above statement:` comment) of the flagging
 programs. A paragraph move the tool cannot read as a literal (a table-driven name) is listed `unenumerated` and owed,
-never dropped. The 17 FIPS programs (the ones whose flags expect NON-CONFORMING STANDARD, decision 11) hold only flags,
+never dropped; an adjudicated site (`basis: "adjudicated: <reason>"`, and the `rows` its table-driven units carry) is a unit of
+those rows, kept verbatim by `--build` and refused by `--check` when its line, text or reason no longer holds. The 17 FIPS programs (the ones whose flags expect NON-CONFORMING STANDARD, decision 11) hold only flags,
 every one `excluded` with the reason `fips-pub-21-1`. A program is its file's own source program: a later separately
 compiled program of the file that is a corpus program of its own (a chain's ST102A in ST101A.cob) is read in its own file
 alone (`own_program`).
@@ -568,6 +569,34 @@ def adjudicated(entry: dict[str, Any]) -> bool:
     return isinstance(basis, str) and basis.startswith(ADJUDICATED) and bool(basis[len(ADJUDICATED):].strip())
 
 
+#: the facts of a PAR-NAME move naming no literal that an adjudication of the site is decided on
+SITE_FACTS = ("line", "text", "reason")
+
+
+def site_facts(sites: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [{k: s.get(k) for k in SITE_FACTS} for s in sites]
+
+
+def open_sites(obj: dict[str, Any]) -> list[dict[str, Any]]:
+    """The sites of a program's file no adjudication has dispositioned: each still owes the units of its table."""
+    return [s for s in obj.get("unenumerated", []) if "basis" not in s]
+
+
+def adjudicated_sites(obj: dict[str, Any]) -> list[dict[str, Any]]:
+    """The sites a decision has given the rows their table-driven units carry: each is a unit of those rows."""
+    return [s for s in obj.get("unenumerated", []) if "basis" in s]
+
+
+def site_problems(catalog: "Catalog", program: str, site: dict[str, Any]) -> list[str]:
+    """What is wrong with an adjudicated site: a basis that is no adjudication, or no row, or a row the catalog lacks."""
+    where = f"{program}:{site.get('line')}"
+    problems = basis_problems(where, site) if site.get("basis") != BASIS else [f"{where}: a site is adjudicated, never {BASIS!r}"]
+    rows = site.get("rows")
+    if not isinstance(rows, list) or not rows:
+        return problems + [f"{where}: an adjudicated site names no row"]
+    return problems + [f"{where}: row {r} is no row of the 1985 catalog" for r in rows if r not in catalog.rows]
+
+
 def basis_problems(where: str, entry: dict[str, Any]) -> list[str]:
     """An entry's basis is exactly `mechanical` or `adjudicated: <reason>`; any other (missing, `Mechanical`, a trailing
     blank, `adjudicated` with no reason) is a broken record, refused loudly by `--build` and `--check` alike (kb/Work
@@ -598,6 +627,7 @@ def merge(fresh: dict[str, Any], stored: dict[str, Any] | None) -> tuple[dict[st
             if u.get("unit") in kept:
                 raise CrosswalkError(f"{program}: unit {u.get('unit')} is adjudicated twice; resolve it by hand")
             kept[u.get("unit")] = u
+    sites = merge_sites(program, fresh.get("unenumerated", []), (stored or {}).get("unenumerated", []), conflicts)
     units = []
     for u in fresh["units"]:
         have = kept.pop(u["unit"], None)
@@ -608,7 +638,27 @@ def merge(fresh: dict[str, Any], stored: dict[str, Any] | None) -> tuple[dict[st
     for name, have in kept.items():
         conflicts.append(f"{program}:{name}: an adjudicated entry of no unit of the program (kept: re-adjudicate it)")
         units.append(have)
-    return fresh | {"units": units}, sum(1 for u in units if adjudicated(u)), conflicts
+    merged = fresh | {"units": units}
+    if sites:
+        merged["unenumerated"] = sites
+    return merged, sum(1 for u in units if adjudicated(u)) + sum(1 for t in sites if "basis" in t), conflicts
+
+
+def merge_sites(program: str, fresh: list[dict[str, Any]], stored: list[dict[str, Any]], conflicts: list[str]) -> list[dict[str, Any]]:
+    """The fresh sites with each stored adjudicated site, verbatim, in place of its mechanical one (same line and text). A stored
+    adjudicated site whose program facts no longer hold, or that the program no longer has, is kept and reported."""
+    kept = {(t.get("line"), t.get("text")): t for t in stored if "basis" in t}
+    sites = []
+    for t in fresh:
+        have = kept.pop((t["line"], t["text"]), None)
+        if have is not None:
+            conflicts += [f"{program}:{t['line']}: {k} is {have.get(k)!r}, the program says {t[k]!r} (adjudicated site kept: re-adjudicate it)"
+                          for k in SITE_FACTS if have.get(k) != t[k]]
+        sites.append(have if have is not None else t)
+    for (line, _), have in kept.items():
+        conflicts.append(f"{program}:{line}: an adjudicated site of no PAR-NAME move of the program (kept: re-adjudicate it)")
+        sites.append(have)
+    return sites
 
 
 def read_programs(directory: Path = PROGRAMS) -> dict[str, str]:
@@ -653,8 +703,9 @@ def audit(catalog: Catalog, programs: dict[str, str], directory: Path) -> list[s
             have[u.get("unit")] = u
         problems += [f"{name}: unit {n} (line {want[n]['lines'][0]}) has no entry" for n in sorted(set(want) - set(have))]
         problems += [f"{name}: entry {n} is no unit of the program" for n in sorted(set(have) - set(want))]
-        if stored.get("unenumerated") != fresh[name].get("unenumerated"):
+        if site_facts(stored.get("unenumerated", [])) != site_facts(fresh[name].get("unenumerated", [])):
             problems.append(f"{name}: the unenumerated sites disagree with the program")
+        problems += [p for site in adjudicated_sites(stored) for p in site_problems(catalog, name, site)]
         lines = source_lines(programs[name])
         for n in sorted(set(want) & set(have)):
             problems += audit_unit(catalog, name, want[n], have[n])
@@ -667,11 +718,13 @@ def rebuild_problems(fresh: dict[str, Any], stored: dict[str, Any]) -> list[str]
     """Each adjudicated entry of a stored file that the rebuild (`merge`, the one `--build` writes through) would not
     write back verbatim (kb/Work PB6131). A stale adjudication `merge` keeps and reports is `audit_unit`'s to name."""
     try:
-        rebuilt = merge(fresh, stored)[0]["units"]
+        rebuilt = merge(fresh, stored)[0]
     except CrosswalkError as e:
         return [str(e)]
-    return [f"{fresh['program']}:{u.get('unit')}: a rebuild would change this adjudicated entry"
-            for u in stored.get("units", []) if adjudicated(u) and u not in rebuilt]
+    problems = [f"{fresh['program']}:{u.get('unit')}: a rebuild would change this adjudicated entry"
+                for u in stored.get("units", []) if adjudicated(u) and u not in rebuilt["units"]]
+    return problems + [f"{fresh['program']}:{t.get('line')}: a rebuild would change this adjudicated site"
+                       for t in adjudicated_sites(stored) if t not in rebuilt.get("unenumerated", [])]
 
 
 def audit_elements(spec: str) -> list[str]:
@@ -766,19 +819,19 @@ def owed(crosswalk: dict[str, dict[str, Any]], witness: dict[str, str]) -> dict[
     documented non-support: no test can be authored for them, so they are never in the term (`unmet`), and never subsumed."""
     c = {"open": 0, "unenumerated": 0, "unsubsumed": 0, "awaiting": 0}
     for obj in crosswalk.values():
-        c["unenumerated"] += len(obj.get("unenumerated", []))
-        for u in obj["units"]:
-            if u["disposition"] == "open":
-                c["open"] += 1
-            elif u["disposition"] == "rows":
-                unknown = [r for r in u["rows"] if r not in witness]
-                if unknown:
-                    raise CrosswalkError(f"{obj['program']}:{u['unit']} names rows the 1985 catalog lacks: {', '.join(unknown)}")
-                unmet_rows = [witness[r] for r in u["rows"] if witness[r] not in MET]
-                if any(w != NON_SUPPORT for w in unmet_rows):
-                    c["unsubsumed"] += 1
-                elif unmet_rows:
-                    c["awaiting"] += 1
+        c["unenumerated"] += len(open_sites(obj))
+        c["open"] += sum(1 for u in obj["units"] if u["disposition"] == "open")
+        by_rows = [(f"{obj['program']}:{u['unit']}", u["rows"]) for u in obj["units"] if u["disposition"] == "rows"]
+        by_rows += [(f"{obj['program']}:{t['line']}", t["rows"]) for t in adjudicated_sites(obj)]
+        for where, rows in by_rows:
+            unknown = [r for r in rows if r not in witness]
+            if unknown:
+                raise CrosswalkError(f"{where} names rows the 1985 catalog lacks: {', '.join(unknown)}")
+            unmet_rows = [witness[r] for r in rows if witness[r] not in MET]
+            if any(w != NON_SUPPORT for w in unmet_rows):
+                c["unsubsumed"] += 1
+            elif unmet_rows:
+                c["awaiting"] += 1
     return c
 
 
@@ -809,7 +862,9 @@ def summary(crosswalk: dict[str, dict[str, Any]]) -> dict[str, int]:
     c = dict.fromkeys(("programs", "units", "rows", "ambiguous", "unmapped", "excluded", "unenumerated"), 0)
     c["programs"] = len(crosswalk)
     for obj in crosswalk.values():
-        c["unenumerated"] += len(obj.get("unenumerated", []))
+        c["unenumerated"] += len(open_sites(obj))
+        c["units"] += len(adjudicated_sites(obj))
+        c["rows"] += len(adjudicated_sites(obj))
         for u in obj["units"]:
             c["units"] += 1
             if u["disposition"] == "open":

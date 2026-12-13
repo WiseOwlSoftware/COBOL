@@ -526,6 +526,28 @@ def case_27_a_locator_with_rows_of_its_own_also_holds_every_row_filed_beneath_it
                  ("rows", ["1985-FMT-X.2.3.1", "1985-GR-X.2.3.3-1", "1985-GR-X.2.3.3-2", "1985-SR-X.2.3-p1", "1985-SR-X.2.3.2-1"]))
 
 
+def case_28_an_adjudicated_site_is_a_unit_of_its_rows_kept_by_the_build_and_checked_by_the_audit(expect):
+    programs = {"A": _program(*_SIGN)}
+    catalog, directory = _world(programs)
+    site = {"line": 9, "text": "MOVE T TO PAR-NAME", "reason": "a PAR-NAME move naming no literal: its units are owed"}
+    row = next(iter(catalog.rows))
+    decided = site | {"basis": "adjudicated: a table-driven report of the unit's cases", "rows": [row]}
+    fresh = {"program": "A", "units": [], "unenumerated": [site]}
+    expect.equal("an open site is owed, a decided one is not",
+                 (len(T.open_sites(fresh)), len(T.open_sites(fresh | {"unenumerated": [decided]}))), (1, 0))
+    expect.equal("a decided site is counted as a unit of its rows",
+                 T.owed({"A": fresh | {"unenumerated": [decided]}}, {row: "no-test"})["unsubsumed"], 1)
+    conflicts: list[str] = []
+    expect.equal("the build keeps the decided site verbatim", T.merge_sites("A", [site], [decided], conflicts), [decided])
+    expect.equal("no conflict while the program's facts hold", conflicts, [])
+    T.merge_sites("A", [site | {"line": 10}], [decided], conflicts)
+    expect("a site of no move of the program is reported", len(conflicts) == 1, str(conflicts))
+    expect("a decided site with no row is refused",
+           any("names no row" in q for q in T.site_problems(catalog, "A", {**decided, "rows": []})))
+    expect("a row the catalog lacks is refused",
+           any("no row of the 1985 catalog" in q for q in T.site_problems(catalog, "A", {**decided, "rows": ["nope"]})))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

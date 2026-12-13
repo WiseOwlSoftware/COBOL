@@ -211,6 +211,29 @@ DECIDED_READINGS: dict[tuple[str, int], list] = {
         _opt(_w("END-EVALUATE"))),
     # The report group SIGN clause, folio XIII-25 (PDF page 631): the brace's two rows are typed `{LEADING  }` and `{ TRAILING }`.
     ("1985-FMT-XIII.3.17.2", 1): _seq(_opt(_w("SIGN"), _o("IS")), _alt(_w("LEADING"), _w("TRAILING")), _w("SEPARATE"), _o("CHARACTER")),
+    # The ACCESS MODE clause of a relative file, folio VIII-5 (PDF page 440): the outer brace's two rows are `SEQUENTIAL [RELATIVE KEY IS
+    # data-name-1]` and a pair of its own, `{RANDOM | DYNAMIC}` followed by the required `RELATIVE KEY IS data-name-1`.
+    ("1985-FMT-VIII.2.4.2", 1): _seq(
+        _w("ACCESS"), _o("MODE"), _o("IS"),
+        _alt(_seq(_w("SEQUENTIAL"), _opt(_w("RELATIVE"), _o("KEY"), _o("IS"), _x("data-name"))),
+             _seq(_alt(_w("RANDOM"), _w("DYNAMIC")), _w("RELATIVE"), _o("KEY"), _o("IS"), _x("data-name")))),
+    # The report group description entry, format 3, folio XIII-21 (PDF page 603): the brace's third row is the SUM clause, its
+    # `{SUM ...} ...` repetition with the RESET phrase set under it, inside the same row (the SUM clause's own format prints the RESET phrase under its SUM phrase).
+    ("1985-FMT-XIII.3.9.2", 3): _seq(
+        _seq(_x("level-number"), _opt(_x("data-name"))),
+        _seq(_alt(_w("PICTURE"), _w("PIC")), _o("IS"), _x("character-string")),
+        _opt(_opt(_w("USAGE"), _o("IS")), _w("DISPLAY")),
+        _opt(_opt(_w("SIGN"), _o("IS")), _alt(_w("LEADING"), _w("TRAILING")), _w("SEPARATE"), _o("CHARACTER")),
+        _opt(_alt(_w("JUSTIFIED"), _w("JUST")), _o("RIGHT")),
+        _opt(_w("BLANK"), _o("WHEN"), _w("ZERO")),
+        _opt(_w("LINE"), _o("NUMBER"), _o("IS"),
+             _alt(_seq(_x("integer"), _opt(_o("ON"), _w("NEXT"), _w("PAGE"))), _seq(_w("PLUS"), _x("integer")))),
+        _opt(_w("COLUMN"), _o("NUMBER"), _o("IS"), _x("integer")),
+        _alt(_seq(_w("SOURCE"), _o("IS"), _x("identifier")),
+             _seq(_w("VALUE"), _o("IS"), _x("literal")),
+             _seq(_rep(_seq(_w("SUM"), _rep(_x("identifier")), _opt(_w("UPON"), _rep(_x("data-name"))))),
+                  _opt(_w("RESET"), _o("ON"), _alt(_x("data-name"), _w("FINAL"))))),
+        _opt(_w("GROUP"), _o("INDICATE"))),
 }
 
 
@@ -306,9 +329,16 @@ def _drop_label(toks):
     return out
 
 
+#: Words the printed standard misprints in a general format, read as the word the format means (the printed page is the
+#: authority for the figure and for its error): format 2 of the SEARCH statement prints `1S EQUAL TO` for `IS EQUAL TO` in its
+#: AND phrase (folio VI-122, PDF page 354), the same phrase the WHEN phrase above it prints `IS EQUAL TO`.
+PRINTED_MISPRINTS = {"1S": "IS"}
+
+
 def _word_node(text: str, underlined: bool) -> Node:
     if text in ELLIPSES:
         raise AssertionError("an ellipsis is not a word")
+    text = PRINTED_MISPRINTS.get(text, text)
     if any(ch.islower() for ch in text):
         return Node(OPERAND, re.sub(r"-\d+$", "", text.lower()))
     if set(text) == {"."}:

@@ -199,6 +199,15 @@ def case_collating_round_trips_hold_under_a_sequence_that_fixes_their_places(exp
         "'C' 'B' ALSO 'A'", "MOVE FUNCTION CHAR (FUNCTION ORD ('A')) TO C"), ["FUNCTION CHAR"])
 
 
+def case_comment_paragraph_line_counts_its_entry_lines(expect):
+    # §1985:IV.6.1.3.1: the comment-entry of AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED and SECURITY is any text, on the
+    # header line and on the lines that follow it; the reference-format conversion drops it from the tokens, the line keeps its count.
+    lines = T.read_lines("\n".join(["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       AUTHOR. ME",
+                                    "           AND YOU.", "       DATE-COMPILED.", "       PROCEDURE DIVISION."]), "fixed")
+    expect.equal("the header carries its entry's lines (its own and the continuation); a header with none carries none",
+                 [x.entry for x in lines], [0, 0, 2, 0, 0, 0])
+
+
 def case_contained_program_reads_its_containers_special_names(expect):
     # §1985:VI.4.2 and §1985:VI.4.5.4 GR1: the containing program's Configuration Section applies to a contained one
     env = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
