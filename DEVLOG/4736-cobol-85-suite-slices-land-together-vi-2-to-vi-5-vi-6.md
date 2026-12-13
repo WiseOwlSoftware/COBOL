@@ -1,4 +1,4 @@
-## COBOL-85 suite slices land together: VI.2 to VI.5, VI.6, sequential, relative and indexed I-O, X to XII, XIII and XIV to XVI, and III and IV (PB7028 to PB7035, with PB7027)
+## Entry 4736 — 2026-12-12 23:49 PST — COBOL-85 suite slices land together: VI.2 to VI.5, VI.6, sequential, relative and indexed I-O, X to XII, XIII and XIV to XVI, and III and IV (PB7028 to PB7035, with PB7027)
 
 These slices of the 85 suite land in one branch. Their derived records (the GnuCOBOL baseline and measurements, the points inputs, the status reads) conflicted only because every new test sorts beside every other; each is a per-test map, so the branch takes the union of main's entries and each slice's. On this tree `suite_status.py --edition 85` reads rows 148, points 522, NIST 1562 (main before: rows 666, points 1006, NIST 3927).
 
@@ -292,3 +292,4 @@ F-WHENCOMP-01 stays awaiting: its CON-OFFSET test reads the range PB191's determ
 question in kb/Work PB7027. DESIGN-conformance-suite.md section 6.3 states the rule.
 
 **Tests.** `crosswalk.py --check`: GREEN, 0 problems over 459 programs. `suite_status.py --edition 85`: awaiting 1.
+
