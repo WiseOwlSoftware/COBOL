@@ -13,7 +13,7 @@
       *> XIII.3.3.4 GR1: the REPORTS clause names R2 R1 R3 with the
       *> IS/ARE omitted (the order of names is not significant), each
       *> the subject of one RD, each in one REPORT clause; the file
-      *> holds all three reports. §1985: XIII.3.5.3 SR2: the RD
+      *> holds all three reports. §1985:XIII.3.5.3 SR2: the RD
       *> clauses follow the report-name in any order (CONTROL before
       *> PAGE in R1, after it in R3; the PAGE phrases out of the
       *> format's sequence); SR3: LINE-COUNTER is qualified by the
