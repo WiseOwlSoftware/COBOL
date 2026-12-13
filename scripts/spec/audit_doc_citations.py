@@ -578,12 +578,13 @@ def main() -> int:
     misfiled, absent, ok = scan(citation_corpus.all_files(), elided)
 
     print(f"{ok + len(misfiled) + len(absent)} verbatim-shaped citations checked · {ok} correct")
-    print(f"⛔ {len(misfiled)} MISFILED (the text is real, the clause is wrong) — these are defects\n")
+    print(f"⛔ {len(misfiled)} MISFILED (the text is real, the clause is wrong) — these are defects\n" if misfiled
+          else "No citation is misfiled.\n")
     for rel, n, clause, quote, where, form in misfiled:
         print(f"  {rel}:{n} ({form})\n     says §{clause}  \"{quote[:70]}\"\n     really {where}\n")
 
     print(f"⛔ {len(elided)} ELIDED (the clause is right and the quotation marks are around words the "
-          f"standard does not contain in that order) — these are defects\n")
+          f"standard does not contain in that order) — these are defects\n" if elided else "No quotation is elided.\n")
     for rel, n, clause, quote, window, form in elided:
         print(f"  {rel}:{n} ({form})\n     says §{clause}  \"{quote[:70]}\"\n"
               f"     §{clause} carries those {len(cite_mod.norm(quote).split())} words in order "
@@ -591,7 +592,8 @@ def main() -> int:
 
     unread = unread_docs(citation_corpus.all_files())
     print(f"⛔ {len(unread)} UNREAD (a doc whose table rows quote the standard beside a citation, and not one of them is "
-          f"paired) — a shape this audit cannot read is a defect of the audit\n")
+          f"paired) — a shape this audit cannot read is a defect of the audit\n" if unread
+          else "Every doc's quoted rows are paired.\n")
     for rel, rows in unread:
         print(f"  {rel}: {rows} quoted row(s), 0 citations paired\n")
 
