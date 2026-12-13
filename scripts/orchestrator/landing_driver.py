@@ -305,7 +305,7 @@ def configure(cdir: pathlib.Path, supervisor_pid: int, settings: Settings) -> st
 
 def settings_in_force(cdir: pathlib.Path) -> tuple[str, int, Settings] | None:
     """(lane, supervisor pid, settings) of the recorded supervisor while it holds the loop's lock; None when no record
-    is in force (none, unreadable, or its supervisor no longer holds the loop): every lane then runs on the tick
+    is in force (none, unreadable, or its supervisor does not hold the loop's lock): every lane then runs on the tick
     defaults."""
     try:
         rec = coord.read_json(cdir / coord.LOOP_SUPERVISOR, None)

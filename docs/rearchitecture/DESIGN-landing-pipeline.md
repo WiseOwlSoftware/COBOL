@@ -594,11 +594,11 @@ reads.
   read each cycle; an OBSERVE lane's steps are its landing tick with `--observe <why>` alone, and `run.json` records each
   lane's mode, why and cause for `lane_health`'s `driver` figure.
 
-### 9.3 One driver serves every account lane and needs no session (PB7116)
+### 9.3 One driver serves every account lane and needs no session
 
-Work stopped reaching main whenever nothing drove a lane: a host restart with nobody logged on, a session that ended, a
-hand loop that finished its list (PB7104 measured holes of 62, 188, 118 and 447 minutes). The driver therefore serves
-every account, acts on its own, and is started by the host.
+Work reaches main only while something drives its lane, so nothing a person does or stops doing may leave a lane
+undriven: not a host restart with nobody logged on, not a session that ends, not a list of branches that has landed.
+The driver therefore serves every account, acts on its own, and is started by the host.
 
 - **One driver per coordination directory serves every account lane.** Its cycle runs, for each lane of
   `mailbox.PARTIES` in turn (`operator`, then `mythos`), that lane's steps (`land`, `review`), each a process launched as
