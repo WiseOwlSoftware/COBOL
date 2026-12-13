@@ -189,7 +189,7 @@ internal static class WindowsPseudoConsole
 
                 if (!sentinelSeen.Wait(budget.Ms) || WaitForSingleObject(process.hProcess, (uint)budget.Ms) != WaitObject0)
                 {
-                    // ⛔ Where it waits, BEFORE the kill (kb/Work PB5970): the managed stacks of the console's child and of
+                    // ⛔ Where it waits, BEFORE the kill: the managed stacks of the console's child and of
                     // every process it started, as ProcessObserver records a hung child, with what the host was doing.
                     string stacks = HungChildStacks.Capture(process.dwProcessId);
                     string host = HostLoad.Describe(hostAtStart, HostLoad.Sample());

@@ -6,11 +6,9 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The pseudoconsole runner's timeout path (kb/Work PB5970). A console case that ran past its budget used to end only the
-/// console's child, cmd.exe: the programs its script had started lived on and held the case directory (the observation
-/// log's SCRATCH-LEFT line after each timeout), and nothing recorded where the run waited. The runner now records the
-/// stacks of the child's whole tree before the kill, as <see cref="ProcessObserver"/> does for a hung child, and ends the
-/// whole tree before it throws.
+/// The pseudoconsole runner's timeout path. The console's child is cmd.exe, and the programs its script starts hold the
+/// case directory while they live, so a run past its budget records the stacks of the child's whole tree before the kill,
+/// as <see cref="ProcessObserver"/> does for a hung child, and ends every process of the tree before it throws.
 /// </summary>
 public sealed class WindowsPseudoConsoleTests
 {
