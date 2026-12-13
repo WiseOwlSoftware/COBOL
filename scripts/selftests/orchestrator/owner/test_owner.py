@@ -37,8 +37,9 @@ INCIDENT = "worktree-wf_37bfdf80-1fa-1"
 def _write(d: Path, name: str, status: str, branch: str, head: str, account: str | None, extra: str = "",
            body: str = "## Rule\nx\n") -> Path:
     field = f" · **account:** `{account}`" if account else ""
+    stamp = f"**ready-check:** `{head}` · audits GREEN · preflight GREEN (9 classes)\n" if status == "READY" else ""
     p = d / name
-    p.write_text(f"{status}\n# x\n**Status:** {status} · **branch:** `{branch}` · **HEAD:** `{head}`{field}{extra}\n\n{body}",
+    p.write_text(f"{status}\n# x\n**Status:** {status} · **branch:** `{branch}` · **HEAD:** `{head}`{field}{extra}\n{stamp}\n{body}",
                  encoding="utf-8", newline="\n")
     return p
 

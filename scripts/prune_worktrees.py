@@ -126,7 +126,9 @@ who acts next:
                    implementer's targeted tests and cheap audits passed, the whole-population gate has not run, and
                    the branch waits for a TRAIN (scripts/orchestrator/train.py), which merges N such branches, gates them
                    once, has them reviewed once and lands them once. A READY branch a train branch contains is IN FLIGHT,
-                   carried by it, and reads LANDED once the train has.
+                   carried by it, and reads LANDED once the train has. A READY report with no READY stamp at its HEAD
+                   (reports.Report.unstamped) is READY too, and its evidence says the train lane stamps it before a
+                   train carries it: the lane's work, never a decision.
   DECISION         everything else: a person or the operator decides — land it (via a finisher when SPLIT), or ABANDON it
                    with the decision recorded in its kb/Work note — and then it is deleted. Each row prints its evidence.
   OTHER ACCOUNT    (owner.py) the survey is read FOR one account (live_survey's `account`, the lane this
@@ -1078,9 +1080,14 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
                       f'Review {rv.verdict} at {rv.sha[:12]}, but the branch is at {row.tip[:12] or "?"}')
         return 'WAITING FOR REVIEW', (f'{rep.name}: Status {rep.status}, {unreviewed}: one cobol-reviewer reviews it (the '
                                       'review skill\'s branch form, kb/Work PB3027)')
-    if row.content not in LANDED_CONTENT and rep and rep.ready and rep.head and row.report_since == [] and not rep.lead_terminal:
+    if (row.content not in LANDED_CONTENT and rep and (rep.ready or rep.unstamped) and rep.head and row.report_since == []
+            and not rep.lead_terminal):
         # THE TRAIN'S INPUT (kb/Work PB6357 item 1): an implementer's READY report covering the tip. It runs no
         # whole-population gate and takes no review of its own; train.py gates it once with its siblings
+        if rep.unstamped:
+            # its READY stamp is not at its HEAD: the train lane stamps it first, so it is the lane's, never a decision
+            return 'READY', (f'{rep.name}: READY with no ready-check at its HEAD: the train lane stamps it (ready.py stamp, '
+                             'started detached by train_lane.ensure_stamps), then a train carries it')
         return 'READY', f'{rep.name}: READY, waits for a train (train.py plan; kb/Work PB6357)'
     if fresh:
         return 'IN FLIGHT', touched
