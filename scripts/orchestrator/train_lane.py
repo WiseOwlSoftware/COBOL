@@ -376,11 +376,13 @@ def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
     ready_names = {r.branch for r in ready}   # every branch that holds a READY report this lane trains: no partner
     if stands is not None:
         # MAIN RED stands: the one branch a train may carry is the fix of its job (DESIGN-landing-pipeline.md 4.1)
-        ready = [r for r in ready if r.branch == stands[1].branch]
+        fix = stands[1].branch
+        ready = [r for r in ready if r.branch == fix]
         if not ready:
-            say(f"train lane: ⛔ MAIN RED: its fix {stands[1].branch} "
-                + ("rides a train on its way to main: no other train is planned until main moves"
-                   if stands[1].branch in fx.carried() else "is not READY: no train is planned until it is"))
+            say(f"train lane: ⛔ MAIN RED: its fix {fix} "
+                + ("rides a train on its way to main: no other train is planned until main moves" if fix in fx.carried()
+                   else "went to main: no train is planned until the probe at the new head answers"
+                   if fix_landed(lane, stands[1], fx) else "is not READY: no train is planned until it is"))
             return False
     blocked = {b: k for b, k in ts.twice_parked(ts.history(lane)).items() if not fx.lane_fault_closed(k)}
     for b in sorted(set(blocked) & {r.branch for r in ready}):

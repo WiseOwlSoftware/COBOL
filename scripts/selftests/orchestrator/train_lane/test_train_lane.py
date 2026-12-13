@@ -839,7 +839,11 @@ def case_0772_while_main_red_stands_the_one_train_is_its_fix_alone_and_its_landi
                  (len(w.built), any(f"its fix {FIX} rides a train on its way to main" in s for s in w.said)), (2, True))
     w.head, w.landed = "moved", w.landed | {FIX}
     w.healed.add("moved")
-    w.step(3)
+    w.step()
+    expect.equal("the fix went to main: while the probe at the new head runs no train is planned, and that is said",
+                 (len(w.built), any(f"its fix {FIX} went to main: no train is planned until the probe" in s
+                                    for s in w.said)), (2, True))
+    w.step(2)
     w.run_out()
     events = [e["event"] for e in ts.lane_events(lane)]
     expect.equal("the fix merged: the probe at the new head passes, the record clears, and the next plan carries the "
