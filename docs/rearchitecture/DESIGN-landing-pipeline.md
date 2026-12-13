@@ -1029,7 +1029,7 @@ base keeps two reds' reports apart), its header the status, `**branch:**`, `**wo
 base), `**account:**` (the job's: the owner rule reads it, so the job's account trains it) and `**lead:**`, the note
 the finisher filed: the lowest kb/Work id whose note the branch adds since the base (`kb/Work/PB<n>.md`), else the
 lowest whose note it adds a finding beside (`kb/Work/PB<n>/...`), read from git (`jobs.main_lead`). A DONE whose branch
-adds no note, so no commit either, is PARKED (`ended_short`): nothing names its report, and the red is the account's
+adds no note since the base is PARKED (`ended_short`): nothing names its report, and the red is the account's
 again. A branch whose newest job is a `decide` job that returned DONE (the `decide` unit's FINISH of a parked
 branch, 7.5): closed at its tip whether or not the tip moved, gated like the first and written DONE (READY and ungated
 when a lane turned it back), once: the lane marks the job closed (`jobs.close_job`), and until then the job has the
