@@ -122,7 +122,7 @@ from test_population import GATED_ASSEMBLIES, PopulationError  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 from gate_audits import AUDITS_VERDICT, audit_shape_main  # noqa: E402
 from gate_verdict import BUSY, EXIT_BUSY, HUNG, NOT_RUN_CAUSES, PREFLIGHT, VERDICT, Outcome  # noqa: E402
-from gate_host import BESIDE, CAPTURE_CPU, Host, Spawn, _no_slot  # noqa: E402
+from gate_host import BESIDE, CAPTURE_CPU, SUITE_ASSEMBLY, Host, Spawn, _no_slot  # noqa: E402
 from gate_runs import AWAIT_PENDING_EXIT, AWAIT_WAIT_S, KEEP_RUNS, RECORD_SCHEMA, RUNS_LOCK, RUNS_LOCK_WAIT_S, RUN_LABEL, RUN_ROOT, VERDICT_FILE, gate_running, launch_and_follow, read_record, resolve_run, run_dirs, run_order, watch, write_pid  # noqa: E402
 from gate_reuse import Carry, PassCarry  # noqa: E402
 import host_resources  # noqa: E402  — THE host-resource signatures and their one judgement
@@ -133,9 +133,6 @@ import gate_watchdog  # noqa: E402  — THE hang watchdog's record
 import gate_differential  # noqa: E402  — THE program differential: Conformance cases byte-identical to a passed case
 import worktree_lease  # noqa: E402  — THE worktree lease (DESIGN-landing-pipeline.md section 9.1)
 import process_job  # noqa: E402  — THE opt-out of power throttling for the gate's whole tree
-
-#: The generated target that holds the conformance suite (scripts/build_targets.json): the suite lane runs its added cases.
-SUITE_TARGET = "conformance-suite"
 import toolchain  # noqa: E402  — THE reader of toolchain.env; its bump_advice is what a toolchain refusal says
 
 
@@ -541,9 +538,10 @@ class Gate:
                             f"(run {run.name})", 0)
 
     def _suite(self, out: Outcome, run: Path, lane: lane_classification.Lane) -> Outcome:
-        """THE SUITE LANE's end: the compiler built and the ADDED cases run on it (`Host.suite_cases`) over the suite this
-        gate generated; the audits were joined, GREEN, before this."""
-        ok, line = self.host.suite_cases(out.base, out.tree, run, self.generations.directory(SUITE_TARGET), _no_slot)
+        """THE SUITE LANE's end: the changed cases run by the Conformance target's suite rows (`Host.suite_cases`) over the
+        suite this gate generated; the audits were joined, GREEN, before this."""
+        ok, line = self.host.suite_cases(out.base, out.tree, run, self.generations.handed(SUITE_ASSEMBLY), _no_slot,
+                                         self.say)
         out.tree_end = self.host.measured_tree()
         if not ok:
             return self._finish(out, run, "RED", f"SUITE LANE RED — {line} (run {run.name})", 1)
