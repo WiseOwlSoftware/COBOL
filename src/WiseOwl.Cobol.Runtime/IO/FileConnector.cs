@@ -200,6 +200,11 @@ public abstract class FileConnector
     /// and the governed statement clears it when it ends, whatever its outcome.</summary>
     internal string? NamedOperandEntry { get; set; }
 
+    /// <summary>The value of the data item an OCCURS DEPENDING ON table of the named operand entry depends on, when that item is outside the entry
+    /// (<see cref="FileRegistry.NameOperandOutsideCount"/>): the occurrences a WRITE or REWRITE puts on the medium. The statement of the program that owns the item reads
+    /// it, whichever program registered the file's plans, and the governed statement clears it when it ends.</summary>
+    internal int NamedOperandOutsideCount { get; set; }
+
     /// <summary>The failing status of <see cref="CommitGate"/>, or null: the call every organization's WRITE and
     /// REWRITE makes once its own rules have passed and before it changes anything.</summary>
     private protected string? RefusedAtCommit() => CommitGate?.Invoke();

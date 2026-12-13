@@ -5,8 +5,10 @@
 *> source-format: free
 *> portable: unverified
 *>---
-*> 13.18.24.4 GR2 c): with no record description entry the items to format are those of the READ INTO or WRITE FROM operand. The USING transfer of a SORT reads
-*> no such operand, so it has no items to format: this implementation refuses the statement by name, COBOL7344 (docs/conformance/5/A.4.8.md, "Not provided").
+*> 13.18.24.4 GR2 c): with no record description entry the items to format are those of the data description entry of the READ INTO or WRITE FROM operand. The
+*> USING transfer of a SORT obtains each record "as if a READ statement with the NEXT phrase, the IGNORING LOCK phrase, and the AT END phrase had been executed"
+*> (14.9.40.4 GR12b): no INTO phrase, so GR2 c selects no entry and the standard defines no items to format. This implementation refuses the statement by name,
+*> COBOL7344 (docs/conformance/5/A.4.8.md, "Not provided"), rather than give the transfer an entry the standard does not name.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. FMTRLST.
 ENVIRONMENT DIVISION.
