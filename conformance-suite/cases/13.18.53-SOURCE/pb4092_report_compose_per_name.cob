@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4092_report_compose_per_name
       *> rules: [GR-14.7.5-3, GR-14.7.5-4, GR-7.3.25.4-6, GR-13.18.53.4-2, GR-13.18.41.4-2, DOC-A.1-70]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

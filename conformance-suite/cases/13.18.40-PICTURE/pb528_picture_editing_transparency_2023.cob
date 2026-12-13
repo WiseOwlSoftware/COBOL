@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb528_picture_editing_transparency_2023
 *> rules: [SR-13.18.40.3-12, SR-13.18.40.3-14, SR-13.18.40.3-24]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

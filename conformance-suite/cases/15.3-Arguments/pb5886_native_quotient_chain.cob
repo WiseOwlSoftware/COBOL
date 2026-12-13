@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5886_native_quotient_chain
       *> rules: [AR-15.3-6]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

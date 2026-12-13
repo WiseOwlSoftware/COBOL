@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_display_standard_device
 *> rules: [FMT-14.9.11.2, DOC-A.1-59]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

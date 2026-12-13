@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb233_call_exception_partition
 *> rules: [GR-14.6.13.1.3-1, GR-14.9.4.4-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_string_delimited_omitted_size
       *> rules: [SR-14.9.43.3-9]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

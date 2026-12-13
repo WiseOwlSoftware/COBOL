@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb64t6_locale_value_88
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

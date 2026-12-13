@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb678_sort_national_key_collating
 *> rules: [GR-14.9.24.4-5, GR-14.9.40.4-5]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

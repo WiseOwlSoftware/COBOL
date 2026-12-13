@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4589_cobol_words_substitute_synonym_of_commit_is_the_commit_statement
 *> rules: [GR-7.3.10.4-4, GR-14.9.7.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

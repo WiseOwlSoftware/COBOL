@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4381-exec-is-an-index-name
       *> rules: [GR-4.2.10-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---

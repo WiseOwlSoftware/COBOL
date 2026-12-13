@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1191_line_sequential_record_category
 *> rules: [GR-14.9.51.4-21]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

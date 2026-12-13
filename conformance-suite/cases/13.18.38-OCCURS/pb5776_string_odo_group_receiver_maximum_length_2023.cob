@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5776_string_odo_group_receiver_maximum_length_2023
       *> rules: [GR-13.18.38.4-8]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

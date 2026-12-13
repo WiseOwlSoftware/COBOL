@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_fdt_utc_adjust_vs_offset_direct
 *> rules: [RV-15.40.4-2, RV-15.40.4-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3222-by-value-formal-type-numeric
 *> rules: [SR-14.2.2-2]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1373_cobol_words_separators_header_populations
 *> rules: [SR-7.3.10.3-1, SR-7.3.10.3-4, FMT-7.3.10.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

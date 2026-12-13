@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5989-unary-spaced-runs-85
       *> rules: []
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5989. §1985:VI.6.2.2 (cite.py: OK): "must be preceded by a space and followed by a space".

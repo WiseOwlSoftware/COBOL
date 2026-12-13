@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb256_test_numval_leg_c_and_national
 *> rules: [RV-15.93.4-1, RV-15.95.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

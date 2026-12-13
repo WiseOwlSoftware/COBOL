@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3226_unstring_symbolic_delimiter
       *> rules: [GR-14.9.48.4-7, GR-14.9.48.4-8]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB3226 - a bare symbolic-character delimiter is a figurative constant WITHOUT the word ALL

@@ -411,8 +411,9 @@ def campaign_clusters(view: dict[str, Any], notes: dict[str, Note], texts: dict[
     a note declaring no site file is a group of its own, ordered by its blocked_by chain. A cluster's `files`, the set
     the partition checks, is collision_set: its notes' declared sets (`declared(text)`, declared_sets: the sites plus
     the member index's callers of what each note moves or changes; the J2 draft rule), which never steer the
-    clustering itself, plus its primary file. The clusters holding one dependent's blockers merge when they share a
-    depth and fit the cap, so the dependent can follow one successor chain. `texts` is {note: its file text}. `cap` is
+    clustering itself, plus its primary file. Clusters never merge for a dependent: blockers that share no member stay
+    their own groups (a shared file decides nothing, only a shared member is one change), and plan() makes a dependent
+    whose blockers sit in different groups wait for a later wave, with its reason. `texts` is {note: its file text}. `cap` is
     the group size, notes_cap's unless the campaign's measured pace lowered it (group_sizes.campaign_cap)."""
     cap = cap or notes_cap(rules)
     plannable: dict[str, dict] = {}
@@ -443,20 +444,6 @@ def campaign_clusters(view: dict[str, Any], notes: dict[str, Note], texts: dict[
                 c["notes"] = [{k: n[k] for k in ("id", "area", "harm", "title")} for n in c["notes"]]
             out[key] += cl
     deps = {nid: list(r["waiting_on"]) for nid, r in plannable.items() if r["waiting_on"]}
-    # A successor follows ONE chain, so a note whose blockers fell into two clusters of one depth would wait a whole
-    # wave. Merge those clusters while they fit the cap, so the blockers share one group and the dependent follows it.
-    for nid in deps:  # topological order
-        holders = [c for c in out["open"] if any(n["id"] in deps[nid] for n in c["notes"])]
-        if len(holders) < 2 or len({c["depth"] for c in holders}) > 1 or sum(len(c["notes"]) for c in holders) > cap:
-            continue
-        head = holders[0]
-        for c in holders[1:]:
-            head["notes"] += c["notes"]
-            head["harm"] += c["harm"]
-            set_claim(head, cluster_claim(head) | cluster_claim(c))
-            head["file"] = head["file"] or c["file"]
-            head["tier"] = min(head["tier"], c["tier"], key=work.tier_rank)
-            out["open"].remove(c)
     lift_tiers(out["open"], deps)
     return out["open"], out["half"], deps, waiting
 

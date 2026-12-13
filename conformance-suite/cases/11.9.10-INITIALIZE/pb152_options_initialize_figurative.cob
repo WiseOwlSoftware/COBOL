@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb152_options_initialize_figurative
 *> rules: [GR-11.9.10.4-5]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

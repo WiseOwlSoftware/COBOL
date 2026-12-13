@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb95_bare_usage_keywords
 *> rules: [FMT-13.18.60.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

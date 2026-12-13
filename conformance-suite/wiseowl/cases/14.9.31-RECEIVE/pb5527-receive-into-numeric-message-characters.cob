@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5527-receive-into-numeric-message-characters
       *> rules: [GR-14.9.31.4-1, GR-14.9.31.4-3]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> files: [pb5527-receive-into-numeric-message-characters-server.cbl]
       *> servers: {Balance: pb5527-receive-into-numeric-message-characters-server.cbl}
       *> source-format: fixed

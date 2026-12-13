@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3597_bit_run_tail_beside_a_redefines_canonical
 *> rules: [GR-14.9.20.4-5, GR-14.9.25.4-4]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

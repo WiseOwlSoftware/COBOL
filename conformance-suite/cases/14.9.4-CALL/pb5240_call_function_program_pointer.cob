@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5240_call_function_program_pointer
       *> rules: [SR-14.9.4.3-1, GR-14.9.4.4-3]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> CALL identifier-1 where identifier-1 is a user-defined

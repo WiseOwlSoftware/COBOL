@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5108_numeric_function_as_identifier
       *> rules: [GR-15.2-4, GR-15.2-5]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> kb/Work PB5108 - from ISO/IEC 1989:2002 a numeric or integer
