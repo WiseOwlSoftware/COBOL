@@ -38,8 +38,8 @@ RESULTS go to `--out` (default `conformance-suite/results/<compiler>/`, git-igno
 with its reason; totals per edition and per clause; the CHANGES) and `junit.xml` (FAIL a failure, NO VERDICT an
 error, NOT APPLICABLE skipped).
 
-THE CHANGES (§5) compare the run with `baselines/<compiler>/`: a regression (a recorded PASS that is no longer
-one), a new FAIL or NO VERDICT, any other change of verdict, an improvement, and a recorded test that did not run.
+THE CHANGES (§5) compare the run with `baselines/<compiler>/`: a regression (a recorded PASS that this run does
+not PASS), a new FAIL or NO VERDICT, any other change of verdict, an improvement, and a recorded test that did not run.
 The run is RED when a verdict differs from its recorded one (or has none) and is FAIL or NO VERDICT, or was a
 recorded PASS; so a second compiler's known failures are a regression net, never a permanently red leg, and a
 compiler with no baseline is RED on every FAIL. `--record-baseline` writes the run's verdicts as the baseline: a

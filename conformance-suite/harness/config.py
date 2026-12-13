@@ -567,7 +567,7 @@ def check_tree(root: Path, editions: list[str], requirable: frozenset[str],
     """Every problem of every adapter, profile and baseline under `root`, as `(relative path, message)`: the shape
     of each, an adapter naming no profile or mapping an edition its profile supports to nothing, a baseline of no
     adapter or of an edition that is no suite, and anything `baselines/` holds that is no compiler's directory (a
-    baseline naming a test its edition's suite no longer holds is `stale_records`, not a problem of the tree: the recorder
+    baseline naming a test its edition's suite does not hold is `stale_records`, not a problem of the tree: the recorder
     removes it). `suites`: edition -> its test ids."""
     out: list[tuple[str, str]] = []
     profiles: dict[str, Profile] = {}
