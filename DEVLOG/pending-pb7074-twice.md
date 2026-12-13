@@ -12,10 +12,12 @@ exhausted second run, the held release, and the close refusal.
   dead again, on a host with no resource signature, is `RED — UNJUDGED TWICE` (`Gate._twice`, at the exclusive stage,
   the preflight and the verdict). A preflight death ends the gate as a preflight hang does (`Gate._lost`).
 - **A first hang and an exhausted second run.** A HUNG gate is no verdict about the train (`train_state.READ_PHASE`):
-  the lane gates the same train again in the same worktree and never bisects a first hang. After GATE_TRIES gates with
-  no verdict it holds the train one HOLD_MIN (`held`) and gates the same train again. The train is kept, and its
+  a hang of the train, a half or the base's control is gated again in the same worktree, and a first hang is never
+  searched or bisected. The fold's special case that sent only the control's hang to UNJUDGED is gone, since every hang
+  enters it; `train.locate` still refuses a control that is neither GREEN nor RED. After GATE_TRIES gates with no
+  verdict the lane holds the train one HOLD_MIN (`held`) and gates the same train again. The train is kept, and its
   members ride no other train. `train.locate` lost its probe-first and confirmed modes: a red that names no check
-  starts at the bisection.
+  starts at step 4, the base's own gate.
 - **The held release.** A GREEN that observed a case or host only the second time is GREEN, not RUNNING. The lane
   journals one `unobserved` event per case: the case, the runs that could not judge it and the run that passed it,
   each with its host's reading (`host_reading`), and the members. It tells the account once per held read and waits in

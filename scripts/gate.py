@@ -370,6 +370,7 @@ class Gate:
         # tooling, `TOOLING_ONLY`), so they do not stand ahead of the slot and the build as a serial valley: a red one
         # STOPS the test hosts (`_audits`), and `_audit_red` ends the gate RED at each point it can be seen before they start
         # (fail fast: an audit-only red is found before the hosts start).
+        self.host.self_test_verdicts = run   # the self-tests' verdict files are this run's record (self_tests.py)
         self._beside(out, "audits", lambda: self._audits(out, lane.tooling))
         if lane.inert:
             # ⭐ THE INERT LANE (DESIGN-test-build-ci.md §3.18): every changed path is one NO TEST reads

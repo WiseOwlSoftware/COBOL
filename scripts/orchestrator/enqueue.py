@@ -243,7 +243,11 @@ EXIT_LAND_BUSY = 13   # another `land` of this branch holds the worktree's land 
 EXIT_UNTESTED = 14    # no recorded GREEN local gate covers the branch's tip: nobody tested it (kb/Work PB3612)
 EXIT_PREDECESSOR_QUEUED = 15   # the branch carries a stamped DEVLOG entry of a still-open pull request: nothing is wrong, main will have it
 EXIT_STORE_UNPUBLISHED = 16   # the branch is pushed but this host's passes could not be published to the store ref: no pull request is opened (kb/Work PB5235)
-EXIT_REFUSED = 6   # a landing check refused the branch (DEVLOG, register, diagnostic prefix, retired names, code reads; NO ENTRY): a finisher's stop; a refused TRAIN releases its members (train.refuse)
+#: A landing check refused the branch (`CHECKS`: DEVLOG, register, diagnostic prefix, retired names, code reads, edges,
+#: comment history, the conformance suite), or the DEVLOG stamp left no single entry to title it (NO ENTRY, DEVLOG STAMP
+#: FAILED): the branch is STOPPED, a train's as any other's (its report, its members' and its gate stay as they are), and
+#: the review lane's refusal finisher takes it, briefed by the refusing check's own lines (`refusing_output`).
+EXIT_REFUSED = 6
 EXIT_TRAIN_WAITING = 18   # step 0b: READY branches wait for a train and the branch is no train: nothing ran, nothing is red; landed once none waits (kb/Work PB6357)
 EXIT_NOT_JUMPED = 17   # --fix-first: GitHub refused the jump to the queue's front; the pull request is queued at the BACK with auto-merge, as any landing (kb/Work PB5483)
 #: THE LAND LOCK: `<worktree git dir>/cobol-land.lock`, an exclusive OS lock (gate_slot.ExclusiveLock,
@@ -346,7 +350,8 @@ def refusing_output(log: str) -> list[str]:
     """The lines of a landing's log that the REFUSING check printed: those after the last `CHECK_MARK` line (`run_checks`
     stops at the first refusal, so the last check announced is the one that refused) up to enqueue's own `⛔ enqueue:`
     line. Never a line of a check that passed (its warnings name paths a refusal does not concern). A log with no mark
-    (written before the mark existed) yields none: a refusal then blames by its verdict line alone (`train.refuse`)."""
+    yields none (NO ENTRY and DEVLOG STAMP FAILED refuse before any check runs): the refusal's brief is then its verdict
+    line alone (review_lane.refusal_brief)."""
     lines = log.splitlines()
     marks = [i for i, ln in enumerate(lines) if ln.startswith(CHECK_MARK)]
     if not marks:

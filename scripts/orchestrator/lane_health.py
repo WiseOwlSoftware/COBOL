@@ -227,7 +227,7 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
         if hands > rules["hand_24h"]:
             past.append(f"{hands} hand events in 24 h")
         if isinstance(red := coord.read_json(lane / MAIN_RED, None), dict):
-            past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or [])} (no train is planned)")
+            past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or []) or 'its own gate, naming no check'} (no train is planned)")
         if driver != "ACT" and h.stalled:
             past.append(f"driver {driver} while {h.stalled}")
         flow_txt = " · ".join(f"{v if v is not None else 'UNMEASURED'} {FLOW_KEYS[k]}" for k, v in flow.items())

@@ -19,7 +19,8 @@ THE PHASES (section 7.2), each entered by an event; train_lane.STEPS names the s
   RED       `gate-read` RED; `shelved` keeps it there with its report shelved; `probe` (a probe's answers) and
             `control` (the base's whole-population gate read) return the search to it
   PROBING   `probe-launched`: a probe of the failed checks runs (section 4)
-  UNJUDGED  `gate-read` NONE or HUNG (no verdict about the train: a hang is a sample, never a test red)
+  UNJUDGED  `gate-read` NONE or HUNG (no verdict about the subject: a hang of the train, a half or the base's control
+            is a sample, never a test red and never MAIN RED)
   RELEASED  `released`
   LOCATED   `located`: the search ended (members named, MAIN RED, a flake, or nobody)
   HELD      `held`: gated again from try 1 once the hold ends; no deadline runs while it lasts
