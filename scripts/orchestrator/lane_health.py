@@ -8,7 +8,11 @@ It reads the train lanes' journals (`<coord>/train-lane/<account>/trains/*.jsonl
 (`<coord>/landing/hand.jsonl`, `hand_event`) and the landing driver's run record, and prints for each account the last 7
 days: trains planned, red, the red rate; gate-hours read back and those not GREEN; faults in the last 24 hours (a
 train's own `fault` events and the planner's, `plan-fault` and `reshelve-fault` of the lane journal), parked trains, parked
-trains whose report is still unshelved (a park whose shelve keeps failing), trains held twice; the longest an open train has sat in a phase that is not a wait; hand events in 24 hours; the
+trains whose report is still unshelved (a park whose shelve keeps failing), trains held twice by the gate's hold; the
+longest an open train has sat in a phase that is not a wait, in ticks in which the driver acted (`State.acting_s`); the
+open train an OBSERVE hold holds (section 9.2: the ticks in which the driver does not act), with the phase under the hold,
+how long and why, a plain figure: no deadline runs and no fault counts while it holds, so it is never stalled, never a
+fault and never a hold of the gate's, and it prints ⛔ only beside a driver that is not running at all; hand events in 24 hours; the
 open bounces (a branch whose landing journal, `<coord>/landing/<branch slug>.jsonl`, ends in `bounced`: section 9.2),
 each with its age; the driver, with its mode (ACT, or OBSERVE and why: section 9.2); and MAIN RED (`main-red.json`,
 train_lane.py: a check of a red train failed at its base alone, so the lane plans no train), which always prints ⛔.
@@ -94,6 +98,7 @@ class Health:
     held_twice: list[str] = dataclasses.field(default_factory=list)
     stalled_min: float = 0.0
     stalled: str = ""
+    held: str = ""          # the open train an OBSERVE hold holds: the train, the phase under the hold, how long, why
 
     @property
     def red_pct(self) -> float:
@@ -149,10 +154,13 @@ def account_health(cdir: pathlib.Path, account: str, now: float, days: float = 7
                 h.faults_24h += 1
         if st.phase == ts.PARKED and planned >= since:
             h.parked.append(st.train)
-        if sum(1 for ev in events if ev["event"] == "held") >= 2:
+        if sum(1 for ev in events if ev["event"] == "held" and ev.get("cause") != ts.OBSERVE) >= 2:
             h.held_twice.append(st.train)
-        if not st.terminal and st.phase not in WAITS and (age := (now - st.entered) / 60) > h.stalled_min:
+        if not st.terminal and st.phase not in WAITS and (age := st.acting_s(now) / 60) > h.stalled_min:
             h.stalled_min, h.stalled = age, f"{st.train} in {st.phase}"
+        if not st.terminal and st.hold is not None:
+            h.held = (f"{st.train} in {st.held_phase} {(now - float(st.hold['since'])) / 60:.0f} min "
+                      f"({st.hold.get('why')})")
     h.faults_24h += sum(1 for ev in ts.lane_events(lane)
                         if ev.get("event") in LANE_FAULTS and float(ev.get("t") or 0) >= now - DAY)
     return h
@@ -242,13 +250,15 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
             past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or [])} (no train is planned)")
         if driver != "ACT" and h.stalled:
             past.append(f"driver {driver} while {h.stalled}")
+        elif driver.startswith("STOPPED") and h.held:
+            past.append(f"driver {driver} while {h.held} is held")
         if bounces:
             past.append("bounce open: " + ", ".join(f"{b} #{n} {m:.0f} min" for b, n, m in bounces))
         flow_txt = " · ".join(f"{v if v is not None else 'UNMEASURED'} {FLOW_KEYS[k]}" for k, v in flow.items())
         text = (f"{h.account} 7d: {h.trains} trains, {h.red} red ({h.red_pct:.0f} %) · wasted {h.wasted_min / 60:.1f} of "
                 f"{h.gate_min / 60:.1f} gate-h ({h.wasted_pct:.0f} %) · {h.faults_24h} faults 24h, {len(h.parked)} parked · "
-                f"{hands} hand · stalled max {h.stalled_min:.0f} min · {len(bounces)} bounce(s) open · {flow_txt} · "
-                f"driver {driver}")
+                f"{hands} hand · stalled max {h.stalled_min:.0f} min · " + (f"held {h.held} · " if h.held else "")
+                + f"{len(bounces)} bounce(s) open · {flow_txt} · driver {driver}")
         out.append(("⛔ " + text + " — " + "; ".join(past)) if past else text)
     return out or ["no train lane journal yet"]
 
