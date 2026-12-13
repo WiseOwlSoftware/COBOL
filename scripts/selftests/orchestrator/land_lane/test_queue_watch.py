@@ -904,11 +904,12 @@ def case_026_finish_bounce_shelves_a_train_and_splits_a_branch(expect):
     inbox = sorted(m["subject"] for m in mailbox.listing(c, "mythos"))
     expect("finish_bounce: a bounced train's report is shelved under the bounce's section and its member is READY again; "
            "a branch's own DONE report turns SPLIT with the section, so the planner plans its finisher; a report that "
-           "is no longer DONE is said, never raised; each bounce is one question in the owner's inbox",
+           "already carries the section is left as it is (the ensure), never raised twice; each bounce is one question in the owner's inbox",
            not released.exists() and shelved.is_file() and ll.BOUNCED_SECTION in shelved.read_text(encoding="utf-8")
            and "READY again: b-a" in did_train
            and reports.parse_report(plain).status == "SPLIT" and ll.BOUNCED_SECTION in plain.read_text(encoding="utf-8")
-           and "SPLIT for its finisher" in did_plain and "could NOT be marked" in did_again
+           and "SPLIT for its finisher" in did_plain and "SPLIT for its finisher" in did_again
+           and plain.read_text(encoding="utf-8").count(ll.BOUNCED_SECTION) == 1
            and inbox == ["Landing BOUNCED: PR #1 (train-T9)", "Landing BOUNCED: PR #2 (b-n)", "Landing BOUNCED: PR #3 (b-n)"],
            f"{did_train} | {did_plain} | {did_again} | {inbox} | {said}")
 

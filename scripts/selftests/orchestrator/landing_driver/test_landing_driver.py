@@ -86,7 +86,8 @@ def _train_lane(c: Path) -> Path:
 
 def case_020_a_path_in_flight_makes_the_driver_cycle_again_within_the_fast_wait(expect):
     c = _cdir()
-    coord.write_json(_train_lane(c) / "cycle.json", {"train": "t", "gate": {}})
+    import train_state  # noqa: PLC0415  (the train's journal: its open train is a path in flight)
+    train_state.append(train_state.journal_path(_train_lane(c), "t"), 0.0, "planned", train="t", members=[["m", "1" * 40]])
     wait = ld.cycle(c, Path("repo"), [], "t0", _sup(c), lambda s: None, Runner(c))
     expect.equal("a train cycle in flight: the fast wait, not the supervisor's period", wait, ld.FAST_S)
     expect("the fast wait is far under the lane period the supervisor ticked at", ld.FAST_S * 4 <= ld.IDLE_S)
@@ -259,7 +260,11 @@ def case_110_every_path_in_flight_is_named_once_with_the_step_that_moves_it_next
     """THE PATH RECORDS (module doc): each lane's own per-path record, read into one list the run record carries after
     every cycle and `status` prints; a train's members are its path, never listed again from the survey."""
     c = _cdir()
-    coord.write_json(_train_lane(c) / "cycle.json", {"train": "T1", "members": ["m1", "m2"], "gate": {"head": "e" * 40}})
+    import train_state  # noqa: PLC0415  (the train's journal: its open train is a path in flight)
+    jp = train_state.journal_path(_train_lane(c), "T1")
+    train_state.append(jp, 0.0, "planned", train="T1", members=[["m1", "1" * 40], ["m2", "2" * 40]])
+    train_state.append(jp, 0.0, "built", subject="T1", branch="train-T1", worktree="w", head="e" * 40, base="b",
+                       merged=["m1", "m2"], dropped={})
     atts = land_lane.lane_dir(c) / land_lane.ATTEMPTS
     atts.mkdir(parents=True)
     coord.write_json(atts / "000001-y.json", {"branch": "y", "id": "1", "head": "f" * 40})   # no rc: running
