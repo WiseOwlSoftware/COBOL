@@ -881,8 +881,8 @@ def read_stamp(lane: pathlib.Path, st: ts.Stamp, fx: Effects, say: Say) -> None:
 def ensure_stamps(lane: pathlib.Path, fx: Effects, say: Say) -> None:
     """THE TRAIN LANE STAMPS (section 5.2), so no READY report is stranded: every READY report with no stamp at its HEAD
     (`fx.unstamped`, train.unstamped_branches) gets a stamp, `ensure_stamp` for each in its own guard. A RED round whose
-    report is no longer READY and unstamped at its head is journaled `marked` with why it was skipped. A failure of the
-    reading itself is the lane's `stamp-fault` (lane.jsonl), and the train's steps go on."""
+    report is not READY with no stamp at its head (SPLIT, moved on or stamped) is journaled `marked` with why it was
+    skipped. A failure of the reading itself is the lane's `stamp-fault` (lane.jsonl), and the train's steps go on."""
     try:
         unstamped = fx.unstamped()
     except KeyboardInterrupt:
@@ -902,14 +902,14 @@ def ensure_stamps(lane: pathlib.Path, fx: Effects, say: Say) -> None:
     for st in rounds.values():
         if st.phase == ts.STAMP_RED and not st.marked and not ts.same_head(listed.get(st.branch, ""), st.head):
             ts.append(ts.stamp_path(lane, st.branch), fx.now(), "marked", head=st.head,
-                      skipped="its report is no longer READY with no stamp at this head")
+                      skipped="its report is not READY with no stamp at this head")
 
 
 def ensure_stamp(lane: pathlib.Path, r: train.Ready, st: ts.Stamp | None, fx: Effects, say: Say) -> None:
     """ONE BRANCH'S ROUND, an ENSURE: no round at this HEAD starts the first stamp (`start_stamp`); a stamp in flight is
     waited for (one at a time per branch); a RED one turns the report SPLIT under `## Ready stamp RED at <head>` with
     its reds, its findings and the journal (`fx.mark`, then `marked`); one that died, or ended with nothing stamped (a
-    REFUSED answer, or a WRITTEN one whose stamp the report no longer carries), is started again up to STAMP_TRIES in
+    REFUSED answer, or a WRITTEN one whose stamp the report does not carry), is started again up to STAMP_TRIES in
     all, and then, or after FAULT_MAX faults in a row, the branch is PARKED and its account told once (`park_stamp`)."""
     head = str(r.report.head or r.tip)
     if st is not None and st.phase == ts.PARKED:
