@@ -62,7 +62,7 @@ class World:
             self.readies.append(train.Ready(b, rep, f"{i + 1}" * 12, "operator"))
         self.red, self.n, self.docs = set(red), n, set(docs)
         self.gone: set[str] = set()          # carried by a released train, marked red, or moved on
-        self.landed: set[str] = set()        # members whose released train reached main (no longer carried)
+        self.landed: set[str] = set()        # members whose released train is on main (no live train carries them)
         self.stale: dict[str, str] = {}      # branch -> the conflict with the base
         self.waits: dict[str, str] = {}      # branch -> the chosen member it conflicts with
         self.built: list[tuple[str, list[str]]] = []
