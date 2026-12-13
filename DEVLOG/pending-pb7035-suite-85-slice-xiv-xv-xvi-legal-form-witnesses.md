@@ -52,6 +52,13 @@ defined to the message control system (MCS)", §1985:XIV.2.2.4 GR4, by the imple
 `w85_pb7035_when_compiled_contained_program` no longer compares WHEN-COMPILED with CURRENT-DATE (R1-3): no rule orders
 the two local-time readings, and a clock set back between the compile and the run reversed them.
 
+**Console runner (kb/Work PB5970).** The review finisher's gate was red on one case only, the console-listing "text" case,
+whose pseudoconsole child timed out at 120 s (the class passed 10/10 alone at the same build). `WindowsPseudoConsole.Run`
+now records the stacks of the child's whole tree before the kill (`HungChildStacks.Capture`, as `ProcessObserver` does) and
+ends the whole tree, where it ended only `cmd.exe` and left the script's programs holding the case directory; the replay test
+`WindowsPseudoConsoleTests` fails on the old kill and passes on the new one. The timeout's own cause waits for the stacks of
+its next sighting (`kb/Work/PB5970/2026-12-12-console-listing-text-train-20261213t014516z-stacks-and-tree-kill.md`).
+
 **Records re-recorded** (derived; each by its tool): `wiseowl/status-reads/85.json`, `wiseowl/points/*` and
 `wiseowl/points-inputs.json` (`coverage.py --record`), `measurements/gnucobol.json` and `baselines/gnucobol.json`
 (`measurements.py record`).
