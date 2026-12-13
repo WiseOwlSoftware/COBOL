@@ -15,10 +15,10 @@
       *> §1985:X.5.4.4 GR2: executing EXIT PROGRAM in a called program
       *> that is not initial "causes execution to continue with the next
       *> executable statement following the CALL statement in the
-      *> calling program". PB7033-CB opens a file that does not exist;
-      *> the error invokes the one USE procedure written for the file,
-      *> whose EXIT PROGRAM returns to the caller before the line
-      *> "CB NOT REACHED".
+      *> calling program". PB7033-CB reads past the end of a file whose
+      *> READ has no AT END phrase; the at end condition invokes the one
+      *> USE procedure written for the file, whose EXIT PROGRAM returns
+      *> to the caller before the line "CB NOT REACHED".
       *> The legs fail if a form is refused, if control stays in the
       *> called program after EXIT PROGRAM, or if PB7033-CD continues
       *> past its EXIT PROGRAM when FLAG is Y (a second "CD FELL
@@ -42,7 +42,7 @@
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT IN-FILE ASSIGN TO "PB7033-NOFILE".
+           SELECT IN-FILE ASSIGN TO "PB7033E1".
        DATA DIVISION.
        FILE SECTION.
        FD  IN-FILE.
@@ -58,7 +58,13 @@
        CB-SEC SECTION.
        CB-PARA.
            DISPLAY "CB START".
+           OPEN OUTPUT IN-FILE.
+           MOVE "ONE.." TO IN-REC.
+           WRITE IN-REC.
+           CLOSE IN-FILE.
            OPEN INPUT IN-FILE.
+           READ IN-FILE.
+           READ IN-FILE.
            DISPLAY "CB NOT REACHED".
            EXIT PROGRAM.
        END PROGRAM PB7033-CB.

@@ -15,9 +15,10 @@
       *> PB7033-RA, has no declarative, so RA's GLOBAL declaratives are
       *> selected for the two conditions RB causes: the TERMINATE that
       *> presents the control footing CF-FIN of the global report RPT-1,
-      *> and the error of OPEN INPUT of the global file GL-FILE, which
-      *> does not exist. The second declarative omits the optional word
-      *> ON of the §1985:X.5.5.2 format.
+      *> and the at end condition of a READ without AT END phrase on the
+      *> global file GL-FILE, whose one record RA wrote. The second
+      *> declarative omits the optional word ON of the §1985:X.5.5.2
+      *> format.
       *> The legs fail if the declarative of the container does not run
       *> for a condition raised in the contained program, runs for
       *> neither condition, or runs at the wrong time: the lines "RA ERR
@@ -29,7 +30,7 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT RPT-FILE ASSIGN TO "PB7033U1".
-           SELECT GL-FILE ASSIGN TO "PB7033-NOFILE".
+           SELECT GL-FILE ASSIGN TO "PB7033U2".
        DATA DIVISION.
        FILE SECTION.
        FD  RPT-FILE
@@ -56,6 +57,10 @@
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
+           OPEN OUTPUT GL-FILE.
+           MOVE "ONE.." TO GL-REC.
+           WRITE GL-REC.
+           CLOSE GL-FILE.
            OPEN OUTPUT RPT-FILE.
            INITIATE RPT-1.
            GENERATE DET-LINE.
@@ -69,6 +74,8 @@
        RB-PARA.
            DISPLAY "RB START".
            OPEN INPUT GL-FILE.
+           READ GL-FILE.
+           READ GL-FILE.
            TERMINATE RPT-1.
            DISPLAY "RB DONE".
            EXIT PROGRAM.
