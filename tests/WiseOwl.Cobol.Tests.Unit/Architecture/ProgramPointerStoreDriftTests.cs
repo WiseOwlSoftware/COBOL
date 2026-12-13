@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
 /// <summary>
 /// ⛔ §2023:14.9.39.3 SR22 OVER A PROGRAM-POINTER PAIR IS DECIDED ONCE, IN THE REGIME THE STORE IS IN. A SET of a
-/// program-pointer (<c>SetPointerBinder.PointerAssignmentReason</c>), a SET TO ADDRESS OF PROGRAM
+/// program-pointer (<c>PointerStoreScreen.PointerAssignmentReason</c>), a SET TO ADDRESS OF PROGRAM
 /// (<c>SetAddressBinder.BindSetProgramAddress</c>) and a program-address-identifier argument
 /// (<c>PtrBinder.AddressConformanceReason</c>) ask one predicate, <c>PrototypeSignatures.ProgramPointerStore</c>. An argument passed BY
 /// CONTENT or BY VALUE is held to the SET regime (§2023:14.8.2.3.3 GR2: "the same as if a SET statement were performed"), whose
@@ -59,14 +59,14 @@ public sealed class ProgramPointerStoreDriftTests
     {
         (string File, string Member)[] routes =
         [
-            ("PtrBinder.cs", "internal string? AddressConformanceReason("),
-            ("SetPointerBinder.cs", "internal string? PointerAssignmentReason("),
-            ("SetAddressBinder.cs", "internal BoundStatement BindSetProgramAddress("),
-            ("SetAddressBinder.cs", "private bool RestrictedReceiverNeedsPrototype("),
+            ("Verbs/PtrBinder.cs", "internal string? AddressConformanceReason("),
+            ("Verbs/PointerStoreScreen.cs", "internal string? PointerAssignmentReason("),
+            ("Verbs/SetAddressBinder.cs", "internal BoundStatement BindSetProgramAddress("),
+            ("Verbs/SetAddressBinder.cs", "private bool RestrictedReceiverNeedsPrototype("),
         ];
         foreach (var (file, member) in routes)
         {
-            string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", file));
+            string text = File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Compiler", "Binding", "Procedure", .. file.Split('/')]));
             int start = text.IndexOf(member, StringComparison.Ordinal);
             Assert.True(start >= 0, $"{file} {member} moved: update this guard");
             int next = text.IndexOf("\n    /// <summary>", start + member.Length, StringComparison.Ordinal);
