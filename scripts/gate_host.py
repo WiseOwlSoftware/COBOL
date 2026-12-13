@@ -670,7 +670,8 @@ class Host:
         """THE BUILT SETTLERS over this worktree's build (`settle.run`; DESIGN-landing-pipeline.md section 5.3): each command
         in the slot (`spawn`) under the environment every test host starts from (`product_clear_env`, so no operator
         variable, such as the edges what-if, reaches it) with its own variables added; `may_commit` is asked before their
-        one commit. SettleError when the worktree is none a settler may commit in."""
+        one commit. SettleError when the worktree is none a settler may commit in, when a path outside a settler's files
+        changes while it runs, or when a put-back fails (`settle.run`)."""
         return settle.run(self.repo, settlers=settlers, say=say, spawn=spawn, may_commit=may_commit,
                           env={**product_clear_env(), "DOTNET_CLI_UI_LANGUAGE": "en"}, timeout_s=SETTLE_TIMEOUT_S)
 
