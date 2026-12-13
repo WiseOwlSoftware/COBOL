@@ -61,11 +61,6 @@ class Generations:
             return GenerationFailed(type(e).__name__, str(e))
         return None
 
-    def directory(self, name: str) -> Path | None:
-        """The directory this gate generated the target `name` into (`generate`), or None when it generated none."""
-        g = self._generations.get(name)
-        return Path(g.directory) if g is not None else None
-
     def handed(self, asm: str) -> dict[str, str]:
         """What `asm`'s host (and its listing) is handed (kb/Work PB5231; `host_env`): for each generated target its target
         depends on, that target's variable naming the output directory this gate generated and keyed it on."""
