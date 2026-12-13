@@ -3086,8 +3086,10 @@ test, so `classify` (CI's `changes` job) calls it the full lane and the merge gr
 reads it again (`gate_host.Host.lane`, `lane_classification.suite_lane`): when at least one path is an ADDED file under
 `conformance-suite/cases/` and every other path is an added case file, a `.json` or `.md` file under the records the cases
 grow (`SUITE_RECORDS`: the baselines, measurements, points, points inputs and status reads, the NIST crosswalk, `kb/Work/`
-and `DEVLOG/pending-`) or inert, it is the SUITE LANE (`lane=suite`). An edited or deleted case, a harness script, the
-compiler or any other test is not. The gate joins the audits (the generator's refusals, the points records and the coverage
+and `DEVLOG/pending-`), the expected diagnostics of an added case (`conformance-suite/wiseowl/diagnostics/<id>.json`,
+its id an added case file's) or inert, it is the SUITE LANE (`lane=suite`). An edited or deleted case, a harness script,
+the compiler or any other test is not, and the full lane's reason then names the first path that keeps the change out
+(`suite_refusal`). The gate joins the audits (the generator's refusals, the points records and the coverage
 are among them), brings the generated suite up to date, and runs every case of each case folder the change adds a file to
 (`lane_classification.suite_case_folders`: an added sidecar beside an existing case, an edition's `.out` or a copybook,
 changes that case as much as an added `.cob`) the way the merge group runs it: the Conformance target built, its

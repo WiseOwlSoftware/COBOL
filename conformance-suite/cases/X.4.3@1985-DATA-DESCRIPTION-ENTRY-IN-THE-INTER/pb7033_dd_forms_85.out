@@ -1,0 +1,14 @@
+D1 external and global ok
+D2 redefines ok
+D3 sign forms ok
+D4 usage forms ok
+D6 table entry ok
+D5 index usage ok
+D7 table with index ok
+D8 depending table ok
+D9 depending table short ok
+D10 synchronized ok
+D11 [   ab]
+D12 [   cd]
+D13 [     ]
+D14 [005  ]
