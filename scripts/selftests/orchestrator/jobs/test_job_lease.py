@@ -525,7 +525,7 @@ def case_120_replay_a_decide_job_on_a_branch_no_worktree_holds_starts_born_lease
     expect.equal("the worktree stands, leased to the job, before its agent starts: the job names it, on its branch, "
                  "and starts under that very lease",
                  (rc, seen, job and job.worktree, job and lock and job.lease == lock.id,
-                  (wt / ".git").exists() and repo.git("-C", str(wt), "rev-parse", "--abbrev-ref", "HEAD")),
+                  (wt / ".git").exists() and repo.git("rev-parse", "--abbrev-ref", "HEAD", cwd=wt)),
                  (0, [(True, ("job", jid))], str(wt), True, "pb3-branch"))
     prompt = (jobs.jobs_dir(c) / f"{jid}-0.md").read_text(encoding="utf-8")
     expect("its prompt names that worktree, and never tells the agent to add one",
