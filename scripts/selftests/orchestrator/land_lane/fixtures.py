@@ -213,13 +213,18 @@ class TrainStop:
     def tick(self, budget: str = "go", origin: rl.Publication | None = None,
              brief_for: Callable[[str], str] | None = None) -> list[dict[str, Any]]:
         """One review lane tick (a CONFLICT finisher's brief from `brief_for`, its files unread): -> the runs it
-        started."""
+        started. The train module's git (a park reads the train's own commits: train.park_released) reads the
+        worktree's own repository, where the train has no commit of its own, never the checkout the test runs in."""
         before = {r["id"] for r in rl.runs(self.c)}
-        rl.tick(self.c, pathlib.Path("repo"), budget=lambda: budget, start=self.start,
-                alive=lambda r: r.get("pid") in self.live, tip=self.tips.get,
-                publication_of=lambda wt, b, t: origin or rl.Publication(rl.PUSHED, t),
-                push=lambda wt, b, t: self.pushes.append((b, t)), brief_for=brief_for, files_for=lambda r: None,
-                now=dt.datetime.now(dt.timezone.utc), say=self.said.append)
+        saved, train.REPO = train.REPO, self.repo.path
+        try:
+            rl.tick(self.c, pathlib.Path("repo"), budget=lambda: budget, start=self.start,
+                    alive=lambda r: r.get("pid") in self.live, tip=self.tips.get,
+                    publication_of=lambda wt, b, t: origin or rl.Publication(rl.PUSHED, t),
+                    push=lambda wt, b, t: self.pushes.append((b, t)), brief_for=brief_for, files_for=lambda r: None,
+                    now=dt.datetime.now(dt.timezone.utc), say=self.said.append)
+        finally:
+            train.REPO = saved
         return [r for r in rl.runs(self.c) if r["id"] not in before]
 
     def end(self, run: dict[str, Any], end_head: str) -> None:

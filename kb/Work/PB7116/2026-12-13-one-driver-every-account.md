@@ -77,7 +77,7 @@ fails on a copy of the branch with that fix undone (the controls):
    line is written before the launch. Case 230's replay launches for real. Every log the driver shares (`ensure`'s
    line, the moved streams of finding 10) opens through `detached.open_shared_log`, the one opener PB7122 built, and so
    does the one other runner that hands its log to a child, `jobs.run_job` (its sibling). Cases 230, 290 and
-   `test_jobs.py` case 110.
+   `test_jobs.py` case 120.
 10. **pythonw has no stderr.** `streams_to_log` points stdout and stderr at the driver's log. Case 290.
 11. **`except OSError` in the launcher was too broad.** Only `REFUSED_BREAKAWAY` (error 5) is the refusal; any other
    error raises. Case: `detached.py --self-test`, "its log says no refused breakaway".

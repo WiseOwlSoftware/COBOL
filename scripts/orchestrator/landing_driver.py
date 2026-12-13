@@ -146,12 +146,12 @@ STOP, QUOTA, ACCOUNT = "stop", "quota", "account"
 LANES = mailbox.PARTIES
 
 #: The survey states whose next step the driver's own cycle starts (the train lane builds a READY branch, the landing lane
-#: lands a WAITING TO LAND one, the review lane reviews or finishes the other two). STOPPED waits for the operator (but a
-#: CONFLICT or REFUSAL stop the review lane finishes, which `paths` reads from the lane's own rules), and an ENQUEUED or NOT QUEUED
-#: branch is the queue watch's, which `paths` reads from its attempt. A BOUNCED branch whose queue watch ended at a red
-#: (land_lane.bounce_stop) is in flight only while the review lane's bounce finisher is due: a held one, or one whose
-#: finisher already ran at its head, is the operator's.
-PATH_STATES = ("READY", "WAITING FOR REVIEW", "WAITING TO LAND", "BOUNCED")
+#: lands a WAITING TO LAND one, the review lane reviews or finishes the other three: a TURNED BACK one through its
+#: finisher job). STOPPED waits for the operator (but a CONFLICT or REFUSAL stop the review lane finishes, which `paths`
+#: reads from the lane's own rules), and an ENQUEUED or NOT QUEUED branch is the queue watch's, which `paths` reads from
+#: its attempt. A BOUNCED branch whose queue watch ended at a red (land_lane.bounce_stop) is in flight only while the
+#: review lane's bounce finisher is due: a held one, or one whose finisher already ran at its head, is the operator's.
+PATH_STATES = ("READY", "WAITING FOR REVIEW", "WAITING TO LAND", "BOUNCED", "TURNED BACK")
 
 #: A lane's steps in the cycle, in order (`cycle_steps`): the measure's own names (landing_measure.DRIVER_STEP_NAMES),
 #: whose gap rule reads only the wait from one to the next of one lane within a cycle.
@@ -209,8 +209,10 @@ class PathStep:
 
 
 #: The step that moves a branch in a PATH_STATES survey state next: the train lane builds and gates a READY branch, the
-#: review lane reviews a WAITING FOR REVIEW one and finishes a BOUNCED one, the landing lane lands a WAITING TO LAND one.
-STEP_OF = {"READY": "build", "WAITING FOR REVIEW": "review", "WAITING TO LAND": "land", "BOUNCED": "finish"}
+#: review lane reviews a WAITING FOR REVIEW one and finishes a BOUNCED or TURNED BACK one, the landing lane lands a
+#: WAITING TO LAND one.
+STEP_OF = {"READY": "build", "WAITING FOR REVIEW": "review", "WAITING TO LAND": "land", "BOUNCED": "finish",
+           "TURNED BACK": "finish"}
 
 
 def paths(cdir: pathlib.Path, lane: str) -> list[PathStep]:
