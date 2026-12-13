@@ -2549,10 +2549,14 @@ code forces a different arrow, the design follows the code and records why:
                            inflight, clusters ← branch_survey
                            review_coverage, branch_lifecycle, branch_survey, prune_worktrees ← plan_wave
                            coord ← landing_verdict ← land_checks, land_tree, land_evidence, land_queue ← enqueue
-                           coord ← landing_verdict, lane_state ← conflict_brief, lane_decide, lane_bounce ← lane_watch ← lane_status ← land_lane
+                           coord ← landing_verdict, lane_state ← conflict_brief, lane_decide, lane_bounce ← lane_watch ← lane_status ← land_lane ← review_lane
+                           coord ← reports ← review_lane
 
 A module whose split has not landed STANDS FOR the modules its split creates (`SPLITS`): its own imports are that split's
 to check, and an import of it is allowed wherever an import of one of those modules is. A declared module must exist, and a split is all or nothing (once one module of a split exists, every one does).
+The review lane reads the report reader beside the landing lane's survey: it starts a turned-back branch's finisher from
+the report's own turn-back record, whose headings are the report reader's (`reports.TURN_BACKS`;
+DESIGN-landing-pipeline.md section 7.4).
 
 ### 16.11 What each document says
 
