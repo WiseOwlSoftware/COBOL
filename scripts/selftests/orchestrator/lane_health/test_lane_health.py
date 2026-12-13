@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Cases of lane_health.py over planted train journals: a healthy lane prints one plain line; each figure past its
 threshold prints ⛔ with the subject behind it, and MAIN RED always does; the two figures flow_numbers.py owns are read from its reading, never
-computed; a hand event is journaled only without the driver's actor mark.
+computed; a branch being stamped is counted and is no stall, a stamp parked in the window is a stop, and the stamps'
+faults are faults; a hand event is journaled only without the driver's actor mark.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/lane_health/test_lane_health.py"""
 from __future__ import annotations
 
@@ -109,6 +110,41 @@ def case_025_the_planners_faults_and_an_unshelved_park_are_counted(expect):
 
 
 DAYS = 86400.0
+
+
+def _stamping(path, t, head, k):
+    ts.append(path, t, "stamping", head=head, pid=7, answer=f"a-{k}.json", launched=t, report="r.md", **{"try": k})
+
+
+def case_027_a_branch_being_stamped_is_no_stall_and_a_parked_stamp_is_a_stop(expect):
+    cdir, lane = _world()
+    _train(lane, "G0", NOW - 3600)
+    _stamping(ts.stamp_path(lane, "b-stamping"), NOW - 300 * 60, "1" * 12, 1)
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect.equal("a branch whose stamp has run 300 minutes is counted stamping: no stall and no stop",
+                 (line.startswith("⛔"), "· 1 stamping ·" in line, "stalled max 0 min" in line), (False, True, True))
+    expect.equal("its figures name it with its try and its age", lh.account_health(cdir, "mythos", NOW).stamping,
+                 ["b-stamping (try 1, 300 min)"])
+    parked = ts.stamp_path(lane, "b/parked")
+    for k in (1, 2):
+        _stamping(parked, NOW - 900 + k, "2" * 12, k)
+        ts.append(parked, NOW - 800 + k, "stamp-died", head="2" * 12, why="the stamp ended with no answer")
+    ts.append(parked, NOW - 700, "fault", head="2" * 12, phase="stamp", type="OSError", text="x")
+    ts.append(parked, NOW - 600, "parked", head="2" * 12, why="2 stamps started and none left it stamped", tries=2)
+    old = ts.stamp_path(lane, "b-old")
+    _stamping(old, NOW - 9 * DAYS, "3" * 12, 1)
+    ts.append(old, NOW - 9 * DAYS + 60, "parked", head="3" * 12, why="x", tries=1)
+    ts.lane_event(lane, NOW - 60, "stamp-fault", type="OSError", text="the reports could not be read")
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect.equal("a stamp the lane parked in the window is a stop naming its branch, one parked before it is not; a stamp "
+                 "journal's fault and the lane journal's stamp-fault are faults of the 24 hours",
+                 (line.startswith("⛔ "), "stamp parked: b/parked" in line, "b-old" in line, "2 fault(s) in 24 h" in line),
+                 (True, True, False, True))
+    cdir2, lane2 = _world(driver_age_s=3600)
+    _stamping(ts.stamp_path(lane2, "b"), NOW - 120, "4" * 12, 1)
+    line = lh.lines(cdir2, NOW, RULES)[0]
+    expect("a stopped driver while a stamp runs is a stop: nobody reads the stamp back",
+           line.startswith("⛔ ") and "driver STOPPED" in line and "while 1 stamping" in line, line)
 
 
 def case_030_a_hand_event_is_journaled_only_without_the_drivers_mark(expect):

@@ -4,14 +4,16 @@
     python scripts/orchestrator/lane_health.py            # one line per account; the session probe prints it as `lanes  :`
     python scripts/orchestrator/lane_health.py --json     # the figures
 
-It reads the train lanes' journals (`<coord>/train-lane/<account>/trains/*.jsonl`, train_state.py), the hand events
-(`<coord>/landing/hand.jsonl`, `hand_event`) and the landing driver's run record, and prints for each account the last 7
-days: trains planned, red, the red rate; gate-hours read back and those not GREEN; faults in the last 24 hours (a
-train's own `fault` events and the planner's, `plan-fault` and `reshelve-fault` of the lane journal), parked trains, parked
-trains whose report is still unshelved (a park whose shelve keeps failing), trains held twice; the longest an open train has sat in a phase that is not a wait; hand events in 24 hours; the
-driver; and MAIN RED (`main-red.json`, train_lane.py: a check of a red train failed at its base alone, so the lane plans
-no train), which always prints ⛔. Each figure has a threshold in `model_rules.json` `lane_health`; a figure past it prints the line with ⛔
-and the subjects behind it. A lane inside every threshold prints one plain line.
+It reads the train lanes' journals (`<coord>/train-lane/<account>/trains/*.jsonl`, train_state.py), their stamp
+journals (`stamps/*.jsonl`), the hand events (`<coord>/landing/hand.jsonl`, `hand_event`) and the landing driver's run
+record, and prints for each account the last 7 days: trains planned, red, the red rate; gate-hours read back and those
+not GREEN; faults in the last 24 hours (a train's own `fault` events and the planner's, `plan-fault` and
+`reshelve-fault` of the lane journal, and the stamps'), parked trains, parked trains whose report is still unshelved
+(a park whose shelve keeps failing), trains held twice; the longest an open train has sat in a phase that is not a
+wait; hand events in 24 hours; the branches the lane is stamping and the stamps it parked; the driver; and MAIN RED
+(`main-red.json`, train_lane.py: a check of a red train failed at its base alone, so the lane plans no train), which
+always prints ⛔. Each figure has a threshold in `model_rules.json` `lane_health`; a figure past it prints the line
+with ⛔ and the subjects behind it. A lane inside every threshold prints one plain line.
 
 Two figures belong to flow_numbers.py, which owns them, and are read from its last reading (`<coord>/flow-numbers.json`,
 its `trains_no_outcome` `per_100_built` and its `duplicate_work` `notes`) and never computed here: trains with no outcome
@@ -22,6 +24,14 @@ retired record names (`history.jsonl` and their gate logs). They are trains of t
 which owns that reading, hands them over (`retired_trains`), and their count, their reds and their gate-hours join the
 journals' figures, so the line never prints a lane that ran as a lane that did not. A train with a journal is read from
 its journal alone.
+
+THE STAMPS (section 5.2). The train lane stamps each READY report that has no stamp at its HEAD
+(train_lane.ensure_stamps), one journal per branch (`<coord>/train-lane/<account>/stamps/*.jsonl`). A branch whose
+stamp runs is counted `stamping`: it waits for its stamp as a train waits for its gate, so it is never stalled and
+never a stop. A stamp the lane PARKED in the window (two stamps started at one HEAD and none left it stamped, or
+FAULT_MAX faults) is a stop: ⛔ `stamp parked:` and the branch, and so is a stopped driver while a stamp runs (nobody
+reads it back). A stamp journal's `fault` events and the lane journal's `stamp-fault` count among the faults of the 24
+hours.
 
 THE HAND EVENT. A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py build`,
 `release` or `record`, `land_lane.py rearm` or `clear-halt`) appends one line to `<coord>/landing/hand.jsonl`
@@ -59,8 +69,9 @@ FLOW_KEYS = {("trains_no_outcome", "per_100_built"): "trains with no outcome per
 DRIVER_STALE_S = 15 * 60
 DAY = 86400.0
 WAITS = (ts.GATING, ts.HELD, ts.PROBING)
-#: The lane journal's events that are faults of the planner (train_lane.plan's guard and reshelve_parked).
-LANE_FAULTS = ("plan-fault", "reshelve-fault")
+#: The lane journal's events that are faults of the planner (train_lane.plan's guard and reshelve_parked) and of the
+#: stamps' reading of the unstamped READY reports (train_lane.ensure_stamps).
+LANE_FAULTS = ("plan-fault", "reshelve-fault", "stamp-fault")
 
 
 def hand_event(cdir: pathlib.Path, command: str, now: float | None = None) -> None:
@@ -91,6 +102,8 @@ class Health:
     held_twice: list[str] = dataclasses.field(default_factory=list)
     stalled_min: float = 0.0
     stalled: str = ""
+    stamping: list[str] = dataclasses.field(default_factory=list)       # branches whose stamp runs: never stalled
+    stamp_parked: list[str] = dataclasses.field(default_factory=list)   # branches whose stamp was parked in the window
 
     @property
     def red_pct(self) -> float:
@@ -152,6 +165,14 @@ def account_health(cdir: pathlib.Path, account: str, now: float, days: float = 7
             h.stalled_min, h.stalled = age, f"{st.train} in {st.phase}"
     h.faults_24h += sum(1 for ev in ts.lane_events(lane)
                         if ev.get("event") in LANE_FAULTS and float(ev.get("t") or 0) >= now - DAY)
+    for branch, path in ts.stamp_journals(lane).items():
+        events = ts.read(path)
+        st = ts.fold_stamp(branch, events)
+        h.faults_24h += sum(1 for ev in events if ev["event"] == "fault" and float(ev.get("t") or 0) >= now - DAY)
+        if st is not None and st.phase == ts.STAMPING:
+            h.stamping.append(f"{branch} (try {st.tries}, {(now - st.entered) / 60:.0f} min)")
+        if st is not None and st.phase == ts.PARKED and st.entered >= since:
+            h.stamp_parked.append(branch)
     return h
 
 
@@ -210,18 +231,22 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
             past.append("parked and unshelved (its members stay carried): " + ", ".join(h.unshelved))
         if h.held_twice:
             past.append("held twice: " + ", ".join(h.held_twice))
+        if h.stamp_parked:
+            past.append("stamp parked: " + ", ".join(h.stamp_parked))
         if h.stalled_min > rules["stalled_min"]:
             past.append(f"stalled {h.stalled_min:.0f} min: {h.stalled}")
         if hands > rules["hand_24h"]:
             past.append(f"{hands} hand events in 24 h")
         if isinstance(red := coord.read_json(lane / MAIN_RED, None), dict):
             past.append(f"MAIN RED at {str(red.get('base'))[:12]}: {', '.join(red.get('checks') or [])} (no train is planned)")
-        if driver != "ACT" and h.stalled:
-            past.append(f"driver {driver} while {h.stalled}")
+        waiting = [w for w in (h.stalled, f"{len(h.stamping)} stamping" if h.stamping else "") if w]
+        if driver != "ACT" and waiting:                 # nobody reads a stamp back while the driver is stopped
+            past.append(f"driver {driver} while {' and '.join(waiting)}")
         flow_txt = " · ".join(f"{v if v is not None else 'UNMEASURED'} {FLOW_KEYS[k]}" for k, v in flow.items())
         text = (f"{h.account} 7d: {h.trains} trains, {h.red} red ({h.red_pct:.0f} %) · wasted {h.wasted_min / 60:.1f} of "
                 f"{h.gate_min / 60:.1f} gate-h ({h.wasted_pct:.0f} %) · {h.faults_24h} faults 24h, {len(h.parked)} parked · "
-                f"{hands} hand · stalled max {h.stalled_min:.0f} min · {flow_txt} · driver {driver}")
+                f"{hands} hand · stalled max {h.stalled_min:.0f} min · {len(h.stamping)} stamping · {flow_txt} · "
+                f"driver {driver}")
         out.append(("⛔ " + text + " — " + "; ".join(past)) if past else text)
     return out or ["no train lane journal yet"]
 

@@ -402,6 +402,21 @@ def case_090_the_survey_names_a_ready_branch_and_carries_it_through_a_train(expe
                  "stamp: never stalled, never a decision",
                  {k: (s, "waits for a train" in w, "the train lane stamps it" in w) for k, (s, w) in got.items()},
                  {"PB1": ("READY", True, False), "PB2": ("READY", False, True)})
+    import train_state as ts  # noqa: PLC0415
+    rep = next(r for r in reports.report_index(d, lambda lead: False) if r.lead == "PB2")
+    row = pw.Row("b-b", "UNLANDED", [], [], 1, None, None, 0, 999.0, "", rep, tip=rep.head or "", report_since=[])
+    why = "2 stamps started at 2222222 and none left it stamped; the last STAMP_DIED: the stamp ended with no answer"
+    rounds = {"stamping": ts.Stamp("b-b", "2222222", phase=ts.STAMPING, tries=1),
+              "parked": ts.Stamp("b-b", "2222222", phase=ts.PARKED, tries=2, parked={"why": why}),
+              "parked at another head": ts.Stamp("b-b", "9999999", phase=ts.PARKED, tries=2, parked={"why": "x"})}
+    got = {k: pw.lifecycle(row, in_flight_slugs=set(), min_age=60, stamps={"b-b": st}) for k, st in rounds.items()}
+    expect.equal("the train lane's stamp round decides the row: one stamping reads READY, being stamped; one the "
+                 "lane PARKED at the report's HEAD is a DECISION naming the park's reason; a round of another HEAD is "
+                 "not this report's",
+                 {k: (s, "being stamped by the train lane" in w, why in w, "the train lane stamps it" in w)
+                  for k, (s, w) in got.items()},
+                 {"stamping": ("READY", True, False, False), "parked": ("DECISION", False, True, False),
+                  "parked at another head": ("READY", False, False, True)})
 
 
 def case_100_a_released_unlanded_train_carries_its_members_so_plan_never_picks_them_again(expect):

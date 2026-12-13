@@ -89,6 +89,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
+import mailbox  # noqa: E402  (PARTIES: the account lanes)
 import owner  # noqa: E402  (THE owning account of a branch: the lane trains only its own)
 import train  # noqa: E402
 import train_state as ts  # noqa: E402
@@ -151,6 +152,26 @@ def lane_dir(cdir: pathlib.Path, account: str) -> pathlib.Path:
     """The train lane's state of ONE account lane (`owner.mine`): its journals and its hold. A train carries only its own
     account's branches (`train.ready_branches`), so only that account's driver steps, bisects or records it."""
     return cdir / LANE_DIR / account
+
+
+#: THE TRAIN LANE'S OWN WORKTREES, one of each per account: the probe's (probe.launch) and the stamps' fallback
+#: (ready.lane_stamp), each checked out at the head its use needs and created again when gone. The survey reads one as
+#: the lane's, never a decision (prune_worktrees.lifecycle through `lane_worktree_use`).
+LANE_WORKTREE_USES = ("probe", "stamp")
+
+
+def lane_worktree(repo: pathlib.Path, use: str, account: str) -> pathlib.Path:
+    """The account's own `use` worktree (LANE_WORKTREE_USES)."""
+    if use not in LANE_WORKTREE_USES:
+        raise ValueError(f"{use!r} is no use of a train lane worktree ({', '.join(LANE_WORKTREE_USES)})")
+    return repo / ".claude" / "worktrees" / f"lane-{use}-{account}"
+
+
+def lane_worktree_use(path: str | pathlib.PurePath) -> str | None:
+    """The use of the train lane's own worktree at `path` (`lane_worktree`), None for any other path."""
+    name = pathlib.PurePath(path).name
+    return next((use for use in LANE_WORKTREE_USES for account in mailbox.PARTIES if name == f"lane-{use}-{account}"),
+                None)
 
 
 def now_iso(t: float) -> str:
@@ -895,12 +916,12 @@ def ensure_stamps(lane: pathlib.Path, fx: Effects, say: Say) -> None:
     listed = {r.branch: str(r.report.head or r.tip) for r in unstamped}
     for r in unstamped:
         st = rounds.get(r.branch)
-        if st is not None and not ts.same_head(st.head, listed[r.branch]):
+        if st is not None and not same_commit(st.head, listed[r.branch]):
             st = None                    # another HEAD: a new round
         _stamp_guarded(lane, st or ts.Stamp(r.branch, listed[r.branch]), STAMP, fx, say,
                        lambda r=r, st=st: ensure_stamp(lane, r, st, fx, say))
     for st in rounds.values():
-        if st.phase == ts.STAMP_RED and not st.marked and not ts.same_head(listed.get(st.branch, ""), st.head):
+        if st.phase == ts.STAMP_RED and not st.marked and not same_commit(listed.get(st.branch, ""), st.head):
             ts.append(ts.stamp_path(lane, st.branch), fx.now(), "marked", head=st.head,
                       skipped="its report is not READY with no stamp at this head")
 
@@ -991,6 +1012,15 @@ def _stamp_guarded(lane: pathlib.Path, st: ts.Stamp, row: str, fx: Effects, say:
 
 #: The two stamp steps, in the order every tick runs them, by their PHASE_EFFECTS row.
 STAMP_STEPS: dict[str, Callable[[pathlib.Path, Effects, Say], None]] = {STAMP_READ: read_stamps, STAMP: ensure_stamps}
+
+
+def stamp_rounds(cdir: pathlib.Path) -> dict[str, ts.Stamp]:
+    """{branch: its newest stamp round} over every account's train lane (a branch's stamps are its own account's
+    lane's): what the survey reads (prune_worktrees.lifecycle), so a branch the lane is stamping reads as the lane's
+    work and one whose stamp the lane PARKED reads as the decision it is."""
+    root = cdir / LANE_DIR
+    return ({b: st for lane in sorted(p for p in root.iterdir() if p.is_dir()) for b, st in ts.stamps(lane).items()}
+            if root.is_dir() else {})
 
 
 # ── the loop's effects ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -1159,8 +1189,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
     def stamp(req: dict[str, Any], answer: pathlib.Path) -> int:
         """The lane's stamp of one report (ready.py's lane form, detached): in the report's own worktree, else in the
         account's stamp worktree."""
-        return ready_mod.launch(pathlib.Path(req["report"]), answer,
-                                repo / ".claude" / "worktrees" / f"lane-stamp-{account}")
+        return ready_mod.launch(pathlib.Path(req["report"]), answer, lane_worktree(repo, "stamp", account))
 
     def select(chosen: list[train.Ready], n: int) -> train.Selection:
         _, base = train.git("rev-parse", "origin/main")
@@ -1224,7 +1253,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         mark=mark,
         record=lambda tid, outcome, gates: (train.record_outcome(cdir, tid, outcome, gates, rdir), None)[1],
         notify=notify, lane_fault_closed=lambda key: lane_fault_closed(key, repo),
-        probe=lambda req, answer: probe_mod.launch(repo / ".claude" / "worktrees" / f"lane-probe-{account}", req, answer),
+        probe=lambda req, answer: probe_mod.launch(lane_worktree(repo, "probe", account), req, answer),
         probe_answer=lambda p, now: probe_mod.answer(p), build_control=build_control, main_head=main_head,
         flake_filed=lambda check: flake_filed(check, repo), changed=train._changed_since, unstamped=unstamped,
         stamp=stamp, stamp_answer=ready_mod.answer, account=account)
