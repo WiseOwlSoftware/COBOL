@@ -158,8 +158,9 @@ class TrainStop:
         ready = []
         for k, (member, tip) in enumerate(members.items(), start=1):
             p = self.rdir / f"w1{'abcd'[k - 1]}-PB{k}-report.md"
+            # stamped at its HEAD: a train carries no other READY report (reports.Report.ready)
             text = (f"READY\n# PB{k}\n**Status:** READY · **branch:** `{member}` · **HEAD:** `{tip}` · **account:** "
-                    f"`operator`\n\n## Rule\nx\n")
+                    f"`operator`\n**ready-check:** `{tip}` · audits GREEN · preflight GREEN (9 classes)\n\n## Rule\nx\n")
             p.write_text(text, encoding="utf-8", newline="\n")
             self.members[p] = text
             ready.append(train.Ready(member, reports.parse_report(p), tip, "operator"))

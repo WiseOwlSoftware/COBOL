@@ -2274,7 +2274,9 @@ is shared with its population host (the two run one after the other), so the han
 declaration fails loudly) ends the gate at once: `=== BUILD-LOCAL GATE: RED — PREFLIGHT RED: Characterization
 <case> — fail-fast: a derived or pinned file is stale; the whole population did NOT run (preflight 14.9 s) · slot … ===`. The record's `preflight` holds the classes, the cases per assembly, each host's seconds, each
 host's run (`runs`: its exit code, red, seconds and file stem `preflight-<assembly>`), the verdict, the red cases and the
-reasons; `timings` hold `preflight_s` and `first_red_s`, so a later measurement can count what the stage saved. The
+reasons; `timings` hold `preflight_s` and `first_red_s`, so a later measurement can count what the stage saved, and,
+when the drift stage ran, `drift_stage_s`, its wall time (the finish of the last of its hosts), whose median
+`lane_health` prints (DESIGN-landing-pipeline.md section 5.1). The
 record also measures its tree and keys at the end, so a re-gate at unchanged keys carries the preflight's passes
 (`PassCarry.carry` reads `preflight-<assembly>.trx` beside the population's trx) and, for an assembly with carried
 passes, runs no preflight host: its red case runs in the retry (kb/Work PB5099). ⛔ A preflight host red with no red

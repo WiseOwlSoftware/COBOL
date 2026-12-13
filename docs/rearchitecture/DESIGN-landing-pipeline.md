@@ -325,26 +325,76 @@ classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTab
 - An assembly of the exclusive stage (section 3.2) has no preflight host and no drift stage: that stage has already run
   it whole, alone, its drift classes with it, so the gate hands the preflight only the rest of the population.
 - The set is computed from the built assemblies' listings by one function (`buildgraph.Graph.drift_stage`); the BUILD
-  TARGETS audit holds the `drift_stage` additions to classes that exist. `lane_health` prints the stage's median wall
-  time and ⛔ past 6 minutes, the point at which the stage's members are chosen again by measured red history.
+  TARGETS audit holds the `drift_stage` additions to classes that exist.
+- **The stage's wall time.** The stage's hosts start together, so its wall time is the finish of the last of them: the
+  gate records it in its record's `timings` as `drift_stage_s` (`Legs.preflight`, the one writer), only when the stage
+  ran and its hosts were not stopped, and the train lane's `gate-read` carries it (`train_lane.gate_checks`).
+  `lane_health` prints its median over each account's window (`drift_stage`), and ⛔ past 6 minutes
+  (`model_rules.json` `lane_health` `drift_stage_min`) with the gates past it, the slowest first: that is the point at
+  which the stage's members are chosen again by measured red history. A window with no gate that recorded the stage
+  prints it UNMEASURED, with the reason.
 - `preflight.py` runs the declared preflight, the drift stage, and its compile-through classes; the governed query is
   gone (the stage is its superset), so a census that is "not named for the code it counts" needs no query to be picked.
 
 ### 5.2 READY is a stamp (W5)
 
-"READY requires the gate's audits GREEN and the preflight GREEN at the committed head" is a sentence in three prompts;
-`Report.ready` is a regular expression over the word. `scripts/orchestrator/ready.py stamp <report>` runs
-`gate.py --audits-only` and `preflight.py` in the branch's worktree at a clean committed head and writes
-`**ready-check:** <head> · audits GREEN · preflight GREEN (<n> classes)` into the report; a red run writes nothing and
-prints the reds. `Report.stamped` is true for a report whose `ready-check` head is its HEAD (`reports.READY_CHECK`); `Report.ready`
-requires it in the same change as the lane's `ensure_stamp`, so no READY branch written before the stamp existed is
-stranded outside every train.
-The train lane does not skip an unstamped READY branch, and does not run the stamp inside its tick: `ensure_stamp`
-starts `ready.py stamp` detached, in a gate slot, in the branch's worktree under the lease (section 9.1; the probe
-worktree at the branch's tip when the branch's own is gone), journals `stamping` with the pid, and reads the result
-back on a later tick like a gate's (`stamped-by-lane`; a red stamp turns the report SPLIT with the reds; a dead stamp is
-started again once, then the branch is PARKED). The implementer's prompt says to run the command; the lane does not
-depend on its having done so.
+`scripts/orchestrator/ready.py stamp <report>` runs `gate.py --audits-only` and `preflight.py` in the branch's worktree
+at a clean committed head and writes `**ready-check:** <head> · audits GREEN · preflight GREEN (<n> classes)` into the
+report; a red run writes nothing and prints the reds. `Report.stamped` is true for a report whose `ready-check` head is
+its HEAD (`reports.READY_CHECK`). `Report.ready` is the one "READY for a train" predicate: the report says READY and is
+stamped. `Report.unstamped` is its complement among READY reports: no stamp at its HEAD. Every reader of readiness reads
+these two and nothing else (`train._readiness`, under `ready_branches`, `unstamped_branches` and `waiting_ready`; the
+survey's READY arm). No train carries an unstamped report (`ready_branches` refuses it as `train.UNSTAMPED`, and the
+planner counts only stamped members) until the lane has stamped it, so no READY branch written before the stamp existed
+is stranded outside every train.
+
+**The train lane stamps.** It never skips an unstamped READY branch and never runs the stamp inside its tick. Each tick
+runs two stamp steps (`train_lane.STAMP_STEPS`) before the train steps, so a branch stamped GREEN is planned in the same
+tick:
+
+- `read_stamps` reads back each stamp in flight, the way a gate is read back (`ready.answer`: the process first, then
+  its answer file): a running stamp is waited for; one that ended with no answer journals `stamp-died`; an answer
+  journals `stamped-by-lane`, `stamp-red` or `stamp-refused` with its fields. It starts nothing, so an observing tick
+  (section 9.2) reads the stamps back the same way (`observe_stamps`, by `read_stamp`, counting no fault).
+- `ensure_stamps` lists the unstamped READY branches (`Effects.unstamped`) and runs one ROUND per branch and HEAD,
+  `ensure_stamp`, an ensure. The round's head is the branch tip's whole sha (`Ready.tip`, from `git rev-parse`), which
+  `train._readiness` has proved the report's HEAD names: the lane's own record never carries a spelling an agent wrote
+  into a report. With no round, it starts the stamp: `ready.launch`, detached, an ensure on its answer file
+  `<lane>/stamps/<branch>-<tip12>-<try>.json`, then `stamping` with the pid. A stamp in flight is waited for, so one
+  stamp runs at a time per branch. A RED one turns the report SPLIT under `## Ready stamp RED at <tip12>` with its reds
+  and the findings of its red audits, then `marked`. The heading names the head, so the mark is an ensure. The account is
+  not told: the SPLIT report reaches the wave planner's finisher. A stamp that died, or that ended with nothing stamped
+  (REFUSED, or WRITTEN while the report carries no stamp), is started again up to `STAMP_TRIES` (2) stamps in all, and
+  then the round is PARKED and its account told once. FAULT_MAX faults of a round in a row park it too. A failure to
+  list the branches is the lane journal's `stamp-fault`, and the train steps go on.
+- One journal per branch, `<coord>/train-lane/<account>/stamps/<branch, percent-encoded>.jsonl`, written and read as a
+  train's (`train_state.append`, `read`). Every event carries the round's head, the tip's whole sha, as a train's
+  journal carries its members' tips. `train_state.fold_stamp` folds it into the branch's newest round: an event naming
+  another sha starts a new round (plain equality: both are the lane's own whole shas), so a branch that moves on is
+  stamped afresh and a parked round ends there. `train_state` imports no lane code: `work.py check` reads it (3.1).
+
+**Where a stamp runs.** The lane's form, `ready.py stamp <report> --answer <file> --fallback <dir>` (`ready.lane_stamp`),
+proves the report's HEAD in the first worktree that can:
+
+- The branch's own worktree, under a `train` lease (section 9.1). A live lease (its implementer at work) is waited for,
+  every 30 s, with the report read again each time: a report found stamped, or not READY at that head, ends the wait
+  with nothing run. Any other live lock (an agent harness's, an operator's hold, a hand lock), a path that is no linked
+  worktree, a tree that is dirty, at another head or moved while the checks ran, or a git failure falls back.
+- The lane's own stamp worktree, `.claude/worktrees/lane-stamp-<account>`, checked out at the report's HEAD under the
+  same lease. The stamps that fall back take turns there. It is not the probe's worktree: the lane holds that one under
+  its own lease for a whole search (section 9.1), so a stamp there would wait out every search. It is created on first
+  use under an OS lock beside the answer files, since two stamps can find it absent at once.
+- The tree is proved fit (`proved_head`) before the gate slot is taken, so an unfit tree costs no wait for a slot. The
+  slot is a gate slot of class `landing` (`gate_slot.GateSlots`), so the stamps in flight are bounded by the gate slots,
+  not by a count of the lane's own. The answer file is written whole, after the holds are released; a stamp that left
+  none died.
+
+The survey reads the rounds (`train_lane.stamp_rounds`): an unstamped READY branch is READY, the lane's work, "being
+stamped" while its round runs, and a DECISION only once the lane has PARKED its stamp. The lane's own worktrees, the
+probe's and the stamps' (`train_lane.lane_worktree`, one rule for both names), read IN FLIGHT however idle: the lane's,
+so no `decide` unit is spent on them. `lane_health` counts the branches
+being stamped, which are never stalled, and prints ⛔ for a stamp parked in the window (section 10). The implementer's
+prompt says to run the command; the lane does not depend on its having done so.
 
 The stamp is taken on the member's own base. What only the merged tree shows (one member adds a property, another adds
 its reader) is met by the train gate's drift stage minutes after the build and located by probe.
@@ -417,7 +467,8 @@ none either.
 account's landing driver, inside the landing lane's tick lock. Each line is one event with a sequence number; the reader
 ignores a torn last line. `cycle.json` and `history.jsonl` are gone: the cycle is the fold of the open train's journal
 (`train_state.fold`), and the history is every journal read in order (`train_lane.py status`, `lane_health`,
-`landing_measure`). `hold.json` and `main-red.json` are the lane's two own records, each written by one `ensure`.
+`landing_measure`). `hold.json` and `main-red.json` are the lane's two own records, each written by one `ensure`. Each
+branch the lane stamps has a journal of its own beside the trains' (`stamps/`, section 5.2), written by the same driver.
 
 ### 7.2 Phases
 
@@ -523,6 +574,7 @@ survey can return names its owner step, its exit, its deadline and its recovery,
 
 | State | Owner step | Leaves on | Past its deadline |
 |---|---|---|---|
+| READY with no stamp at its HEAD | train lane `ensure_stamps` (section 5.2) | stamped: READY; a RED stamp: SPLIT | `STAMP_TRIES` stamps, then PARKED (⛔ in `lane_health`, a DECISION in the survey) |
 | READY | train lane `plan` | a train carries it | the lone bound builds the train |
 | in a train | the train's journal | `finished`, `parked`, or named | section 7.3 |
 | WAITING FOR REVIEW | review lane `launch` (a review job) | the stamp at the tip | the job's recovery (section 8) |
@@ -681,8 +733,9 @@ environment and its pid.
 - **Exclusion is at the take.** `worktree_lease.take` is an atomic create and refuses a worktree that holds a live
   lease, naming the holder. Every starter of work in a worktree takes it first and starts nothing on a refusal: a lane
   or the `decide` unit starting a job (8.1); the train lane for a train's and the probe's worktree; the dispatch that
-  creates an implementer's worktree; `worktree_lease.py take <worktree> --why "<words>"` by hand, journaled as a hand
-  event. The dispatch guard hook (`scripts/hooks/dispatch_guard.py`) refuses any Agent call whose prompt names a
+  creates an implementer's worktree; the train lane's stamp (`ready.py stamp`'s lane form, section 5.2) for the branch's
+  worktree and the lane's stamp worktree; `worktree_lease.py take <worktree> --why "<words>"` by hand, journaled as a
+  hand event. The dispatch guard hook (`scripts/hooks/dispatch_guard.py`) refuses any Agent call whose prompt names a
   worktree with a live lease the call does not present (the lease's id is in the brief the starter wrote), so an
   operator's hand dispatch into a leased worktree is refused before the agent exists.
 - **A gate, a landing and a probe are holders too.** `gate.py`, `enqueue.py land` and `probe.py run` take the lease
@@ -743,6 +796,17 @@ environment and its pid.
   finds it by the resume rule. A train's lease has no heartbeat, so nothing counts it stale for the time the driver
   observed: only another boot's time does. The planner's give-back of an ended train's leases (`unlease_ended`) is
   acting work, never done under OBSERVE.
+- **The stamp's lease beside the lane's** (one mechanism, two `train` holders). The stamp (`ready.lane_stamp`, section
+  5.2) holds the worktree it stamps in, the branch's own or the account's stamp worktree `lane-stamp-<account>`, under
+  the branch's name through `worktree_lease.hold`, its own process the heartbeat, from before its gate slot to its end.
+  The lane holds the worktrees it builds (the train's, a subset's, the base's control) under the subject's name, and
+  the account's probe worktree `lane-probe-<account>` under `train-lane <account>`, through `own` and `surrender` with no
+  heartbeat, across the train's phases. The two never ask for one worktree, since a train is built in a worktree of its
+  own from its members' commits (a member's worktree being stamped while a train is built from its branch is held by
+  the stamp alone) and the lane never takes the stamp worktree nor a stamp the probe's; one that met the other's live
+  lease all the same would take nothing over, the stamp asking again every 30 s and the lane journaling `lease-refused`
+  once and waiting in its phase, while a stamp that died leaves a stale lease that the next taker takes over as
+  `lease-stolen`, which the lease line prints as a `train` lease held by the branch.
 
 The gate lock and the land lock stay: they order gates and landings inside a lease.
 
@@ -763,25 +827,28 @@ merge queue bounced while the loop was stopped is seen by nobody.
   when the pull request is queued again, pushed past its removal, or gone.) The driver's mode is `landing_driver.mode`,
   read each cycle; an OBSERVE cycle is the landing tick with `--observe <why>` alone, and `run.json` records the mode and
   why for `lane_health`'s `driver` figure.
-- **The train lane reads its gate back.** A landing tick in which the driver does not act (OBSERVE, a stop file or
-  HALT) runs the read-only half of the train step in place of `step` (`land_lane.observe_trains`, `train_lane.observe`):
-  the open train is HELD for the tick's why, one `held` per hold (an ensure: a tick that finds the hold open journals
-  nothing), and the read of the phase under the hold runs. The reads are `train_lane.OBSERVE_READS`, GATING `read_gate`
-  and PROBING `read_probe`, each the phase's own acting step, so an observing tick reads exactly as an acting one does
-  and journals the same `gate-read` or `probe`. What the acting tick then does with the read, the observing tick neither
-  does nor journals; it says it (`train_lane.acting_next`, its words per phase in `OBSERVE_NEXT`): of a HUNG or NONE
-  gate, the second gate in the same worktree or the hold (section 3.1); of a GREEN composed from a second observation,
-  its `unobserved` events and the held release with its one notice; of a GREEN, the release; of a RED, the shelve and
-  the search. Where the first acting tick takes a lease before the step the words name, they say so only where a refused
-  take would change that step: an UNJUDGED train's second gate is launched under the subject's own lease of the
-  worktree, and a refused take makes it wait in UNJUDGED until the other holder's lease ends (`next_unjudged`; section
-  9.1: the observing tick itself takes, hands over and gives back no lease). Inside a hold only the reads are journaled.
-  Its effects are the `observe` row of `train_lane.PHASE_EFFECTS`
-  (`outcome`, `hang`, `probe_answer`), and `train_lane.observed` refuses every other one: nothing is planned, built,
-  launched, released, shelved, located, probed or stamped. A gate that ends while the driver does not act is journaled
-  at the first tick after its end, with the minutes it ran. The first tick in which the driver acts journals
-  `hold-ended` and goes on from the phase under the hold (section 7.2). A train at FAULT_MAX is not read: its next
-  acting step parks it.
+- **The train lane reads its gate back.** A landing tick in which the driver does not act (OBSERVE, a stop file or HALT)
+  runs the read-only half of the train step in place of `step` (`land_lane.observe_trains`, `train_lane.observe`): the
+  open train is HELD for the tick's why, one `held` per hold (an ensure: a tick that finds the hold open journals
+  nothing), and the read of the phase under the hold runs. Each stamp in flight is read back first, with or without an
+  open train (`train_lane.observe_stamps`: `read_stamp`, the read the acting tick's `read_stamps` makes, section 5.2),
+  so a stamp that ended is journaled (`stamped-by-lane`, `stamp-red`, `stamp-refused`, `stamp-died`) by the first tick
+  that reads it; no stamp is started, marked, parked or told, and a read that fails is said and counts no fault. The
+  train's reads are `train_lane.OBSERVE_READS`, GATING `read_gate` and PROBING `read_probe`, each the phase's own acting
+  step, so an observing tick reads exactly as an acting one does and journals the same `gate-read` or `probe`. What the
+  acting tick then does with the read, the observing tick neither does nor journals; it says it
+  (`train_lane.acting_next`, its words per phase in `OBSERVE_NEXT`): of a HUNG or NONE gate, the second gate in the same
+  worktree or the hold (section 3.1); of a GREEN composed from a second observation, its `unobserved` events and the
+  held release with its one notice; of a GREEN, the release; of a RED, the shelve and the search. Where the first acting
+  tick takes a lease before the step the words name, they say so only where a refused take would change that step: an
+  UNJUDGED train's second gate is launched under the subject's own lease of the worktree, and a refused take makes it
+  wait in UNJUDGED until the other holder's lease ends (`next_unjudged`; section 9.1: the observing tick itself takes,
+  hands over and gives back no lease). Inside a hold only the reads are journaled. Its effects are the `observe` row of
+  `train_lane.PHASE_EFFECTS` (`outcome`, `hang`, `probe_answer`, `stamp_answer`), and `train_lane.observed` refuses
+  every other one: nothing is planned, built, launched, released, shelved, located, probed or stamped. A gate that ends
+  while the driver does not act is journaled at the first tick after its end, with the minutes it ran. The first tick in
+  which the driver acts journals `hold-ended` and goes on from the phase under the hold (section 7.2). A train at
+  FAULT_MAX is not read: its next acting step parks it.
 
 ### 9.3 The tick lock's wait
 
@@ -805,10 +872,13 @@ loop's 180 s period. Each further 30 s of wait saves under 2 % of ticks.
 ## 10. Observability (W1)
 
 - **Events.** The train journal's `gate-read` carries the gate's class, its minutes from launch to verdict, its failed
-  and unjudged checks and its members; `probe`, `fault`, `parked`, `flake`, `unobserved`, `main-red`, `leased`,
-  `unleased`, `lease-refused` and `lease-stolen` are events (the last in the lease journal, section 9.1), and `held` and `hold-ended` bound a hold (the gate's, or OBSERVE's with the tick's why). A gate's minutes
-  run from its launch to the tick that read its end, acting or observing (section 9.2), so a gate that ended while the
-  driver did not act counts at most one tick period more than it ran. A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py`,
+  and unjudged checks, its members and the drift stage's seconds (`drift_stage_s`, null for a gate that ran no stage:
+  section 5.1); `probe`, `fault`, `parked`, `flake`, `unobserved`, `main-red`, `leased`, `unleased`, `lease-refused`
+  and `lease-stolen` are events (the last in the lease journal, section 9.1), and so are a stamp journal's `stamping`,
+  `stamped-by-lane`, `stamp-red`, `stamp-refused` and `stamp-died` (section 5.2); `held` and `hold-ended` bound a hold
+  (the gate's, or OBSERVE's with the tick's why). A gate's minutes run from its launch to the tick that read its end,
+  acting or observing (section 9.2), so a gate that ended while the driver did not act counts at most one tick period
+  more than it ran. A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py`,
   `land_lane.py rearm` or `clear-halt`, a hand lease) appends a `hand` event to `<coord>/landing/hand.jsonl`.
 - **`scripts/orchestrator/lane_measure.py`** is the measurement of kb/Work PB7073 as a command: it reads the journals
   (and, for trains older than the journal, the retired `history.jsonl` with the gate logs) and prints the tables of
@@ -817,11 +887,11 @@ loop's 180 s period. Each further 30 s of wait saves under 2 % of ticks.
   world of journals and logs and holds the two readings equal.
 - **`scripts/orchestrator/lane_health.py`** prints one line per account for the last 24 hours and the last 7 days, and
   `session_probe.py` shows it as `lanes  :` in every session (the figures whose events a later workstream adds, the
-  probes, the unobserved cases, MAIN RED, a bounce and the drift stage's wall time, join the line with those events).
+  probes, the unobserved cases, MAIN RED and a bounce, join the line with those events).
   A train of the window that is older than the lane's journals is taken from `lane_measure.py`'s reading of the retired
   record and counted with the journals' trains, so a lane that ran never prints as one that did not:
 
-  `lanes  : mythos 7d: 61 trains, 9 red (15 %) · wasted 6.1 of 31.0 gate-h (20 %) · 4 probes, 2 remainder gates · 5 unobserved · stalled max 38 min · 0 faults, 0 parked · 1 hand · 0 trains with no outcome per 100 built · 0 notes on two branches · driver ACT`
+  `lanes  : mythos 7d: 61 trains, 9 red (15 %) · wasted 6.1 of 31.0 gate-h (20 %) · 4 probes, 2 remainder gates · 5 unobserved · stalled max 38 min · 1 stamping · 0 faults, 0 parked · drift stage median 4.2 min (31 gates) · 1 hand · 0 trains with no outcome per 100 built · 0 notes on two branches · driver ACT`
 
   A train an OBSERVE hold holds prints after the stall as `held <train> in <phase> N min (why)`, with no ⛔: the time
   under the hold is no time in its phase (`State.acting_s`), so the stall counts acting time only and a held train is
@@ -836,12 +906,12 @@ loop's 180 s period. Each further 30 s of wait saves under 2 % of ticks.
   | a release held for a case observed only the second time (its case and evidence); a train held twice by its gate | any |
   | the drift stage's median wall time | over 6 min |
   | a subject past the deadline of its state (section 7.4) | any, with its age |
-  | faults, 24 h; a parked subject | any |
+  | faults, 24 h (a train's, the planner's, a stamp's); a parked subject (a train, a stamp parked in the window) | any |
   | MAIN RED standing; a bounce open | any, with its age |
   | hand events, 24 h (a hand take of a lease among them) | over 2 |
   | a lease stolen (its holder died holding it), 24 h | any: a line of its own after the accounts', each stolen lease with its holder and its taker, and the hand takes counted; none stolen, no line |
   | trains with no outcome per 100 built; notes carried by two live branches (both read from `flow_numbers.py`, which owns them: never computed a second time here) | past its threshold there |
-  | driver | not running while a subject is not terminal, a held train among them |
+  | driver | not acting while a train sits in a phase that acts; not running at all while a train is held or a stamp runs |
 
   The thresholds are the acceptance measures of the workstreams (section 12): a lane inside them prints one plain line.
 
@@ -868,8 +938,14 @@ loop's 180 s period. Each further 30 s of wait saves under 2 % of ticks.
   host-exhausted (one hold, the same train gated again, its member riding no other train), and a GREEN composed from a
   second observation (held, told once, released on the tick an open defect names its case); `lane_replay.kept` reads a
   kept train's gates, holds, trains, notices and `unobserved` events, an OBSERVE hold's events none of them
-  (`train_state.observe_hold`). An incident may give the recorded ticks (`schedule`: each tick acting or observing, at
-  its time) and what the read must be (`read`: its class, the tick that reads it, when, its minutes).
+  (`train_state.observe_hold`). The stamp's (section 5.2): the two members whose trees `generate.py` refuses, which
+  cost two recorded trains five bisection gates (`stamp-red-refused-generation-20261213T013219Z.json`), replayed
+  unstamped with their recorded audit blocks (each stamp RED, each report SPLIT with the refusal, the train planned
+  without them, no attribution gate); the READY reports written before the stamp (each stamped, then carried); a stamp
+  that dies once (started again) and twice (PARKED); a tree that moves during the stamp; a kill between a stamp's start
+  and its event, and between its end and its read-back (one stamp, the same end). An incident may give the recorded
+  ticks (`schedule`: each tick acting or observing, at its time) and what the read must be (`read`: its class, the
+  tick that reads it, when, its minutes).
 - **The leases.** The world keeps each worktree's lease as the lock would: the lane's take resumes its holder's own
   live lease, takes over one of another boot (`reboots`) and is refused by another holder's live one; a planted second
   starter (`starters`: a finisher, a hand dispatch) tries the same take at its tick and holds the worktree or is refused,
@@ -877,17 +953,19 @@ loop's 180 s period. Each further 30 s of wait saves under 2 % of ticks.
   (`beside`, the two-takers harm), and the outcome the sweep compares carries the leases the lane still holds, so every
   crash must leave none behind; the world ticks on while the lane holds a lease or a starter is still to act. The host
   and the second starters move at every tick, acting or observing.
-- **The sweep.** For every phase of section 7.2 and every effect, the harness injects each of `SystemExit`, `OSError`
+- **The sweep.** For every phase of section 7.2, the two stamp steps (`train_lane.STAMP_STEPS`, their rows `stamp-read`
+  and `stamp` of `PHASE_EFFECTS`) and every effect, the harness injects each of `SystemExit`, `OSError`
   and a kill, once before the effect and once after it and before its event, then ticks. It requires: a terminal state
   within K ticks; every effect's result applied once (one release, one record, one SPLIT per member); no fault repeated
   past FAULT_MAX without a park. A phase or an effect added to the lane is swept without a new case, because the sweep
   enumerates the table.
 - **The observed runs.** Each scenario also runs with OBSERVING (2) ticks in which the driver does not act before every
-  acting tick, and each injection into an effect of the `observe` row runs that way. Such a run must end as the acting
-  run alone ended (the same outcome and faults), with one `held` per hold, nothing but `gate-read` and `probe` journaled
-  inside a hold, and no effect outside the `observe` row called while the driver does not act
-  (`lane_replay.observed_failures`). The world's gate and probe may run for a while (`gate_s`, `probe_s`; the `slow`
-  scenario), so an observing tick meets each of them running and ending.
+  acting tick, and each injection into an effect of the `observe` row (a gate's, a probe's or a stamp's read) runs
+  that way. Such a run must end as the acting run alone ended (the same outcome and faults, a stamp journal's among
+  them), with one `held` per hold, nothing but `gate-read` and `probe` journaled inside a hold, and no effect outside
+  the `observe` row called while the driver does not act (`lane_replay.observed_failures`). The world's gate and probe
+  may run for a while (`gate_s`, `probe_s`; the `slow` scenario), so an observing tick meets each of them running and
+  ending; its stamp reads RUNNING once, then its answer, so an observing tick meets each stamp running and ending too.
 - W9, W10 and W11 each add their incidents and their effects to the same harness.
 
 ## 12. The workstreams
