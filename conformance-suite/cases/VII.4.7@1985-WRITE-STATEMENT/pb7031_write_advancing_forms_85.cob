@@ -10,7 +10,7 @@
       *> forms. P has LINAGE IS 6 LINES WITH FOOTING AT 5 (SR8: the
       *> END-OF-PAGE and NOT END-OF-PAGE phrases need a LINAGE clause).
       *> LINAGE-COUNTER is 1 after OPEN and a write adds the advance
-      *> (§1985:VII.3.7.4 GR9c2):
+      *> (§1985:VII.3.7.4 GR9c.2):
       *>   Z: ADVANCING 0 LINES, integer-1 may be zero (SR5): counter
       *>      stays 1. No end-of-page phrase.
       *>   A: AFTER ADVANCING 2 LINES AT END-OF-PAGE: counter 3, less
@@ -19,7 +19,7 @@
       *>      footing line: end-of-page imperative runs
       *>      (§1985:VII.4.7.4 GR18).
       *>   C: AFTER ADVANCING PAGE with no END-OF-PAGE phrase (SR7
-      *>      forbids both in one statement): counter 1 (GR9c1).
+      *>      forbids both in one statement): counter 1 (GR9c.1).
       *>   D: BEFORE ADVANCING 1 LINE NOT AT END-OF-PAGE: counter 2,
       *>      NOT END-OF-PAGE is executed (§1985:VII.4.7.4 GR9).
       *> The file Q has no LINAGE clause, so SR3 (no ADVANCING

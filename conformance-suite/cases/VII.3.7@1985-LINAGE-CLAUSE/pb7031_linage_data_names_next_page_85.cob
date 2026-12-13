@@ -17,7 +17,7 @@
       *> the footing line or beyond ends the page's footing: the
       *> END-OF-PAGE imperative runs (§1985:VII.4.7.4 GR18).
       *> LINAGE-COUNTER is 1 after OPEN OUTPUT (GR9d), AFTER ADVANCING 1 LINE
-      *> adds 1 (GR9c2), a write that would pass the body is a page
+      *> adds 1 (GR9c.2), a write that would pass the body is a page
       *> overflow and the record goes to line 1 of the next page.
       *> Page 1 (body 5, footing 4) after LN-B=3 and LN-F=2 are set
       *> following write 2:
@@ -28,7 +28,7 @@
       *>   W6 counter 2 (EOP) W7 counter 3 (EOP)
       *>   W8 would be 4 > 3: overflow, counter 1, EOP runs.
       *> Then LN-B=4 and LN-F=3, and WRITE AFTER ADVANCING PAGE (W9)
-      *> resets the counter to 1 (GR9c1) and starts page 3 (body 4,
+      *> resets the counter to 1 (GR9c.1) and starts page 3 (body 4,
       *> footing 3):
       *>   W10 counter 2 (not footing) W11 counter 3 (EOP)
       *>   W12 counter 4 (EOP) W13 would be 5 > 4: overflow, counter 1.

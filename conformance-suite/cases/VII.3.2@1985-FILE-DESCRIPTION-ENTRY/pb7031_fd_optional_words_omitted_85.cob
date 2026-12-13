@@ -14,8 +14,12 @@
       *> ARE, IN, SIZE, ON, FROM, TO, LINES, WITH, AT, and the clauses'
       *> optional phrases (RECORD VARYING with no FROM, no TO or no
       *> DEPENDING phrase). The meaning is that of the full forms:
-      *>   FA  BLOCK 4, RECORD 6: a 6-position record (§1985:VII.3.8.4
-      *>       GR3, format 1), CODE-SET ALPHA-STD (STANDARD-1).
+      *>   FA  BLOCK 24, RECORD 6: physical records of 24 characters, the
+      *>       unit being CHARACTERS when no unit is written
+      *>       (§1985:VII.3.3.2), holding a 6-position logical record
+      *>       (§1985:VII.3.8.4 GR3, format 1); CODE-SET ALPHA-STD
+      *>       (STANDARD-1); VALUE OF FILE-ID names an implementor-name
+      *>       and WiseOwl provides it.
       *>   FB  RECORD VARYING 3 TO 8 DEPENDING REC-LEN: variable length
       *>       records of 3 to 8 positions (GR4); REC-LEN is 3 for BBB.
       *>   FC  RECORD VARYING FROM 3 DEPENDING REC-LEN: minimum 3, the
@@ -28,7 +32,7 @@
       *>       lines, footing at 4, top and bottom margin of 1. After
       *>       OPEN OUTPUT LINAGE-COUNTER is 1 (§1985:VII.3.7.4 GR9d) and
       *>       the write AFTER ADVANCING 1 LINE that is the default adds
-      *>       1 (GR9c3): 2.
+      *>       1 (GR9c.3): 2.
       *> Each record file is written then read back; the records are
       *> shown with the length each READ sets in REC-LEN
       *> (§1985:VII.3.8.4 GR11).
@@ -49,7 +53,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD  FA
-           BLOCK 4
+           BLOCK 24
            RECORD 6
            LABEL RECORD STANDARD
            VALUE OF FILE-ID "pb7031qa.dat"

@@ -8,14 +8,14 @@
       *>---
       *> §1985:VII.4.2.2 to VII.4.7.2 (THE CLOSE, OPEN, READ, USE AND
       *> WRITE STATEMENTS), optional words left out as the formats
-      *> allow: FOR in CLOSE REEL FOR REMOVAL, WITH in OPEN ... WITH NO REWIND and CLOSE ... WITH LOCK,
+      *> allow: WITH in OPEN ... WITH NO REWIND and CLOSE ... WITH LOCK,
       *> AT in the AT END and NOT AT END phrases of READ, ON in USE
       *> AFTER STANDARD EXCEPTION PROCEDURE ON, ADVANCING, LINE and
       *> LINES in WRITE ... ADVANCING, and AT in AT END-OF-PAGE. The
-      *> meaning is that of the full forms. CLOSE FA REEL REMOVAL
-      *> logically removes the reel; a CLOSE without REEL that follows
-      *> leaves the file whole to be opened again
-      *> (§1985:VII.4.2.4 GR3 item D), so the file still holds ONE1.
+      *> meaning is that of the full forms. FA is a single reel/unit
+      *> file, which §1985:VII.4.3.4 GR9a requires of NO REWIND, and
+      *> GR10 has the phrase ignored where it does not apply to the
+      *> medium.
       *>   FA holds ONE1. OPEN INPUT FA NO REWIND opens it at its
       *>   beginning: the first READ gets ONE1 (NOT END runs), the
       *>   second is at end (END runs and the USE procedure of
@@ -56,7 +56,6 @@
            OPEN OUTPUT FA NO REWIND.
            MOVE "ONE1" TO FA-REC.
            WRITE FA-REC.
-           CLOSE FA REEL REMOVAL.
            CLOSE FA.
            OPEN INPUT FA NO REWIND.
            READ FA END DISPLAY "EARLY END"

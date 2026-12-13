@@ -28,7 +28,6 @@
        DATA DIVISION.
        FILE SECTION.
        FD  V
-           BLOCK CONTAINS 4 RECORDS
            RECORD IS VARYING IN SIZE FROM 3 TO 8 CHARACTERS
                DEPENDING ON REC-LEN.
        01  V-REC PIC X(8).
