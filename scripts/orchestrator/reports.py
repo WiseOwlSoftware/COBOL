@@ -177,6 +177,7 @@ class Report:
     account: str | None = None    # the header's ACCOUNT field as written, None when it has none
     members: tuple[str, ...] = ()  # a train report's member branches (train_members), () for any other report
     ready_check: str | None = None  # the head the READY STAMP proved (READY_CHECK), None when the header has none
+    closed: tuple[str, ...] = ()   # the notes its unlanded branch flips to a terminal status (add_closed_notes), () until read
 
     @property
     def stamped(self) -> bool:

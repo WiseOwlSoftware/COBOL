@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb97_value_literal_form_and_88_edited
 *> rules: [GR-8.3.3.3.3-5, SR-13.18.63.3-3, SR-13.18.63.3-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

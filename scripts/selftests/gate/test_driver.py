@@ -73,6 +73,18 @@ def case_00_shared_gate_settings_turn_malformed_while_gate(expect):
         and ["scripts/comment_history.py", "added", "--base", "base-1"] in hung.commands
         and sum("--base" in c for c in hung.commands) == 4 and not any("--base" in c for c in whole.commands),
         f"{hung.commands} {whole.commands}")
+    recorded = HungSelfTests()
+    recorded.self_test_verdicts = root / "000001-run"
+    recorded.audits(_no_slot, lambda _: None, True, None)
+    recorded.built_self_tests(dict)
+    expect("a gate's self-test runs write their verdict files into its run directory, the audit and the post-build half "
+        "(self_tests.py --verdict-dir, THE VERDICT FILE); the gate hands the host that directory before the audits start; "
+        "a host with none passes no directory",
+        ["scripts/self_tests.py", SELF_TESTS_REUSE, "--verdict-dir", str(root / "000001-run")] in recorded.commands
+        and ["scripts/self_tests.py", "--built", "--verdict-dir", str(root / "000001-run")] in recorded.commands
+        and not any("--verdict-dir" in c for c in hung.commands)
+        and h.self_test_verdicts is not None and (h.self_test_verdicts / VERDICT_FILE).is_file(),
+        f"{recorded.commands} {h.self_test_verdicts}")
     class FirstRedStops(Host):  # the real Host.audits over REAL processes: a slow audit with a child, and a red one
         def __init__(self, mark: Path):
             super().__init__(root)

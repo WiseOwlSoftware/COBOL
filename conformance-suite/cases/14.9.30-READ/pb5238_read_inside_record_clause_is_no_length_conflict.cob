@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5238_read_inside_record_clause_is_no_length_conflict
       *> rules: [GR-14.9.30.4-14]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5238 - a READ of a record that lies inside the file's minimum and maximum record size is a plain successful

@@ -56,11 +56,12 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SUITE = REPO / "conformance-suite"
-sys.path.insert(0, str(REPO / "scripts"))  # process_job, standard_streams
+sys.path.insert(0, str(REPO / "scripts"))  # detached, process_job, standard_streams
 sys.path.insert(0, str(SUITE / "harness"))  # the suite runner's adapter reader and its output rule
 import config as suite_config  # noqa: E402
 import run as suite_run  # noqa: E402
 import toolchain  # noqa: E402  (THE target framework, read from Directory.Build.props: kb/Work PB5971)
+from detached import open_shared_log  # noqa: E402  (the one opener of a log this tool shares with the tree it runs)
 from process_job import ProcessJob  # noqa: E402  (the one way to hold, and kill, a whole process tree)
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -194,9 +195,10 @@ def main(argv: list[str]) -> int:
         shutil.copy2(f, run / at)
     cmd = [str(got["exe"]), program.name, "--std", a.std, *([] if a.compile_only else ["--run"]), *extra]
     out_file, err_file = run / "stdout.txt", run / "stderr.txt"
-    # files, never pipes, for the tree's output: a pipe an orphaned grandchild still holds blocks its reader (process_job)
+    # files, never pipes, for the tree's output: a pipe an orphaned grandchild still holds blocks its reader (process_job);
+    # stderr.txt also takes this tool's own timeout line after the tree's, so each of its opens is `open_shared_log`
     fed = open(got["stdin"], "rb") if got["stdin"] is not None else None
-    with open(out_file, "wb") as out, open(err_file, "wb") as err, \
+    with open(out_file, "wb") as out, open_shared_log(err_file) as err, \
             ProcessJob.start(cmd, cwd=run, env=suite_environment(run), stdin=fed or subprocess.DEVNULL, stdout=out,
                              stderr=err) as job:
         try:
@@ -207,7 +209,7 @@ def main(argv: list[str]) -> int:
     if fed is not None:
         fed.close()
     if status == EXIT_TIMEOUT:
-        with open(err_file, "ab") as err:
+        with open_shared_log(err_file) as err:
             err.write(f"\nrun_probe: timed out after {a.timeout} s; the process tree was killed\n".encode())
     text_out = out_file.read_bytes().decode("utf-8", errors="replace")
     text_err = err_file.read_bytes().decode("utf-8", errors="replace")

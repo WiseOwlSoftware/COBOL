@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3974_evaluate_expression_subject_width
       *> rules: [GR-14.9.13.4-3, GR-14.9.13.4-4]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB3974 - AN ARITHMETIC-EXPRESSION SELECTION SUBJECT IS HELD AT THE

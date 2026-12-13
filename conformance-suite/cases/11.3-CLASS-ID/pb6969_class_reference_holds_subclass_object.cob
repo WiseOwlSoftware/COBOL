@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6969_class_reference_holds_subclass_object
       *> rules: [GR-11.3.4-2, GR-13.18.60.4-22]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

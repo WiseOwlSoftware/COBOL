@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3542_item8_before_resume_at_procedure
 *> rules: [GR-14.6.13.1.3-3, GR-14.6.13.1.3-8]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

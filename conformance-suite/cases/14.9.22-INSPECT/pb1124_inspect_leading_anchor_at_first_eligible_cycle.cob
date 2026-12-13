@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1124_inspect_leading_anchor_at_first_eligible_cycle
 *> rules: [GR-14.9.22.4-8, GR-14.9.22.4-12, GR-14.9.22.4-17]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

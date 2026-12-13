@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3229-write-from-group-function
       *> rules: [SR-14.9.51.3-4]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

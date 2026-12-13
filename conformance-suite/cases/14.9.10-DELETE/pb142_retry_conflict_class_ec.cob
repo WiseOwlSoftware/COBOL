@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb142_retry_conflict_class_ec
 *> rules: [GR-14.9.10.4-15, GR-14.9.27.4-24, DOC-A.1-109]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

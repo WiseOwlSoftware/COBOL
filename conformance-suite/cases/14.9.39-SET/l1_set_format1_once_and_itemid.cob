@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_set_format1_once_and_itemid
       *> rules: [GR-14.9.39.4-2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

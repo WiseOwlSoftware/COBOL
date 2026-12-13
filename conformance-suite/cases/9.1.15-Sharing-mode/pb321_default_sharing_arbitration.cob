@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb321_default_sharing_arbitration
 *> rules: [GR-9.1.15-3, GR-14.9.27.4-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

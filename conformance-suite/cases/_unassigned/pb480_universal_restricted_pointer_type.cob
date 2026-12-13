@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb480_universal_restricted_pointer_type
 *> rules: []
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

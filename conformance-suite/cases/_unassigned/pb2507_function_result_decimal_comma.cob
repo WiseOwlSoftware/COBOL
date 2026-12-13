@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2507_function_result_decimal_comma
       *> rules: []
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

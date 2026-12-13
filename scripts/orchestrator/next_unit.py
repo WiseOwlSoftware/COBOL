@@ -18,7 +18,8 @@ first match wins:
      review lanes own the rest (waiting for a merge is no unit's work), so otherwise it falls through to rules 4
      and 5 and the reason says so
   4. AGENT WORK for the enqueue unit                 -> enqueue: the landing lane's survey lists a branch WAITING FOR
-     REVIEW, or BOUNCED while the lane is neither landing it nor re-armed to, or a lane attempt STOPPED or ENQUEUED is
+     REVIEW, or BOUNCED while the lane is neither landing it nor re-armed to and no review lane finisher takes it (a
+     conflict, or a BOUNCE stop: land_lane.agent_work), or a lane attempt STOPPED or ENQUEUED is
      not yet collected (its finisher or reviewer, its leads, its landing record; a survey row STOPPED counts through
      that attempt). The landing lane lands every branch WAITING TO LAND itself, beside whatever unit runs
      (land_lane.py), so a handoff's DONE branches alone start no enqueue unit, unless the lane has no
@@ -33,7 +34,9 @@ HOUSEKEEPING (`housekeeping`, every choice but an owner question): the survey's 
 --apply` deletes once idle, and the DECISION rows a kb/Work note already records ABANDONED, which `--apply --abandon`
 removes. The supervisor runs it before the unit starts; it is a script's work, never a unit's.
 THE CAMPAIGN RULE (--cluster LEAD, repeatable: the CAMPAIGN lane) decides every wave-type choice, from
-rule 3 or rule 5: `campaign` when a lead's cluster has a ready note and the last wave-type unit was not a campaign, so
+rule 3 or rule 5: `campaign` when a lead's cluster has a ready note the PLANNER can plan (plan_wave.plannable_cluster:
+notes awaiting landing, held or colliding make a lead waiting, with the planner's reason) and the last wave-type unit
+was not a campaign, so
 campaign waves alternate with fix-lane waves; the ready leads take turns, least recently run first, and the JSON names
 the one chosen in `cluster`. A wave-type choice then carries `campaign` (run | between | waiting | landed | unknown, the
 lane as a whole). With --cluster every choice but an owner question
@@ -52,10 +55,12 @@ import dataclasses
 import datetime as dt
 import json
 import pathlib
+import subprocess
 import sys
 from typing import Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE.parent / "spec"))
@@ -164,8 +169,29 @@ def lane_why(lead: str, lane: dict) -> str:
         return f"no kb/Work note names the cluster {lead}"
     if lane["state"] == "landed":
         return f"the cluster {lead} is landed: the campaign lane ends"
+    if lane.get("unplannable"):
+        return f"campaign {lead}: {len(lane['ready'])} ready note(s) but {lane['unplannable']}"
     return f"campaign {lead}: no ready note (" + "; ".join(
         f"{n['id']} waits on {', '.join(n['waiting_on'])}" for n in lane["notes"][:4]) + ")"
+
+
+#: What the campaign rule asks of the planner for one lead: its plannability (plan_wave.Plannable), or None when the
+#: planner could not read the work (said on stderr; the lead then stays ready by the register alone).
+Planner = Callable[[str], "plan_wave.Plannable | None"]
+
+
+def planner_over(cdir: pathlib.Path) -> Planner:
+    """plan_wave.plannable_cluster over the chooser's own coordination directory `cdir`: the planner's reading is the
+    only one of whether a lead's ready notes can be planned (awaiting landing, held, colliding), so the chooser holds no
+    copy of those rules, and both read the same dispatch ledger and reports."""
+    def ask(lead: str) -> "plan_wave.Plannable | None":
+        import plan_wave  # noqa: PLC0415  (it imports the planner's modules: only a ready lead needs it)
+        try:
+            return plan_wave.plannable_cluster(lead, cdir)
+        except plan_wave.PlanUnavailable as e:
+            print(f"next_unit: the planner could not read campaign {lead}: {e}", file=sys.stderr)
+            return None
+    return ask
 
 
 #: THE OPERATOR'S CAMPAIGN-ONLY STEER: while `<coord>/campaign-only.json` exists, every wave-type choice
@@ -192,33 +218,43 @@ def campaign_only(cdir: pathlib.Path) -> dict | None:
 
 
 def campaign_choice(lanes: dict[str, dict], history: list[dict], named_reason: str | None,
-                    only: dict | None = None) -> dict[str, str]:
+                    only: dict | None = None, planner: Planner | None = None) -> dict[str, str]:
     """The campaign rule: the lane a wave-type unit runs. `named_reason` is the handoff's reason when the last handoff
     named the wave, else None; the alternation is the supervisor's rule, not the model's, so the
     handoff's reason is kept in the log and decides nothing. With the operator's campaign-only steer (`only`), no
-    fix-lane wave runs: campaign waves follow one another, and with no ready lead the loop idles."""
+    fix-lane wave runs: campaign waves follow one another, and with no ready lead the loop idles.
+
+    A lead is READY only when the register says so AND the planner can plan one of its ready notes (`planner`; None
+    asks nobody, so the register alone decides: the seam of a fixture register). The leads are asked in turn order and
+    the first plannable one runs; a lead the planner places no group for is set `waiting` in `lanes` (its `unplannable`
+    says why), so the recorded lane state and the starvation measure read it as waiting, and a choice with no plannable
+    lead is the no-ready-lead choice."""
     named = "" if named_reason is None else f"named by the last handoff: {named_reason}; "
-    states = [lane["state"] for lane in lanes.values()]
     ready = [lead for lead, lane in lanes.items() if lane["state"] == "ready"]
-    if not ready:
-        overall = ("waiting" if "waiting" in states else "landed" if all(s == "landed" for s in states)
-                   else "unknown")
-        why = "; ".join(lane_why(k, v) for k, v in lanes.items())
-        if only is not None:
-            return {"unit": "idle", "reason": named + why + f"; campaign only ({only['reason']}): no fix-lane wave",
-                    "campaign": overall}
-        return {"unit": "wave", "reason": named + why, "campaign": overall}
     wave_types = [r for r in history if r.get("unit") in WAVE_TYPES]
-    if only is None and wave_types and wave_types[-1].get("unit") == "campaign":
+    if ready and only is None and wave_types and wave_types[-1].get("unit") == "campaign":
         return {"unit": "wave", "reason": named + f"a fix-lane wave between campaign waves ({', '.join(ready)} ready)",
                 "campaign": "between"}
     # Round-robin: the ready lead whose own last campaign unit is oldest (never run = oldest), ties in -Cluster order.
     last_run = {lead: max((i for i, r in enumerate(history) if ran_campaign(r, lead)), default=-1) for lead in ready}
-    lead = min(ready, key=lambda k: (last_run[k], ready.index(k)))
-    ids = lanes[lead]["ready"]
-    handoff = "" if named_reason is None else f"; the handoff named wave: {named_reason}"
-    return {"unit": "campaign", "cluster": lead,
-            "reason": f"campaign {lead}: {len(ids)} ready note(s): {', '.join(ids[:6])}{handoff}", "campaign": "run"}
+    for lead in sorted(ready, key=lambda k: (last_run[k], ready.index(k))):
+        verdict = planner(lead) if planner else None
+        if verdict is not None and not verdict.ok:
+            lanes[lead]["state"], lanes[lead]["unplannable"] = "waiting", verdict.why
+            continue
+        ids = lanes[lead]["ready"]
+        handoff = "" if named_reason is None else f"; the handoff named wave: {named_reason}"
+        unread = "" if planner is None or verdict is not None else "; the planner could not be read: the register alone decides"
+        return {"unit": "campaign", "cluster": lead,
+                "reason": f"campaign {lead}: {len(ids)} ready note(s): {', '.join(ids[:6])}{unread}{handoff}",
+                "campaign": "run"}
+    states = [lane["state"] for lane in lanes.values()]
+    overall = "waiting" if "waiting" in states else "landed" if all(s == "landed" for s in states) else "unknown"
+    why = "; ".join(lane_why(k, v) for k, v in lanes.items())
+    if only is not None:
+        return {"unit": "idle", "reason": named + why + f"; campaign only ({only['reason']}): no fix-lane wave",
+                "campaign": overall}
+    return {"unit": "wave", "reason": named + why, "campaign": overall}
 
 
 #: The unit that answers the DECISION rows `triage` cannot decide (units/decide.md).
@@ -326,8 +362,8 @@ def base_choice(h: dict, cdir: pathlib.Path, t: Triage | None) -> dict:
 def enqueue_work(h: dict, cdir: pathlib.Path) -> dict[str, str] | None:
     """Rule 4: an `enqueue` unit only for what its agents (or its clerk and records) must do — the landing lane lands
     the branches WAITING TO LAND itself (land_lane.agent_work), and the review lane reviews the branches
-    WAITING FOR REVIEW and finishes the CONFLICT stops (review_lane.agent_work: only its holds, or its own work while it
-    is not ticking, reach the unit). DONE branches in a handoff start one
+    WAITING FOR REVIEW and finishes the CONFLICT, REFUSAL and BOUNCE stops (review_lane.agent_work: only its holds, or
+    its own work while it is not ticking, reach the unit). DONE branches in a handoff start one
     only while the lane has no survey younger than land_lane.SURVEY_MAX_AGE_MIN: the lane is not ticking, and the
     enqueue unit's step 3 ticks it."""
     import land_lane  # noqa: PLC0415  (it imports enqueue.py, gate_slot and ruleset: only rules 2 and 4 need them)
@@ -345,13 +381,13 @@ def enqueue_work(h: dict, cdir: pathlib.Path) -> dict[str, str] | None:
 
 def choose(handoff: dict | None, cdir: pathlib.Path, now: dt.datetime,
            clusters: list[str] | None = None, work_dir: pathlib.Path = work.WORK,
-           operator: dict | None = None) -> dict:
+           operator: dict | None = None, planner: Planner | None = None) -> dict:
     h = handoff or {}
     history = unit_history(cdir)
     if h.get("owner_question") and not (operator and operator.get("next_unit")):
         return {"unit": "owner-question", "reason": "the last handoff asks the owner"}
     t, unread = survey_triage(cdir, history, work_dir)
-    choice = pick(h, cdir, t, clusters, work_dir, operator, history, now)
+    choice = pick(h, cdir, t, clusters, work_dir, operator, history, now, planner)
     choice["housekeeping"] = housekeeping(t)
     if t is not None and t.answered:
         choice["held"] = t.answered
@@ -361,7 +397,7 @@ def choose(handoff: dict | None, cdir: pathlib.Path, now: dt.datetime,
 
 
 def pick(h: dict, cdir: pathlib.Path, t: Triage | None, clusters: list[str] | None, work_dir: pathlib.Path,
-         operator: dict | None, history: list[dict], now: dt.datetime) -> dict:
+         operator: dict | None, history: list[dict], now: dt.datetime, planner: Planner | None = None) -> dict:
     """Rules 0 and 2 to 5, then the campaign rule (rule 1, the owner question, is `choose`'s)."""
     if operator and operator.get("next_unit"):
         # Rule 0: the operator's steer names the unit itself, so neither rules 1-5 nor the campaign rule re-decide it.
@@ -383,7 +419,7 @@ def pick(h: dict, cdir: pathlib.Path, t: Triage | None, clusters: list[str] | No
     if choice["unit"] in WAVE_TYPES and not choice.get("operator"):
         # The handoff named THIS wave only when its next_unit is wave-type.
         named = h.get("next_unit_reason", "") if h.get("next_unit") in WAVE_TYPES else None
-        choice = campaign_choice(lanes, history, named, only)
+        choice = campaign_choice(lanes, history, named, only, planner)
     choice["campaigns"] = {lead: lane["state"] for lead, lane in lanes.items()}
     choice["starved"] = starved(lanes, history, now)
     return choice
@@ -447,6 +483,56 @@ def raise_stall(cdir: pathlib.Path, history: list[dict]) -> None:
         print(f"next_unit: loop stall named in the {to} inbox ({path.name})", file=sys.stderr)
 
 
+#: THE STALL BACK-OFF: a named stall alone did not stop the loop choosing the same no-op unit again (six campaign units
+#: in 30 minutes, each re-running the planner and dispatching nothing). While `stall` holds, the loop chooses a unit only
+#: when something the choice reads has changed since the last one: main's commit (the register lives there), the
+#: register directory and the dispatch ledger (`stall_inputs`). Unchanged, the choice is `idle`, which the supervisor
+#: waits out and asks again; changed, one unit runs, and if it too is a no-op the hold takes the new inputs. An
+#: operator's steer is an order and is never held.
+STALL_HOLD = "stall-hold.json"
+
+
+def stall_inputs(cdir: pathlib.Path, work_dir: pathlib.Path) -> str:
+    """One value for what a choice reads: main's commit, the register's files (name, size, modification time) and the
+    dispatch ledger's bytes."""
+    import hashlib  # noqa: PLC0415  (only the stall back-off needs it)
+    h = hashlib.sha256()
+    for ref in ("refs/remotes/origin/main", "HEAD"):
+        r = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--verify", "--quiet", ref], capture_output=True, text=True)
+        h.update(f"{ref}={r.stdout.strip()}\n".encode())
+    if work_dir.is_dir():
+        for p in sorted(work_dir.rglob("*.md")):
+            st = p.stat()
+            h.update(f"{p.relative_to(work_dir).as_posix()}:{st.st_size}:{st.st_mtime_ns}\n".encode())
+    ledger = cdir / coord.DISPATCH_LEDGER
+    h.update(ledger.read_bytes() if ledger.is_file() else b"no ledger")
+    return h.hexdigest()
+
+
+def hold_for_stall(cdir: pathlib.Path, history: list[dict], inputs: str, now: dt.datetime) -> dict | None:
+    """The `idle` choice that holds a stalled loop (STALL_HOLD above), or None when the loop may choose. Keeps
+    `<coord>/stall-hold.json` (the inputs the hold was taken at, and since when); a loop not stalled has none."""
+    path = cdir / STALL_HOLD
+    what = stall(history)
+    if not what:
+        path.unlink(missing_ok=True)
+        return None
+    try:
+        hold = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        hold = None
+    if isinstance(hold, dict) and hold.get("inputs") == inputs:
+        return {"unit": "idle", "reason": f"stall back-off: {what}; nothing the choice reads has changed since "
+                f"{hold.get('since', '?')[:16]} (main, the register, the dispatch ledger), so the loop chooses again "
+                "when one does"}
+    first = not isinstance(hold, dict)
+    coord.write_json(path, {"inputs": inputs, "since": now.isoformat()})
+    if first:
+        return {"unit": "idle", "reason": f"stall back-off: {what}; the loop chooses again when main, the register or "
+                "the dispatch ledger changes"}
+    return None
+
+
 #: The queued landing attempts an enqueue unit was chosen for (land_lane.snapshot), in the coordination directory,
 #: with the identity of the handoff the choice was made after (`handoff_identity`).
 ENQUEUE_SNAPSHOT = "enqueue-queued.json"
@@ -498,7 +584,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--now")
     ap.add_argument("--cluster", action="append", default=[],
                     help="a campaign lane's lead (repeatable, in the supervisor's -Cluster order)")
-    ap.add_argument("--work", default=str(work.WORK), help="the register directory (a test seam)")
+    ap.add_argument("--work", default=str(work.WORK), help="the register directory (a test seam: the planner is asked "
+                    "only of the default register, so a campaign is ready by that register alone)")
     ap.add_argument("--enqueue-chains", action="store_true",
                     help="print the runs of consecutive enqueue units in units.jsonl as JSON (kb/Work PB4180) and exit")
     a = ap.parse_args(argv)
@@ -509,9 +596,15 @@ def main(argv: list[str] | None = None) -> int:
     cdir = coord.coord_dir(a.coord)
     identity = handoff_identity(a.handoff)
     pending = settle_enqueue_snapshot(handoff, identity, cdir)
-    raise_stall(cdir, unit_history(cdir))
+    history = unit_history(cdir)
+    raise_stall(cdir, history)
     now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(dt.timezone.utc)
-    choice = choose(handoff, cdir, now, a.cluster, pathlib.Path(a.work), operator)
+    if operator is None and (held := hold_for_stall(cdir, history, stall_inputs(cdir, pathlib.Path(a.work)), now)):
+        print(json.dumps(held))
+        return 0
+    # The planner is asked of the real register only: `--work` is a fixture register the planner cannot read.
+    planner = planner_over(cdir) if pathlib.Path(a.work) == work.WORK else None
+    choice = choose(handoff, cdir, now, a.cluster, pathlib.Path(a.work), operator, planner)
     if choice.get("unit") == "enqueue" and not pending:
         snapshot_enqueue(cdir, identity)
     print(json.dumps(choice))

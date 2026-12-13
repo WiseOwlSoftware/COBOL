@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1541_permanent_error_remains_in_effect
 *> rules: [DOC-A.1-105]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

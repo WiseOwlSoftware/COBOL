@@ -35,7 +35,7 @@ def case_00_a_host_that_blocks_for_ever_ends_the_gate_hung_naming_its_test(expec
     rec = _record(root, "hang")
     hung = rec["hung"][0] if rec.get("hung") else {}
     expect("the record keeps the hang: its host, tests, the repository assemblies on its stacks and their directories, "
-           "which the train lane reads (train_lane.py `on_hung`)",
+           "which the train lane reads (train_lane.py `locate`, a HUNG train)",
            hung.get("name") == "Unit" and hung.get("tests") == ["WiseOwl.Cobol.Tests.Unit.MessagingPeerTests.AReceive_GetsTheMessage"]
            and hung.get("modules") == ["WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Tests.Unit"]
            and hung.get("paths") == wd.module_paths(hung["modules"], h.repo) and "tests/_shared/" in hung["paths"], str(hung))

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb303_as_class_id_zero_length_accepted
 *> rules: [SR-11.3.3-1, GR-11.3.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

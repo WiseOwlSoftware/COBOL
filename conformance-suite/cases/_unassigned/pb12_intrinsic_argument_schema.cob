@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb12_intrinsic_argument_schema
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

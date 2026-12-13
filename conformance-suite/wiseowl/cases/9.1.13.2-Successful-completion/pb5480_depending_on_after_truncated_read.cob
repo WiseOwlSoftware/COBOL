@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5480_depending_on_after_truncated_read
       *> rules: [GR-9.1.13.2-3]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

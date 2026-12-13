@@ -81,10 +81,17 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
                 w.Line($"long {count} = {PlaceRenderer.OccurrenceCount(loop.Count)};   // the occurrences every stage processes (§2002:14.8.46.3 GR7c)");
             }
 
-        // Stage one — format validation (GR6 a): every element with a PICTURE, SIGN or USAGE check, in definition order, and the default value of
-        // every element stage two can move (§2002:13.16.16.3 GR1-GR3).
+        // The default values the later stages read (§2002:13.16.16.3 GR2, GR3): one per element, whatever the occurrence, held in its temporary
+        // ahead of stage one, which establishes it where GR1's circumstance holds (each reader asks that per occurrence).
+        foreach (var d in v.Defaults)
+        {
+            if (d.FromClause is { } fromClause) move.Emit(fromClause);
+            if (d.Initialize is { } init) initialize.Emit(init);
+        }
+
+        // Stage one — format validation (GR6 a): every element with a PICTURE, SIGN or USAGE check, in definition order.
         w.Line("// VALIDATE — stage one, format validation (ISO §2023:14.9.50.4 GR6 a; §2002:14.8.46.3 GR6a)");
-        Walk(v.Steps, new FormatStage(ctx, cond, indicators, initialize, move), counts);
+        Walk(v.Steps, new FormatStage(ctx, cond, indicators), counts);
 
         if (distributes)
         {
@@ -212,11 +219,9 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
     }
 
     /// <summary>Stage one for one element: its format test, the first stage, so an occurrence that fails it was valid until now (GR5 NOTE: "An
-    /// indicator is set to indicate an error only if it is in its initial valid state"), and the default value stages two and three may read
-    /// (§2002:14.8.46.3 GR6 a, last paragraph: "A default value is established for each data item to which the circumstances defined under
-    /// 13.16.16, DEFAULT clause apply").</summary>
-    private sealed class FormatStage(EmitContext ctx, ConditionRenderer cond, Dictionary<ValidateElement, string> indicators,
-        InitializeEmitter initialize, MoveEmitter move) : IValidateElementStage
+    /// indicator is set to indicate an error only if it is in its initial valid state"). The default values it establishes (§2002:14.8.46.3 GR6 a,
+    /// last paragraph) are held ahead of it (<see cref="BoundValidate.Defaults"/>).</summary>
+    private sealed class FormatStage(EmitContext ctx, ConditionRenderer cond, Dictionary<ValidateElement, string> indicators) : IValidateElementStage
     {
         public GroupOrder Order => GroupOrder.BeforeSubordinates;
 
@@ -224,8 +229,6 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
         {
             if (e.FormatValid is { } format && indicators.TryGetValue(e, out var indicator))
                 ctx.Writer.Line($"if (!({cond.Render(format)})) {indicator} |= {InvalidOnFormat};   // invalid on format; the content is unchanged (GR5)");
-            if (e.DefaultFromClause is { } fromClause) move.Emit(fromClause);
-            if (e.DefaultInitialize is { } init) initialize.Emit(init);
         }
     }
 

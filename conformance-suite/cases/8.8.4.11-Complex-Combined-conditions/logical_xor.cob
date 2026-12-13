@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: logical_xor
 *> rules: [FMT-8.8.4.11.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

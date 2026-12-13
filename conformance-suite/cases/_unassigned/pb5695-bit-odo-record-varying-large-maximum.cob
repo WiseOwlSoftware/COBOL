@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5695-bit-odo-record-varying-large-maximum
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

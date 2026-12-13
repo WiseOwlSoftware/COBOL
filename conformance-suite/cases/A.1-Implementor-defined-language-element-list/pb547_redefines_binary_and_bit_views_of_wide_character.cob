@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb547_redefines_binary_and_bit_views_of_wide_character
 *> rules: [GR-8.1.2-1, GR-13.18.60.4-7, DOC-A.1-31, DOC-A.1-46]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4196-contained-qualified-reference-reaches-global-data-item-beside-report-entry
       *> rules: [GR-8.4.6.2.1-3, SR-8.4.2.2.3-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB4196, the limit of its rule. OUTERP declares ONE data item PV, under the GLOBAL record G1 (value 5); the

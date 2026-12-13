@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb247_substitute_flat_zero_length_arg3
 *> rules: [AR-15.87.3-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

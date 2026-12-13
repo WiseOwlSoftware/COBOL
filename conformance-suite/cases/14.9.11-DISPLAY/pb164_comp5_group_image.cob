@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb164_comp5_group_image
       *> rules: [GR-14.9.11.4-6]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

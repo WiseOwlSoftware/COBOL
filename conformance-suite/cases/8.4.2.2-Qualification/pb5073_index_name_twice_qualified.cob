@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5073_index_name_twice_qualified
       *> rules: [SR-8.4.2.2.3-6]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

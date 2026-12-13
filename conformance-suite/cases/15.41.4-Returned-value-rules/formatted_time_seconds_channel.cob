@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: formatted_time_seconds_channel
 *> rules: [RV-15.41.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

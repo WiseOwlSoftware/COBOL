@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """The lanes of a change (the toolchain, INERT, TOOLING, post-build self-tests) (DESIGN-orchestrator-loop.md section 16.2)."""
 import json
+from collections import Counter
+from pathlib import Path
 from test_population import (GATED_ASSEMBLIES, LINUX_GATE_RESULTS, Population, PopulationError,  # noqa: E402
                              UnreadableTrx, check as check_population, failed_results, list_population, not_passed, passed_cases,
                              parse_listing, red_classes, scrubbed_env, synthetic_listing, synthetic_trx)
@@ -15,7 +17,7 @@ gate_mod = selftest_cases.subject(__file__)   # scripts/gate.py
 from gate_audits import AUDITS, TOOLING_ONLY
 from gate_verdict import ENVIRONMENT, GREEN_READING, NOT_RUN, NOT_RUN_CAUSES, VERDICT, Reading, read_verdict
 Gate = gate_mod.Gate
-from gate_host import Host, killed_by_signal
+from gate_host import Host, killed_by_signal, suite_case_ids, suite_rows
 from gate_legs import Legs
 from gate_verdict import HostRun, Outcome
 from gate_runs import VERDICT_FILE, run_dirs
@@ -150,6 +152,9 @@ def case_08_post_build_self_test_terminated_from_outside_is_named(expect):
         def _captured(self, cmd, spawn, live=None):
             return self.rc, f"self-test scripts/filter_population.py --self-test: RED (exit {self.rc})\n", 2076.4
 
+        def verdict_dir(self):
+            return []
+
     def run(rc):
         return Host.built_self_tests(Runner(rc), dict)
     reds, lines = run(143)
@@ -168,6 +173,70 @@ def case_08_post_build_self_test_terminated_from_outside_is_named(expect):
     expect("only a code a signal can produce is one: 0, 1, 2, 128 and 193 are not, 129, 143 and -15 are",
         [killed_by_signal(c) for c in (0, 1, 2, 128, 193, 129, 143, -15, None)]
         == [None, None, None, None, None, 1, 15, 15, None])
+
+
+def case_09_suite_lane_runs_audits_generator_and_added_cases(expect):
+    root, sink, gate, said = fixtures.world()
+    o, h = gate("suite-lane", plant={"suite-lane"})
+    rec = json.loads(run_dirs(root / "suite-lane" / "runs")[-1].joinpath(VERDICT_FILE).read_text(encoding="utf-8"))
+    expect("a change in the SUITE LANE runs the audits, the generated suite and the changed cases, handed that suite, and "
+        "ends GREEN with no fetch, slot, gate build or population host, its record saying `lane: suite`",
+        o.verdict == "GREEN" and o.exit_code == 0 and "SUITE LANE:" in o.line and h.audited and h.events == ["suite"]
+        and not h.built and h.slots_taken == 0 and not o.runs and o.lane == "suite" and rec["lane"] == "suite"
+        and bool(h.suite_seen) and all(Path(d).name == "suite" for d in h.suite_seen.values()),
+        f"{o.line} {h.events} {h.suite_seen}")
+
+
+def case_10_suite_lane_red_on_an_added_case_or_an_audit(expect):
+    root, sink, gate, said = fixtures.world()
+    o, h = gate("suite-red", plant={"suite-lane", "suite-red"})
+    expect("a changed case that fails makes the suite lane RED, its rows' count on the line",
+        o.verdict == "RED" and o.exit_code == 1 and "SUITE LANE RED" in o.line and "1 failed" in o.line
+        and o.lane == "suite", o.line)
+    o, h = gate("suite-audit", plant={"suite-lane", "audit"})
+    expect("a red audit makes the suite lane RED before any case runs",
+        o.verdict == "RED" and o.exit_code == 1 and h.events == [] and o.lane == "suite" and "RENDERED VIEWS RED" in o.line,
+        f"{o.line} {h.events}")
+
+
+#: A case the generator keeps out of every per-edition manifest (`portable: unverified`, generate.py `Case.in_suite`):
+#: only the `wiseowl` manifest, which the Conformance suite rows read, holds it.
+UNVERIFIED_CASE = """      *>--- conformance-case
+      *> id: lane-unverified
+      *> rules: [2002-SR-10.5.2-6]
+      *> accept: [2002, 2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LANEUNV.
+       PROCEDURE DIVISION.
+           STOP RUN.
+"""
+
+
+def case_11_suite_lane_runs_a_non_portable_case_by_its_conformance_rows(expect):
+    root, sink, gate, said = fixtures.world()
+    folder = root / "conformance-suite" / "cases" / "10.5-X"
+    folder.mkdir(parents=True)
+    (folder / "lane_unverified.cob").write_text(UNVERIFIED_CASE, encoding="utf-8", newline="\n")
+    (folder / "lane_unverified.out").write_text("", encoding="utf-8", newline="\n")
+    (folder / "sub.cob").write_text("       IDENTIFICATION DIVISION.\n", encoding="utf-8", newline="\n")
+    ids = suite_case_ids(root, ["conformance-suite/cases/10.5-X", "conformance-suite/cases/none"])
+    stem = "WiseOwl.Cobol.Tests.Conformance.ConformanceSuiteTests_P"
+    listed = Counter({f"{stem}3.SuiteTest_IsNoWorseThanItsVerdictAllows(edition: \"2002\", id: \"lane-unverified\")": 1,
+                      f"{stem}9.SuiteTest_IsNoWorseThanItsVerdictAllows(edition: \"2014\", id: \"lane-unverified\")": 1,
+                      f"{stem}9.SuiteTest_IsNoWorseThanItsVerdictAllows(edition: \"2014\", id: \"lane-unverified-2\")": 1,
+                      f"{stem}4.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic(id: \"lane-unverified\", edition: \"85\")": 1,
+                      "WiseOwl.Cobol.Tests.Conformance.Other.Row(id: \"lane-unverified\")": 1})
+    rows, missing = suite_rows(listed, ids)
+    _, absent = suite_rows(listed, ["lane-unverified", "never-generated"])
+    expect("the suite lane names a `portable: unverified` case (in no per-edition manifest, so `run.py --suites` could not "
+           "run it) by its header, skips a file with none, and selects its Conformance suite rows at every edition and "
+           "its refusal rows, never a longer id's row or another class's; an id no row runs is named",
+           ids == ["lane-unverified"] and len(rows) == 3 and not missing
+           and all("id: \"lane-unverified\"" in r and "ConformanceSuiteTests_P" in r for r in rows)
+           and absent == ["never-generated"], f"{ids} {rows} {missing} {absent}")
 
 
 if __name__ == "__main__":
