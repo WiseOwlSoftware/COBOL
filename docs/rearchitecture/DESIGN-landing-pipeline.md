@@ -621,7 +621,7 @@ that runs out ends `nothing done`, saying how long it waited and who held the lo
 mechanism, `land_lane.take_tick_lock` over `gate_slot.ExclusiveLock.take` (the bounded wait `gate.py` takes the run
 store's lock with): the landing lane's tick, acting or observing, and the review lane's tick. The train lane's step runs
 inside the landing tick's lock and takes none of its own; `train_lane.py step` run by hand takes none either, a second
-writer section 7.1 does not allow (kb/Work PB7121).
+writer that section 7.1 does not allow, open in kb/Work as a defect.
 
 The bound is measured from the landing driver's `steps.jsonl` over three days. The land step held the landing lane's
 lock 47.5 % of the time the driver ran: 2178 steps, median 34 s, 90th percentile 79 s, 99th 185 s, longest 407 s. The
