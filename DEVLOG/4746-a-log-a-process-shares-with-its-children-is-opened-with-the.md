@@ -1,4 +1,4 @@
-## A log a process shares with its children is opened with the OS's own append: a detached runner's lines no longer overwrite the head of its log (PB7122)
+## Entry 4746 — 2026-12-13 04:12 PST — A log a process shares with its children is opened with the OS's own append: a detached runner's lines no longer overwrite the head of its log (PB7122)
 
 The landing logs of attempts 001657, 001658 and 001666 began with the runner's own end lines, then a fragment cut
 mid-line, and only then `enqueue.py land`'s output: the head of every landing log was lost, and the lanes read those
@@ -24,3 +24,4 @@ read `['land lane: attempt … ended exit 6: NO ENTRY — …', 'st (the landing
 The sibling sweep found a second trigger, filed as PB7126: two appenders through the C runtime's append overwrite each
 other. Four processes appending through `ab` kept 22,945 of 80,000 records, and eight threads appending as the telemetry
 sink does kept 10,050 of 24,000. Through the opener, every record was kept.
+

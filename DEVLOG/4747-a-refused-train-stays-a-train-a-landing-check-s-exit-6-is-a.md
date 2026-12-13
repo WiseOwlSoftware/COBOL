@@ -1,4 +1,4 @@
-## A refused train stays a train: a landing check's exit 6 is a STOPPED row the review lane finishes (PB7120)
+## Entry 4747 — 2026-12-13 04:38 PST — A refused train stays a train: a landing check's exit 6 is a STOPPED row the review lane finishes (PB7120)
 
 Three GREEN trains, each reviewed CLEAN, were dissolved when `enqueue.py land` refused them exit 6 (attempts 001657 and
 001658, the conformance suite's `coverage.py --check`; 001666, NO ENTRY): the landing runner called `train.refuse`,
@@ -32,3 +32,19 @@ kb/Work PB7120/2026-12-13-bounce-finisher.md.
 
 **Found on the way:** the attempt logs' first lines are overwritten by the runner's own lines on Windows (a handle
 inherited by another process carries no append mode), kb/Work PB7122.
+
+**Landed from main, ahead of the train it was built on.** The two finishers were built on a base that held the unlanded
+train `train-20261213T083925Z` and the unlanded `w20262486c-jobs`; that train is the bounce the finisher replays, left
+BOUNCED with no owner, so the commits are carried onto `origin/main` as `pb7120-stop-finishers` (their own change
+conflicted with main in two files). Three things wait on the stacked branch for the jobs branch and the train: the
+states table's STOPPED and BOUNCED rows (`landing_states.py` is the jobs branch's), the replay's OBSERVE expectation
+(`landing_driver.mode` likewise), and one sentence of `train.path_offenders`' doc, which the train rewrites: a second
+edit of it on main would make #2765 conflict, and a bounced pull request that is also DIRTY gets the conflict
+finisher, whose brief carries nothing of the red. Checked before the landing: this branch merged with the train's
+head (trial commit d22b5f30c7), no conflict, `=== SELF-TESTS: GREEN — 279 ran in 836s`; merged with the jobs branch
+(675b9a3cd4), no conflict, the lanes' and the jobs' self-tests `=== SELF-TESTS: GREEN — 11 ran in 26s`; on Linux (a
+clone under WSL at ce5eacf607) the changed self-tests `=== SELF-TESTS: GREEN — 8 ran in 4s`; and, read only against
+the live coordination directory, `review_lane.stop_cause` reads `train-20261213T083925Z` as a bounce stop whose plan
+is "a bounce finisher". Account 1's lanes run from the main checkout, so the finisher starts at the first review-lane
+tick after that checkout is fast-forwarded (kb/Work PB7120/2026-12-13-landed-from-main.md).
+
