@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """The gate's HANG WATCHDOG (scripts/gate_watchdog.py; DESIGN-test-build-ci.md section 3.14.16): a planted host
 that blocks for ever, judged by the REAL watchdog over a real process tree (`Host.watched`), ends the gate HUNG naming the test its
-stacks show; the window comes from the committed weights; the watchdog's rule on planted readings; and the naming on the shape a
-real `dotnet-stack report` prints."""
+stacks show; the window comes from the committed weights; the watchdog's rule on planted readings; the naming on the shape a
+real `dotnet-stack report` prints; and the next gate of the same tree, which reds a host HUNG again in a name the first hang
+named (UNJUDGED TWICE, DESIGN-landing-pipeline.md section 3.1)."""
 import json
 import sys
 from pathlib import Path
@@ -14,6 +15,7 @@ from standard_streams import ensure_utf8
 gate_mod = selftest_cases.subject(__file__)   # scripts/gate.py
 import gate_watchdog as wd  # noqa: E402
 from gate_fake_host import PLANTED_STACKS  # noqa: E402
+from gate_host import ONLY_CASES  # noqa: E402
 from gate_runs import VERDICT_FILE  # noqa: E402
 from gate_verdict import HUNG, HUNG_READING, RED_READING, read_verdict  # noqa: E402
 
@@ -35,7 +37,7 @@ def case_00_a_host_that_blocks_for_ever_ends_the_gate_hung_naming_its_test(expec
     rec = _record(root, "hang")
     hung = rec["hung"][0] if rec.get("hung") else {}
     expect("the record keeps the hang: its host, tests, the repository assemblies on its stacks and their directories, "
-           "which the train lane reads (train_lane.py `locate`, a HUNG train)",
+           "which the train lane journals as the hang's evidence (train_lane.py `read_gate`)",
            hung.get("name") == "Unit" and hung.get("tests") == ["WiseOwl.Cobol.Tests.Unit.MessagingPeerTests.AReceive_GetsTheMessage"]
            and hung.get("modules") == ["WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Tests.Unit"]
            and hung.get("paths") == wd.module_paths(hung["modules"], h.repo) and "tests/_shared/" in hung["paths"], str(hung))
@@ -120,6 +122,68 @@ def case_05_the_naming_reads_the_shape_dotnet_stack_prints(expect):
     expect.equal("the directories those assemblies are built from, tests/_shared/ beside a test assembly, none for a module the "
                  "repository does not build", wd.module_paths(["WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Tests.Unit", "Other"], gate_mod.REPO),
                  ["src/WiseOwl.Cobol.Runtime/", "tests/WiseOwl.Cobol.Tests.Unit/", "tests/_shared/"])
+
+
+def _regate(root: Path, name: str, plants: list[set[str]]) -> list[tuple]:
+    """Gates of ONE planted worktree, one after another, each over a fake host planted with the next of `plants`:
+    the second sees the first's run, as a train's second gate of the same tree does."""
+    from gate_fake_host import FakeHost  # noqa: PLC0415
+    d = root / name
+    d.mkdir()
+    out = []
+    for plant in plants:
+        host = FakeHost(d, d / "gate.lock", plant=plant)
+        out.append((gate_mod.Gate(host, d / "runs", say=lambda _line: None).run(), host))
+    return out
+
+
+TEST = "WiseOwl.Cobol.Tests.Unit.MessagingPeerTests.AReceive_GetsTheMessage"   # the test PLANTED_STACKS name
+
+
+def case_06_a_host_hung_again_in_a_test_the_first_hang_named_is_unjudged_twice(expect):
+    """DESIGN-landing-pipeline.md section 3.1: the first hang is handed forward (`Carry.hung`) to the next gate of the
+    same tree, which runs the hung assembly whole and nothing else."""
+    root, _, _, _ = fixtures.world()
+    (first, _), (second, h2) = _regate(root, "twice", [{"hang-Unit"}, {"hang-Unit"}])
+    expect("the first hang is HUNG; the same host HUNG again in the test the first named is RED — UNJUDGED TWICE, exit 1, "
+           "naming the test and the carried run; the second gate ran Unit whole and no other host",
+           first.verdict == HUNG and second.verdict == "RED" and second.exit_code == 1
+           and f"UNJUDGED TWICE: Unit HUNG again in {TEST}, which a carried run's hang named" in second.line
+           and second.hung_before == {"Unit": [TEST]} and h2.hosts_run == ["Unit"] and ONLY_CASES not in h2.envs["Unit"],
+           f"{second.line} {h2.hosts_run}")
+    (_, _), (passed, h3) = _regate(root, "again", [{"hang-Unit"}, set()])
+    expect("a hung host observed and passed the next time is GREEN naming the hung test OBSERVED AND PASSED, and the "
+           "record's observed_again holds it for the release rule",
+           passed.verdict == "GREEN" and passed.observed_again == {"Unit": [TEST]}
+           and f"OBSERVED AND PASSED here ({TEST})" in passed.line and h3.hosts_run == ["Unit"], passed.line)
+    (_, _), (starved, _), (after, _) = _regate(root, "exhausted", [{"hang-Unit", "red"},
+                                                                   {"hang-Unit", "exhausted-pagefile-quota"}, {"hang-Unit"}])
+    expect("a host HUNG again in a run whose host shows a resource signature counts for nothing: HUNG, naming the host's "
+           "exhaustion, never UNJUDGED TWICE",
+           starved.verdict == HUNG and "UNJUDGED TWICE:" not in starved.line and "HOST EXHAUSTED" in starved.line,
+           starved.line)
+    expect("its hang is still handed forward: the gate after the hold, on a clean host, HUNG again in the named test, is "
+           "RED — UNJUDGED TWICE",
+           after.verdict == "RED" and f"UNJUDGED TWICE: Unit HUNG again in {TEST}" in after.line, after.line)
+
+
+def case_07_the_preflight_hang_of_train_20261208T121621Z_twice_is_unjudged_twice(expect):
+    """The recorded hang (logs/train-lane-20261208T121621Z-gate1.log): the preflight-Characterization host HUNG with no
+    test frame on its stacks, and the population did not run, so its run carries no pass: the hang is handed forward
+    all the same, and the host is the name it hangs in."""
+    root, _, _, _ = fixtures.world()
+    plant = {"hang-preflight-Characterization", "stacks-no-test"}
+    (first, _), (second, h2) = _regate(root, "twice", [plant, plant])
+    expect("its first gate is HUNG at the PREFLIGHT with no test frame; its second, which carries no pass of the first, "
+           "is RED — UNJUDGED TWICE at the PREFLIGHT naming the host, exit 1",
+           first.verdict == HUNG and "no test frame on its stacks" in first.line and second.verdict == "RED"
+           and second.exit_code == 1 and "in the PREFLIGHT" in second.line
+           and "UNJUDGED TWICE: preflight-Characterization HUNG again in Characterization host hung" in second.line
+           and not second.composed_from and h2.hosts_run == ["preflight-Characterization"], second.line)
+    (_, _), (other, _) = _regate(root, "other", [plant, {"hang-preflight-Characterization"}])
+    expect("a second hang in a name the first did not name (a test, where the first named none) is a first observation "
+           "of it: HUNG again, never UNJUDGED TWICE",
+           other.verdict == HUNG and "UNJUDGED TWICE:" not in other.line and TEST in other.line, other.line)
 
 
 if __name__ == "__main__":
