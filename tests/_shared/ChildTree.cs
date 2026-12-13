@@ -170,8 +170,9 @@ internal sealed class ChildTree : IDisposable
     [SupportedOSPlatform("windows")]
     public static ChildTree Adopt(int id, Action resume) => BornInJob(() => Process.GetProcessById(id), _ => resume());
 
-    /// <summary>A look at a Windows root between its start and its assignment to the tree's job, for the witness that it has
-    /// run nothing by then (every thread of it suspended). Set only by that witness, for its own flow.</summary>
+    /// <summary>A look at a Windows root between its start and its assignment to the tree's job, for the launcher's witnesses:
+    /// that it has run nothing by then (every thread of it suspended), and that a birth failing there is undone. Set only by
+    /// them, for their own flow, and only once every other start of that flow is done: it sees every birth of the flow.</summary>
     internal static readonly AsyncLocal<Action<Process>?> AtBirth = new();
 
     /// <summary>The birth of a Windows tree: the root <paramref name="suspended"/> gives, not yet run, is put in a job of its
@@ -198,22 +199,31 @@ internal sealed class ChildTree : IDisposable
     }
 
     /// <summary>Undo a birth that failed: the root, when one was started, is killed (one the job refused is suspended outside
-    /// any tree and would wait for ever) and released, and the job is released. A kill that fails too is recorded in the
-    /// observation log and never replaces the birth's own error.</summary>
+    /// any tree and would wait for ever) and released, and the job is released, as <see cref="Undo"/> orders it.</summary>
     [SupportedOSPlatform("windows")]
     private static void Abandon(Process? root, JobMembers job)
     {
+        if (root is null) job.Dispose();
+        else Undo($"process {root.Id}", root.Kill, root.Dispose, job.Dispose);
+    }
+
+    /// <summary>The undoing of a failed birth, in its order: <paramref name="kill"/> the root, then <paramref name="release"/>
+    /// it and <paramref name="releaseJob"/>, both whatever the kill did. A kill that fails too is recorded in the observation
+    /// log, never raised: an exception here would replace the birth's own error, which is what the caller reads, and skip
+    /// the releases. Apart from the processes it undoes, so a kill that fails can be read: none of a test's processes can be
+    /// made to refuse its kill (.NET's kill of a process it cannot open returns without raising).</summary>
+    internal static void Undo(string root, Action kill, Action release, Action releaseJob)
+    {
         try
         {
-            if (root is null) return;
-            try { root.Kill(); }
+            try { kill(); }
             catch (Exception e)
             {
-                HarnessLog.Record($"BIRTH-UNDONE  process {root.Id} :: its kill after a failed birth failed too ({e.GetType().Name}: {e.Message})");
+                HarnessLog.Record($"BIRTH-UNDONE  {root} :: its kill after a failed birth failed too ({e.GetType().Name}: {e.Message})");
             }
-            finally { root.Dispose(); }
+            finally { release(); }
         }
-        finally { job.Dispose(); }
+        finally { releaseJob(); }
     }
 
     /// <summary>The tree's live processes, the root among them while it runs.</summary>
