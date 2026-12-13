@@ -13,9 +13,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// implementor-defined externalized-name license. ⛔ A <c>__</c> INSIDE or AT THE END of a name is no such guarantee:
 /// the word mapping writes each hyphen as an underscore, so <c>X--FACTORY</c> is <c>X__FACTORY</c>.
 /// Every name synthesized from a user word is therefore a PREFIX family, never a suffix.
-/// NOTE — the <c>::EXT::</c> band is a WIRE CONTRACT with the runtime: <c>CobolFile.Register*</c> and
-/// <c>ExternalStore</c> recognize the prefix on the emitted key (ISO §2023:13.18.22.4 GR4a run-unit sharing), so the
-/// runtime carries its own copy of that spelling; change either side only with the other.
+/// The file-connector key bands are not here: the runtime reads them back, so they are declared once in the runtime
+/// (<see cref="Runtime.IO.FileRegistryKey"/>) and qualified by <see cref="FileConnectorKey"/>.
 /// </summary>
 public static class NamingConvention
 {
@@ -126,16 +125,6 @@ public static class NamingConvention
 
     /// <summary>The factory singleton field (§2023:9.3.14.2 — "created before it is first referenced").</summary>
     public const string FactoryInstanceField = "__Instance";
-
-    /// <summary>The run-unit EXTERNAL file-connector key band (§2023:13.18.22.4 GR4a — ONE connector per run unit;
-    /// the runtime recognizes this prefix: the wire contract noted above).</summary>
-    public const string ExternalFileBand = "::EXT::";
-
-    /// <summary>The per-object INSTANCE file-connector key band (M2-OO-1i, §2023:9.3.1 — one connector per object).</summary>
-    public const string InstanceFileBand = "::INST::";
-
-    /// <summary>The FACTORY file-connector key band (one connector per class singleton).</summary>
-    public const string FactoryFileBand = "::FACT::";
 
     /// <summary>The pinned accessor-roster name of a property GET method (§2023:11.7.4 GR1a —
     /// <c>__GET_&lt;P&gt;</c>; override/0829/implements machinery applies to accessors unchanged).</summary>

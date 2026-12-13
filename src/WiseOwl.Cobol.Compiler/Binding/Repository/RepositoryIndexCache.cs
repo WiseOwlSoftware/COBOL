@@ -2,63 +2,13 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Repository;
 
-namespace WiseOwl.Cobol.Compiler.Binding;
-
-/// <summary>The external repository one compilation reads (ISO §2023:8.13; DESIGN-external-repository §8.6, §9.3): the
-/// <c>--repository</c> directories in the order given — the output directory when none is given — then the
-/// <c>--reference</c> assemblies in order. <paramref name="OutputPath"/> is the assembly this compilation produces, which is
-/// never consulted for resolution (its previous build only by <paramref name="Check"/>'s comparison, §2023:9.2).
-/// <paramref name="DirectoriesNamed"/> is true when the directories were written on the command line, so one that does not
-/// exist is an error (REPO-10) rather than an empty repository. <paramref name="Inputs"/> is the compilation's ambient-input
-/// record: every existence probe of a named place goes through it, and the provider marks it when it consults the
-/// repository.</summary>
-internal sealed record RepositorySearchSpace(
-    IReadOnlyList<string> Directories, bool DirectoriesNamed, IReadOnlyList<string> References, string? OutputPath, bool Check,
-    IRepositoryInputs Inputs)
-{
-    /// <summary>No repository: an in-process bind with no output (a unit test's), which a specifier the group cannot answer
-    /// leaves with nothing to search.</summary>
-    public static RepositorySearchSpace None { get; } =
-        new([], DirectoriesNamed: false, [], OutputPath: null, Check: false, NoCompilation.Instance);
-
-    /// <summary><see cref="None"/>'s record: a bind with no compilation has no input record to mark, and names no place, so
-    /// nothing probes one.</summary>
-    private sealed class NoCompilation : IRepositoryInputs
-    {
-        public static NoCompilation Instance { get; } = new();
-
-        public bool FileExists(string path) => throw new InvalidOperationException("the empty search space names no file");
-
-        public bool DirectoryExists(string path) => throw new InvalidOperationException("the empty search space names no directory");
-
-        public void RecordRepositoryRead() { }
-    }
-}
-
-/// <summary>The kinds of unit one question of the external repository asks for (DESIGN-external-repository §5.1): a program (a
-/// definition, else a prototype), a function (likewise), a class or an interface — an expansion is one of the last two, told by its
-/// record — or the skeleton of a parameterized class or interface (§2023:10.5).</summary>
-internal enum RepositoryFamily { Program, Function, Class, Interface, ParameterizedClass, ParameterizedInterface }
-
-/// <summary>An entry of the external repository: the assembly at <paramref name="Path"/> (module version id
-/// <paramref name="Mvid"/>) that publishes the unit <paramref name="Kind"/> <paramref name="ExternalizedName"/>
-/// (DESIGN-external-repository §8.0), whose assembly simple name is <paramref name="AssemblyName"/>. Its program or function is compiled elsewhere, so a CALL through it describes its
-/// operands for the run-time check (§2023:4.2).</summary>
-internal sealed record RepositoryEntryOrigin(string Path, Guid Mvid, RepositoryUnitKind Kind, string ExternalizedName, string AssemblyName) : RepositoryOrigin
-{
-    public override bool IsDefinitionCompiledHere => false;
-
-    public override string Describe(string kind) =>
-        $"the {kind}{(Kind is RepositoryUnitKind.ProgramPrototype or RepositoryUnitKind.FunctionPrototype ? " prototype" : "")} "
-        + $"\"{ExternalizedName}\" of the repository entry '{Path}'";
-}
+namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 
 /// <summary>
 /// ⛔ THE EXTERNAL REPOSITORY'S PROVIDER (ISO §2023:12.3.8.4 GR10c / GR11 c), §2023:8.13; DESIGN-external-repository §8.0, §8.2 step
@@ -82,8 +32,11 @@ internal sealed record RepositoryEntryOrigin(string Path, Guid Mvid, RepositoryU
 /// input record (<see cref="Frontend.Common.CompilationInputs.ReadsRepository"/>).</item>
 /// </list>
 /// The repository has no source order, so <c>position</c> is ignored (§8.0).
+/// <para>This type is the search and its caches: the locations, the by-name, by-word and answer caches, the load with its re-locate
+/// and the reports of a file's fault. Two readers sit over it: the class and interface import (<see cref="ImportedOoSymbols"/>, the
+/// group's <see cref="IOoImporter"/>) and the output directory's expansion files (<see cref="ExpansionFileInspector"/>).</para>
 /// </summary>
-internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImporter
+internal sealed class RepositoryIndexCache : IRepositoryProvider
 {
     private readonly RepositorySearchSpace _space;
     private OoClassTable? _table;
@@ -101,7 +54,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
 
     /// <param name="space">The search space.</param>
     /// <param name="edition">Where the findings are reported.</param>
-    public MetadataRepositoryProvider(RepositorySearchSpace space, EditionContext edition)
+    public RepositoryIndexCache(RepositorySearchSpace space, EditionContext edition)
     {
         _space = space;
         _edition = edition;
@@ -130,7 +83,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     }
 
     /// <summary>One place of the search space: a directory (§7.4's named file, then its index) or one assembly file.</summary>
-    private sealed record Location(string Path, bool IsDirectory)
+    internal sealed record Location(string Path, bool IsDirectory)
     {
         public RepositoryFind Find(RepositoryUnitKind kind, string name, string? excluding) =>
             IsDirectory ? RepositoryLocator.Find(Path, kind, name, excluding) : RepositoryLocator.FindInFile(Path, kind, name);
@@ -155,12 +108,27 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     /// <summary>A unit an entry publishes: its record, where it was found (<paramref name="Origin"/>, <paramref name="Registrar"/>
     /// the entry's registrar type, which names the module's namespace) and — for a program or a function, whose record is
     /// decoded as soon as it is found — the <paramref name="Decoded"/> signature. A class's or an interface's record is decoded when
-    /// it is IMPORTED (<see cref="Class"/>), because decoding names other classes, which must be able to name this one.</summary>
-    private sealed record Hit(RepositoryRecord Record, DecodedRecord? Decoded, RepositoryEntryOrigin Origin, string? Registrar)
+    /// it is IMPORTED (<see cref="ImportedOoSymbols.Class"/>), because decoding names other classes, which must be able to name this one.</summary>
+    internal sealed record Hit(RepositoryRecord Record, DecodedRecord? Decoded, RepositoryEntryOrigin Origin, string? Registrar)
     {
         /// <summary>The decoded signature of a program or a function.</summary>
         public CalleeSignature Signature => Decoded!.Signature;
     }
+
+    /// <summary>Where the findings are reported.</summary>
+    internal EditionContext Edition => _edition;
+
+    /// <summary>The search space this cache reads.</summary>
+    internal RepositorySearchSpace Space => _space;
+
+    /// <summary>The full path of the assembly this compilation produces, never consulted for resolution; null when it has none.</summary>
+    internal string? Output => _output;
+
+    /// <summary>The places of the search space, in search order (§2023:8.6).</summary>
+    internal IReadOnlyList<Location> Locations => _locations;
+
+    /// <summary>Remember that the by-name question for <paramref name="name"/> drew a finding of its own (<see cref="Refused"/>).</summary>
+    internal void Refuse(RepositoryFamily family, string name) => _refused.Add(Key(family, name));
 
     /// <inheritdoc/>
     public ProgramAnswer? Program(string externalizedName, int position) =>
@@ -181,7 +149,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         RefusedByName(family, externalizedName) || (family == RepositoryFamily.Function && _refusedWords.Contains(CobolNames.Fold(word)));
 
     /// <summary>True when the by-name question for <paramref name="externalizedName"/> drew a finding of its own.</summary>
-    private bool RefusedByName(RepositoryFamily family, string externalizedName) => _refused.Contains(Key(family, externalizedName));
+    internal bool RefusedByName(RepositoryFamily family, string externalizedName) => _refused.Contains(Key(family, externalizedName));
 
     /// <summary>What REPO-1 says was searched for <paramref name="externalizedName"/>: every location in order, why a file named
     /// after the unit was no answer, and the files the directory index skipped for their size (§2023:15.2).</summary>
@@ -220,13 +188,13 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         _ => [RepositoryUnitKind.Program, RepositoryUnitKind.ProgramPrototype],
     };
 
-    private static string KindWord(RepositoryFamily family) => family switch
+    internal static string KindWord(RepositoryFamily family) => family switch
     {
         RepositoryFamily.Function => "function", RepositoryFamily.Class => "class", RepositoryFamily.Interface => "interface",
         RepositoryFamily.ParameterizedClass => "parameterized class", RepositoryFamily.ParameterizedInterface => "parameterized interface", _ => "program",
     };
 
-    private void Consult()
+    internal void Consult()
     {
         if (_consulted) return;
         _consulted = true;
@@ -235,7 +203,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
 
     /// <summary>GR10 c) / GR11 c): the first entry of the search space publishing the name (§2023:8.6), decoded; REPO-2 for a later
     /// different entry whose signature differs.</summary>
-    private Hit? ByName(RepositoryFamily family, string externalizedName)
+    internal Hit? ByName(RepositoryFamily family, string externalizedName)
     {
         var key = Key(family, externalizedName);
         if (_byName.TryGetValue(key, out var cached)) return cached;
@@ -328,7 +296,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
 
     /// <summary>The unit <paramref name="entry"/> publishes, decoded, or null (with the finding reported when
     /// <paramref name="report"/>) when the entry cannot answer.</summary>
-    private Hit? Answer(RepositoryEntry entry, bool report)
+    internal Hit? Answer(RepositoryEntry entry, bool report)
     {
         var unit = entry.Unit;
         var key = (entry.Path, unit.Kind, CobolNames.Fold(unit.ExternalizedName));
@@ -456,15 +424,6 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         }
     }
 
-    /// <inheritdoc/>
-    bool IOoImporter.Refused(string identity, bool isInterface) =>
-        RefusedByName(isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class, identity)
-        || RefusedByName(isInterface ? RepositoryFamily.ParameterizedInterface : RepositoryFamily.ParameterizedClass, identity);
-
-    /// <inheritdoc/>
-    string IOoImporter.Searched(string identity, bool isInterface) =>
-        Searched(isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class, identity);
-
     private static string? FirstDifference(Hit chosen, Hit shadowed) =>
         chosen.Decoded is not null && shadowed.Decoded is not null
             ? PrototypeSignatures.FirstDifference(chosen.Signature, shadowed.Signature)
@@ -474,14 +433,14 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     /// one the class importer is asked through. Idempotent, and set before any record that names an object reference is decoded.</summary>
     public void UseClassTable(OoClassTable table) => _table ??= table;
 
-    private OoClassTable Table => _table ?? throw new InvalidOperationException(
-        "the repository provider decoded a record before it was given the group's class table (MetadataRepositoryProvider.UseClassTable)");
+    internal OoClassTable Table => _table ?? throw new InvalidOperationException(
+        "the repository provider decoded a record before it was given the group's class table (RepositoryIndexCache.UseClassTable)");
 
     /// <summary>The record bound into its throw-away forest (§2023:6.3), every class and interface identity it names decoded to the
     /// importing group's name for it (<see cref="RepositoryCodec.Names"/>, which imports a class the repository publishes), or null
     /// with REPO-11 (an identity nothing answers) or REPO-5 (a description the codec cannot rebuild) reported when
     /// <paramref name="report"/>.</summary>
-    private DecodedRecord? Decode(string path, RepositoryRecord record, bool report)
+    internal DecodedRecord? Decode(string path, RepositoryRecord record, bool report)
     {
         var unanswered = new List<(bool Interface, string Identity)>();
         var names = RepositoryCodec.Names(record, Table, unanswered, import: true);
@@ -504,287 +463,9 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
 
     /// <summary>REPO-11: <paramref name="what"/> names a class or interface identity that no class or interface of the
     /// compilation group is and no entry of the external repository publishes (ISO §2023:12.3.8.4 GR6).</summary>
-    private void Unanswered(string what, bool isInterface, string identity) =>
+    internal void Unanswered(string what, bool isInterface, string identity) =>
         _edition.Error(DiagnosticCatalog.RepositoryIdentityUnanswered,
             $"{what} the {(isInterface ? "interface" : "class")} \"{identity}\", which no {(isInterface ? "interface" : "class")} of this "
             + "compilation group defines and no entry of the external repository publishes (ISO §2023:12.3.8.4 GR6; DESIGN-external-repository §14)");
 
-    /// <summary>⛔ THE CLASS IMPORT (ISO §2023:12.3.8.3 SR6, §2023:12.3.8.4 GR6; DESIGN-external-repository §8.4 step 3, §2023:10.1): the class
-    /// the first entry of the search space publishes under <paramref name="identity"/> (§2023:8.6), as a symbol of
-    /// <see cref="OoSymbolOrigin.Imported"/> — <see cref="OoClassSymbol.ClrName"/> the TypeDef's full name under <c>global::</c> in the
-    /// module's namespace (§2023:4.5), the superclass resolved by identity through the table (transitively; the standard class BASE
-    /// is the table's; one nothing answers is REPO-11), one <see cref="OoMethodSymbol"/> per recorded method over the decoded
-    /// <see cref="DataItem"/>s, <see cref="OoMethodSymbol.OverrideOf"/> re-linked. Downstream — INVOKE binding,
-    /// <c>ActivationDescriptions.Of</c>, the universal <c>__CobolInvoke</c>, typed object references, override checks — reads the
-    /// symbol as a source one. Null when nothing answers, or the entry cannot (REPO-3/-4/-5/-7/-8, REPO-6: its module's namespace
-    /// is another imported module's or this compilation's own).</summary>
-    public ImportedClass? Class(string identity, OoClassTable table)
-    {
-        if (Locate(RepositoryFamily.Class, identity, table) is not { } located) return null;
-        var (hit, module) = located;
-        var facts = hit.Record.Class!;
-        var symbol = new OoClassSymbol(OoClassTable.ImportedKey(identity), NamingConvention.ImportedTypeName(module, facts.ClrName), OoSymbolOrigin.Imported)
-        {
-            Imported = new ImportedFrom(hit.Origin.Path, hit.Origin.Mvid, module.ClrName, hit.Origin.AssemblyName),
-            ExternalizedName = hit.Record.ExternalizedName,
-            IsFinal = facts.Final,
-            // Set with the symbol, before any record is decoded: a decoded reference to this class is typed by its class
-            // interface when it is carried (RepositoryCodec.Names reads it), whichever record names it first.
-            IsCarried = facts.Carried,
-            Record = hit.Record,
-        };
-        return new ImportedClass(symbol, () => Complete(symbol, hit, Table));
-    }
-
-    /// <summary>An expansion some assembly of the search space publishes (DESIGN-external-repository §10.5): its record (the class facts and
-    /// the <see cref="ExpansionIdentity"/> with its key) and the assembly that holds it, with the namespace its types live in.</summary>
-    internal sealed record PublishedExpansion(RepositoryRecord Record, ImportedFrom From)
-    {
-        /// <summary>The expansion's identity (kind <see cref="RepositoryUnitKind.Expansion"/> records always have one).</summary>
-        public ExpansionIdentity Identity => Record.Expansion!;
-    }
-
-    /// <summary>EVERY expansion of the search space published under the externalized name <paramref name="externalizedName"/>, in search
-    /// order, one build in two places once (§2023:8.6): the fresh copy, the stale copies and a same-name expansion of another definition or
-    /// other actuals alike, because telling them apart is the caller's (the key, then the identities). An entry that cannot be read is
-    /// skipped quietly: what an expansion whose assembly is unreadable would have said, the expansion made here replaces (§2023:10.5).</summary>
-    internal IReadOnlyList<PublishedExpansion> ExpansionsNamed(string externalizedName)
-    {
-        Consult();
-        var found = new List<PublishedExpansion>();
-        foreach (var location in _locations)
-            foreach (var entry in location.FindAll(RepositoryUnitKind.Expansion, externalizedName, _output))
-                if (!found.Exists(e => e.From.Mvid == entry.Mvid) && Answer(entry, report: false) is { Record.Expansion: not null } hit
-                    && ModuleOf(hit.Registrar) is { } module)
-                    found.Add(new PublishedExpansion(hit.Record, new ImportedFrom(entry.Path, entry.Mvid, module.ClrName, entry.AssemblyName)));
-        return found;
-    }
-
-    /// <summary>What a file an expansion's own assembly would be written to holds (§2023:10.5).</summary>
-    internal enum TargetFile
-    {
-        /// <summary>Nothing: the file does not exist.</summary>
-        Absent,
-        /// <summary>An expansion of that name this compiler can read (stale or fresh): the compilation that finds it fresh imports it, and
-        /// one that finds it stale replaces it under REPO-9.</summary>
-        Expansion,
-        /// <summary>An assembly of this family of another repository schema, runtime major or call ABI: replaced under REPO-12.</summary>
-        Skewed,
-        /// <summary>Anything else — another unit, or no WiseOwl COBOL module at all: not ours to overwrite.</summary>
-        Foreign,
-    }
-
-    /// <summary>The directory the compilation's output lives in, where an expansion's own assembly is written (§2023:10.5).</summary>
-    internal string OutputDirectory => Path.GetDirectoryName(_output ?? Path.GetFullPath("x.dll"))!;
-
-    /// <summary>What <paramref name="path"/>, the file an expansion externalized <paramref name="externalizedName"/> would be written to, holds,
-    /// with the reason in words for <see cref="TargetFile.Skewed"/> and <see cref="TargetFile.Foreign"/>.</summary>
-    internal (TargetFile State, string? Why) StateOfExpansionFile(string path, string externalizedName)
-    {
-        _space.Inputs.RecordRepositoryRead();
-        if (!_space.Inputs.FileExists(path)) return (TargetFile.Absent, null);
-        var find = RepositoryLocator.FindInFile(path, RepositoryUnitKind.Expansion, externalizedName);
-        if (find.Entry is { } entry)
-            return RepositoryCompatibility.Skew(entry.SchemaVersion, entry.RuntimeVersion, entry.CallAbi) is { } skew ? (TargetFile.Skewed, skew) : (TargetFile.Expansion, null);
-        return find.Failure is RepositoryReadFailure.OtherSchemaVersion ? (TargetFile.Skewed, find.Reason)
-            : (TargetFile.Foreign, find.Reason is { } reason ? $"is no expansion of that name ({reason})" : "is no expansion of that name");
-    }
-
-    /// <summary>The assemblies of the search space that REFERENCE the assembly named <paramref name="assemblyName"/>, read from each
-    /// file's <c>AssemblyRef</c> table (nothing is loaded): the groups compiled against it (§2023:10.5's stale-expansion scan), each once.</summary>
-    internal IReadOnlyList<string> ReferencersOf(string assemblyName)
-    {
-        Consult();
-        return [.. _locations.SelectMany(l => l.ReferencersOf(assemblyName, _output)).Distinct(StringComparer.OrdinalIgnoreCase)];   // not a COBOL word: a file path
-    }
-
-    /// <summary>The simple name of the assembly this compilation produces (its output file's name, which is what the backend names the
-    /// assembly, <c>CodeGenBackend</c>), or null for a compilation with no output path.</summary>
-    internal string? OutputAssemblyName => _output is null ? null : Path.GetFileNameWithoutExtension(_output);
-
-    /// <summary>The namespace the types of the module whose registrar type is <paramref name="registrar"/> live in (§2023:4.5), or null.</summary>
-    private static ModuleNamespace? ModuleOf(string? registrar)
-    {
-        string suffix = "." + ModuleNamespace.RegistrarClass;
-        return registrar is not null && registrar.EndsWith(suffix, StringComparison.Ordinal) ? new ModuleNamespace(registrar[..^suffix.Length]) : null;
-    }
-
-    /// <inheritdoc/>
-    public ImportedSkeleton? Skeleton(string identity, bool isInterface)
-    {
-        if (ByName(isInterface ? RepositoryFamily.ParameterizedInterface : RepositoryFamily.ParameterizedClass, identity) is not { } hit) return null;
-        return new ImportedSkeleton(hit.Record.Skeleton!, new ImportedFrom(hit.Origin.Path, hit.Origin.Mvid, "", hit.Origin.AssemblyName));
-    }
-
-    /// <summary>⛔ THE INTERFACE IMPORT (ISO §2023:12.3.8.3 SR9, §2023:12.3.8.4 GR9; DESIGN-external-repository §10.6): the twin of
-    /// <see cref="Class"/> — <c>[CobolUnit(Kind = Interface)]</c> on the public CLR interface, its INHERITS list resolved by identity
-    /// (transitively), one prototype per recorded method over the decoded forest.</summary>
-    public ImportedInterface? Interface(string identity, OoClassTable table)
-    {
-        if (Locate(RepositoryFamily.Interface, identity, table) is not { } located) return null;
-        var (hit, module) = located;
-        var symbol = new OoInterfaceSymbol(OoClassTable.ImportedInterfaceKey(identity),
-            NamingConvention.ImportedTypeName(module, hit.Record.Class!.ClrName), OoSymbolOrigin.Imported)
-        {
-            Imported = new ImportedFrom(hit.Origin.Path, hit.Origin.Mvid, module.ClrName, hit.Origin.AssemblyName),
-            ExternalizedName = hit.Record.ExternalizedName,
-            Record = hit.Record,
-        };
-        return new ImportedInterface(symbol, () => Complete(symbol, hit, Table));
-    }
-
-    /// <summary>The first entry of the search space publishing the class or interface <paramref name="identity"/> (§2023:8.6) and the
-    /// namespace its types live in (the registrar type's, §2023:4.5): null — with the finding reported and the question remembered as
-    /// refused — when nothing answers, the entry names no registrar (REPO-4), or its namespace is another needed module's or this
-    /// compilation's own (REPO-6).</summary>
-    private (Hit Hit, ModuleNamespace Module)? Locate(RepositoryFamily family, string identity, OoClassTable table)
-    {
-        UseClassTable(table);
-        if (ByName(family, identity) is not { } hit) return null;
-        var key = Key(family, identity);
-        string kind = KindWord(family);
-        string registrar = hit.Registrar ?? "";
-        string suffix = "." + ModuleNamespace.RegistrarClass;
-        if (!registrar.EndsWith(suffix, StringComparison.Ordinal))
-        {
-            _edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
-                $"the repository entry '{hit.Origin.Path}' publishes the {kind} \"{hit.Record.ExternalizedName}\" and names no registrar type, "
-                + "so the namespace its types live in is unknown (ISO §2023:8.13; DESIGN-external-repository §4.5)");
-            _refused.Add(key);
-            return null;
-        }
-        var module = new ModuleNamespace(registrar[..^suffix.Length]);
-        if (NamespaceCollision(hit, module) is { } collision)
-        {
-            _edition.Error(DiagnosticCatalog.RepositoryAssemblyNamespaceCollision,
-                $"the repository entry '{hit.Origin.Path}' publishes the {kind} \"{hit.Record.ExternalizedName}\" in the namespace "
-                + $"{module.ClrName}, which {collision}; one assembly simple name names one assembly per load context (ISO §2023:8.13; "
-                + "DESIGN-external-repository §8.6)");
-            _refused.Add(key);
-            return null;
-        }
-        return (hit, module);
-    }
-
-    /// <summary>What the other module or this compilation's own output already holds that <paramref name="module"/> collides with
-    /// (REPO-6), or null.</summary>
-    private string? NamespaceCollision(Hit hit, ModuleNamespace module)
-    {
-        foreach (var from in Table.ImportedClasses.Select(c => c.Imported!).Concat(Table.ImportedInterfaces.Select(i => i.Imported!)))
-            if (from.ClrNamespace == module.ClrName && from.Mvid != hit.Origin.Mvid)
-                return $"the entry '{from.AssemblyFile}' (another build) already holds";
-        if (OutputAssemblyName is { } output && CsNames.ModuleNamespaceOf(output).ClrName == module.ClrName)
-            return "this compilation's own output assembly holds";
-        return null;
-    }
-
-    /// <summary>The second half of the import: the superclass and the implemented interfaces by identity, the methods over the
-    /// decoded forest, the overrides.</summary>
-    private void Complete(OoClassSymbol symbol, Hit hit, OoClassTable table)
-    {
-        var facts = hit.Record.Class!;
-        string what = $"the repository entry '{hit.Origin.Path}', class \"{hit.Record.ExternalizedName}\", names";
-        // Every superclass, in INHERITS order, so the imported class's lineage is the one its module resolved methods by
-        // (§2002:9.3.5 GRL2.2); a carried class is referenced through its class interfaces.
-        foreach (var identity in facts.Superclasses)
-            if (table.Names.ImportClass(identity) is { } superclass) symbol.AddSuperclass(superclass);
-            else Unanswered($"{what} a superclass", isInterface: false, identity);
-        // The class of its lineage the imported class's type derives from, so its copies are where its module emitted them. Each superclass import completed its own lineage before it returned, so the lineage is whole here unless a
-        // superclass went unanswered, which is reported above. A resolved class keeps its own spelling of its externalized name (a
-        // class of this group as written), so the two are compared by the mapping rule, the Annex C fold (§2023:8.3.2.2;
-        // ExternalizedNames.Same), never ordinally.
-        if (facts.EmittedBase is { } emittedBase)
-        {
-            if (symbol.Lineage().Skip(1).FirstOrDefault(c => ExternalizedNames.Same(c.ExternalizedName, emittedBase)) is { } derived)
-                symbol.DeriveFrom(derived);
-            else if (symbol.Superclasses.Count == facts.Superclasses.Count)
-                _edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
-                    $"{what} \"{emittedBase}\" as the class its type derives from, which is no class it inherits (ISO §2023:8.13; kb/Work PB5580)");
-        }
-        // The searches whose answer depends on the runtime class, so a subclass here asks §2023:8.4.3.8.4 GR3 of them.
-        foreach (var name in facts.SuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: false);
-        foreach (var name in facts.FactorySuperSearches) symbol.RecordUnqualifiedSuperSearch(new ExternalizedMethodName(name), factory: true);
-        Implemented(symbol.Implements, facts.Implements);
-        Implemented(symbol.FactoryImplements, facts.FactoryImplements);
-        if (Decode(hit.Origin.Path, hit.Record, report: true) is not { } decoded) return;
-        foreach (var dm in decoded.Methods)
-        {
-            var m = MethodOf(symbol, dm, what);
-            if (!(dm.Record.IsFactory ? symbol.TryAddFactoryMethod(m) : symbol.TryAddMethod(m)))
-                _edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
-                    $"{hit.Origin.Path}: the class \"{hit.Record.ExternalizedName}\" records two {(dm.Record.IsFactory ? "factory " : "")}methods "
-                    + $"externalized \"{m.ExternalizedName}\" (ISO §2023:8.13)");
-            else if (dm.Record.Override)
-                m.OverrideOf = MethodRoster.Of(symbol, dm.Record.IsFactory).FindInherited(m.RosterKey);
-        }
-
-        void Implemented(List<OoInterfaceSymbol> into, RecordList<string> identities)
-        {
-            foreach (var identity in identities)
-                if (table.Names.ImportInterface(identity) is { } iface) into.Add(iface);
-                else Unanswered($"{what} an implemented interface", isInterface: true, identity);
-        }
-    }
-
-    /// <summary>The second half of an interface import: the interfaces it INHERITS by identity (a record's <c>Implements</c> is an
-    /// interface's INHERITS list, ISO §2023:11.6.2) and its method prototypes over the decoded forest.</summary>
-    private void Complete(OoInterfaceSymbol symbol, Hit hit, OoClassTable table)
-    {
-        var facts = hit.Record.Class!;
-        string what = $"the repository entry '{hit.Origin.Path}', interface \"{hit.Record.ExternalizedName}\", names";
-        foreach (var identity in facts.Implements)
-            if (table.Names.ImportInterface(identity) is { } inherited) symbol.Inherits.Add(inherited);
-            else Unanswered($"{what} an inherited interface", isInterface: true, identity);
-        if (Decode(hit.Origin.Path, hit.Record, report: true) is not { } decoded) return;
-        foreach (var dm in decoded.Methods)
-        {
-            var proto = MethodOf(owner: null, dm, what);
-            if (!symbol.TryAddPrototype(proto))
-                _edition.Error(DiagnosticCatalog.RepositoryEntryMalformed,
-                    $"{hit.Origin.Path}: the interface \"{hit.Record.ExternalizedName}\" records two methods externalized "
-                    + $"\"{proto.ExternalizedName}\" (ISO §2023:8.13)");
-        }
-    }
-
-    /// <summary>One recorded method as a symbol of the importing group (§2023:10.1): its signature is the decoded forest's, exactly the
-    /// shape <c>OoStandardClasses</c> gives the standard class's methods, so every consumer that reads a method's signature —
-    /// override conformance, the activation descriptions, the universal dispatch — reads it as it reads a method written in COBOL.
-    /// An accessor is rostered under the pinned name its record carries (§2023:11.7.4 GR1a); its externalized name is its property's.</summary>
-    private OoMethodSymbol MethodOf(OoClassSymbol? owner, DecodedMethod dm, string what)
-    {
-        var r = dm.Record;
-        char accessor = RepositoryVocabulary.AccessorMark(r.Accessor);
-        var m = new OoMethodSymbol(r.Name, hasUsing: dm.Formals.Count > 0, hasReturning: dm.Returning is not null, OoSymbolOrigin.Imported)
-        {
-            ClrName = r.ClrName, Owner = owner!, IsFactory = r.IsFactory, HasOverride = r.Override, IsFinal = r.Final,
-            Accessor = accessor, PropertyName = r.PropertyName,
-            ExternalizedName = accessor == '\0' ? r.ExternalizedName : r.Name,
-        };
-        var binding = new OoMethodBinding { Returning = dm.Returning };
-        foreach (var f in dm.Formals)
-            binding.Formals.Add(new OoFormal(f.Item, f.Position, binding.FormalName(f.Item, f.Position), f.Optional, f.ByValue, f.CarrierResident));
-        m.Binding = binding;
-        Passes.StorageFormPass.ClassifyImportedMethod(m);
-        foreach (var raised in r.Raising)
-        {
-            var kind = RepositoryVocabulary.FromPersisted(raised.Kind);
-            switch (kind)
-            {
-                case RaisingTargetKind.ExceptionName:
-                    m.Raising.Add(new RaisingTarget(RaisingTargetKind.ExceptionName, raised.Identity, Factory: false));
-                    break;
-                case RaisingTargetKind.ObjectClass:
-                    if (Table.Names.ImportClass(raised.Identity) is { } cls) m.Raising.Add(new RaisingTarget(RaisingTargetKind.ObjectClass, cls.Name, raised.Factory));
-                    else Unanswered($"{what} RAISING", isInterface: false, raised.Identity);
-                    break;
-                case RaisingTargetKind.Interface:
-                    if (Table.Names.ImportInterface(raised.Identity) is { } iface) m.Raising.Add(new RaisingTarget(RaisingTargetKind.Interface, iface.Name, Factory: false));
-                    else Unanswered($"{what} RAISING", isInterface: true, raised.Identity);
-                    break;
-                default:
-                    throw new UnreachableException($"RaisingTargetKind.{kind} has no import arm");
-            }
-        }
-        return m;
-    }
 }

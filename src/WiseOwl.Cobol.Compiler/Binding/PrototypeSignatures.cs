@@ -44,7 +44,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// address of a program of the other (§2023:14.9.39.3 SR22) — which is what keeps a call through it conforming.</para>
 /// <para><b>Every prototype has a signature.</b> A prototype that took ISO §2023:12.3.8.4 GR10c — "the details are taken
 /// from the external repository" — has the signature the repository entry records, decoded from the assembly that
-/// publishes it (<c>MetadataRepositoryProvider</c>, DESIGN-external-repository §8.2), and a specifier no provider answers is
+/// publishes it (<c>RepositoryIndexCache</c>, DESIGN-external-repository §8.2), and a specifier no provider answers is
 /// refused (REPO-1) and registers no prototype. So this comparison has no "unknown" arm: a caller that holds a NAME looks
 /// it up first, and a name its tables do not hold was refused where it was declared.</para>
 /// </summary>
