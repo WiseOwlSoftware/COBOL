@@ -1293,7 +1293,7 @@ to run named files by hand. Each case file is a standalone test to every rule be
 and a change to the subject or to `fixtures.py` re-runs every file of the subject. `selftest_layout.REMAINING` is the set
 of Python files that still hold an in-file self-test (a ratchet: a new one, or a stale line, is refused).
 
-**The verdict file (kb/Work PB7123).** Every run writes its verdict as data before it prints the verdict line: ONE JSON
+**The verdict file.** Every run writes its verdict as data before it prints the verdict line: ONE JSON
 record (`self_tests.verdict_record`, schema `VERDICT_SCHEMA`) of every discovered self-test file with its state in the run
 and why (`STATES`: GREEN, RED, HANG, REUSED, or NOT RUN: another system's, another shard's, not named by `--only`, or
 not reached), the platform, the phase, the shard, the exit code, the verdict line and the CI run's id (GITHUB_RUN_ID,
@@ -2708,7 +2708,7 @@ one-file-per-entry DEVLOG stand.
    order. A red bounces only the pull request that caused it (GitHub re-tests the rest). **The landing lane classifies the red
    before anyone is blamed** (§0 item 6; `land_lane.classify_red`); INFRA and RUNNER are re-queued
    once, and the rest go to a finisher, whose fixed branch is reviewed again at its new tip (step 2) and enqueued again.
-   **A check that is not a trx case is still a case** (kb/Work PB7123). A red's cases are its trx red cases AND its red
+   **A check that is not a trx case is still a case.** A red's cases are its trx red cases AND its red
    checks, read from data, never scraped from a log: the failed jobs and their failed steps of the run, which
    `queue_facts` (GitHub's one reader) keeps beside the results as `JOBS.json` from the run's jobs API
    (`bounce_jobs`), and the self-tests' verdict files (§3.14.10) downloaded with them. A check is named ONE way
