@@ -52,7 +52,10 @@ each poll, and gives it back once its agent has exited, whatever the end. Anothe
 nothing of the start is written, the refusal is recorded (`refused`) and said once per holder, and the start is asked
 again each tick (`due`: at once; `recover`: no resume counted, nothing parked). A resume goes on under the job's own
 live lease, which its dead runner left; a stale one (another boot's, or quiet past worktree_lease.JOB_QUIET_S) is taken
-over, journaled `lease-stolen`.
+over, journaled `lease-stolen`. A writing job never starts without its worktree: where none holds its branch, its
+starter makes one before it registers the job, born leased to it (`born_leased`: `main`'s, the review lane's
+`start_main`, and a parked branch's `decide` job, `start_decided`), and every start's take goes on under that lease;
+`jobs.py register --agent` refuses a writing role that names no worktree.
 
 AN OPERATOR'S HOLD (DESIGN-landing-pipeline.md sections 8.2 and 9.1). A worktree an operator holds (a `HELD` lock, read
 by the survey's one reader of a hold, prune_worktrees.hold_of, on top of the lock or under the leases nested over it:
@@ -86,12 +89,12 @@ own starter registered it and did not start it. `recover` resumes only a job tha
 
 THE `decide` UNIT'S FINISH (DESIGN-landing-pipeline.md section 7.5). A PARKED subject (the survey's `parked`) is the
 `decide` unit's and the operator's, and their FINISH answer is a job: `jobs.py decide <branch>` (`start_decided`, the one
-start of a `decide` job, refused unless the fresh survey reads the branch parked with a report naming its head). From its
-registration until the lane closes its DONE the job holds the subject (`holding`), so the survey reads it IN FLIGHT and
-the chooser asks no unit about it; the lane closes that DONE at the tip, moved or not, once (`subjects`, `close_job`):
-gated and written DONE, or written READY when a lane turned the branch back. A DONE that names no worktree holds
-nothing: the lane cannot read the branch it closes. A job that ended BLOCKED holds nothing, and the branch is the
-`decide` unit's again.
+start of a `decide` job, refused unless the fresh survey reads the branch parked with a report naming its head; a
+branch no worktree holds is checked out in one born leased to the job, `born_leased`). From its registration until the
+lane closes its DONE the job holds the subject (`holding`), so the survey reads it IN FLIGHT and the chooser asks no
+unit about it; the lane closes that DONE at the tip, moved or not, once (`subjects`, `close_job`): gated and written
+DONE, or written READY when a lane turned the branch back. A DONE that names no worktree holds nothing: the lane cannot
+read the branch it closes. A job that ended BLOCKED holds nothing, and the branch is the `decide` unit's again.
 
 THE LANE CLOSES A JOB AND WRITES THE HEAD (8.3). An agent returns a result (`finish`: DONE or BLOCKED, and prose) and
 never edits a field a lane decides by. For every subject whose pushed tip is past its report's head, whoever moved it,
@@ -742,6 +745,36 @@ def take_lease(cdir: pathlib.Path, job: Job) -> worktree_lease.Lease | None:
                                   worktree_lease.heartbeat_file(job.worktree, job.id), coord_dir=cdir)
     except worktree_lease.NotLinked:
         return None
+
+
+def branch_worktree(repo: pathlib.Path, branch: str) -> pathlib.Path:
+    """The worktree a starter makes for a branch no worktree holds (`born_leased`): `<repo>/.claude/worktrees/<branch>`,
+    a `/` of the branch's name no directory (`coord_slug`)."""
+    return repo / ".claude" / "worktrees" / coord_slug(branch)
+
+
+def born_leased(cdir: pathlib.Path, job_id: str, role: str, branch: str, worktree: pathlib.Path,
+                base: str | None = None) -> worktree_lease.Lease | None:
+    """A WRITING JOB'S WORKTREE, BORN LEASED TO IT (module doc, THE WORKTREE'S LEASE; DESIGN-landing-pipeline.md section
+    9.1). A job whose role writes its worktree (WRITES) never starts without one, so where none stands its starter makes
+    it before it registers the job: the job's `job` lease minted (worktree_lease.mint, held by the job's id, its
+    heartbeat a file beside the job's record, which stands before the worktree's git directory does) and given to git as
+    the lock's reason (train.add_worktree, the lanes' one creator of a worktree), so no take but the job's own succeeds
+    between the worktree's creation and the job's start. `branch` is made at `base` (`main`'s fix,
+    review_lane.start_main), or with no `base` checked out where it stands (a parked branch's `decide` job,
+    `start_decided`). Every start's take (`take_lease`: the resume rule, by kind and holder) goes on under that lease,
+    and the runner beats it, presents it and gives it back. -> the lease minted, or None when the worktree stands (an
+    earlier run of its starter made it, and the take is the runner's alone). ValueError for a role that writes no
+    worktree; train.TrainError GIT when git refuses."""
+    if not WRITES[role]:
+        raise ValueError(f"a {role} job writes no worktree, so its starter makes none born leased to it")
+    if (worktree / ".git").exists():
+        return None
+    import train  # noqa: PLC0415  (the lanes' one creator of a branch in a worktree)
+    lease = worktree_lease.mint("job", job_id, f"the {role} job of {branch}",
+                                worktree_lease.heartbeat_in(jobs_dir(cdir), job_id))
+    train.add_worktree(branch, worktree, base, lock=lease.reason())
+    return lease
 
 
 def lease_line(worktree: str, lease: worktree_lease.Lease) -> str:
@@ -1434,12 +1467,11 @@ def decide_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, tas
               "pushed head and the next train gates it. " if r["turned_back"] else
               "When you return DONE the lane gates your pushed head when no GREEN gate record covers it, and writes the "
               "report DONE: the review lane then reviews it. ")
-    worktree = r["worktree"] or "none: add one for the branch, and name it when you finish"
     return (review_lane.AUTH + f"You are the FINISHER of branch {r['branch']}, which the landing lane parked and the "
             "`decide` unit decided to finish (DESIGN-landing-pipeline.md section 7.5). Your brief is "
             f"{repo / '.claude' / 'skills' / 'workstream' / 'templates' / 'finisher-brief.md'}: read it WHOLE and follow "
-            f"it, the PARKED stop first. Branch {r['branch']}; worktree {worktree}; its report {r['report']}; head "
-            f"{r['head']}; your job {r['job']}. {review_lane.stop_line(cdir)}"
+            f"it, the PARKED stop first. Branch {r['branch']}; worktree {r['worktree']}; its report {r['report']}; "
+            f"head {r['head']}; your job {r['job']}. {review_lane.stop_line(cdir)}"
             "checkpoint-commit, push, and return BLOCKED through `jobs.py finish` saying where you stopped. "
             + review_lane.scratch_line(r) + turned + f"Push your commits to the branch (`git push origin {r['branch']}`, "
             "never main). Never write the report's status or HEAD: the lane writes them. Return through "
@@ -1458,9 +1490,11 @@ def start_decided(cdir: pathlib.Path, repo: pathlib.Path, branch: str, task: str
     a `decide` job at the same tip already ended; registered as `decide_id` (an ENSURE) with the finisher's command, the
     branch's worktree and tip and a scratch directory of its own, then started (`start_registered`, under the
     worktree's lease; a start that fails, or that its worktree refuses, leaves it `due`, for the review lane's START).
-    The job holds the subject from its registration (`holding`), the jobs step resumes it dead (8.2) and closes its DONE
-    (`subjects`). -> 0 started (or already), 1 refused, 2 not started, EXIT_REFUSED registered and not started while an
-    operator's hold or another holder's lease holds the worktree."""
+    A branch no worktree holds is checked out, before the job is registered, in a worktree born leased to it
+    (`born_leased`, at `branch_worktree`), so the agent never starts without one. The job holds the subject from its
+    registration (`holding`), the jobs step resumes it dead (8.2) and closes its DONE (`subjects`). -> 0 started (or
+    already), 1 refused (nothing registered: the survey's refusal, or a worktree git would not make), 2 not started,
+    EXIT_REFUSED registered and not started while an operator's hold or another holder's lease holds the worktree."""
     t = time.time() if now is None else now
     if rows is None:
         import land_lane  # noqa: PLC0415  (the survey's one reader; it imports this module back)
@@ -1478,17 +1512,25 @@ def start_decided(cdir: pathlib.Path, repo: pathlib.Path, branch: str, task: str
         say(f"jobs: no {DECIDE} job on {branch}: its {DECIDE} job {jid} at this tip ended {old.outcome}, and a FINISH at "
             "an unchanged tip repeats it: answer what its prose says, ABANDON it, or ask the owner")
         return 1
+    worktree = str(row.get("worktree") or branch_worktree(repo, branch))
+    if not row.get("worktree"):
+        import train  # noqa: PLC0415  (git's refusal of a worktree: train.TrainError)
+        try:
+            born_leased(cdir, jid, DECIDE, branch, pathlib.Path(worktree))
+        except train.TrainError as exc:
+            say(f"jobs: no {DECIDE} job on {branch}: no worktree holds it, and git made none at {worktree} ({exc})")
+            return 1
     scratch = cdir / "scratch" / f"{DECIDE}-{coord_slug(branch)}"
     scratch.mkdir(parents=True, exist_ok=True)   # the agent's own directory exists before it starts
     brief = jobs_dir(cdir) / f"{jid}-brief.md"
     brief.parent.mkdir(parents=True, exist_ok=True)
     if get(cdir, jid) is None:
-        brief.write_text(decide_prompt({"branch": branch, "worktree": row.get("worktree"), "report": row["report"],
+        brief.write_text(decide_prompt({"branch": branch, "worktree": worktree, "report": row["report"],
                                         "head": tip, "job": jid, "scratch": str(scratch),
                                         "turned_back": row.get("turned_back")}, cdir, repo, task),
                          encoding="utf-8", newline="\n")
     import review_lane  # noqa: PLC0415  (the one headless command of an agent: claude_argv)
-    job = register(cdir, subject=branch, role=DECIDE, now=t, worktree=row.get("worktree"), branch=branch,
+    job = register(cdir, subject=branch, role=DECIDE, now=t, worktree=worktree, branch=branch,
                    scratch=str(scratch), brief=str(brief), head=tip, job_id=jid,
                    why=f"the `decide` unit's FINISH of a parked branch at {tip[:12]}",
                    argv=review_lane.claude_argv(["claude"], "cobol-finisher", "bypassPermissions", model), cwd=str(repo),
@@ -1603,6 +1645,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.verb == "register":
         argv = None
         if a.agent:
+            if WRITES[a.role] and not a.worktree:
+                ap.error(f"a {a.role} job writes its worktree, and its agent never starts without one: name it "
+                         "(--worktree; DESIGN-landing-pipeline.md section 9.1)")
             import review_lane  # noqa: PLC0415  (the one headless command of an agent: claude_argv)
             argv = review_lane.claude_argv(["claude"], a.agent, "bypassPermissions", a.model)
         job = register(cdir, subject=a.subject, role=a.role, worktree=a.worktree, branch=a.branch, scratch=a.scratch,

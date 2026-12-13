@@ -482,9 +482,10 @@ its tick from its own account's record (`review_lane.main_start`), first of its 
 the account), and only where its finishers start: in ACT
 (an observing tick is the landing tick alone, 9.2, which reads the job back and starts nothing), under no stop, with the
 quota line's `go`, and within MAX_AGENTS, which counts it (`jobs.lane_finishers_running`). `review_lane.start_main`
-writes the brief beside the job record, registers the job with the finisher's command and its deadline, creates the
-worktree (or adopts the one that stands), and starts it (`jobs.start_registered`): a start that fails after the
-registration is the same job's START at the next tick, never a second job.
+writes the brief beside the job record, makes the fix's worktree born leased to the job (9.1, **A writing job never
+starts without its worktree**), or adopts the one that stands, registers the job with the finisher's command and its
+deadline, and starts it (`jobs.start_registered`): a start that fails after the registration is the same job's START
+at the next tick, never a second job.
 
 **The fix lands while MAIN RED stands, and only it.** The planner plans no train while the record stands except the
 train whose only member is the READY branch of the red's job (`train_lane.plan`), once the lane has stamped it as it
@@ -1128,8 +1129,10 @@ start of a `decide` job; `jobs.py register` takes none of the roles the lanes st
 the fresh survey does not read parked, one whose report names no head, since the lane could close nothing for it, and
 one whose job at the same tip already ended (its prose is the answer); it registers
 `decide-<branch>-<tip12>` (an ensure: one job per decision at a tip) with the finisher's command, the branch's worktree
-and tip, a deadline per start of a finisher's (the TURNED BACK row's), and a brief the lane writes around the unit's
-words (the job it returns through, never the report's head), and starts it. The job is the decision: from its
+(where none holds the branch, one made before the registration and born leased to the job, the branch checked out
+where it stands: 9.1, **A writing job never starts without its worktree**) and tip, a deadline per start of a
+finisher's (the TURNED BACK row's), and a brief the lane writes around the unit's words (the job it returns through,
+never the report's head), and starts it. The job is the decision: from its
 registration until the lane closes its DONE it has the branch (`jobs.holding`: the branch's newest job, with no outcome
 and alive or resumable, or a `decide` job whose DONE is not yet closed), so the survey reads the branch IN FLIGHT
 (`prune_worktrees.job_rows`: the planner holds its notes, no hold weighs it) and the chooser, which reads the job
@@ -1410,9 +1413,23 @@ environment and its pid.
   no other (`WISEOWL_COBOL_LEASE`, never one its own environment carried), touches its heartbeat each poll, and gives it
   back once the agent has exited (`surrender`), before it records the end, whatever the end: the agent's result,
   STALLED, STOPPED, a crash. The takers built are every job a lane or a unit starts: the review lane's conflict,
-  refusal, bounce and findings finishers, a turned-back branch's finisher, a red gate's at the close, the `decide`
-  unit's and the enqueue unit's `stop` job. An implementer's job carries no command: its agent's take is the dispatch's
-  (`.claude/agents/cobol-implementer.md`).
+  refusal, bounce and findings finishers, a turned-back branch's finisher, a red gate's at the close, `main`'s, the
+  `decide` unit's and the enqueue unit's `stop` job. An implementer's job carries no command: its agent's take is the
+  dispatch's (`.claude/agents/cobol-implementer.md`).
+- **A writing job never starts without its worktree** (`jobs.born_leased`). A job whose role writes its worktree is
+  registered naming a worktree that stands. Where no worktree holds its branch, its starter makes one before it
+  registers the job, born leased to it: the job's `job` lease (`worktree_lease.mint`, held by the job's id, its
+  heartbeat a file beside the job's record, which stands before the worktree's git directory does) is the lock's
+  reason when git creates the worktree (`train.add_worktree`, the lanes' one creator of a worktree), so no take but
+  the job's own succeeds between the worktree's creation and the job's start. The runner's take above goes on under
+  that lease at the first start and at each resume (the job's resume rule, below). The starters that make one call that
+  one function: `main`'s (`review_lane.start_main`, its branch made at the record's base, section 4.1) and the `decide`
+  unit's on a parked branch no worktree holds (`jobs.start_decided`, the branch checked out where it stands, section
+  7.5). Every other starter's job names a worktree that stands: the survey row's (the review lane starts a conflict,
+  refusal, bounce or findings finisher, a turned-back branch's finisher and a reviewer only on a row with one), the
+  close's subject's (a red gate's), or the one its registration names (`jobs.py register --agent` refuses a writing
+  role with no `--worktree`; the enqueue unit's `stop` names the branch's); an implementer's job carries no command,
+  and a run record the review lane adopts names the worktree its run started in.
 - **A refusal starts nothing.** An operator's hold on the worktree is read before the take (`jobs.operator_hold`,
   section 8.2), for every role: a held worktree's lease is never taken, and the job waits for the hold's end as below,
   in the hold's own words. Another holder's live lease refuses a job's start with nothing of it written: no pid, log or

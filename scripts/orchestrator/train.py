@@ -1186,12 +1186,14 @@ def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
     return None
 
 
-def add_worktree(branch: str, worktree: pathlib.Path, base: str, lock: str | None = None) -> None:
+def add_worktree(branch: str, worktree: pathlib.Path, base: str | None, lock: str | None = None) -> None:
     """THE LANES' ONE CREATOR OF A BRANCH IN A WORKTREE OF ITS OWN: `branch` made at `base` and checked out in `worktree`
-    (a train's, `build`; the lane's fix of MAIN RED, review_lane.start_main). `lock` is the reason of the lease its
-    holder mints (worktree_lease.mint): the worktree is born leased to that holder, with no moment unlocked
-    (DESIGN-landing-pipeline.md section 9.1). TrainError GIT when git refuses."""
-    rc, out = git("worktree", "add", *(("--lock", "--reason", lock) if lock else ()), "-b", branch, str(worktree), base)
+    (a train's, `build`; the lane's fix of MAIN RED, review_lane.start_main), or with no `base` the branch that stands,
+    checked out where it stands (a parked branch's `decide` job, jobs.start_decided). `lock` is the reason of the lease
+    its holder mints (worktree_lease.mint): the worktree is born leased to that holder, with no moment unlocked
+    (DESIGN-landing-pipeline.md section 9.1; a job's, jobs.born_leased). TrainError GIT when git refuses."""
+    made = ("-b", branch, str(worktree), base) if base is not None else (str(worktree), branch)
+    rc, out = git("worktree", "add", *(("--lock", "--reason", lock) if lock else ()), *made)
     if rc:
         raise TrainError(TrainError.GIT, f"git worktree add failed: {out}")
 
