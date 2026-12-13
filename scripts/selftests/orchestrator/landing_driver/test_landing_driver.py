@@ -4,9 +4,11 @@ step back to back as that lane's account (the run record names the lane and step
 stop addressed to it, its quota or its account says otherwise, and never depends on a supervisor; a supervisor's
 settings apply to its own lane while it holds the loop; the driver waits FAST_S while a lane that acts has a path in
 flight and IDLE_S when none has, is ONE per coordination directory (an OS lock a dead process releases, so `ensure`
-resumes a dead driver and never starts a second), measures a wait between steps as a defect, and names every lane's path
-in flight with the step that moves it next (`paths`, from the lanes' own records). The replay cases rebuild the
-recorded shapes of a host restart with nobody logged on and of the hand loop that ended when its list had landed.
+resumes a dead driver and never starts a second), measures a wait between steps as a defect, names every lane's path
+in flight with the step that moves it next (`paths`, from the lanes' own records), and follows main: it adopts a
+stable landing while no supervisor does, and hands its lock to exactly one successor when its own code changed. The
+replay cases rebuild the recorded shapes of a host restart with nobody logged on, of the hand loop that ended when its
+list had landed, and of a caller that ends.
 Every world the driver touches is a seam here: no real driver, step, agent, quota reading or account check runs.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/landing_driver/test_landing_driver.py"""
 from __future__ import annotations
@@ -80,19 +82,32 @@ class Runner:
         return [(lane, name) for lane, name, _ in self.seen]
 
 
-def _world(runner=None, quota=None, check=None, sleep=None) -> "ld.World":
+@dataclasses.dataclass(frozen=True)
+class Kept:
+    """What a planted adoption answers: the checkout stays (adopt_main.Adoption's `line`)."""
+    line: str = "adopt main: current (planted)"
+
+
+def _no_start(argv, log, cwd=None) -> int:
+    raise AssertionError(f"a planted world starts no process: {argv}")
+
+
+def _world(runner=None, quota=None, check=None, sleep=None, **planted) -> "ld.World":
     """A world where nothing real runs: the steps are `runner`'s, every quota reads `go` and every account checks out,
-    unless the case plants otherwise; a sleep ends a drive that would cycle again."""
+    no adoption moves anything, HEAD never changes and no successor starts, unless the case plants otherwise (`planted`:
+    World's adopt, head, own, start); a sleep ends a drive that would cycle again."""
     def stop(s: float) -> None:
         raise Stop()
     return ld.World(runner=runner or (lambda argv, t, env: (0, "")), quota=quota or (lambda *a: "go"),
-                    check=check or (lambda *a: ""), sleep=sleep or stop)
+                    check=check or (lambda *a: ""), sleep=sleep or stop,
+                    **{"adopt": lambda repo, cdir: Kept(), "head": lambda repo: "1" * 40, "own": lambda repo: (),
+                       "start": _no_start, **planted})
 
 
-def _drive(c: Path, world, said=None, once=False) -> int | None:
+def _drive(c: Path, world, said=None, once=False, repo: Path = Path("repo")) -> int | None:
     """drive() until it returns, or until its planted sleep ends it (None)."""
     try:
-        return ld.drive(c, Path("repo"), (said.append if said is not None else (lambda s: None)), world=world, once=once)
+        return ld.drive(c, repo, (said.append if said is not None else (lambda s: None)), world=world, once=once)
     except Stop:
         return None
 
@@ -614,11 +629,16 @@ def case_210_replay_the_list_that_landed_20261211T1806Z_a_branch_ready_after_it_
 
 
 def case_220_a_world_with_nothing_planted_is_the_real_one(expect):
-    """The seams default to the real world (main's `drive` passes none): the real runner, quota reading, account check
-    and sleep, so no self-test default can leak into a running driver."""
+    """The seams default to the real world (main's `drive` passes none): the real runner, quota reading, account check,
+    sleep, adoption, HEAD reading, own files and launch, so no self-test default can leak into a running driver."""
     w = ld.World()
-    expect.equal("the real world's members", (w.runner, w.quota, w.check), (ld._run, ld.quota_decision, ld.can_act))
+    expect.equal("the real world's members", (w.runner, w.quota, w.check, w.adopt, w.head, w.own, w.start),
+                 (ld._run, ld.quota_decision, ld.can_act, ld._adopt, ld._head, ld._own_files, None))
     expect("a planted world replaces each", dataclasses.replace(w, check=len).check is len)
+    own = ld._own_files(ORCH.parent.parent)
+    expect("the driver's own files are the modules it has loaded from its checkout, as repository paths, this module "
+           "among them", "scripts/orchestrator/landing_driver.py" in own and all(f.endswith(".py") for f in own), own)
+    expect.equal("a checkout it loaded nothing from names nothing", ld._own_files(scratch_dir("landing-driver-own-")), ())
 
 
 def case_230_ensure_from_a_worktree_starts_the_main_checkout_s_driver_in_that_checkout(expect):
@@ -708,6 +728,158 @@ def case_240_replay_the_caller_that_ends_the_driver_outlives_it_acts_and_the_nex
             detached.kill_tree(caller.pid)
         if driver is not None:
             detached._wait_for(lambda: not detached.pid_alive(driver), "the stub driver's exit")
+
+def _green_gh(repo, args):
+    """A planted GitHub CLI: CI's push run at the asked commit succeeded."""
+    return 0, json.dumps([{"status": "completed", "conclusion": "success"}]), ""
+
+
+def _main_and_lander(tag: str):
+    """A main checkout with its origin, at lane code v1, and a lander's clone that pushes the next commits."""
+    from scratch_repo import ScratchRepo
+    root = scratch_dir(f"landing-driver-{tag}-")
+    main = ScratchRepo.init(root / "main")
+    main.origin(root / "origin.git")
+    main.commit("v1", {"scripts/orchestrator/land_lane.py": "# v1\n", "scripts/orchestrator/landing_driver.py": "# v1\n"})
+    main.git("push", "-q", "origin", "main")
+    return main, ScratchRepo.clone(root / "origin.git", root / "lander")
+
+
+def _land(lander, files: dict[str, str]) -> None:
+    lander.commit("v2", files)
+    lander.git("push", "-q", "origin", "main")
+
+
+class Reader(Runner):
+    """A planted runner that also reads each landing step's script as the step starts: the code the step runs."""
+
+    def __init__(self, cdir: Path):
+        super().__init__(cdir)
+        self.code: list[str] = []
+
+    def __call__(self, argv: list[str], timeout: int, env) -> tuple[int, str]:
+        if Path(argv[1]).name == "land_lane.py":
+            self.code.append(Path(argv[1]).read_text(encoding="utf-8").strip())
+        return super().__call__(argv, timeout, env)
+
+
+def _two_cycles(c: Path, handover: list[float] | None = None):
+    """A planted sleep: the first wait between cycles is woken at once (the next cycle runs), the second ends the drive;
+    a one-second sleep (the hand-over's wait) is kept in `handover` and returns."""
+    slept: list[float] = []
+
+    def sleep(s: float) -> None:
+        if handover is not None and s == 1:
+            handover.append(s)
+            return
+        slept.append(s)
+        if len(slept) == 1:
+            ld.wake(c, "the next cycle", lambda x: None)
+        else:
+            raise Stop()
+    return sleep
+
+
+def case_250_main_moves_and_ci_succeeded_the_next_cycle_runs_the_adopted_code(expect):
+    """Section 9.3 decision 5: with no live supervisor the driver adopts main between cycles (adopt_main.adopt, the
+    AVAILABLE and STABLE rule), and the next cycle's steps run the adopted lane code; while a live supervisor holds the
+    loop, adoption stays the supervisor's and the driver moves nothing."""
+    import adopt_main
+    for supervised in (False, True):
+        c = _cdir(supervised=supervised)
+        main, lander = _main_and_lander("adopt")
+        _land(lander, {"scripts/orchestrator/land_lane.py": "# v2\n"})
+        r, said = Reader(c), []
+        _drive(c, _world(r, sleep=_two_cycles(c), adopt=lambda repo, cdir: adopt_main.adopt(repo, cdir, _green_gh),
+                         head=ld._head), said, repo=main.path)
+        if not supervised:
+            expect.equal("no supervisor: cycle 1 runs v1, the driver adopts the green main, cycle 2 runs v2 in both lanes",
+                         r.code, ["# v1", "# v1", "# v2", "# v2"])
+            expect("the adoption is said once", sum(f"adopt main: {adopt_main.ADOPTED} " in s for s in said) == 1, said)
+        else:
+            expect.equal("a live supervisor holds the loop: the driver adopts nothing, both cycles run v1",
+                         (r.code, [s for s in said if "adopt main" in s]), (["# v1"] * 4, []))
+
+
+def case_260_the_driver_s_own_code_changed_exactly_one_successor_takes_over(expect):
+    """Section 9.3 decision 5: an adoption that changes the driver's own code hands over: one successor starts on the
+    adopted code (`drive --successor-of <pid>`), records the hand-over, and the old driver ends with its lock released,
+    never left behind; the successor takes the lock once its predecessor is gone, and a second successor finds the lock
+    taken: never two drivers."""
+    import adopt_main
+    from gate_slot import ExclusiveLock
+    c = _cdir()
+    main, lander = _main_and_lander("handover")
+    _land(lander, {"scripts/orchestrator/landing_driver.py": "# v2\n"})
+    starts, said = [], []
+
+    def start(argv, log, cwd=None):
+        starts.append(argv)
+        coord.write_json(ld.driver_dir(c) / ld.HANDOVER, {"pid": 4242, "of": os.getpid(), "at": "t"})   # as the successor does
+        return 4242
+    rc = _drive(c, _world(Runner(c), adopt=lambda repo, cdir: adopt_main.adopt(repo, cdir, _green_gh), head=ld._head,
+                          own=lambda repo: ("scripts/orchestrator/landing_driver.py",), start=start), said, repo=main.path)
+    expect.equal("the driver ended after one cycle, having started exactly one successor on the adopted code",
+                 (rc, [(Path(a[1]).resolve(), a[a.index("--successor-of") + 1]) for a in starts]),
+                 (0, [((main.path / "scripts" / "orchestrator" / "landing_driver.py").resolve(), str(os.getpid()))]))
+    expect("it says why and to whom", any("own code changed since it started (scripts/orchestrator/landing_driver.py" in s
+                                          for s in said) and any("handed over to pid 4242" in s for s in said), said)
+    probe = ExclusiveLock.try_take(ld.driver_dir(c) / ld.LOCK, "probe")
+    expect("its lock is released, not left behind, and its run record is gone",
+           probe is not None and not (ld.driver_dir(c) / ld.RUN).exists())
+    if probe is not None:
+        probe.release()
+    r2, said2 = Runner(c), []
+    ld.drive(c, main.path, said2.append, world=_world(r2), once=True, successor_of=DEAD_PID)
+    rec = coord.read_json(ld.driver_dir(c) / ld.HANDOVER, {})
+    expect.equal("the successor records the hand-over, waits for its predecessor's end and drives",
+                 ((rec.get("pid"), rec.get("of")), len(r2.seen)), ((os.getpid(), DEAD_PID), 4))
+    held = ExclusiveLock.try_take(ld.driver_dir(c) / ld.LOCK, "landing_driver.py drive (the successor)")
+    try:
+        r3, said3 = Runner(c), []
+        ld.drive(c, main.path, said3.append, world=_world(r3), once=True, successor_of=DEAD_PID)
+    finally:
+        held.release()
+    expect.equal("a second successor finds the driver's lock taken, runs nothing and says so",
+                 (r3.seen, any("another driver runs (landing_driver.py drive (the successor))" in s for s in said3)), ([], True))
+
+
+def case_270_a_successor_or_an_adoption_that_fails_leaves_the_old_driver_driving(expect):
+    """Section 9.3 decision 5: a successor that does not start, or never records the hand-over, leaves the old driver
+    driving, said, and is not started again every cycle at the same commit; an adoption that fails is said and the
+    cycles go on."""
+    import adopt_main
+    for arm in ("does not start", "never records"):
+        c = _cdir()
+        main, lander = _main_and_lander("failed")
+        _land(lander, {"scripts/orchestrator/landing_driver.py": "# v2\n"})
+        starts, said, waited = [], [], []
+
+        def start(argv, log, cwd=None):
+            starts.append(argv)
+            if arm == "does not start":
+                raise OSError("the launcher gave no pid")
+            return 4242
+        r = Runner(c)
+        _drive(c, _world(r, sleep=_two_cycles(c, waited), adopt=lambda repo, cdir: adopt_main.adopt(repo, cdir, _green_gh),
+                         head=ld._head, own=lambda repo: ("scripts/orchestrator/landing_driver.py",), start=start), said,
+               repo=main.path)
+        expect.equal(f"a successor that {arm}: one start tried, two cycles driven, the hand-over waited for "
+                     f"{'nothing' if arm == 'does not start' else 'HANDOVER_S seconds'}",
+                     (len(starts), len(r.seen), len(waited)), (1, 8, 0 if arm == "does not start" else ld.HANDOVER_S))
+        expect(f"a successor that {arm}: it says it drives on", any(
+            ("its successor did not start (the launcher gave no pid); it drives on" if arm == "does not start" else
+             f"its successor (pid 4242) recorded no hand-over in {ld.HANDOVER_S} s; it drives on") in s for s in said), said)
+    c, said = _cdir(), []
+
+    def broken(repo, cdir):
+        raise OSError("the coordination directory is not writable")
+    r = Runner(c)
+    _drive(c, _world(r, sleep=_two_cycles(c), adopt=broken), said)
+    expect.equal("an adoption that fails is said once and both cycles run",
+                 (sum("adopt main failed (OSError: the coordination directory is not writable)" in s for s in said),
+                  len(r.seen)), (1, 8))
+
 
 if __name__ == "__main__":
     ensure_utf8()

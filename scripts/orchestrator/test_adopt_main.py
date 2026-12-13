@@ -6,7 +6,8 @@ diverged, off main, or has a tracked modification (the per-machine settings file
 obstacle. STABLE: only CI's SUCCESSFUL push run at that commit adopts it; a red, pending, unrecorded, unreadable or
 garbled run keeps the checkout where it is, and so does a GitHub CLI that is not there. The supervisor's own script is
 flagged when the fast-forward changes it (the restart trigger); another file is not. The adopted commit is recorded, and
-`require` / the planner's guard refuse a checkout that does not contain it, naming both shas.
+`require` / the planner's guard refuse a checkout that does not contain it, naming both shas. Two adoptions never run
+at once: one that finds the adopter's lock held keeps the checkout and names the holder.
 Run: python scripts/orchestrator/test_adopt_main.py   (a fabricated repo and its bare origin in a temp directory)."""
 import contextlib
 import io
@@ -243,6 +244,25 @@ check("... the adoption wrote neither the shared remote-tracking ref nor FETCH_H
        (gitdir / "FETCH_HEAD").read_bytes() if (gitdir / "FETCH_HEAD").exists() else None,
        scratch.git("rev-parse", am.FETCH_REF)),
       (tracking, fetch_head, lander.git("rev-parse", "HEAD")))
+
+# TWO ADOPTIONS NEVER RUN AT ONCE: while another adopter holds the one adopter's lock (the supervisor's, autostart's or
+# the landing driver's adoption), a second keeps the checkout where it is, asks CI nothing and names the holder; once
+# the lock is free the same landing is adopted.
+from gate_slot import ExclusiveLock  # noqa: E402  (scripts/: the OS lock a dead holder releases)
+base = head()
+new = land("a landing while another adoption runs", {"kb/Work/PB9.md": "i\n"})
+asked = gh_says([{"status": "completed", "conclusion": "success"}])
+held = ExclusiveLock.try_take(COORD / am.ADOPT_LOCK, "the planted adopter")
+try:
+    r = am.adopt(REPO, COORD, asked)
+finally:
+    held.release()
+check("a second adoption while one runs keeps the checkout, says who adopts and asks CI nothing",
+      (r.action, r.before, r.after, head(), "the planted adopter" in r.reason, asked.asked), (am.KEPT, base, base, base, True, []))
+check("... and once it is free the landing is adopted", (am.adopt(REPO, COORD, GREEN).action, head()), (am.ADOPTED, new))
+check("the landing driver's own files: a file the move changed is named, an empty list names nothing",
+      (am.supervisor_files_changed(REPO, base, new, files=("kb/Work/PB9.md", "kb/Work/PB1.md")),
+       am.supervisor_files_changed(REPO, base, new, files=())), (("kb/Work/PB9.md",), ()))
 
 remove_tree(TMP)   # the scratch repository, its origin, the lander's clone and the coordination
 if fails:

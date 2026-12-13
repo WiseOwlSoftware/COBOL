@@ -643,6 +643,18 @@ The driver therefore serves every account, acts on its own, and is started by th
   the driver under its console twin (`detached.console_interpreter`), so nothing the driver starts opens a window. A
   caller inside a job that kills on close and refuses breakaway (the gate's own) would see the driver end with that job;
   the log says so.
+- **It adopts main itself when no supervisor does** (`follow_main`, between cycles). While a live supervisor holds the
+  loop's lock, adoption is the supervisor's (between its units); with none, the driver runs the same adoption
+  (`adopt_main.adopt`, the AVAILABLE and STABLE rule of DESIGN-orchestrator-loop.md section 4.10) and says its line when
+  it changes. Two adoptions never run at once: `adopt` holds `<coord>/adopt-main.lock`, and one that finds it held keeps
+  the checkout and names the holder. Each step runs the checkout's lane code as it stands, so an adoption reaches the
+  steps at the next cycle. The driver's own code is every module it has loaded from the checkout (`_own_files`, read from
+  the process, as `SUPERVISOR_FILES` names the supervisor's); when the checkout's HEAD has changed one of them since the
+  driver started, whoever moved it, the driver hands over: it starts `drive --successor-of <pid>` on the adopted code,
+  the successor records `landing-driver/handover.json` naming its predecessor, and the predecessor ends, its lock released
+  as it exits; the successor takes the lock once its predecessor is gone. The lock is handed over and never left behind,
+  and two drivers cannot both hold it. A successor that does not start or record within `HANDOVER_S` leaves the old
+  driver driving, said, and none is started again at that commit.
 
 ## 10. Observability (W1)
 

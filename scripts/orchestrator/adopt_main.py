@@ -11,7 +11,10 @@ planner older than the planner on main, so the loop picks up landed changes itse
 improvements as soon as they are available and stable.
 
 `adopt` is called by the supervisor (orchestrate.ps1) BETWEEN units, when no unit runs and no landing-lane tick runs
-either, and by autostart.ps1 before the supervisor starts. It fetches origin's main into its own ref,
+either, by autostart.ps1 before the supervisor starts, and by the landing driver between its cycles while no live
+supervisor holds the loop (DESIGN-landing-pipeline.md section 9.3). TWO ADOPTIONS NEVER RUN AT ONCE: `adopt` holds the
+OS lock `<coord>/adopt-main.lock` (ADOPT_LOCK) for its whole decision, and a second one meanwhile keeps the checkout
+and says who adopts. It fetches origin's main into its own ref,
 FETCH_REF, never into the shared remote-tracking ref every other fetch writes (below). It is NOT the only thing that
 moves the checkout: the attended session fast-forwards it by hand when
 ledger_state.py says a ledger publish is owed (`git merge --ff-only origin/main`), and `adopt` then finds nothing left to
@@ -37,6 +40,7 @@ import argparse
 import dataclasses
 import datetime as dt
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -63,6 +67,9 @@ BRANCH = "main"
 #: locks nothing another git process writes.
 FETCH_REF = f"refs/adopt-main/{BRANCH}"
 MARKER = "adopted-main.json"
+#: The one adopter's OS lock (gate_slot.ExclusiveLock, released by the OS when its holder dies), in the coordination
+#: directory: every adopter of one loop's checkout (the supervisor, autostart.ps1, the landing driver) names it.
+ADOPT_LOCK = "adopt-main.lock"
 SETTINGS = "settings.local.json"   # the always-dirty per-machine file (.claude/settings.local.json)
 TIMEOUT_S = 120
 
@@ -145,20 +152,32 @@ def tracked_changes(repo: pathlib.Path) -> list[str]:
 def adopt(repo: pathlib.Path, cdir: pathlib.Path, gh: Gh | None = None, *, dry_run: bool = False,
           loaded: str = "") -> Adoption:
     """Fast-forward the checkout when it is available and stable, and say whether the supervisor must restart.
-    `loaded` is the checkout's HEAD when the calling supervisor loaded its script ("" for a caller that holds none)."""
-    r = _decide(repo, cdir, gh or real_gh, dry_run)
+    `loaded` is the checkout's HEAD when the calling supervisor loaded its script ("" for a caller that holds none).
+    Under ADOPT_LOCK (module doc): while another adoption holds it, the checkout is KEPT and the reason names it."""
+    from gate_slot import ExclusiveLock  # noqa: PLC0415  (scripts/, on the path above)
+    pathlib.Path(cdir).mkdir(parents=True, exist_ok=True)
+    lock = ExclusiveLock.try_take(pathlib.Path(cdir) / ADOPT_LOCK, f"adopt_main.py adopt (pid {os.getpid()})")
+    if lock is None:
+        rc, head = _git(repo, "rev-parse", "HEAD")
+        head = head if rc == 0 else ""
+        r = Adoption(KEPT, head, head, "", f"another adoption runs ({ExclusiveLock.holder(pathlib.Path(cdir) / ADOPT_LOCK)})")
+    else:
+        with lock:
+            r = _decide(repo, cdir, gh or real_gh, dry_run)
     changed = supervisor_files_changed(repo, loaded, r.after) if loaded else ()
     if changed:
         r = dataclasses.replace(r, supervisor_changed=True, changed=changed)
     return r
 
 
-def supervisor_files_changed(repo: pathlib.Path, loaded: str, now: str) -> tuple[str, ...]:
-    """The SUPERVISOR_FILES that differ between the commit the running supervisor loaded and the checkout's HEAD now,
-    however the checkout got there. An unreadable commit (a pruned sha) answers nothing changed, never a restart loop."""
-    if not now or loaded == now:
+def supervisor_files_changed(repo: pathlib.Path, loaded: str, now: str,
+                             files: tuple[str, ...] = SUPERVISOR_FILES) -> tuple[str, ...]:
+    """The `files` (repository paths; default SUPERVISOR_FILES, the landing driver names its own) that differ between
+    the commit the running process loaded and the checkout's HEAD now, however the checkout got there. An unreadable
+    commit (a pruned sha) answers nothing changed, never a restart loop; so do no files."""
+    if not now or loaded == now or not files:
         return ()
-    rc, out = _git(repo, "diff", "--name-only", loaded, now, "--", *SUPERVISOR_FILES)
+    rc, out = _git(repo, "diff", "--name-only", loaded, now, "--", *files)
     return tuple(f for f in out.splitlines() if f) if rc == 0 else ()
 
 

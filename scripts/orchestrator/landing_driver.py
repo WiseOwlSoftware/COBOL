@@ -4,7 +4,7 @@ takes the landing work of EVERY ACCOUNT LANE from READY to merged, each step sta
 when a supervisor's 300 s timer next fires, and that needs no supervisor and no session to do it.
 
     python scripts/orchestrator/landing_driver.py ensure [--repo R] [--supervisor-pid P SETTINGS]  # start it when none runs
-    python scripts/orchestrator/landing_driver.py drive [--repo R]          # the driver itself, detached (`ensure` starts it)
+    python scripts/orchestrator/landing_driver.py drive [--repo R] [--successor-of PID]   # the driver itself, detached
     python scripts/orchestrator/landing_driver.py wake --why TEXT           # a new path: the driver's next cycle starts now (the wave)
     python scripts/orchestrator/landing_driver.py status                    # the run record, each lane's mode and paths, the last steps
     python scripts/orchestrator/landing_measure.py gaps [--since ISO]       # waits between steps above a minute (its measure)
@@ -60,6 +60,17 @@ DONE. The rolling wave reviews nothing itself (wf_rolling_wave.js): for that ret
 changed after the cycle before began (`wake_mark`), so a branch returned to an idle driver is built or reviewed within
 POLL_S, not after the rest of an IDLE_S. `wake` starts no driver: that is `ensure`'s.
 
+THE DRIVER FOLLOWS MAIN (`follow_main`, between cycles). While no live supervisor holds the loop's lock, the driver
+adopts main itself (adopt_main.adopt: the AVAILABLE and STABLE rule, under its one-adopter lock); while one does, the
+supervisor adopts between its units and the driver does not. Each step runs the lane code of the checkout as it is, so
+an adoption reaches the steps at the next cycle. The driver's own code is every module it has loaded from the checkout
+(`_own_files`, read from the process): when the checkout's HEAD has changed one of them since the driver started (an
+adoption, the supervisor's or a hand fast-forward alike), it HANDS OVER: it starts a successor on the adopted code
+(`drive --successor-of <pid>`, `hand_over`), which records the hand-over (`handover.json`), waits for its predecessor's
+exit and takes the driver's lock (`take_over`); the predecessor ends once the record names its successor, its lock
+released as it exits, never left behind. A successor that does not start or record within HANDOVER_S leaves the old
+driver driving, said, and is not started again at the same commit; the lock makes two drivers impossible either way.
+
 ONE DRIVER, RESUMED WHEN DEAD. `<coord>/landing-driver/driver.lock` is an OS lock (gate_slot.ExclusiveLock) the driver holds
 for its life: a second `drive` finds it taken and ends, and a killed driver's lock is released by the OS, so `ensure` (what
 the supervisor runs every lane period) starts a new one that continues from the lanes' own on-disk state (a train's journal, the
@@ -114,6 +125,10 @@ STEP_TIMEOUT_S = 1800
 CHECK_TIMEOUT_S = 120
 #: How often the driver's wait re-reads the wake record.
 POLL_S = 5
+#: The hand-over record a successor writes (module doc, THE DRIVER FOLLOWS MAIN): {pid, of, at}.
+HANDOVER = "handover.json"
+#: How long a driver waits for its successor's record, and a successor for its predecessor's exit.
+HANDOVER_S = 120
 ACT, OBSERVE = "ACT", "OBSERVE"
 #: Why a lane observes (module doc, EACH LANE ACTS OR OBSERVES): a stop addressed to it, its quota, or its account.
 STOP, QUOTA, ACCOUNT = "stop", "quota", "account"
@@ -467,14 +482,50 @@ def _run(argv: list[str], timeout: int, env: Mapping[str, str]) -> tuple[int, st
     return p.returncode, (p.stdout or "") + (p.stderr or "")
 
 
+def _adopt(repo: pathlib.Path, cdir: pathlib.Path) -> Any:
+    import adopt_main  # noqa: PLC0415  (THE one adoption: AVAILABLE and STABLE, under its one-adopter lock)
+    return adopt_main.adopt(repo, cdir)
+
+
+def _head(repo: pathlib.Path) -> str:
+    """The checkout's HEAD commit, "" when it cannot be read."""
+    try:
+        p = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=CHECK_TIMEOUT_S, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return p.stdout.strip() if p.returncode == 0 else ""
+
+
+def _own_files(repo: pathlib.Path) -> tuple[str, ...]:
+    """The driver's own code (module doc, THE DRIVER FOLLOWS MAIN): the source of every module this process has loaded
+    from the checkout `repo`, as repository paths. Read from the process, never listed by hand, so a module the driver
+    comes to import is followed with no edit here."""
+    root, out = repo.resolve(), set()
+    for m in list(sys.modules.values()):
+        f = getattr(m, "__file__", None)
+        if not f:
+            continue
+        try:
+            out.add(pathlib.Path(f).resolve().relative_to(root).as_posix())
+        except ValueError:
+            continue
+    return tuple(sorted(out))
+
+
 @dataclasses.dataclass(frozen=True)
 class World:
     """What the driver does to the world, each one a seam the self-test replaces: run a step, read a quota, check an
-    account, and sleep."""
+    account, sleep, adopt main (`adopt_main.adopt`), read the checkout's HEAD, name the driver's own files
+    (`own_files`) and start a successor (`start`: (argv, log, cwd) -> pid; None: detached.spawn_detached)."""
     runner: Runner = _run
     quota: Quota = quota_decision
     check: Check = can_act
     sleep: Callable[[float], None] = time.sleep
+    adopt: Callable[[pathlib.Path, pathlib.Path], Any] = _adopt
+    head: Callable[[pathlib.Path], str] = _head
+    own: Callable[[pathlib.Path], tuple[str, ...]] = _own_files
+    start: Callable[..., int] | None = None
 
 
 def cycle(cdir: pathlib.Path, repo: pathlib.Path, started: str, say: Say, world: World) -> float:
@@ -549,9 +600,81 @@ def wait(cdir: pathlib.Path, seconds: float, say: Say, sleep: Callable[[float], 
         left -= POLL_S
 
 
+def follow_main(cdir: pathlib.Path, repo: pathlib.Path, loaded: str, say: Say, world: World,
+                seen: dict[str, str]) -> bool:
+    """Between two cycles (module doc, THE DRIVER FOLLOWS MAIN): adopt main while no live supervisor holds the loop's
+    lock (its adoption line said when it changes), then hand over when the checkout's HEAD has changed the driver's own
+    code since it loaded `loaded`, however the checkout moved; -> True once a successor took over (the driver ends).
+    `seen` keeps the last adoption line said and the commit a successor already failed at (tried again once main moves)."""
+    import adopt_main  # noqa: PLC0415  (supervisor_files_changed: the one reading of what a move changed)
+    if supervisor_of(cdir) is None:
+        try:
+            line = str(world.adopt(repo, cdir).line)
+        except (OSError, subprocess.SubprocessError) as exc:   # as a step's (run_step): said, and the driver goes on
+            line = f"adopt main failed ({type(exc).__name__}: {exc}); the checkout stays as it is"
+        if line != seen.get("adopt"):
+            say(f"driver: {line}")
+            seen["adopt"] = line
+    now = world.head(repo)
+    changed = adopt_main.supervisor_files_changed(repo, loaded, now, files=world.own(repo))
+    if not changed or seen.get("failed") == now:
+        return False
+    say(f"driver: its own code changed since it started ({', '.join(changed)}; {loaded[:9]}..{now[:9]}): it hands over "
+        "to a successor on that code")
+    if hand_over(cdir, repo, say, world):
+        return True
+    seen["failed"] = now
+    return False
+
+
+def hand_over(cdir: pathlib.Path, repo: pathlib.Path, say: Say, world: World) -> bool:
+    """The predecessor's half of the hand-over (module doc): start `drive --successor-of <this pid>` on the checkout,
+    then wait up to HANDOVER_S for the successor's record naming this driver; -> True once it does (this driver then
+    ends, and its lock is the successor's next). A successor that does not start or record leaves this one driving."""
+    from detached import spawn_detached  # noqa: PLC0415
+    d = driver_dir(cdir)
+    (d / HANDOVER).unlink(missing_ok=True)
+    argv = [sys.executable, str(repo / "scripts" / "orchestrator" / "landing_driver.py"), "--coord", str(cdir), "drive",
+            "--repo", str(repo), "--successor-of", str(os.getpid())]
+    try:
+        pid = (world.start or spawn_detached)(argv, log_path(cdir), cwd=repo)
+    except OSError as exc:
+        say(f"driver: its successor did not start ({exc}); it drives on, on the code it started with")
+        return False
+    for _ in range(HANDOVER_S):
+        try:
+            rec = coord.read_json(d / HANDOVER, None)
+        except ValueError:
+            rec = None
+        if isinstance(rec, dict) and rec.get("of") == os.getpid():
+            say(f"driver: handed over to pid {rec.get('pid')}; it ends")
+            return True
+        world.sleep(1)
+    say(f"driver: its successor (pid {pid}) recorded no hand-over in {HANDOVER_S} s; it drives on, on the code it "
+        "started with")
+    return False
+
+
+def take_over(cdir: pathlib.Path, predecessor: int, say: Say, world: World) -> bool:
+    """The successor's half of the hand-over (module doc): record it ({pid, of, at}), then wait up to HANDOVER_S for the
+    predecessor's exit; -> True once it has exited (the driver's lock is then free to take)."""
+    from detached import pid_alive  # noqa: PLC0415
+    coord.write_json(driver_dir(cdir) / HANDOVER, {"pid": os.getpid(), "of": predecessor, "at": now_iso()})
+    waited = 0
+    while pid_alive(predecessor):
+        if waited >= HANDOVER_S:
+            say(f"driver: its predecessor pid {predecessor} still runs {HANDOVER_S} s after the hand-over; this "
+                "successor ends")
+            return False
+        world.sleep(1)
+        waited += 1
+    return True
+
+
 def drive(cdir: pathlib.Path, repo: pathlib.Path, say: Say = print, *, world: World | None = None,
-          once: bool = False) -> int:
-    """THE DRIVER (module doc): one cycle after another for as long as it lives. `once` runs a single cycle (a
+          once: bool = False, successor_of: int | None = None) -> int:
+    """THE DRIVER (module doc): one cycle after another for as long as it lives, following main between cycles
+    (`follow_main`). `successor_of` is the driver it takes over from (`take_over`). `once` runs a single cycle (a
     self-test seam); `world` is what it does to the world (World; None: the real one)."""
     from gate_slot import ExclusiveLock  # noqa: PLC0415  (scripts/)
     import lane_health  # noqa: PLC0415  (the actor mark: a lane verb the driver's steps run is no hand event)
@@ -559,17 +682,19 @@ def drive(cdir: pathlib.Path, repo: pathlib.Path, say: Say = print, *, world: Wo
     os.environ[lane_health.ACTOR_ENV] = "landing-driver"
     d = driver_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
+    if successor_of is not None and not take_over(cdir, successor_of, say, world):
+        return 0
     lock = ExclusiveLock.try_take(d / LOCK, f"landing_driver.py drive (pid {os.getpid()}, {now_iso()})")
     if lock is None:
         say(f"driver: another driver runs ({ExclusiveLock.holder(d / LOCK)}); nothing done")
         return 0
-    started = now_iso()
+    started, loaded, seen = now_iso(), world.head(repo), {}
     with lock:
         try:
             while True:
                 mark = wake_mark(cdir)   # a wake during the cycle names a path its steps may have missed: no wait
                 pause = cycle(cdir, repo, started, say, world)
-                if once:
+                if once or follow_main(cdir, repo, loaded, say, world, seen):
                     return 0
                 wait(cdir, pause, say, world.sleep, mark)
         finally:
@@ -638,8 +763,9 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--max-agents", type=int, default=Settings.max_agents)
     e.add_argument("--borrow-days", type=int, default=Settings.borrow_days)
     e.add_argument("--telemetry-dir")
-    sub.add_parser("drive", help="the driver itself (detached; `ensure` starts it)").add_argument(
-        "--repo", type=pathlib.Path, default=coord.REPO)
+    dv = sub.add_parser("drive", help="the driver itself (detached; `ensure` starts it)")
+    dv.add_argument("--repo", type=pathlib.Path, default=coord.REPO)
+    dv.add_argument("--successor-of", type=int, help="the driver this one takes over from (its hand-over)")
     sub.add_parser("status")
     sub.add_parser("wake").add_argument("--why", required=True, help="the path that started (the wave: group, status, branch)")
     a = ap.parse_args(argv)
@@ -656,7 +782,7 @@ def main(argv: list[str] | None = None) -> int:
         settings = Settings(tuple(a.claude or ()), a.permission_mode, a.max_agents, a.borrow_days, a.telemetry_dir)
         return ensure(cdir, a.repo.resolve(), supervisor_pid=a.supervisor_pid,
                       settings=settings if a.supervisor_pid is not None else None)
-    return drive(cdir, a.repo.resolve())
+    return drive(cdir, a.repo.resolve(), successor_of=a.successor_of)
 
 
 if __name__ == "__main__":
