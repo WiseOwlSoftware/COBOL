@@ -1,19 +1,26 @@
 #!/usr/bin/env python3
 """Cases of landing_states.py (DESIGN-landing-pipeline.md sections 7.4 and 7.5): the states table's drift test (every
 state the branch survey can return has an owner, an exit, a deadline and a recovery) and the rule of evidence, replayed
-on the recorded abandon of a8a2e744f9 (`decision-class-20261212` of `scripts/selftests/orchestrator/jobs/fixtures.py`).
+on the recorded abandon of a8a2e744f9 (`decision-class-20261212` of `scripts/selftests/orchestrator/jobs/fixtures.py`)
+and on review train-20261213T182238Z's finding that a GREEN gate record of an ancestor read as one at the tip.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/landing_states/test_landing_states.py"""
 from __future__ import annotations
 
 import dataclasses
 import importlib.util
+import json
+import os
 import sys
 from pathlib import Path
 
 import selftest_cases
+from scratch_repo import ScratchRepo, scratch_dir
 from standard_streams import ensure_utf8
 
 ls = selftest_cases.subject(__file__)   # scripts/orchestrator/landing_states.py
+import enqueue  # noqa: E402
+import gate_runs  # noqa: E402
+import jobs  # noqa: E402
 import prune_worktrees  # noqa: E402
 
 def _incidents() -> dict[str, dict]:
@@ -66,6 +73,7 @@ class Row:
     report_since: list | None = None
     named: tuple = ()
     abandoned: str = ""
+    worktree: str | None = None
 
 
 def case_020_replay_the_abandon_of_a_clean_green_branch_is_refused_without_the_owner_s_words(expect):
@@ -96,6 +104,62 @@ def case_030_the_order_is_first_difference_wins(expect):
                  [e.branch for e in ls.prefer([d, c, b, a])], ["a", "b", "c", "d"])
     e = ls.Evidence("e", report_at=2.0)
     expect.equal("between two with nothing else, the older report wins", [x.branch for x in ls.prefer([e, c])], ["c", "e"])
+
+
+def _gated_branch(root: Path, name: str, after: dict[str, str] | None) -> tuple[str, str]:
+    """A branch's worktree, a repository of its own whose main commit is origin/main: the branch's commit, a GREEN gate
+    record of it (as gate.py writes one), then `after`, one more commit with no record -> (worktree, tip)."""
+    repo = ScratchRepo.init(root / name)
+    repo.commit("main", {".gitignore": f"{gate_runs.RUN_ROOT.as_posix()}/\n", "README.md": "main\n"})
+    repo.git("update-ref", "refs/remotes/origin/main", "HEAD")
+    repo.commit(f"{name}: the change", {"src/change.py": f"{name}\n"})
+    run = repo.path / gate_runs.RUN_ROOT / "000001-20261213T080000Z"
+    run.mkdir(parents=True)
+    (run / "verdict.json").write_text(json.dumps({
+        "schema": gate_runs.RECORD_SCHEMA, "verdict": "GREEN", "line": "=== planted ===", "exit_code": 0,
+        "head": repo.git("rev-parse", "HEAD"), "tree": "T", "head_tree": "T", "lane": "full"}),
+        encoding="utf-8", newline="\n")
+    if after:
+        repo.commit(f"{name}: after its gate", after)
+    return str(repo.path), repo.git("rev-parse", "HEAD")
+
+
+def case_040_replay_a_green_record_of_an_ancestor_is_no_green_gate_at_the_tip(expect):
+    """Review train-20261213T182238Z, finding R1-1: the rule of evidence (`prune_worktrees.green_at_tip`) handed
+    enqueue.tested_locally each branch's tip as its own base, so no commit lay beyond the base and a GREEN record of any
+    ancestor read as one at the tip. A record covers the tip only when every commit since it is main's or
+    register-only, read against origin/main (the rule's own default)."""
+    root = scratch_dir("landing-states-green-")
+    code_wt, code_tip = _gated_branch(root, "a-branch", {"src/change.py": "code no gate ran\n"})
+    tip_wt, tip_tip = _gated_branch(root, "b-branch", None)
+    reg_wt, reg_tip = _gated_branch(root, "c-branch", {"DEVLOG/pending-c.md": "## The entry\n"})
+    older, newer = root / "a-report.md", root / "b-report.md"
+    for path, at in ((older, 1_797_000_000), (newer, 1_797_000_600)):
+        path.write_text("a report\n", encoding="utf-8", newline="\n")
+        os.utime(path, (at, at))
+    a = Row("a-branch", code_tip, Rep("PB1", code_tip, None, older), worktree=code_wt)
+    b = Row("b-branch", tip_tip, Rep("PB1", tip_tip, None, newer), worktree=tip_wt)
+    c = Row("c-branch", reg_tip, None, worktree=reg_wt)
+    green = prune_worktrees.green_at_tip
+    expect.equal("a GREEN record at h1 and a code commit h2 with none: not GREEN at h2; the record at the tip: GREEN; "
+                 "a register-only commit after the record: GREEN", [green(a), green(b), green(c)], [False, True, True])
+    expect("CONTROL, the call the code before made (the tip as its own base): the ancestor's record reads as the tip's",
+           enqueue.tested_locally(Path(code_wt), code_tip, code_tip).ok)
+    expect.equal("on one lead note, B (GREEN at its tip) ranks above A (GREEN only at an ancestor, its finished report "
+                 "older)", [e.branch for e in ls.prefer([ls.row_evidence(r, green) for r in (a, b)])],
+                 ["b-branch", "a-branch"])
+    refusal = prune_worktrees.abandon_refused(b, [a, b], None, green)
+    expect("abandoning B is refused, naming A", refusal is not None and "a-branch" in refusal, refusal)
+    expect.equal("abandoning A is not", prune_worktrees.abandon_refused(a, [a, b], None, green), None)
+    close = jobs.RealClose(root / "coord", Path("repo"), lambda line: None)
+    expect.equal("the lane's close reads the same three worktrees the same way: code since the record is no GREEN "
+                 "gate, the record at the tip is, and so is a register-only commit after it",
+                 [close.gate(w, t)[0] for w, t in ((code_wt, code_tip), (tip_wt, tip_tip), (reg_wt, reg_tip))],
+                 ["NONE", "GREEN", "GREEN"])
+    ScratchRepo(code_wt).git("update-ref", "-d", "refs/remotes/origin/main")
+    expect.equal("with no origin/main to read, neither reads the ancestor's record as the tip's (the close before took "
+                 "the tip as the base where git computed no merge base)", (close.gate(code_wt, code_tip)[0], green(a)),
+                 ("NONE", False))
 
 
 if __name__ == "__main__":
