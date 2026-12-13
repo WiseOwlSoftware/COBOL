@@ -239,8 +239,8 @@ public sealed class ProcessObservationDriftTests
     // ── The tree: the child and every process it starts (ChildTree) ─────────────────────────────────────────────
     //
     // Each witness stands for one class of the gate reds the landing pipeline's measurement counted
-    // (DESIGN-landing-pipeline.md §1 and §3.3) and names a gate log that recorded one. The children are python scripts
-    // written to a scratch directory, so each order of events is a line the test reads, never a delay.
+    // (DESIGN-landing-pipeline.md §1 and §3.3) and names the record it replays. The children are python scripts written
+    // to a scratch directory, so each order of events is a line the test reads, never a delay.
 
     /// <summary>⛔ A TREE RELEASED WITHOUT A KILL DIES, AS IT DOES WHEN ITS HOST DIES. On Windows the host's death closes the
     /// tree's job's last handle, and releasing the tree here is that event, so the child and the sleeper it started both
@@ -303,7 +303,9 @@ public sealed class ProcessObservationDriftTests
     /// live process of the test's own, holding it open for writing and, on Linux, under the exclusive lock a .NET reader's
     /// share is refused by). The read is a <see cref="HarnessNonObservationException"/> that names a process of the holder's
     /// tree (Windows: the Restart Manager's list; Linux: the descriptors <c>/proc</c> shows), never an
-    /// <see cref="IOException"/> a test reports as its own red; once the holder is gone the same read returns the file.</summary>
+    /// <see cref="IOException"/> a test reports as its own red; once the holder is gone the same read returns the file. It
+    /// stands for the file-in-use class's other arm: the <see cref="IOException"/> of
+    /// <c>train-lane-20261201T184213Z-gate1.log</c> line 70, had its holder been outside the tree.</summary>
     [Fact]
     public void AFileStillHeldAfterTheTree_IsANonObservationThatNamesItsHolder()
     {
