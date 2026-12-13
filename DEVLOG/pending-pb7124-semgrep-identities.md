@@ -1,4 +1,4 @@
-## PB7124: the semgrep baseline lists each finding by its identity, and a merge of two fixes is exact
+## PB7124: the semgrep baseline lists each finding by its identity, not a count per rule
 
 `scripts/semgrep/baseline.json` held one count per invariant rule (`"wiseowl-cobol-no-biginteger": 17`), the shape
 plain git merges wrongly (DESIGN-landing-pipeline.md section 5.4). Two branches that each fix a different finding both
