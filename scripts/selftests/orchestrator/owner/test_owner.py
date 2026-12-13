@@ -293,7 +293,8 @@ def case_050_each_accounts_landing_lane_lands_only_its_own(expect):
         return next(pids)
     effects = land_lane.WatchEffects(rerun=lambda *a: (True, ""), requeue=lambda *a: (True, ""), alert=lambda *a: None,
                                      measure=lambda *a: None, red_facts=lambda *a: land_lane.RedFacts(unobserved="planted"),
-                                     measure_red=lambda *a: None, open_causes=lambda: {}, cause_note=lambda cases: "PB0")
+                                     measure_red=lambda *a: None, open_causes=lambda: {}, cause_note=lambda cases: "PB0",
+                                     bounced=lambda *a: "planted")
     land_lane.tick(cdir, d, survey=lambda repo, c: (dicts, order, {}), start=start, alive=lambda a: False,
                    wait_free=lambda rc, wt: (True, ""), effects=effects, trains=lambda c, r, s: None, say=said.append)
     expect.equal("the tick lands only this account's WAITING TO LAND branch", started, ["operator-waiting-to-land"])
