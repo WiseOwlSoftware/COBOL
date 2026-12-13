@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cases of jobs.py (DESIGN-landing-pipeline.md section 8) and the replays of its recorded incidents
-(`scripts/orchestrator/testdata/lane_replay/jobs/*.json`): a group bound by its job's registration, never by its prompt;
+(`fixtures.INCIDENTS`): a group bound by its job's registration, never by its prompt;
 a dead job resumed twice and then parked; the lane closing a tip past the report's head (the head read from the pushed
 branch, the worktree a finished job names); the DECISION class (an enqueued answer, the lead field); a bounce while the
 driver observes. Each replay fails on the code before the change (its control arm shows the old reading).
@@ -29,12 +29,13 @@ import progress  # noqa: E402
 import queue_facts  # noqa: E402
 import reports  # noqa: E402
 
-INCIDENTS = Path(jobs.__file__).resolve().parent / "testdata" / "lane_replay" / "jobs"
+from fixtures import INCIDENTS  # noqa: E402
+
 NOW = 1_797_000_000.0
 
 
 def _incident(name: str) -> dict:
-    return json.loads((INCIDENTS / f"{name}.json").read_text(encoding="utf-8"))
+    return INCIDENTS[name]
 
 
 def _cdir(tag: str) -> Path:

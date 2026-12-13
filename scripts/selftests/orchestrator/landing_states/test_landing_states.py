@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Cases of landing_states.py (DESIGN-landing-pipeline.md sections 7.4 and 7.5): the states table's drift test (every
 state the branch survey can return has an owner, an exit, a deadline and a recovery) and the rule of evidence, replayed
-on the recorded abandon of a8a2e744f9 (`scripts/orchestrator/testdata/lane_replay/jobs/decision-class-20261212.json`).
+on the recorded abandon of a8a2e744f9 (`decision-class-20261212` of `scripts/selftests/orchestrator/jobs/fixtures.py`).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/landing_states/test_landing_states.py"""
 from __future__ import annotations
 
 import dataclasses
-import json
+import importlib.util
 import sys
 from pathlib import Path
 
@@ -16,7 +16,13 @@ from standard_streams import ensure_utf8
 ls = selftest_cases.subject(__file__)   # scripts/orchestrator/landing_states.py
 import prune_worktrees  # noqa: E402
 
-INCIDENT = Path(ls.__file__).resolve().parent / "testdata" / "lane_replay" / "jobs" / "decision-class-20261212.json"
+def _incidents() -> dict[str, dict]:
+    """The jobs cases' recorded incidents, read from their fixtures module (one copy of each record)."""
+    path = Path(__file__).resolve().parents[1] / "jobs" / "fixtures.py"
+    spec = importlib.util.spec_from_file_location("jobs_fixtures", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.INCIDENTS
 
 
 def case_010_every_survey_state_has_an_owner_an_exit_a_deadline_and_a_recovery(expect):
@@ -59,7 +65,7 @@ class Row:
 
 
 def case_020_replay_the_abandon_of_a_clean_green_branch_is_refused_without_the_owner_s_words(expect):
-    inc = json.loads(INCIDENT.read_text(encoding="utf-8"))["abandon"]
+    inc = _incidents()["decision-class-20261212"]["abandon"]
     kept, taken = inc["kept"], inc["taken"]
     report = Path(__file__)
     rows = [Row(kept["branch"], kept["tip"], Rep(inc["note"], kept["tip"], Review("CLEAN", kept["tip"]), report)),
