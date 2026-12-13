@@ -22,6 +22,9 @@ who acts next:
                    `w<wave><letter>`), or it was touched in the last --min-age minutes (its HEAD reflog or STATUS.md) and its work is not on
                    main (a branch whose work landed reads LANDED whatever its age, below).
                    Nobody touches it.
+                   A PARKED branch a job has (`job_rows`: its newest job, with no outcome, alive or resumable,
+                   jobs.holding: the `decide` unit's FINISH, `jobs.py decide`) is IN FLIGHT too, the job's until it
+                   returns: DESIGN-landing-pipeline.md section 7.5.
                    A branch with NO clean stamp at its tip (no report, a FINDINGS stamp, or a finished report WAITING
                    FOR REVIEW) whose tip is contained in a fix-lane branch that is IN FLIGHT, waiting or STOPPED, or whose
                    own review ended FINDINGS (finisher_due: the planner plans its finisher) (a
@@ -990,8 +993,24 @@ def lane_closes(row: Row) -> bool:
 def parked(row: Row) -> bool:
     """A subject the lane parked: DECISION's one meaning (DESIGN-landing-pipeline.md section 7.4), the `decide` unit's.
     A DECISION row no finisher answers (`finisher_answers`) and whose tip the lane does not close (`lane_closes`), or a
-    branch an abandon record ends (`abandoned`)."""
+    branch an abandon record ends (`abandoned`). A parked branch a job has reads IN FLIGHT instead (`job_rows`)."""
     return bool(row.abandoned) or (row.state == 'DECISION' and not finisher_answers(row) and not lane_closes(row))
+
+
+def job_rows(rows: list[Row], lane_jobs: list[jobs_mod.Job], cdir: pathlib.Path, now: float,
+             pid_alive: Callable[[int], bool] = jobs_mod.pid_alive) -> None:
+    """A PARKED row a job has reads IN FLIGHT (DESIGN-landing-pipeline.md section 7.5): its newest job (jobs.holding:
+    with no outcome, alive or resumable, or a `decide` job whose DONE the lane has not closed yet) is a decision already
+    taken on it (the `decide` unit's FINISH, `jobs.py decide`), so it is that job's until the lane closes its DONE
+    (jobs.subjects): no `decide` unit is asked about it, the planner holds its notes (inflight.IDLE_STATES), no hold
+    weighs it (landing_states.UNHELD). A job that ended BLOCKED leaves it the `decide` unit's again. A turned-back
+    branch's own rule reads a live job itself (jobs.turn_back: TURNED BACK while one is alive)."""
+    for r in rows:
+        if parked(r) and (job := jobs_mod.holding(cdir, r.name, now, lane_jobs, pid_alive)):
+            r.state, r.why = 'IN FLIGHT', (f'job {job.id} ({job.role}) has it: '
+                                           + ('it returned DONE, and the lane closes it at its tip' if job.outcome else
+                                              'alive' if jobs_mod.alive(job, now, pid_alive) else
+                                              'dead with no result, so the jobs step resumes it') + '; ' + evidence(r))
 
 
 def findings_handed_back(cdir: pathlib.Path, branch: str, tip: str | None) -> bool:
@@ -1114,7 +1133,9 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
                      if not rep.head else
                      f'the report\'s HEAD {rep.head[:12]} is not a commit of this branch' if row.report_since is None else
                      f'{len(row.report_since)} commit(s) since the report\'s HEAD {rep.head[:12]} that no report '
-                     f'describes (newest {row.report_since[0][:12]}): a resumed agent rewrites its report'
+                     f'describes (newest {row.report_since[0][:12]}): '
+                     + ('the landing lane gates the tip and writes the report (lane_closes, DESIGN-landing-pipeline.md '
+                        'section 8.3)' if lane_closes(row) else 'no worktree to gate it in, so no lane closes it')
                      if row.report_since else '')
         if uncovered:
             return ('IN FLIGHT', touched) if fresh else ('DECISION', f'{rep.name}: {rep.status}, but {uncovered}; '
@@ -1351,6 +1372,7 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
             r.foreseen = (tuple((b, prs[b].head) for b in queue_foreseen[r.name].ahead)
                           or (('origin/main', 'origin/main'),))
     cdir = pathlib.Path(coord_dir) if coord_dir else coord.coord_path()
+    job_rows(rows, lane_jobs, cdir, time.time())   # before the rules below read IN FLIGHT and DECISION
     contained(rows, graph, reports, pathlib.Path(repo) / 'kb' / 'Work', cdir)
     chain_links(rows, chains)   # before the landing holds below read WAITING TO LAND (kb/Work PB4396)
     import review_findings  # noqa: PLC0415  (scripts/orchestrator: the one reader of a findings file)

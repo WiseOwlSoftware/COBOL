@@ -38,6 +38,11 @@ def _incident(name: str) -> dict:
     return INCIDENTS[name]
 
 
+def _no_job(names: list[str]) -> dict[str, str]:
+    """next_unit.triage's reading of the job records where none is planted."""
+    return {}
+
+
 def _cdir(tag: str) -> Path:
     c = scratch_dir(f"jobs-{tag}-") / "coord"
     (c / "scratch" / "reports").mkdir(parents=True)
@@ -304,19 +309,21 @@ def case_060_close_tip_waits_for_a_live_job_gates_an_ungated_tip_and_sends_a_red
 def case_070_replay_a_decide_unit_s_enqueued_notes_pull_request_is_its_answer(expect):
     inc = _incident("decision-class-20261212")
     unit, pr, row = inc["decide_unit"], inc["notes_pr"], inc["row"]
-    rows = [{"name": row["name"], "state": "DECISION", "tip": row["tip"], "finisher": False}]
+    rows = [{"name": row["name"], "state": "DECISION", "tip": row["tip"], "finisher": False, "parked": True}]
     history = [unit]
     open_rec = [{"branch": pr["branch"], "pr": pr["pr"], "enqueued": pr["enqueued"], "merged": None}]
     answered = next_unit.answered_keys(history)
-    old = next_unit.triage(rows, answered, lambda names: {})
+    old = next_unit.triage(rows, answered, lambda names: {}, jobs_have=_no_job)
     expect.equal("CONTROL: with no reading of the enqueued answer the row is held for the operator (the false question)",
                  old.answered, [f"{row['name']}@{row['tip']}"])
-    t = next_unit.triage(rows, answered, lambda names: {}, next_unit.pending_keys(history, open_rec))
+    t = next_unit.triage(rows, answered, lambda names: {}, next_unit.pending_keys(history, open_rec),
+                         jobs_have=_no_job)
     expect.equal("the enqueued, unmerged notes pull request is the unit's answer: PENDING, neither held nor asked again",
                  (t.pending, t.answered, t.decide), ([f"{row['name']}@{row['tip']}"], [], []))
     merged = [{**open_rec[0], "merged": pr["merged_at"]}]
     expect.equal("once it merged, a row still DECISION is a failed answer again (held)",
-                 next_unit.triage(rows, answered, lambda names: {}, next_unit.pending_keys(history, merged)).answered,
+                 next_unit.triage(rows, answered, lambda names: {}, next_unit.pending_keys(history, merged),
+                                     jobs_have=_no_job).answered,
                  [f"{row['name']}@{row['tip']}"])
 
 

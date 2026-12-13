@@ -11,8 +11,9 @@ first match wins:
      one included) and every check below, because the operator is the one actor that sees the whole machine. The
      campaign rule does not re-decide it either; a `campaign` steer runs the first --cluster lead.
   1. the handoff carries owner_question            -> owner-question
-  2. DECISION rows of this account's landing-lane survey that need a judgment (`triage`) and that no `decide` unit
-     has already answered at their tip            -> decide, naming the rows in `decision_rows`
+  2. PARKED rows of this account's landing-lane survey (`triage`: the survey's `parked`, a subject the lane parked,
+     DESIGN-landing-pipeline.md section 7.4) that no job has and no `decide` unit has already answered at their tip
+                                                    -> decide, naming the rows in `decision_rows`
   3. the handoff names next_unit                    -> that unit; a wave-type unit (`wave` or `campaign`) names only a WAVE, and with --cluster the campaign rule below decides
      its lane. A handoff's `enqueue` is honored only while rule 4 finds agent work: the landing and
      review lanes own the rest (waiting for a merge is no unit's work), so otherwise it falls through to rules 4
@@ -30,10 +31,13 @@ HELD (`held`, every choice that has one): the rows a done `decide` unit answered
 there. Every answer of that unit changes the row's state (units/decide.md), so a row still there is a failed answer:
 the supervisor says it at every choice and asks the operator through the mailbox, once per row. A row whose `decide`
 unit enqueued a pull request that has not merged yet (a landing record enqueued while the unit ran, `pending_keys`) is
-PENDING, neither held nor asked again: its answer is on its way to main, which the survey reads.
+PENDING, neither held nor asked again: its answer is on its way to main, which the survey reads. A row a job has (its
+FINISH, `jobs.py decide`: jobs.holding over the job records, which the chooser reads itself because the survey it reads
+may predate the job) is the job's, neither held nor asked: the survey reads it IN FLIGHT from its next tick.
 HOUSEKEEPING (`housekeeping`, every choice but an owner question): the survey's LANDED rows, which `prune_worktrees.py
---apply` deletes once idle, and the DECISION rows a kb/Work note already records ABANDONED, which `--apply --abandon`
-removes. The supervisor runs it before the unit starts; it is a script's work, never a unit's.
+--apply` deletes once idle, and the DECISION rows an abandon record ends (the landing lane's, `land_lane.py abandon`,
+or a kb/Work note's line), which `--apply --abandon` removes. The supervisor runs it before the unit starts; it is a
+script's work, never a unit's.
 THE CAMPAIGN RULE (--cluster LEAD, repeatable: the CAMPAIGN lane) decides every wave-type choice, from
 rule 3 or rule 5: `campaign` when a lead's cluster has a ready note the PLANNER can plan (plan_wave.plannable_cluster:
 notes awaiting landing, held or colliding make a lead waiting, with the planner's reason) and the last wave-type unit
@@ -258,16 +262,18 @@ def campaign_choice(lanes: dict[str, dict], history: list[dict], named_reason: s
     return {"unit": "wave", "reason": named + why, "campaign": overall}
 
 
-#: The unit that answers the DECISION rows `triage` cannot decide (units/decide.md).
+#: The unit that answers the PARKED rows (`triage`: no script, finisher, lane step or job owns them; units/decide.md).
 DECIDE = "decide"
 
 
 @dataclasses.dataclass(frozen=True)
 class Triage:
     """THE one reading of a landing-lane survey's own rows for the chooser. Every DECISION row of this account is in
-    exactly one of `decide`, `abandon`, `finisher` and `answered`; a foreign row (another account's, or one whose owner
-    cannot be read) is in none."""
-    decide: list[str]      # `branch@tip` of each row that needs a judgment: the `decide` unit's input
+    exactly one of `decide`, `abandon`, `finisher`, `job_holds`, `lane_closes`, `pending` and `answered`; a foreign row
+    (another account's, or one whose owner cannot be read) is in none. Only a PARKED row (the survey's `parked`,
+    DESIGN-landing-pipeline.md section 7.4) is ever the `decide` unit's: a row a finisher, a lane step or a job owns is
+    that owner's, and a choice between branches that carry one note is the rule of evidence's (section 7.5)."""
+    decide: list[str]      # `branch@tip` of each PARKED row no job has and no unit answered at it: the `decide` unit's
     abandon: list[str]     # branches an abandon record names (the landing lane's or a kb/Work note's): `prune_worktrees.py
                            # --apply --abandon`
     finisher: list[str]    # branches a finisher answers (the planner's or the review lane's): no decision to make
@@ -276,6 +282,10 @@ class Triage:
     landed: int            # LANDED rows: `prune_worktrees.py --apply` deletes each once it is idle
     pending: list[str] = dataclasses.field(default_factory=list)   # `branch@tip` whose unit's answer is an
                            # enqueued, unmerged pull request (`pending_keys`): neither held nor asked again
+    job_holds: list[str] = dataclasses.field(default_factory=list)   # branches a job has (jobs.holding: a `decide`
+                           # unit's FINISH): the job's until it returns, neither held nor asked
+    lane_closes: list[str] = dataclasses.field(default_factory=list)   # finished branches whose tip is past the
+                           # report's head (prune_worktrees.lane_closes): the landing lane closes them (section 8.3)
 
 
 def row_key(row: dict) -> str:
@@ -321,19 +331,28 @@ def pending_keys(history: list[dict], landings: list[dict]) -> set[str]:
 
 
 def triage(rows: list[dict], answered: set[str], abandoned: Callable[[list[str]], dict[str, str]],
-           pending: set[str] | frozenset[str] = frozenset()) -> Triage:
+           pending: set[str] | frozenset[str] = frozenset(), *,
+           jobs_have: Callable[[list[str]], dict[str, str]]) -> Triage:
     """Sort the survey's own rows. `abandoned(branches)`: prune_worktrees.abandon_records over the lane's records and the
     register, asked once for every DECISION branch; `pending` the rows whose answer is an enqueued pull request
-    (`pending_keys`)."""
+    (`pending_keys`); `jobs_have(branches)`: {branch: job id} of the branches a job has now (jobs.holding over the job
+    records), asked once for every DECISION branch. A row the survey does not read `parked` is no `decide` unit's."""
     own = [r for r in rows if not r.get("foreign")]
     decisions = [r for r in own if r.get("state") == "DECISION"]
-    recorded = abandoned([r["name"] for r in decisions]) if decisions else {}
-    out: dict[str, list[str]] = {"decide": [], "abandon": [], "finisher": [], "answered": [], "pending": []}
+    names = [r["name"] for r in decisions]
+    recorded = abandoned(names) if decisions else {}
+    working = jobs_have(names) if decisions else {}
+    out: dict[str, list[str]] = {"decide": [], "abandon": [], "finisher": [], "answered": [], "pending": [],
+                                 "job_holds": [], "lane_closes": []}
     for r in decisions:
         if r["name"] in recorded:
             out["abandon"].append(r["name"])
         elif r.get("finisher"):
             out["finisher"].append(r["name"])
+        elif r["name"] in working:
+            out["job_holds"].append(r["name"])
+        elif not r.get("parked"):
+            out["lane_closes"].append(r["name"])
         elif row_key(r) in pending:
             out["pending"].append(row_key(r))
         elif row_key(r) in answered:
@@ -354,9 +373,13 @@ def survey_triage(cdir: pathlib.Path, history: list[dict], work_dir: pathlib.Pat
     if age is None or age > land_lane.SURVEY_MAX_AGE_MIN:
         return None, ("the landing lane has no survey" if age is None else f"the landing lane's survey is {age:.0f} min old")
     import landing_measure  # noqa: PLC0415  (the landing records: a decide unit's enqueued answer)
+    import jobs  # noqa: PLC0415  (the job records: a decide unit's FINISH, jobs.holding)
     landings = landing_measure.read_all(cdir / landing_measure.FILE)
+    lane_jobs = jobs.load(cdir)
+    at = (now or dt.datetime.now(dt.timezone.utc)).timestamp()
     return triage(lane.rows, answered_keys(history),
-                  lambda names: prune_worktrees.abandon_records(names, work_dir, cdir), pending_keys(history, landings)), ""
+                  lambda names: prune_worktrees.abandon_records(names, work_dir, cdir), pending_keys(history, landings),
+                  jobs_have=lambda names: {b: j.id for b in names if (j := jobs.holding(cdir, b, at, lane_jobs))}), ""
 
 
 def housekeeping(t: Triage | None) -> dict:
@@ -371,7 +394,7 @@ def decide_choice(t: Triage | None) -> dict | None:
     if t is None or not t.decide:
         return None
     left = f"; {len(t.answered)} answered before, still DECISION, held for the operator" if t.answered else ""
-    return {"unit": DECIDE, "reason": f"{len(t.decide)} DECISION row(s) need a judgment: {', '.join(t.decide[:6])}{left}",
+    return {"unit": DECIDE, "reason": f"{len(t.decide)} PARKED row(s) need a decision: {', '.join(t.decide[:6])}{left}",
             "decision_rows": t.decide}
 
 

@@ -464,7 +464,7 @@ survey can return names its owner step, its exit, its deadline and its recovery,
 | the tip is past the report's head | landing lane `close_tip` (section 8.3) | the lane's head line covers the tip | immediate: no agent is asked |
 | TURNED BACK | review lane (a finisher job from the lane's own brief) | its job returns DONE and `close_tip` writes READY at the tip | the job's recovery (8.2), then PARKED |
 | HELD | landing lane `step_held` (7.5: no agent, no gate, no train) | the branch holding it lands (the lane abandons it), or is parked or abandoned first (it goes on) | the holding branch's own deadlines |
-| PARKED | the `decide` unit and the operator | a recorded decision | ⛔ every probe |
+| PARKED | the `decide` unit and the operator | a recorded decision: a landing, an abandon record, or a `decide` job (IN FLIGHT until the lane closes it, 7.5) | ⛔ every probe |
 | LANDED | none: terminal | | |
 
 DECISION is left with one meaning: a subject the lane parked. The three orphans the measurement found (a BOUNCED branch
@@ -472,6 +472,8 @@ whose finisher finished, NOT QUEUED, commits no report describes) each get an ow
 DECISION for a branch a finisher answers (`finisher_answers`: its review findings, or a branch the planner continues)
 and for a finished branch whose tip is past its report's head (`lane_closes`: the landing lane closes it, 8.3);
 `prune_worktrees.parked` is the one meaning, a DECISION row neither of them owns, or a branch an abandon record ends.
+The survey carries it on every row (`parked`), and the chooser gives a `decide` unit those rows alone
+(`next_unit.triage`; 7.5, **The `decide` unit**).
 
 **TURNED BACK.** A branch whose READY report a lane turned SPLIT: dropped because it conflicts with the base alone
 (7.2), named by a red train's search (`locate`), dropped by the build's audit pre-check, or refused at enqueue. Its
@@ -516,8 +518,8 @@ branch that loses is HELD (no agent, no gate, no train) until the winner lands, 
 with a record that carries both branches' evidence rows; if the winner is parked or abandoned first, the held branch
 goes on. `abandon` (the one writer of an abandon record, used by the lane and by the `decide` unit) refuses to abandon
 a branch that `prefer` ranks above a live branch carrying the same note, unless the owner's words are passed
-(`--owner "<words>"`). The `decide` unit keeps PARKED subjects only, and it starts an agent through a job (8.1), so it
-takes the worktree's lease like every lane (9.1). The recorded case: a `decide` unit abandoned a branch with a CLEAN
+(`--owner "<words>"`). The `decide` unit keeps PARKED subjects only, and it starts an agent through a job (8.1,
+`jobs.py decide`), so it takes the worktree's lease like every lane (9.1). The recorded case: a `decide` unit abandoned a branch with a CLEAN
 review and a GREEN gate at its head in favor of a branch with no report and no gate, for a reason the abandoned
 branch's own report contradicted; `prefer` reads rows 1 and 2 and keeps the first.
 
@@ -554,12 +556,34 @@ of the recorded case carries it on (`scripts/selftests/orchestrator/landing_stat
 report and no gate reads HELD where the lifecycle alone reads a DECISION a finisher continues, nothing starts on it,
 the winner landing abandons it with both rows, and the winner parked or abandoned first lets it go on.
 
+**The `decide` unit.** Its subjects are PARKED rows only: `next_unit.triage` gives it a DECISION row the survey reads
+`parked`, never one a finisher answers (`finisher`), the landing lane closes (`lane_closes`) or a job has
+(`job_holds`), and it never chooses between branches that carry one note (the rule of evidence did, and the survey
+holds the lower one). Each of its answers changes the row's state: LAND (`enqueue.py land`), ABANDON (`land_lane.py
+abandon`, the one writer) and FINISH, which is a job. `jobs.py decide <branch> --brief F` (`jobs.start_decided`, the one
+start of a `decide` job; `jobs.py register` takes no `decide` role) refuses a branch the fresh survey does not read
+parked, and one whose report names no head, since the lane could close nothing for it; it registers
+`decide-<branch>-<tip12>` (an ensure: one job per decision at a tip) with the finisher's command, the branch's worktree
+and tip, a deadline per start of a finisher's (the TURNED BACK row's), and a brief the lane writes around the unit's
+words (the job it returns through, never the report's head), and starts it. The job is the decision: from its
+registration until the lane closes its DONE it has the branch (`jobs.holding`: the branch's newest job, with no outcome
+and alive or resumable, or a `decide` job whose DONE is not yet closed), so the survey reads the branch IN FLIGHT
+(`prune_worktrees.job_rows`: the planner holds its notes, no hold weighs it) and the chooser, which reads the job
+records itself because the survey it reads may predate the job, neither asks a unit about it nor puts it to the
+operator. The jobs step resumes it dead (8.2) and closes its DONE at the tip, moved or not, once (8.3): gated and
+written DONE, so a stale branch goes back to review, or written READY when a lane turned the branch back. A job that
+ended BLOCKED holds nothing: the branch is the unit's again, asked anew at a new tip, put to the operator at the same
+one. The replays (`scripts/selftests/orchestrator/jobs/test_decide.py`): a dead conflict finisher's branch, one merge
+commit past its finished report's head, goes to the lane's close and to no `decide` unit; the `decide` unit of the
+recorded DECISION class, its answered row a FINISH job registered during the unit, leaves that row the job's, not a
+question for the operator.
+
 ## 8. Jobs: the lane supervises its agents (W9)
 
 ### 8.1 The job record
 
-Every agent a lane starts (a reviewer, a conflict, findings, bounce or main finisher, a turned-back branch's finisher)
-is a job:
+Every agent a lane starts (a reviewer, a conflict, findings, bounce or main finisher, a turned-back branch's finisher),
+and the `decide` unit's finisher of a parked branch (7.5), is a job:
 `<coord>/jobs/<id>.json` with the subject, the role, the worktree and its lease, the brief, the head at the start, the
 runner's pid, the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome. The
 review lane's run record becomes this record; there is one shape for every role. `scripts/orchestrator/jobs.py` holds it
@@ -596,11 +620,14 @@ reads HELD (7.5) is not recovered: it waits, untouched, for the hold's end.
 ### 8.3 The lane closes a job and writes the head
 
 An agent returns a result file (`DONE` or `BLOCKED`, and prose); it does not edit the report's header. The lane closes
-two kinds of subject (`jobs.subjects`). A finished report's subject whose tip is past its report's head, whoever moved
+three kinds of subject (`jobs.subjects`). A finished report's subject whose tip is past its report's head, whoever moved
 it: the lane gates it itself (step 3) and writes it DONE. A TURNED BACK branch whose finisher job returned DONE: closed at
 its tip whether or not the tip moved, never gated alone (step 3 is skipped: the train is the gate of a READY branch), and
-written READY. A branch the survey reads HELD is neither (7.5: no gate while the branch holding it goes on). For each,
-`close_tip` runs:
+written READY. A branch whose newest job is a `decide` job that returned DONE (the `decide` unit's FINISH of a parked
+branch, 7.5): closed at its tip whether or not the tip moved, gated like the first and written DONE (READY and ungated
+when a lane turned it back), once: the lane marks the job closed (`jobs.close_job`), and until then the job has the
+branch. A branch the survey reads HELD is none of them (7.5: no gate while the branch holding it goes on), and an
+abandoned or LANDED one is closed for nobody. For each, `close_tip` runs:
 
 1. No live job and no lease held: otherwise wait for the job.
 2. The tree is clean and the tip is pushed (`publish`, as now).

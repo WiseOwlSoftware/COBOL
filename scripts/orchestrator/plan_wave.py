@@ -412,13 +412,15 @@ def plan_held(s: PlanState) -> None:
                                 f"reviews them (the enqueue unit's diff-only re-review), never a finisher")
             else:
                 # ... but only where the REPORT covers the tip: lifecycle() reads a finished report
-                # followed by commits no report describes IN FLIGHT or a DECISION (a resumed agent rewrites its
-                # report), and no reviewer is dispatched for either, so naming one here promised an action that
+                # followed by commits no report describes IN FLIGHT (a resumed agent rewrites its report) or a
+                # DECISION the landing lane closes (it gates the tip and writes the report, DESIGN-landing-pipeline.md
+                # section 8.3), and no reviewer is dispatched for either, so naming one here promised an action that
                 # never happens. Neither is a finisher: the resumed agent may still be answering the findings.
                 waiting[nid] = (f"RESUMED: {r.slug}'s branch review stamped FINDINGS at {r.review.sha[:12]}, and branch "
                                 f"{r.branch} has commits since {r.slug}'s HEAD that no report describes (lifecycle() "
                                 f"reads it IN FLIGHT or a DECISION, never WAITING FOR REVIEW): no reviewer and no "
-                                f"finisher is dispatched until its agent rewrites its report")
+                                f"finisher is dispatched until a report covers the tip (its resumed agent rewrites it, "
+                                f"or the landing lane writes it at the tip)")
         elif s.findings(r, cls) and r.branch in s.lane_findings:
             # THE REVIEW LANE ANSWERS THESE FINDINGS: it starts one cobol-finisher for the branch
             # the moment its verdict is judged (review_lane.plan_findings); the one rule is prune_worktrees.lane_findings_file,

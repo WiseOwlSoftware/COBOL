@@ -30,8 +30,8 @@ description: Use BEFORE dispatching any fleet, finisher, implementer or adjudica
 > autonomous progress towards the compiler"). `pwsh scripts/orchestrator/orchestrate.ps1 [-BorrowDays N] [-MaxUnits N] [-Unit wave|campaign|enqueue|decide] [-Cluster <lead>] [-DryRun]
 > [-Watch]` runs one bounded unit per fresh `claude -p` session, chosen by `next_unit.py` from the last handoff and the
 > landing lane's branch survey; what a script can decide is code there (the survey's LANDED and recorded-ABANDONED
-> branches are the supervisor's housekeeping; a `decide` unit runs only for a DECISION row no finisher owns, once per
-> tip); each unit loads THIS skill and follows `scripts/orchestrator/units/*.md`. Design:
+> branches are the supervisor's housekeeping; a `decide` unit runs only for a PARKED row, which no finisher, lane step
+> or job owns, once per tip); each unit loads THIS skill and follows `scripts/orchestrator/units/*.md`. Design:
 > `docs/rearchitecture/DESIGN-orchestrator-loop.md`. What it already does, so no session hand-rolls it:
 > - **The supervisor owns each unit's lifetime**: the prompt is the first stream-json message and stdin stays open, because
 >   a one-shot `claude -p` terminates background tasks 600 s after its model ends a turn (wave 1017's fleet died that way).

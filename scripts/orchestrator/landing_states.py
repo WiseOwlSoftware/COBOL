@@ -50,8 +50,10 @@ TURNED_BACK = "TURNED BACK"
 HELD = "HELD"
 
 STATES: dict[str, State] = {
-    "IN FLIGHT": State("the dispatch's job (jobs.py: its heartbeat)", "its report, or the job's death",
-                       30, "progress.py: ENDED or NOT STARTED, and the planner continues the notes"),
+    "IN FLIGHT": State("the job that has it (jobs.py: its heartbeat): a dispatch's, or a parked branch's `decide` job",
+                       "its report (a `decide` job's DONE: the lane's close), or the job's death",
+                       30, "progress.py: ENDED or NOT STARTED, and the planner continues the notes; a `decide` job: "
+                           "jobs.recover"),
     "READY": State("train lane `plan`", "a train carries it", 2 * TICK_MIN, "the lone bound builds the train"),
     "in a train": State("the train's journal (train_lane.py)", "`finished`, `parked`, or named",
                         None, "section 7.3: a fault, then a park"),
