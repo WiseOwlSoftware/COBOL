@@ -16,6 +16,7 @@ import dataclasses
 import datetime as dt
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -199,10 +200,10 @@ def case_050_one_driver_per_coordination_directory_and_a_dead_one_is_resumed(exp
     _drive(c, _world(r), said, once=True)
     expect.equal("a second driver finds the lock taken, runs no step and says who holds it", r.seen, [])
     expect("it names the holder", any("planted driver" in s for s in said), said)
-    ld.ensure(c, Path("r"), said.append, start=lambda argv, log: started.append(argv) or 1)
+    ld.ensure(c, Path("r"), said.append, start=lambda argv, log, cwd=None: started.append(argv) or 1)
     expect.equal("`ensure` starts no second driver beside a live one", started, [])
     held.release()
-    ld.ensure(c, Path("r"), said.append, start=lambda argv, log: started.append(argv) or 1)
+    ld.ensure(c, Path("r"), said.append, start=lambda argv, log, cwd=None: started.append(argv) or 1)
     expect.equal("with the lock free (the driver died) `ensure` starts one that runs `drive`, bound to nothing",
                  [(a[a.index("drive")], "--supervisor-pid" in a) for a in started], [("drive", False)])
     r2 = Runner(c)
@@ -245,9 +246,9 @@ def case_080_the_supervisor_configures_its_own_lane_and_the_driver_outlives_it(e
     saved = os.environ.get(account.ENV)
     os.environ[account.ENV] = str(account.by_name("account2").config_dir)   # the supervisor exports its account
     try:
-        ld.ensure(c, Path("r"), said.append, supervisor_pid=os.getpid(), settings=s, start=lambda argv, log: 7)
+        ld.ensure(c, Path("r"), said.append, supervisor_pid=os.getpid(), settings=s, start=lambda argv, log, cwd=None: 7)
         again: list[str] = []
-        ld.ensure(c, Path("r"), again.append, supervisor_pid=os.getpid(), settings=s, start=lambda argv, log: 7)
+        ld.ensure(c, Path("r"), again.append, supervisor_pid=os.getpid(), settings=s, start=lambda argv, log, cwd=None: 7)
     finally:
         if saved is None:
             os.environ.pop(account.ENV, None)
@@ -564,7 +565,7 @@ def case_200_replay_the_restart_at_20261212T0959Z_ensure_starts_a_driver_whose_f
                           "started": began, "pid": DEAD_PID, "collected": False})
     started: list[list[str]] = []
     with _no_session_env():
-        ld.ensure(c, Path("repo"), lambda s: None, start=lambda argv, log: started.append(argv) or 4242)
+        ld.ensure(c, Path("repo"), lambda s: None, start=lambda argv, log, cwd=None: started.append(argv) or 4242)
         r, said = Runner(c), []
         wait = ld.cycle(c, Path("repo"), "t0", said.append, _world(r))
     expect.equal("`ensure` with no supervisor and no session starts one driver", [a[a.index("drive")] for a in started], ["drive"])
@@ -619,6 +620,94 @@ def case_220_a_world_with_nothing_planted_is_the_real_one(expect):
     expect.equal("the real world's members", (w.runner, w.quota, w.check), (ld._run, ld.quota_decision, ld.can_act))
     expect("a planted world replaces each", dataclasses.replace(w, check=len).check is len)
 
+
+def case_230_ensure_from_a_worktree_starts_the_main_checkout_s_driver_in_that_checkout(expect):
+    """Section 9.3 decision 4: `ensure` is the one way the driver starts, from whatever checkout it is called: a session
+    in a worktree starts the MAIN checkout's driver, on the main checkout, never the worktree's code; the start is a line
+    of the driver's log."""
+    from scratch_repo import ScratchRepo
+    root = scratch_dir("landing-driver-wt-")
+    main = ScratchRepo.init(root / "main")
+    main.commit("one", {"a.txt": "a\n"})
+    wt = main.worktree(root / "main" / ".claude" / "worktrees" / "w1", branch="w1")
+    c = _cdir()
+    seen: list[tuple[list[str], Path, object]] = []
+    ld.ensure(c, wt.path, lambda s: None, start=lambda argv, log, cwd=None: seen.append((argv, log, cwd)) or 99)
+    argv, log, cwd = seen[0]
+    real = (root / "main").resolve()
+    expect.equal("the driver started is main's, with main as its repository and its working directory",
+                 (Path(argv[1]).resolve(), Path(argv[argv.index("--repo") + 1]).resolve(), Path(cwd).resolve()),
+                 (real / "scripts" / "orchestrator" / "landing_driver.py", real, real))
+    expect("its log names the start: the caller, the driver's pid and the checkout",
+           log == ld.log_path(c) and "started the driver, pid 99, from" in log.read_text(encoding="utf-8"))
+
+
+#: The caller that ends: the supervisor that ran `ensure` ends (its process tree killed, as the agent harness and a
+#: closed terminal end a session); the driver it started runs on and still acts, and the next `ensure` finds that one
+#: driver by its pid. The driver is a stub that holds the driver's lock as `drive` does and runs no lane.
+CALLER_STUB = ("import os, pathlib, sys, time\n"
+               "sys.path[:0] = [{scripts!r}, {orch!r}]\n"
+               "from gate_slot import ExclusiveLock\n"
+               "lock = ExclusiveLock.try_take(pathlib.Path({lock!r}), f'landing_driver.py drive (pid {{os.getpid()}})')\n"
+               "assert lock is not None, 'the driver lock was taken'\n"
+               "pathlib.Path({mark!r}).write_text(str(os.getpid()), encoding='utf-8')\n"
+               "while not pathlib.Path({release!r}).exists(): time.sleep(0.05)\n")
+#: The caller: a supervisor as orchestrate.ps1 is one (its loop lock, as Take-Lock writes it), whose `ensure` records its
+#: settings and starts the stub through the real detached launch.
+CALLER = ("import datetime as dt, json, os, pathlib, sys, time\n"
+          "sys.path[:0] = [{scripts!r}, {orch!r}]\n"
+          "import coord, landing_driver as ld\n"
+          "from detached import spawn_detached\n"
+          "c = pathlib.Path({cdir!r})\n"
+          "born = coord.process_start_time(os.getpid())\n"
+          "(c / coord.LOOP_LOCK).write_text(json.dumps({{'pid': os.getpid(), 'started_at': "
+          "(born + dt.timedelta(seconds=1)).isoformat(), 'host': 'h'}}), encoding='utf-8')\n"
+          "ld.ensure(c, pathlib.Path('repo'), supervisor_pid=os.getpid(), settings=ld.Settings(('claude',), "
+          "'bypassPermissions', 2, 0, None), start=lambda argv, log, cwd=None: spawn_detached([sys.executable, '-c', "
+          "{stub!r}], log))\n"
+          "pathlib.Path({ensured!r}).touch()\n"
+          "time.sleep(600)\n")
+
+
+def case_240_replay_the_caller_that_ends_the_driver_outlives_it_acts_and_the_next_ensure_finds_the_same_one(expect):
+    """Section 9.3 decisions 3 and 4: the caller of `ensure` (here a supervisor, the caller the driver was bound to)
+    ends; the driver it started does not, its lanes still ACT on the tick defaults, and a second `ensure` while it lives
+    starts no other: one driver, the same pid."""
+    import detached
+    from gate_slot import ExclusiveLock
+    c = _cdir()
+    work = scratch_dir("landing-driver-caller-")
+    mark, release, ensured = work / "driver.pid", work / "release", work / "ensured"
+    stub = CALLER_STUB.format(scripts=str(ORCH.parent), orch=str(ORCH), lock=str(ld.driver_dir(c) / ld.LOCK),
+                              mark=str(mark), release=str(release))
+    caller = subprocess.Popen([sys.executable, "-c", CALLER.format(scripts=str(ORCH.parent), orch=str(ORCH), cdir=str(c),
+                                                                    stub=stub, ensured=str(ensured))],
+                              start_new_session=os.name != "nt")
+    driver = None
+    try:
+        detached._wait_for(lambda: ensured.exists() and mark.exists(), "the caller's ensure and its driver's pid")
+        driver = int(mark.read_text(encoding="utf-8"))
+        configured = ld.settings_in_force(c)
+        detached.kill_tree(caller.pid)   # the supervisor's session ends
+        caller.wait()
+        said, starts = [], []
+        ld.ensure(c, Path("repo"), said.append, start=lambda argv, log, cwd=None: starts.append(argv) or 1)
+        expect.equal("the supervisor's settings were in force while it lived, and are not once it is gone",
+                     ((configured or (None, None))[1], ld.settings_in_force(c)), (caller.pid, None))
+        expect.equal("the driver outlived its caller, and the second `ensure` starts none and names it by its pid",
+                     (detached.pid_alive(driver), starts, any(f"(pid {driver})" in s for s in said)), (True, [], True))
+        expect("one driver holds the lock: the one the first `ensure` started",
+               f"(pid {driver})" in ExclusiveLock.holder(ld.driver_dir(c) / ld.LOCK), ExclusiveLock.holder(ld.driver_dir(c) / ld.LOCK))
+        plans = [ld.plan_lane(c, Path("repo"), lane, ld.lane_account(c), ld.settings_in_force(c), lambda *a: "go",
+                              lambda *a: "") for lane in ld.LANES]
+        expect.equal("with its caller gone, the driver's next cycle still ACTS for every lane, on the tick defaults",
+                     [(p.lane, p.mode, p.args) for p in plans], [(lane, ld.ACT, ()) for lane in ld.LANES])
+    finally:
+        release.touch()
+        if caller.poll() is None:
+            detached.kill_tree(caller.pid)
+        if driver is not None:
+            detached._wait_for(lambda: not detached.pid_alive(driver), "the stub driver's exit")
 
 if __name__ == "__main__":
     ensure_utf8()

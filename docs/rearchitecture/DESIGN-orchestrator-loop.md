@@ -925,7 +925,8 @@ prints only those.
 **Each lane acts or observes (DESIGN-landing-pipeline.md sections 9.2 and 9.3).** `ensure` needs no live supervisor,
 and no driver is bound to one: the supervisor calls it every lane period, naming itself (`--supervisor-pid`) so its
 settings are recorded for its own lane while it holds the loop lock (`orchestrate.lock`, judged by `coord.lock_held`, so
-a reused PID is no supervisor), and the session-start hook (`scripts/hooks/session_start.py`) calls it too. Each cycle
+a reused PID is no supervisor), and the session-start hook (`scripts/hooks/session_start.py`), `autostart.ps1` (10a) and
+the host's scheduled task (`install-driver-task.ps1`) call it too, each the main checkout's. Each cycle
 reads each lane's mode (`landing_driver.plan_lane`): ACT unless a stop addresses the lane (`land_lane.loop_stop`), its
 account's quota is above its line (`budget.py` as that account, at 0 borrowed days unless its live supervisor passed
 others) or the driver cannot act as its account (`can_act`); otherwise OBSERVE, whose steps are the lane's landing tick
@@ -1576,7 +1577,9 @@ and the terminals mode (13.2). The prototype has never run a real session; the o
 
 The reboot path is one Startup entry, `wiseowl-cobol-autoresume.cmd`, written by `scripts/orchestrator/install-autostart.ps1` (run once
 by the owner; `-DryRun` shows the file, `-Uninstall` removes it). It opens a Windows Terminal window `cobol-supervisor` in the repo
-and runs `scripts/orchestrator/autostart.ps1`, which lives in git: wait 25 s for the desktop, honour a `STOP` file and a waiting
+and runs `scripts/orchestrator/autostart.ps1`, which lives in git: wait 25 s for the desktop, ensure the landing driver
+(`landing_driver.py ensure`, before the STOP check: a loop's STOP addresses only its own lane, which the driver then
+observes; DESIGN-landing-pipeline.md section 9.3), honour a `STOP` file and a waiting
 `OWNER-QUESTIONS.md`, adopt `origin/main` into the checkout (`adopt_main.py`, section 4.10: the routine the supervisor runs between its units), then run
 `orchestrate.ps1 -Watch` in that window so the owner can watch it, and print what the exit code means.
 
@@ -1588,8 +1591,8 @@ branch survey and the planner pick them up). EXACTLY ONE entry starts the loop: 
 `orchestrator/autostart.ps1` (an entry written under an earlier name before kb/Work PB3837 retired the product's old names)
 to `%LOCALAPPDATA%\WiseOwl.Cobol\replaced\`, and copies there an entry under its own name that does not start the loop before
 replacing it: rollback copies, which nothing calls. `test_autostart.ps1` proves the install, that the earlier entry is moved and
-an unrelated one stays, the idempotent re-install, the uninstall, and that STOP and a waiting owner question stop the start, all
-in temp directories.
+an unrelated one stays, the idempotent re-install, the uninstall, that the driver is ensured before the supervisor and under
+STOP too, and that STOP and a waiting owner question stop the start, all in temp directories.
 
 ## 10b. Starting an ATTENDED session (and the context-full restart)
 

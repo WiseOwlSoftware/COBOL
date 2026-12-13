@@ -630,6 +630,19 @@ The driver therefore serves every account, acts on its own, and is started by th
   the lock (`settings_in_force`). `--max-agents 0` (`-ReviewAgents 0`) gives that lane no review step. Every other lane,
   and every lane whose supervisor is gone, runs on the lanes' own tick defaults at 0 borrowed days. Settings passed
   without `--supervisor-pid` are refused; `-LandLaneSeconds 0` calls nothing.
+- **`ensure` is the one way the driver starts.** Anything may call it, and it is idempotent under the driver's OS lock
+  (`landing-driver/driver.lock`): the supervisor every lane period, the session-start hook, `autostart.ps1` (before its
+  STOP check) and the scheduled task `install-driver-task.ps1` registers. It starts the MAIN checkout's driver
+  (`account.main_checkout`: a call from a worktree never starts a branch's code), in that checkout, and writes the start
+  to `<coord>/logs/landing-driver.log`. The driver outlives its caller (`detached.spawn_detached`, whose self-test
+  proves each case on Windows): a session that ends (its tree is killed; the session host's job, which kills on close,
+  lets the driver break away); a console that ends (the driver owns a console and a process group of its own); a
+  scheduled task's action that exits (Task Scheduler's job of a task refuses breakaway, so the driver stays in it, which
+  the launcher writes to the log: it outlives the action's exit and ends only if the task is ended or stopped, so the
+  task has no execution time limit). A caller under the windowless interpreter (`pythonw.exe`, the task's action) starts
+  the driver under its console twin (`detached.console_interpreter`), so nothing the driver starts opens a window. A
+  caller inside a job that kills on close and refuses breakaway (the gate's own) would see the driver end with that job;
+  the log says so.
 
 ## 10. Observability (W1)
 

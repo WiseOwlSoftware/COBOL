@@ -577,10 +577,15 @@ def drive(cdir: pathlib.Path, repo: pathlib.Path, say: Say = print, *, world: Wo
 
 
 def ensure(cdir: pathlib.Path, repo: pathlib.Path, say: Say = print, *, supervisor_pid: int | None = None,
-           settings: Settings | None = None, start: Callable[[list[str], pathlib.Path], int] | None = None) -> int:
-    """Start the driver when none runs: the one way it starts (module doc). A supervisor's call (`supervisor_pid`)
-    first records its `settings` for its lane (`configure`), whether or not a driver runs: the running driver reads them
-    at its next cycle. Idempotent under the driver's OS lock: a dead driver is resumed here, from the lanes' own state."""
+           settings: Settings | None = None, start: Callable[..., int] | None = None) -> int:
+    """Start the driver when none runs: THE one way it starts (module doc, ONE DRIVER), whoever calls (the supervisor,
+    the session-start hook, autostart.ps1, the scheduled task of install-driver-task.ps1). A supervisor's call
+    (`supervisor_pid`) first records its `settings` for its lane (`configure`), whether or not a driver runs: the running
+    driver reads them at its next cycle. The driver started is the MAIN checkout's (account.main_checkout of `repo`: a
+    call from a worktree starts main's code, never the worktree's), in that checkout, detached from the caller
+    (detached.spawn_detached: it outlives a caller that ends, its session's end and its console's), and its start is a
+    line of its log. Idempotent under the driver's OS lock: a dead driver is resumed here, from the lanes' own state.
+    `start` (argv, log, cwd) -> pid is the launch (a self-test seam; None: spawn_detached)."""
     from gate_slot import ExclusiveLock  # noqa: PLC0415
     from detached import spawn_detached  # noqa: PLC0415
     d = driver_dir(cdir)
@@ -592,10 +597,14 @@ def ensure(cdir: pathlib.Path, repo: pathlib.Path, say: Say = print, *, supervis
         say(f"driver: running ({ExclusiveLock.holder(d / LOCK)})")
         return 0
     probe.release()
+    main = account.main_checkout(repo)
     log = log_path(cdir)
     log.parent.mkdir(parents=True, exist_ok=True)
-    pid = (start or spawn_detached)([sys.executable, str(pathlib.Path(__file__).resolve()), "--coord", str(cdir), "drive",
-                                     "--repo", str(repo)], log)
+    argv = [sys.executable, str(main / "scripts" / "orchestrator" / "landing_driver.py"), "--coord", str(cdir), "drive",
+            "--repo", str(main)]
+    pid = (start or spawn_detached)(argv, log, cwd=main)
+    with log.open("a", encoding="utf-8") as fh:
+        fh.write(f"{now_iso()} landing_driver.py ensure (pid {os.getpid()}): started the driver, pid {pid}, from {main}\n")
     say(f"driver: started (pid {pid}, {log})")
     return 0
 
