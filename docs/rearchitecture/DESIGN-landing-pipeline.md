@@ -328,16 +328,21 @@ gate is red on a pin nobody mis-edited.
   and `enqueue.land`'s merge of `main`. A built settler runs in the gate (`Gate._settle`), after the build and before any
   test host (so before the drift stage, 5.1), when the gate tests the target whose build it reads
   (`settle.built_for`: the edges ratchet when RepoDrift is not up to date at its key).
-- **The gate settles before it fixes the head it measures.** The settler runs in the gate's slot under the gate's own
-  environment. When it changed something, the commit waits for the audits begun at the head the gate began with; a RED
-  one puts the writes back and the gate ends RED on it, at the tree as merged. The audits outlast the build in most
-  gates (58 of 80 recorded runs), so they are waited for only when there is something to commit. After the commit the
-  head, its trees and every target's key are fixed again at the settle commit; a target whose key the commit moved is
-  tested; the audits run again there; and the record names the settle commit as its `head`
-  and the head the gate began with as `settled_from`. A reader that finds a launch's record by the head it launched at
-  reads either (`gate_runs.GATED_HEADS`: `train_lane.launch_record`, `Report.gate_state`); a landing reads the tip, which
-  is the settle commit, and `train.release` lists it among the commits after the build. The gate never reports a settled
-  value for a lane to commit: what it measured is what lands.
+- **The gate settles before it fixes the head it measures.** The settler runs in the gate's slot, from the environment a
+  test host starts from (`gate_host.product_clear_env`); `settle.run` drops every variable that narrows a `dotnet test`
+  run from whatever environment it is handed (`test_population.scrubbed_env`). When it changed something, the commit
+  waits for the audits begun at the head the gate began with; a RED one puts the writes back and the gate ends RED on
+  it, at the tree as merged. The audits outlast the build in most gates (58 of 80 recorded runs), so they are waited for
+  only when there is something to commit. After the commit the head, its trees and every target's key are fixed again at
+  the settle commit; a target whose key the commit moved is tested; the audits run again there; and the record names the
+  settle commit as its `head` and the head the gate began with as `settled_from`. A reader that finds a launch's record
+  by the head it launched at reads either (`gate_runs.GATED_HEADS`: `train_lane.launch_record`, `Report.gate_state`); a
+  landing reads the tip, which is the settle commit, and `train.release` lists it among the commits after the build. The
+  gate never reports a settled value for a lane to commit: what it measured is what lands.
+- A settler whose command is a filtered `dotnet test` runs only when the population guard (`filter_population.check`,
+  which every filtered run under `scripts/` calls) finds a test its filter names in the project it runs: vstest answers a
+  filter that matches nothing with a passing run of no test, which would read as nothing to settle. A dead filter fails
+  the settler before it writes.
 - A settler that fails, writes outside its files or adds an entry has its writes put back, and so does one in a worktree
   `settle.run` refuses; the gate then judges the tree as merged, and a `walkUses` both branches lowered is the drift
   stage's red, located like any other.
