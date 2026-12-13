@@ -471,7 +471,14 @@ classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTab
 
 `scripts/orchestrator/ready.py stamp <report>` runs `gate.py --audits-only` and `preflight.py` in the branch's worktree
 at a clean committed head and writes `**ready-check:** <head> · audits GREEN · preflight GREEN (<n> classes)` into the
-report; a red run writes nothing and prints the reds. `Report.stamped` is true for a report whose `ready-check` head is
+report when both are GREEN. Each check's verdict line is read by the gate's own reader (`ready.verdict`, over
+`gate_verdict.read_verdict`) as one of three readings: GREEN; UNJUDGED, a check that did not judge the head (it printed
+no verdict line, or its line reads NOT RUN, BUSY or HUNG, as the preflight's `NOT RUN [host-exhausted]` and
+`NOT RUN [unobserved]` do: sections 3.1 and 5.1); RED, every other verdict line. A RED writes nothing and is the stamp's red
+(`ready.Red`): its reds are the RED lines, then each check that did not judge, named as not judged, so a red is never
+hidden by a loss beside it. A check that did not judge the head stamps nothing and turns nothing back: with no RED
+beside it the stamp refuses (a `Refused` that is no `Red`), and the lane's form answers REFUSED, which the lane starts
+again (below). `Report.stamped` is true for a report whose `ready-check` head is
 its HEAD (`reports.READY_CHECK`). `Report.ready` is the one "READY for a train" predicate: the report says READY and is
 stamped. `Report.unstamped` is its complement among READY reports: no stamp at its HEAD. Every reader of readiness reads
 these two and nothing else (`train._readiness`, under `ready_branches`, `unstamped_branches` and `waiting_ready`; the
@@ -495,7 +502,8 @@ tick:
   stamp runs at a time per branch. A RED one turns the report SPLIT under `## Ready stamp RED at <tip12>` with its reds
   and the findings of its red audits, then `marked`. The heading names the head, so the mark is an ensure. The account is
   not told: the SPLIT report reaches the wave planner's finisher. A stamp that died, or that ended with nothing stamped
-  (REFUSED, or WRITTEN while the report carries no stamp), is started again up to `STAMP_TRIES` (2) stamps in all, and
+  (REFUSED: a check that did not judge the head, or no worktree that could prove it; or WRITTEN while the report carries
+  no stamp), is started again up to `STAMP_TRIES` (2) stamps in all, and
   then the round is PARKED and its account told once. FAULT_MAX faults of a round in a row park it too. A failure to
   list the branches is the lane journal's `stamp-fault`, and the train steps go on.
 - One journal per branch, `<coord>/train-lane/<account>/stamps/<branch, percent-encoded>.jsonl`, written and read as a
