@@ -45,4 +45,10 @@ the first acting tick resumes it. For a train that will be gated again, that tic
 second gate and the wait a refused take makes. In the replay world the host and the second starters move at every
 tick, acting or observing.
 
+**With the lane's READY stamp.** The stamp (PB7078) is a second `train` holder of the same lease. It holds the
+worktree it stamps in under the branch's name, its process the heartbeat; the lane holds the worktrees it builds and its
+probe worktree. Neither asks for a worktree of the other's. The observing tick reads each stamp in flight back and
+starts none. The union had left the stamp's fallback worktree uncreated: the lease made the probe's checkout create
+nothing, and the stamp created through it. It creates through `probe.create`.
+
 Left: the job runner's take (`jobs.py`, PB7080), built with the job record on another branch.
