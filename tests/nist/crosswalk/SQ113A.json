@@ -164,7 +164,6 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
@@ -184,7 +183,7 @@
     "1985-GR-VII.1.3.5-L2.5",
     "1985-GR-VII.1.3.5-p5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraphs of test SEQ 02, reaching back to SEQ-TEST-WR-01-LOOP, the nearest paragraph before it holding a sequential-file statement) executes WRITE SQ-FS1 (line 544); CLOSE SQ-FS1 (lines 551, 657); OPEN INPUT SQ-FS1 (line 578); READ SQ-FS1 (line 605); the I-O status it reads (SQ-FS1-STATUS, §1985:VII.1.3.5); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraphs of test SEQ 02, reaching back to SEQ-TEST-WR-01-LOOP, the nearest paragraph before it holding a sequential-file statement) executes WRITE SQ-FS1 (line 544); CLOSE SQ-FS1 (lines 551, 657); OPEN INPUT SQ-FS1 (line 578); READ SQ-FS1 (line 605); the I-O status it reads (SQ-FS1-STATUS, §1985:VII.1.3.5); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   },
   {
    "unit": "SEQ-TEST-GF-03",
@@ -277,14 +276,13 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
     "1985-GR-VII.4.4.4-13",
     "1985-GR-VII.4.4.4-14"
    ],
-   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference (page VII-3; page VII-44, all of VII.4.4) names a page, which is no rule boundary, so the unit is held to every row of the section, with the rows the rest of the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference (page VII-3; page VII-44, all of VII.4.4) names a page, which is no rule boundary, so the unit is held to every row of the section, with the rows the rest of the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   },
   {
    "unit": "SEQ-TEST-GF-O5",
@@ -307,14 +305,13 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
     "1985-GR-VII.4.4.4-13",
     "1985-GR-VII.4.4.4-14"
    ],
-   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference (page VII-44, all of VII.4.4) names a page, which is no rule boundary, so the unit is held to every row of the section, with the rows the rest of the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference (page VII-44, all of VII.4.4) names a page, which is no rule boundary, so the unit is held to every row of the section, with the rows the rest of the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   },
   {
    "unit": "SEQ-TEST-GF-O6",
@@ -337,14 +334,13 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
     "1985-GR-VII.4.4.4-13",
     "1985-GR-VII.4.4.4-14"
    ],
-   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference (page VII-44, all of VII.4.4) names a page, which is no rule boundary, so the unit is held to every row of the section, with the rows the rest of the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference (page VII-44, all of VII.4.4) names a page, which is no rule boundary, so the unit is held to every row of the section, with the rows the rest of the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   },
   {
    "unit": "SEQ-TEST-GF-O7",
@@ -367,14 +363,13 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
     "1985-GR-VII.4.4.4-13",
     "1985-GR-VII.4.4.4-14"
    ],
-   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference (page VII-44, all of VII.4.4) names a page, which is no rule boundary, so the unit is held to every row of the section, with the rows the rest of the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference (page VII-44, all of VII.4.4) names a page, which is no rule boundary, so the unit is held to every row of the section, with the rows the rest of the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   },
   {
    "unit": "SEQ-TEST-GF-O8",
@@ -397,14 +392,13 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
     "1985-GR-VII.4.4.4-13",
     "1985-GR-VII.4.4.4-14"
    ],
-   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference (page VII-44, all of VII.4.4) names a page, which is no rule boundary, so the unit is held to every row of the section, with the rows the rest of the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696)"
+   "basis": "adjudicated: the unit's words name the read statement and its own test applies it; NIST's reference (page VII-44, all of VII.4.4) names a page, which is no rule boundary, so the unit is held to every row of the section, with the rows the rest of the reference names; decided on the program source around the unit's PAR-NAME moves (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   },
   {
    "unit": "SEQ-TEST-GF-O9",
@@ -425,7 +419,6 @@
     "1985-GR-VII.4.4.4-6",
     "1985-GR-VII.4.4.4-7",
     "1985-GR-VII.4.4.4-8",
-    "1985-GR-VII.4.4.4-9",
     "1985-GR-VII.4.4.4-10",
     "1985-GR-VII.4.4.4-11",
     "1985-GR-VII.4.4.4-12",
@@ -445,7 +438,7 @@
     "1985-GR-VII.1.3.5-L2.5",
     "1985-GR-VII.1.3.5-p5"
    ],
-   "basis": "adjudicated: the unit's test (the paragraph of its PAR-NAME move, reaching back to SEQ-TEST-GF-08, the nearest paragraph before it holding a sequential-file statement) executes READ SQ-FS1 (line 973); the I-O status it reads (SQ-FS1-STATUS, §1985:VII.1.3.5); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696)"
+   "basis": "adjudicated: the unit's test (the paragraph of its PAR-NAME move, reaching back to SEQ-TEST-GF-08, the nearest paragraph before it holding a sequential-file statement) executes READ SQ-FS1 (line 973); the I-O status it reads (SQ-FS1-STATUS, §1985:VII.1.3.5); its rows are each sequential-file statement's format and general rules (§1985:VII.4) with the clauses, conditions and USE procedure named (SEQUENTIAL I-O module) (PB4696); corrected (PB7027): row 1985-GR-VII.4.4.4-9 is not one of this unit's rows: its antecedent, \"the end of reel/unit is recognized or a reel/unit contains no logical records\" during a READ (§1985:VII.4.4.4 GR9), never arises in this unit or in any program of WiseOwl, whose every file is one host path (an ASSIGN naming more than one operand is refused, COBOL2256), so the unit's result cannot depend on the rule; the row stays DOCUMENTED-NON-SUPPORT and no unit waits on it"
   }
  ]
 }
