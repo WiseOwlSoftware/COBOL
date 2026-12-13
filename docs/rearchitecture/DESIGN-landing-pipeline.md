@@ -902,13 +902,13 @@ commits since the HEAD; it measures `report_since` for a finished or a READY rep
 | READY with no stamp at its HEAD | train lane `ensure_stamps` (section 5.2) | stamped: READY; a RED stamp: TURNED BACK | `STAMP_TRIES` stamps, then PARKED (⛔ in `lane_health`, a DECISION in the survey) |
 | READY | train lane `plan` (while MAIN RED stands, the fix of `main` alone, section 4.1) | a train carries it | the lone bound builds the train |
 | in a train | the train's journal | `finished`, `parked`, or named | section 7.3 |
-| WAITING FOR REVIEW | review lane `launch` (a reviewer, a run of the review lane) | the stamp at the tip | the review lane's recovery of its reviewer (section 8.2: one that ended with no verdict at the tip is started again, `ATTEMPT_LIMIT` times), then a hold |
-| FINDINGS | review lane (a findings finisher, a run of the review lane) | the tip moves and the lane closes it (section 8.3) | the finisher's recovery (once more at an unchanged head: `review_lane.plan_findings`), then a hold, which hands the branch back to the planner |
+| WAITING FOR REVIEW | review lane `launch` (a reviewer job) | the stamp at the tip | its runner ends it (ENDED STALLED); one that ended with no verdict at the tip is started again, and `ATTEMPT_LIMIT` such ends are a hold (`review_lane.plan_review`); one dead with no end is resumed (section 8.2), and PARKED it is a hold |
+| FINDINGS | review lane (a findings finisher job) | the tip moves and the lane closes it (section 8.3) | the finisher's recovery (resumed dead, section 8.2; started once more when it ended at an unchanged head: `review_lane.plan_findings`), then a hold, which hands the branch back to the planner |
 | WAITING TO LAND | landing lane `launch` | an attempt at the tip | relaunch |
-| STOPPED (conflict, refusal) | review lane (a finisher run from the attempt's brief: the conflict brief, or the refusing check's own lines); a train's branch as any other's | the tip moves and the lane closes it | the finisher's recovery (a conflict finisher that ends at the head it found is a hold; a refusal finisher runs once more first: `review_lane.plan_stop`), then a hold; a released train's refusal hold PARKS the train (`train.park_released`): each member that takes the train's own commits is TURNED BACK under `## Train PARKED`, and a later train carries the others |
+| STOPPED (conflict, refusal) | review lane (a finisher job from the attempt's brief: the conflict brief, or the refusing check's own lines); a train's branch as any other's | the tip moves and the lane closes it | the finisher's recovery (resumed dead, section 8.2; a conflict finisher that ends at the head it found is a hold; a refusal finisher runs once more first: `review_lane.plan_stop`), then a hold; a released train's refusal hold PARKS the train (`train.park_released`): each member that takes the train's own commits is TURNED BACK under `## Train PARKED`, and a later train carries the others |
 | ENQUEUED | landing lane `watch_queue` | merged, or a bounce | the queue's own state is read each tick |
 | NOT QUEUED | landing lane `requeue` | `enqueue.py land` at the tip | relaunch once, then PARKED |
-| BOUNCED | landing lane `classify_bounce`: a red of a pipeline class (INFRA, RUNNER) is re-queued once per landing and once per cause, a red check's included; a watch that ended at a red is a BOUNCE stop, the review lane's (a finisher run from the watch's own record; a train's branch as any other's), or, held for its cause's fix, the operator's alert; DIRTY or a foreseen conflict: the conflict finisher's | the tip moves and the lane closes it, or merged | the finisher's recovery (once more at an unchanged head: `review_lane.plan_stop`), then a bounce hold, which parks nothing: the train stays a train for the operator |
+| BOUNCED | landing lane `classify_bounce`: a red of a pipeline class (INFRA, RUNNER) is re-queued once per landing and once per cause, a red check's included; a watch that ended at a red is a BOUNCE stop, the review lane's (a finisher job from the watch's own record; a train's branch as any other's), or, held for its cause's fix, the operator's alert; DIRTY or a foreseen conflict: the conflict finisher's | the tip moves and the lane closes it, or merged | the finisher's recovery (resumed dead, section 8.2; once more at an unchanged head: `review_lane.plan_stop`), then a bounce hold, which parks nothing: the train stays a train for the operator |
 | the tip is past the report's head | landing lane `close_tip` (section 8.3) | the lane's head line covers the tip | immediate: no agent is asked |
 | TURNED BACK | review lane (a finisher job from the lane's own brief) | its job returns DONE and `close_tip` writes READY at the tip | the job's recovery (8.2), then PARKED; so is a branch with no worktree to start the job in, and the third turn-back of one report (`TURN_BACK_MAX`) |
 | HELD | landing lane `step_held` (7.5: no agent, no gate, no train) | the branch holding it lands (the lane abandons it), or is parked or abandoned first (it goes on) | the holding branch's own deadlines |
@@ -1145,57 +1145,118 @@ the operator; a FINISH that pushed past the head and ended BLOCKED is closed for
 
 A job is `<coord>/jobs/<id>.json`: the subject, the role, the worktree and its lease, the brief, the head at the start,
 the runner's pid, the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome.
-`scripts/orchestrator/jobs.py` holds it (`register`, an ensure on the job id; `beat`; `finish`, the agent's DONE or
-BLOCKED with its prose and the worktree and branch it actually worked in). The record names the account that
-registered it (`owner.mine`): only that account's jobs step resumes it, as each account's lanes act only on their own
-branches. A job that carries its agent's command (`argv`, `cwd`, `deadline_min`) is one the lane starts and resumes:
+There is one shape for every role. `scripts/orchestrator/jobs.py` holds it (`register`, an ensure on the job id; `beat`;
+`finish`, the agent's DONE or BLOCKED with its prose and the worktree and branch it actually worked in; `update`, the
+one writer of a field after the registration, which re-reads the record under its lock). The record names the account
+that registered it (`owner.mine`): only that account's jobs step resumes it, as each account's lanes act only on their
+own branches. A job that carries its agent's command (`argv`, `cwd`, `deadline_min`) is one the lane starts and resumes:
 `jobs.launch` writes the prompt beside the record and starts `jobs.py run` detached, for the first start
-(`jobs.start_registered`, `jobs.py start <id>`) and every resume alike. Five finishers are such jobs: a turned-back
-branch's (7.4), a red gate's at the lane's close (8.3), `main`'s, which the review lane starts for MAIN RED from the
-train lane's record (`main-red.json`, 4.1), the `decide` unit's of a parked branch (7.5) and the enqueue unit's of a
-landing stop (role `stop`, `units/enqueue.md` step 4). `decide`, `turn-back`, `red-gate` and `main` are lane roles
-(`jobs.LANE_ROLES`): `jobs.py register` takes none of them, since their ids and briefs are a lane's own. A finisher of
-another role (`conflict`, `findings`, `bounce`) is a job only when a hand registers it with its agent (`jobs.py
-register --agent`). The review lane's own agents are not jobs: its reviewer and its conflict, refusal, findings and
-bounce finishers are run records of the review lane (`review_lane.runs`), started and recovered by its own rule (8.2),
-which the jobs step's recovery does not reach. A job binds its agent to its subject by REGISTRATION, never by a
-prompt's text: the dispatch registers an implementer job for each group it renders (`make_dispatch_specs.py`, or
-`jobs.py register` by hand) naming its scratch directory and no command (the dispatch starts its agent; the lane
-neither starts nor resumes it), and `progress.py` reads that directory's acts and the job's heartbeat as the group's,
-so a group whose job is alive is never NOT STARTED, wherever its scratch sits and however its prompt is worded (the
+(`jobs.start_registered`, `jobs.py start <id>`) and every resume alike. Every agent a lane starts is such a job: the
+review lane's reviewer and its conflict, refusal, bounce and findings finishers (roles `reviewer`, `conflict`,
+`refusal`, `bounce`, `findings`: `review_lane.launch`), a turned-back branch's finisher (7.4), a red gate's at the
+lane's close (8.3), `main`'s, which the review lane starts for MAIN RED from the train lane's record (`main-red.json`,
+4.1), the `decide` unit's of a parked branch (7.5) and the enqueue unit's of a landing stop (role `stop`,
+`units/enqueue.md` step 4). A finisher a hand registers with its agent (`jobs.py register --agent`) is one too, and
+returns through `finish`: one of a review lane role is not the review lane's (`review_lane.agents` reads only the jobs
+whose exit is their result). A job binds its agent to its subject by REGISTRATION, never by a prompt's text: the
+dispatch registers an implementer job for each group it renders (`make_dispatch_specs.py`,
+or `jobs.py register` by hand) naming its scratch directory and no command (the dispatch starts its agent; the lane
+neither starts nor resumes it), and `progress.py` reads that directory's acts and the job's heartbeat as the group's, so
+a group whose job is alive is never NOT STARTED, wherever its scratch sits and however its prompt is worded (the
 recorded case: a wave's three hand-dispatched groups, reported NOT STARTED while they worked).
+
+**One field rule.** A fact a rule or a reader reads after the start is a field of the job, never of a record beside it:
+a review's `round` and its `findings` file; and, for a job whose exit is its result (`ends_at_exit`: the review lane's,
+whose agent ends with its result line and never calls `finish`), the end its runner records (`rc`, `end_head`, the
+`verdict` its findings file holds, and `end`: STALLED past its deadline, STOPPED by a loop stop, DIED for a run adopted
+dead) and the lane's marks of an ended job (`published`, `judged`). Such a job ends ENDED, never DONE: the review lane
+judges it, and no close answers it. So is the worktree's lease of a start (`lease`, the id its runner presents, beats
+and gives back, section 9.1) and why a start was refused (`refused`, naming the holder). An input only the prompt reads
+(the report, the previous head, the label, a restart) stays in the brief.
+
+**One runner.** `jobs.py run` (`jobs.run_job`) is the runner of every job: it runs the agent's command with the prompt
+on stdin and the loop-session mark of every agent the loop starts (`COBOL_LOOP_UNIT` = `jobs.LANE_UNIT`: the agent
+answers no inbox, arms no watcher and loads no skill), beats the heartbeat each poll and records the end
+(`jobs.end_start`). It is the one holder of the start's worktree lease (section 9.1, the job runner's take): it presents
+the lease to its agent, beats it each poll, and gives it back once the agent has exited, whatever the end. It holds the
+one copy of the deadline rule: an agent still running `deadline_min` after its start is ended, and a job whose exit is
+its result is then ENDED with `end` STALLED; any other is left with no result, for its recovery (8.2). A lane job's
+deadline is its state's row of section 7.4 (`landing_states.STATES`, read by `review_lane.deadline_min`): 90 minutes for
+a reviewer, 240 for a finisher. A loop stop ends the agent of a job whose exit is its result (`end` STOPPED, and its
+lane starts it again); any other job's agent runs on to its result.
+
+**The review lane's run records are adopted once.** A run record (`review-lane/runs/<id>.json`) is the review lane's
+record of an agent that is not a job, with a runner of its own (`review_lane.py run <record>`, a verb this code does not
+have). `review_lane.adopt_runs`, run by each review tick before it judges and by the jobs step before it recovers,
+registers each record's job under the run's id (its command, its prompt as the brief, its log, its ceiling as the
+deadline, the account of the survey row that owns the branch), records the end the record holds, and removes the file. A
+run with no end stays alive under its own runner: while `coord.runs_python` reads that runner running its record, the
+adoption beats the job, so it is never resumed beside its agent. That runner's end is read from its record: the runner
+writes its end there when its agent exits, through `land_lane.update`, which writes a record it does not find, and the
+next adoption records that end on the job and removes the file again; a runner gone with no end leaves the job dead, and
+`jobs.recover` resumes the agent's own session under the lane's preamble. The directory goes once it is empty and no
+adopted run's runner runs. No reader reads a run record: the driver's paths, the stall detector, `agent_work`, `status`
+and the close read the jobs. The replays (`scripts/selftests/orchestrator/jobs/test_review_lane_jobs.py`, from the live
+directory's records) hold it: a live and an ended record of every kind read after one tick as jobs with the same alive
+and ended subjects, no run file left and no second agent for a live one, an end the old runner writes after the adoption
+recorded, a runner gone resumed; and every reader gives the answers the run-record readers gave over the same directory.
 
 ### 8.2 Alive, dead, resumed
 
 A job is alive while its runner's pid names that runner and its heartbeat is fresh; a job that carries its agent's
-command and never started (`jobs.started`: no runner's pid, no start's log) runs no agent and is not alive. Such a
-job is DUE once `DUE_GRACE_S` (120 s) passed since its registration, its registrar's time to start it (`jobs.due`): the
-review lane's START starts it (`review_lane.due_starts`, `jobs.start_registered`, an ensure), within its MAX_AGENTS,
-under no stop, in ACT and with the quota line's `go`, a start that fails said and counted, never an end of the tick. A
-job dead with no outcome after a start is the lane's to recover, in the tick that sees it:
+command and never started (`jobs.started`: no runner's pid, no start's log) runs no agent and is not alive. Such a job
+is DUE once `DUE_GRACE_S` (120 s) passed since its registration, its registrar's time to start it (`jobs.due`), or at
+once when its worktree refused its start (`refused`: an operator's hold on it, or another holder's live lease, section
+9.1): the review lane's START starts it (`review_lane.due_starts`, `jobs.start_registered`, an ensure), within its
+MAX_AGENTS, under no stop, in ACT and with the quota line's `go`, a start that fails said and counted, never an end of
+the tick. A refusal is no failure: said once per cause, asked again each tick, and the job takes no agent slot while it
+waits. A job dead with no outcome after a start is the lane's to recover, in the tick that sees it, unless an operator
+holds its worktree (below):
 
 1. The lane reads the worktree: the commits since the job's start head, and whether the tree is clean.
 2. It starts the job again (`resumes` + 1, at most 2): the same brief under a preamble the lane writes (the commits the
    dead agent made, the tree's status, "continue from here"), resuming the agent's own session when its id is known.
-   The lease passes to the new runner.
+   The new runner goes on under the job's own lease (section 9.1, a job's resume rule); another holder's live lease of
+   the worktree refuses the resume, which waits: not resumed this tick, no resume counted, not parked, said once per
+   holder.
 3. After the last resume fails, the subject is PARKED with the job's logs.
+
+**An operator's hold starts nothing.** A worktree an operator holds (a `git worktree lock` whose reason begins `HELD`,
+the hold `prune_worktrees.hold_of` reads and `prune_worktrees.py --holds` lists, on top of the lock or under the leases
+nested over it: `jobs.operator_hold`) is the lanes' to leave alone, whatever the job's role, a reviewer's included: a
+reviewer on a held branch is the lanes acting on it too. The jobs step reads the hold before the steps above: a dead job
+on a held worktree is not resumed, no resume is counted and it is not parked, and the hold is said once per hold, in its
+own words (`jobs.recover` reads "held"). Every start reads it first, before the worktree's lease is taken
+(`jobs.launch`), so a first start is refused the same way and a held worktree's lease is never taken. Every reading of
+how the job stands calls it held by the operator, never dead or stalled (`jobs.standing`: `jobs.py list`, the close's
+wait, a turned-back branch's WAIT, the review lane's status). When the operator lifts the hold, the next tick applies
+the rule above: the job is resumed at its commits, then parked. A hold is the operator's and ends when the operator
+lifts it; a lease is a lane's own holder and ends with its process.
 
 A job whose agent died after a commit (a merge of `main`, a fix) is therefore resumed at that commit by the lane within
 one tick, not read as an undescribed commit for eight hours. `jobs.recover` is the step; a job that carries its agent's
 command (`argv`) is started again through `jobs.py run`, which writes the heartbeat each poll and resumes the agent's
 session (`jobs.agent_argv`: the `--session-id` the lane gave the first start becomes `--resume`, else the session the
-agent reported). A job past its deadline is ended: the runner ends an agent still running `deadline_min` after its
-start, and the job, dead with no result, is the lane's to recover, then PARKED. A dead job whose branch the survey
+agent reported). A job past its deadline is ended by its runner (8.1): one whose exit is its result is ENDED
+STALLED, and any other, dead with no result, is the lane's to recover, then PARKED. A dead job whose branch the survey
 reads HELD (7.5) is not recovered: it waits, untouched, for the hold's end.
 
-The review lane's runs (8.1) recover by the review lane's own rule, never by `jobs.recover`, and no run is resumed in
-its agent's session: a reviewer that ended with no verdict at the head is started again, and `ATTEMPT_LIMIT` (2) such
-ends are a hold (`review_lane.plan_review`); a CONFLICT finisher that ends with the head unchanged is a hold; a
-REFUSAL, BOUNCE or FINDINGS finisher that does is started once more at the same head, and the second exhausts the
-recovery: a hold (`review_lane.plan_stop`, `plan_findings`; a FINDINGS hold hands the branch back to the planner). A
-run that DIED counts as one that ended, a run a stop file cut off does not. A released train's REFUSAL hold parks the
-train; a BOUNCE hold parks nothing (section 7.4). A finisher run dead after its commit is a tip past its report's
-head: the lane closes it (8.3).
+The review lane's jobs end at their agent's exit, so what follows an end is the lane's rule, not recovery, read from the
+jobs alone: a review that ENDED with no verdict is started again in the same round (the lane first mends a cut-off
+append of its findings file), and two at one head are a hold (`ATTEMPT_LIMIT`); a CONFLICT finisher that ended with the
+head unchanged is a hold; a REFUSAL, BOUNCE or FINDINGS finisher that did is started once more at the same head, and the
+second exhausts the stop's recovery: a hold (`review_lane.plan_stop`, `plan_findings`; a FINDINGS hold hands the branch
+back to the planner). One a loop stop ended (STOPPED) is started again however often it came, and an adopted run read
+DIED counts as one that ended. A released train's REFUSAL hold parks the train; a BOUNCE hold parks nothing (section
+7.4). A review lane job its recovery PARKED at the head it started at is the hold of its kind at once, naming the job
+and its logs, and no third agent starts: a reviewer's branch, like a stop's, is then the enqueue unit's (its holds,
+`review_lane.agent_work`), since a review its agents cannot finish is no judgment on the branch. A finisher PARKED after
+it moved the head leaves a tip no lane closes (`jobs.ended_short`), and the survey reads the branch parked. The survey
+reads a lane job like any job of its branch: one with no result has the branch (`jobs.holding`: a parked branch reads IN
+FLIGHT, and no unit is asked about it), and a lane finisher that ENDED after a BLOCKED or PARKED job is the branch's
+newest finisher job (`jobs.ended_short`), so its tip is the close's again. A resumed reviewer whose agent died
+mid-append finds its findings file torn at the last line, which every writer refuses: it ends with no verdict, and the
+round starts again mended.
 
 ### 8.3 The lane closes a job and writes the head
 
@@ -1224,18 +1285,20 @@ The job a close answers is the subject's newest finisher job when it returned DO
 its prose alone is the report's `## Finisher`, and the lane marks it closed. A subject whose worktree or tip cannot be
 read is said, never closed in silence. For each, `close_tip` runs:
 
-1. No agent of either registry has the subject and no lease is held: otherwise wait for it. The close waits for a job
-   of the subject without a result that is alive or that the lane starts or resumes, and for a review-lane run of the
-   subject (its branch, the branch its report names, or its worktree) that has not ended: a reviewer, or a conflict,
-   refusal, bounce or findings finisher, is a run record the review lane started, not a job (8.1), and takes no lock,
-   and its agent commits in the worktree while it runs. A run counts until its record
-   holds an exit code or the review lane has reaped it DIED (`review_lane.runs`, `review_lane.finished`), so the close
-   never publishes or gates a finisher's half-done commit beside it (`jobs.RealClose.review_run`).
+1. No job has the subject and no live lease or lock holds its worktree: otherwise wait for it. The close waits for the
+   newest job of the subject (on its branch, on the branch its report names, or in its worktree) without a result that
+   is alive or that the lane starts or resumes (`jobs.RealClose.holder`, read by `RealClose.live`), since its agent
+   commits in the worktree while it runs: the close never publishes or gates a finisher's half-done commit beside it.
+   It then waits for a live lease or lock of the worktree, naming its holder (`jobs.lock_holder`: a train's, an
+   implementer's, a hand's, an operator's hold); a stale lease holds nothing, and the gate the close starts takes it
+   over (section 9.1).
 2. The tree is clean and the tip is pushed (`publish`, as now).
 3. A GREEN gate record covers the tip (`enqueue.tested_locally` against origin/main, its default base, as the rule of
    evidence reads it: a record of an earlier commit covers the tip only when every commit since is main's or
    register-only, and where origin/main cannot be read none does). If none does, the lane gates the worktree itself,
-   the way it gates a train (a detached gate, read back). A RED gate registers a finisher job
+   the way it gates a train (a detached gate, read back). A gate that ended BUSY, another holder's lease standing at its
+   take, ran nothing and is no verdict: the close reads it as none and gates again once step 1 reads the worktree free,
+   never RED and never a finisher (`RealClose.gate`). A RED gate registers a finisher job
    (`jobs.RealClose.finisher`, role `red-gate`, one per tip: `red-<branch>-<tip12>`) with the finisher's command and,
    as its brief, the lane's record of the red gate (`jobs.red_gate_record`: the gate's line, its run and log, the red
    cases of its trx files); the review lane's START starts it (8.2), and its DONE is closed like any finisher's, the
@@ -1283,13 +1346,15 @@ worktree, never in a process's environment: the implementers of one wave are sub
 environment and its pid.
 
 - **Exclusion is at the take.** `worktree_lease.take` is an atomic create and refuses a worktree that holds a live
-  lease, naming the holder. Every starter of work in a worktree takes it first and starts nothing on a refusal: a lane
-  or the `decide` unit starting a job (8.1); the train lane for a train's and the probe's worktree; the dispatch that
+  lease, naming the holder. Every starter of work in a worktree takes it first and starts nothing on a refusal: the
+  job runner, at every start of a job whose role writes its worktree (8.1, below); the train lane for a train's and the
+  probe's worktree; the dispatch that
   creates an implementer's worktree; the train lane's stamp (`ready.py stamp`'s lane form, section 5.2) for the branch's
   worktree and the lane's stamp worktree; `worktree_lease.py take <worktree> --why "<words>"` by hand, journaled as a
   hand event. The dispatch guard hook (`scripts/hooks/dispatch_guard.py`) refuses any Agent call whose prompt names a
-  worktree with a live lease the call does not present (the lease's id is in the brief the starter wrote), so an
-  operator's hand dispatch into a leased worktree is refused before the agent exists.
+  worktree with a live lease the call does not present (the lease's id is in the prompt the starter wrote: each start
+  of a job names it, `jobs.lease_line`), so an operator's hand dispatch into a leased worktree is refused before the
+  agent exists.
 - **A gate, a landing and a probe are holders too.** `gate.py`, `enqueue.py land` and `probe.py run` take the lease
   for their run when it is free, and run under another holder's lease only when handed its id (`--lease`); the
   `pre-commit` and `pre-merge-commit` hooks under `.githooks/` refuse a commit in a worktree whose lease is a `gate`'s, a
@@ -1301,14 +1366,16 @@ environment and its pid.
   a take sets them aside and reads the live lock beneath; over nothing live, the whole stale stack is taken over at once.
   A holder creating its worktree creates it BORN LEASED (`worktree_lease.mint`, then `git worktree add --lock --reason`),
   with no moment unlocked.
-- **Alive.** A lease is alive while its heartbeat is fresh: a job's runner (the review lane's, section 8.1's) touches
-  its file each poll; an implementer's is its worktree's own writes (its index and HEAD's log, quiet at most 90 minutes:
-  an implementer dispatched by hand has no ledger entry); a gate's and a landing's is their own process, read with its
-  start time so a reused pid is not its writer (a probe's too); a hand lease has none and lives until released, and so
-  does the train lane's, until the lane gives it back. A lease with a stale heartbeat or another boot's time is stale;
-  the next taker takes it over and journals `lease-stolen`. A host restart therefore frees every lease and leaves every
-  job dead with no outcome: section 8.2 resumes each that carries its agent's command, and the review lane's own rule
-  restarts its runs.
+- **Alive.** A lease is alive while its heartbeat is fresh: a job's runner (`jobs.run_job`, section 8.1) touches its
+  file each poll, wherever the lease stands in the lock (under its agent's own gate too, so that gate writes back a live
+  lease; quiet at most 15 minutes); an implementer's is its worktree's own writes (its index and HEAD's log, quiet at
+  most 90 minutes: an implementer dispatched by hand has no ledger entry), the take itself counting as the newest of
+  those writes, so a file older than the take (a job's from its earlier start) leaves a new lease alive; a gate's and a
+  landing's is their own process, read with its start time so a reused pid is not its writer (a probe's too); a hand
+  lease has none and lives until released, and so does the train lane's, until the lane gives it back. A lease with a
+  stale heartbeat or another boot's time is stale; the next taker takes it over and journals `lease-stolen`. A host
+  restart therefore frees every lease and leaves every job dead with no outcome: section 8.2 resumes each that carries
+  its agent's command, the review lane's reviewer and finishers among them.
 - **Events.** A take-over appends `lease-stolen` (the taker, and every stale layer it took over) to
   `<coord>/landing/leases.jsonl`; a hand take appends `hand` there and to `<coord>/landing/hand.jsonl` (section 10),
   which `lane_health` counts.
@@ -1328,6 +1395,34 @@ environment and its pid.
   live lease is a refusal: the lane journals `lease-refused` once (a refusal the journal already stands on is not
   journaled again), says it, and waits in its phase, with no fault, until that lease is released or goes stale; it never
   takes a live lease over.
+- **The job runner's take** (`jobs.py`, THE WORKTREE'S LEASE; sections 8.1 and 8.2). The job runner is the one holder
+  of a job's lease. `jobs.launch` takes it at every start (`jobs.take_lease`), the first and each resume, for a job
+  whose role writes its worktree (`jobs.WRITES`, one answer for every role of `jobs.ROLES`, a drift case holding the
+  two together: an implementer and every finisher write, a reviewer takes none): kind `job`, held by the job's id, its
+  heartbeat a file beside the lock, a take-over journaled in the coordination directory; a path that is no linked
+  worktree takes none. The take comes before anything of the start is written; the lease's id is written on the job
+  (`lease`, 8.1's field rule) before its runner starts, and the start's prompt ends with it (`jobs.lease_line`), so the
+  agent's own Agent calls into the worktree carry it past the dispatch guard. The runner presents it to its agent and to
+  no other (`WISEOWL_COBOL_LEASE`, never one its own environment carried), touches its heartbeat each poll, and gives it
+  back once the agent has exited (`surrender`), before it records the end, whatever the end: the agent's result,
+  STALLED, STOPPED, a crash. The takers built are every job a lane or a unit starts: the review lane's conflict,
+  refusal, bounce and findings finishers, a turned-back branch's finisher, a red gate's at the close, the `decide`
+  unit's and the enqueue unit's `stop` job. An implementer's job carries no command: its agent's take is the dispatch's
+  (`.claude/agents/cobol-implementer.md`).
+- **A refusal starts nothing.** An operator's hold on the worktree is read before the take (`jobs.operator_hold`,
+  section 8.2), for every role: a held worktree's lease is never taken, and the job waits for the hold's end as below,
+  in the hold's own words. Another holder's live lease refuses a job's start with nothing of it written: no pid, log or
+  resume. The job stays registered and not started, its refusal recorded (`refused`, naming the holder) and said
+  once per holder, as the train lane's `lease-refused` is journaled once; the review lane's START asks again each tick
+  (`jobs.due` reads a refused job due at once), and a job that waits takes no agent slot. A resume it refuses
+  (`jobs.recover`) waits likewise: not resumed this tick, no resume counted, not parked. `jobs.py start` and `jobs.py
+  decide` exit 3 for it.
+- **A job's resume rule** (`worktree_lease.own`, as the train lane's). A lease whose holder is the job is the job's own:
+  a runner that died while it was fresh left it, and the resumed runner goes on under it, wherever it stands in the
+  lock, with no event. A stale one (another boot's, or quiet past `worktree_lease.JOB_QUIET_S`, 15 minutes) is taken
+  over by the take's atomic rename and journaled `lease-stolen`, which the lease line of `lane_health` prints as a `job`
+  lease held by the job: a stale lease is any taker's, so even the job's own is won by the take, never resumed by a
+  read that another taker's take-over could overtake. Another holder's live lease is a refusal.
 - **Given back** (`worktree_lease.surrender`: on top, or under stale layers set aside). At RELEASED the released subject's
   worktree is handed over, journaled `unleased`: from then it is the review and landing lanes'. Every lease a train holds
   when it ends (FINISHED, PARKED) is given back by the planner the step after (`unlease_ended`), before it reads MAIN
@@ -1335,13 +1430,17 @@ environment and its pid.
   holder to end and write it back; one the lock does not hold (taken over, or its worktree removed) is journaled given
   back. A take that finds its worktree removed journals `unleased` with `gone`: the lease went with it.
 - **The train's lease and a finisher's.** A finisher the review lane starts on a train's branch works in the train's
-  worktree. The train lane holds that worktree from its build to its release, so a finisher's take
-  before the release is refused, naming the train; after the release the lane never acts in it again. While the landing
+  worktree. The train lane holds that worktree from its build to its release, so a finisher's job started before the
+  release is refused, naming the train, and waits registered until the train's lease is given back; after the release
+  the lane never acts in it again. While the landing
   is STOPPED or BOUNCED and a finisher works, the finisher's `job` lease holds the worktree: its own gate nests under it
   (presented), `enqueue.py land` is refused while it stands, and any act of the lane there would be refused at its take.
   Where a host restart freed the train's lease and a finisher took the worktree first, the lane's regate is that refused
   take: journaled once, waited on, and gated under a new lease of the train's once the finisher's ends. The recorded red
-  was exactly a gate started beside a finisher's agent, whose commit moved the tree the gate measured (TreeMoved).
+  was exactly a gate started beside a finisher's agent, whose commit moved the tree the gate measured (TreeMoved). The
+  lane's close waits for a live lease of the worktree, naming its holder (`jobs.lock_holder`, 8.3 step 1), and a gate it
+  started that ended BUSY, another holder's lease standing at its take, is no verdict: the close reads it as none and
+  gates again once the worktree is free, never RED and never a finisher.
 - **While the driver observes** (section 9.2). A tick in which the driver does not act takes no lease, hands none over,
   gives none back and journals no lease event (`leased`, `unleased`, `lease-refused`): it starts nothing that writes a
   worktree, so it needs none, and `lease` and `unlease` are not in its row of `train_lane.PHASE_EFFECTS`. A lease a train
@@ -1627,13 +1726,16 @@ The driver therefore serves every account, acts on its own, and is started by th
   answer each effect gives on each tick, where a crash is injected, and what must hold at the end (a terminal state
   within K ticks; events that must and must not appear). The first incidents are the recorded ones: the train released
   and then killed before its state was written (it must finish green with no second gate); a conflict finisher dead
-  after its merge commit (a run of the review lane, so no job's recovery resumes it: its tip, past the report's head,
-  must be closed with the lane's head, never parked; `scripts/selftests/orchestrator/jobs/test_decide.py` replays it);
-  two takers of one worktree (the second must be refused: `two-takers-of-one-worktree.json`, a finisher reaching the
-  train's worktree while its gate runs); a gate started beside a finisher (`gate-beside-a-finisher-20261212T220115Z.json`:
-  after a host restart a finisher holds the train's worktree, and the regate is refused, journaled once, and run only
-  after the finisher's lease ends); a finisher DONE and green on a BOUNCED branch whose report it never touched (it must
-  reach review);
+  after its merge commit (a job of the review lane: it must be resumed at that commit within one tick,
+  `scripts/selftests/orchestrator/jobs/test_review_lane_jobs.py`; and a tip past the report's head that no job has is
+  closed with the lane's head, never parked, `scripts/selftests/orchestrator/jobs/test_decide.py`); two takers of one
+  worktree (the second must be refused: `two-takers-of-one-worktree.json`, a finisher reaching the train's worktree
+  while its gate runs); a gate started beside a finisher (`gate-beside-a-finisher-20261212T220115Z.json`: after a host
+  restart a finisher holds the train's worktree, and the regate is refused, journaled once, and run only after the
+  finisher's lease ends; and with a finisher job running in a worktree, a gate that does not present its lease ends
+  BUSY and a landing is refused while the finisher's own gate nests,
+  `scripts/selftests/orchestrator/jobs/test_job_lease.py`);
+  a finisher DONE and green on a BOUNCED branch whose report it never touched (it must reach review);
   a bounce while the driver observes (it must be journaled and printed); a gate that ended while the driver did not act
   (`gate-ended-while-the-driver-did-not-act-20261212T074209Z.json`: the gate ended at 08:24:39Z and the first acting
   tick read it at 08:34:22Z; replayed on the recorded ticks, the observing tick of 08:27:14Z must journal its end inside
