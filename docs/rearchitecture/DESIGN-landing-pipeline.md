@@ -211,7 +211,8 @@ holds. The unit of observation is the child's tree.
   up to 100 ms). The host's death closes the job's last handle and the tree dies with it, so every child a test starts
   dies with its host; a process the product itself starts inside a test host (`ServerActivation`'s servers) is its run
   unit's to end, and whatever outlives a host is ended by the gate's own job (`scripts/process_job.py`). A birth that
-  fails is undone (`ChildTree.Abandon`): the root is killed, since one the job refused would wait suspended for ever, and
+  fails is undone (`ChildTree.Abandon`, in the order `ChildTree.Undo` keeps apart from any process so that a kill that
+  fails can be read): the root is killed, since one the job refused would wait suspended for ever, and
   released, the job is released, and the caller reads the birth's own error; a kill that fails too is recorded in the
   observation log, never raised in its place. .NET's suspended start keeps the root's first thread in its
   `SafeProcessHandle`, resumes it there (`Resume`), and closes it when that handle is released (with the `Process`); the
@@ -294,11 +295,12 @@ holds. The unit of observation is the child's tree.
   `ArchReviewFleetDriftTests` reds); a tree released without a kill dies, as with its host. The mechanisms the tree's
   wait rests on have theirs: a held process is seen alive while it runs and ended after the kill; a wait that runs out
   names the processes alive then and not a child that ended before it; only `ERROR_INVALID_PARAMETER` reads as an end; a
-  birth that fails raises its own error, not the kill after it; a file held through a linked directory names its holder,
-  and a holders report that could not read every process never calls the hold ended; an output a process outside the
-  tree holds is `OutputHeld` naming it, and a live process's kill raises while its dispose records and returns (Linux:
-  no other platform lets a descendant leave the tree). Beside them, Unit's `HungChildStacksTests` captures an orphaned grandchild's
-  stack with its root's (child-no-output), and Conformance's `WindowsPseudoConsoleTests` (Windows: no other platform has
+  birth that fails kills its root and raises its own error, and its undoing records a kill that fails and releases the
+  root and the job; a file held through a linked directory names its holder, and a holders report that could not read
+  every process never calls the hold ended; an output a process outside the tree holds is `OutputHeld` naming it, and a
+  live process's kill raises while its dispose records and returns (Linux: no other platform lets a descendant leave
+  the tree). Beside them, Unit's `HungChildStacksTests` captures an orphaned grandchild's stack with its root's
+  (child-no-output), and Conformance's `WindowsPseudoConsoleTests` (Windows: no other platform has
   a pseudoconsole) reads a file that a process its script left running finishes writing after the script has ended (file
   in use).
 - `TrackedTree` reads the file `WISEOWL_COBOL_TRACKED_FILES` names when it is set. The gate writes it once per run

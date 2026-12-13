@@ -473,17 +473,21 @@ public sealed class ProcessObservationDriftTests
         if (!OperatingSystem.IsLinux()) return;
         string dir = ScratchDirectory.Create("child-tree-escaped-live-");
         int escaped = 0;
+        LiveProcess? root = null;
         try
         {
-            var root = LiveProcess.Start(Python(Script(dir, "escape.py", LeavesTheGroupHoldingItsOutput)));
+            root = LiveProcess.Start(Python(Script(dir, "escape.py", LeavesTheGroupHoldingItsOutput)));
             escaped = int.Parse(root.ExpectLine(), NumberStyles.None, CultureInfo.InvariantCulture);
             var unended = Assert.Throws<HarnessNonObservationException>(root.Kill);
             Assert.Contains($"process {escaped} (", unended.Message, StringComparison.Ordinal);
-            root.Dispose();
+            LiveProcess disposing = root;
+            root = null;                                    // disposed here, whatever its dispose does
+            Assert.Null(Record.Exception(disposing.Dispose));
         }
         finally
         {
-            EndEscaped(escaped);
+            EndEscaped(escaped);                            // first: a dispose after a failure above then drains at once
+            root?.Dispose();
             ScratchDirectory.Remove(dir);
         }
     }
@@ -574,6 +578,8 @@ public sealed class ProcessObservationDriftTests
         string dir = ScratchDirectory.Create("child-tree-job-");
         try
         {
+            // Before the look is set: the interpreter is found by a run of its own, which is a birth too.
+            ProcessStartInfo psi = Python(Script(dir, "job.py", JoinsAJobOfItsOwnThenStartsAChild));
             var atBirth = new List<string>();
             ChildTree.AtBirth.Value = born =>
             {
@@ -583,7 +589,7 @@ public sealed class ProcessObservationDriftTests
                         : $"thread {thread.Id}: {thread.ThreadState}");
             };
             LiveProcess started;
-            try { started = LiveProcess.Start(Python(Script(dir, "job.py", JoinsAJobOfItsOwnThenStartsAChild))); }
+            try { started = LiveProcess.Start(psi); }
             finally { ChildTree.AtBirth.Value = null; }
             using var root = started;
             if (OperatingSystem.IsWindows())
@@ -605,20 +611,51 @@ public sealed class ProcessObservationDriftTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>⛔ A BIRTH THAT FAILS RAISES ITS OWN ERROR, AND ITS UNDOING NEVER REPLACES IT. A root the job cannot take is
-    /// killed and released, and the job released; a kill that fails too is recorded, not raised, so the caller reads why the
-    /// birth failed, and neither release is skipped. Adopting the system process (id 4) fails at its first step, the open of
-    /// its handle, and its kill fails too: both are refused to every caller.</summary>
+    /// <summary>⛔ A BIRTH THAT FAILS KILLS ITS ROOT AND RAISES ITS OWN ERROR. A root the job does not take would wait
+    /// suspended, outside any tree, for ever; the failed birth kills it and releases it and the job, and the caller reads
+    /// the birth's own error. The birth is made to fail between the root's start and its assignment
+    /// (<see cref="ChildTree.AtBirth"/>), with the root held there so its end is read after.</summary>
     [Fact]
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    public void ABirthThatFails_RaisesItsOwnError_NotTheKillAfterIt()
+    public void ABirthThatFails_KillsItsRoot_AndRaisesItsOwnError()
     {
-        if (!OperatingSystem.IsWindows()) return;                       // a birth in a job is Windows'
-        bool resumed = false;
-        var refused = Assert.ThrowsAny<Exception>(() => ChildTree.Adopt(4, () => resumed = true));
-        Assert.False(resumed);
-        Assert.DoesNotContain("Process.Kill", refused.StackTrace, StringComparison.Ordinal);
-        Assert.Contains("ChildTree.BornInJob", refused.StackTrace, StringComparison.Ordinal);
+        if (!OperatingSystem.IsWindows()) return;                       // a birth in a job is Windows'; Linux's tree is a group
+        // Before the look is set: the interpreter is found by a run of its own, a birth the look would refuse too.
+        ProcessStartInfo psi = Python("-c", "pass");
+        var refusal = new InvalidOperationException("the witness refuses the birth");
+        HeldProcess? root = null;
+        ChildTree.AtBirth.Value = born =>
+        {
+            root = Held(born.Id);
+            throw refusal;
+        };
+        try
+        {
+            var raised = Assert.ThrowsAny<Exception>(() => ChildTree.Start(psi).Dispose());
+            Assert.Same(refusal, raised);
+            Assert.NotNull(root);
+            AwaitKilled(root.WaitForExit, $"{root}, the root of a failed birth", ObservationBudget.UnitMs);
+        }
+        finally
+        {
+            ChildTree.AtBirth.Value = null;
+            root?.Dispose();
+        }
+    }
+
+    /// <summary>⛔ THE UNDOING OF A FAILED BIRTH NEVER REPLACES ITS ERROR. Its kill comes first, and a kill that fails too (a
+    /// <see cref="System.ComponentModel.Win32Exception"/> from <c>TerminateProcess</c>) is recorded, never raised; the root and
+    /// the job are released either way. Read apart from a real process (<see cref="ChildTree.Undo"/>): none of a test's
+    /// processes can be made to refuse its kill.</summary>
+    [Fact]
+    public void AFailedBirthsUndoing_RecordsAKillThatFails_AndReleasesTheRootAndTheJob()
+    {
+        var done = new List<string>();
+        ChildTree.Undo("process 4242", () =>
+        {
+            done.Add("kill");
+            throw new System.ComponentModel.Win32Exception(5);
+        }, () => done.Add("root released"), () => done.Add("job released"));
+        Assert.Equal(["kill", "root released", "job released"], done);
     }
 
     // ── The retry of a program that WRITES────────────────────────────────────────────────
