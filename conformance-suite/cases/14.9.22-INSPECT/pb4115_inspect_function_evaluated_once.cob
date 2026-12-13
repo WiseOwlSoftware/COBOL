@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4115_inspect_function_evaluated_once
       *> rules: [GR-14.9.22.4-6, GR-8.4.3.2.4-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB4115. An INSPECT TALLYING whose function-identifier

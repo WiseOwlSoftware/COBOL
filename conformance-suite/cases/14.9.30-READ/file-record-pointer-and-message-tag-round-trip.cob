@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: file-record-pointer-and-message-tag-round-trip
 *> rules: [GR-14.9.30.4-13, GR-13.18.60.4-9, GR-13.18.60.4-23, GR-13.18.60.4-24, GR-13.18.5.4-4, DOC-A.1-212, DOC-A.1-216]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

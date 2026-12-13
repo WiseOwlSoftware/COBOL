@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1586_tab_in_literal
 *> rules: [DOC-A.1-157]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

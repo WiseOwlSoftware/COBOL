@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb165_dynamic_length_boundary
 *> rules: [GR-14.9.4.4-3, GR-14.9.4.4-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

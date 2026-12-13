@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5185_move_corresponding_subscript_frozen
       *> rules: [GR-14.9.25.4-11]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:14.9.25.4 GR11 (MOVE, Format 2): the results are those of separate

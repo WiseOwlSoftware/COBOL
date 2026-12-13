@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1907_past_record_whole_record
 *> rules: [GR-14.9.35.4-15, GR-14.9.51.4-13]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

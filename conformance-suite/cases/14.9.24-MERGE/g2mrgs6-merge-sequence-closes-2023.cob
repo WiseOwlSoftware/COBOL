@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2mrgs6-merge-sequence-closes-2023
       *> rules: [GR-14.9.24.4-6]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

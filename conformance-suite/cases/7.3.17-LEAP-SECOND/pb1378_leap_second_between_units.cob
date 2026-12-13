@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1378_leap_second_between_units
 *> rules: [SR-7.3.17.3-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

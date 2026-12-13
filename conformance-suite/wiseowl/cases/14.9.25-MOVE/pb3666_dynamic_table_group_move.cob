@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3666_dynamic_table_group_move
 *> rules: [GR-14.6.9.2-2, GR-14.9.25.4-6]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

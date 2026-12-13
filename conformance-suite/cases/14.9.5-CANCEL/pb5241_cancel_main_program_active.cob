@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5241_cancel_main_program_active
       *> rules: [GR-14.9.5.4-5]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
        >>TURN EC-PROGRAM-CANCEL-ACTIVE CHECKING ON

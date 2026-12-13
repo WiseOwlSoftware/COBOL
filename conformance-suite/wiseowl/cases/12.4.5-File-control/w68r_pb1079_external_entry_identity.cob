@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: w68r_pb1079_external_entry_identity
 *> rules: [GR-12.4.5.3-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> files: [w68r_w68rsame.cbl, w68r_w68rres.cbl, w68r_w68rcol.cbl, w68r_w68rkcol.cbl, w68r_w68rloc.cbl, w68r_w68rsiz.cbl, w68r_w68rsup.cbl, w68r_w68raloc.cbl]
 *> build: [w68r_w68rsame.cbl, w68r_w68rres.cbl, w68r_w68rcol.cbl, w68r_w68rkcol.cbl, w68r_w68rloc.cbl, w68r_w68rsiz.cbl, w68r_w68rsup.cbl, w68r_w68raloc.cbl, "{self}"]
 *> source-format: free

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: boolean_expression_formation
 *> rules: [SR-7.3.7.2-1, GR-7.3.7.3-1, SR-8.8.2-5, SR-8.8.2-6]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6232_evaluate_later_subject_evaluated_first
 *> rules: [GR-14.9.13.4-3, GR-14.9.13.4-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5079-format-2-no-optional-clause-legal
       *> rules: [SR-13.15.3-11]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

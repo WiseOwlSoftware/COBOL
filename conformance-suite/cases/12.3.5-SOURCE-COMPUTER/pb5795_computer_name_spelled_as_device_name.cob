@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5795_computer_name_spelled_as_device_name
       *> rules: [FMT-12.3.5.2, FMT-12.3.6.2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

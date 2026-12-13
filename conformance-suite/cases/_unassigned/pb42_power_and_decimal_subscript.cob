@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb42_power_and_decimal_subscript
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

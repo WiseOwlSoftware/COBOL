@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb83_standard_decimal_division_prescale
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

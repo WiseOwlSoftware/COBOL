@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6127_conformance_checking_off_compiles
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

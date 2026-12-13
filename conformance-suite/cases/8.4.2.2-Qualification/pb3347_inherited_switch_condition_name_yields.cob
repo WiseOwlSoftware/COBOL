@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3347_inherited_switch_condition_name_yields
       *> rules: [SR-8.4.2.2.1-1]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB3347. 8.4.6.1: "each source element may use identical user-defined words to name items independent

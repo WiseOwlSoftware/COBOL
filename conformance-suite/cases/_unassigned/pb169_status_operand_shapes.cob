@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb169_status_operand_shapes
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

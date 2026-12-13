@@ -137,7 +137,7 @@ one session.
 | Unit | Model | Starts when | Ends when |
 |---|---|---|---|
 | `wave` | Opus (the orchestrator's judgment; the implementers are routed per group by `model_rules.json`) | no DECISION row needs a judgment, nothing pending to land, and the budget says `go` | its Workflow returned (it starts no lander: the landing lane lands each DONE branch reviewed CLEAN while the wave runs, section 4.9), the ledger refreshed (`python scripts/spec/gen_ledger.py`, `references/landing.md`) and the handoff written |
-| `campaign` | Opus | only with `-Cluster <lead>[,<lead>...]`: a wave-type unit is due (a handoff named `wave` or `campaign`, or nothing else fired), a lead's cluster has a ready note and the last wave-type unit was not a `campaign`; the ready leads take turns (section 3.2, section 9.1) | as `wave`; its prompt is `units/wave.md` with `--cluster <lead>` on the `plan_wave.py` call |
+| `campaign` | Opus | only with `-Cluster <lead>[,<lead>...]`: a wave-type unit is due (a handoff named `wave` or `campaign`, or nothing else fired), a lead's cluster has a ready note the planner can plan and the last wave-type unit was not a `campaign`; the ready leads take turns (section 3.2, section 9.1) | as `wave`; its prompt is `units/wave.md` with `--cluster <lead>` on the `plan_wave.py` call |
 | `enqueue` | Sonnet (kb/Work PB6926: the judgment is in the reviewers and finishers it dispatches) | there is agent work (section 3.2 rule 4: a branch WAITING FOR REVIEW or BOUNCED, a landing lane attempt STOPPED or ENQUEUED and not yet collected), or finished branches while the lane has no current survey (a handoff that says `next_unit: enqueue` starts it only while one of these holds) | every STOPPED lane attempt has its finisher or reviewer dispatched and every ENQUEUED one its leads filed, both collected (`land_lane.py collect`; the ENQUEUED ones the unit was chosen for are collected by next_unit.py once it ends `done`), the leads filed, `prune_worktrees.py --apply` run and the ledger rendered to `{COORD}\ledger.html` (section 14). First it dispatches one read-only `cobol-reviewer` for each branch `prune_worktrees.py` lists WAITING FOR REVIEW (kb/Work PB3027); its prompt is `units/enqueue.md` (kb/Work PB3023) |
 | `decide` | Sonnet | `next_unit.py` finds a DECISION row of the landing lane's survey that no script and no finisher decides, and no `decide` unit that ended `done` was given at its tip (section 3.2 rule 2) | it has acted on every row it was given, each answer changing the row's state: LAND (`enqueue.py land`), FINISH (one `cobol-finisher` dispatched), ABANDON (recorded in the lead note's kb/Work addendum and landed), or an owner question; handed off with `next_unit` null; its prompt is `units/decide.md` |
 | `owner-question` | none | a handoff carries `owner_question` | immediately: the supervisor appends the question to `OWNER-QUESTIONS.md` and STOPS; it never guesses and never starts a session for it |
@@ -256,15 +256,25 @@ No rule chooses a unit to read the quota meter: `budget.py` anchors on the statu
 
 **The campaign rule** (`--cluster <lead>`, repeatable: the supervisor's `-Cluster`, section 9.1) decides the lane of
 every wave-type choice, from rule 3 or rule 5: `campaign` when a lead's cluster has a ready note (`work.py`'s
-`cluster_order`) and the newest `wave` or `campaign` line of `units.jsonl` is not a `campaign`, so campaign waves
-alternate with fix-lane waves; otherwise `wave`. Under the operator's CAMPAIGN-ONLY steer (section 4.8,
+`cluster_order`) that the PLANNER can plan and the newest `wave` or `campaign` line of `units.jsonl` is not a
+`campaign`, so campaign waves alternate with fix-lane waves; otherwise `wave`. THE ONE PREDICATE OF PLANNABLE WORK is
+the planner's (`plan_wave.plannability`, read from a `plan_wave.py --cluster <lead> --dry-run` plan by
+`plan_wave.plannable_cluster`): a lead whose plan places no group (every ready note awaits landing on an unlanded
+branch, waits on a same-member collision with running work, or is held by a dispatch, a blocker or an examination) is
+`waiting`, whatever the register says, and its `waiting` reason carries the planner's own (counts of the notes awaiting
+landing and waiting); the chooser holds no copy of the planner's holds. The leads are asked in turn order, only while a
+campaign unit could run (never after a `between` choice, never of a lead behind one that runs), and the run costs the
+planner's git reads, minutes on a busy tree, against the Opus unit it saves. A planner that cannot read the work (a
+stale checkout, a failed run) says so on stderr and in the choice's reason, and the register alone decides that lead.
+`--work` is a fixture register the planner cannot read, so with it the register alone decides. The fix lane's own
+`wave` choice is not asked. Under the operator's CAMPAIGN-ONLY steer (section 4.8,
 `<coord>/campaign-only.json`) no fix-lane wave runs: a ready lead gets `campaign` whatever ran last, and
 a choice with no ready lead, or with no campaign lane at all, is `idle` (the supervisor waits `-IdleSeconds`, default
 600, with the landing and review lanes ticking, then chooses again); a DECISION row, enqueue and an owner question
 still outrank it. Among several ready leads the one whose own last `campaign` line is
 oldest (never run counts as oldest; ties in `-Cluster` order) takes the turn, and the JSON names it in `cluster`. A
 wave-type choice also carries `campaign` for the lane as a whole: `run`, `between`, `waiting` (no lead has a ready
-note), `landed` (every lead's cluster is landed or retired) or `unknown`. An `enqueue` choice (rule 3 or 4) stays `enqueue`
+note the planner can plan), `landed` (every lead's cluster is landed or retired) or `unknown`. An `enqueue` choice (rule 3 or 4) stays `enqueue`
 in the campaign lane too. With `--cluster` EVERY choice but an owner
 question carries `campaigns` (`{lead: ready | waiting | landed | unknown}`; the supervisor ends a lead's lane at
 `landed`, runs the fix lane alone once no lead is left, and records the map in that unit's `units.jsonl` line) and
@@ -1254,8 +1264,14 @@ The plannable notes are exactly those `fix_clusters.py --json` lists over `clust
    planned twice), the frontier-model hold (item 9) and (c) below all read the planner's leads, never the open notes
    alone. (b) The half
    clusters, one finisher group each. (c) An `UNLANDED` branch whose commit subjects name an open note or a live
-   `FINDINGS` lead that no report covers; a branch that names one only a report already covers (a `FINDINGS`
-   branch its review finisher's newer report superseded) is skipped, not listed for judgment. Each finisher's `pred` is a fixed paragraph naming the predecessor report, branch, worktree, head and the
+   `FINDINGS` lead that no report DECIDES. A newest report decides a note only when an arm above takes it (awaiting
+   landing, a finisher, a wait); a newest report on a landed or gone branch decides nothing (`plan_held` drops such a note from
+   `newest`), so a live branch whose commit subjects name the note owns it, whoever wrote the report and whether or not it has an
+   `account` field, and is never planned over as a fresh cluster; a branch that names one only a report already covers (a `FINDINGS`
+   branch its review finisher's newer report superseded) is skipped, not listed for judgment. **A finished report on an unlanded branch holds only the notes its branch carries**: its lead, each
+   note its commit subjects name (read as surveyed, before a branch a carrier replays in full loses its own entry) and each note the branch flips to a terminal status; a note its dispatch group listed that none of these
+   covers was never started there, so no awaiting, wait or finisher of that report holds it and the cluster arms plan it, as for a landed
+   branch. Each finisher's `pred` is a fixed paragraph naming the predecessor report, branch, worktree, head and the
    branch's class (cherry-pick if unlanded, orient from the report if landed). **A carried branch** is the exception:
    when another `DONE` report's branch, not on main, contains it (`branch_carrier`, `git merge-base --is-ancestor`: a
    same-file successor merged its predecessor), its finisher merges that carrier instead of cherry-picking, because the
@@ -1443,15 +1459,16 @@ itself), ordered by the owner's `tier:` and by `blocked_by:`.
   `conformance-suite`, whose only code is its harness. A
   group's declared set, the one the partition checks, is its notes' declared sets (files and members) plus its
   primary file, which adds the file and never a member
-  (`inflight.collision_set`; DESIGN-architecture-review §8.7), for a fix-lane group too. The clusters holding one dependent's blockers MERGE when they share a depth and fit the cap, so the dependent
-  can follow one chain. Ranking puts the tier first
+  (`inflight.collision_set`; DESIGN-architecture-review §8.7), for a fix-lane group too. Clusters never merge for a dependent: blockers that share no member stay their own groups, and a dependent whose
+  blockers sit in different groups waits, with its reason, for a later wave (a shared file decides nothing; only a shared member is one change). Ranking puts the tier first
   (a cluster's is its lowest note's, and `clusters.lift_tiers` lowers a blocker's cluster to the tier of every cluster
   that waits on it, so a dependent is never lettered before its blockers' groups), then depth, then rows and harm; a
   fix-lane cluster carries no tier and depth 0, so its rank is unchanged. Everything else is the fix lane's mechanism: awaiting landing, finishers, model
   routing, budget, trains, allocation and outputs.
 - **Dependencies become successors, or one group.** A group whose notes wait on notes planned in this wave is
   absorbed into the blocker's group when their claims share a member (`inflight.hold`, kb/Work PB4396: the combination
-  answers the blocked_by), and so is one whose blocker rides on a finished branch it continues. Otherwise it joins
+  answers the blocked_by), and so is one whose blocker rides on a finished branch it continues. A shared FILE never joins a
+  step to its blocker's group (a chain of steps over one file is one wave per step). Otherwise it joins
   the TAIL of the blocker group's successor chain (`after:`), so it starts once that chain's tail has returned
   (no review loop to wait for: the landing driver reviews it), merges that tail's branch and builds on it. Nothing in a
   dependency chain is held: its links are other files' steps, and each link reviewed CLEAN lands as it comes, its
@@ -2735,9 +2752,9 @@ HEAD (the build's head stays as `built`) and lists the commits made on the train
 build's while fixes sit on the train describes no commit of the tip, and the survey would hold such trains IN FLIGHT, unseen by the
 review lane.
 
-## 18. The four flow numbers and the id ratchet (`flow_numbers.py`, `id_ratchet.py`)
+## 18. The flow numbers and the id ratchet (`flow_numbers.py`, `id_ratchet.py`)
 
-A change to the orchestrator, the planner, the gate's lanes or the loop is judged against four numbers, printed by one
+A change to the orchestrator, the planner, the gate's lanes or the loop is judged against these numbers, printed by one
 command: `python scripts/orchestrator/flow_numbers.py [--days N] [--json]` (7 days by default). A tooling note states its
 loss in them, or is retired.
 
@@ -2747,10 +2764,12 @@ loss in them, or is retired.
 | Hours, actionable to merged (median, p90) | the same commits and the notes' `filed` | merge time minus the start of the `filed` date; no actionable moment is recorded, so this is an upper bound and says so |
 | Share of actionable notes waiting, and why | `plan_wave.py --dry-run --from-budget` | the plan record `plan_wave.py --json-out` writes (`plan_record`): waiting notes plus the notes of its skipped groups (the group cap, the budget, a missing predecessor), over those plus the notes of its planned groups; notes awaiting landing are not actionable; the reasons are grouped by their leading words |
 | Dollars and gate minutes per landed note | `scripts/telemetry/usage_report.py` (`total_cost`), `landing_measure.py` records | the telemetry `cost_usd` of the events whose `event.timestamp` is inside the window, and the `local_gate_s` of landings merged in it, each over the compiler notes landed: tooling landings spend too, so they are in the numerator only |
+| Duplicate work: notes on two live branches, per 100 notes landed | the fix-lane reports in `<coord>/scratch/reports` (both accounts), the dispatch ledger's `at` and `continues`, `landing-measurements.jsonl`, the train lane's history (`built` and `bisect` members), `git merge-base --is-ancestor` on `origin/main` | a note is carried by a report's branch when it is the report's lead or the report writes a `## PB<id>` section for it that does not say not started, made or done (a dispatch group's listed notes are only dispatched). A branch is a DUPLICATE when an earlier branch of the note was still live when it began (the dispatch time of its group, else its report's write time) and it does not continue that one. An earlier branch is not live when its newest report written before then says SPLIT, when it had merged before (the recorded merge of the branch, or of the train that carried it, else an ancestor of `origin/main`), or when the new branch's ledger group names it in `continues`; a BLOCKED, DONE or READY earlier branch is live. Per 100 is over all notes landed in the window. Reports written in the window count; the full reading (about half a minute of git) is kept in `<coord>/flow-numbers-duplicates.json` for `--brief`, with its age |
+| Trains with no outcome, per 100 built | the train journals `<coord>/train-lane/<lane>/trains/<id>.jsonl` of every lane (train_state.py), and for a train older than them the lane's retired `history.jsonl` and `cycle.json` | a train (its `-b<n>` bisection subsets included) with a `built` event, or a `build-failed` event and no `built`, whose first event is inside the window; it has an outcome when a `finished` event says `green` or `red`, otherwise none: build-failed "nothing to build", parked, hung with no verdict, never finished. An open train (its journal's fold not terminal; in the retired record the train `cycle.json` names), younger than `IN_FLIGHT_MAX_H`, is in flight and counted in neither figure; an older one is a wedge and counts as no outcome |
 
 An input that cannot be read prints `UNMEASURED` and the reason (git failing, the planner refusing or printing no plan, no
 telemetry file for the window, no landing carrying a gate figure, no compiler note landed); no figure falls back to a
-default. The planner takes about a minute, so a full run keeps its waiting figure in `<coord>/flow-numbers.json`, and
+default; the per-100 figure of number 5 alone is UNMEASURED when no landed note gives its denominator. A planner change or a hold deletion is judged against numbers 5 and 6 as well as the first four. The planner takes about a minute, so a full run keeps its waiting figure in `<coord>/flow-numbers.json`, and
 `--brief`, the one line the session probe prints (`flow : ...`), reads that file and prints its age. Cases:
 `scripts/selftests/orchestrator/flow_numbers/`.
 

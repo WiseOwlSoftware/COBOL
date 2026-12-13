@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1365_turn_directive_inline_comment_is_legal
 *> rules: [SR-7.3.3-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

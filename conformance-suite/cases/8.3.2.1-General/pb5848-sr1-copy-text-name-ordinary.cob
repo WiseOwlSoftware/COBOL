@@ -2,7 +2,7 @@
       *> id: pb5848-sr1-copy-text-name-ordinary
       *> rules: [SR-8.3.2.1-1]
       *> files: [PB5848TX.cpy]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

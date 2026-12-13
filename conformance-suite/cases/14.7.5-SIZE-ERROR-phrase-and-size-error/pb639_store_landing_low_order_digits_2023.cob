@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb639_store_landing_low_order_digits_2023
       *> rules: [GR-14.7.5-3, GR-14.7.5-L3.4]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

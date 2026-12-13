@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb480_universal_match_relations
 *> rules: [GR-9.3.6-L3.3, GR-14.9.23.4-7]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

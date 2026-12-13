@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4281_respelled_division_paragraph_is_read_by_copy_and_replace
       *> rules: [GR-7.3.10.4-2, GR-7.2.4.4-2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> files: [PB4281RC.cpy]
       *> source-format: fixed
       *> portable: unverified

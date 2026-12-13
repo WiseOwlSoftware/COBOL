@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1134_method_local_storage_numeric_fill
 *> rules: [GR-14.6.2.3.2-L2.1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

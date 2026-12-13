@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5886-standard-decimal-intermediate
       *> rules: [AR-15.3-6]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

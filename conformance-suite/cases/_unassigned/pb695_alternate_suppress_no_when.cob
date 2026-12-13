@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb695_alternate_suppress_no_when
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

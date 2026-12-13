@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb346_read_retry_record_conflict_2023
 *> rules: [GR-9.1.13.8-2, GR-14.9.30.4-9]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

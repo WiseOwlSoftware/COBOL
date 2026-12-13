@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4239_cobol_words_undefine_comp_3_keeps_computational_3
 *> rules: [SR-7.3.10.3-3, GR-7.3.10.4-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

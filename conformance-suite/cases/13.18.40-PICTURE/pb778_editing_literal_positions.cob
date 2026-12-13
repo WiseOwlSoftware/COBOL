@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb778_editing_literal_positions
 *> rules: [SR-13.18.40.3-9]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

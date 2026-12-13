@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5337_generate_report_name_sums_detail_entry
       *> rules: [GR-14.9.16.4-2, GR-13.18.54.4-7]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

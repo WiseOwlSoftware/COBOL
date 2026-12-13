@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6749_wide_floor_work_bound
 *> rules: [RV-15.44.4-1, DOC-A.1-123]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

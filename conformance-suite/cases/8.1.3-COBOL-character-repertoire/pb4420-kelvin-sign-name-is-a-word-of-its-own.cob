@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4420-kelvin-sign-name-is-a-word-of-its-own
       *> rules: [GR-8.1.3.2-4]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

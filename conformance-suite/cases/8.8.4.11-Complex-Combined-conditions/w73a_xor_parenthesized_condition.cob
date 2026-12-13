@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w73a_xor_parenthesized_condition
       *> rules: [FMT-8.8.4.11.2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

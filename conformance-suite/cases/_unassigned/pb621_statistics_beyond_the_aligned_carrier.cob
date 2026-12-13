@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb621_statistics_beyond_the_aligned_carrier
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

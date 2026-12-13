@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb326_flow_report_unconditional
       *> rules: [GR-14.9.49.4-10]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

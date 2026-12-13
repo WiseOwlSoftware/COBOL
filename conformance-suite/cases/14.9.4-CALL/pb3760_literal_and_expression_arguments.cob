@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3760_literal_and_expression_arguments
 *> rules: [GR-14.9.4.4-8, GR-14.9.4.4-9, GR-8.4.3.2.4-5]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---
