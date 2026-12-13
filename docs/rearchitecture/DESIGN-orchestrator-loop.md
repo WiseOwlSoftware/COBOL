@@ -1735,6 +1735,19 @@ does not, and a loop unit's second launch is refused; `test_orchestrate_stop.ps1
 temp HOME). They need PowerShell 7 and are Windows-only (Windows Terminal, `Win32_Process`, `USERPROFILE`, junctions), which
 each part declares in its header (`# SELF-TEST-PLATFORM: windows — …`).
 
+**The harness is the one place a supervisor under test is configured, and the one end every part takes.** `Get-OrchArgs`
+gives the supervisor's command line and `Invoke-OrchEnv` its environment; `Run-Orch` waits for it, and a case that must
+bound a hang (the startup part's big-start case) starts its own process with the same two. Each default holds unless the case
+names the parameter: no real landing driver (`-LandLaneSeconds 0`; a driver is a detached process that no supervisor owns and
+that runs until something ends it), the scratch repository, no failure backoff, and a `gh` that fails at once first on
+`PATH`. Every part ends through `Complete-OrchTest`, which ends any `landing_driver.py` process still running on a
+coordination directory under the part's root (a path component named like the root, in whatever spelling the runner's
+aliased temp directory gives it) and fails the part with a line naming the case directory and the pid, so a driver a case
+starts and leaves is a failed self-test and never a quiet process; a case that asks for a driver ends it itself with
+`Stop-OrchDrivers`. `test_orchestrate_harness.ps1` holds it: no part builds a supervisor command line of its own, every part
+ends through `Complete-OrchTest`, and a stand-in driver planted by `testdata/fake-part.ps1` is ended and fails its part,
+while a driver on a directory outside the root keeps running.
+
 **Every one of them runs in every gate and in CI, found by discovery.** `scripts/self_tests.py` finds
 each `test_*.py`/`test_*.ps1` and each script that handles `--self-test` under `scripts/` and runs them all in parallel,
 each with a private `COBOL_COORD_DIR`, so none touches the live coordination directory. It is one of the gate driver's
