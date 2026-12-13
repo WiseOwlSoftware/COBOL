@@ -298,7 +298,8 @@ internal sealed class ChildTree : IDisposable
         public abstract TimeSpan ProcessorTime();
 
         /// <summary>Wait until the tree is empty or <paramref name="deadline"/> (an <see cref="Environment.TickCount64"/>)
-        /// passes. Returns the processes alive then, held and no longer the tree's to release: none when the tree is empty.</summary>
+        /// passes. Returns the processes alive then, held by the caller and not by the tree, whose release leaves them open:
+        /// none when the tree is empty.</summary>
         public abstract SurvivingTree AwaitEnd(long deadline);
 
         /// <summary>Kill every process of the tree and wait as <see cref="AwaitEnd"/> does.</summary>
