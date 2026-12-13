@@ -13,37 +13,34 @@ workstream (W1 to W11, section 12).
 
 | Part | Section | Workstream | State |
 |---|---|---|---|
-| The lane journal, the lane-health line and the measurement | 10 | W1 | BUILT (`gate-read` checks, `hand.jsonl`, `lane_measure.py`, `lane_health.py`, the probe's `lanes  :`; the figures of W2 to W6, W10 and W11 arrive with their events) |
+| The lane journal, the lane-health line and the measurement | 10 | W1 | BUILT (`gate-read` checks, `hand.jsonl`, `lane_measure.py`, `lane_health.py`, the probe's `lanes  :`; the flow figures are asked of `flow_numbers.py`; the figures of W5 and W10 arrive with their events) |
 | An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | W2 | BUILT (`Gate._verdict` and `Gate._twice`, the carry of `gate_reuse`, the lane's hold `train_lane.regate`, the held release `train_lane.hold_release`, `work.unobserved_since_fix`) |
-| Locate by probe with a base control; MAIN RED stops the line | 4 | W3 | BUILT (`probe.py`, `train.locate`, the base control `<id>-c` cached in `controls/`, `main-red.json` and `train_lane.main_red_stands`; the finisher job for `main` waits for W9) |
+| Locate by probe with a base control; MAIN RED stops the line | 4 | W3 | BUILT (`probe.py`, `train.locate`, the base control `<id>-c` cached in `controls/`, `main-red.json` and `train_lane.main_red_stands`); no lane starts a finisher for `main`: the red is the account's to fix |
 | Build-spawning tests run in their own keyed target, alone | 3.2 | W4 | BUILT |
 | The drift stage before the population; READY is a stamp | 5.1, 5.2 | W5 | designed |
-| The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | list BUILT; tree designed |
+| The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | BUILT (the list: `scripts/gate_host.py` `host_env` hands it and `tests/_shared/TrackedTree.cs` reads it; the tree: `tests/_shared/ProcessObserver.cs` owns and ends the whole process tree of what it observes) |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | W7 | BUILT (`train_state.py`, `train_lane.py`, `train.select`, `lane_replay.py`; DESIGN-orchestrator-loop.md 17.6) |
 | Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | designed |
-| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | BUILT, less the review lane's runs as jobs, the held loser of 7.5, the finisher brief and the `decide` unit (the note's addendum) (`jobs.py`, `landing_states.py`, `reports.write_lane_head`, the tick's step 5, `next_unit.pending_keys`, `prune_worktrees --owner`) |
+| Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | BUILT, less the review lane's runs as jobs: its reviewer and its conflict, refusal, findings and bounce finishers are runs its own rule recovers, and no lane starts a `main` finisher (the note's addenda) (`jobs.py`, `landing_states.py`, `reports.write_lane_head`, the tick's step 5, `next_unit.pending_keys`, `prune_worktrees --owner`) |
 | The worktree lease | 9.1 | W10 | designed |
-| The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | BUILT, less the train lane's gate read-back in OBSERVE (the note's addendum) (`landing_driver.mode`, `land_lane.py tick --observe`, `journal_bounces`, `lane_health.open_bounces`, the session-start hook's `ensure`) |
+| The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | BUILT (`landing_driver.plan_lane`, `land_lane.py tick --observe`, the train lane's observing tick `train_lane.observe`, `journal_bounces`, `lane_health.open_bounces`, the session-start hook's `ensure`) |
+| The lone branch's wait: a lone READY branch waits only while a branch of its account could join its train | 6.1 | | BUILT (`train.possible_partners`, `train.train_due`, the lane's `survey` and `shares` effects) |
+| Every state of a branch has an owner step: TURNED BACK, HELD, SHELVED; DECISION is a subject a lane parked | 7.4, 7.5 | | BUILT (`landing_states.STATES`, `landing_states.held`, `jobs.turn_back`, `review_lane.start_turn_back`, `land_lane.step_held`, `train.park_released`, `train.shelved_branches`, `land_lane.close_shelved_trains`) |
+| The tick lock's wait | 9.3 | | BUILT (`land_lane.take_tick_lock`) |
+| One driver serves every account lane and needs no session | 9.4 | | BUILT (`landing_driver.py`, `install-driver-task.ps1`, `adopt_main.py`); the owner registers the host's task once, by the one command the health line prints |
 
 ### 0.1 The order of what is left
 
-The workstreams are built in the order of the hours a branch spends between READY and `main` (decision kb/Work
-PB7114, which names the measurement and the note of each item), not of gate-hours: more of that time passes with no
-lane process running on the branch than with one, and the unlanded work waits in a state only a person leaves. Three
-items are in no workstream and come first, because every workstream is code a lane runs: a lane nothing drives runs
-none of it, and a state nothing owns ends it.
+What is left is built in the order of the hours a branch spends between READY and `main` (decision kb/Work PB7114,
+which names the measurement), not of gate-hours: more of that time passes with no lane process running on the branch
+than with one.
 
-| Order | Item | What it removes | Size | Where |
-|---|---|---|---|---|
-| 1 | A driver for every account, started at boot, that ACTs without a supervisor: `ensure` from a task that runs at startup, from the session-start hook and from the other account's driver each cycle; ACT while the account is under its quota line and no stop file stands; `main` adopted before each cycle; no shell loop ticks a lane | the hours in which nothing ticks an account's lanes (an unattended restart of the host, a session that ended); merged lane code that is not the code running | one landing | `landing_driver.py`, `install-autostart.ps1`, `scripts/hooks/session_start.py`, `orchestrate.ps1`; extends section 9.2 once W11 is BUILT |
-| 2 | A branch the train lane turns back (dropped at the build for a merge conflict, or named red) is in the state TURNED BACK, whose owner step is a finisher job the lane starts from its own brief; DECISION keeps one meaning, a subject a lane parked | unlanded branches that wait for a person to dispatch their finisher | one landing | `landing_states.py`, `prune_worktrees.py`, `review_lane.py`; extends sections 7.4 and 8 once W9 is BUILT |
-| 3 | A tick waits for the tick lock, bounded, in place of giving up at once | the ticks of one account that do nothing while the other account's step holds the lock | one small landing | `land_lane.py`, `review_lane.py` `tick` |
-| 4 | W9, W11 | a dead or finished finisher nobody closes; a bounce nobody sees | as section 12 | sections 8, 9.2 |
-| 5 | W8, with `conformance-suite/wiseowl/points-inputs.json` among its registries; W5; W10 | conflicts at the landing in derived registries; drift reds after the population | as section 12 | sections 5, 9.1 |
-| 6 | W3 | whole-population gates spent naming the member of a red a probe shows in minutes | as section 12 | section 4 |
-| 7 | W2, W4, W6 | a non-observation called a red | as section 12 | section 3 |
-| 8 | The health line's flow figures are asked of `flow_numbers.py`, and a driver that is not running stops the line while any subject is not terminal | two figures of section 10 that cannot report | one small landing | `lane_health.py` `flow_figures`, `lines` |
-| 9 | The conflict finisher's hour, measured by phase from the job records of W9 before it is designed | the largest block of agent time on a landing | a measurement, then one landing | section 8 |
+| Order | Item | What it removes | Where |
+|---|---|---|---|
+| 1 | W8, with `conformance-suite/wiseowl/points-inputs.json` among its registries; W5; W10 | conflicts at the landing in derived registries; drift reds after the population; a READY that no code checked; two writers in one worktree | sections 5 and 9.1 |
+| 2 | W9's last part: the review lane's own runs are jobs | a reviewer or a finisher of the review lane that dies is started again from nothing, under a second rule of recovery | section 8 |
+| 3 | W3's last part: MAIN RED starts a finisher job for `main` | READY branches that wait behind a red `main` for a person | sections 4 and 8 |
+| 4 | The conflict finisher's hour, measured by phase from the job records of item 2 before it is designed | the largest block of agent time on a landing | section 8 |
 
 ## 1. The measured basis
 
