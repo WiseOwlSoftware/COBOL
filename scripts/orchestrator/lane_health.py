@@ -34,9 +34,11 @@ does not mark terminal. A stop is a person's decision, so a lane stopped on purp
 while the host's scheduled task is not registered, one more line says so with the one command that registers it
 (landing_driver.task_line).
 
-Two figures belong to flow_numbers.py, which owns them, and are read from its last reading (`<coord>/flow-numbers.json`,
-its `trains_no_outcome` `per_100_built` and its `duplicate_work` `notes`) and never computed here: trains with no outcome
-per 100 built, and notes carried by two live branches. A reading that carries neither prints it UNMEASURED.
+Two figures belong to flow_numbers.py, which owns them, and are asked of it at every print, never computed here and never
+read from a file of this module's own shape: trains with no outcome per 100 built (`train_figures`, over the same window as
+the line) and notes carried by two live branches (`kept_duplicates`: the last full reading of its duplicate work, with its
+age on the line; a full reading is half a minute of git, so the line never takes one). A figure its owner cannot measure
+prints UNMEASURED and the reason the owner gives, never a number.
 
 THE TRAINS OLDER THAN THE JOURNALS. A window that reaches back past a lane's first journal holds trains only the lane's
 retired record names (`history.jsonl` and their gate logs). They are trains of the window like any other: lane_measure.py,
@@ -79,10 +81,11 @@ from standard_streams import ensure_utf8  # noqa: E402
 ACTOR_ENV = "COBOL_LANE_ACTOR"
 LANDING = pathlib.Path("landing")
 HAND = LANDING / "hand.jsonl"
-FLOW_CACHE = "flow-numbers.json"
-#: The flow_numbers.py reading's (section, field) of the two figures it owns, and their words on the line.
-FLOW_KEYS = {("trains_no_outcome", "per_100_built"): "trains with no outcome per 100 built",
-             ("duplicate_work", "notes"): "notes on two branches"}
+#: The window of every figure of the line, in days.
+WINDOW_DAYS = 7
+#: The two figures flow_numbers.py owns, as the line words them.
+FLOW_TRAINS = "trains with no outcome per 100 built"
+FLOW_DUPLICATES = "notes on two branches"
 #: How many of a lane's waiting subjects the driver's ⛔ names (the rest are counted).
 SUBJECTS_SHOWN = 3
 DAY = 86400.0
@@ -144,7 +147,7 @@ def retired_trains(cdir: pathlib.Path, account: str, since: float) -> list[lane_
             if t.source == "legacy" and t.members and lane_measure.stamp(t.train) >= since]
 
 
-def account_health(cdir: pathlib.Path, account: str, now: float, days: float = 7) -> Health:
+def account_health(cdir: pathlib.Path, account: str, now: float, days: float = WINDOW_DAYS) -> Health:
     """The figures of one account's trains over the last `days`: its journals, and the trains older than them (module doc)."""
     lane = cdir / "train-lane" / account
     h = Health(account)
@@ -309,16 +312,18 @@ def open_bounces(cdir: pathlib.Path, now: float) -> list[tuple[str, int, float]]
     return sorted(out, key=lambda b: -b[2])
 
 
-def flow_figures(cdir: pathlib.Path) -> dict[tuple[str, str], Any]:
-    """The two figures flow_numbers.py owns, from its last reading; None (printed UNMEASURED) where it carries none."""
-    reading = coord.read_json(cdir / FLOW_CACHE, None)
-    reading = reading if isinstance(reading, dict) else {}
-    out: dict[tuple[str, str], Any] = {}
-    for section, field in FLOW_KEYS:
-        sec = reading.get(section)
-        v = sec.get(field) if isinstance(sec, dict) else None
-        out[(section, field)] = round(v, 1) if isinstance(v, float) else v
-    return out
+def flow_figures(cdir: pathlib.Path, now: float) -> list[str]:
+    """The two figures flow_numbers.py owns, each asked of it and worded for the line (module doc): trains with no outcome
+    per 100 built over the line's own window, and the notes on two branches of the last full reading, with its age. A
+    figure its owner cannot measure is its words, then the owner's own wording of it (`flow_numbers.why_unmeasured`, the one
+    its report and its brief line print): UNMEASURED and the owner's reason."""
+    import flow_numbers as fn  # noqa: PLC0415  (it owns both figures)
+    end = dt.datetime.fromtimestamp(now, dt.timezone.utc)
+    figures = ((FLOW_TRAINS, fn.train_figures(cdir, end - dt.timedelta(days=WINDOW_DAYS), end),
+                lambda d: f"{d['per_100_built']:.1f} {FLOW_TRAINS}"),
+               (FLOW_DUPLICATES, fn.kept_duplicates(cdir, end),
+                lambda d: f"{d['notes']} {FLOW_DUPLICATES} ({d['age_h']:g} h old)"))
+    return [f"{words} {fn.why_unmeasured(fig)}" if fn.UNMEASURED in fig else text(fig) for words, fig, text in figures]
 
 
 def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
@@ -326,7 +331,7 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
     hands = hand_count(cdir, now)
     unclosed = unclosed_prs(cdir)
     bounces = open_bounces(cdir, now)
-    flow = flow_figures(cdir)
+    flow = flow_figures(cdir, now)
     out = []
     for name in lanes_of(cdir):
         lane = cdir / "train-lane" / name
@@ -361,8 +366,8 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
             past.append("bounce open: " + ", ".join(f"{b} #{n} {m:.0f} min" for b, n, m in bounces))
         if unclosed:
             past.append("pull request of a train that is over NOT closed: " + "; ".join(unclosed))
-        flow_txt = " · ".join(f"{v if v is not None else 'UNMEASURED'} {FLOW_KEYS[k]}" for k, v in flow.items())
-        text = (f"{h.account} 7d: {h.trains} trains, {h.red} red ({h.red_pct:.0f} %) · wasted {h.wasted_min / 60:.1f} of "
+        flow_txt = " · ".join(flow)
+        text = (f"{h.account} {WINDOW_DAYS:g}d: {h.trains} trains, {h.red} red ({h.red_pct:.0f} %) · wasted {h.wasted_min / 60:.1f} of "
                 f"{h.gate_min / 60:.1f} gate-h ({h.wasted_pct:.0f} %) · {h.unobserved} unobserved · "
                 f"{h.faults_24h} faults 24h, {len(h.parked)} parked · "
                 f"{hands} hand · stalled max {h.stalled_min:.0f} min · " + (f"held {h.held} · " if h.held else "")
