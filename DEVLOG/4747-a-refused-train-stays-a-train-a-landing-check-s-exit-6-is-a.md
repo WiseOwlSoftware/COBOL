@@ -1,4 +1,4 @@
-## A refused train stays a train: a landing check's exit 6 is a STOPPED row the review lane finishes (PB7120)
+## Entry 4747 — 2026-12-13 04:38 PST — A refused train stays a train: a landing check's exit 6 is a STOPPED row the review lane finishes (PB7120)
 
 Three GREEN trains, each reviewed CLEAN, were dissolved when `enqueue.py land` refused them exit 6 (attempts 001657 and
 001658, the conformance suite's `coverage.py --check`; 001666, NO ENTRY): the landing runner called `train.refuse`,
@@ -47,3 +47,4 @@ clone under WSL at ce5eacf607) the changed self-tests `=== SELF-TESTS: GREEN —
 the live coordination directory, `review_lane.stop_cause` reads `train-20261213T083925Z` as a bounce stop whose plan
 is "a bounce finisher". Account 1's lanes run from the main checkout, so the finisher starts at the first review-lane
 tick after that checkout is fast-forwarded (kb/Work PB7120/2026-12-13-landed-from-main.md).
+
