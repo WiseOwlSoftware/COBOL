@@ -179,18 +179,69 @@ props or targets file changes, and the test pays a nested Release build in the m
 
 ### 3.3 The observer owns the tree; the tracked-file list is handed down (W6)
 
-`ProcessObserver` starts one process, measures that process's processor time and kills that process. `cmd.exe /c
-probe.cmd`, a node dry run and a build each leave children: the "0.0 s of processor time" readings measure the shell,
-`stdout.bin` is still held by the `cobol` grandchild when the test reads it (an `IOException`, a test red), and a killed
-build keeps its analyzer dll open so the retry cannot reset the directory.
+A child is rarely one process: `cmd.exe /c probe.cmd` runs `cobol`, a node dry run runs python and git, a build runs its
+compilers. An observer that measures, kills and waits for the first process reads the shell's "0.0 s of processor time"
+while its child does the work, kills the shell and leaves the child running, hands its caller a `stdout.bin` the `cobol`
+grandchild still holds (an `IOException`, a test red), and retries over a directory a killed build's analyzer dll still
+holds. The unit of observation is the child's tree.
 
-- Every observed child starts in its own job object on Windows (a process group on Linux). The observer reports the
-  tree's processor time and its live processes, kills the tree, and returns only when the tree is empty; `SurvivedKill`
-  names the survivor.
-- A file the test reads after the child (`OemConsoleCli.Run`) is read after the tree is empty. A file still held then is
-  a `HarnessNonObservationException` that names the holder, never an `IOException`.
-- The job is the child's from its birth (`CreateProcessW` with `PROC_THREAD_ATTRIBUTE_JOB_LIST`): `HostBoundChildren`
-  records why a job assigned after `Process.Start` loses a race to a child that has made a job of its own.
+- **One launcher.** `tests/_shared/ChildTree.cs` starts every child a test runs, through the two instruments
+  (`ProcessObserver` for a child that runs to its end, `LiveProcess` for one a test talks to). The RepoDrift sweep
+  `ProcessObservationDriftTests.NoTestSource_StartsAChildOutsideTheLauncher` reads every committed C# source under
+  `tests/` for a start by the runtime (`Process`'s and `SafeProcessHandle`'s starts, the start-arguments types, `new
+  Process`) and for `ChildTree.Start`, and allows each only where it names its reason: the launcher; the store's fork
+  churn in `CommitRollbackRuntimeTests`, which must inherit every handle; `CompileWorkerDriftTests`, whose cases quote
+  starts as text; and, for a tree, the two instruments and the launcher's witnesses.
+- **Windows: a job of the tree's own, from birth.** The child is started by .NET with
+  `ProcessStartInfo.InheritedHandles = []` and `StartSuspended`, assigned to a job made with
+  `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` and no breakaway, whose one handle is the host's, and then resumed. It runs no
+  instruction outside the job, so a child that makes a job of its own at its start (node's libuv) is in the tree with
+  everything it starts: its job nests under the tree's, and nothing breaks away past the tree's. A job assigned after the
+  child runs loses that race with `ERROR_ACCESS_DENIED` (the five reds of
+  `ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm`; 25 refusals in 40 starts with the assignment held back
+  up to 100 ms). The host's death closes the job's last handle and the tree dies with it, so every child a test starts
+  dies with its host; a process the product itself starts inside a test host (`ServerActivation`'s servers) is its run
+  unit's to end, and whatever outlives a host is ended by the gate's own job (`scripts/process_job.py`).
+- **Why .NET's start and not a `CreateProcessW` of the harness's with `PROC_THREAD_ATTRIBUTE_JOB_LIST`** (decision).
+  The explicit handle list (`InheritedHandles`: the three standard handles and nothing else) is started under the shared
+  side of .NET's process-start lock, and a start that inherits every inheritable handle (`ServerActivation`, run in a test
+  host) takes its exclusive side, so no concurrent start inherits the child's pipe ends and no process outside the tree
+  holds a pipe the observer reads to its end. A `CreateProcessW` of the harness's runs outside that lock, and the one
+  public way into it (`WindowsProcessStartArguments.Start`) hands its arguments as pointers, unsafe code no test project
+  builds. Started suspended, assigned, resumed is the same birth in the job, and the shape `scripts/process_job.py` uses.
+- **Linux: a process group.** `StartDetached` makes the child call `setsid` between its fork and its exec, the one way
+  .NET starts a child in a group of its own, so it leads a session and a group, and every descendant is in the group
+  unless it makes one of its own (a daemon's `setsid`). The members are read from `/proc/<id>/stat`; a zombie holds nothing
+  and is not one. Two consequences, by decision. A dead host does not take the group with it: `PR_SET_PDEATHSIG` fires when
+  the forking thread ends, which would kill a healthy child when a pool thread retires, and the Linux runs are CI's merge
+  group and WSL legs, whose runner ends every process it started. And a .NET named synchronization object a test shares
+  with its child is named `Global\…`, because .NET scopes any other name to the session on Linux
+  (`HungChildStacksTests.LockName`).
+- **Measured, killed and waited for whole.** The tree's processor time is the job's accounting (every process that ran
+  in it, ended or not) on Windows and the group's `utime + stime + cutime + cstime` on Linux (a process reaped outside the
+  group takes its time with it). The kill is `TerminateJobObject`, or `kill(-group, SIGKILL)`. The tree has ended when no
+  process of it runs: on Windows the wait holds a `SYNCHRONIZE` handle to every process the job lists, opened before a
+  kill, and the tree has ended when the list holds no process it has not seen signaled, because Windows drops a process
+  from the list before it closes that process's handles (`scripts/process_job.py` measured it, 18 kills of 50); on Linux
+  when the group holds no live process. The observer waits for the root and then for the tree within the budget. A tree
+  still alive at the budget is killed and the attempt is `TimedOut`, its detail "its tree had used X s of processor time;
+  N live process(es): process <id> (<name>), …"; a process of the tree still alive `KillWaitMs` after the kill makes it
+  `SurvivedKill`, which names every survivor (`SurvivingTree`) for the retry to wait for by id. The retry's directory
+  reset therefore runs after the tree has ended, with no killed process holding a file of it.
+- **A file read after the child is read after the tree.** `OemConsoleCli.Run` reads its captures through `HeldFile` once
+  the observation has returned. A read another process refuses then (Windows: a sharing or lock violation; Linux:
+  `EWOULDBLOCK` from the advisory lock .NET takes for a `FileShare`) is a `HarnessNonObservationException` that names the
+  holders (Windows: the Restart Manager's `RmGetList`; Linux: the processes whose `/proc/<id>/fd` name the file), never an
+  `IOException`.
+- **A tree a child leaves running is the child's.** A daemon the child starts and leaves (an MSBuild node kept for reuse,
+  a compiler server) keeps the tree alive to the budget, so a test that runs such a tool turns the reuse off, as
+  `AnalyzerBuildsOnceDriftTests` does (`-nodeReuse:false`, `UseSharedCompilation=false`).
+- **The witnesses** are Unit's `ProcessObservationDriftTests`, each naming the class of section 1's recorded reds it
+  stands for and the record it replays: a grandchild that holds a file after its parent exits (file in use); a
+  file still held after the tree names its holder; an orphaned grandchild dies with its tree's kill while a kill by parent
+  misses it, and a shell whose child burns processor time reads the tree's (child-no-output); a child that makes a job
+  of its own at its start is in the tree with what it starts (the five `ArchReviewFleetDriftTests` reds); a tree released
+  without a kill dies, as with its host.
 - `TrackedTree` reads the file `WISEOWL_COBOL_TRACKED_FILES` names when it is set. The gate writes it once per run
   (`git ls-files -z` in the gate's own process, before any host) and sets the variable in `gate_host.host_env`. Outside a
   gate the test lists the tree itself, as now. One process the 51 files of tests depended on, per host, is gone from the
