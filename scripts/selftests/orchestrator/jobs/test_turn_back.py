@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Cases of the TURNED BACK state (DESIGN-landing-pipeline.md section 7.4) and the replays of the recorded turn-backs
-(`fixtures.TURN_BACKS`): a member a train's build dropped for its merge conflict, and one a red train's bisection named.
+(`fixtures.TURN_BACKS`): a member a train's build dropped for its merge conflict, one a red train's bisection named, and
+one the train lane's READY stamp found red (its heading names the head: the fifth turn-back, `reports.is_turn_back`).
 For each: the survey reads TURNED BACK where the code before read a DECISION nobody owned (its first check, which the
 code before fails; the control arm reads the same report with no lane's heading, the DECISION every SPLIT was), the
 review lane's tick registers one finisher job from the lane's own brief, a second tick registers none, neither the
@@ -174,10 +175,11 @@ def _replay(name: str):
     brief = Path(registered[0].brief).read_text(encoding="utf-8") if registered else ""
     merge = inc["heading"] == reports.MERGE_CONFLICT
     yield (f"{name}: the brief is the lane's own record: its turn-back section verbatim, "
-           + ("the conflict brief against origin/main" if merge else "the gate run that named it")
+           + ("the conflict brief against origin/main" if merge else
+              "the stamp's reds and its red audits' findings" if inc.get("reds") else "the gate run that named it")
            + ", and the result through `jobs.py finish`, never the report's status or HEAD",
            (f"{inc['heading']}\n{inc['section']}" in brief, f"THE CONFLICT BRIEF of {branch}" in brief,
-            inc.get("gate_log", "") in brief, f"jobs.py finish {jid}" in brief,
+            all(e in brief for e in (inc.get("gate_log", ""), *inc.get("reds", ()))), f"jobs.py finish {jid}" in brief,
             "Never write the report's status or HEAD" in brief),
            (True, merge, True, True, True))
     dicts = _survey(c, _row(c, inc, head), jobs.load(c))
@@ -220,6 +222,13 @@ def case_010_replay_a_member_train_20261213T005509Z_dropped_for_its_merge_confli
 
 def case_020_replay_the_member_red_train_20261213T013219Z_s_bisection_named(expect):
     for what, got, want in _replay("named-red-20261213T013219Z"):
+        expect.equal(what, got, want)
+
+
+def case_025_replay_the_member_the_train_lane_s_ready_stamp_found_red(expect):
+    """The fifth turn-back (`reports.is_turn_back`): a report the READY stamp turned SPLIT under
+    `## Ready stamp RED at <tip12>` is TURNED BACK, the lane's, never a DECISION nobody owns and never the planner's."""
+    for what, got, want in _replay("stamp-red-20261213T013219Z"):
         expect.equal(what, got, want)
 
 
