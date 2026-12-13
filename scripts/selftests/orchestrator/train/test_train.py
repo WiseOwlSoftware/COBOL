@@ -385,8 +385,17 @@ def case_100_a_released_unlanded_train_carries_its_members_so_plan_never_picks_t
 def case_105_a_member_at_a_new_tip_rides_the_next_train_and_a_parked_train_carries_nothing(expect):
     # A released train carries its members at the tips it merged; a member whose agent went on (a newer READY report at a
     # new head) is not carried. A released train PARKED (its stop's recovery exhausted, `park_released`) carries nothing:
-    # each member is READY for the next train, its own report untouched, and the train's gate stays in its report.
+    # each member is READY for the next train, its own report untouched (the train has no commit of its own: its
+    # repository holds no train branch), and the train's gate stays in its report.
     d = scratch_dir("train-parked-")
+    saved, tr.REPO = tr.REPO, ScratchRepo.init(d / "repo").path   # the park's git reads this world, never the checkout
+    try:
+        _parked_carries_nothing(expect, d)
+    finally:
+        tr.REPO = saved
+
+
+def _parked_carries_nothing(expect, d: Path) -> None:
     a = _report(d, 1, "a", "PB1", "READY", "b-a", "1111111")
     b = _report(d, 1, "b", "PB2", "READY", "b-b", "2222222")
     ms = [tr.Ready("b-a", a, "11111119", "operator"), tr.Ready("b-b", b, "22222229", "operator")]
