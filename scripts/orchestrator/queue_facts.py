@@ -30,7 +30,9 @@ WHAT ONE READ RETURNS ({head branch: PullRequest}, or None when GitHub could not
     commit stays in_progress, the queue empty, the merge state BLOCKED): `CheckRun.stuck`.
 `fetch_bounce_results` asks for the REDS of a bounce: it downloads the test results of the
 newest failed merge-group run of a branch's open pull request into the worktree (`gate_host.CI_BOUNCE_RESULTS`), where the
-gate runs their classes first (`gate_host.Host.fetch_bounce_results`, called before every gate's order is drawn).
+gate runs their classes first (`gate_host.Host.fetch_bounce_results`, called before every gate's order is drawn), and
+beside them that run's failed jobs' log (FAILED_LOG, read by `failed_steps`): a red audit or self-test holds no test
+result, and the landing lane classifies it from its verdict line.
 `live_heads` asks which commits the queue is TESTING: it returns the head commit of each of the
 queue's current entries (`mergeQueue(branch: "main").entries.headCommit`: the merge-group commit its workflow run tests)
 for CI's `supersede` job (scripts/orchestrator/cancel_superseded.py), which cancels every unfinished merge-group run whose
@@ -293,6 +295,9 @@ FAILED_RUNS = ('failure', 'timed_out')
 #: The artifacts of build-and-test.yml's test jobs (./.github/actions/upload-results): the TRX files of every shard.
 RESULTS_PATTERN = 'test-results-*'
 BOUNCE_SOURCE = 'SOURCE.txt'
+#: THE FAILED JOBS' LOG of the bounce's run (`gh run view <run> --log-failed`), written beside its test results: the reds
+#: no test result holds (an audit, a self-test, any job that prints `=== <NAME>: RED`) are read from it (`failed_steps`).
+FAILED_LOG = 'FAILED-LOG.txt'
 #: The sibling directory a download lands in before it replaces the results directory.
 STAGING_SUFFIX = '.fetching'
 
@@ -352,6 +357,8 @@ def fetch_bounce_results(branch: str, dest: pathlib.Path, gh: Gh | None = None) 
         except OSError:
             fetched = False
         if fetched:   # a bounce's results are some 200 MB: a re-gate of the same bounce downloads them once
+            if not (dest / FAILED_LOG).is_file():   # results fetched before the log was: the log alone is asked for
+                _failed_log(run, repo, int(newest['id']), dest)
             return BounceFetch(f'ci bounce: the failed merge-group run {newest["id"]} of pull request #{number}: its test results are already in {dest}', int(newest['id']))
         staging = dest.with_name(dest.name + STAGING_SUFFIX)
         shutil.rmtree(staging, ignore_errors=True)   # a staging directory an earlier, killed fetch left behind
@@ -363,6 +370,7 @@ def fetch_bounce_results(branch: str, dest: pathlib.Path, gh: Gh | None = None) 
                 return BounceFetch(f'ci bounce: run {newest["id"]} of pull request #{number} failed, but its test results could not be '
                         f'downloaded ({(err.strip().splitlines() or ["no reason given"])[0]}; expired, never uploaded or '
                         f'GitHub unreachable): {dest} left as it was ({_holds(dest)})')
+            _failed_log(run, repo, int(newest['id']), staging)
             (staging / BOUNCE_SOURCE).write_text(
                 f'{marker}merge group of pull request #{number}, {newest.get("conclusion")}, {newest.get("created_at") or "?"}); '
                 'fetched by queue_facts.fetch_bounce_results (kb/Work PB3644)\n', encoding='utf-8', newline='\n')
@@ -372,6 +380,65 @@ def fetch_bounce_results(branch: str, dest: pathlib.Path, gh: Gh | None = None) 
         return BounceFetch(f'ci bounce: the failed merge-group run {newest["id"]} of pull request #{number}: its test results are in {dest}', int(newest['id']))
     except (ruleset.Unobserved, ValueError, KeyError, TypeError, AttributeError, OSError) as e:
         return BounceFetch(f'ci bounce: not observed ({type(e).__name__}: {str(e).splitlines()[0] if str(e) else ""}); {dest} left as it was')
+
+
+def _failed_log(run: Gh, repo: str, run_id: int, into: pathlib.Path) -> None:
+    """Write the failed jobs' log of `run_id` (`gh run view --log-failed`) into `into`/FAILED_LOG; on a gh failure write
+    nothing, so its reader (`failed_log`) says the log was not read rather than reading an empty one as no red. A log
+    that cannot be asked for costs only the log: the test results beside it are still the run's."""
+    try:
+        rc, out, _ = run(['run', 'view', str(run_id), '--repo', repo, '--log-failed'])
+        if rc == 0 and out:
+            (into / FAILED_LOG).write_text(out, encoding='utf-8', newline='\n')
+    except (ruleset.Unobserved, OSError):
+        return
+
+
+def failed_log(dest: pathlib.Path) -> str | None:
+    """The failed jobs' log `fetch_bounce_results` wrote beside the results (FAILED_LOG), or None when there is none."""
+    try:
+        return (dest / FAILED_LOG).read_text(encoding='utf-8')
+    except OSError:
+        return None
+
+
+@dataclasses.dataclass(frozen=True)
+class FailedStep:
+    """One failed step of a failed job, as `gh run view --log-failed` prints it (`failed_steps`): the job's and the
+    step's names, the RED verdict lines it printed (`=== <NAME>: RED ...` at the start of a line, never an indented
+    inner verdict) by NAME, and the self-tests it ran RED (`self-test <path>: RED ...`, scripts/self_tests.py's line per
+    test)."""
+    job: str
+    step: str
+    verdicts: tuple[str, ...] = ()
+    self_tests: tuple[str, ...] = ()
+
+
+#: A line of `--log-failed`: `<job>\t<step>\t<ISO time> <message>`.
+LOG_LINE = re.compile(r'^(?P<job>[^\t]*)\t(?P<step>[^\t]*)\t﻿?(?:\d{4}-\d\d-\d\dT[\d:.]+Z ?)?(?P<msg>.*)$')
+#: A check's RED verdict line (the gate's and its audits' `=== <NAME>: RED`, self_tests.py's `=== SELF-TESTS: RED`): an
+#: upper-case name at the start of the message, so an indented per-test line (`    === scripts/x.py: FAIL ...`) is none.
+RED_VERDICT = re.compile(r'^=== (?P<name>[A-Z][A-Z0-9 .\-]*?): (?:RED|HANG)\b')
+#: self_tests.py's line for a self-test that did not pass: `self-test <path>[ <args>]: RED (exit N) in Ts` (or HANG).
+SELF_TEST_RED = re.compile(r'^self-test (?P<path>\S+)(?: [^:]*)?: (?:RED|HANG)\b')
+
+
+def failed_steps(log: str) -> tuple[FailedStep, ...]:
+    """THE FAILED STEPS of a run, read from its failed jobs' log (FAILED_LOG): each (job, step) in the order the log
+    prints them, with the RED verdict lines and RED self-tests it printed. Pure: the landing lane's self-test drives it on
+    a saved log. A line that is no `<job>\t<step>\t...` line is skipped."""
+    found: dict[tuple[str, str], tuple[list[str], list[str]]] = {}
+    for raw in log.splitlines():
+        m = LOG_LINE.match(raw)
+        if not m:
+            continue
+        verdicts, tests = found.setdefault((m['job'], m['step']), ([], []))
+        msg = m['msg'].rstrip()
+        if (v := RED_VERDICT.match(msg)) and v['name'] not in verdicts:
+            verdicts.append(v['name'])
+        if (t := SELF_TEST_RED.match(msg)) and t['path'] not in tests:
+            tests.append(t['path'])
+    return tuple(FailedStep(job, step, tuple(v), tuple(t)) for (job, step), (v, t) in found.items())
 
 
 #: THE PROVENANCE MARKER's reading (`fetch_bounce_results` writes it beside the downloaded results): the run, the pull
@@ -590,7 +657,7 @@ def self_test() -> int:
                                                   'conclusion': concl, 'created_at': f'2026-10-24T10:{rid % 60:02d}:00Z'}
 
     def bounce_gh(runs: list[dict], *, pr: str = '547', download_rc: int = 0, runs_rc: int = 0,
-                  asked: list[list[str]] | None = None, partial: bool = False) -> Gh:
+                  asked: list[list[str]] | None = None, partial: bool = False, log: str = '') -> Gh:
         def gh(args: list[str]) -> tuple[int, str, str]:
             if asked is not None:
                 asked.append(list(args))
@@ -600,6 +667,8 @@ def self_test() -> int:
                 return 0, pr + '\n', ''
             if args[0] == 'api':
                 return (0, json.dumps({'workflow_runs': runs}), '') if runs_rc == 0 else (1, '', 'HTTP 502')
+            if args[:2] == ['run', 'view'] and '--log-failed' in args:
+                return (0, log, '') if log else (1, '', 'unrouted')
             if args[:2] == ['run', 'download']:
                 if download_rc:
                     if partial:   # gh wrote one artifact before it died
@@ -708,6 +777,27 @@ def self_test() -> int:
                "branches or malformed items",
                bounce_run(runs, 547)['id'] == 800 and bounce_run(runs, 5)['id'] == 900 and bounce_run(runs, 9) is None
                and bounce_run([None, {}, 'x', {'head_branch': 'main'}], 547) is None, str(bounce_run(runs, 547)))
+        # THE FAILED JOBS' LOG beside the results: a red audit or self-test holds no test result.
+        red_log = ('audits (selftests)\tScript self-tests\t2026-12-13T02:37:10.5Z self-test scripts/a/test_x.py: RED (exit 1) in 0.2s\n'
+                   'audits (selftests)\tScript self-tests\t2026-12-13T02:37:10.6Z     === scripts/a/test_x.py: FAIL (1 case) ===\n'
+                   'audits (selftests)\tScript self-tests\t2026-12-13T02:39:55.9Z === SELF-TESTS: RED — 1 of 2 failed ===\n'
+                   'ci-gate\tVerdict\t2026-12-13T02:47:05.4Z ##[error]ci-gate FAILS — audits=failure\n')
+        with_log = pathlib.Path(tmp) / 'with-log'
+        fetch_bounce_results('fix', with_log, bounce_gh(runs, log=red_log))
+        no_log = pathlib.Path(tmp) / 'no-log'
+        fetch_bounce_results('fix', no_log, bounce_gh(runs))
+        unlogged = failed_log(no_log)
+        fetch_bounce_results('fix', no_log, bounce_gh(runs, log=red_log))
+        expect("a bounce's failed jobs' log is written beside its results (FAILED_LOG); a gh that cannot give it writes "
+               "none (failed_log None: a red check cannot be told from a died job), and a later fetch of the same run "
+               "asks for the log alone",
+               failed_log(with_log) == red_log and unlogged is None and failed_log(no_log) == red_log,
+               f'{failed_log(with_log)!r} {unlogged!r}')
+        expect("failed_steps: each failed step with its RED verdict names and RED self-tests; an indented per-test "
+               "verdict and ci-gate's error line are none",
+               failed_steps(red_log) == (FailedStep('audits (selftests)', 'Script self-tests', ('SELF-TESTS',),
+                                                    ('scripts/a/test_x.py',)), FailedStep('ci-gate', 'Verdict')),
+               str(failed_steps(red_log)))
     # THE COMMITS THE QUEUE IS TESTING: CI's supersede job keeps exactly these runs.
     def queue_gh(queue: object, rc: int = 0) -> Gh:
         def gh(args: list[str]) -> tuple[int, str, str]:

@@ -714,13 +714,15 @@ def wait_free(rc: int | None, worktree: str, *,
     raise ValueError(f"exit {rc} is no retry-when-free exit (WAITS)")
 
 
-def notify_account(cdir: pathlib.Path, subject: str, body: str, ref: str, say: Say, kind: str = "info") -> None:
-    """One open mailbox message per subject (the supervisor's own pattern for an owed publish), to the lane of the
-    account the loop runs under (mailbox.TO_ACCOUNT: account 1's loop alerted account 2); never fatal.
+def notify_account(cdir: pathlib.Path, subject: str, body: str, ref: str, say: Say, kind: str = "info",
+                   to: str = "") -> None:
+    """One open mailbox message per subject (the supervisor's own pattern for an owed publish), to the account lane `to`
+    (a branch's owner, owner.py) or, when it is empty, to the lane of the account the loop runs under
+    (mailbox.TO_ACCOUNT: account 1's loop alerted account 2); never fatal.
     `kind`: `info` for what that session should know, `question` for what it must decide (the queue watch's alert)."""
     try:
         import mailbox  # noqa: PLC0415
-        mailbox.send(cdir, to=mailbox.recipient(cdir, mailbox.TO_ACCOUNT), kind=kind, subject=subject, body=body[:mailbox.BODY_MAX], refs=[ref],
+        mailbox.send(cdir, to=mailbox.recipient(cdir, to or mailbox.TO_ACCOUNT), kind=kind, subject=subject, body=body[:mailbox.BODY_MAX], refs=[ref],
                      sender="loop", session=f"land_lane.py pid {os.getpid()}", unless_pending=True)
     except Exception as exc:  # noqa: BLE001  (a mailbox that cannot be written must not stop the lane; it is said)
         say(f"land lane: the account's mailbox was not written ({exc}); {subject}")
@@ -823,7 +825,7 @@ class WatchStep:
     """One read of the watch: its state after the read and, on a stalled read or a bounce, what to do about it."""
     state: str
     why: str
-    act: str = ""          # "" (nothing), RERUN, REQUEUE or ALERT; on a bounce CLASSIFY, then REQUEUE_BOUNCE
+    act: str = ""          # "" (nothing), RERUN, REQUEUE or ALERT; on a bounce CLASSIFY, then REQUEUE_BOUNCE; FINISH
     cause: str = ""        # on a stalled read: STUCK, NOT_QUEUED or CLOSED
     run: int = 0           # RERUN: the workflow run of the stuck required check
     red: str = ""          # on a classified bounce: its class (landing_measure.RED_CLASSES)
@@ -845,7 +847,8 @@ def _iso(t: str) -> dt.datetime | None:
 # anyone is blamed the lane classifies it, comparing the failed run's red cases (its test results, downloaded by
 # queue_facts.fetch_bounce_results into the worktree, where the finisher's gate reads them too) with the branch's GREEN
 # gate record (enqueue.tested_locally: the run that covers the queued head, or the run a REUSED answer names):
-#   INFRA         no test failed in the run (a job died before or outside its tests), or the run timed out, or every
+#   INFRA         no test failed in the run and no failed job printed a red verdict (a job died before or outside its
+#                 tests and its checks), or the run timed out, or every
 #                 red case is the runner's host running out (scripts/host_resources.py, the gate's own table: a primary
 #                 host-resource signature in the run); in a red with a test red beside them those cases
 #                 are set apart and the rest classified
@@ -869,10 +872,48 @@ def _iso(t: str) -> dt.datetime | None:
 # land the root fix with `enqueue.py land <branch> --fix-first "<note> run <id>"`.
 # Every queued landing could meet the same main-carried flake, so the first re-queue is the only one. An
 # INFRA red has no red case and so no key: it is re-queued once per landing as before.
+# A RED AUDIT OR SELF-TEST IS A RED CASE: the run's failed jobs' log (queue_facts.FAILED_LOG, read by
+# queue_facts.failed_steps) names each failed step; a step that runs a gate audit (gate_audits.ci_step_audits) or prints
+# a `=== <NAME>: RED` verdict line is the case `audit:<NAME>`, and each self-test self_tests.py ran RED is the case
+# `self-test:<path>` (`check_reds`). The branch's GREEN record passed every audit its lane ran (gate_audits.audits_run:
+# SELF-TESTS only when its change touched tooling) and lists every audit, so the rules above classify one too: GENUINE
+# when the record's gate did not run it, RUNNER (a Linux or runner difference: a hook's executable bit, which git on Windows
+# ignores) when it ran GREEN there. THE DECISION: an audit or a self-test is deterministic, never a flake, so a red one
+# NEVER earns the re-queue (`bounce_step`): re-running it meets the same red. It ends the
+# watch BOUNCED, the finisher's, whatever its class. INFRA stays for a failed run whose failed jobs printed no red verdict
+# and hold no red test; a run whose failed jobs' log could not be read is UNCLASSIFIED, never INFRA.
+# EVERY BOUNCED OR HELD END REACHES THE BRANCH'S OWNER THE SAME TICK: a mailbox message to its account's
+# lane (the survey row's owner, owner.py) with the pull request, run, class and reason, and a BOUNCED end marks the
+# branch's report for its finisher as the lanes mark a red member (`WatchEffects.bounced`, `finish_bounce`).
 REQUEUE_BOUNCE = "requeue-bounce"   # the WatchStep act that re-queues a bounce of a PIPELINE_CLASSES class, once
 HOLD_BOUNCE = "hold-for-fix"        # the WatchStep act that holds one whose cause was re-queued before (landing_measure.HOLD_FOR_FIX)
 CLASSIFY = "classify"               # the WatchStep act that asks for a bounce's class before the watch decides
+FINISH = "finish"                   # the WatchStep act that hands a required check's red before the queue to its finisher
 NAMED = 3                           # how many red cases a class's reason names
+AUDIT_CASE = "audit:"               # the red case of a failed audit step or `=== <NAME>: RED` line: audit:<NAME>
+SELF_TEST_CASE = "self-test:"       # the red case of a self-test self_tests.py ran RED: self-test:<path>
+SELF_TESTS = "SELF-TESTS"           # the gate audit a self-test case belongs to (gate_audits.AUDITS)
+
+
+def audit_of(case: str) -> str | None:
+    """The gate audit a red case belongs to (`audit:<NAME>` is NAME, `self-test:<path>` is SELF-TESTS), or None for a
+    test case (a trx definition name)."""
+    if case.startswith(AUDIT_CASE):
+        return case[len(AUDIT_CASE):]
+    return SELF_TESTS if case.startswith(SELF_TEST_CASE) else None
+
+
+def check_reds(steps: tuple[Any, ...], step_audits: dict[str, tuple[str, ...]]) -> frozenset[str]:
+    """THE RED CASES NO TEST RESULT HOLDS (the class section above), from the failed steps of a run
+    (queue_facts.failed_steps) and the audits each CI step runs (gate_audits.ci_step_audits): each self-test a step ran
+    RED (`self-test:<path>`), each RED verdict line's name (`audit:<NAME>`), and each audit a failed step runs that
+    printed neither (`audit:<NAME>`). A step whose self-tests are named adds no `audit:SELF-TESTS` beside them. Pure."""
+    out: set[str] = set()
+    for s in steps:
+        out |= {SELF_TEST_CASE + p for p in s.self_tests}
+        named = set(s.verdicts) | (set() if s.verdicts else set(step_audits.get(s.step, ())))
+        out |= {AUDIT_CASE + n for n in named if not (n == SELF_TESTS and s.self_tests)}
+    return frozenset(out)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -881,7 +922,8 @@ class RedFacts:
     self-test plants each arm."""
     run: int = 0                          # the failed merge-group run its results came from (0: none read)
     conclusion: str = ""                  # that run's conclusion: failure or timed_out
-    failed: frozenset[str] = frozenset()  # the red cases in its test results, by trx definition name
+    failed: frozenset[str] = frozenset()  # the red cases: its test results' by trx definition name, and its red
+                                          # audits and self-tests (`check_reds`: audit:<NAME>, self-test:<path>)
     unobserved: str = ""                  # why the run's results could not be read ("" when they were)
     record: str = ""                      # the GREEN gate run that measured the queued head ("" when there is none)
     no_record: str = ""                   # why there is none (the record's own reason, or that its results are gone)
@@ -890,6 +932,7 @@ class RedFacts:
     listed: frozenset[str] = frozenset()  # every case the record lists, run or skipped
     exhausted: frozenset[str] = frozenset()  # the red cases that are the runner's host running out
     resources: str = ""                      # what ran out, spelled for the line (host_resources.Judgement.named)
+    evidence: tuple[str, ...] = ()           # the failed jobs' log lines that say a check is red (`red_evidence`)
 
 
 def classify_red(f: RedFacts) -> tuple[str, str]:
@@ -901,10 +944,13 @@ def classify_red(f: RedFacts) -> tuple[str, str]:
         return ", ".join(names[:NAMED]) + (f" and {len(names) - NAMED} more" if len(names) > NAMED else "")
     if f.unobserved:
         return lm.UNCLASSIFIED, f"the red's test results could not be read ({f.unobserved})"
+    if checks := frozenset(c for c in f.failed if audit_of(c)):
+        return classify_checks(f, checks)
     if f.conclusion == "timed_out":
         return lm.INFRA, f"merge-group run {f.run} timed out"
     if not f.failed:
-        return lm.INFRA, f"no test failed in merge-group run {f.run}: a job died before or outside its tests"
+        return lm.INFRA, (f"no test failed and no failed job printed a red verdict in merge-group run {f.run}: a job "
+                          "died before or outside its tests and its checks")
     if f.exhausted and not f.failed - f.exhausted:
         return lm.INFRA, (f"every red case ({len(f.failed)}: {some(f.failed)}) of merge-group run {f.run} is its runner's "
                           f"host running out ({f.resources}; scripts/host_resources.py, kb/Work PB5697): no test red")
@@ -926,13 +972,54 @@ def classify_red(f: RedFacts) -> tuple[str, str]:
                        "Linux, Release, host or runner difference, or a flake")
 
 
+def classify_checks(f: RedFacts, checks: frozenset[str]) -> tuple[str, str]:
+    """(class, why) of a red whose red cases include audits or self-tests (`checks`; the class section above): a test red
+    beside them that is GENUINE, MERGE or UNCLASSIFIED decides, as it would alone; else the checks do: UNCLASSIFIED with no
+    record, GENUINE when the record's gate did not run one of them, RUNNER when every one ran GREEN there. Never INFRA:
+    a check that printed its red verdict did not die."""
+    import landing_measure as lm  # noqa: PLC0415
+
+    def some(cases: frozenset[str]) -> str:
+        names = sorted(cases)
+        return ", ".join(names[:NAMED]) + (f" and {len(names) - NAMED} more" if len(names) > NAMED else "")
+    also = f"; {len(checks)} red audit(s) or self-test(s) beside them ({some(checks)})"
+    if tests := f.failed - checks:
+        cls, why = classify_red(dataclasses.replace(f, failed=tests))
+        if cls not in lm.PIPELINE_CLASSES:
+            return cls, why + also
+    if not f.record:
+        return lm.UNCLASSIFIED, (f"{len(checks)} audit(s) or self-test(s) failed ({some(checks)}), and no gate record to "
+                                 f"compare: {f.no_record}")
+    if skipped := checks - f.passed:
+        return lm.GENUINE, (f"{len(skipped)} red audit(s) or self-test(s) the branch's gate {f.record} did not run "
+                            f"({some(skipped)}): the merge group ran them first")
+    return lm.RUNNER, (f"every red audit or self-test ({len(checks)}: {some(checks)}) ran GREEN in the branch's gate "
+                       f"{f.record}: a Linux, Release or runner difference of a deterministic check, never a flake")
+
+
+def red_evidence(log: str) -> tuple[str, ...]:
+    """The failed jobs' log lines that say a check is red, for the attribution of a train's bounce to a member
+    (train.path_offenders): each self-test's RED line and each `FAIL` line. A verdict's summary line is left out: it
+    lists the self-tests not run, which name paths no red concerns. Pure."""
+    import queue_facts  # noqa: PLC0415
+    out: list[str] = []
+    for raw in log.splitlines():
+        if m := queue_facts.LOG_LINE.match(raw):
+            msg = m["msg"].strip()
+            if queue_facts.SELF_TEST_RED.match(msg) or msg.startswith("FAIL "):
+                out.append(msg)
+    return tuple(out)
+
+
 def red_facts(att: dict[str, Any], pr: Any, fetch: Callable[[str, pathlib.Path], queue_facts.BounceFetch] | None = None) -> RedFacts:
     """THE FACTS OF A BOUNCE, read (the queue watch's `red_facts` effect): the failed merge-group run's red cases and the
     branch's GREEN gate record of the queued head (`end_head`), both in the attempt's worktree. `fetch(branch, dest)`
-    downloads the run's results (queue_facts.fetch_bounce_results, GitHub's one reader; the self-test plants it). Never
+    downloads the run's results (queue_facts.fetch_bounce_results, GitHub's one reader; the self-test plants it), and its
+    failed jobs' log beside them, whose red audits and self-tests are red cases too (`check_reds`). Never
     raises: what cannot be read is said (`unobserved`, `no_record`) and classifies UNCLASSIFIED, the finisher's, as every
     bounce was before."""
     import enqueue  # noqa: PLC0415  (the one reader of a gate record that covers a head)
+    import gate_audits  # noqa: PLC0415  (scripts/: the audits a CI step runs, the audits a gate's lane runs)
     import gate_host  # noqa: PLC0415  (scripts/: the record, the run root, where a bounce's results land)
     import gate_runs  # noqa: PLC0415
     import host_resources  # noqa: PLC0415  (scripts/: the gate's one table of host-resource signatures)
@@ -959,9 +1046,20 @@ def red_facts(att: dict[str, Any], pr: Any, fetch: Callable[[str, pathlib.Path],
             sorted(dest.rglob("*.trx"))))])
     except tp.UnreadableTrx as e:
         return RedFacts(src.run, src.conclusion, unobserved=f"a trx of run {src.run} is unreadable: {e}")
-    facts = RedFacts(src.run, src.conclusion, failed,
+    log = queue_facts.failed_log(dest)
+    if log is None:
+        return RedFacts(src.run, src.conclusion, unobserved=f"the failed jobs' log of run {src.run} is not in {dest} "
+                                                            f"({queue_facts.FAILED_LOG}): a red check cannot be told from a "
+                                                            "job that died")
+    try:
+        step_audits = gate_audits.ci_step_audits((wt / gate_audits.CI_WORKFLOW).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return RedFacts(src.run, src.conclusion, unobserved=f"the workflow {gate_audits.CI_WORKFLOW} of {wt} could not be "
+                                                            f"read ({e})")
+    checks = check_reds(queue_facts.failed_steps(log), step_audits)
+    facts = RedFacts(src.run, src.conclusion, failed | checks,
                      exhausted=frozenset(c for cs in judged.unjudged.values() for c in cs) & failed,
-                     resources=judged.named() if judged.exhausted else "")
+                     resources=judged.named() if judged.exhausted else "", evidence=red_evidence(log))
     try:
         proof = enqueue.tested_locally(wt, str(att.get("end_head") or att.get("head") or ""), MAIN)
     except (OSError, subprocess.SubprocessError, ValueError) as e:
@@ -969,6 +1067,9 @@ def red_facts(att: dict[str, Any], pr: Any, fetch: Callable[[str, pathlib.Path],
     if not proof.ok or proof.run is None:
         return dataclasses.replace(facts, no_record=proof.text)
     rec = gate_runs.read_record(proof.run) or {}
+    # Every audit is listed (the gate knows each one); a GREEN record passed the ones its lane ran.
+    ran = {name for name, _ in gate_audits.audits_run(bool(rec.get("tooling")))}
+    facts = dataclasses.replace(facts, listed=checks, passed=frozenset(c for c in checks if audit_of(c) in ran))
     # THE RUNS THAT HOLD THE EVIDENCE (kb/Work PB5099): the run that measured the head and, for a composed verdict, the
     # earlier runs of the same code state whose passes it counts (`gate_runs.measuring_runs`, the one resolution).
     measuring = gate_runs.measuring_runs(proof.run)
@@ -985,7 +1086,7 @@ def red_facts(att: dict[str, Any], pr: Any, fetch: Callable[[str, pathlib.Path],
         return dataclasses.replace(facts, no_record=f"a trx of the gate run {measured.name} is unreadable: {e}")
     listed = frozenset(n for c in cases for n in c.definitions)
     passed = frozenset(n for c in cases for n, k in c.definitions.items() if k > c.skipped[n])
-    return dataclasses.replace(facts, record=measured.name, listed=listed, passed=passed)
+    return dataclasses.replace(facts, record=measured.name, listed=facts.listed | listed, passed=facts.passed | passed)
 
 
 def bounce_step(w: dict[str, Any], pr: Any, cls: str, why: str, cases: frozenset[str] = frozenset(),
@@ -1002,6 +1103,10 @@ def bounce_step(w: dict[str, Any], pr: Any, cls: str, why: str, cases: frozenset
         return WatchStep(LEFT, f"{text}; the lane re-queued this bounce and it did not take: the enqueue unit's finisher",
                          red=cls)
     requeued = any(r.get("act") == REQUEUE_BOUNCE for r in prior)
+    if cls in lm.PIPELINE_CLASSES and (checks := sorted(c for c in cases if audit_of(c))):
+        # A red audit or self-test is deterministic: a re-run meets it again (the class section above).
+        return WatchStep(LEFT, f"{text}; a red audit or self-test ({', '.join(checks[:NAMED])}) is deterministic, never a "
+                               "flake: never re-queued: the enqueue unit's finisher", red=cls)
     if cls == lm.RUNNER and len(cases) > lm.FLAKE_CASES:
         # Review many cases that ran GREEN at the gate failing at once is no flake (a Linux, Release or runner
         # difference, or a broken runner): it is never re-run, opens no cause, and is the finisher's.
@@ -1026,12 +1131,15 @@ def watch_step(att: dict[str, Any], row_state: str | None, pr: Any, now: dt.date
                                                        without merging and without a failed run (a ruleset toggle, a
                                                        dequeue), and then it is a stalled read like any pull request
                                                        out of the queue
-      a required check FAILED before the queue, or   the watch ends: BOUNCED, the enqueue unit's finisher (
-        it conflicts with main (DIRTY)                 a conflict is the branch's: no re-run or reopen clears it)
+      a required check FAILED before the queue       FINISH: the watch ends BOUNCED, the enqueue unit's finisher, its
+                                                       report marked and its owner told (`WatchEffects.bounced`)
+      it conflicts with main (DIRTY)                 the watch ends: BOUNCED, the review lane's CONFLICT finisher's (a
+                                                       conflict is the branch's: no re-run or reopen clears it)
       the queue removed it (a merge-group red)       CLASSIFY: watch_queue reads its class
                                                        (`red_facts`, `classify_red`) and decides by `bounce_step`: an
-                                                       INFRA or RUNNER red is re-queued once, every other class, and a
-                                                       second red of the landing, ends the watch BOUNCED
+                                                       INFRA or RUNNER red with no red audit is re-queued once, every
+                                                       other, and a second red of the landing, ends the watch BOUNCED,
+                                                       handed to its finisher as FINISH is
       the head moved past the attempt's              the watch ends: a new push is a new landing, watched afresh
       any check on the head still running (its job   watching: nothing is late yet. ANY check, not only a required
         too)                                           one: `ci-gate` `needs:` every other job and has no check-run
@@ -1062,9 +1170,12 @@ def watch_step(att: dict[str, Any], row_state: str | None, pr: Any, now: dt.date
         return WatchStep(LEFT, f"pull request #{pr.number}'s head moved to {pr.head[:12]}: a new landing")
     if pr.in_queue:
         return WatchStep(IN_QUEUE, f"pull request #{pr.number} is in the merge queue")
-    if pr.red or pr.conflicts:
-        why = f"{pr.red.name} failed" if pr.red else "it conflicts with main: merge state DIRTY"
-        return WatchStep(LEFT, f"pull request #{pr.number} is BOUNCED ({why}): the enqueue unit's finisher")
+    if pr.red:   # handed to its finisher and its owner told (FINISH)
+        return WatchStep(LEFT, f"pull request #{pr.number} is BOUNCED ({pr.red.name} failed): the enqueue unit's finisher",
+                         FINISH)
+    if pr.conflicts:   # the review lane's CONFLICT finisher takes a DIRTY bounce by itself (review_lane.py)
+        return WatchStep(LEFT, f"pull request #{pr.number} is BOUNCED (it conflicts with main: merge state DIRTY): the "
+                               "enqueue unit's finisher")
     if pr.bounced:
         return WatchStep(LEFT, f"pull request #{pr.number} is BOUNCED ({pr.bounced}): its class is read first", CLASSIFY)
     # Running only while its job is SEEN running: a job the jobs API could not read (job_status '') is unknown, and an
@@ -1113,7 +1224,9 @@ class WatchEffects:
     red_facts(attempt, pr) reads a bounce's facts (`red_facts`); measure_red(pr, branch, run, class, why, act, ok, cases)
     records its class, red cases and the cause's note (landing_measure.record_red); open_causes() reads the causes
     already re-queued or held with no fix landed, after releasing each whose note is landed (`open_causes_now`, kb/Work
-    PB5483); cause_note(cases) names the open kb/Work note on origin/main that a hold of those cases names (`cause_note`)."""
+    PB5483); cause_note(cases) names the open kb/Work note on origin/main that a hold of those cases names (`cause_note`);
+    bounced(attempt, subject, body, evidence, owner) tells the branch's owning account lane of a watch that ended BOUNCED
+    and marks the branch's report for its finisher, answering what it did (`finish_bounce`)."""
     rerun: Callable[[str, int], tuple[bool, str]]
     requeue: Callable[[str, int, str], tuple[bool, str]]
     alert: Callable[[str, str, str], None]
@@ -1122,6 +1235,7 @@ class WatchEffects:
     measure_red: Callable[[int, str, int, str, str, str, bool, tuple[str, ...], str], None]
     open_causes: Callable[[], dict[str, dict]]
     cause_note: Callable[[tuple[str, ...]], str]
+    bounced: Callable[[dict[str, Any], str, str, tuple[str, ...], str], str]
 
 
 # ── THE RELEASES OF A HOLD (kb/Work PB5483): no hold outlives its cause's fix ──────────────────────────────
@@ -1281,7 +1395,46 @@ def real_effects(cdir: pathlib.Path, say: Say, repo: pathlib.Path = coord.REPO) 
         measure=measure, red_facts=red_facts, measure_red=measure_red,
         open_causes=lambda: open_causes_now(cdir, lambda note: note_landed(repo, note), say,
                                             lambda cases: cause_note(repo, cases)),
-        cause_note=lambda cases: cause_note(repo, cases))
+        cause_note=lambda cases: cause_note(repo, cases),
+        bounced=lambda att, subject, body, evidence, to: finish_bounce(cdir, att, subject, body, evidence, to, say))
+
+
+#: The section a BOUNCED watch appends to the branch's own report, and the section a bounced train's shelved report
+#: carries (`finish_bounce`).
+BOUNCED_SECTION = "## Merge queue BOUNCED"
+
+
+def finish_bounce(cdir: pathlib.Path, att: dict[str, Any], subject: str, body: str, evidence: tuple[str, ...], to: str,
+                  say: Say) -> str:
+    """A WATCH THAT ENDED BOUNCED, handed to its finisher the same tick: the branch's report is marked
+    as the lanes mark a red member, and the branch's owning account lane (`to`, the survey row's owner; the loop's own
+    when it is unknown) is told with a mailbox question. A TRAIN is released as a refused one is (train.refuse): its
+    report shelved with the bounce, each member READY for the next train or, when a red line names a path it changes
+    (`evidence`), SPLIT for its finisher. Any other branch's own newest report turns SPLIT (train.turn_split, from READY
+    or DONE) with a BOUNCED_SECTION, so the wave planner plans its finisher. Never raises: what could not be marked is
+    said in the message. Returns what it did, one clause."""
+    import reports as reports_mod  # noqa: PLC0415
+    import train  # noqa: PLC0415  (it imports enqueue: only a bounce needs it)
+    branch = str(att.get("branch"))
+    why = f"{body} (land-lane attempt {att.get('id')}, log {att.get('log')})"
+    rdir = coord.reports_dir(str(cdir))
+    try:
+        done = train.refuse(branch, why, rdir, evidence="\n".join(evidence), section=BOUNCED_SECTION,
+                            event="the merge queue BOUNCED it")
+        if done is not None:
+            did = (f"train report shelved ({done.shelved.name}); READY again: {', '.join(done.ready) or 'none'}; SPLIT "
+                   f"(a red line names its path): {', '.join(done.split) or 'none'}")
+        elif (own := train.newest_by_branch(reports_mod.load_reports(rdir, cdir)).get(branch)) is not None:
+            train.turn_split(own, BOUNCED_SECTION, why, statuses=("READY", "DONE"))
+            did = f"its report {own.path.name} is SPLIT for its finisher"
+        else:
+            did = "no report names the branch: nothing marked"
+    except (OSError, ValueError, SystemExit, subprocess.SubprocessError) as e:
+        did = f"its report could NOT be marked ({type(e).__name__}: {str(e)[:160]})"
+    notify_account(cdir, subject, f"Handed to its finisher: {did}. {body}", str(att.get("log") or ""), say,
+                   kind="question", to=to)
+    say(f"land lane: {branch}: bounced: {did}")
+    return did
 
 
 def watch_text(att: dict[str, Any]) -> str:
@@ -1318,6 +1471,7 @@ def watch_queue(cdir: pathlib.Path, branches: dict[str, list[dict[str, Any]]], r
     # lifecycle): its pull request is merged, not closed by hand.
     states = {r["name"]: "LANDED" if r.get("content") in prune_worktrees.LANDED_CONTENT else r.get("state")
               for r in rows}
+    owners = {r["name"]: str(r.get("owner") or "") for r in rows}   # the account lane a BOUNCED end is told to
     for branch, atts in branches.items():
         att = atts[-1]
         if not finished(att) or classify(att) != DONE:
@@ -1331,7 +1485,16 @@ def watch_queue(cdir: pathlib.Path, branches: dict[str, list[dict[str, Any]]], r
             say(f"land lane: {branch}: queue watch: {step.why} — NOT acted on: {held}")
             continue
         if step.act == CLASSIFY:
-            classify_bounce(att, w, pr, branch, effects, say, now)
+            classify_bounce(att, w, pr, branch, effects, say, now, owners.get(branch, ""))
+            continue
+        if step.act == FINISH:
+            say(f"land lane: {branch}: queue watch: {step.why}")
+            w.update(state=step.state, why=step.why, pr=pr.number, at=now.isoformat(timespec="seconds"),
+                     finisher=effects.bounced(
+                         att, f"Landing BOUNCED: PR #{pr.number} ({branch}): {pr.red.name} failed",
+                         f"{step.why}. Read its run with `gh run view {pr.red.run or '<run>'} --log-failed`.", (),
+                         owners.get(branch, "")))
+            update(att, {"watch": w})
             continue
         w.update(state=step.state, why=step.why, pr=pr.number if pr else (w.get("pr") or att.get("pr")),
                  at=now.isoformat(timespec="seconds"))
@@ -1367,12 +1530,14 @@ def watch_queue(cdir: pathlib.Path, branches: dict[str, list[dict[str, Any]]], r
 
 
 def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str, effects: WatchEffects, say: Say,
-                    now: dt.datetime) -> None:
+                    now: dt.datetime, owner: str = "") -> None:
     """A merge-group red, classified and acted on (the class section above): its facts read
     (`effects.red_facts`), its class decided (`classify_red`), the watch's step taken (`bounce_step`): an INFRA or
     RUNNER red is re-queued once (`effects.requeue`, enqueue.requeue: a refused or failed re-queue ends the watch
     BOUNCED, the finisher's, never silence), every other ends it BOUNCED with its class. Each red is recorded on the
-    watch (`reds`, which `bounce_step` reads to re-queue a landing once) and in landing_measure.py's record."""
+    watch (`reds`, which `bounce_step` reads to re-queue a landing once) and in landing_measure.py's record. A watch that
+    ends BOUNCED is handed to its finisher the same tick (`effects.bounced`: the branch's report marked, its `owner`
+    account lane told); a HELD one alerts as before."""
     import landing_measure as lm  # noqa: PLC0415  (the record's vocabulary of acts)
     facts = effects.red_facts(att, pr)
     cls, why = classify_red(facts)
@@ -1403,6 +1568,11 @@ def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str
                                              "removed": pr.removed, "at": at}])
     effects.measure_red(pr.number, branch, facts.run, cls, why, act, ok, tuple(sorted(facts.failed)), note)
     say(f"land lane: {branch}: queue watch: {step.why}" + (f" — requeue done: {detail}" if step.act else ""))
+    if step.state == LEFT and step.act != HOLD_BOUNCE:
+        w["finisher"] = effects.bounced(
+            att, f"Landing BOUNCED: PR #{pr.number} ({branch}) — {cls} in merge-group run {facts.run}",
+            f"{step.why}. Read the run with `gh run view {facts.run} --log-failed`; its results are in the worktree's "
+            "TestResults/ci-bounce.", facts.evidence, owner)
     update(att, {"watch": w})
 
 

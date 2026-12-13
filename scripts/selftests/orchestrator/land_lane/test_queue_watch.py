@@ -59,8 +59,23 @@ update = ll.update
 watch_step = ll.watch_step
 watch_text = ll.watch_text
 
+REPO = pathlib.Path(__file__).resolve().parents[4]
+#: THE SAVED FAILED JOBS' LOG of a merge-group run (`gh run view <run> --log-failed`, its `audits (selftests)`
+#: and `ci-gate` lines, an excerpt): one self-test RED on Linux, no test red.
+PR2746_LOG = REPO / "scripts" / "orchestrator" / "testdata" / "run-49056857341-log-failed.txt"
+PR2746_SELF_TEST = "self-test:scripts/selftests/hooks/lease_commit_guard/test_guard.py"
+
+
+def _plant_workflow(worktree: pathlib.Path) -> None:
+    """The repository's CI workflow in a planted worktree, where red_facts reads which audit each CI step runs."""
+    import gate_audits  # noqa: PLC0415
+    dest = worktree / gate_audits.CI_WORKFLOW
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text((REPO / gate_audits.CI_WORKFLOW).read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+
+
 # the world's state: bound by the cases in order, read by the later ones
-acts = answered = bounce_dir = c14 = c15 = enq = f14 = f15 = f19 = facts = fetch = fetched = gate = green_gate = lm = n18 = n_of = plant_bounce = planted = pr = pr18 = pr19 = queue_facts = quiet = rec_ = red_gate = reopen_q = rerun_q = root = ruleset = running_gate = stuck_gate = t = tp = watch = None
+acts = answered = bounce_dir = pr2746 = pr2746_facts = c14 = c15 = enq = f14 = f15 = f19 = facts = fetch = fetched = gate = green_gate = lm = n18 = n_of = plant_bounce = planted = pr = pr18 = pr19 = queue_facts = quiet = rec_ = red_gate = reopen_q = rerun_q = root = ruleset = running_gate = stuck_gate = t = tp = watch = None
 
 
 def case_000_queue_watch_under_a_stop_it_reads_but_acts_on_no(expect):
@@ -348,7 +363,8 @@ def case_016_a_remedy_github_does_not_answer_gh_s_timeout_is(expect):
         measure=lambda number, b, read, cause, act, ok: recorded.append(("measure", number, read, act, ok)),
         red_facts=lambda att, pr_: RedFacts(unobserved="not asked: no bounce here"),
         measure_red=lambda number, b, run, cls, why, act, ok, cases, cause: recorded.append(("red", number, cls)),
-        open_causes=lambda: {}, cause_note=lambda cases: "")
+        open_causes=lambda: {}, cause_note=lambda cases: "",
+        bounced=lambda att, subject, body, evidence, to: recorded.append(("bounced", subject)) or "planted")
     try:
         launched = f16.tick(c16)
         hung = None
@@ -427,6 +443,12 @@ def case_018_red_facts_results_of_an_older_bounce_are_never_t(expect):
             f"GitHub Actions run 9001 (merge group of pull request #{number}, {conclusion}, x); planted\n",
             encoding="utf-8", newline="\n")
         tp.synthetic_trx(bounce_dir / "test-results-unit" / "u.trx", cases, messages=messages)
+        # a test red's failed jobs' log: a test shard's step and ci-gate's verdict, no red check
+        (bounce_dir / queue_facts.FAILED_LOG).write_text(
+            "Linux shard 1/16\tTest\t2026-10-31T10:00:00.0Z Failed!  - Failed: 1\n"
+            "ci-gate\tVerdict\t2026-10-31T10:01:00.0Z ##[error]ci-gate FAILS — linux-shard=failure\n",
+            encoding="utf-8", newline="\n")
+        _plant_workflow(bounce_dir.parents[1])
     att18 = {"branch": "w18", "worktree": str(wt18), "end_head": "h18"}
     pr18 = queue_facts.PullRequest(893, "u", "h18", False, "", "BLOCKED", "FAILED_CHECKS at 2026-10-31T10:00:00Z",
                                    (green_gate,), "o/r")
@@ -706,6 +728,176 @@ def case_023_review_round_2_kb_work_pb5483_a_runner_red_of_mo(expect):
            and named_by_hand == (0, 2, 2) and "R.Case" not in by_hand_released,
            f"{too_many} {small} {named_one!r} {mention_only!r} {ambiguous!r} {first_read} {second_read} "
            f"{landed_read} {named_by_hand} {by_hand_released}")
+
+
+def case_024_pr_2746_a_red_self_test_is_a_red_case_never_infra(expect):
+    global pr2746, pr2746_facts
+    # THE REPLAY of the saved failed jobs' log: the run failed in `audits (selftests)` alone, one
+    # self-test RED on Linux (a hook without its executable bit), no trx case red: the trx alone read INFRA, and the
+    # saved log makes the self-test a red case.
+    log = PR2746_LOG.read_text(encoding="utf-8")
+    steps = queue_facts.failed_steps(log)
+    selftests = [s for s in steps if s.job == "audits (selftests)"]
+    gate_steps = [s for s in steps if s.job == "ci-gate"]
+    expect("failed_steps reads the saved log of run 49056857341: the self-tests step names its RED self-test and its "
+           "`=== SELF-TESTS: RED` verdict (never the indented per-test `=== ...: FAIL` line), ci-gate's step no verdict",
+           len(selftests) == 1 and selftests[0].self_tests == ("scripts/selftests/hooks/lease_commit_guard/test_guard.py",)
+           and selftests[0].verdicts == ("SELF-TESTS",) and len(gate_steps) == 1 and not gate_steps[0].verdicts
+           and not gate_steps[0].self_tests, str(steps))
+    wt = root / "wt-w2746"
+    rec_dir = wt / gate_runs.RUN_ROOT / "000001-20261213T002743Z"
+    rec_dir.mkdir(parents=True)
+    record = {"schema": gate_runs.RECORD_SCHEMA, "verdict": "GREEN", "line": "=== planted ===", "exit_code": 0,
+              "head": "h2746", "tree": "T", "head_tree": "T", "lane": "full", "tooling": True}
+    (rec_dir / "verdict.json").write_text(json.dumps(record), encoding="utf-8", newline="\n")
+    tp.synthetic_trx(rec_dir / "Unit.trx", [("A.Pass", ["Passed"])])
+    dest = wt / gate_host.CI_BOUNCE_RESULTS
+    (dest / "test-results-Linux-shard-1").mkdir(parents=True)
+    (dest / queue_facts.BOUNCE_SOURCE).write_text(
+        "GitHub Actions run 49056857341 (merge group of pull request #2746, failure, x); planted\n",
+        encoding="utf-8", newline="\n")
+    tp.synthetic_trx(dest / "test-results-Linux-shard-1" / "Unit.trx", [("A.Pass", ["Passed"])])
+    (dest / queue_facts.FAILED_LOG).write_text(log, encoding="utf-8", newline="\n")
+    _plant_workflow(wt)
+    att = {"branch": "train-20261213T002418Z", "worktree": str(wt), "end_head": "h2746"}
+    pr2746 = queue_facts.PullRequest(2746, "u", "h2746", False, "", "BLOCKED", "FAILED_CHECKS at 2026-12-13T02:47:25Z",
+                                     (green_gate,), "o/r")
+
+    def answers(run: int) -> Any:
+        return lambda b, d: queue_facts.BounceFetch("ci bounce: planted", run)
+    pr2746_facts = red_facts(att, pr2746, answers(49056857341))
+    cls, why = classify_red(pr2746_facts)
+    trx_alone = classify_red(dataclasses.replace(pr2746_facts, failed=pr2746_facts.failed - {PR2746_SELF_TEST}))
+    step = bounce_step({}, pr2746, cls, why, pr2746_facts.failed, frozenset())
+    expect("red_facts on PR #2746's run: its one red case is the self-test (the trx alone hold none and read INFRA, the "
+           "defect); the record ran the self-tests GREEN (tooling), so it is RUNNER, a Linux difference of a "
+           "deterministic check, and the watch never re-queues it: BOUNCED, the finisher's, its red lines the evidence",
+           pr2746_facts.failed == {PR2746_SELF_TEST} and trx_alone[0] == lm.INFRA and cls == lm.RUNNER
+           and "never a flake" in why and step.state == LEFT and step.act == "" and "deterministic" in step.why
+           and any("test_guard.py: RED" in e for e in pr2746_facts.evidence)
+           and any(e.startswith("FAIL ") and "pre-commit" in e for e in pr2746_facts.evidence)
+           and not any("not run on linux" in e for e in pr2746_facts.evidence),
+           f"{pr2746_facts} {cls} {why} {trx_alone} {step}")
+    (rec_dir / "verdict.json").write_text(json.dumps({**record, "tooling": False}), encoding="utf-8", newline="\n")
+    unrun = red_facts(att, pr2746, answers(49056857341))
+    (rec_dir / "verdict.json").write_text(json.dumps(record), encoding="utf-8", newline="\n")
+    (dest / queue_facts.FAILED_LOG).write_text("".join(ln + "\n" for ln in log.splitlines() if ln.startswith("ci-gate")),
+                                               encoding="utf-8", newline="\n")
+    died = red_facts(att, pr2746, answers(49056857341))
+    (dest / queue_facts.FAILED_LOG).unlink()
+    no_log = red_facts(att, pr2746, answers(49056857341))
+    (dest / queue_facts.FAILED_LOG).write_text(
+        "audits (citations)\tLine endings — LF in every tracked text file, index and checkout (line_endings.py --check)"
+        "\t2026-12-13T02:37:10.0Z scripts/x.py: CRLF\n", encoding="utf-8", newline="\n")
+    silent = red_facts(att, pr2746, answers(49056857341))
+    expect("a self-test the record's gate did not run (its change touched no tooling) is GENUINE; a run whose failed jobs "
+           "printed no red verdict and hold no red test is INFRA (a job that died); a run whose failed jobs' log was not "
+           "fetched is UNCLASSIFIED, never INFRA; an audit step that fails without a verdict line is named by the "
+           "workflow step that runs it (gate_audits.ci_step_audits)",
+           classify_red(unrun)[0] == lm.GENUINE and classify_red(died)[0] == lm.INFRA and not died.failed
+           and classify_red(no_log)[0] == lm.UNCLASSIFIED and "FAILED-LOG.txt" in no_log.unobserved
+           and silent.failed == {"audit:LINE ENDINGS"} and classify_red(silent)[0] == lm.RUNNER,
+           f"{unrun} {died} {no_log} {silent}")
+    (dest / queue_facts.FAILED_LOG).write_text(log, encoding="utf-8", newline="\n")
+    import gate_audits  # noqa: PLC0415
+    by_step = gate_audits.ci_step_audits((REPO / gate_audits.CI_WORKFLOW).read_text(encoding="utf-8"))
+    spec = {k: v for k, v in by_step.items() if "verify_publishable" in k}
+    expect("ci_step_audits on the repository's workflow: each audit step names its one audit, the step that runs "
+           "verify_publishable.py --edition 1985 names SPEC CORRECTIONS 1985 alone (the shorter command is its prefix), "
+           "and every self-tests step names SELF-TESTS",
+           sorted(spec.values()) == [("SPEC CORRECTIONS",), ("SPEC CORRECTIONS 1985",)]
+           and all(v == ("SELF-TESTS",) for k, v in by_step.items() if "self_tests.py" in k)
+           and any(v == ("SELF-TESTS",) for v in by_step.values()), str(by_step))
+
+
+def case_025_pr_2746_the_watch_hands_the_bounce_to_its_owner(expect):
+    # THE WATCH on the replayed red: its first red is never re-queued, and the watch ends BOUNCED with
+    # the owning account lane told and the branch handed to its finisher the same tick; a stop holds both.
+    c = fresh("pr2746")
+    b = "train-20261213T002418Z"
+    f = Fake([{**row(b, "WAITING TO LAND", "h0"), "owner": "mythos"}])
+    f.tick(c)
+    finish(c, b, 0, "ENQUEUED", end_head="h2746")
+    f.live.clear()
+    collect(c, [b], say=lambda s: None)
+    f.rows = [{**row(b, "BOUNCED", "h2746"), "owner": "mythos"}]
+    f.reds = {b: pr2746_facts}
+    f.prs, f.now = {b: pr2746}, t("19:00")
+    (lane_dir(c).parent / "STOP").write_text("", encoding="utf-8", newline="\n")
+    f.tick(c)
+    stopped = list(f.effects)
+    (lane_dir(c).parent / "STOP").unlink()
+    f.tick(c)
+    w = next(a for a in attempts(c) if a["branch"] == b).get("watch") or {}
+    told = [e for e in f.effects if e[0] == "bounced"]
+    expect("queue watch on PR #2746: under a stop nothing is told or marked; then its red self-test ends the watch "
+           "BOUNCED at the FIRST red (no re-queue), recorded as the finisher's, the account lane `mythos` (the row's "
+           "owner) told with the run, class and reason, and the watch records what was marked",
+           not stopped and w.get("state") == LEFT and "deterministic" in w.get("why", "")
+           and not [e for e in f.effects if e[0] == "requeue"]
+           and ("red", 2746, b, 49056857341, lm.RUNNER, "finisher", True) in f.effects
+           and len(told) == 1 and told[0][5] == "mythos" and "49056857341" in told[0][2] and "RUNNER" in told[0][2]
+           and "test_guard.py" in told[0][3] and told[0][4] == pr2746_facts.evidence
+           and w.get("finisher") == "planted: marked",
+           f"{stopped} {w} {f.effects}")
+    # A required check red BEFORE the queue is a bounce too (FINISH), held by a stop like every act.
+    c2 = fresh("pre-queue-red")
+    f2 = Fake([{**row("w25", "WAITING TO LAND", "p0"), "owner": "operator"}])
+    f2.tick(c2)
+    finish(c2, "w25", 0, "ENQUEUED", end_head="z1")
+    f2.live.clear()
+    collect(c2, ["w25"], say=lambda s: None)
+    f2.rows = [{**row("w25", "BOUNCED", "z1"), "owner": "operator"}]
+    f2.prs, f2.now = {"w25": pr(925, red_gate)}, t("19:00")
+    f2.tick(c2)
+    f2.tick(c2)
+    w2 = next(a for a in attempts(c2) if a["branch"] == "w25").get("watch") or {}
+    told2 = [e for e in f2.effects if e[0] == "bounced"]
+    expect("queue watch: a required check red before the queue ends the watch BOUNCED, told once to its owner `operator`",
+           w2.get("state") == LEFT and len(told2) == 1 and told2[0][5] == "operator" and "ci-gate failed" in told2[0][2],
+           f"{w2} {f2.effects}")
+
+
+def case_026_finish_bounce_shelves_a_train_and_splits_a_branch(expect):
+    # THE REAL HAND-OVER: a bounced TRAIN is released as a refused one is (train.refuse with the
+    # bounce's section), any other branch's own report turns SPLIT from DONE, and the owner's inbox gets one question.
+    import mailbox  # noqa: PLC0415
+    import reports  # noqa: PLC0415
+    import train  # noqa: PLC0415
+    c = fresh("finish-bounce")
+    rdir = c / "scratch" / "reports"
+    rdir.mkdir(parents=True)
+    member = rdir / "w1a-PB1-report.md"
+    member.write_text("READY\n# PB1\n**Status:** READY · **branch:** `b-a` · **HEAD:** `1111111`\n", encoding="utf-8",
+                      newline="\n")
+    ready = train.Ready("b-a", reports.parse_report(member), "11111119", "mythos")
+    name, text = train.train_report("T9", "train-T9", str(root), "f" * 40, "e" * 40, 1, "PB1", 1, [ready], {})
+    released = rdir / name[:-len(train.PENDING)]
+    released.write_text(text.replace(train.GATE_PLACEHOLDER, "GREEN: run 1"), encoding="utf-8", newline="\n")
+    plain = rdir / "w2b-PB2-report.md"
+    plain.write_text("DONE\n# PB2\n**Status:** DONE · **branch:** `b-n` · **HEAD:** `2222222`\n", encoding="utf-8",
+                     newline="\n")
+    log = c / "attempt.log"
+    log.write_text("planted\n", encoding="utf-8", newline="\n")
+    said: list[str] = []
+    did_train = ll.finish_bounce(c, {"branch": "train-T9", "id": "1", "log": str(log)}, "Landing BOUNCED: PR #1 (train-T9)",
+                                 "pull request #1 is BOUNCED — RUNNER: a red self-test.", pr2746_facts.evidence,
+                                 "mythos", said.append)
+    did_plain = ll.finish_bounce(c, {"branch": "b-n", "id": "2", "log": str(log)}, "Landing BOUNCED: PR #2 (b-n)",
+                                 "pull request #2 is BOUNCED — GENUINE.", (), "mythos", said.append)
+    did_again = ll.finish_bounce(c, {"branch": "b-n", "id": "3", "log": str(log)}, "Landing BOUNCED: PR #3 (b-n)",
+                                 "pull request #3 is BOUNCED — GENUINE.", (), "mythos", said.append)
+    shelved = rdir / (released.name + train.SHELVED)
+    inbox = sorted(m["subject"] for m in mailbox.listing(c, "mythos"))
+    expect("finish_bounce: a bounced train's report is shelved under the bounce's section and its member is READY again; "
+           "a branch's own DONE report turns SPLIT with the section, so the planner plans its finisher; a report that "
+           "is no longer DONE is said, never raised; each bounce is one question in the owner's inbox",
+           not released.exists() and shelved.is_file() and ll.BOUNCED_SECTION in shelved.read_text(encoding="utf-8")
+           and "READY again: b-a" in did_train
+           and reports.parse_report(plain).status == "SPLIT" and ll.BOUNCED_SECTION in plain.read_text(encoding="utf-8")
+           and "SPLIT for its finisher" in did_plain and "could NOT be marked" in did_again
+           and inbox == ["Landing BOUNCED: PR #1 (train-T9)", "Landing BOUNCED: PR #2 (b-n)", "Landing BOUNCED: PR #3 (b-n)"],
+           f"{did_train} | {did_plain} | {did_again} | {inbox} | {said}")
 
 
 if __name__ == "__main__":
