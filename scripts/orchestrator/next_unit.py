@@ -177,15 +177,18 @@ def lane_why(lead: str, lane: dict) -> str:
 Planner = Callable[[str], "plan_wave.Plannable | None"]
 
 
-def ask_planner(lead: str) -> "plan_wave.Plannable | None":
-    """plan_wave.plannable_cluster: the planner's own reading is the only one of whether a lead's ready notes can be
-    planned (awaiting landing, held, colliding), so the chooser holds no copy of those rules."""
-    import plan_wave  # noqa: PLC0415  (it imports the planner's modules: only a ready lead needs it)
-    try:
-        return plan_wave.plannable_cluster(lead)
-    except plan_wave.PlanUnavailable as e:
-        print(f"next_unit: the planner could not read campaign {lead}: {e}", file=sys.stderr)
-        return None
+def planner_over(cdir: pathlib.Path) -> Planner:
+    """plan_wave.plannable_cluster over the chooser's own coordination directory `cdir`: the planner's reading is the
+    only one of whether a lead's ready notes can be planned (awaiting landing, held, colliding), so the chooser holds no
+    copy of those rules, and both read the same dispatch ledger and reports."""
+    def ask(lead: str) -> "plan_wave.Plannable | None":
+        import plan_wave  # noqa: PLC0415  (it imports the planner's modules: only a ready lead needs it)
+        try:
+            return plan_wave.plannable_cluster(lead, cdir)
+        except plan_wave.PlanUnavailable as e:
+            print(f"next_unit: the planner could not read campaign {lead}: {e}", file=sys.stderr)
+            return None
+    return ask
 
 
 #: THE OPERATOR'S CAMPAIGN-ONLY STEER: while `<coord>/campaign-only.json` exists, every wave-type choice
@@ -543,7 +546,7 @@ def main(argv: list[str] | None = None) -> int:
     raise_stall(cdir, unit_history(cdir))
     now = dt.datetime.fromisoformat(a.now) if a.now else dt.datetime.now(dt.timezone.utc)
     # The planner is asked of the real register only: `--work` is a fixture register the planner cannot read.
-    planner = ask_planner if pathlib.Path(a.work) == work.WORK else None
+    planner = planner_over(cdir) if pathlib.Path(a.work) == work.WORK else None
     choice = choose(handoff, cdir, now, a.cluster, pathlib.Path(a.work), operator, planner)
     if choice.get("unit") == "enqueue" and not pending:
         snapshot_enqueue(cdir, identity)

@@ -1151,14 +1151,16 @@ def plannability(record: Mapping[str, Any]) -> Plannable:
     return Plannable((), "the plan places no group: " + ("; ".join(parts) or "no note is ready"))
 
 
-def plannable_cluster(lead: str) -> Plannable:
-    """`plannability` of a dry-run campaign plan of `lead`, from a plan_wave.py run on this checkout: the one reading of
-    the in-flight work, the reports and the register. It forks git per branch (minutes on a busy tree), so the caller
-    asks only when the answer decides a unit. Raises PlanUnavailable when the run yields no plan."""
+def plannable_cluster(lead: str, coord_dir: pathlib.Path) -> Plannable:
+    """`plannability` of a dry-run campaign plan of `lead`, from a plan_wave.py run on this checkout over the caller's
+    coordination directory `coord_dir`: the one reading of the in-flight work, the reports and the register. It forks
+    git per branch (minutes on a busy tree), so the caller asks only when the answer decides a unit. Raises
+    PlanUnavailable when the run yields no plan."""
     with tempfile.TemporaryDirectory(prefix="plannable-") as tmp:
         out = pathlib.Path(tmp) / "plan.json"
         run = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "--cluster", lead,
-                              "--budget-points", str(PLANNABLE_POINTS), "--dry-run", "--json-out", str(out)],
+                              "--budget-points", str(PLANNABLE_POINTS), "--dry-run", "--json-out", str(out),
+                              "--coord", str(coord_dir)],
                              capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO)
         if run.returncode or not out.is_file():
             tail = (run.stdout + run.stderr).strip().splitlines()[-1:] or ["no output"]
