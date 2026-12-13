@@ -545,7 +545,7 @@ def case_130_the_audits_only_output_is_read_as_the_gate_prints_it(expect):
 
 
 def case_132_a_path_is_named_in_a_ci_log_s_absolute_spelling_and_a_tool_s_relative_one(expect):
-    # The FAIL lines of CI run 49056857341's failed log (merge group, Linux): the repository spelled from the runner's
+    # The FAIL lines of a merge group's failed log on Linux: the repository spelled from the runner's
     # checkout, so `.githooks/pre-commit` stands after `/home/runner/work/COBOL/COBOL/`.
     ci = ["audits (selftests)\tScript self-tests\t2026-12-13T02:37:10.5571365Z     FAIL     git's pre-commit hook refuses "
           "the mid-gate commit: hint: The '/home/runner/work/COBOL/COBOL/.githooks/pre-commit' hook was ignored because "

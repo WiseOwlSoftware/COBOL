@@ -766,7 +766,7 @@ def case_0914_a_probe_s_answers_and_the_red_gate_s_checks(expect):
 
 
 def case_0915_a_red_whose_finding_names_a_member_s_path_names_it_with_no_probe(expect):
-    """Step 0 of the search (DESIGN-landing-pipeline.md section 4): the gate record of train 20261213T013219Z, whose verdict
+    """Step 0 of the search (DESIGN-landing-pipeline.md section 4): a real gate record whose verdict
     itemizes two generator refusals, each a path relative to conformance-suite/ of a case one member added."""
     flag = "cases/7.3.15-FLAG-14/pb6679-flag14-national-no-picture.cob"
     deflt = "cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-default.cob"
