@@ -138,6 +138,7 @@ class CloseWorld:
 
     def finisher(self, s, tip, line):
         self.finishers.append(tip)
+        return f"a finisher job of {tip} registered"
 
     def prose(self, s):
         return "merged origin/main and resolved the conflict"
