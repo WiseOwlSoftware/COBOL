@@ -16,17 +16,26 @@ subagents of one session and share its environment and its pid.
 
 EXCLUSION IS AT THE TAKE (`take`). An absent lock is created with an atomic exclusive create. A live lease of another
 holder refuses (`LeaseHeld`, naming the holder) unless the taker PRESENTS its id (`--lease`, or WISEOWL_COBOL_LEASE in
-the environment of a process tree the holder started); a presented lease, and any lock a gate or a landing finds that
-is not a lease (an agent harness's `(pid N)` lock, a `HELD` hold, a hand lock), is NESTED: the new lease records the old
-reason in `under` and `release` writes it back. A stale lease (`alive` false: its heartbeat is stale or it was taken
-under another boot) and a dead agent's harness lock are taken over: the old file is renamed aside first, an atomic step
-only one taker wins, and a `lease-stolen` event is journaled. A starter of work (job, implementer, train, hand) never
-nests over a live lock that is not a lease: that is another agent or an operator's hold.
+the environment of a process tree the holder started); a presented lease, and any lock a gate, a landing or a probe
+finds that is not a lease (an agent harness's `(pid N)` lock, a `HELD` hold, a hand lock), is NESTED: the new lease
+records the old reason in `under` and `release` writes it back. A stale lease (`alive` false: its heartbeat is stale or
+it was taken under another boot) and a dead agent's harness lock are taken over: the old file is renamed aside first, an
+atomic step only one taker wins (the taker checks that what it moved is what it read), and a `lease-stolen` event is
+journaled. A stale lease nested over a live lock (a gate killed under a train's lease or an operator's hold) is no
+holder any more: it is set aside, the lock reverts to the lock it nested over, and the take reads that one. A starter of
+work (job, implementer, train, hand) never nests over a live lock that is not a lease: that is another agent or an
+operator's hold. A worktree its holder creates is created BORN LEASED (`mint`, then `git worktree add --lock --reason`),
+with no moment unlocked.
+
+A HOLDER THAT OUTLIVES ITS PROCESSES (the train lane: its state is its journal, DESIGN-landing-pipeline.md section 7.3)
+re-reads its lease after a crash by its kind and holder (`own`): its own live lease is resumed, anything else is taken
+as above. It gives its lease back wherever the lease stands (`surrender`): on top, or under stale layers, which are set
+aside; under a live nested holder (its own gate or probe still running) the lease is left for that holder to write back.
 
 ALIVE (`alive`). A lease taken under another boot is stale (a host restart frees every lease). Its heartbeat says the
-rest: `pid` (a gate's or a landing's own process, coord.lock_held: a reused pid is not its writer), `files` (a job's
-runner touches its file each poll; an implementer's worktree index and HEAD log move as it works) fresh within
-`quiet_s`, or `none` (a hand lease: alive until released or the host restarts).
+rest: `pid` (a gate's, a landing's or a probe's own process, coord.lock_held: a reused pid is not its writer),
+`files` (a job's runner touches its file each poll; an implementer's worktree index and HEAD log move as it works)
+fresh within `quiet_s`, or `none` (a hand lease, and a train's: alive until released or the host restarts).
 
 The commit guard (scripts/hooks/lease_commit_guard.py, git's `pre-commit` and `pre-merge-commit` hooks) refuses a commit
 in a worktree whose live lease is a gate's or a landing's unless the committer presents its id; the dispatch guard
@@ -58,13 +67,13 @@ PREFIX = "lease "
 #: The characters a lease's field values keep unencoded (Lease.reason): none that git's porcelain quotes.
 REASON_SAFE = "-._~:/@,+()"
 #: The holders of a lease: a lane's or the decide unit's job, an implementer's dispatch, the train lane, a gate run, a
-#: landing, and an operator by hand.
-KINDS = ("job", "implementer", "train", "gate", "land", "hand")
+#: landing, a probe run (scripts/probe.py), and an operator by hand.
+KINDS = ("job", "implementer", "train", "gate", "land", "probe", "hand")
 #: The holders that run INSIDE another holder's work: they nest over a presented lease or a lock that is not a lease.
-NESTING = ("gate", "land")
+NESTING = ("gate", "land", "probe")
 #: The holders during whose run no other process commits in the worktree (the commit guard): a commit mid-gate moves
-#: the tree the gate measures (TreeMoved), and one mid-landing races its merge.
-NO_COMMIT = ("gate", "land")
+#: the tree the gate measures (TreeMoved), one mid-landing races its merge, and one mid-probe moves the merge it builds.
+NO_COMMIT = ("gate", "land", "probe")
 #: The environment variable through which a holder's own process tree presents its lease's id (a gate under a job's
 #: lease, the landing's own merge commit under its land lease).
 PRESENT_ENV = "WISEOWL_COBOL_LEASE"
@@ -260,15 +269,35 @@ def _replace(path: pathlib.Path, text: str) -> None:
     os.replace(tmp, path)
 
 
-def _set_aside(path: pathlib.Path) -> bool:
-    """Move a stale lock out of the way; only one of two takers racing for it wins the rename."""
+def _set_aside(path: pathlib.Path, expected: str) -> bool:
+    """Move the lock whose reason was read as `expected` out of the way; only one of two takers racing for it wins the
+    rename, and a lock that changed between the read and the rename (another taker's new lease) is put back: False."""
     aside = path.with_name(f"locked.stale.{os.getpid()}.{secrets.token_hex(4)}")
     try:
         os.rename(path, aside)
     except FileNotFoundError:
         return False
+    moved = aside.read_text(encoding="utf-8").strip()
+    if moved != expected:
+        _create(path, moved)
     aside.unlink(missing_ok=True)
-    return True
+    return moved == expected
+
+
+def mint(kind: str, holder: str, why: str, heartbeat: dict[str, Any] | None = None) -> Lease:
+    """A new lease of `holder`, in no lock yet: what `take` writes, and the reason a holder that creates its worktree
+    passes to `git worktree add --lock --reason`, so the worktree is born leased."""
+    if kind not in KINDS:
+        raise ValueError(f"lease kind {kind!r} is not one of {KINDS}")
+    return Lease(f"L-{secrets.token_hex(6)}", kind, holder, boot_time(),
+                 dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), why, dict(heartbeat or {}), None)
+
+
+def _reverts(old: Lease | None, alive_pid: Callable[[int], str | None], lease_alive: Callable[[Lease], bool]) -> bool:
+    """Is `old`, a stale lock, a stale lease nested over a live lock? Then it is no holder: the lock reverts to the lock
+    it nested over (module doc)."""
+    return old is not None and old.under is not None and lock_kind(old.under, alive_pid,
+                                                                   lease_alive=lease_alive) not in TAKEN_OVER
 
 
 def take(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbeat: dict[str, Any] | None = None, *,
@@ -277,21 +306,23 @@ def take(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbe
          lease_alive: Callable[[Lease], bool] = alive) -> Lease:
     """Take the worktree's lease for `holder` (module doc, EXCLUSION IS AT THE TAKE): the new Lease, or LeaseHeld naming
     the live holder, or NotLinked. `present` is the id of a lease the taker runs under (`presented`)."""
-    if kind not in KINDS:
-        raise ValueError(f"lease kind {kind!r} is not one of {KINDS}")
+    minted = mint(kind, holder, why, heartbeat)
     path = lock_path(worktree)
     for _ in range(8):
         reason = read_reason(worktree)
         lk = lock_kind(reason, alive_pid, lease_alive=lease_alive)
         old = Lease.parse(reason)
-        new = Lease(f"L-{secrets.token_hex(6)}", kind, holder, boot_time(),
-                    dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), why, dict(heartbeat or {}), None)
+        new = minted
         if lk is None:
             if _create(path, new.reason()):
                 return new
             continue   # another taker created it between the read and the create: read it again
+        if lk in TAKEN_OVER and _reverts(old, alive_pid, lease_alive):
+            if _set_aside(path, reason or ""):
+                _create(path, str(old.under))   # type: ignore[union-attr]  (_reverts: a lease with `under`)
+            continue
         if lk in TAKEN_OVER:
-            if not _set_aside(path):
+            if not _set_aside(path, reason or ""):
                 continue
             new = dataclasses.replace(new, under=old.under if old else None)
             if not _create(path, new.reason()):
@@ -327,6 +358,63 @@ def release(worktree: str | pathlib.Path, lease_id: str) -> bool:
     return True
 
 
+def own(worktree: str | pathlib.Path, kind: str, holder: str, why: str, heartbeat: dict[str, Any] | None = None, *,
+        coord_dir: pathlib.Path | None = None, alive_pid: Callable[[int], str | None] = coord.process_name,
+        lease_alive: Callable[[Lease], bool] = alive) -> Lease:
+    """THE RESUME RULE of a holder that outlives its processes (module doc; DESIGN-landing-pipeline.md section 7.3): the
+    worktree's live lease of this kind and holder is the holder's own, taken before a crash, and is returned to resume
+    under; anything else goes to `take` (free or stale: taken, journaled `lease-stolen` when stale; another holder's
+    live lease: LeaseHeld). A stale layer nested over the holder's own lease (its gate killed) is set aside by `take`,
+    which then refuses the lease it reads; that lease is the holder's own and is resumed."""
+    def mine() -> Lease | None:
+        lease = Lease.parse(read_reason(worktree))
+        ok = lease is not None and (lease.kind, lease.holder) == (kind, holder) and lease_alive(lease)
+        return lease if ok else None
+    if (lease := mine()) is not None:
+        return lease
+    try:
+        return take(worktree, kind, holder, why, heartbeat, coord_dir=coord_dir, alive_pid=alive_pid,
+                    lease_alive=lease_alive)
+    except LeaseHeld:
+        if (lease := mine()) is not None:
+            return lease
+        raise
+
+
+def _beneath(lease: Lease) -> list[str]:
+    """The ids of the leases nested under `lease`, nearest first."""
+    out: list[str] = []
+    while (lease := Lease.parse(lease.under)) is not None:   # type: ignore[assignment]
+        out.append(lease.id)
+    return out
+
+
+def surrender(worktree: str | pathlib.Path, lease_id: str, *,
+              alive_pid: Callable[[int], str | None] = coord.process_name,
+              lease_alive: Callable[[Lease], bool] = alive) -> bool:
+    """Give the lease back wherever it stands (module doc): on top (`release`), or under stale layers, each set aside
+    first. -> whether the worktree no longer holds it: True when given back now, or when it is in the lock no more
+    (taken over as stale, or the worktree removed); False only while it lies under a live nested holder (a gate or
+    probe still running), which writes it back when it ends, to be given back then."""
+    for _ in range(8):
+        try:
+            reason = read_reason(worktree)
+        except NotLinked:
+            return True
+        top = Lease.parse(reason)
+        if top is None or (top.id != lease_id and lease_id not in _beneath(top)):
+            return True
+        if top.id == lease_id:
+            if release(worktree, lease_id):
+                return True
+            continue
+        if lock_kind(reason, alive_pid, lease_alive=lease_alive) not in TAKEN_OVER:
+            return False
+        if _set_aside(lock_path(worktree), reason or ""):
+            _create(lock_path(worktree), str(top.under))
+    return False
+
+
 def beat(worktree: str | pathlib.Path, lease_id: str) -> bool:
     """Touch a `files` lease's first heartbeat file (a job's runner, each poll). False when the lease is not this one."""
     try:
@@ -354,7 +442,8 @@ def implementer_heartbeat(worktree: str | pathlib.Path) -> dict[str, Any]:
 
 
 def process_heartbeat(pid: int | None = None) -> dict[str, Any]:
-    """A gate's or a landing's heartbeat: its own process, with its start time so a reused pid is not its writer."""
+    """A gate's, a landing's or a probe's heartbeat: its own process, with its start time so a reused pid is not its
+    writer."""
     pid = os.getpid() if pid is None else pid
     started = coord.process_start_time(pid)
     return {"pid": pid, "started_at": (started or dt.datetime.now(dt.timezone.utc)).isoformat()}
@@ -381,8 +470,8 @@ class Held:
 
 
 def hold(worktree: str | pathlib.Path, kind: str, holder: str, why: str, *, present: str | None = None) -> Held | None:
-    """A gate's or a landing's lease for its run, its process the heartbeat: a Held, None when the path is no linked
-    worktree (the main checkout keeps no worktree lock), LeaseHeld when a live holder refuses it."""
+    """A gate's, a landing's or a probe's lease for its run, its process the heartbeat: a Held, None when the path is no
+    linked worktree (the main checkout keeps no worktree lock), LeaseHeld when a live holder refuses it."""
     try:
         lease = take(worktree, kind, holder, why, process_heartbeat(), present=presented(present))
     except NotLinked:
