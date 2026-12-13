@@ -84,6 +84,7 @@ class FakeHost(Host):
         self.cases_run: list[str] = []
         self.committed_tree = self.trees[0]  # HEAD's tree: a gate of a clean working tree measures it
         self.slots_taken = 0
+        self.suite_seen = None   # the generated suite the suite lane handed `suite_cases`
         self.audited = self.built = self.toolchain_checked = False
         self.tooling_seen: bool | None = None   # what `audits` was told about the change
         self.change_seen: tuple[str, str] | None = None   # the (base, measured tree) `audits` was handed (kb/Work PB5225)
@@ -134,7 +135,7 @@ class FakeHost(Host):
         once the graph has loaded (a malformed one raises here, as the real host's does). The `differential` arm plants
         the conformance suite as generated, its manifest `suite_manifest`."""
         self.graph()
-        if "differential" in self.plant:
+        if "differential" in self.plant or "suite-lane" in self.plant:
             directory = self.root / "suite"
             (directory / "wiseowl").mkdir(parents=True, exist_ok=True)
             (directory / "wiseowl" / "manifest.json").write_text(json.dumps(self.suite_manifest),
@@ -230,6 +231,9 @@ class FakeHost(Host):
         if "tooling-lane" in self.plant:
             return lane_classification.Lane("tooling", "planted: 1 of 1 changed path(s) are tooling no compiler test reads", tooling=True,
                                    reads_tooling=True)
+        if "suite-lane" in self.plant:
+            return lane_classification.Lane("suite", "planted: 1 of 1 changed path(s) add conformance cases", tooling=False,
+                                            reads_tooling=False)
         return lane_classification.Lane("full", "planted: the full lane", tooling="tooling" in self.plant,
                                reads_tooling="tooling" in self.plant)
 
@@ -308,6 +312,14 @@ class FakeHost(Host):
             self.stopped_by_audit.wait(60)
         self.events.append("fetch")
         return []
+
+    def suite_cases(self, base, tree, run, suites, spawn):
+        """The planted suite lane's test: `suite-red` plants an added case that fails; it records the suite it was handed."""
+        self.events.append("suite")
+        self.suite_seen = suites
+        if "suite-red" in self.plant:
+            return False, "the 1 added case(s) ran: === CONFORMANCE RUN: RED — planted ==="
+        return True, "the 1 added case(s) ran: === CONFORMANCE RUN: GREEN — planted ==="
 
     def build(self, spawn) -> bool:
         self.built = True
