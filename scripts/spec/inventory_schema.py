@@ -247,7 +247,7 @@ def held_edition(editions: Iterable[Edition], year: int) -> Edition:
     """The held edition `year` of `editions`; an edition the inventory does not hold is a SystemExit."""
     held = {e.year: e for e in editions if e.held}
     if year not in held:
-        raise SystemExit(f"inventory: edition {year} is not held ({SCHEMA_REL} editions.of holds {sorted(held)})")
+        raise SystemExit(f"the inventory has no {year} rows yet; it holds {' and '.join(', '.join(map(str, sorted(held))).rsplit(', ', 1))}")
     return held[year]
 
 

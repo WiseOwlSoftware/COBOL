@@ -316,7 +316,8 @@ def scan(files: list[pathlib.Path], rules: dict[str, list[tuple[str, int, int]]]
 def _report(findings: list[Finding], drift: list[Finding], stats: dict[str, int], show_anchors: bool) -> None:
     print(f"{stats['files']} frozen evidence JSON(s) · {stats['citations']} line-anchored citation(s) · "
           f"{stats['ruleclaims']} grammar-rule claim(s) · {stats['markers']} {MARKER_KEY} marker(s)")
-    print(f"⛔ {len(findings)} UNMARKED CLAIM(S) THE TREE CONTRADICTS — these are defects")
+    print(f"⛔ {len(findings)} UNMARKED CLAIM(S) THE TREE CONTRADICTS — these are defects" if findings
+          else "No unmarked claim is contradicted by the tree.")
     for f in findings:
         print(f"\n  {f.rel}:{f.line} [{f.kind}] {f.where}\n     {f.says}")
     print(f"\n— {len(drift)} line-coordinate drift(s): a claimed rule that still exists but has MOVED. "
