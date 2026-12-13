@@ -20,6 +20,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// </summary>
 internal sealed class LiveProcess : IDisposable
 {
+    private readonly ChildTree _tree;
     private readonly Process _process;
     private readonly StringBuilder _stderr = new();
     private readonly string _command;
@@ -32,9 +33,10 @@ internal sealed class LiveProcess : IDisposable
 
     private readonly HostCpuTimes? _hostAtStart = HostLoad.Sample();
 
-    private LiveProcess(Process process, string command)
+    private LiveProcess(ChildTree tree, string command)
     {
-        _process = process;
+        _tree = tree;
+        _process = tree.Root;
         _command = command;
     }
 
@@ -106,22 +108,10 @@ internal sealed class LiveProcess : IDisposable
         return new(false, null, $"none within {ms} ms; {Load()}{Environment.NewLine}{Report()}");
     }
 
-    /// <summary>What the process and the host did since its start, for a non-observation: its own processor time (near zero
-    /// is blocked or starved, near the wait is spinning) and the host's load (the observer's diagnosis).</summary>
-    private string Load()
-    {
-        string own;
-        try
-        {
-            own = string.Create(System.Globalization.CultureInfo.InvariantCulture,
-                $"it had used {_process.TotalProcessorTime.TotalSeconds:0.0} s of processor time itself (its children not counted)");
-        }
-        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
-        {
-            own = $"its processor time is not readable ({e.GetType().Name})";
-        }
-        return $"{own}; {HostLoad.Describe(_hostAtStart, HostLoad.Sample())}";
-    }
+    /// <summary>What the process's tree and the host did since its start, for a non-observation: the tree's processor time
+    /// and live processes (near zero is blocked or starved, near the wait is spinning; <see cref="ChildTree.Describe"/>) and
+    /// the host's load (the observer's diagnosis).</summary>
+    private string Load() => $"{_tree.Describe()}; {HostLoad.Describe(_hostAtStart, HostLoad.Sample())}";
 
     /// <summary>Start <paramref name="psi"/> with all three standard streams redirected and its stderr drained.</summary>
     public static LiveProcess Start(ProcessStartInfo psi)
@@ -134,12 +124,9 @@ internal sealed class LiveProcess : IDisposable
         psi.StandardOutputEncoding = new UTF8Encoding(false);
         psi.StandardErrorEncoding = new UTF8Encoding(false);
         psi.StandardInputEncoding = new UTF8Encoding(false);
-        // Dispose's kill runs in this host; a host that dies first must not leave the child running, so the child is born
-        // in the host's kill-on-close job: binding it after the start loses a race to the child.
-        HostBoundChildren.BindHost();
-        var process = Process.Start(psi)
-                      ?? throw new HarnessNonObservationException($"Process.Start returned null for '{psi.FileName} {psi.Arguments}'");
-        var live = new LiveProcess(process, $"{psi.FileName} {psi.Arguments}");
+        // The child starts as the root of a tree of its own: Kill and Dispose end the whole tree, and a host that dies
+        // first takes the tree with it on Windows (the job's last handle is this host's).
+        var live = new LiveProcess(ChildTree.Start(psi), $"{psi.FileName} {psi.Arguments}");
         // Both streams are read on threads of their own, never the thread pool (a pool read waits behind
         // the tests that block the pool, and the child hangs in a full pipe).
         live._stderrPump = StreamPump.Run(live.PumpStderr, "live stderr");
@@ -213,6 +200,9 @@ internal sealed class LiveProcess : IDisposable
     /// <summary>The operating-system process id.</summary>
     public int Id => _process.Id;
 
+    /// <summary>The program's tree: its processor time and its live processes, as the launcher's witnesses read them.</summary>
+    internal ChildTree Tree => _tree;
+
     /// <summary>What the program wrote to stderr so far.</summary>
     public string Stderr { get { lock (_stderr) return _stderr.ToString(); } }
 
@@ -246,22 +236,24 @@ internal sealed class LiveProcess : IDisposable
         Xunit.Assert.True(stderr.Length == 0, $"'{_command}' exited 0 but wrote to stderr:{Environment.NewLine}{stderr}");
     }
 
-    /// <summary>End the program as a crash would: the process and its descendants are killed, with no CLOSE, no
-    /// run-unit termination and no flush. Returns once the operating system has reaped it, so every handle and
-    /// lock it held is released.</summary>
+    /// <summary>End the program as a crash would: every process of its tree is killed, with no CLOSE, no run-unit
+    /// termination and no flush. Returns once the tree is empty, every process of it gone with its handles closed, so every
+    /// handle and lock they held is released. A process still alive <see cref="ProcessObserver.SurvivorWaitMs"/> after the
+    /// kill is a non-observation that names it.</summary>
     public void Kill()
     {
-        if (!_process.HasExited)
-        {
-            try { _process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { /* already gone */ }
-        }
+        IReadOnlyList<TreeMember> survivors = _tree.Kill(ProcessObserver.SurvivorWaitMs);
+        if (survivors.Count > 0)
+            throw new HarnessNonObservationException(
+                $"⛔ HARNESS NON-OBSERVATION — the tree of '{_command}' was killed and {string.Join(", ", survivors)} still ran "
+                + $"{ProcessObserver.SurvivorWaitMs} ms later; this is NOT a value mismatch and NOT a compiler verdict.");
         _process.WaitForExit();
         _stderrPump.GetAwaiter().GetResult();
     }
 
     public void Dispose()
     {
-        Kill();
-        _process.Dispose();
+        try { Kill(); }
+        finally { _tree.Dispose(); }
     }
 }

@@ -38,8 +38,9 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// ⚖ ON THE BUDGET. An attempt is bounded by the work it was started to do, never by one fixed number:
 /// <see cref="ObservationBudget"/> gives one harness unit to a process plus one per serial round of the child processes
 /// it runs, so a script that compiles a whole suite is not killed by a budget sized for one program. A timeout reports
-/// the budget, the work it covered, the process's own processor time and the host's load across the attempt
-/// (<see cref="HostLoad"/>), so a reader can tell a starved process from a hung one.
+/// the budget, the work it covered, the processor time and the live processes of the child's whole tree
+/// (<see cref="ChildTree"/>: a shell's own reading is 0.0 s while its child does the work) and the host's load across the
+/// attempt (<see cref="HostLoad"/>), so a reader can tell a starved process from a hung one.
 /// </para>
 /// <para>
 /// ⛔ A CHILD'S CLOCK STARTS WHEN IT HOLDS ITS SLOT OF THE HOST-WIDE CHILD BUDGET. A leaf process
@@ -62,12 +63,15 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// non-observation when it cannot.
 /// </para>
 /// <para>
-/// ⛔ A KILLED PROCESS HAS NOT NECESSARILY EXITED. A process killed inside a blocking system call (a
-/// <c>MoveFileEx</c> on a loaded ReFS volume) can outlive the wait after its kill, and until it exits it
-/// holds the program's files. The wait's result is therefore read: <see cref="ProcessOutcome.SurvivedKill"/> says the
-/// process was still alive, and the retry waits for it (<see cref="ProcessObserver.SurvivorWaitMs"/>) before it restores
-/// the run directory, or raises the non-observation naming its id, so a transient hold ends in a retried observation
-/// and a lasting one in a report that names its cause.
+/// ⛔ THE CHILD IS ITS TREE, AND A KILLED PROCESS HAS NOT NECESSARILY EXITED. The child starts as the root of a tree
+/// of its own (<see cref="ChildTree"/>: a job object on Windows, a process group on Linux), and the observation ends only
+/// when the tree is empty: the root has exited and every process it started is gone with its handles closed, so a file the
+/// tree wrote is free when the caller reads it. A timeout kills the whole tree. A process killed inside a blocking system
+/// call (a <c>MoveFileEx</c> on a loaded ReFS volume) can outlive the wait after its kill, and until it exits it holds the
+/// program's files. The wait's result is therefore read: <see cref="ProcessOutcome.SurvivedKill"/> names the processes of
+/// the tree still alive, and the retry waits for them (<see cref="ProcessObserver.SurvivorWaitMs"/>) before it restores
+/// the run directory, or raises the non-observation naming them, so a transient hold ends in a retried observation and a
+/// lasting one in a report that names its cause.
 /// </para>
 /// </remarks>
 internal enum ProcessOutcome
@@ -76,50 +80,51 @@ internal enum ProcessOutcome
     Completed,
     /// <summary>The process exceeded its wall-clock budget and was killed. Its output is TRUNCATED, not wrong.</summary>
     TimedOut,
-    /// <summary>The process exceeded its budget, was killed, and was STILL ALIVE when the wait after the kill ended
-    /// (<see cref="ProcessObserver.KillWaitMs"/>). Everything <see cref="TimedOut"/> says holds, and so does this: a
-    /// process that has not exited still holds its files and its processor. <see cref="ProcessObservation.Survivor"/>
-    /// names it.</summary>
+    /// <summary>The process exceeded its budget, its tree was killed, and a process of the tree was STILL ALIVE when the
+    /// wait after the kill ended (<see cref="ProcessObserver.KillWaitMs"/>). Everything <see cref="TimedOut"/> says holds,
+    /// and so does this: a process that has not exited still holds its files and its processor.
+    /// <see cref="ProcessObservation.Survivor"/> names every such process.</summary>
     SurvivedKill,
     /// <summary>The process could not be started at all. Nothing about the program under test was observed.</summary>
     LaunchFailed,
 }
 
 /// <summary>One completed observation of a child process — or an explicit statement that none was made.</summary>
-/// <param name="Survivor">The killed process that had not exited when the wait after its kill ended; set only for
-/// <see cref="ProcessOutcome.SurvivedKill"/>.</param>
+/// <param name="Survivor">The processes of the killed tree that had not exited when the wait after its kill ended; set
+/// only for <see cref="ProcessOutcome.SurvivedKill"/>.</param>
 internal readonly record struct ProcessObservation(
-    ProcessOutcome Outcome, int ExitCode, string Stdout, string Stderr, string Detail, SurvivingProcess? Survivor = null)
+    ProcessOutcome Outcome, int ExitCode, string Stdout, string Stderr, string Detail, SurvivingTree? Survivor = null)
 {
     public bool Completed => Outcome == ProcessOutcome.Completed;
 }
 
 /// <summary>
-/// A process the observer killed that was still running when it stopped waiting for it. A process
-/// killed inside a blocking system call (a <c>MoveFileEx</c> on a loaded ReFS volume) can outlive the wait
-/// that follows its kill, and until it exits it still holds the program's files, so a retry started over them is refused
-/// for a reason that is not the program's. It is held by process id, not by <see cref="Process"/>: the observation
-/// outlives the <c>Process</c> object that <see cref="ProcessObserver.Observe"/> disposes.
+/// The processes of a killed tree that were still running when the observer stopped waiting for them. A process killed
+/// inside a blocking system call (a <c>MoveFileEx</c> on a loaded ReFS volume) can outlive the wait that follows its kill,
+/// and until it exits it still holds the program's files, so a retry started over them is refused for a reason that is
+/// not the program's. They are held by process id (<see cref="ChildTree.WaitForExitById"/>), not by the tree: the
+/// observation outlives the <see cref="ChildTree"/> that <see cref="ProcessObserver.Observe"/> releases.
 /// </summary>
-internal sealed class SurvivingProcess(int id, Func<int, int, bool> waitForExit)
+internal sealed class SurvivingTree(IReadOnlyList<TreeMember> processes, Func<int, int, bool> waitForExit)
 {
-    /// <summary>The operating-system process id.</summary>
-    public int Id { get; } = id;
+    /// <summary>The processes still running when the wait after the kill ended.</summary>
+    public IReadOnlyList<TreeMember> Processes { get; } = processes;
 
-    /// <summary>Wait up to <paramref name="milliseconds"/> for the process to exit; true when it has.</summary>
-    public bool WaitForExit(int milliseconds) => waitForExit(Id, milliseconds);
-
-    /// <summary>Wait for the process <paramref name="id"/> by id. A process that cannot be found has exited, and the id
-    /// of a process that is still running is never reused.</summary>
-    internal static bool WaitForExitById(int id, int milliseconds)
+    /// <summary>Wait up to <paramref name="milliseconds"/>, in all, for every one of them to exit; true when all have. The
+    /// first wait has the whole allowance, and each next one what is left of it.</summary>
+    public bool WaitForExit(int milliseconds)
     {
-        try
+        long deadline = Environment.TickCount64 + milliseconds;
+        int allowance = milliseconds;
+        foreach (TreeMember process in Processes)
         {
-            using var process = Process.GetProcessById(id);
-            return process.WaitForExit(milliseconds);
+            if (!waitForExit(process.Id, allowance)) return false;
+            allowance = (int)Math.Max(0, deadline - Environment.TickCount64);
         }
-        catch (ArgumentException) { return true; }          // no process has this id: it has exited
+        return true;
     }
+
+    public override string ToString() => string.Join(", ", Processes);
 }
 
 /// <summary>
@@ -140,8 +145,8 @@ internal static class ProcessObserver
 
     /// <summary>Attempt one observation within <paramref name="budget"/> (<see cref="ObservationBudget"/>: the work
     /// the process was started to do). Never throws for a process-level failure — it REPORTS it, and a timeout's
-    /// report says how much processor time the process used and how loaded the host was across the attempt, so the
-    /// next reader can tell load from a hang.</summary>
+    /// report says how much processor time the child's tree used, which of its processes were alive, and how loaded the
+    /// host was across the attempt, so the next reader can tell load from a hang.</summary>
     public static ProcessObservation Observe(ProcessStartInfo psi, string? stdinText, ObservationBudget budget)
     {
         Interlocked.Increment(ref _attempts);
@@ -182,26 +187,23 @@ internal static class ProcessObserver
 
     private static ProcessObservation ObserveHolding(ProcessStartInfo psi, string? stdinText, ObservationBudget budget, string? ledger)
     {
-        // The budget kill below runs in this host; a host that dies first must not leave the child running, so the child
-        // is born in the host's kill-on-close job: binding it after the start loses a race to the child.
-        HostBoundChildren.BindHost();
         HostCpuTimes? hostAtStart = HostLoad.Sample();
-        Process? proc;
+        ChildTree tree;
         try
         {
-            proc = Process.Start(psi);
+            // The child and every process it starts are one tree, measured, killed and waited for whole; a host that dies
+            // first takes the tree with it on Windows (the job's last handle is this host's).
+            tree = ChildTree.Start(psi);
         }
         catch (Exception e)                                     // Win32Exception, IOException, …
         {
             return new ProcessObservation(ProcessOutcome.LaunchFailed, -1, "", "",
                 $"could not start '{CommandLine(psi)}': {e.GetType().Name}: {e.Message}");
         }
-        if (proc is null)
-            return new ProcessObservation(ProcessOutcome.LaunchFailed, -1, "", "",
-                $"Process.Start returned null for '{CommandLine(psi)}'");
 
-        using (proc)
+        using (tree)
         {
+            Process proc = tree.Root;
             // Read both streams BEFORE waiting, each on a thread of its own (StreamPump): a child that fills a redirected
             // pipe blocks until it is read, and a read that waits for the thread pool waits behind the tests that block the
             // pool, so the child would hang in its write and be killed at its budget, a non-observation that is really our
@@ -219,11 +221,12 @@ internal static class ProcessObserver
 
             long startedAt = Environment.TickCount64;
             int allowedMs;
-            if (!WaitForExitWithCredit(proc.WaitForExit, () => Environment.TickCount64 - startedAt, budget,
+            // The wait is for the TREE: the root's exit, then every process it started gone with its handles closed.
+            if (!WaitForExitWithCredit(tree.WaitForEnd, () => Environment.TickCount64 - startedAt, budget,
                     () => ledger is null ? 0 : ChildSlotPool.CreditMs(ledger, budget.Parallel), out allowedMs))
             {
-                // Read before the kill: what the process itself had used, and what the host was doing meanwhile.
-                string used = OwnProcessorTime(proc);
+                // Read before the kill: what the tree had used and which of its processes ran, and what the host was doing.
+                string used = tree.Describe();
                 string host = HostLoad.Describe(hostAtStart, HostLoad.Sample());
                 string flush = HostLoad.DurableFlushLine(psi.WorkingDirectory);
                 // What it had written when it ran out of time goes to the observation log, never to the caller: a hung
@@ -234,10 +237,11 @@ internal static class ProcessObserver
                 string stacks = HungChildStacks.Capture(proc.Id);
                 HarnessLog.Record($"KILLED-STACKS  {CommandLine(psi)} :: {stacks}");
                 used = $"{used}; {stacks}";
-                try { proc.Kill(entireProcessTree: true); } catch { /* already gone */ }
+                // ⛔ The whole tree is killed, and the kill's wait is read: a killed process that has not exited holds its files.
+                IReadOnlyList<TreeMember> survivors = tree.Kill(KillWaitMs);
                 // ⛔ The partial stdout is DELIBERATELY NOT RETURNED as output. Handing a caller a truncated
                 // report is what turned a contention timeout into a golden mismatch in the first place.
-                return ReportKilled(proc.Id, allowedMs, $"{used}; {host}; {flush}", proc.WaitForExit, SurvivingProcess.WaitForExitById);
+                return ReportKilled(survivors, allowedMs, $"{used}; {host}; {flush}", ChildTree.WaitForExitById);
             }
             Task.WaitAll(outTask, errTask);
             return new ProcessObservation(ProcessOutcome.Completed, proc.ExitCode,
@@ -296,33 +300,33 @@ internal static class ProcessObserver
         return Tail("stdout", stdout) + " || " + Tail("stderr", stderr);
     }
 
-    /// <summary>How long <see cref="Observe"/> waits for a process to exit after it kills it; it stops waiting then, and
-    /// <see cref="ReportKilled"/> says whether the process had exited.</summary>
+    /// <summary>How long <see cref="Observe"/> waits for the tree to be empty after it kills it; it stops waiting then, and
+    /// <see cref="ReportKilled"/> says whether a process of it was still alive.</summary>
     internal const int KillWaitMs = 5_000;
 
-    /// <summary>How long <see cref="ObserveWithRetry"/> waits for a process that survived its kill to exit before it
-    /// refuses the retry, naming the process.</summary>
+    /// <summary>How long <see cref="ObserveWithRetry"/> waits for the processes that survived their tree's kill to exit
+    /// before it refuses the retry, naming them.</summary>
     internal const int SurvivorWaitMs = 60_000;
 
-    /// <summary>The observation of a process that exceeded its budget and has just been killed. A kill is a request, and
-    /// the process is dead only when it has exited: <paramref name="waitForExit"/> waits <see cref="KillWaitMs"/> for that,
-    /// and its result decides what the observation may say. A process that exited is
-    /// <see cref="ProcessOutcome.TimedOut"/>; one that did not is <see cref="ProcessOutcome.SurvivedKill"/>, which says so
-    /// and carries the process, so the retry can wait for it before it touches the files it holds.</summary>
-    /// <param name="id">The killed process's id.</param>
-    /// <param name="budgetMs">The budget it exceeded.</param>
-    /// <param name="measured">What was measured before the kill: its processor time and the host's load.</param>
-    /// <param name="waitForExit">Waits up to the given milliseconds for the process to exit; true when it has.</param>
-    /// <param name="waitForExitById">Waits for a process by id once its <c>Process</c> object is gone: the survivor's wait.</param>
-    internal static ProcessObservation ReportKilled(int id, int budgetMs, string measured,
-        Func<int, bool> waitForExit, Func<int, int, bool> waitForExitById)
+    /// <summary>The observation of a process whose budget ran out and whose tree has just been killed. A kill is a request,
+    /// and a process is dead only when it has exited: <paramref name="survivors"/> are the processes of the tree still alive
+    /// <see cref="KillWaitMs"/> after the kill (<see cref="ChildTree.Kill"/>), and they decide what the observation may say.
+    /// None is <see cref="ProcessOutcome.TimedOut"/>; any is <see cref="ProcessOutcome.SurvivedKill"/>, which names them and
+    /// carries them, so the retry can wait for them before it touches the files they hold.</summary>
+    /// <param name="survivors">The processes of the killed tree still alive when the wait after the kill ended.</param>
+    /// <param name="budgetMs">The budget the process exceeded.</param>
+    /// <param name="measured">What was measured before the kill: the tree's processor time and processes, and the host's load.</param>
+    /// <param name="waitForExitById">Waits for a process by id once its tree is released: the survivors' wait.</param>
+    internal static ProcessObservation ReportKilled(IReadOnlyList<TreeMember> survivors, int budgetMs, string measured,
+        Func<int, int, bool> waitForExitById)
     {
-        if (waitForExit(KillWaitMs))
+        if (survivors.Count == 0)
             return new ProcessObservation(ProcessOutcome.TimedOut, -1, "", "",
-                $"process did not exit within {budgetMs} ms and was killed; {measured}");
+                $"process did not exit within {budgetMs} ms and was killed with its tree; {measured}");
+        var survivor = new SurvivingTree(survivors, waitForExitById);
         return new ProcessObservation(ProcessOutcome.SurvivedKill, -1, "", "",
-            $"process {id} did not exit within {budgetMs} ms and was STILL ALIVE {KillWaitMs} ms after it was killed; {measured}",
-            new SurvivingProcess(id, waitForExitById));
+            $"process did not exit within {budgetMs} ms, and its tree was killed and was STILL ALIVE {KillWaitMs} ms later ({survivor}); {measured}",
+            survivor);
     }
 
     /// <summary>
@@ -355,21 +359,6 @@ internal static class ProcessObserver
             ? psi.ArgumentList.Select(a => a.Contains(' ', StringComparison.Ordinal) ? $"\"{a}\"" : a)
             : [psi.Arguments];
         return string.Join(" ", args.Prepend(psi.FileName).Where(s => s.Length > 0));
-    }
-
-    /// <summary>The processor time the process itself has used (its children are not counted), for a timeout's report:
-    /// near the budget means it was spinning, near zero that it was blocked or starved.</summary>
-    private static string OwnProcessorTime(Process proc)
-    {
-        try
-        {
-            return string.Create(System.Globalization.CultureInfo.InvariantCulture,
-                $"it had used {proc.TotalProcessorTime.TotalSeconds:0.0} s of processor time itself (its children not counted)");
-        }
-        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
-        {
-            return $"its processor time is not readable ({e.GetType().Name})";
-        }
     }
 
     /// <summary>
@@ -423,25 +412,25 @@ internal static class ProcessObserver
             $"  at {HarnessLog.Path}.");
     }
 
-    /// <summary>Wait for the process the first attempt could not kill to exit, so the retry starts once it has released
-    /// its files, or raise the non-observation naming it. A process still alive after
+    /// <summary>Wait for the processes the first attempt could not kill to exit, so the retry starts once they have
+    /// released their files, or raise the non-observation naming them. A process still alive after
     /// <see cref="SurvivorWaitMs"/> is not the program's to wait for any longer, and a retry over its held files would be
     /// refused for that reason alone, reported as an unrestorable run directory.</summary>
     private static void AwaitSurvivor(string command, ProcessObservation first)
     {
-        SurvivingProcess survivor = first.Survivor!;
+        SurvivingTree survivor = first.Survivor!;
         if (survivor.WaitForExit(SurvivorWaitMs))
         {
-            HarnessLog.Record($"SURVIVOR-EXITED  {command} :: process {survivor.Id} exited while the retry waited for it");
+            HarnessLog.Record($"SURVIVOR-EXITED  {command} :: {survivor} exited while the retry waited");
             return;
         }
         Interlocked.Increment(ref _nonObservations);
-        HarnessLog.Record($"NON-OBSERVATION  {command} :: process {survivor.Id} still alive {SurvivorWaitMs} ms into the wait for it");
+        HarnessLog.Record($"NON-OBSERVATION  {command} :: {survivor} still alive {SurvivorWaitMs} ms into the wait for it");
         throw new HarnessNonObservationException(
             "⛔ HARNESS NON-OBSERVATION — this is NOT a value mismatch and NOT a compiler verdict.\n" +
             $"  command : {command}\n" +
             $"  attempt1: {first.Outcome} — {first.Detail}\n" +
-            $"  attempt2: not run — process {survivor.Id}, killed after attempt 1, is still alive {SurvivorWaitMs} ms into the\n" +
+            $"  attempt2: not run — {survivor}, killed after attempt 1, still alive {SurvivorWaitMs} ms into the\n" +
             "            retry's wait for it, and holds the files and the processor attempt 1 gave it; a retry started\n" +
             "            beside it would measure a different input (kb/Work PB4388).\n" +
             $"  See the observation log at {HarnessLog.Path}.");
