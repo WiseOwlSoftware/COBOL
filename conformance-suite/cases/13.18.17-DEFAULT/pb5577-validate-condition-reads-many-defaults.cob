@@ -18,7 +18,7 @@
       *> Run 1: the sum is 46, valid, and KIND "A" suits its entry.
       *> Run 2: Q20 "X" is invalid on format and reads as 9: the sum
       *>   is 51, so TOT is invalid on relation, and the WHEN phrase
-      *>   is false, so KIND's entry is omitted (GR22).
+      *>   is false, so KIND's entry is omitted (GR27).
       *> Run 3: the sum is 46 and KIND "B" is invalid on content.
       *> Run 4: Q01 "X" is invalid on format and reads as 0: the sum
       *>   is 49, so TOT is valid and KIND "B" is invalid on content.
