@@ -395,7 +395,7 @@ CLASSIFICATION = Classification(inert={
     "specs/ISO_COBOL_2023.md": "the standard's text, the ORACLE (CLAUDE.md rule 1): ~45 Unit and Conformance classes derive their "  # spec_pdf: names-the-file
                           "expected tables from it",
     "src/WiseOwl.Cobol.Analyzers/AnalyzerReleases.Shipped.md": "the build's analyzers' release-tracking record, an AdditionalFile "
-        "of their build (RS2008, RS2000): every src project's build reads it, and RepoDrift's AnalyzerBuildsOnceDriftTests stages it "
+        "of their build (RS2008, RS2000): every src project's build reads it, and BuildGraph's AnalyzerBuildsOnceDriftTests stages it "
         "(kb/Work PB4950)",
     "src/WiseOwl.Cobol.Analyzers/AnalyzerReleases.Unshipped.md": "the same record's unshipped rows, read as the shipped ones are",
 }, tooling_under=("scripts/", ".github/", "tools/", ".claude/", ".gitattributes", "toolchain.env"),
@@ -466,6 +466,7 @@ CLASSIFICATION = Classification(inert={
        "src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin": "scripts/abi_pin.py (settling the ABI pin)",
        "tests/WiseOwl.Cobol.Benchmarks/GeneratedCode/GeneratedProgramBenchmarks.cs": "scripts/arch/perf_baseline.py",
        "tests/WiseOwl.Cobol.Benchmarks/Programs/": "scripts/arch/perf_baseline.py",
+       "tests/WiseOwl.Cobol.Tests.BuildGraph/WiseOwl.Cobol.Tests.BuildGraph.csproj": "scripts/linux-gate.sh",
        "tests/WiseOwl.Cobol.Tests.Characterization/WiseOwl.Cobol.Tests.Characterization.csproj": "scripts/linux-gate.sh",
        "tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj": "scripts/linux-gate.sh",
        "tests/WiseOwl.Cobol.Tests.RepoDrift/ArchitectureEdgesDriftTests.cs": "scripts/selftests/settle/test_settle.py (the edges "
