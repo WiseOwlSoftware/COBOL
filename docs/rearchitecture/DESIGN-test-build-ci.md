@@ -1043,7 +1043,7 @@ longest first by the committed weights file. The growth trigger reads the
 - **A gate that measured nothing ends `NOT RUN [<cause>]`**, never GREEN and never RED. `gate_verdict.NOT_RUN_CAUSES` is the ONE table
   of causes, each with a class: ENVIRONMENT (the host, not the tree: `settings`, `interpreter`, `toolchain`,
   `toolchain-unread`, `disk`, `tree`,
-  `launch`, `run`, `merge-blocked`, `host`, `sdk`, `host-exhausted`) or BRANCH (the tree's own scripts or merged tree: `driver`,
+  `launch`, `run`, `merge-blocked`, `host`, `sdk`, `host-exhausted`, `unobserved`, `host-died`) or BRANCH (the tree's own scripts or merged tree: `driver`,
   `merge-failed`, `population`, `arguments`, `verdict`, `unclassified`). The landing judges a NOT RUN by its class (§3.17.2
   step 3), and a NOT RUN verdict naming no known cause is `unclassified`.
 - **THE HOST RUNNING OUT IS NOT A TEST RED.** `scripts/host_resources.py` `SIGNATURES` is the ONE table of
@@ -1075,9 +1075,26 @@ longest first by the committed weights file. The growth trigger reads the
   gate is RED and the record keeps the cases apart (`unobserved`). The train lane gates the same tree again, and the pass
   carry runs only those cases. The carry hands the earlier run's `unobserved` map to the next gate
   (`Carry.unobserved`, the record's `unobserved_before`). A case unobserved in both runs, on a host with no resource
-  signature, is `RED — UNJUDGED TWICE`. A run whose host shows a signature is host-exhausted and counts for nothing. A
-  GREEN that observed such a case writes it to `observed_again`, and the train lane holds the release
-  (`train_lane.unfiled_flakes`) until an open kb/Work defect names the case in `flaky_cases` (`work.open_flaky_cases`).
+  signature, is `RED — UNJUDGED TWICE`. A run whose host shows a signature is host-exhausted and counts for nothing.
+- **A host that died is UNJUDGED; a host lost twice is RED** (DESIGN-landing-pipeline.md section 3.1). A red host the
+  watchdog did not kill whose log carries vstest's `The active test run was aborted` (`gate_legs.HOST_DIED`, read once per
+  host by `Legs.run_hosts` into the record's `died`, by file stem) DIED: the cases the listing holds that its trx does not
+  report were never judged. When its failed cases are none or all UNOBSERVED and nothing else is red the verdict is `NOT
+  RUN [host-died]` (exit 2, ENVIRONMENT), naming the log's line and the listed cases that never ran; its unmeasured
+  population is no reason of its own. Beside a test red the gate is RED and names the death apart; in a host-exhausted run
+  the death is named in the `NOT RUN [host-exhausted]` line. A preflight host that dies ends the gate at the preflight, as
+  a hung one does (`Gate._lost`). The carry hands forward, for every assembly whose key a run of the worktree shares,
+  whether or not that run passed anything there (a hung host writes no trx), the names its hangs named
+  (`gate_reuse.hang_names`: the tests the stacks name, or `<assembly> host hung` when they name none; the record's
+  `hung_before`) and the runs whose host of it died (`died_before`). The next gate runs that assembly whole (its red no
+  case explains) and nothing it already passed; a host HUNG again in a name the first hang named, or dead again, on a host
+  with no resource signature in that run, is `RED — UNJUDGED TWICE` (`Gate._twice`, at all three places a gate can end
+  for a lost host: the exclusive stage, the preflight and the verdict). A GREEN writes each case and host its carried runs
+  could not judge to `observed_again` (a host by `gate_verdict.host_case`: `<assembly> host died`, `<assembly> host
+  hung`), and the train lane holds the release (`train_lane.hold_release`, `unfiled_flakes`) until an open kb/Work
+  defect names each in `flaky_cases` (`work.open_flaky_cases`); `work.py check` refuses closing that defect while a
+  train on a base that carries its close journals the case `unobserved` (`work.unobserved_since_fix`,
+  DESIGN-landing-pipeline.md section 3.1).
 
 #### 3.14.4 Soundness: the population check — ONE tool for every whole-assembly run
 
@@ -2400,16 +2417,23 @@ directories they are built from, `paths`), records it in the record's `hung`, an
 and are measured. The verdict is `HUNG` (`gate_verdict.HUNG`, exit 1) when every other red is the hung host's own (its kill, its
 unmeasured population); a test red beside it makes the gate RED, naming the hang too. A preflight host that hangs ends the gate HUNG
 at the preflight, as a preflight red ends it RED. HUNG is no GREEN, so nothing lands on it, and no RED: a hang may be in code the
-change never touched, so the train lane bisects it from an unconfirmed start and names a member only when a gate holding it fails
-again; `hung[].paths` is the finisher's evidence, never a clearance (DESIGN-orchestrator-loop.md section 17.6, `train_lane.locate`, a HUNG train).
+change never touched, so the train lane gates the same worktree again (`train_lane.regate`, the UNJUDGED phase of
+DESIGN-landing-pipeline.md section 7.2), which runs the hung assembly whole and nothing else; the host HUNG again in a test the
+first hang named is `RED — UNJUDGED TWICE`, a red located like any other; `hung[].paths` is the finisher's evidence, never a
+clearance (DESIGN-orchestrator-loop.md section 17.6).
 
 **Its witnesses.** scripts/selftests/gate/test_hang.py plants a host that blocks for ever (a real process at no CPU) under the REAL
 watchdog and requires the gate HUNG, the planted stacks' test named, the record's `hung` complete and the other hosts measured; a hang
 beside a test red (RED, the hang named); a preflight host that hangs (HUNG at the preflight, no population); the window from planted
 weights, and a refusal for an unmeasured assembly; the idle rule over planted readings (no CPU and no write: HUNG; CPU, or a growing
-log: never; an unreadable CPU: never); and the naming over the shape a real `dotnet-stack report` printed. `process_job.py
---self-test` holds `cpu_seconds` to a busy grandchild's CPU and a sleeping tree's next to none; the train lane's cases hold
-`train_lane.locate` on a HUNG train: a hang reproduced by one member alone, a hang that does not come back, and one whose stacks name no code.
+log: never; an unreadable CPU: never); the naming over the shape a real `dotnet-stack report` printed; and the next gate of the
+same worktree: the same host HUNG again in the test the first hang named is `RED — UNJUDGED TWICE` (it ran that assembly whole
+and nothing else), passed it is GREEN with the test in `observed_again`, and in a run whose host shows a resource signature
+it is HUNG; a preflight hang with no test frame on its stacks (no pass carried) twice is UNJUDGED
+TWICE at the preflight, and a second hang in a name the first did not name is HUNG again. `process_job.py
+--self-test` holds `cpu_seconds` to a busy grandchild's CPU and a sleeping tree's next to none; the train lane's cases hold a
+HUNG train to its UNJUDGED phase: gated again in its own worktree and never searched first, a hang again in its test searched
+from the base's gate, and a hang in another name held one HOLD_MIN with the train kept.
 
 #### 3.14.17 The printer lanes: each printer runs when its own code changes (kb/Work PB6855; PB6838 plan r2 F6)
 
