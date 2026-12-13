@@ -1,0 +1,26 @@
+[
+ {
+  "line": 10,
+  "citation": "§2023:13.18.40.5",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 64,
+  "citation": "§2023:13.18.40.5",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 255,
+  "citation": "§2023:14.6.13.2",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 346,
+  "citation": "§2023:14.6.13.2",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ }
+]

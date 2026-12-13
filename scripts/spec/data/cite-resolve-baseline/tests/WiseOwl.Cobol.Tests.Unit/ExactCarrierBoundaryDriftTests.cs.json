@@ -1,0 +1,92 @@
+[
+ {
+  "line": 26,
+  "citation": "§2023:15.4.1",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 38,
+  "citation": "§2023:15.4.1",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 55,
+  "citation": "§2023:15.77.4",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 156,
+  "citation": "§2023:14.7.5",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 288,
+  "citation": "§2023:15.4.1",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 322,
+  "citation": "§2023:15.4.1",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 396,
+  "citation": "§2023:15.4.1",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 406,
+  "citation": "§2023:15.4.1",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 441,
+  "citation": "§2023:15.4.1",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 442,
+  "citation": "§2023:8.8.1.5.2",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 459,
+  "citation": "§2023:15.59.4",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 459,
+  "citation": "§2023:15.63.4",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 460,
+  "citation": "§2023:15.44.4",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 460,
+  "citation": "§2023:15.71.4",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 460,
+  "citation": "§2023:15.72.4",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ }
+]

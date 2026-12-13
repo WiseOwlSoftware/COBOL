@@ -1,0 +1,14 @@
+[
+ {
+  "line": 11,
+  "citation": "§2023:9.1.13.7 item 8",
+  "kind": "designator-not-canonical",
+  "reason": "its canonical form §2023:9.1.13.7 item 8b is refused (item-is-a-rule): derive the designator"
+ },
+ {
+  "line": 11,
+  "citation": "§2023:9.1.13.7 item 8",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.13.7 item 8: the catalog holds that item as the numbered rule GR8 of 9.1.13.7: cite §2023:9.1.13.7 GR8"
+ }
+]

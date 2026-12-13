@@ -1,5 +1,5 @@
 {
-  "note": "NameTableOwnershipDriftTests rule (3), docs/rearchitecture/DESIGN-listing.md section 6.7.1: each non-private member of WiseOwl.Cobol.Compiler that takes a string and gives a binder type, whose string is NO COBOL name of the program, with the reason. A lookup by a COBOL name is never classified here: it becomes SymbolTable's. The file only shrinks (its ceiling is in the test).",
+  "note": "NameTableOwnershipDriftTests rule (3), docs/rearchitecture/DESIGN-listing.md section 6.7.1: each non-private member of WiseOwl.Cobol.Compiler that takes a string and gives a binder type, whose string is NO COBOL name of the program, with the reason. A lookup by a COBOL name is never classified here: it becomes SymbolTable's. The file only shrinks: an entry a change adds is a decision that carries its reason (the PIN GROWTH audit, scripts/pin_growth.py).",
   "members": [
     {
       "member": "WiseOwl.Cobol.Compiler.Binding.ArgPredicate.CharacterCategory(string, int)",

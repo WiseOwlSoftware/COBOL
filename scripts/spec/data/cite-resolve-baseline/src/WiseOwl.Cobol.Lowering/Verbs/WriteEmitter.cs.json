@@ -1,0 +1,26 @@
+[
+ {
+  "line": 75,
+  "citation": "§2023:9.1.14 item 2",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.14 item 2: the catalog holds that item as the numbered rule GR2 of 9.1.14: cite §2023:9.1.14 GR2"
+ },
+ {
+  "line": 77,
+  "citation": "§2023:9.1.13.5",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 79,
+  "citation": "§2023:14.9.51.4 GR27",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 108,
+  "citation": "§2023:14.9.51.4 GR25",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ }
+]
