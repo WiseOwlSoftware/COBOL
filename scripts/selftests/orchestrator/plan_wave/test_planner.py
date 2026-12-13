@@ -206,8 +206,8 @@ def case_009_split_on_an_unlanded_branch_is_a_finishe(expect):
           ("finisher", False))
     expect.equal("its pred cherry-picks the unlanded branch",
           bool(g5) and all(s in g5.pred for s in ("worktree-wf_ggg-4", "UNLANDED", "cherry-pick")), True)
-    expect.equal("done with a note not started still awaits landing", p5["awaiting_landing"].get("worktree-wf_hhh-5"),
-          ["PB7", "PB12"])
+    expect.equal("done with a note not started: only the note the branch carries awaits landing",
+          p5["awaiting_landing"].get("worktree-wf_hhh-5"), ["PB7"])
 
 
 def case_010_the_review_stamps_parse(expect):
@@ -4573,6 +4573,22 @@ def case_243_blockers_sharing_no_member_stay_their_own_groups(expect):
                  sorted(tuple(g.notes) for g in p["groups"]), [("PB9201",), ("PB9202",), ("PB9203",)])
     expect.equal("PB7085: the dependent waits, its reason naming its blockers' different chains",
                  ("different successor chains" in p["waiting"].get("PB9204", ""), cwait), (True, {}))
+
+
+def case_244_pb7087_a_finished_report_holds_only_the_notes_its_branch_carries(expect):
+    # A READY report on an unlanded branch lists four notes (its dispatch group); the branch's commits name one besides
+    # the lead. The lead and the named note await landing; the two untouched notes are the cluster arms' to plan.
+    ids = ("PB9301", "PB9302", "PB9303", "PB9304")
+    nt = {n: Note(n, "open", "tooling", f"{n} - a defect in tooling", [], "", 8) for n in ids}
+    cluster = [cl("docs/z.md", "PB9301"), cl("docs/y.md", "PB9302"), cl("docs/a.md", "PB9303"), cl("docs/b.md", "PB9304")]
+    rep = Report(pathlib.Path("w20262481a-PB9301-report.md"), 20262481, "w20262481a", "PB9301", "READY",
+                 list(ids), "worktree-wf_live-1", None, "9" * 12)
+    p = pw.plan(nt, cluster, [], [rep], lambda b: "UNLANDED", {"worktree-wf_live-1": ["PB9301", "PB9302"]}, RULES,
+                budget_points=100)
+    expect.equal("PB7087: only the lead and the commit-named note await landing",
+                 p["awaiting_landing"], {"worktree-wf_live-1": ["PB9301", "PB9302"]})
+    expect.equal("PB7087: the untouched group notes are planned",
+                 sorted(n for g in p["groups"] for n in g.notes), ["PB9303", "PB9304"])
 
 
 if __name__ == "__main__":
