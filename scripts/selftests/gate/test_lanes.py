@@ -152,6 +152,9 @@ def case_08_post_build_self_test_terminated_from_outside_is_named(expect):
         def _captured(self, cmd, spawn, live=None):
             return self.rc, f"self-test scripts/filter_population.py --self-test: RED (exit {self.rc})\n", 2076.4
 
+        def verdict_dir(self):
+            return []
+
     def run(rc):
         return Host.built_self_tests(Runner(rc), dict)
     reds, lines = run(143)
