@@ -921,6 +921,7 @@ MACHINERY_STEPS = {
     "ci-gate": ("Verdict",),
 }
 EXPRESSION = re.compile(r"\$\{\{\s*(.*?)\s*\}\}")
+DOTNET_TEST = re.compile(r"\bdotnet\s+test\b")   # a step's code that runs the .NET tests (TEST)
 
 
 def check_name(kind: str, what: str) -> str:
@@ -1004,7 +1005,7 @@ def _kind_of(job_id: str, step: Any) -> StepKind:
     code = step.code.replace("\\\n", " ")
     if SELF_TESTS_RUNNER in code:
         return StepKind(SELFTEST)
-    if "dotnet test" in code:
+    if DOTNET_TEST.search(code):
         return StepKind(TEST)
     if audit := _audit_of(code):
         return StepKind(AUDIT, *audit)

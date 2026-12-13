@@ -475,7 +475,7 @@ def case_007_the_live_workflow_holds_the_machinery_rules(expect):
     expect("every MACHINERY_STEPS entry is a run step of its job that resolves MACHINERY, every MACHINERY_ACTIONS entry "
            "is an action the workflow uses, and every checkout of every job is machinery",
            (stale, sorted(set(MACHINERY_ACTIONS) - used), checkouts), ([], [], []))
-    tests = [f"{j.id}: {ll._step_shows(s)}" for j in live for s in j.steps if "dotnet test" in s.code
+    tests = [f"{j.id}: {ll._step_shows(s)}" for j in live for s in j.steps if ll.DOTNET_TEST.search(s.code)
              and step_kind(live, job_name(j), shown_as(ll._step_shows(s), {})).kind != TEST]
     audits = by["audits"]
     names = {n for n, _ in gate_audits.AUDITS}
