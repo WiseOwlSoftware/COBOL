@@ -214,7 +214,7 @@ def case_12_a_non_observation_is_unjudged_and_red_only_the_second_time(expect):
 
 def case_13_the_host_death_of_train_20261129T182540Z_is_unjudged_and_red_only_the_second_time(expect):
     """THE UNJUDGED (NOT RUN) CLASS OF A HOST THAT DIED (DESIGN-landing-pipeline.md section 3.1), replayed from the Unit
-    host of train 20261129T182540Z's first gate (`gate_fake_host.died_log`): vstest's abort line, the host's own `Passed!`
+    host of the recorded logs/train-lane-20261129T182540Z-gate1.log (`gate_fake_host.died_log`): vstest's abort line, the host's own `Passed!`
     line over the cases its trx holds, `Test Run Aborted.`, exit 1, and listed cases no trx reports. Recorded, that gate
     read `RED — Unit RED; Unit POPULATION NOT EXACT` and its one member was named red."""
     from gate_fake_host import FakeHost

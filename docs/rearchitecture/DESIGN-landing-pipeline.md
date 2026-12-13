@@ -118,7 +118,7 @@ The question "why was it not observed" has no reliable answer on this host, and 
 | Anything else | FAILED | `RED` |
 
 A host DIED when it is red, the watchdog did not kill it, and its log carries vstest's `The active test run was aborted`
-(`gate_legs.HOST_DIED`, the words the Unit host of train 20261129T182540Z left, its trx 29 listed cases short); the third
+(`gate_legs.HOST_DIED`, vstest's words when a test host process crashes, its trx short of the listing); the third
 row is its class when its failed cases are none or all UNOBSERVED. A preflight host that hangs or dies ends the gate at
 the preflight (`Gate._lost`), as a preflight red ends it RED. A gate with one FAILED case is RED and names the unjudged
 cases and lost hosts apart, as it does for host exhaustion. The record keeps one map per class: `unobserved` (by
@@ -135,12 +135,11 @@ preflight that hung ran no population): `Carry.unobserved`, `Carry.hung` and `Ca
 `unobserved_before`, `hung_before` and `died_before`. The verdict rule gains one arm, **`RED — UNJUDGED TWICE`**
 (`Gate._twice`, wherever a gate ends for a lost host: the exclusive stage, the preflight, the verdict): a case UNOBSERVED
 in the carried run and UNOBSERVED again; a host HUNG again in a name the first hang named (`gate_reuse.hang_names`: the
-tests its stacks name, or the host itself, `<assembly> host hung`, when they name none, as the preflight hang of train
-20261208T121621Z named none); a host that died again. Each counts only in a run whose host shows no resource signature:
-the run that would red, so a loss in a host-exhausted run is still handed forward and counts when the next run is
-clean. That red is a verdict about the tree (it cannot finish, alone, twice) and is located like any other (section
-4): it has no failed case a probe can ask, so the base's own gate comes first, and a hang of `main` or of the host names
-no member.
+tests its stacks name, or the host itself, `<assembly> host hung`, when they name none, as a hang of an awaited test
+does); a host that died again. Each counts only in a run whose host shows no resource signature: the run that would
+red, so a loss in a host-exhausted run is still handed forward and counts when the next run is clean. That red is a
+verdict about the tree (it cannot finish, alone, twice) and is located like any other (section 4): it has no failed
+case a probe can ask, so the base's own gate comes first, and a hang of `main` or of the host names no member.
 
 **A second run that is itself host-exhausted** counts for nothing. The lane holds (`hold.json`, HOLD_MIN) and then
 gates the same train again in the same worktree; the train is not parked and its members are not planned into another

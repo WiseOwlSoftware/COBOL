@@ -39,8 +39,8 @@ def in_classes(name: str, classes: tuple[str, ...] | list[str]) -> bool:
 
 #: ⛔ A TEST HOST THAT DIED (DESIGN-landing-pipeline.md section 3.1, the evidence table's UNJUDGED (not run) row): vstest's
 #: own words when the test host process ended under its run, `The active test run was aborted. Reason: Test host process
-#: crashed : …`, followed by `Test Run Aborted.` (the Unit host of train 20261129T182540Z's gate, its trx short of 29
-#: listed cases). Matched without regard to case: vstest has spelled it `Test Run` too.
+#: crashed : …`, followed by `Test Run Aborted.`; its trx lacks every listed case it had not reported. Matched without
+#: regard to case: vstest spells it `Test Run` too.
 HOST_DIED = re.compile(r"The active test run was aborted\b.*", re.IGNORECASE)
 
 
