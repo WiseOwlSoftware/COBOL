@@ -2816,7 +2816,8 @@ shelved (`train.shelve_train`, an ensure), then THE SEARCH of DESIGN-landing-pip
 with each member alone, then on prefixes of the merge by halves, each answer journaled as `probe`; when no probe
 reproduces the red, the base's own whole-population gate (`<id>-c`, cached per base) and, GREEN there, halves gated as
 subsets `<id>-b<k>` (a GREEN half released, a RED one shelved). The search ends (**LOCATED**) on the members it names,
-whose newest reports `train.mark_red` turns SPLIT (an ensure; a member that is not READY is not marked), on MAIN RED (a
+whose newest reports `train.mark_red` turns SPLIT (an ensure, from the train's own record whatever the survey reads of the
+branch: DESIGN-landing-pipeline.md section 4; a member that is no READY branch at the tip the train merged is not marked), on MAIN RED (a
 check that fails at the base: `main-red.json`, and no train is planned until a probe of the checks passes at a newer
 `origin/main`), or on nobody: a FLAKE (the account told to file the failure as a defect; a later train failing only
 flaked checks no open defect names is not searched, and the planner holds), or a half's member not READY. The named
@@ -2850,7 +2851,7 @@ texts naming the command. (2) READY requires it GREEN at the committed head (`co
 template, the report template's Gate section). (3) `train.build` runs it on the merged train from the train's own tree
 (`train.gate_audits`) before the gate: `train.parse_audits` reads the blocks as `Host.audits` prints them, and
 `train.audit_offenders` names each member whose changed path (the register's included) a red audit's finding line spells; those
-members are dropped with the audit, the path and the line through `train.mark_red` (their reports turn SPLIT under `## Train audits RED`, the drop a red bisection makes, section 17.6, so no plan retakes them and the planner schedules their finisher), the train is reset to its base and rebuilt without
+members are dropped with the audit, the path and the line through `train.mark_red` (their reports turn SPLIT under `## Train audits RED`, one of the turn-backs `reports.TURN_BACKS` names, as a red search's mark is under `## Train gate RED`, section 17.6: no plan retakes them, and the lane's turn-back finisher job answers each, DESIGN-landing-pipeline.md section 7.4), the train is reset to its base and rebuilt without
 them, and the audits run again. A red no member's path explains (main's own, a prerequisite) drops nobody and is the gate's and
 its bisection's, and so is a red of a `gate_audits.TEST_RUNS` audit (SELF-TESTS): a red self-test's lines name the test, the
 inputs changed since its newest PASS and its traceback, none of which says which member broke it. The landing's code-read check is a gate audit too (`CODE READ LANDING`, `gate_audits.BASE_SCOPED`: handed the

@@ -226,6 +226,7 @@ class Effects:
     """What the lane reads and does outside its journal; `real_effects` is the loop's, a self-test plants each. Every
     effect that changes the world is an ENSURE (module doc): called twice, it does its work once."""
     ready: Callable[[], list[train.Ready]]                        # the READY branches no live train carries, `unheld`, oldest first
+    ready_at: Callable[[str, str], bool]                          # (branch, the tip a train merged) -> a READY branch at that tip, held or not: a mark starts nothing
     carried: Callable[[], set[str]]                               # the members a live train carries (train.live_trains)
     size: Callable[[], tuple[int, str]]                           # N in force and why
     docs_only: Callable[[train.Ready], bool]                      # the branch's diff is docs and kb only
@@ -279,7 +280,7 @@ PHASE_EFFECTS: dict[str, tuple[str, ...]] = {
     ts.PROBING: ("probe_answer",),
     ts.UNJUDGED: ("gate_since", "launch", "notify", "lease"),
     ts.HELD: ("gate_since", "launch", "lease"),
-    ts.LOCATED: ("ready", "mark", "notify", "record"),
+    ts.LOCATED: ("ready_at", "mark", "notify", "record"),
     ts.PARKED: ("shelve", "notify"),
     STAMP_READ: ("stamp_answer",),
     STAMP: ("unstamped", "stamp", "mark", "notify"),
@@ -1013,17 +1014,24 @@ def resume(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
 def ensure_marked(lane: pathlib.Path, st: ts.State, fx: Effects, say: Say) -> bool:
     """LOCATED: each named member SPLIT with the evidence, MAIN RED recorded (`main-red.json`, the line stops), a flake
     journaled, the account told, then the train recorded red and finished with its remainder. One effect per call: each
-    is journaled, so a repeated step skips what is done."""
+    is journaled, so a repeated step skips what is done. A red member is known from the train's own record (its
+    members, the tips it merged, the probe's verdict), so it is marked whatever the landing survey reads of the branch
+    now: a mark starts nothing, and a branch the rule of evidence holds keeps its finisher job from starting until its
+    hold ends (DESIGN-landing-pipeline.md sections 7.4 and 7.5). Only a member that is no READY branch at the tip the
+    train merged is passed over (`ready_at`): its report is not the one the train gated."""
     loc = st.located or {}
     named: dict[str, list[str]] = dict(loc.get("named") or ({loc["red"]: []} if loc.get("red") else {}))
     beside = loc.get("beside") or {}
     journal = ts.journal_path(lane, st.train)
+    tips = {b: t for b, t in st.members}
     for red, checks in named.items():
         if red in st.marked:
             continue
-        if red not in {r.branch for r in fx.ready()}:
-            # not READY (a newer report covers a new tip, or it landed): the red is another tip's, so it is not marked
-            _append(lane, st, fx, "marked", branch=red, skipped="no longer READY: its newer tip rides a later train")
+        if not fx.ready_at(red, tips.get(red, "")):
+            # the newest report is not the one the train gated, or it is turned back already: there is nothing to turn back
+            _append(lane, st, fx, "marked", branch=red,
+                    skipped="not a READY branch at the tip the train merged (a newer report covers a new tip, it "
+                            "landed, another train or account holds it, or its report is turned back already)")
             return True
         evidence = [f"{p.get('target')} {', '.join(p.get('members') or []) or 'the base'}: "
                     + ", ".join(f"{c} {a}" for c, a in (p.get("answers") or {}).items()) for p in st.probes]
@@ -1705,14 +1713,23 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
             said.add(line)
             say(line)
 
-    def ready() -> list[train.Ready]:
+    def readiness() -> tuple[list[train.Ready], dict[str, str]]:
+        """`train.ready_branches` over the reports now: the READY branches and the reports it refused, before the survey's
+        hold (`unheld`) weighs any of them."""
         rs = reps()
-        got, refused = train.ready_branches(rs, train.tip_of, train.landed,
-                                            train.live_trains(rdir, train.tip_of, train.landed),
-                                            accounts=owner.Accounts.read(cdir, rs, account))
+        return train.ready_branches(rs, train.tip_of, train.landed, train.live_trains(rdir, train.tip_of, train.landed),
+                                    accounts=owner.Accounts.read(cdir, rs, account))
+
+    def ready() -> list[train.Ready]:
+        got, refused = readiness()
         for line in foreign_skips(refused):
             say(line)
         return unheld(got, cdir, say_once)
+
+    def ready_at(branch: str, tip: str) -> bool:
+        """Whether `branch` is a READY branch at `tip`, the tip a train merged, whatever the survey reads of it: the
+        answer a mark needs (a mark starts nothing, so the rule of evidence's hold does not apply)."""
+        return any(r.branch == branch and same_commit(r.tip, tip) for r in readiness()[0])
 
     def unstamped() -> list[train.Ready]:
         rs = reps()
@@ -1791,7 +1808,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         train.record_built(cdir, tid, n, merged, built["dropped"])
 
     return Effects(
-        ready=ready, carried=carried,
+        ready=ready, ready_at=ready_at, carried=carried,
         size=lambda: measured_params.train_n(coord.rules()["train"], measured_params.read(cdir / measured_params.TRAIN_FILE)),
         docs_only=train.branch_docs_only, select=select, build=build, record_built=record_built,
         launch=launch_detached_gate, gate_since=gate_since, outcome=gate_outcome, hang=gate_hangs,
