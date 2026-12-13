@@ -871,7 +871,10 @@ def gate_checks(rec: dict[str, Any], run: pathlib.Path | None = None) -> dict[st
     from test_population import UnreadableTrx, red_cases  # noqa: PLC0415
     unjudged = rec.get("unjudged") or {}
     checks: list[str] = []
-    for trx in sorted(run.glob("*.trx")) if run is not None and run.is_dir() else []:
+    # Ordered by assembly, then file name, as ordinal strings: a Path sorts case-insensitively on Windows and
+    # case-sensitively on Linux, and the checks' order (cut at MAX_CHECKS) must be one on both hosts.
+    trxs = run.glob("*.trx") if run is not None and run.is_dir() else []
+    for trx in sorted(trxs, key=lambda p: (p.stem.removeprefix("preflight-"), p.name)):
         asm = trx.stem.removeprefix("preflight-")
         try:
             checks += [probe.check_of(asm, c) for c in sorted(red_cases([trx])) if c]
