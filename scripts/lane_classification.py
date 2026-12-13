@@ -592,8 +592,7 @@ CLASSIFICATION = Classification(inert={
 #: edited or deleted case, a harness script, the compiler, another test) is not.
 SUITE_ADDED = ("conformance-suite/cases/",)
 SUITE_RECORDS = ("conformance-suite/baselines/", "conformance-suite/measurements/", "conformance-suite/wiseowl/points/",
-                 "conformance-suite/wiseowl/points-inputs.json", "conformance-suite/wiseowl/status-reads/",
-                 "tests/nist/crosswalk/", "kb/Work/", "DEVLOG/pending-")
+                 "conformance-suite/wiseowl/status-reads/", "tests/nist/crosswalk/", "kb/Work/", "DEVLOG/pending-")
 SUITE_RECORD_SUFFIXES = (".json", ".md")
 
 

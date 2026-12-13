@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Which coverage points a parse credits (DESIGN-conformance-suite.md section 3.4, decision 8; kb/Work PB6050): the matcher on
-planted formats and token streams, the operand kinds, the frames of a row, the record's encoding and the loud failures of `unmet`."""
+planted formats and token streams, the operand kinds, the frames of a row, the record's encoding, its inputs beside its points,
+the loud failures of `unmet`, and two branches' records merging clean."""
 import contextlib
 import io
 import sys
@@ -95,6 +96,30 @@ def case_10_the_record_is_point_numbers_as_ranges(expect):
     expect.equal("empty", (T.encode([]), T.decode("")), ("", []))
 
 
+def case_10b_each_record_names_what_its_points_were_measured_from(expect):
+    """A test's record carries its own inputs beside its points (RECORD_FIELDS), so two changes that record different tests
+    write different files; a file of the old shape, or of any other, is refused and named."""
+    import json
+    import tempfile
+    from pathlib import Path
+    inputs = {"text": "t" * 12, "catalog": "c" * 12, "reading": "r" * 12}
+    text = T.record_text("85", [7, 3, 4, 5], inputs)
+    expect.equal("the one spelling: the edition's points as ranges, then the test's text, the catalog and the reading",
+                 json.loads(text), {"85": {"points": "3-5,7", **inputs}})
+    with tempfile.TemporaryDirectory() as d:
+        (Path(d) / "t1.json").write_text(text, encoding="utf-8", newline="\n")
+        expect.equal("read back by test id", T.read_entries("85", Path(d)), {"t1": {"points": "3-5,7", **inputs}})
+        (Path(d) / "t2.json").write_text(json.dumps({"85": "3-5"}) + "\n", encoding="utf-8", newline="\n")
+        (Path(d) / "t3.json").write_text(json.dumps({"85": {"points": "1", "text": "x"}}) + "\n", encoding="utf-8",
+                                         newline="\n")
+        try:
+            T.read_entries("85", Path(d))
+            expect("a record of another shape is refused", False, "no error")
+        except RuntimeError as e:
+            expect("a record of the old shape and one missing its inputs are refused, both named",
+                   "2 points record(s)" in str(e) and "'t2'" in str(e) and "'t3'" in str(e), str(e))
+
+
 def case_11_a_row_with_no_frame_fails_loudly_and_one_without_a_parse_node_says_why(expect):
     rules = T.grammar_rules()
     try:
@@ -141,33 +166,33 @@ def case_16_a_record_that_is_not_a_measure_of_the_tests_fails_loudly(expect):
     class Case:
         test_id = "t1"
         path = "none"
-    saved = (T.accepted, T.read_record)
+    saved = (T.accepted, T.read_entries)
     T.accepted = lambda edition: [Case()]
-    T.read_record = lambda edition: {}
+    T.read_entries = lambda edition: {}
     try:
         T.unmet("85")
         expect("a test with no record is refused", False, "no error")
     except RuntimeError as e:
         expect("a test with no record is refused", "no points record" in str(e), str(e))
     finally:
-        T.accepted, T.read_record = saved
+        T.accepted, T.read_entries = saved
 
 
 def case_17_the_reading_digest_moves_with_the_mapping_and_the_matcher(expect):
     """kb/Work PB6050 review R1-1: a record measured under another row-to-frame mapping or matcher is stale."""
     cat = T.Catalog(P.load())
-    base = T.inputs_of(cat, "c", [])["reading"]
+    base = T.reading_digest(cat)
     T.NO_FRAME["1985-FMT-Z.9.9.2"] = "planted"
     try:
-        expect("a row-to-frame mapping change moves the digest", T.inputs_of(cat, "c", [])["reading"] != base)
+        expect("a row-to-frame mapping change moves the digest", T.reading_digest(cat) != base)
     finally:
         del T.NO_FRAME["1985-FMT-Z.9.9.2"]
     T.FIGURATIVES.add("PLANTED")
     try:
-        expect("a matcher table change moves the digest", T.inputs_of(cat, "c", [])["reading"] != base)
+        expect("a matcher table change moves the digest", T.reading_digest(cat) != base)
     finally:
         T.FIGURATIVES.discard("PLANTED")
-    expect.equal("restored, the digest is the same", T.inputs_of(cat, "c", [])["reading"], base)
+    expect.equal("restored, the digest is the same", T.reading_digest(cat), base)
 
 
 def case_18_the_per_row_report_fails_loudly_on_a_stale_record(expect):
@@ -175,16 +200,16 @@ def case_18_the_per_row_report_fails_loudly_on_a_stale_record(expect):
     class Case:
         test_id = "t1"
         path = "none"
-    saved = (T.accepted, T.read_record)
+    saved = (T.accepted, T.read_entries)
     T.accepted = lambda edition: [Case()]
-    T.read_record = lambda edition: {}
+    T.read_entries = lambda edition: {}
     try:
         T.report("85")
         expect("the report refuses a test with no record", False, "no error")
     except RuntimeError as e:
         expect("the report refuses a test with no record", "no points record" in str(e), str(e))
     finally:
-        T.accepted, T.read_record = saved
+        T.accepted, T.read_entries = saved
 
 
 def case_19_the_check_refuses_a_missing_record_naming_every_test(expect):
@@ -193,15 +218,15 @@ def case_19_the_check_refuses_a_missing_record_naming_every_test(expect):
         def __init__(self, n):
             self.test_id = f"t{n}"
             self.path = "none"
-    saved = (T.accepted, T.read_record)
+    saved = (T.accepted, T.read_entries)
     T.accepted = lambda edition: [Case(n) for n in range(6)]
-    T.read_record = lambda edition: {}
+    T.read_entries = lambda edition: {}
     out = io.StringIO()
     try:
         with contextlib.redirect_stdout(out):
             rc = T.check("85")
     finally:
-        T.accepted, T.read_record = saved
+        T.accepted, T.read_entries = saved
     expect("a test with no record is exit 1", rc == 1, f"{rc}")
     expect("every one of six unrecorded tests is named", all(f"t{n}" in out.getvalue() for n in range(6)), out.getvalue())
 
@@ -213,36 +238,41 @@ class _Case:
 
 
 def case_20_the_check_names_every_changed_test_and_every_stale_point(expect):
-    """kb/Work PB6566: the changed-test and the stale-point refusals name every test and point, never the first three."""
-    import json
-    import tempfile
-    from pathlib import Path
+    """kb/Work PB6566: the changed-test and the stale-point refusals name every test, never the first three. Each record
+    names its own inputs, so a merge that brings in a test recorded under an older catalog is stale by that test's
+    record, whatever the other records say (a catalog change and a new test, recorded on two branches and merged clean)."""
     tests = [_Case(n) for n in range(6)]
-    want = {"catalog": "c", "reading": "r", "tests": {c.test_id: "new" for c in tests}}
-    saved = (T.accepted, T.read_record, T.inputs_of, T.INPUTS)
-    with tempfile.TemporaryDirectory() as d:
-        T.INPUTS = Path(d) / "points-inputs.json"
-        T.INPUTS.write_text(json.dumps({"catalog": "c", "reading": "r", "tests": {c.test_id: "old" for c in tests}}),
-                            encoding="utf-8", newline="\n")
-        T.accepted = lambda edition: tests
-        T.inputs_of = lambda cat, digest, ts: want
-        out = io.StringIO()
-        try:
-            T.read_record = lambda edition: {c.test_id: set() for c in tests}
-            with contextlib.redirect_stdout(out):
-                rc = T.check("85")
-            expect("six changed tests are exit 1", rc == 1, f"{rc}")
-            expect("every one of six changed tests is named", all(f"'t{n}'" in out.getvalue() for n in range(6)), out.getvalue())
-            T.INPUTS.write_text(json.dumps(want), encoding="utf-8", newline="\n")
-            T.read_record = lambda edition: {c.test_id: {f"1985-FMT-Z.9.{c.test_id}/planted"} for c in tests}
+    want = {c.test_id: {"text": "new", "catalog": "c2", "reading": "r"} for c in tests}
+
+    def entries(text: str, catalog: str, points: str = "") -> dict:
+        return {c.test_id: {"points": points, "text": text, "catalog": catalog, "reading": "r"} for c in tests}
+
+    saved = (T.accepted, T.read_entries, T.inputs_of)
+    T.accepted = lambda edition: tests
+    T.inputs_of = lambda cat, digest, ts: want
+    try:
+        def checked(planted: dict) -> tuple[int, str]:
+            T.read_entries = lambda edition: planted
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 rc = T.check("85")
-            expect("six points the catalog lacks are exit 1", rc == 1, f"{rc}")
-            expect("every one of six stale points is named",
-                   all(f"1985-FMT-Z.9.t{n}/planted" in out.getvalue() for n in range(6)), out.getvalue())
-        finally:
-            T.accepted, T.read_record, T.inputs_of, T.INPUTS = saved
+            return rc, out.getvalue()
+
+        rc, said = checked(entries("old", "c2"))
+        expect("six changed tests are exit 1, every one named", rc == 1 and all(f"'t{n}'" in said for n in range(6)), said)
+        merged = {**entries("new", "c2"), "t3": {"points": "", "text": "new", "catalog": "c1", "reading": "r"}}
+        rc, said = checked(merged)
+        expect("a test whose record names the older catalog is stale, and only it is named, though every other record "
+               "names the new one", rc == 1 and "'t3'" in said and "another catalog" in said
+               and not any(f"'t{n}'" in said for n in (0, 1, 2, 4, 5)), said)
+        rc, said = checked(entries("new", "c2", points="999999"))
+        expect("six records naming point numbers the catalog lacks are exit 1, every one named",
+               rc == 1 and "6 points record(s) name point numbers the catalog lacks" in said
+               and all(f"'t{n}'" in said for n in range(6)), said)
+        rc, said = checked(entries("new", "c2"))
+        expect("records of every test's own text, the catalog and the reading are CURRENT", rc == 0 and "CURRENT" in said, said)
+    finally:
+        T.accepted, T.read_entries, T.inputs_of = saved
 
 
 def case_21_verify_sees_a_parse_that_changed_under_an_unchanged_test(expect):
@@ -271,6 +301,46 @@ def case_21_verify_sees_a_parse_that_changed_under_an_unchanged_test(expect):
         expect("a record check refuses is refused before any parse", T.verify("85", None) == 1)
     finally:
         T.accepted, T.read_record, T.check, T.measure = saved
+
+
+def case_22_two_branches_recording_different_tests_merge_clean(expect):
+    """Replays land attempt 001548 (2026-12-10T13:31:50Z): the branch recorded pb6963-pseudo-text-2-separator-space and main
+    pb6965-reversed-line-delimited-85, under one catalog and one reading, and the two lines they added to one shared map of
+    the tests' inputs conflicted. `record` on each side writes only its own test's file, so the two merge clean and each
+    record reads back with its own inputs."""
+    from scratch_repo import ScratchRepo, scratch_dir
+    base, ours, theirs = "t-base", "pb6963-pseudo-text-2-separator-space", "pb6965-reversed-line-delimited-85"
+    first = T.numbered(P.load())[:3]
+    credit = {base: {first[0]}, ours: {first[1]}, theirs: {first[1], first[2]}}
+    repo = ScratchRepo.init(scratch_dir("coverage-merge-") / "repo")
+    saved = (T.POINTS_DIR, T.accepted, T.measure, T.inputs_of)
+    T.POINTS_DIR = repo.path / "points"
+    T.measure = lambda cat, tests, dll, edition: {c.test_id: credit[c.test_id] for c in tests}
+    T.inputs_of = lambda cat, digest, tests: {c.test_id: {"text": f"text-{c.test_id}", "catalog": "c", "reading": "r"}
+                                              for c in tests}
+
+    def recorded(*ids: str) -> None:
+        T.accepted = lambda edition: [type("Case", (), {"test_id": t, "path": "none"})() for t in ids]
+        with contextlib.redirect_stdout(io.StringIO()):
+            T.record("85", None)
+
+    try:
+        recorded(base)
+        repo.commit("the base's record")
+        repo.git("checkout", "-q", "-b", "branch")
+        recorded(base, ours)
+        repo.commit("the branch records its test")
+        repo.git("checkout", "-q", "main")
+        recorded(base, theirs)
+        repo.commit("main records its test")
+        merged = repo.run("merge", "--no-edit", "branch")
+        expect("the two sides' records merge with no conflict", merged.returncode == 0, merged.stdout + merged.stderr)
+        expect.equal("the merged tree holds each test's record with its own inputs and its own points",
+                     T.read_entries("85", T.POINTS_DIR),
+                     {t: {"points": T.encode(sorted(T.numbered(P.load()).index(p) for p in credit[t])),
+                          "text": f"text-{t}", "catalog": "c", "reading": "r"} for t in (base, ours, theirs)})
+    finally:
+        T.POINTS_DIR, T.accepted, T.measure, T.inputs_of = saved
 
 
 if __name__ == "__main__":
