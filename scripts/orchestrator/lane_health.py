@@ -16,6 +16,12 @@ Two figures belong to flow_numbers.py, which owns them, and are read from its la
 its `trains_no_outcome` `per_100_built` and its `duplicate_work` `notes`) and never computed here: trains with no outcome
 per 100 built, and notes carried by two live branches. A reading that carries neither prints it UNMEASURED.
 
+THE TRAINS OLDER THAN THE JOURNALS. A window that reaches back past a lane's first journal holds trains only the lane's
+retired record names (`history.jsonl` and their gate logs). They are trains of the window like any other: lane_measure.py,
+which owns that reading, hands them over (`retired_trains`), and their count, their reds and their gate-hours join the
+journals' figures, so the line never prints a lane that ran as a lane that did not. A train with a journal is read from
+its journal alone.
+
 THE HAND EVENT. A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py build`,
 `release` or `record`, `land_lane.py rearm` or `clear-halt`) appends one line to `<coord>/landing/hand.jsonl`
 (`hand_event`): the lanes count what an operator did for them.
@@ -36,6 +42,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
+import lane_measure  # noqa: E402
 import train_state as ts  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -92,10 +99,23 @@ class Health:
         return 100.0 * self.wasted_min / self.gate_min if self.gate_min else 0.0
 
 
-def account_health(lane: pathlib.Path, now: float, days: float = 7) -> Health:
-    """The figures of one account's train journals over the last `days` (module doc)."""
-    h = Health(lane.name)
+def retired_trains(cdir: pathlib.Path, account: str, since: float) -> list[lane_measure.Train]:
+    """The account's built trains that have no journal and were built in the window (module doc). Such a train's id is
+    the stamp of its build: the retired lane named every train so, and lane_measure reads no other."""
+    return [t for t in lane_measure.trains(cdir, account)
+            if t.source == "legacy" and t.members and lane_measure.stamp(t.train) >= since]
+
+
+def account_health(cdir: pathlib.Path, account: str, now: float, days: float = 7) -> Health:
+    """The figures of one account's trains over the last `days`: its journals, and the trains older than them (module doc)."""
+    lane = cdir / "train-lane" / account
+    h = Health(account)
     since = now - days * DAY
+    for t in retired_trains(cdir, account, since):
+        h.trains += 1
+        h.red += t.outcome == "red"
+        h.gate_min += sum(g.minutes for g in t.gates)
+        h.wasted_min += sum(g.minutes for g in t.gates if g.cls != "GREEN")
     for path in ts.journals(lane):
         events = ts.read(path)
         st = ts.fold(events) if events else None
@@ -170,7 +190,7 @@ def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:
     flow = flow_figures(cdir)
     out = []
     for lane in sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []:
-        h = account_health(lane, now)
+        h = account_health(cdir, lane.name, now)
         past: list[str] = []
         if h.trains and h.red_pct > rules["red_rate_pct"]:
             past.append(f"red rate {h.red_pct:.0f} % > {rules['red_rate_pct']} %")
@@ -208,7 +228,7 @@ def main(argv: list[str] | None = None) -> int:
     rules = coord.rules()["lane_health"]
     if a.json:
         root = cdir / "train-lane"
-        print(json.dumps({p.name: dataclasses.asdict(account_health(p, now)) for p in sorted(root.iterdir()) if p.is_dir()}
+        print(json.dumps({p.name: dataclasses.asdict(account_health(cdir, p.name, now)) for p in sorted(root.iterdir()) if p.is_dir()}
                          if root.is_dir() else {}, indent=1))
         return 0
     for line in lines(cdir, now, rules):
