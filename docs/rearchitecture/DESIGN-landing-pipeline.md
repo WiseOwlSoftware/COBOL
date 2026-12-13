@@ -655,6 +655,14 @@ The driver therefore serves every account, acts on its own, and is started by th
   as it exits; the successor takes the lock once its predecessor is gone. The lock is handed over and never left behind,
   and two drivers cannot both hold it. A successor that does not start or record within `HANDOVER_S` leaves the old
   driver driving, said, and none is started again at that commit.
+- **The health line knows a lane nobody drives.** `lane_health.driver_state` reads, per lane, the run record: ACT;
+  OBSERVE with its cause and why (the lane's plan in the record); or NOT RUNNING, for no record, a record whose process
+  has ended (`coord.lock_held` on its pid and start, never a probe of the driver's lock), a live driver silent for
+  longer than its longest step, an idle wait and a hand-over together (`driver_stale_s`, read from the driver's own
+  constants), or a driver that does not serve the lane. NOT RUNNING, or OBSERVE for any cause but a stop, prints ⛔ while
+  any subject of that lane is not terminal: an open train of its journals, or a row of its own survey whose state
+  `landing_states` does not mark terminal (a row of another account is not its own). A stop is a person's decision,
+  so a lane stopped on purpose is no alarm. A lane with a survey and no train journal still has its line.
 
 ## 10. Observability (W1)
 
@@ -667,7 +675,8 @@ The driver therefore serves every account, acts on its own, and is started by th
   section 1. Over the recorded logs to the train in flight at the export it prints 204 trains built, 128 green, 73 red,
   275 gates, 111.6 gate-hours (54.6 not green) and 65 subset gates: the baseline. Its self-test plants a
   world of journals and logs and holds the two readings equal.
-- **`scripts/orchestrator/lane_health.py`** prints one line per account for the last 24 hours and the last 7 days, and
+- **`scripts/orchestrator/lane_health.py`** prints one line per account lane (each with a train lane journal directory
+  or a survey of its own) for the last 24 hours and the last 7 days, and
   `session_probe.py` shows it as `lanes  :` in every session (the figures whose events a later workstream adds, the
   probes, the unobserved cases, MAIN RED, a bounce and the drift stage's wall time, join the line with those events).
   A train of the window that is older than the lane's journals is taken from `lane_measure.py`'s reading of the retired
@@ -690,7 +699,7 @@ The driver therefore serves every account, acts on its own, and is started by th
   | MAIN RED standing; a bounce open | any, with its age |
   | hand events, 24 h | over 2 |
   | trains with no outcome per 100 built; notes carried by two live branches (both read from `flow_numbers.py`, which owns them: never computed a second time here) | past its threshold there |
-  | driver | not running while a subject is not terminal |
+  | driver, per lane: ACT, OBSERVE with its cause and why, or NOT RUNNING and why (section 9.3) | not running, or observing for any cause but a stop, while a subject of the lane (an open train, or a row of its own survey) is not terminal |
 
   The thresholds are the acceptance measures of the workstreams (section 12): a lane inside them prints one plain line.
 
