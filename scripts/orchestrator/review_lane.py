@@ -134,6 +134,7 @@ import review_findings  # noqa: E402  (the one reader of the findings files)
 from detached import kill_tree, spawn_detached  # noqa: E402  (THE one way a process outlives its caller)
 from gate_slot import ExclusiveLock  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
+import worktree_lease  # noqa: E402  (scripts/: THE worktree lease)
 
 RUNS = "runs"
 PROMPTS = "prompts"
@@ -704,7 +705,9 @@ def budget_decision(borrow_days: int, telemetry_dir: str | None) -> str:
 
 def launch(cdir: pathlib.Path, repo: pathlib.Path, kind: str, row: dict[str, Any], plan: Plan, prompt: Callable[[dict], str],
            argv: list[str], start: Callable[[list[str], pathlib.Path], int]) -> dict[str, Any]:
-    """Start one agent. Only `tick` calls it, under the tick lock, so the run's NUMBER names one run."""
+    """Start one agent. Only `tick` calls it, under the tick lock, so the run's NUMBER names one run. A finisher writes in
+    the branch's worktree, so it starts only under the worktree's lease (DESIGN-landing-pipeline.md section 9.1), a `job` lease whose heartbeat its
+    runner touches each poll: worktree_lease.LeaseHeld when another holder works there, and nothing is written."""
     now = land_lane.now_utc()
     d = lane_dir(cdir) / RUNS
     d.mkdir(parents=True, exist_ok=True)
@@ -712,19 +715,32 @@ def launch(cdir: pathlib.Path, repo: pathlib.Path, kind: str, row: dict[str, Any
     rid = f"{n:06d}-{now:%Y%m%dT%H%M%SZ}-{kind}-{land_lane.slug(row['name'])}"
     path = d / f"{rid}.json"
     log = cdir / "logs" / f"review-lane-{rid}.log"
+    lease = None
+    if kind != REVIEW and row.get("worktree"):
+        try:
+            lease = worktree_lease.take(row["worktree"], "job", rid, f"the review lane's {kind} finisher of {row['name']}",
+                                        worktree_lease.heartbeat_file(row["worktree"], rid), coord_dir=cdir)
+        except worktree_lease.NotLinked:
+            lease = None
     rec = {"id": rid, "kind": kind, "branch": row["name"], "head": row["tip"], "worktree": row["worktree"],
            "report": row.get("report"), "round": plan.round, "prev_head": plan.prev_head, "restart": "again" in plan.why,
            "findings": plan.findings or str(findings_path(cdir, row["name"])), "scratch": str(scratch_path(cdir, kind, row["name"])),
            "label": f"lane-{kind}-{land_lane.slug(row['name'])}-r{plan.round}-{n}",
            "why": plan.why, "argv": argv, "cwd": str(repo), "log": str(log), "prompt": str(lane_dir(cdir) / PROMPTS / f"{rid}.md"),
-           "ceiling_min": CEILING_MIN[kind], "started": now.isoformat(timespec="seconds"), "pid": None, "collected": False}
+           "ceiling_min": CEILING_MIN[kind], "started": now.isoformat(timespec="seconds"), "pid": None, "collected": False,
+           "lease": lease.id if lease else None}
     pathlib.Path(rec["scratch"]).mkdir(parents=True, exist_ok=True)   # the agent's own directory exists before it starts
     pr = pathlib.Path(rec["prompt"])
     pr.parent.mkdir(parents=True, exist_ok=True)
     pr.write_text(prompt(rec), encoding="utf-8", newline="\n")
     coord.write_json(path, rec)   # a new record: no other writer knows its path yet
     rec["_path"] = str(path)
-    pid = start([sys.executable, str(pathlib.Path(__file__).resolve()), "run", str(path)], log)
+    try:
+        pid = start([sys.executable, str(pathlib.Path(__file__).resolve()), "run", str(path)], log)
+    except OSError:
+        if lease is not None:
+            worktree_lease.release(row["worktree"], lease.id)
+        raise
     return land_lane.update(rec, {"pid": pid})
 
 
@@ -848,6 +864,9 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
                              lambda r: {REVIEW: lambda: review_prompt(r, cdir, repo), FINDINGS: lambda: findings_prompt(r, cdir, repo),
                                         CONFLICT: lambda: finisher_prompt(r, cdir, repo, cause, brief)}[kind](),
                              argv, start)
+            except worktree_lease.LeaseHeld as exc:
+                say(f"review lane: {row['name']}: not started: {exc}")
+                continue
             except OSError as exc:
                 failed += 1
                 say(f"review lane: {row['name']}: the runner did not start ({exc})")
@@ -872,7 +891,8 @@ def run_agent(path: pathlib.Path) -> int:
         return 2
     cdir = path.resolve().parents[2]   # <coord>/review-lane/runs/<id>.json
     outcome = None
-    env = {**os.environ, "COBOL_COORD_DIR": str(cdir), coord.LOOP_UNIT_ENV: LANE_UNIT}
+    env = {**os.environ, "COBOL_COORD_DIR": str(cdir), coord.LOOP_UNIT_ENV: LANE_UNIT,
+           **({worktree_lease.PRESENT_ENV: rec["lease"]} if rec.get("lease") else {})}   # its gate and commits present it
     with open(rec["prompt"], "rb") as prompt, open(rec["log"], "ab") as log:
         # its own session on POSIX: kill_tree's tree there is the process group, which the agent must lead
         proc = subprocess.Popen(rec["argv"], cwd=rec.get("cwd") or None, stdin=prompt, stdout=log, stderr=subprocess.STDOUT,
@@ -886,8 +906,12 @@ def run_agent(path: pathlib.Path) -> int:
             if outcome:
                 kill_tree(proc.pid)
                 break
+            if rec.get("lease"):
+                worktree_lease.beat(rec["worktree"], rec["lease"])
             time.sleep(float(rec.get("poll_s", POLL_S)))
         rc = proc.wait()
+    if rec.get("lease"):
+        worktree_lease.release(rec["worktree"], rec["lease"])
     done = {"rc": rc, "ended": land_lane.now_utc().isoformat(timespec="seconds"), "end_head": land_lane.tip_of(rec.get("worktree")),
             "verdict": verdict_of(rec), **({"outcome": outcome} if outcome else {})}
     land_lane.update({**rec, "_path": str(path)}, done)
@@ -1269,6 +1293,29 @@ def self_test() -> int:
         expect("the lane collects the exit-4 attempt it started a finisher for", land_lane.attempts(c10)[0].get("collected") is True)
         expect("the unit's work is the failed-checks bounce only; the lane's rows are nobody's",
                land_lane.agent_work(c10, t0).reasons == ["bounced: F3"] and land_lane.stop_reason(c10) is None, str(land_lane.agent_work(c10, t0).reasons))
+        # THE WORKTREE LEASE (DESIGN-landing-pipeline.md section 9.1): a finisher starts only under its worktree's lease. In a worktree an
+        # operator's agent holds, none starts and nothing is written; in a free one the run record names its lease, which
+        # the runner presents to the finisher's gate and commits and gives back when the agent ends.
+        lrepo = ScratchRepo.init(root / "lease-repo")
+        lrepo.commit("base", {"a.txt": "a"})
+        lrepo.worktree(root / "wt-L1", branch="L1")
+        lrepo.worktree(root / "wt-L2", branch="L2")
+        held = worktree_lease.take(root / "wt-L1", "hand", "hand dispatch", "an operator's agent", {},
+                                   coord_dir=root / "lease-coord")
+        cl = fresh()
+        fl = Fake(cl, [row("L1", "BOUNCED", "l1l1l1l", conflicts=True, why="pull request #7 conflicts with main (merge state DIRTY)"),
+                       row("L2", "BOUNCED", "l2l2l2l", conflicts=True, why="pull request #8 conflicts with main (merge state DIRTY)")])
+        started_l = fl.tick()
+        l2 = runs_of(cl, "L2", CONFLICT)
+        expect("a finisher in a worktree another holder leases is not started, naming the holder; one in a free worktree "
+               "starts under a job lease its run record names",
+               started_l == [(CONFLICT, "L2")] and not runs_of(cl, "L1", CONFLICT)
+               and any("L1: not started" in s and "hand dispatch" in s for s in fl.said)
+               and worktree_lease.Lease.parse(worktree_lease.read_reason(root / "wt-L1")) == held
+               and l2 and worktree_lease.Lease.parse(worktree_lease.read_reason(root / "wt-L2")).id == l2[0]["lease"],
+               f"{started_l} {fl.said}")
+        worktree_lease.release(root / "wt-L1", held.id)
+        worktree_lease.release(root / "wt-L2", l2[0]["lease"] if l2 else "")
         end(c10, runs_of(c10, "F2", CONFLICT)[0], 0, end_head="e5e5e5e")   # F2's finisher committed
         f10.live.clear()                                                   # F1's runner is gone with no rc
         expect("ONE finisher per head: the same conflict at the same head starts none", f10.tick() == [], str(f10.said))

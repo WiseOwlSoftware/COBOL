@@ -1,0 +1,20 @@
+[
+ {
+  "line": 65,
+  "citation": "§2023:15.84.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 66,
+  "citation": "§2023:15.7.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 68,
+  "citation": "§2023:15.7.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ }
+]

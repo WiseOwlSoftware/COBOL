@@ -37,6 +37,27 @@ REPO = gate_mod.REPO
 from gate_reuse import PassCarry, Rederived
 
 
+def case_00_gate_in_a_leased_worktree_is_busy(expect):
+    """DESIGN-landing-pipeline.md section 9.1: a gate is a lease holder. In a worktree another holder's live lease holds, a gate that was not
+    handed that lease is BUSY (nothing ran, nothing is red) and leaves the lease as it found it."""
+    import worktree_lease
+    root, sink, gate, said = fixtures.world()
+    repo = ScratchRepo.init(root / "leased-repo")
+    repo.commit("base", {"a.txt": "a"})
+    wt = root / "leased-wt"
+    repo.worktree(wt, branch="topic")
+    job = worktree_lease.take(wt, "job", "review-lane F1", "conflict finisher", worktree_lease.heartbeat_file(wt, "F1"),
+                              coord_dir=root / "coord")
+    d = root / "leased"
+    d.mkdir()
+    host = FakeHost(d, d / "gate.lock", repo=wt)
+    o = Gate(host, d / "runs", say=sink.append).run()
+    expect("a gate in a worktree leased to another holder is BUSY, names the holder, takes no slot, and leaves the lease",
+           o.verdict == BUSY and o.exit_code == EXIT_BUSY and "review-lane F1" in o.line and host.slots_taken == 0
+           and worktree_lease.Lease.parse(worktree_lease.read_reason(wt)) == job, o.line)
+    worktree_lease.release(wt, job.id)
+
+
 def case_00_second_gate_same_worktree_refused_at_once(expect):
     root, sink, gate, said = fixtures.world()
     d = root / "second"

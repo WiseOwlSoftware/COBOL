@@ -187,10 +187,14 @@ def case_060_build_merges_the_train_drops_a_conflict_and_writes_its_report(expec
           for i, b in enumerate(["b-a", "b-b", "b-clash"], 1)]
     saved = tr.REPO
     tr.REPO = repo.path
+    settled: list[tuple[Path, str]] = []   # (worktree, its head) each time the build settles (DESIGN-landing-pipeline.md section 5.3)
     try:
-        branch_, merged, dropped = tr.build(ms, "T1", d / "wt", 1, 1, rdir, audits=lambda wt, b: GREEN_AUDITS)
+        branch_, merged, dropped = tr.build(ms, "T1", d / "wt", 1, 1, rdir, audits=lambda wt, b: GREEN_AUDITS,
+                                            settle=lambda wt: settled.append((wt, repo.git("rev-parse", "HEAD", cwd=wt))))
     finally:
         tr.REPO = saved
+    expect.equal("the build settles once, in the train's worktree, after the clean merges and before the audits",
+                 [(w, h) for w, h in settled], [(d / "wt", repo.git("rev-parse", "train-T1"))])
     expect.equal("the train branch is train-<id>, holding the members that merged", (branch_, [m.branch for m in merged]),
                  ("train-T1", ["b-a", "b-b"]))
     expect.equal("a member whose merge conflicts is aborted and dropped to the next train, with the reason",

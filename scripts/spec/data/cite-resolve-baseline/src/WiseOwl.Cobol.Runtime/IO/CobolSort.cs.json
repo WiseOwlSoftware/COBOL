@@ -1,0 +1,20 @@
+[
+ {
+  "line": 276,
+  "citation": "§2023:13.18.43.4 GR14",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 372,
+  "citation": "§2023:14.9.24.4 GR7",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ },
+ {
+  "line": 372,
+  "citation": "§2023:14.9.40.4 GR12",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator do not balance in its string"
+ }
+]

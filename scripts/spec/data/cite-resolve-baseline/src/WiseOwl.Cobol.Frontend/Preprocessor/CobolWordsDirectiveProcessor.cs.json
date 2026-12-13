@@ -1,0 +1,20 @@
+[
+ {
+  "line": 306,
+  "citation": "§2023:8.1.3.2",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 409,
+  "citation": "§2023:8.3.5",
+  "kind": "designator-not-canonical",
+  "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+ },
+ {
+  "line": 417,
+  "citation": "§2023:8.3.5",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ }
+]

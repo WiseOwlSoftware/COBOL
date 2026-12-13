@@ -1,0 +1,50 @@
+[
+ {
+  "line": 51,
+  "citation": "§2023:8.8.4.4.4 GR3",
+  "kind": "designator-not-canonical",
+  "reason": "it has one canonical form: run --canonicalize over its file"
+ },
+ {
+  "line": 292,
+  "citation": "§2023:8.8.4.4.4 GR3",
+  "kind": "designator-not-canonical",
+  "reason": "the rewritten designator would still not be canonical in its line"
+ },
+ {
+  "line": 1353,
+  "citation": "§2023:14.9.39.4",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 1943,
+  "citation": "§2023:14.9.30.4 GR10",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 2068,
+  "citation": "§2023:12.4.5.3 GR3",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 2255,
+  "citation": "§2023:9.1.13.6 item 4",
+  "kind": "designator-not-canonical",
+  "reason": "its canonical form §2023:9.1.13.6 item 4b is refused (item-is-a-rule): derive the designator"
+ },
+ {
+  "line": 2255,
+  "citation": "§2023:9.1.13.6 item 4",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.13.6 item 4: the catalog holds that item as the numbered rule GR4 of 9.1.13.6: cite §2023:9.1.13.6 GR4"
+ },
+ {
+  "line": 3133,
+  "citation": "§2023:14.8.3.3",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ }
+]
