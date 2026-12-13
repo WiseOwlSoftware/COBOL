@@ -484,7 +484,7 @@ def case_076_a_red_no_probe_and_no_half_reproduces_is_a_flake_naming_nobody(expe
 
 
 def case_0770_a_hung_base_control_is_gated_again_never_main_red(expect):
-    # review R1-1: a HUNG control is a sample, not the base's verdict (DESIGN-landing-pipeline.md section 4, step 4)
+    # a HUNG control is a sample, not the base's verdict (DESIGN-landing-pipeline.md section 4, step 4)
     w = World(["b-a", "b-b"])
     w.hangs = [HANG]
     w.verdicts = ["HUNG", "HUNG", "GREEN", "HUNG"]   # the train hangs; the control hangs, then is GREEN; [b-a] hangs again
@@ -502,7 +502,7 @@ def case_0770_a_hung_base_control_is_gated_again_never_main_red(expect):
 
 
 def case_0771_a_red_control_naming_no_check_stops_the_line_until_main_moves(expect):
-    # review R1-1: a control RED on a reason no probe can ask (a leg, a points record) never puts that reason among the
+    # a control RED on a reason no probe can ask (a leg, a points record) never puts that reason among the
     # checks MAIN RED probes; the record names no check and clears when main moves
     w = World(["b-a", "b-b"])
     w.verdicts = ["RED", "RED"]           # the train and the base's control, each red naming no probe-spelled check
