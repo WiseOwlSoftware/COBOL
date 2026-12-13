@@ -1,0 +1,80 @@
+[
+ {
+  "line": 50,
+  "citation": "§2023:15.57.4",
+  "kind": "designator-not-canonical",
+  "reason": "a file the canonicalizer never rewrites (the work register's history, the DEVLOG, a generated file)"
+ },
+ {
+  "line": 50,
+  "citation": "§2023:15.97.4",
+  "kind": "designator-not-canonical",
+  "reason": "a file the canonicalizer never rewrites (the work register's history, the DEVLOG, a generated file)"
+ },
+ {
+  "line": 75,
+  "citation": "§2023:15.100.4",
+  "kind": "designator-not-canonical",
+  "reason": "a file the canonicalizer never rewrites (the work register's history, the DEVLOG, a generated file)"
+ },
+ {
+  "line": 75,
+  "citation": "§2023:15.25.4",
+  "kind": "designator-not-canonical",
+  "reason": "a file the canonicalizer never rewrites (the work register's history, the DEVLOG, a generated file)"
+ },
+ {
+  "line": 91,
+  "citation": "§2023:15.28.4",
+  "kind": "designator-not-canonical",
+  "reason": "a file the canonicalizer never rewrites (the work register's history, the DEVLOG, a generated file)"
+ },
+ {
+  "line": 93,
+  "citation": "§2023:15.29.4",
+  "kind": "designator-not-canonical",
+  "reason": "a file the canonicalizer never rewrites (the work register's history, the DEVLOG, a generated file)"
+ },
+ {
+  "line": 102,
+  "citation": "§2023:8.3.2.2",
+  "kind": "designator-not-canonical",
+  "reason": "a file the canonicalizer never rewrites (the work register's history, the DEVLOG, a generated file)"
+ },
+ {
+  "line": 152,
+  "citation": "§2023:15.14.4",
+  "kind": "designator-not-canonical",
+  "reason": "a file the canonicalizer never rewrites (the work register's history, the DEVLOG, a generated file)"
+ },
+ {
+  "line": 152,
+  "citation": "§2023:15.50.4",
+  "kind": "designator-not-canonical",
+  "reason": "a file the canonicalizer never rewrites (the work register's history, the DEVLOG, a generated file)"
+ },
+ {
+  "line": 175,
+  "citation": "§2023:15.68.3",
+  "kind": "designator-not-canonical",
+  "reason": "a file the canonicalizer never rewrites (the work register's history, the DEVLOG, a generated file)"
+ },
+ {
+  "line": 176,
+  "citation": "§2023:15.68.3",
+  "kind": "designator-not-canonical",
+  "reason": "a file the canonicalizer never rewrites (the work register's history, the DEVLOG, a generated file)"
+ },
+ {
+  "line": 223,
+  "citation": "§2023:8.4.3.3.4 item 5c",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:8.4.3.3.4 item 5c: the catalog holds that item as the numbered rule GR5 of 8.4.3.3.4: cite §2023:8.4.3.3.4 GR5c"
+ },
+ {
+  "line": 263,
+  "citation": "§2023:15.80.3",
+  "kind": "designator-not-canonical",
+  "reason": "a file the canonicalizer never rewrites (the work register's history, the DEVLOG, a generated file)"
+ }
+]

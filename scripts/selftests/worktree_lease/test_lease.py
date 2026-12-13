@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+# SELF-TEST-CLOCK: real — a heartbeat is a file's modification time, which the case compares with the Python clock
+"""Cases of worktree_lease.py (DESIGN-landing-pipeline.md section 9.1): the two-takers incident is refused at the take; a gate nests over the lease
+it is handed and over a lock that is no lease, and writes it back; a stale lease and a dead agent's lock are taken over
+and journaled; an operator's hold and a live agent's lock refuse a starter; the command's hand take is journaled.
+Run: python scripts/self_tests.py --only scripts/selftests/worktree_lease/test_lease.py"""
+from __future__ import annotations
+
+import contextlib
+import dataclasses
+import io
+import json
+import os
+import sys
+import time
+
+import selftest_cases
+from scratch_repo import ScratchRepo, isolate, scratch_dir
+from standard_streams import ensure_utf8
+
+wl = selftest_cases.subject(__file__)   # scripts/worktree_lease.py
+
+
+def _world(name: str):
+    """(repo, worktree, coordination directory): a scratch repository with one linked worktree."""
+    isolate()
+    root = scratch_dir(f"lease-{name}-")
+    repo = ScratchRepo.init(root / "repo")
+    repo.commit("base", {"a.txt": "a"})
+    wt = root / "wt"
+    repo.worktree(wt, branch="topic")
+    return repo, wt, root / "coord"
+
+
+def _events(cdir, name: str = "leases.jsonl") -> list[dict]:
+    return [json.loads(x) for x in (cdir / "landing" / name).read_text(encoding="utf-8").splitlines()]
+
+
+def case_a_two_takers_second_refused(expect):
+    repo, wt, cdir = _world("two")
+    try:
+        wl.git_dir(repo.path)
+        expect("the main checkout is no linked worktree", False)
+    except wl.NotLinked:
+        expect("the main checkout is no linked worktree", True)
+    first = wl.take(wt, "job", "review-lane F1", "conflict finisher", wl.heartbeat_file(wt, "F1"), coord_dir=cdir)
+    listing = repo.git("worktree", "list", "--porcelain")
+    expect("the lease is git's own worktree lock, unquoted in the porcelain listing",
+           f"\nlocked {wl.PREFIX}" in listing and wl.Lease.parse(wl.read_reason(wt)) == first, listing)
+    try:
+        wl.take(wt, "implementer", "hand dispatch", "resume", wl.implementer_heartbeat(wt), coord_dir=cdir)
+        expect("a second taker is refused at the take, naming the holder", False)
+    except wl.LeaseHeld as e:
+        expect("a second taker is refused at the take, naming the holder", "review-lane F1" in str(e), str(e))
+    expect("the refusal left the first lease in place", wl.Lease.parse(wl.read_reason(wt)) == first)
+    p = wl.lock_path(wt)
+    wl.release(wt, first.id)
+    expect("of two exclusive creates of an absent lock exactly one wins", [wl._create(p, "a"), wl._create(p, "b")] == [True, False])
+    p.unlink()
+
+
+def case_b_gate_nests_and_writes_back(expect):
+    repo, wt, cdir = _world("nest")
+    job = wl.take(wt, "job", "review-lane F1", "conflict finisher", wl.heartbeat_file(wt, "F1"), coord_dir=cdir)
+    try:
+        wl.take(wt, "gate", "gate", "gate run", wl.process_heartbeat(), coord_dir=cdir)
+        expect("a gate that does not present the live lease is refused", False)
+    except wl.LeaseHeld:
+        expect("a gate that does not present the live lease is refused", True)
+    g = wl.take(wt, "gate", "gate", "gate run", wl.process_heartbeat(), present=job.id, coord_dir=cdir)
+    expect("a gate presenting the job's lease nests over it", g.under == job.reason() and wl.Lease.parse(wl.read_reason(wt)) == g)
+    expect("a release by another id changes nothing", not wl.release(wt, "L-nobody") and wl.Lease.parse(wl.read_reason(wt)) == g)
+    expect("the gate's release writes the job's lease back", wl.release(wt, g.id) and wl.Lease.parse(wl.read_reason(wt)) == job)
+    wl.release(wt, job.id)
+    expect("the last release unlocks the worktree", wl.read_reason(wt) is None)
+    held = wl.hold(wt, "land", "enqueue", "a landing")
+    expect("a held run presents its lease to its own children while it holds it",
+           os.environ.get(wl.PRESENT_ENV) == held.lease.id)
+    held.release()
+    expect("its release gives the lease back and the environment with it",
+           wl.read_reason(wt) is None and os.environ.get(wl.PRESENT_ENV) is None)
+    expect("the main checkout takes no lease", wl.hold(repo.path, "gate", "gate", "x") is None)
+
+
+def case_c_stale_taken_over_and_journaled(expect):
+    repo, wt, cdir = _world("stale")
+    first = wl.take(wt, "job", "review-lane F1", "conflict finisher", wl.heartbeat_file(wt, "F1"), coord_dir=cdir)
+    expect("a fresh heartbeat keeps the lease alive", wl.beat(wt, first.id) and wl.alive(first))
+    later = time.time() + wl.JOB_QUIET_S + 60
+    expect("a heartbeat quiet past its window is stale", not wl.alive(first, now=later))
+    nxt = wl.take(wt, "job", "review-lane F2", "second finisher", wl.heartbeat_file(wt, "F2"), coord_dir=cdir,
+                  lease_alive=lambda le: wl.alive(le, now=later))
+    ev = _events(cdir)
+    expect("a stale lease is taken over and journaled lease-stolen",
+           wl.Lease.parse(wl.read_reason(wt)) == nxt and ev[-1]["event"] == "lease-stolen" and ev[-1]["lease"] == nxt.id
+           and first.id in ev[-1]["stale"], str(ev))
+    expect("a lease taken under another boot is stale",
+           nxt.boot is None or not wl.alive(dataclasses.replace(nxt, boot=nxt.boot - 3600)))
+    expect("a pid heartbeat whose process is gone is stale",
+           not wl.alive(wl.Lease("L-x", "gate", "g", None, nxt.taken, "", {"pid": 1, "started_at": nxt.taken}),
+                        held=lambda h: False))
+    expect("a hand lease with no heartbeat lives until released", wl.alive(wl.Lease("L-h", "hand", "op", None, nxt.taken, "", {})))
+    wl.release(wt, nxt.id)
+
+
+def case_d_locks_that_are_not_leases(expect):
+    repo, wt, cdir = _world("harness")
+    repo.git("worktree", "lock", "--reason", "claude agent agent-abc (pid 4242)", str(wt))
+    harness = wl.read_reason(wt)
+    live = lambda pid: "claude.exe" if pid == 4242 else None  # noqa: E731
+    try:
+        wl.take(wt, "job", "review-lane F3", "finisher", wl.heartbeat_file(wt, "F3"), coord_dir=cdir, alive_pid=live)
+        expect("a starter never takes a live agent's harness lock", False)
+    except wl.LeaseHeld as e:
+        expect("a starter never takes a live agent's harness lock", "agent" in str(e), str(e))
+    g = wl.take(wt, "gate", "gate", "gate run", wl.process_heartbeat(), coord_dir=cdir, alive_pid=live)
+    expect("a gate nests over the agent's lock", g.under == harness)
+    expect("the gate's release restores the agent's lock", wl.release(wt, g.id) and wl.read_reason(wt) == harness)
+    j = wl.take(wt, "job", "review-lane F4", "finisher", wl.heartbeat_file(wt, "F4"), coord_dir=cdir, alive_pid=lambda pid: None)
+    expect("a dead agent's harness lock is taken over", wl.Lease.parse(wl.read_reason(wt)) == j and j.under is None)
+    wl.release(wt, j.id)
+    repo.git("worktree", "lock", "--reason", "HELD by owner 2026-12-01: frozen", str(wt))
+    try:
+        wl.take(wt, "hand", "op", "look", {}, coord_dir=cdir)
+        expect("an operator's hold refuses a starter", False)
+    except wl.LeaseHeld:
+        expect("an operator's hold refuses a starter", True)
+    repo.git("worktree", "unlock", str(wt))
+    lease = wl.Lease("L-1", "job", "j", None, "2026-12-12T00:00:00+00:00", "why", {})
+    kinds = [wl.lock_kind(r, live, lease_alive=lambda le: True) for r in (
+        None, "HELD by owner 2026-12-01: x", "claude agent a (pid 4242)", "claude agent b (pid 7)", "by hand",
+        lease.reason(), wl.PREFIX + "id=L-1")]
+    expect("lock_kind reads every kind; a malformed lease is a hand lock, honoured",
+           kinds == [None, "hold", "agent", "dead agent", "hand", "lease", "hand"]
+           and wl.lock_kind(lease.reason(), lease_alive=lambda le: False) == "stale lease", str(kinds))
+    expect("live_lock keeps a live lease IN FLIGHT and frees a stale one",
+           wl.live_lock(lease.reason())
+           and not wl.live_lock(dataclasses.replace(lease, heartbeat={"pid": 2 ** 31 - 3, "started_at": lease.taken}).reason()))
+
+
+def case_e_the_command(expect):
+    repo, wt, cdir = _world("cmd")
+    old = os.environ.get(wl.coord.ENV)
+    os.environ[wl.coord.ENV] = str(cdir)
+    buf = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf):
+            rc = wl.main(["take", str(wt), "--why", "look at the tree"])
+    finally:
+        os.environ.pop(wl.coord.ENV) if old is None else os.environ.__setitem__(wl.coord.ENV, old)
+    hid = buf.getvalue().strip()
+    expect("a hand take prints its id and is journaled as a hand event",
+           rc == 0 and _events(cdir, "hand.jsonl")[-1]["lease"] == hid, buf.getvalue())
+    with contextlib.redirect_stderr(io.StringIO()) as err:
+        again = wl.main(["take", str(wt), "--why", "a second look"])
+    expect("a second hand take is refused with exit 3, naming the holder", again == 3 and "LEASE HELD" in err.getvalue())
+    with contextlib.redirect_stdout(io.StringIO()):
+        expect("the hand lease is released by its id", wl.main(["release", str(wt), "--id", hid]) == 0
+               and wl.read_reason(wt) is None)
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(selftest_cases.run(sys.modules[__name__]))

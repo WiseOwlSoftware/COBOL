@@ -772,8 +772,8 @@ def audit_offenders(run: AuditRun, paths: dict[str, Iterable[str]]) -> dict[str,
 def path_offenders(lines: Iterable[str], paths: dict[str, Iterable[str]]) -> dict[str, tuple[str, str]]:
     """{member: (the path, the first line naming it)} — each member a line of a CHECK's finding names a path of
     (`paths`: {member: every path it changes against the train's base}), matched on a path boundary with either slash
-    (`names_path`). The one attribution of a check's red to a member: a train's audit pre-check (`audit_offenders`), the
-    search's first step (`locate`'s `offenders`) and a refusal at enqueue (`refuse`)."""
+    (`names_path`). The one attribution of a check's red to a member: a train's audit pre-check (`audit_offenders`) and
+    the train lane's search, whose first step (`train_lane.path_offenders`) hands `locate` its `offenders`."""
     out: dict[str, tuple[str, str]] = {}
     for line in lines:
         tokens = path_tokens(line)
@@ -994,16 +994,19 @@ def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
 def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: int, k: int,
           reports_dir: pathlib.Path, audits: Callable[[pathlib.Path, str], AuditRun] = gate_audits,
           mark: Callable[[Ready, str], None] | None = None,
-          base: str | None = None) -> tuple[str, list[Ready], dict[str, str]]:
+          base: str | None = None,
+          settle: Callable[[pathlib.Path], object] | None = None) -> tuple[str, list[Ready], dict[str, str]]:
     """ENSURE the train branch `train-<id>` is built (DESIGN-landing-pipeline.md section 7.3): a train already built is
     adopted (`adopt`); otherwise make it in `worktree` from `base` (the base `select` merged onto; default origin/main),
     merge `ready` into it in order (a merge `select` proved clean that conflicts here is TrainError CONFLICT: the base
-    moved, and the lane plans again; nothing is dropped), run the gate's audits on the merged train (`audits`, the
-    pre-check) and drop each member a red audit names (`audit_offenders`): its READY report turns SPLIT (`mark`, default
+    moved, and the lane plans again; nothing is dropped), then `settle(worktree)` (settle.run) recomputes what the
+    merged tree alone determines, as one mechanical commit, before the audits read it; run the gate's audits on the
+    merged train (`audits`, the pre-check) and drop each member a red audit names (`audit_offenders`): its READY report turns SPLIT (`mark`, default
     `mark_red` under AUDIT_RED_SECTION, the one drop a red bisection also makes, so no later plan retakes the branch until
     a new report covers a new tip and the wave planner plans its finisher), the train is rebuilt from its base without it
     and the audits run again; then write the train's report; -> (the branch, the merged members, {dropped branch: why}).
-    A red no member explains is left to the gate. The train lane's build (train_lane.real_effects) and the `build` verb
+    A red no member explains is left to the gate. After the members merge clean, `settle(worktree)` (settle.run)
+    recomputes what the merged tree alone determines, as one mechanical commit, before the audits read it. The train lane's build (train_lane.real_effects) and the `build` verb
     both come here."""
     mark = mark or (lambda m, why: mark_red(m.report, why, AUDIT_RED_SECTION))
     train_owner(ready)   # one account's branches, or nothing is built
@@ -1019,6 +1022,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     candidates = list(ready)
     while True:
         merged = _merge_members(candidates, train_id, worktree)
+        _settle(worktree, settle)
         run = audits(worktree, base)
         offenders = {} if run.green else audit_offenders(run, {m.branch: _changed_since(base, m.tip) for m in merged})
         if not offenders:
@@ -1042,6 +1046,15 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
                               audit_line)
     (reports_dir / name).write_text(text, encoding="utf-8", newline="\n")
     return branch, merged, dropped
+
+
+def _settle(worktree: pathlib.Path, settle: Callable[[pathlib.Path], object] | None) -> None:
+    """The settlers over the train's clean merges; one that cannot run leaves the tree as merged, which the gate judges."""
+    import settle as settlers  # noqa: PLC0415  (scripts/: imported where it runs, so a reader of this module needs none)
+    try:
+        (settle or settlers.run)(worktree)
+    except settlers.SettleError as e:
+        print(f"train: settle not run ({e})", flush=True)
 
 
 def _merge_members(members: Sequence[Ready], train_id: str, worktree: pathlib.Path) -> list[Ready]:

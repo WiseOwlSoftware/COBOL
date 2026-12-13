@@ -1,0 +1,20 @@
+[
+ {
+  "line": 157,
+  "citation": "§2023:14.6.13.2 item 3",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:14.6.13.2 item 3: the catalog holds that item as the numbered rule GR3 of 14.6.13.2: cite §2023:14.6.13.2 GR3"
+ },
+ {
+  "line": 166,
+  "citation": "§2023:14.6.13.2 item 3",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:14.6.13.2 item 3: the catalog holds that item as the numbered rule GR3 of 14.6.13.2: cite §2023:14.6.13.2 GR3"
+ },
+ {
+  "line": 229,
+  "citation": "§2023:14.9.25.4 GR6",
+  "kind": "designator-not-canonical",
+  "reason": "the parentheses around the designator lie partly in a non-literal operand of the string"
+ }
+]

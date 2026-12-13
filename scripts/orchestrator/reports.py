@@ -89,10 +89,28 @@ def sha_field(word: str) -> tuple[int, re.Pattern[str], re.Pattern[str]]:
 HEAD, BASE = sha_field("head"), sha_field("base")
 
 
+#: The header's READY STAMP (DESIGN-landing-pipeline.md section 5.2): the line `ready.py stamp` writes
+#: when the gate's audits and the preflight (with its drift stage) are GREEN at a clean committed head,
+#: `**ready-check:** `<head>` · audits GREEN · preflight GREEN (<n> classes)`. Its sha is the head it proved.
+READY_CHECK = re.compile(r"(?im)^[ \t]*\*\*ready-check:\*\*[ \t]*`?([0-9a-f]{7,40})\b")
+
+
 #: The header's ACCOUNT field: the mailbox lane of the account that dispatched the branch and runs it
 #: start to finish (`**account:** `operator`` in the report template, `Account: mythos` in an attended header), read at
 #: a field position like BRANCH_FIELD. The word is read as written; owner.py decides whether it names an account lane.
 ACCOUNT_FIELD = re.compile(r"(?im)(?:^|·)[ \t]*\**account:\**[ \t]*`?([A-Za-z0-9_\-]+)")
+
+
+#: THE LANE'S OWN LINE (docs/rearchitecture/DESIGN-landing-pipeline.md section 8.3, rule 7): the head, gate line and time
+#: the landing lane wrote when it closed a tip past the report's head (`write_lane_head`). Its head is read before any
+#: other head of the header: the lane writes what the lane reads, and an agent never writes this line.
+LANE_LINE = re.compile(r"(?m)^\*\*Lane:\*\* head `(?P<head>[0-9a-f]{7,40})`")
+
+
+#: The header's LEAD NOTE field (`**Lead:** <note id>`), which names the note the report's branch carries when the file
+#: name's note is another (a branch cut to finish a landed note's follow-up is named for the landed note). It wins over
+#: the file name: the survey reads "superseded" from the lead, and the lead must be the branch's own.
+LEAD_FIELD = re.compile(r"(?im)(?:^|·)[ \t]*\**lead(?: note)?:\**[ \t]*`?(PB\d+)\b")
 
 
 #: A TRAIN's report (train.py build, kb/Work PB6357): its `**Train:** `<id>`` header field, and its `## Members` section,
@@ -170,7 +188,13 @@ class Report:
     gate_run: str | None = None   # GATE-PENDING: the run directory of the gate its agent handed over
     account: str | None = None    # the header's ACCOUNT field as written, None when it has none
     members: tuple[str, ...] = ()  # a train report's member branches (train_members), () for any other report
+    ready_check: str | None = None  # the head the READY STAMP proved (READY_CHECK), None when the header has none
     closed: tuple[str, ...] = ()   # the notes its unlanded branch flips to a terminal status (add_closed_notes), () until read
+
+    @property
+    def stamped(self) -> bool:
+        """The READY STAMP is about exactly this report's HEAD (ready.py stamp): a commit after the stamp is unproved."""
+        return same_commit(self.ready_check, self.head)
 
     @property
     def ready(self) -> bool:
@@ -267,14 +291,51 @@ def parse_report(p: pathlib.Path) -> Report | None:
     # the trailing commit") described no commit, and a branch reviewed CLEAN at its tip sat IN FLIGHT, then a DECISION,
     # outside the landing lane (w1136c, twice). One owner: the branch survey, the landing lane and the landing measure
     # all read this field.
-    head = header_sha(HEAD, unstamped) or (review.sha if review else None)
-    return Report(p, int(m.group("wave")), f"w{m.group('wave')}{m.group('letter')}", m.group("lead"), status,
-                  [m.group("lead")],
+    lane = LANE_LINE.search(unstamped)
+    head = (lane.group("head") if lane else None) or header_sha(HEAD, unstamped) or (review.sha if review else None)
+    lead = (ld.group(1) if (ld := LEAD_FIELD.search(unstamped)) else None) or m.group("lead")
+    return Report(p, int(m.group("wave")), f"w{m.group('wave')}{m.group('letter')}", lead, status,
+                  [lead],
                   b.group(1) if b else None, w.group(1) if w else None,
                   head, review, header_sha(BASE, unstamped),
                   (g.group(1) if (g := GATE_RUN.search(unstamped)) else None),
                   (a.group(1) if (a := ACCOUNT_FIELD.search(unstamped)) else None),
-                  tuple(m for m, _ in train_members(full)) if TRAIN_FIELD.search(text) else ())
+                  tuple(m for m, _ in train_members(full)) if TRAIN_FIELD.search(text) else (),
+                  (c.group(1) if (c := READY_CHECK.search(unstamped)) else None))
+
+
+LANE_STATUSES = ("DONE", "READY", "SPLIT", "DISCHARGED", "BLOCKED", "NOT STARTED", "GATE-PENDING")
+
+
+def write_lane_head(path: pathlib.Path, tip: str, old_head: str, gate_line: str, commits: list[str], prose: str = "", *,
+                    branch: str | None = None, worktree: str | None = None, now: float | None = None) -> None:
+    """THE LANE WRITES THE REPORT'S HEAD (docs/rearchitecture/DESIGN-landing-pipeline.md section 8.3, rule 7). The
+    report's status line becomes `DONE` (a bare status word on the first line is replaced, else `DONE` is put above
+    the header), the LANE_LINE under it names `tip` and the gate's line, and `## Commits since <old head>` (from git,
+    newest first) and `## Finisher` (the job's prose) are appended. `branch` and `worktree` rewrite the header's fields
+    when the finishing job worked on another branch or in another worktree than the report named. An ENSURE: a report
+    whose lane line already names `tip` is left as it is."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    lane = LANE_LINE.search("\n".join(header_lines(text.splitlines())))
+    if lane and same_commit(lane.group("head"), tip):
+        return
+    lines = [line for line in text.splitlines() if not LANE_LINE.match(line)]
+    if lines and lines[0].strip().upper() in LANE_STATUSES:
+        lines[0] = "DONE"
+    else:
+        lines.insert(0, "DONE")
+    at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() if now is None else now))
+    lines.insert(1, f"**Lane:** head `{tip}` · gate: {' '.join(gate_line.split())[:200]} · closed {at}")
+    for i in range(len(header_lines(lines))):
+        if branch:
+            lines[i] = BRANCH_FIELD.sub(lambda m: m.group(0).replace(m.group(1), branch), lines[i])
+        if worktree:
+            lines[i] = WORKTREE.sub(lambda m: worktree, lines[i])
+    body = "\n".join(lines).rstrip("\n")
+    body += f"\n\n## Commits since {old_head[:12]}\n\n" + ("\n".join(f"- {c}" for c in commits) or "- none") + "\n"
+    if prose.strip():
+        body += "\n## Finisher\n\n" + prose.strip() + "\n"
+    path.write_text(body, encoding="utf-8", newline="\n")
 
 
 def report_order(r: Report) -> tuple[float, int, str]:
