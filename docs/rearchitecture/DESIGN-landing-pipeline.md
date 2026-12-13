@@ -325,12 +325,13 @@ two branches each raise `135` to `136`, git sees one identical edit, and the tru
 The train stands as section 17 of the loop's design has it: N measured, two READY branches build a train at once, a
 lone branch waits its bound. What changes is what a red costs and who it blames:
 
-| | As measured | With sections 3 to 5 |
+| | As measured | With sections 3 to 5 and 7.4 |
 |---|---|---|
 | A gate that could not observe a case | RED, bisected, a member SPLIT (25 trains) | NOT RUN, one gate of the unjudged cases |
 | A pin red | 11.3 h after the population, then bisection | the drift stage's minutes, a control probe and a member probe, a named member or MAIN RED |
 | Attribution of a red train | 65 whole-population subset gates | 1 + n probes and one remainder gate |
 | A red of `main` | every train red until someone notices | the first control probe stops the line |
+| A landing check refusing a GREEN, reviewed train | dissolved: its gate and its reviews thrown away, its members gated again in later trains (3 trains: 240 GREEN gate-minutes, 9 review rounds) | STOPPED as any branch: one refusal finisher on the train's branch, its gate and reviews kept (section 7.4) |
 
 `measured_params.train_n` keeps moving N by the red rate; a `NOT RUN` train is no sample, as now, and a MAIN RED train is
 none either.
@@ -412,7 +413,9 @@ the two) returns the train to `select`, and is no drop.
   journaled `reshelve-fault` in the lane journal and the planner plans on, and `lane_health` counts it with `plan-fault`
   in its faults and names the train ⛔ unshelved until its report is shelved). Only
   a fault parks: a gate with no verdict holds (the UNJUDGED row), and a held train faults nothing. The members of a
-  parked train are READY again unless the train was released, in which case it is the landing lane's. A park never holds
+  parked train are READY again unless the train was released, in which case it is the landing lane's: a released train
+  is parked only when the recovery of its refusal finisher is exhausted (section 7.4, `train.park_released`), and its
+  members are then READY again too. A park never holds
   the lane: the next tick plans the next train. Members parked twice at the same phase with the same error are not
   offered again until the kb/Work defect the second park names lands (`lane_health` prints ⛔ with the fault until a note
   carries its `lane_fault` key): a lane defect stops the line for those members, not for the others.
@@ -432,7 +435,7 @@ survey can return names its owner step, its exit, its deadline and its recovery,
 | WAITING FOR REVIEW | review lane `launch` (a review job) | the stamp at the tip | the job's recovery (section 8) |
 | FINDINGS | review lane (a finisher job) | the tip moves and the lane closes the job | the job's recovery |
 | WAITING TO LAND | landing lane `launch` | an attempt at the tip | relaunch |
-| STOPPED (conflict, refusal) | review lane (a finisher job from the attempt's brief) | the tip moves and the lane closes the job | the job's recovery |
+| STOPPED (conflict, refusal) | review lane (a finisher job from the attempt's brief: the conflict brief, or the refusing check's own lines); a train's branch as any other's | the tip moves and the lane closes the job | the job's recovery, then a hold; a released train's refusal hold PARKS the train, and a later train carries its members |
 | ENQUEUED | landing lane `watch_queue` | merged, or a bounce | the queue's own state is read each tick |
 | NOT QUEUED | landing lane `requeue` | `enqueue.py land` at the tip | relaunch once, then PARKED |
 | BOUNCED | landing lane `classify_bounce`: INFRA requeues once; any other class is a finisher job | merged, or the job closes | the job's recovery |
@@ -442,6 +445,22 @@ survey can return names its owner step, its exit, its deadline and its recovery,
 
 DECISION is left with one meaning: a subject the lane parked. The three orphans the measurement found (a BOUNCED branch
 whose finisher finished, NOT QUEUED, commits no report describes) each get an owner above.
+
+**A refused train stays a train.** A released train is one branch to the landing. A landing check's refusal (exit 6:
+DEVLOG, register, diagnostic prefix, retired names, code reads, edges, comment history, the conformance suite; or NO
+ENTRY) STOPS it like any other branch, and nothing dissolves it for the stop: its report, its members' reports, its gate
+record and its review stand. Every exit-6 stop is the review lane's: it starts ONE refusal finisher on the stopped
+branch, the train's own branch for a train, briefed by the attempt's verdict line and the refusing check's own lines of
+its log (`enqueue.refusing_output`, `review_lane.refusal_brief`; a refusal that ran no check has its verdict line alone),
+and collects the attempt. The finisher's commits close as every finisher's do (section 8.3): a gate when no GREEN record
+covers the new tip, the new commits reviewed, then the landing lane lands the train. A finisher that ends with the head
+unchanged is started once more; the second exhausts the stop's recovery (section 8.2): a REFUSAL hold, and for a
+released train the PARK (`train.park_released`: its report shelved `.red` under `## Parked`), so the train carries no
+member (`train.live_trains`) and the planner offers each one, at the tip the train merged, to the next train. A park is
+the only end of a GREEN train short of `main`. No refusal finisher starts under a stop file, in OBSERVE (the driver's
+cycle is the observing landing tick alone) or above the quota line: the review lane's own guards. The park writes no
+journal event: the train's journal ended `finished` at its release and the landing tick is its one writer, so the hold
+(`review_lane.py status`, the account's mail) and the report's `## Parked` section record it.
 
 ### 7.5 Two branches that carry one note: the rule of evidence
 
@@ -468,7 +487,7 @@ branch's own report contradicted; `prefer` reads rows 1 and 2 and keeps the firs
 
 ### 8.1 The job record
 
-Every agent a lane starts (a reviewer, a conflict, findings, bounce or main finisher) is a job:
+Every agent a lane starts (a reviewer, a conflict, refusal, findings, bounce or main finisher) is a job:
 `<coord>/jobs/<id>.json` with the subject, the role, the worktree and its lease, the brief, the head at the start, the
 runner's pid, the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome. The
 review lane's run record becomes this record; there is one shape for every role.
@@ -486,6 +505,12 @@ lane's to recover, in the tick that sees it:
 
 A dead conflict finisher that committed its merge of `main` is therefore resumed at that commit by the lane within one
 tick, not read as an undescribed commit for eight hours.
+
+Until the review lane's run record is the job record (section 8.1), its finishers recover by the lane's own rule: a
+CONFLICT finisher that ends with the head unchanged is a hold; a REFUSAL or FINDINGS finisher that does is started once
+more at the same head (a run that DIED counts as one that ended, a run a stop file cut off does not), and the second
+exhausts the recovery: a hold (`review_lane.plan_refusal`, `plan_findings`; a FINDINGS hold hands the branch back to the
+planner). A released train's REFUSAL hold parks the train (section 7.4).
 
 ### 8.3 The lane closes a job and writes the head
 

@@ -677,7 +677,7 @@ the wait ends and no further call starts), and `landing_rules.py --self-test` ho
 | exit 13, another `land` of the branch runs (the worktree's land lock, `<git dir>/cobol-land.lock`, is held: a hand-run `land` beside the lane's, or two by hand; nothing ran, nothing is red, no report line) | retries at this head once the worktree's land lock is free (`wait_free`); never the enqueue unit's |
 | exit 2 (main moved under every catch-up merge; or GATE NOT RUN: the gate measured nothing, for an ENVIRONMENT cause in `gate_verdict.NOT_RUN_CAUSES` — malformed shared gate settings, a host with no WSL, Python or SDK — or a BRANCH cause main fails the same way at the same step, and so writes no BLOCKED line; a BRANCH cause main does not share — the tree's gate driver, its population listing, no verdict line — is exit 5, below; or MERGE NOT COMPLETED: a clean merge of main whose ABI-pin settle the host blocked, `merge-blocked` in `gate_verdict.NOT_RUN_CAUSES` — a build output another process holds, a full disk, no SDK — no report line; the merged tree's own failure, `merge-failed`, is exit 5, below), exit 9 (GitHub refused), or a DIED runner | retries ONCE at this head |
 | exit 8, QUEUE NOT ACTIVE | HALT; relaunches once the operator runs `land_lane.py clear-halt` |
-| exit 4, 5, 6, 7, 11, 14 (UNTESTED: no recorded GREEN local gate covers the tip), or a second exit 2 or 9 at this head | STOPPED: never relaunched at this head unless re-armed; the enqueue unit's |
+| exit 4, 5, 6, 7, 11, 14 (UNTESTED: no recorded GREEN local gate covers the tip), or a second exit 2 or 9 at this head | STOPPED: never relaunched at this head unless re-armed, a train's branch as any other's (no stop dissolves a train); exit 4 and exit 6 are the review lane's finishers (4.9.1), every other stop the enqueue unit's |
 
 A run that commits (main merged in, the DEVLOG stamp) makes the survey read the branch IN FLIGHT, so a retry is driven
 by the lane's own attempt record, never by the survey.
@@ -791,8 +791,8 @@ survey (`land_lane.py tick`) before it ticks the review lane. The tick:
 2. Starts nothing under the loop's STOP, its fleet stop or the owner's global stop (`land_lane.loop_stop`, the same
    three the landing lane obeys) or when `budget.py` does not say `go`: the landing costs no tokens and ticks through a
    budget hold; a reviewer or finisher spends the loop's account (`CLAUDE_CONFIG_DIR` is the supervisor's, inherited).
-3. LAUNCHES, at most `-ReviewAgents` alive at once, conflict finishers first, then reviews in survey order. Only this account's rows are candidates: an OTHER ACCOUNT or OWNER UNKNOWN row is neither reviewed nor
-   given a conflict finisher, and the tick says once each such WAITING FOR REVIEW, STOPPED or BOUNCED row it passes over
+3. LAUNCHES, at most `-ReviewAgents` alive at once, conflict finishers first, then refusal finishers, findings finishers and reviews in survey order. Only this account's rows are candidates: an OTHER ACCOUNT or OWNER UNKNOWN row is neither reviewed nor
+   given a finisher, and the tick says once each such WAITING FOR REVIEW, STOPPED or BOUNCED row it passes over
    (`owner.passed_over`). A launch
    writes `review-lane/runs/<id>.json` and the prompt, and starts `review_lane.py run <record>` DETACHED
    (`scripts/detached.py`), which runs `claude -p --agent cobol-reviewer|cobol-finisher` in the main checkout with the
@@ -861,9 +861,19 @@ not counting the files a tool regenerates (`TOOL_RESOLVED`), it runs with `--mod
 brief is (`land_lane.conflict_target`: a foreseen conflict against the queued entry ahead). A larger conflict, or one
 git cannot list or whose dry merge finds nothing, runs on the role's own model.
 
+**The refusal finisher.** An exit-6 landing attempt (a landing check refused the merged head, or NO ENTRY; the branch
+still at its end head) gets ONE `cobol-finisher` per head, a train's branch as any other's (DESIGN-landing-pipeline.md
+section 7.4: no stop dissolves a train), its prompt carrying the attempt's verdict line and the refusing check's own
+lines of its log (`review_lane.refusal_brief` over `enqueue.refusing_output`) and the stop line, under the same cap and
+runner as a reviewer. The lane collects the exit-6 attempt when it starts the finisher. Its commits make the branch
+WAITING FOR REVIEW, so the same lane reviews the new tip and the landing lane lands it. A finisher that ends with the head
+unchanged is started once more; the second is a REFUSAL hold (`plan_refusal`), and a released train's branch is PARKED
+with it (`review_lane.park_train`, `train.park_released`: the report shelved under `## Parked`, so the next train
+carries its members).
+
 **A finisher's work is published before it counts.** A finisher is told to push its commits to the branch
 (`finisher-brief.md` step 4: `git push origin <branch>`, never main, never forced), and the lane does not take its word. A finished
-CONFLICT or FINDINGS run that moved its branch's head is checked on every tick until `origin/<branch>` holds the end head
+CONFLICT, REFUSAL or FINDINGS run that moved its branch's head is checked on every tick until `origin/<branch>` holds the end head
 (`review_lane.publication`, the one predicate: PUSHED, AHEAD, BEHIND, DIVERGED, UNPUBLISHED, UNKNOWN; `status` asks the same
 function, and both read its answer through `Publication.published`): PUSHED and BEHIND (origin holds the end head under later
 commits, as after the landing lane's merge of main and DEVLOG stamp) need nothing, nor does UNPUBLISHED (origin has no such
@@ -877,7 +887,7 @@ and no open hold is printed and mailed once per head; `review-lane/idle/<slug>.j
 uncollected HOLDS (each names the findings file a hand-dispatched reviewer records in), and, while the lane has not ticked in 30 minutes, the branches that wait for it (the unit ticks it
 once, as it ticks the landing lane). `review_lane.py collect <branch>` clears a hold. units/enqueue.md step 2 does nothing else
 about reviews; the finishers of every other stop (GATE RED, UNTESTED, a
-failed-checks bounce, a DEVLOG refusal) stay its step 4.
+failed-checks bounce) stay its step 4.
 
 **Measure.** DONE -> review stamp latency per branch (`review_findings.py summary`, `landing_measure.py`);
 `review_lane.py status` lists every run with its log and verdict.
@@ -912,7 +922,8 @@ processes would duplicate those records and race on the same locks. `landing_dri
 watch` or `build`, its head, and why), each path named once (a train's members are its path). A path is in flight when a
 step of it runs outside the driver (a train cycle, a landing attempt, a reviewer or finisher, a queue watch that has not
 ended MERGED, LEFT or ALERTED), when the review lane's own rules start its finisher next (`conflict_cause` and
-`plan_conflict`, `plan_findings`: a FINDINGS branch reads DECISION, a CONFLICT stop STOPPED), or when the next cycle can
+`plan_conflict`, `refusal_cause` and `plan_refusal`, `plan_findings`: a FINDINGS branch reads DECISION, a CONFLICT or
+REFUSAL stop STOPPED), or when the next cycle can
 advance it (a branch READY, WAITING FOR REVIEW, WAITING TO LAND or BOUNCED). A branch only the operator can move (STOPPED
 with no finisher due, a watch that has ALERTED, an uncollected review lane hold at its tip) is none: polling it every 30 s
 would move nothing. `run.json` names the driver, its pid and the step it is in (written before the step runs) and, after
@@ -2637,20 +2648,18 @@ every changed path is one no test reads, so its gate is the audits alone and sha
 names who retries it: the landing lane steps only a branch a fix-lane report names (`train.lane_retries`), so for any other it
 says NOTHING retries it and gives the command (the report-less notes branch `notes-pb6486-hang` waited with no retrier until an
 operator wrote it a report). Every command that ends the wait is the loop's own (17.6), so exit 18 waits at most one train cycle.
-**A train refused at enqueue** (exit 6, `enqueue.EXIT_REFUSED`: a landing check its gate did not run, such as the code reads)
-releases its members: the landing lane's runner calls `train.refuse` when the attempt ends
-(`land_lane.refuse_train`), which shelves the released report (`.red`, a `## Refused at enqueue` section), so `live_trains`
-carries none of its members, and each member rides the next train; a member the refusal NAMES (its verdict line or the
-REFUSING check's own lines of the attempt's log spell a path the member changes against the train's base,
-`train.path_offenders`, the attribution of the audit pre-check, section 17.7) and still at the tip the train merged turns SPLIT with the refusal (`train.turn_split`),
-since a landing check is deterministic and an unchanged retry is refused again. A refusal that names no member blames none
-(a SPLIT for every member would send finishers to members with nothing to fix): every landing check that reads the branch alone (`work.py check`, the two rename
-audits, `code_read_landing.py`) is also a gate audit, so the next train's pre-check or gate meets a repeat and attributes it
-by path or by bisection; `devlog.py check` alone is not, since it refuses the pending entry an unstamped branch carries.
-The refusing check's lines are those after the last `enqueue.CHECK_MARK` line (`run_checks` announces each check, and
-stops at the first refusal) up to enqueue's own refusal line (`enqueue.refusing_output`): a PASSING check's lines never
-count, since landing_check.py's in-flight overlap warnings name paths the refusal does not concern. A member whose tip differs from
-the tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
+**A train refused at enqueue** (exit 6, `enqueue.EXIT_REFUSED`: a landing check its gate did not run, such as the code
+reads or the conformance suite, or NO ENTRY) is STOPPED like any other branch and is never dissolved for it
+(DESIGN-landing-pipeline.md section 7.4): its released report, its members' reports, its gate record and its review stand,
+and the train carries its members (`live_trains`) while it stands. The review lane's refusal finisher (4.9.1) fixes the
+TRAIN's branch, briefed by the refusing check's own lines: those after the last `enqueue.CHECK_MARK` line (`run_checks`
+announces each check, and stops at the first refusal) up to enqueue's own refusal line (`enqueue.refusing_output`); a
+PASSING check's lines never count, since landing_check.py's in-flight overlap warnings name paths the refusal does not
+concern. Its commits are gated, reviewed and landed as any finisher's. Only the stop's recovery exhausted (two
+finishers that ended with the head unchanged) ends the train short of main: the REFUSAL hold PARKS it
+(`train.park_released`: the released report shelved `.red` under `## Parked`), so `live_trains` carries none of its
+members and each rides the next train. A member whose tip differs from the tip a live train merged is never carried by
+it (`live_trains`): its newer READY report rides the next train.
 
 **17.2 N is measured (`measured_params.py`, `landing_measure.py`).** The owner's model: gates per fix ~ (1 + (1-(1-p)^N)
 log2 N) / N, which at p = 5 % is 0.22 at N = 12, 0.19 at 20, 0.16 at 30. N starts at `model_rules.json` `train.n_start`
