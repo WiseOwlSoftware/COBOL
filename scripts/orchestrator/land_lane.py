@@ -1430,7 +1430,7 @@ def finish_bounce(cdir: pathlib.Path, att: dict[str, Any], subject: str, body: s
             did = f"its report {own.path.name} is SPLIT for its finisher"
         else:
             did = "no report names the branch: nothing marked"
-    except (OSError, ValueError, SystemExit, subprocess.SubprocessError) as e:
+    except (OSError, ValueError, train.TrainError, SystemExit, subprocess.SubprocessError) as e:
         did = f"its report could NOT be marked ({type(e).__name__}: {str(e)[:160]})"
     notify_account(cdir, subject, f"Handed to its finisher: {did}. {body}", str(att.get("log") or ""), say,
                    kind="question", to=to)
@@ -1749,14 +1749,17 @@ def step_trains(cdir: pathlib.Path, repo: pathlib.Path, trains: Callable[[pathli
                 say: Say) -> None:
     """THE TRAIN LANE'S STEP(train_lane.py): every tick plans, builds, gates, releases, records and
     bisects the trains READY branches wait for, so a landing refused exit 18 (TRAIN WAITING) is waiting on work the loop
-    runs. Before the landings: a branch a train took this tick is not waited on. Never fatal, like the tick: a
-    step that fails is said with its cause, and the landings go on."""
+    runs. Before the landings: a branch a train took this tick is not waited on. Never fatal, like the tick: the train
+    lane journals its own faults (train_lane.step's guard); anything that still escapes it but KeyboardInterrupt, a
+    SystemExit included, is said with its cause and the landings go on (DESIGN-landing-pipeline.md section 7.3)."""
     if trains is None:
         import train_lane  # noqa: PLC0415  (it imports train, which imports enqueue: only the tick needs it)
         trains = train_lane.real_step
     try:
         trains(cdir, repo, say)
-    except Exception as exc:  # noqa: BLE001  (the lane's contract: a failed step is said, never the tick's end)
+    except KeyboardInterrupt:
+        raise
+    except BaseException as exc:  # noqa: BLE001  (the lane's contract: a failed step is said, never the tick's end)
         say(f"train lane: the step failed ({type(exc).__name__}: {exc}); the landings go on")
 
 
@@ -2058,6 +2061,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.verb == "collect":
         return collect(cdir, a.branches)
+    if a.verb in ("rearm", "clear-halt"):
+        import lane_health  # noqa: PLC0415  (a lane verb run by hand is journaled: DESIGN-landing-pipeline.md 10)
+        lane_health.hand_event(cdir, f"land_lane.py {a.verb}" + (f" {a.branch}" if a.verb == "rearm" else ""))
     if a.verb == "rearm":
         return rearm(cdir, a.branch, a.why)
     if a.verb == "clear-halt":

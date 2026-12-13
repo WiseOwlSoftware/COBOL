@@ -152,13 +152,13 @@ def case_020_each_accounts_train_lane_takes_only_its_own_members(expect):
     try:
         train.train_owner(mixed)
         why = ""
-    except SystemExit as e:
+    except train.TrainError as e:
         why = str(e)
     expect.equal("a train of two accounts' branches is never built", "one account's branches" in why and INCIDENT in why, True)
     try:
         train.build(mixed, "TX", d / "never", 1, 1, d)
         built = True
-    except SystemExit:
+    except train.TrainError:
         built = False
     expect.equal("... `build` refuses it before any worktree is made", (built, (d / "never").exists()), (False, False))
     own = [train.Ready("b-op-1", reps[0], tips["b-op-1"], OP), train.Ready("b-op-2", reps[1], tips["b-op-2"], OP)]
