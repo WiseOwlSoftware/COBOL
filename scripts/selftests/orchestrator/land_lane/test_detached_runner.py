@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of land_lane.py: the real launch path: a DETACHED runner records its attempt, a reused pid, a runner that died after commit (ported from the self-test of scripts/orchestrator/land_lane.py, DESIGN-orchestrator-loop.md
+"""Cases of land_lane.py: the real launch path: a DETACHED runner records its attempt, and its own line follows its child's in the attempt's log, a reused pid, a runner that died after commit (ported from the self-test of scripts/orchestrator/land_lane.py, DESIGN-orchestrator-loop.md
 section 16.2). The cases run in name order over ONE world (`fixtures.world()`, bound by case_000), as the
 sequential self-test did: a case reads what an earlier one planted (the module globals below).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/land_lane/test_detached_runner.py"""
@@ -13,6 +13,7 @@ import fixtures
 from scratch_repo import ScratchRepo
 import coord
 import os
+import pathlib
 import subprocess
 import verdict_line
 from fixtures import Fake, fresh, wait_runners
@@ -137,6 +138,28 @@ def case_003_a_train_refused_exit_6_releases_its_members(expect):
            (rdir / (released.name + train.SHELVED)).read_text(encoding="utf-8")
            and n_rc == 6 and "train_refused" not in n_rec and "refuse_error" not in n_rec,
            f"{t_rec} {n_rec}")
+
+
+def case_004_the_runner_s_own_line_follows_enqueue_s_whole_in_the_log(expect):
+    # Replays the landing log of attempt 001666 (exit 6, NO ENTRY) through the real launch path: `enqueue.py land`, here a
+    # planted child, writes its gate record's line and its verdict line; the detached runner then prints its own end
+    # line through the stdout the launcher handed it. The log begins with the child's first line, whole, and the
+    # runner's line follows the child's last.
+    c = fresh("runner-line-follows")
+    gate_line = (f"enqueue: {head[:12]} is covered by the GREEN local gate run 000003-20261213T000455Z at {head[:12]}; the "
+                 "merge with main is the merge queue's to test (the landing gates nothing)")
+    said = verdict_line.render("NO ENTRY — the branch adds no single stamped DEVLOG entry to title its pull request", "w9d")
+    child = [sys.executable, "-c", "import sys; sys.stdout.reconfigure(encoding='utf-8'); "
+             f"print({gate_line!r}); print({said!r}); raise SystemExit(6)"]
+    r = {"name": "w9d", "state": "WAITING TO LAND", "tip": head, "worktree": str(wt), "why": "", "lead": None}
+    tick(c, root, survey=lambda repo, cdir: ([r], ["w9d"], None), argv_for=lambda row: child, say=lambda s: None)
+    wait_runners(c)
+    a = (attempts(c) or [{}])[0]
+    log = a.get("log")
+    lines = pathlib.Path(log).read_text(encoding="utf-8", errors="replace").splitlines() if log else []
+    expect("the landing log begins with enqueue's first line, whole; the runner's end line follows enqueue's verdict line",
+           a.get("rc") == 6 and lines == [gate_line, said, f"land lane: attempt {a.get('id')} ended exit 6: {a.get('verdict')}"],
+           f"{lines!r} {a}"[:900])
 
 
 if __name__ == "__main__":
