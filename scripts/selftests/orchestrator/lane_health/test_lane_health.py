@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cases of lane_health.py over planted train journals: a healthy lane prints one plain line; each figure past its
-threshold prints ⛔ with the subject behind it; the two figures flow_numbers.py owns are read from its reading, never
+threshold prints ⛔ with the subject behind it, and MAIN RED always does; the two figures flow_numbers.py owns are read from its reading, never
 computed; a hand event is journaled only without the driver's actor mark.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/lane_health/test_lane_health.py"""
 from __future__ import annotations
@@ -84,6 +84,12 @@ def case_020_each_threshold_prints_its_stop_and_subject(expect):
     ts.append(jp, NOW - 100 * 60, "planned", train="S2", members=[["b", "1" * 12]], base="b")
     expect("a stopped driver while a train sits in a phase that acts is a stop",
            "driver STOPPED" in lh.lines(cdir2, NOW, RULES)[0] and "while S2 in PLANNED" in lh.lines(cdir2, NOW, RULES)[0])
+    cdir3, lane3 = _world()
+    _train(lane3, "G9", NOW - 7200)
+    lh.coord.write_json(lane3 / lh.MAIN_RED, {"base": "abcdef123456789", "checks": ["Unit::T.Main"], "train": "R9"})
+    line = lh.lines(cdir3, NOW, RULES)[0]
+    expect("MAIN RED (the lane's main-red.json) is always a stop, named with its base and checks",
+           line.startswith("⛔ ") and "MAIN RED at abcdef123456: Unit::T.Main" in line, line)
 
 
 def case_025_the_planners_faults_and_an_unshelved_park_are_counted(expect):
