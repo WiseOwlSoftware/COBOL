@@ -72,8 +72,7 @@ member changes, `path_offenders`, the pre-check's attribution) and still at the 
 refusal (retrying it unchanged would be refused again), so the wave planner plans its finisher. A refusal that names no
 member blames none: every landing check that reads the branch alone is also a gate audit, so the next train's pre-check or
 gate meets a repeat and attributes it. THE MERGE QUEUE BOUNCED IT: a released train whose merge-group run is red and that
-the landing lane does not re-queue (a deterministic red: an audit, a self-test, a test red; land_lane.finish_bounce,
-kb/Work PB7090) is released the same way, its report shelved under the lane's `## Merge queue BOUNCED` section and a
+the landing lane does not re-queue (a deterministic red: an audit, a self-test, a test red; land_lane.finish_bounce) is released the same way, its report shelved under the lane's `## Merge queue BOUNCED` section and a
 member a red line of the run's failed log names turned SPLIT; the lane tells the train's owning account too, since a red
 only the merge group's Linux run meets is one no Windows pre-check or gate attributes. And a member whose tip differs from
 the tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
@@ -581,7 +580,7 @@ def refuse(train_branch: str, why: str, reports_dir: pathlib.Path,
            changed_since: Callable[[str, str], Iterable[str]] | None = None, *, section: str = REFUSED,
            event: str = "`enqueue.py land` refused it (exit 6, a landing check)") -> Refusal | None:
     """A released train that `enqueue.py land` REFUSED exit 6 (a landing check its gate did not run), or that the merge
-    queue BOUNCED with a deterministic red (the landing lane's `finish_bounce`, kb/Work PB7090: `section` and `event`
+    queue BOUNCED with a deterministic red (the landing lane's `finish_bounce`: `section` and `event`
     name which): shelve its report (`shelve`, with a `section` quoting `why`), so it carries no member, and
     return each member to the next train — but a member the refusal NAMES: a line of `why` or of `evidence` (the
     refusing check's own lines of the landing's log, `enqueue.refusing_output`; never a passing check's, whose warnings
@@ -656,7 +655,7 @@ def mark_red(report: Report, why: str, section: str = GATE_RED_SECTION) -> None:
 
 
 def turn_split(report: Report, heading: str, why: str, statuses: tuple[str, ...] = ("READY",)) -> None:
-    """The status READY (or another of `statuses`: a bounced branch's DONE, kb/Work PB7090) of a branch's own newest
+    """The status READY (or another of `statuses`: a bounced branch's DONE) of a branch's own newest
     report becomes SPLIT, and a `heading` section says why, so the branch is no READY branch any more (it rides no train
     until a new report covers a new tip) and the wave planner plans its finisher, as for any SPLIT report whose branch
     holds unlanded work. SystemExit when the report's status is none of `statuses`."""

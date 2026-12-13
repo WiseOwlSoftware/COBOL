@@ -32,7 +32,7 @@ WHAT ONE READ RETURNS ({head branch: PullRequest}, or None when GitHub could not
 newest failed merge-group run of a branch's open pull request into the worktree (`gate_host.CI_BOUNCE_RESULTS`), where the
 gate runs their classes first (`gate_host.Host.fetch_bounce_results`, called before every gate's order is drawn), and
 beside them that run's failed jobs' log (FAILED_LOG, read by `failed_steps`): a red audit or self-test holds no test
-result, and the landing lane classifies it from its verdict line (kb/Work PB7089).
+result, and the landing lane classifies it from its verdict line.
 `live_heads` asks which commits the queue is TESTING: it returns the head commit of each of the
 queue's current entries (`mergeQueue(branch: "main").entries.headCommit`: the merge-group commit its workflow run tests)
 for CI's `supersede` job (scripts/orchestrator/cancel_superseded.py), which cancels every unfinished merge-group run whose
@@ -777,7 +777,7 @@ def self_test() -> int:
                "branches or malformed items",
                bounce_run(runs, 547)['id'] == 800 and bounce_run(runs, 5)['id'] == 900 and bounce_run(runs, 9) is None
                and bounce_run([None, {}, 'x', {'head_branch': 'main'}], 547) is None, str(bounce_run(runs, 547)))
-        # THE FAILED JOBS' LOG beside the results (kb/Work PB7089): a red audit or self-test holds no test result.
+        # THE FAILED JOBS' LOG beside the results: a red audit or self-test holds no test result.
         red_log = ('audits (selftests)\tScript self-tests\t2026-12-13T02:37:10.5Z self-test scripts/a/test_x.py: RED (exit 1) in 0.2s\n'
                    'audits (selftests)\tScript self-tests\t2026-12-13T02:37:10.6Z     === scripts/a/test_x.py: FAIL (1 case) ===\n'
                    'audits (selftests)\tScript self-tests\t2026-12-13T02:39:55.9Z === SELF-TESTS: RED — 1 of 2 failed ===\n'
