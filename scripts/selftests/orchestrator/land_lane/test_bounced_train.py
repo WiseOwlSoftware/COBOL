@@ -26,6 +26,7 @@ import coord
 import gate_host
 import landing_driver
 import landing_measure as lm
+import owner
 import review_lane as rl
 import train
 
@@ -99,8 +100,8 @@ class _World(fixtures.TrainStop):
         return ll.bounce_stop(rows[0], [self.record()])
 
     def paths(self) -> list[tuple[str, str]]:
-        """The driver's paths in flight for the train's branch: (step, why)."""
-        return [(p.step, p.why) for p in landing_driver.paths(self.c) if p.path == self.branch]
+        """The driver's paths in flight for the train's branch, in the lane whose survey the world wrote: (step, why)."""
+        return [(p.step, p.why) for p in landing_driver.paths(self.c, owner.mine(self.c)) if p.path == self.branch]
 
     def unit_work(self) -> list[str]:
         """What the enqueue unit is offered (land_lane.agent_work and review_lane.agent_work)."""
@@ -208,9 +209,10 @@ def case_004_a_dirty_or_foreseen_bounce_starts_the_conflict_finisher_and_only_th
 
 def case_005_no_bounce_finisher_starts_under_a_stop_or_above_the_quota_line(expect):
     w = _World("bounce-guards", copy.deepcopy(SECOND))
-    for what, stop in (("the loop's STOP", w.c / "STOP"), ("the owner's global stop", coord.global_stop(str(w.c))),
-                       ("the loop's fleet stop", coord.fleet_stop(w.c / "scratch", "loop"))):
-        stop.write_text("", encoding="utf-8", newline="\n")
+    for what, plant in (("the loop's STOP", lambda: fixtures.person_stop(w.c / "STOP")),
+                        ("the owner's global stop", lambda: fixtures.person_stop(coord.global_stop(str(w.c)))),
+                        ("the loop's fleet stop, as its live supervisor writes it", lambda: fixtures.live_fleet_stop(w.c))):
+        stop = plant()
         expect(f"no bounce finisher starts under {what}", w.tick() == [] and "no agent starts" in w.said[-1], f"{w.said}")
         stop.unlink()
     expect("none starts above the quota line (a budget decision other than go)",

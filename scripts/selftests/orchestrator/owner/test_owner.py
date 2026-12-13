@@ -292,6 +292,7 @@ def case_050_each_accounts_landing_lane_lands_only_its_own(expect):
         started.append(json.loads(Path(argv[-1]).read_text(encoding="utf-8"))["branch"])
         return next(pids)
     effects = land_lane.WatchEffects(rerun=lambda *a: (True, ""), requeue=lambda *a: (True, ""), alert=lambda *a: None,
+                                     close=lambda *a: (True, ""),
                                      measure=lambda *a: None, red_facts=lambda *a: land_lane.RedFacts(unobserved="planted"),
                                      measure_red=lambda *a: None, open_causes=lambda: {}, cause_note=lambda cases: "PB0")
     land_lane.tick(cdir, d, survey=lambda repo, c: (dicts, order, {}), start=start, alive=lambda a: False,
@@ -345,6 +346,36 @@ def case_070_the_claim_command_runs_as_a_script(expect):
                  "never an import error", (r.returncode, "only an open kb/Work note can be claimed" in r.stdout,
                                           "Traceback" in r.stderr), (2, True, False))
     expect.equal("and the ledger is untouched", (d / coord.DISPATCH_LEDGER).exists(), False)
+
+
+def case_080_lane_prints_this_process_s_lane_alone_for_the_supervisor_s_lock(expect):
+    """orchestrate.ps1 Take-Lock records its lane in the loop's lock from `owner.py --lane`: the bare lane, the same
+    rule as `mine`, under the account the supervisor exports (here account 2, which operator-session.json names)."""
+    import contextlib  # noqa: PLC0415
+    import io  # noqa: PLC0415
+    import account  # noqa: PLC0415
+    d = scratch_dir("owner-lane-cli-")
+    coord.write_json(d / "operator-session.json", {"account": "account2",
+                                                   "config_dir": str(account.by_name("account2").config_dir)})
+    saved = os.environ.get(account.ENV)
+    got = {}
+    try:
+        for name, cfg in (("account2", str(account.by_name("account2").config_dir)), ("default", None)):
+            if cfg is None:
+                os.environ.pop(account.ENV, None)
+            else:
+                os.environ[account.ENV] = cfg
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = ow.main(["--coord", str(d), "--lane"])
+            got[name] = (rc, buf.getvalue(), ow.mine(d))
+    finally:
+        if saved is None:
+            os.environ.pop(account.ENV, None)
+        else:
+            os.environ[account.ENV] = saved
+    expect.equal("the lane alone, one line, and the same as `mine`, for each account (the default account is not the one "
+                 "operator-session.json names: mythos)", got, {"account2": (0, f"{OP}\n", OP), "default": (0, f"{MY}\n", MY)})
 
 
 if __name__ == "__main__":

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """The landing lane's planted worlds (DESIGN-orchestrator-loop.md section 16.2): `world()` makes the scratch
 directory every case of a process shares, `fresh` a coordination directory in it, `row` a survey row, `Fake` the planted survey,
-recording launcher and liveness oracle (no git, no GitHub, no process), `finish` the runner's own completion of an attempt and
-`wait_runners` the wait for every real runner to exit, `TrainStop` a released train's branch stopped short of main with
-the review lane's collaborators. No case and no expectation lives here."""
+recording launcher and liveness oracle (no git, no GitHub, no process), `LockClock` the clock a tick lock's wait runs on
+with its planted holder, `finish` the runner's own completion of an attempt and `wait_runners` the wait for every real
+runner to exit, `person_stop` a stop a person wrote and `live_fleet_stop` the loop's fleet stop as a live supervisor
+writes it, `TrainStop` a released train's branch stopped short of main with the review lane's collaborators. No case and
+no expectation lives here."""
 from __future__ import annotations
 
 import selftest_cases
@@ -11,6 +13,7 @@ import selftest_cases
 from typing import Any, Callable
 import datetime as dt
 import json
+import os
 import pathlib
 import time
 from scratch_repo import ScratchRepo, scratch_dir
@@ -63,6 +66,7 @@ class Fake:
         self.effects: list[tuple] = []
         self.reds: dict[str, RedFacts] = {}        # each bounced branch's planted facts (red_facts)
         self.held: dict[str, dict] = {}            # the open causes (open_causes)
+        self.lock_clock: LockClock | None = None   # the tick lock's wait: planted, or the real clock and sleep
 
     def survey(self, repo: pathlib.Path, cdir: pathlib.Path) -> tuple[list, list[str], dict | None]:
         return self.rows, [r["name"] for r in self.rows if r["state"] == "WAITING TO LAND"], self.prs
@@ -71,6 +75,7 @@ class Fake:
         rec = self.effects.append
         return WatchEffects(rerun=lambda repo, run: rec(("rerun", repo, run)) or (True, "re-run requested"),
                             requeue=lambda repo, pr, head: rec(("requeue", repo, pr)) or (True, "requeued"),
+                            close=lambda repo, pr, comment: rec(("close", repo, pr, comment)) or (True, "closed"),
                             alert=lambda subject, body, ref: rec(("alert", subject, body)),
                             measure=lambda pr, b, read, cause, act, ok: rec(("measure", pr, b, read, cause, act)),
                             red_facts=lambda att, pr: self.reds.get(att["branch"], RedFacts(unobserved="planted")),
@@ -93,10 +98,28 @@ class Fake:
     def tick(self, cdir: pathlib.Path) -> list[str]:
         before = len(self.started)
         out: list[str] = []
+        waits = {"clock": self.lock_clock, "sleep": self.lock_clock.sleep} if self.lock_clock else {}
         tick(cdir, root, survey=self.survey, start=self.start, alive=self.alive, wait_free=self.wait,
-             effects=self.watch_effects(), now=self.now, say=out.append)
+             effects=self.watch_effects(), now=self.now, say=out.append, **waits)
         self.said = out
         return self.started[before:]
+
+
+class LockClock:
+    """The clock and the sleep a tick lock's wait runs on (land_lane.take_tick_lock), so no case sleeps: each sleep moves
+    the clock. The planted `holder` lets the lock go once the wait has slept `release_after` seconds; None holds it past
+    any wait."""
+    def __init__(self, holder: Any, release_after: float | None):
+        self.t, self.holder, self.release_after = 0.0, holder, release_after
+
+    def __call__(self) -> float:
+        return self.t
+
+    def sleep(self, s: float) -> None:
+        self.t += s
+        if self.holder is not None and self.release_after is not None and self.t >= self.release_after:
+            self.holder.release()
+            self.holder = None
 
 
 def finish(cdir: pathlib.Path, branch: str, rc: int, verdict: str, end_head: str | None = None) -> None:
@@ -112,6 +135,25 @@ def wait_runners(cdir: pathlib.Path) -> None:
     written before it exits), never by a fixed wall-clock ceiling."""
     while any(runner_alive(a) for a in attempts(cdir)):
         time.sleep(0.2)
+
+
+def person_stop(path: pathlib.Path) -> pathlib.Path:
+    """A stop a person wrote (stop.ps1) at `path`: it stands until a person clears it."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("", encoding="utf-8", newline="\n")
+    return path
+
+
+def live_fleet_stop(cdir: pathlib.Path) -> pathlib.Path:
+    """The loop's fleet stop as a live supervisor writes it for its own wind-down, this process its writer
+    (coord.loop_fleet_stop): it stands until it is removed. One that names no live writer is removed by its reader."""
+    born = coord.process_start_time(os.getpid()) or dt.datetime.now(dt.timezone.utc)
+    path = coord.fleet_stop(cdir / "scratch", "loop")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"writer": coord.FLEET_STOP_WRITER, "pid": os.getpid(), "why": "context-hard",
+                                "started_at": (born + dt.timedelta(seconds=1)).isoformat()}),
+                    encoding="utf-8", newline="\n")
+    return path
 
 
 #: Every planted report is account lane `operator`'s, and so is the reading account.
@@ -172,13 +214,18 @@ class TrainStop:
     def tick(self, budget: str = "go", origin: rl.Publication | None = None,
              brief_for: Callable[[str], str] | None = None) -> list[dict[str, Any]]:
         """One review lane tick (a CONFLICT finisher's brief from `brief_for`, its files unread): -> the runs it
-        started."""
+        started. The train module's git (a park reads the train's own commits: train.park_released) reads the
+        worktree's own repository, where the train has no commit of its own, never the checkout the test runs in."""
         before = {r["id"] for r in rl.runs(self.c)}
-        rl.tick(self.c, pathlib.Path("repo"), budget=lambda: budget, start=self.start,
-                alive=lambda r: r.get("pid") in self.live, tip=self.tips.get,
-                publication_of=lambda wt, b, t: origin or rl.Publication(rl.PUSHED, t),
-                push=lambda wt, b, t: self.pushes.append((b, t)), brief_for=brief_for, files_for=lambda r: None,
-                now=dt.datetime.now(dt.timezone.utc), say=self.said.append)
+        saved, train.REPO = train.REPO, self.repo.path
+        try:
+            rl.tick(self.c, pathlib.Path("repo"), budget=lambda: budget, start=self.start,
+                    alive=lambda r: r.get("pid") in self.live, tip=self.tips.get,
+                    publication_of=lambda wt, b, t: origin or rl.Publication(rl.PUSHED, t),
+                    push=lambda wt, b, t: self.pushes.append((b, t)), brief_for=brief_for, files_for=lambda r: None,
+                    now=dt.datetime.now(dt.timezone.utc), say=self.said.append)
+        finally:
+            train.REPO = saved
         return [r for r in rl.runs(self.c) if r["id"] not in before]
 
     def end(self, run: dict[str, Any], end_head: str) -> None:

@@ -248,6 +248,9 @@ class PlanState:
     # the fix lane's pack cap (measured_params.pack_cap, kb/Work PB6985): the most notes a group formed by SHARING A FILE
     # holds; None (the campaign lane) joins by file within the group size
     pack_cap: int | None = None
+    # {branch: why}: the branches the rule of evidence holds (landing_states.held over the survey, DESIGN-landing-pipeline.md
+    # section 7.5): another live branch carries the note with better evidence, so no finisher is planned over one
+    evidence_held: Mapping[str, str] = dataclasses.field(default_factory=dict)
     # derived from the inputs (__post_init__)
     live: list[Report] = dataclasses.field(default_factory=list)
     cap: int = 0
@@ -409,13 +412,15 @@ def plan_held(s: PlanState) -> None:
                                 f"reviews them (the enqueue unit's diff-only re-review), never a finisher")
             else:
                 # ... but only where the REPORT covers the tip: lifecycle() reads a finished report
-                # followed by commits no report describes IN FLIGHT or a DECISION (a resumed agent rewrites its
-                # report), and no reviewer is dispatched for either, so naming one here promised an action that
+                # followed by commits no report describes IN FLIGHT (a resumed agent rewrites its report) or a
+                # DECISION the landing lane closes (it gates the tip and writes the report, DESIGN-landing-pipeline.md
+                # section 8.3), and no reviewer is dispatched for either, so naming one here promised an action that
                 # never happens. Neither is a finisher: the resumed agent may still be answering the findings.
                 waiting[nid] = (f"RESUMED: {r.slug}'s branch review stamped FINDINGS at {r.review.sha[:12]}, and branch "
                                 f"{r.branch} has commits since {r.slug}'s HEAD that no report describes (lifecycle() "
                                 f"reads it IN FLIGHT or a DECISION, never WAITING FOR REVIEW): no reviewer and no "
-                                f"finisher is dispatched until its agent rewrites its report")
+                                f"finisher is dispatched until a report covers the tip (its resumed agent rewrites it, "
+                                f"or the landing lane writes it at the tip)")
         elif s.findings(r, cls) and r.branch in s.lane_findings:
             # THE REVIEW LANE ANSWERS THESE FINDINGS: it starts one cobol-finisher for the branch
             # the moment its verdict is judged (review_lane.plan_findings); the one rule is prune_worktrees.lane_findings_file,
@@ -437,6 +442,13 @@ def plan_held(s: PlanState) -> None:
             # now would re-run the same gate at the same head (wave 1150 group A).
             waiting[nid] = (f"its gate is still running (run {r.gate_run}): the wave that dispatched {r.slug} awaits "
                             f"the verdict; a GREEN one finishes the report, any other end plans a finisher")
+        elif r.turned_back and cls not in LANDED_CLASSES:
+            # A BRANCH A LANE TURNED BACK IS THE LANE'S (DESIGN-landing-pipeline.md section 7.4): its implementer
+            # finished, a train turned its READY report SPLIT, and the review lane's own finisher job (jobs.turn_back)
+            # takes it back to READY or parks it as a DECISION; a finisher planned here would be a second owner
+            waiting[nid] = (f"TURNED BACK: a lane turned {r.slug} SPLIT under `{r.turned_back}`: the lane's own finisher "
+                            f"job takes branch {r.branch} (the survey reads TURNED BACK, or DECISION once the lane parks "
+                            f"it), never a planned finisher")
         # A FINISHED report whose branch LANDED (a READY or DONE one naming notes it did not start) is no finisher's:
         # nothing of those notes is on a branch to continue, so they are the cluster arms' to plan, by
         # their blocked_by depth. One finisher group, never split, would hold notes of several depths of a chain, and the
@@ -511,6 +523,7 @@ def plan_held(s: PlanState) -> None:
     units: dict[str, list[str]] = {}         # "branch X" (a report with no branch: "report <file>") -> its notes
     locked_units = {unit_of(b): reason for b, reason in s.locked.items()}
     foreign_units = {unit_of(b): why for b, why in s.foreign.items()}   # another account's
+    held_units = {unit_of(b): why for b, why in s.evidence_held.items()}   # held by the rule of evidence (section 7.5)
     for path, ids in finisher_by_rep.items():
         rep_branch = rep_by_path[path].branch
         units.setdefault(unit_of(rep_branch) if rep_branch else f"report {path.name}", []).extend(ids)
@@ -528,7 +541,7 @@ def plan_held(s: PlanState) -> None:
         # a branch reads for three hours after its agent has just returned, and holding on it would stall every finisher.
         holder = next(((i, s.held[i]) for i in sorted(set(ids), key=work.id_order) if i in s.held), None)
         stopped = next((i for i in sorted(set(ids) - taken, key=work.id_order) if i in examine), None)
-        if holder or unit in locked_units or unit in foreign_units or stopped:
+        if holder or unit in locked_units or unit in foreign_units or unit in held_units or stopped:
             for nid in sorted(set(ids) - taken, key=work.id_order):
                 waiting[nid] = (f"{holder[0]} of {unit} is held by {holder[1]}, which has no report yet: that dispatch "
                                 f"is finishing the branch, and a finisher for {nid} would cherry-pick the same commits "
@@ -536,7 +549,9 @@ def plan_held(s: PlanState) -> None:
                                 lock_wait(unit, nid, locked_units[unit]) if unit in locked_units else
                                 f"{unit} is not this account's to finish ({foreign_units[unit]}): each account "
                                 f"finishes its own branches (kb/Work PB6759, PB6059), so no finisher for {nid} is planned"
-                                if unit in foreign_units else examine.get(nid) or
+                                if unit in foreign_units else
+                                f"{unit} is {held_units[unit]}: no finisher for {nid} is planned"
+                                if unit in held_units else examine.get(nid) or
                                 f"{EXAMINE_WAIT}{unit} also carries {stopped}, which waits for its examination: a "
                                 f"finisher for {nid} would continue that branch without it (kb/Work PB6983)")
                 taken.add(nid)
@@ -1030,7 +1045,7 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
          answered: Callable[[Report], str | None] | None = None,
          group_size: tuple[int, str] | None = None,
          lane_findings: Iterable[str] = (), foreign: Mapping[str, str] | None = None,
-         pack_cap: int | None = None) -> dict[str, Any]:
+         pack_cap: int | None = None, evidence_held: Mapping[str, str] | None = None) -> dict[str, Any]:
     """`clusters` and `half_clusters` are fix_clusters.py --json views of the open and the half notes; they also
     define which notes are plannable at all (ready_notes_view admits only work.fixable notes).
     `held`, {note: the dispatch holding it} from held_by_dispatch, applies in BOTH lanes: a held note waits.
@@ -1070,7 +1085,7 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
     like a unit a dispatch holds.
 
     `replay` (branch_replays) says how far OTHER unlanded branches replay a branch's commits, and `abandoned` is the set
-    of branches a kb/Work note records ABANDONED (prune_worktrees.abandon_records). An
+    of branches an abandon record names (prune_worktrees.abandon_records: the landing lane's or a kb/Work note's). An
     abandoned branch is never planned from: its reports and its notes are not read. A SPLIT, NOT STARTED or GATE-ENDED
     report whose unlanded branch is fully replayed by branches that outrank it is planned NO finisher: its notes go to
     the finisher of the branch that replays the most of it (the group's notes), or wait while that branch's report is
@@ -1087,13 +1102,17 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
     the one coverage rule lifecycle() reads). The stale-stamp arm names the action lifecycle() takes:
     WAITING FOR REVIEW (a reviewer reads the commits) only where the report covers the tip; where commits follow the
     report that no report describes, lifecycle() reads the branch IN FLIGHT or a DECISION and no reviewer is
-    dispatched for it, so the arm says that instead. Without a survey the report's own HEAD stands for the tip."""
+    dispatched for it, so the arm says that instead. Without a survey the report's own HEAD stands for the tip.
+
+    `evidence_held` ({branch: why}, landing_states.held over the survey): the branches the rule of evidence holds
+    (DESIGN-landing-pipeline.md section 7.5). Every note of such a branch's unit waits, naming the branch that holds it,
+    as a foreign branch's does: no finisher is planned over a held branch."""
 
     s = PlanState(notes, clusters, half_clusters, reports, classify, unlanded, rules, budget_points, max_groups,
                   deps, busy, held or {}, drain, carrier or (lambda _b: None), owned or set(), locked or {},
                   review_covers or (lambda r: bool(r.review) and r.review.covers(r.head)),
                   report_covers or (lambda _r: True), replay or (lambda _b: None), abandoned or set(), tiers,
-                  answered, group_size, frozenset(lane_findings), dict(foreign or {}), pack_cap)
+                  answered, group_size, frozenset(lane_findings), dict(foreign or {}), pack_cap, dict(evidence_held or {}))
     plan_held(s)
     plan_finishers(s)
     plan_fill(s)
@@ -1355,7 +1374,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
             return by if by and prune_worktrees.answered_by_carrier(rep.review, newest_review.get(by), graph) else None
         abandoned = set(prune_worktrees.abandon_records(
             sorted({r.branch for r in reports if r.branch and classify(r.branch) not in LANDED_CLASSES} | set(unlanded)),
-            REPO / "kb" / "Work"))
+            REPO / "kb" / "Work", cdir))
         replay = branch_replays(reports, classify, unlanded, graph, abandoned)
         notes.update(branch_lead_notes(reports, notes, harm_weights(), prune_worktrees.git))
         add_closed_notes(reports, classify, prune_worktrees.git, graph.is_ancestor)
@@ -1375,6 +1394,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     foreign: dict[str, str] = {}
     review_covers = report_covers = None
     lane_findings: set[str] = set()
+    evidence_held: dict[str, str] = {}
     if not a.no_branches:   # the branch survey's lifecycle state of every branch: THE lifecycle rule (O10), pull
         # requests included (ENQUEUED and BOUNCED are read from them), exactly as the landing lane reads it
         import prune_worktrees  # noqa: PLC0415
@@ -1385,6 +1405,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         foreign = prune_worktrees.foreign_rows(rows)
         owned |= set(foreign)
         lane_findings = {r.name for r in rows if prune_worktrees.lane_findings_file(r, cdir)}
+        import landing_states  # noqa: PLC0415  (the held loser: the question every starter asks of the survey)
+        evidence_held = landing_states.held(rows)
         coverage = prune_worktrees.Coverage(rows)   # the survey's own coverage rules
 
         def review_covers(rep: Report) -> bool:
@@ -1407,7 +1429,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
              held=held_by_dispatch(cdir, reports, terminal, owner_mod.mine(cdir)), drain=a.drain, carrier=carrier,
              owned=owned, locked=locked, review_covers=review_covers, report_covers=report_covers, replay=replay,
              abandoned=abandoned, tiers=tiers, answered=answered, group_size=group_size,
-             lane_findings=lane_findings, foreign=foreign, pack_cap=pack)
+             lane_findings=lane_findings, foreign=foreign, pack_cap=pack, evidence_held=evidence_held)
     waiting.update(p["waiting"])
     waiting.update({i: collision_wait(hits) for i, hits in parked.items()})
     p["collided"].update({i: [hit for _, hit in hits] for i, hits in parked.items()})

@@ -27,23 +27,24 @@ import gate_audits  # noqa: E402
 import gate_host  # noqa: E402
 import gate_runs  # noqa: E402
 import landing_measure as lm  # noqa: E402  (scripts/orchestrator/: the record of the reds and their causes)
+import probe  # noqa: E402  (scripts/: THE one spelling of a check)
 import queue_facts  # noqa: E402
 import review_lane  # noqa: E402  (scripts/orchestrator/: the bounce finisher's brief)
 import self_tests  # noqa: E402  (scripts/: THE verdict file)
 
-AUDIT = ll.AUDIT
+AUDIT = probe.AUDIT
 MACHINERY = ll.MACHINERY
 MACHINERY_ACTIONS = ll.MACHINERY_ACTIONS
 MACHINERY_STEPS = ll.MACHINERY_STEPS
 LEFT = ll.LEFT
 WATCHING = ll.WATCHING
-SELFTEST = ll.SELFTEST
-STEP = ll.STEP
+SELFTEST = probe.SELFTEST
+STEP = probe.STEP
 TEST = ll.TEST
 RedFacts = ll.RedFacts
 WatchEffects = ll.WatchEffects
 cause_text = ll.cause_text
-check_name = ll.check_name
+check_of = probe.check_of
 classify_bounce = ll.classify_bounce
 classify_red = ll.classify_red
 job_verdicts = ll.job_verdicts
@@ -204,6 +205,7 @@ def _watch(wt: pathlib.Path, head: str, branch: str, number: int, fetch: Any) ->
     effects = WatchEffects(
         rerun=lambda repo, run: (True, ""),
         requeue=lambda repo, pr, h: done.append(("requeue", pr)) or (True, "requeued"),
+        close=lambda repo, pr, comment: done.append(("close", pr)) or (True, "closed"),
         alert=lambda subject, body, ref: done.append(("alert", subject)),
         measure=lambda *a: None,
         red_facts=lambda a, p: red_facts(a, p, fetch),
@@ -213,7 +215,7 @@ def _watch(wt: pathlib.Path, head: str, branch: str, number: int, fetch: Any) ->
         cause_note=lambda cases: "")
     w: dict = {}
     classify_bounce({**att, "_path": str(path)}, w, _pr(number, head), branch, effects, lambda s: None,
-                    dt.datetime(2026, 12, 13, 11, 0, tzinfo=dt.timezone.utc))
+                    dt.datetime(2026, 12, 13, 11, 0, tzinfo=dt.timezone.utc), None)
     return w, done
 
 
@@ -241,11 +243,11 @@ def case_000_a_failed_self_test_the_branch_changes_is_genuine(expect):
     expect("replay of run 49096111159 (#2765): a self-test file the branch changes, red in the merge group, is GENUINE "
            "with the file named, never INFRA and never re-queued: the watch ends BOUNCED, the finisher's, the record "
            "carrying the check as the red's cause",
-           facts.checks == {check_name(SELFTEST, TRAIN_LANE_TEST)} and facts.own == facts.checks
+           facts.checks == {check_of(SELFTEST, TRAIN_LANE_TEST)} and facts.own == facts.checks
            and cls == lm.GENUINE and "test_train_lane.py" in why and "own check is red" in why
            and w.get("state") == LEFT and "GENUINE" in w.get("why", "") and not [d for d in done if d[0] == "requeue"]
            and _red_of(2765)["class"] == lm.GENUINE and _red_of(2765)["act"] == "finisher"
-           and lm.red_causes(_red_of(2765)) == [check_name(SELFTEST, TRAIN_LANE_TEST)],
+           and lm.red_causes(_red_of(2765)) == [check_of(SELFTEST, TRAIN_LANE_TEST)],
            f"{facts} {cls} {why} {w} {done}")
 
 
@@ -290,7 +292,7 @@ def case_001_the_branch_s_own_self_test_is_genuine_the_first_time(expect):
     facts = red_facts({"branch": "w2646", "worktree": str(wt), "end_head": head}, _pr(2646, head), fetch)
     expect("replay of run 48579409876 (#2646): the same file red on Windows and on Linux is ONE check, the branch's "
            "own: GENUINE, never re-queued",
-           facts.checks == {check_name(SELFTEST, PRUNE)} and classify_red(facts)[0] == lm.GENUINE, str(facts))
+           facts.checks == {check_of(SELFTEST, PRUNE)} and classify_red(facts)[0] == lm.GENUINE, str(facts))
 
 
 def case_002_a_red_check_the_record_ran_green_is_runner_then_held(expect):
@@ -314,11 +316,11 @@ def case_002_a_red_check_the_record_ran_green_is_runner_then_held(expect):
     expect("replay of run 48789570759 (#2692): a red self-test file the branch does not touch, which its gate ran "
            "GREEN, is RUNNER, re-queued ONCE with no agent woken, and the record keys its cause by the check; the "
            "failed half's verdict file is read, never the other half's",
-           facts.checks == {check_name(SELFTEST, CONFLICT_BRIEF_TEST)} and not facts.own
+           facts.checks == {check_of(SELFTEST, CONFLICT_BRIEF_TEST)} and not facts.own
            and classify_red(facts)[0] == lm.RUNNER and "test_conflict_brief.py" in classify_red(facts)[1]
            and w.get("state") == WATCHING and [d for d in done if d[0] == "requeue"] == [("requeue", 2692)]
            and _red_of(2692)["act"] == "requeue"
-           and lm.red_causes(_red_of(2692)) == [check_name(SELFTEST, CONFLICT_BRIEF_TEST)],
+           and lm.red_causes(_red_of(2692)) == [check_of(SELFTEST, CONFLICT_BRIEF_TEST)],
            f"{facts} {w} {done}")
     # The same check red on another pull request, no fix landed: held for its fix, never re-run.
     wt2, head2 = _branch("w-other", ("docs/x.md",))
@@ -331,7 +333,7 @@ def case_002_a_red_check_the_record_ran_green_is_runner_then_held(expect):
            "hold recorded with the check as its cause and the operator alerted (kb/Work PB5483's rule, per check)",
            w2.get("state") == LEFT and "HELD" in w2.get("why", "") and not [d for d in done2 if d[0] == "requeue"]
            and any(d[0] == "alert" for d in done2) and _red_of(2)["act"] == lm.HOLD_FOR_FIX
-           and lm.red_causes(_red_of(2)) == [check_name(SELFTEST, CONFLICT_BRIEF_TEST)], f"{w2} {done2}")
+           and lm.red_causes(_red_of(2)) == [check_of(SELFTEST, CONFLICT_BRIEF_TEST)], f"{w2} {done2}")
 
 
 def case_003_a_job_that_died_in_machinery_is_infra_named(expect):
@@ -374,9 +376,9 @@ def case_004_a_failed_audit_step_is_runner_or_merge_by_the_record(expect):
     ci_only = red_facts(att, _pr(3, head), devlog)
     expect("a failed audit step is a red check by its audit's name: one the branch's gate ran GREEN is RUNNER; a check "
            "only CI runs (the DEVLOG landing check) is not in the record, MERGE; neither is ever INFRA",
-           gate_ran.checks == {check_name(AUDIT, "LINE ENDINGS")} and classify_red(gate_ran)[0] == lm.RUNNER
+           gate_ran.checks == {check_of(AUDIT, "LINE ENDINGS")} and classify_red(gate_ran)[0] == lm.RUNNER
            and "LINE ENDINGS" in classify_red(gate_ran)[1]
-           and ci_only.checks == {check_name(STEP, "audits (citations): DEVLOG — the landing carries exactly one new, "
+           and ci_only.checks == {check_of(STEP, "audits (citations): DEVLOG — the landing carries exactly one new, "
                                                    "stamped entry file (devlog.py check)")}
            and classify_red(ci_only)[0] == lm.MERGE, f"{gate_ran} {ci_only}")
 
@@ -393,7 +395,7 @@ def case_005_a_self_test_red_with_no_verdict_file_is_unclassified(expect):
     w, done = _watch(wt, head, "w2765-recorded", 2765, fetch)
     expect("a failed self-test step whose job left no verdict file (every run before the file existed) is the red "
            "check `selftest::<job>`: UNCLASSIFIED, saying the files could not be read, never INFRA and never re-queued",
-           facts.checks == {check_name(SELFTEST, "audits (selftests)")} and cls == lm.UNCLASSIFIED
+           facts.checks == {check_of(SELFTEST, "audits (selftests)")} and cls == lm.UNCLASSIFIED
            and "no verdict file of the job" in why and w.get("state") == LEFT
            and not [d for d in done if d[0] == "requeue"], f"{facts} {why} {w} {done}")
     # The red of pull request #2692 against a gate record that keeps no verdict file: its self-tests compare nothing.
@@ -451,8 +453,8 @@ def case_006_the_parts_of_a_red_and_the_old_arms(expect):
            old == {"unobserved": lm.UNCLASSIFIED, "timed out": lm.INFRA, "no test failed": lm.INFRA,
                    "skipped": lm.GENUINE, "absent": lm.MERGE, "ran green": lm.RUNNER}, str(old))
     expect("a red check is named for its kb/Work note by its file, its audit or its step",
-           [cause_text(c) for c in (check_name(SELFTEST, CONFLICT_BRIEF_TEST), check_name(AUDIT, "LINE ENDINGS"),
-                                    check_name(STEP, "ci-gate: The shards' union"), "N.C.Method(x: 1)")]
+           [cause_text(c) for c in (check_of(SELFTEST, CONFLICT_BRIEF_TEST), check_of(AUDIT, "LINE ENDINGS"),
+                                    check_of(STEP, "ci-gate: The shards' union"), "N.C.Method(x: 1)")]
            == ["test_conflict_brief.py", "LINE ENDINGS", "The shards' union", "Method"])
 
 
@@ -554,7 +556,7 @@ def case_008_a_stopped_job_died_where_it_stopped(expect):
            "failed is that stop's, no check: the red is the failed check's, by the record",
            not whole.checks and classify_red(whole)[0] == lm.INFRA
            and "Windows script self-tests 1/2 at its step" in classify_red(whole)[1]
-           and after.checks == {check_name(AUDIT, "LINE ENDINGS")} and classify_red(after)[0] == lm.RUNNER,
+           and after.checks == {check_of(AUDIT, "LINE ENDINGS")} and classify_red(after)[0] == lm.RUNNER,
            f"{classify_red(whole)} {after.checks} {classify_red(after)}")
 
 
@@ -575,7 +577,7 @@ def case_009_a_red_check_reaches_the_bounce_finisher_by_name(expect):
     expect("a red whose red check is the branch's own self-test ends the watch at a BOUNCE stop, the review lane's bounce "
            "finisher's, and its brief quotes the red's class and why with the check by name (`selftest::<path>`)",
            stop is not None and not stop.held and ll.BOUNCE_FINISHER in w.get("why", "")
-           and f"GENUINE: 1 red check(s) the branch itself adds or changes ({check_name(SELFTEST, PRUNE)})" in brief
+           and f"GENUINE: 1 red check(s) the branch itself adds or changes ({check_of(SELFTEST, PRUNE)})" in brief
            and not [d for d in done if d[0] == "requeue"], f"{stop} {w} {brief}")
 
 
@@ -594,11 +596,33 @@ def case_010_a_red_s_why_reaches_the_finisher_whole(expect):
            "log": str(coord_dir / "w-long.log"), "watch": w}
     stop = ll.bounce_stop({"name": "w-long", "state": "BOUNCED", "tip": head}, [att])
     brief = review_lane.bounce_brief(stop, str(wt)) if stop is not None else ""
-    names = [check_name(SELFTEST, f) for f in long]
+    names = [check_of(SELFTEST, f) for f in long]
     expect("a red's why is kept whole in the watch's record and the landing record, so the bounce finisher's brief "
            "quotes every red check it names, three long paths included (a cut belongs only to a line the lane prints)",
            len(", ".join(names)) > 240 and stop is not None and all(n in brief for n in names)
            and all(n in _red_of(8)["why"] for n in names), f"{brief} {_red_of(8)}")
+
+
+def case_011_a_check_has_one_spelling_the_probe_s(expect):
+    """The landing lane's red checks and the train lane's search name a check with one function, so a red check of a
+    merge-group run reads back by the probe's own reader, head by head."""
+    devlog = "DEVLOG — the landing carries exactly one new, stamped entry file (devlog.py check)"
+    endings = "Line endings — LF in every tracked text file, index and checkout (line_endings.py --check)"
+    jobs = (queue_facts.FailedJob("audits (selftests)", "failure", (queue_facts.FailedStep(5, SELF_TESTS_STEP, "failure"),)),
+            queue_facts.FailedJob("audits (citations)", "failure", (queue_facts.FailedStep(3, devlog, "failure"),
+                                                                    queue_facts.FailedStep(4, endings, "failure"))))
+    shape = ci_workflow.jobs(WORKFLOW_RECORDED)
+    kinds = {s.name: step_kind(shape, j.name, s.name).kind for j in jobs for s in j.steps}
+    spelled = sorted(c for c, _ in ll.red_checks(jobs, WORKFLOW_RECORDED, pathlib.Path("no-results"), False).files)
+    expect("the lane has no spelling of its own: the function is the probe's, and a failed step's check kind is a head of it",
+           not hasattr(ll, "check_name") and not any(hasattr(ll, n) for n in ("AUDIT", "SELFTEST", "STEP"))
+           and set(kinds.values()) <= {*probe.HEADS, MACHINERY, TEST}, str(kinds))
+    expect("each red check of a run reads back by the probe's reader, its head one of the probe's",
+           bool(spelled) and all(probe.split(c)[0] in probe.HEADS and probe.check_of(*probe.split(c)) == c for c in spelled),
+           str(spelled))
+    groups = probe.by_assembly(["Unit::N.T.Fail", *spelled])
+    expect("the probe starts a host for an assembly's cases only: a head that names no assembly gets none",
+           probe.hosted(groups) == {"Unit": ["N.T.Fail"]} and set(groups) - {"Unit"} <= set(probe.HEADS), str(groups))
 
 
 if __name__ == "__main__":
