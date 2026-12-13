@@ -542,6 +542,11 @@ jobs:
       - name: Case collisions — no two tracked paths differ only in letter case (case_collisions.py --check)
         if: ${{ !cancelled() && matrix.group == 'tree' }}
         run: python3 scripts/case_collisions.py --check
+      # Every tracked hook under .githooks/ is 100755 in the index (kb/Work PB7091): Windows ignores the mode and Linux git skips a
+      # hook that is not executable.
+      - name: Hook modes — every tracked .githooks file is executable in the index (hook_modes.py --check)
+        if: ${{ !cancelled() && matrix.group == 'tree' }}
+        run: python3 scripts/hook_modes.py --check
       # The public-API baselines (kb/Work PB5396, PB3694): no symbol listed twice (RS0025) and every Unshipped baseline in ordinal
       # order, so plain git merges two branches' new symbols; `public_api_baselines.py --write` is the fixer.
       - name: Public API baselines — no symbol listed twice, every Unshipped baseline in order (public_api_baselines.py --check)
