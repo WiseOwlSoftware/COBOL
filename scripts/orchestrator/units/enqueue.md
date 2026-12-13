@@ -12,7 +12,8 @@ ticks `python scripts/orchestrator/land_lane.py tick`, which starts `enqueue.py 
 moment it is ready and retries what a script can see end. THE REVIEW LANE reviews and finishes beside it
 (design section 4.9.1): right after each of those ticks the driver ticks `python scripts/orchestrator/review_lane.py tick`,
 which starts ONE read-only `cobol-reviewer` for every branch WAITING FOR REVIEW and ONE `cobol-finisher` for every
-CONFLICT stop (exit 4), REFUSAL stop (exit 6) and review FINDINGS verdict, each its own headless session.
+CONFLICT stop (exit 4), REFUSAL stop (exit 6), BOUNCE stop (a merge-group red that ended the pull request's queue
+watch) and review FINDINGS verdict, each its own headless session.
 This unit keeps the judgment the lanes cannot make: the review lane's holds, the finishers of every other stop, the
 leads, the records and the ledger.
 1. Load the `workstream` skill; read
@@ -41,7 +42,10 @@ leads, the records and the ledger.
    send a finisher (step 4); refusal finishers that ended twice with the head unchanged (exit 6: the stop's recovery is
    exhausted): read their reports; a released train's branch is PARKED with the hold (its report shelved under
    `## Parked`, so the next train carries its members): dispatch nothing for it; any other branch: send it a finisher
-   (step 4) with the refusing check's lines its HOLD line's log names, or name it in the handoff; review FINDINGS finishers that ended twice with the head unchanged (the HOLD line says
+   (step 4) with the refusing check's lines its HOLD line's log names, or name it in the handoff; bounce finishers that
+   ended twice with the head unchanged (a BOUNCE hold: the stop's recovery is exhausted): read their reports; the hold
+   parks nothing (a train stays a train); re-arm the branch (step 3) once the cause their reports name is gone (the
+   runner's, or a red main has since fixed), or name it in the handoff; review FINDINGS finishers that ended twice with the head unchanged (the HOLD line says
    "handed back"): dispatch nothing, since the next wave's planner plans that branch's finisher with the findings file the
    HOLD line names (`prune_worktrees.findings_handed_back`); read the two finishers' reports (`status` names their logs)
    and file what blocked them. Then `python scripts/orchestrator/review_lane.py collect <branch> ...` (until you collect, the
@@ -65,7 +69,11 @@ leads, the records and the ledger.
      QUEUED (not yet in it). The lane's QUEUE WATCH follows it in: its line says the watch's state;
      past the grace it re-runs a stuck check, then closes, reopens and re-queues the pull request, then sends the
      running account's lane a mailbox question and stops (`ALERTED`) — never a finisher's, and nothing to do here but name an
-     ALERTED one in the handoff. Its leads go to step 5 and its record to step 6b.
+     ALERTED one in the handoff. A merge-group red ends the watch BOUNCED: one the lane re-queues once
+     (`landing_measure.PIPELINE_CLASSES`) is still the lane's; any other is a BOUNCE stop (`land_lane.bounce_stop`), whose
+     ONE finisher the review lane starts from the watch's own record (a train's branch as any other's; the attempt stays
+     uncollected for steps 5 and 6b), or, HELD for its cause's fix, the operator's alert: neither is yours (step 4). Its
+     leads go to step 5 and its record to step 6b.
    - `STOPPED`: `CONFLICT` (exit 4, bringing main in) and a landing check's refusal or `NO ENTRY` (exit 6: DEVLOG,
      register, diagnostic prefix, retired names, code reads, edges, comment history, the conformance suite): the review
      lane already started its finisher, briefed by the attempt (the conflict brief; the refusing check's own lines), and
@@ -101,15 +109,17 @@ leads, the records and the ledger.
    `done`, so step 5 must have read each of them for leads before you do. A finisher's new tip is landed by the lane once it is reviewed CLEAN (a new head). A stop resolved with NO new
    commit is landed again only on this unit's word: `python scripts/orchestrator/land_lane.py rearm <branch> --why
    "<what resolved it>"` (the lane lands it once more at the same head, on its next tick; steps 2 and 4 say when).
-4. FINISHERS. For each branch that stopped in step 3, and each row `prune_worktrees.py --brief` lists BOUNCED (the merge
-   queue removed its pull request; GitHub's reason named), dispatch ONE `cobol-finisher` (Agent tool, model opus; all
+4. FINISHERS. For each branch that stopped in step 3, and each BOUNCED branch `land_lane.py status --json` names in its
+   `agent_work` (`bounced: ...`: a pull request a required check failed on before the queue took it, or one the lane did
+   not queue at that head; GitHub's reason named), dispatch ONE `cobol-finisher` (Agent tool, model opus; all
    of them in one message) with `.claude/skills/workstream/templates/finisher-brief.md`, its prompt naming the branch,
    its worktree, its report, the stop line verbatim (or the PR number and the bounce reason, with the merge group's
    failed run from `gh run list --event merge_group --limit 20`) and both stop files. NOT a `CONFLICT` (exit 4) or a
-   refusal (exit 6, its finisher briefed by the refusing check's own lines), and not
+   refusal (exit 6, its finisher briefed by the refusing check's own lines), not a BOUNCE stop (the review lane's
+   bounce finisher, briefed by the queue watch's record) or a bounce HELD for its cause's fix, and not
    a BOUNCED pull request that conflicts with main (merge state DIRTY), or a queued one whose head the survey FORESEES
    conflicting with an entry queued ahead of it (the brief is against that entry's head): the review lane's
-   conflict and refusal finishers took those
+   conflict, refusal and bounce finishers took those
    the moment they stopped, a conflict's with `python scripts/orchestrator/land_lane.py conflict-brief <branch>` verbatim (the conflicted files, the commits main gained on them since the branch's merge base, the notes on both sides
    and each one's newest report). Only when its hold says it could not resolve one (step 2) do you
    dispatch the conflict finisher yourself, with that brief in the prompt. The finisher fixes the branch at

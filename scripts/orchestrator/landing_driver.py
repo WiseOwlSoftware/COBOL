@@ -22,13 +22,13 @@ each runs the code on disk now, and a step that fails is said and the cycle goes
                lane's step (build, gate, release on GREEN, bisection on RED), the landings (`enqueue.py land` at once on a
                clean review);
   2. `review`  `review_lane.py tick`: the ONE reviewer of a branch the train released, and the ONE finisher of a FINDINGS,
-               CONFLICT or REFUSAL stop (a finisher's new head is a new READY report, so the next cycle gates it: round k+1). A
-               supervisor run with -ReviewAgents 0 starts a driver with no review step (`cycle_steps`).
+               CONFLICT, REFUSAL or BOUNCE stop (a finisher's new head is a new READY report, so the next cycle gates it:
+               round k+1). A supervisor run with -ReviewAgents 0 starts a driver with no review step (`cycle_steps`).
 After a cycle the driver waits only while it must: FAST_S when a path is in flight (`paths`: a step of it runs outside
 the driver, or the driver's next cycle can advance it), IDLE_S when nothing is. A step that ends GREEN or a gate that
 finishes is therefore picked up within FAST_S, not within a supervisor tick. A branch only the operator can move (a STOPPED
-landing, a queue watch that has ALERTED, a review lane hold at its tip) is no path in flight: polling it every FAST_S moves
-nothing.
+landing, a queue watch that has ALERTED, a bounce HELD for its cause's fix, a review lane hold at its tip) is no path in
+flight: polling it every FAST_S moves nothing.
 
 A NEW PATH WAKES THE DRIVER(the rolling wave's hand-off). A path starts when an implementer returns READY or
 DONE. The rolling wave reviews nothing itself (wf_rolling_wave.js): for that return it runs `wake`, which writes
@@ -97,7 +97,9 @@ POLL_S = 5
 #: The survey states whose next step the driver's own cycle starts (the train lane builds a READY branch, the landing lane
 #: lands a WAITING TO LAND one, the review lane reviews or finishes the other two). STOPPED waits for the operator (but a
 #: CONFLICT or REFUSAL stop the review lane finishes, which `paths` reads from the lane's own rules), and an ENQUEUED or NOT QUEUED
-#: branch is the queue watch's, which `paths` reads from its attempt.
+#: branch is the queue watch's, which `paths` reads from its attempt. A BOUNCED branch whose queue watch ended at a red
+#: (land_lane.bounce_stop) is in flight only while the review lane's bounce finisher is due: a held one, or one whose
+#: finisher already ran at its head, is the operator's.
 PATH_STATES = ("READY", "WAITING FOR REVIEW", "WAITING TO LAND", "BOUNCED")
 
 #: The cycle's steps, in order (`cycle_steps`): the measure's own names (landing_measure.DRIVER_STEP_NAMES), whose gap rule
@@ -150,9 +152,11 @@ STEP_OF = {"READY": "build", "WAITING FOR REVIEW": "review", "WAITING TO LAND": 
 def paths(cdir: pathlib.Path) -> list[PathStep]:
     """Every path in flight now, one PathStep each (module doc, THE PATH RECORDS), read from the lanes' own records: the
     train cycle, a landing attempt running, a reviewer or finisher running, a queue watch not yet ended (merged, left or
-    ALERTED), a CONFLICT or REFUSAL stop or FINDINGS verdict whose finisher the review lane starts next, and a branch in a PATH_STATES
-    survey state; a branch an uncollected review lane hold at its tip gives to the operator is none. A path the first of those already names is not listed again from a later one. Empty: nothing is in flight
-    (the driver waits IDLE_S)."""
+    ALERTED), a CONFLICT, REFUSAL or BOUNCE stop or FINDINGS verdict whose finisher the review lane starts next, and a
+    branch in a PATH_STATES survey state, less a BOUNCE stop whose finisher is not due (held for its cause's fix, or its
+    finisher ran at its head); a branch an uncollected review lane hold at its tip gives to the operator is none. A path
+    the first of those already names is not listed again from a later one. Empty: nothing is in flight (the driver
+    waits IDLE_S)."""
     import review_lane  # noqa: PLC0415  (imports train: only the cadence needs them)
     import owner  # noqa: PLC0415  (the train in flight is this account's own)
     import train_lane  # noqa: PLC0415
@@ -188,18 +192,20 @@ def paths(cdir: pathlib.Path) -> list[PathStep]:
         state, tip = r.get("state"), str(r.get("tip") or "")
         if any(b == r["name"] and review_lane.same_commit(head, tip) for b, head in held):
             continue
-        # The review lane's own finisher rules (one rule, never a copy): a CONFLICT or REFUSAL stop or a FINDINGS verdict whose
-        # finisher its next tick starts is in flight, whatever survey state carries it (a FINDINGS row reads DECISION).
-        cause = review_lane.conflict_cause(r, atts.get(r["name"], []))
+        # The review lane's own finisher rules (one rule, never a copy): a CONFLICT, REFUSAL or BOUNCE stop or a FINDINGS
+        # verdict whose finisher its next tick starts is in flight, whatever survey state carries it (a FINDINGS row reads
+        # DECISION).
+        theirs = atts.get(r["name"], [])
+        cause = review_lane.conflict_cause(r, theirs)
         if cause and r.get("worktree") and review_lane.plan_conflict(r, rs).launch:
             add(PathStep(str(r["name"]), "finish", tip, cause))
-        elif (refused := review_lane.refusal_cause(r, atts.get(r["name"], []))) and r.get("worktree") \
-                and review_lane.plan_refusal(r, rs).launch:
-            add(PathStep(str(r["name"]), "finish", tip, refused))
+        elif (stop := review_lane.stop_cause(r, theirs)) and r.get("worktree") \
+                and review_lane.plan_stop(stop[0], r, rs).launch:
+            add(PathStep(str(r["name"]), "finish", tip, stop[1]))
         elif r.get("findings_file") and r.get("worktree") and r.get("report") \
                 and (plan := review_lane.plan_findings(r, rs)).launch:
             add(PathStep(str(r["name"]), "finish", tip, f"review FINDINGS: {plan.why}"))
-        elif state in PATH_STATES:
+        elif state in PATH_STATES and land_lane.bounce_stop(r, theirs) is None:
             add(PathStep(str(r["name"]), STEP_OF[state], tip, f"the survey reads {state}"))
     return out
 

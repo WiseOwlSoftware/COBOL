@@ -438,7 +438,7 @@ survey can return names its owner step, its exit, its deadline and its recovery,
 | STOPPED (conflict, refusal) | review lane (a finisher job from the attempt's brief: the conflict brief, or the refusing check's own lines); a train's branch as any other's | the tip moves and the lane closes the job | the job's recovery, then a hold; a released train's refusal hold PARKS the train, and a later train carries its members |
 | ENQUEUED | landing lane `watch_queue` | merged, or a bounce | the queue's own state is read each tick |
 | NOT QUEUED | landing lane `requeue` | `enqueue.py land` at the tip | relaunch once, then PARKED |
-| BOUNCED | landing lane `classify_bounce`: INFRA requeues once; any other class is a finisher job | merged, or the job closes | the job's recovery |
+| BOUNCED | landing lane `classify_bounce`: a red of a pipeline class is re-queued once; a watch that ended at a red is a BOUNCE stop, the review lane's (a finisher job from the watch's own record; a train's branch as any other's), or, held for its cause's fix, the operator's alert; DIRTY or a foreseen conflict: the conflict finisher's | the tip moves and the lane closes the job, or merged | the job's recovery, then a hold that parks nothing |
 | the tip is past the report's head | landing lane `close_tip` (section 8.3) | the lane's head line covers the tip | immediate: no agent is asked |
 | PARKED | the `decide` unit and the operator | a recorded decision | ⛔ every probe |
 | LANDED | none: terminal | | |
@@ -461,6 +461,24 @@ the only end of a GREEN train short of `main`. No refusal finisher starts under 
 cycle is the observing landing tick alone) or above the quota line: the review lane's own guards. The park writes no
 journal event: the train's journal ended `finished` at its release and the landing tick is its one writer, so the hold
 (`review_lane.py status`, the account's mail) and the report's `## Parked` section record it.
+
+**A bounced branch is the review lane's.** The landing lane's queue watch classifies each merge-group red that removes a
+pull request it queued (`classify_bounce`) and re-queues a red of a pipeline class once. Every other end of the watch
+at a red (a class it does not re-queue, a second red of a landing it re-queued, a re-queue that failed or did not take,
+too many red cases at once) is a BOUNCE stop, read by one rule (`land_lane.bounce_stop`): the survey reads the branch
+BOUNCED, its pull request is not DIRTY and no conflict with a queued entry is foreseen (both the conflict finisher's),
+the branch's latest landing attempt queued it at the head the branch still stands at, and that attempt's watch ended
+at the red it recorded last. The review lane starts ONE finisher per head for it, a train's branch as any other's and
+fixed on the train's own branch, briefed by the bounce's own record verbatim (`review_lane.bounce_brief`: the attempt,
+the watch's last reading, each red's run, removal, class, why and act, and the failed run's results in
+`TestResults/ci-bounce` with the run their provenance marker names). Starting it collects nothing: the ENQUEUED
+attempt's leads and landing record stay the enqueue unit's. Its recovery is the refusal finisher's (section 8.2): once
+more where the first ended with the head unchanged, then a BOUNCE hold, which parks no train: a train dissolved for a
+red its Windows gate cannot see would be built, gated, reviewed and bounced again, so it stays held, a train, for the
+enqueue unit or the operator to re-arm (`land_lane.py rearm`) once the cause is gone. A red HELD for its cause's fix
+(`HOLD_BOUNCE`) waits for that fix on main: the operator's alert, no finisher. What is left to the enqueue unit
+(`land_lane.agent_work`) is a BOUNCED branch whose watch ended at no red: a required check that failed on the head
+before the queue took it, or a pull request the lane did not queue at that head.
 
 ### 7.5 Two branches that carry one note: the rule of evidence
 
@@ -507,10 +525,10 @@ A dead conflict finisher that committed its merge of `main` is therefore resumed
 tick, not read as an undescribed commit for eight hours.
 
 Until the review lane's run record is the job record (section 8.1), its finishers recover by the lane's own rule: a
-CONFLICT finisher that ends with the head unchanged is a hold; a REFUSAL or FINDINGS finisher that does is started once
-more at the same head (a run that DIED counts as one that ended, a run a stop file cut off does not), and the second
-exhausts the recovery: a hold (`review_lane.plan_refusal`, `plan_findings`; a FINDINGS hold hands the branch back to the
-planner). A released train's REFUSAL hold parks the train (section 7.4).
+CONFLICT finisher that ends with the head unchanged is a hold; a REFUSAL, BOUNCE or FINDINGS finisher that does is
+started once more at the same head (a run that DIED counts as one that ended, a run a stop file cut off does not), and
+the second exhausts the recovery: a hold (`review_lane.plan_stop`, `plan_findings`; a FINDINGS hold hands the branch
+back to the planner). A released train's REFUSAL hold parks the train; a BOUNCE hold parks nothing (section 7.4).
 
 ### 8.3 The lane closes a job and writes the head
 

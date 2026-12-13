@@ -102,8 +102,10 @@ who acts next:
                    reason is GitHub's), or a REQUIRED check FAILED on its head before the queue took it (it can never enter the queue at that head), or it CONFLICTS with main (merge state DIRTY:
                    no re-run or reopen clears it), and its head is still the branch's tip and no commit was pushed
                    after the removal (the head is read at the removal, not by headRefOid alone, which a push moves):
-                   the enqueue unit dispatches ONE finisher
-                   with the reason named. A pull request still IN the queue reads BOUNCED too when the queue's simulation
+                   ONE finisher answers it with the reason named: the review lane's conflict finisher for a conflict,
+                   its bounce finisher for a merge-group red that ended the landing lane's queue watch
+                   (land_lane.bounce_stop; a red HELD for its cause's fix waits for the operator), the enqueue unit's
+                   for a required check that failed before the queue took it. A pull request still IN the queue reads BOUNCED too when the queue's simulation
                    (foresee_queued: git_merge.foresee_queue on the queue's entries in order) finds its head
                    conflicting with an entry ahead of it, or with main: the FORESEEN CONFLICT, which the queue will
                    remove for merge_conflict with no failed run; Row.foreseen names the entries, and the

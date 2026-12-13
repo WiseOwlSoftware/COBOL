@@ -11,7 +11,6 @@ reviewed.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/land_lane/test_refused_train.py"""
 from __future__ import annotations
 
-import datetime as dt
 import json
 import sys
 from pathlib import Path
@@ -20,20 +19,13 @@ import selftest_cases
 from standard_streams import ensure_utf8
 
 import fixtures
-from fixtures import fresh
-from scratch_repo import ScratchRepo
 import coord
 import landing_driver
-import owner
-import reports
 import review_lane as rl
 import train
 import verdict_line
 
 ll = selftest_cases.subject(__file__)   # scripts/orchestrator/land_lane.py
-
-#: Every planted report is account lane `operator`'s, and so is the reading account.
-ACCOUNTS = owner.Accounts("operator", (), {}.get)
 
 #: The three recorded refusals of released GREEN trains, by landing attempt: the attempt's record
 #: (`<coord>/land-lane/attempts/<id>.json`: its verdict), its log (`<coord>/logs/land-lane-<id>.log`, from the first
@@ -131,89 +123,32 @@ REFUSALS = {
 }
 
 
-class _World:
-    """One recorded refusal, planted: the train's worktree (a scratch repository), its RELEASED report and its members'
-    READY reports at the tips the train merged, the attempt record whose argv prints the recorded log and exits 6, and
-    the review lane's collaborators (a recording launcher, liveness, the worktrees' tips, origin's publication): no
-    agent, no GitHub, no git but the worktree's own."""
+class _World(fixtures.TrainStop):
+    """One recorded refusal, planted (fixtures.TrainStop: the train, its members and the review lane's collaborators)
+    with the attempt record whose argv prints the recorded log and exits 6."""
 
     def __init__(self, name: str, attempt: str) -> None:
-        fixtures.world()
         rec = REFUSALS[attempt]
-        self.c, self.rec, self.branch = fresh(name), rec, f"train-{rec['train']}"
-        self.rdir = coord.reports_dir(str(self.c))
-        self.rdir.mkdir(parents=True)
-        repo = ScratchRepo.init(fixtures.root / f"wt-{name}")
-        repo.commit("the train's tip", allow_empty=True)
-        self.wt = repo.path
-        self.members: dict[Path, str] = {}
-        ready = []
-        for k, (member, tip) in enumerate(rec["members"].items(), start=1):
-            p = self.rdir / f"w1{'abcd'[k - 1]}-PB{k}-report.md"
-            text = (f"READY\n# PB{k}\n**Status:** READY · **branch:** `{member}` · **HEAD:** `{tip}` · **account:** "
-                    f"`operator`\n\n## Rule\nx\n")
-            p.write_text(text, encoding="utf-8", newline="\n")
-            self.members[p] = text
-            ready.append(train.Ready(member, reports.parse_report(p), tip, "operator"))
-        rname, rtext = train.train_report(rec["train"], self.branch, str(self.wt), "d" * 40, "e" * 40, rec["wave"], "PB1",
-                                          1, ready, {})
-        self.report = self.rdir / rname[:-len(train.PENDING)]
-        self.report_text = rtext.replace(train.GATE_PLACEHOLDER, rec["gate"])
-        self.report.write_text(self.report_text, encoding="utf-8", newline="\n")
-        adir = ll.lane_dir(self.c) / ll.ATTEMPTS
-        adir.mkdir(parents=True)
-        self.attempt = adir / f"{attempt}.json"
+        super().__init__(name, rec["train"], rec["wave"], rec["gate"], rec["members"])
+        self.rec = rec
+        self.attempt = self.adir / f"{attempt}.json"
         data = ("\r\n".join(rec["log"]) + "\r\n").encode("utf-8").hex()   # the recorded log: UTF-8, CRLF
         argv = [sys.executable, "-c", f"import sys; sys.stdout.buffer.write(bytes.fromhex('{data}')); "
                                       "sys.stdout.flush(); raise SystemExit(6)"]
-        self.attempt.write_text(json.dumps({"id": attempt, "branch": self.branch, "head": repo.git("rev-parse", "HEAD"),
-                                            "worktree": str(self.wt), "argv": argv,
-                                            "log": str(adir / f"{attempt}.log")}), encoding="utf-8", newline="\n")
-        self.tips: dict[str, str] = {}
-        self.live: set[int] = set()
-        self.said: list[str] = []
-        self.pids = iter(range(70000, 80000))
-        self.pushes: list[tuple[str, str]] = []
+        self.attempt.write_text(json.dumps({"id": attempt, "branch": self.branch,
+                                            "head": self.repo.git("rev-parse", "HEAD"), "worktree": str(self.wt),
+                                            "argv": argv, "log": str(self.adir / f"{attempt}.log")}),
+                                encoding="utf-8", newline="\n")
 
     def refuse(self) -> tuple[int, dict]:
         """The landing attempt's end: the runner runs the recorded landing and records its outcome."""
         rc = ll.run_attempt(self.attempt)
         return rc, coord.read_json(self.attempt, {})
 
-    def survey(self, tip: str, state: str = "STOPPED") -> None:
+    def survey(self, tip: str, state: str = "STOPPED", **fields) -> None:
         """The landing tick's survey: the train's branch at `tip` (STOPPED: a report and a CLEAN review cover it and the
         lane's attempt at the tip ended exit 6)."""
-        self.tips[str(self.wt)] = tip
-        row = {"name": self.branch, "state": state, "content": "UNIQUE", "tip": tip, "worktree": str(self.wt),
-               "why": "", "lead": None, "report": str(self.report), "conflicts": False}
-        coord.write_json(ll.survey_path(self.c), {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-                                                  "rows": [row], "landing_order": []})
-
-    def start(self, argv: list[str], log: Path) -> int:
-        pid = next(self.pids)
-        self.live.add(pid)
-        return pid
-
-    def tick(self, budget: str = "go", origin: rl.Publication | None = None) -> list[dict]:
-        """One review lane tick: -> the runs it started."""
-        before = {r["id"] for r in rl.runs(self.c)}
-        rl.tick(self.c, Path("repo"), budget=lambda: budget, start=self.start, alive=lambda r: r.get("pid") in self.live,
-                tip=self.tips.get, publication_of=lambda wt, b, t: origin or rl.Publication(rl.PUSHED, t),
-                push=lambda wt, b, t: self.pushes.append((b, t)), now=dt.datetime.now(dt.timezone.utc),
-                say=self.said.append)
-        return [r for r in rl.runs(self.c) if r["id"] not in before]
-
-    def end(self, run: dict, end_head: str) -> None:
-        """The finisher's runner records its end (rc 0) at `end_head`."""
-        self.live.discard(run.get("pid"))
-        ll.update(run, {"rc": 0, "ended": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-                        "end_head": end_head, "verdict": None})
-
-    def untouched(self) -> bool:
-        """The train's released report and every member's report stand as planted, and nothing is shelved."""
-        return (self.report.is_file() and self.report.read_text(encoding="utf-8") == self.report_text
-                and all(p.read_text(encoding="utf-8") == text for p, text in self.members.items())
-                and not list(self.rdir.glob(f"*{train.SHELVED}")))
+        super().survey(tip, state, **fields)
 
 
 def _replay(attempt: str) -> list[tuple[str, bool, str]]:
@@ -296,14 +231,8 @@ def case_004_the_stop_s_recovery_exhausted_parks_the_train_and_the_planner_offer
     _, a = w.refuse()
     head = a["end_head"]
     w.survey(head)
-    tips = {**w.rec["members"], w.branch: head}
-
-    def offered() -> tuple[list[str], list[str]]:
-        ready, refused = train.ready_branches(reports.load_reports(w.rdir), tips.get, lambda b: False,
-                                              train.live_trains(w.rdir, tips.get, lambda b: False), accounts=ACCOUNTS)
-        return sorted(r.branch for r in ready), sorted(refused)
     expect.equal("while the train stands STOPPED it carries its member: the planner offers it to no other train",
-                 offered(), ([], ["w20262477c-pins"]))
+                 w.offered(head), ([], ["w20262477c-pins"]))
     first = w.tick()
     w.end(first[0], head)            # the finisher ended with the head unchanged
     second = w.tick()
@@ -321,7 +250,7 @@ def case_004_the_stop_s_recovery_exhausted_parks_the_train_and_the_planner_offer
            and f"{train.PARKED_SECTION}\n2 refusal finishers ended" in shelved[0].read_text(encoding="utf-8")
            and all(p.read_text(encoding="utf-8") == text for p, text in w.members.items()), f"{shelved} {w.said}")
     expect.equal("the planner offers the parked train's member, at the tip the train merged, to the next train",
-                 offered(), (["w20262477c-pins"], []))
+                 w.offered(head), (["w20262477c-pins"], []))
     expect("a later tick parks nothing twice and starts nothing",
            w.tick() == [] and len(list(w.rdir.glob(f"*{train.SHELVED}"))) == 1, f"{w.said}")
 
