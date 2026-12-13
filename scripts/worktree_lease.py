@@ -8,11 +8,11 @@ section 9.1).
     python scripts/worktree_lease.py release <worktree> --id <lease id>
 
 STORAGE. git's own worktree lock, `<git dir>/worktrees/<name>/locked`, whose text is the lock's reason. A lease's reason
-is `lease ` and one line of JSON (`Lease`): its id, the holder's kind (KINDS) and id, the host's boot time, when it was
-taken, why, its heartbeat, and the reason it nests over (`under`). `git worktree list`, `git worktree remove`, the
-survey's IN FLIGHT rule (prune_worktrees.live_lock) and an operator's `HELD` hold all read that one file, so the lease
-needs no second store. It lives in the worktree, never in a process's environment: the implementers of one wave are
-subagents of one session and share its environment and its pid.
+is `lease ` and percent-encoded `key=value` fields (`Lease.reason`): its id, the holder's kind (KINDS) and id, the
+host's boot time, when it was taken, why, its heartbeat, and the reason it nests over (`under`). `git worktree list`,
+`git worktree remove`, the survey's IN FLIGHT rule (prune_worktrees.live_lock) and an operator's `HELD` hold all read
+that one file, so the lease needs no second store. It lives in the worktree, never in a process's environment: the
+implementers of one wave are subagents of one session and share its environment and its pid.
 
 EXCLUSION IS AT THE TAKE (`take`). An absent lock is created with an atomic exclusive create. A live lease of another
 holder refuses (`LeaseHeld`, naming the holder) unless the taker PRESENTS its id (`--lease`, or WISEOWL_COBOL_LEASE in
@@ -28,16 +28,18 @@ work (job, implementer, train, hand) never nests over a live lock that is not a 
 operator's hold. A worktree its holder creates is created BORN LEASED (`mint`, then `git worktree add --lock --reason`),
 with no moment unlocked.
 
-A HOLDER THAT OUTLIVES ITS PROCESSES (the train lane: its state is its journal, DESIGN-landing-pipeline.md section 7.3)
-re-reads its lease after a crash by its kind and holder (`own`): its own live lease is resumed wherever it stands in the
-lock (on top, or under the gate or probe it started, which presented it), anything else is taken as above. It gives its
-lease back wherever the lease stands (`surrender`): on top, or under stale layers, which are set aside; under a live
-nested holder (its own gate or probe still running) the lease is left for that holder to write back.
+A HOLDER THAT OUTLIVES ITS PROCESSES (the train lane: its state is its journal, DESIGN-landing-pipeline.md section 7.3;
+a job, whose runner the lane starts again after it died, jobs.take_lease) re-reads its lease after a crash by its kind
+and holder (`own`): its own live lease is resumed wherever it stands in the lock (on top, or under the gate or probe it
+started, which presented it), anything else is taken as above. It gives its lease back wherever the lease stands
+(`surrender`): on top, or under stale layers, which are set aside; under a live nested holder (its own gate or probe
+still running) the lease is left for that holder to write back.
 
 ALIVE (`alive`). A lease taken under another boot is stale (a host restart frees every lease). Its heartbeat says the
 rest: `pid` (a gate's, a landing's or a probe's own process, coord.lock_held: a reused pid is not its writer),
 `files` (a job's runner touches its file each poll; an implementer's worktree index and HEAD log move as it works)
-fresh within `quiet_s`, or `none` (a hand lease, and a train's: alive until released or the host restarts).
+fresh within `quiet_s`, the take itself counting as their newest write, or `none` (a hand lease, and a train's: alive
+until released or the host restarts).
 
 The commit guard (scripts/hooks/lease_commit_guard.py, git's `pre-commit` and `pre-merge-commit` hooks) refuses a commit
 in a worktree whose live lease is a gate's or a landing's unless the committer presents its id; the dispatch guard
@@ -203,9 +205,10 @@ def alive(lease: Lease, *, boot: int | None = None, now: float | None = None,
     if "files" in hb:
         now = time.time() if now is None else now
         quiet = float(hb.get("quiet_s", JOB_QUIET_S))
-        newest = max((p.stat().st_mtime for p in map(pathlib.Path, hb["files"]) if p.exists()), default=None)
-        if newest is None:   # nothing written yet: the take itself is the last sign of life
-            newest = dt.datetime.fromisoformat(lease.taken).timestamp()
+        # the take itself is a sign of life: a heartbeat file older than the take (a job's, left by its earlier start;
+        # an implementer's index, untouched for hours) does not make a lease stale the moment it is taken
+        newest = max([dt.datetime.fromisoformat(lease.taken).timestamp(),
+                      *(p.stat().st_mtime for p in map(pathlib.Path, hb["files"]) if p.exists())])
         return now - newest <= quiet
     return True
 
@@ -424,12 +427,16 @@ def surrender(worktree: str | pathlib.Path, lease_id: str, *,
 
 
 def beat(worktree: str | pathlib.Path, lease_id: str) -> bool:
-    """Touch a `files` lease's first heartbeat file (a job's runner, each poll). False when the lease is not this one."""
+    """Touch a `files` lease's first heartbeat file (a job's runner, each poll), wherever the lease stands in the lock:
+    on top, or under the layers nested over it (its agent's own gate), so it is alive when that layer writes it back.
+    False when the lock does not hold this lease."""
     try:
         lease = Lease.parse(read_reason(worktree))
     except NotLinked:
         return False
-    if lease is None or lease.id != lease_id or not lease.heartbeat.get("files"):
+    while lease is not None and lease.id != lease_id:
+        lease = Lease.parse(lease.under)
+    if lease is None or not lease.heartbeat.get("files"):
         return False
     p = pathlib.Path(lease.heartbeat["files"][0])
     p.parent.mkdir(parents=True, exist_ok=True)

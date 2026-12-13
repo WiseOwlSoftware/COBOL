@@ -217,13 +217,14 @@ STEP_OF = {"READY": "build", "WAITING FOR REVIEW": "review", "WAITING TO LAND": 
 
 def paths(cdir: pathlib.Path, lane: str) -> list[PathStep]:
     """Every path of the account lane `lane` in flight now, one PathStep each (module doc, THE PATH RECORDS), read from
-    the lanes' own records: the lane's open train, a landing attempt running, a reviewer or finisher running, a queue
-    watch not yet ended (merged, left or ALERTED), a CONFLICT, REFUSAL or BOUNCE stop or FINDINGS verdict whose finisher
-    the review lane starts next, and a branch in a PATH_STATES state of the lane's own survey, less a BOUNCE stop whose
-    finisher is not due (held for its cause's fix, or its finisher ran at its head); a branch an uncollected review lane
-    hold at its tip gives to the operator is none. The attempts and the review runs carry no lane, so each is the path of
-    the lane whose survey reads its branch as its own (a branch that survey does not name is no path of the lane). A path
-    the first of those already names is not listed again from a later one. Empty: nothing of the lane is in flight."""
+    the lanes' own records: the lane's open train, a landing attempt running, a reviewer or finisher job of the review
+    lane with no result (its agent runs, or the jobs step resumes it), a queue watch not yet ended (merged, left or
+    ALERTED), a CONFLICT, REFUSAL or BOUNCE stop or FINDINGS verdict whose finisher the review lane starts next, and a
+    branch in a PATH_STATES state of the lane's own survey, less a BOUNCE stop whose finisher is not due (held for its
+    cause's fix, or its finisher ran at its head); a branch an uncollected review lane hold at its tip gives to the
+    operator is none. An attempt or a review lane job is the path of the lane whose survey reads its branch as its own (a
+    branch that survey does not name is no path of the lane). A path the first of those already names is not listed again
+    from a later one. Empty: nothing of the lane is in flight."""
     import review_lane  # noqa: PLC0415  (imports train: only the cadence needs them)
     import train_lane  # noqa: PLC0415
     out: list[PathStep] = []
@@ -242,14 +243,14 @@ def paths(cdir: pathlib.Path, lane: str) -> list[PathStep]:
     view = land_lane.view(cdir, lane)
     own = {str(r["name"]) for r in view.rows if not r.get("foreign")}
     latest = [(a, cls) for a, cls in view.latest if str(a.get("branch")) in own]
-    rs = [r for r in review_lane.view(cdir).runs if str(r.get("branch")) in own]
+    rs = [j for j in review_lane.view(cdir).jobs if j.subject in own]
     for a, cls in latest:
         if cls == "running":
             add(PathStep(str(a["branch"]), "land", str(a.get("head") or ""), "a landing attempt runs"))
-    for r in rs:
-        if not review_lane.finished(r):
-            kind = str(r.get("kind") or "review")
-            add(PathStep(str(r.get("branch")), "review" if kind == "review" else "finish", str(r.get("head") or ""),
+    for j in rs:
+        if j.outcome is None:
+            kind = review_lane.kind_of(j)
+            add(PathStep(j.subject, "review" if kind == review_lane.REVIEW else "finish", str(j.head or ""),
                          f"a review lane {kind} agent runs"))
     for a, cls in latest:
         if cls == land_lane.DONE and (a.get("watch") or {}).get("state") not in land_lane.WATCH_DONE:
