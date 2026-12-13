@@ -1285,6 +1285,37 @@ def case_40_a_declared_rename_with_any_other_token_changed_is_never_resited(expe
     expect("the landing offers the re-read", rc == 1 and "RE-READ" in text and "RE-SITE" not in text, text)
 
 
+def case_41_every_pin_of_a_repository_reads_through_one_cat_file_process(expect):
+    """One `git cat-file --batch` answers `<commit>:<path>` for any commit, so `PinnedTrees` starts ONE for the repository
+    however many pins it reads (the process objects recorded through `subprocess.Popen`), each pin answering with its own text."""
+    repo, first = F.tree()
+    texts = [F.CODE, F.CODE.replace("BindEntry", "BindSecond"), F.CODE.replace("BindEntry", "BindThird")]
+    pins = [first]
+    for text in texts[1:]:
+        repo.commit("the next version", {F.CODE_FILE: text})
+        pins.append(repo.git("rev-parse", "HEAD").strip())
+    started = []
+    real_popen = C.code_location.subprocess.Popen
+
+    def recording(args, *a, **kw):
+        proc = real_popen(args, *a, **kw)
+        if "cat-file" in args:
+            started.append(proc)
+        return proc
+
+    C.code_location.subprocess.Popen = recording
+    try:
+        with C.code_location.PinnedTrees(repo.path) as trees:
+            got = [trees.at(pin).text(F.CODE_FILE) for pin in pins]
+            again = [trees.at(pin).text("kb/Work/PB1.md") is not None for pin in pins]
+    finally:
+        C.code_location.subprocess.Popen = real_popen
+    expect.equal("each pin answers with the text it holds", got, texts)
+    expect.equal("a path every pin holds is read at each", again, [True, True, True])
+    expect.equal("the three pins read through ONE cat-file process", len(started), 1)
+    expect("closing the trees ended it", started[0].poll() is not None)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

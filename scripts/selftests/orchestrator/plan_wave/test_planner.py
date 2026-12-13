@@ -206,8 +206,47 @@ def case_009_split_on_an_unlanded_branch_is_a_finishe(expect):
           ("finisher", False))
     expect.equal("its pred cherry-picks the unlanded branch",
           bool(g5) and all(s in g5.pred for s in ("worktree-wf_ggg-4", "UNLANDED", "cherry-pick")), True)
-    expect.equal("done with a note not started still awaits landing", p5["awaiting_landing"].get("worktree-wf_hhh-5"),
-          ["PB7", "PB12"])
+    expect.equal("done with a note not started: only the note the branch carries awaits landing",
+          p5["awaiting_landing"].get("worktree-wf_hhh-5"), ["PB7"])
+
+
+def case_009b_a_split_a_lane_turned_back_is_the_lane_s_never_a_planned_finisher(expect):
+    # 6b-bis. THE SAME SPLIT, TURNED BACK BY A LANE (DESIGN-landing-pipeline.md section 7.4): its implementer reported
+    #     READY and a train turned the report SPLIT under a lane's heading, so the lane's own finisher job owns the branch
+    #     (jobs.turn_back). The planner waits for it: a finisher planned here would be a second owner of one branch.
+    tb_reports = TMP / "reports-turned-back"
+    tb_reports.mkdir()
+    (tb_reports / "w1020d-PB5-report.md").write_text(
+        "SPLIT\n# PB5 group\n**Status:** SPLIT · **worktree:** `E:\\COBOL\\.claude\\worktrees\\wf_ggg-4` · "
+        "**branch:** `worktree-wf_ggg-4` · **HEAD:** `3333333cc`\n\n## Reproduced?\n\n## Train merge CONFLICT\n"
+        "its merge conflicts in src/X/Emitter.cs\n", encoding="utf-8", newline="\n")
+    returned(tb_reports)
+    p = pw.plan(notes, CLUSTERS, HALF, load_reports(tb_reports), lambda b: "UNLANDED", {}, RULES, budget_points=100)
+    expect.equal("a SPLIT a lane turned back plans no finisher: PB5 waits for the lane's finisher job",
+                 (next((g.kind for g in p["groups"] if "PB5" in g.notes), None),
+                  p["waiting"].get("PB5", "").startswith("TURNED BACK")), (None, True))
+
+
+def case_009c_a_split_the_rule_of_evidence_holds_is_planned_no_finisher(expect):
+    # 6b-ter. AN IMPLEMENTER'S OWN SPLIT THE SURVEY READS HELD (DESIGN-landing-pipeline.md section 7.5): another live
+    #     branch carries its note with better evidence, so no finisher is planned over it while that branch goes on;
+    #     every note of the branch's unit waits, naming the branch that holds it. Unheld, the same SPLIT is a finisher.
+    held_reports = TMP / "reports-held"
+    held_reports.mkdir()
+    (held_reports / "w1020e-PB5-report.md").write_text(
+        "SPLIT\n# PB5 group\n**Status:** SPLIT · **worktree:** `E:\\COBOL\\.claude\\worktrees\\wf_hhh-6` · "
+        "**branch:** `worktree-wf_hhh-6` · **HEAD:** `4444444dd`\n\n## Reproduced?\n", encoding="utf-8", newline="\n")
+    returned(held_reports)
+    why = "HELD by worktree-wf_iii-7, which carries PB5 with better evidence (DESIGN-landing-pipeline.md section 7.5)"
+    unheld = pw.plan(notes, CLUSTERS, HALF, load_reports(held_reports), lambda b: "UNLANDED", {}, RULES,
+                     budget_points=100)
+    held = pw.plan(notes, CLUSTERS, HALF, load_reports(held_reports), lambda b: "UNLANDED", {}, RULES,
+                   budget_points=100, evidence_held={"worktree-wf_hhh-6": why})
+    expect.equal("unheld, the implementer's own SPLIT is a finisher",
+                 next((g.kind for g in unheld["groups"] if "PB5" in g.notes), None), "finisher")
+    expect.equal("held, it plans no finisher, and PB5 waits naming the branch that holds it",
+                 (next((g.kind for g in held["groups"] if "PB5" in g.notes), None), why in held["waiting"].get("PB5", "")),
+                 (None, True))
 
 
 def case_010_the_review_stamps_parse(expect):
@@ -621,7 +660,7 @@ def case_029_block(expect):
         rows = [prune_worktrees.Row(b, "UNLANDED", [], [], 1, None, None, 0, 999.0, "", report=_dr_rep[lead], state=st,
                                     tip=_dr_tips[b])
                 for b, lead, st in (("worktree-wf_dr-2", "PB7", carrier_state), ("worktree-wf_dr-5", "PB79", "DECISION"))]
-        prune_worktrees.contained(rows, _dr_graph, [], None)
+        prune_worktrees.contained(rows, _dr_graph, [], None, None)
         survey_owned = prune_worktrees.owned(rows)
         pr = pw.plan(dr_notes, CLUSTERS, HALF, dr_reports, lambda b: DR_CLASS.get(b, "ABSENT"), DR_UNLANDED, RULES,
                      budget_points=100, carrier=DR_CARRIER.get, owned=survey_owned)
@@ -1436,21 +1475,24 @@ def case_078_computed_file_set_reads_a_note_s_addenda(expect):
         # index is never read (a fix-lane or sites-only note declares its sites without one)
         CDECL = declared_sets(TMP / "campaign", IndexPolicy(TMP / "no-cache", regenerate=False))
         copen, chalf, cdeps, cwait = campaign_clusters(view, cnotes, ctexts, RULES, fc, TMP / "campaign", CDECL)
-        # PB904 waits on PB901 (Alpha.cs) and PB902 (gamma.py): their two clusters merge, so PB904 can follow ONE chain
-        expect.equal("campaign clusters by declared sites, one depth at a time; a dependent's blocker clusters merge",
+        # the dependent on the Alpha.cs note and the gamma.py note: their clusters share no member and stay apart
+        expect.equal("campaign clusters by declared sites, one depth at a time; a dependent's blocker clusters stay apart",
               [(c["depth"], c["file"], [n["id"] for n in c["notes"]]) for c in copen],
-              [(0, "scripts/gamma.py", ["PB902", "PB910", "PB901"]), (0, "", ["PB906"]),
+              [(0, "scripts/gamma.py", ["PB902", "PB910"]), (0, "src/Lib/Alpha.cs", ["PB901"]), (0, "", ["PB906"]),
                (1, "src/Lib/Beta.cs", ["PB903"]), (1, "tests/Delta.Tests/DeltaTests.cs", ["PB904"]), (2, "", ["PB905"])])
-        expect.equal("the merged cluster orients on both files", copen[0]["files"], ["scripts/gamma.py", "src/Lib/Alpha.cs"])
+        expect.equal("each blocker cluster orients on its own file", [c["files"] for c in copen[:2]],
+              [["scripts/gamma.py"], ["src/Lib/Alpha.cs"]])
         expect.equal("deps are the open in-cluster blockers", cdeps, {"PB903": ["PB901"], "PB904": ["PB901", "PB902"], "PB905": ["PB903"]})
         expect.equal("held by the owner: waiting before planning", cwait, {"PB909": "waiting on status: owner"})
         cp = pw.plan(cnotes, copen, chalf, [], lambda b: "ABSENT", {}, RULES, budget_points=100, deps=cdeps)
         CG = {tuple(g.notes): g for g in cp["groups"]}
         expect.equal("campaign groups and their successor chain",
               [(g.letter, g.after, g.notes, g.blocked_by) for g in cp["groups"]],
-              [("A", "", ["PB902", "PB910", "PB901"], []), ("A2", "A", ["PB903"], ["PB901"]),
-               ("A3", "A2", ["PB904"], ["PB901", "PB902"]), ("A4", "A3", ["PB905"], ["PB903"])])
-        expect.equal("a frontier-model note waits for the owner", sorted(cp["waiting"]), ["PB906"])
+              [("A", "", ["PB902", "PB910"], []), ("B", "", ["PB901"], []), ("B2", "B", ["PB903"], ["PB901"]),
+               ("B3", "B2", ["PB905"], ["PB903"])])
+        expect.equal("PB904, whose blockers sit in two groups, waits with its reason; a frontier-model note waits for the owner",
+              sorted(cp["waiting"]), ["PB904", "PB906"])
+        expect.equal("PB904's reason names the chains", "different successor chains" in cp["waiting"].get("PB904", ""), True)
         expect.equal("the frontier-model reason", "approval" in cp["waiting"].get("PB906", ""), True)
         expect.equal("the dependency is in the rendered body",
               ("PB903",) in CG and "DEPENDENCY SUCCESSOR" in body_of(CG[("PB903",)], cnotes), True)
@@ -1595,8 +1637,8 @@ def case_079_cluster_order_tier_first_a_blocker_takes(expect):
               ([g.notes for g in fp["groups"]], fp["waiting"]),
               ([["PB971", "PB972", "PB973"], ["PB974", "PB975"]], {}))
         # the home a dependent group joins: never a group on its file in ANOTHER dependency
-        # chain (it runs beside, after its own blocker), and always its own blocker's group when that one is on its file,
-        # successor or not (one step per file)
+        # chain (it runs beside, after its own blocker), and never its own blocker's group by a shared file: it is that
+        # group's successor
         DW = TMP / "deps-home" / "kb" / "Work"
         DW.mkdir(parents=True)
         dsite = {"PB971": "src/Lib/Alpha.cs", "PB972": "src/Lib/Beta.cs", "PB973": "src/Lib/Alpha.cs"}
@@ -1612,12 +1654,12 @@ def case_079_cluster_order_tier_first_a_blocker_takes(expect):
         other = pw.plan(dnotes, dclusters, [], [], lambda b: "ABSENT", {}, drules, budget_points=100, deps={"PB973": ["PB972"]})
         own = pw.plan(dnotes, dclusters, [], [], lambda b: "ABSENT", {}, drules, budget_points=100,
                       deps={"PB972": ["PB971"], "PB973": ["PB971"]})
-        expect.equal("PB4452: a dependent group runs after its own blocker, beside a group on its file in another chain; and joins its "
-              "own blocker's group on its file even when that group has a successor",
+        expect.equal("PB4452: a dependent group runs after its own blocker, beside a group on its file in another chain; and, sharing "
+              "only a file with its blocker's group, is that group's successor, never inside it",
               ([(g.letter, g.after, g.notes) for g in other["groups"]], other["waiting"],
                [(g.letter, g.after, g.notes) for g in own["groups"]], own["waiting"]),
               ([("A", "", ["PB971"]), ("B", "", ["PB972"]), ("B2", "B", ["PB973"])], {},
-               [("A", "", ["PB971", "PB973"]), ("A2", "A", ["PB972"])], {}))
+               [("A", "", ["PB971"]), ("A2", "A", ["PB972"]), ("A3", "A2", ["PB973"])], {}))
         # ... and a group with NO blocker never joins a dependency SUCCESSOR on its file: it runs
         # beside, where the successor itself waits on the one-link-per-wave cap
         fsite = {"PB971": "src/Lib/Alpha.cs", "PB972": "src/Lib/Beta.cs", "PB973": "src/Lib/Beta.cs"}
@@ -3975,9 +4017,9 @@ def case_213_pb3170_b_abandon_records_agrees_with_aba(expect):
     (AB / "PB902.md").write_text("nothing here\n`old-c` abandoned (wave 1, SPLIT).\n", encoding="utf-8", newline="\n")
     ab_names = ["old-a", "new-a", "old-b", "old-c", "none"]
     expect.equal("PB3170 (b): abandon_records agrees with abandon_record for each branch, in one pass",
-          prune.abandon_records(ab_names, AB), {b: n for b in ab_names if (n := prune.abandon_record(b, AB))})
+          prune.abandon_records(ab_names, AB, None), {b: n for b in ab_names if (n := prune.abandon_record(b, AB, None))})
     expect.equal("PB3170 (b): ... and names the note that records it, never a branch a line merely mentions",
-          prune.abandon_records(ab_names, AB), {"old-a": "PB901", "old-c": "PB902"})
+          prune.abandon_records(ab_names, AB, None), {"old-a": "PB901", "old-c": "PB902"})
 
 
 def case_214_pb3170_c_without_the_rule_both_split_bra(expect):
@@ -4103,7 +4145,7 @@ def case_224_block(expect):
         expect.equal(f"PB3653 {mode}: a SPLIT branch whose worktree a live agent LOCKS gets no finisher for any of its notes",
               [g.notes for g in lk["groups"] if {"PB301", "PB303"} & set(g.notes)], [])
         expect.equal(f"PB3653 {mode}: ... each note waits naming the branch and the lock",
-              [("locked by a live agent (claude agent wf_un-1 (pid 4242))" in lk["waiting"].get(i, "")
+              [("locked by a live agent, claude agent wf_un-1 (pid 4242)" in lk["waiting"].get(i, "")
                 and LK in lk["waiting"].get(i, "")) for i in ("PB301", "PB303")], [True, True])
         # An operator's HOLD (a lock reason beginning HELD) holds the unit too, but is named as a hold with its
         # setter, age and reason, never as a live agent
@@ -4132,12 +4174,12 @@ def case_224_pb6759_another_accounts_branch_gets_no_finisher(expect):
     # A SPLIT branch another account owns (prune_worktrees.foreign_rows) is held like a locked one: each
     # account finishes its own branches, and the hold names why
     LK = "worktree-wf_un-1"
-    why = "OTHER ACCOUNT: account lane `mythos` owns it (its report's account field (w1053b-PB301-report.md))"
+    why = "OTHER ACCOUNT: the `mythos` account runs it, not this account (its report w1053b-PB301-report.md says so)"
     fo = pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES, budget_points=100,
                  foreign={LK: why})
     expect.equal("PB6759: another account's SPLIT branch gets no finisher, and each note waits naming that account's ownership",
                  ([g.notes for g in fo["groups"] if {"PB301", "PB303"} & set(g.notes)],
-                  [("not this account's to finish" in fo["waiting"].get(i, "") and "`mythos` owns it" in fo["waiting"].get(i, ""))
+                  [("not this account's to finish" in fo["waiting"].get(i, "") and "`mythos` account runs it" in fo["waiting"].get(i, ""))
                    for i in ("PB301", "PB303")]), ([], [True, True]))
     expect.equal("PB6759: a foreign entry for another branch holds nothing here",
                  [g.notes for g in pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES,
@@ -4364,10 +4406,10 @@ def case_236_pb6952_a_landed_finished_reports_notes_are_the_clusters(expect):
     landed = Report(TMP / "w2394a-PB60-report.md", 2394, "w2394a", "PB60", "READY", ["PB60", "PB61", "PB62", "PB64"],
                     "worktree-landed", None, "abc1234")
     cp = pw.plan(ch_notes, ch_clusters, [], [landed], lambda b: "LANDED", {}, RULES, budget_points=100, deps=ch_deps)
-    expect.equal("PB6952: a landed READY report plans no finisher; its notes' one-file chain is one cluster group from "
-                 "depth 0 (PB4396), and nothing waits",
+    expect.equal("PB6952: a landed READY report plans no finisher; its notes' one-file chain is a cluster group per depth, "
+                 "each the successor of the one before, and nothing waits",
                  ([(g.kind, g.notes) for g in cp["groups"]], cp["waiting"]),
-                 ([("cluster", list(ids))], {}))
+                 ([("cluster", ["PB61"]), ("cluster", ["PB62", "PB63"]), ("cluster", ["PB64"])], {}))
 
 
 def case_237_pb6955_a_branch_a_finished_one_replays_in_full_is_its_work(expect):
@@ -4498,6 +4540,137 @@ def case_240_pb6983_a_never_started_dispatch_is_no_failed_attempt(expect):
     expect.equal("PB6983: the orphaned dispatch's lead is planned again, waiting for no examination",
                  ("PB6" in {i for g in pe["groups"] for i in g.notes}, pe["waiting"].get("PB6", "").startswith(pw.EXAMINE_WAIT)),
                  (True, False))
+
+def case_241_pb7069_a_dead_report_names_no_note_a_live_branch_carries(expect):
+    # A dispatch group listed two notes; its report is the newest naming each and sits on a branch that is gone, while each
+    # note's work is carried by its own unlanded branch (its commit subjects name it) with no report yet. The dead report
+    # decides nothing, so the carrying branch is the note's owner.
+    nt = {n: Note(n, "open", "tooling", f"{n} - a defect in tooling", [], "", 8) for n in ("PB4683", "PB4689", "PB4696")}
+    carried = {"worktree-agent-aa": ["PB4683"], "worktree-agent-bb": ["PB4689"]}
+    cluster = [cl("docs/design.md", "PB4683", "PB4689")]
+    dead = Report(pathlib.Path("w20262431a-PB4696-report.md"), 20262431, "w20262431a", "PB4696", "READY",
+                  ["PB4696", "PB4683", "PB4689"], "worktree-wf_gone-1", None, "9" * 12)
+    live = {"worktree-agent-aa": "agent aa (pid 4242)", "worktree-agent-bb": "agent bb (pid 4243)"}
+
+    def planned(rep, locked=None):
+        p = pw.plan(nt, cluster, [], [rep], lambda b: "UNLANDED" if b in carried else "ABSENT", carried, RULES,
+                    budget_points=100, locked=locked)
+        return p, sorted((g.kind, tuple(g.notes), tuple(g.continues)) for g in p["groups"])
+    # an account field present or absent changes nothing: the rule reads the branches and the notes, never the owner
+    for acct in (None, "operator"):
+        rep = dataclasses.replace(dead, account=acct)
+        _, groups = planned(rep)
+        expect.equal(f"PB7069 (account {acct}): the carried notes are finishers over their own branches, never a fresh cluster",
+                     ([(k, sorted(ids)) for k, ids, _ in groups], sorted(b for _, _, bs in groups for b in bs)),
+                     ([("finisher", ["PB4683", "PB4689"])], ["worktree-agent-aa", "worktree-agent-bb"]))
+        p, groups = planned(rep, locked=live)
+        expect.equal(f"PB7069 (account {acct}): a carried note whose worktree is locked by a live agent is planned by no one",
+                     (groups, sorted(p["waiting"])), ([], ["PB4683", "PB4689"]))
+
+
+def case_242_pb7067_a_shared_file_never_joins_a_step_to_its_blocker(expect):
+    # A three-step chain over ONE file: each step waits on the step before it and shares only the file with it (no member),
+    # so each runs AFTER its blocker as a successor wave, never inside the blocker's group.
+    sn = {n: Note(n, "open", "tooling", f"{n} - a defect in tooling", [], "", 8) for n in ("PB8001", "PB8002", "PB8003")}
+    steps = [cl("scripts/chain.py", n) for n in sn]
+    p = pw.plan(sn, steps, [], [], lambda b: "ABSENT", {}, RULES, budget_points=100,
+                deps={"PB8002": ["PB8001"], "PB8003": ["PB8002"]})
+    expect.equal("PB7067: three steps over one file are three groups, each the successor of the step before it",
+                 [(g.letter, tuple(g.notes), g.after) for g in p["groups"]],
+                 [("A", ("PB8001",), ""), ("A2", ("PB8002",), "A"), ("A3", ("PB8003",), "A2")])
+
+
+def case_243_blockers_sharing_no_member_stay_their_own_groups(expect):
+    # A dependent waits on three independent notes at one depth: three files, no shared member. Clustering on the declared
+    # sites gives three clusters, and the dependent waits for its blockers to land; it never pulls them into one group.
+    sys.path.insert(0, str(coord.REPO / "scripts" / "spec"))
+    import work  # noqa: E402
+    root = TMP / "blockers-apart"
+    notes_dir = root / "kb" / "Work"
+    notes_dir.mkdir(parents=True)
+    for rel in ("scripts/one.py", "scripts/two.py", "scripts/three.py", "scripts/last.py"):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text("# fixture\n", encoding="utf-8", newline="\n")
+    spec = {"PB9201": ("scripts/one.py", ""), "PB9202": ("scripts/two.py", ""), "PB9203": ("scripts/three.py", ""),
+            "PB9204": ("scripts/last.py", "PB9201, PB9202, PB9203")}
+    for nid, (site, blocked) in spec.items():
+        (notes_dir / f"{nid}.md").write_text(
+            f'---\ntitle: "{nid} - step"\nid: {nid}\nkind: defect\nstatus: open\narea: build/ci\nwrong_answer: false\n'
+            f"process_only: true\nblocked_by: [{blocked}]\ncluster: [PB9200]\n---\n\n# {nid}\n\n**Sites:**\n- `{site}`\n",
+            encoding="utf-8", newline="\n")
+    items = [dict(work.parse_frontmatter(p.read_text(encoding="utf-8")), _file=p.name) for p in sorted(notes_dir.glob("*.md"))]
+    view = work.cluster_order(items, "PB9200")
+    cnotes = load_notes(notes_dir, {"wrong_answer": 8})
+    ctexts = {i: (notes_dir / f"{i}.md").read_text(encoding="utf-8") for i in cnotes}
+    decl = declared_sets(root, IndexPolicy(TMP / "no-cache-apart", regenerate=False))
+    copen, chalf, cdeps, cwait = campaign_clusters(view, cnotes, ctexts, RULES, load_fix_clusters(), root, decl)
+    expect.equal("PB7085: three independent blockers at one depth are three clusters, the dependent its own at the next",
+                 sorted((c["depth"], tuple(n["id"] for n in c["notes"])) for c in copen),
+                 [(0, ("PB9201",)), (0, ("PB9202",)), (0, ("PB9203",)), (1, ("PB9204",))])
+    p = pw.plan(cnotes, copen, chalf, [], lambda b: "ABSENT", {}, RULES, budget_points=100, deps=cdeps)
+    expect.equal("PB7085: the planner letters three groups, one per blocker",
+                 sorted(tuple(g.notes) for g in p["groups"]), [("PB9201",), ("PB9202",), ("PB9203",)])
+    expect.equal("PB7085: the dependent waits, its reason naming its blockers' different chains",
+                 ("different successor chains" in p["waiting"].get("PB9204", ""), cwait), (True, {}))
+
+
+def case_244_pb7087_a_finished_report_holds_only_the_notes_its_branch_carries(expect):
+    # A READY report on an unlanded branch lists four notes (its dispatch group); the branch's commits name one besides
+    # the lead. The lead and the named note await landing; the two untouched notes are the cluster arms' to plan.
+    ids = ("PB9301", "PB9302", "PB9303", "PB9304")
+    nt = {n: Note(n, "open", "tooling", f"{n} - a defect in tooling", [], "", 8) for n in ids}
+    cluster = [cl("docs/z.md", "PB9301"), cl("docs/y.md", "PB9302"), cl("docs/a.md", "PB9303"), cl("docs/b.md", "PB9304")]
+    rep = Report(pathlib.Path("w20262481a-PB9301-report.md"), 20262481, "w20262481a", "PB9301", "READY",
+                 list(ids), "worktree-wf_live-1", None, "9" * 12)
+    p = pw.plan(nt, cluster, [], [rep], lambda b: "UNLANDED", {"worktree-wf_live-1": ["PB9301", "PB9302"]}, RULES,
+                budget_points=100)
+    expect.equal("PB7087: only the lead and the commit-named note await landing",
+                 p["awaiting_landing"], {"worktree-wf_live-1": ["PB9301", "PB9302"]})
+    expect.equal("PB7087: the untouched group notes are planned",
+                 sorted(n for g in p["groups"] for n in g.notes), ["PB9303", "PB9304"])
+
+
+def case_245_pb7087_a_replayed_branch_still_holds_its_carried_notes(expect):
+    # The carried set is the branch's commit subjects as surveyed, read before plan_held drops the unlanded entry of a
+    # branch a carrier replays in full: such a branch's commit-named notes still await landing,
+    # never a finisher continuing the carrier over work already done; only the untouched group notes are planned.
+    ids = ("PB9301", "PB9302", "PB9303", "PB9304", "PB9399")
+    nt = {n: Note(n, "open", "tooling", f"{n} - a defect in tooling", [], "", 8) for n in ids}
+    cluster = [cl("docs/z.md", "PB9301"), cl("docs/y.md", "PB9302"), cl("docs/a.md", "PB9303"), cl("docs/b.md", "PB9304"),
+               cl("docs/t.md", "PB9399")]
+    b, t = "worktree-wf_live-1", "train-x"
+    rep = Report(pathlib.Path("w20262481a-PB9301-report.md"), 20262481, "w20262481a", "PB9301", "READY",
+                 ["PB9301", "PB9302", "PB9303", "PB9304"], b, None, "9" * 12)
+    trep = Report(pathlib.Path("w20262482a-PB9399-report.md"), 20262482, "w20262482a", "PB9399", "DONE",
+                  ["PB9399"], t, None, "8" * 12)
+    unl = {b: ["PB9301", "PB9302"], t: ["PB9301", "PB9302", "PB9399"]}
+    replay = {b: prune.Replay(t, (), ((t, 3),)), t: prune.Replay(None, ("f" * 12,), ())}.get
+    p = pw.plan(nt, cluster, [], [rep, trep], lambda _b: "UNLANDED", unl, RULES, budget_points=100, replay=replay)
+    expect.equal("PB7087: a branch a carrier replays in full still holds its lead and its commit-named note",
+                 p["awaiting_landing"], {b: ["PB9301", "PB9302"], t: ["PB9399"]})
+    expect.equal("PB7087: ... and no finisher continues the carrier; only the untouched notes are planned",
+                 ([g.continues for g in p["groups"] if g.continues], sorted(n for g in p["groups"] for n in g.notes)),
+                 ([], ["PB9303", "PB9304"]))
+
+
+def case_246_a_dispatch_that_continues_a_branch_in_place_never_holds_it(expect):
+    # A finisher that continues a branch IN PLACE (it pushes to the branch it continues; its report names that branch) is
+    # that branch's own landing: the chain rule held train-20261213T002418Z IN FLIGHT behind itself for 45 minutes after its
+    # CLEAN review, with no other link to land it.
+    def rows(branch):
+        rep = prune.IndexedReport(TMP / "w9500a-PB1-report.md", "DONE", "PB1", False, 600.0, finished=True)
+        return [prune.Row("train-x", "UNLANDED", [], [], 3, "E:/w/train", None, 0, 600.0, "x", state="WAITING TO LAND",
+                          report=rep if branch == "train-x" else None),
+                prune.Row("worktree-next", "UNLANDED", [], [], 3, "E:/w/next", None, 0, 600.0, "x", state="WAITING TO LAND",
+                          report=rep if branch == "worktree-next" else None)]
+    chain = [prune.ChainRecord("w9500a", ("PB1",), ("train-x",), ())]
+    in_place, onto = rows("train-x"), rows("worktree-next")
+    prune.chain_links(in_place, chain)
+    prune.chain_links(onto, chain)
+    expect.equal("a dispatch continuing a branch in place leaves it WAITING TO LAND; one that continued it onto another "
+                 "branch holds it IN FLIGHT for that branch's landing",
+                 (in_place[0].state, onto[0].state), ("WAITING TO LAND", "IN FLIGHT"))
+
 
 if __name__ == "__main__":
     ensure_utf8()

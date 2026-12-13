@@ -11,11 +11,11 @@ implements arm (COBOL0841), the override arm (COBOL0829), INVOKE's USING-count r
 refusal (COBOL0825), the duplicate-method refusal (COBOL0822) and the PROPERTY subject refusal (COBOL2563) printed the
 stand-in too.
 
-**The fix.** `OoClassSymbol.DisplayName` and `OoInterfaceSymbol.DisplayName` take the CLASS-ID / INTERFACE-ID word,
-`OoMethodSymbol.DisplayName` takes the METHOD-ID word (for a property method, the roster name of the written property-name),
-and `PropertyDisplayName` takes the PROPERTY clause's subject as written, so `SourceName` prints `GET PROPERTY` with the
-written name. All of them read `CobolWordRule.WrittenSpelling`. A symbol this group did not write (BASE, an imported class)
-prints its name. `ReturningCircularity` compares table keys, so it prints through `ObjectClassNames.DisplayNameOf`. The
+**The fix.** The OO symbols carry PB6176's shape: a `WrittenName` (`CobolWordRule.WrittenSpelling` of the CLASS-ID,
+INTERFACE-ID or METHOD-ID word) and a derived `DisplayName` (`WrittenName ?? Name`). An accessor's `DisplayName` is the
+roster name formed from the written property-name, and a PROPERTY clause's generated accessor takes its subject's written
+data-name as its `WrittenName`, so `SourceName` prints `GET PROPERTY` with the written name. A symbol this group did not
+write (BASE, an imported class) prints its name. `ReturningCircularity` compares table keys, so it prints through `ObjectClassNames.DisplayNameOf`. The
 class, interface and method interpolations in `OoConformance`, `OoClassTableBuilder`, `OverrideResolver`, `OoDriver`,
 `OoDataBinder` and `OoBinder` read the display names. The comparisons still read `Name`.
 

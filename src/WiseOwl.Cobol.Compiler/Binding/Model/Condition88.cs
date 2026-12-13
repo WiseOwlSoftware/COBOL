@@ -24,6 +24,10 @@ public sealed class Condition88
     /// spelled (<see cref="DataItem.WrittenName"/>).</summary>
     public string? WrittenName { get; init; }
 
+    /// <summary>The name a diagnostic prints: <see cref="WrittenName"/> when the declaring token wrote the word otherwise than its
+    /// comparison spelling <see cref="Name"/> (a 2002 stand-in), else <see cref="Name"/>.</summary>
+    public string DisplayName => WrittenName ?? Name;
+
     /// <summary>The conditional variable (the immediately superior data item the condition tests).</summary>
     public required DataItem Parent { get; init; }
 

@@ -42,9 +42,10 @@ Check 'backoff: the driver was ensured until STOP appeared, then never again' $r
 Check 'backoff: only the one unit ran (the 600 s backoff ended on STOP, not on its timer)' $r.runs 1
 Check 'backoff: the wait ended on STOP' ($r.out -match 'STOP during the backoff') $true
 Check 'backoff: a clean stop' $r.code 0
-# THE DRIVER CARRIES THE REVIEW LANE'S ARGUMENTS: its review step runs right after its landing step, so
-# every call carries the supervisor's cap, its permission mode and the resolved launch of -ClaudeExe.
+# THE SUPERVISOR CONFIGURES ITS LANE: every call names the supervisor (`ensure` records the settings for its lane while it
+# holds the loop's lock) and carries its cap, its permission mode and the resolved launch of -ClaudeExe.
 Check 'driver: the call carries the cap, the permission mode and the resolved claude launch' ($r.calls[0] -match ' --max-agents 3 ' -and $r.calls[0] -match ' --permission-mode bypassPermissions ' -and $r.calls[0] -match ' --claude=-File ' -and $r.calls[0] -match 'fake-claude\.ps1') $true   # (this fake ps1 sees `--claude=C:\...` split at the colon; the real python gets each piece whole)
+Check 'driver: every call names the supervisor whose settings it passes' (@($r.calls | Where-Object { $_ -notmatch ' --supervisor-pid \d+ ' }).Count) 0
 
 # 2. -LandLaneSeconds 0 starts no driver anywhere, a backoff included.
 $r = Run-Lane 'lanezero' @('-BackoffBaseSeconds', '2', '-LandLaneSeconds', '0', '-MaxUnits', '2')

@@ -8,5 +8,6 @@
  "notes": "FUNCTION FACTORIAL(W-I - 62) writes the printed format with a S15.3 type-6 always-integral expression argument and the S15.36.4 r1c value 3! = 6.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:FACTORIAL"
 }

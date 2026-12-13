@@ -1,0 +1,29 @@
+{
+  "why": "Train 20261212T074209Z (account mythos, mechanism C): its gate failed Unit CilAdmissionCensusDriftTests.EveryFactAdmissionReads_IsPinned, a census pin main had moved under. The old search gated subset b1 (GREEN twice: once more after the wedge of kb/Work PB7066) and ended NOT REPRODUCED after 52 + 56 + 56 minutes of whole-population gates. Probed at its base, the pin fails there: MAIN RED in one probe, and the train is recorded red naming nobody.",
+  "train": "20261212T074209Z",
+  "account": "mythos",
+  "ready": [
+    "worktree-wf_6973dfb2-66e-1",
+    "worktree-wf_6973dfb2-66e-2"
+  ],
+  "main_red": [
+    "Unit::WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families.CilAdmissionCensusDriftTests.EveryFactAdmissionReads_IsPinned"
+  ],
+  "ticks": 6,
+  "expect": {
+    "phase": "FINISHED",
+    "outcome": "red",
+    "events": [
+      "probe",
+      "located"
+    ],
+    "not_events": [
+      "bisect",
+      "marked"
+    ],
+    "marked": [],
+    "attribution_gates": 0,
+    "probes": 1,
+    "main_red": true
+  }
+}

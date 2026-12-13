@@ -8,5 +8,6 @@
  "notes": "kb/Work PB806. cite.py --check 7.3.16.3 '>>END-IF shall begin on a new line and shall be specified entirely on that line.' OK 5).",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:if-directive-2002"
 }

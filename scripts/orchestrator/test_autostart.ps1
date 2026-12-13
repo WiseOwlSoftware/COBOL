@@ -39,9 +39,11 @@ try {
     $clean = (& pwsh -NoProfile -File $auto -DryRun -CoordDir $coord -RepoDir $tmp) -join "`n"
     Check 'dry run names the supervisor with -Watch' ($clean -match 'DRY RUN: pwsh .*orchestrate\.ps1 -Watch')
     Check 'dry run starts nothing' ($clean -notmatch 'starting the supervisor')
+    Check 'dry run ensures the landing driver of this checkout and coordination directory, before the supervisor' ($clean -match "DRY RUN: python .*landing_driver\.py --coord $([regex]::Escape($coord)) ensure --repo $([regex]::Escape($tmp))" -and $clean.IndexOf('landing_driver.py') -lt $clean.IndexOf('orchestrate.ps1'))
     New-Item -ItemType File -Force -Path (Join-Path $coord 'STOP') | Out-Null
     $stopped = (& pwsh -NoProfile -File $auto -DryRun -CoordDir $coord -RepoDir $tmp) -join "`n"
     Check 'STOP prevents the start' ($stopped -match 'STOP is present' -and $stopped -notmatch 'DRY RUN: pwsh')
+    Check 'STOP still ensures the driver (it observes the stopped lane)' ($stopped -match 'DRY RUN: python .*landing_driver\.py .* ensure')
     Remove-Item (Join-Path $coord 'STOP') -Force
     Set-Content (Join-Path $coord 'OWNER-QUESTIONS.md') 'Q1: which model for the grammar group?'
     $asked = (& pwsh -NoProfile -File $auto -DryRun -CoordDir $coord -RepoDir $tmp) -join "`n"

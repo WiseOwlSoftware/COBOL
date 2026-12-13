@@ -5,5 +5,6 @@
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Compare",
  "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB64 T4: the cultural ordering is the locale's CLDR collation over the derived engine (the CMP-ES / CMP-CUR lines — Spanish vs root on n-tilde)."
+ "notes": "kb/Work PB64 T4: the cultural ordering is the locale's CLDR collation over the derived engine (the CMP-ES / CMP-CUR lines — Spanish vs root on n-tilde).",
+ "facility": "function:LOCALE-COMPARE"
 }

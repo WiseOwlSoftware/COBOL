@@ -31,7 +31,7 @@ internal static class PythonInstrument
     /// The interpreter name that actually launches here, resolved once. <c>ProcessObserver.Observe</c> is the
     /// non-throwing form on purpose — a probe wants LaunchFailed REPORTED, not raised and retried.
     /// </summary>
-    private static readonly Lazy<string> Interpreter = new(() =>
+    internal static readonly Lazy<string> Interpreter = new(() =>
     {
         foreach (string exe in new[] { "python", "python3" })
         {

@@ -60,6 +60,7 @@ Check 'adopt: the landed note is in the checkout' (Test-Path (Join-Path $Checkou
 Check 'adopt: the adopted commit is recorded for the planner guard' ((Get-Content (Join-Path $r.coord 'adopted-main.json') -Raw | ConvertFrom-Json).sha) (Head $Lander)
 Check 'adopt: the unit ran' $r.runs 1
 Check 'adopt: a landing that left the supervisor alone did not restart it' ($r.out -match 'restarting the supervisor') $false
+Check 'adopt: no real landing driver started in the shared checkout (its tick would fetch the ref case 6 reads)' (Test-Path (Join-Path $r.coord 'landing-driver')) $false
 
 # 3. A RED MAIN IS NOT ADOPTED; the unit still runs on the checkout as it is
 Land $Lander 'kb/Work/PB3.md' (Note 'PB3' 'landed, then CI went red')

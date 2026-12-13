@@ -47,6 +47,10 @@ internal static class BackendContract
             "Model.CommunicationDescription.WrittenName", "Model.Condition88.WrittenName", "Model.DataItem.IndexNamesWritten",
             "Model.DataItem.WrittenName", "Model.DataItem.DisplayName", "Model.DataItem.DisplayNameOrMember",
             "Model.DataItem.RedefinesTargetDisplayName", "Model.DataItem.RedefinesTargetWritten", "Model.FileModel.WrittenName", "Model.FileModel.DisplayName", "Model.IndexDeclaration.WrittenName",
+            "Model.BoundUnit.WrittenName", "Model.CommunicationDescription.DisplayName", "Model.Condition88.DisplayName",
+            "Model.IndexDeclaration.DisplayName", "Model.OccursSpec.CapacityNameWritten", "Model.OoClassSymbol.WrittenName",
+            "Model.OoClassSymbol.DisplayName", "Model.OoInterfaceSymbol.WrittenName", "Model.OoInterfaceSymbol.DisplayName",
+            "Model.OoMethodSymbol.WrittenName", "Model.OoMethodSymbol.DisplayName",
             "Model.BoundUnit.ExternalizedName", "Model.BoundUnit.Name",
             "Model.Condition88.Name",
             "Model.RangeCollationId.Name",   // alphabet-name-1 as written, for the carrier's comment (kb/Work PB5932)
@@ -94,9 +98,6 @@ internal static class BackendContract
             "Model.OoInterfaceSymbol._protos", "Model.OoMethodSymbol.Name",
             "Model.OoMethodSymbol.ExternalizedName", "Model.OoMethodSymbol._externalizedName", "Model.OoMethodSymbol.PropertyName",
             "Model.OoMethodSymbol.SourceName",
-            // ... and the same words as the CLASS-ID, INTERFACE-ID and METHOD-ID wrote them, which a diagnostic prints
-            "Model.OoClassSymbol.DisplayName", "Model.OoInterfaceSymbol.DisplayName", "Model.OoMethodSymbol.DisplayName",
-            "Model.OoMethodSymbol.PropertyDisplayName",
             // the standard class BASE and its two §2023:16.2 method-names, in compiler.model
             "Model.OoStandardClasses.BaseName", "Model.OoStandardClasses.NewMethodName",
             "Model.OoStandardClasses.FactoryObjectMethodName",

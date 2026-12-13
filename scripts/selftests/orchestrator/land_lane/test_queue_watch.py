@@ -344,6 +344,7 @@ def case_016_a_remedy_github_does_not_answer_gh_s_timeout_is(expect):
         rerun=lambda repo, run: enqueue.rerun_check(repo, run, gh=silent),
         requeue=lambda repo, number, head: enqueue.requeue(repo, number, head, gh=silent,
                                                            state=lambda: (ruleset.ACTIVE, "x")),
+        close=lambda repo, number, comment: ll.close_pull_request(repo, number, comment, gh=silent),
         alert=lambda subject, body, ref: recorded.append(("alert", subject)),
         measure=lambda number, b, read, cause, act, ok: recorded.append(("measure", number, read, act, ok)),
         red_facts=lambda att, pr_: RedFacts(unobserved="not asked: no bounce here"),
@@ -389,13 +390,17 @@ def case_017_classify_red_results_unread_or_no_record_is_uncl(expect):
                             test_free="tooling"),
         "skipped": dataclasses.replace(rec_, failed=frozenset({"A.Pass", "A.Skip"})),
         "absent": dataclasses.replace(rec_, failed=frozenset({"A.Pass", "B.New"})),
-        "ran green": dataclasses.replace(rec_, failed=frozenset({"A.Pass"}))}.items()}
+        "ran green": dataclasses.replace(rec_, failed=frozenset({"A.Pass"})),
+        "suite own": dataclasses.replace(rec_, failed=frozenset({"A.Pass", "B.New"}), suite=True),
+        "suite other": dataclasses.replace(rec_, failed=frozenset({"B.New"}), suite=True)}.items()}
     expect("classify_red: results unread or no record is UNCLASSIFIED; a timed-out run or one where no test failed is "
            "INFRA; red cases that all ran GREEN in the record, or an inert or a tooling-lane record, are RUNNER; a red case the record "
-           "listed but did not run is GENUINE; one the record lacks is MERGE (kb/Work PB4271, PB4331)",
+           "listed but did not run is GENUINE; one the record lacks is MERGE (kb/Work PB4271, PB4331); against a "
+           "suite-lane record, which ran only the branch's own cases' rows, a red among those rows is GENUINE and any "
+           "other red RUNNER, never MERGE",
            cls_of == {"unobserved": lm.UNCLASSIFIED, "timed out": lm.INFRA, "no test failed": lm.INFRA,
                       "no record": lm.UNCLASSIFIED, "inert": lm.RUNNER, "tooling": lm.RUNNER, "skipped": lm.GENUINE, "absent": lm.MERGE,
-                      "ran green": lm.RUNNER}, str(cls_of))
+                      "ran green": lm.RUNNER, "suite own": lm.GENUINE, "suite other": lm.RUNNER}, str(cls_of))
     host = dataclasses.replace(rec_, failed=frozenset({"A.Pass", "A.Skip"}), exhausted=frozenset({"A.Pass", "A.Skip"}),
                                resources="commit limit exhausted")
     part = dataclasses.replace(host, exhausted=frozenset({"A.Skip"}))
@@ -426,6 +431,8 @@ def case_018_red_facts_results_of_an_older_bounce_are_never_t(expect):
         (bounce_dir / queue_facts.BOUNCE_SOURCE).write_text(
             f"GitHub Actions run 9001 (merge group of pull request #{number}, {conclusion}, x); planted\n",
             encoding="utf-8", newline="\n")
+        (bounce_dir / queue_facts.BOUNCE_JOBS).write_text(json.dumps({"run": 9001, "jobs": []}), encoding="utf-8",
+                                                          newline="\n")   # its failed jobs: no check step among them
         tp.synthetic_trx(bounce_dir / "test-results-unit" / "u.trx", cases, messages=messages)
     att18 = {"branch": "w18", "worktree": str(wt18), "end_head": "h18"}
     pr18 = queue_facts.PullRequest(893, "u", "h18", False, "", "BLOCKED", "FAILED_CHECKS at 2026-10-31T10:00:00Z",
@@ -521,6 +528,37 @@ def case_019_red_facts_a_composed_verdict_is_read_through_eve(expect):
            and classify_red(composed)[0] == lm.RUNNER, str(composed))
 
 
+def case_019a_red_facts_a_suite_lane_record_classifies_on_its_cases(expect):
+    global bounce_dir
+
+    # A SUITE-LANE record: its gate ran only the Conformance suite rows of the cases the branch adds or
+    # extends, its trx `suite-cases.trx`; a bounce reads those rows, never UNCLASSIFIED for a record "with no results".
+    wt = root / "wt-w18s"
+    run_dir = wt / gate_runs.RUN_ROOT / "000001-20261031T000000Z"
+    run_dir.mkdir(parents=True)
+    (run_dir / "verdict.json").write_text(json.dumps({
+        "schema": gate_runs.RECORD_SCHEMA, "verdict": "GREEN", "line": "=== planted ===", "exit_code": 0, "head": "h18",
+        "tree": "T", "head_tree": "T", "tree_end": "T", "lane": "suite"}), encoding="utf-8", newline="\n")
+    own = 'C.ConformanceSuiteTests_P3.SuiteTest_IsNoWorseThanItsVerdictAllows(edition: "85", id: "new-case")'
+    tp.synthetic_trx(run_dir / "suite-cases.trx", [(own, ["Passed"])])
+    att = {"branch": "w18s", "worktree": str(wt), "end_head": "h18"}
+    bounce_dir = wt / gate_host.CI_BOUNCE_RESULTS
+    plant_bounce(893, [(own, ["Failed"]), ("U.Other", ["Passed"])])
+    own_red = red_facts(att, pr18, fetch)
+    plant_bounce(893, [("U.Census", ["Failed"])])
+    other_red = red_facts(att, pr18, fetch)
+    (run_dir / "suite-cases.trx").unlink()
+    pruned = red_facts(att, pr18, fetch)
+    expect("red_facts: a suite-lane record is read through the trx of the rows it ran: a red among them is GENUINE (the "
+           "branch's own case), any other red RUNNER, never MERGE; a suite-lane record whose trx is gone is said, "
+           "UNCLASSIFIED",
+           own_red.suite and own_red.record == run_dir.name and own_red.listed == {own}
+           and classify_red(own_red)[0] == lm.GENUINE and classify_red(other_red)[0] == lm.RUNNER
+           and "suite lane" in classify_red(other_red)[1]
+           and classify_red(pruned)[0] == lm.UNCLASSIFIED and "suite-lane run keeps" in pruned.no_record,
+           f"{own_red} {other_red} {pruned}")
+
+
 def case_020_queue_watch_an_infra_red_is_re_queued_once_by_th(expect):
     global n18
 
@@ -561,14 +599,20 @@ def case_020_queue_watch_an_infra_red_is_re_queued_once_by_th(expect):
     f18.tick(c18)
     failed_watch = next(a for a in attempts(c18) if a["branch"] == "w18fails").get("watch") or {}
     reds18 = [e for e in f18.effects if e[0] == "red"]
+    stops18 = {b: ll.bounce_stop(r, [a for a in attempts(c18) if a["branch"] == b]) for b, r in
+               ((x["name"], x) for x in f18.rows)}
+    work_after_lefts = agent_work(c18).reasons
     expect("queue watch: an INFRA red is re-queued ONCE by the lane (no agent: the branch is no enqueue-unit work while "
-           "its watch runs), recorded with its class; a MERGE red ends the watch BOUNCED with its class, the "
-           "finisher's; a second red of the re-queued landing, or the same bounce read again, is never re-queued; "
-           "a re-queue GitHub refuses ends the watch BOUNCED, said (kb/Work PB4271, PB4331)",
+           "its watch runs), recorded with its class; a MERGE red ends the watch BOUNCED with its class, a BOUNCE stop "
+           "the review lane's finisher takes (no enqueue-unit work); a second red of the re-queued landing, or the same "
+           "bounce read again, is never re-queued; a re-queue GitHub refuses ends the watch BOUNCED, said; each of those "
+           "ends is a BOUNCE stop at its red, none of them the enqueue unit's work (kb/Work PB4271, PB4331)",
            first["w18infra"].get("state") == WATCHING and "INFRA" in first["w18infra"].get("why", "")
            and first["w18merge"].get("state") == LEFT and "MERGE" in first["w18merge"].get("why", "")
            and len(requeues) == 2 and {e[2] for e in requeues} == {n18["w18infra"], n18["w18same"]}
-           and work_after_requeue == ["bounced: w18merge"]
+           and work_after_requeue == [] and work_after_lefts == []
+           and {b: (st.red.get("run"), st.held) for b, st in stops18.items() if st}
+           == {"w18infra": (7003, False), "w18merge": (7002, False), "w18same": (7001, False), "w18fails": (7001, False)}
            and later["w18infra"].get("state") == LEFT and "second red" in later["w18infra"].get("why", "")
            and later["w18same"].get("state") == LEFT and "did not take" in later["w18same"].get("why", "")
            and failed_watch.get("state") == LEFT and "re-queue FAILED" in failed_watch.get("why", "")
@@ -577,7 +621,7 @@ def case_020_queue_watch_an_infra_red_is_re_queued_once_by_th(expect):
            and ("red", n18["w18infra"], "w18infra", 7003, lm.INFRA, "finisher", True) in reds18
            and ("red", n18["w18merge"], "w18merge", 7002, lm.MERGE, "finisher", True) in reds18
            and ("red", n18["w18fails"], "w18fails", 7001, lm.INFRA, "requeue", False) in reds18,
-           f"{first} {later} {failed_watch} {work_after_requeue} {f18.effects}")
+           f"{first} {later} {failed_watch} {work_after_requeue} {work_after_lefts} {stops18} {f18.effects}")
 
 
 def case_021_queue_watch_a_runner_red_whose_red_case_was_alre(expect):
@@ -606,18 +650,21 @@ def case_021_queue_watch_a_runner_red_whose_red_case_was_alre(expect):
     f19.now = t("19:00")
     f19.tick(c19)
     w19 = next(a for a in attempts(c19) if a["branch"] == "w19").get("watch") or {}
+    stop19 = ll.bounce_stop(f19.rows[0], [a for a in attempts(c19) if a["branch"] == "w19"])
     rcls = rec_ if lm.RUNNER == classify_red(flaky)[0] else None
     expect("queue watch: a RUNNER red whose red case was already re-queued once (on any landing) with no fix landed "
            "is HELD: never re-queued, recorded hold-for-fix, the watch BOUNCED with HELD on its line and the operator "
-           "alerted to land the root fix with --fix-first; with no such history it is re-queued, and an INFRA red "
-           "(no red case) is re-queued once per landing as before (kb/Work PB5483)",
+           "alerted to land the root fix with --fix-first, a held BOUNCE stop that is no enqueue-unit work; with no such "
+           "history it is re-queued, and an INFRA red (no red case) is re-queued once per landing as before (kb/Work "
+           "PB5483)",
            pure_hold.state == LEFT and pure_hold.act == HOLD_BOUNCE and "HELD" in pure_hold.why
            and pure_fresh.act == REQUEUE_BOUNCE and pure_infra.act == REQUEUE_BOUNCE and rcls is not None
            and w19.get("state") == LEFT and "HELD" in w19.get("why", "")
            and not [e for e in f19.effects if e[0] == "requeue"]
            and ("red", 990, "w19", 7101, lm.RUNNER, lm.HOLD_FOR_FIX, True) in f19.effects
-           and any(e[0] == "alert" and "--fix-first" in e[2] for e in f19.effects),
-           f"{pure_hold} {pure_fresh} {pure_infra} {w19} {f19.effects}")
+           and any(e[0] == "alert" and "--fix-first" in e[2] for e in f19.effects)
+           and stop19 is not None and stop19.held and agent_work(c19).reasons == [],
+           f"{pure_hold} {pure_fresh} {pure_infra} {w19} {stop19} {agent_work(c19).reasons} {f19.effects}")
 
 
 def case_022_hold_releases_kb_work_pb5483_review_r1_1_r1_4_a(expect):
@@ -706,6 +753,49 @@ def case_023_review_round_2_kb_work_pb5483_a_runner_red_of_mo(expect):
            and named_by_hand == (0, 2, 2) and "R.Case" not in by_hand_released,
            f"{too_many} {small} {named_one!r} {mention_only!r} {ambiguous!r} {first_read} {second_read} "
            f"{landed_read} {named_by_hand} {by_hand_released}")
+
+
+def case_024_queue_watch_a_held_branch_is_re_queued_by_nobody(expect):
+    # The rule of evidence holds a branch (DESIGN-landing-pipeline.md section 7.5): no starter starts anything on it,
+    # and a re-queue is a start. An INFRA red (re-queued once for a branch nobody holds: case_020) and a pull request
+    # that left the queue (re-queued: case_008) of a branch the survey reads HELD are read, classified and recorded,
+    # never re-queued, each saying why; the CONTROL arm is the same two branches unheld.
+    out: dict[str, tuple] = {}
+    for arm in ("held", "free"):
+        c = fresh(f"held-watch-{arm}")
+        red, gone = f"w24{arm}red", f"w24{arm}gone"
+        f = Fake([row(red, "WAITING TO LAND", "k0"), row(gone, "WAITING TO LAND", "k0")])
+        f.tick(c)
+        for b in (red, gone):
+            finish(c, b, 0, "ENQUEUED", end_head="k1")
+        f.live.clear()
+        f.rows = [row(red, "BOUNCED", "k1"), row(gone, "ENQUEUED", "k1")]
+        if arm == "held":
+            f.rows = [{**r, "state": "HELD", "why": "HELD by w24kept: it carries PB1 with better evidence"}
+                      for r in f.rows]
+        f.reds = {red: RedFacts(run=7201, conclusion="failure")}
+        n = {red: 1201, gone: 1202}
+        queued = queue_facts.PullRequest(n[gone], "u", "k1", True, "", "BLOCKED", "", (green_gate,), "o/r")
+        bounced = queue_facts.PullRequest(n[red], "u", "k1", False, "", "BLOCKED", "FAILED_CHECKS at 2026-10-31T10:00:00Z",
+                                          (green_gate,), "o/r")
+        f.prs, f.now = {red: bounced, gone: queued}, t("19:00")
+        f.tick(c)
+        said = list(f.said)
+        f.prs, f.now = {red: dataclasses.replace(bounced, in_queue=True, removed=""),
+                        gone: dataclasses.replace(queued, in_queue=False, merge_state="CLEAN")}, t("19:10")
+        f.tick(c)
+        said += f.said
+        w = next(a for a in attempts(c) if a["branch"] == red).get("watch") or {}
+        out[arm] = (sorted(e[2] for e in f.effects if e[0] == "requeue"),
+                    [e[5] for e in f.effects if e[0] == "red"], w.get("state"), w.get("why", ""), said, n)
+    held, free = out["held"], out["free"]
+    expect("queue watch: a HELD branch's INFRA red is classified and recorded, never re-queued: its watch ends saying "
+           "the survey reads it HELD; its pull request out of the queue is not re-queued, said",
+           held[0] == [] and held[1] == ["finisher"] and held[2] == LEFT
+           and "NOT re-queued: the survey reads it HELD" in held[3]
+           and any("NOT acted on: the survey reads it HELD" in s for s in held[4]), str(held))
+    expect.equal("CONTROL: the same two branches unheld are re-queued, each once",
+                 (free[0], free[1]), (sorted(free[5].values()), ["requeue"]))
 
 
 if __name__ == "__main__":
