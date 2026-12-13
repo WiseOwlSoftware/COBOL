@@ -369,9 +369,12 @@ gate is red on a pin nobody mis-edited.
   only when there is something to commit. After the commit the head, its trees and every target's key are fixed again at
   the settle commit; a target whose key the commit moved is tested; the audits run again there; and the record names the
   settle commit as its `head` and the head the gate began with as `settled_from`. A reader that finds a launch's record
-  by the head it launched at reads either (`gate_runs.GATED_HEADS`: `train_lane.launch_record`, `Report.gate_state`); a
-  landing reads the tip, which is the settle commit, and `train.release` lists it among the commits after the build. The
-  gate never reports a settled value for a lane to commit: what it measured is what lands.
+  by the head it launched at reads a record of that head, one whose `settled_from` is that head, or one of a commit that
+  head reaches through settle commits alone (`reports.answers_for`, over `settle.settled_over`: `train_lane.launch_record`,
+  `Report.gate_state`): a try that settled and ended without a verdict leaves the worktree at its settle commit, and the
+  next try, launched at the same head, measures that commit with nothing left to settle. A landing reads the tip, which
+  is the settle commit, and `train.release` lists it among the commits after the build. The gate never reports a
+  settled value for a lane to commit: what it measured is what lands.
 - A settler whose command is a filtered `dotnet test` runs only when the population guard (`filter_population.check`,
   which every filtered run under `scripts/` calls) finds a test its filter names in the project it runs: vstest answers a
   filter that matches nothing with a passing run of no test, which would read as nothing to settle. A dead filter fails
