@@ -17,6 +17,8 @@ public sealed class OoInterfaceSymbol
         (Name, ExternalizedName, ClrName, Origin) = (name, name, clrName, origin);
     }
 
+    /// <summary>The interface-name in the lexer's edition spelling (<c>CobolNames.EditionSpelling</c>): the comparison key
+    /// every lookup resolves by. A diagnostic prints <see cref="DisplayName"/>.</summary>
     public string Name { get; }
 
     /// <summary><see cref="Name"/> as the declaring token wrote it (<c>CobolWordRule.WrittenSpelling</c>) for a definition of this group; null
