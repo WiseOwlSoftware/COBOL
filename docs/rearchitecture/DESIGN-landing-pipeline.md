@@ -25,6 +25,23 @@ workstream (W1 to W11, section 12).
 | The worktree lease | 9.1 | W10 | designed |
 | The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | designed |
 
+### 0.1 The order of what is left
+
+The workstreams are built in the order of the hours a branch spends between READY and `main` (the measurement is
+kb/Work PB7104, the decision PB7114), not of gate-hours: more of that time passes with no lane process running on the
+branch than with one. Two items are in no workstream and come first, because every workstream is code a lane runs and
+a lane nothing drives runs none of it.
+
+| Order | Item | What it removes | Size | Where |
+|---|---|---|---|---|
+| 1 | A driver for every account, alive without a supervisor, that ACTs: `ensure` from the session-start hook and from the other account's driver each cycle; ACT while the account is under its quota line and no stop file stands; `main` adopted before each cycle; no shell loop ticks a lane | the hours in which nothing ticks an account's lanes; merged lane code that is not the code running | one landing | `landing_driver.py`, `scripts/hooks/session_start.py`, `orchestrate.ps1`; extends section 9.2 once W11 is BUILT |
+| 2 | A tick waits for the tick lock, bounded, in place of giving up at once | the ticks of one account that do nothing while the other account's step holds the lock | one small landing | `land_lane.py`, `review_lane.py` `tick` |
+| 3 | W9, W11 | a dead or finished finisher nobody closes; a bounce nobody sees | as section 12 | sections 8, 9.2 |
+| 4 | W8, with `conformance-suite/wiseowl/points-inputs.json` among its registries; W5; W10 | conflicts at the landing in derived registries; drift reds after the population | as section 12 | sections 5, 9.1 |
+| 5 | W3 | whole-population gates spent naming the member of a red a probe shows in minutes | as section 12 | section 4 |
+| 6 | W2, W4, W6 | a non-observation called a red | as section 12 | section 3 |
+| 7 | The conflict finisher's hour, measured by phase from the job records of W9 before it is designed | the largest block of agent time on a landing | a measurement, then one landing | section 8 |
+
 ## 1. The measured basis
 
 The measurement (kb/Work PB7073; its scripts become `scripts/orchestrator/lane_measure.py`, section 10) read one account's
@@ -541,7 +558,9 @@ merge queue bounced while the loop was stopped is seen by nobody.
   world of journals and logs and holds the two readings equal.
 - **`scripts/orchestrator/lane_health.py`** prints one line per account for the last 24 hours and the last 7 days, and
   `session_probe.py` shows it as `lanes  :` in every session (the figures whose events a later workstream adds, the
-  probes, the unobserved cases, MAIN RED, a bounce and the drift stage's wall time, join the line with those events):
+  probes, the unobserved cases, MAIN RED, a bounce and the drift stage's wall time, join the line with those events).
+  A train of the window that is older than the lane's journals is taken from `lane_measure.py`'s reading of the retired
+  record and counted with the journals' trains, so a lane that ran never prints as one that did not:
 
   `lanes  : mythos 7d: 61 trains, 9 red (15 %) · wasted 6.1 of 31.0 gate-h (20 %) · 4 probes, 2 remainder gates · 5 unobserved · stalled max 38 min · 0 faults, 0 parked · 1 hand · 0 trains with no outcome per 100 built · 0 notes on two branches · driver ACT`
 
