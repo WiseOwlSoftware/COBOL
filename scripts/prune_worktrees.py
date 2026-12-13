@@ -74,10 +74,11 @@ who acts next:
                    lists them in that order's ranking). (A stamp that says FINDINGS and covers the tip is
                    a DECISION row: the next wave's finisher answers them, plan_wave.py.)
   STOPPED          coverages 1 and 2 hold and the lane's attempt at this tip STOPPED (land_lane's class: a conflict 4, a
-                   red gate 5, a DEVLOG refusal 6, UNREVIEWED 11, UNTESTED 14, the landing check's STOP 3, a repeated
-                   exit 2 or 9, a runner that DIED twice): the
-                   lane never relaunches it at this head; the enqueue unit sends it to its finisher (or reviewer), whose
-                   new tip is reviewed and landed, or re-arms a stop resolved with no commit. The evidence names the
+                   red gate 5, a landing check's refusal 6, UNREVIEWED 11, UNTESTED 14, the landing check's STOP 3, a
+                   repeated exit 2 or 9, a runner that DIED twice), a train's branch as any other's: the
+                   lane never relaunches it at this head; the review lane starts the finisher of a conflict 4 or a
+                   refusal 6 and the enqueue unit sends every other stop to its finisher (or reviewer), whose new tip is
+                   reviewed and landed, or re-arms a stop resolved with no commit. The evidence names the
                    attempt and land_lane.ACTION's owner. A branch it contains with no clean stamp at its tip lands
                    through it (IN FLIGHT).
   ENQUEUED         its pull request is IN GitHub's merge queue (the queue's own entries name it): the queue tests it in a

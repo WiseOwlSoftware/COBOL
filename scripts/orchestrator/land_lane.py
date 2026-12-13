@@ -96,12 +96,15 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                 the queue), exit 16 (STORE NOT PUBLISHED: the passes could not reach origin's store ref, kb/Work
                 PB5235), or a runner that DIED                   retried ONCE at this head (enqueue.md's own rule)
        exit 8 — QUEUE NOT ACTIVE                                   HALT (above); relaunched once the halt is cleared
-       anything else — CONFLICT 4, MERGE NOT COMPLETED BRANCH-CARRIED 5, a DEVLOG/register/prefix refusal 6,
-                UNREVIEWED 11, UNTESTED 14 (no recorded GREEN local gate covers the tip, kb/Work PB3612), an exit
-                2 or 9 retried once already                       STOPPED: never relaunched at this head unless
-                                                                   re-armed; the enqueue unit dispatches its finisher
-                                                                   or reviewer, and re-arms a stop resolved with no
-                                                                   new commit (`rearm`)
+       anything else — CONFLICT 4, MERGE NOT COMPLETED BRANCH-CARRIED 5, a landing check's refusal 6 (or
+                NO ENTRY), UNREVIEWED 11, UNTESTED 14 (no recorded GREEN local gate covers the tip, kb/Work PB3612),
+                an exit 2 or 9 retried once already               STOPPED: never relaunched at this head unless
+                                                                   re-armed; a train's branch as any other (no stop
+                                                                   dissolves a train). Exit 4 and exit 6 are the
+                                                                   review lane's finishers; the enqueue unit
+                                                                   dispatches every other stop's finisher or
+                                                                   reviewer, and re-arms a stop resolved with no new
+                                                                   commit (`rearm`)
      Before the candidates are decided, THE TRAIN LANE's step (`step_trains`, train_lane.py): it plans,
      builds, gates, releases, records and bisects the train the READY branches wait for, so an exit 18 waits on work the
      loop runs, and a branch a train took this tick is not waited on.
@@ -127,8 +130,8 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
 attempt to a finisher or a reviewer, files the leads of each ENQUEUED one, and then `collect`s them. `agent_work` is
 next_unit.py's one reader: the enqueue unit starts only for agent work (a BOUNCED branch the lane is neither landing nor
 re-armed to land, a stopped attempt, an ENQUEUED one to collect), never merely because a handoff lists DONE branches the
-lane is landing. THE REVIEWS ARE NOT HERE: a branch WAITING FOR REVIEW, and the CONFLICT finisher of an exit 4 or of a
-pull request bounced DIRTY, are the REVIEW LANE's (review_lane.py), which the landing driver ticks right
+lane is landing. THE REVIEWS ARE NOT HERE: a branch WAITING FOR REVIEW, the CONFLICT finisher of an exit 4 or of a
+pull request bounced DIRTY, and the REFUSAL finisher of an exit 6, are the REVIEW LANE's (review_lane.py), which the landing driver ticks right
 after this tick (its `review` step), on the survey this tick wrote (`survey-<lane>.json`, whose rows carry the `report` and `conflicts` it reads).
 
 Exit: 0 done (a tick already running included) · 1 the survey or a launch failed (printed; the supervisor never treats
@@ -154,7 +157,7 @@ import coord  # noqa: E402
 import owner  # noqa: E402  (THE owning account of a branch: the lane lands only its own)
 from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
-                     EXIT_REFUSED, EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path, refusing_output)  # noqa: E402  (the landing's contract)
+                     EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path)  # noqa: E402  (the landing's contract)
 from gate_slot import ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
 from detached import open_shared_log, spawn_detached  # noqa: E402  (THE one way a process outlives its caller, THE one opener of the log it shares)
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line)
@@ -1632,40 +1635,13 @@ def run_attempt(path: pathlib.Path) -> int:
         except (OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
             update(current, {"brief_error": f"{type(e).__name__}: {e}"[:300]})
             print(f"land lane: the conflict brief could not be written ({type(e).__name__}: {e})", flush=True)
-    if rc == EXIT_REFUSED:
-        refuse_train(path.resolve().parents[2], current)
     return rc
 
 
-def refuse_train(cdir: pathlib.Path, a: dict[str, Any]) -> None:
-    """A TRAIN refused exit 6 (a landing check its gate did not run) releases its members(train.refuse):
-    its report is shelved and each member rides the next train, or turns SPLIT when the refusal (its verdict line or the
-    refusing check's own output in its log, `enqueue.refusing_output`: never a passing check's warning) names a path the
-    member changes. Without this the released train stayed live for
-    ever (train.live_trains) and carried its members with it.
-    A branch that is no released train is left as it is (a finisher's stop). A failure is recorded on the attempt
-    (`refuse_error`), never raised: the outcome is already recorded."""
-    import train  # noqa: PLC0415  (it imports enqueue: only a refused attempt needs it)
-    why = (a.get("verdict") or "no verdict line") + f" (land-lane attempt {a.get('id')}, log {a.get('log')})"
-    try:
-        log = pathlib.Path(str(a.get("log"))) if a.get("log") else None
-        evidence = "\n".join(refusing_output(log.read_text(encoding="utf-8", errors="replace"))) \
-            if log is not None and log.is_file() else ""
-        done = train.refuse(str(a.get("branch")), why, coord.reports_dir(str(cdir)), evidence=evidence)
-    except (OSError, ValueError, SystemExit, subprocess.SubprocessError) as e:
-        update(a, {"refuse_error": f"{type(e).__name__}: {e}"[:300]})
-        print(f"land lane: the refused train could not release its members ({type(e).__name__}: {e})", flush=True)
-        return
-    if done is not None:
-        update(a, {"train_refused": {"shelved": str(done.shelved), "ready": done.ready, "split": done.split}})
-        print(f"land lane: train {a.get('branch')} refused: shelved {done.shelved.name}; READY again: "
-              f"{', '.join(done.ready) or 'none'}; SPLIT (the refusal names its path): {', '.join(done.split) or 'none'}",
-              flush=True)
-
-
 # ── what the enqueue unit and next_unit.py read ────────────────────────────────────────────────────────────────────
-ACTION = {STOPPED: "the enqueue unit's: step 4 finisher (a CONFLICT one is the review lane's: started with its brief and "
-                   "collected; UNREVIEWED: step 2 reviewer; a repeated exit 2 or 9: handoff)",
+ACTION = {STOPPED: "the enqueue unit's: step 4 finisher (a CONFLICT or REFUSAL one, exit 4 or 6, is the review lane's: "
+                   "started with the attempt's brief and collected; UNREVIEWED: step 2 reviewer; a repeated exit 2 or 9: "
+                   "handoff)",
           DONE: "the lane's queue watch follows its pull request into the merge queue; the enqueue unit's: file its "
                 "leads (step 5), complete its landing record (step 6b), then collect it",
           FREE: "the lane retries it at this head once what it waits on is free (exit 12: the worktree's gate lock is free and no Linux gate of the tree runs; exit 13: the worktree's land lock is free; exit 15: no open pull request owns a DEVLOG entry the branch carries)",
@@ -1711,7 +1687,7 @@ def agent_work(cdir: pathlib.Path, now: dt.datetime | None = None) -> AgentWork:
     """What only the enqueue unit's agents (or its clerk and its records) can do: rows BOUNCED in a survey younger than
     SURVEY_MAX_AGE_MIN (only while the lane is neither landing it nor re-armed to: its finisher already resolved it,
     and not one GitHub bounced as DIRTY, which the REVIEW LANE's conflict finisher takes), STOPPED
-    attempts not yet collected (an exit 4 the review lane started a finisher for is collected by it), and ENQUEUED
+    attempts not yet collected (an exit 4 or 6 the review lane started a finisher for is collected by it), and ENQUEUED
     attempts not yet collected (their leads and landing records). A row WAITING FOR REVIEW is the review lane's
     (review_lane.agent_work reports what it could not do). A row the survey reads STOPPED is counted through its
     attempt, never by its state: uncollected, it is the unit's work; collected, the unit has already dispatched its
