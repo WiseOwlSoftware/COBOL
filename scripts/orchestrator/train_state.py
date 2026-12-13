@@ -23,13 +23,19 @@ THE PHASES (section 7.2), each entered by an event; train_lane.STEPS names the s
             is a sample, never a test red and never MAIN RED)
   RELEASED  `released`
   LOCATED   `located`: the search ended (members named, MAIN RED, a flake, or nobody)
-  HELD      `held`: gated again from try 1 once the hold ends; no deadline runs while it lasts
+  HELD      `held`: the gate's hold (`until`), gated again from try 1 once it ends; or `held` with `cause` OBSERVE, the
+            driver observing (section 9.2): the phase under the hold (`under`) is kept, moved only by what the
+            observing tick reads back (`gate-read`, `probe`), and `hold-ended`, journaled by the first acting tick,
+            returns the train to it. No deadline runs while a train is HELD
   PARKED    `parked`: terminal; FAULT_MAX faults in one phase
   FINISHED  `finished`: terminal
 A `fault` changes no phase: it counts. `marked`, `notified`, `flake` and `unobserved` record an effect done, so a
 repeated step skips it. THE LEASES (DESIGN-landing-pipeline.md section 9.1): `leased` (a worktree's lease the train
 holds, its id), `unleased` (given back, or gone with its worktree) and `lease-refused` (another holder's live lease
-refused the take; the train waits on it, and the same refusal is journaled once) enter no phase either.
+refused the take; the train waits on it, and the same refusal is journaled once) enter no phase either, and end no
+hold. A DEADLINE COUNTS ONLY TICKS IN WHICH THE DRIVER ACTS (section 7.2): an OBSERVE hold and its end
+count no fault and end no run of faults, and the time a train spends under one is no time in its phase
+(`State.acting_s`).
 """
 from __future__ import annotations
 
@@ -58,7 +64,17 @@ ENTERS = {"planned": PLANNED, "bisect": PLANNED, "build-failed": NOT_BUILT, "bui
 READ_PHASE = {"GREEN": GREEN, "RED": RED, "HUNG": UNJUDGED, "NONE": UNJUDGED}
 #: Events that record an effect done inside a phase, entering none.
 WITHIN = ("shelved", "marked", "notified", "fault", "flake", "unobserved", "leased", "unleased", "lease-refused")
-EVENTS = (*ENTERS, "gate-read", *WITHIN)
+#: The cause of a `held` event that the driver's mode makes (section 9.2): the driver observes (a stop, the quota line,
+#: no supervisor), so the lane reads and starts nothing. Its end is `hold-ended`, journaled when the driver acts again.
+OBSERVE = "observe"
+HOLD_ENDED = "hold-ended"
+EVENTS = (*ENTERS, "gate-read", *WITHIN, HOLD_ENDED)
+
+
+def observe_hold(ev: dict[str, Any]) -> bool:
+    """An OBSERVE hold's own event (`held` with cause OBSERVE, or `hold-ended`): it bounds ticks in which the driver did
+    not act, and is none of the train's facts: no gate's hold, no fault and no end of a run of faults."""
+    return ev.get("event") == HOLD_ENDED or (ev.get("event") == "held" and ev.get("cause") == OBSERVE)
 
 
 class JournalError(ValueError):
@@ -178,6 +194,9 @@ class State:
     faults: int = 0                      # faults in a row in this phase
     last_fault: dict[str, Any] | None = None
     entered: float = 0.0                 # the time of the event that entered the phase
+    held_s: float = 0.0                  # the seconds of OBSERVE holds inside the phase (no time in it: `acting_s`)
+    hold: dict[str, Any] | None = None   # the OBSERVE hold that holds the train now: {cause, why, since}
+    under: dict[str, Any] | None = None  # the phase that hold keeps, and its `entered` and `held_s`
     outcome: str | None = None
     parked: dict[str, Any] | None = None
     events: int = 0
@@ -192,6 +211,24 @@ class State:
     def gate_launches(self) -> int:
         return int((self.gate or {}).get("try") or 0)
 
+    @property
+    def held_phase(self) -> str:
+        """The phase the train is in under an OBSERVE hold, or its phase when none holds it."""
+        return str(self.under["phase"]) if self.hold is not None and self.under is not None else self.phase
+
+    @property
+    def held_entered(self) -> float:
+        """When the phase under an OBSERVE hold was entered (`held_phase`), or its phase when none holds the train."""
+        return float(self.under["entered"]) if self.hold is not None and self.under is not None else self.entered
+
+    def acting_s(self, now: float) -> float:
+        """The seconds the train has spent in its phase in ticks in which the driver acts (section 7.2: every deadline
+        counts only those): the time since the phase was entered less every OBSERVE hold inside it. Under an OBSERVE
+        hold, the phase under it, as it stood when the hold began."""
+        if self.hold is not None and self.under is not None:
+            return max(0.0, float(self.hold["since"]) - float(self.under["entered"]) - float(self.under["held_s"]))
+        return max(0.0, now - self.entered - self.held_s)
+
 
 def fold(events: Iterable[dict[str, Any]]) -> State | None:
     """The state a journal's events make (module doc); None for a journal with no `planned` event."""
@@ -205,6 +242,23 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
         if st is None:
             continue
         st.events += 1
+        t = float(ev.get("t") or 0)
+        if kind == "held" and ev.get("cause") == OBSERVE:
+            # the driver observes: the train is HELD over the phase it is in; a second one inside a hold is the same hold.
+            # It counts no fault and ends no run of faults (module doc)
+            if st.hold is None and st.phase not in TERMINAL:
+                st.hold = {"cause": OBSERVE, "why": ev.get("why"), "since": t}
+                st.under = {"phase": st.phase, "entered": st.entered, "held_s": st.held_s}
+                st.phase, st.entered = HELD, t
+            continue
+        if kind == HOLD_ENDED:
+            # the driver acts again: the train is back in the phase under the hold, which counted no time while it held
+            if st.hold is not None and st.under is not None:
+                u, since = st.under, float(st.hold["since"])
+                st.phase, st.entered = str(u["phase"]), float(u["entered"])
+                st.held_s = float(u["held_s"]) + max(0.0, t - max(since, st.entered))
+                st.hold = st.under = None
+            continue
         if kind == "bisect":
             st.bisect = ev["state"]
             st.bisect_gates = int(ev.get("gate_no") or st.bisect_gates + 1)
@@ -274,7 +328,13 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
         else:
             st.faults, st.last_fault = 0, None
         if phase is not None:
-            st.phase, st.entered = phase, float(ev.get("t") or 0)
+            if st.hold is not None and st.under is not None and phase not in TERMINAL:
+                # read back under an OBSERVE hold (a gate or a probe that ended): the phase under the hold moves
+                st.under = {"phase": phase, "entered": t, "held_s": 0.0}
+            else:
+                st.phase, st.entered, st.held_s = phase, t, 0.0
+                if phase in TERMINAL:
+                    st.hold = st.under = None
     return st
 
 

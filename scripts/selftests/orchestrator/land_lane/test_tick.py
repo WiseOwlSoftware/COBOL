@@ -25,7 +25,7 @@ import datetime as dt
 import json
 import os
 import pathlib
-from fixtures import Fake, finish, fresh, row
+from fixtures import Fake, LockClock, finish, fresh, row
 
 ll = selftest_cases.subject(__file__)   # scripts/orchestrator/land_lane.py
 ATTEMPTS = ll.ATTEMPTS
@@ -534,15 +534,17 @@ def case_027_a_survey_older_than_survey_max_age_min_is_report(expect):
 
 def case_028_an_attempt_file_that_is_not_a_record_is_said_by(expect):
 
-    # 9. one tick at a time: a held tick lock makes a second tick a no-op.
+    # 9. one tick at a time: a tick lock held past the wait's bound makes a second tick a no-op.
     c9 = fresh("lock")
     f9 = Fake([row("w8a", "WAITING TO LAND", "u1")])
     held = ExclusiveLock.try_take(lane_dir(c9) / TICK_LOCK, "another tick")
+    f9.lock_clock = LockClock(held, None)
     try:
-        expect("a second tick while one holds the lock does nothing", f9.tick(c9) == [] and
+        expect("a second tick while one holds the lock past the wait's bound does nothing", f9.tick(c9) == [] and
                "already running" in " ".join(f9.said), str(f9.said))
     finally:
         held.release()
+        f9.lock_clock = None
     (lane_dir(c9) / ATTEMPTS).mkdir(parents=True, exist_ok=True)
     (lane_dir(c9) / ATTEMPTS / "torn.json").write_text("{not json", encoding="utf-8", newline="\n")
     f9.tick(c9)
@@ -550,6 +552,57 @@ def case_028_an_attempt_file_that_is_not_a_record_is_said_by(expect):
            any("torn.json" in s and "not an attempt record" in s for s in f9.said)
            and any(ln.startswith("UNREADABLE") and "torn.json" in ln for ln in status_lines(c9)),
            f"{f9.said} {status_lines(c9)}")
+
+
+#: Recorded holders of a lane's tick lock that a tick of the other account met and did nothing for (that account's
+#: lanes-loop.log names each by its label; the landing driver's steps.jsonl gives its step's length): the land step of
+#: 20261212T082714Z, 85 s, met by the tick at 0827Z; the land step of 20261210T100041Z, 402 s; the review step of
+#: 20261210T090025Z, 11 s.
+UNDER = ("land_lane.py tick (pid 484948, 2026-12-12 08:27:14Z)", 85.0)
+PAST = ("land_lane.py tick (pid 175508, 2026-12-10 10:00:41Z)", 402.0)
+REVIEW = ("review_lane.py tick (pid 221064, 2026-12-10 09:00:25Z)", 11.0)
+
+
+def case_028b_a_tick_waits_for_the_tick_lock_up_to_its_bound(expect):
+    """Section 9.3: a tick that finds the tick lock held waits for it up to TICK_LOCK_WAIT_S and then runs; only a wait
+    that runs out ends `nothing done`, saying how long it waited and who held the lock. The recorded holders above,
+    replayed on a clock the case moves (LockClock): no real sleep."""
+    bound = f"{ll.TICK_LOCK_WAIT_S:.0f}"
+    label, hold = UNDER
+    c = fresh("lock-under")
+    f = Fake([row("w8b", "WAITING TO LAND", "u2")])
+    f.lock_clock = LockClock(ExclusiveLock.try_take(lane_dir(c) / TICK_LOCK, label), hold)
+    started = f.tick(c)
+    expect("a holder that lets go 85 s into the wait, under the bound: the tick waits for it and runs (its branch starts)",
+           hold < ll.TICK_LOCK_WAIT_S and started == ["w8b"] and f"land lane: waited 85 s for the tick lock ({label})"
+           in f.said, str(f.said))
+    label, hold = PAST
+    c = fresh("lock-past")
+    f = Fake([row("w8c", "WAITING TO LAND", "u3")])
+    holder = ExclusiveLock.try_take(lane_dir(c) / TICK_LOCK, label)
+    f.lock_clock = LockClock(holder, hold)
+    try:
+        started = f.tick(c)
+    finally:
+        holder.release()
+    expect("a holder past the bound: the tick waits the whole bound, then does nothing and says how long and who",
+           started == [] and not ll.survey_path(c).exists() and f"land lane: a tick is already running ({label}); waited "
+           f"{bound} s, past the {bound} s bound: nothing done" in f.said and f.lock_clock.t == ll.TICK_LOCK_WAIT_S,
+           str(f.said))
+    import review_lane  # noqa: PLC0415  (the other taker of a tick lock)
+    for (label, hold), wants in ((REVIEW, f"review lane: waited 11 s for the tick lock ({REVIEW[0]})"),
+                                 (("review_lane.py tick (planted)", None), "review lane: a tick is already running "
+                                  f"(review_lane.py tick (planted)); waited {bound} s, past the {bound} s bound: nothing done")):
+        c = fresh(f"review-lock-{hold}")
+        holder = ExclusiveLock.try_take(review_lane.lane_dir(c) / review_lane.TICK_LOCK, label)
+        clock, said = LockClock(holder, hold), []
+        try:
+            review_lane.tick(c, root, say=said.append, clock=clock, sleep=clock.sleep)
+        finally:
+            holder.release()
+        ran = any("no survey yet" in s for s in said)
+        expect(f"the review lane's tick takes its lock the same way ({'under' if hold else 'past'} the bound)",
+               wants in said and ran == (hold is not None), said)
 
 
 def case_029_conflict_brief_a_queued_branch_whose_head_confli(expect):

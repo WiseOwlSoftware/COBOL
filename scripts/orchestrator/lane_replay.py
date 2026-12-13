@@ -17,9 +17,15 @@ gates: no git, no gate and no agent. Two uses, both run by its self-test
              equal to the same scenario run with no crash, so every effect's result is applied once; no phase faulting
              more than FAULT_MAX times in a row. A (phase, effect) pair no scenario reaches is a failure: a phase or an
              effect added to the lane is swept by the table, and needs a scenario only when none reaches it.
+  OBSERVED   every scenario is also run with OBSERVING ticks in which the driver does not act (`train_lane.observe`)
+             before each acting tick, so they fall at every point of every train's life; the OBSERVE row's effects (the
+             observing half's reads) are swept in those runs. `observed_failures` requires of each: the end of the run
+             with acting ticks alone (the outcome, no open train, the same faults), one `held` per hold and its
+             `hold-ended`, and no effect but the OBSERVE row's called while the driver does not act.
 
 A KILL is `Killed`, a KeyboardInterrupt: the guard lets it through as the host lets a killed process die, so the tick
-ends with nothing journaled. SystemExit and OSError are what the guard journals as `fault`.
+ends with nothing journaled. SystemExit and OSError are what the guard journals as `fault`; an observing tick journals
+none (it says what failed, and the next acting tick meets it).
 
 THE LEASES (DESIGN-landing-pipeline.md section 9.1). The world keeps each worktree's lease as the lock would: the lane's
 take resumes its holder's own live lease, takes over one of another boot (a host restart, `reboots`) and is refused by
@@ -30,11 +36,13 @@ so the sweep requires every crash to leave none behind.
 """
 from __future__ import annotations
 
+import calendar
 import dataclasses
 import json
 import os
 import pathlib
 import sys
+import time
 from typing import Any, Callable, Iterable
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -55,6 +63,16 @@ LAND_S = 2 * TICK_S
 KINDS = ("SystemExit", "OSError", "kill")
 WHENS = ("before", "after")
 PLAN = "plan"
+#: The observing ticks before each acting tick of an OBSERVED run (module doc): two, so a hold spans more than one tick
+#: and its `held` must be an ensure.
+OBSERVING = 2
+#: The why an observing tick of the harness passes (`train_lane.observe`).
+OBSERVE_WHY = "the replayed driver observes"
+
+
+def utc(text: str) -> float:
+    """The epoch time of an incident's UTC stamp (`%Y-%m-%dT%H:%M:%SZ`)."""
+    return float(calendar.timegm(time.strptime(text, "%Y-%m-%dT%H:%M:%SZ")))
 
 
 class Killed(KeyboardInterrupt):
@@ -105,10 +123,15 @@ class World:
     carries them) LAND_S after the release. `closed_faults`: the lane-fault keys a closed note carries; `filed`: the
     checks an open kb/Work defect names. `again`: {"<suffix>#<n>": [cases]} a GREEN gate observed and passed only the
     second time (its record's `observed_again`); `filed_at`: {case: the tick from which an open defect names it in
-    `flaky_cases`}. Every gate read carries its run (`<n>-<subject>`) and its host's reading. `reboots`: the ticks
-    at which the host restarts (every lease then held is another boot's); `starters`: [{at, worktree, holder, for}]
-    a second starter that tries to take the worktree of the first train's subject `worktree` (`train`, a subset's
-    suffix, or `probe`) at tick `at` and, when the take is its, holds it `for` ticks (module doc, THE LEASES)."""
+    `flaky_cases`}. Every gate read carries its run (`<n>-<subject>`) and its host's reading. `gate_s` and `probe_s`:
+    every gate and every probe RUNS this long after its launch (a recorded gate's own time), then answers.
+    `reboots`: the ticks at which the host restarts (every lease then held is another boot's); `starters`:
+    [{at, worktree, holder, for}] a second starter that tries to take the worktree of the first train's subject
+    `worktree` (`train`, a subset's suffix, or `probe`) at tick `at` and, when the take is its, holds it `for`
+    ticks (module doc, THE LEASES). The host and the second starters move at every tick, acting or observing.
+
+    `observe_tick` is a tick in which the driver does not act (`train_lane.observe`): while it runs the world's phase is
+    OBSERVE, and every effect it reaches is kept in `observed_effects`."""
 
     def __init__(self, root: pathlib.Path, ready: Iterable[str], *, red: Iterable[str] = (), verdicts: dict[str, str] | None = None,
                  build_fail: dict[str, int] | None = None, drop: dict[str, dict[str, str]] | None = None,
@@ -120,6 +143,7 @@ class World:
                  unobserved: int = 0, filed: Iterable[str] = (), population: dict[str, list[str]] | None = None,
                  findings: dict[str, list[str]] | None = None, paths: dict[str, list[str]] | None = None,
                  again: dict[str, list[str]] | None = None, filed_at: dict[str, int] | None = None,
+                 gate_s: float = 0.0, probe_s: float = 0.0,
                  reboots: Iterable[int] = (), starters: list[dict[str, Any]] | None = None):
         self.root, self.cdir, self.account = root, root / "coord", account
         self.cdir.mkdir(parents=True, exist_ok=True)
@@ -180,6 +204,9 @@ class World:
         self.stolen: list[tuple[str, str, str]] = []    # (worktree, the stale lease's holder, its taker)
         self.beside: list[str] = []                     # gates and probes started while a second starter held the worktree
         self.presented: list[tuple[str, str | None]] = []   # (worktree, lease) each gate launch presented
+        self.gate_s, self.probe_s = float(gate_s), float(probe_s)
+        self.observing = False                         # an observing tick runs (`observe_tick`)
+        self.observed_effects: list[str] = []           # every effect an observing tick reached, in order
 
     # ── the effects ──
     def now(self) -> float:
@@ -221,6 +248,8 @@ class World:
 
     def _probe_answer(self, p: dict[str, Any], now: float) -> tuple[str, dict[str, str], str]:
         key = str(p["answer"])
+        if now < (end := float(p.get("launched") or 0) + self.probe_s):
+            return "RUNNING", {}, f"planted probe runs until {ts.now_iso(end)}"
         if key not in self.answers:
             req = self.probes[key]
             if self.unobserved > 0:
@@ -345,6 +374,8 @@ class World:
     def _outcome(self, g: dict[str, Any], now: float) -> tuple[str, str, dict[str, Any]]:
         n = sum(1 for w, _ in self.launches if w == g["worktree"])     # the gate read is the worktree's latest
         key = f"{self.suffix(g['subject'])}#{max(n, 1)}"
+        if now < (end := float(g.get("launched") or 0) + self.gate_s):
+            return "RUNNING", f"planted {key}: runs until {ts.now_iso(end)}", {}
         read = {"run": f"{max(n, 1):06d}-{g['subject']}", "host": "no resource signature", "again": self.again.get(key, [])}
         if key in self.verdicts:
             return self.verdicts[key], f"planted {key}", read
@@ -385,6 +416,8 @@ class World:
         self.records[tid] = (outcome, gates)
 
     def phase(self) -> str:
+        if self.observing:
+            return ts.OBSERVE
         st = tl.open_train(self.cdir, self.account)
         if st is None:
             return PLAN
@@ -393,6 +426,8 @@ class World:
     def effects(self) -> tl.Effects:
         def wrap(name: str, fn: Callable[..., Any]) -> Callable[..., Any]:
             def call(*a: Any) -> Any:
+                if self.observing:
+                    self.observed_effects.append(name)
                 inj = self.injection
                 hit = inj is not None and inj.hits(self.phase(), name)
                 if hit and inj.when == "before":
@@ -423,11 +458,25 @@ class World:
         except Killed as exc:
             self.said.append(f"(killed: {exc})")
 
-    def run(self, ticks: int = TICKS) -> None:
-        """Tick up to `ticks` times, stopping once nothing is left to happen: no train open, no READY branch, no lease
-        the lane still holds (an ended train's is given back by the next tick's planner), and no second starter still to
-        take or to give back its worktree."""
+    def observe_tick(self, why: str = OBSERVE_WHY) -> None:
+        """A tick in which the driver does not act (class doc)."""
+        self._moves()
+        self.observing = True
+        try:
+            tl.observe(self.cdir, self.effects(), why, self.said.append)
+        except Killed as exc:
+            self.said.append(f"(killed: {exc})")
+        finally:
+            self.observing = False
+
+    def run(self, ticks: int = TICKS, observing: int = 0) -> None:
+        """Tick up to `ticks` times, each acting tick after `observing` observing ticks, stopping once nothing is
+        left to happen: no train open, no READY branch, no lease the lane still holds (an ended train's is given back
+        by the next acting tick's planner), and no second starter still to take or to give back its worktree."""
         for _ in range(ticks):
+            for _ in range(observing):
+                self.observe_tick()
+                self.t += TICK_S
             self.tick()
             self.t += TICK_S
             if (tl.open_train(self.cdir, self.account) is None and not self._ready() and not self._lane_leases()
@@ -453,8 +502,32 @@ class World:
                 "finished": sorted((st.outcome or "none", st.phase) for st in ts.history(self.lane())),
                 "leases": sorted(ms(pathlib.Path(wt).name) for wt in self._lane_leases())}
 
+    def faults(self) -> int:
+        """The `fault` events of every journal."""
+        return sum(1 for path in ts.journals(self.lane()) for ev in ts.read(path) if ev["event"] == "fault")
+
+    def holds(self) -> list[str]:
+        """What is wrong with the OBSERVE holds of every journal: a hold journaled twice (no ensure), an end with no
+        hold, or a hold still open in a train that went on."""
+        out = []
+        for path in ts.journals(self.lane()):
+            open_ = False
+            for ev in ts.read(path):
+                if ev["event"] == "held" and ev.get("cause") == ts.OBSERVE:
+                    if open_:
+                        out.append(f"{path.stem}: a second `held` inside one hold (seq {ev['seq']})")
+                    open_ = True
+                elif ev["event"] == ts.HOLD_ENDED:
+                    if not open_:
+                        out.append(f"{path.stem}: `hold-ended` with no hold (seq {ev['seq']})")
+                    open_ = False
+                elif open_ and ev["event"] not in ("gate-read", "probe"):
+                    out.append(f"{path.stem}: `{ev['event']}` inside a hold: only a read back is journaled while the "
+                               f"driver does not act (seq {ev['seq']})")
+        return out
+
     def fault_runs(self) -> int:
-        """The longest run of `fault` events in one phase of any journal."""
+        """The longest run of `fault` events in one phase of any journal (an OBSERVE hold ends no run, as in the fold)."""
         worst = 0
         for path in ts.journals(self.lane()):
             run, phase = 0, None
@@ -463,7 +536,7 @@ class World:
                     run = run + 1 if ev.get("phase") == phase else 1
                     phase = ev.get("phase")
                     worst = max(worst, run)
-                else:
+                elif not ts.observe_hold(ev):
                     run, phase = 0, None
         return worst
 
@@ -490,6 +563,7 @@ SCENARIOS: dict[str, dict[str, Any]] = {
     "waits": {"ready": ["a", "b"], "waits": {"b": "a"}},
     "refused": {"ready": ["a", "b"], "paths": {"a": ["src/A.cs"], "b": ["conformance-suite/cases/1-B/b.cob"]},
                 "findings": {"b": ["audit::POINTS RECORD 85", "REFUSED cases/1-B/b.cob:4: planted"]}},
+    "slow": {"ready": ["a", "b", "c"], "red": ["c"], "gate_s": 1.5 * TICK_S, "probe_s": 1.5 * TICK_S},
     "leased-elsewhere": {"ready": ["a"], "verdicts": {"train#1": "NONE"}, "reboots": [1],
                          "starters": [{"at": 1, "worktree": "train", "holder": "review-lane F1", "for": 2}]},
 }
@@ -505,11 +579,12 @@ def world(root: pathlib.Path, scenario: dict[str, Any]) -> World:
                  unobserved=int(scenario.get("unobserved", 0)), filed=scenario.get("filed", ()),
                  population=scenario.get("population"), findings=scenario.get("findings"), paths=scenario.get("paths"),
                  again=scenario.get("again"), filed_at=scenario.get("filed_at"),
+                 gate_s=float(scenario.get("gate_s", 0)), probe_s=float(scenario.get("probe_s", 0)),
                  reboots=scenario.get("reboots", ()), starters=scenario.get("starters"))
 
 
-def calls(root: pathlib.Path, scenario: dict[str, Any]) -> set[tuple[str, str]]:
-    """The (phase, effect) pairs the scenario calls when nothing is injected."""
+def calls(root: pathlib.Path, scenario: dict[str, Any], observing: int = 0) -> set[tuple[str, str]]:
+    """The (phase, effect) pairs the scenario calls when nothing is injected (`observing`: as `World.run`)."""
     w = world(root, scenario)
     seen: set[tuple[str, str]] = set()
 
@@ -518,23 +593,46 @@ def calls(root: pathlib.Path, scenario: dict[str, Any]) -> set[tuple[str, str]]:
             seen.add((phase, effect))
             return False
     w.injection = Spy("", "", "before", "kill")
-    w.run()
+    w.run(observing=observing)
     return seen
 
 
+def observed_failures(w: World, base: dict[str, Any], base_faults: int, label: str) -> list[str]:
+    """What an OBSERVED run (module doc) did that the run with acting ticks alone did not: an open train, another
+    outcome, another count of faults (an observing tick journals none), a hold journaled twice or never ended, or an
+    effect outside the OBSERVE row reached while the driver did not act."""
+    out = []
+    if (st := tl.open_train(w.cdir, w.account)) is not None:
+        out.append(f"{label}: train {st.train} still open in {st.phase} after {TICKS} acting ticks")
+    if (got := w.outcome()) != base:
+        diff = {k: (got[k], base[k]) for k in got if got[k] != base[k]}
+        out.append(f"{label}: the world differs from the run with acting ticks alone: {diff}")
+    if w.faults() != base_faults:
+        out.append(f"{label}: {w.faults()} fault(s), {base_faults} with acting ticks alone")
+    out += [f"{label}: {line}" for line in w.holds()]
+    if starts := sorted(set(w.observed_effects) - set(tl.PHASE_EFFECTS[ts.OBSERVE])):
+        out.append(f"{label}: {', '.join(starts)} called while the driver did not act")
+    return out
+
+
 def sweep(root: pathlib.Path, kinds: Iterable[str] = KINDS, whens: Iterable[str] = WHENS) -> tuple[int, list[str]]:
-    """THE SWEEP (module doc) -> (the runs made, a line per failure)."""
+    """THE SWEEP and the OBSERVED runs (module doc) -> (the runs made, a line per failure)."""
     failures: list[str] = []
     table = {(phase, eff) for phase, effs in tl.PHASE_EFFECTS.items() for eff in effs}
     reached: dict[str, set[tuple[str, str]]] = {}
     baseline: dict[str, dict[str, Any]] = {}
+    base_faults: dict[str, int] = {}
     for name, sc in SCENARIOS.items():
-        reached[name] = calls(root / f"{name}-spy", sc)
+        reached[name] = calls(root / f"{name}-spy", sc) | calls(root / f"{name}-spy-observed", sc, OBSERVING)
         w = world(root / f"{name}-base", sc)
         w.run()
-        baseline[name] = w.outcome()
+        baseline[name], base_faults[name] = w.outcome(), w.faults()
         if tl.open_train(w.cdir, w.account) is not None:
             failures.append(f"{name}: the scenario leaves a train open with nothing injected")
+        o = world(root / f"{name}-observed", sc)
+        o.run(observing=OBSERVING)
+        failures += observed_failures(o, baseline[name], base_faults[name], f"{name} observed")
+        failures += [f"{name} observed: {s}" for s in o.said if "the observing read of" in s]
     for pair in sorted(table - set().union(*reached.values())):
         failures.append(f"{pair[0]} / {pair[1]}: no scenario calls this effect in this phase: it is unswept")
     runs = 0
@@ -547,12 +645,15 @@ def sweep(root: pathlib.Path, kinds: Iterable[str] = KINDS, whens: Iterable[str]
                     runs += 1
                     w = world(root / f"{name}-{phase}-{eff}-{kind}-{when}", sc)
                     w.injection = Injection(phase, eff, when, kind)
-                    w.run()
+                    w.run(observing=OBSERVING if phase == ts.OBSERVE else 0)
                     label = f"{name}: {kind} {when} {eff} in {phase}"
                     if not w.injection.fired:
                         unfired.add((phase, eff, kind, when))    # the effect itself raised in this scenario
                         continue
                     fired.add((phase, eff, kind, when))
+                    if phase == ts.OBSERVE:
+                        failures += observed_failures(w, baseline[name], base_faults[name], label)
+                        continue
                     if (st := tl.open_train(w.cdir, w.account)) is not None:
                         failures.append(f"{label}: train {st.train} still open in {st.phase} after {TICKS} ticks")
                     if (got := w.outcome()) != baseline[name]:
@@ -582,14 +683,16 @@ def no_train(w: World, exp: dict[str, Any]) -> list[str]:
 
 # ── the incidents ──────────────────────────────────────────────────────────────────────────────────────────────────
 def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
-    """Replay one recorded incident (module doc) -> a line per expectation it fails."""
+    """Replay one recorded incident (module doc) -> a line per expectation it fails. An incident with a `schedule`
+    replays the recorded ticks at their recorded times (UTC stamps; `act`, or `observe`: a tick in which the driver did
+    not act), and its journal events may carry their recorded `at`."""
     spec = json.loads(path.read_text(encoding="utf-8"))
     w = World(root, spec["ready"], red=spec.get("red", ()), verdicts=spec.get("verdicts"),
               members=spec.get("members"), released=spec.get("released", ()), refuse_release=int(spec.get("refuse_release", 0)),
               account=spec.get("account", "mythos"), stale=spec.get("stale"), main_red=spec.get("main_red", ()),
               main_moves=spec.get("main_moves"), merge_only=spec.get("merge_only"), flaky=spec.get("flaky"),
               n=int(spec.get("n", 20)), findings=spec.get("findings"), paths=spec.get("paths"),
-              again=spec.get("again"), filed_at=spec.get("filed_at"),
+              again=spec.get("again"), filed_at=spec.get("filed_at"), gate_s=float(spec.get("gate_s", 0)),
               reboots=spec.get("reboots", ()), starters=spec.get("starters"))
     for wt in spec.get("launched", []):
         w.launches.append((str(root / "wt" / wt), EPOCH - 1))
@@ -601,17 +704,26 @@ def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
             ev = {"branch": f"train-{ev['subject']}", "worktree": str(root / "wt" / ev["subject"]), "head": "c0ffee" + ev["subject"],
                   "base": "base", "dropped": {}, **ev}
         if kind == "gate-launched":
-            ev = {"worktree": str(root / "wt" / ev["subject"]), "head": "c0ffee" + ev["subject"], "launched": EPOCH - 1, **ev}
+            ev = {"worktree": str(root / "wt" / ev["subject"]), "head": "c0ffee" + ev["subject"], **ev,
+                  "launched": utc(ev["launched"]) if isinstance(ev.get("launched"), str) else EPOCH - 1}
         if kind == "leased":
             ev = {"worktree": str(root / "wt" / ev["subject"]), "holder": ev["subject"], **ev}
             w.leases[ev["worktree"]] = (ev["holder"], ev["lease"], w.boot)
         if kind == "built":
             w.worktrees.add(ev["worktree"])
-        t += 1
+        t = utc(ev.pop("at")) if "at" in ev else t + 1
         ts.append(ts.journal_path(w.lane(), spec["train"]), t, kind, **ev)
     if crash := spec.get("crash"):
         w.injection = Injection(crash["phase"], crash["effect"], crash["when"], crash["kind"], int(crash.get("times", 1)))
-    w.run(int(spec.get("ticks", TICKS)))
+    if schedule := spec.get("schedule"):
+        for how, at in schedule:
+            w.t = utc(at)
+            if how == "act":
+                w.tick()
+            else:
+                w.observe_tick(spec.get("observe_why", OBSERVE_WHY))
+    else:
+        w.run(int(spec.get("ticks", TICKS)))
     exp = spec["expect"]
     out: list[str] = []
     if exp.get("no_train"):
@@ -668,7 +780,32 @@ def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
                 for why in x["whys"] if holder not in why]
     if "leases_left" in exp and w.outcome()["leases"] != exp["leases_left"]:
         out.append(f"the lane's leases left held: {w.outcome()['leases']}, expected {exp['leases_left']}")
+    if "read" in exp:
+        out += read_back(events, exp["read"])
+    out += w.holds()
     return out + kept(w, tid, events, exp)
+
+
+def read_back(events: list[dict[str, Any]], exp: dict[str, Any]) -> list[str]:
+    """When the train's first gate was read back (an incident's `read`): its `class`; journaled within `within_s` of
+    `at`, with its `minutes`; and, `by` observe, inside a hold, by a tick in which the driver did not act."""
+    i = next((k for k, e in enumerate(events) if e["event"] == "gate-read"), None)
+    if i is None:
+        return ["no `gate-read`: the gate was never read back"]
+    ev, out = events[i], []
+    if ev.get("class") != exp["class"]:
+        out.append(f"the gate read back {ev.get('class')}, expected {exp['class']}")
+    lo = utc(exp["at"])
+    if not lo <= float(ev["t"]) <= lo + float(exp.get("within_s", 60)):
+        out.append(f"the gate's end was journaled at {ev['at']}, expected within {exp.get('within_s', 60)} s of {exp['at']}")
+    if "minutes" in exp and abs(float(ev.get("minutes") or 0) - float(exp["minutes"])) > 0.2:
+        out.append(f"the gate's minutes are {ev.get('minutes')}, expected {exp['minutes']}")
+    if exp.get("by") == ts.OBSERVE:
+        held = [k for k, e in enumerate(events[:i]) if e["event"] == "held" and e.get("cause") == ts.OBSERVE]
+        ended = [k for k, e in enumerate(events) if e["event"] == ts.HOLD_ENDED]
+        if not held or not any(k > i for k in ended) or any(held[-1] < k < i for k in ended):
+            out.append("the gate's end was not journaled inside a hold: an acting tick read it, not the observing one")
+    return out
 
 
 def kept(w: World, tid: str, events: list[dict[str, Any]], exp: dict[str, Any]) -> list[str]:
@@ -678,8 +815,10 @@ def kept(w: World, tid: str, events: list[dict[str, Any]], exp: dict[str, Any]) 
     `gate-read` that entered UNJUDGED; and every gate launched after a hold launched once the hold ended. Of a release
     held for a case observed only the second time (section 3.1): `notices`, the notices the account was sent;
     `released_not_before`, the tick its defect was filed; `unobserved`, {case: [the numbers of the runs that could not
-    judge it, then of the run that passed it]}, read from its `unobserved` events."""
+    judge it, then of the run that passed it]}, read from its `unobserved` events. An OBSERVE hold's events are none of
+    these (`train_state.observe_hold`): they bound the ticks in which the driver did not act."""
     out: list[str] = []
+    events = [e for e in events if not ts.observe_hold(e)]
     names = [e["event"] for e in events]
     own = sum(1 for wt, _ in w.launches if pathlib.Path(wt).name == tid)
     if "own_gates" in exp and own != exp["own_gates"]:

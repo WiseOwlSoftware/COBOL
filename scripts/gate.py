@@ -328,12 +328,10 @@ class Gate:
         RUNS_LOCK_WAIT_S: its holder hung."""
         self.run_root.mkdir(parents=True, exist_ok=True)
         lock_path = self.run_root / RUNS_LOCK
-        deadline = time.monotonic() + RUNS_LOCK_WAIT_S
-        while (lock := ExclusiveLock.try_take(lock_path, f"new run (pid {os.getpid()})")) is None:
-            if time.monotonic() >= deadline:
-                raise TimeoutError(f"the run root's lock {lock_path} stayed held for {RUNS_LOCK_WAIT_S:.0f} s, by "
-                                   f"{ExclusiveLock.holder(lock_path) or '(no label)'}")
-            time.sleep(0.01)
+        lock = ExclusiveLock.take(lock_path, f"new run (pid {os.getpid()})", RUNS_LOCK_WAIT_S, poll_s=0.01)
+        if lock is None:
+            raise TimeoutError(f"the run root's lock {lock_path} stayed held for {RUNS_LOCK_WAIT_S:.0f} s, by "
+                               f"{ExclusiveLock.holder(lock_path) or '(no label)'}")
         with lock:
             runs = run_dirs(self.run_root)
             run = self.run_root / f"{(run_order(runs[-1].name)[0] if runs else 0) + 1:06d}-{self.now():%Y%m%dT%H%M%SZ}"
