@@ -21,5 +21,14 @@ records and logs (6 cases, red on the base): the train's and its members' report
 branch briefed by exactly the refusing lines, none on the next tick or in OBSERVE, none under a stop or above the quota
 line, the park and the planner's offer, a finisher's moved head published and reviewed.
 
+**The BOUNCED row's finisher.** A merge-group red that ends the landing lane's queue watch (a class it does not
+re-queue, a second red, a re-queue that failed or did not take) is a BOUNCE stop (`land_lane.bounce_stop`), the review
+lane's like CONFLICT and REFUSAL: ONE finisher per head, a train's branch as any other's, briefed by the watch's own
+record (`bounce_brief`), collecting nothing; `plan_stop` is the one recovery of REFUSAL and BOUNCE, and a BOUNCE hold
+parks no train. The enqueue unit is offered no BOUNCE stop, and a red held for its cause's fix stays the operator's
+alert. `test_bounced_train.py` replays pull request #2765 (`train-20261213T083925Z`, bounced twice, left BOUNCED with
+no finisher on an account with no enqueue unit; 7 of 38 recorded watches that ended at a red were never followed);
+kb/Work PB7120/2026-12-13-bounce-finisher.md.
+
 **Found on the way:** the attempt logs' first lines are overwritten by the runner's own lines on Windows (a handle
 inherited by another process carries no append mode), kb/Work PB7122.
