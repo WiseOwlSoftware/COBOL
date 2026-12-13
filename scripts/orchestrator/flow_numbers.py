@@ -32,12 +32,15 @@ Over a window ending now (default 7 days):
      origin/main before this branch began (a landed partial: the note stayed open and a later branch took the rest), or
      (c) this branch's ledger group names it in `continues` (the chain's own record). A BLOCKED, DONE or READY earlier
      branch is live: two such branches on one note are the duplicate this number watches.
-  6  TRAINS WITH NO OUTCOME per 100 built: over the lanes under `<coord>/train-lane/<lane>/history.jsonl` (both accounts),
-     the trains whose first event is inside the window. A train is BUILT when its history holds a `built` event, or a
-     `build-failed` one with none (a build that found nothing to merge). Its bisection subsets (`<id>-b<n>`) belong to it.
-     It HAS AN OUTCOME when a `finished` event carries `green` or `red`; every other built train has none: build-failed
-     "nothing to build", stopped, hung with no verdict, never finished. The one train a lane's `cycle.json` names, younger
-     than IN_FLIGHT_MAX_H hours, is in flight, counted in neither figure; an older one is a wedge and counts as no outcome.
+  6  TRAINS WITH NO OUTCOME per 100 built: over every lane under `<coord>/train-lane/<lane>/` (both accounts), the
+     trains whose first event is inside the window, each read from its journal (`trains/<id>.jsonl`, train_state.py),
+     and a train older than the journals from the lane's retired `history.jsonl` (and `cycle.json`), never written again.
+     A train is BUILT when its record holds a `built` event, or a `build-failed` one with none (a build that found nothing
+     to merge). Its bisection subsets (`<id>-b<n>`) belong to it. It HAS AN OUTCOME when a `finished` event carries
+     `green` or `red`; every other built train has none: build-failed "nothing to build", parked, hung with no verdict,
+     never finished. An open train (its journal's fold is not terminal; in the retired record, the train `cycle.json`
+     names) younger than IN_FLIGHT_MAX_H hours is in flight, counted in neither figure; an older one is a wedge and counts
+     as no outcome.
 
 A number whose input cannot be read prints UNMEASURED and the reason; it is never a default.
 """
@@ -63,6 +66,7 @@ for _p in (HERE, REPO / "scripts", REPO / "scripts" / "spec", REPO / "scripts" /
 import coord  # noqa: E402
 import landing_measure  # noqa: E402
 import reports  # noqa: E402
+import train_state as ts  # noqa: E402
 import usage_report  # noqa: E402
 import work  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
@@ -262,7 +266,8 @@ LandedAt = Callable[[str, "str | None"], "dt.datetime | None"]
 
 def merge_times(cdir: pathlib.Path) -> dict[str, dt.datetime]:
     """{branch: when it merged into main}, the earliest, from the landing measure's records (`branch`, `merged`) and,
-    for a record of a TRAIN branch, the members the train lane's history gives that train (its `built` event, or the
+    for a record of a TRAIN branch, the members the train lane gives that train or subset: a journal's `built` event of
+    that subject (its `merged`), or, for a train older than the journals, the retired history's `built` event (or the
     `bisect` event of a `-b<n>` subset): a train lands its members under the train's own branch name."""
     members: dict[str, list[str]] = {}
     for f in sorted((cdir / "train-lane").glob("*/history.jsonl")):
@@ -270,6 +275,11 @@ def merge_times(cdir: pathlib.Path) -> dict[str, dt.datetime]:
             tid = e.get("subset") if e.get("event") == "bisect" else e.get("train") if e.get("event") == "built" else None
             if tid and e.get("members"):
                 members[tid] = e["members"]
+    for lane in sorted(p for p in (cdir / "train-lane").glob("*") if p.is_dir()):
+        for path in ts.journals(lane):
+            for e in ts.read(path):
+                if e.get("event") == "built" and e.get("subject") and e.get("merged"):
+                    members[str(e["subject"])] = list(e["merged"])
     out: dict[str, dt.datetime] = {}
     for rec in landing_measure.read_all(cdir / "landing-measurements.jsonl"):
         if not rec.get("merged") or not rec.get("branch"):
@@ -432,23 +442,48 @@ def lane_trains(events: list[dict], in_flight: str | None, now: dt.datetime) -> 
     return out
 
 
+def journal_trains(lane: pathlib.Path, now: dt.datetime) -> dict[str, dict]:
+    """lane_trains' record of each train of one lane's journals (train_state.py): an open train (its fold not terminal) is
+    the one in flight; a PARKED one has no outcome."""
+    out = {}
+    for path in ts.journals(lane):
+        events = ts.read(path)
+        st = ts.fold(events)
+        kinds = {e["event"] for e in events}
+        if st is None or not kinds & {"built", "build-failed"}:
+            continue
+        first = landing_measure.iso_time(events[0]["at"])
+        out[st.train] = {"first": first,
+                         "outcome": st.outcome if st.phase == ts.FINISHED and st.outcome in TRAIN_OUTCOMES else None,
+                         "failed": "built" not in kinds,
+                         "flying": (not st.terminal and "built" in kinds
+                                    and (now - first).total_seconds() / 3600 < IN_FLIGHT_MAX_H)}
+    return out
+
+
 def train_figures(cdir: pathlib.Path, since: dt.datetime, now: dt.datetime) -> dict:
-    files = sorted((cdir / "train-lane").glob("*/history.jsonl"))
-    if not files:
-        return unmeasured(f"no train-lane/<lane>/history.jsonl under {cdir}")
+    root = cdir / "train-lane"
+    lanes_found = [p for p in sorted(root.glob("*")) if p.is_dir() and (ts.journals(p) or (p / "history.jsonl").is_file())]
+    if not lanes_found:
+        return unmeasured(f"no train journal (train-lane/<lane>/{ts.JOURNALS}/*.jsonl) and no retired "
+                          f"train-lane/<lane>/history.jsonl under {cdir}")
     built = flying = none = failed = 0
     lanes: dict[str, int] = {}
     try:
-        for f in files:
-            cycle = coord.read_json(f.parent / "cycle.json", None)
-            for t in lane_trains(read_history(f), (cycle or {}).get("train"), now).values():
+        for lane in lanes_found:
+            got = journal_trains(lane, now)
+            if (hist := lane / "history.jsonl").is_file():
+                cycle = coord.read_json(lane / "cycle.json", None)
+                for tid, t in lane_trains(read_history(hist), (cycle or {}).get("train"), now).items():
+                    got.setdefault(tid, t)
+            for t in got.values():
                 if t["first"] < since:
                     continue
                 if t["flying"]:
                     flying += 1
                     continue
                 built += 1
-                lanes[f.parent.name] = lanes.get(f.parent.name, 0) + 1
+                lanes[lane.name] = lanes.get(lane.name, 0) + 1
                 if t["outcome"] is None:
                     none += 1
                     failed += t["failed"]
