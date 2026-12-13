@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Cases of landing_states.py (DESIGN-landing-pipeline.md sections 7.4 and 7.5): the states table's drift test (every
-state the branch survey can return has an owner, an exit, a deadline and a recovery) and the rule of evidence, replayed
+"""Cases of landing_states.py (DESIGN-landing-pipeline.md sections 6.2, 7.4 and 7.5): the states table's drift test (every
+state the branch survey can return has an owner, an exit, a deadline and a recovery), the rule of evidence, replayed
 on the recorded abandon of a8a2e744f9 (`decision-class-20261212` of `scripts/selftests/orchestrator/jobs/fixtures.py`)
-and on review train-20261213T182238Z's finding that a GREEN gate record of an ancestor read as one at the tip.
+and on review train-20261213T182238Z's finding that a GREEN gate record of an ancestor read as one at the tip, and a
+hand integration's one declaration, its name (the survey's replays of it are `prune_worktrees.py --self-test`'s).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/landing_states/test_landing_states.py"""
 from __future__ import annotations
 
@@ -160,6 +161,28 @@ def case_040_replay_a_green_record_of_an_ancestor_is_no_green_gate_at_the_tip(ex
     expect.equal("with no origin/main to read, neither reads the ancestor's record as the tip's (the close before took "
                  "the tip as the base where git computed no merge base)", (close.gate(code_wt, code_tip)[0], green(a)),
                  ("NONE", False))
+
+
+def case_050_a_hand_integration_is_declared_by_its_name_alone(expect):
+    """DESIGN-landing-pipeline.md section 6.2: the name `integration-<slug>` is a hand integration's one declaration,
+    for its local branch and for origin's copy of it, and the rows it carries are the IN FLIGHT rows naming it."""
+    names = ("integration-all", "origin/integration-all", "integration-", "integration", "acct1-pipeline-all",
+             "train-20261213T182238Z", "w1a-integration-all")
+    expect.equal("a branch named integration-<slug> is one, local or origin's copy; a bare prefix and any other name are "
+                 "not", [ls.integration(n) for n in names], [True, True, False, False, False, False, False])
+    rows = [{"name": "pins", "state": "IN FLIGHT", "carrier": "integration-all", "why": "contained in integration-all"},
+            {"name": "remote", "state": "IN FLIGHT", "carrier": "origin/integration-all", "why": "contained in it"},
+            {"name": "pred", "state": "IN FLIGHT", "carrier": "succ", "why": "contained in succ"},
+            {"name": "fresh", "state": "IN FLIGHT", "carrier": "", "why": "changed 3 min ago"},
+            {"name": "held", "state": ls.HELD, "carrier": "", "why": "HELD by pins"},
+            {"name": "landed", "state": "LANDED", "carrier": "integration-all", "why": "MERGED"}]
+    expect.equal("integration_carried reads the IN FLIGHT rows an integration carries, with their why; no other carrier's "
+                 "row, no row in flight by its own work, no HELD or LANDED row",
+                 ls.integration_carried(rows), {"pins": "contained in integration-all", "remote": "contained in it"})
+    row = prune_worktrees.Row("pins", "UNLANDED", [], [], 1, None, None, 0, 600.0, "x", state="IN FLIGHT",
+                              why="contained in integration-all", carrier="integration-all")
+    expect.equal("... read off the survey's own rows as off the lanes' reading of them",
+                 (ls.integration_carried([row]), ls.held([row])), ({"pins": "contained in integration-all"}, {}))
 
 
 if __name__ == "__main__":
