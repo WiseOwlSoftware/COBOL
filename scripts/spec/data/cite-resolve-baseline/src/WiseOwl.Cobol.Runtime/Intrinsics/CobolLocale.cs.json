@@ -1,0 +1,74 @@
+[
+ {
+  "line": 80,
+  "citation": "§2023:15.52.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 99,
+  "citation": "§2023:15.53.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 106,
+  "citation": "§2023:15.53.3",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 159,
+  "citation": "§2023:15.97.4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 169,
+  "citation": "§2023:15.57.4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 178,
+  "citation": "§2023:15.57.4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 201,
+  "citation": "§2023:15.51.4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 202,
+  "citation": "§2023:15.52.4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 203,
+  "citation": "§2023:15.53.4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 204,
+  "citation": "§2023:15.54.4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 205,
+  "citation": "§2023:15.97.4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ },
+ {
+  "line": 206,
+  "citation": "§2023:15.57.4",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ }
+]

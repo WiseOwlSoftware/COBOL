@@ -2405,7 +2405,7 @@ whole design (`_controls`, `_description`, `_screens`, `_nextGroup`, `_layout`, 
 part takes the parts it calls as constructor arguments), so the caller's text is already final when a later step moves it. Kept,
 the rule leaves no re-read in the decomposition, so every step is a plain implementer's.
 *Three other records are keyed by this file's path, and each step that moves what they name keeps them* (rule 4: the move
-changes every reference in the same change): the CITATIONS audit's debt baseline (`scripts/spec/data/cite-resolve-baseline.json`,
+changes every reference in the same change): the CITATIONS audit's debt baseline (`scripts/spec/data/cite-resolve-baseline/`, one file per source,
 matched on file, citation and kind: 16 entries in members of steps 1, 6, 7, 12 and 13), whose entry is re-keyed to the new file
 by hand, the count unchanged, because repairing the citation would change the moved member's text (that repair is a fix-lane
 change of its own) and `--write-baseline` refuses to add an entry; semgrep's list of files its parser cannot read

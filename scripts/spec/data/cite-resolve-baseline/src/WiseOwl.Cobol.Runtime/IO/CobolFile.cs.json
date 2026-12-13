@@ -1,0 +1,32 @@
+[
+ {
+  "line": 73,
+  "citation": "§2023:12.4.5.3 GR3",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 194,
+  "citation": "§2023:9.1.13.6 item 4",
+  "kind": "designator-not-canonical",
+  "reason": "its canonical form §2023:9.1.13.6 item 4b is refused (item-is-a-rule): derive the designator"
+ },
+ {
+  "line": 194,
+  "citation": "§2023:9.1.13.6 item 4",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:9.1.13.6 item 4: the catalog holds that item as the numbered rule GR4 of 9.1.13.6: cite §2023:9.1.13.6 GR4"
+ },
+ {
+  "line": 252,
+  "citation": "§2023:14.9.49.4 GR6",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ },
+ {
+  "line": 257,
+  "citation": "§2023:14.9.49.4 GR6",
+  "kind": "designator-not-canonical",
+  "reason": "a list of designators: no one designator says it"
+ }
+]

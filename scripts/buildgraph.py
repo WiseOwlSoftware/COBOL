@@ -391,6 +391,21 @@ def _excluded(path: str, entry: str, cls: lane_classification.Classification) ->
     return lane_classification.under(path, entry)
 
 
+#: A class's partition suffix: `<name>_P<n>` is a slot of `<name>`, its own measured row and its own listed class.
+PARTITION_SUFFIX = re.compile(r"_P\d+$")
+#: The drift stage's rule (Graph.drift_stage): a class whose name ends with one of these.
+DRIFT_STAGE_SUFFIXES = ("DriftTests", "RatchetTests")
+#: The drift classes the stage leaves to the population, each with why.
+DRIFT_STAGE_EXCLUDED = {
+    "WiseOwl.Cobol.Tests.RepoDrift.AnalyzerBuildsOnceDriftTests":
+        "a Release build of the runtime in a copy of the tree: minutes, and it hangs under host load (kb/Work PB6641; "
+        "kb/Work PB7075 gives build-spawning tests a target of their own)",
+    "WiseOwl.Cobol.Tests.Conformance.BothRunnersVerdictDriftTests":
+        "the suite's in-process judgement (JudgedSuite: a compile and a run of every suite test, in partitions), a "
+        "behaviour class pinning no file: 1,107 of the stage's 2,786 s of measured class time and its longest host",
+}
+
+
 @dataclass(frozen=True)
 class Graph:
     """The targets file: every target by name (in the file's order), the facets a key may cover, and a TOPOLOGICAL ORDER
@@ -400,6 +415,9 @@ class Graph:
     order: tuple[str, ...]
     #: What the preflight may cost; None when no target declares a preflight.
     preflight_budget: PreflightBudget | None = None
+    #: The drift stage's additions (`preflight.drift_stage`): a class that pins a file under a name that is no
+    #: `*DriftTests` or `*RatchetTests`, with why.
+    drift_extra: tuple[tuple[str, str], ...] = ()
 
     @classmethod
     def of(cls, targets: Mapping[str, Target], facets: tuple[str, ...],
@@ -447,6 +465,26 @@ class Graph:
         """THE GATE'S PREFLIGHT: each test target's declared classes, by the assembly it runs; a target
         that declares none is absent."""
         return {t.assembly: t.preflight for t in self.tests().values() if t.preflight}
+
+    def drift_stage(self, listed: Mapping[str, Iterable[str]]) -> tuple[dict[str, tuple[str, ...]], list[str]]:
+        """THE DRIFT STAGE (DESIGN-landing-pipeline.md section 5.1): (assembly -> its stage classes, the
+        classes left out as 'Class (why)'). `listed` is each assembly's classes as its built listing names them. A class is
+        in the stage when its name, less a partition suffix `_P<n>`, ends `DriftTests` or `RatchetTests`, or when the
+        targets file adds it (`drift_extra`). By rule, never by measurement: an unmeasured class runs. Only
+        DRIFT_STAGE_EXCLUDED is left out, each with why."""
+        extra = {c for c, _ in self.drift_extra}
+        stage: dict[str, set[str]] = {}
+        left: set[str] = set()
+        for asm, classes in listed.items():
+            for c in classes:
+                whole = PARTITION_SUFFIX.sub("", c)
+                if not (whole.rsplit(".", 1)[-1].endswith(DRIFT_STAGE_SUFFIXES) or whole in extra):
+                    continue
+                if whole in DRIFT_STAGE_EXCLUDED:
+                    left.add(f"{whole.rsplit('.', 1)[-1]} ({DRIFT_STAGE_EXCLUDED[whole]})")
+                    continue
+                stage.setdefault(asm, set()).add(c)
+        return {a: tuple(sorted(c)) for a, c in sorted(stage.items())}, sorted(left)
 
     def tests(self) -> dict[str, TestTarget]:
         return {n: t for n, t in self.targets.items() if isinstance(t, TestTarget)}
@@ -541,7 +579,29 @@ def load_targets(path: Path = TARGETS_FILE) -> Graph:
     except (KeyError, TypeError, ValueError) as e:
         raise GraphError(f"the preflight budget is malformed ({type(e).__name__}: {e}): it declares `weights`, "
                          "`class_weight_s` and `total_weight_s`") from None
-    return Graph.of(targets, facets, preflight_budget)
+    extra = (data.get("preflight") or {}).get("drift_stage") or {}
+    if not isinstance(extra, dict) or not all(isinstance(k, str) and isinstance(v, str) and v.strip() for k, v in extra.items()):
+        raise GraphError("`preflight.drift_stage` is a map of fully qualified class -> why it is in the drift stage")
+    return replace(Graph.of(targets, facets, preflight_budget), drift_extra=tuple(sorted(extra.items())))
+
+
+def drift_stage_findings(repo: Path, graph: Graph) -> list[str]:
+    """THE DRIFT STAGE'S ADDITIONS, part of the BUILD TARGETS audit (`check`): each class `preflight.drift_stage` adds is
+    declared in a C# source of a test target's project whose namespace it carries, and is not already in the stage by its
+    name."""
+    findings: list[str] = []
+    for cls, _why in graph.drift_extra:
+        short = cls.rsplit(".", 1)[-1]
+        if short.endswith(DRIFT_STAGE_SUFFIXES):
+            findings.append(f"drift_stage: {cls} is in the stage by its name already; list only a class the rule misses")
+        owner = next((t for t in graph.tests().values() if cls.startswith(f"WiseOwl.Cobol.Tests.{t.assembly}.")), None)
+        if owner is None:
+            findings.append(f"drift_stage: {cls} names no test target's namespace")
+            continue
+        sources = (p for p in (repo / owner.project).rglob("*.cs") if not {"bin", "obj"} & set(p.relative_to(repo / owner.project).parts))
+        if not any(re.search(rf"\bclass\s+{re.escape(short)}\b", p.read_text(encoding="utf-8", errors="replace")) for p in sources):
+            findings.append(f"drift_stage: {cls} is declared in no C# source of {owner.project}")
+    return findings
 
 
 def preflight_findings(repo: Path, graph: Graph) -> list[str]:
@@ -1723,7 +1783,8 @@ def check(repo: Path = REPO) -> int:
                 "its hosts could run a suite its key does not name"
                 for name, t in graph.tests().items() for d in t.depends if graph.targets[d].env not in scans[name].handed]
     statics = [f for t in graph.generated().values() for f in static_check(repo, t, tracked[0])]
-    findings = findings_of(graph.tests(), scans) + unhanded + statics + preflight_findings(repo, graph)
+    findings = (findings_of(graph.tests(), scans) + unhanded + statics + preflight_findings(repo, graph)
+                + drift_stage_findings(repo, graph))
     for f in findings:
         print(f"  {f}")
     residue = ", ".join(f"{name} {len(sc.roots)}" for name, sc in scans.items() if graph.targets[name].broad)

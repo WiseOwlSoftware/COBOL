@@ -17,12 +17,12 @@ workstream (W1 to W11, section 12).
 | An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | W2 | designed |
 | Locate by probe with a base control; MAIN RED stops the line | 4 | W3 | designed |
 | Build-spawning tests run in their own keyed target, alone | 3.2 | W4 | designed |
-| The drift stage before the population; READY is a stamp | 5.1, 5.2 | W5 | designed |
+| The drift stage before the population; READY is a stamp | 5.1, 5.2 | W5 | built but `Report.ready` requiring the stamp and the lane's detached stamp |
 | The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | designed |
 | The train lane's state machine, typed errors and the replay harness | 7, 11 | W7 | designed |
-| Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | designed |
+| Settlers after every clean merge; no scalar summary in a pin | 5.3, 5.4 | W8 | built but the edges ratchet's settler and the base-scoped growth audit |
 | Jobs: the lane supervises, resumes and closes every agent; the lane writes the report's head | 8 | W9 | designed |
-| The worktree lease | 9.1 | W10 | designed |
+| The worktree lease | 9.1 | W10 | built but the train lane's and the jobs' takes (W7, W9) |
 | The driver observes while the loop is stopped; a bounce is journaled | 9.2 | W11 | designed |
 
 ## 1. The measured basis
@@ -234,14 +234,17 @@ preflight caught.
 The declared preflight cannot simply grow: its budget is 16 s in all and 10 s a class, and the drift layer is 646
 classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTableOwnershipDriftTests` at 97 s).
 
-- **The drift stage.** After the declared preflight and before the rest of the population, the gate runs the drift
-  layer as a stage of its own: every class whose name ends `DriftTests` or `RatchetTests`, in every test target, and the
+- **The drift stage.** Beside the declared preflight and before the rest of the population, the gate runs the drift
+  layer in the same per-assembly preflight hosts (`gate_legs.Legs.preflight`, after joining the listings): every class whose name ends `DriftTests` or `RatchetTests`, in every test target, and the
   classes `build_targets.json` lists under `drift_stage` because they pin a file under another name
   (`RepositoryRoundTripCorpusTests`). The stage's hosts run at once, one per assembly, on every processor, so its wall
   time is minutes (the heaviest class bounds it), with no budget a new class can break: an unmeasured class runs in the
   stage like any other. A red stage ends the gate RED as a preflight red does, naming the case, and the population does
   not run; a green one leaves the population to run less the stage's cases (the population check reads both trx files,
   as it does for the preflight).
+- `buildgraph.DRIFT_STAGE_EXCLUDED` leaves two classes to the population, each with why: the build-spawning
+  `AnalyzerBuildsOnceDriftTests` (section 3.2) and `BothRunnersVerdictDriftTests`, the suite's in-process judgement,
+  which pins no file and weighs 1,107 s of the layer's measured class time.
 - The set is computed from the built assemblies' listings by one function (`buildgraph.Graph.drift_stage`); the BUILD
   TARGETS audit holds the `drift_stage` additions to classes that exist. `lane_health` prints the stage's median wall
   time and ⛔ past 6 minutes, the point at which the stage's members are chosen again by measured red history.
@@ -254,7 +257,9 @@ classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTab
 `Report.ready` is a regular expression over the word. `scripts/orchestrator/ready.py stamp <report>` runs
 `gate.py --audits-only` and `preflight.py` in the branch's worktree at a clean committed head and writes
 `**ready-check:** <head> · audits GREEN · preflight GREEN (<n> classes)` into the report; a red run writes nothing and
-prints the reds. `Report.ready` is true only for a report whose status is READY and whose `ready-check` head is its HEAD.
+prints the reds. `Report.stamped` is true for a report whose `ready-check` head is its HEAD (`reports.READY_CHECK`); `Report.ready`
+requires it in the same change as the lane's `ensure_stamp`, so no READY branch written before the stamp existed is
+stranded outside every train.
 The train lane does not skip an unstamped READY branch, and does not run the stamp inside its tick: `ensure_stamp`
 starts `ready.py stamp` detached, in a gate slot, in the branch's worktree under the lease (section 9.1; the probe
 worktree at the branch's tip when the branch's own is gone), journals `stamping` with the pid, and reads the result
@@ -285,6 +290,11 @@ gate is red on a pin nobody mis-edited.
   its red is a member's and is located.
 - The self-test runs each settler over a planted clean merge and fails when it writes outside its files, when a second
   run changes anything, or when its output differs from a fresh computation on the merged tree.
+- The table holds the citation baseline's settler (`audit_code_citations.py --write-baseline`). The edges ratchet's
+  settler needs the merged tree BUILT (its ratchet is a run of `ArchitectureEdgesDriftTests` with
+  `WISEOWL_COBOL_ARCH_EDGES_RATCHET=1`), so it joins where the gate builds, after the build and before the drift stage
+  (5.1); until it does, a `walkUses` both branches lowered is a red located like any other. A settler that fails or
+  writes outside its files has its writes put back, and the gate judges the tree as merged.
 
 ### 5.4 No scalar summary in a pin (W8)
 
@@ -480,9 +490,12 @@ all end the same way: reviewed at the new tip. BOUNCED after a finished finisher
 ### 9.1 The worktree lease (W10)
 
 `scripts/worktree_lease.py` is the one lock on a linked worktree. Its storage is git's own worktree lock
-(`<git dir>/worktrees/<name>/locked`), with one line of JSON as the reason: the holder's kind (`job`, `implementer`,
-`train`, `gate`, `land`, `hand`), its id (the job id, the dispatch ledger's entry, the train), the host's boot time,
-the time taken, why, and where its heartbeat is read. The survey's IN FLIGHT rule, `git worktree remove` and the
+(`<git dir>/worktrees/<name>/locked`), with one line as the reason: `lease ` and percent-encoded `key=value` fields (a
+reason holding a double quote or a backslash is C-quoted by `git worktree list --porcelain`, which every porcelain reader
+would then have to undo): the lease's id, the holder's kind (`job`, `implementer`, `train`, `gate`, `land`, `hand`), its
+id (the job id, the implementer's branch, the train), the host's boot time, the time taken, why, its heartbeat, and the
+reason it nests over (`under`). `worktree_lease.lock_kind` is the one classification of every reason the file holds
+(a live or stale lease, a hold, a live or dead agent harness's lock, a hand lock); `prune_worktrees` reads it. The survey's IN FLIGHT rule, `git worktree remove` and the
 operator's `HELD` holds already read that file; the lease gives it one writer and one shape. The lease lives in the
 worktree, never in a process's environment: the implementers of one wave are subagents of one session and share its
 environment and its pid.
@@ -498,10 +511,17 @@ environment and its pid.
   free, and run under a `job` or `implementer` lease only when handed its id (`--lease`); the `pre-commit` and
   `pre-merge-commit` hooks under `.githooks/` refuse a commit in a worktree whose lease is a `gate`'s or a `land`'s.
   A commit made mid-gate by another agent, the TreeMoved red, is refused at the commit.
-- **Alive.** A lease is alive while its heartbeat is fresh: a job's runner writes it each poll (8.1), an implementer's
-  is its dispatch ledger entry's own heartbeat, a gate's and a landing's are their locks. A lease with a stale heartbeat
-  or another boot's time is stale; the next taker takes it over and journals `lease-stolen`. A host restart therefore
-  frees every lease and leaves every job dead with no outcome, which section 8.2 recovers.
+- **Nesting.** A gate or a landing handed a lease's id, and one that finds a lock that is no lease (an agent harness's
+  `(pid N)` lock, an operator's hold), nests: its lease records the old reason in `under`, and its release writes it
+  back. A starter of work (`job`, `implementer`, `train`, `hand`) never nests over a live lock that is not a lease.
+- **Alive.** A lease is alive while its heartbeat is fresh: a job's runner (the review lane's, section 8.1's) touches
+  its file each poll; an implementer's is its worktree's own writes (its index and HEAD's log, quiet at most 90 minutes:
+  an implementer dispatched by hand has no ledger entry); a gate's and a landing's is their own process, read with its
+  start time so a reused pid is not its writer; a hand lease has none and lives until released. A lease with a stale
+  heartbeat or another boot's time is stale; the next taker takes it over and journals `lease-stolen`. A host restart
+  therefore frees every lease and leaves every job dead with no outcome, which section 8.2 recovers.
+- **Events.** A take-over appends `lease-stolen` to `<coord>/landing/leases.jsonl`; a hand take appends `hand` there and
+  to `<coord>/landing/hand.jsonl` (section 10), which `lane_health` counts.
 
 The gate lock and the land lock stay: they order gates and landings inside a lease.
 

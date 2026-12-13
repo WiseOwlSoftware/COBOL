@@ -36,15 +36,15 @@ public sealed class NameTableOwnershipDriftTests
     /// entry may carry.</summary>
     private static readonly string[] StayingClasses = ["KEYWORD", "SAMESYMBOL", "EXTERNAL", "MESSAGE"];
 
-    /// <summary>The classifications only shrink: a new entry raises its ceiling here, in review's sight. An entry of
-    /// <c>string-parameter-members.json</c> is a member whose <c>string</c> is no COBOL name: the diagnostic's words (the phrase, the
-    /// format clause, the declarative section, the relational operator), the PICTURE character-string and its expansion, the entry
-    /// being defined, or an alphabet-name or class-name carried as its context. A lookup that takes the written word as its parser
-    /// context and keeps only the diagnostic's strings belongs here, not in the table. An entry of the comparisons file resolves no
-    /// written name: a word of the standard or the implementor (KEYWORD), an externalized or compilation-variable name (EXTERNAL),
-    /// or one of the other staying classes.</summary>
-    private const int StringMembersCeiling = 135;
-    private const int ComparisonsCeiling = 93;   // PB6912: CarrierTypes.Of maps the universal object reference to the runtime root, the twin of OoEmitter.OoReturnClrType's comparison
+    // The classifications hold entries only, never a count beside them (DESIGN-landing-pipeline.md section 5.3: a ceiling two branches
+    // each raise by one merges clean into a value one short): a new entry is a decision that carries its reason, in
+    // review's sight in the file's own diff. An entry of
+    // `string-parameter-members.json` is a member whose `string` is no COBOL name: the diagnostic's words (the phrase, the
+    // format clause, the declarative section, the relational operator), the PICTURE character-string and its expansion, the entry
+    // being defined, or an alphabet-name or class-name carried as its context. A lookup that takes the written word as its parser
+    // context and keeps only the diagnostic's strings belongs here, not in the table. An entry of the comparisons file resolves no
+    // written name: a word of the standard or the implementor (KEYWORD), an externalized or compilation-variable name (EXTERNAL),
+    // or one of the other staying classes.
 
     /// <summary>Where every run writes its findings, one per line.</summary>
     private static readonly string MeasuredFile = Path.Combine(AppContext.BaseDirectory, "name-table-ownership.measured.txt");
@@ -146,8 +146,6 @@ public sealed class NameTableOwnershipDriftTests
     public void EveryStringTakingMember_ThatGivesASymbol_IsClassified()
     {
         StringMembers file = Load<StringMembers>(StringMembersFile);
-        Assert.True(file.Members.Count <= StringMembersCeiling,
-            $"{Path.GetFileName(StringMembersFile)} holds {file.Members.Count} entries, over its ceiling {StringMembersCeiling}: the classification only shrinks");
         foreach (StringMember m in file.Members)
             Assert.False(string.IsNullOrWhiteSpace(m.Reason), $"{m.Member} carries no reason its string is no COBOL name");
         AssertClassified(3, file.Members.Select(m => m.Member), StringMembersFile);
@@ -159,8 +157,6 @@ public sealed class NameTableOwnershipDriftTests
     public void EveryNameComparison_OutsideSymbolTable_IsClassified()
     {
         NameComparisons file = Load<NameComparisons>(ComparisonsFile);
-        Assert.True(file.Sites.Count <= ComparisonsCeiling,
-            $"{Path.GetFileName(ComparisonsFile)} holds {file.Sites.Count} entries, over its ceiling {ComparisonsCeiling}: the classification only shrinks");
         foreach (NameComparison s in file.Sites)
         {
             Assert.True(StayingClasses.Contains(s.Class), $"{s.Site} is classified {s.Class}: only {string.Join(", ", StayingClasses)} stay outside the table");
