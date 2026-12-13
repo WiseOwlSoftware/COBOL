@@ -281,6 +281,53 @@ def case_090_trains_with_no_outcome_are_counted_from_both_lanes_histories(expect
     expect("an unreadable history is UNMEASURED, not a zero", "unreadable" in fn.train_figures(root, SINCE, NOW)[fn.UNMEASURED])
 
 
+def _journal(root: Path, lane: str, tid: str, events: list[tuple[str, str, dict]]) -> None:
+    """One train's journal (train_state.py): [(day and time, event, fields)]."""
+    import train_state as ts  # noqa: PLC0415
+    jp = ts.journal_path(root / "train-lane" / lane, tid)
+    for at, event, fields in events:
+        t = dt.datetime.fromisoformat(f"2026-12-{at}+00:00").timestamp()
+        ts.append(jp, t, event, **fields)
+
+
+def case_090b_trains_are_counted_from_their_journals_and_older_ones_from_the_retired_history(expect):
+    root = scratch_dir("flow-trains-journal-")
+    built = lambda tid, merged: ("built", {"subject": tid, "branch": f"train-{tid}", "worktree": "w", "head": "h",  # noqa: E731
+                                           "base": "b", "merged": merged, "dropped": {}})
+    planned = lambda tid: ("planned", {"train": tid, "members": [["m", "1" * 12]], "base": "b"})  # noqa: E731
+    _journal(root, "mythos", "J1", [("08T10:00:00", *planned("J1")), ("08T10:01:00", *built("J1", ["m"])),
+                                    ("08T10:30:00", "finished", {"outcome": "green", "bisect_gates": 0, "red": None})])
+    _journal(root, "mythos", "J2", [("08T11:00:00", *planned("J2")),
+                                    ("08T11:01:00", "build-failed", {"kind": "GIT", "why": "nothing to build"}),
+                                    ("08T11:02:00", "finished", {"outcome": "none", "bisect_gates": 0, "red": None})])
+    _journal(root, "mythos", "J3", [("08T12:00:00", *planned("J3")), ("08T12:01:00", *built("J3", ["m"])),
+                                    ("08T12:05:00", "parked", {"phase": "GREEN", "type": "TrainError", "text": "x", "errors": []})])
+    _journal(root, "mythos", "J4", [("09T19:00:00", *planned("J4")), ("09T19:01:00", *built("J4", ["m"]))])
+    _journal(root, "mythos", "J5", [("09T19:30:00", *planned("J5"))])
+    _journal(root, "operator", "J6", [("01T10:00:00", *planned("J6")), ("01T10:01:00", *built("J6", ["m"]))])
+    ev = lambda at, event, train, **kw: {"at": f"2026-12-{at}Z", "event": event, "train": train, **kw}  # noqa: E731
+    _hist(root, "mythos", [ev("07T10:00:00", "built", "H1", members=["m"]), ev("07T10:20:00", "finished", "H1", outcome="green"),
+                           ev("07T11:00:00", "built", "J1", members=["m"])])
+    fig = fn.train_figures(root, SINCE, NOW)
+    expect.equal("journals: J1 green, J2 built nothing, J3 parked, J4 open and young (in flight), J5 never built, J6 before "
+                 "the window; the retired history adds H1, and its record of J1 yields to the journal's",
+                 (fig["built"], fig["no_outcome"], fig["build_failed"], fig["in_flight"], fig["lanes"]),
+                 (4, 2, 1, 1, {"mythos": 4}))
+    late = fn.train_figures(root, SINCE, NOW + dt.timedelta(hours=fn.IN_FLIGHT_MAX_H + 1))
+    expect.equal("an open journal past IN_FLIGHT_MAX_H is a wedge: no outcome", (late["no_outcome"], late["in_flight"]), (3, 0))
+    only = scratch_dir("flow-trains-journal-only-")
+    _journal(only, "mythos", "K1", [("08T10:00:00", *planned("K1")), ("08T10:01:00", *built("K1", ["m"])),
+                                    ("08T10:30:00", "finished", {"outcome": "red", "bisect_gates": 1, "red": "m"})])
+    expect.equal("a lane with journals and no retired history is measured, not UNMEASURED",
+                 fn.train_figures(only, SINCE, NOW).get("per_100_built"), 0.0)
+    _journal(only, "mythos", "K2", [("08T10:00:00", *planned("K2")), ("08T10:01:00", *built("K2-b1", ["a"]))])
+    _journal(only, "mythos", "K2", [("08T10:02:00", *built("K2", ["a", "b"]))])
+    (only / "landing-measurements.jsonl").write_text(json.dumps({"branch": "train-K2-b1", "merged": "2026-12-08T12:00:00Z"})
+                                                     + "\n", encoding="utf-8", newline="\n")
+    expect.equal("a journal's `built` gives a train branch's members to the merge times",
+                 {k: v.hour for k, v in fn.merge_times(only).items()}, {"a": 12, "train-K2-b1": 12})
+
+
 def case_091_the_merge_of_a_train_member_is_read_from_the_train_lanes_history(expect):
     root = scratch_dir("flow-merge-")
     _hist(root, "mythos", [{"at": "2026-12-08T10:00:00Z", "event": "built", "train": "T1", "members": ["m1", "m2"]},

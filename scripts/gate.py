@@ -740,7 +740,7 @@ class Gate:
         stacks file, and what follows from it."""
         named = "; ".join(gate_watchdog.Hang(**h).said() for h in out.hung)
         return (f"{named} — a hang is no test red: the train lane attributes it only to a member whose diff touches the "
-                "code on its stacks (train_lane.py `on_hung`), and a hang in code no change touched is a main defect")
+                "code on its stacks (train_lane.py `locate`, a HUNG train), and a hang in code no change touched is a main defect")
 
     @staticmethod
     def _host_judgement(out: Outcome, run: Path) -> host_resources.Judgement:
