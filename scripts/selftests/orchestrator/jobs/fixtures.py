@@ -192,4 +192,38 @@ TURN_BACKS: dict[str, dict] = {
         'gate_log': r'E:\COBOL-coord\logs\train-lane-20261213T013219Z-b3-gate1.log',
         'idle_h': 12.4,
         'control': 'DECISION'},
+    'stamp-red-20261213T013219Z': {
+        'why': "The train lane's READY stamp of the same member found its head red: the gate's audits on its tree, "
+               'POINTS RECORD 85 (generate.py refuses the tree), as the lane replay of train 20261213T013219Z records '
+               'the stamp\'s answer; the stamp turned its READY report SPLIT under the stamp\'s heading, the section '
+               'the one train_lane.ensure_stamp writes from that answer at the member\'s head.',
+        'recorded': 'scripts/orchestrator/testdata/lane_replay/stamp-red-refused-generation-20261213T013219Z.json, '
+                    'the stamp answer of worktree-wf_b67b516c-edd-5',
+        'report': 'w20262476d-PB2-report.md',
+        'branch': 'worktree-wf_b67b516c-edd-5',
+        'worktree': r'E:\COBOL\.claude\worktrees\wf_b67b516c-edd-5',
+        'base': '17e1dc2a65',
+        'head': '95cd2eca231642a734a7d10a314ca8981457860b',
+        'first_line': 'SPLIT\n# PB2 — implementer report',
+        'status_line': '**Status:** SPLIT · **account:** `mythos` · **turns:** ~75 of 400 · **worktree:** '
+                       r'`E:\COBOL\.claude\worktrees\wf_b67b516c-edd-5` · **branch:** `worktree-wf_b67b516c-edd-5` · '
+                       '**base:** `17e1dc2a65` · **HEAD:** `95cd2eca231642a734a7d10a314ca8981457860b`',
+        'heading': '## Ready stamp RED at 95cd2eca2316',
+        'section': "The train lane's READY stamp (`ready.py stamp`) ran at `95cd2eca2316` in "
+                   r'E:\COBOL\.claude\worktrees\wf_b67b516c-edd-5 and is not GREEN: === GATE AUDITS: RED — POINTS '
+                   "RECORD 85 — the gate's 43 audit(s) (full lane, base cb55149c0a0d) in 32.0s; fix it before READY: "
+                   "the train's gate would be RED on it ===.\n"
+                   '- POINTS RECORD 85: === CONFORMANCE SUITE: RED — 1 refusal(s) over 11992 test(s) ===\n'
+                   '- POINTS RECORD 85: === POINTS 85: STALE — generate.py refuses the tree; run '
+                   '`generate.py --check` and fix it first ===\n'
+                   r'The stamp journal: E:\COBOL-coord\train-lane\mythos\stamps\worktree-wf_b67b516c-edd-5.jsonl. No '
+                   'train carries a report that is not stamped: fix it at its root; the lane writes READY at the new '
+                   'head when its finisher job closes, and stamps it.',
+        'reds': ["=== GATE AUDITS: RED — POINTS RECORD 85 — the gate's 43 audit(s) (full lane, base cb55149c0a0d) "
+                 "in 32.0s; fix it before READY: the train's gate would be RED on it ===",
+                 'POINTS RECORD 85: === CONFORMANCE SUITE: RED — 1 refusal(s) over 11992 test(s) ===',
+                 'POINTS RECORD 85: === POINTS 85: STALE — generate.py refuses the tree; run `generate.py --check` '
+                 'and fix it first ==='],
+        'idle_h': 12.4,
+        'control': 'DECISION'},
 }
