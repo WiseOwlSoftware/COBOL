@@ -22,7 +22,8 @@ within its own gate and CI time of being ready, and no step waits for a supervis
 
 WHAT THIS LANE STILL OWNS: the state machine of a landing, one step per tick: the reaping, the survey (the
 one every other reader takes its rows from), the queue watch, the train lane's step and the landings. Its cadence is the
-driver's; an operator's or the enqueue unit's own `tick` still runs beside it, one at a time under `tick.lock`.
+driver's; an operator's or the enqueue unit's own `tick` still runs beside it, one at a time under `tick.lock`, which a
+tick waits for (`take_tick_lock`).
 
 STATE, all under `<coord>/land-lane/` (the coordination directory, never a worktree):
   attempts/<id>.json  one per `enqueue.py land` run, <id> = `<n>-<UTC stamp>-<branch>` (n: the attempt NUMBER, one
@@ -62,7 +63,10 @@ STATE, all under `<coord>/land-lane/` (the coordination directory, never a workt
                       unit's): the branch, who abandoned it and why, and the evidence rows the decision read.
                       land_lane.abandon_record_of reads it: the survey then reads the branch DECISION, the planner
                       plans nothing from it, and `prune_worktrees.py --apply --abandon` removes it.
-  tick.lock           an OS lock: one tick at a time (a second exits at once, saying so).
+  tick.lock           an OS lock: one tick at a time. THE TICK LOCK'S WAIT (DESIGN-landing-pipeline.md section 9.3,
+                      `take_tick_lock`, every lane's tick): a tick that finds it held waits for it up to
+                      TICK_LOCK_WAIT_S, then runs; only a wait that runs out ends `nothing done`, saying how long it
+                      waited and who held the lock. A tick in which the driver does not act waits the same way.
 
 THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead of the stops):
   1. REAP: an attempt whose runner is gone without an rc is DIED. A run that ended QUEUE NOT ACTIVE writes HALT.
@@ -119,7 +123,9 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                                                                    commit (`rearm`)
      Before the candidates are decided, THE TRAIN LANE's step (`step_trains`, train_lane.py): it plans,
      builds, gates, releases, records and bisects the train the READY branches wait for, so an exit 18 waits on work the
-     loop runs, and a branch a train took this tick is not waited on.
+     loop runs, and a branch a train took this tick is not waited on. Under a stop or OBSERVE the tick runs the train
+     lane's observing half instead (`observe_trains`, train_lane.observe): the open train is HELD, and a gate or a probe
+     of it that ended is read back and journaled; nothing starts.
      A launch writes the attempt and starts `land_lane.py run <attempt>` DETACHED through scripts/detached.py (the one
      launch that outlives its caller's tree kill), which runs `enqueue.py land <branch> --worktree <wt>` with its output in
      the log and records the outcome. (A permission refusal cannot happen here: a script has no permission layer.)
@@ -148,8 +154,9 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
   5. CLOSE THE TIP (DESIGN-landing-pipeline.md section 8.3, jobs.close_tip), unless a stop or OBSERVE: a branch whose
      pushed tip is past its finished report's head is published, gated when no GREEN gate covers it, and its report's
      head, status and gate line written by the lane; a dead job with no outcome is resumed or parked (jobs.recover).
-`--observe WHY` is the landing driver's OBSERVE mode (section 9.2): the tick reaps, surveys, watches the queue and writes
-its journals, and starts nothing (no landing, no train step, no gate, no agent), as under a stop.
+`--observe WHY` is the landing driver's OBSERVE mode (section 9.2): the tick reaps, surveys, watches the queue, reads the
+open train's gate back (`observe_trains`) and writes its journals, and starts nothing (no landing, no train step, no gate,
+no agent), as under a stop.
 `status` prints each branch's latest attempt; the enqueue unit reads it (units/enqueue.md step 3), sends each STOPPED
 attempt to a finisher or a reviewer, files the leads of each ENQUEUED one, and then `collect`s them. `agent_work` is
 next_unit.py's one reader: the enqueue unit starts only for agent work (a BOUNCED branch no lane takes and the lane is
@@ -173,6 +180,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 from typing import Any, Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -196,6 +204,16 @@ REARM = "rearm"
 HELD = "held"            # this lane's records of the branches the survey reads HELD (step_held)
 ABANDONED = "abandoned"  # the abandon records (`abandon`, the one writer)
 TICK_LOCK = "tick.lock"
+#: THE TICK LOCK'S WAIT (DESIGN-landing-pipeline.md section 9.3, `take_tick_lock`): how long a tick that finds a lane's
+#: tick lock held waits for it before it ends `nothing done`. Both accounts' ticks take the one lock of each lane. Over
+#: three days of the landing driver's step records its land step held the landing lane's lock 47.5 % of the time the
+#: driver ran: median 34 s, 90th percentile 79 s, 99th 185 s, longest 407 s; its review step held the review lane's a
+#: median 1 s, longest 72 s; and half the other account's ticks did nothing for the lock. A tick that meets a land step
+#: finds it still running 90 s later 8 % of the time (the same records), so about 4 % of ticks end for the lock, each
+#: at most 90 s after it began: inside the loop's 180 s period.
+TICK_LOCK_WAIT_S = 90.0
+#: How often a waiting tick tries the lock again.
+TICK_LOCK_POLL_S = 1.0
 EXIT_STATE = 2           # enqueue.py: usage or state, among them "main moved under every catch-up merge"
 #: The exits the lane retries at the same head once what they wait on is free (wait_free asks): nothing is wrong with
 #: the branch, so neither is ever the enqueue unit's(a held gate lock was read as a red).
@@ -2000,6 +2018,27 @@ def launch(cdir: pathlib.Path, repo: pathlib.Path, row: dict[str, Any], why: str
     return update(rec, {"pid": pid})
 
 
+def take_tick_lock(path: pathlib.Path, label: str, lane: str, say: Say, *, clock: Callable[[], float] = time.monotonic,
+                   sleep: Callable[[float], None] = time.sleep) -> ExclusiveLock | None:
+    """THE TICK LOCK'S WAIT (DESIGN-landing-pipeline.md section 9.3): the one take of every lane's tick lock, the landing
+    lane's and the review lane's. The lock at once; or, held by another tick, the lock after waiting for its holder up
+    to TICK_LOCK_WAIT_S, the wait said with the holder; None only when the wait runs out, said with how long it waited
+    and who held the lock: that tick does nothing. `clock` and `sleep` time the wait (a self-test plants both)."""
+    lock = ExclusiveLock.try_take(path, label)
+    if lock is not None:
+        return lock
+    holder = ExclusiveLock.holder(path) or "(no label)"
+    start = clock()
+    lock = ExclusiveLock.take(path, label, TICK_LOCK_WAIT_S, poll_s=TICK_LOCK_POLL_S, clock=clock, sleep=sleep)
+    waited = clock() - start
+    if lock is None:
+        say(f"{lane}: a tick is already running ({ExclusiveLock.holder(path) or holder}); waited {waited:.0f} s, past the "
+            f"{TICK_LOCK_WAIT_S:.0f} s bound: nothing done")
+        return None
+    say(f"{lane}: waited {waited:.0f} s for the tick lock ({holder})")
+    return lock
+
+
 def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
          survey: Callable[[pathlib.Path, pathlib.Path], tuple[list, list[str], dict | None]] = survey_rows,
          start: Callable[[list[str], pathlib.Path], int] = spawn_detached,
@@ -2009,16 +2048,20 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
          effects: WatchEffects | None = None, now: dt.datetime | None = None, say: Say = print,
          trains: Callable[[pathlib.Path, pathlib.Path, Say], None] | None = None,
          jobs_step: Callable[[pathlib.Path, pathlib.Path, list[dict[str, Any]], Say], None] | None = None,
-         observe: str | None = None) -> int:
+         observe: str | None = None,
+         observer: Callable[[pathlib.Path, pathlib.Path, str, Say], None] | None = None,
+         clock: Callable[[], float] = time.monotonic, sleep: Callable[[float], None] = time.sleep) -> int:
     """THE TICK (module doc). `trains(cdir, repo, say)` is the train lane's step(`train_lane.real_step`
     unless a self-test plants one), run after the stops and before the landings are decided; `jobs_step(cdir, repo,
     rows, say)` the jobs step (`jobs.real_step`, step 5). `observe` is why the landing driver observes (section 9.2): the
-    tick then starts nothing, as under a stop."""
+    tick then starts nothing, as under a stop, and runs `observer(cdir, repo, why, say)`, the train lane's observing half
+    (`train_lane.real_observe` unless a self-test plants one). `clock` and `sleep` time the tick lock's wait
+    (`take_tick_lock`)."""
     d = lane_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
-    lock = ExclusiveLock.try_take(d / TICK_LOCK, f"land_lane.py tick (pid {os.getpid()}, {now_utc():%Y-%m-%d %H:%M:%S}Z)")
+    lock = take_tick_lock(d / TICK_LOCK, f"land_lane.py tick (pid {os.getpid()}, {now_utc():%Y-%m-%d %H:%M:%S}Z)",
+                          "land lane", say, clock=clock, sleep=sleep)
     if lock is None:
-        say(f"land lane: a tick is already running ({ExclusiveLock.holder(d / TICK_LOCK)}); nothing done")
         return 0
     with lock:
         unreadable: list[str] = []
@@ -2041,6 +2084,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
         watch_holds(cdir, branches, effects, say, now)   # the hold's age alarm and a refused jump's alert (kb/Work PB5483)
         step_held(cdir, rows, say, act=not why)   # recorded in every mode, so a hold outlasts its winner's row
         if why:
+            observe_trains(cdir, repo, why, observer, say)
             say(f"land lane: {why}: no landing starts (a running one finishes)")
             return 0
         step_trains(cdir, repo, trains, say)
@@ -2090,6 +2134,22 @@ def step_trains(cdir: pathlib.Path, repo: pathlib.Path, trains: Callable[[pathli
         raise
     except BaseException as exc:  # noqa: BLE001  (the lane's contract: a failed step is said, never the tick's end)
         say(f"train lane: the step failed ({type(exc).__name__}: {exc}); the landings go on")
+
+
+def observe_trains(cdir: pathlib.Path, repo: pathlib.Path, why: str,
+                   observer: Callable[[pathlib.Path, pathlib.Path, str, Say], None] | None, say: Say) -> None:
+    """THE TRAIN LANE'S OBSERVING HALF (train_lane.observe, DESIGN-landing-pipeline.md section 9.2): a tick under a stop
+    or OBSERVE holds the open train for `why` and reads its gate or probe back, so one that ended is journaled by this
+    tick, not by the first acting one; it starts nothing. Never fatal, like `step_trains`."""
+    if observer is None:
+        import train_lane  # noqa: PLC0415  (it imports train, which imports enqueue: only the tick needs it)
+        observer = train_lane.real_observe
+    try:
+        observer(cdir, repo, why, say)
+    except KeyboardInterrupt:
+        raise
+    except BaseException as exc:  # noqa: BLE001  (the lane's contract: a failed read is said, never the tick's end)
+        say(f"train lane: the observing read failed ({type(exc).__name__}: {exc}); nothing started")
 
 
 def step_jobs(cdir: pathlib.Path, repo: pathlib.Path, rows: list[dict[str, Any]],

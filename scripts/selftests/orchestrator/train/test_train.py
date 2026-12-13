@@ -154,9 +154,10 @@ def case_030_a_red_train_is_bisected_by_halves_to_one_branch(expect):
     flake = tr.bisect_next(tr.bisect_next(tr.bisect_next({"members": ["a", "b"], "lo": 0, "hi": 2}, None), True), True)
     expect.equal("a red no gate reproduces (a GREEN, then the member elimination left GREEN alone) names nobody "
                  "(kb/Work PB6487 addendum 2026-11-29)", ("red" in flake, flake.get("unreproduced")), (False, True))
-    sample = tr.bisect_next({"members": ["only"], "lo": 0, "hi": 1, "confirmed": False}, None)
-    expect.equal("an unconfirmed start (a hang) gates even a train of one again before it names it", sample.get("ask"), ["only"])
-    expect.equal("... and names it when that gate fails again", tr.bisect_next(sample, False).get("red"), "only")
+    left = tr.bisect_next({"members": ["only"], "lo": 0, "hi": 1, "confirmed": False}, None)
+    expect.equal("a range of one left by elimination (unconfirmed) is gated alone before its member is named",
+                 left.get("ask"), ["only"])
+    expect.equal("... and names it when that gate fails", tr.bisect_next(left, False).get("red"), "only")
     odd = tr.bisect_next({"members": list("abcde"), "lo": 0, "hi": 5}, None)
     expect.equal("an odd train gates the larger first half", odd["ask"], list("abc"))
     try:
