@@ -207,8 +207,8 @@ def lease_line(cdir: pathlib.Path, now: float) -> str | None:
     stolen, hands = lease_events(cdir, now)
     if not stolen:
         return None
-    each = "; ".join(f"{pathlib.PureWindowsPath(str(ev.get('worktree'))).name}: {ev.get('stale')} → taken by "
-                     f"{ev.get('kind')} {ev.get('holder')}" for ev in stolen)
+    each = "; ".join(f"{pathlib.PureWindowsPath(str(ev.get('worktree'))).name}: {ev.get('stale')} → taken by a "
+                     f"{ev.get('kind')} lease {ev.get('lease')} held by {ev.get('holder')}" for ev in stolen)
     return f"⛔ leases 24h: {len(stolen)} stolen, {hands} hand take(s) — {each}"
 
 

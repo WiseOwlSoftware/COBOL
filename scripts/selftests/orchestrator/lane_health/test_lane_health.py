@@ -212,7 +212,8 @@ def case_050_a_stolen_lease_prints_its_holder_and_its_taker(expect):
                  "gate's lease it took over and the gate that took it",
                  (len(got), got[-1].startswith("⛔ leases 24h: 1 stolen, 1 hand take(s) — train-20261213T002418Z: a gate "
                                                "lease L-4f77bc62204b held by gate"),
-                  "(pid 65260" in got[-1], "→ taken by gate gate" in got[-1] and "(pid 136800" in got[-1]),
+                  "(pid 65260" in got[-1], "→ taken by a gate lease L-2e363db45aa2 held by gate" in got[-1]
+                  and "(pid 136800" in got[-1]),
                  (2, True, True, True))
     expect.equal("a day later it is out of the window: no lease line", len(lh.lines(cdir, at + 2 * DAYS, RULES)), 1)
     (cdir / lh.HAND).write_text(json.dumps(hand) + "\n", encoding="utf-8", newline="\n")
