@@ -318,11 +318,20 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             return null;
         }
         var steps = new List<ValidateStep>();
-        return Expand(cursor, steps, new Operand(place, written), OccurrenceKey(place), []) ? new BoundValidate(place, steps) : null;
+        var operand = new Operand(place, written, new HeldDefaults());
+        return Expand(cursor, steps, operand, OccurrenceKey(place), []) ? new BoundValidate(place, steps, operand.Defaults.Fills) : null;
     }
 
-    /// <summary>identifier-1 as resolved and as written: what the expansion reports against and what GR9 and GR10 compare storage with.</summary>
-    private readonly record struct Operand(Place Place, string Written);
+    /// <summary>identifier-1 as resolved and as written: what the expansion reports against and what GR9 and GR10 compare storage with; and the
+    /// default values its later stages read (<see cref="Defaults"/>).</summary>
+    private readonly record struct Operand(Place Place, string Written, HeldDefaults Defaults);
+
+    /// <summary>The default values one VALIDATE operand's later stages read, one per element, made when first asked (<see cref="TryHoldDefault"/>).</summary>
+    private sealed class HeldDefaults
+    {
+        public readonly Dictionary<DataItem, (DataItem Temp, Place Held)> ByItem = new(ReferenceEqualityComparer.Instance);
+        public readonly List<ValidateDefault> Fills = [];
+    }
 
     /// <summary>The occurrence numbers identifier-1's own reference already pins (<see cref="PlaceCursor.OccurrencePositions"/>) — the subscripts a
     /// REDEFINES view below it is addressed by (<c>PlaceBuilder.PlaceForItem</c>) — or null when the place has no structural path to read them from
@@ -455,12 +464,6 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         bool contentReadsDefault = !content.IsEmpty
             && (declared?.Default is not null && !none || item.IsGroup && item.GroupUsage is GroupUsage.National);
         bool holdsDefault = distributes && !none || contentReadsDefault;
-        if (holdsDefault && item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
-        {
-            // The default temporary of a variable-length group would need the extent stage one fixes (GR7 c), which S4 holds.
-            Unbuilt(operand.Written, $"the default value of the variable-length group '{name}' is one this stage does not build");
-            return false;
-        }
         // A refused operand fails the compile here; one its resolution reported fails it already, and a contained program's refusal is reported.
         ClauseOperands? operands = null;
         if (declared is { Default: not null } or { Destination: not null } && (operands = OperandsOf(declared, container, operand)) is null) return container is null;
@@ -481,38 +484,11 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
         // Stage one's default value (§2002:13.16.16.3 GR2, GR3), held in a temporary of the item's description: "The data item itself remains
         // unchanged", and the receivers take it by the MOVE rules as they would take the item. DEFAULT NONE moves nothing (GR4).
-        BoundMove? fromClause = null;
-        BoundInitialize? initialize = null;
         Place? held = null;
         if (holdsDefault)
         {
-            var temp = ctx.Data.Temps.Create(item, "__VALDEF-", "__valdef", name);
-            if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
-            {
-                Unbuilt(operand.Written, $"the default value of '{name}' has a storage form this stage cannot hold");
-                return false;
-            }
-            held = tempPlace;
-            if (operands?.DefaultSender is { } sender)
-            {
-                if (sender is BoundFieldOperand { Place: var from } && StorageExtent.CertainlyOverlap(from, operand.Place))
-                {
-                    // GR10's exception, a DEFAULT clause that follows the description of the item it names inside identifier-1, reads that item's
-                    // OWN default when one is established (§2002:13.16.16.3 GR1: "any subsequent reference ... uses the default value"): stage S4's.
-                    if (Follows(item, from.Item, operand.Place.Item))
-                        Unbuilt(operand.Written, $"the DEFAULT clause of '{name}' names '{from.Item.DisplayName}', an element of the operand, "
-                            + "whose own default this stage does not read");
-                    else
-                        ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
-                            $"VALIDATE '{operand.Written}': the DEFAULT clause of '{name}' names '{from.Item.DisplayName}', which "
-                            + $"'{operand.Written}' contains or overlaps, and the clause does not follow that item's description within the subordinate "
-                            + $"items of identifier-1 ({Rule("§2002:14.8.46.3 GR10", "§2014:14.9.46.3 GR10", "§2023:14.9.50.4 GR10")})");
-                    return false;
-                }
-                fromClause = host.Move.BindMoveOf(sender, [tempPlace], ImplicitMovePhrase.ValidateDefault with { ValidityAskedByStatement = true });
-            }
-            else
-                initialize = host.Init.BindImplicitDefault(tempPlace);
+            if (!TryHoldDefault(item, operands?.DefaultSender, operand, out var hold)) return false;
+            held = hold.Held;
         }
 
         // Stage three's test (§2002:14.8.46.3 GR6c), over the default value where GR1's circumstance holds and stage three reads it.
@@ -523,7 +499,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
         if (!distributes)
         {
-            element = new ValidateElement(place, format, fromClause, initialize, ContentValid: contentValid, RelationInvalid: relation);
+            element = new ValidateElement(place, format, ContentValid: contentValid, RelationInvalid: relation);
             return true;
         }
         // GR6: "moved to the data item referenced by each identifier-1 in the order specified, according to the rules for the MOVE statement" - one
@@ -533,16 +509,130 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         var phrase = ImplicitMovePhrase.ValidateDestination with { ValidityAskedByStatement = true };
         var fromActual = receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(place), [r], phrase)).ToList();
         var fromDefault = held is null || none ? null : receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(held), [r], phrase)).ToList();
-        element = new ValidateElement(place, format, fromClause, initialize, DefaultApplies(place, item, format, none), fromActual, fromDefault, contentValid, relation);
+        element = new ValidateElement(place, format, DefaultApplies(place, item, format, none), fromActual, fromDefault, contentValid, relation);
         return true;
+    }
+
+    /// <summary>The temporary that holds <paramref name="item"/>'s default value for this statement (§2002:13.16.16.3 GR2, GR3), made when first
+    /// asked and filled ahead of stage one (<see cref="BoundValidate.Defaults"/>): <paramref name="sender"/>, the DEFAULT clause's literal or
+    /// identifier, moved there; with none (no DEFAULT clause, or DEFAULT NONE, GR4), the implicit INITIALIZE value. False, reported, when the
+    /// default cannot be held or the DEFAULT clause breaks §2002:14.8.46.3 GR10.</summary>
+    private bool TryHoldDefault(DataItem item, BoundOperand? sender, Operand operand, out (DataItem Temp, Place Held) held)
+    {
+        if (operand.Defaults.ByItem.TryGetValue(item, out held)) return true;
+        string name = item.DisplayName;
+        if (item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
+        {
+            // The default temporary of a variable-length group would need the extent stage one fixes (GR7 c), which S4 holds.
+            Unbuilt(operand.Written, $"the default value of the variable-length group '{name}' is one this stage does not build");
+            return false;
+        }
+        var temp = ctx.Data.Temps.Create(item, "__VALDEF-", "__valdef", name);
+        if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
+        {
+            Unbuilt(operand.Written, $"the default value of '{name}' has a storage form this stage cannot hold");
+            return false;
+        }
+        BoundMove? fromClause = null;
+        BoundInitialize? initialize = null;
+        if (sender is not null)
+        {
+            if (sender is BoundFieldOperand { Place: var from } && StorageExtent.CertainlyOverlap(from, operand.Place))
+            {
+                // GR10's exception, a DEFAULT clause that follows the description of the item it names inside identifier-1, reads that item's
+                // OWN default when one is established (§2002:13.16.16.3 GR1: "any subsequent reference ... uses the default value"): stage S4's.
+                if (Follows(item, from.Item, operand.Place.Item))
+                    Unbuilt(operand.Written, $"the DEFAULT clause of '{name}' names '{from.Item.DisplayName}', an element of the operand, "
+                        + "whose own default this stage does not read");
+                else
+                    ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
+                        $"VALIDATE '{operand.Written}': the DEFAULT clause of '{name}' names '{from.Item.DisplayName}', which "
+                        + $"'{operand.Written}' contains or overlaps, and the clause does not follow that item's description within the subordinate "
+                        + $"items of identifier-1 ({Rule("§2002:14.8.46.3 GR10", "§2014:14.9.46.3 GR10", "§2023:14.9.50.4 GR10")})");
+                return false;
+            }
+            fromClause = host.Move.BindMoveOf(sender, [tempPlace], ImplicitMovePhrase.ValidateDefault with { ValidityAskedByStatement = true });
+        }
+        else
+            initialize = host.Init.BindImplicitDefault(tempPlace);
+        held = (temp, tempPlace);
+        operand.Defaults.ByItem[item] = held;
+        operand.Defaults.Fills.Add(new ValidateDefault(tempPlace, fromClause, initialize));
+        return true;
+    }
+
+    /// <summary>How a reference a condition of the statement makes reads its data item (§2002:13.16.16.3 GR1, through
+    /// <see cref="ValidateDefaultReads"/>). A reference to an element of the operand reads the default value stage one established for the occurrence
+    /// it names, where GR1's circumstance holds for that occurrence and the default can differ from the content: a DEFAULT clause's value, the
+    /// INITIALIZE value of an item invalid on format, or of a national group (GR3). Every other reference reads the content: the default the
+    /// implicit INITIALIZE gives an alphanumeric or national item, or a group of alphanumeric display items, that contains all spaces is all
+    /// spaces, and an item that is no element of the operand (a group containing it, an item of class index or pointer, another record's
+    /// redefinition of it) has no default established. Refused, reported (COBOL7363), where this stage cannot read the default: the operand is a
+    /// table element, so a reference may name an occurrence outside it, or the reference views the item through another form.</summary>
+    private ReferenceRead ReadOf(Place reference, Operand operand, string phrase)
+    {
+        var operandItem = operand.Place.Item;
+        if (!StorageExtent.SameStorageLine(reference, operandItem)) return ReferenceRead.Content;
+        var refMod = reference as RefModPlace;
+        // A reference modification views the item through the image its category is modified in (RefModBinder.RefModView), which the default's
+        // own view rebuilds below.
+        var read = refMod?.Inner is NumericImagePlace or GroupImagePlace or NatImagePlace or BitImagePlace ? ((PlaceDecorator)refMod.Inner).Inner
+            : refMod?.Inner ?? reference;
+        if (read.DenotedItem is not { Renames: null } item || !IsWithin(item, operandItem)) return ReferenceRead.Content;
+        if (!(item.IsGroup || item.IsElementary && OperandClassScreen.IsIn(read, ElementClasses))) return ReferenceRead.Content;
+        var (declared, container) = ClausesOf(item);
+        if (declared is not null && _refusedClauses.Contains(item)) declared = null;
+        bool fromClause = declared?.Default is { } d && !IsNone(d);
+        var format = item.IsElementary ? FormatTest(read, item) : null;
+        if (!fromClause && format is null && !(item.IsGroup && item.GroupUsage is GroupUsage.National)) return ReferenceRead.Content;
+        if (DefaultApplies(read, item, format, none: false) is not { } established) return ReferenceRead.Content;
+        string name = item.DisplayName;
+        if (operandItem.SubscriptArity > 0 || read is PlaceDecorator)
+        {
+            Unbuilt(operand.Written, $"{phrase} reads '{name}', whose default value this stage reads only through a reference to the item itself "
+                + "in an operand that is not a table element");
+            return ReferenceRead.Refusal;
+        }
+        ClauseOperands? operands = null;
+        if (fromClause && (operands = OperandsOf(declared!, container, operand)) is null) return ReferenceRead.Refusal;   // reported by ScreenClauses
+        if (!TryHoldDefault(item, operands?.DefaultSender, operand, out var held)) return ReferenceRead.Refusal;
+        if (SelectionOf(item, read, established, held.Held, operand) is not { } selected) return ReferenceRead.Refusal;
+        if (refMod is null) return ReferenceRead.Default(selected.Place, selected.Select);
+        // The same reference modification of the selection: a subset of the value read as the reference is a subset of the item (§2023:8.4.3.3.4 GR5).
+        if (ctx.Refs.RefMods.RefModView(selected.Temp, selected.Place, new RefModSpec(refMod.Start, refMod.Length, refMod.AllowZeroLength)) is not { } slice)
+        {
+            Unbuilt(operand.Written, $"{phrase} reads a reference modification of '{name}', whose default value this stage cannot view that way");
+            return ReferenceRead.Refusal;
+        }
+        return ReferenceRead.Default(slice, selected.Select);
+    }
+
+    /// <summary>The value one reference to <paramref name="item"/> reads (§2002:13.16.16.3 GR1, <see cref="ValidateDefaultReads"/>): a temporary of
+    /// the item's description, and the step that fills it each time the reference is read, with the default value <paramref name="held"/> where
+    /// <paramref name="established"/> holds and with the content at <paramref name="read"/> otherwise. Both moves copy exactly: the temporary has the
+    /// item's description, and the content is moved only where no default is established, so it is valid on format. The step is an evaluation of
+    /// the condition's operand (<see cref="OperandEvaluationWindow.OperandSteps"/>). Null, reported, when the temporary cannot be held.</summary>
+    private (DataItem Temp, Place Place, IReadOnlyList<BoundStatement> Select)? SelectionOf(DataItem item, Place read, BoundCondition established,
+        Place held, Operand operand)
+    {
+        var temp = ctx.Data.Temps.Create(item, "__VALSEL-", "__valsel", item.DisplayName);
+        if (ctx.Refs.Places.ResolveItem(temp) is not { } place)
+        {
+            Unbuilt(operand.Written, $"the value a condition reads of '{item.DisplayName}' has a storage form this stage cannot hold");
+            return null;
+        }
+        var move = ImplicitMovePhrase.ValidateDefault with { ValidityAskedByStatement = true };
+        return (temp, place, host.Window.OperandSteps([new BoundIf(established,
+            [host.Move.BindMoveOf(new BoundFieldOperand(held), [place], move)],
+            [host.Move.BindMoveOf(new BoundFieldOperand(read), [place], move)])]));
     }
 
     /// <summary>Stage four's test of one element (§2002:14.8.46.3 GR6d): true when it is invalid on relation, the condition-1 of each of its entry's
     /// INVALID clauses joined by OR ("as though a single INVALID clause had been specified using a condition made by writing each of the original
     /// conditions in parentheses joined by the logical connector OR"), bound for this statement in the scope of the element that declares the entry.
     /// A function a condition references is activated when stage four evaluates it (§2023:8.4.3.2.4 GR1), once per check, ahead of the test.
-    /// False, reported, when a condition is refused: its binding failed, it reads storage of the operand (<see cref="BindWhen"/>), the entry is a
-    /// container's, or the element's content check activates a function, which the relation test, asking that check again to learn whether the
+    /// False, reported, when a condition is refused: its binding failed, it reads a default value this stage cannot read (<see cref="BindWhen"/>),
+    /// the entry is a container's, or the element's content check activates a function, which the relation test, asking that check again to learn whether the
     /// indicator is still valid (§2002:13.16.29.3 GR2), would activate a second time.</summary>
     private bool TryRelationOf(DataItem item, ValidationClauses declared, ValidationClauseBindings? container, ContentChecks content, Operand operand,
         out BoundCondition? relation)
@@ -617,9 +707,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>A condition an entry of the operand writes, for one statement: the WHEN phrase's condition-1 of a content-validation entry
     /// (§2002:13.16.61.3 GR22) or an INVALID clause's (§2002:13.16.29.3 GR3), <paramref name="phrase"/> naming it, bound in the scope of the element
-    /// that declares the entry, as its screen bound it. Null, reported, when the condition reads storage of the operand: §2002:13.16.16.3 GR1 makes
-    /// such a reference read the default value stage one established for that element, which is not yet substituted (the remainder of S4); or
-    /// when its binding was refused (reported by the screen).
+    /// that declares the entry, as its screen bound it. It is evaluated after stage one, so a reference it makes to an element of the operand reads
+    /// the default value stage one established for it, where one is (§2002:13.16.16.3 GR1; <see cref="ReadOf"/>, <see cref="ValidateDefaultReads"/>).
+    /// Null, reported, when such a reference is one this stage cannot read the default through, or when its binding was refused (reported by the
+    /// screen).
     /// <para>Stage three evaluates the condition at each check, for each occurrence, and only for an element a check reaches, so a function it
     /// activates is activated there (§2023:8.4.3.2.4 GR1: the value "is determined when the function is referenced at runtime"), never hoisted
     /// ahead of the statement's first stage. The activations are drained onto <paramref name="activations"/>, not attached to the condition:
@@ -632,13 +723,19 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         BoundCondition bound;
         using (ctx.Data.EnterScopeOf(item)) bound = host.Cond.BindCondition(when);
         if (ctx.Edition.ErrorsRecorded != errors) return null;
-        if (BoundReferences.OfOperand(bound).Places.FirstOrDefault(p => StorageExtent.SameStorageLine(p, operand.Place.Item)) is { } read)
+        // The functions the condition activates run ahead of it, so it is asked as the evaluation it is: their arguments are no operand positions.
+        var taken = host.Window.DrainPerEvaluation(mark);
+        BoundCondition asked = taken is null ? bound : new BoundUdfEvaluated(taken, bound);
+        if (ValidateDefaultReads.Substitute(asked, p => ReadOf(p, operand, phrase), out var unreached) is not { } read)
         {
-            Unbuilt(operand.Written, $"{phrase} reads '{read.Item.DisplayName}', storage of the operand whose default value this stage does not substitute");
+            if (unreached is not null)
+                Unbuilt(operand.Written, $"{phrase} reads '{unreached.Item.DisplayName}' in a subscript, a reference modifier or the argument of a function "
+                    + "it activates, where this stage does not read its default value");
             return null;
         }
-        if (host.Window.DrainPerEvaluation(mark) is { } taken) activations.AddRange(taken);
-        return bound;
+        if (taken is null) return read;
+        activations.AddRange(taken);
+        return ((BoundUdfEvaluated)read).Inner;
     }
 
     /// <summary>Stage three's checks of one element, built over a place: the element itself, or the default value stage one holds for it.
