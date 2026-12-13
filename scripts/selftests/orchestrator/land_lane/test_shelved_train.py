@@ -6,9 +6,10 @@ The recorded incident (INCIDENT: the train's landing attempts, its shelved repor
 reads it) is replayed: one tick closes its pull request once, with the comment, and the tick after does nothing; the
 wedge it makes (the real `enqueue.open_predecessors` and `predecessor_free` naming it for a branch that carries two
 pending entries, one of its stamped entry's title) ends with that close. The controls: a live train (pending or
-released, or shelved and live again) and a branch that is no train keep their pull requests; a stop, HALT, unobserved
-facts and the merge queue close nothing until they pass; a failed close is said, tried again on the next tick and
-printed by lane_health.py with the stop mark; the real effect's gh call answers and never raises.
+released, or shelved and live again) and a branch that is no train keep their pull requests; a stop, HALT, a tick in
+which the landing driver observes, unobserved facts and the merge queue close nothing until they pass; a failed close
+is said, tried again on the next tick and printed by lane_health.py with the stop mark; the real effect's gh call
+answers and never raises.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/land_lane/test_shelved_train.py"""
 from __future__ import annotations
 
@@ -134,15 +135,15 @@ def _world(name: str, reports: dict[str, str]) -> pathlib.Path:
     return c
 
 
-def _tick(c: pathlib.Path, github: _GitHub, observed: bool = True) -> list[str]:
+def _tick(c: pathlib.Path, github: _GitHub, observed: bool = True, observe: str | None = None) -> list[str]:
     """One landing tick of the world `c` on `github`'s facts (unobserved: None), with no train step and no branch to
-    land: the lines it said."""
+    land, in the landing driver's OBSERVE mode when `observe` names why: the lines it said."""
     f = Fake([])
     f.prs = github.facts() if observed else None
     said: list[str] = []
     ll.tick(c, fixtures.root, survey=f.survey, start=f.start, alive=f.alive, wait_free=f.wait,
             effects=dataclasses.replace(f.watch_effects(), close=github.close), say=said.append,
-            trains=lambda cdir, repo, say: None)
+            trains=lambda cdir, repo, say: None, observe=observe)
     return said
 
 
@@ -244,6 +245,23 @@ def case_030_under_a_stop_or_halt_nothing_is_closed_and_the_line_says_so(expect)
     (ll.lane_dir(c) / coord.LAND_HALT).unlink()
     _tick(c, github)
     expect.equal("the stop lifted, the next tick closes it", [n for _, n, _ in github.closes], [number])
+
+
+def case_035_an_observing_tick_closes_nothing_writes_no_record_and_the_line_says_so(expect):
+    c = _world("observe", {INCIDENT["report"]: SHELVED_REPORT})
+    branch, number = INCIDENT["branch"], INCIDENT["pr"]
+    github = _GitHub({branch: _pr(number, INCIDENT["pr_head"])})
+    github.refuse = "HTTP 502: planted"   # a close tried here fails, and its failure is recorded for the health line
+    why = "no supervisor runs the loop"
+    said = _tick(c, github, observe=why)
+    expect("in a tick in which the landing driver observes, a close is a write: nothing is closed, no record of a "
+           "close is written, and the line says what it would close and why not",
+           not github.closes and not (ll.lane_dir(c) / coord.LAND_UNCLOSED).exists()
+           and any(f"pull request #{number} of a train that is over ({INCIDENT['report']}) — NOT closed: the landing "
+                   f"driver observes ({why})" in s for s in _about(said, branch)), str(said))
+    github.refuse = ""
+    _tick(c, github)
+    expect.equal("the driver acting again, the next tick closes it", [n for _, n, _ in github.closes], [number])
 
 
 def case_040_unobserved_facts_close_nothing(expect):
