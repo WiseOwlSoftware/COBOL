@@ -948,14 +948,21 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
 - **A second compiler's measurement** is not its baseline. A baseline names only tests the edition's suite
   holds (a record naming any other is STALE, `config.stale_records`: reported and the tree RED, but the generator still writes the suites, because `run.py --record-baseline` needs them to bring the record up to date), and Stage 2 has yet to clear most tests, so
   `measurements/<compiler>.json` records, per held edition, the verdict of every test of `cases/` that accepts the edition
-  and whose header names a row of that edition's own text (GnuCOBOL at 85: 1,762 tests, cobc 3.2.0, PASS 1,271, FAIL 470,
-  NOT APPLICABLE 7, NO VERDICT 14) and, for each FAIL and NO VERDICT, a bucket and a cause. The bucket is mechanical (a
+  and whose header names a row of that edition's own text (GnuCOBOL at 85: 2,150 tests, cobc 3.2.0, PASS 1,592, FAIL 535,
+  NOT APPLICABLE 9, NO VERDICT 14) and, for each FAIL and NO VERDICT, a bucket and a cause. The bucket is mechanical (a
   compile failure's first diagnostic, an output difference's clause folder, a hang, a crash); the cause is the adjudication,
   one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002), `non-portable-test`, `wiseowl-expectation-defect`, or
   `unclassified` until it is decided. A cause is set per test from that test's own diff, re-run on the compiler and read
   against the rule the test names; a `gnucobol-nonconformance` cites the rule the compiler's output breaks, checked with
-  `cite.py --check`. GnuCOBOL at 85 has none left unclassified: of the 484, 284 are gnucobol-nonconformance and 200
-  non-portable-test, and none is a wiseowl-expectation-defect. `harness/measurements.py record` writes the file
+  `cite.py --check`. GnuCOBOL at 85 has none left unclassified, and none is a wiseowl-expectation-defect.
+  **No test lands unmeasured:** the first `record` that covers an edition's whole population writes
+  `complete: true` into that edition's record (`record` keeps it; nothing writes it by hand), and from then on
+  `generate.py --check` reports each test of the population with no recorded verdict (`measurements.unrecorded_verdicts`),
+  naming the test and the command: like a stale record it leaves the tree RED but the generator still writes the suites,
+  because `run.py` needs the new test's suite to measure it (a refusal would stop the suites and make the test unmeasurable). The verdict is therefore recorded by the one who adds the test, in the change that adds it,
+  at the same step as its golden (conformance-suite/README.md, 'Adding a test'); a host with no `cobc` records nothing and
+  its test is refused until a host that has one does (the gate host runs `cobc` under WSL; CI only reads the record). The
+  record is re-recorded, never hand-merged, after merging main. `harness/measurements.py record` writes the file
   from `run.py`'s `results.json` (a whole run is fine: `select` takes the edition's population out of it and counts the rest as set aside; keeping a cause already adjudicated for the same bucket) and the cleared tests' verdicts
   into the baseline; `generate.py --check` reports a measurement naming a test of no population as stale (`measurements.stale_records`, as a baseline's), and refuses a failure with no bucket
   or cause, a cause outside the three and a citation off its own edition's text. An edition's records may join runs over
