@@ -55,9 +55,10 @@ tree); the tip published; a GREEN gate record at the tip (the lane gates the wor
 registers a finisher job with the reds and the gate's log, which the review lane starts, and parks the branch instead
 when that tip's job returned DONE or RED_GATE_MAX are open); then the lane writes the report
 (`reports.write_lane_head`) with the prose of the job its close answers, and of no other. The subject is then WAITING
-FOR REVIEW by the survey's own rule; a turned-back subject is written READY, ungated, and the next train carries it. A
-branch whose newest job ended BLOCKED or PARKED (`ended_short`) is closed for nobody: its agent stopped short, and the
-branch is parked, the `decide` unit's.
+FOR REVIEW by the survey's own rule; a turned-back subject is written READY, ungated and with no stamp at the new head:
+the train lane stamps it (DESIGN-landing-pipeline.md section 5.2), then a train carries it. A branch whose newest job
+ended BLOCKED or PARKED (`ended_short`) is closed for nobody: its agent stopped short, and the branch is parked, the
+`decide` unit's.
 
 Every function is an ENSURE over effects the caller hands in (`CloseEffects`, `RecoverEffects`): the replays drive
 them with planted worlds (`scripts/selftests/orchestrator/jobs/`).

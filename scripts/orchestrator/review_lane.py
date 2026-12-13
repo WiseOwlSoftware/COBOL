@@ -681,7 +681,8 @@ def turn_back_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, 
             "`jobs.py finish` saying where you stopped. " + scratch_line(r) + task +
             "Run no whole gate: the next train gates the branch. Push your commits to the branch "
             f"(`git push origin {r['branch']}`, never main). Never write the report's status or HEAD: when you return DONE "
-            "the lane writes READY at your pushed head, and the next train carries it. Return through "
+            "the lane writes READY at your pushed head, the train lane stamps it, and then a train carries it. Return "
+            "through "
             f"`python scripts/orchestrator/jobs.py finish {r['job']} --outcome DONE|BLOCKED --prose <a file in your "
             "scratch directory>` (DONE: the fix is pushed; BLOCKED: what stops you, which the `decide` unit reads), with "
             "`--worktree W --branch B` when you worked anywhere else; your LAST message is the line `FINISHER RESULT: "

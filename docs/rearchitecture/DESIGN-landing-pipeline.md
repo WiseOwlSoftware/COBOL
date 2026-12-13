@@ -856,7 +856,7 @@ them) and, for a merge conflict, the conflict brief against
 `origin/main` (`land_lane.py conflict-brief`); the agent fixes the branch, pushes it, runs no whole gate and returns
 through `jobs.py finish`. The job runs `cobol-finisher` (on the light model when the conflict is mechanical, as a
 conflict finisher does) for at most the state's deadline per start (8.2). Its close is 8.3's: READY at the new tip,
-ungated, and the next train carries it.
+ungated and with no stamp there, so the train lane stamps it (section 5.2) before a train carries it.
 
 **A refused train stays a train.** A released train is one branch to the landing. A landing check's refusal (exit 6:
 DEVLOG, register, diagnostic prefix, retired names, code reads, edges, comment history, the conformance suite; or NO
