@@ -54,8 +54,9 @@ internal static class HeldFile
     {
         try
         {
-            IReadOnlyList<TreeMember> holders = OperatingSystem.IsWindows() ? RestartManager.Holders(path)
-                : OperatingSystem.IsLinux() ? DescriptorHolders(path)
+            string full = Path.GetFullPath(path);               // the Restart Manager and /proc both name a file by its full path
+            IReadOnlyList<TreeMember> holders = OperatingSystem.IsWindows() ? RestartManager.Holders(full)
+                : OperatingSystem.IsLinux() ? DescriptorHolders(full)
                 : throw new PlatformNotSupportedException("a file's holders are read on Windows and Linux");
             return holders.Count == 0 ? "no process the platform names (the hold ended before it was asked)" : string.Join(", ", holders);
         }
@@ -65,12 +66,11 @@ internal static class HeldFile
         }
     }
 
-    /// <summary>Every process whose open descriptors (<c>/proc/&lt;id&gt;/fd</c>) name <paramref name="path"/>; a process this
-    /// host may not read is passed over.</summary>
+    /// <summary>Every process whose open descriptors (<c>/proc/&lt;id&gt;/fd</c>) name <paramref name="full"/>, a full path; a
+    /// process this host may not read is passed over.</summary>
     [SupportedOSPlatform("linux")]
-    private static List<TreeMember> DescriptorHolders(string path)
+    private static List<TreeMember> DescriptorHolders(string full)
     {
-        string full = Path.GetFullPath(path);
         var holders = new List<TreeMember>();
         foreach (string entry in Directory.EnumerateDirectories("/proc"))
         {

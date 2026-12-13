@@ -9,7 +9,7 @@
   group. The design named `CreateProcessW` with `PROC_THREAD_ATTRIBUTE_JOB_LIST`; the decision for the suspended .NET start
   and its reason (.NET's process-start lock keeps a concurrent inherit-all start, the runtime's `ServerActivation` in a test
   host, from inheriting the child's pipe ends; the only public way into that lock takes pointers, unsafe code no test
-  project builds) is written in §3.3.
+  project builds) is written in the design's section 3.3.
 - **The tree measured, killed and waited for.** Processor time is the job's accounting (Windows) or the group's
   `utime + stime + cutime + cstime` (Linux); the kill is `TerminateJobObject` or `kill(-group, SIGKILL)`; the tree has
   ended when no process of it runs (Windows: a `SYNCHRONIZE` handle held to every listed process, opened before the kill,
@@ -54,7 +54,7 @@ RepoDrift four 11 of 11.
   tree's members (`ChildTree.Live`) are the list to hand it.
 - PB6640 (the read at `OemConsoleCli.Run`) and PB6644 (the dry run's children's time) are what this closes; their notes
   are flipped with the acceptance reading, by the landing.
-- On Linux a dead host does not take its trees with it (decision, §3.3).
+- On Linux a dead host does not take its trees with it (a decision, in the design's section 3.3).
 
 **Acceptance.** `lane_measure.py`: file-in-use gates 3 (2.2 h) to 0; every remaining child non-observation reads "its
 tree had used".
