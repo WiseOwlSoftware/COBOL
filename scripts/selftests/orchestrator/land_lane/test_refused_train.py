@@ -28,6 +28,7 @@ import owner
 import reports
 import review_lane as rl
 import train
+import verdict_line
 
 ll = selftest_cases.subject(__file__)   # scripts/orchestrator/land_lane.py
 
@@ -71,7 +72,7 @@ REFUSALS = {
             "=== CONFORMANCE SUITE: RED — 3 refusal(s) over 11993 test(s) ===",
             "=== POINTS 85: STALE — generate.py refuses the tree; run `generate.py --check` and fix it first ===",
             "⛔ enqueue: coverage.py --check refused this landing (above) — nothing pushed, nothing opened.",
-            "=== ENQUEUE: NOT QUEUED (exit 6, above) (train-20261212T190414Z) ===",
+            verdict_line.render("NOT QUEUED (exit 6, above)", "train-20261212T190414Z"),
         ],
         "verdict": "NOT QUEUED (exit 6, above)",
         "refusing": ["=== CONFORMANCE SUITE: RED — 3 refusal(s) over 11993 test(s) ===",
@@ -108,7 +109,7 @@ REFUSALS = {
             "=== CONFORMANCE SUITE: RED — 2 refusal(s) over 12000 test(s) ===",
             "=== POINTS 85: STALE — generate.py refuses the tree; run `generate.py --check` and fix it first ===",
             "⛔ enqueue: coverage.py --check refused this landing (above) — nothing pushed, nothing opened.",
-            "=== ENQUEUE: NOT QUEUED (exit 6, above) (train-20261212T220115Z) ===",
+            verdict_line.render("NOT QUEUED (exit 6, above)", "train-20261212T220115Z"),
         ],
         "verdict": "NOT QUEUED (exit 6, above)",
         "refusing": ["=== CONFORMANCE SUITE: RED — 2 refusal(s) over 12000 test(s) ===",
@@ -120,8 +121,8 @@ REFUSALS = {
         "members": {"w20262477c-pins": "03b76de1e265"},
         "log": [
             "the merge with main is the merge queue's to test (the landing gates nothing, kb/Work PB2)",
-            "=== ENQUEUE: NO ENTRY — the branch adds no single stamped DEVLOG entry to title its pull request "
-            "(train-20261213T002418Z) ===",
+            verdict_line.render("NO ENTRY — the branch adds no single stamped DEVLOG entry to title its pull request",
+                                "train-20261213T002418Z"),
         ],
         "verdict": "NO ENTRY — the branch adds no single stamped DEVLOG entry to title its pull request",
         "refusing": [],
