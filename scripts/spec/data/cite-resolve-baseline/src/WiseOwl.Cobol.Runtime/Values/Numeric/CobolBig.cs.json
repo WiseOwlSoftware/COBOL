@@ -1,0 +1,14 @@
+[
+ {
+  "line": 16,
+  "citation": "§2023:14.7.5",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ },
+ {
+  "line": 66,
+  "citation": "§2023:8.8.1.5.2",
+  "kind": "designator-not-canonical",
+  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+ }
+]

@@ -429,7 +429,7 @@ def case_095_replay_a_lane_that_cannot_act_the_health_line_stops_on_it_while_a_s
     the health line (lane_health.py, over the run record this cycle wrote) prints ⛔ for the observing lane while a row
     of its own waits, and a plain line saying ACT for the lane that acts."""
     import lane_health
-    rules = {"red_rate_pct": 15, "wasted_pct": 20, "faults_24h": 0, "stalled_min": 30, "hand_24h": 2}
+    rules = {"red_rate_pct": 15, "wasted_pct": 20, "faults_24h": 0, "stalled_min": 30, "hand_24h": 2, "drift_stage_min": 6}
     missing = scratch_dir("landing-driver-noconfig-") / "missing"
 
     def no_config(repo, acct, env):   # the real check, with account 2's config directory gone

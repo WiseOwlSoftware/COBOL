@@ -1,0 +1,14 @@
+[
+ {
+  "line": 2,
+  "citation": "§2023:14.7.5 item 5",
+  "kind": "item-is-a-rule",
+  "reason": "§2023:14.7.5 item 5: the catalog holds that item as the numbered rule GR5 of 14.7.5: cite §2023:14.7.5 GR5"
+ },
+ {
+  "line": 2,
+  "citation": "§2023:15.4.1",
+  "kind": "designator-not-canonical",
+  "reason": "the catalog gives that ordinal no one rule of the clause"
+ }
+]

@@ -1,0 +1,110 @@
+[
+ {
+  "line": 156,
+  "citation": "§2023:15.10.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 157,
+  "citation": "§2023:15.8.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 158,
+  "citation": "§2023:15.10.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 159,
+  "citation": "§2023:15.10.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 161,
+  "citation": "§2023:15.74.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 162,
+  "citation": "§2023:15.74.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 164,
+  "citation": "§2023:15.84.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 165,
+  "citation": "§2023:15.55.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 166,
+  "citation": "§2023:15.8.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 167,
+  "citation": "§2023:15.8.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 178,
+  "citation": "§2023:15.84.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 179,
+  "citation": "§2023:15.56.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 180,
+  "citation": "§2023:15.8.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 189,
+  "citation": "§2023:15.84.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 190,
+  "citation": "§2023:15.55.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 191,
+  "citation": "§2023:15.10.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 192,
+  "citation": "§2023:15.10.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ },
+ {
+  "line": 201,
+  "citation": "§2023:15.10.3",
+  "kind": "designator-not-canonical",
+  "reason": "a test's string literal: an expectation changes only with the message it quotes"
+ }
+]

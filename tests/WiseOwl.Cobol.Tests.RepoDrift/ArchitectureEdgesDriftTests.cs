@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Diagnostics;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
@@ -81,7 +82,7 @@ public sealed class ArchitectureEdgesDriftTests
                 "the ratchet writes the unoptimized image's measure, and this test host reads a Release build, which can lack a "
                 + "reference Debug carries (TypeReferenceWalk's \"Two images\"): build WiseOwl.Cobol.sln in Debug and ratchet there");
             edges = edges.Ratchet(m.Pairs, censusEdges, record.RootElement.GetProperty("commit").GetString()!);
-            File.WriteAllText(EdgesFile, edges.ToJson());
+            WriteIfChanged(EdgesFile, edges.ToJson());
         }
 
         WhatIf? whatIf = Environment.GetEnvironmentVariable("WISEOWL_COBOL_ARCH_EDGES_WHATIF") is { Length: > 0 } map
@@ -94,6 +95,129 @@ public sealed class ArchitectureEdgesDriftTests
             + (failures.Count > 200 ? $"\n  … and {failures.Count - 200} more" : "")
             + "\n" + NewDependencyAdvice);
     }
+
+    /// <summary>How long the ratchet's replace waits for a reader that holds the edges file open without sharing its
+    /// deletion. On Windows a Python reader opens a file so (the C runtime's default share mode), and a rename over it
+    /// is refused (access denied) until the reader closes it; each such reader reads the whole file and closes it (the
+    /// WORK REGISTER audit, which the gate runs beside the settler, reads it in one call), so the wait ends when the last
+    /// one closes. The budget bounds only a holder that never closes, and stays well inside the settler's own timeout
+    /// (scripts/gate_host.py <c>SETTLE_TIMEOUT_S</c>), so such a holder fails the settler with its own error, never the
+    /// timeout.</summary>
+    internal static readonly TimeSpan ReplaceBudget = TimeSpan.FromSeconds(60);
+
+    /// <summary>The pause between two tries of a replace a reader refused.</summary>
+    private static readonly TimeSpan ReplacePoll = TimeSpan.FromMilliseconds(25);
+
+    /// <summary>THE RATCHET'S ONE WRITE: nothing when the file already holds <paramref name="text"/>, else the whole file
+    /// at once (written beside it and moved over it). The gate settles with the ratchet while its audits read the tree
+    /// (scripts/settle.py; DESIGN-landing-pipeline.md section 5.3), so a reader beside it reads the old file or the new
+    /// one, never a part, and a ratchet with nothing to lower touches nothing. A replace a reader refuses
+    /// (<see cref="IsHeldOpen"/>) is tried again until <paramref name="budget"/> (default <see cref="ReplaceBudget"/>)
+    /// has passed, <paramref name="waiting"/> called before each pause; past it the refusal is thrown. Nothing is left
+    /// beside the file either way.</summary>
+    internal static bool WriteIfChanged(string path, string text, TimeSpan? budget = null, Action? waiting = null)
+    {
+        if (File.Exists(path) && File.ReadAllText(path) == text)
+        {
+            return false;
+        }
+
+        string beside = path + ".ratchet";
+        File.WriteAllText(beside, text);
+        try
+        {
+            var waited = Stopwatch.StartNew();
+            while (true)
+            {
+                try
+                {
+                    File.Move(beside, path, overwrite: true);
+                    return true;
+                }
+                catch (Exception e) when (IsHeldOpen(e) && waited.Elapsed < (budget ?? ReplaceBudget))
+                {
+                    waiting?.Invoke();
+                    Thread.Sleep(ReplacePoll);
+                }
+            }
+        }
+        finally
+        {
+            File.Delete(beside);   // moved away by a replace; a replace refused past the budget leaves nothing beside
+        }
+    }
+
+    /// <summary>A rename over a file another process holds open without sharing its deletion: access denied (what Windows
+    /// answers for a reader that opened it with the C runtime's default share mode), or a sharing or lock
+    /// violation.</summary>
+    private static bool IsHeldOpen(Exception e) =>
+        e is UnauthorizedAccessException || e.HResult is unchecked((int)0x80070020) or unchecked((int)0x80070021);
+
+    /// <summary>THE RATCHET'S ONE WRITE (<see cref="WriteIfChanged"/>): a file that already holds the text keeps its
+    /// time stamp, and a changed one is replaced whole with nothing left beside it.</summary>
+    [Fact]
+    public void TheRatchetWrite_TouchesAnUnchangedFileNot_AndReplacesAChangedOneWhole()
+    {
+        string dir = ScratchDirectory.Create("edges-ratchet-");
+        try
+        {
+            string file = Path.Combine(dir, "architecture-edges.json");
+            File.WriteAllText(file, "{}\n");
+            var stamp = new DateTime(2020, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            File.SetLastWriteTimeUtc(file, stamp);
+            Assert.False(WriteIfChanged(file, "{}\n"));
+            Assert.Equal(stamp, File.GetLastWriteTimeUtc(file));
+            Assert.True(WriteIfChanged(file, "{ \"census\": \"c\" }\n"));
+            Assert.Equal("{ \"census\": \"c\" }\n", File.ReadAllText(file));
+            Assert.Equal(new[] { file }, Directory.GetFiles(dir));
+        }
+        finally
+        {
+            ScratchDirectory.Remove(dir);
+        }
+    }
+
+    /// <summary>THE RATCHET'S WRITE WAITS FOR A READER (<see cref="WriteIfChanged"/>): a reader holding the file open as
+    /// a Python reader does on Windows (sharing reading and writing, never deletion) makes the replace wait, and
+    /// it lands once the reader closes; a holder that outlasts the budget fails the write with its refusal, the file as it
+    /// was and nothing beside it. Elsewhere a rename over a file a reader holds never waits.</summary>
+    [Fact]
+    public void TheRatchetWrite_WaitsForAReaderThatHoldsTheFile_WithinItsBudget()
+    {
+        string dir = ScratchDirectory.Create("edges-ratchet-held-");
+        try
+        {
+            string file = Path.Combine(dir, "architecture-edges.json");
+            File.WriteAllText(file, "{}\n");
+            var reader = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            int waits = 0;
+            Assert.True(WriteIfChanged(file, "{ \"census\": \"c\" }\n", waiting: () => { waits++; reader.Dispose(); }));
+            reader.Dispose();
+            Assert.True(OperatingSystem.IsWindows() ? waits >= 1 : waits == 0, $"the replace waited {waits} time(s)");
+            Assert.Equal("{ \"census\": \"c\" }\n", File.ReadAllText(file));
+            Assert.Equal(new[] { file }, Directory.GetFiles(dir));
+
+            using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            {
+                if (OperatingSystem.IsWindows())
+                {
+                    Assert.Throws<UnauthorizedAccessException>(() => WriteIfChanged(file, "{}\n", TimeSpan.Zero));
+                }
+                else
+                {
+                    Assert.True(WriteIfChanged(file, "{}\n", TimeSpan.Zero));
+                }
+            }
+
+            Assert.Equal(OperatingSystem.IsWindows() ? "{ \"census\": \"c\" }\n" : "{}\n", File.ReadAllText(file));
+            Assert.Equal(new[] { file }, Directory.GetFiles(dir));
+        }
+        finally
+        {
+            ScratchDirectory.Remove(dir);
+        }
+    }
+
     /// <summary>The walk applies the census's population rule: every type both name agrees on generated-ness, and the
     /// walk reads every type the newest census record lists that the built assemblies still define (a type added or
     /// deleted since the record is drift the next census records, not a disagreement of rules).</summary>

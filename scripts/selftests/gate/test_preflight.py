@@ -69,6 +69,54 @@ def case_01_a_green_preflight_runs_the_population_less_its_cases(expect):
            and said("the preflight ran Unit 2, Characterization 2 case(s)"), o.line)
 
 
+def case_01b_the_drift_stage_runs_before_the_population_by_rule(expect):
+    """DESIGN-landing-pipeline.md section 5.1: a class the listing names `*DriftTests` runs in its assembly's preflight host, declared or not;
+    a red one ends the gate before the population; a green one is not run again by the population."""
+    root, sink, gate, said = fixtures.world()
+    for name, plant in (("stage-red", {"drift-red"}), ("stage-green", set())):
+        d = root / name
+        d.mkdir()
+        h = FakeHost(d, d / "gate.lock", plant=plant)
+        h.POPULATION = {**h.POPULATION, "RepoDrift": [*h.POPULATION["RepoDrift"], "N.Repo.ShapeDriftTests.A"]}
+        sink.clear()
+        o = Gate(h, d / "runs", say=sink.append).run()
+        if plant:
+            expect("a red drift-stage case ends the gate RED in its preflight host; no population host started",
+                   o.verdict == "RED" and f"{PREFLIGHT} RED: RepoDrift N.Repo.ShapeDriftTests.A" in o.line
+                   and "preflight-RepoDrift" in h.hosts_run and not o.runs, f"{o.line} {h.hosts_run}")
+        else:
+            only = h.envs["RepoDrift"].get(ONLY_CASES)
+            expect("a green stage leaves the population less its class, each case once, the stage said",
+                   o.verdict == "GREEN" and "preflight-RepoDrift" in h.hosts_run and fixtures.hosted_once(h)
+                   and only is not None and "ShapeDriftTests" not in open(only, encoding="utf-8").read()
+                   and all(p.exact for p in o.populations.values())
+                   and said("the drift stage: RepoDrift 1 class(es)"), f"{o.line} {h.hosts_run}")
+
+
+def case_01c_the_record_holds_the_drift_stage_s_wall_time_only_when_the_stage_ran(expect):
+    """DESIGN-landing-pipeline.md sections 5.1 and 10: the gate's record carries the drift stage's wall time in its
+    `timings` (`drift_stage_s`, whose median lane_health prints), green or red; a preflight that ran no drift class
+    records none, so a gate that ran no stage is never read as a fast one."""
+    root, sink, gate, said = fixtures.world()
+    for name, plant in (("timed-red", {"drift-red"}), ("timed-green", set())):
+        d = root / name
+        d.mkdir()
+        h = FakeHost(d, d / "gate.lock", plant=plant)
+        h.POPULATION = {**h.POPULATION, "RepoDrift": [*h.POPULATION["RepoDrift"], "N.Repo.ShapeDriftTests.A"]}
+        o = Gate(h, d / "runs", say=sink.append).run()
+        rec = json.loads((run_dirs(d / "runs")[-1] / VERDICT_FILE).read_text(encoding="utf-8"))
+        stage = rec["timings"].get("drift_stage_s")
+        expect(f"a {o.verdict} drift stage's seconds are in the record, within the preflight's",
+               isinstance(stage, float) and 0 <= stage <= rec["timings"]["preflight_s"]
+               and o.timings.get("drift_stage_s") == stage, json.dumps(rec["timings"]))
+    d, h = _pinned_world(root, "untimed")
+    o = Gate(h, d / "runs", say=sink.append).run()
+    rec = json.loads((run_dirs(d / "runs")[-1] / VERDICT_FILE).read_text(encoding="utf-8"))
+    expect("a preflight of declared classes and no drift class records its seconds and no drift stage's",
+           o.verdict == "GREEN" and "preflight_s" in rec["timings"] and "drift_stage_s" not in rec["timings"],
+           json.dumps(rec["timings"]))
+
+
 def case_02_a_case_run_by_both_is_ran_twice(expect):
     root, sink, gate, said = fixtures.world()
     d, h = _pinned_world(root, "preflight-twice", plant={"ignore-only"})

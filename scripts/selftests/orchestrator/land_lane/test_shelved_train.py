@@ -77,7 +77,7 @@ SHELVED_REPORT = (
     "\n## Members\n- `w20262477c-pins` (PB1, report w20262477c-PB1-report.md, tip `03b76de1e265`)\n"
     "\n## Refused at enqueue\nREFUSED at enqueue (exit 6): NO ENTRY — the branch adds no single stamped DEVLOG entry to "
     "title its pull request (land-lane attempt 001666-20261213T081048Z-train-20261213T002418Z)\n")
-RULES = {"red_rate_pct": 15, "wasted_pct": 20, "faults_24h": 0, "stalled_min": 30, "hand_24h": 2}
+RULES = {"red_rate_pct": 15, "wasted_pct": 20, "faults_24h": 0, "stalled_min": 30, "hand_24h": 2, "drift_stage_min": 6}
 
 
 def _train_report(train_id: str, status: str = "DONE") -> str:

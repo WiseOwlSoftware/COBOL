@@ -17,10 +17,12 @@ functions by hand (a train the operator builds is carried like the lane's: `live
 WHY. An implementer's whole-population gate (~12 minutes, ~29.5 k Conformance and ~43 k Unit cases), its review, its
 merge-queue run, its DEVLOG entry and its ledger publish are PER-LANDING costs that do not scale with the size of the fix
 (sixteen single-mechanism groups would each pay all of them). So an implementer runs only its targeted
-tests and the cheap audits and reports `READY` (reports.Report.ready: its branch is complete, its goldens pass, the
-whole population has NOT run). This script collects the READY branches into a train.
+tests and the cheap audits and reports `READY` (reports.Report.ready: its branch is complete, its goldens pass, its
+READY stamp, `ready.py stamp`, proves the gate's audits and the preflight GREEN at its HEAD, and the whole population
+has NOT run). This script collects the READY branches into a train; a READY report with no stamp at its HEAD waits for
+the train lane to stamp it (`unstamped_branches`, train_lane.ensure_stamps).
 
-THE TRAIN. `plan` reads every fix-lane report; the newest of each branch that says READY, whose HEAD is the branch tip
+THE TRAIN. `plan` reads every fix-lane report; the newest of each branch that is READY, whose HEAD is the branch tip
 (an agent resumed after its report describes no commit), whose tip is not yet on main and which no live train carries
 (`live_trains`: a train whose report, pending or released, names it and whose branch exists unlanded), is a READY branch
 when THIS account owns it (owner.py: each account trains, reviews and lands its own branches; another
@@ -168,19 +170,41 @@ def newest_by_branch(reports: Sequence[Report]) -> dict[str, Report]:
     return out
 
 
+#: Why a READY report with no stamp at its HEAD is no READY branch yet (`ready_branches`' second value).
+UNSTAMPED = "READY with no ready-check at its HEAD: the train lane stamps it (ready.py stamp), then a train carries it"
+
+
 def ready_branches(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
                    carried: Mapping[str, str] | None = None, *,
                    accounts: owner_mod.Accounts) -> tuple[list[Ready], dict[str, str]]:
     """-> (the READY branches, oldest report first; {branch: why a READY report is no READY branch}). A branch is READY
-    when its newest report says READY, this account owns it (`accounts`, owner.Accounts: never another account's branch,
-    and never one whose owner cannot be read), the branch exists, its tip is the report's HEAD and is not
-    on main, and no live train carries it (`carried`: {member: train id}, `live_trains`). A READY report of another
-    account, with no readable owner, whose branch moved on (a resumed agent) or that a train carries is listed in the
-    second value with its reason, never silently dropped; one whose work landed is not waiting."""
+    when its newest report is (`Report.ready`: it says READY and its READY stamp is at its HEAD), this account owns it
+    (`accounts`, owner.Accounts: never another account's branch, and never one whose owner cannot be read), the branch
+    exists, its tip is the report's HEAD and is not on main, and no live train carries it (`carried`: {member: train id},
+    `live_trains`). A READY report of another account, with no readable owner, whose branch moved on (a resumed agent),
+    that a train carries or that has no stamp at its HEAD (UNSTAMPED, `unstamped_branches`) is listed in the second value
+    with its reason, never silently dropped; one whose work landed is not waiting."""
+    ready, unstamped, refused = _readiness(reports, tip_of, landed, carried, accounts)
+    return ready, {**refused, **{u.branch: UNSTAMPED for u in unstamped}}
+
+
+def unstamped_branches(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
+                       carried: Mapping[str, str] | None = None, *, accounts: owner_mod.Accounts) -> list[Ready]:
+    """The branches READY in all but the stamp, oldest report first: every rule of `ready_branches` holds, and the newest
+    report says READY with no READY stamp at its HEAD (`Report.unstamped`). The train lane stamps each one
+    (train_lane.ensure_stamps); a GREEN stamp makes it a READY branch, a red one turns its report SPLIT."""
+    return _readiness(reports, tip_of, landed, carried, accounts)[1]
+
+
+def _readiness(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
+               carried: Mapping[str, str] | None,
+               accounts: owner_mod.Accounts) -> tuple[list[Ready], list[Ready], dict[str, str]]:
+    """The one reading of `ready_branches` and `unstamped_branches`: (stamped, unstamped, refused)."""
     ready: list[Ready] = []
+    unstamped: list[Ready] = []
     refused: dict[str, str] = {}
     for branch, rep in newest_by_branch(reports).items():
-        if not rep.ready:
+        if not (rep.ready or rep.unstamped):
             continue
         if foreign := accounts.foreign(rep):
             refused[branch] = f"{foreign[0]}: {foreign[1]}"
@@ -196,8 +220,9 @@ def ready_branches(reports: Sequence[Report], tip_of: Callable[[str], str | None
         elif not rep.head or not same_commit(rep.head, tip):
             refused[branch] = f"the report's HEAD {(rep.head or 'none')[:12]} is not the branch tip {tip[:12]}: it describes no commit of it"
         else:
-            ready.append(Ready(branch, rep, tip, accounts.mine))
-    return sorted(ready, key=lambda r: report_order(r.report)), refused
+            (ready if rep.ready else unstamped).append(Ready(branch, rep, tip, accounts.mine))
+    return (sorted(ready, key=lambda r: report_order(r.report)), sorted(unstamped, key=lambda r: report_order(r.report)),
+            refused)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -302,22 +327,24 @@ def branch_docs_only(ready: Ready) -> bool:
     return docs_only(_changed_since("origin/main", ready.tip))
 
 
-def possible_partners(rows: Sequence[Mapping[str, Any]], ready: Iterable[str], tip: str, account: str,
-                      shares: Callable[[str, str], bool]) -> list[str]:
+def possible_partners(rows: Sequence[Mapping[str, Any]], ready: Iterable[str], stamping: Iterable[str], tip: str,
+                      account: str, shares: Callable[[str, str], bool]) -> list[str]:
     """THE BRANCHES THAT COULD STILL JOIN A LONE READY BRANCH'S TRAIN, the ones `train_due` waits for, from the rows of
     the landing tick's survey (land_lane.survey_path): the name of each row, in the survey's order, that
       1. the lane's `account` owns (its `owner`: never another account's, never one whose owner cannot be read);
       2. reads IN FLIGHT by its own work, with no `carrier` (a branch contained in another one or replayed by it lands
-         through that branch and cannot turn READY by itself);
-      3. holds no READY report (`ready`: the lone branch itself, a READY branch `select` left out as stale or waiting on
-         a chosen member, and a member a live train carries are no partners);
+         through that branch and cannot turn READY by itself), or is one of `stamping`: a READY branch whose stamp the
+         lane still owes or is running (train_lane.stamps_owed), which its GREEN stamp makes a READY branch;
+      3. holds no READY report stamped at its HEAD (`ready`: the lone branch itself, a READY branch `select` left out as
+         stale or waiting on a chosen member, and a member a live train carries are no partners);
       4. shares no unlanded commit with the lone branch at `tip` (`shares(tip, its tip)` is False: the merge base of the
          two is on main). A branch that shares unlanded work with it is built on it, or it on that branch, and lands
          after it or through it, never beside it.
     `shares` is asked only of the rows the first three admit."""
-    held = set(ready)
+    held, owed = set(ready), set(stamping)
     return [str(r["name"]) for r in rows
-            if r.get("owner") == account and r.get("state") == "IN FLIGHT" and not r.get("carrier")
+            if r.get("owner") == account
+            and ((r.get("state") == "IN FLIGHT" and not r.get("carrier")) or r.get("name") in owed)
             and r.get("name") not in held and not shares(tip, str(r.get("tip") or ""))]
 
 
@@ -517,12 +544,14 @@ def waiting_ready(reports: Sequence[Report], tip_of: Callable[[str], str | None]
                   excluding: Iterable[str] = (), carried: Mapping[str, str] | None = None, *,
                   accounts: owner_mod.Accounts) -> list[str]:
     """This account's READY branches waiting for a train (`ready_branches`: another account's wait for that account's
-    train, which a landing of this one can never ride), not counting `excluding` (the branch being
+    train, which a landing of this one can never ride), the ones the train lane stamps first among them
+    (`unstamped_branches`: a train carries each once its stamp is GREEN), not counting `excluding` (the branch being
     landed), any `inside(branch)` (a member the branch being landed already contains: it lands with that branch) or any a
     live train carries (`carried`, `live_trains`): a branch inside a train being gated or landed waits for no train."""
-    ready, _ = ready_branches(reports, tip_of, landed, carried, accounts=accounts)
+    ready, unstamped, _ = _readiness(reports, tip_of, landed, carried, accounts)
     skip = set(excluding)
-    return [r.branch for r in ready if r.branch not in skip and not inside(r.branch)]
+    return [r.branch for r in sorted([*ready, *unstamped], key=lambda r: report_order(r.report))
+            if r.branch not in skip and not inside(r.branch)]
 
 
 def is_train(branch: str, reports: Sequence[Report]) -> bool:
@@ -1048,6 +1077,11 @@ def shelve(report: pathlib.Path, why: str) -> pathlib.Path:
     return out
 
 
+#: The heading of a READY report whose stamp the train lane ran and found red (train_lane.ensure_stamps), written
+#: `## Ready stamp RED at <head>`: the head it names makes the section one per head.
+STAMP_RED_SECTION = "## Ready stamp RED"
+
+
 def mark_red(report: Report, why: str, heading: str = reports_mod.GATE_RED) -> None:
     """The member a red train's search named drops to the next train: its own newest report turns SPLIT (`turn_split`)
     under `heading` (reports.GATE_RED, or reports.AUDIT_RED for build's audit pre-check) naming the evidence."""
@@ -1133,7 +1167,8 @@ def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
     """The train `build` already made (section 7.3: a build that completed is the result, never an error): its branch, its
     worktree and a report naming it exist -> (the branch, the members of `ready` its report lists, its dropped), or None.
     A branch or a worktree of the train with no report is a build that died midway: both are removed, so the build starts
-    again from its base. Only the train's own names are touched (`train-<id>` and its worktree)."""
+    again from its base. Only the train's own names are touched (`train-<id>` and its worktree); the worktree's own
+    lease (`unlease_own`) is given back before git removes it."""
     branch = f"{TRAIN_PREFIX}{train_id}"
     has_branch = tip_of(branch) is not None
     report = next((r for s in ("", PENDING, SHELVED) if (r := report_of(train_id, reports_dir, s)) is not None), None)
@@ -1143,6 +1178,7 @@ def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
         drops = text.split("## Dropped to the next train", 1)[1].split("\n## ", 1)[0] if "## Dropped" in text else ""
         return branch, [r for r in ready if r.branch in named], dict(DROPPED_LINE.findall(drops))
     if worktree.is_dir():
+        unlease_own(worktree, train_id)
         rc, out = git("worktree", "remove", "--force", str(worktree))
         if rc:
             raise TrainError(TrainError.GIT, f"the half-built train's worktree {worktree} could not be removed: {out}")
@@ -1153,28 +1189,47 @@ def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
     return None
 
 
-def add_worktree(branch: str, worktree: pathlib.Path, base: str) -> None:
+def add_worktree(branch: str, worktree: pathlib.Path, base: str, lock: str | None = None) -> None:
     """THE LANES' ONE CREATOR OF A BRANCH IN A WORKTREE OF ITS OWN: `branch` made at `base` and checked out in `worktree`
-    (a train's, `build`; the lane's fix of MAIN RED, review_lane.start_main). TrainError GIT when git refuses."""
-    rc, out = git("worktree", "add", "-b", branch, str(worktree), base)
+    (a train's, `build`; the lane's fix of MAIN RED, review_lane.start_main). `lock` is the reason of the lease its
+    holder mints (worktree_lease.mint): the worktree is born leased to that holder, with no moment unlocked
+    (DESIGN-landing-pipeline.md section 9.1). TrainError GIT when git refuses."""
+    rc, out = git("worktree", "add", *(("--lock", "--reason", lock) if lock else ()), "-b", branch, str(worktree), base)
     if rc:
         raise TrainError(TrainError.GIT, f"git worktree add failed: {out}")
+
+
+def unlease_own(worktree: pathlib.Path, train_id: str) -> None:
+    """Give back the train's own lease on its worktree (worktree_lease: kind `train`, its holder the train id), the lock
+    a worktree the lane built is born with (DESIGN-landing-pipeline.md section 9.1): git removes no locked worktree."""
+    import worktree_lease  # noqa: PLC0415  (scripts/: THE worktree lease)
+    try:
+        lease = worktree_lease.Lease.parse(worktree_lease.read_reason(worktree))
+    except worktree_lease.NotLinked:
+        return
+    if lease is not None and (lease.kind, lease.holder) == ("train", train_id):
+        worktree_lease.surrender(worktree, lease.id)
 
 
 def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: int, k: int,
           reports_dir: pathlib.Path, audits: Callable[[pathlib.Path, str], AuditRun] = gate_audits,
           mark: Callable[[Ready, str], None] | None = None,
-          base: str | None = None) -> tuple[str, list[Ready], dict[str, str]]:
+          base: str | None = None,
+          settle: Callable[[pathlib.Path], object] | None = None,
+          lock: str | None = None) -> tuple[str, list[Ready], dict[str, str]]:
     """ENSURE the train branch `train-<id>` is built (DESIGN-landing-pipeline.md section 7.3): a train already built is
     adopted (`adopt`); otherwise make it in `worktree` from `base` (the base `select` merged onto; default origin/main),
     merge `ready` into it in order (a merge `select` proved clean that conflicts here is TrainError CONFLICT: the base
-    moved, and the lane plans again; nothing is dropped), run the gate's audits on the merged train (`audits`, the
-    pre-check) and drop each member a red audit names (`audit_offenders`): its READY report turns SPLIT (`mark`, default
-    `mark_red` under reports.AUDIT_RED, the one drop a red bisection also makes, so no later plan retakes the branch until
-    the lane's finisher job closes it READY at a new tip), the train is rebuilt from its base without it
+    moved, and the lane plans again; nothing is dropped), then `settle(worktree)` (settle.run) recomputes what the
+    merged tree alone determines, as one mechanical commit, before the audits read it; run the gate's audits on the
+    merged train (`audits`, the pre-check) and drop each member a red audit names (`audit_offenders`): its READY report
+    turns SPLIT (`mark`, default `mark_red` under reports.AUDIT_RED, the one drop a red bisection also makes, so no later
+    plan retakes the branch until the lane's finisher job closes it READY at a new tip), the train is rebuilt from its
+    base without it
     and the audits run again; then write the train's report; -> (the branch, the merged members, {dropped branch: why}).
     A red no member explains is left to the gate. The train lane's build (train_lane.real_effects) and the `build` verb
-    both come here."""
+    both come here; the lane passes `lock`, its lease's reason (worktree_lease.mint), so the worktree is born leased to
+    the train (DESIGN-landing-pipeline.md section 9.1)."""
     mark = mark or (lambda m, why: mark_red(m.report, why, reports_mod.AUDIT_RED))
     train_owner(ready)   # one account's branches, or nothing is built
     if (done := adopt(train_id, worktree, reports_dir, ready)) is not None:
@@ -1182,11 +1237,12 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     branch = f"{TRAIN_PREFIX}{train_id}"
     if base is None:
         _, base = git("rev-parse", "origin/main")
-    add_worktree(branch, worktree, base)
+    add_worktree(branch, worktree, base, lock)
     dropped: dict[str, str] = {}
     candidates = list(ready)
     while True:
         merged = _merge_members(candidates, train_id, worktree)
+        _settle(worktree, settle)
         run = audits(worktree, base)
         offenders = {} if run.green else audit_offenders(run, {m.branch: _changed_since(base, m.tip) for m in merged})
         if not offenders:
@@ -1210,6 +1266,15 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
                               audit_line)
     (reports_dir / name).write_text(text, encoding="utf-8", newline="\n")
     return branch, merged, dropped
+
+
+def _settle(worktree: pathlib.Path, settle: Callable[[pathlib.Path], object] | None) -> None:
+    """The settlers over the train's clean merges; one that cannot run leaves the tree as merged, which the gate judges."""
+    import settle as settlers  # noqa: PLC0415  (scripts/: imported where it runs, so a reader of this module needs none)
+    try:
+        (settle or settlers.run)(worktree)
+    except settlers.SettleError as e:
+        print(f"train: settle: not settled ({e})", flush=True)
 
 
 def _merge_members(members: Sequence[Ready], train_id: str, worktree: pathlib.Path) -> list[Ready]:

@@ -6,26 +6,35 @@ gates: no git, no gate and no agent. Two uses, both run by its self-test
 (scripts/selftests/orchestrator/lane_replay/test_lane_replay.py):
 
   INCIDENTS  `testdata/lane_replay/<name>.json` beside this script holds a recorded failure: the world at its start (the journal,
-             the READY branches, what each gate answers), where a crash is injected, and what must hold at the end (a
-             terminal state within its ticks; events that must and must not appear; the gates launched; of a train the
-             lane keeps, its own gates, its holds and the trains its members ride, `kept`). `incident` runs one and
-             returns what failed.
-  THE SWEEP  for every phase of the lane and every effect its row of `train_lane.PHASE_EFFECTS` names, `sweep` injects
-             each of SystemExit, OSError and a kill, once before the effect and once after it and before its event, into
-             every base scenario (SCENARIOS) that calls that effect in that phase, then ticks. It requires: no open train
-             at the end; the world's outcome (what was released, shelved, marked SPLIT, recorded, and the gates launched)
-             equal to the same scenario run with no crash, so every effect's result is applied once; no phase faulting
-             more than FAULT_MAX times in a row. A (phase, effect) pair no scenario reaches is a failure: a phase or an
-             effect added to the lane is swept by the table, and needs a scenario only when none reaches it.
+             the READY branches, the READY branches with no stamp and what each stamp answers, what each gate answers),
+             where a crash is injected, and what must hold at the end (a terminal state within its ticks; events that
+             must and must not appear; the gates launched; the members of the first train; what was stamped and what
+             turned SPLIT; of a train the lane keeps, its own gates, its holds and the trains its members ride, `kept`).
+             `incident` runs one and returns what failed.
+  THE SWEEP  for every phase of the lane, the two stamp steps among them, and every effect its row of
+             `train_lane.PHASE_EFFECTS` names, `sweep` injects each of SystemExit, OSError and a kill, once before the
+             effect and once after it and before its event, into every base scenario (SCENARIOS) that calls that effect
+             in that phase, then ticks. It requires: no open train at the end; the world's outcome (what was released,
+             shelved, marked SPLIT, recorded, stamped, the gates launched and the stamps started) equal to the same
+             scenario run with no crash, so every effect's result is applied once; no phase of a train's or a stamp's
+             journal faulting more than FAULT_MAX times in a row. A (phase, effect) pair no scenario reaches is a failure:
+             a phase or an effect added to the lane is swept by the table, and needs a scenario only when none reaches it.
   OBSERVED   every scenario is also run with OBSERVING ticks in which the driver does not act (`train_lane.observe`)
              before each acting tick, so they fall at every point of every train's life; the OBSERVE row's effects (the
-             observing half's reads) are swept in those runs. `observed_failures` requires of each: the end of the run
-             with acting ticks alone (the outcome, no open train, the same faults), one `held` per hold and its
-             `hold-ended`, and no effect but the OBSERVE row's called while the driver does not act.
+             observing half's reads, a stamp's among them) are swept in those runs. `observed_failures` requires of
+             each: the end of the run with acting ticks alone (the outcome, no open train, the same faults), one `held`
+             per hold and its `hold-ended`, and no effect but the OBSERVE row's called while the driver does not act.
 
 A KILL is `Killed`, a KeyboardInterrupt: the guard lets it through as the host lets a killed process die, so the tick
 ends with nothing journaled. SystemExit and OSError are what the guard journals as `fault`; an observing tick journals
 none (it says what failed, and the next acting tick meets it).
+
+THE LEASES (DESIGN-landing-pipeline.md section 9.1). The world keeps each worktree's lease as the lock would: the lane's
+take resumes its holder's own live lease, takes over one of another boot (a host restart, `reboots`) and is refused by
+another holder's live one; a planted SECOND STARTER (`starters`: a finisher, a hand dispatch) tries the same take at its
+tick, and holds the worktree or is refused. A gate or probe started while a second starter holds its worktree is
+counted (`beside`): the two-takers harm, which the take must make impossible. The outcome carries the leases left held,
+so the sweep requires every crash to leave none behind.
 """
 from __future__ import annotations
 
@@ -124,6 +133,15 @@ class World:
     second time (its record's `observed_again`); `filed_at`: {case: the tick from which an open defect names it in
     `flaky_cases`}. Every gate read carries its run (`<n>-<subject>`) and its host's reading. `gate_s` and `probe_s`:
     every gate and every probe RUNS this long after its launch (a recorded gate's own time), then answers.
+    `reboots`: the ticks at which the host restarts (every lease then held is another boot's); `starters`:
+    [{at, worktree, holder, for}] a second starter that tries to take the worktree of the first train's subject
+    `worktree` (`train`, a subset's suffix, or `probe`) at tick `at` and, when the take is its, holds it `for`
+    ticks (module doc, THE LEASES). The host and the second starters move at every tick, acting or observing.
+    THE STAMP (section 5.2): `ready` branches are READY and stamped at their HEAD; `unstamped` ones are READY with no
+    stamp, and the lane stamps each: `stamps`: {branch: each stamp's answer in turn, a verdict (WRITTEN, RED, REFUSED,
+    or DIED for a stamp that ends with no answer) or a recorded answer dict}, WRITTEN when none is left. A stamp runs
+    once per answer file (an ensure, as ready.launch is); it reads RUNNING the first time and its answer, fixed, after;
+    a WRITTEN answer stamps the report, so the branch is READY from then on.
 
     `observe_tick` is a tick in which the driver does not act (`train_lane.observe`): while it runs the world's phase is
     OBSERVE, and every effect it reaches is kept in `observed_effects`."""
@@ -138,7 +156,10 @@ class World:
                  unobserved: int = 0, filed: Iterable[str] = (), population: dict[str, list[str]] | None = None,
                  findings: dict[str, list[str]] | None = None, paths: dict[str, list[str]] | None = None,
                  again: dict[str, list[str]] | None = None, filed_at: dict[str, int] | None = None,
-                 gate_s: float = 0.0, probe_s: float = 0.0, main_job: str | None = None):
+                 gate_s: float = 0.0, probe_s: float = 0.0,
+                 reboots: Iterable[int] = (), starters: list[dict[str, Any]] | None = None,
+                 unstamped: Iterable[str] = (), stamps: dict[str, list[Any]] | None = None,
+                 main_job: str | None = None):
         self.root, self.cdir, self.account = root, root / "coord", account
         self.cdir.mkdir(parents=True, exist_ok=True)
         if main_job is not None:
@@ -148,15 +169,23 @@ class World:
         rdir.mkdir(exist_ok=True)
         self.t = EPOCH
         self.readies: list[train.Ready] = []
-        for i, b in enumerate(ready):
+        self.unstamped: list[train.Ready] = []
+        for i, (b, stamped) in enumerate([*((b, True) for b in ready), *((b, False) for b in unstamped)]):
             p = rdir / f"w1{chr(ord('a') + i)}-PB{i + 1}-report.md"
             tip = f"{i + 1:x}" * 12
+            stamp = f"**ready-check:** `{tip}` · audits GREEN · preflight GREEN (9 classes)\n" if stamped else ""
             p.write_text(f"READY\n# PB{i + 1}\n**Status:** READY · **branch:** `{b}` · **HEAD:** `{tip}` · **account:** "
-                         f"`{account}`\n\n## Rule\nx\n", encoding="utf-8", newline="\n")
+                         f"`{account}`\n{stamp}\n## Rule\nx\n", encoding="utf-8", newline="\n")
             os.utime(p, (EPOCH - 30 * 86400, EPOCH - 30 * 86400))
             rep = reports_mod.parse_report(p)
-            assert rep is not None
-            self.readies.append(train.Ready(b, rep, tip, account))
+            assert rep is not None and rep.ready == stamped and rep.unstamped != stamped
+            (self.readies if stamped else self.unstamped).append(train.Ready(b, rep, tip, account))
+        self.stamp_script: dict[str, list[Any]] = {b: list(v) for b, v in (stamps or {}).items()}
+        self.stamp_runs: dict[str, dict[str, Any]] = {}     # answer file -> the stamp request: one run per answer file
+        self.stamp_reads: dict[str, int] = {}
+        self.stamp_answers: dict[str, tuple[str, dict[str, Any]]] = {}   # answer file -> its answer, fixed once it ends
+        self.stamped: list[str] = []                         # the branches a stamp left stamped, in order
+        self.mark_text: dict[str, str] = {}                  # branch -> its SPLIT section's heading and its evidence
         self.red, self.n = set(red), n
         self.verdicts = dict(verdicts or {})
         self.build_fail = dict(build_fail or {})
@@ -191,6 +220,16 @@ class World:
         self.filed_at = {c: EPOCH + k * TICK_S for c, k in (filed_at or {}).items()}
         self.probes: dict[str, dict[str, Any]] = {}     # answer file -> the probe request: one run per answer file
         self.answers: dict[str, dict[str, str]] = {}    # answer file -> its answers, fixed when first read
+        self.probe_wt = str(root / "wt" / "lane-probe")
+        self.worktrees: set[str] = set()                # the worktrees standing (a build or a probe creates one)
+        self.leases: dict[str, tuple[str, str, int]] = {}   # worktree -> (holder, lease id, boot): the locks
+        self.boot = 0
+        self.lease_n = 0
+        self.reboots = sorted(set(reboots))
+        self.starters = [dict(x, took=None, done=False, refused=0, whys=[]) for x in (starters or [])]
+        self.stolen: list[tuple[str, str, str]] = []    # (worktree, the stale lease's holder, its taker)
+        self.beside: list[str] = []                     # gates and probes started while a second starter held the worktree
+        self.presented: list[tuple[str, str | None]] = []   # (worktree, lease) each gate launch presented
         self.gate_s, self.probe_s = float(gate_s), float(probe_s)
         self.observing = False                         # an observing tick runs (`observe_tick`)
         self.observed_effects: list[str] = []           # every effect an observing tick reached, in order
@@ -227,7 +266,10 @@ class World:
         return out
 
     def _probe(self, req: dict[str, Any], answer: pathlib.Path) -> int:
+        if str(answer) not in self.probes:
+            self._beside(self.probe_wt)
         self.probes.setdefault(str(answer), dict(req))
+        self.worktrees.add(self.probe_wt)
         return 7000 + list(self.probes).index(str(answer))
 
     def _probe_answer(self, p: dict[str, Any], now: float) -> tuple[str, dict[str, str], str]:
@@ -245,10 +287,12 @@ class World:
         return "DONE", dict(self.answers[key]), "planted probe"
 
     def _build_control(self, sid: str, base: str) -> dict[str, Any]:
+        wt = str(self.root / "wt" / sid)
+        lease = self._take(wt, sid)
+        self.worktrees.add(wt)
         self.members.setdefault(sid, [])
         self.dropped.setdefault(sid, {})
-        return {"branch": None, "worktree": str(self.root / "wt" / sid), "head": base, "base": base, "merged": [],
-                "dropped": {}}
+        return {"branch": None, "worktree": wt, "head": base, "base": base, "merged": [], "dropped": {}, "lease": lease}
 
     def _select(self, ready: list[train.Ready], n: int) -> train.Selection:
         chosen: list[train.Ready] = []
@@ -267,6 +311,7 @@ class World:
         return {m for s in self.released if self.t < self.lands_at.get(s, 0.0) for m in self.members.get(s, [])}
 
     def _build(self, sid: str, members: list[list[str]], base: str) -> dict[str, Any]:
+        wt = str(self.root / "wt" / sid)
         if sid not in self.members:
             if self.build_fail.get(self.suffix(sid), 0) > 0:
                 self.build_fail[self.suffix(sid)] -= 1
@@ -275,12 +320,82 @@ class World:
             self.members[sid] = [m[0] for m in members if m[0] not in dropped]
             self.dropped[sid] = dropped
             self.gone |= set(dropped)     # the pre-check's drop marks its member SPLIT
-        return {"branch": f"train-{sid}", "worktree": str(self.root / "wt" / sid), "head": "c0ffee" + sid, "base": base,
-                "merged": list(self.members[sid]), "dropped": dict(self.dropped.get(sid, {}))}
+        lease = self._take(wt, sid)
+        self.worktrees.add(wt)
+        return {"branch": f"train-{sid}", "worktree": wt, "head": "c0ffee" + sid, "base": base,
+                "merged": list(self.members[sid]), "dropped": dict(self.dropped.get(sid, {})), "lease": lease}
 
-    def _launch(self, wt: str, log: pathlib.Path) -> int:
+    def _launch(self, wt: str, log: pathlib.Path, lease: str | None) -> int:
+        self._beside(wt)
         self.launches.append((wt, self.t))
+        self.presented.append((wt, lease))
         return 4000 + len(self.launches)
+
+    # ── the leases (module doc, THE LEASES) ──
+    def _take(self, wt: str, holder: str) -> str:
+        """The take as the lock answers it: the holder's own live lease resumed, one of another boot taken over (`stolen`),
+        another holder's live lease LeaseHeld, naming it."""
+        held = self.leases.get(wt)
+        if held is not None and held[2] == self.boot:
+            if held[0] == holder:
+                return held[1]
+            raise tl.worktree_lease.LeaseHeld(f"{wt} is held by a lease {held[1]} held by {held[0]}")
+        if held is not None:
+            self.stolen.append((wt, held[0], holder))
+        self.lease_n += 1
+        self.leases[wt] = (holder, f"L-{self.lease_n}", self.boot)
+        return self.leases[wt][1]
+
+    def _lease(self, wt: str, holder: str, why: str) -> str | None:
+        return self._take(wt, holder) if wt in self.worktrees else None
+
+    def _unlease(self, wt: str, lease_id: str) -> bool:
+        if self.leases.get(wt, ("", "", 0))[1] == lease_id:
+            del self.leases[wt]
+        return True
+
+    def _lane_leases(self) -> list[str]:
+        """The worktrees whose lease the lane holds (a second starter's are not the lane's)."""
+        return [wt for wt, (holder, _, _) in self.leases.items() if holder not in {x["holder"] for x in self.starters}]
+
+    def _beside(self, wt: str) -> None:
+        """A gate or probe starts in `wt`: counted when a second starter holds it (module doc)."""
+        if any(x["took"] is not None and not x["done"] and self._starter_wt(x) == wt
+               and self.leases.get(wt, ("",))[0] == x["holder"] for x in self.starters):
+            self.beside.append(wt)
+
+    def _starter_wt(self, x: dict[str, Any]) -> str | None:
+        if x["worktree"] == "probe":
+            return self.probe_wt
+        trains = ts.history(self.lane())
+        if not trains:
+            return None
+        tid = trains[0].train
+        return str(self.root / "wt" / (tid if x["worktree"] == "train" else f"{tid}-{x['worktree']}"))
+
+    def _moves(self) -> None:
+        """What happens beside the lane at this tick: a host restart, a second starter's lease ending, a second starter's
+        take (module doc)."""
+        k = int((self.t - EPOCH) // TICK_S)
+        if k in self.reboots:
+            self.boot += 1
+        for x in self.starters:
+            wt = self._starter_wt(x)
+            if x["done"] or wt is None or k < int(x["at"]):
+                continue
+            if x["took"] is not None:
+                if k >= x["took"] + int(x.get("for", 1)):
+                    if self.leases.get(wt, ("",))[0] == x["holder"]:
+                        del self.leases[wt]
+                    x["done"] = True
+                continue
+            try:
+                self._take(wt, x["holder"])
+                self.worktrees.add(wt)
+                x["took"] = k
+            except tl.worktree_lease.LeaseHeld as exc:
+                x["refused"] += 1
+                x["whys"].append(str(exc))
 
     def _outcome(self, g: dict[str, Any], now: float) -> tuple[str, str, dict[str, Any]]:
         n = sum(1 for w, _ in self.launches if w == g["worktree"])     # the gate read is the worktree's latest
@@ -318,17 +433,56 @@ class World:
         if sid not in self.shelved and sid not in self.released:
             self.shelved.append(sid)
 
-    def _mark(self, branch: str, section: str, why: str) -> None:
+    def _mark(self, branch: str, heading: str, why: str) -> None:
         if branch not in self.marked:
             self.marked.append(branch)
+            self.mark_text[branch] = f"{heading}\n{why}"
             self.gone.add(branch)
+
+    def _unstamped(self) -> list[train.Ready]:
+        return [r for r in self.unstamped if r.branch not in self.gone]
+
+    def _stamp(self, req: dict[str, Any], answer: pathlib.Path) -> int:
+        self.stamp_runs.setdefault(str(answer), dict(req))
+        return 9000 + list(self.stamp_runs).index(str(answer))
+
+    def _stamp_answer(self, started: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+        key = str(started["answer"])
+        self.stamp_reads[key] = self.stamp_reads.get(key, 0) + 1
+        if key not in self.stamp_answers and self.stamp_reads[key] == 1:
+            return "RUNNING", {"why": f"planted pid {started.get('pid')}"}
+        if key not in self.stamp_answers:
+            branch = self.stamp_runs[key]["branch"]
+            script = self.stamp_script.get(branch) or []
+            got = script.pop(0) if script else "WRITTEN"
+            got = got if isinstance(got, dict) else {"verdict": got}
+            if got["verdict"] == "DIED":
+                self.stamp_answers[key] = ("DIED", {"why": "planted: the stamp ended with no answer file"})
+            else:
+                self.stamp_answers[key] = ("DONE", {"worktree": f"wt/{branch}", "fell": [], **got,
+                                                    "head": self.stamp_runs[key]["head"]})
+            if got["verdict"] == "WRITTEN":
+                ready = next(r for r in self.unstamped if r.branch == branch)
+                self.unstamped.remove(ready)
+                self.readies.append(ready)
+                self.stamped.append(branch)
+        state, answer = self.stamp_answers[key]
+        return state, dict(answer)
 
     def _record(self, tid: str, outcome: str, gates: int) -> None:
         self.records[tid] = (outcome, gates)
 
     def phase(self) -> str:
+        """The PHASE_EFFECTS row of the call being made: OBSERVE while the driver does not act (`observe_tick`),
+        else a stamp step's (STAMP_STEPS) when one is on the stack, else the open train's phase, else PLAN."""
         if self.observing:
             return ts.OBSERVE
+        rows = {fn.__code__: row for row, fn in tl.STAMP_STEPS.items()}
+        frame = sys._getframe(1)
+        while frame is not None:
+            if frame.f_code in rows:
+                return rows[frame.f_code]
+            frame = frame.f_back
         st = tl.open_train(self.cdir, self.account)
         if st is None:
             return PLAN
@@ -357,12 +511,15 @@ class World:
                "probe_answer": self._probe_answer, "build_control": self._build_control, "main_head": self.head,
                "flake_filed": lambda c: c in self.filed, "changed": self._changed,
                "survey": lambda: ([{"name": "in-flight", "state": "IN FLIGHT", "owner": self.account, "tip": "f" * 12}], ""),
-               "shares": lambda base, a, b: False,
-               "unfiled": lambda cases, wt: [c for c in cases if self.t < self.filed_at.get(c, float("inf"))]}
-        return tl.Effects(**{k: wrap(k, v) for k, v in raw.items()}, account=self.account, now=self.now)
+               "shares": lambda base, a, b: False, "lease": self._lease, "unlease": self._unlease,
+               "unfiled": lambda cases, wt: [c for c in cases if self.t < self.filed_at.get(c, float("inf"))],
+               "unstamped": self._unstamped, "stamp": self._stamp, "stamp_answer": self._stamp_answer}
+        return tl.Effects(**{k: wrap(k, v) for k, v in raw.items()}, probe_worktree=self.probe_wt, account=self.account,
+                          now=self.now)
 
     # ── running ──
     def tick(self) -> None:
+        self._moves()
         try:
             tl.step(self.cdir, self.effects(), self.said.append)
         except Killed as exc:
@@ -370,6 +527,7 @@ class World:
 
     def observe_tick(self, why: str = OBSERVE_WHY) -> None:
         """A tick in which the driver does not act (class doc)."""
+        self._moves()
         self.observing = True
         try:
             tl.observe(self.cdir, self.effects(), why, self.said.append)
@@ -378,16 +536,30 @@ class World:
         finally:
             self.observing = False
 
+    def pending(self) -> bool:
+        """Work is left: a train is open, a READY branch waits, a stamp runs, an unstamped branch is not yet stamped,
+        marked, or PARKED with its account told, the lane still holds a lease (an ended train's is given back by the
+        next acting tick's planner), or a second starter has still to take or to give back its worktree."""
+        if tl.open_train(self.cdir, self.account) is not None or self._ready():
+            return True
+        if self._lane_leases() or not all(x["done"] for x in self.starters):
+            return True
+        rounds = ts.stamps(self.lane())
+        if any(st.phase == ts.STAMPING for st in rounds.values()):
+            return True
+        return any(not ((st := rounds.get(r.branch)) is not None and st.head == r.tip
+                        and st.phase == ts.PARKED and "parked" in st.notified) for r in self._unstamped())
+
     def run(self, ticks: int = TICKS, observing: int = 0) -> None:
-        """Tick up to `ticks` times, each acting tick after `observing` observing ticks, stopping once no train is open
-        and no READY branch is left."""
+        """Tick up to `ticks` times, each acting tick after `observing` observing ticks, stopping once nothing is
+        left to happen (`pending`)."""
         for _ in range(ticks):
             for _ in range(observing):
                 self.observe_tick()
                 self.t += TICK_S
             self.tick()
             self.t += TICK_S
-            if tl.open_train(self.cdir, self.account) is None and not self._ready():
+            if not self.pending():
                 return
 
     def lane(self) -> pathlib.Path:
@@ -406,11 +578,16 @@ class World:
                 "probes": sorted((r.get("target"), tuple(r.get("members") or []), r.get("base"), tuple(r["checks"]))
                                  for r in self.probes.values()),
                 "main_red": (tl.lane_dir(self.cdir, self.account) / tl.MAIN_RED).is_file(),
-                "finished": sorted((st.outcome or "none", st.phase) for st in ts.history(self.lane()))}
+                "finished": sorted((st.outcome or "none", st.phase) for st in ts.history(self.lane())),
+                "leases": sorted(ms(pathlib.Path(wt).name) for wt in self._lane_leases()),
+                "stamps": sorted((req["branch"], req["try"]) for req in self.stamp_runs.values()),
+                "stamped": sorted(self.stamped),
+                "stamp_phases": sorted((b, st.phase) for b, st in ts.stamps(self.lane()).items())}
 
     def faults(self) -> int:
-        """The `fault` events of every journal."""
-        return sum(1 for path in ts.journals(self.lane()) for ev in ts.read(path) if ev["event"] == "fault")
+        """The `fault` events of every journal, a train's or a branch's stamp journal."""
+        return sum(1 for path in [*ts.journals(self.lane()), *ts.stamp_journals(self.lane()).values()]
+                   for ev in ts.read(path) if ev["event"] == "fault")
 
     def holds(self) -> list[str]:
         """What is wrong with the OBSERVE holds of every journal: a hold journaled twice (no ensure), an end with no
@@ -433,9 +610,10 @@ class World:
         return out
 
     def fault_runs(self) -> int:
-        """The longest run of `fault` events in one phase of any journal (an OBSERVE hold ends no run, as in the fold)."""
+        """The longest run of `fault` events in one phase of any journal, a train's or a branch's stamp journal (an
+        OBSERVE hold ends no run, as in the fold)."""
         worst = 0
-        for path in ts.journals(self.lane()):
+        for path in [*ts.journals(self.lane()), *ts.stamp_journals(self.lane()).values()]:
             run, phase = 0, None
             for ev in ts.read(path):
                 if ev["event"] == "fault":
@@ -471,6 +649,12 @@ SCENARIOS: dict[str, dict[str, Any]] = {
     "refused": {"ready": ["a", "b"], "paths": {"a": ["src/A.cs"], "b": ["conformance-suite/cases/1-B/b.cob"]},
                 "findings": {"b": ["audit::POINTS RECORD 85", "REFUSED cases/1-B/b.cob:4: planted"]}},
     "slow": {"ready": ["a", "b", "c"], "red": ["c"], "gate_s": 1.5 * TICK_S, "probe_s": 1.5 * TICK_S},
+    "leased-elsewhere": {"ready": ["a"], "verdicts": {"train#1": "NONE"}, "reboots": [1],
+                         "starters": [{"at": 1, "worktree": "train", "holder": "review-lane F1", "for": 2}]},
+    "stamp-green": {"ready": ["a"], "unstamped": ["b"]},
+    "stamp-red": {"ready": ["a"], "unstamped": ["b"], "stamps": {"b": ["RED"]}},
+    "stamp-died": {"ready": [], "unstamped": ["b"], "stamps": {"b": ["DIED", "WRITTEN"]}},
+    "stamp-parked": {"ready": [], "unstamped": ["b"], "stamps": {"b": ["DIED", "REFUSED"]}},
 }
 
 
@@ -485,6 +669,8 @@ def world(root: pathlib.Path, scenario: dict[str, Any]) -> World:
                  population=scenario.get("population"), findings=scenario.get("findings"), paths=scenario.get("paths"),
                  again=scenario.get("again"), filed_at=scenario.get("filed_at"),
                  gate_s=float(scenario.get("gate_s", 0)), probe_s=float(scenario.get("probe_s", 0)),
+                 reboots=scenario.get("reboots", ()), starters=scenario.get("starters"),
+                 unstamped=scenario.get("unstamped", ()), stamps=scenario.get("stamps"),
                  main_job=scenario.get("main_job"))
 
 
@@ -571,6 +757,31 @@ def sweep(root: pathlib.Path, kinds: Iterable[str] = KINDS, whens: Iterable[str]
     return runs, failures
 
 
+def stamped_as_expected(w: World, exp: dict[str, Any]) -> list[str]:
+    """The stamp's expectations of an incident: `stamped` (the branches a stamp left stamped), `stamps` ({branch: the
+    stamps started}), `stamp_events` ({branch: its stamp journal's events, in order}), `stamp_marked` ({branch: what its
+    SPLIT section must say})."""
+    out = []
+    if "stamped" in exp and sorted(w.stamped) != sorted(exp["stamped"]):
+        out.append(f"stamped {sorted(w.stamped)}, expected {sorted(exp['stamped'])}")
+    started: dict[str, int] = {}
+    for req in w.stamp_runs.values():
+        started[req["branch"]] = started.get(req["branch"], 0) + 1
+    for branch, n in exp.get("stamps", {}).items():
+        if started.get(branch, 0) != n:
+            out.append(f"{branch}: {started.get(branch, 0)} stamp(s) started, expected {n}")
+    for branch, events in exp.get("stamp_events", {}).items():
+        got = [e["event"] for e in ts.read(ts.stamp_path(w.lane(), branch))]
+        if got != events:
+            out.append(f"{branch}: its stamp journal holds {got}, expected {events}")
+    for branch, says in exp.get("stamp_marked", {}).items():
+        text = w.mark_text.get(branch)
+        if text is None:
+            out.append(f"{branch}: its report was not turned SPLIT")
+        out += [f"{branch}: its SPLIT section does not say {s!r}" for s in says if text is not None and s not in text]
+    return out
+
+
 def no_train(w: World, exp: dict[str, Any]) -> list[str]:
     """An incident whose every READY branch is stale against main: no train is planned, each branch's report turns
     SPLIT, and the lane journal records each with its conflict (`stale`)."""
@@ -597,7 +808,9 @@ def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
               account=spec.get("account", "mythos"), stale=spec.get("stale"), main_red=spec.get("main_red", ()),
               main_moves=spec.get("main_moves"), merge_only=spec.get("merge_only"), flaky=spec.get("flaky"),
               n=int(spec.get("n", 20)), findings=spec.get("findings"), paths=spec.get("paths"),
-              again=spec.get("again"), filed_at=spec.get("filed_at"), gate_s=float(spec.get("gate_s", 0)))
+              again=spec.get("again"), filed_at=spec.get("filed_at"), gate_s=float(spec.get("gate_s", 0)),
+              reboots=spec.get("reboots", ()), starters=spec.get("starters"),
+              unstamped=spec.get("unstamped", ()), stamps=spec.get("stamps"))
     for wt in spec.get("launched", []):
         w.launches.append((str(root / "wt" / wt), EPOCH - 1))
     t = EPOCH - 100
@@ -610,6 +823,11 @@ def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
         if kind == "gate-launched":
             ev = {"worktree": str(root / "wt" / ev["subject"]), "head": "c0ffee" + ev["subject"], **ev,
                   "launched": utc(ev["launched"]) if isinstance(ev.get("launched"), str) else EPOCH - 1}
+        if kind == "leased":
+            ev = {"worktree": str(root / "wt" / ev["subject"]), "holder": ev["subject"], **ev}
+            w.leases[ev["worktree"]] = (ev["holder"], ev["lease"], w.boot)
+        if kind == "built":
+            w.worktrees.add(ev["worktree"])
         t = utc(ev.pop("at")) if "at" in ev else t + 1
         ts.append(ts.journal_path(w.lane(), spec["train"]), t, kind, **ev)
     if crash := spec.get("crash"):
@@ -624,9 +842,11 @@ def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
     else:
         w.run(int(spec.get("ticks", TICKS)))
     exp = spec["expect"]
-    out: list[str] = []
+    out: list[str] = stamped_as_expected(w, exp)
     if exp.get("no_train"):
         return [*out, *no_train(w, exp)]
+    if exp.get("trains") == 0:
+        return [*out, *([f"trains were planned: {[s.train for s in ts.history(w.lane())]}"] if ts.history(w.lane()) else [])]
     # an incident replayed from its start (no journal planted) names its train by the world's clock: the first one planned
     tid = spec["train"] if spec.get("journal") else (ts.history(w.lane()) or [ts.State(train=spec["train"])])[0].train
     events = ts.read(ts.journal_path(w.lane(), tid))
@@ -657,6 +877,9 @@ def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
         out.append(f"{whole} whole-population gate(s) spent on attribution, expected {exp['attribution_gates']}")
     if "probes" in exp and len(w.probes) != exp["probes"]:
         out.append(f"{len(w.probes)} probe(s), expected {exp['probes']}")
+    if "train_members" in exp and (st is None or sorted(m[0] for m in st.members) != sorted(exp["train_members"])):
+        out.append(f"train {tid} carries {sorted(m[0] for m in st.members) if st else None}, expected "
+                   f"{sorted(exp['train_members'])}")
     if "main_red" in exp and w.outcome()["main_red"] != exp["main_red"]:
         out.append(f"main-red.json {'stands' if w.outcome()['main_red'] else 'is absent'}, expected the opposite")
     if exp.get("lane_free") and tl.open_train(w.cdir, w.account) is not None:
@@ -664,6 +887,21 @@ def incident(root: pathlib.Path, path: pathlib.Path) -> list[str]:
     for branch in exp.get("planned_again", []):
         if not any(branch in [m[0] for m in s.members] for s in ts.history(w.lane()) if s.train != tid):
             out.append(f"{branch} rode no later train: the park held the lane")
+    if "refused" in exp and names.count("lease-refused") != exp["refused"]:
+        out.append(f"{names.count('lease-refused')} `lease-refused` event(s) in its journal, expected {exp['refused']}")
+    if "beside" in exp and len(w.beside) != exp["beside"]:
+        out.append(f"{len(w.beside)} gate(s) or probe(s) started beside a second starter ({w.beside}), expected "
+                   f"{exp['beside']}")
+    for what, got in (("starters_refused", sum(x["refused"] for x in w.starters)),
+                      ("starters_took", sum(1 for x in w.starters if x["took"] is not None)), ("stolen", len(w.stolen))):
+        if what in exp and got != exp[what]:
+            out.append(f"{what}: {got}, expected {exp[what]}")
+    for x in w.starters:
+        holder = tl.lane_holder(w.account) if x["worktree"] == "probe" else tid
+        out += [f"{x['holder']} was refused by {why!r}, which does not name the lane's holder {holder}"
+                for why in x["whys"] if holder not in why]
+    if "leases_left" in exp and w.outcome()["leases"] != exp["leases_left"]:
+        out.append(f"the lane's leases left held: {w.outcome()['leases']}, expected {exp['leases_left']}")
     if "read" in exp:
         out += read_back(events, exp["read"])
     out += w.holds()
