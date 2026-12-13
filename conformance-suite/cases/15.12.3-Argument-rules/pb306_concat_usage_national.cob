@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb306_concat_usage_national
 *> rules: [AR-15.12.3-1, RV-15.18.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

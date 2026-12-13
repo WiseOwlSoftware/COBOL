@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5525_dynamic_not_at_end_implies_next
       *> rules: [SR-14.9.30.3-9]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

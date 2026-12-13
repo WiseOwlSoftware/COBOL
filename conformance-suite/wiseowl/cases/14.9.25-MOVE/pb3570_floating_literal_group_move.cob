@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3570_floating_literal_group_move
       *> rules: [GR-14.9.25.4-4, GR-14.9.25.4-6]
-      *> accept: [2014, 2023]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

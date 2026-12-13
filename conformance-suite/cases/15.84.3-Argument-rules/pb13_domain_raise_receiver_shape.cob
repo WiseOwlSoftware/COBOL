@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb13_domain_raise_receiver_shape
 *> rules: [AR-15.84.3-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

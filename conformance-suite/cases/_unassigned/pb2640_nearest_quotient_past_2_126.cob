@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2640_nearest_quotient_past_2_126
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

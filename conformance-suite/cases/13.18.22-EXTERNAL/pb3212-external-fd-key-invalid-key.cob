@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3212-external-fd-key-invalid-key
       *> rules: [GR-13.18.22.4-4, GR-12.4.5.3-1, GR-14.9.30.4-29]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB3212 review R1-1 (c), the exception path of

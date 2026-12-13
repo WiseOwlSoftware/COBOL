@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5208_power_integral_exponents
       *> rules: [AR-15.3-6]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB5208 - the complement of the power arm of the

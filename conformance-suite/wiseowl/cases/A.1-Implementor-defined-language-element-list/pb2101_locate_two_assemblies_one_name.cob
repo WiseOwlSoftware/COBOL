@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2101_locate_two_assemblies_one_name
 *> rules: [DOC-A.1-14]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> files: [pb2101_dup_first.cbl, pb2101_dup_second.cbl]
 *> build: ["pb2101_dup_first.cbl > P2101LIBX", "pb2101_dup_second.cbl > P2101LIBY", "{self}"]
 *> source-format: free

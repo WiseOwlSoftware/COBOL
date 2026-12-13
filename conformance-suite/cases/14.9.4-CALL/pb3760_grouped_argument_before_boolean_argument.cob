@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3760_grouped_argument_before_boolean_argument
 *> rules: [GR-14.9.4.4-8, GR-14.9.4.4-9, GR-14.9.23.4-4, GR-14.9.23.4-6]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

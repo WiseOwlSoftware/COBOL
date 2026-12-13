@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4241_omitted_branch_division_header
       *> rules: [GR-6.5-5]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

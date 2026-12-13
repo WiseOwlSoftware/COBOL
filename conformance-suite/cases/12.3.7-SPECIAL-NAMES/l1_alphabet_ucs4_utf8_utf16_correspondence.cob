@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_alphabet_ucs4_utf8_utf16_correspondence
 *> rules: [GR-12.3.7.4-7, DOC-A.1-188]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

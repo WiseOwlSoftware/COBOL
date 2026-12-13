@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3697_rollback_restores_boolean_item_verbatim
 *> rules: [GR-14.9.36.4-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

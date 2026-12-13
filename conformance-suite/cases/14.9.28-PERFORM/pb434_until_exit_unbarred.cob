@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb434_until_exit_unbarred
 *> rules: [SR-14.9.28.3-8]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

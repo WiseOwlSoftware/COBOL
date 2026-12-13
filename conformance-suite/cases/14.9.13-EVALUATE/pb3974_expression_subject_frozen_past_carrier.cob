@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3974_expression_subject_frozen_past_carrier
 *> rules: [GR-14.9.13.4-3, GR-8.4.3.2.4-2]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

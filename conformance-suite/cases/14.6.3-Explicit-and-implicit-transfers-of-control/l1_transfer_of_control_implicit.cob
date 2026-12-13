@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_transfer_of_control_implicit
       *> rules: [GR-14.6.3-3]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.6.3 GR3 — explicit/implicit transfer of control: empty procedures, EXIT PROGRAM, implicit GOBACK

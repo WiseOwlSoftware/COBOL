@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c09_external_assign_consistency
       *> rules: [DOC-A.1-72]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> files: [l1c09_external_assign_consistency_l1c09e1.cbl, l1c09_external_assign_consistency_l1c09e2.cbl, l1c09_external_assign_consistency_l1c09e3.cbl, l1c09_external_assign_consistency_l1c09e4.cbl, l1c09_external_assign_consistency_l1c09e5.cbl, l1c09_external_assign_consistency_l1c09e6.cbl, l1c09_external_assign_consistency_l1c09e7.cbl]
       *> build: [l1c09_external_assign_consistency_l1c09e1.cbl, l1c09_external_assign_consistency_l1c09e2.cbl, l1c09_external_assign_consistency_l1c09e3.cbl, l1c09_external_assign_consistency_l1c09e4.cbl, l1c09_external_assign_consistency_l1c09e5.cbl, l1c09_external_assign_consistency_l1c09e6.cbl, l1c09_external_assign_consistency_l1c09e7.cbl, "{self}"]
       *> source-format: fixed

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb3167_bit_odo_tail_in_variable_length_group
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2918_sdidi_lift_of_wide_binary_container
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

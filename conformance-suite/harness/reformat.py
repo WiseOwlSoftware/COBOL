@@ -339,12 +339,15 @@ class Plan:
     entry: tuple[Path, str] | None
 
 
-def _editions_written_for(fields: dict, entry: dict | None, order: list[str]) -> list[str]:
+def _editions_written_for(fields: dict, entry: dict | None, schema: generate.inventory_schema.Schema,
+                          order: list[str]) -> list[str]:
     """The editions where free form exists among those the case runs at (its accept, its flag's at, its refusal entry's
-    refuse-at), or every such edition when it runs at none of them."""
+    refuse-at, each a list or `{from: <edition>}`: `Schema.expand_editions`), or every such edition when it runs at none
+    of them."""
     flag = fields.get("flag") or {}
-    runs = {*(fields.get("accept") or []), *(flag.get("at") or [] if isinstance(flag, dict) else []),
-            *((entry or {}).get("refuse-at") or [])}
+    runs = {*schema.expand_editions(fields.get("accept") or []),
+            *schema.expand_editions(flag.get("at") or [] if isinstance(flag, dict) else []),
+            *schema.expand_editions((entry or {}).get("refuse-at") or [])}
     later = [e for e in order if generate.format_defined_at("free", e, order)]
     return [e for e in later if e in runs] or later
 
@@ -357,12 +360,13 @@ def plan_case(cob: Path, suite: Path = generate.SUITE, reserved: dict[str, froze
     h, _ = generate.read_header(text)
     if h is None:
         raise Refused(UNREADABLE, rel, 1, "no metadata block")
-    order = order or generate.inventory_schema.load_schema().editions
+    schema = generate.inventory_schema.load_schema()
+    order = order or schema.editions
     reserved = reserved or generate.reserved_words()
     test_id = h.fields.get("id", cob.stem)
     entry_path = suite / generate.sidecar_path(generate.DIAGNOSTICS_DIR, test_id)
     entry = json.loads(entry_path.read_text(encoding="utf-8")) if entry_path.is_file() else None
-    editions = _editions_written_for(h.fields, entry, order)
+    editions = _editions_written_for(h.fields, entry, schema, order)
     case = convert_text(text, rel, reserved, editions)
     files = {cob: case.text}
     for name, division in _libraries(text, rel, h.fields.get("files") or [], cob.parent).items():

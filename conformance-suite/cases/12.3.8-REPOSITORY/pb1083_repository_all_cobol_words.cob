@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1083_repository_all_cobol_words
 *> rules: [GR-12.3.8.4-14]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

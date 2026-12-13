@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1086_inherited_factory_file_is_distinct
       *> rules: [GR-11.3.4-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---
