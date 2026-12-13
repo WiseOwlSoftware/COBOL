@@ -240,6 +240,9 @@ class World:
     def _ready(self) -> list[train.Ready]:
         return [r for r in self.readies if r.branch not in self.gone]
 
+    def _ready_at(self, branch: str, tip: str) -> bool:
+        return any(r.branch == branch and r.tip == tip for r in self._ready())
+
     def head(self) -> str:
         """origin/main's head: `base` until main moves, then `moved`, where the main reds pass."""
         return "moved" if self.main_moves is not None and self.t >= self.main_moves else "base"
@@ -496,7 +499,7 @@ class World:
                     inj.fire()
                 return out
             return call
-        raw = {"ready": self._ready, "carried": self._carried, "size": lambda: (self.n, "planted"), "docs_only": lambda r: False, "select": self._select,
+        raw = {"ready": self._ready, "ready_at": self._ready_at, "carried": self._carried, "size": lambda: (self.n, "planted"), "docs_only": lambda r: False, "select": self._select,
                "build": self._build, "record_built": lambda tid, n, built: None, "launch": self._launch,
                "gate_since": lambda ref, since: any(w == ref["worktree"] and t >= since for w, t in self.launches),
                "outcome": self._outcome, "hang": lambda g: [{"tests": ["T.hung"], "paths": ["src/"]}], "release": self._release, "shelve": self._shelve,
