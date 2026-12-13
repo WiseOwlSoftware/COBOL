@@ -590,8 +590,9 @@ def flaky_cases_shape(it: dict) -> list[str]:
     that a defect says one gate of a tree could not judge and the next observed and passed; a host that died or hung with
     no test on its stacks by `gate_verdict.host_case` (`<assembly> host died`, `<assembly> host hung`). A train
     whose GREEN came from such a second observation is released only while an open defect names the case
-    (`open_flaky_cases`), so "a flake is a defect, never a retry" holds before the landing. Checked for shape: a list of
-    non-empty names, on a defect only."""
+    (`open_flaky_cases`), so "a flake is a defect, never a retry" holds before the landing, and the defect stays open
+    while the case goes unobserved after its fix (`unobserved_since_fix`). Checked for shape: a list of non-empty
+    names, on a defect only."""
     cases = it.get("flaky_cases")
     if cases is None:
         return []
@@ -610,6 +611,65 @@ def open_flaky_cases(work_dir: pathlib.Path = WORK) -> dict[str, str]:
             for c in it["flaky_cases"]:
                 named.setdefault(str(c), str(it.get("id") or it["_file"]))
     return named
+
+
+def close_commit(repo: pathlib.Path, rel: str) -> str | None:
+    """The commit of `repo`'s HEAD history that closed the note at `rel` (a path from the repository's root): the newest
+    that changed its `status:` line, when HEAD holds the note in a TERMINAL_STATUSES status. None when HEAD holds it
+    open or not at all: a close that is not committed is carried by no train."""
+    shown = subprocess.run(["git", "-C", str(repo), "show", f"HEAD:{rel}"], capture_output=True, text=True,
+                           encoding="utf-8")
+    fm = parse_frontmatter(shown.stdout) if shown.returncode == 0 else None
+    if not fm or fm.get("status") not in TERMINAL_STATUSES:
+        return None
+    log = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%H", "-G", "^status:", "HEAD", "--", rel],
+                         capture_output=True, text=True, encoding="utf-8", check=True)
+    return log.stdout.strip() or None
+
+
+def unobserved_since_fix(items: list[dict], work_dir: pathlib.Path, repo: pathlib.Path, cdir: pathlib.Path) -> list[str]:
+    """⛔ A FLAKE'S DEFECT STAYS OPEN WHILE ITS CASE GOES UNOBSERVED (DESIGN-landing-pipeline.md section 3.1). A closed
+    defect under `work_dir` naming cases in `flaky_cases` is refused while the journal of unobserved cases
+    (`train_lane.unobserved_events`, the `unobserved` events of the train journals under the coordination directory
+    `cdir`) shows one of them unobserved since its fix landed: in a train whose base carries the commit of `repo` that
+    closed the note (`close_commit`; the register closes a note in the change that lands its fix, CLAUDE.md rule 8). A
+    train that carried the fix as a member, before it landed, is not since; a base this repository does not hold cannot
+    be told and is named."""
+    closed = {it["_file"]: it for it in items if it.get("kind") == "defect" and it.get("status") in TERMINAL_STATUSES
+              and isinstance(it.get("flaky_cases"), list)}
+    if not closed:
+        return []
+    sys.path.append(str(REPO / "scripts" / "orchestrator"))
+    import train_lane  # noqa: PLC0415  (the train journals' layout and the journal of unobserved cases)
+    try:
+        events = train_lane.unobserved_events(cdir)
+    except train_lane.ts.JournalError as exc:
+        return [f"the journal of unobserved cases does not read ({exc}), so no closed `flaky_cases` defect can be checked "
+                f"against it"]
+    bad: list[str] = []
+    closes: dict[str, str | None] = {}
+    for path, ev, planned in events:
+        for f, it in closed.items():
+            if str(ev.get("case")) not in {str(c) for c in it["flaky_cases"]}:
+                continue
+            if f not in closes:
+                closes[f] = close_commit(repo, (work_dir / f).resolve().relative_to(repo.resolve()).as_posix())
+            if (commit := closes[f]) is None:
+                continue
+            base = str(planned.get("base") or "")
+            rc = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", commit, base],
+                                capture_output=True).returncode if base else 128
+            where = f"train {planned.get('train') or path.stem} ({path})"
+            if rc == 0:
+                bad.append(f"{f}: {it.get('status')} while the journal shows its case unobserved since its fix landed: "
+                           f"{where} on base {base[:12]}, which carries the close {commit[:12]}: "
+                           f"{train_lane.unobserved_line(ev)} — reopen it (status: open) with this evidence "
+                           f"(DESIGN-landing-pipeline.md section 3.1)")
+            elif rc != 1:
+                bad.append(f"{f}: cannot tell whether {where} ran after its fix landed: its base {base or 'is not named'}"
+                           f"{' is not a commit of this repository' if base else ''} (fetch origin/main), and its "
+                           f"`unobserved` event names the case {ev.get('case')!r}")
+    return bad
 
 
 # ── the `upstream` kind: a record of ANOTHER implementation's defect ────────────────────────────
@@ -819,8 +879,9 @@ def upstream_problems(it: dict) -> list[str]:
 def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[str]]:
     """`(the notes under work_dir, every problem of the register)`: the unreadable notes (read_notes), each note's own
     schema, the topology and the site blocks, duplicate ids and, for the repository's OWN register only, the audits
-    that compare it with the rest of the tree (the inventory, the R3 program): a fixture directory
-    (`--work`, this module's cases) has none of those to be compared with."""
+    that compare it with the rest of the tree (the inventory, the R3 program) and with the train journals (a closed
+    `flaky_cases` defect, `unobserved_since_fix`): a fixture directory (`--work`, this module's cases) has none of
+    those to be compared with."""
     items, bad = read_notes(work_dir)
     for it in items:
         for f in ("id", "kind", "status", "area"):
@@ -884,6 +945,10 @@ def register_problems(work_dir: pathlib.Path = WORK) -> tuple[list[dict], list[s
         bad += work_inventory.live_problems(items, TERMINAL_STATUSES)
         bad += r3_program_problems(items)
         bad += edges_remover_problems(items)
+        sys.path.append(str(REPO / "scripts" / "orchestrator"))
+        import coord  # noqa: PLC0415  (the coordination directory the train journals live in)
+
+        bad += unobserved_since_fix(items, work_dir, REPO, coord.coord_path())
     return items, bad
 
 
