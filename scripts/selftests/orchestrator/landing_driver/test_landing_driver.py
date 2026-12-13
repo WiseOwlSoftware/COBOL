@@ -18,6 +18,8 @@ import dataclasses
 import datetime as dt
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -31,6 +33,7 @@ import account  # noqa: E402
 import coord  # noqa: E402
 import land_lane  # noqa: E402
 import landing_measure  # noqa: E402
+import live_tools  # noqa: E402
 import review_findings  # noqa: E402
 import train_state  # noqa: E402
 
@@ -921,7 +924,6 @@ def case_280_the_host_s_task_is_only_asked_about_and_its_one_install_line_is_pri
     install-driver-task.ps1 does. The driver only asks (`schtasks /Query`), and while the task is not registered `status`
     (and the health line) print the one line to run, elevated, from the repository root, the line the installer's help
     carries."""
-    import shutil
     calls = []
 
     def planted(rc=0, exc=None):
@@ -951,12 +953,12 @@ def case_280_the_host_s_task_is_only_asked_about_and_its_one_install_line_is_pri
     root = ORCH.parent.parent
     expect("the installer's help carries the same line", ld.INSTALL_COMMAND in (ORCH / "install-driver-task.ps1").read_text(encoding="utf-8"))
     changes = r"(Register|Unregister|Set|Enable|Disable|Start|Stop|New)-ScheduledTask|schtasks(\.exe)?\W+/(Create|Delete|Change|Run|End)"
-    import re
-    tracked = subprocess.run(["git", "-C", str(root), "ls-files", "scripts", ".claude", ".github"], capture_output=True,
-                             text=True, encoding="utf-8", check=True).stdout.split()
-    found = sorted(f for f in tracked if f.endswith((".py", ".ps1", ".psm1", ".sh", ".cmd", ".bat", ".yml", ".json"))
-                   and Path(f).name not in ("install-driver-task.ps1", "test_install_driver_task.ps1")
-                   and (root / f).is_file() and re.search(changes, (root / f).read_text(encoding="utf-8", errors="replace")))
+    # The live tools' trees hold the code that runs on this host; .github's workflows run on GitHub's own runners.
+    scripts = live_tools.tracked(root, (".py", ".ps1", ".psm1", ".sh", ".cmd", ".bat", ".yml", ".json"))
+    found = sorted(f for f in scripts if Path(f).name not in ("install-driver-task.ps1", "test_install_driver_task.ps1")
+                   and re.search(changes, (root / f).read_text(encoding="utf-8", errors="replace")))
+    expect("the sweep reads the live tools' trees (live_tools.tracked), not an empty listing",
+           "scripts/orchestrator/landing_driver.py" in scripts, len(scripts))
     expect.equal("no script but the installer (and its test's tripwires) names a command that changes a scheduled task",
                  found, [])
 
