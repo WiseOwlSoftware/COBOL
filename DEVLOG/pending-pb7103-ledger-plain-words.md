@@ -13,3 +13,5 @@ evidence at a word boundary with an ellipsis and states pacing as "10 % of the w
 supersession) print a plain sentence at zero.
 
 Self-tests: edition_status, gen_ledger, inventory_schema, inventory_view, inventory_store and the audits named above.
+
+**The first line (kb/Work PB7102).** The owner found the ledger's line "0 printed paragraphs of the normative region are covered by nothing:" confusing. At a zero count `edition_status.holes_part` now states the result, "all 4150 printed paragraphs of the normative region are covered" (1985), with what covers them; a nonzero count reads as before. Self-test case_06b plants a zero-hole measurement and fails on the old template.
