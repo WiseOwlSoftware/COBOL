@@ -435,7 +435,7 @@ survey can return names its owner step, its exit, its deadline and its recovery,
 | STOPPED (conflict, refusal) | review lane (a finisher job from the attempt's brief) | the tip moves and the lane closes the job | the job's recovery |
 | ENQUEUED | landing lane `watch_queue` | merged, or a bounce | the queue's own state is read each tick |
 | NOT QUEUED | landing lane `requeue` | `enqueue.py land` at the tip | relaunch once, then PARKED |
-| BOUNCED | landing lane `classify_bounce`: INFRA requeues once; any other class is a finisher job | merged, or the job closes | the job's recovery |
+| BOUNCED | landing lane `classify_bounce`: INFRA and RUNNER requeue once per cause; any other class is a finisher job | merged, or the job closes | the job's recovery |
 | the tip is past the report's head | landing lane `close_tip` (section 8.3) | the lane's head line covers the tip | immediate: no agent is asked |
 | PARKED | the `decide` unit and the operator | a recorded decision | ⛔ every probe |
 | LANDED | none: terminal | | |
