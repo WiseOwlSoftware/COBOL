@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Cases of settle.py (DESIGN-landing-pipeline.md section 5.3): after a planted clean merge the settler commits one `settle:` commit equal to a fresh
-computation on the merged tree; a second run changes nothing; a settler that writes outside its files, fails, or adds an
-entry has its writes put back; a merge in progress, an uncommitted path, main and a detached HEAD refuse; the commit
-waits for the caller's word; the table may hold no settler that writes a source file or may grow, and its edges row is
-the drift test's own ratchet command over the build of the target that reads the file; the edges file's identity
-excuses a fall and nothing else; the design's merge (both branches lower a count 18 to 17, the tree holds 16) is
-settled to 16; a filtered settler runs only when its filter names a test; and no caller's test channel reaches a
-settler's command.
+computation on the merged tree; a second run changes nothing; a settler that fails or adds an entry has its writes put
+back; a path outside its files that changes while it runs ends the settle and is left as it is, and a put-back git
+refuses raises; a merge in progress, an uncommitted path, main and a detached HEAD refuse, the harness's settings file
+aside; the commit waits for the caller's word and holds the settlers' writes alone; the table may hold no settler that
+writes a source file or a classification or may grow, and its edges row is the drift test's own ratchet command over
+the build of the target that reads the file; the edges file's identity excuses a fall and nothing else; the design's
+merge (both branches lower a count 18 to 17, the tree holds 16) is settled to 16; a filtered settler runs only when its
+filter names a test; and no caller's test channel reaches a settler's command.
 Run: python scripts/self_tests.py --only scripts/selftests/settle/test_settle.py"""
 from __future__ import annotations
 
@@ -23,8 +24,10 @@ st = selftest_cases.subject(__file__)   # scripts/settle.py
 
 #: A planted settler: the baseline lists, per source, the tokens `BAD-<n>` the source still holds; it drops the ones
 #: gone and refuses (exit 1) to add one, the shape of audit_code_citations.write_baseline. `--stray` also writes a source;
-#: `--grow` adds a token the source does not hold and exits 0 (a command that grows its file); `--when-set` writes nothing
-#: unless the environment carries PLANTED_SETTLE=1.
+#: `--edit` rewrites the tracked `src/a.txt` as it ends (a person's edit made while a settler runs looks the same);
+#: `--lock` leaves `.git/index.lock` behind (another git process of the worktree holding its index); `--grow` adds a
+#: token the source does not hold and exits 0 (a command that grows its file); `--when-set` writes nothing unless the
+#: environment carries PLANTED_SETTLE=1.
 SETTLER = """import json, os, pathlib, re, sys
 root = pathlib.Path('.')
 base = root / 'baseline'
@@ -42,6 +45,10 @@ for f in sorted(base.glob('*.json')):
         else: f.unlink()
 if '--stray' in sys.argv:
     (root / 'src' / 'stray.txt').write_text('a settler wrote a source')
+if '--edit' in sys.argv:
+    (root / 'src' / 'a.txt').write_text('BAD-2\\nan edit made while the settler ran\\n')
+if '--lock' in sys.argv:
+    (root / '.git' / 'index.lock').write_text('')
 """
 
 
@@ -99,13 +106,38 @@ def case_a_clean_merge_settled_once(expect):
            again.commit is None and again.ran == ["planted"] and repo.git("rev-parse", "HEAD") == out.commit, str(said))
 
 
+def _settle_error(repo: ScratchRepo, settlers: tuple, **kw) -> str:
+    """The SettleError `run` raises, or '' when it returns."""
+    try:
+        st.run(repo.path, settlers=settlers, say=lambda s: None, **kw)
+    except st.SettleError as e:
+        return str(e)
+    return ""
+
+
 def case_b_outside_failed_and_grown_put_back(expect):
     repo = _merged_world("outside")
     head = repo.git("rev-parse", "HEAD")
-    out = st.run(repo.path, settlers=_planted("stray", "--stray"), say=lambda s: None)
-    expect("a settler that writes outside its files has every write put back and commits nothing",
-           out.commit is None and "stray" in out.failed and "outside" in out.failed["stray"]
-           and repo.git("rev-parse", "HEAD") == head and not st.changed_paths(repo.path), str(out))
+    why = _settle_error(repo, _planted("stray", "--stray"))
+    expect("a path outside the settler's files that changes while it runs ends the settle: SettleError naming it, the "
+           "path left as it is, the settler's own writes put back, nothing committed",
+           "outside the files of stray" in why and "src/stray.txt" in why and repo.git("rev-parse", "HEAD") == head
+           and st.changed_paths(repo.path) == ["src/stray.txt"], why)
+    (repo.path / "src" / "stray.txt").unlink()
+    why = _settle_error(repo, _planted("edit", "--edit"))
+    expect("an edit of a tracked source made while the settler runs is never put back: it keeps its text (a person's "
+           "edit looks the same as a stray write), and only the settler's own files go back to HEAD",
+           "src/a.txt" in why and (repo.path / "src" / "a.txt").read_text() == "BAD-2\nan edit made while the settler ran\n"
+           and repo.git("rev-parse", "HEAD") == head and st.changed_paths(repo.path) == ["src/a.txt"], why)
+    repo.git("checkout", "-q", "--", "src/a.txt")
+    lock = repo.path / ".git" / "index.lock"
+    why = _settle_error(repo, _planted("locked", "--grow", "--lock"), may_commit=lock.unlink)
+    expect("a put-back git refuses (another process holds the index) raises before the commit is asked for: the "
+           "rejected write never rides a settle commit once the index is free again",
+           "could not be put back" in why and lock.exists() and repo.git("rev-parse", "HEAD") == head, why)
+    lock.unlink()
+    repo.git("checkout", "-q", "--", "baseline")
+    repo.git("clean", "-q", "-f", "--", "baseline")
     grown = st.run(repo.path, settlers=_planted("grow", "--grow"), say=lambda s: None)
     expect("a command that exits 0 having ADDED an entry to its file is put back and commits nothing: a settler only "
            "shrinks, whatever its command does",
@@ -196,13 +228,25 @@ def case_e_the_table(expect):
            st.Settler("none", (st.PYTHON, "x.py"), (), " ", _tokens), st.Settler("anon", (st.PYTHON, "x.py"), ("d/",), "p", None),
            st.Settler("unread", edges.argv, ("docs/unread.json",), "p", _tokens, built="RepoDrift"),
            st.Settler("nobody", edges.argv, ("docs/rearchitecture/architecture-edges.json",), "p", _tokens,
-                      built="NoSuchAssembly"))
+                      built="NoSuchAssembly"),
+           st.Settler("members", (st.PYTHON, "x.py"), ("tests/WiseOwl.Cobol.Tests.Unit/Listing/string-parameter-members.json",),
+                      "p", _tokens),
+           st.Settler("listing", (st.PYTHON, "x.py"), ("tests/WiseOwl.Cobol.Tests.Unit/Listing/",), "p", _tokens))
     found = st.table_findings(bad)
     expect("a settler that writes source, runs with --grow, names no file, carries no proof or names no entry identity "
            "is refused; so is a built one whose file the target of its build does not read, or whose build is no "
-           "test target's", len(found) == 7 and any("source" in f for f in found) and any("--grow" in f for f in found)
+           "test target's", len(found) == 10 and any("source" in f for f in found) and any("--grow" in f for f in found)
            and any("identity" in f for f in found) and any("docs/unread.json" in f and "repo-drift" in f for f in found)
            and any("NoSuchAssembly" in f for f in found), str(found))
+    expect("a settler that may write a classification (a pin the declaration gives a kind of "
+           "pin_growth.CLASSIFICATIONS), by its file or by a directory that holds it, is refused: each entry is a decision",
+           sorted(f.split(":")[0] for f in found if "a classification" in f) == ["listing", "listing", "members"]
+           and any(f.startswith("members: may write tests/WiseOwl.Cobol.Tests.Unit/Listing/string-parameter-members.json, "
+                                "a classification (members)") for f in found)
+           and any("name-comparisons.json, a classification (sites)" in f for f in found), str(found))
+    import pin_growth
+    expect("the classification kinds are kinds the pin declaration's audit reads",
+           set(pin_growth.CLASSIFICATIONS) <= set(pin_growth.KINDS), str(pin_growth.CLASSIFICATIONS))
     expect("RuntimeAbi.pin has no settler: its counters are decisions",
            not any("RuntimeAbi" in w for s in st.SETTLERS for w in s.writes))
     expect("a merge runs only the settlers that read the tree alone; the gate runs the edges ratchet when it tests "
@@ -431,6 +475,31 @@ def case_k_a_filtered_settler_asserts_its_population_first(expect):
     expect("a filter that names a test lets the settler run and commit", live.commit is not None and live.ran == ["live"],
            str(live))
     expect("a settler with no filter asks the guard nothing", st.filter_refusal(PLANTED[0], repo.path, vstest(False)) is None)
+
+
+def case_l_the_commit_holds_the_settlers_writes_and_nothing_else(expect):
+    """The harness's tracked settings file, modified in every agent's worktree (`coord.NEVER_WORK`), neither refuses a
+    settle nor rides its commit; a path another process stages while the commit waits stays out of it."""
+    repo = _merged_world("never-work")
+    settings = repo.path / ".claude" / "settings.local.json"
+    repo.write({".claude/settings.local.json": "{}\n"})
+    repo.git("add", "-f", ".claude/settings.local.json")   # tracked as the repository tracks it, whatever ignores it
+    repo.commit("the harness's settings")
+    settings.write_text('{"permissions": {}}\n', newline="\n")
+    head = repo.git("rev-parse", "HEAD")
+
+    def staged_beside() -> None:
+        (repo.path / "src" / "b.txt").write_text("staged while the commit waited\n", newline="\n")
+        repo.git("add", "src/b.txt")
+
+    out = st.run(repo.path, settlers=PLANTED, say=lambda s: None, may_commit=lambda: staged_beside())
+    files = repo.git("show", "--name-only", "--format=", "HEAD").split()
+    expect("a worktree whose one uncommitted path is the harness's settings file settles, and the commit holds the "
+           "settler's files alone: the settings file stays modified, the path staged beside it stays staged",
+           out.commit is not None and repo.git("rev-parse", "HEAD^") == head
+           and files == ["baseline/a.txt.json", "baseline/b.txt.json"]
+           and repo.git("status", "--porcelain", "--", ".claude").strip() == "M .claude/settings.local.json"
+           and repo.git("diff", "--cached", "--name-only").split() == ["src/b.txt"], f"{out} {files}")
 
 
 if __name__ == "__main__":

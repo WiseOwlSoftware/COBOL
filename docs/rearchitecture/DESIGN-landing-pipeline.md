@@ -331,8 +331,9 @@ gate is red on a pin nobody mis-edited.
   file to the multiset of its entries, so "only shrinks" is "holds no entry its parent did not"), and, for a command
   that reads a build, the test assembly whose build it reads (`built`). The edges ratchet "never adds a pair or a row,
   raises a count or names a remover"; `audit_code_citations.py --write-baseline` "refuses to add an entry". The table's
-  self-test refuses a settler that can add an entry, raise a count, write a classification or write a source file, and a
-  built one whose assembly is no test target's or whose files that target does not read.
+  self-test refuses a settler that can add an entry, raise a count, write a classification (a pin `pins.json` gives a
+  kind of `pin_growth.CLASSIFICATIONS`, named by its file or by a directory that holds it: each entry is a decision) or
+  write a source file, and a built one whose assembly is no test target's or whose files that target does not read.
 - The table holds two settlers. The citation baseline's (`audit_code_citations.py --write-baseline`) reads the tree
   alone: its entries are `(citation, kind)` per source, the audit's own key. The edges ratchet's is
   `ArchitectureEdgesDriftTests.RatchetCommand`, word for word (a run of `EveryProductDependency` with
@@ -345,11 +346,12 @@ gate is red on a pin nobody mis-edited.
   whole (written beside and moved over it), so a reader of the tree never sees half a file.
 - **A settler never resolves a conflict and never touches a judged value.** `settle.run(worktree)` runs only in a
   worktree on a branch of work with no merge in progress and nothing uncommitted (it refuses `main` and a detached
-  HEAD), and commits what changed as one mechanical commit (`settle: <names>`), which review coverage excuses like the
-  other mechanical commits, and only it: `settle.settled_commit` excuses a one-parent commit whose subject starts
-  `settle:`, whose every path is a file a settler owns, and whose every such file, read from the commit's own blobs,
-  holds no entry its parent did not. A baseline grown by hand (`--write-baseline --grow`), under any subject, is read by a
-  reviewer. A conflict, in any file, is a finisher's: plain git does every merge and nothing picks a side (the owner's
+  HEAD; the paths that are never work, `coord.NEVER_WORK`, are no uncommitted path: the harness edits its tracked
+  settings file in every agent's worktree), and commits the settlers' own writes, and nothing else, as one mechanical
+  commit (`settle: <names>`), which review coverage excuses like the other mechanical commits, and only it:
+  `settle.settled_commit` excuses a one-parent commit whose subject starts `settle:`, whose every path is a file a
+  settler owns, and whose every such file, read from the commit's own blobs, holds no entry its parent did not. A
+  baseline grown by hand (`--write-baseline --grow`), under any subject, is read by a reviewer. A conflict, in any file, is a finisher's: plain git does every merge and nothing picks a side (the owner's
   decision, kb/Work PB5110). `RuntimeAbi.pin` has no settler: its counters are decisions (`abi_pin.py`'s own rule that
   its merge "is never a line edit"), and a conflict in it stays the finisher's with `abi_pin.py settle`. A hand-judged
   pin has no settler: its red is a member's and is located.
@@ -374,13 +376,17 @@ gate is red on a pin nobody mis-edited.
   which every filtered run under `scripts/` calls) finds a test its filter names in the project it runs: vstest answers a
   filter that matches nothing with a passing run of no test, which would read as nothing to settle. A dead filter fails
   the settler before it writes.
-- A settler that fails, writes outside its files or adds an entry has its writes put back, and so does one in a worktree
-  `settle.run` refuses; the gate then judges the tree as merged, and a `walkUses` both branches lowered is the drift
-  stage's red, located like any other.
+- A settler that fails or adds an entry has its writes put back. A path outside the running settler's files that
+  changes while it runs ends the settle (`settle.SettleError`): a stray write and a person's edit look alike, so that
+  path is left as it is and only the settlers' own files are put back. A put-back that git refuses ends it too, so a
+  rejected write never rides a commit, and a worktree `settle.run` refuses runs no settler. The gate then judges the
+  tree as merged, its record and its verdict line say why (`unsettled`), and a `walkUses` both branches lowered is the
+  drift stage's red, located like any other.
 - The self-test runs planted settlers over planted clean merges, among them the design's case above replayed with a
-  planted ratchet (both branches lower 18 to 17; the tree holds 16; the settle commit holds 16), and fails when a settler
-  writes outside its files, when a second run changes anything, when its output differs from a fresh computation on the
-  merged tree, or when the edges row's command is not the drift test's; the gate's self-test plants the settle step.
+  planted ratchet (both branches lower 18 to 17; the tree holds 16; the settle commit holds 16), and fails when a path
+  outside a settler's files is put back or committed, when a put-back git refuses is not raised, when a second run
+  changes anything, when its output differs from a fresh computation on the merged tree, or when the edges row's command
+  is not the drift test's; the gate's self-test plants the settle step.
 
 ### 5.4 No scalar summary in a pin (W8)
 

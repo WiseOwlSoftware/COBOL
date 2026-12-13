@@ -385,10 +385,14 @@ class FakeHost(Host):
     def settle(self, spawn, settlers, say, may_commit):
         """The planted settle (`Host.settle`): `settle` plants a settler that lowers its file, committed once `may_commit`
         lets it (HEAD moves to `settled-1`, HEAD's tree to the next planted tree); `settle-refused` a worktree no
-        settler may commit in; otherwise the settlers change nothing."""
+        settler may commit in; `settle-failed` a settler that exits 1; otherwise the settlers change nothing."""
         self.settled_by.append([s.name for s in settlers])
         if "settle-refused" in self.plant:
             raise settle.SettleError("planted: the worktree has main checked out")
+        if "settle-failed" in self.plant:
+            out = settle.Settled(failed={s.name: "exit 1: planted" for s in settlers})
+            say(out.line())
+            return out
         out = settle.Settled(ran=[s.name for s in settlers])
         if "settle" in self.plant or "audit-settle" in self.plant:
             self.settle_started.set()
