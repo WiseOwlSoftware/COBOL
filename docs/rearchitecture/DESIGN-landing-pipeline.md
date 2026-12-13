@@ -1484,8 +1484,9 @@ one process and missed by the others.
   - a grants file that cannot be read as a list (nothing is appended to a record that cannot be read).
 
   A recorded entry prints budget.py's line for that account (`budget.line`; its telemetry from `--telemetry-dir`, a
-  test seam as budget.py's own) and wakes the driver (`wake`), so its next cycle plans at the new line. `landing_driver.py status` prints, under each lane, its account's grant in
-  force or its expired newest grant (or a grant file problem), read from the record.
+  test seam as budget.py's own) and wakes the driver (`wake`), so its next cycle plans at the new line.
+  `landing_driver.py status` prints, under each lane, its account's grant in force or its expired newest grant (or a
+  grant file problem), read from the record.
 - **The driver.** `plan_lane` reads each lane's quota as its own account, with that account's grant
   (`QuotaRead`). An ACT by a grant carries the grant's words in the plan, the run record (`grant`) and the cycle's
   line (`driver: mythos: ACT (borrowing 3 days by the owner's grant until ...)`). An OBSERVE for the quota says
