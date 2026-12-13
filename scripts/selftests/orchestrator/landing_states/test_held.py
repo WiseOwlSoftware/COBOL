@@ -208,7 +208,7 @@ def case_020_every_starter_asks_and_starts_nothing_on_a_held_branch(expect):
         coord.write_json(land_lane.survey_path(ca), {"at": T0.isoformat(timespec="seconds"), "rows": rows,
                                                      "landing_order": []})
         started[arm] = []
-        review_lane.tick(ca, REPO, budget=lambda: "go", alive=lambda r: False,
+        review_lane.tick(ca, REPO, budget=lambda: "go",
                          start=lambda argv, log, arm=arm: started[arm].append(argv) or 61000 + len(started[arm]),
                          tip={r["worktree"]: r["tip"] for r in rows}.get,
                          argv_for=lambda k: ["claude", "-p", "--agent", review_lane.ROLE[k]],
@@ -246,7 +246,7 @@ def case_025_replay_a_red_member_the_survey_holds_is_turned_back_and_its_finishe
 
     def review(dicts: list[dict]) -> None:
         """One review lane tick over the survey: its agents' command fixed, its spawn recorded."""
-        review_lane.tick(c, REPO, budget=lambda: "go", alive=lambda r: False,
+        review_lane.tick(c, REPO, budget=lambda: "go",
                          start=lambda argv, log: started.append(argv) or 61000 + len(started),
                          tip={d["worktree"]: d["tip"] for d in dicts}.get,
                          argv_for=lambda k: ["claude", "-p", "--agent", review_lane.ROLE[k]],

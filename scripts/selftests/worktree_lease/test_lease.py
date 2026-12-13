@@ -5,15 +5,18 @@ it is handed and over a lock that is no lease, and writes it back; a stale lease
 and journaled; an operator's hold and a live agent's lock refuse a starter; the command's hand take is journaled; a
 holder that outlives its processes resumes its own lease by kind and holder (section 7.3), a host restart frees it;
 a dead gate's layer over a live lock reverts to that lock; `surrender` gives a lease back wherever it stands; a worktree
-is born leased from a minted lease, and a probe nests over the train's lease.
+is born leased from a minted lease, and a probe nests over the train's lease; a job's beat reaches its lease under its
+own gate; and a lease is alive from its take beside older heartbeat files.
 Run: python scripts/self_tests.py --only scripts/selftests/worktree_lease/test_lease.py"""
 from __future__ import annotations
 
 import contextlib
 import dataclasses
+import datetime as dt
 import io
 import json
 import os
+import pathlib
 import sys
 import time
 
@@ -279,6 +282,48 @@ def case_i_born_leased_and_a_probe_nests(expect):
     except ValueError:
         expect("a kind that is no holder's is refused", True)
     wl.release(wt2, born.id)
+
+
+def case_j_a_job_s_beat_reaches_its_lease_under_its_own_gate(expect):
+    """A job's runner beats its lease each poll wherever the lease stands in the lock: under its agent's own gate too,
+    so the lease that gate writes back when it ends is alive, never stale (`beat`)."""
+    repo, wt, cdir = _world("beat")
+    job = wl.take(wt, "job", "PB1-job", "a finisher", wl.heartbeat_file(wt, "PB1-job"), coord_dir=cdir)
+    gate = wl.take(wt, "gate", "gate", "its agent's gate", wl.process_heartbeat(), present=job.id, coord_dir=cdir)
+    old = time.time() - wl.JOB_QUIET_S - 120
+    hb = pathlib.Path(job.heartbeat["files"][0])
+    hb.write_text("", encoding="utf-8")
+    os.utime(hb, (old, old))
+    stale = dataclasses.replace(job, taken=dt.datetime.fromtimestamp(old, dt.timezone.utc).isoformat(timespec="seconds"))
+    wl._replace(wl.lock_path(wt), dataclasses.replace(gate, under=stale.reason()).reason())
+    expect("the lease under its gate is beaten: its heartbeat file is touched",
+           wl.beat(wt, job.id) and hb.stat().st_mtime > old + 60)
+    wl.release(wt, gate.id)
+    expect("the lease the gate writes back is alive, not stale", wl.lock_kind(wl.read_reason(wt)) == "lease",
+           str(wl.lock_kind(wl.read_reason(wt))))
+    expect("a lease the lock does not hold is not beaten", not wl.beat(wt, "L-not-held"))
+    wl.release(wt, job.id)
+
+
+def case_k_the_take_is_a_sign_of_life_beside_older_heartbeat_files(expect):
+    """A lease is alive from its take whatever the age of its heartbeat files (a job's file left by its earlier start,
+    an implementer's worktree index untouched for hours), and stale once quiet past its window after the take."""
+    repo, wt, cdir = _world("taken")
+    old = time.time() - wl.IMPLEMENTER_QUIET_S - 120
+    for f in (*wl.heartbeat_file(wt, "PB1-job")["files"], *wl.implementer_heartbeat(wt)["files"]):
+        pathlib.Path(f).parent.mkdir(parents=True, exist_ok=True)
+        if not pathlib.Path(f).exists():
+            pathlib.Path(f).write_text("", encoding="utf-8")
+        os.utime(f, (old, old))
+    job = wl.take(wt, "job", "PB1-job", "a resumed finisher", wl.heartbeat_file(wt, "PB1-job"), coord_dir=cdir)
+    expect("a job's lease taken beside its older heartbeat file is alive from its take, and stale once quiet past its "
+           "window", wl.alive(job) and wl.lock_kind(wl.read_reason(wt)) == "lease"
+           and not wl.alive(job, now=time.time() + wl.JOB_QUIET_S + 60))
+    wl.release(wt, job.id)
+    imp = wl.take(wt, "implementer", "pb1-branch", "a resumed implementer", wl.implementer_heartbeat(wt), coord_dir=cdir)
+    expect("an implementer's lease taken in a worktree whose index is hours old is alive from its take",
+           wl.alive(imp) and not wl.alive(imp, now=time.time() + wl.IMPLEMENTER_QUIET_S + 60))
+    wl.release(wt, imp.id)
 
 
 if __name__ == "__main__":
