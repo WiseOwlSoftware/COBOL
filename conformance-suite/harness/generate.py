@@ -1540,6 +1540,8 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         reader.refuse(rel, 1, message)
     for rel, message in measurements.stale_records(root, held_populations):
         reader.stale.append(Refusal(rel, 1, message))
+    for rel, message in measurements.unrecorded_verdicts(root, held_populations):
+        reader.stale.append(Refusal(rel, 1, message))
     if echo:
         for r in sorted(reader.refusals + reader.stale, key=lambda r: (r.path, r.line, r.message)):
             print(f"  REFUSED {r}")
@@ -1563,7 +1565,8 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
             completeness.print_report(counts)
     suites = sum(1 for c in reader.cases if c.in_suite)
     if reader.stale:
-        print(f"{VERDICT}RED — {len(reader.stale)} record(s) name a test no longer held, over {len(reader.cases)} test(s); "
+        print(f"{VERDICT}RED — {len(reader.stale)} record(s) are out of date (a test no longer held, or a test with no "
+              f"recorded verdict), over {len(reader.cases)} test(s); "
               f"{'the suites are written, ' if out is not None else ''}`run.py --record-baseline` and "
               f"`measurements.py record` bring them up to date ===")
         return 1, reader
