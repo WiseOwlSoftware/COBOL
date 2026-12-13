@@ -272,15 +272,15 @@ def open_bounces(cdir: pathlib.Path, now: float) -> list[tuple[str, int, float]]
 def flow_figures(cdir: pathlib.Path, now: float) -> list[str]:
     """The two figures flow_numbers.py owns, each asked of it and worded for the line (module doc): trains with no outcome
     per 100 built over the line's own window, and the notes on two branches of the last full reading, with its age. A
-    figure its owner cannot measure is its words, UNMEASURED and the owner's reason."""
+    figure its owner cannot measure is its words, then the owner's own wording of it (`flow_numbers.why_unmeasured`, the one
+    its report and its brief line print): UNMEASURED and the owner's reason."""
     import flow_numbers as fn  # noqa: PLC0415  (it owns both figures)
     end = dt.datetime.fromtimestamp(now, dt.timezone.utc)
     figures = ((FLOW_TRAINS, fn.train_figures(cdir, end - dt.timedelta(days=WINDOW_DAYS), end),
                 lambda d: f"{d['per_100_built']:.1f} {FLOW_TRAINS}"),
                (FLOW_DUPLICATES, fn.kept_duplicates(cdir, end),
                 lambda d: f"{d['notes']} {FLOW_DUPLICATES} ({d['age_h']:g} h old)"))
-    return [f"{words} {fn.UNMEASURED} ({fig[fn.UNMEASURED]})" if fn.UNMEASURED in fig else text(fig)
-            for words, fig, text in figures]
+    return [f"{words} {fn.why_unmeasured(fig)}" if fn.UNMEASURED in fig else text(fig) for words, fig, text in figures]
 
 
 def lines(cdir: pathlib.Path, now: float, rules: dict[str, Any]) -> list[str]:

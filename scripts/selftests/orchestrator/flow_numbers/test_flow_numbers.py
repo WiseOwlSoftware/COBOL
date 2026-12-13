@@ -371,6 +371,31 @@ def case_092_the_kept_duplicate_reading_is_read_one_way_by_the_brief_line_and_th
                why.startswith("the last full reading, ") and str(path) in why and "unreadable" in why, why)
 
 
+def case_093_an_unmeasured_figure_is_worded_by_one_function_in_the_report_the_brief_line_and_the_health_line(expect):
+    """`why_unmeasured` words a figure that cannot be measured as UNMEASURED and its reason, on one line: the report, `--brief`
+    (the session probe's `flow :` line) and the lanes' health line (lane_health.py) all print it, so a reason that spans
+    lines (git's own stderr) cannot split a line and no figure is shown as a bare UNMEASURED."""
+    expect.equal("the wording: UNMEASURED, then the reason in parentheses, its lines joined",
+                 fn.why_unmeasured(fn.unmeasured("git said:\n  fatal: no repo\nhint: init")),
+                 "UNMEASURED (git said: fatal: no repo hint: init)")
+    root = scratch_dir("flow-why-")
+    git_says = "fatal: not a git repository\nhint: run git init"
+    r = fn.measure(7, NOW, root, scratch_dir("flow-why-tele-"), run=lambda argv: (128, git_says), brief=True)
+    figures = {"landed/day": r["landed_per_day"], "actionable→merged h": r["actionable_to_merged"], "waiting": r["waiting"],
+               "$/note": r["per_landed_note"]["usd"], "gate min/note": r["per_landed_note"]["gate_min"],
+               "dup notes": r["duplicate_work"], "trains no outcome/100": r["trains_no_outcome"]}
+    expect("a coordination directory with no record and a git that fails leaves all seven figures UNMEASURED",
+           all(fn.UNMEASURED in d for d in figures.values()), r)
+    line = fn.brief_line(r)
+    expect("the brief line is one line, though git's reason spans two", "\n" not in line, line)
+    expect.equal("each of its figures is its label and the owner's wording of its reason",
+                 [f"{label} {fn.why_unmeasured(d)}" in line for label, d in figures.items()], [True] * len(figures))
+    expect("no figure of the brief line is a bare UNMEASURED", line.count("UNMEASURED") == line.count("UNMEASURED ("), line)
+    expect("git's two lines are one in the reason", "failed (fatal: not a git repository hint: run git init)" in line, line)
+    report = "\n".join(fn.render(r))
+    expect("the report words the same figures the same way", all(fn.why_unmeasured(d) in report for d in figures.values()), report)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

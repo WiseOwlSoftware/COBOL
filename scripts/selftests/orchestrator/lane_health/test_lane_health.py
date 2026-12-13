@@ -356,30 +356,34 @@ def case_070_the_flow_figures_are_asked_of_their_owner_over_what_its_writers_wri
 
 def case_075_a_figure_its_owner_cannot_measure_prints_the_owners_reason_never_a_number(expect):
     """Section 10: a figure its owner cannot measure (no train record, no train built in the window, no reading kept, a
-    reading that cannot be read) prints UNMEASURED with the owner's own reason beside its words, never a bare UNMEASURED
-    and never a computed 0."""
+    reading that cannot be read) prints its words, then the owner's own wording of why (`flow_numbers.why_unmeasured`:
+    UNMEASURED and the reason), never a bare UNMEASURED and never a computed 0."""
     since = END - dt.timedelta(days=7)
     bare, lane_b = _world()
     lane_b.mkdir(parents=True)
-    trains_why = fn.train_figures(bare, since, END)[fn.UNMEASURED]
-    dup_why = fn.kept_duplicates(bare, END)[fn.UNMEASURED]
+    trains, dups = fn.train_figures(bare, since, END), fn.kept_duplicates(bare, END)
     line = lh.lines(bare, NOW, RULES)[0]
-    expect("no train record and no kept reading: each owner's reason stands beside its words",
-           f"trains with no outcome per 100 built UNMEASURED ({trains_why}) · notes on two branches UNMEASURED ({dup_why})" in line,
-           line)
+    expect("no train record and no kept reading: each figure's words stand beside its owner's wording of the reason",
+           f"trains with no outcome per 100 built {fn.why_unmeasured(trains)} · notes on two branches {fn.why_unmeasured(dups)}"
+           in line, line)
+    expect("... and that wording is UNMEASURED with the owner's whole reason in parentheses",
+           f"UNMEASURED ({trains[fn.UNMEASURED]})" in line and f"UNMEASURED ({dups[fn.UNMEASURED]})" in line, line)
     expect("... and neither figure is a number", "0.0 trains" not in line and "0 notes" not in line, line)
     old, lane_o = _world()
     _train(lane_o, "O1", NOW - 8 * DAYS)
+    none_built = fn.train_figures(old, since, END)
     expect("journals that all lie before the window: no train of it was built, so the figure says so, never 0.0",
-           "trains with no outcome per 100 built UNMEASURED (no train was built in the window)" in lh.lines(old, NOW, RULES)[0])
+           none_built == fn.unmeasured("no train was built in the window")
+           and f"trains with no outcome per 100 built {fn.why_unmeasured(none_built)}" in lh.lines(old, NOW, RULES)[0], none_built)
     cdir, lane = _world()
     _train(lane, "G1", NOW - 3600)
     _keep_duplicates(cdir, NOW - 3600)
     (cdir / fn.DUPLICATES_CACHE).write_text("{not json", encoding="utf-8", newline="\n")
-    why = fn.kept_duplicates(cdir, END)[fn.UNMEASURED]
+    unreadable = fn.kept_duplicates(cdir, END)
     expect("a kept reading that cannot be read is its owner's reason, and the line still prints with the trains figure",
-           "unreadable" in why and f"0.0 trains with no outcome per 100 built · notes on two branches UNMEASURED ({why})"
-           in lh.lines(cdir, NOW, RULES)[0], why)
+           "unreadable" in unreadable[fn.UNMEASURED]
+           and f"0.0 trains with no outcome per 100 built · notes on two branches {fn.why_unmeasured(unreadable)}"
+           in lh.lines(cdir, NOW, RULES)[0], unreadable)
 
 
 if __name__ == "__main__":

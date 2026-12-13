@@ -7,8 +7,12 @@
 - notes on two branches: `flow_numbers.kept_duplicates`, the last full reading of duplicate work, with its age on the line
   (`(3 h old)`). The full reading is half a minute of git, so only `python scripts/orchestrator/flow_numbers.py` takes it.
 
-A figure its owner cannot measure prints its words, `UNMEASURED` and the owner's reason in brackets, never a bare
-`UNMEASURED` and never a number. `FLOW_CACHE` and `FLOW_KEYS`, the reader's own file shape, are deleted. The window is one
+A figure its owner cannot measure prints its words, then `flow_numbers.why_unmeasured` (`UNMEASURED` and the owner's
+reason in brackets), never a bare `UNMEASURED` and never a number. `why_unmeasured` is the one wording of an unmeasured
+figure: the report, `--brief` (the session probe's `flow :` line) and the health line print it, on one line. It was the
+report's private `_why`; `brief_line` printed a bare `UNMEASURED` for every figure it could not measure, and a reason that
+spans lines (git's own stderr in `git log of main failed (...)`) would have split the brief line, so the function joins a
+reason's lines. `FLOW_CACHE` and `FLOW_KEYS`, the reader's own file shape, are deleted. The window is one
 constant: `account_health`'s default and the `7d` of the line read it too.
 
 `kept_duplicates` is new in `flow_numbers.py` and is the one reader of `<coord>/flow-numbers-duplicates.json`:
@@ -38,6 +42,11 @@ expectations FAIL):
 - `scripts/selftests/orchestrator/flow_numbers/test_flow_numbers.py` `case_092_the_kept_duplicate_reading_is_read_one_way_by_the_brief_line_and_the_health_line`:
   no reading kept, the reading `duplicate_reading` keeps (1 note, 3.0 hours old), `duplicate_reading(kept_only)` and
   `measure`'s brief reading equal to `kept_duplicates`, and four unreadable files answered with the file's name.
+- `case_093_an_unmeasured_figure_is_worded_by_one_function_in_the_report_the_brief_line_and_the_health_line`: a directory
+  with no record and a git that fails with two lines leaves all seven figures UNMEASURED; the brief line is one line, each
+  figure is its label and `why_unmeasured`, none is a bare `UNMEASURED`, and the report words the same figures the same way.
+  Control: with `brief_line` printing the bare word again, 3 expectations FAIL (all seven figures, the bare count, git's
+  reason missing). `test_lane_health.py` case_075 now expects the health line's text to be the words and `why_unmeasured`.
 
 **Acceptance (read only, `E:\COBOL-coord`).** Before: `UNMEASURED trains with no outcome per 100 built · UNMEASURED notes on
 two branches` on both lanes. After, `python scripts/orchestrator/lane_health.py` from this worktree:
@@ -56,7 +65,7 @@ the trains figure.
 
 **Sites:**
 - `scripts/orchestrator/lane_health.py` (`WINDOW_DAYS`, `FLOW_TRAINS`, `FLOW_DUPLICATES`, `flow_figures`, `lines`, `account_health`);
-- `scripts/orchestrator/flow_numbers.py` (`kept_duplicates`, `duplicate_reading`);
+- `scripts/orchestrator/flow_numbers.py` (`kept_duplicates`, `duplicate_reading`, `why_unmeasured`, `brief_line`);
 - `scripts/selftests/orchestrator/lane_health/test_lane_health.py` (`_keep_duplicates`, `_retired`, cases 010, 020, 070, 075);
-- `scripts/selftests/orchestrator/flow_numbers/test_flow_numbers.py` (case 092);
+- `scripts/selftests/orchestrator/flow_numbers/test_flow_numbers.py` (cases 092, 093);
 - `docs/rearchitecture/DESIGN-landing-pipeline.md` (section 10), `docs/rearchitecture/DESIGN-orchestrator-loop.md` (section 18).
