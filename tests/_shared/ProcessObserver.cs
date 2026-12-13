@@ -232,9 +232,9 @@ internal static class ProcessObserver
                 // What it had written when it ran out of time goes to the observation log, never to the caller: a hung
                 // build's last lines name the target or node it waited on.
                 HarnessLog.Record($"KILLED-TAIL  {CommandLine(psi)} :: {KilledTail(Snapshot(outText), Snapshot(errText))}");
-                // ⛔ Where it waits, BEFORE the kill: the managed stacks of the child and of each process it
-                // started, in a file beside the observation log, named in the line. A kill ends the evidence.
-                string stacks = HungChildStacks.Capture(proc.Id);
+                // ⛔ Where it waits, BEFORE the kill: the managed stacks of every process of the tree, an orphaned
+                // grandchild among them, in a file beside the observation log, named in the line. A kill ends the evidence.
+                string stacks = HungChildStacks.Capture(tree.Live());
                 HarnessLog.Record($"KILLED-STACKS  {CommandLine(psi)} :: {stacks}");
                 used = $"{used}; {stacks}";
                 // ⛔ The whole tree is killed, and the kill's wait is read: a killed process that has not exited holds its files.

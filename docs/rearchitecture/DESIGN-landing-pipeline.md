@@ -186,12 +186,19 @@ grandchild still holds (an `IOException`, a test red), and retries over a direct
 holds. The unit of observation is the child's tree.
 
 - **One launcher.** `tests/_shared/ChildTree.cs` starts every child a test runs, through the two instruments
-  (`ProcessObserver` for a child that runs to its end, `LiveProcess` for one a test talks to). The RepoDrift sweep
-  `ProcessObservationDriftTests.NoTestSource_StartsAChildOutsideTheLauncher` reads every committed C# source under
-  `tests/` for a start by the runtime (`Process`'s and `SafeProcessHandle`'s starts, the start-arguments types, `new
-  Process`) and for `ChildTree.Start`, and allows each only where it names its reason: the launcher; the store's fork
-  churn in `CommitRollbackRuntimeTests`, which must inherit every handle; `CompileWorkerDriftTests`, whose cases quote
-  starts as text; and, for a tree, the two instruments and the launcher's witnesses.
+  (`ProcessObserver` for a child that runs to its end, `LiveProcess` for one a test talks to). The one child .NET's start
+  cannot give, a Windows pseudoconsole's (`PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE`), `WindowsPseudoConsole` starts with
+  `CreateProcessW`, suspended, and `ChildTree.Adopt` makes it a tree before it runs: put in a job of its own, then
+  resumed. Its run returns once the whole tree has ended, so a process its script left running (`start /b`) has finished
+  writing before the console-device tests read their capture (through `HeldFile`), and a run out of time kills the tree
+  and names it. The RepoDrift sweep `ProcessObservationDriftTests.NoTestSource_StartsAChildOutsideTheLauncher` reads
+  every committed C# source under `tests/` for a start by the runtime (`Process`'s and `SafeProcessHandle`'s starts, the
+  start-arguments types, `new Process`) or by the operating system's own call, called or bound (`CreateProcess*`,
+  `posix_spawn`, `fork`, `exec*`), and for `ChildTree.Start` or `ChildTree.Adopt`, and allows each only where it names
+  its reason: the launcher; `WindowsPseudoConsole`; the planted program of `HungChildStacksTests`, whose own starts run
+  inside its tree; the store's fork churn in `CommitRollbackRuntimeTests`, which must inherit every handle;
+  `CompileWorkerDriftTests`, whose cases quote starts as text; and, for a tree, the two instruments, the pseudoconsole
+  runner and the launcher's witnesses.
 - **Windows: a job of the tree's own, from birth.** The child is started by .NET with
   `ProcessStartInfo.InheritedHandles = []` and `StartSuspended`, assigned to a job made with
   `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` and no breakaway, whose one handle is the host's, and then resumed. It runs no
@@ -227,11 +234,16 @@ holds. The unit of observation is the child's tree.
   end), and a group seen empty is never read or signaled again, because its id may then lead another process's group.
   The observer waits for the root and then for the tree within the budget. A tree
   still alive at the budget is killed and the attempt is `TimedOut`, its detail "its tree had used X s of processor time;
-  N live process(es): process <id> (<name>), …"; a process of the tree still alive `KillWaitMs` after the kill makes it
+  N live process(es): process <id> (<name>), …" and the line naming the file of the managed stacks of every process of
+  the tree, read before the kill (`HungChildStacks.Capture`, handed `ChildTree.Live`): an orphaned grandchild's among
+  them, which a walk of parent ids from the root misses. On Linux, Yama's ptrace scope 1 (Ubuntu's default: CI's and
+  WSL's) lets the host read only its own descendants, so an orphan the kernel has given to another parent is named in the
+  file with the reason it was not read. A process of the tree still alive `KillWaitMs` after the kill makes it
   `SurvivedKill`, which names every survivor (`SurvivingTree`) for the retry to wait for by id. The retry's directory
   reset therefore runs after the tree has ended, with no killed process holding a file of it.
 - **A file read after the child is read after the tree.** `OemConsoleCli.Run` reads its captures through `HeldFile` once
-  the observation has returned. A read another process refuses then (Windows: a sharing or lock violation; Linux:
+  the observation has returned, and `WindowsConsoleDeviceTests` once the pseudoconsole's tree has ended. A read another
+  process refuses then (Windows: a sharing or lock violation; Linux:
   `EWOULDBLOCK` from the advisory lock .NET takes for a `FileShare`) is a `HarnessNonObservationException` that names the
   holders (Windows: the Restart Manager's `RmGetList`; Linux: the processes whose `/proc/<id>/fd` name the file), never an
   `IOException`.
@@ -243,7 +255,10 @@ holds. The unit of observation is the child's tree.
   file still held after the tree names its holder; an orphaned grandchild dies with its tree's kill while a kill by parent
   misses it, and a shell whose child burns processor time reads the tree's (child-no-output); a child that makes a job
   of its own at its start is in the tree with what it starts (the five `ArchReviewFleetDriftTests` reds); a tree released
-  without a kill dies, as with its host.
+  without a kill dies, as with its host. Beside them, Unit's `HungChildStacksTests` captures an orphaned grandchild's
+  stack with its root's (child-no-output), and Conformance's `WindowsPseudoConsoleTests` (Windows: no other platform has
+  a pseudoconsole) reads a file that a process its script left running finishes writing after the script has ended (file
+  in use).
 - `TrackedTree` reads the file `WISEOWL_COBOL_TRACKED_FILES` names when it is set. The gate writes it once per run
   (`git ls-files -z` in the gate's own process, before any host) and sets the variable in `gate_host.host_env`. Outside a
   gate the test lists the tree itself, as now. One process the 51 files of tests depended on, per host, is gone from the
