@@ -12,9 +12,13 @@ header line `reports.READY_CHECK` reads:
 
     **ready-check:** `<head>` · audits GREEN · preflight GREEN (<n> classes)
 
-replacing an earlier stamp. A red, a dirty tree, a head that is not the report's, or a verdict line missing (a run that
-died) writes nothing, prints why and exits 1. `Report.stamped` is true when the stamp's head is the report's HEAD, and
-`Report.ready` (READY for a train) requires it.
+replacing an earlier stamp. Each check's verdict line is read by the gate's own reader (`verdict`, over
+`gate_verdict.read_verdict`) as GREEN, UNJUDGED or RED: a check that printed no verdict line, or whose line reads NOT RUN,
+BUSY or HUNG, did not judge the head. A RED is the stamp's red (`Red`), and names each check that did not judge after
+the red lines. A check that did not judge, with no RED beside it, stamps nothing and turns nothing back (a `Refused`
+that is no `Red`: the stamp is run again). Either, a dirty tree or a head that is not the report's writes nothing,
+prints why and exits 1. `Report.stamped` is true when the stamp's head is the report's HEAD, and `Report.ready` (READY
+for a train) requires it.
 
 THE TRAIN LANE'S STAMP. The implementer runs the stamp by hand as its last check; the lane does not depend on it: for a
 READY report with no stamp at its HEAD, train_lane.ensure_stamps starts this script DETACHED (`launch`, an ensure on
@@ -45,6 +49,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(1, str(HERE.parent))
 import coord  # noqa: E402  (coord.runs_python: the one rule that tells the lane's own detached process)
+import gate_verdict  # noqa: E402  (scripts/: the gate's one reader of a verdict line and its words)
 import reports  # noqa: E402  (the one reader of a report: its header, HEAD, worktree and stamp)
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -59,6 +64,10 @@ STAMP_CLASS = "landing"
 LEASE_POLL_S = 30
 #: The lane's stamp's answers (the answer file's `verdict`).
 WRITTEN, RED, REFUSED = "WRITTEN", "RED", "REFUSED"
+#: A check's three readings (`verdict`): GREEN; UNJUDGED, a check that did not judge the head; RED, as the answer's.
+GREEN, UNJUDGED = "GREEN", "UNJUDGED"
+#: The gate's words for a run that judged nothing, as its reader reads them (`gate_verdict.read_verdict`).
+NOT_JUDGED = (gate_verdict.NOT_RUN, gate_verdict.BUSY, gate_verdict.HUNG)
 #: The most finding lines a red stamp hands the lane for the report's SPLIT section.
 MAX_FINDINGS = 40
 
@@ -77,8 +86,8 @@ class Unfit(Refused):
 
 
 class Red(Refused):
-    """A check ran and is not GREEN: each such check's verdict line (`reds`) and the red audits' finding lines
-    (`findings`)."""
+    """A check judged the head RED (`verdict`): the RED checks' verdict lines, then each check that did not judge named
+    as not judged (`reds`: a red is never hidden by a loss beside it), and the red audits' finding lines (`findings`)."""
 
     def __init__(self, text: str, reds: list[str], findings: list[str]):
         super().__init__(text)
@@ -88,7 +97,7 @@ class Red(Refused):
 @dataclasses.dataclass(frozen=True)
 class Verdict:
     line: str          # the verdict line as printed, or '' when the run printed none
-    green: bool
+    reading: str       # GREEN, UNJUDGED or RED
 
 
 def run_check(worktree: pathlib.Path, argv: Sequence[str], **spawn: Any) -> str:
@@ -104,9 +113,14 @@ def git(worktree: pathlib.Path, *args: str) -> str:
 
 
 def verdict(output: str, prefix: str) -> Verdict:
-    """The LAST line of `output` that starts with `prefix`: GREEN when it says GREEN; none is never GREEN."""
+    """The LAST line of `output` that starts with `prefix`, its text after the prefix read by the gate's own reader
+    (`gate_verdict.read_verdict`) as one of three readings: GREEN; UNJUDGED when the run printed no such line or the
+    reader reads NOT RUN, BUSY or HUNG (the check did not judge the head); RED for every other verdict line."""
     line = next((l.strip() for l in reversed(output.splitlines()) if l.strip().startswith(prefix)), "")
-    return Verdict(line, line.startswith(prefix + " GREEN"))
+    if not line:
+        return Verdict(line, UNJUDGED)
+    word = gate_verdict.read_verdict(line[len(prefix):].strip()).word
+    return Verdict(line, GREEN if word == gate_verdict.GREEN_READING.word else UNJUDGED if word in NOT_JUDGED else RED)
 
 
 def audit_findings(output: str) -> list[str]:
@@ -156,7 +170,7 @@ def proved_head(report: pathlib.Path, worktree: pathlib.Path | None = None) -> t
 def stamp(report: pathlib.Path, worktree: pathlib.Path | None = None, runner: Runner = run_check,
           say: Say = print) -> str:
     """Run the checks at the report's HEAD and write the stamp; returns the line written. Raises Refused (Unfit: this
-    worktree cannot prove the HEAD; Red: a check is not GREEN)."""
+    worktree cannot prove the HEAD; Red: a check is RED; a Refused of its own: no check is RED and one did not judge)."""
     wt, head = proved_head(report, worktree)
     outputs, results = [], []
     for prefix, argv in CHECKS:
@@ -167,10 +181,14 @@ def stamp(report: pathlib.Path, worktree: pathlib.Path | None = None, runner: Ru
         results.append(v)
     if git(wt, "rev-parse", "HEAD") != head or git(wt, "status", "--porcelain", "--untracked-files=all"):
         raise Unfit(f"{wt}: the tree changed while the checks ran: nothing is stamped")
-    if not all(v.green for v in results):
-        reds = [v.line or f"{prefix} printed no verdict line (the run died)"
-                for (prefix, _), v in zip(CHECKS, results) if not v.green]
-        raise Red("not stamped: " + "; ".join(reds), reds, [] if results[0].green else audit_findings(outputs[0]))
+    unjudged = [v.line or f"{prefix} printed no verdict line (the run died)"
+                for (prefix, _), v in zip(CHECKS, results) if v.reading == UNJUDGED]
+    if red := [v.line for v in results if v.reading == RED]:
+        reds = red + [f"not judged: {line}" for line in unjudged]
+        raise Red("not stamped: " + "; ".join(reds), reds,
+                  audit_findings(outputs[0]) if results[0].reading == RED else [])
+    if unjudged:
+        raise Refused("not stamped: " + "; ".join(unjudged) + ": no check is red, the stamp is run again")
     classes = PREFLIGHT_CLASSES.search(results[1].line)
     line = STAMP.format(head=head[:12], classes=classes.group(1) if classes else "?")
     write_stamp(report, line)
