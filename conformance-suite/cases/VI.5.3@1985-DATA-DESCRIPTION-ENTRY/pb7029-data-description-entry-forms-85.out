@@ -1,0 +1,27 @@
+[AB ]
+[ XY]
+DD-C OK
+DD-D OK
+DD-E OK
+DD-F OK
+DD-G OK
+DD-H OK
+ XY-012
+DD-I OK
+IX-B=2
+09 L----
+10 -M---
+19 -M---
+20 --T--
+25 --T--
+26 -----
+30 --T--
+32 -----
+35 ---O-
+39 ---O-
+41 ---O-
+49 ---O-
+50 ----1
+TB1 AT 2
+TB2 AT 3
+TB2 NOT FOUND

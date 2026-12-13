@@ -1,0 +1,25 @@
+ORDER 1
+002 aa x02
+004 aa x04
+001 bb x01
+003 bb x03
+005 bb x05
+END
+K 002
+ORDER 2
+002 aa y02
+004 aa x04
+001 bb x01
+003 bb x03
+005 bb x05
+END
+K 002
+ORDER 3
+004 aa x04
+001 bb x01
+003 bb x03
+005 bb x05
+002 bb y02
+END
+P1 001
+P2 003
