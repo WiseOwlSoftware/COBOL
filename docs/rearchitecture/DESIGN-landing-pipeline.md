@@ -105,7 +105,12 @@ busy. The measured non-observations at 52 to 64 % busy have no row, so they are 
 The question "why was it not observed" has no reliable answer on this host, and the verdict does not need one.
 
 **The rule.** The gate classifies each failed case of a host's trx, and each host, by its evidence (`Gate._verdict`:
-`host_resources.judge` reads the signatures, the watchdog names a hang, `gate_legs.host_died` a death):
+`host_resources.judge` reads the signatures, the watchdog names a hang, `gate_legs.host_died` a death). The rows are
+asked in order, so a signature takes a case first: a non-observation on a host 90 % busy in both attempts is UNJUDGED
+(host), one with the processors to spare UNOBSERVED. One function applies the first two rows and FAILED to a host's
+failed cases (`gate_verdict.classed`), over the run's one judgement of its red hosts (`gate_legs.host_judgement`), for
+every stage that reads them: the population's verdict (`Gate._unobserved`), the preflight's (`gate_legs.read_preflight`,
+in the gate and in `scripts/preflight.py`). No stage has a classifier of its own:
 
 | Evidence | Class | Verdict when it is the only kind |
 |---|---|---|
@@ -117,10 +122,18 @@ The question "why was it not observed" has no reliable answer on this host, and 
 A host DIED when it is red, the watchdog did not kill it, and its log carries vstest's `The active test run was aborted`
 (`gate_legs.HOST_DIED`, vstest's words when a test host process crashes, its trx short of the listing); the third
 row is its class when its failed cases are none or all UNOBSERVED. A preflight host that hangs or dies ends the gate at
-the preflight (`Gate._lost`), as a preflight red ends it RED. A gate with one FAILED case is RED and names the unjudged
-cases and lost hosts apart, as it does for host exhaustion. The record keeps one map per class: `unobserved` (by
-assembly, the cases), `unjudged` (the host's, also written to `<run>/unjudged.txt`), `hung` (the watchdog's records) and
-`died` (by host file stem, the log's line). Nothing is run again inside the gate.
+the preflight (`Gate._lost`), as a preflight red ends it RED, and so does a preflight whose failed cases are all
+UNJUDGED (host) or UNOBSERVED: `NOT RUN [host-exhausted]` or `NOT RUN [unobserved]` (exit 2), naming the cases, the
+stage and that the whole population did not run. Its record holds them as the population's would (`unjudged` by host
+file stem, `preflight-<assembly>`; `unobserved` by assembly) with its tree and keys at the end, so the next gate of the
+tree carries the preflight's passes and runs the rest: the unjudged cases and the population. `Gate._lost` reads the red
+hosts as `Gate._verdict` does (`Gate._judged_reds`), so a red beside the loss (an exclusive stage's test red, a case
+lost twice, an audit's or the corpus's reason) ends it RED with the loss named apart. `scripts/preflight.py` prints the
+gate's verdict and words (`gate_verdict.unjudged_named`, `unobserved_named`), exit 2: no verdict, run it again. A gate
+with one FAILED case is RED and names the unjudged cases and lost hosts apart, as it does for host exhaustion. The
+record keeps one map per class: `unobserved` (by assembly, the cases), `unjudged` (the host's, also written to
+`<run>/unjudged.txt`), `hung` (the watchdog's records) and `died` (by host file stem, the log's line). Nothing is run
+again inside the gate.
 
 **The second observation.** The train lane answers every `NOT RUN [unobserved|host-exhausted|host-died]` and `HUNG` the
 same way: it gates the same tree again, in the same worktree. What that gate runs is the pass carry's rule
@@ -431,8 +444,9 @@ classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTab
   (`RepositoryRoundTripCorpusTests`). The stage's hosts run at once, one per assembly, on every processor, so its wall
   time is minutes (the heaviest class bounds it), with no budget a new class can break: an unmeasured class runs in the
   stage like any other. A red stage ends the gate RED as a preflight red does, naming the case, and the population does
-  not run; a green one leaves the population to run less the stage's cases (the population check reads both trx files,
-  as it does for the preflight).
+  not run; a stage whose failed cases the table of section 3.1 leaves unjudged ends it there as no verdict,
+  `NOT RUN [host-exhausted]` or `NOT RUN [unobserved]`; a green one leaves the population to run less the stage's cases
+  (the population check reads both trx files, as it does for the preflight).
 - `buildgraph.DRIFT_STAGE_EXCLUDED` leaves two classes to the population, each with why: the build-spawning
   `AnalyzerBuildsOnceDriftTests` (section 3.2) and `BothRunnersVerdictDriftTests`, the suite's in-process judgement,
   which pins no file and weighs 1,107 s of the layer's measured class time.
@@ -454,7 +468,14 @@ classes weighing 2,786 s by the measured weights (78 of them over 10 s, `NameTab
 
 `scripts/orchestrator/ready.py stamp <report>` runs `gate.py --audits-only` and `preflight.py` in the branch's worktree
 at a clean committed head and writes `**ready-check:** <head> · audits GREEN · preflight GREEN (<n> classes)` into the
-report; a red run writes nothing and prints the reds. `Report.stamped` is true for a report whose `ready-check` head is
+report when both are GREEN. Each check's verdict line is read by the gate's own reader (`ready.verdict`, over
+`gate_verdict.read_verdict`) as one of three readings: GREEN; UNJUDGED, a check that did not judge the head (it printed
+no verdict line, or its line reads NOT RUN, BUSY or HUNG, as the preflight's `NOT RUN [host-exhausted]` and
+`NOT RUN [unobserved]` do: sections 3.1 and 5.1); RED, every other verdict line. A RED writes nothing and is the stamp's red
+(`ready.Red`): its reds are the RED lines, then each check that did not judge, named as not judged, so a red is never
+hidden by a loss beside it. A check that did not judge the head stamps nothing and turns nothing back: with no RED
+beside it the stamp refuses (a `Refused` that is no `Red`), and the lane's form answers REFUSED, which the lane starts
+again (below). `Report.stamped` is true for a report whose `ready-check` head is
 its HEAD (`reports.READY_CHECK`). `Report.ready` is the one "READY for a train" predicate: the report says READY and is
 stamped. `Report.unstamped` is its complement among READY reports: no stamp at its HEAD. Every reader of readiness reads
 these two and nothing else (`train._readiness`, under `ready_branches`, `unstamped_branches` and `waiting_ready`; the
@@ -462,7 +483,8 @@ survey's READY arm). No train carries an unstamped report (`ready_branches` refu
 planner counts only stamped members) until the lane has stamped it, so no READY branch written before the stamp existed
 is stranded outside every train.
 
-**The train lane stamps.** It never skips an unstamped READY branch and never runs the stamp inside its tick. Each tick
+**The train lane stamps.** It never skips an unstamped READY branch the rule of evidence does not hold (section 7.5),
+and never runs the stamp inside its tick. Each tick
 runs two stamp steps (`train_lane.STAMP_STEPS`) before the train steps, so a branch stamped GREEN is planned in the same
 tick:
 
@@ -470,15 +492,24 @@ tick:
   its answer file): a running stamp is waited for; one that ended with no answer journals `stamp-died`; an answer
   journals `stamped-by-lane`, `stamp-red` or `stamp-refused` with its fields. It starts nothing, so an observing tick
   (section 9.2) reads the stamps back the same way (`observe_stamps`, by `read_stamp`, counting no fault).
-- `ensure_stamps` lists the unstamped READY branches (`Effects.unstamped`) and runs one ROUND per branch and HEAD,
-  `ensure_stamp`, an ensure. The round's head is the branch tip's whole sha (`Ready.tip`, from `git rev-parse`), which
+- `ensure_stamps` lists the unstamped READY branches (`Effects.unstamped`, through `train_lane.unheld` as
+  `Effects.ready` is: a stamp is a starter, so a branch the survey reads HELD gets none, and the first tick after its
+  hold is released starts it) and runs one ROUND per branch and HEAD, acting on a round only while its branch is
+  listed at the round's head: a RED round whose branch is held waits, unmarked, and is marked once the hold is
+  released; a report moved on or stamped is never listed at that head again, and a SPLIT one only once it is READY
+  there again. Each round is `ensure_stamp`, an ensure. The round's head is the branch tip's whole sha (`Ready.tip`, from `git rev-parse`), which
   `train._readiness` has proved the report's HEAD names: the lane's own record never carries a spelling an agent wrote
   into a report. With no round, it starts the stamp: `ready.launch`, detached, an ensure on its answer file
   `<lane>/stamps/<branch>-<tip12>-<try>.json`, then `stamping` with the pid. A stamp in flight is waited for, so one
   stamp runs at a time per branch. A RED one turns the report SPLIT under `## Ready stamp RED at <tip12>` with its reds
-  and the findings of its red audits, then `marked`. The heading names the head, so the mark is an ensure. The account is
-  not told: the SPLIT report reaches the wave planner's finisher. A stamp that died, or that ended with nothing stamped
-  (REFUSED, or WRITTEN while the report carries no stamp), is started again up to `STAMP_TRIES` (2) stamps in all, and
+  and the findings of its red audits, then `marked`: the fifth turn-back (`reports.stamp_red_heading` writes it, and
+  `reports.is_turn_back` is the one reading of a turn-back heading), so the report is TURNED BACK and the review lane's
+  finisher job takes it, its brief the section the stamp wrote (section 7.4). The heading names the head, so the mark is
+  an ensure. The account is not told: the turn-back's job is its owner step. When that job closes, the report is READY
+  at its tip and the lane stamps it: at a new head, a new round; at the head whose red it marked (the finisher pushed
+  nothing), the round's next try, and a second RED there parks the round, marked once. A stamp that died, or that ended
+  with nothing stamped (REFUSED: a check that did not judge the head, or no worktree that could prove it; or WRITTEN
+  while the report carries no stamp), is started again up to `STAMP_TRIES` (2) stamps in all, and
   then the round is PARKED and its account told once. FAULT_MAX faults of a round in a row park it too. A failure to
   list the branches is the lane journal's `stamp-fault`, and the train steps go on.
 - One journal per branch, `<coord>/train-lane/<account>/stamps/<branch, percent-encoded>.jsonl`, written and read as a
@@ -794,7 +825,7 @@ commits since the HEAD; it measures `report_since` for a finished or a READY rep
 
 | State | Owner step | Leaves on | Past its deadline |
 |---|---|---|---|
-| READY with no stamp at its HEAD | train lane `ensure_stamps` (section 5.2) | stamped: READY; a RED stamp: SPLIT | `STAMP_TRIES` stamps, then PARKED (⛔ in `lane_health`, a DECISION in the survey) |
+| READY with no stamp at its HEAD | train lane `ensure_stamps` (section 5.2) | stamped: READY; a RED stamp: TURNED BACK | `STAMP_TRIES` stamps, then PARKED (⛔ in `lane_health`, a DECISION in the survey) |
 | READY | train lane `plan` | a train carries it | the lone bound builds the train |
 | in a train | the train's journal | `finished`, `parked`, or named | section 7.3 |
 | WAITING FOR REVIEW | review lane `launch` (a reviewer, a run of the review lane) | the stamp at the tip | the review lane's recovery of its reviewer (section 8.2: one that ended with no verdict at the tip is started again, `ATTEMPT_LIMIT` times), then a hold |
@@ -820,14 +851,17 @@ The survey carries it on every row (`parked`), and the chooser gives a `decide` 
 (`next_unit.triage`; 7.5, **The `decide` unit**).
 
 **TURNED BACK.** A branch whose READY report a lane turned SPLIT: dropped because it conflicts with the base alone
-(7.2), named by a red train's search (`locate`), dropped by the build's audit pre-check, or a member of a released train
-parked with commits of its own that it takes (**A parked train's own commits**, below). Its implementer's work is
+(7.2), named by a red train's search (`locate`), dropped by the build's audit pre-check, a member of a released train
+parked with commits of its own that it takes (**A parked train's own commits**, below), or found red at its head by
+the train lane's READY stamp (5.2). Its implementer's work is
 done; a lane stopped it. A refusal at enqueue turns no member back: the refused train stays a train (**A refused train
 stays a train**, below), STOPPED, and the refusal finisher fixes the train's own branch. A turn-back is read from what
-the lane wrote, never from prose: `train.turn_split` is the one writer of a turn-back, and it appends one heading of the
-closed vocabulary `reports.TURN_BACKS` (`## Train merge CONFLICT`, `## Train gate RED`, `## Train audits RED`,
-`## Train PARKED`); a SPLIT
-report whose newest such heading stands (`Report.turned_back`, `turn_backs` the count) is TURNED BACK. An implementer's own SPLIT
+the lane wrote, never from prose: `train.turn_split` is the one writer of a turn-back, and it appends one of five
+headings, which `reports.is_turn_back` alone reads: the closed vocabulary `reports.TURN_BACKS`
+(`## Train merge CONFLICT`, `## Train gate RED`, `## Train audits RED`, `## Train PARKED`) and the stamp's
+`## Ready stamp RED at <tip12>` (`reports.STAMP_RED`, written by `reports.stamp_red_heading`: it names the head, so the
+stamp's mark is an ensure); a SPLIT report whose newest such heading stands (`Report.turned_back`, `turn_backs` the
+count) is TURNED BACK. An implementer's own SPLIT
 carries none and stays the wave planner's. The planner neither plans nor counts it: `reports.unfinished` is false for
 it (so are `planner_continues` and the survey's `finisher_answers`), and `plan_wave.plan_held` waits on its notes
 ("TURNED BACK"); `next_unit.triage` reads DECISION rows only, and a TURNED BACK row is none. For the in-flight rule it is
@@ -978,10 +1012,12 @@ before, the other). A branch whose hold is recorded while it is unheld (an agent
 hold) cannot win: it goes on under its agent, and its record stands, so two branches never hold each other. A held row reads HELD, a row of the states table
 (7.4), its why naming the winner, the note and both evidence rows. HELD is one question every starter asks,
 `landing_states.held` over the survey's rows: the landing lane's landings, retries and re-arms, the jobs step's gate
-(`jobs.subjects`) and its recovery of a dead job, the review lane's agents, the train lane's riders
-(`train_lane.unheld`), the planner's finishers (`plan_wave` waits on the held branch's unit, naming the winner) and the
-queue watch, which re-queues no held branch (a held branch's red or its pull request out of the queue is recorded and
-said, never re-queued).
+(`jobs.subjects`) and its recovery of a dead job, the review lane's agents, the train lane's riders and its READY
+stamps (`train_lane.unheld`, the one filter of both lists the lane starts work from, its real `ready` and `unstamped`
+effects: a stamp runs the audits and the preflight in a gate slot, so a held branch gets no stamp, and the tick says
+it once however many of its steps read the lists), the planner's finishers (`plan_wave` waits on the held branch's
+unit, naming the winner) and the queue watch, which re-queues no held branch (a held branch's red or its pull request
+out of the queue is recorded and said, never re-queued).
 For the in-flight rule a held branch is idle (`inflight.IDLE_STATES`): nobody works on it, so it holds no member.
 
 **The record and the end.** The landing lane's `step_held` (every tick, every mode, never fatal) records each hold of
@@ -1482,7 +1518,7 @@ The driver therefore serves every account, acts on its own, and is started by th
   | hand events, 24 h (a hand take of a lease among them) | over 2 |
   | a lease stolen (its holder died holding it), 24 h | any: a line of its own after the accounts', each stolen lease with its holder and its taker, and the hand takes counted; none stolen, no line |
   | trains with no outcome per 100 built; notes carried by two live branches (both asked of `flow_numbers.py`, which owns them: never computed a second time here) | none: `flow_numbers.py` and `model_rules.json` define no threshold for them, so the line prints both and ⛔ never names them |
-  | driver, per lane: ACT, OBSERVE with its cause and why, or NOT RUNNING and why (section 9.4) | not running, or observing for any cause but a stop, while a subject of the lane (an open train, a held one among them, or a row of its own survey; beside a driver that is not running at all, a stamp that runs: nobody reads it back) is not terminal |
+  | driver, per lane: ACT, OBSERVE with its cause and why, or NOT RUNNING and why (section 9.4) | not running, or observing for any cause but a stop, while a subject of the lane (an open train, a held one among them, or a row of its own survey; beside a driver that is not running at all, a stamp that runs: nobody reads it back) is not terminal; a subject is one branch, so a stamp that runs stands for its branch's survey row (it says more), and the stop counts and names each branch once |
 
   The thresholds are the acceptance measures of the workstreams (section 12): a lane inside them prints one plain line.
 

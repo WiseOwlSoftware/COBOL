@@ -227,6 +227,26 @@ def case_009b_a_split_a_lane_turned_back_is_the_lane_s_never_a_planned_finisher(
                   p["waiting"].get("PB5", "").startswith("TURNED BACK")), (None, True))
 
 
+def case_009bb_a_split_the_ready_stamp_turned_back_is_the_lane_s_never_a_planned_finisher(expect):
+    # 6b-bis, the fifth turn-back: the train lane's READY stamp found the report's head red and turned it SPLIT
+    #     under `## Ready stamp RED at <tip12>` (reports.is_turn_back), so it is the lane's finisher job's, never the
+    #     planner's.
+    stamp_reports = TMP / "reports-stamp-red"
+    stamp_reports.mkdir()
+    (stamp_reports / "w1020d-PB5-report.md").write_text(
+        "SPLIT\n# PB5 group\n**Status:** SPLIT · **worktree:** `E:\\COBOL\\.claude\\worktrees\\wf_ggg-4` · "
+        "**branch:** `worktree-wf_ggg-4` · **HEAD:** `3333333cc3333333cc3333333cc3333333cc3333`\n\n## Reproduced?\n\n"
+        "## Ready stamp RED at 3333333cc333\nThe train lane's READY stamp (`ready.py stamp`) ran at `3333333cc333` and "
+        "is not GREEN: === GATE AUDITS: RED ===.\n", encoding="utf-8", newline="\n")
+    returned(stamp_reports)
+    p = pw.plan(notes, CLUSTERS, HALF, load_reports(stamp_reports), lambda b: "UNLANDED", {}, RULES, budget_points=100)
+    expect.equal("a SPLIT the READY stamp turned back plans no finisher: PB5 waits for the lane's finisher job, naming "
+                 "the stamp's heading",
+                 (next((g.kind for g in p["groups"] if "PB5" in g.notes), None),
+                  p["waiting"].get("PB5", "").startswith("TURNED BACK"),
+                  "`## Ready stamp RED at 3333333cc333`" in p["waiting"].get("PB5", "")), (None, True, True))
+
+
 def case_009c_a_split_the_rule_of_evidence_holds_is_planned_no_finisher(expect):
     # 6b-ter. AN IMPLEMENTER'S OWN SPLIT THE SURVEY READS HELD (DESIGN-landing-pipeline.md section 7.5): another live
     #     branch carries its note with better evidence, so no finisher is planned over it while that branch goes on;
