@@ -20,9 +20,9 @@ using WiseOwl.Cobol.Frontend.Expressions;
 /// ("a function-identifier references the unique data item that results from the evaluation of a function") and
 /// §2023:8.4.3.4.4 GR1 ("an inline method invocation references a temporary data item with the same class, category, and
 /// content as the temp-identifier") make each of them a reference to a DATA ITEM, so the sender's class and category
-/// are properties of that item and every format's sending rule asks them of it. The former classifier —
-/// <c>OoBinder.OoExtractBareReference</c> — answered null for all three, so every format saw "no identifier" and
-/// refused the sender as a literal or an arithmetic expression.</para>
+/// are properties of that item and every format's sending rule asks them of it; a classifier that read only a bare
+/// data reference would answer "no identifier" for all three and refuse the sender as a literal or an arithmetic
+/// expression.</para>
 /// <para>ONE KIND OF SENDER ARRIVES, three shapes: <see cref="Ref"/> (a data reference, still to be resolved by the
 /// format that takes it), <see cref="Identifier"/> (a function-identifier or inline invocation, BOUND ONCE here — its
 /// activation registers a statement pre-op, so binding it a second time would run a user function twice), or neither
@@ -82,27 +82,26 @@ internal sealed class SetSenders(StatementBinder host)
     {
         // As written: GetText() prints a bare ZERO as its rewritten ZERO_ARITH token "0".
         string text = WrittenSource.Of(amount);
-        if (SoleOperand.FunctionCall(amount) is { } fc)
-            return Identified(fc, host.Intrinsic.BindIntrinsic(fc));
-        // SELF / SUPER (Format 6) are carried by NAME: the SET rules speak of them as such. They parse
-        // here, through setToSender's arithmeticExpression arm, since the expression tier carries them.
-        if (SoleOperand.PredefinedObject(amount) is { } predefined)
+        return SoleOperand.Shape(amount) switch
         {
+            SoleShape.Function { Call: var fc } => Identified(fc, host.Intrinsic.BindIntrinsic(fc)),
+            // SELF / SUPER (Format 6) are carried by NAME: the SET rules speak of them as such. They parse
+            // here, through setToSender's arithmeticExpression arm, since the expression tier carries them.
             // Where §2023:8.9 leaves the word free it is an undeclared name, not the predefined object reference;
             // it is reported once here, so no SET format meets a sender of a facility the edition does not have.
-            if (host.Oo.UnreservedPredefinedObjectRefusal(predefined) is { } refused)
-                return Identified(predefined, refused);
-            return new SetSender(WrittenSource.Of(amount), null, null, predefined, predefined);
-        }
-        // An inline invocation or an object-view (Formats 4 and 5) references a temporary item, bound once here.
-        if (SoleOperand.OoIdentifier(amount) is { } ooId)
-            return Identified(ooId, host.Oo.OoBindOoIdentifier(ooId));
-        if (OoBinder.OoExtractBareReference(amount) is not { } dref) return SetSender.OfExpression(text);
-        // §2023:8.4.3.2.3 SR2 — a REPOSITORY function name written without the word FUNCTION parses as a subscripted
-        // data reference; the binder's ONE detector tells the two apart (a declared data item wins).
-        return host.Intrinsic.KeywordOmittedFunction(dref) is { } kof
-            ? Identified(dref, kof)
-            : SetSender.OfReference(dref);
+            SoleShape.OoIdentifier { Predefined: { } predefined } =>
+                host.Oo.UnreservedPredefinedObjectRefusal(predefined) is { } refused
+                    ? Identified(predefined, refused)
+                    : new SetSender(text, null, null, predefined, predefined),
+            // An inline invocation or an object-view (Formats 4 and 5) references a temporary item, bound once here.
+            SoleShape.OoIdentifier { Node: var ooId } => Identified(ooId, host.Oo.OoBindOoIdentifier(ooId)),
+            // §2023:8.4.3.2.3 SR2 — a REPOSITORY function name written without the word FUNCTION parses as a subscripted
+            // data reference; the binder's ONE detector tells the two apart (a declared data item wins).
+            SoleShape.Reference { Ref: var dref } => host.Intrinsic.KeywordOmittedFunction(dref) is { } kof
+                ? Identified(dref, kof)
+                : SetSender.OfReference(dref),
+            SoleShape.NumericLiteral or SoleShape.Compound => SetSender.OfExpression(text),
+        };
 
         // The identifier's own text is spelled as written ("FUNCTION MAX (IA IB)"), never run together.
         SetSender Identified(ParserRuleContext syntax, BoundExpr bound) =>

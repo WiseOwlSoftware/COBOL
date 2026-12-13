@@ -1364,6 +1364,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // §2023:14.9.23.4 GR4 is §2023:14.9.4.4 GR8's sentence, and both are asked of the ONE reduction.
         var (_, nonNumCtx, soleNum, soleRef, boolCtx, arithCtx, groupedCtx) =
             ActivationArguments.Reduce(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
+        // The ONE sole-operand reduction, read before the arms below retire arithCtx: an arm that takes the operand
+        // as a literal or an alias leaves a NumericLiteral or Reference shape, never a function or an OO identifier.
+        var soleShape = SoleOperand.Shape(arithCtx);
         BoundNumericLiteral? writtenLit = arg.Literal?.numericLiteral() is { } numericLit ? host.Expr.NumericLiteralOperand(numericLit.GetText()) : null;
         // A SOLE numeric literal is a literal wherever it parsed. The grammar's own `literal` alternative wins
         // it when the boolean/arithmetic arms are not taken, and the two paths must agree: the literal arm
@@ -1426,7 +1429,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // An object-view (Format 5) is the same shape — an identifier referencing a temporary item (§2023:8.4.3.5.4 GR1) —
         // and crosses the same way; SUPER is refused there by §2023:8.4.3.8.3 SR3 (SELF was taken above).
         Place? inlinePlace = null;
-        if (dref is null && SoleOperand.OoIdentifier(arithCtx) is { } soleInline)
+        if (dref is null && soleShape is SoleShape.OoIdentifier { Node: var soleInline })
         {
             if (OoBindOoIdentifier(soleInline) is not BoundNumRef inlineRef) return null;   // reported there
             inlinePlace = inlineRef.Place;
@@ -1446,7 +1449,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // working-storage, local-storage, or linkage section", so §2023:14.9.23.3 SR9 is not met and GR6 a)2 assumes it.
         string? foldedAlnum = null;
         if (dref is null && inlinePlace is null && formal.Pic?.Category is not PicCategory.Numeric
-            && arithCtx is not null && SoleOperand.FunctionCall(arithCtx) is { } soleFn)
+            && arithCtx is not null && soleShape is SoleShape.Function { Call: var soleFn })
         {
             var fnOperand = host.Intrinsic.IntrinsicOperand(soleFn);
             if (fnOperand is BoundOperandError) return null;                                        // reported there
@@ -1606,7 +1609,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             var expr = host.Expr.BindExpr(ax);
             // A SOLE function-identifier is a MOVE sender, not an arithmetic expression: whatever tree the
             // binder lowered it to, the description and the emitter's group arm must read it as the function value it is.
-            bool functionValue = arithCtx is not null && SoleOperand.FunctionCall(arithCtx) is not null;
+            bool functionValue = arithCtx is not null && soleShape is SoleShape.Function;
             if (host.Params.ContentConformanceReason(formal, LiteralArg(new BoundComputedOperand(expr) { FunctionValue = functionValue })) is { } aErr)
             {
                 Err($"BY CONTENT arithmetic-expression argument '{(arg.Bool is { } argBool ? WrittenSource.Of(argBool) : WrittenSource.Of(ax))}' for formal "
@@ -2169,27 +2172,6 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// (COBOL0901) at once. A word the directive de-reserved (UNDEFINE, SUBSTITUTE) is not the register (GR3, GR4).</para></summary>
     public static bool OoIsExceptionObject(string? word, Editions.CobolWordsMap words) =>
         words.Is(word, "EXCEPTION-OBJECT");
-
-    /// <summary>True when an arithmetic expression is EXACTLY one bare data reference (the Format-5
-    /// re-route's sender shape) — its single dataReference descendant spans the whole expression text.</summary>
-    public static Core.DataReferenceContext? OoExtractBareReference(Core.ArithmeticExpressionContext e)
-    {
-        Core.DataReferenceContext? only = null;
-        var stack = new Stack<Antlr4.Runtime.Tree.IParseTree>();
-        stack.Push(e);
-        while (stack.Count > 0)
-        {
-            var cur = stack.Pop();
-            if (cur is Core.DataReferenceContext d)
-            {
-                if (only is not null) return null;
-                only = d;
-                continue;
-            }
-            for (int i = 0; i < cur.ChildCount; i++) stack.Push(cur.GetChild(i));
-        }
-        return only is not null && only.GetText() == e.GetText() ? only : null;
-    }
 
     /// <summary>The VALUE of literal-1, the method name — for the INVOKE statement (§2023:14.9.23.3 SR2: "Literal-1 shall
     /// be of class alphanumeric or national and shall not be a zero-length literal") and for every segment of the

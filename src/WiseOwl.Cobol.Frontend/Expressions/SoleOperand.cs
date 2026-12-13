@@ -165,4 +165,18 @@ public static class SoleOperand
             ? sign.GetText() + operand!.GetText()
             : null;
     }
+
+    /// <summary>⛔ THE ONE SOLE-OPERAND REDUCTION: which <see cref="SoleShape"/> <paramref name="expr"/> is. It is the
+    /// members above asked once, in one place, so the CALL argument, the relation and EVALUATE operand, the SET sender
+    /// and the INVOKE argument switch on one answer instead of each keeping a ladder of probes with its own set of arms.</summary>
+    public static SoleShape Shape(Core.ArithmeticExpressionContext? expr)
+    {
+        if (Primary(expr) is { } p)
+        {
+            if (p.functionCall() is { } call) return new SoleShape.Function(call);
+            if (OoIdentifier(expr) is { } oo) return new SoleShape.OoIdentifier(oo);
+            if (p.dataReference() is { } dref) return new SoleShape.Reference(dref);
+        }
+        return NumericLiteralOrZero(expr) is { } text ? new SoleShape.NumericLiteral(text) : SoleShape.Compound.Instance;
+    }
 }

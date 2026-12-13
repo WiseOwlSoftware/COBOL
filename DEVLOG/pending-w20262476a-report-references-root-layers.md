@@ -34,4 +34,24 @@ restructurings are behavior-neutral.
 179 passed, 0 failed (statement layers, receiver brackets, operand walk, EC, debug, raise declarations). code_reads --check
 GREEN with 11 1985 reads owed a re-read (member text changed since their pin).
 
-**Not done (SPLIT at the turn cap):** PB3289, PB6316, PB6466, PB6273, PB6289, PB6319.
+**Finish (wave 20262480 group B).** Merged origin/main: four inventory rows conflicted (main re-sited SumCounterFor and
+ReportUnidentified while this branch re-sited ReportEntryReferenceRefused); each keeps both re-sites. The merged head's
+preflight was RED on three classes, each fixed at its root: ImplicitStatementSeriesDriftTests still pinned the deleted
+`case BoundImplicitSeries` arm of DeclaredRaisableNames, and now pins the IStatementLayer arm and BoundImplicitSeries'
+`LayerStatements => Members`; ThrowArmRatchetDriftTests' pin moved with the report-entry UnreachableException arm
+from ReportSectionBinder.cs to ReportSection/ReportItemReferences.cs; ten rows main added after the PB6805 re-site cited
+ClauseSubjectRules.SignClauseElementaryDefect in DataBinder.ClausePlacement.cs, and record_verdicts batches re-site them
+to Binding/ClauseSubjectRules.cs (2023: 2, 2002: 2, 1985: 6 retired and re-sited, GAP unchanged). PB6379 carries
+`under_rejects: true`. The PB6379 golden ran: 3 of 3 WiseOwlRefusal results passed (2002, 2014, 2023).
+
+**PB6316.** The sole-operand reduction is one member, `SoleOperand.Shape`, answering the closed `SoleShape` (function,
+OO identifier, data reference, numeric literal, compound). The CALL argument's ExpressionOperand, the relation and
+EVALUATE operand's ComparisonOperandOf and SetSenders.Classify switch on it exhaustively, and OoBindInvocationArg reads
+its function and OO identifier arms from it. OoBinder.OoExtractBareReference (a span-text copy of SoleOperand.DataRef,
+used only by the SET ladder) and CallBinder.IsSoleIdentifierExpression (a copy of SoleOperand.TemporaryIdentifier) are
+deleted. What a sole data reference denotes stays the binder's (KeywordOmittedFunction, LiteralAliasOf,
+ClassifyBareReference). SoleShapeDriftTests pins that each consumer asks the reduction and re-asks none of its probes.
+Oracle `--base 08e154ef25`: IDENTICAL, 24759 cases. Unit (filtered over sole operands, SET, CALL, INVOKE, relation,
+EVALUATE, throw arms, decomposition): 257 passed, 0 failed.
+
+**Not done:** PB6319, PB6273, PB6289, PB6466, PB3289 (each note carries an addendum).

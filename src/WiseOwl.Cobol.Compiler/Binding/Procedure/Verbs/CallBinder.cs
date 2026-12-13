@@ -472,7 +472,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     ValueClassScreen(new BoundFieldOperand(vp), WrittenSource.Of(vdref));
                     args.Add(new BoundCallArg(CobolPassMode.Value, vp, null));
                 }
-                else if (vArith is { } vsole && IsSoleIdentifierExpression(vsole))
+                else if (vArith is { } vsole && SoleOperand.TemporaryIdentifier(vsole) is not null)
                 {
                     // identifier-4 that is a function-identifier or an inline method invocation (§2023:14.9.4.4 GR8):
                     // a SENDING temporary of ITS OWN class, which SR22 screens as it screens any identifier-4
@@ -631,7 +631,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             {
                 // A SOLE reference or literal never reaches here — the arms above took it (§2023:14.9.4.4 GR8). What is
                 // left is a real arithmetic-expression-1: `N + 1` is ONE argument.
-                if (IsSoleIdentifierExpression(bArith))
+                if (SoleOperand.TemporaryIdentifier(bArith) is not null)
                 {
                     // §2023:14.9.4.3 SR5: under Format 1's prevailing BY REFERENCE (GR5) a keyword-less identifier-2 "is a
                     // receiving operand", so SELF, SUPER or an object-view is refused by its own §2023:8.4.3 rule, exactly as
@@ -702,23 +702,24 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             args.Add(exprArg);
         }
 
-        BoundOperand ExpressionOperand(Core.ArithmeticExpressionContext ax) =>
-            SoleOperand.FunctionCall(ax) is { } sfc ? host.Intrinsic.IntrinsicOperand(sfc)
-                : SoleOperand.OoIdentifier(ax) is { } soi ? host.Oo.OoIdentifierOperand(soi)
-                : SoleOperand.DataRef(ax) is { } kd && host.Intrinsic.KeywordOmittedFunction(kd) is { } kof
-                    ? IntrinsicBinder.OperandOf(kof, functionValue: true)   // §2023:8.4.3.2.3 SR2: the word FUNCTION omitted
-                // A sole NUMERIC constant-name is literal-1 (§2023:13.10.4 GR1), the literal a written 42 is: the ONE alias resolution
-                // answers it and the operand it substitutes crosses (wrapped as an expression it would
-                // reach the MOVE leg of an elementary non-numeric formal as a computed value with no character image).
-                : SoleOperand.DataRef(ax) is { } kd2 && host.Expr.LiteralAliasOf(kd2) is { } kalias
-                    ? host.Expr.AliasOperand(kalias)
-                // A sole numeric LITERAL stays the literal operand, as the relation operand's does (ConditionBinder, §2023:8.8.4.2.1).
-                : SoleOperand.NumericLiteralOrZero(ax) is { } knum ? host.Expr.NumericLiteralOperand(knum)
-                // Every sole shape (function, OO identifier, keyword-less function, constant-name, literal) has its arm above, so what is left carries an operator, a sign or enclosing parentheses: an
-                // ARITHMETIC EXPRESSION (§2023:14.9.4.4 GR8 regards as an identifier or literal only an argument that "consists
-                // merely of a single identifier or literal"), whatever tree the binder reduced it to - `(C)` binds to C's
-                // BoundNumRef and `(FUNCTION MIN(N 3))` to the sole call's BoundIntrinsicCall.
-                : host.Cond.Relation.CompoundOperand(ax);
+        BoundOperand ExpressionOperand(Core.ArithmeticExpressionContext ax) => SoleOperand.Shape(ax) switch
+        {
+            SoleShape.Function f => host.Intrinsic.IntrinsicOperand(f.Call),
+            SoleShape.OoIdentifier o => host.Oo.OoIdentifierOperand(o.Node),
+            // §2023:8.4.3.2.3 SR2: the word FUNCTION omitted.
+            SoleShape.Reference r when host.Intrinsic.KeywordOmittedFunction(r.Ref) is { } kof => IntrinsicBinder.OperandOf(kof, functionValue: true),
+            // A sole NUMERIC constant-name is literal-1 (§2023:13.10.4 GR1), the literal a written 42 is: the ONE alias resolution
+            // answers it and the operand it substitutes crosses (wrapped as an expression it would
+            // reach the MOVE leg of an elementary non-numeric formal as a computed value with no character image).
+            SoleShape.Reference r when host.Expr.LiteralAliasOf(r.Ref) is { } kalias => host.Expr.AliasOperand(kalias),
+            // A sole numeric LITERAL stays the literal operand, as the relation operand's does (§2023:8.8.4.2.1).
+            SoleShape.NumericLiteral n => host.Expr.NumericLiteralOperand(n.Text),
+            // What is left carries an operator, a sign or enclosing parentheses, or is a data reference the bare-argument arms
+            // did not take: an ARITHMETIC EXPRESSION (§2023:14.9.4.4 GR8 regards as an identifier or literal only an argument
+            // that "consists merely of a single identifier or literal"), whatever tree the binder reduced it to - `(C)` binds to
+            // C's BoundNumRef and `(FUNCTION MIN(N 3))` to the sole call's BoundIntrinsicCall.
+            SoleShape.Reference or SoleShape.Compound => host.Cond.Relation.CompoundOperand(ax),
+        };
 
         // A KEYWORD-LESS function-/method-identifier (Format 1's identifier-2, Format 2's GR9). It is never "a data item
         // defined in the file, working-storage, local-storage, or linkage section" (SR3), so GR9 a)2 assumes BY CONTENT
@@ -928,9 +929,6 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             ? new BoundCallArg(mode, null, null) { DataAddress = ao.Data, ProgramAddress = ao.Program }
             : null;
 
-    static bool IsSoleIdentifierExpression(Core.ArithmeticExpressionContext ax) =>
-        SoleOperand.FunctionCall(ax) is not null || SoleOperand.OoIdentifier(ax) is not null;
-
     /// <summary>A USING argument spelling that only §2023:14.9.4.2 Format 2 prints, and the refusal text that names it.
     /// <paramref name="VendorLane"/> is true for the spellings GnuCOBOL accepts on a CALL naming no prototype and the
     /// dialect axis admits under <c>--permissive</c>: the five literal / expression / BY VALUE
@@ -995,7 +993,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             var (cLit, cBareLit, _, cDref, cBool, cArith, cGrouped) = ActivationArguments.Reduce(byContent.expressionArgument());
             bool expressionOperand = cBool is not null || cLit is not null || cBareLit is not null || cGrouped is not null
                 || (cDref is not null && host.Expr.LiteralAliasOf(cDref) is not null)
-                || (cArith is not null && cDref is null && !IsSoleIdentifierExpression(cArith));
+                || (cArith is not null && cDref is null && SoleOperand.TemporaryIdentifier(cArith) is null);
             return expressionOperand
                 ? new($"CALL USING {WrittenSource.Of(byContent)}",
                       $"CALL USING {WrittenSource.Of(byContent)}: an expression operand{Shared}. "
@@ -1011,7 +1009,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 : OmittedSpelling($"OMITTED (after BY {(carriedMode is CobolPassMode.Content ? "CONTENT" : "VALUE")})", vendorLane: false);
         bool bareNonIdentifier = a.expressionArgument()?.literal() is not null || bare.Bool is not null || bare.NonNumericLiteral is not null
             || bare.SoleNumericLiteral is not null || bare.Grouped is not null
-            || (bare.Arith is { } arith && !IsSoleIdentifierExpression(arith));
+            || (bare.Arith is { } arith && SoleOperand.TemporaryIdentifier(arith) is null);
         return bareNonIdentifier
             ? new($"CALL USING {WrittenSource.Of(a)}",
                   $"CALL USING {WrittenSource.Of(a)}: a keyword-less literal or expression argument{Shared} — Format 1's "
