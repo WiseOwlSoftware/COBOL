@@ -133,6 +133,7 @@ class Effects:
     """What the lane reads and does outside its journal; `real_effects` is the loop's, a self-test plants each. Every
     effect that changes the world is an ENSURE (module doc): called twice, it does its work once."""
     ready: Callable[[], list[train.Ready]]                        # the READY branches no live train carries, oldest first
+    carried: Callable[[], set[str]]                               # the members a live train carries (train.live_trains)
     size: Callable[[], tuple[int, str]]                           # N in force and why
     docs_only: Callable[[train.Ready], bool]                      # the branch's diff is docs and kb only
     select: Callable[[list[train.Ready], int], train.Selection]   # membership by the merge (train.select)
@@ -155,7 +156,7 @@ class Effects:
 #: The effects each phase's step may call: the replay harness sweeps a crash before and after each one, and the drift
 #: case holds each step's source to its row.
 PHASE_EFFECTS: dict[str, tuple[str, ...]] = {
-    "plan": ("shelve", "ready", "size", "docs_only", "select", "mark", "lane_fault_closed"),
+    "plan": ("shelve", "ready", "carried", "size", "docs_only", "select", "mark", "lane_fault_closed"),
     ts.PLANNED: ("build", "record_built"),
     ts.NOT_BUILT: ("notify",),
     ts.BUILT: ("gate_since", "launch", "shelve"),
@@ -247,6 +248,10 @@ def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
         say(f"train lane: {b}: parked twice at {blocked[b]}; it rides no train until a kb/Work note with `lane_fault: "
             f"{blocked[b]}` is closed")
     ready = [r for r in ready if r.branch not in blocked]
+    waiting = still_waiting(lane, ready, fx)
+    for b, member in sorted(waiting.items()):
+        say(f"train lane: {b}: it waits READY for {member} to land (its merge conflicts with it; `waits-on`)")
+    ready = [r for r in ready if r.branch not in waiting]
     if not ready:
         return False
     n, _ = fx.size()
@@ -257,10 +262,11 @@ def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
                 "Merge main, resolve the conflict, and report READY at the new head; then it rides the next train.")
         ts.lane_event(lane, t, "stale", branch=branch, base=sel.base, conflict=conflict)
         say(f"train lane: {branch}: stale against main ({conflict}); its report is SPLIT (its finisher merges main)")
-    last_wait = {e["branch"]: e.get("member") for e in ts.lane_events(lane) if e.get("event") == "waits-on"}
+    tips = {r.branch: r.tip for r in ready}
+    last_wait = {e["branch"]: (e.get("member"), e.get("tip")) for e in ts.lane_events(lane) if e.get("event") == "waits-on"}
     for branch, member in sel.waits.items():
-        if last_wait.get(branch) != member:
-            ts.lane_event(lane, t, "waits-on", branch=branch, member=member, base=sel.base)
+        if last_wait.get(branch) != (member, tips.get(branch)):
+            ts.lane_event(lane, t, "waits-on", branch=branch, member=member, tip=tips.get(branch), base=sel.base)
         say(f"train lane: {branch}: its merge conflicts with {member}, chosen first; it waits READY for {member} to land")
     chosen = list(sel.chosen)
     if not chosen:
@@ -280,14 +286,41 @@ def plan(lane: pathlib.Path, fx: Effects, say: Say) -> bool:
     return True
 
 
+def still_waiting(lane: pathlib.Path, ready: list[train.Ready], fx: Effects) -> dict[str, str]:
+    """{branch: member} of each READY branch whose newest `waits-on` (at its current tip) names a member a live train still
+    carries (section 7.2): its merge conflicts with that member, so it is offered again only once the member LANDS (its
+    train's branch is on main, where the branch's merge meets the member) or LEAVES (its train shelved or refused, the
+    member READY again or SPLIT). A finished train is not a landed one: until its branch reaches main, a merge onto
+    origin/main lacks the member and would call the waiting branch clean."""
+    tips = {r.branch: r.tip for r in ready}
+    newest = {e["branch"]: e for e in ts.lane_events(lane) if e.get("event") == "waits-on" and e.get("branch") in tips}
+    pending = {b: str(e.get("member")) for b, e in newest.items()
+               if e.get("tip") is None or same_commit(str(e["tip"]), tips[b])}
+    if not pending:
+        return {}
+    carried = fx.carried()
+    return {b: m for b, m in pending.items() if m in carried}
+
+
 def reshelve_parked(lane: pathlib.Path, fx: Effects, say: Say) -> None:
     """A park whose shelve failed (`parked` carries the error) left the subject's pending report, which still carries its
     members (`train.live_trains`): the planner shelves it before it plans, so the members ride a later train and the park
-    held nothing. An ensure, journaled `shelved` in the parked train's journal."""
+    held nothing. An ensure, journaled `shelved` in the parked train's journal. A shelve that fails again is journaled
+    `reshelve-fault` in the lane journal (lane_health counts it and names the train unshelved) and never stops the
+    planner: a park never holds the lane (section 7.3), so the other READY branches are planned whatever it answers."""
     for st in ts.history(lane)[-20:]:
         if st.phase == ts.PARKED and st.subject not in st.shelved and any(
                 str(e).startswith("shelve") for e in (st.parked or {}).get("errors") or []):
-            fx.shelve(st.subject, f"PARKED at {(st.parked or {}).get('phase')}: shelved by the planner")
+            try:
+                fx.shelve(st.subject, f"PARKED at {(st.parked or {}).get('phase')}: shelved by the planner")
+            except KeyboardInterrupt:
+                raise
+            except BaseException as exc:  # noqa: BLE001  (journaled and said; the planner goes on)
+                ts.lane_event(lane, fx.now(), "reshelve-fault", train=st.train, type=type(exc).__name__,
+                              text=str(exc)[:500])
+                say(f"train lane: parked train {st.train}: its report could not be shelved ({type(exc).__name__}: {exc});"
+                    " journaled, the planner goes on")
+                continue
             ts.append(ts.journal_path(lane, st.train), fx.now(), "shelved", subject=st.subject)
             say(f"train lane: parked train {st.train}: its report is shelved now")
 
@@ -630,6 +663,9 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
     def reps() -> list:
         return reports_mod.load_reports(rdir, cdir)
 
+    def carried() -> set[str]:
+        return set(train.live_trains(rdir, train.tip_of, train.landed))
+
     def ready() -> list[train.Ready]:
         rs = reps()
         got, refused = train.ready_branches(rs, train.tip_of, train.landed,
@@ -675,7 +711,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         train.record_built(cdir, tid, n, merged, built["dropped"])
 
     return Effects(
-        ready=ready,
+        ready=ready, carried=carried,
         size=lambda: measured_params.train_n(coord.rules()["train"], measured_params.read(cdir / measured_params.TRAIN_FILE)),
         docs_only=train.branch_docs_only, select=select, build=build, record_built=record_built,
         launch=launch_detached_gate, gate_since=gate_since, outcome=gate_outcome, hang=gate_hangs,

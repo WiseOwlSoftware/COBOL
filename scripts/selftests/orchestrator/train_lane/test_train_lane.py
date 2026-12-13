@@ -62,6 +62,7 @@ class World:
             self.readies.append(train.Ready(b, rep, f"{i + 1}" * 12, "operator"))
         self.red, self.n, self.docs = set(red), n, set(docs)
         self.gone: set[str] = set()          # carried by a released train, marked red, or moved on
+        self.landed: set[str] = set()        # members whose released train reached main (no longer carried)
         self.stale: dict[str, str] = {}      # branch -> the conflict with the base
         self.waits: dict[str, str] = {}      # branch -> the chosen member it conflicts with
         self.built: list[tuple[str, list[str]]] = []
@@ -141,6 +142,7 @@ class World:
 
         return tl.Effects(
             ready=lambda: [r for r in self.readies if r.branch not in self.gone],
+            carried=lambda: {m for s in self.released for m in self.members[s]} - self.landed,
             size=lambda: (self.n, "planted"), docs_only=lambda r: r.branch in self.docs, select=select, build=build,
             record_built=lambda tid, n, built: self.built_records.__setitem__(tid, (n, len(built["merged"]))),
             launch=launch, gate_since=lambda ref, since: any(w == ref["worktree"] and t >= since for w, t in self.launch_times),
@@ -261,6 +263,36 @@ def case_048_membership_is_decided_by_the_merge_before_a_train_exists(expect):
                  "cannot be built)",
                  (nobody.built, nobody.open(), ts.journals(tl.lane_dir(nobody.cdir, nobody.account)),
                   (tl.lane_dir(nobody.cdir, nobody.account) / tl.HOLD).exists()), ([], None, [], False))
+
+
+def case_049_a_waiting_branch_is_offered_when_its_member_lands_not_when_its_train_finishes(expect):
+    w = World(["b-a", "b-clash"])
+    w.waits = {"b-clash": "b-a"}
+    w.run_out()
+    w.step(3)
+    expect.equal("the train of b-a is released and finished; b-clash, waiting on b-a, rides no train while the released "
+                 "train still carries b-a (a merge onto main would not meet b-a yet)",
+                 ([m for _, m in w.built], w.records[-1][1], w.open()), ([["b-a"]], "green", None))
+    expect("the planner says why it waits", any("b-clash: it waits READY for b-a to land" in s for s in w.said), w.said[-5:])
+    w.landed.add("b-a")
+    w.run_out()
+    expect.equal("once b-a lands, b-clash is offered and select decides it", [m for _, m in w.built], [["b-a"], ["b-clash"]])
+    moved = World(["b-a", "b-clash"])
+    moved.waits = {"b-clash": "b-a"}
+    moved.run_out()
+    moved.readies[1] = train.Ready("b-clash", moved.readies[1].report, "9" * 12, "operator")
+    moved.waits = {}
+    moved.run_out()
+    expect.equal("a wait holds only the tip it was journaled at: b-clash at a new head (main merged in) is offered again",
+                 [m for _, m in moved.built], [["b-a"], ["b-clash"]])
+    left = World(["b-a", "b-clash"])
+    left.waits = {"b-clash": "b-a"}
+    left.run_out()
+    left.released.clear()
+    left.waits = {}
+    left.run_out()
+    expect.equal("a member that left (its train no longer live: shelved or refused) frees the branch waiting on it",
+                 [m for _, m in left.built], [["b-a"], ["b-clash"]])
 
 
 def case_050_a_green_train_is_released_and_recorded(expect):
@@ -421,6 +453,39 @@ def case_080_a_release_the_gate_record_refuses_faults_then_parks_without_holding
     w.run_out()
     expect.equal("a park never holds the lane: its member is READY again and the next train carries it",
                  (len(w.built), w.released), (2, [w.built[1][0]]))
+
+
+def case_082_a_parked_train_whose_shelve_keeps_failing_never_stops_the_planner(expect):
+    w = World(["b-a"])
+    w.refuse_release = True
+    w.step(4)
+    real = w.effects
+
+    def failing() -> "tl.Effects":
+        fx = real()
+        fx.shelve = lambda sid, why: (_ for _ in ()).throw(OSError(f"{sid}: report MALFORMED"))
+        return fx
+    w.effects = failing
+    w.step(4)
+    tid = w.built[0][0]
+    expect.equal("the park's own shelve failed: the train is PARKED with the shelve error and nothing shelved",
+                 (w.events(tid)[-1], w.shelved), ("parked", []))
+    w.refuse_release = False
+    w.readies.append(train.Ready("b-new", w.readies[0].report, "7" * 12, "operator"))
+    w.gone.add("b-a")                       # the unshelved pending report still carries b-a (train.live_trains)
+    w.run_out()
+    lane = tl.lane_dir(w.cdir, w.account)
+    faults = [e for e in ts.lane_events(lane) if e["event"] == "reshelve-fault"]
+    expect.equal("every planning tick tries the shelve again and journals `reshelve-fault`, never a `plan-fault`; the planner "
+                 "goes on and trains the other READY branch",
+                 (bool(faults), faults[0]["train"], [e for e in ts.lane_events(lane) if e["event"] == "plan-fault"],
+                  [m for _, m in w.built][-1], w.records[-1][1]), (True, tid, [], ["b-new"], "green"))
+    w.effects = real
+    w.step()
+    parked = sorted(st.train for st in ts.history(lane) if st.phase == ts.PARKED)
+    expect.equal("once the shelve works, the planner shelves every parked train's report (the park of b-a and, the release "
+                 "still refused meanwhile, its next train's)", (sorted(w.shelved), w.events(tid)[-1], tid in parked),
+                 (parked, "shelved", True))
 
 
 def case_085_anything_a_step_raises_is_a_fault_never_the_ticks_end(expect):
