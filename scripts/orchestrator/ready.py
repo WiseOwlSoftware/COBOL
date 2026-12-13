@@ -197,9 +197,10 @@ class Host:
 
 def real_host(say: Say, create_lock: pathlib.Path) -> Host:
     """The lane's stamp's real holds: a `train` lease (worktree_lease.hold, this process its heartbeat), a `landing`
-    gate slot, and the lane's stamp worktree, checked out as the probe checks its own out (probe.checkout) and created
+    gate slot, and the lane's stamp worktree, created as the probe creates its own (probe.create: detached at the head)
     under `create_lock` (an OS lock its holder's death drops: two stamps may find the worktree absent at once, and a
-    lease is taken only on a worktree that exists)."""
+    lease is taken only on a worktree that exists), and checked out as the probe checks its own out (probe.checkout,
+    which creates nothing)."""
     import gate_slot  # noqa: PLC0415  (scripts/)
     import probe  # noqa: PLC0415  (scripts/)
     import worktree_lease  # noqa: PLC0415  (scripts/)
@@ -208,7 +209,7 @@ def real_host(say: Say, create_lock: pathlib.Path) -> Host:
         while (lock := gate_slot.ExclusiveLock.try_take(create_lock, f"ready.py stamp creates {wt}")) is None:
             time.sleep(1)
         try:
-            return None if (wt / ".git").exists() else probe.checkout(wt, head, [], say)
+            return probe.create(wt, head)
         finally:
             lock.release()
 

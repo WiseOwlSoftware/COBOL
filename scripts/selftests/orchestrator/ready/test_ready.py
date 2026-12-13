@@ -416,6 +416,49 @@ def case_k_the_lane_form_writes_its_answer_whole_and_a_crash_writes_none(expect)
     expect("the lane's form takes --fallback with --answer", refused)
 
 
+def case_l_the_real_host_creates_the_stamp_worktree_as_the_probe_creates_its_own(expect):
+    """Section 5.2: the real host's stamp worktree, absent, is created by the probe's own creation (`probe.create`,
+    detached at the head) under the create lock, and checked out at a later head by the probe's checkout; a create of a
+    worktree that stands creates nothing. CONTROL: the probe's checkout alone creates no worktree, so a host that
+    created by it would leave the stamp worktree absent and every stamp that falls back unrun."""
+    import probe  # noqa: PLC0415  (scripts/)
+    isolate()
+    root = scratch_dir("ready-real-host-")
+    repo = ScratchRepo.init(root / "repo")
+    repo.commit("one", {"a.txt": "1\n"})
+    one = repo.git("rev-parse", "HEAD")
+    repo.commit("two", {"a.txt": "2\n"})
+    two = repo.git("rev-parse", "HEAD")
+
+    def head_of(wt):
+        if not (wt / ".git").exists():
+            return None
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=wt, capture_output=True, text=True,
+                              encoding="utf-8").stdout.strip()
+
+    saved = probe.REPO
+    probe.REPO = repo.path
+    try:
+        host = rd.real_host(lambda line: None, root / "create.lock")
+        wt = root / "lane-stamp-operator"
+        made = host.create(wt, one)
+        at_create = head_of(wt)
+        moved = host.checkout(wt, two)
+        expect.equal("created detached at the head, then checked out at the later head",
+                     (made, at_create, moved, head_of(wt)), (None, one, None, two))
+        expect.equal("a create of the worktree that stands creates nothing and leaves it at its head",
+                     (host.create(wt, one), head_of(wt)), (None, two))
+        absent = root / "lane-stamp-control"
+        try:
+            got = probe.checkout(absent, one, [], lambda line: None)
+        except OSError as exc:
+            got = f"{type(exc).__name__}: {exc}"
+        expect("CONTROL: the probe's checkout of an absent worktree creates none",
+               got is not None and head_of(absent) is None, got)
+    finally:
+        probe.REPO = saved
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
