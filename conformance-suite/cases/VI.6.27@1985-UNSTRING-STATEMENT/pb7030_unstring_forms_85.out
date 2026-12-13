@@ -1,0 +1,20 @@
+U1 OK
+U1A AA   |,| 2
+U1B BBB  |;| 3
+U1C CC   | | 2
+U1D P10 T 3
+U8 OK
+U8A AA   |,| 2
+U8B BBB  |;| 3
+U8C CC   | | 2
+U8D P10 T 3
+U2 A |  |B
+U2N 103
+U3 A  |B  |   | 2
+U4 A  |--|B  |- |C
+U5 ABC|DEF|GH
+U6 OVERFLOW
+U6 AA
+U7 OK
+U9 BBB  |CC   |P10
+U10 A
