@@ -467,7 +467,10 @@ check("grant: another account's malformed entry moves nothing here", (other_malf
 check("grant: nothing is appended to a file that is not a list", (bool(refused_append), left), (True, json.dumps(entry)))
 check("grant: the estimate takes no borrowed days but the grant's", "borrow_days" in inspect.signature(budget.current).parameters,
       False)
-r = subprocess.run([sys.executable, str(HERE / "budget.py"), "--json", "--borrow-days", "2"], capture_output=True, text=True)
+# Its own coordination directory, account and telemetry: a parser that took the flag would read nothing outside them.
+r = subprocess.run([sys.executable, str(HERE / "budget.py"), "--json", "--borrow-days", "2", "--account", "account1",
+                    "--telemetry-dir", str(G_TELEMETRY)], env=dict(os.environ, COBOL_COORD_DIR=str(grant_world("flag"))),
+                   capture_output=True, text=True)
 check("grant: --borrow-days is no argument of budget.py", (r.returncode, "unrecognized arguments: --borrow-days" in r.stderr),
       (2, True))
 
