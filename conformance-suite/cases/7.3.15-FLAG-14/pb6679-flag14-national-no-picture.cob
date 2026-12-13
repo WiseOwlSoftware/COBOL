@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6679-flag14-national-no-picture
       *> rules: [GR-7.3.15.4-4, SR-13.16.3-9]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---
