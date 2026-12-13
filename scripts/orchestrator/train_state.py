@@ -197,6 +197,7 @@ class State:
     outcome: str | None = None
     parked: dict[str, Any] | None = None
     events: int = 0
+    fixes: dict[str, Any] | None = None  # the MAIN RED record whose fix this train carries alone (`planned`'s `fixes`)
 
     @property
     def terminal(self) -> bool:
@@ -233,7 +234,7 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
         if kind == "planned":
             st = State(train=ev["train"], members=[list(m) for m in ev["members"]], base=ev.get("base", ""),
                        why=ev.get("why", ""), n=int(ev.get("n") or 0), parent=ev.get("parent"), subject=ev["train"],
-                       subject_members=[m[0] for m in ev["members"]])
+                       subject_members=[m[0] for m in ev["members"]], fixes=ev.get("fixes"))
         if st is None:
             continue
         st.events += 1

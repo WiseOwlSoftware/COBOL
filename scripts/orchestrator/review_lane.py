@@ -3,7 +3,9 @@
 `cobol-reviewer` in its own headless session, and every CONFLICT, REFUSAL or BOUNCE stop and review FINDINGS verdict gets ONE
 `cobol-finisher`, the moment each is ready and while whatever unit runs keeps running (DESIGN-orchestrator-loop.md section 4.9.1). Every
 TURNED BACK branch (a report a lane turned SPLIT) gets ONE `cobol-finisher` as a job (jobs.turn_back, jobs.py run), from
-the lane's own brief (`turn_back_prompt`; DESIGN-landing-pipeline.md section 7.4). The
+the lane's own brief (`turn_back_prompt`; DESIGN-landing-pipeline.md section 7.4), and so does MAIN RED, the train lane's
+record of checks that fail at origin/main alone: ONE `cobol-finisher` job for `main` on the lane's own branch
+(jobs.main_red, `start_main`, `main_prompt`; DESIGN-landing-pipeline.md section 4.1), first of this lane's starts. The
 sibling of land_lane.py (the landing lane) and built the same way: deterministic, state on disk, a detached runner per
 agent. The lane DISPATCHES agents; it decides nothing a script cannot.
 
@@ -183,6 +185,9 @@ REFUSAL = "refusal"
 BOUNCE = "bounce"
 #: A TURNED BACK branch's finisher (DESIGN-landing-pipeline.md section 7.4): a job (jobs.py), never a run record.
 TURN_BACK = jobs.TURN_BACK
+#: The finisher of `main` itself while the train lane's MAIN RED record stands (DESIGN-landing-pipeline.md section 4.1):
+#: a job (jobs.main_red), never a run record.
+MAIN = jobs.MAIN
 #: A lane job registered with its command and brief and never started (jobs.due): a red gate's finisher at the lane's
 #: close (DESIGN-landing-pipeline.md section 8.3), or a job whose own starter did not start it. Its START is this lane's.
 DUE = "due"
@@ -191,11 +196,11 @@ DUE = "due"
 REVIEWS = ("WAITING FOR REVIEW", "STOPPED", "BOUNCED")
 #: The agent each kind runs: `.claude/agents/<role>.md` (its model, effort, hooks and turn cap are the role's own).
 ROLE = {REVIEW: "cobol-reviewer", CONFLICT: "cobol-finisher", FINDINGS: "cobol-finisher", REFUSAL: "cobol-finisher",
-        BOUNCE: "cobol-finisher", TURN_BACK: "cobol-finisher"}
-#: The kinds whose agent commits and keeps a run record (every kind but the review, and the turn-back's job): a finished
-#: run of one that moved its branch's head is checked until origin holds that head (`moved_unpublished`,
-#: `unpublished_note`).
-FINISHERS = frozenset(ROLE) - {REVIEW, TURN_BACK}
+        BOUNCE: "cobol-finisher", TURN_BACK: "cobol-finisher", MAIN: "cobol-finisher"}
+#: The kinds whose agent commits and keeps a run record (every kind but the review, and the turn-back's and `main`'s
+#: jobs): a finished run of one that moved its branch's head is checked until origin holds that head
+#: (`moved_unpublished`, `unpublished_note`).
+FINISHERS = frozenset(ROLE) - {REVIEW, TURN_BACK, MAIN}
 #: The landing exit whose STOPPED attempt each stop finisher takes (DESIGN-landing-pipeline.md section 7.4).
 STOP_EXIT = {CONFLICT: land_lane.EXIT_CONFLICT, REFUSAL: EXIT_REFUSED}
 #: The conflicted paths a tool regenerates or re-applies rather than a person resolving them (finisher-brief.md, CONFLICT:
@@ -688,6 +693,33 @@ def turn_back_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, 
             + r["section"] + (f"\n\nTHE CONFLICT BRIEF (`land_lane.py conflict-brief`, verbatim):\n\n{conflict}" if merge else ""))
 
 
+def main_prompt(r: dict[str, Any], cdir: pathlib.Path, repo: pathlib.Path, evidence: str) -> str:
+    """THE BRIEF the lane writes for the finisher job of `main` (DESIGN-landing-pipeline.md section 4.1), from the train
+    lane's MAIN RED record: the checks that fail at the base as the probe spells them (`r['checks']`), the lane's
+    evidence from the red train's journal (`evidence`, train_lane.main_red_evidence), and the task. The agent returns
+    through `jobs.py finish`; the lane writes the branch's first report, READY at its pushed head (section 8.3), and the
+    train of the branch alone is its gate."""
+    checks = "\n".join(f"- {c}" for c in r["checks"])
+    return (AUTH + f"You are the FINISHER of `main` itself (DESIGN-landing-pipeline.md section 4.1): the train lane found "
+            f"checks that fail at origin/main {r['base']} alone (MAIN RED), so it plans no train but the one that "
+            f"carries your fix. Your brief is {repo / '.claude' / 'skills' / 'workstream' / 'templates' / 'finisher-brief.md'}: "
+            f"read it WHOLE and follow it, the MAIN RED stop first. Branch {r['branch']}, which the lane made from "
+            f"origin/main at the base; worktree {r['worktree']}; your job {r['job']}. {stop_line(cdir)}checkpoint-commit, "
+            "push, and return BLOCKED through `jobs.py finish` saying where you stopped. " + scratch_line(r) +
+            "Reproduce each check below at the base; fix it at its root, or revert the landed change that brought it when "
+            "that change is the root. File a kb/Work defect note for it (`python scripts/orchestrator/alloc.py pb 1` gives "
+            "its id) and commit the note on the branch: the lane names the branch's report by that note, and a DONE whose "
+            "branch adds no note is parked. Run each check and the audits (`python scripts/gate.py --audits-only`) until "
+            "they pass, and no whole gate: the train of this branch alone gates it. Push your commits to the branch "
+            f"(`git push origin {r['branch']}`, never main); touch no other branch and land nothing. Never write a report: "
+            "when you return DONE the lane writes the branch's report, READY at your pushed head. Return through "
+            f"`python scripts/orchestrator/jobs.py finish {r['job']} --outcome DONE|BLOCKED --prose <a file in your "
+            "scratch directory>` (DONE: the fix is pushed; BLOCKED: what stops you, which the account reads); your LAST "
+            "message is the line `FINISHER RESULT: <DONE|BLOCKED> <head>`. THE CHECKS THAT FAIL AT THE BASE (as the probe "
+            f"spells them):\n\n{checks}\n\nTHE LANE'S EVIDENCE (the red train's journal {r['journal']}):\n\n"
+            + evidence.strip() + "\n")
+
+
 def conflict_model(files: list[str] | None) -> str | None:
     """The model a conflict finisher runs on: LIGHT_MODEL when the conflict leaves at most LIGHT_CONFLICT_MAX files to
     resolve by hand (TOOL_RESOLVED files are regenerated by their tools), else None, the role's own model. Files that could
@@ -976,11 +1008,52 @@ def due_starts(rows: list[dict[str, Any]], lane_jobs: list[jobs.Job], mine: str,
     """The survey rows whose newest job this lane STARTs (jobs.due: registered with its command and brief, never
     started): this account's own job on a branch this account owns, a red gate's finisher at the lane's close
     (DESIGN-landing-pipeline.md section 8.3) or a job whose own starter did not start it. A turned-back branch's job is
-    `turn_back_starts`'s."""
+    `turn_back_starts`'s, and `main`'s is `main_start`'s."""
     newest = {j.subject: j for j in lane_jobs}   # in start order (jobs.load): each subject's newest job
     return [(row, job) for row in rows
             if not row.get("foreign") and (job := newest.get(row["name"])) is not None and job.account == mine
-            and job.role != jobs.TURN_BACK and jobs.due(job, now.timestamp())]
+            and job.role not in (jobs.TURN_BACK, jobs.MAIN) and jobs.due(job, now.timestamp())]
+
+
+def main_start(cdir: pathlib.Path, lane_jobs: list[jobs.Job], now: dt.datetime) -> tuple[dict[str, Any], jobs.MainRed] | None:
+    """This account's MAIN RED record (the train lane's `main-red.json`) when its owner step is START (jobs.main_red, the
+    one rule: no job has the red, or its job was registered and never started), with the rule's answer; else None."""
+    import train_lane  # noqa: PLC0415  (the record's one writer: where it stands)
+    mine = owner.mine(cdir)
+    rec = coord.read_json(train_lane.lane_dir(cdir, mine) / train_lane.MAIN_RED, None)
+    if not isinstance(rec, dict):
+        return None
+    red = jobs.main_red(rec, lane_jobs, now.timestamp(), mine)
+    return (rec, red) if red.step == "START" else None
+
+
+def start_main(cdir: pathlib.Path, repo: pathlib.Path, rec: dict[str, Any], job_id: str, argv: list[str],
+               start: Callable[[list[str], pathlib.Path], int], now: dt.datetime, say: Say) -> jobs.Job:
+    """START the finisher job for `main` (DESIGN-landing-pipeline.md section 4.1): its branch made from origin/main at
+    the record's base in a worktree of its own (`train.add_worktree`, the lanes' one creator of a branch in a worktree;
+    adopted when it stands), the brief the lane writes from its record (`main_prompt`) beside the job record, the job
+    registered (jobs.register: an ENSURE on its id) with the agent's command and its deadline (`model_rules.json`
+    `train.main_fix_deadline_min`), and its first start (jobs.start_registered)."""
+    import train_lane  # noqa: PLC0415  (the record's evidence: the red train's journal)
+    base = str(rec["base"])
+    branch = jobs.main_branch(base)
+    worktree = repo / ".claude" / "worktrees" / branch
+    if not (worktree / ".git").exists():
+        train.add_worktree(branch, worktree, base)
+    scratch = scratch_path(cdir, MAIN, branch)
+    scratch.mkdir(parents=True, exist_ok=True)   # the agent's own directory exists before it starts
+    brief = jobs.jobs_dir(cdir) / f"{job_id}-brief.md"
+    brief.parent.mkdir(parents=True, exist_ok=True)
+    brief.write_text(main_prompt({"branch": branch, "worktree": str(worktree), "base": base, "job": job_id,
+                                  "scratch": str(scratch), "checks": list(rec["checks"]), "journal": rec.get("journal")},
+                                 cdir, repo, train_lane.main_red_evidence(rec)),
+                     encoding="utf-8", newline="\n")
+    job = jobs.register(cdir, subject=branch, role=MAIN, now=now.timestamp(), worktree=str(worktree), branch=branch,
+                        scratch=str(scratch), brief=str(brief), head=base, job_id=job_id,
+                        why=f"MAIN RED at {base[:12]}: {', '.join(rec['checks'])} fail at origin/main alone",
+                        argv=argv, cwd=str(repo), deadline_min=int(coord.rules()["train"]["main_fix_deadline_min"]))
+    jobs.start_registered(cdir, job.id, say, start, now.timestamp())
+    return jobs.get(cdir, job.id) or job
 
 
 def start_turn_back(cdir: pathlib.Path, repo: pathlib.Path, row: dict[str, Any], job_id: str, argv: list[str],
@@ -1058,7 +1131,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
         # and each one is said once per tick
         for line in owner.passed_over(rows, REVIEWS, "review lane"):
             say(line)
-        lane_jobs = jobs.load(cdir)   # a turned-back branch's or a red gate's finisher is a job: a slot while alive
+        lane_jobs = jobs.load(cdir)   # a turned-back branch's, a red gate's or main's finisher is a job: a slot while alive
         slots = max_agents - sum(1 for r in rs if not finished(r)) - jobs.lane_finishers_running(lane_jobs, now.timestamp())
         if slots <= 0:
             busy = {r.get("branch") for r in rs if not finished(r)}
@@ -1070,6 +1143,9 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
         cands: list[tuple[str, dict[str, Any], Plan, str]] = []
         evidence_held = landing_states.held(rows)   # section 7.5: no agent starts on a branch the rule of evidence holds
         rows = [r for r in rows if r["name"] not in evidence_held]
+        if (red := main_start(cdir, lane_jobs, now)) is not None:   # MAIN RED holds every train of the account: first
+            rec, mr = red
+            cands.append((MAIN, {"name": mr.branch, "tip": str(rec["base"]), "record": rec}, Plan(True, mr.why), mr.job_id))
         for row in rows:
             cause = conflict_cause(row, atts.get(row["name"], []))
             if cause and row.get("worktree"):
@@ -1142,6 +1218,18 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
                 except OSError as exc:
                     failed += 1
                     say(f"review lane: {row['name']}: job {cause} did not start ({exc})")
+                continue
+            if kind == MAIN:   # the lane's own branch, made at the record's base: no survey row has it yet
+                try:
+                    job = start_main(cdir, repo, row["record"], cause,
+                                     (argv_for or (lambda k: claude_argv(list(claude), ROLE[k], mode)))(kind), start, now,
+                                     say)
+                except (OSError, ValueError, train.TrainError) as exc:
+                    failed += 1
+                    say(f"review lane: MAIN RED at {row['tip'][:12]}: its finisher job did not start ({exc})")
+                    continue
+                say(f"review lane: MAIN RED at {row['tip'][:12]}: {ROLE[kind]} job {job.id} started on {job.branch} "
+                    f"({plan.why}; pid {job.pid})")
                 continue
             if tip(row["worktree"]) != row["tip"]:
                 say(f"review lane: {row['name']}: moved since the survey; left for the next tick")
