@@ -55,6 +55,15 @@ THE PHASES:
             `planned` opens the next journal, and its one gate is the only whole-population gate the red adds.
 MAIN RED STOPS THE LINE. While `main-red.json` stands the planner plans nothing; when `origin/main` moves it probes the
 checks there, and the record clears when they pass.
+THE STAMP (DESIGN-landing-pipeline.md section 5.2). A train carries only a READY report stamped at its HEAD
+(reports.Report.ready); the lane stamps every other READY report itself, so none is stranded. Every tick first reads the
+stamps in flight back (`read_stamps`: by the answer file and the process, as a gate is read back; the half an observing
+tick runs), then ensures one for each unstamped READY report (`ensure_stamps`): `ready.py stamp` started DETACHED, in a
+gate slot, in the branch's worktree under its lease (or the account's stamp worktree, `lane-stamp-<account>`, at the
+HEAD), journaled `stamping` in the branch's stamp journal (train_state.STAMPS); never run inside the tick, one at a time
+per branch, as many at once as the gate slots allow. GREEN is `stamped-by-lane` and the branch is planned like any
+READY branch; RED turns the report SPLIT under `## Ready stamp RED at <head>`; a stamp that died or stamped nothing is
+started again, STAMP_TRIES in all, then the branch is PARKED and its account told.
 THE GUARD. A step that raises (a TrainError, an OSError, a SystemExit from anything it calls) is journaled `fault` and
 ends the tick; the landings go on. FAULT_MAX faults in a row in one phase PARK the train (`parked`, terminal): its pending
 report is shelved, the account told, and the next tick plans the next train. A member parked twice at the same phase with
@@ -112,6 +121,11 @@ PROBES = "probes"
 #: The gate class of a train's gate (gate_slot.GATE_CLASSES): a train's gate is the landing of its members.
 GATE_CLASS = "landing"
 GATE_COMMAND = "pwsh scripts/build-local.ps1 -Priority BelowNormal"
+#: A round of the lane's stamp (section 5.2) starts this many stamps in all: one that died, or that ended with the report
+#: still unstamped, is started again; then the branch is PARKED.
+STAMP_TRIES = 2
+#: The rows of the two stamp steps in PHASE_EFFECTS (`STAMP_STEPS`): every tick runs them before the train's steps.
+STAMP_READ, STAMP = "stamp-read", "stamp"
 
 #: THE COMMANDS THE LOOP'S REFUSALS AND WAITS NAME, and the function of this lane that runs each: the drift test extracts
 #: every command the solo refusal, the train report's gate placeholder and `train.py build`'s summary tell an operator to
@@ -123,6 +137,7 @@ STARTED_BY: dict[str, tuple[str, str]] = {
     "train.py release": ("ensure_released", "fx.release("),   # the real release: train.release_train
     "train.py record": ("finish", "fx.record("),              # the real record: train.record_outcome
     "train.py bisect": ("search", "train.bisect_next("),
+    "ready.py stamp": ("start_stamp", "fx.stamp("),           # the real stamp: ready.launch, detached
 }
 
 Say = Callable[[str], None]
@@ -169,6 +184,9 @@ class Effects:
     main_head: Callable[[], str]                                  # origin/main's head now
     flake_filed: Callable[[str], bool]                            # an open kb/Work defect names this check
     changed: Callable[[str, str], list[str]]                      # (base, tip) -> every path the tip changes against the base
+    unstamped: Callable[[], list[train.Ready]]                    # the branches READY but for the stamp (train.unstamped_branches)
+    stamp: Callable[[dict[str, Any], pathlib.Path], int]          # (request {branch, report, head, try}, answer file) -> pid (ensure)
+    stamp_answer: Callable[[dict[str, Any]], tuple[str, dict[str, Any]]]   # the started stamp -> (RUNNING|DONE|DIED, its answer)
     account: str                                                  # the account lane whose train this is (`lane_dir`)
     now: Callable[[], float] = time.time
 
@@ -190,6 +208,8 @@ PHASE_EFFECTS: dict[str, tuple[str, ...]] = {
     ts.HELD: ("gate_since", "launch"),
     ts.LOCATED: ("ready", "mark", "notify", "record"),
     ts.PARKED: ("shelve", "notify"),
+    STAMP_READ: ("stamp_answer",),
+    STAMP: ("unstamped", "stamp", "mark", "notify"),
 }
 
 
@@ -222,10 +242,14 @@ def _append(lane: pathlib.Path, st: ts.State, fx: Effects, event: str, **fields:
 # ── the tick ───────────────────────────────────────────────────────────────────────────────────────────────────────
 def step(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
     """One tick of the train lane (module doc). The landing lane's tick calls it under its tick lock, after its stops.
+    The stamp steps run first (STAMP_STEPS: `read_stamps`, then `ensure_stamps`), so a branch stamped GREEN is planned
+    in the same tick; each branch's stamp runs under a guard of its own.
     THE GUARD: every step runs inside it; anything a step raises but KeyboardInterrupt is journaled `fault` and ends this
     tick, and FAULT_MAX in a row in one phase park the train."""
     lane = lane_dir(cdir, fx.account)
     lane.mkdir(parents=True, exist_ok=True)
+    read_stamps(lane, fx, say)
+    ensure_stamps(lane, fx, say)
     for _ in range(MAX_STEPS):
         st = ts.open_train(lane)
         if st is None:
@@ -819,6 +843,156 @@ WAITING = (ts.GATING, ts.HELD, ts.PROBING)
 LAUNCHING = (ts.BUILT, ts.UNJUDGED, ts.HELD)
 
 
+# ── the stamp (section 5.2) ────────────────────────────────────────────────────────────────────────────────────────
+def read_stamps(lane: pathlib.Path, fx: Effects, say: Say) -> None:
+    """THE STAMPS READ BACK, the half of the stamp an observing tick runs (section 9.2): each stamp in flight (a round
+    in STAMPING) read the way a gate is read back, by its answer file and its process (`fx.stamp_answer`, ready.answer).
+    RUNNING waits; an answer journals `stamped-by-lane` (WRITTEN), `stamp-red` (RED) or `stamp-refused` (REFUSED), and a
+    stamp that ended with no answer `stamp-died`. It starts, marks and tells nothing. A read that raises is a `fault` of
+    that branch's round (`ensure_stamps` parks a round FAULT_MAX faults in a row), and the other rounds are read."""
+    for st in ts.stamps(lane).values():
+        if st.phase == ts.STAMPING:
+            _stamp_guarded(lane, st, STAMP_READ, fx, say, lambda st=st: read_stamp(lane, st, fx, say))
+
+
+#: The answer's fields a read-back journals (its head is the round's).
+STAMP_ANSWER = ("verdict", "line", "already", "reds", "findings", "worktree", "fell", "why")
+
+
+def read_stamp(lane: pathlib.Path, st: ts.Stamp, fx: Effects, say: Say) -> None:
+    """One round's stamp read back (`read_stamps`)."""
+    state, got = fx.stamp_answer(st.stamp or {})
+    path = ts.stamp_path(lane, st.branch)
+    if state == "RUNNING":
+        say(f"train lane: {st.branch}: its stamp at {st.head[:12]} runs (try {st.tries} of {STAMP_TRIES}; "
+            f"{got.get('why', '')})")
+        return
+    if state == "DIED":
+        ts.append(path, fx.now(), "stamp-died", head=st.head, why=got.get("why", ""))
+        say(f"train lane: {st.branch}: its stamp at {st.head[:12]} died ({got.get('why', '')})")
+        return
+    event = {"WRITTEN": "stamped-by-lane", "RED": "stamp-red"}.get(str(got.get("verdict")), "stamp-refused")
+    ts.append(path, fx.now(), event, head=st.head, **{k: got[k] for k in STAMP_ANSWER if k in got})
+    say(f"train lane: {st.branch}: its stamp at {st.head[:12]} answered {got.get('verdict')}"
+        + (f": {'; '.join(got.get('reds') or [])}" if event == "stamp-red" else
+           f": {got.get('why')}" if event == "stamp-refused" else ""))
+
+
+def ensure_stamps(lane: pathlib.Path, fx: Effects, say: Say) -> None:
+    """THE TRAIN LANE STAMPS (section 5.2), so no READY report is stranded: every READY report with no stamp at its HEAD
+    (`fx.unstamped`, train.unstamped_branches) gets a stamp, `ensure_stamp` for each in its own guard. A RED round whose
+    report is no longer READY and unstamped at its head is journaled `marked` with why it was skipped. A failure of the
+    reading itself is the lane's `stamp-fault` (lane.jsonl), and the train's steps go on."""
+    try:
+        unstamped = fx.unstamped()
+    except KeyboardInterrupt:
+        raise
+    except BaseException as exc:  # noqa: BLE001  (the guard: journaled, said, the train's steps go on)
+        ts.lane_event(lane, fx.now(), "stamp-fault", type=type(exc).__name__, text=str(exc)[:500])
+        say(f"train lane: the unstamped READY reports could not be read ({type(exc).__name__}: {exc}); journaled")
+        return
+    rounds = ts.stamps(lane)
+    listed = {r.branch: str(r.report.head or r.tip) for r in unstamped}
+    for r in unstamped:
+        st = rounds.get(r.branch)
+        if st is not None and not ts.same_head(st.head, listed[r.branch]):
+            st = None                    # another HEAD: a new round
+        _stamp_guarded(lane, st or ts.Stamp(r.branch, listed[r.branch]), STAMP, fx, say,
+                       lambda r=r, st=st: ensure_stamp(lane, r, st, fx, say))
+    for st in rounds.values():
+        if st.phase == ts.STAMP_RED and not st.marked and not ts.same_head(listed.get(st.branch, ""), st.head):
+            ts.append(ts.stamp_path(lane, st.branch), fx.now(), "marked", head=st.head,
+                      skipped="its report is no longer READY with no stamp at this head")
+
+
+def ensure_stamp(lane: pathlib.Path, r: train.Ready, st: ts.Stamp | None, fx: Effects, say: Say) -> None:
+    """ONE BRANCH'S ROUND, an ENSURE: no round at this HEAD starts the first stamp (`start_stamp`); a stamp in flight is
+    waited for (one at a time per branch); a RED one turns the report SPLIT under `## Ready stamp RED at <head>` with
+    its reds, its findings and the journal (`fx.mark`, then `marked`); one that died, or ended with nothing stamped (a
+    REFUSED answer, or a WRITTEN one whose stamp the report no longer carries), is started again up to STAMP_TRIES in
+    all, and then, or after FAULT_MAX faults in a row, the branch is PARKED and its account told once (`park_stamp`)."""
+    head = str(r.report.head or r.tip)
+    if st is not None and st.phase == ts.PARKED:
+        if "parked" not in st.notified:
+            notify_parked(lane, st, fx)
+        say(f"train lane: {r.branch}: its stamp at {head[:12]} is PARKED ({(st.parked or {}).get('why')}); stamp it "
+            "by hand (`ready.py stamp`) or report READY at a new head")
+        return
+    if st is not None and st.faults >= FAULT_MAX:
+        fault = st.last_fault or {}
+        park_stamp(lane, st, fx, f"{st.faults} faults in a row at {fault.get('phase')} ({fault.get('type')}: "
+                                 f"{fault.get('text')})")
+        return
+    if st is None or not st.phase:
+        start_stamp(lane, r, head, 1, fx, say)
+        return
+    if st.phase == ts.STAMPING:
+        return                           # one stamp at a time: `read_stamps` reads it back
+
+    if st.phase == ts.STAMP_RED:
+        if not st.marked:
+            got = st.answer or {}
+            fx.mark(r.branch, f"{train.STAMP_RED_SECTION} at {head[:12]}",
+                    f"The train lane's READY stamp (`ready.py stamp`) ran at `{head[:12]}` in {got.get('worktree')} and "
+                    f"is not GREEN: {'; '.join(got.get('reds') or [])}."
+                    + "".join(f"\n- {line}" for line in got.get("findings") or [])
+                    + f"\nThe stamp journal: {ts.stamp_path(lane, r.branch)}. No train carries a report that is not "
+                    "stamped: fix it at its root, commit, and report READY at the new head.")
+            ts.append(ts.stamp_path(lane, r.branch), fx.now(), "marked", head=st.head)
+            say(f"train lane: {r.branch}: its stamp at {head[:12]} is RED; its report is SPLIT")
+        return
+    if st.tries < STAMP_TRIES:
+        start_stamp(lane, r, head, st.tries + 1, fx, say)
+        return
+    park_stamp(lane, st, fx, f"{st.tries} stamps started at {head[:12]} and none left it stamped; the last "
+                             f"{st.phase}: {(st.answer or {}).get('why')}")
+
+
+def start_stamp(lane: pathlib.Path, r: train.Ready, head: str, k: int, fx: Effects, say: Say) -> None:
+    """Stamp `k` of the round started DETACHED (`fx.stamp`, ready.launch), then `stamping`. The answer file is named by
+    the branch, the head and `k`, and `fx.stamp` is an ensure on it, so a crash after the start and before its event
+    finds the same stamp."""
+    req = {"branch": r.branch, "report": str(r.report.path), "head": head, "try": k}
+    answer = lane / ts.STAMPS / f"{ts.stamp_slug(r.branch)}-{head[:12]}-{k}.json"
+    pid = fx.stamp(req, answer)
+    ts.append(ts.stamp_path(lane, r.branch), fx.now(), "stamping", head=head, pid=pid, answer=str(answer),
+              launched=fx.now(), report=str(r.report.path), **{"try": k})
+    say(f"train lane: {r.branch}: READY with no stamp at {head[:12]}: stamp {k} of {STAMP_TRIES} started (pid {pid})")
+
+
+def park_stamp(lane: pathlib.Path, st: ts.Stamp, fx: Effects, why: str) -> None:
+    """The round PARKED (`parked`), then its account told once (`notify_parked`)."""
+    ts.append(ts.stamp_path(lane, st.branch), fx.now(), "parked", head=st.head, why=why, tries=st.tries)
+    notify_parked(lane, dataclasses.replace(st, parked={"why": why}), fx)
+
+
+def notify_parked(lane: pathlib.Path, st: ts.Stamp, fx: Effects) -> None:
+    fx.notify(f"Train lane: the READY stamp of {st.branch} PARKED",
+              f"{st.branch}'s READY report at {st.head[:12]} has no stamp and the lane's stamp of it is PARKED: "
+              f"{(st.parked or {}).get('why')}. The stamp journal: {ts.stamp_path(lane, st.branch)}. No train carries it "
+              "until it is stamped: run `python scripts/orchestrator/ready.py stamp <report>` once its worktree can "
+              "prove the HEAD, or report READY at a new head.")
+    ts.append(ts.stamp_path(lane, st.branch), fx.now(), "notified", head=st.head, key="parked")
+
+
+def _stamp_guarded(lane: pathlib.Path, st: ts.Stamp, row: str, fx: Effects, say: Say, act: Callable[[], None]) -> None:
+    """THE STAMP GUARD: `act` for one branch's round; anything it raises but KeyboardInterrupt is a `fault` of the
+    round (`row` names the step), and the other rounds go on."""
+    try:
+        act()
+    except KeyboardInterrupt:
+        raise
+    except BaseException as exc:  # noqa: BLE001  (the guard: journaled, said, the next round goes on)
+        ts.append(ts.stamp_path(lane, st.branch), fx.now(), "fault", head=st.head, phase=row, type=type(exc).__name__,
+                  text=str(exc)[:500])
+        say(f"train lane: {st.branch}: its stamp's {row} step faulted ({type(exc).__name__}: {exc}); fault "
+            f"{st.faults + 1} of {FAULT_MAX}")
+
+
+#: The two stamp steps, in the order every tick runs them, by their PHASE_EFFECTS row.
+STAMP_STEPS: dict[str, Callable[[pathlib.Path, Effects, Say], None]] = {STAMP_READ: read_stamps, STAMP: ensure_stamps}
+
+
 # ── the loop's effects ─────────────────────────────────────────────────────────────────────────────────────────────
 def launch_record(g: dict[str, Any], now: float) -> tuple[pathlib.Path, dict[str, Any]] | None:
     """The newest gate record THIS launch of the train's gate made at its head, with its run directory, or None."""
@@ -956,6 +1130,7 @@ def flake_filed(check: str, repo: pathlib.Path) -> bool:
 def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
     import measured_params  # noqa: PLC0415
     import probe as probe_mod  # noqa: PLC0415  (scripts/: the probe, started detached)
+    import ready as ready_mod  # noqa: PLC0415  (the READY stamp, started detached)
     import reports as reports_mod  # noqa: PLC0415
     rdir = coord.reports_dir(str(cdir))
     account = owner.mine(cdir)
@@ -974,6 +1149,18 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         for line in foreign_skips(refused):
             say(line)
         return got
+
+    def unstamped() -> list[train.Ready]:
+        rs = reps()
+        return train.unstamped_branches(rs, train.tip_of, train.landed,
+                                        train.live_trains(rdir, train.tip_of, train.landed),
+                                        accounts=owner.Accounts.read(cdir, rs, account))
+
+    def stamp(req: dict[str, Any], answer: pathlib.Path) -> int:
+        """The lane's stamp of one report (ready.py's lane form, detached): in the report's own worktree, else in the
+        account's stamp worktree."""
+        return ready_mod.launch(pathlib.Path(req["report"]), answer,
+                                repo / ".claude" / "worktrees" / f"lane-stamp-{account}")
 
     def select(chosen: list[train.Ready], n: int) -> train.Selection:
         _, base = train.git("rev-parse", "origin/main")
@@ -1039,7 +1226,8 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         notify=notify, lane_fault_closed=lambda key: lane_fault_closed(key, repo),
         probe=lambda req, answer: probe_mod.launch(repo / ".claude" / "worktrees" / f"lane-probe-{account}", req, answer),
         probe_answer=lambda p, now: probe_mod.answer(p), build_control=build_control, main_head=main_head,
-        flake_filed=lambda check: flake_filed(check, repo), changed=train._changed_since, account=account)
+        flake_filed=lambda check: flake_filed(check, repo), changed=train._changed_since, unstamped=unstamped,
+        stamp=stamp, stamp_answer=ready_mod.answer, account=account)
 
 
 def adopt_cycle(cdir: pathlib.Path, account: str, now: float, say: Say) -> None:
@@ -1094,6 +1282,10 @@ def status(cdir: pathlib.Path, say: Say) -> int:
         say(f"train lane: {why}")
     for past in ts.history(lane)[-10:]:
         say(f"  {past.train}: {past.phase} {past.outcome or ''} ({len(past.members)} member(s))")
+    for branch, stamp in sorted(ts.stamps(lane).items()):
+        if stamp.phase in (ts.STAMPING, ts.PARKED):
+            say(f"  stamp of {branch} at {stamp.head[:12]}: {stamp.phase} (try {stamp.tries} of {STAMP_TRIES})"
+                + (f": {(stamp.parked or {}).get('why')}" if stamp.phase == ts.PARKED else ""))
     if st is not None:
         for ev in ts.read(ts.journal_path(lane, st.train))[-10:]:
             say(f"  {json.dumps(ev)}")

@@ -133,8 +133,9 @@ def case_e_the_tree_moving_during_the_checks_writes_nothing(expect):
 
 # ── the train lane's form ──────────────────────────────────────────────────────────────────────────────────────────
 #: The audits of a member whose tree generate.py refuses, as the record
-#: E:\COBOL-coord\logs\train-lane-20261213T013219Z-b1-gate1.log printed them (the audits of the subset gate that held
-#: worktree-wf_b67b516c-edd-5), closed by the verdict line `gate.py --audits-only` prints for a red run.
+#: E:\COBOL-coord\logs\train-lane-20261213T013219Z-b1-gate1.log printed them (lines 893-898, the audits of the subset gate
+#: that held worktree-wf_b67b516c-edd-5), closed by the verdict line `gate.py --audits-only` prints for a red run, its
+#: figures the same log's: its lane, its base, its 43 audits and the red audit's seconds.
 RECORDED_AUDITS_RED = (
     "--- audit WORK REGISTER (31.8s) ---\n"
     "✓ 6081 work items, all well-formed\n"
@@ -142,7 +143,7 @@ RECORDED_AUDITS_RED = (
     "=== CONFORMANCE SUITE: RED — 1 refusal(s) over 11992 test(s) ===\n"
     "=== POINTS 85: STALE — generate.py refuses the tree; run `generate.py --check` and fix it first ===\n"
     "=== POINTS RECORD 85: RED (see above) ===\n"
-    "=== GATE AUDITS: RED — POINTS RECORD 85 — the gate's 13 audit(s) (tooling lane, base 0123456789ab) in 32.2s; "
+    "=== GATE AUDITS: RED — POINTS RECORD 85 — the gate's 43 audit(s) (full lane, base cb55149c0a0d) in 32.0s; "
     "fix it before READY: the train's gate would be RED on it ===\n")
 
 
