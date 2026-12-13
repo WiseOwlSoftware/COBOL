@@ -5,10 +5,12 @@ as one mechanical commit (docs/rearchitecture/DESIGN-landing-pipeline.md section
     python scripts/settle.py [--worktree DIR]    # run every merge settler in the worktree; commit `settle: <names>` if any wrote
     python scripts/settle.py --list              # the table
 
-WHY. Some pinned values no branch can have measured: the citation baseline's entries that pass on the merged tree, and
-the architecture edges file's pairs and counts the merged code does not hold. Two correct branches merge them clean
-into a wrong value (each removes the baseline entries its own repair retired and leaves the other's; both lower a
-`walkUses` from 18 to 17 where the merged tree holds 16), and the next gate is red on a pin nobody mis-edited.
+WHY. Some pinned values no branch can have measured: the citation baseline's entries that pass on the merged tree, the
+semgrep baseline's findings the merged tree no longer holds, and the architecture edges file's pairs and counts the
+merged code does not hold. Two correct branches merge them clean into a wrong value (each removes the baseline entries
+its own repair retired and leaves the other's; both lower a `walkUses` from 18 to 17 where the merged tree holds 16;
+each fixes one of two findings with one text, so each drops the second's entry), and the next gate is red on a pin
+nobody mis-edited, or the stale entry names the next such finding.
 
 THE TABLE (`SETTLERS`): a name, the command, the files it may write, the proof that its output is a function of the tree
 alone and can only shrink, the identity of the entries of a file it writes, and, for a settler whose command reads the
@@ -48,6 +50,8 @@ import filter_population  # noqa: E402  (the population guard: a settler's vstes
 import git_batch  # noqa: E402  (scripts/: the blobs a settle commit changed, read to prove it only shrank)
 sys.path.append(str(REPO / "scripts" / "orchestrator"))  # appended: no module of it shadows one of scripts/
 import coord  # noqa: E402  (the paths that are never work: the harness's tracked settings file is no uncommitted path)
+sys.path.append(str(REPO / "scripts" / "semgrep"))  # appended, as scripts/orchestrator is
+import verify as semgrep_verify  # noqa: E402  (scripts/semgrep: the semgrep baseline's entry identity, `baseline_identities`)
 
 #: The commit message's first word. Review coverage excuses a commit whose message starts with it AND whose every change
 #: is a settler's file only losing entries (`settled_commit`), like the other mechanical commits
@@ -141,6 +145,13 @@ SETTLERS: tuple[Settler, ...] = (
             "both observers read zero and keys the file to the newest record; it never adds a pair or a row, raises a count "
             "or names a remover, and refuses a Release image",
             edges_entries, built="RepoDrift", env=(("WISEOWL_COBOL_ARCH_EDGES_RATCHET", "1"),)),
+    Settler("semgrep-baseline", (PYTHON, "scripts/semgrep/verify.py", "--update-baseline"),
+            ("scripts/semgrep/baseline.json",),
+            "verify.py --update-baseline rewrites the baseline from the merged tree's own semgrep scan (the rules of "
+            "invariants.yml, by semgrep at toolchain.env's version) and only after its checks show that scan measured "
+            "every file; it refuses to add an entry (without --grow), so it can only drop an entry no finding matches, "
+            "a finding's identity naming no line",
+            semgrep_verify.baseline_identities),
 )
 #: The settlers that read the tree alone, run after a clean merge (`run`'s default).
 MERGED: tuple[Settler, ...] = tuple(s for s in SETTLERS if s.built is None)
