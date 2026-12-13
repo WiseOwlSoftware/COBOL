@@ -463,6 +463,20 @@ def stamp(wt: pathlib.Path, number: int, now: dt.datetime) -> tuple[str, str]:
     only after the entry and the removals are staged, and any failure puts the tree back exactly as it was (the pending
     bytes restored, the index reset, the numbered file deleted) before it raises GitError with git's stderr, so a
     rerun stamps again instead of finding "no pending entry"."""
+    raw, pending, parts = pending_parts(wt)
+    title = "; ".join(t for _, t, _ in parts)
+    body = parts[0][2] if len(parts) == 1 else "\n\n".join(f"### {t}\n\n{b}" for _, t, b in parts)
+    header = f"## Entry {number} {DASH} {now.strftime('%Y-%m-%d %H:%M')} {zone_abbrev(now)} {DASH} {title}"
+    name = entry_name(number, "", title)
+    _commit_entry(wt, name, header + "\n\n" + body + "\n\n", raw, pending, None, f"DEVLOG {number}: stamp the entry")
+    return name, header
+
+
+def pending_parts(wt: pathlib.Path) -> tuple[dict[str, bytes], list[str], list[tuple[str, str, str]]]:
+    """The worktree's pending entries: ({name: bytes as on disk}, [names, oldest first], [(name, title, body)] of
+    those to stamp). A pending entry whose title already has a stamped entry in the tree is the predecessor's that LANDED
+    on its own and main has since come in: it is dropped, never folded a second time (an entry that would leave the
+    branch nothing to stamp is kept)."""
     raw = {n: (wt / DIR / n).read_bytes() for n in names_in(wt) if PENDING_NAME.match(n)}
     files = worktree_files(wt)
     pending = sorted(raw, key=lambda n: added_order(wt, n))
@@ -482,19 +496,52 @@ def stamp(wt: pathlib.Path, number: int, now: dt.datetime) -> tuple[str, str]:
             print(f"devlog stamp: {DIR}/{n} ({title!r}) is already a stamped entry of this tree (its branch landed on "
                   "its own): dropped, not folded into this branch's entry")
         parts = fresh
-    title = "; ".join(t for _, t, _ in parts)
-    body = parts[0][2] if len(parts) == 1 else "\n\n".join(f"### {t}\n\n{b}" for _, t, b in parts)
-    header = f"## Entry {number} {DASH} {now.strftime('%Y-%m-%d %H:%M')} {zone_abbrev(now)} {DASH} {title}"
-    name = entry_name(number, "", title)
+    return raw, pending, parts
+
+
+def fold_into_own(wt: pathlib.Path, own: str) -> tuple[str, str]:
+    """Fold the worktree's pending entries into `own`, the stamped entry this branch already adds (stamped by an
+    earlier landing attempt of the same branch, whose pull request it titles), and COMMIT it; returns (name, header).
+    A branch lands ONCE and carries ONE entry: a finisher that continues the branch in place after its first stamp
+    writes a pending entry beside the stamped one, and a second number would leave the landing two entries and no
+    title. The entry keeps its number and its time (number order is stamp order); the titles are joined by `; ` and
+    each body sits under its own `### ` title, as `stamp` folds a predecessor's. ALL OR NOTHING, as `stamp`."""
+    raw, pending, parts = pending_parts(wt)
+    text = worktree_files(wt)[own]
+    header, _, body = text.partition("\n")
+    m = STAMPED.match(header)
+    if not m:
+        raise SystemExit(f"⛔ devlog stamp: {DIR}/{own} is not a stamped entry (`{header[:60]}`): nothing to fold into")
+    lead, _, old_title = header.partition(f" {DASH} ")[2].partition(f" {DASH} ")
+    body = body.strip("\n")
+    old = body if body.startswith("### ") else f"### {old_title}\n\n{body}"
+    title = "; ".join([old_title, *(t for _, t, _ in parts)])
+    header = f"## Entry {m.group('num')} {DASH} {lead} {DASH} {title}"
+    sfx = ENTRY_NAME.match(own)
+    name = entry_name(int(m.group("num")), sfx.group("sfx") if sfx else "", title)
+    new_body = "\n\n".join([old, *(f"### {t}\n\n{b}" for _, t, b in parts)])
+    _commit_entry(wt, name, header + "\n\n" + new_body + "\n\n", raw, pending, (own, text),
+                  f"DEVLOG {m.group('num')}: fold the branch's later entry into its own")
+    return name, header
+
+
+def _commit_entry(wt: pathlib.Path, name: str, text: str, raw: dict[str, bytes], pending: list[str],
+                  replaced: tuple[str, str] | None, message: str) -> None:
+    """Write entry `name` and remove the pending files (and `replaced`, the (name, text) of the entry it supersedes, when
+    the name changed), in ONE commit; on any failure put the tree back exactly as it was and raise GitError."""
     entry, removed = f"{DIR}/{name}", [f"{DIR}/{n}" for n in pending]
-    (wt / DIR / name).write_bytes((header + "\n\n" + body + "\n\n").encode("utf-8"))
+    if replaced and replaced[0] != name:
+        removed.append(f"{DIR}/{replaced[0]}")
+    (wt / DIR / name).write_bytes(text.encode("utf-8"))
     try:
-        # exactly these paths: the entry, and each pending file's removal (tracked or not); nothing else in DEVLOG/
+        # exactly these paths: the entry, and each removal (tracked or not); nothing else in DEVLOG/
         _git_write(wt, "add", "--", entry)
         _git_write(wt, "rm", "-q", "--cached", "--ignore-unmatch", "--", *removed)
         for n in pending:
             (wt / DIR / n).unlink()
-        _git_write(wt, "commit", "-q", "-m", f"DEVLOG {number}: stamp the entry ({entry})")
+        if replaced and replaced[0] != name:
+            (wt / DIR / replaced[0]).unlink()
+        _git_write(wt, "commit", "-q", "-m", f"{message} ({entry})")
     except (GitError, OSError) as exc:
         stuck = ""
         try:
@@ -503,9 +550,21 @@ def stamp(wt: pathlib.Path, number: int, now: dt.datetime) -> tuple[str, str]:
             stuck = f" (the index could not be reset either: {reset_exc}; run `git reset -q HEAD -- {entry} {' '.join(removed)}`)"
         for n, data in raw.items():
             (wt / DIR / n).write_bytes(data)
-        (wt / DIR / name).unlink(missing_ok=True)
+        if replaced:
+            (wt / DIR / replaced[0]).write_bytes(replaced[1].encode("utf-8"))
+        if not replaced or replaced[0] != name:
+            (wt / DIR / name).unlink(missing_ok=True)
         raise GitError(f"the stamp failed and was rolled back, the pending entry is as it was: {exc}{stuck}") from exc
-    return name, header
+
+
+def own_entries(wt: pathlib.Path, base: str = "refs/remotes/origin/main") -> list[str]:
+    """The stamped entries this branch ADDS against `base` (the merge base with it): an earlier landing attempt's
+    stamp, whose pull request is open. Empty when `base` cannot be read (a stamp then numbers as it always did)."""
+    r = subprocess.run(["git", "-C", str(wt), "diff", "--name-only", "--diff-filter=A", f"{base}...HEAD", "--", DIR],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        return []
+    return [p.split("/", 1)[1] for p in r.stdout.splitlines() if p.startswith(DIR + "/") and ENTRY_NAME.match(p.split("/", 1)[1])]
 
 
 def finish_half_stamp(wt: pathlib.Path, strays: list[str], gone: list[str]) -> str:
@@ -548,6 +607,11 @@ def run_stamp(repo: pathlib.Path, branch: str, coord_override: str | None) -> in
         if strays:
             raise SystemExit(f"⛔ devlog stamp: {', '.join(strays)} is in the working tree and not in HEAD, beside the "
                              "pending entry: an interrupted stamp left it. Delete it (and `git rm --cached` it) and re-run")
+        own = own_entries(wt)
+        if len(own) == 1:
+            name, header = fold_into_own(wt, own[0])
+            print(f"folded into {DIR}/{name}, the entry this branch already stamped: {header}")
+            return 0
         number, _ = alloc.allocate("devlog", 1, wt, coord.coord_dir(coord_override))
         name, header = stamp(wt, number, dt.datetime.now().astimezone())
     except GitError as exc:
@@ -894,6 +958,31 @@ def self_test() -> int:
     ok("zone: a spelled-out zone name is abbreviated as date +%Z prints it",
        zone_abbrev(dt.datetime(2026, 10, 11, tzinfo=dt.timezone(dt.timedelta(hours=-7), "Pacific Daylight Time")))
        == "PDT")
+    # A LATER ENTRY ON A BRANCH ALREADY STAMPED: a finisher continues `succ` in place after its landing stamped 0014 (the
+    # pull request open, titled by it) and writes a pending entry of its own. The branch lands once, so the pending
+    # entry folds into 0014, number and time kept; a second number would leave the landing two entries and no title.
+    scratch.git("merge", "-q", "--no-edit", "main", cwd=succ)    # the landing merges main first, as enqueue.py does
+    scratch.git("update-ref", "refs/remotes/origin/main", "main")
+    scratch.write({f"{DIR}/pending-pb3-finisher.md": "## PB3: the finisher\n\nThe finisher's body.\n"}, cwd=succ)
+    scratch.git("add", "-A", cwd=succ)
+    scratch.git("commit", "-qm", "the in-place finisher's entry", cwd=succ)
+    stamped_at = first_line(text).split(f" {DASH} ")[1]
+    again = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "stamp", "succ", "--repo", str(repo),
+                            "--coord", str(cdir)], capture_output=True, text=True, encoding="utf-8")
+    names = sorted(p.name for p in (succ / DIR).iterdir())
+    own = [n for n in names if ENTRY_NAME.match(n) and n not in names_in(repo)]
+    text = (succ / DIR / own[0]).read_text(encoding="utf-8") if len(own) == 1 else ""
+    ok("stamp: a pending entry on a branch that already adds a stamped entry folds into it, its number and time kept, "
+       "every body under its own title, and the branch passes check with ONE entry",
+       again.returncode == 0 and own == ["0014-pb1-the-predecessor-pb2-the-successor-pb3-the-finisher.md"]
+       and first_line(text).split(f" {DASH} ")[1] == stamped_at
+       and first_line(text).endswith("PB1: the predecessor; PB2: the successor; PB3: the finisher")
+       and text.count("### PB1: the predecessor") == 1 and text.index("### PB2: the successor") < text.index("### PB3: the finisher")
+       and "The finisher's body." in text and "The predecessor's body." in text
+       and not any(n.startswith("pending-") for n in names) and not scratch.git("status", "--porcelain", cwd=succ)
+       and not range_check(repo, "main", "succ")[0],
+       again.stdout + again.stderr + repr(own) + repr(range_check(repo, "main", "succ")[0]))
+    scratch.git("update-ref", "-d", "refs/remotes/origin/main")
 
     # Two properties are held elsewhere. That no registered PreToolUse hook asks for a DEVLOG entry on a worktree WIP
     # commit is a property of the registered hooks, so scripts/hooks/tooling_check.py's self-test holds it
