@@ -276,7 +276,7 @@ def case_26_the_rule_on_a_planted_classification(expect):
                  ["README.md", "docs/a.md", "docs/b/"])
 
 
-#: A 1985 slice's diff as git lists it (PB7030's branch, abridged): added cases and points records, the gnucobol records
+#: A 1985 slice's diff as git lists it (abridged): added cases and points records, the gnucobol records
 #: and the points inputs edited, a note addendum and a DEVLOG entry.
 SLICE = {"conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb7030_add_operand_kinds_85.cob": "A",
          "conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb7030_add_operand_kinds_85.out": "A",
