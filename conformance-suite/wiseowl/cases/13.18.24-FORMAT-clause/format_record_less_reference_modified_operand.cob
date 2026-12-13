@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: format_record_less_reference_modified_operand
 *> rules: [GR-13.18.24.4-2]
-*> accept: [2002, 2014, 2023]
+*> accept: {from: 2002}
 *> constructs: [format-clause-2002]
 *> source-format: free
 *> portable: unverified
