@@ -11,7 +11,10 @@ screen and read the content.
 C is invalid on relation: the program should print FORMAT and RELATION. It now does.
 
 **Fix shape.** `ValidateDefaultReads.Substitute` rewrites each simple condition over every reference `ValidateBinder.ReadOf` answers with
-a default: `(established(r) AND c[r := default]) OR (NOT established(r) AND c)`. A reference reads the default only where the default can
+a default: the reference reads its own temporary of the item's description, filled just ahead of the simple condition by `IF established(r)
+MOVE default ELSE MOVE r` (`ValidateBinder.SelectionOf`, a `BoundUdfEvaluated` step). The branch's first shape expanded each simple condition
+per reference, `(established(r) AND c[r := default]) OR (NOT established(r) AND c)`, which the branch review measured at 2^n copies: n=14
+references emitted 11.7 MB of C# in 42 s; the selection emits 29.6 KB in 1.9 s. A reference reads the default only where the default can
 differ from the content: a DEFAULT clause, an item with a format test, or a national group. The default values are one `ValidateDefault`
 per element (`BoundValidate.Defaults`), filled once ahead of stage one and shared with stages two and three. The per-occurrence fill
 inside stage one is gone. `UsageCollectionPass` now visits the relation conditions, which it had skipped. Still COBOL7363: a defaulted
@@ -19,7 +22,8 @@ reference in a subscript, a reference modifier's position or a function argument
 
 **Goldens.** `cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-default` (2002, 2014, 2023; five runs, each expected value derived
 from GR1 and GR3), `pb5577-validate-condition-reads-other-occurrence` (COBOL7363) and `pb5577-validate-condition-reads-default-below-2002`
-(COBOL0900 at 85). `pb5577-validate-relation-reads-operand` is deleted because the program it refused is now built.
+(COBOL0900 at 85), and `pb5577-validate-condition-reads-many-defaults` (twenty defaulted references in one relation and in one FUNCTION
+SUM argument list). `pb5577-validate-relation-reads-operand` is deleted because the program it refused is now built.
 
 **Rows.** GR-13.18.17.4-1, GR-13.18.17.4-3, GR-13.18.31.4-3 and GR-13.18.63.4-27 re-witnessed (batch
 `w20262475a-pb5577-s4-default-reads`, 4 rows changed, GAP 0 to 0). The verdicts stay DOCUMENTED-NON-SUPPORT while A.4.14 is Not claimed.

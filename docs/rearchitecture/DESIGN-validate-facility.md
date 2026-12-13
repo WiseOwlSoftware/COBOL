@@ -111,11 +111,16 @@ four's relation test reads the same shape; the per-occurrence indicator S4 holds
    of an item with a format test, which GR1 a) establishes when the item is invalid on format; a national group's INITIALIZE value) reads the
    default where GR1's circumstance holds for the occurrence it names (`DefaultApplies` over the reference's own place), and the content
    otherwise. Any other reference reads the content: the INITIALIZE value of an alphanumeric or national item, or of a group of alphanumeric
-   display items, that contains all spaces is all spaces, and an item that is not an element of the operand has no default. The bound condition
-   has no conditional operand, so each simple condition `c` making reference `r` becomes `(established(r) AND c[r := default]) OR (NOT
-   established(r) AND c)`, once per reference it makes: a relation's, a class or sign condition's operand, an arithmetic or boolean term, an
-   intrinsic function's argument, a condition-name's conditional variable, and a reference modification of the item (the same modification of
-   the default, `RefModBinder.RefModView`). The default values are the statement's (`BoundValidate.Defaults`, one `ValidateDefault` per
+   display items, that contains all spaces is all spaces, and an item that is not an element of the operand has no default. Each such
+   reference reads its own temporary of the item's description (`ValidateBinder.SelectionOf`), and each simple condition `c` making references
+   `r1 … rn` becomes the evaluation `select(r1) … select(rn); c[ri := read(ri)]` (a `BoundUdfEvaluated`, its steps stamped as operand
+   evaluations), where `select(r)` is `IF established(r) MOVE default TO read(r) ELSE MOVE r TO read(r)`: both moves copy exactly, since the
+   content is moved only where it is valid on format. The circumstances are evaluated when the simple condition is, so an AND or OR that does
+   not reach it evaluates none, and the condition grows by one selection per reference, never by a copy of `c` per combination of circumstances (2^n copies).
+   The references substituted are those a relation's, a class or sign condition's operand, an arithmetic or boolean term, an intrinsic
+   function's argument or a condition-name's conditional variable makes, and a reference modification of the item (the same modification of
+   the temporary, `RefModBinder.RefModView`): `conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-many-defaults` reads twenty
+   in one relation and one function argument list. The default values are the statement's (`BoundValidate.Defaults`, one `ValidateDefault` per
    element, shared with stages two and three): each temporary is filled once, ahead of stage one; the value depends on no occurrence and nothing
    of the statement runs before stage one. NOT YET, each COBOL7363: such a reference in a subscript, a reference modifier's position or the
    argument of a function activated ahead of the test; a reference when identifier-1 is itself a table element (a reference may name an
