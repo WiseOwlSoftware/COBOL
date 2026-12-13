@@ -377,7 +377,14 @@ def plan_held(s: PlanState) -> None:
         # note NOT started still lands first: the landing lane lands its finished work.
         # A DONE branch whose review stamp says FINDINGS is unfinished too (kb/Work PB3027): the enqueue unit never fixes
         # a review finding, so its finisher answers them (finisher_pred's review arm).
-        if s.stamped(r, cls) and r.branch in s.owned:
+        if (cls not in LANDED_CLASSES and not unfinished(r) and nid != r.lead and nid not in r.closed
+                and nid not in s.unlanded.get(r.branch or "", ())):
+            # A FINISHED REPORT HOLDS ONLY THE NOTES ITS BRANCH CARRIES: its lead, each note its commit subjects name
+            # (inflight.unlanded_branch_notes) and each it flips to a terminal status (add_closed_notes). A note the
+            # dispatch group listed that neither names was never started on the branch, so no hold, wait or finisher
+            # of the report's belongs to it: it is the cluster arms' to plan, as for a landed branch (the loop below).
+            undecided.append(nid)
+        elif s.stamped(r, cls) and r.branch in s.owned:
             # THE BRANCH IS BEING FINISHED: the survey reads it IN FLIGHT by its own lifecycle (a live
             # agent's worktree, its dispatch out, or a touch inside --min-age, which is how a resumed branch whose tip
             # moved past the reviewed head reads). A finisher's own branch is exempt from the partition (it
