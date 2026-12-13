@@ -6,8 +6,8 @@ as one mechanical commit (docs/rearchitecture/DESIGN-landing-pipeline.md section
     python scripts/settle.py --list              # the table
 
 WHY. Some pinned values no branch can have measured: the citation baseline's entries that pass on the merged tree, the
-semgrep baseline's findings the merged tree no longer holds, and the architecture edges file's pairs and counts the
-merged code does not hold. Two correct branches merge them clean into a wrong value (each removes the baseline entries
+semgrep baseline's entries that match no finding of the merged tree, and the architecture edges file's pairs and counts
+the merged code does not hold. Two correct branches merge them clean into a wrong value (each removes the baseline entries
 its own repair retired and leaves the other's; both lower a `walkUses` from 18 to 17 where the merged tree holds 16;
 each fixes one of two findings with one text, so each drops the second's entry), and the next gate is red on a pin
 nobody mis-edited, or the stale entry names the next such finding.

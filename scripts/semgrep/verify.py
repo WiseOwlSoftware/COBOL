@@ -485,7 +485,7 @@ def strip_paths(config: pathlib.Path, into: pathlib.Path) -> pathlib.Path:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--update-baseline", action="store_true",
-                    help="drop each listed finding the tree no longer holds; refuses when the tree holds one the baseline "
+                    help="drop each entry that matches no finding of the tree; refuses when the tree holds one the baseline "
                          "does not list")
     ap.add_argument("--grow", action="store_true",
                     help="with --update-baseline: also list each finding the baseline does not, with --reason (a rule that "
@@ -606,7 +606,7 @@ def main() -> int:
               "--grow --reason <why it stands>.")
         return 1
     if gone:
-        print(f"\n{len(gone)} listed finding(s) the tree no longer holds: --update-baseline drops them.")
+        print(f"\n{len(gone)} entr(ies) the baseline lists that match no finding of the tree: --update-baseline drops them.")
     print("\nPASS")
     return 0
 
