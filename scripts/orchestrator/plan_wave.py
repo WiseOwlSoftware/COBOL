@@ -357,6 +357,10 @@ def plan_held(s: PlanState) -> None:
             unseen |= {i for i in r.notes
                        if i in s.notes and i not in s.open_ids and s.notes[i].status not in work.TERMINAL_STATUSES}
     s.leads = s.open_ids | unseen
+    # WHAT EACH BRANCH CARRIES, read before the narrowing below: a branch a carrier replays in full loses its entry
+    # there, yet the notes its commit subjects name are started on it (and on its carrier), so a finished report on it
+    # still holds them (the carried test in the loop below). An abandoned branch's reports are not in `live`.
+    carries = {b: frozenset(ids) for b, ids in s.unlanded.items()}
     # A branch another branch replays in full is planned from through THAT branch: its commit subjects
     # name the same notes, so the carrier's own entry plans them; two finishers on one note's commits land them twice.
     s.unlanded = {b: [i for i in ids if i in s.leads] for b, ids in s.unlanded.items()
@@ -377,7 +381,14 @@ def plan_held(s: PlanState) -> None:
         # note NOT started still lands first: the landing lane lands its finished work.
         # A DONE branch whose review stamp says FINDINGS is unfinished too (kb/Work PB3027): the enqueue unit never fixes
         # a review finding, so its finisher answers them (finisher_pred's review arm).
-        if s.stamped(r, cls) and r.branch in s.owned:
+        if (cls not in LANDED_CLASSES and not unfinished(r) and nid != r.lead and nid not in r.closed
+                and nid not in carries.get(r.branch or "", ())):
+            # A FINISHED REPORT HOLDS ONLY THE NOTES ITS BRANCH CARRIES: its lead, each note its commit subjects name
+            # (inflight.unlanded_branch_notes) and each it flips to a terminal status (add_closed_notes). A note the
+            # dispatch group listed that neither names was never started on the branch, so no hold, wait or finisher
+            # of the report's belongs to it: it is the cluster arms' to plan, as for a landed branch (the loop below).
+            undecided.append(nid)
+        elif s.stamped(r, cls) and r.branch in s.owned:
             # THE BRANCH IS BEING FINISHED: the survey reads it IN FLIGHT by its own lifecycle (a live
             # agent's worktree, its dispatch out, or a touch inside --min-age, which is how a resumed branch whose tip
             # moved past the reviewed head reads). A finisher's own branch is exempt from the partition (it
@@ -1097,6 +1108,64 @@ def plan_record(p: dict[str, Any], waiting: Mapping[str, str]) -> dict[str, Any]
                         for g in p["skipped"]],
             "awaiting_landing": {b: list(ids) for b, ids in p["awaiting_landing"].items()},
             "waiting": dict(waiting)}
+
+
+#: The weekly points a plannability reading plans with: above any wave's cost, so no group is skipped for its price.
+PLANNABLE_POINTS = 100_000
+
+
+@dataclasses.dataclass(frozen=True)
+class Plannable:
+    """What a plan says of a campaign's work: the notes of every group it places (`notes`, empty when nothing is
+    plannable) and, when it places none, what holds the rest (`why`)."""
+    notes: tuple[str, ...]
+    why: str
+
+    @property
+    def ok(self) -> bool:
+        return bool(self.notes)
+
+
+class PlanUnavailable(RuntimeError):
+    """The planner could not read the work (a stale checkout, an unnamed cluster, a failed run): nothing is said of it."""
+
+
+def plannability(record: Mapping[str, Any]) -> Plannable:
+    """THE ONE PREDICATE of plannable work, read from the plan as data (`plan_record`): a plan that places a group
+    (planned, or skipped for a cap or a predecessor) has plannable notes; one that places none says what holds them
+    (notes awaiting landing on unlanded branches; notes waiting on a collision, a dispatch, a blocker or an examination)."""
+    notes = tuple(n for g in (*record["planned"], *record["skipped"]) for n in g["notes"])
+    if notes:
+        return Plannable(notes, "")
+    awaiting = record["awaiting_landing"]
+    waiting = record["waiting"]
+    parts = []
+    if awaiting:
+        names = sorted(awaiting)
+        parts.append(f"{sum(len(v) for v in awaiting.values())} note(s) await landing on {len(names)} unlanded branch(es) "
+                     f"({', '.join(names[:3])}{', ...' if len(names) > 3 else ''})")
+    if waiting:
+        ids = sorted(waiting, key=work.id_order)
+        parts.append(f"{len(ids)} note(s) wait ({'; '.join(f'{i}: {waiting[i][:60]}' for i in ids[:3])}"
+                     f"{'; ...' if len(ids) > 3 else ''})")
+    return Plannable((), "the plan places no group: " + ("; ".join(parts) or "no note is ready"))
+
+
+def plannable_cluster(lead: str, coord_dir: pathlib.Path) -> Plannable:
+    """`plannability` of a dry-run campaign plan of `lead`, from a plan_wave.py run on this checkout over the caller's
+    coordination directory `coord_dir`: the one reading of the in-flight work, the reports and the register. It forks
+    git per branch (minutes on a busy tree), so the caller asks only when the answer decides a unit. Raises
+    PlanUnavailable when the run yields no plan."""
+    with tempfile.TemporaryDirectory(prefix="plannable-") as tmp:
+        out = pathlib.Path(tmp) / "plan.json"
+        run = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "--cluster", lead,
+                              "--budget-points", str(PLANNABLE_POINTS), "--dry-run", "--json-out", str(out),
+                              "--coord", str(coord_dir)],
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO)
+        if run.returncode or not out.is_file():
+            tail = (run.stdout + run.stderr).strip().splitlines()[-1:] or ["no output"]
+            raise PlanUnavailable(f"plan_wave.py --cluster {lead} --dry-run exited {run.returncode}: {tail[0][:200]}")
+        return plannability(json.loads(out.read_text(encoding="utf-8")))
 
 
 def finished_main(path: pathlib.Path) -> int:

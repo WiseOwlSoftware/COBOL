@@ -184,7 +184,8 @@ def add_closed_notes(reports: list[Report], classify: Callable[[str], str], git:
         if r.branch not in closed:
             continue
         carried = {n for c in unlanded if c != r.branch and is_ancestor(c, r.branch) for n in closed[c]}
-        r.notes = list(dict.fromkeys([*r.notes, *(n for n in closed[r.branch] if n not in carried)]))
+        r.closed = tuple(n for n in closed[r.branch] if n not in carried)
+        r.notes = list(dict.fromkeys([*r.notes, *r.closed]))
 
 
 def ready_notes_view(status: str, view: pathlib.Path, work_dir: pathlib.Path | None = None) -> pathlib.Path:
