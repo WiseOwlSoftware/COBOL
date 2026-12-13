@@ -19,7 +19,7 @@
       *> DERIVATION. PAGE LIMIT 14, HEADING 1, FIRST DETAIL 3, LAST
       *> DETAIL 10, FOOTING 12; the page footing sits on line 13.
       *> GENERATE 1 (D1: LINE 4 then PLUS 2, NEXT GROUP PLUS 1): page
-      *> heading P1 on line 1; fit test 3a: LINE-COUNTER 0 is below
+      *> heading P1 on line 1; fit test 3a: LINE-COUNTER 1 is below
       *> the absolute 4, so the group is presented on this page, lines
       *> 4 and 6 (GR4a, clause XIII.3.15.4 GR4); final setting 6b: 6+1
       *> = 7 is below FOOTING 12, so LINE-COUNTER 7. GENERATE 2 (D2:

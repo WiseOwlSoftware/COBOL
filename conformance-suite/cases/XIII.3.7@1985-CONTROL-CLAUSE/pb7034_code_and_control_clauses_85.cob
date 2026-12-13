@@ -11,8 +11,8 @@
       *> GR2 - those two positions are not part of the print line;
       *> clause XIII.3.7.3 SR3 - the control data-name CTL-G is a
       *> group with no variable occurrence item subordinate to it;
-      *> clause XIII.3.7.4 GR4 - FINAL is the most inclusive control
-      *> and CTL-G the minor control; clause XIII.3.7.2 - CONTROLS
+      *> clause XIII.3.7.4 GR1 - CTL-G is the minor control, GR4 -
+      *> FINAL the most inclusive; clause XIII.3.7.2 - CONTROLS
       *> written without ARE before FINAL.
       *> DERIVATION. CTL-G holds "XY". GENERATE 1 is the
       *> chronologically first: the control heading for FINAL is

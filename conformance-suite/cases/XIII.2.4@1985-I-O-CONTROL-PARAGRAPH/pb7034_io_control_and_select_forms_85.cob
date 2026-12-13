@@ -20,7 +20,7 @@
       *> subscripting WS-T in the SOURCE of its detail line; one
       *> report file is open at a time, as the files of a SAME clause
       *> require. Each OPEN OUTPUT, CLOSE and the terminate succeed,
-      *> so every I-O status reads 00 (clause XIII.4.5.4 GR16). PRT1
+      *> so every I-O status reads 00 (clause XIII.4.2.4 GR4). PRT1
       *> holds the lines A, B, C in order; the read-back of that file
       *> shows them.
       *> Fails to translate if an I-O-CONTROL order, a SELECT form or

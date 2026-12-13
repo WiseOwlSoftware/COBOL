@@ -4210,15 +4210,23 @@
    "verdict": "none"
   },
   "pb7034_code_and_control_clauses_85": {
-   "inputs": "fdec9136b575",
+   "inputs": "ddf7fb419899",
+   "verdict": "none"
+  },
+  "pb7034_file_and_io_clause_forms_85": {
+   "inputs": "eb47aa192ab0",
    "verdict": "none"
   },
   "pb7034_io_control_and_select_forms_85": {
-   "inputs": "5a58633ef571",
+   "inputs": "4a7339c3c539",
    "verdict": "none"
   },
   "pb7034_line_and_next_group_forms_85": {
-   "inputs": "826d90c6d101",
+   "inputs": "f2dfbb3b3def",
+   "verdict": "none"
+  },
+  "pb7034_open_attribute_conflict_85": {
+   "inputs": "86f614da7a0b",
    "verdict": "none"
   },
   "pb7034_page_advance_and_fit_test_85": {
@@ -4234,11 +4242,19 @@
    "verdict": "none"
   },
   "pb7034_report_files_open_close_use_85": {
-   "inputs": "3fcf0ac7bf8c",
+   "inputs": "e297fee8e676",
+   "verdict": "none"
+  },
+  "pb7034_report_group_clause_forms_85": {
+   "inputs": "45ffd05121de",
    "verdict": "none"
   },
   "pb7034_report_group_entry_formats_85": {
    "inputs": "5f1d5a9ed293",
+   "verdict": "none"
+  },
+  "pb7034_report_group_line_sum_forms_85": {
+   "inputs": "8b5b61d3eb5e",
    "verdict": "none"
   },
   "pb7034_report_group_types_85": {

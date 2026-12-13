@@ -25,9 +25,11 @@
       *> its DISPLAY is the first line of the USE procedure's text,
       *> shown once (§1985:XIII.4.8.4 GR3 allows PERFORM). CLOSE PRT2
       *> UNIT on a non-reel medium succeeds and leaves the file open
-      *> (§1985:XIII.4.2.4 GR3) with I-O status 07 (a CLOSE with the
-      *> REEL/UNIT phrase on a non-reel/unit medium, §1985:VII.1.3.5
-      *> GRL2.1d); CLOSE PRT1 PRT2 then closes both, status 00 00.
+      *> (§1985:XIII.4.2.4 GR3) with a successful I-O status: 07 on a
+      *> non-reel/unit medium (§1985:VII.1.3.5 GRL2.1d), 00 on a
+      *> single-reel/unit one, which the implementor decides, so the
+      *> test reads the status class only (first digit 0); CLOSE PRT1
+      *> PRT2 then closes both, status 00 00.
       *> OPEN EXTEND PRT1 succeeds, status 00. The statuses of the
       *> USE-covered PRT1 stay 00 throughout, so the declaratives'
       *> other procedures never run. Each leg fails if the FD clause
@@ -97,7 +99,7 @@
            GENERATE D1.
            TERMINATE R1.
            CLOSE PRT2 UNIT.
-           DISPLAY "CLOSE UNIT " ST2.
+           DISPLAY "CLOSE UNIT " ST2(1:1).
            CLOSE PRT1 PRT2.
            DISPLAY "CLOSE " ST1 " " ST2.
            OPEN EXTEND PRT1.
