@@ -218,9 +218,10 @@ def _read_label(path: Path) -> str:
 
 
 class ExclusiveLock:
-    """An exclusive OS lock on ONE file, taken WITHOUT waiting — the gate driver's per-worktree gate lock
-    (DESIGN-test-build-ci.md §3.14.12 item 1). The same primitive as a slot: the OS drops it when its holder dies, so
-    no stale-pid cleanup exists, and the holder's label at the start of the file names it to the gate it refuses."""
+    """An exclusive OS lock on ONE file — the gate driver's per-worktree gate lock (DESIGN-test-build-ci.md §3.14.12
+    item 1), taken WITHOUT waiting (`try_take`); `take` is the one bounded wait for one (a run root's lock, a lane's
+    tick lock). The same primitive as a slot: the OS drops it when its holder dies, so no stale-pid cleanup exists, and
+    the holder's label at the start of the file names it to the gate it refuses."""
 
     def __init__(self, path: Path, fd: int):
         self.path, self._fd = path, fd
@@ -239,6 +240,20 @@ class ExclusiveLock:
             os.close(fd)
             raise
         return cls(path, fd)
+
+    @classmethod
+    def take(cls, path: Path, label: str, wait_s: float, *, poll_s: float, clock: Callable[[], float] = time.monotonic,
+             sleep: Callable[[float], None] = time.sleep) -> "ExclusiveLock | None":
+        """The lock, tried every `poll_s` until it is free or `wait_s` has passed on `clock`; None when its holder kept it
+        that long (its label: `holder(path)`). `clock` and `sleep` are the wait's own, so a self-test plants both and never
+        sleeps."""
+        deadline = clock() + wait_s
+        while (lock := cls.try_take(path, label)) is None:
+            left = deadline - clock()
+            if left <= 0:
+                return None
+            sleep(min(poll_s, left))
+        return lock
 
     @staticmethod
     def holder(path: Path) -> str:

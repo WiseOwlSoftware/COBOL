@@ -65,7 +65,8 @@ pool, one train cycle and one review-agent cap, and each lane already keeps a re
 list, a `PathStep` per path (its branch or train, the step that moves it next, its head, why), which `run.json` carries
 after every cycle and `status` prints: what each path waits on, and that a dead driver's successor resumes each at the
 step its own record names. An operator's or the enqueue unit's own `land_lane.py tick` still works beside the driver: each
-lane's tick lock makes a tick that meets the driver's step say so and do nothing. Under any stop (`land_lane.loop_stop`:
+lane's tick lock makes a tick that meets the driver's step wait for it, up to the lock's bound (`land_lane.take_tick_lock`),
+and say so. Under any stop (`land_lane.loop_stop`:
 the loop's STOP, its fleet stop, the owner's global stop) the driver observes, and the ticks start no work under them either.
 """
 from __future__ import annotations

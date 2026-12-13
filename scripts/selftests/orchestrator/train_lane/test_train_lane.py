@@ -966,8 +966,101 @@ def case_110_the_landing_lane_tick_steps_the_trains_after_its_stops(expect):
     expect("a SystemExit that escapes the lane is said too, and the tick's landings go on (the 12-12 wedge ended them)",
            any("train lane: the step failed (SystemExit" in s for s in said), said)
     (cdir / "STOP").write_text("", encoding="utf-8", newline="\n")
-    land_lane.tick(cdir, d, survey=survey, say=said.append, trains=lambda c, r, s: calls.append(c))
-    expect.equal("under a stop the train lane is not stepped (a running gate finishes)", calls, [cdir])
+    observed: list[tuple[Path, str]] = []
+    land_lane.tick(cdir, d, survey=survey, say=said.append, trains=lambda c, r, s: calls.append(c),
+                   observer=lambda c, r, why, s: observed.append((c, why)))
+    expect.equal("under a stop the train lane is not stepped: its observing half runs, with the stop as its why (a gate "
+                 "that ended is read back, nothing starts)",
+                 (calls, [(c, "the loop's STOP" in why) for c, why in observed]), ([cdir], [(cdir, True)]))
+    land_lane.tick(cdir, d, survey=survey, say=said.append, trains=lambda c, r, s: calls.append(c),
+                   observer=lambda c, r, why, s: 1 / 0)
+    expect("a failed observing read is said, and the tick goes on",
+           any("train lane: the observing read failed (ZeroDivisionError" in s for s in said), said)
+
+
+def case_112_a_tick_in_which_the_driver_does_not_act_holds_the_train_and_reads_its_gate_back(expect):
+    """Section 9.2: an observing tick (`observe`) holds the open train once (an ensure, not once per tick), reads its gate
+    back and journals the end itself, and starts nothing; the first acting tick ends the hold, and the train goes on from
+    the phase the read left it in."""
+    w = World(["a", "b"])
+    w.verdicts = ["RUNNING", "GREEN"]
+    w.step()                                      # planned, built, its one gate launched
+    tid = w.open().train
+    for _ in range(2):
+        tl.observe(w.cdir, w.effects(), "the loop's STOP (planted)", w.said.append)
+    st = w.open()
+    expect.equal("two observing ticks: HELD over GATING and then over GREEN, one `held`, the gate's end journaled inside "
+                 "the hold, nothing released and no second gate",
+                 (st.phase, st.held_phase, st.hold["why"], w.events(tid)[-2:], w.events(tid).count("held"), w.released,
+                  len(w.launched)),
+                 (ts.HELD, ts.GREEN, "the loop's STOP (planted)", ["held", "gate-read"], 1, [], 1))
+    w.step()
+    expect.equal("the first acting tick ends the hold and goes on from GREEN: released and finished in that tick",
+                 (w.events(tid)[-3:], w.released, w.open()), (["hold-ended", "released", "finished"], [tid], None))
+
+
+def case_114_an_observed_tick_counts_no_fault_and_runs_no_deadline(expect):
+    """Section 7.2: a deadline counts only ticks in which the driver acts. A probe that runs on through a hold longer than
+    PROBE_MAX_S is no fault when the driver acts again; an observing read that fails is said and journals no fault; a
+    hold neither counts a run of faults nor ends one."""
+    w = World(["a", "b"], red={"b"})
+    running = lambda p, now: ("RUNNING", {}, "planted: runs")  # noqa: E731
+    for _ in range(2):
+        fx = w.effects()
+        fx.probe_answer = running
+        tl.step(w.cdir, fx, w.said.append)
+    tid = w.open().train
+    expect.equal("the red train waits on its running probe", w.open().phase, ts.PROBING)
+    for _ in range(2):
+        fx = w.effects()
+        fx.probe_answer = running
+        tl.observe(w.cdir, fx, "the quota line (planted)", w.said.append)
+        w.t += tl.PROBE_MAX_S
+    fx = w.effects()
+    fx.probe_answer = running
+    tl.step(w.cdir, fx, w.said.append)
+    expect.equal("past twice PROBE_MAX_S held, the acting tick reads the probe running and faults nothing: the hold "
+                 "counted no time", ("fault" in w.events(tid), w.open().phase), (False, ts.PROBING))
+
+    def fails(p, now):
+        raise OSError("planted: the answer file is unreadable")
+    fx = w.effects()
+    fx.probe_answer = fails
+    tl.step(w.cdir, fx, w.said.append)
+    tl.observe(w.cdir, fx, "the quota line (planted)", w.said.append)
+    expect("an observing read that fails is said, and journals no fault",
+           w.events(tid).count("fault") == 1 and any("the observing read of PROBING failed (OSError" in s for s in w.said),
+           w.events(tid))
+    tl.step(w.cdir, fx, w.said.append)
+    expect.equal("the hold between two acting faults neither ends their run nor adds to it",
+                 (w.events(tid)[-4:], w.open().faults), (["fault", "held", "hold-ended", "fault"], 2))
+
+
+def case_116_the_fold_keeps_the_phase_under_an_observe_hold(expect):
+    """train_state.fold: `held` with cause OBSERVE enters HELD over the phase it holds (a second one is the same hold), a
+    read back moves the phase under it, `hold-ended` returns the train to it with the hold's time taken from its acting
+    time, and neither event touches the run of faults; the gate's own hold (`held` with `until`) is unchanged."""
+    def ev(t, event, **f):
+        return {"seq": int(t), "t": float(t), "event": event, **f}
+    head = [ev(0, "planned", train="T1", members=[["a", "1" * 12]], base="b"), ev(10, "built", subject="T1"),
+            ev(20, "gate-launched", subject="T1", launched=20.0)]
+    hold = [ev(25, "fault", phase=ts.GATING, type="OSError", text="x"), ev(30, "held", cause=ts.OBSERVE, why="w"),
+            ev(35, "held", cause=ts.OBSERVE, why="w")]
+    st = ts.fold(head + hold)
+    expect.equal("under the hold: HELD over GATING since its first `held`; the acting time frozen at its start; the "
+                 "fault kept", (st.phase, st.held_phase, st.hold["since"], st.acting_s(1000.0), st.faults),
+                 (ts.HELD, ts.GATING, 30.0, 10.0, 1))
+    st = ts.fold(head + hold + [ev(90, ts.HOLD_ENDED, cause=ts.OBSERVE), ev(95, "fault", phase=ts.GATING, type="OSError",
+                                                                             text="x")])
+    expect.equal("the hold ended: back in GATING as entered, its 60 s held taken from the acting time; two faults in a row",
+                 (st.phase, st.entered, st.held_s, st.acting_s(100.0), st.hold, st.faults),
+                 (ts.GATING, 20.0, 60.0, 20.0, None, 2))
+    st = ts.fold(head + [ev(30, "held", cause=ts.OBSERVE, why="w"), ev(40, "gate-read", subject="T1", **{"class": "RED"}),
+                         ev(100, ts.HOLD_ENDED, cause=ts.OBSERVE)])
+    expect.equal("a gate read back under the hold: RED from its read, and only the hold's time after it is held",
+                 (st.phase, st.entered, st.held_s, st.acting_s(110.0)), (ts.RED, 40.0, 60.0, 10.0))
+    st = ts.fold(head + [ev(30, "gate-read", subject="T1", **{"class": "NONE"}), ev(40, "held", until=4000.0, why="w")])
+    expect.equal("the gate's own hold is no OBSERVE hold", (st.phase, st.held_until, st.hold), (ts.HELD, 4000.0, None))
 
 
 def _calls(fn) -> set[str]:
@@ -1003,10 +1096,14 @@ def case_120_drift_every_command_a_loop_refusal_names_is_started_by_the_loop(exp
            all(k in real for k in ("build-local.ps1 -Priority BelowNormal", "launch=launch_detached_gate",
                                    "train.release_train(", "train.record_outcome(", "train.build(", "train.select(")))
     tick_src = inspect.getsource(land_lane.tick)
-    expect("the landing lane's tick steps the train lane after its stops and before its landings",
-           tick_src.index("if why:") < tick_src.index("step_trains(") < tick_src.index("candidates("))
+    expect("the landing lane's tick steps the train lane after its stops and before its landings, and under a stop or "
+           "OBSERVE runs its observing half instead",
+           tick_src.index("if why:") < tick_src.index("observe_trains(") < tick_src.index("step_trains(")
+           < tick_src.index("candidates("))
     expect("its step is the train lane's real one, which runs `step`",
            "train_lane.real_step" in inspect.getsource(land_lane.step_trains) and "step" in _calls(tl.real_step))
+    expect("its observing half is the train lane's real one, which runs `observe`",
+           "train_lane.real_observe" in inspect.getsource(land_lane.observe_trains) and "observe" in _calls(tl.real_observe))
     import landing_driver  # noqa: PLC0415  (the one runner of the landing lane's tick)
     land_step = dict(landing_driver.cycle_steps(Path("c"), Path("r"), []))["land"]
     expect("the landing driver's `land` step ticks the landing lane, so the train lane steps within its cycle",
@@ -1081,6 +1178,27 @@ def case_150_each_phase_step_calls_only_the_effects_its_row_names(expect):
     expect.equal("the park's row", sorted(effects_of(tl.park)), sorted(tl.PHASE_EFFECTS[ts.PARKED]))
     expect.equal("every non-terminal phase has a step, and only those", sorted(tl.STEPS),
                  sorted(p for p in ts.PHASES if p not in ts.TERMINAL))
+    for phase, fn in tl.OBSERVE_READS.items():
+        expect(f"{phase}'s observing read is the read its acting step is ({fn.__name__}), so the two read alike",
+               fn is tl.STEPS[phase])
+    expect.equal("the OBSERVE row is exactly the observing reads' effects",
+                 sorted(set().union(*(effects_of(fn) for fn in tl.OBSERVE_READS.values()))),
+                 sorted(tl.PHASE_EFFECTS[ts.OBSERVE]))
+    fx = World(["a"]).effects()
+    seen = tl.observed(fx)
+    refused = []
+    for f in tl.dataclasses.fields(tl.Effects):
+        if f.name in ("account", "now"):
+            continue
+        try:
+            getattr(seen, f.name)(*([None] * 4))
+        except tl.Fault:
+            refused.append(f.name)
+        except Exception:  # noqa: BLE001  (a read let through, called with nothing to read)
+            pass
+    expect.equal("`observed` refuses every effect but the OBSERVE row's: an observing tick starts nothing",
+                 sorted(refused), sorted(f.name for f in tl.dataclasses.fields(tl.Effects)
+                                         if f.name not in (*tl.PHASE_EFFECTS[ts.OBSERVE], "account", "now")))
 
 
 if __name__ == "__main__":
