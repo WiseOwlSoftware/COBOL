@@ -6,7 +6,7 @@
 It measures four parts and prints a verdict line. An edition is COMPLETE only when ALL FOUR are zero:
 
   1. INVENTORY GAP: the rows of the edition's traceability inventory in state GAP (`inventory_view.inventory`, `gaps`),
-     plus every item that keeps its rule count a lower bound (`inventory_view.pending`: clauses pending adjudication,
+     plus every item that keeps its rule count a lower bound (`inventory_view.pending`: clauses awaiting adjudication,
      untyped rule-shaped headings), whose rules have no row yet; the verdict names them beside the GAP (`Part.shown`).
   2. CODE READS: the rows owed a read, owed a re-read, contradicted or undecided (`code_reads`, `code_read_store`). The
      newest held edition has no store (its rows carry their own verdicts): that is said, and it counts 0.
@@ -98,12 +98,11 @@ def inventory_count(rows: list[dict], bound: dict[str, int]) -> Part:
     GAP reaches 0 with clauses pending stays NOT COMPLETE."""
     gap = inventory_view.gaps(rows)
     pending = sum(bound.values())
-    lines = [f"{gap} of {len(rows)} rule rows in state GAP"]
+    lines = [f"{gap} of {len(rows)} rule rows are in state GAP" if gap else f"none of the {len(rows)} rule rows is in state GAP"]
     if bound:
-        lines.append("the rule count is a lower bound: " + ", ".join(f"{n} {what}" for what, n in bound.items())
-                     + " (their rules have no row yet, so each is counted here)")
-    shown = f"{gap} inventory GAP" + "".join(f" + {n} {what}" for what, n in bound.items())
-    return Part("inventory GAP", gap + pending, lines=tuple(lines), shown=shown if bound else "",
+        lines.append(f"the rule count is a lower bound: {inventory_view.bound_text(bound)}, so each counts here")
+    shown = (f"{gap} inventory GAP, and " if gap else "") + inventory_view.bound_text(bound) if bound else ""
+    return Part("inventory GAP", gap + pending, lines=tuple(lines), shown=shown,
                 data={"rows": len(rows), "gap": gap, "bound": dict(bound)})
 
 
@@ -111,19 +110,20 @@ def code_reads_part(year: int) -> Part:
     schema = inventory_schema.load_schema()
     edition = next((e for e in schema.all_editions if e.year == year), None)
     if edition is None or not edition.held:
-        return unmeasured("code reads", f"edition {year} is not held by the inventory schema")
+        return unmeasured("code reads", f"the inventory has no {year} rows yet")
     if edition.newest:
-        return Part("code reads", 0, lines=(f"{year} is the newest held edition: it has no code-read store (its rows carry "
-                                            "their own verdicts), so 0 are owed",), data={"store": False})
+        return Part("code reads", 0, lines=(f"none owed: {year}'s rows carry their own verdicts",), data={"store": False})
     ctx = code_reads.Context.of(year, schema=schema)
     records = code_reads.load(ctx)
     owed = code_reads.owed(ctx, records)
     again = code_reads.reread(ctx, records)
     by = {o: sum(1 for r in records.values() if code_reads.outcome(r, ctx) == o) for o in store.OUTCOMES}
     contradicted, undecided = by[store.CONTRADICTED], by[store.UNDECIDED]
-    lines = [f"{len(records)} code read(s) stored" if records else "no code-read store: every KEPT row is owed a read",
-             f"{len(owed)} owed a read (a stale record, {by[store.STALE]}, counts as no read) · {len(again)} owed a re-read · "
-             f"{contradicted} contradicted · {undecided} undecided"]
+    owing = [(len(owed), "rows owed a read"), (len(again), "owed a re-read"), (contradicted, "contradicted"),
+             (undecided, "undecided")]
+    lines = [f"{len(records)} code reads stored" if records else "no code reads stored",
+             " · ".join(f"{n} {what}" for n, what in owing if n)
+             or "none owed: every row that needs a code read has a current one"]
     return Part("code reads", len(owed) + len(again) + contradicted + undecided, lines=tuple(lines),
                 data={"store": bool(records), "records": len(records), "owed": len(owed), "re-read": len(again),
                       "contradicted": contradicted, "undecided": undecided, "stale": by[store.STALE]})
@@ -151,8 +151,8 @@ def work_part(year: int, work_dir: pathlib.Path = work.WORK) -> Part:
             by[categorize(it)].append(it["id"])
     if undeclared:
         ids = sorted(undeclared, key=work.id_order)
-        return unmeasured("open work notes", f"{len(ids)} non-terminal note(s) declare no editions (kb/Work PB5995; "
-                          f"python scripts/spec/work.py check): {' '.join(ids[:10])}{' ...' if len(ids) > 10 else ''}")
+        return unmeasured("open work notes", f"{len(ids)} open notes name no edition (`python scripts/spec/work.py check` lists them): "
+                          f"{' '.join(ids[:10])}{' ...' if len(ids) > 10 else ''}")
     total = sum(len(v) for v in by.values())
     lines = tuple(f"{c} {len(ids)}: {' '.join(sorted(ids, key=work.id_order))}" for c, ids in by.items() if ids)
     return Part("open work notes", total, lines=lines or ("none",), data={c: sorted(v, key=work.id_order) for c, v in by.items()})
@@ -161,15 +161,21 @@ def work_part(year: int, work_dir: pathlib.Path = work.WORK) -> Part:
 def holes_part(year: int) -> Part:
     h = catalog_prose_holes.holes(year)
     d = h.as_doc()
-    why = ("counted because: " + " · ".join(f"{n} {w}" for w, n in h.by_why().items()),) if h.count else ()
-    return Part("catalog prose holes", h.count,
-                lines=(f"{h.count} printed paragraphs of the normative region are covered by nothing: in no catalog row "
-                       f"at or under their locator, and in no unit or block disposed on its UPHELD record "
-                       f"({h.printed_paragraphs} measured, in {d['paragraphs-with-holes']} numbered paragraphs; "
-                       f"{len(h.rowless)} numbered paragraphs have no row at all)",
-                       "covered: " + " · ".join(f"{n} by {c}" for c, n in h.discounted.items()) + " (kb/Work PB6001)",
-                       f"floor inside it: {h.deontic} deontic sentences in no row; lead: {h.elsewhere} of the paragraphs are "
-                       "in a row of another clause", *why),
+    covered = "covered: " + " · ".join(f"{n} by {c}" for c, n in h.discounted.items())
+    if h.count:
+        lines = (f"{h.count} printed paragraphs of the normative region are covered by nothing: in no catalog row "
+                 f"at or under their locator, and in no unit or block disposed on its UPHELD record "
+                 f"({h.printed_paragraphs} measured, in {d['paragraphs-with-holes']} numbered paragraphs; "
+                 f"{len(h.rowless)} numbered paragraphs have no row at all)",
+                 covered,
+                 f"floor inside it: {h.deontic} deontic sentences in no row; lead: {h.elsewhere} of the paragraphs are "
+                 "in a row of another clause",
+                 "counted because: " + " · ".join(f"{n} {w}" for w, n in h.by_why().items()))
+    else:
+        lines = (f"all {h.printed_paragraphs} printed paragraphs of the normative region are covered: each is in a "
+                 "catalog row at or under its locator, or in a unit or block disposed on its UPHELD record",
+                 covered)
+    return Part("catalog prose holes", h.count, lines=lines,
                 data={k: d[k] for k in ("printed-paragraphs", "uncovered-paragraphs", "deontic-floor",
                                         "rowless-paragraphs", "elsewhere-lead", "paragraphs-with-holes", "by-section",
                                         "discounted", "uncovered-by-why") if k in d})
@@ -195,7 +201,7 @@ def verdict(year: int, parts: list[Part]) -> tuple[bool, str]:
 def render(year: int, parts: list[Part]) -> str:
     out = [f"edition {year}"]
     for i, p in enumerate(parts, 1):
-        out.append(f"{i}. {p.name}: " + (str(p.count) + (f" ({p.shown})" if p.shown else "") if p.measured
+        out.append(f"{i}. {p.name}: " + (str(p.count) if p.measured
                                          else f"not measured — {p.why}"))
         out += [f"     {line}" for line in p.lines]
     out.append(verdict(year, parts)[1])

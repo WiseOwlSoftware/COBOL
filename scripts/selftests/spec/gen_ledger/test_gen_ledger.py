@@ -47,11 +47,22 @@ def case_02b_a_bounded_inventory_at_zero_gap_is_not_complete(expect):
         return C.edition_status.inventory_count([{"state": "OK"}], {"clauses pending adjudication": 89})
     ed = C.measure_edition(2002, (bounded, *F.sources(0, 0, 0, 0)[1:]))
     expect.equal("edition_status's verdict", (ed.complete, ed.line),
-                 (False, "=== EDITION 2002: NOT COMPLETE — 0 inventory GAP + 89 clauses pending adjudication ==="))
+                 (False, "=== EDITION 2002: NOT COMPLETE — 89 clauses pending adjudication have no rule row yet ==="))
     led = F.ledger({y: (1, 0, 0, 0) for y in C.ORDER})
     page = C.render(C.Ledger(**{**led.__dict__, "editions": tuple(ed if e.year == 2002 else e for e in led.editions)}))
     expect("the page prints that line", ed.line in F.verdicts(page))
-    expect("the top table shows the bound beside the GAP", "(0 inventory GAP + 89 clauses pending adjudication)" in page)
+    expect("at zero GAP the page names no zero count of GAP", "0 inventory GAP" not in page)
+    expect("clip cuts at a word boundary and closes with an ellipsis",
+           C.clip("alpha beta gamma delta", 12) == "alpha beta …" and C.clip("short", 12) == "short")
+    expect.equal("the pacing sentence", (C.pace_text(4.28), C.pace_text(-1.24)),
+                 ("4.3 points remain today", "1.2 points are over it"))
+    expect.equal("a headroom that rounds to zero is no overrun and no negative zero", C.pace_text(-0.04),
+                 "0.0 points remain today")
+    expect("the top table says what a zero-GAP bounded count counts, never a bare number under Inventory GAP",
+           "89 clauses pending adjudication have no rule row yet" in C.top_table((ed,)))
+    long_token = "a " + "y" * 300
+    expect("a short first word before a long unbroken token keeps the token's head, not a bare word and an ellipsis",
+           C.clip(long_token, 40) == long_token[:38].rstrip() + " …" and C.clip(" " + "x" * 300, 40).strip(" …") != "")
 
 
 def case_03_the_work_in_flight_by_edition(expect):
