@@ -8,5 +8,6 @@
  "notes": "kb/Work PB65 (2026-08-18): the same single site as FMT-15.43.2 — a shadowing table named LOWEST-ALGEBRAIC (or `01 LOWEST-ALGEBRAIC` under FUNCTION ALL INTRINSIC) is rejected at the declaration (COBOL1649), and LOWEST-ALGEBRAIC(A1) is the function (-999 for a S999 argument). Without a REPOSITORY entry the FUNCTION-less spelling is COBOL1543 (the earlier fix). retired-witness: src/Cobol.Net.Compiler/Binding/DataBinder.cs#ScreenRepositoryIntrinsicName (kb/Work PB1083 renamed the screen to the one declaration funnel DataBinder.DeclareUserWord) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DeclareUserWord (kb/Work PB6468: the user-defined word declaration funnel moved, text unchanged, from DataBinder.cs to its own type UserWordDeclarations.cs; the new witness names the same member there)",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "function:LOWEST-ALGEBRAIC"
 }

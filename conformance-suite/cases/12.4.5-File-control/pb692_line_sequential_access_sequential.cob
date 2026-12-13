@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb692_line_sequential_access_sequential
       *> rules: [SR-12.4.5.5.2-2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

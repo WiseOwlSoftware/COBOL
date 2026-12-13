@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb53_by_content_move_rules
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---
@@ -28,7 +28,7 @@
       *> Pairs 4-5 are the WIDTH-DIFFERING crossings that strict identity had
       *> made unreachable, so the emitter never needed a store discipline for
       *> them. It does now: 14.6.8.6 truncates on the right into a boolean
-      *> receiver, and the crossing reaches MoveEmitter.ConvertSource - the one
+      *> receiver, and the crossing reaches ElementaryMoveConverter.ConvertSource - the one
       *> place that discipline is written - rather than re-deriving it.
       *>
       *> THE VALUES of pairs 2, 3 and 5 are determination D-B5 (docs/CONFORMANCE.md;

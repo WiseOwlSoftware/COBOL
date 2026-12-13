@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6439-cobol-words-before-spaced-header
 *> rules: [SR-7.3.10.3-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

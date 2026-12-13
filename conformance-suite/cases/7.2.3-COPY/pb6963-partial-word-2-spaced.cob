@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6963-partial-word-2-spaced
       *> rules: [GR-7.2.3.4-9, GR-7.2.4.4-8]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> files: [PB6963L3.cpy]
       *> source-format: fixed
       *>---

@@ -32,11 +32,16 @@ multiple independent changes to the same file; only an overlap needs work). One 
 the next train. N is `measured_params.train_n`: 20 to start, then moved by the measured trains
 (landing_measure.py `train`).
 
-THE BUILD. `build` makes the train branch `train-<id>` and its worktree from origin/main, merges each member with a merge
-commit (never a rebase: the members' history stays), and a member whose merge conflicts is aborted and DROPPED to the
-next train: its READY report turns SPLIT under `## Train merge CONFLICT` (MERGE_CONFLICT_SECTION, the drop an audit or
-a bisection red also makes), so no later train retakes the conflicting tip and the wave planner plans its finisher, which
-merges main and resolves the overlap. It writes the train's report as `w<wave>t<k>-<lead>-report.md.pending` in coord.reports_dir() (no reader of
+THE MEMBERS, BY THE MERGE (DESIGN-landing-pipeline.md section 7.2). `select` merges each READY branch in memory (`git
+merge-tree`, no worktree) onto the base and the members already chosen: clean, a member; conflicting with the base, stale
+(its report turns SPLIT under `## Train merge CONFLICT`, reports.MERGE_CONFLICT: it is TURNED BACK, and the lane's
+finisher job merges main); conflicting only with a chosen member, it stays READY and waits for that member.
+
+THE BUILD. `build` makes the train branch `train-<id>` and its worktree from the base `select` merged onto, merges each
+member at its selected tip with a merge commit (never a rebase: the members' history stays); a merge that conflicts there
+is TrainError CONFLICT (the base moved) and nothing is dropped. A train already built is adopted, and a half-built one
+removed and built again (`adopt`): the build is an ensure. Every train function raises TrainError, never SystemExit.
+It writes the train's report as `w<wave>t<k>-<lead>-report.md.pending` in coord.reports_dir() (no reader of
 reports sees a `.pending` file: the DONE report the review and landing lanes act on must not exist before the gate
 measured the train), naming every member. The train lane gates the train's worktree ONCE; on
 GREEN, `release <train id>` checks the gate record covers the train's tip (`enqueue.tested_locally`, the record the landing
@@ -54,25 +59,29 @@ again; a red no member's path explains, and a red self-test (gate_audits.TEST_RU
 changed inputs, never the change that broke it), is left to the gate and its bisection. `release` writes the gated tip as the report's
 HEAD and lists the commits made on the train after its build (`**built:**` is the build's head).
 
-THE GATE RED. A red train is bisected by halves (`bisect`): the first half of the members is gated as its own train
-(`build --members`), GREEN means the red is in the second half, RED means the first; the search ends on ONE branch, which
-drops to the next train (`mark_red`: its report turns SPLIT with the gate's evidence, so the wave planner plans its
-finisher, and it is no READY branch until a new report covers a new tip) while the rest are re-gated as that next train.
-A red train's or subset's report is shelved (`shelve`: `.pending` becomes `.red`, which no reader reads and no live
-train counts). About log2(N) gates for one red branch. `record` writes the train and its gates into landing_measure's train file, the figures
-N is moved by.
+THE GATE RED. A red train is located by `locate` (DESIGN-landing-pipeline.md section 4; the train lane runs what it asks):
+probes of the gate's failed checks at the base (a check failing there is MAIN RED), with each member alone, then on
+prefixes of the merge; only a red no probe reproduces is searched with whole-population gates, the base's own and then
+halves (`bisect_next`: the first half gated as its own train, `build --members`; GREEN means the red is in the second
+half, RED means the first). Each named branch drops to the next train (`mark_red`: its report turns SPLIT with the
+evidence, TURNED BACK, so the lane's finisher job takes it, and it is no READY branch until the lane writes READY at a
+new tip) while
+the rest are gated as the remainder train. A red train's or subset's report is shelved (`shelve`: `.pending` becomes
+`.red`, which no reader reads and no live train counts). `record` writes the train and its gates into landing_measure's
+train file, the figures N is moved by.
 
-THE LANDING REFUSED. A released train that `enqueue.py land` refuses exit 6 (a landing check its gate
-did not run: code reads, DEVLOG, register, prefix) is neither landed nor red, and `live_trains` would read its released report as
-live for ever, so its members, re-reported READY at new heads, could ride no train.
-The landing lane calls `refuse` when such an attempt ends: the train's
-report is shelved (`.red`, a `## Refused at enqueue` section with the refusal), so it carries nothing, and each member is
-READY again for the next train, but a member the refusal NAMES (its verdict line or the landing's log spells a path the
-member changes, `path_offenders`, the pre-check's attribution) and still at the tip the train merged turns SPLIT with the
-refusal (retrying it unchanged would be refused again), so the wave planner plans its finisher. A refusal that names no
-member blames none: every landing check that reads the branch alone is also a gate audit, so the next train's pre-check or
-gate meets a repeat and attributes it. And a member whose tip differs from
-the tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
+THE LANDING REFUSED. A released train that `enqueue.py land` refuses exit 6 (a landing check its gate did not run, or NO
+ENTRY) is STOPPED like any other branch (DESIGN-landing-pipeline.md section 7.4): its report, its members' reports, its
+gate record and its review stay as they are, and the review lane's refusal finisher fixes the TRAIN's branch from the
+refusing check's own lines (review_lane.py). Its commits are gated and reviewed, and the landing lane lands the train.
+Only a PARK dissolves it (`park_released`): when that finisher's recovery is exhausted, the members first: a train
+with commits of its OWN (`own_commits`: made on it after its build, a finisher's fix or a DEVLOG stamp, on no member and
+not on main) turns back each member that takes some (`parked_takers`: its report SPLIT under `## Train PARKED`, which
+names the train's branch, its head and the commits, so the lane's finisher job brings them into the member); then the
+released report is shelved (`.red`, a `## Parked` section), so the train carries nothing, and the planner offers each
+member not turned back, at the tip the train merged, to the next train. The train's branch is deleted only once no
+member's report takes its commits (DESIGN-landing-pipeline.md section 7.4, SHELVED). A member whose tip differs from the
+tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
 
 THE SOLO REFUSAL. `enqueue.py land <branch>` refuses a branch that is no train while READY branches (not inside it) wait
 (`solo_refusal`; the owner exempts one with `--solo "<reason>"`): a fix that lands alone pays a whole gate, review and
@@ -93,6 +102,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.append(str(HERE.parent))  # scripts/, for standard_streams
 import coord  # noqa: E402
+import devlog  # noqa: E402  (scripts/: a numbered entry's name, the mark of a DEVLOG stamp)
 import measured_params  # noqa: E402
 import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
 import reports as reports_mod  # noqa: E402
@@ -109,11 +119,30 @@ PENDING = ".pending"
 #: train it names carries nothing (`live_trains`).
 SHELVED = ".red"
 TRAIN_BRANCH = re.compile(r"\*\*branch:\*\* `([^`]+)`")
-TRAIN_BASE = re.compile(r"\*\*base:\*\* `([0-9a-f]+)`")
-#: The section a train refused at enqueue carries in its shelved report (`refuse`).
-REFUSED = "## Refused at enqueue"
+#: The section a parked released train carries in its shelved report (`park_released`).
+PARKED_SECTION = "## Parked"
 GATE_PLACEHOLDER = ("NOT GATED YET: gate the train's worktree ONCE (`pwsh scripts/build-local.ps1 -Priority BelowNormal`), then "
                     "`python scripts/orchestrator/train.py release <train id>` publishes this report as DONE when the gate is GREEN.")
+
+
+class TrainError(Exception):
+    """THE ERROR OF A TRAIN FUNCTION (DESIGN-landing-pipeline.md section 7.3): a typed refusal the train lane journals as a
+    `fault` and a verb's `main` turns into an exit code. Nothing below `main` raises SystemExit, which would escape the
+    lane's tick (the self-test `no_exit_in_library`)."""
+    MISSING = "MISSING"            # the report, worktree or branch the call names does not exist
+    MALFORMED = "MALFORMED"        # it exists but is not what the call reads (no train report, no placeholder)
+    NOT_GREEN = "NOT_GREEN"        # no GREEN gate record covers the train's tip
+    MIXED_OWNERS = "MIXED_OWNERS"  # a train of two accounts' branches
+    CONFLICT = "CONFLICT"          # a merge `select` proved clean conflicts at the build (the base moved)
+    NOT_READY = "NOT_READY"        # a member report that does not say READY, or a member that is no READY branch
+    GIT = "GIT"                    # git refused a worktree or branch operation the build needs
+    KINDS = (MISSING, MALFORMED, NOT_GREEN, MIXED_OWNERS, CONFLICT, NOT_READY, GIT)
+
+    def __init__(self, kind: str, text: str):
+        if kind not in self.KINDS:
+            raise ValueError(f"{kind!r} is not a TrainError kind")
+        super().__init__(f"{kind}: {text}")
+        self.kind = kind
 
 
 @dataclasses.dataclass(frozen=True)
@@ -171,11 +200,91 @@ def ready_branches(reports: Sequence[Report], tip_of: Callable[[str], str | None
     return sorted(ready, key=lambda r: report_order(r.report)), refused
 
 
-def select_train(ready: Sequence[Ready], n: int) -> tuple[list[Ready], dict[str, str]]:
-    """-> (the train: the first `n` READY branches, in order; {branch: why it waits}). A shared file holds no branch:
-   `build` merges each member and drops only one whose merge really conflicts. One past `n` waits for
-    room."""
-    return list(ready[:n]), {r.branch: f"past the train size {n}: the next train" for r in ready[n:]}
+@dataclasses.dataclass(frozen=True)
+class Selection:
+    """What `select` decided for each READY branch (DESIGN-landing-pipeline.md section 7.2, membership by the merge): the
+    members (`chosen`, in merge order), the branches stale against the base (`stale`: {branch: the conflict}; their
+    reports turn SPLIT under reports.MERGE_CONFLICT), the branches that conflict only with a chosen member (`waits`:
+    {branch: that member}; they stay READY and are offered again when it lands or leaves), and the branches past the
+    train size (`over`)."""
+    base: str
+    chosen: tuple[Ready, ...]
+    stale: Mapping[str, str]
+    waits: Mapping[str, str]
+    over: Mapping[str, str]
+
+
+#: (ours, theirs) -> (clean, the merge commit's id when clean, else the conflict's first lines): `merge_in_memory`.
+Merge = Callable[[str, str], tuple[bool, str]]
+
+
+def select(ready: Sequence[Ready], n: int, base: str, merge: Merge) -> Selection:
+    """THE MEMBERSHIP OF A TRAIN, decided by the merge before the train exists (section 7.2): each READY branch, oldest
+    first, is merged in memory (`merge`, `git merge-tree`: no worktree, no train id) onto the base and the members already
+    chosen. Clean: a member. Conflicting with the base alone: stale against main (TURNED BACK: the lane's finisher job
+    merges main). Clean on the base but conflicting with the chosen: it waits for the first chosen member whose own merge
+    it conflicts with. A shared file holds nobody: only a merge that really conflicts does. When nobody is chosen, no
+    train is planned."""
+    chosen: list[Ready] = []
+    alone: dict[str, str] = {}     # member -> base merged with that member alone
+    stale: dict[str, str] = {}
+    waits: dict[str, str] = {}
+    over: dict[str, str] = {}
+    cur = base
+    for r in ready:
+        if len(chosen) >= n:
+            over[r.branch] = f"past the train size {n}: the next train"
+            continue
+        ok, own = merge(base, r.tip)
+        if not ok:
+            stale[r.branch] = own
+            continue
+        ok, merged = merge(cur, r.tip)
+        if ok:
+            chosen.append(r)
+            alone[r.branch] = own
+            cur = merged
+            continue
+        waits[r.branch] = next((m.branch for m in chosen if not merge(alone[m.branch], r.tip)[0]),
+                               chosen[-1].branch if chosen else "")
+    return Selection(base, tuple(chosen), stale, waits, over)
+
+
+def merge_in_memory(ours: str, theirs: str, repo: pathlib.Path | None = None) -> tuple[bool, str]:
+    """`Merge` by git alone: `git merge-tree --write-tree` of the two commits, and on a clean merge a commit of its tree
+    with both parents (`git commit-tree`, an object no ref names) so the next member merges onto it. -> (clean, that
+    commit) or (False, the conflicted paths)."""
+    rc, out = git("merge-tree", "--write-tree", "--name-only", "--no-messages", ours, theirs, cwd=repo)
+    if rc == 1:
+        paths = [ln for ln in out.splitlines()[1:] if ln.strip()]
+        return False, "its merge conflicts in " + (", ".join(paths[:5]) + (" ..." if len(paths) > 5 else "") or "no named path")
+    if rc != 0:
+        raise TrainError(TrainError.GIT, f"git merge-tree {ours[:12]} {theirs[:12]}: {out[:300]}")
+    tree = out.splitlines()[0].strip()
+    rc, commit = git("commit-tree", tree, "-p", ours, "-p", theirs, "-m", "train.select: in-memory merge", cwd=repo)
+    if rc:
+        raise TrainError(TrainError.GIT, f"git commit-tree {tree[:12]}: {commit[:300]}")
+    return True, commit.strip()
+
+
+def resolve_members(branches: Sequence[tuple[str, str]], reports: Sequence[Report], account: str,
+                    tip_of_: Callable[[str], str | None]) -> list[Ready]:
+    """The READY branches a planned train names ((branch, the tip `select` merged)), resolved again at its build: each
+    whose newest report still says READY at that tip. TrainError NOT_READY naming every one that does not (it moved on,
+    or its report changed): a planned train is built of exactly what `select` proved, or not at all."""
+    newest = newest_by_branch(reports)
+    out: list[Ready] = []
+    bad: list[str] = []
+    for branch, tip in branches:
+        rep, now = newest.get(branch), tip_of_(branch)
+        if rep is None or not rep.ready or now is None or not same_commit(now, tip) or not same_commit(rep.head or "", tip):
+            bad.append(f"{branch} (planned at {tip[:12]}, now {(now or 'gone')[:12]}, its report "
+                       f"{rep.status if rep else 'missing'})")
+        else:
+            out.append(Ready(branch, rep, tip, account))
+    if bad:
+        raise TrainError(TrainError.NOT_READY, "no longer READY at the tip the train was planned with: " + "; ".join(bad))
+    return out
 
 
 #: The trees whose change is documents and the register alone: a branch whose diff stays inside them carries no code risk
@@ -193,20 +302,44 @@ def branch_docs_only(ready: Ready) -> bool:
     return docs_only(_changed_since("origin/main", ready.tip))
 
 
+def possible_partners(rows: Sequence[Mapping[str, Any]], ready: Iterable[str], tip: str, account: str,
+                      shares: Callable[[str, str], bool]) -> list[str]:
+    """THE BRANCHES THAT COULD STILL JOIN A LONE READY BRANCH'S TRAIN, the ones `train_due` waits for, from the rows of
+    the landing tick's survey (land_lane.survey_path): the name of each row, in the survey's order, that
+      1. the lane's `account` owns (its `owner`: never another account's, never one whose owner cannot be read);
+      2. reads IN FLIGHT by its own work, with no `carrier` (a branch contained in another one or replayed by it lands
+         through that branch and cannot turn READY by itself);
+      3. holds no READY report (`ready`: the lone branch itself, a READY branch `select` left out as stale or waiting on
+         a chosen member, and a member a live train carries are no partners);
+      4. shares no unlanded commit with the lone branch at `tip` (`shares(tip, its tip)` is False: the merge base of the
+         two is on main). A branch that shares unlanded work with it is built on it, or it on that branch, and lands
+         after it or through it, never beside it.
+    `shares` is asked only of the rows the first three admit."""
+    held = set(ready)
+    return [str(r["name"]) for r in rows
+            if r.get("owner") == account and r.get("state") == "IN FLIGHT" and not r.get("carrier")
+            and r.get("name") not in held and not shares(tip, str(r.get("tip") or ""))]
+
+
 def train_due(ready: Sequence[Ready], n: int, oldest_min: float, rules: Mapping[str, Any],
-              is_docs_only: Callable[[Ready], bool]) -> str | None:
+              is_docs_only: Callable[[Ready], bool], partners: Sequence[str] | None) -> str | None:
     """THE ONE RULE OF WHEN A TRAIN IS BUILT -> why it is due now, or None (it waits). Every train costs one whole-population
     gate however many branches it carries, so a train is built when it pays for that gate:
       * `n` READY branches (the measured train size) fill it;
       * two or more READY branches form a train, docs-only branches among them: they ride one landing with the rest;
-      * ONE READY branch goes only after it has waited `train.lone_wait_min` (`train.docs_lone_wait_min` when its diff is
-        docs and kb only: it carries no code risk and has more to gain from a batch), so a lone branch never waits forever."""
+      * ONE READY branch waits only while a branch of its account could join its train (`partners`, `possible_partners`).
+        With none it goes at once: waiting buys nothing. With some it goes once it has waited `train.lone_wait_min`
+        (`train.docs_lone_wait_min` when its diff is docs and kb only: it carries no code risk and has more to gain from a
+        batch), so a lone branch never waits forever. `partners` None (the survey was not read) is the bound alone: an
+        unknown never shortens the wait and never lengthens it."""
     if len(ready) >= n:
         return f"{len(ready)} READY branch(es) fill N={n}"
     if len(ready) >= 2:
         return f"{len(ready)} READY branches form a train"
     if not ready:
         return None
+    if partners is not None and not partners:
+        return f"the one READY branch has waited {oldest_min:.0f} min and no branch of its account could join its train"
     docs = is_docs_only(ready[0])
     bound = float(rules["docs_lone_wait_min" if docs else "lone_wait_min"])
     if oldest_min >= bound:
@@ -225,8 +358,7 @@ def bisect_next(state: dict, green: bool | None) -> dict:
     `confirmed` says whether a gate of exactly members[lo:hi] was red (absent: True, the train's own red gate). A RED half
     is confirmed; the half a GREEN one leaves is red only by ELIMINATION, never gated alone. A member is named only from a
     confirmed range: one left by elimination is gated alone first, and GREEN there ends the search `unreproduced`, naming
-    nobody (a red every subset passed is no member's). A bisection may start
-    unconfirmed (`train_lane.on_hung`: a hang is a sample, not a test's verdict), so even a train of one is gated again."""
+    nobody (a red every subset passed is no member's)."""
     members, lo, hi = state["members"], state["lo"], state["hi"]
     confirmed = state.get("confirmed", True)
     if not 0 <= lo < hi <= len(members):
@@ -243,6 +375,141 @@ def bisect_next(state: dict, green: bool | None) -> dict:
     if hi - lo == 1:
         return {**out, "red": members[lo]} if confirmed else {**out, "ask": [members[lo]]}
     return {**out, "ask": members[lo:lo + (hi - lo + 1) // 2]}
+
+
+#: A probe's answer for one check (scripts/probe.py). Only PASS and FAIL are observations; UNOBSERVED and NOT RUN answer
+#: nothing and are taken again once (PROBE_TRIES), and a check no probe could observe goes to the whole-population control.
+PASS, FAIL, UNOBSERVED, NOT_RUN = "PASS", "FAIL", "UNOBSERVED", "NOT RUN"
+PROBE_TRIES = 2
+#: The probe targets: the base alone, the base with one member merged, the base with a prefix of the members merged.
+BASE, MEMBER, PREFIX = "base", "member", "prefix"
+
+
+def observed(probes: Sequence[Mapping[str, Any]], target: str, members: Sequence[str],
+             checks: Sequence[str]) -> tuple[dict[str, str], list[str], list[str]]:
+    """What the probes of (`target`, `members`) observed of `checks` -> ({check: PASS|FAIL}, the checks to probe (again),
+    the checks PROBE_TRIES probes could not observe)."""
+    seen: dict[str, str] = {}
+    tries: dict[str, int] = {}
+    for p in probes:
+        if p.get("target") != target or list(p.get("members") or []) != list(members):
+            continue
+        for c, a in (p.get("answers") or {}).items():
+            if a in (PASS, FAIL):
+                seen[c] = a
+            else:
+                tries[c] = tries.get(c, 0) + 1
+    left = [c for c in checks if c not in seen]
+    return seen, [c for c in left if tries.get(c, 0) < PROBE_TRIES], [c for c in left if tries.get(c, 0) >= PROBE_TRIES]
+
+
+def locate(failed: Sequence[str], members: Sequence[str], probes: Sequence[Mapping[str, Any]],
+           control: Mapping[str, Any] | None = None,
+           offenders: Mapping[str, tuple[str, str]] | None = None) -> dict[str, Any]:
+    """THE SEARCH OF A RED TRAIN (DESIGN-landing-pipeline.md section 4). Pure: the lane runs what it asks and journals each
+    answer. `failed`: the checks of the train's red gate (F); `members`: in merge order; `probes`: every probe so far, each
+    {target, members, answers: {check: PASS|FAIL|UNOBSERVED|NOT RUN}}; `control`: the base's whole-population gate once
+    read ({class: GREEN or RED, failed: the probe-spelled checks it failed}; a HUNG control is a sample the lane gates
+    again, never an answer); `offenders`: {member: (path, line)}, each member a finding line of the red gate names a
+    changed path of (`path_offenders`, step 0): they are named at once, with no probe and no gate. A red that names no
+    check (a host lost twice, RED — UNJUDGED TWICE) has nothing a probe can ask, so its search starts at step 4.
+    -> the next thing to do:
+      {"probe": {"target", "members", "checks"}}  a probe of the base (step 1), one member (2) or a prefix of the merge (3);
+      {"control": True}                           the base's whole-population gate (4);
+      {"halves": True}                            the train searched by halves with whole-population gates (4);
+      {"located": {"named": {member: [checks]}, "beside": {member: [the members merged before it]}, "main": [checks],
+                   "main_red": whether the base itself is red (a RED control may name no probe-spelled check), "why"}}.
+    Past step 0, a member is named only when a check passes at the base and fails with it, both observed by a probe. A probe's red on
+    a check outside F is no answer to this search: only the checks of F are asked and read."""
+    F = list(dict.fromkeys(failed))
+    n = len(members)
+    if named_by := [m for m in members if m in (offenders or {})]:
+        hits = {m: (offenders or {})[m] for m in named_by}
+        return {"located": {"named": {m: F or [line] for m, (_, line) in hits.items()}, "beside": {}, "main": [],
+                            "why": "the red gate's finding names a path its member changes: "
+                                   + "; ".join(f"{line.strip()[:200]} names {path}, which {m} changes"
+                                               for m, (path, line) in hits.items())}}
+    if F:
+        seen, todo, lost = observed(probes, BASE, [], F)
+        if todo:
+            return {"probe": {"target": BASE, "members": [], "checks": todo}}
+        main = [c for c in F if seen.get(c) == FAIL]
+        left = [c for c in F if seen.get(c) == PASS]
+        named: dict[str, list[str]] = {}
+        beside: dict[str, list[str]] = {}
+        for m in members:
+            seen, todo, gone = observed(probes, MEMBER, [m], left)
+            if todo:
+                return {"probe": {"target": MEMBER, "members": [m], "checks": todo}}
+            if fails := [c for c in left if seen.get(c) == FAIL]:
+                named[m] = fails
+            lost += [c for c in gone if c not in lost]
+        unexplained = [c for c in left if c not in lost and not any(c in v for v in named.values())]
+        if unexplained and n > 1:
+            found = _shortest_failing_prefix(probes, members, unexplained)
+            if "probe" in found:
+                return found
+            if (k := found.get("k")) is not None:
+                red = members[k - 1]
+                seen, _, _ = observed(probes, PREFIX, members[:k], unexplained)
+                named[red] = [*named.get(red, []), *(c for c in unexplained if seen.get(c) == FAIL and c not in named.get(red, []))]
+                beside[red] = list(members[:k - 1])
+        if named or main:
+            rest = [c for c in F if c not in main and not any(c in v for v in named.values())]
+            said = [*(f"{c} fails at the base (MAIN RED)" for c in main),
+                    *(f"{', '.join(v)} passes at the base and fails with {m}"
+                      + (f" merged after {', '.join(beside[m])}" if m in beside else "") for m, v in named.items())]
+            why = "a probe reproduced the red: " + "; ".join(said)
+            if rest:
+                why += f"; no probe reproduced {', '.join(rest)}, which the remainder's gate tests again"
+            return {"located": {"named": named, "beside": beside, "main": main, "main_red": bool(main), "why": why}}
+    # step 4: no probe reproduced the red, so the whole population is its control
+    if control is None:
+        return {"control": True}
+    if control.get("class") == "RED":
+        failed = list(control.get("failed") or [])
+        checks = [c for c in failed if c in F] or failed
+        return {"located": {"named": {}, "beside": {}, "main": checks, "main_red": True,
+                            "why": "the base's own whole-population gate is RED (MAIN RED)"
+                                   + ("" if checks else ", naming no check a probe can ask: the record clears when "
+                                                        "origin/main moves")}}
+    if control.get("class") != "GREEN":
+        raise ValueError(f"the base's control reads {control.get('class')}: only a GREEN or RED control is an answer "
+                         "(a HUNG one is a sample, gated again)")
+    if n == 1:
+        return {"located": {"named": {members[0]: F or ["the train's gate"]}, "beside": {}, "main": [],
+                            "why": "no probe reproduced the red; the base's whole-population gate is GREEN and this train "
+                                   "of one is RED: its member"}}
+    return {"halves": True}
+
+
+def _shortest_failing_prefix(probes: Sequence[Mapping[str, Any]], members: Sequence[str],
+                             checks: list[str]) -> dict[str, Any]:
+    """Step 3: the shortest prefix of the merge, by halves, on which a probe fails a check of `checks` (a prefix of one
+    is its member alone, which passed). -> {"probe": ...} to ask, {"k": its length}, or {} when the whole merge passes or
+    cannot be observed (the red is the population's: step 4)."""
+    def answer(k: int) -> bool | None | dict[str, Any]:
+        seen, todo, _ = observed(probes, PREFIX, members[:k], checks)
+        if any(seen.get(c) == FAIL for c in checks):
+            return True
+        if todo:
+            return {"probe": {"target": PREFIX, "members": list(members[:k]), "checks": todo}}
+        return False if all(seen.get(c) == PASS for c in checks) else None
+    whole = answer(len(members))
+    if isinstance(whole, dict):
+        return whole
+    if whole is not True:
+        return {}
+    lo, hi = 1, len(members)
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        got = answer(mid)
+        if isinstance(got, dict):
+            return got
+        if got is None:
+            return {}
+        lo, hi = (lo, mid) if got else (mid, hi)
+    return {"k": hi}
 
 
 def waiting_ready(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
@@ -370,11 +637,11 @@ def train_report(train_id: str, branch: str, worktree: str, base: str, head: str
 
 def train_owner(members: Sequence[Ready]) -> str:
     """The owning account lane of a train of `members`: theirs, which must be ONE account's (each account
-    trains, reviews and lands its own branches). Raises SystemExit naming the members of a mixed train, which is never
-    built: no reader could say whose lanes land it."""
+    trains, reviews and lands its own branches). Raises TrainError MIXED_OWNERS naming the members of a mixed train, which
+    is never built: no reader could say whose lanes land it."""
     owners = {m.owner for m in members}
     if len(owners) != 1:
-        raise SystemExit("a train is one account's branches (kb/Work PB6759), and these are "
+        raise TrainError(TrainError.MIXED_OWNERS, "a train is one account's branches (kb/Work PB6759), and these are "
                          + (", ".join(f"{m.branch}: {m.owner}" for m in members) or "none") + ": not built")
     return owners.pop()
 
@@ -382,8 +649,8 @@ def train_owner(members: Sequence[Ready]) -> str:
 def release(pending: pathlib.Path, tested: Callable[[pathlib.Path, str, str], tuple[bool, str]]) -> pathlib.Path:
     """Publish a built train's report: `tested(worktree, head, base)` (-> (ok, the evidence line),
     `enqueue.tested_locally` in the real run) must find a GREEN gate record covering the train worktree's tip; then the
-    `.pending` file is renamed to its report name with the evidence line in its Gate section. Raises SystemExit when the
-    gate is not GREEN there: the train stays unreviewed and unlandable.
+    `.pending` file is renamed to its report name with the evidence line in its Gate section. Raises TrainError NOT_GREEN
+    when the gate is not GREEN there: the train stays unreviewed and unlandable.
     ⛔ THE RELEASED HEAD IS THE GATED TIP: the report's `**HEAD:**` is rewritten to the tip the GREEN record
     covers, and a `## Commits on the train after its build` section lists every commit since the build's head (`**built:**`):
     a report whose HEAD is the build's while commits sit on top of it describes no commit of the tip, so the branch survey
@@ -393,15 +660,16 @@ def release(pending: pathlib.Path, tested: Callable[[pathlib.Path, str, str], tu
     m_base = re.search(r"\*\*base:\*\* `([^`]+)`", text)
     m_head = re.search(r"\*\*HEAD:\*\* `([^`]+)`", text)
     if not (m_wt and m_base and m_head and pending.name.endswith(PENDING) and GATE_PLACEHOLDER in text):
-        raise SystemExit(f"{pending}: not an unreleased train report (no worktree, base, HEAD or gate placeholder)")
+        raise TrainError(TrainError.MALFORMED,
+                         f"{pending}: not an unreleased train report (no worktree, base, HEAD or gate placeholder)")
     built = (re.search(r"\*\*built:\*\* `([^`]+)`", text) or m_head).group(1)
     wt = pathlib.Path(m_wt.group(1))
     rc, head = git("rev-parse", "HEAD", cwd=wt)
     if rc:
-        raise SystemExit(f"{wt}: no train worktree to read ({head})")
+        raise TrainError(TrainError.MISSING, f"{wt}: no train worktree to read ({head})")
     ok, evidence = tested(wt, head, m_base.group(1))
     if not ok:
-        raise SystemExit(f"NOT RELEASED: {evidence}")
+        raise TrainError(TrainError.NOT_GREEN, f"NOT RELEASED: {evidence}")
     rc, log = git("log", "--format=- `%h` %s", f"{built}..{head}", cwd=wt)
     after = (log or "none") if rc == 0 else f"unreadable: the build's head {built} is not in the train's history ({log})"
     body = text.replace(GATE_PLACEHOLDER, f"GREEN: {evidence}")
@@ -413,20 +681,50 @@ def release(pending: pathlib.Path, tested: Callable[[pathlib.Path, str, str], tu
     return out
 
 
-def release_train(train_id: str, reports_dir: pathlib.Path) -> pathlib.Path:
-    """`release` of train `train_id`'s pending report against the gate record a landing reads (`enqueue.tested_locally`):
-    the one release the `release` verb and the train lane both call."""
-    import enqueue  # noqa: PLC0415  (the one reader of the gate record a landing reads; it imports this module)
-    return release(pending_report(train_id, reports_dir),
-                   lambda wt, head, base: (lambda t: (t.ok, t.text))(enqueue.tested_locally(wt, head, base)))
+def release_train(train_id: str, reports_dir: pathlib.Path,
+                  tested: Callable[[pathlib.Path, str, str], tuple[bool, str]] | None = None) -> pathlib.Path:
+    """ENSURE train `train_id` is released (DESIGN-landing-pipeline.md section 7.3): its released report when one exists (a
+    release already made is the result, never an error), else `release` of its pending report against the gate record a
+    landing reads (`tested`, default `enqueue.tested_locally`). The one release the `release` verb and the train lane both
+    call. TrainError MISSING when the train has neither."""
+    if (done := report_of(train_id, reports_dir, "")) is not None:
+        return done
+    if tested is None:
+        import enqueue  # noqa: PLC0415  (the one reader of the gate record a landing reads; it imports this module)
+
+        def tested(wt: pathlib.Path, head: str, base: str) -> tuple[bool, str]:
+            t = enqueue.tested_locally(wt, head, base)
+            return t.ok, t.text
+    return release(pending_report(train_id, reports_dir), tested)
+
+
+def report_of(train_id: str, reports_dir: pathlib.Path, suffix: str) -> pathlib.Path | None:
+    """Train `train_id`'s report whose name ends `-report.md<suffix>` (`""` released, PENDING, SHELVED), or None;
+    TrainError MALFORMED when more than one names it."""
+    found = [p for p in (sorted(reports_dir.glob(f"w*-report.md{suffix}")) if reports_dir.is_dir() else [])
+             if p.name.endswith(f"-report.md{suffix}")
+             and f"**Train:** `{train_id}`" in p.read_text(encoding="utf-8", errors="replace")[:2000]]
+    if len(found) > 1:
+        raise TrainError(TrainError.MALFORMED,
+                         f"train {train_id}: {len(found)} reports `*-report.md{suffix}` in {reports_dir}, expected one")
+    return found[0] if found else None
 
 
 def pending_report(train_id: str, reports_dir: pathlib.Path) -> pathlib.Path:
-    """The `.pending` report of train `train_id` (SystemExit when there is none or more than one)."""
-    found = [p for p in reports_dir.glob(f"w*-report.md{PENDING}") if f"**Train:** `{train_id}`" in p.read_text(encoding="utf-8")]
-    if len(found) != 1:
-        raise SystemExit(f"train {train_id}: {len(found)} unreleased report(s) in {reports_dir}, expected one")
-    return found[0]
+    """The `.pending` report of train `train_id` (TrainError MISSING when there is none, MALFORMED when more than one)."""
+    if (found := report_of(train_id, reports_dir, PENDING)) is None:
+        raise TrainError(TrainError.MISSING, f"train {train_id}: no unreleased report in {reports_dir}")
+    return found
+
+
+def shelve_train(train_id: str, why: str, reports_dir: pathlib.Path) -> pathlib.Path | None:
+    """ENSURE train `train_id`'s report is shelved (section 7.3): the shelved report when one exists, else `shelve` of the
+    pending one; None when the train has neither (a build that wrote no report, or a released train: its stop is the
+    review lane's finisher's, and only `park_released` shelves it)."""
+    if (done := report_of(train_id, reports_dir, SHELVED)) is not None:
+        return done
+    pending = report_of(train_id, reports_dir, PENDING)
+    return shelve(pending, why) if pending is not None else None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -503,18 +801,38 @@ def audit_offenders(run: AuditRun, paths: dict[str, Iterable[str]]) -> dict[str,
 
 def path_offenders(lines: Iterable[str], paths: dict[str, Iterable[str]]) -> dict[str, tuple[str, str]]:
     """{member: (the path, the first line naming it)} — each member a line of a CHECK's finding names a path of
-    (`paths`: {member: every path it changes against the train's base}), matched on a path boundary with either slash.
-    The one attribution of a check's red to a member: a train's audit pre-check (`audit_offenders`) and a refusal at
-    enqueue (`refuse`)."""
+    (`paths`: {member: every path it changes against the train's base}), matched on a path boundary with either slash
+    (`names_path`). The one attribution of a check's red to a member: a train's audit pre-check (`audit_offenders`) and
+    the train lane's search, whose first step (`train_lane.path_offenders`) hands `locate` its `offenders`."""
     out: dict[str, tuple[str, str]] = {}
     for line in lines:
-        flat = line.replace("\\", "/")
+        tokens = path_tokens(line)
         for member, changed_paths in paths.items():
-            hit = next((p for p in changed_paths
-                        if re.search(r"(?<![\w./-])" + re.escape(p) + r"(?![\w/-])", flat)), None)
+            hit = next((p for p in changed_paths if any(names_path(t, p) for t in tokens)), None)
             if hit is not None and member not in out:
                 out[member] = (hit, line)
     return out
+
+
+def path_tokens(line: str) -> list[str]:
+    """The path-shaped words of a finding line, either slash read as `/`, a sentence's closing period dropped (`a:4:`,
+    `'…'` and `#Member` end a word: they are not path characters)."""
+    return [w.rstrip(".") for w in re.findall(r"[\w./-]+", line.replace("\\", "/")) if "/" in w or "." in w]
+
+
+def names_path(token: str, path: str) -> bool:
+    """A finding's word names the repository path `path` when it IS the path, or spells it ABSOLUTELY (a CI log's
+    `/home/runner/work/COBOL/COBOL/.githooks/pre-commit`, a Windows `E:/COBOL/...` whose drive the colon split off), or
+    spells it relative to its top-level directory (a tool run there, as generate.py prints `cases/<dir>/<file>` of
+    `conformance-suite/`). A relative word that is only some other suffix of the path, or a prefix of it, names nothing,
+    and an absolute word names no top-level file (`/…/src/A.cs` ends with `/A.cs`, and nothing in the word says where the
+    checkout's root is)."""
+    if token == path:
+        return True
+    if token.startswith("/") and "/" in path and token.endswith("/" + path):
+        return True
+    _, sep, below = path.partition("/")
+    return bool(sep) and "/" in token and token == below
 
 
 def train_reports(reports_dir: pathlib.Path) -> list[pathlib.Path]:
@@ -532,12 +850,35 @@ def train_reports(reports_dir: pathlib.Path) -> list[pathlib.Path]:
     return out
 
 
+def shelved_branches(reports_dir: pathlib.Path) -> dict[str, str]:
+    """{train branch: its shelved report's file name} of every train whose report is shelved (`.red`: a RED train or
+    bisection subset, or a released train parked: `shelve`) and that no live train report (pending or released,
+    `train_reports`) names: the train is over and its members ride later trains on their own branches. It has two
+    readers: the survey reads its branch SHELVED and `prune_worktrees.py --apply` removes it once no member's report
+    takes its own commits (`park_released`; the survey's `takers`), and the landing tick closes its pull request
+    (`land_lane.close_shelved_trains`); DESIGN-landing-pipeline.md section 7.4."""
+    def branches(paths: Iterable[pathlib.Path]) -> dict[str, str]:
+        out = {}
+        for p in paths:
+            try:
+                head = p.read_text(encoding="utf-8", errors="replace")[:2000]
+            except OSError:
+                continue
+            if TRAIN_FIELD.search(head) and (m := TRAIN_BRANCH.search(head)):
+                out[m.group(1)] = p.name
+        return out
+    if not reports_dir.is_dir():
+        return {}
+    live = branches(train_reports(reports_dir))
+    return {b: name for b, name in branches(sorted(reports_dir.glob(f"w*-report.md{SHELVED}"))).items() if b not in live}
+
+
 def live_trains(reports_dir: pathlib.Path, tip_of: Callable[[str], str | None],
                 landed: Callable[[str], bool]) -> dict[str, str]:
     """{member branch: train id} of every LIVE train: its report is pending (being gated) or released (being reviewed and
     landed), and its train branch exists and is not on main. A member such a train carries waits for no train: the
-    planner leaves it out and the solo refusal does not count it. A shelved train (RED, or refused at
-    enqueue: `refuse`) carries nothing, and neither does one whose branch is gone or landed. A member whose tip is no
+    planner leaves it out and the solo refusal does not count it. A shelved train (RED, or a released one parked:
+    `park_released`) carries nothing, and neither does one whose branch is gone or landed. A member whose tip is no
     longer the tip the train merged (its agent went on and re-reported READY at a new head) is not carried
     either: the train does not contain its new commits, and its newer READY report rides the next train."""
     out: dict[str, str] = {}
@@ -565,99 +906,172 @@ def released_report(train_branch: str, reports_dir: pathlib.Path) -> pathlib.Pat
 
 
 @dataclasses.dataclass(frozen=True)
-class Refusal:
-    """What `refuse` did: the shelved report, the members READY again, and the members turned SPLIT."""
-    shelved: pathlib.Path
-    ready: list[str]
-    split: list[str]
+class OwnCommit:
+    """One commit of a train's own (`own_commits`): its sha and subject, the paths it changes, and whether it is a
+    DEVLOG stamp (it adds or renames a numbered entry, `devlog.ENTRY_NAME`: the train's one entry, which its members'
+    pending entries fold into)."""
+    sha: str
+    subject: str
+    paths: tuple[str, ...]
+    stamp: bool = False
 
 
-def refuse(train_branch: str, why: str, reports_dir: pathlib.Path,
-           tips: Callable[[str], str | None] | None = None, evidence: str = "",
-           changed_since: Callable[[str, str], Iterable[str]] | None = None) -> Refusal | None:
-    """A released train that `enqueue.py land` REFUSED exit 6 (a landing check its gate did not run):
-    shelve its report (`shelve`, with a `## Refused at enqueue` section quoting `why`), so it carries no member, and
-    return each member to the next train — but a member the refusal NAMES: a line of `why` or of `evidence` (the
-    refusing check's own lines of the landing's log, `enqueue.refusing_output`; never a passing check's, whose warnings
-    name paths the refusal does not concern) names a path the member changes against the train's base (`path_offenders`, the attribution the
-    train's audit pre-check uses), and the member is still at the tip the train merged. A landing check is
-    deterministic, so that member would be refused again unchanged: its own newest report turns SPLIT with the refusal
-    (`turn_split`) and the wave planner plans its finisher. A refusal that names no member blames none
-    (blaming every member of a twice-refused train would send finishers to branches with nothing to fix): every
-    landing check that reads the branch alone is also a gate audit (gate_audits.AUDITS: WORK REGISTER, RETIRED NAMES,
-    DIAGNOSTIC PREFIX, CODE READ LANDING), so the next train's pre-check or its gate meets the same red and attributes
-    it there, by path or by bisection. None when `train_branch` has no released train report."""
+def train_tips(branch: str) -> list[str]:
+    """The tips of a train's branch that hold its commits: the local branch (the train's worktree commits there) and
+    origin's copy (a finisher pushes there), each that exists, once."""
+    out = []
+    for ref in (f"refs/heads/{branch}", f"refs/remotes/origin/{branch}"):
+        rc, sha = git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+        if rc == 0 and sha and sha not in out:
+            out.append(sha)
+    return out
+
+
+def own_commits(tips: Sequence[str], built: str, main: str = "refs/remotes/origin/main") -> list[OwnCommit]:
+    """THE TRAIN'S OWN COMMITS (DESIGN-landing-pipeline.md section 7.4), the one reader of them, from git: the non-merge
+    commits reachable from the train's `tips` (`train_tips`) and from neither its build's head (`built`, the report's
+    `**built:**`) nor `main`, oldest first. They were made on the train after its build (a finisher's fix, a DEVLOG
+    stamp) and exist on no member's branch: deleting the train's branch deletes them. TrainError GIT when git cannot
+    read them: a train whose commits cannot be read is never parked."""
+    if not tips:
+        return []
+    rc, out = git("log", "--no-merges", "--reverse", "--format=%x00%H%x09%s", "--name-status", *tips, f"^{built}",
+                  f"^{main}", "--")
+    if rc:
+        raise TrainError(TrainError.GIT, f"the train's own commits (past its build {built[:12]} and {main}) cannot be "
+                         f"read: {out}")
+    commits = []
+    for block in out.split("\x00")[1:]:
+        head, _, rest = block.partition("\n")
+        sha, _, subject = head.partition("\t")
+        changes = [line.split("\t") for line in rest.splitlines() if "\t" in line]
+        stamp = any(ch[0][:1] in "AR" and ch[-1].startswith(devlog.DIR + "/")
+                    and devlog.ENTRY_NAME.match(ch[-1].split("/", 1)[1]) for ch in changes)
+        commits.append(OwnCommit(sha.strip(), subject, tuple(p for ch in changes for p in ch[1:]), stamp))
+    return commits
+
+
+def parked_takers(members: Sequence[tuple[str, str | None]], base: str,
+                  own: Sequence[OwnCommit]) -> dict[str, list[OwnCommit]]:
+    """WHO TAKES A PARKED TRAIN'S OWN COMMITS (section 7.4): {member branch: the commits it takes, oldest first}, in the
+    report's member order. A train of one member: that member takes every commit (it merges the train's branch, which
+    contains its tip). A train of several: each member takes every commit that changes a path it changed against the
+    train's base (`git diff base...tip` at the tip the train merged; a commit that changes two members' paths is in
+    both), and a commit that changes no member's path goes to the first member, so no commit is left behind; a DEVLOG
+    stamp goes to nobody (each member keeps its own pending entry, which the train that lands it stamps). A member that
+    takes nothing is left out."""
+    if not own or not members:
+        return {}
+    if len(members) == 1:
+        return {members[0][0]: list(own)}
+    paths = {m: set(_changed_since(base, tip)) if tip else set() for m, tip in members}
+    out: dict[str, list[OwnCommit]] = {}
+    for c in own:
+        if c.stamp:
+            continue
+        for m in [m for m, _ in members if paths[m] & set(c.paths)] or [members[0][0]]:
+            out.setdefault(m, []).append(c)
+    return {m: out[m] for m, _ in members if m in out}
+
+
+#: How a member takes a parked train's commits (its `## Train PARKED` section's `**take:**`): the train's branch merged
+#: (a train of one member), or each listed commit cherry-picked (a train of several).
+TAKE_MERGE, TAKE_PICK = "merge", "cherry-pick"
+
+
+def parked_section(branch: str, head: str, why: str, taken: Sequence[OwnCommit], take: str) -> str:
+    """The lane's record under a member's `## Train PARKED` turn-back (`park_released`): the train's branch, its head
+    and how the member takes its commits on the first line (reports.PARKED_TRAIN_FIELD), why the lane parked the train, and
+    each commit the member takes, oldest first, by sha and subject."""
+    how = (f"merge the train's branch into this branch (`git merge {head[:12]}`: it contains the tip of this branch the "
+           "train merged); the train's stamped DEVLOG entry comes with it and keeps its number (the next stamp folds "
+           "into it: devlog.own_entries, fold_into_own)" if take == TAKE_MERGE else
+           "cherry-pick each commit below into this branch, oldest first (each changes a path this branch changed, or "
+           "no member's path and this branch is the train's first member)")
+    return (f"**train:** `{branch}` · **head:** `{head[:12]}` · **take:** `{take}`\n"
+            f"The lane parked the train ({why.strip()}) with commits of its own: made on it after its build, they are on no "
+            f"member's branch and not on main, and its branch is deleted once no member's report takes them. Take them: "
+            f"{how}; then merge origin/main.\n" + "\n".join(f"- `{c.sha[:12]}` {c.subject}" for c in taken))
+
+
+def park_released(train_branch: str, why: str, reports_dir: pathlib.Path) -> pathlib.Path | None:
+    """PARK a released train (DESIGN-landing-pipeline.md section 7.4: the STOPPED row past its deadline, its finisher's
+    recovery exhausted). An ENSURE, the members first and the shelving last, so a tick that dies between them leaves a
+    live train whose next park completes it:
+    1. the train's own commits (`own_commits` over `train_tips`) go to the members that take them (`parked_takers`):
+       each such member's newest report turns SPLIT under reports.TRAIN_PARKED (`turn_split`, `parked_section`), so it
+       is TURNED BACK and the lane's finisher job brings them into its branch before the train's branch is deleted;
+    2. the released report is shelved with a `## Parked` section quoting `why` and naming those members (`shelve`), so
+       the train carries no member (`live_trains`) and the planner offers each one not turned back, at the tip the
+       train merged, to the next train.
+    A train with no commit of its own turns nobody back. -> the shelved report, or None when `train_branch` has no
+    released train report (no train, or one already shelved). TrainError GIT when its commits cannot be read, NOT_READY
+    when a member that takes some has no newest report or one that is neither READY nor already turned back under
+    TRAIN_PARKED: nothing is shelved, and the review lane's next hold parks it again, saying why."""
     report = released_report(train_branch, reports_dir)
     if report is None:
         return None
-    text = report.read_text(encoding="utf-8")
+    text = reports_mod.read_text(report)
+    built = re.search(r"\*\*built:\*\* `([^`]+)`", text) or re.search(r"\*\*HEAD:\*\* `([^`]+)`", text)
+    base = re.search(r"\*\*base:\*\* `([^`]+)`", text)
+    tips = train_tips(train_branch)
+    own = own_commits(tips, built.group(1)) if built else []
     members = train_members(text)
-    base = TRAIN_BASE.search(text)
-    shelved = shelve(report, f"REFUSED at enqueue (exit 6): {why}")
-    newest = newest_by_branch(reports_mod.load_reports(reports_dir, None))
-    at_merged = {m: merged for m, merged in members
-                 if merged and (now := (tips or tip_of)(m)) and same_commit(merged, now)}
-    paths = {m: list((changed_since or _changed_since)(base.group(1), merged)) for m, merged in at_merged.items()} \
-        if base else {}
-    named = path_offenders([why, *evidence.splitlines()], paths)
-    ready, split = [], []
-    for m, merged in members:
-        own = newest.get(m)
-        if m in named and own is not None and own.ready:
-            hit, line = named[m]
-            turn_split(own, REFUSED, f"A train carried this branch at `{merged}` and `enqueue.py land` refused it as "
-                                     f"{train_branch} (exit 6, a landing check) naming {hit}, which this branch changes: "
-                                     f"`{line.strip()[:200]}`\n{why}\nFix the cause on this branch and report READY at "
-                                     f"the new head.")
-            split.append(m)
-        else:
-            ready.append(m)
-    return Refusal(shelved, ready, split)
+    takers = parked_takers(members, base.group(1) if base else "", own)
+    newest = newest_by_branch(reports_mod.load_reports(reports_dir))
+    take = TAKE_MERGE if len(members) == 1 else TAKE_PICK
+    for m, taken in takers.items():
+        if (rep := newest.get(m)) is None:
+            raise TrainError(TrainError.NOT_READY, f"member {m} takes {len(taken)} commit(s) of the parked train "
+                             f"{train_branch} and has no report to turn back")
+        turn_split(rep, reports_mod.TRAIN_PARKED, parked_section(train_branch, tips[0], why, taken, take))
+    went = (f"\nIts own commits ({len(own)}) went to {', '.join(f'`{m}`' for m in takers)}, each turned back under "
+            f"`{reports_mod.TRAIN_PARKED}`: its branch is kept until they take them." if takers else "")
+    return shelve(report, why + went)
 
 
 def shelve(report: pathlib.Path, why: str) -> pathlib.Path:
     """Shelve a train's report as `<report name>.red`: a RED train's (or bisection subset's) PENDING report with the gate's
-    evidence in its Gate section, or a RELEASED report the landing refused (`refuse`) with a `## Refused
-    at enqueue` section. The train is never reviewed or landed, and it carries none of its members any more
-    (`live_trains`)."""
+    evidence in its Gate section, or a RELEASED report of a parked train (`park_released`) with a `## Parked` section.
+    The train is never reviewed or landed, and it carries none of its members any more (`live_trains`)."""
     text = report.read_text(encoding="utf-8")
     if report.name.endswith(PENDING):
         out = report.with_name(report.name[:-len(PENDING)] + SHELVED)
         text = text.replace(GATE_PLACEHOLDER, f"RED: {why}")
     elif report.name.endswith("-report.md") and TRAIN_FIELD.search(text):
         out = report.with_name(report.name + SHELVED)
-        text = text.rstrip("\n") + f"\n\n{REFUSED}\n{why}\n"
+        text = text.rstrip("\n") + f"\n\n{PARKED_SECTION}\n{why}\n"
     else:
-        raise SystemExit(f"{report}: not a train report")
+        raise TrainError(TrainError.MALFORMED, f"{report}: not a train report")
     out.write_text(text, encoding="utf-8", newline="\n")
     report.unlink()
     return out
 
 
-#: The section `mark_red` appends to a member's report: a red gate's bisection ended on it, or (build's pre-check)
-#: an audit red named its path before any gate ran.
-GATE_RED_SECTION = "Train gate RED"
-AUDIT_RED_SECTION = "Train audits RED"
-#: A member whose merge into the train conflicts (build's _merge_members).
-MERGE_CONFLICT_SECTION = "Train merge CONFLICT"
-
-
-def mark_red(report: Report, why: str, section: str = GATE_RED_SECTION) -> None:
-    """The member a red train's bisection ended on drops to the next train: its own newest report turns
-    SPLIT (`turn_split`) with a `## <section>` section (`## Train gate RED`, or `## Train audits RED` for build's audit
-    pre-check) naming the evidence."""
-    turn_split(report, f"## {section}", why)
+def mark_red(report: Report, why: str, heading: str = reports_mod.GATE_RED) -> None:
+    """The member a red train's search named drops to the next train: its own newest report turns SPLIT (`turn_split`)
+    under `heading` (reports.GATE_RED, or reports.AUDIT_RED for build's audit pre-check) naming the evidence."""
+    turn_split(report, heading, why)
 
 
 def turn_split(report: Report, heading: str, why: str) -> None:
-    """The status READY of a member's own newest report becomes SPLIT, and a `heading` section says why, so the branch is
-    no READY branch any more (it rides no train until a new report covers a new tip) and the wave planner plans its
-    finisher, as for any SPLIT report whose branch holds unlanded work. SystemExit when the report does not say READY."""
-    lines = report.path.read_text(encoding="utf-8").split("\n")
+    """THE TURN-BACK (DESIGN-landing-pipeline.md section 7.4, TURNED BACK): the status READY of a member's own newest
+    report becomes SPLIT and a `heading` section (one of reports.TURN_BACKS, the one vocabulary the report reader reads
+    a turn-back by) says why, so the branch is no READY branch any more and the lane's finisher job takes it; the lane
+    writes READY at its new head when that job closes. An ENSURE (section 7.3): a SPLIT report whose newest turn-back is
+    `heading` is left as it is, and a report the lane wrote READY again is turned back again under a new section;
+    TrainError NOT_READY when it is neither; ValueError for a heading outside the vocabulary."""
+    if heading not in reports_mod.TURN_BACKS:
+        raise ValueError(f"{heading!r} is no turn-back heading ({', '.join(reports_mod.TURN_BACKS)})")
+    text = reports_mod.read_text(report.path)
+    lines = text.split("\n")
     header = reports_mod.header_lines(lines)
     found = reports_mod.status_line(header)
+    if found and found[1] == "SPLIT" and reports_mod.turn_backs(text)[-1:] == [heading]:
+        return
     if not found or found[1] != "READY":
-        raise SystemExit(f"{report.path}: its status is {found[1] if found else 'unreadable'}, not READY")
+        raise TrainError(TrainError.NOT_READY,
+                         f"{report.path}: its status is {found[1] if found else 'unreadable'}, not READY")
     out = [re.sub(r"\bREADY\b", "SPLIT", ln, count=1) if i < len(header) and reports_mod.STATUS_WORD.match(ln.strip()) else ln
            for i, ln in enumerate(lines)]
     report.path.write_text("\n".join(out).rstrip("\n") + f"\n\n{heading}\n" + why + "\n", encoding="utf-8",
@@ -711,32 +1125,62 @@ def record_built(cdir: pathlib.Path, train_id: str, n: int, merged: Sequence[Rea
                                  conflicted=sorted(b for b, why in dropped.items() if why.startswith(CONFLICT_DROP)))
 
 
+DROPPED_LINE = re.compile(r"^- `([^`]+)`: (.*)$", re.M)
+
+
+def adopt(train_id: str, worktree: pathlib.Path, reports_dir: pathlib.Path,
+          ready: Sequence[Ready]) -> tuple[str, list[Ready], dict[str, str]] | None:
+    """The train `build` already made (section 7.3: a build that completed is the result, never an error): its branch, its
+    worktree and a report naming it exist -> (the branch, the members of `ready` its report lists, its dropped), or None.
+    A branch or a worktree of the train with no report is a build that died midway: both are removed, so the build starts
+    again from its base. Only the train's own names are touched (`train-<id>` and its worktree)."""
+    branch = f"{TRAIN_PREFIX}{train_id}"
+    has_branch = tip_of(branch) is not None
+    report = next((r for s in ("", PENDING, SHELVED) if (r := report_of(train_id, reports_dir, s)) is not None), None)
+    if has_branch and worktree.is_dir() and report is not None:
+        text = report.read_text(encoding="utf-8")
+        named = {m for m, _ in train_members(text)}
+        drops = text.split("## Dropped to the next train", 1)[1].split("\n## ", 1)[0] if "## Dropped" in text else ""
+        return branch, [r for r in ready if r.branch in named], dict(DROPPED_LINE.findall(drops))
+    if worktree.is_dir():
+        rc, out = git("worktree", "remove", "--force", str(worktree))
+        if rc:
+            raise TrainError(TrainError.GIT, f"the half-built train's worktree {worktree} could not be removed: {out}")
+    if has_branch:
+        rc, out = git("branch", "-D", branch)
+        if rc:
+            raise TrainError(TrainError.GIT, f"the half-built train's branch {branch} could not be deleted: {out}")
+    return None
+
+
 def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: int, k: int,
           reports_dir: pathlib.Path, audits: Callable[[pathlib.Path, str], AuditRun] = gate_audits,
           mark: Callable[[Ready, str], None] | None = None,
-          conflict: Callable[[Ready, str], None] | None = None) -> tuple[str, list[Ready], dict[str, str]]:
-    """Make the train branch `train-<id>` in `worktree` from origin/main, merge `ready` into it, drop each member whose
-    merge conflicts (its READY report turns SPLIT under MERGE_CONFLICT_SECTION through `conflict`, default `mark_red`, so
-    the planner plans its finisher), run the gate's audits on the merged train (`audits`, the pre-check) and drop each member a red audit
-    names (`audit_offenders`): its READY report turns SPLIT (`mark`, default `mark_red` under AUDIT_RED_SECTION, the one
-    drop a red bisection also makes, so no later plan retakes the branch until a new report covers a new tip and the wave
-    planner plans its finisher), the train is rebuilt from its base without it and the audits run again; then write the
-    train's report; -> (the branch, the merged members, {dropped branch: why}). A red no member explains is left to the
-    gate. The train lane's build (train_lane.real_effects) and the `build` verb both come here."""
-    mark = mark or (lambda m, why: mark_red(m.report, why, AUDIT_RED_SECTION))
-    conflict = conflict or (lambda m, why: mark_red(m.report, why, MERGE_CONFLICT_SECTION))
+          base: str | None = None) -> tuple[str, list[Ready], dict[str, str]]:
+    """ENSURE the train branch `train-<id>` is built (DESIGN-landing-pipeline.md section 7.3): a train already built is
+    adopted (`adopt`); otherwise make it in `worktree` from `base` (the base `select` merged onto; default origin/main),
+    merge `ready` into it in order (a merge `select` proved clean that conflicts here is TrainError CONFLICT: the base
+    moved, and the lane plans again; nothing is dropped), run the gate's audits on the merged train (`audits`, the
+    pre-check) and drop each member a red audit names (`audit_offenders`): its READY report turns SPLIT (`mark`, default
+    `mark_red` under reports.AUDIT_RED, the one drop a red bisection also makes, so no later plan retakes the branch until
+    the lane's finisher job closes it READY at a new tip), the train is rebuilt from its base without it
+    and the audits run again; then write the train's report; -> (the branch, the merged members, {dropped branch: why}).
+    A red no member explains is left to the gate. The train lane's build (train_lane.real_effects) and the `build` verb
+    both come here."""
+    mark = mark or (lambda m, why: mark_red(m.report, why, reports_mod.AUDIT_RED))
     train_owner(ready)   # one account's branches, or nothing is built
+    if (done := adopt(train_id, worktree, reports_dir, ready)) is not None:
+        return done
     branch = f"{TRAIN_PREFIX}{train_id}"
-    _, base = git("rev-parse", "origin/main")
+    if base is None:
+        _, base = git("rev-parse", "origin/main")
     rc, out = git("worktree", "add", "-b", branch, str(worktree), base)
     if rc:
-        raise SystemExit(f"git worktree add failed: {out}")
+        raise TrainError(TrainError.GIT, f"git worktree add failed: {out}")
     dropped: dict[str, str] = {}
     candidates = list(ready)
     while True:
-        merged = _merge_members(candidates, train_id, worktree, dropped, conflict)
-        if not merged:
-            raise SystemExit("no member merged: nothing to build")
+        merged = _merge_members(candidates, train_id, worktree)
         run = audits(worktree, base)
         offenders = {} if run.green else audit_offenders(run, {m.branch: _changed_since(base, m.tip) for m in merged})
         if not offenders:
@@ -747,10 +1191,11 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
                 mark(m, offenders[m.branch])
         candidates = [m for m in merged if m.branch not in offenders]
         if not candidates:
-            raise SystemExit(f"every member was dropped for an audit red before the gate: {'; '.join(offenders.values())}")
+            raise TrainError(TrainError.NOT_READY,
+                             f"every member was dropped for an audit red before the gate: {'; '.join(offenders.values())}")
         rc, out = git("reset", "-q", "--hard", base, cwd=worktree)   # the train's own new worktree, back to its base
         if rc:
-            raise SystemExit(f"the train could not be rebuilt without {', '.join(offenders)}: {out}")
+            raise TrainError(TrainError.GIT, f"the train could not be rebuilt without {', '.join(offenders)}: {out}")
     _, head = git("rev-parse", "HEAD", cwd=worktree)
     audit_line = run.verdict or "the audits-only run printed no verdict line: the gate decides"
     if not run.green and run.verdict:
@@ -761,22 +1206,17 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     return branch, merged, dropped
 
 
-def _merge_members(members: Sequence[Ready], train_id: str, worktree: pathlib.Path, dropped: dict[str, str],
-                   conflict: Callable[[Ready, str], None]) -> list[Ready]:
-    """Merge `members` into the train's worktree in order (a merge commit each); a member whose merge conflicts is aborted,
-    recorded in `dropped` and handed to `conflict` (its report turns SPLIT: a finisher resolves it).
-    -> the members that merged."""
-    merged: list[Ready] = []
+def _merge_members(members: Sequence[Ready], train_id: str, worktree: pathlib.Path) -> list[Ready]:
+    """Merge `members` into the train's worktree in order (a merge commit each), each at the tip `select` merged.
+    -> the members. A merge that conflicts is aborted and is TrainError CONFLICT (`select` proved it clean on this base,
+    so the base or a tip moved): the lane plans the train again, and no member is dropped for it."""
     for m in members:
-        rc, out = git("merge", "--no-ff", "-m", f"Train {train_id}: merge {m.branch} ({m.lead})", m.branch, cwd=worktree)
+        rc, out = git("merge", "--no-ff", "-m", f"Train {train_id}: merge {m.branch} ({m.lead})", m.tip, cwd=worktree)
         if rc:
             git("merge", "--abort", cwd=worktree)
-            dropped[m.branch] = (f"{CONFLICT_DROP} ({out.splitlines()[0] if out else 'no detail'}): a finisher merges "
-                                 "main and resolves it, then the next train")
-            conflict(m, dropped[m.branch])
-        else:
-            merged.append(m)
-    return merged
+            raise TrainError(TrainError.CONFLICT, f"{m.branch} at {m.tip[:12]}: {CONFLICT_DROP} "
+                                                  f"({out.splitlines()[0] if out else 'no detail'})")
+    return list(members)
 
 
 def _changed_since(base: str, tip: str) -> list[str]:
@@ -819,7 +1259,19 @@ def main(argv: list[str] | None = None) -> int:
     w = sub.add_parser("waiting", help="the READY branches waiting for a train")
     w.add_argument("--except", dest="skip", action="append", default=[])
     a = ap.parse_args(argv)
+    try:
+        return run_verb(a, ap)
+    except TrainError as exc:
+        print(f"=== TRAIN: REFUSED ({exc}) ===")
+        return 2
+
+
+def run_verb(a: argparse.Namespace, ap: argparse.ArgumentParser) -> int:
+    """The verb `main` parsed, run; a TrainError rises to `main`, the one place it becomes an exit code."""
     cdir = coord.coord_dir(a.coord)
+    if a.action in ("build", "release", "record"):
+        import lane_health  # noqa: PLC0415  (a lane verb run by hand is journaled: DESIGN-landing-pipeline.md 10)
+        lane_health.hand_event(cdir, f"train.py {a.action}" + (f" {a.train}" if a.action != "build" else ""))
     if a.action == "bisect":
         path = pathlib.Path(a.state)
         if path.exists():
@@ -852,11 +1304,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     trains = measured_params.read(cdir / measured_params.TRAIN_FILE)
     n, why = (a.n, "given") if a.n else measured_params.train_n(coord.rules()["train"], trains)
-    chosen, waits = select_train(ready, n)
+    _, base = git("rev-parse", "origin/main")
+    sel = select(ready, n, base, merge_in_memory)
+    chosen = list(sel.chosen)
     if a.action == "plan":
         print(f"train size N={n}: {why} (account lane `{accounts.mine}`: its own branches only, kb/Work PB6759)")
         print(f"{len(ready)} READY branch(es); the train takes {len(chosen)}: " + ", ".join(c.branch for c in chosen))
-        for br, w_ in {**refused, **waits}.items():
+        for br, w_ in {**refused, **sel.over, **{b: f"waits on {m}" for b, m in sel.waits.items()},
+                       **{b: f"stale against main: {c}" for b, c in sel.stale.items()}}.items():
             print(f"  waits: {br}: {w_}")
         return 0
     if a.members:
@@ -864,7 +1319,7 @@ def main(argv: list[str] | None = None) -> int:
         by = {r_.branch: r_ for r_ in ready}
         missing = [m for m in wanted if m not in by]
         if missing:
-            raise SystemExit(f"not READY branches: {', '.join(missing)}")
+            raise TrainError(TrainError.NOT_READY, f"not READY branches: {', '.join(missing)}")
         chosen = [by[m] for m in wanted]
     if not chosen:
         print("=== TRAIN: NOTHING READY ===")
@@ -874,7 +1329,7 @@ def main(argv: list[str] | None = None) -> int:
     wt = pathlib.Path(a.worktree) if a.worktree else REPO / ".claude" / "worktrees" / f"{TRAIN_PREFIX}{tid}"
     wave = max(c.report.wave for c in chosen)
     k = 1 + sum(1 for p_ in coord.reports_dir().glob(f"w{wave}t*-report.md*"))
-    branch, merged, dropped = build(chosen, tid, wt, wave, k, coord.reports_dir())
+    branch, merged, dropped = build(chosen, tid, wt, wave, k, coord.reports_dir(), base=base)
     record_built(cdir, tid, n, merged, dropped)
     print(f"=== TRAIN {tid}: {branch} in {wt}: {len(merged)} merged, {len(dropped)} dropped; gate it ONCE: "
           f"pwsh scripts/build-local.ps1 -Priority BelowNormal, then `train.py release {tid}` ===")

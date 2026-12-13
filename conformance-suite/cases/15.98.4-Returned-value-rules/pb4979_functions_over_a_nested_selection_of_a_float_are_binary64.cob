@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4979_functions_over_a_nested_selection_of_a_float_are_binary64
       *> rules: [RV-15.98.4-1, RV-15.86.4-1, RV-15.74.4-1, RV-15.9.4-1, GR-14.9.12.4-6]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

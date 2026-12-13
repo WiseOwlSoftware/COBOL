@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb330_open_single_file_imp1
 *> rules: [SR-14.9.20.3-2, SR-14.9.27.3-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1446_comma_decimal_leftmost_literal_stands_alone
 *> rules: [SR-8.3.3.3.2-3, GR-8.3.3.3.2-4]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

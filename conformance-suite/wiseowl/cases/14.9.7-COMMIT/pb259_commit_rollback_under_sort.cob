@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb259_commit_rollback_under_sort
 *> rules: [GR-14.9.7.4-1, GR-14.9.36.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

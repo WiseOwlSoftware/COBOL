@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1364. Category check on every WHEN, matched or not.",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:evaluate-directive-2002"
 }

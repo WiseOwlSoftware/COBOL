@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3975_remainder_after_quotient_size_error
       *> rules: [GR-14.9.12.4-6, GR-14.7.5-L3.4, DOC-A.1-70]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

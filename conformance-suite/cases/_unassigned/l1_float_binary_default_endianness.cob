@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_float_binary_default_endianness
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

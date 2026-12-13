@@ -8,5 +8,6 @@
  "notes": "kb/Work PB1227 (w1006c). cite.py --check 13.6.2 \"LOCAL-STORAGE SECTION\" -> OK general format. Every alternative of the bracket is now witnessed in LOCAL-STORAGE by a spec-derived golden: a 77-level entry (L77 PIC X(5)), constant entries (LK = BYTE-LENGTH OF L77 = 5 - the BYTE-LENGTH arm the refuter found refused - and LK2 = LK - 3), a type-declaration entry (LTYPE TYPEDEF with LT PIC X(LK2)) and a record description entry (LR TYPE LTYPE; MOVE \"ABC\" keeps \"AB\"). The refuter's PARTIAL rested on the BYTE-LENGTH arm being staged loud, now removed.",
  "restricts": "yes",
  "restricts-by": "general format",
- "identified-as": "general-format"
+ "identified-as": "general-format",
+ "facility": "construct:local-storage-section-2002"
 }

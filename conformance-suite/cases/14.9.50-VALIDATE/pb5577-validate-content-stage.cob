@@ -10,7 +10,7 @@
       *>    GR-14.9.50.4-7, GR-14.9.50.4-8, GR-14.9.50.4-9,
       *>    GR-14.9.50.4-10, GR-13.18.40.4-15, GR-13.18.60.4-3,
       *>    DOC-A.1-86]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

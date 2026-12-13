@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: ec_external_format_conflict
 *> rules: [GR-8.6.7-1, GR-13.18.22.4-6, GR-14.9.4.4-3]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

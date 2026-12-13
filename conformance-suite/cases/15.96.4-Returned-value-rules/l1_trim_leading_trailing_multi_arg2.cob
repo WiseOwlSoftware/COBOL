@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_trim_leading_trailing_multi_arg2
 *> rules: [RV-15.96.4-1, RV-15.96.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

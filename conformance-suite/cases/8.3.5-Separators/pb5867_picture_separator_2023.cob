@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5867_picture_separator_2023
       *> rules: [SR-8.3.5-2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

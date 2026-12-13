@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_if_format1_arms
       *> rules: [GR-14.9.19.4-1, GR-14.9.19.4-2]
-      *> accept: [85, 2002, 2014, 2023]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.19.4 GR1 and GR2 — the FORMAT 1 (delimited) rules.

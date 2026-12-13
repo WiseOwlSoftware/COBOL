@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6336_method_ls_address_of_options_initialize
 *> rules: [GR-11.9.10.4-2, GR-13.6.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

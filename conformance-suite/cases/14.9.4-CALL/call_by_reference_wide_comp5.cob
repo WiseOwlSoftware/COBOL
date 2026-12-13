@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: call_by_reference_wide_comp5
 *> rules: [SR-14.9.4.3-5, GR-14.9.4.4-5]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

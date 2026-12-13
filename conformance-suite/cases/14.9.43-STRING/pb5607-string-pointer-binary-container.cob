@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5607-string-pointer-binary-container
       *> rules: [SR-14.9.43.3-7]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb201_odo_count_carriers
 *> rules: [SR-13.18.38.3-17]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

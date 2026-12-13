@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: da3_hex_literal_operand
       *> rules: [GR-8.3.3.2.4-2]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// renderer. <c>PlaceTreeDriftTests</c> holds it to the text over a fixed witness set meanwhile, so the two cannot disagree.</para>
 /// <para><b>What it refuses, loudly.</b> A root guarded by a *-ARG-OMITTED condition whose presence is a method's parameter (no program class's code names it), a
 /// REDEFINES view whose window is coded (a bit, national, pointer-slot, dynamic-slot or variable-length-group window), a store through a view of a pointer-located class
-/// that records its receipt, a decorator other than a reference-modified slice over an item read as characters (but an occurs-depending group's sending image or value, <see cref="SendingGroupImage"/> and <see cref="SendingGroupValue"/>), a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement) throw
+/// that records its receipt, a decorator other than a reference-modified slice over an item read as characters and a group's image or bit or national positions (<see cref="GroupImagePlace"/>, <see cref="BitImagePlace"/>, <see cref="NatImagePlace"/>, stored back only when the group is no occurs-depending one) (but an occurs-depending group's sending image or value, <see cref="SendingGroupImage"/> and <see cref="SendingGroupValue"/>), a bit or national group's leaf vector, and a position whose type the model does not state (a pointer displacement) throw
 /// <see cref="NotSupportedException"/> naming what is missing: the family package that needs one adds the fact and the arm, and a place it cannot build never prints as another.</para>
 /// </summary>
 internal sealed class PlaceTree
@@ -49,11 +49,16 @@ internal sealed class PlaceTree
     private static readonly MethodRef SpliceInto = RuntimeRefs.CobolString.SpliceInto;
     private static readonly MethodRef BoolFromCharacters = RuntimeRefs.CobolBool.FromCharacters;
     private static readonly MethodRef SpecifiedRefModLength = RuntimeRefs.CobolString.SpecifiedRefModLength;
+    private static readonly MethodRef Position32 = RuntimeRefs.CobolNum.Position32;
+    private static readonly MethodRef WideOfOccurrence = RuntimeRefs.Occurrence.op_Implicit_Occurrence_Returns_Int128;
+    private static readonly MethodRef StringLength = RuntimeRefs.String.get_Length;
+    private static readonly MethodRef MaxLong = RuntimeRefs.Math.Max_Int64_Int64;
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly EmitType OccurrenceType = RuntimeRefs.Types.Occurrence;
     private static readonly EmitType NumProfileType = RuntimeRefs.Types.NumProfile;
     private static readonly PrimitiveType Long = new(Primitive.Int64);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
+    private static readonly PrimitiveType Wide = new(Primitive.Int128);
 
     private readonly EmitBuilder _b;
     private readonly ModuleType _self;
@@ -103,6 +108,10 @@ internal sealed class PlaceTree
         RedefViewPlace { Coding: null } v => _b.Call(Window, null, Value(Walk(v.Backing, AccessDir.Sending)), WindowStart(v), _b.Constant(Int, v.Width)),
         RedefViewPlace v => throw Unbuilt($"a read through a {v.Coding!.GetType().Name} of a REDEFINES view"),
         RefModPlace r => _b.Call(RefMod, null, SliceBase(r), SliceStart(r), SliceLength(r), _b.Constant(Bool, r.AllowZeroLength)),
+        // a group read as the unique data item a reference modification forms over it (§2023:8.4.3.3.3 SR1): an alphanumeric group's storage image, a bit or national group's
+        // positions (§2023:8.4.3.3.4 GR5a), each sent to its current extent when it is an occurs-depending group (§2023:13.18.38.4 GR8): PlaceRenderer.Read's three arms
+        GroupImagePlace g => SendingGroupImage(g.Inner, transfer: false),
+        BitImagePlace or NatImagePlace => SendingGroupValue(((PlaceDecorator)p).Inner),
         PlaceDecorator d => throw Unbuilt($"a read of a {d.GetType().Name} over a place (a slice, an image or a depending-count view)"),
         _ => throw Unbuilt($"a read of a {p.GetType().Name}"),
     };
@@ -113,6 +122,10 @@ internal sealed class PlaceTree
     public EmitStmt Write(Place p, EmitExpr rhs)
     {
         if (p is RefModPlace slice) return SliceWrite(slice, rhs, repeat: false);
+        // the spliced image or positions of a group a reference modification formed its unique data item over, distributed back (PlaceRenderer.Write's three arms); an
+        // occurs-depending group's store of its current extent (§2023:13.18.38.4 GR8a) is a splice of its own and refuses
+        if (p is GroupImagePlace { Inner: not PlaceDecorator } image) return WriteGroupImage(image.Inner, rhs);
+        if (p is BitImagePlace { Inner: not PlaceDecorator } or NatImagePlace { Inner: not PlaceDecorator }) return WriteGroupValue(((PlaceDecorator)p).Inner, rhs);
         if (p.Item.IsAsIfElementary) return WriteGroupValue(p, rhs);
         return p switch
         {
@@ -182,6 +195,23 @@ internal sealed class PlaceTree
         { Int32Literal: >= 0 } length => ToOccurrence(PositionOf(length)),
         { } length => _b.Call(SpecifiedRefModLength, null, ToOccurrence(PositionOf(length))),
     };
+
+    /// <summary>The number of positions a slice holds at execution, an <c>int</c>: <c>PlaceRenderer.SliceLength</c>, the measure a store into the slice's storage fits to
+    /// (§2023:8.4.3.3.4 GR6's unique data item, whose length is a run-time value). A specified length is its value narrowed by the runtime's saturating
+    /// <c>CobolNum.Position32</c> (a non-negative literal as written); an omitted one is identifier-1's positions from the leftmost position to the end, floored at zero
+    /// (§2023:8.4.3.3.4 GR5c), identifier-1's positions being its static count or, for an item whose length is a run-time value, the length of its read.</summary>
+    public EmitExpr SlicePositions(RefModPlace r)
+    {
+        if (r.Length is { } length)
+        {
+            return length.Int32Literal is >= 0 and var literal ? _b.Constant(Int, literal)
+                : _b.Call(Position32, null, _b.Convert(_b.Call(SpecifiedRefModLength, null, ToOccurrence(PositionOf(length))), Wide,
+                    ConversionKind.UserDefined, false, WideOfOccurrence));
+        }
+        var inner = r.StaticInnerPositions is { } size ? LongConstant(size) : _b.Convert(_b.Call(StringLength, SliceBase(r)), Long, ConversionKind.NumericWiden);
+        var rest = _b.Binary(BinaryOp.Add, _b.Binary(BinaryOp.Subtract, inner, ToLong(PositionOf(r.Start))), LongConstant(1));
+        return _b.Convert(_b.Call(MaxLong, null, _b.Constant(Long, 0L), rest), Int, ConversionKind.NumericNarrowUnchecked);
+    }
 
     /// <summary>The 1-based leftmost character of a view's window, its 0-based offset plus one narrowed to the runtime's <c>int</c>: <c>PlaceRenderer.RvOffset</c>.</summary>
     private EmitExpr WindowStart(RedefViewPlace v) =>

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2296_method_options_arithmetic_reaches_body
 *> rules: [GR-11.9.4-1, GR-11.9.5.2-3, RV-15.84.4-2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

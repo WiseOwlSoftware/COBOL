@@ -8,5 +8,6 @@
  "notes": "kb/Work/PB759.md landed w46i3. INTERFACE-ID USING parameter-name not declared by a specifier of the interface's own REPOSITORY -> COBOL2239.",
  "restricts": "yes",
  "restricts-by": "shall",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:interface-definition-2002"
 }

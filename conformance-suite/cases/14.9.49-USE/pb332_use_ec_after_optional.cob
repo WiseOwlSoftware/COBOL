@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb332_use_ec_after_optional
 *> rules: [FMT-14.9.49.2]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

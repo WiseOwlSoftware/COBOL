@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1928_cobol_words_boolean_function_operand
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5825_when_exception_open_mode_opened
       *> rules: [GR-14.9.28.4-17, GR-14.9.49.4-6]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

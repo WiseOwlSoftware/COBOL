@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb595_turn_inside_format3_perform
 *> rules: [SR-7.3.25.3-5]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

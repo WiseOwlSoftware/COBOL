@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5833-all-refmod-alphanumeric-max-min
       *> rules: [AR-15.59.3-2, AR-15.63.3-2]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---

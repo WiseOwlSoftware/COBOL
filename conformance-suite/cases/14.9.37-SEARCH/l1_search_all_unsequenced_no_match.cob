@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_search_all_unsequenced_no_match
       *> rules: [GR-14.9.37.4-6]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2556_report_line_refusal_line_sequential
       *> rules: [DOC-A.1-159, GR-13.4.5.4-4]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

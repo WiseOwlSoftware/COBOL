@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1606_float_item_intermediate_truncation
 *> rules: [GR-8.8.1.5.2-1]
-*> accept: [2014, 2023]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

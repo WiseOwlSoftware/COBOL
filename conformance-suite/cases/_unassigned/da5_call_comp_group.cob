@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: da5_call_comp_group
       *> rules: []
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5071_sort_merge_entry_organization
       *> rules: [SR-12.4.5.2-13]
-      *> accept: [2002, 2014, 2023]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> kb/Work PB5071. §2023:12.4.5.1 Format 4 (sort-merge) prints

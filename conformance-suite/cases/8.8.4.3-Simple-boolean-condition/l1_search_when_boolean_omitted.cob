@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_search_when_boolean_omitted
       *> rules: [GR-8.8.4.3.4-2, SR-14.9.37.3-6]
-      *> accept: [2023]
+      *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified
       *>---

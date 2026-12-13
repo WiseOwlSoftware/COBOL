@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb271_float_receiver_overflow
 *> rules: []
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---

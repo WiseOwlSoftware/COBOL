@@ -12,7 +12,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// either a layer or an owner of nested statements listed here with its reason, so a new wrapper cannot compile clean while the
 /// walks that ask what one written statement is made of treat it as a leaf.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class StatementLayerDriftTests
 {
     /// <summary>The statement nodes that carry statements which are statements of their own (a branch, a loop body, a phrase's

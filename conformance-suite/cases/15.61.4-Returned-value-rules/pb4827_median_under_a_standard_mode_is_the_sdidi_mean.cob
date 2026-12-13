@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4827_median_under_a_standard_mode_is_the_sdidi_mean
 *> rules: [RV-15.61.4-2, RV-15.62.4-1]
-*> accept: [2023]
+*> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---
