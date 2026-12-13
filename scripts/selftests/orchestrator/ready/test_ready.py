@@ -471,10 +471,10 @@ RED_PREFLIGHT = "=== PREFLIGHT: RED - 1 of 9 class(es) red: X ===\n"
 
 
 def _recorded_not_run() -> str:
-    """The verdict line scripts/preflight.py prints for the preflight host of gate run 000002-20261213T180817Z, read from
-    its recorded trx and log (scripts/testdata/gate/000002-20261213T180817Z): the drift stage's four failed cases, each
-    explained by the host's starved-child signature, so the run judged nothing. Printed by preflight.py itself, so the
-    line is the shape it prints, never a copy."""
+    """The verdict line scripts/preflight.py prints over a recorded preflight host's trx and log
+    (scripts/testdata/gate/000002-20261213T180817Z): the drift stage's four failed cases, each explained by the host's
+    starved-child signature, so the run judged nothing. Printed by preflight.py itself, so the line is the shape it
+    prints, never a copy."""
     import preflight  # noqa: PLC0415  (scripts/)
     recorded = pathlib.Path(preflight.__file__).resolve().parent / "testdata" / "gate" / "000002-20261213T180817Z"
 
