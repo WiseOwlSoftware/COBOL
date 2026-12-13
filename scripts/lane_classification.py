@@ -612,6 +612,14 @@ def suite_lane(classification: Classification, status: dict[str, str]) -> Lane |
                 tooling=False, reads_tooling=False)
 
 
+def suite_case_folders(status: dict[str, str]) -> list[str]:
+    """THE CASES THE SUITE LANE RUNS, by folder: every folder under SUITE_ADDED that the change ADDS a file to (status as
+    `suite_lane` reads it). A file added beside an existing case (an edition's `.out`, a `.in`, a copybook, a file a case
+    names) changes the cases of its folder as much as an added `.cob` does, so every case of the folder runs: the simplest
+    superset that holds every changed case."""
+    return sorted({p.rsplit("/", 1)[0] for p, st in status.items() if st == "A" and p.startswith(SUITE_ADDED) and "/" in p})
+
+
 def changed_status(root: Path, base: str, head: str = "HEAD") -> dict[str, str]:
     """Each path `head` changes against `base`, to its git status letter (no renames: a rename is a delete and an add).
     Raises CalledProcessError."""
