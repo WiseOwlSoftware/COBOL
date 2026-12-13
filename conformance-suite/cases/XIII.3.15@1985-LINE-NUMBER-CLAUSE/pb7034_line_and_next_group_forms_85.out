@@ -1,0 +1,19 @@
+G1 PC 1 LC   7
+G2 PC 1 LC   9
+G3 PC 2 LC   7
+G4 PC 2 LC  12
+G5 PC 3 LC   9
+G0 PC 3 LC  13
+[P1]
+[a1]
+[b1]
+[c2]
+[FF]
+[P2]
+[d3]
+[e3]
+[f4]
+[FF]
+[P3]
+[c5]
+[FF]
