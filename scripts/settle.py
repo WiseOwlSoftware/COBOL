@@ -148,9 +148,8 @@ SETTLERS: tuple[Settler, ...] = (
     Settler("semgrep-baseline", (PYTHON, "scripts/semgrep/verify.py", "--update-baseline"),
             ("scripts/semgrep/baseline.json",),
             "verify.py --update-baseline rewrites the baseline from the merged tree's own semgrep scan (the rules of "
-            "invariants.yml, by semgrep at toolchain.env's version) and only after its checks show that scan measured "
-            "every file; it refuses to add an entry (without --grow), so it can only drop an entry no finding matches, "
-            "a finding's identity naming no line",
+            "invariants.yml) and only after its checks show that scan measured every file; it refuses to add an entry "
+            "(without --grow), so it can only drop an entry no finding matches, a finding's identity naming no line",
             semgrep_verify.baseline_identities),
 )
 #: The settlers that read the tree alone, run after a clean merge (`run`'s default).
