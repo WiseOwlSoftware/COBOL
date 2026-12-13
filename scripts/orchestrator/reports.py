@@ -104,19 +104,36 @@ LANE_LINE = re.compile(r"(?m)^\*\*Lane:\*\* head `(?P<head>[0-9a-f]{7,40})`")
 #: THE LANES' TURN-BACKS (docs/rearchitecture/DESIGN-landing-pipeline.md section 7.4, TURNED BACK): the headings
 #: `train.turn_split`, and nothing else, appends when a lane turns a READY report SPLIT. MERGE_CONFLICT: `train.select`
 #: merged the branch onto main and it conflicts (train_lane.plan); GATE_RED: a red train's search named it
-#: (train_lane.ensure_marked); AUDIT_RED: the build's audit pre-check named a path it changes (train.build). A refusal at
-#: enqueue turns no member back: the refused train stays a train, STOPPED, and the review lane's refusal finisher fixes
-#: the train's branch (section 7.4). A SPLIT report whose newest turn-back is one of these is the lanes' subject, never an
-#: implementer's own SPLIT: `Report.turned_back`.
+#: (train_lane.ensure_marked); AUDIT_RED: the build's audit pre-check named a path it changes (train.build);
+#: TRAIN_PARKED: the lane parked a released train with commits of its own, which this member takes (`train.park_released`:
+#: the section names the train's branch, PARKED_TRAIN_FIELD, its head and the commits). A refusal at enqueue turns no
+#: member back: the refused train stays a train, STOPPED, and the review lane's refusal finisher fixes the train's branch
+#: (section 7.4). A SPLIT report whose newest turn-back is one of these is the lanes' subject, never an implementer's own
+#: SPLIT: `Report.turned_back`.
 MERGE_CONFLICT = "## Train merge CONFLICT"
 GATE_RED = "## Train gate RED"
 AUDIT_RED = "## Train audits RED"
-TURN_BACKS = (MERGE_CONFLICT, GATE_RED, AUDIT_RED)
+TRAIN_PARKED = "## Train PARKED"
+TURN_BACKS = (MERGE_CONFLICT, GATE_RED, AUDIT_RED, TRAIN_PARKED)
+#: The train a `## Train PARKED` section names, on the section's first line (`train.park_released` writes it).
+PARKED_TRAIN_FIELD = re.compile(r"^\*\*train:\*\* `([^`]+)`", re.M)
 
 
 def turn_backs(text: str) -> list[str]:
     """The turn-back headings (TURN_BACKS) a report's text carries, oldest first: each is a whole line."""
     return [line for line in text.splitlines() if line in TURN_BACKS]
+
+
+def parked_train(text: str) -> str | None:
+    """The train branch whose commits a report takes: the PARKED_TRAIN_FIELD of its NEWEST turn-back section when that
+    section is TRAIN_PARKED, else None."""
+    lines = text.splitlines()
+    at = [i for i, line in enumerate(lines) if line in TURN_BACKS]
+    if not at or lines[at[-1]] != TRAIN_PARKED:
+        return None
+    end = next((i for i in range(at[-1] + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    m = PARKED_TRAIN_FIELD.search("\n".join(lines[at[-1] + 1:end]))
+    return m.group(1) if m else None
 
 
 #: The header's LEAD NOTE field (`**Lead:** <note id>`), which names the note the report's branch carries when the file
@@ -203,6 +220,7 @@ class Report:
     closed: tuple[str, ...] = ()   # the notes its unlanded branch flips to a terminal status (add_closed_notes), () until read
     turned_back: str | None = None  # a SPLIT report's newest turn-back heading (TURN_BACKS): a lane turned it back
     turn_backs: int = 0            # the turn-back headings the report carries: the lane's finisher job is one per turn-back
+    parked_by: str | None = None   # a SPLIT report turned back under TRAIN_PARKED: the train branch whose commits it takes
 
     @property
     def ready(self) -> bool:
@@ -316,7 +334,8 @@ def parse_report(p: pathlib.Path) -> Report | None:
                   (g.group(1) if (g := GATE_RUN.search(unstamped)) else None),
                   (a.group(1) if (a := ACCOUNT_FIELD.search(unstamped)) else None),
                   tuple(m for m, _ in train_members(full)) if TRAIN_FIELD.search(text) else (),
-                  turned_back=backs[-1] if backs and status == "SPLIT" else None, turn_backs=len(backs))
+                  turned_back=backs[-1] if backs and status == "SPLIT" else None, turn_backs=len(backs),
+                  parked_by=parked_train(full) if status == "SPLIT" else None)
 
 
 LANE_STATUSES = ("DONE", "READY", "SPLIT", "DISCHARGED", "BLOCKED", "NOT STARTED", "GATE-PENDING")
@@ -457,6 +476,7 @@ class IndexedReport:
     members: tuple[str, ...] = ()   # Report.members: a train report's member branches
     turned_back: str | None = None  # Report.turned_back: the newest turn-back heading of a SPLIT report a lane turned back
     turn_backs: int = 0             # Report.turn_backs: how many turn-back headings it carries
+    parked_by: str | None = None    # Report.parked_by: the parked train whose commits it takes
 
     @property
     def name(self) -> str:
@@ -499,7 +519,7 @@ def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], boo
         header = header_lines(read_text(r.path).splitlines())
         out.append(IndexedReport(r.path, r.status, r.lead, terminal(r.lead), age_minutes(r.path), '\n'.join(header),
                                  r.review, r.head, r.finished, unfinished(r), r.wave, r.account, r.members,
-                                 r.turned_back, r.turn_backs))
+                                 r.turned_back, r.turn_backs, r.parked_by))
     return out
 
 

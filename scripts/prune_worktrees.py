@@ -761,6 +761,9 @@ class Row:
                                     # reads: an agent works on it, so no hold weighs it (hold_rows)
     shelved: str = ''               # survey(): a train's branch whose train report is shelved, that report's file name
                                     # (train.shelved_branches): the train is over, so the branch reads SHELVED
+    takers: tuple[str, ...] = ()    # survey(): of a SHELVED branch, the members whose newest report is turned back
+                                    # under `## Train PARKED` naming it (Report.parked_by): they still take its own
+                                    # commits, so `apply` keeps it
 
 
 def register_path(path: str) -> bool:
@@ -1008,6 +1011,20 @@ def lane_closes(row: Row) -> bool:
                 and not row.foreign and not row.ended)
 
 
+def shelved_rows(rows: list[Row], shelved: dict[str, str] | None) -> None:
+    """THE SHELVED TRAINS (DESIGN-landing-pipeline.md section 7.4), before lifecycle() reads them: each row whose branch
+    is a train's whose report is shelved (`shelved`: train.shelved_branches) names that report (`Row.shelved`), and the
+    members whose newest report is turned back under `## Train PARKED` naming that branch (`Row.takers`,
+    Report.parked_by): they still take its own commits, which are on no other branch until they do."""
+    taking: dict[str, list[str]] = {}
+    for r in rows:
+        if r.report and r.report.parked_by:
+            taking.setdefault(r.report.parked_by, []).append(r.name)
+    for r in rows:
+        r.shelved = (shelved or {}).get(r.name, '')
+        r.takers = tuple(sorted(taking.get(r.name, ()))) if r.shelved else ()
+
+
 def jobs_ended(rows: list[Row], lane_jobs: list[jobs_mod.Job]) -> None:
     """Each row whose branch's newest job ended short of DONE carries it (`Row.ended`, jobs.ended_short), before
     lifecycle() reads lane_closes: the survey and the jobs step (jobs.subjects) read the one rule."""
@@ -1152,6 +1169,12 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
         # A TRAIN THAT IS OVER (DESIGN-landing-pipeline.md section 7.4): its train report is shelved (a RED train or
         # subset, or a released train parked), so nothing lands its branch and its members ride later trains on their
         # own branches. The lane closes it: no unit is asked, and the age guards the deletion alone
+        if row.takers:
+            # ... but its own commits are on no other branch until each member turned back under `## Train PARKED`
+            # (train.park_released) takes them: the members' finisher jobs are the owners, and `apply` keeps it
+            return landing_states.SHELVED, (f'{row.shelved}: the train report is shelved, so the train is over; '
+                                            f'--apply keeps it while {", ".join(row.takers)} still take its own '
+                                            'commits (turned back under `## Train PARKED`)')
         return landing_states.SHELVED, (f'{row.shelved}: the train report is shelved, so the train is over and its '
                                         'members ride later trains on their own branches; --apply deletes it'
                                         + (f' once it is idle {min_age} min; it {touched}' if fresh else ''))
@@ -1413,8 +1436,7 @@ def survey(repo=REPO, *, prs: dict[str, PullRequest] | None | Future, reports: l
     list(pool.map(coverage, rows))
     pool.shutdown()
     jobs_ended(rows, lane_jobs)   # before lifecycle() reads lane_closes
-    for r in rows:
-        r.shelved = (shelved or {}).get(r.name, '')
+    shelved_rows(rows, shelved)   # before lifecycle() reads SHELVED
     for r in rows:
         r.state, r.why = lifecycle(r, in_flight_slugs=set(slugs), min_age=min_age, stale_hours=stale_hours, live=live,
                                    prs=prs, lane=lane, foreseen=queue_foreseen, lane_jobs=lane_jobs)
@@ -2043,7 +2065,8 @@ def green_at_tip(row: Row) -> bool:
 def apply(rows: list[Row], *, repo=REPO, include_locked: bool = False, abandon: list[str] = (), min_age: int = 180,
           work_dir: pathlib.Path = REPO / 'kb' / 'Work', cdir: pathlib.Path | None, say: Callable[[str], None] = print,
           owner_words: str | None = None, green: Callable[[Row], bool] = green_at_tip) -> int:
-    """Remove the LANDED and SHELVED rows (REMOVED_STATES); with --include-locked also a landed, clean, idle worktree that is IN FLIGHT only because
+    """Remove the LANDED and SHELVED rows (REMOVED_STATES; a SHELVED train whose own commits a member still takes,
+    `Row.takers`, is kept); with --include-locked also a landed, clean, idle worktree that is IN FLIGHT only because
     it was locked by hand (no pid); and each branch named by --abandon that is a clean, idle DECISION row whose
     decision to abandon it is recorded (abandon_record: the landing lane's record under `cdir`, or a kb/Work note),
     unless the rule of evidence (landing_states.prefer, DESIGN-landing-pipeline.md section 7.5) ranks it above a live
@@ -2056,7 +2079,10 @@ def apply(rows: list[Row], *, repo=REPO, include_locked: bool = False, abandon: 
     for r in rows:
         if r.content == 'DETACHED':
             continue
-        if r.state in REMOVED_STATES and r.age_min < min_age:   # the age guards the deletion: an agent may still use the worktree
+        if r.state == landing_states.SHELVED and r.takers:   # its commits are on no other branch yet
+            say(f'{r.state}, kept: {r.name}: {", ".join(r.takers)} still take its own commits (turned back under '
+                '`## Train PARKED`)')
+        elif r.state in REMOVED_STATES and r.age_min < min_age:   # the age guards the deletion: an agent may still use the worktree
             say(f'{r.state}, kept: {r.name} changed {r.age_min:.0f} min ago, too recent to judge with --min-age {min_age}')
         elif r.state in REMOVED_STATES or (include_locked and r.state == 'IN FLIGHT' and hand_locked(r)):
             doomed.append(r)

@@ -254,11 +254,12 @@ lanes take a finished one, and the main checkout's edits are the attended sessio
 checkout and says so). An LLM session spent on any of them only rebuilds the state a script already reads.
 
 **The housekeeping.** Every choice but an owner question carries `housekeeping`, from the same triage:
-`{landed: N, abandon: [branch, ...]}` when the survey holds LANDED rows or DECISION rows a kb/Work note records
-ABANDONED, else `{}`. The supervisor runs `prune_worktrees.py --apply --brief --no-fetch [--abandon B ...]` before the
-unit starts (`Invoke-Housekeeping`): prune keeps a LANDED row touched within `--min-age`, refuses a dirty or
-unrecorded abandon, and says each; a housekeeping that fails is said and the next choice asks again. A dry run says
-what it would run.
+`{landed: N, shelved: N, abandon: [branch, ...]}` when the survey holds LANDED rows, SHELVED rows (a train that is over;
+one whose own commits a member still takes is kept and not counted: DESIGN-landing-pipeline.md section 7.4) or
+DECISION rows a kb/Work note records ABANDONED, else `{}`. The supervisor runs `prune_worktrees.py --apply --brief
+--no-fetch [--abandon B ...]` before the unit starts (`Invoke-Housekeeping`): prune keeps a LANDED or SHELVED row
+touched within `--min-age`, refuses a dirty or unrecorded abandon, and says each; a housekeeping that fails is said and
+the next choice asks again. A dry run says what it would run.
 
 A stale ledger page is not a reason for a unit either: a headless unit cannot publish it (section 14).
 
@@ -880,8 +881,9 @@ lines of its log (`review_lane.refusal_brief` over `enqueue.refusing_output`) an
 runner as a reviewer. The lane collects the exit-6 attempt when it starts the finisher. Its commits make the branch
 WAITING FOR REVIEW, so the same lane reviews the new tip and the landing lane lands it. A finisher that ends with the head
 unchanged is started once more; the second is a REFUSAL hold (`plan_stop`), and a released train's branch is PARKED
-with it (`review_lane.park_train`, `train.park_released`: the report shelved under `## Parked`, so the next train
-carries its members).
+with it (`review_lane.park_train`, `train.park_released`: each member that takes the train's own commits turned back
+under `## Train PARKED`, then the report shelved under `## Parked`, so the next train carries the other members;
+DESIGN-landing-pipeline.md section 7.4).
 
 **The bounce finisher.** A pull request the landing lane queued whose queue watch ended at a merge-group red the lane
 does not re-queue (a BOUNCE stop, `land_lane.bounce_stop`: the survey reads it BOUNCED, not DIRTY and with no foreseen
@@ -2694,8 +2696,10 @@ announces each check, and stops at the first refusal) up to enqueue's own refusa
 PASSING check's lines never count, since landing_check.py's in-flight overlap warnings name paths the refusal does not
 concern. Its commits are gated, reviewed and landed as any finisher's. Only the stop's recovery exhausted (two
 finishers that ended with the head unchanged) ends the train short of main: the REFUSAL hold PARKS it
-(`train.park_released`: the released report shelved `.red` under `## Parked`), so `live_trains` carries none of its
-members and each rides the next train. A member whose tip differs from the tip a live train merged is never carried by
+(`train.park_released`: each member that takes the train's own commits, made on it after its build, turned back under
+`## Train PARKED`, then the released report shelved `.red` under `## Parked`), so `live_trains` carries none of its
+members and each other member rides the next train; the train's branch is deleted only once no member takes its
+commits (DESIGN-landing-pipeline.md section 7.4). A member whose tip differs from the tip a live train merged is never carried by
 it (`live_trains`): its newer READY report rides the next train.
 
 **17.2 N is measured (`measured_params.py`, `landing_measure.py`).** The owner's model: gates per fix ~ (1 + (1-(1-p)^N)

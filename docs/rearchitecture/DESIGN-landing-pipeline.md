@@ -464,15 +464,16 @@ survey can return names its owner step, its exit, its deadline and its recovery,
 | WAITING FOR REVIEW | review lane `launch` (a review job) | the stamp at the tip | the job's recovery (section 8) |
 | FINDINGS | review lane (a finisher job) | the tip moves and the lane closes the job | the job's recovery |
 | WAITING TO LAND | landing lane `launch` | an attempt at the tip | relaunch |
-| STOPPED (conflict, refusal) | review lane (a finisher job from the attempt's brief: the conflict brief, or the refusing check's own lines); a train's branch as any other's | the tip moves and the lane closes the job | the finisher's recovery (a conflict finisher that ends at the head it found is a hold; a refusal finisher runs once more first: `review_lane.plan_stop`), then a hold; a released train's refusal hold PARKS the train (`train.park_released`), and a later train carries its members |
+| STOPPED (conflict, refusal) | review lane (a finisher job from the attempt's brief: the conflict brief, or the refusing check's own lines); a train's branch as any other's | the tip moves and the lane closes the job | the finisher's recovery (a conflict finisher that ends at the head it found is a hold; a refusal finisher runs once more first: `review_lane.plan_stop`), then a hold; a released train's refusal hold PARKS the train (`train.park_released`): each member that takes the train's own commits is TURNED BACK under `## Train PARKED`, and a later train carries the others |
 | ENQUEUED | landing lane `watch_queue` | merged, or a bounce | the queue's own state is read each tick |
 | NOT QUEUED | landing lane `requeue` | `enqueue.py land` at the tip | relaunch once, then PARKED |
 | BOUNCED | landing lane `classify_bounce`: a red of a pipeline class (INFRA, RUNNER) is re-queued once per landing and once per cause, a red check's included; a watch that ended at a red is a BOUNCE stop, the review lane's (a finisher job from the watch's own record; a train's branch as any other's), or, held for its cause's fix, the operator's alert; DIRTY or a foreseen conflict: the conflict finisher's | the tip moves and the lane closes the job, or merged | the finisher's recovery (once more at an unchanged head: `review_lane.plan_stop`), then a bounce hold, which parks nothing: the train stays a train for the operator |
 | the tip is past the report's head | landing lane `close_tip` (section 8.3) | the lane's head line covers the tip | immediate: no agent is asked |
-| TURNED BACK | review lane (a finisher job from the lane's own brief) | its job returns DONE and `close_tip` writes READY at the tip | the job's recovery (8.2), then PARKED |
+| TURNED BACK | review lane (a finisher job from the lane's own brief) | its job returns DONE and `close_tip` writes READY at the tip | the job's recovery (8.2), then PARKED; so is a branch with no worktree to start the job in, and the third turn-back of one report (`TURN_BACK_MAX`) |
 | HELD | landing lane `step_held` (7.5: no agent, no gate, no train) | the branch holding it lands (the lane abandons it), or is parked or abandoned first (it goes on) | the holding branch's own deadlines |
 | PARKED | the `decide` unit and the operator | a recorded decision: a landing, an abandon record, or a `decide` job (IN FLIGHT until the lane closes it, 7.5) | ⛔ every probe |
 | LANDED | none: terminal | | |
+| SHELVED | none: terminal (`prune_worktrees.py --apply`, the chooser's housekeeping) | removed once idle and no member's report takes the train's own commits | |
 
 DECISION is left with one meaning: a subject the lane parked. The three orphans the measurement found (a BOUNCED branch
 whose finisher finished, NOT QUEUED, commits no report describes) each get an owner above. The survey still reads
@@ -483,11 +484,13 @@ The survey carries it on every row (`parked`), and the chooser gives a `decide` 
 (`next_unit.triage`; 7.5, **The `decide` unit**).
 
 **TURNED BACK.** A branch whose READY report a lane turned SPLIT: dropped because it conflicts with the base alone
-(7.2), named by a red train's search (`locate`), or dropped by the build's audit pre-check. Its implementer's work is
+(7.2), named by a red train's search (`locate`), dropped by the build's audit pre-check, or a member of a released train
+parked with commits of its own that it takes (**A parked train's own commits**, below). Its implementer's work is
 done; a lane stopped it. A refusal at enqueue turns no member back: the refused train stays a train (**A refused train
 stays a train**, below), STOPPED, and the refusal finisher fixes the train's own branch. A turn-back is read from what
 the lane wrote, never from prose: `train.turn_split` is the one writer of a turn-back, and it appends one heading of the
-closed vocabulary `reports.TURN_BACKS` (`## Train merge CONFLICT`, `## Train gate RED`, `## Train audits RED`); a SPLIT
+closed vocabulary `reports.TURN_BACKS` (`## Train merge CONFLICT`, `## Train gate RED`, `## Train audits RED`,
+`## Train PARKED`); a SPLIT
 report whose newest such heading stands (`Report.turned_back`, `turn_backs` the count) is TURNED BACK. An implementer's own SPLIT
 carries none and stays the wave planner's. The planner neither plans nor counts it: `reports.unfinished` is false for
 it (so are `planner_continues` and the survey's `finisher_answers`), and `plan_wave.plan_held` waits on its notes
@@ -497,14 +500,21 @@ a READY branch: its members hold work.
 Its owner step is one rule, `jobs.turn_back`, over the job records: START when the turn-back has no job, WAIT while a
 job of the branch is alive (or dead with no result: 8.2 resumes it), CLOSE when its job returned DONE, PARKED when it
 ended BLOCKED or PARKED, or when the turn-back stands at a head whose earlier job returned DONE (a train turned back,
-unchanged, what a finisher called fixed). One job per turn-back: `tb-<branch>-<head12>-<n>`, the head the report
-describes and the count of its turn-backs, so a report the lane wrote READY and a train turned back again gets a new
-job. The survey reads PARKED as DECISION, the `decide` unit's. The review lane STARTs it in its tick, so only where the
+unchanged, what a finisher called fixed), and when the report carries `TURN_BACK_MAX` (3) turn-backs with no landing
+between them: the lane starts no finisher after the second, since a fix a train turns back again twice is a judgment's.
+A job registered and never started is STARTed again, never waited for. One job per turn-back: `tb-<branch>-<head12>-<n>`,
+the head the report describes and the count of its turn-backs, so a report the lane wrote READY and a train turned
+back again gets a new job. The survey reads PARKED as DECISION, the `decide` unit's, and so is a TURNED BACK branch
+with no worktree to start its job in (its why says so). The review lane STARTs it in its tick, so only where the
 lane's finishers start: in ACT (the driver's OBSERVE cycle is the landing tick alone), under no stop, with the quota
 line's `go`, for its own account (another account's branch reads OTHER ACCOUNT), and within its MAX_AGENTS, which
-counts the turn-back jobs alive; it takes them after the conflict and findings finishers and before the reviews. The
+counts the lane's finisher jobs alive (`jobs.lane_finishers_running`: turned-back and red-gate); it takes them after
+the conflict and findings finishers and before the reviews. A report that cannot be read, or that does not carry the
+turn-back the survey read, is said and skipped, never an end of the tick (`reports.read_text`, the one reader of a
+report's text, reads an undecodable byte as U+FFFD). The
 brief is the lane's own record: the report's newest turn-back section verbatim (the base and the files in conflict, or
-the train, the bisection and the gate log that named the branch) and, for a merge conflict, the conflict brief against
+the train, the bisection and the gate log that named the branch, or the parked train's own commits and how to take
+them) and, for a merge conflict, the conflict brief against
 `origin/main` (`land_lane.py conflict-brief`); the agent fixes the branch, pushes it, runs no whole gate and returns
 through `jobs.py finish`. The job runs `cobol-finisher` (on the light model when the conflict is mechanical, as a
 conflict finisher does) for at most the state's deadline per start (8.2). Its close is 8.3's: READY at the new tip,
@@ -519,12 +529,45 @@ its log (`enqueue.refusing_output`, `review_lane.refusal_brief`; a refusal that 
 and collects the attempt. The finisher's commits close as every finisher's do (section 8.3): a gate when no GREEN record
 covers the new tip, the new commits reviewed, then the landing lane lands the train. A finisher that ends with the head
 unchanged is started once more; the second exhausts the stop's recovery (section 8.2): a REFUSAL hold, and for a
-released train the PARK (`train.park_released`: its report shelved `.red` under `## Parked`), so the train carries no
-member (`train.live_trains`) and the planner offers each one, at the tip the train merged, to the next train. A park is
-the only end of a GREEN train short of `main`. No refusal finisher starts under a stop file, in OBSERVE (the driver's
+released train the PARK (`train.park_released`: the members that take the train's own commits turned back, then its
+report shelved `.red` under `## Parked`), so the train carries no member (`train.live_trains`) and the planner offers
+each member not turned back, at the tip the train merged, to the next train. A park is the only end of a GREEN train
+short of `main`. No refusal finisher starts under a stop file, in OBSERVE (the driver's
 cycle is the observing landing tick alone) or above the quota line: the review lane's own guards. The park writes no
 journal event: the train's journal ended `finished` at its release and the landing tick is its one writer, so the hold
 (`review_lane.py status`, the account's mail) and the report's `## Parked` section record it.
+
+**A parked train's own commits.** A train's OWN COMMITS are the non-merge commits reachable from the train's tip (its
+local branch and origin's copy, `train.train_tips`) and from neither its build's head (`**built:**`) nor `main`: a
+finisher's fix, a DEVLOG stamp, made on the train after its build. They exist on no member's branch, so deleting the
+train's branch deletes them; `train.own_commits` is the one reader of them, from git. A park of a train that has own
+commits turns each member that takes some back BEFORE the report is shelved: the member's newest report turns SPLIT
+under `## Train PARKED`, whose record names the train's branch, its head, how the member takes them and each commit
+(sha and subject). It is TURNED BACK, so the review lane's finisher job owns it with the lane's own brief. Who takes
+what is one rule, `train.parked_takers`: a train of one member gives it every commit, to MERGE (the train's branch
+contains the member's tip; the stamped DEVLOG entry comes with it and keeps its number, and the next stamp folds into
+it: `devlog.own_entries`, `fold_into_own`); a train of several gives each member every commit that changes a path it
+changed against the train's base, to CHERRY-PICK, a commit that changes two members' paths to both, a commit that
+changes no member's path to the first member, so no commit is left behind, and a DEVLOG stamp to nobody (each member
+keeps its own pending entry, which the train that lands it stamps). A member whose tip moved past the tip the train
+merged is turned back the same way, at its newest report. The park is an ensure, the members first and the shelving
+last, so a tick that dies between them leaves a live train whose next park completes it; a member that takes commits
+and whose newest report is neither READY nor already turned back under `## Train PARKED` stops the park (TrainError
+NOT_READY): nothing is shelved, and the review lane's next hold parks it again, saying why. A train with no commit of
+its own turns nobody back. The recorded case: a train of one member whose review finisher and bounce finisher committed
+on it after its build (five commits) was dissolved with its member offered at the tip the train merged, and the five
+commits were on no member; the replays (`scripts/selftests/orchestrator/train/test_train.py`) park a planted train of
+that shape (the member turned back with the five commits, the train's branch kept until the member's report is READY
+at a tip that contains them, then deleted), a train of two members (each member's record names the commits that
+change its paths) and a train with no commit of its own (parked as before).
+
+**A train that is over is SHELVED.** A train's branch whose train report is shelved (`.red`: a RED train or bisection
+subset, or a released train parked) and that no live report names (`train.shelved_branches`) reads SHELVED: terminal,
+since nothing lands it and its members ride later trains on their own branches. `prune_worktrees.py --apply` deletes it
+once idle (the chooser's housekeeping runs it, `next_unit.housekeeping`), but never while a member's newest report is
+turned back under `## Train PARKED` naming it (`Row.takers`, `Report.parked_by`): the row's why names those members,
+and the housekeeping does not count it. The recorded case: three train branches whose reports were shelved at enqueue
+read DECISION, a question for no owner (`test_train.py`).
 
 **A bounced branch is the review lane's.** The landing lane's queue watch classifies each merge-group red that removes a
 pull request it queued (`classify_bounce`) and re-queues a red of a pipeline class once. Every other end of the watch
@@ -570,12 +613,16 @@ branches that carry it (`notes_carried`: the report's lead while that note is op
 the branch's commits name; a train carries none, its members having been weighed before they rode; a LANDED or
 abandoned branch is not live). Where two carry one note, `landing_states.holds` ranks them by `prefer`: the first that
 is not parked goes on (a parked branch goes nowhere, so it holds nothing), and it holds every carrier it outranks but a
-branch an agent or the queue has (IN FLIGHT, ENQUEUED: `UNHELD`) and a branch one of whose tips contains the other's
-(one line of work: the one lands through, or before, the other). A held row reads HELD, a row of the states table
+branch an agent, a job or the queue has (IN FLIGHT, ENQUEUED: `UNHELD`; a branch whose job is alive, `Row.job`, whatever
+its state reads) and a branch one of whose tips contains the other's (one line of work: the one lands through, or
+before, the other). A branch whose hold is recorded while it is unheld (an agent took it up after the lane recorded the
+hold) cannot win: it goes on under its agent, and its record stands, so two branches never hold each other. A held row reads HELD, a row of the states table
 (7.4), its why naming the winner, the note and both evidence rows. HELD is one question every starter asks,
 `landing_states.held` over the survey's rows: the landing lane's landings, retries and re-arms, the jobs step's gate
 (`jobs.subjects`) and its recovery of a dead job, the review lane's agents, the train lane's riders
-(`train_lane.unheld`) and the planner's finishers (`plan_wave` waits on the held branch's unit, naming the winner).
+(`train_lane.unheld`), the planner's finishers (`plan_wave` waits on the held branch's unit, naming the winner) and the
+queue watch, which re-queues no held branch (a held branch's red or its pull request out of the queue is recorded and
+said, never re-queued).
 For the in-flight rule a held branch is idle (`inflight.IDLE_STATES`): nobody works on it, so it holds no member.
 
 **The record and the end.** The landing lane's `step_held` (every tick, every mode, never fatal) records each hold of
@@ -584,7 +631,8 @@ survey keeps a recorded hold while `landing_states.hold_step`, over its winner's
 on) or ABANDON (the winner LANDED, or the note it carries did). RELEASE (the winner parked, abandoned, or gone with the
 note open) ends it: the lane drops the record and the branch reads its own state again. In ACT (no stop, not OBSERVE)
 each branch whose step is ABANDON is abandoned through the one writer, its record carrying the hold's two evidence
-rows; the branches one winner held are abandoned together, so the refusal does not weigh them against each other.
+rows; the branches one winner held are abandoned together, so the refusal does not weigh them against each other. The
+lane keeps the record of a branch a job has, and an abandon record does not end such a branch under its agent.
 
 **The one writer.** `land_lane.abandon` writes `<coord>/land-lane/abandoned/<branch>.md`
 (`landing_states.abandon_text`: the branch, the word ABANDONED, who and why, then the evidence rows the decision read).
@@ -603,8 +651,9 @@ the winner landing abandons it with both rows, and the winner parked or abandone
 (`job_holds`), and it never chooses between branches that carry one note (the rule of evidence did, and the survey
 holds the lower one). Each of its answers changes the row's state: LAND (`enqueue.py land`), ABANDON (`land_lane.py
 abandon`, the one writer) and FINISH, which is a job. `jobs.py decide <branch> --brief F` (`jobs.start_decided`, the one
-start of a `decide` job; `jobs.py register` takes no `decide` role) refuses a branch the fresh survey does not read
-parked, and one whose report names no head, since the lane could close nothing for it; it registers
+start of a `decide` job; `jobs.py register` takes none of the roles the lanes start, `jobs.LANE_ROLES`) refuses a branch
+the fresh survey does not read parked, one whose report names no head, since the lane could close nothing for it, and
+one whose job at the same tip already ended (its prose is the answer); it registers
 `decide-<branch>-<tip12>` (an ensure: one job per decision at a tip) with the finisher's command, the branch's worktree
 and tip, a deadline per start of a finisher's (the TURNED BACK row's), and a brief the lane writes around the unit's
 words (the job it returns through, never the report's head), and starts it. The job is the decision: from its
@@ -615,17 +664,19 @@ records itself because the survey it reads may predate the job, neither asks a u
 operator. The jobs step resumes it dead (8.2) and closes its DONE at the tip, moved or not, once (8.3): gated and
 written DONE, so a stale branch goes back to review, or written READY when a lane turned the branch back. A job that
 ended BLOCKED holds nothing: the branch is the unit's again, asked anew at a new tip, put to the operator at the same
-one. The replays (`scripts/selftests/orchestrator/jobs/test_decide.py`): a dead conflict finisher's branch, one merge
-commit past its finished report's head, goes to the lane's close and to no `decide` unit; the `decide` unit of the
-recorded DECISION class, its answered row a FINISH job registered during the unit, leaves that row the job's, not a
-question for the operator.
+one. A `decide` job's DONE that names no worktree holds nothing: the lane could not read the branch it would close. The
+replays (`scripts/selftests/orchestrator/jobs/test_decide.py`): a dead conflict finisher's branch, one merge commit past
+its finished report's head, goes to the lane's close and to no `decide` unit; the `decide` unit of the recorded
+DECISION class, its answered row a FINISH job registered during the unit, leaves that row the job's, not a question for
+the operator; a FINISH that pushed past the head and ended BLOCKED is closed for nobody and asked about again.
 
 ## 8. Jobs: the lane supervises its agents (W9)
 
 ### 8.1 The job record
 
 Every agent a lane starts (a reviewer, a conflict, refusal, findings, bounce or main finisher, a turned-back branch's
-finisher), and the `decide` unit's finisher of a parked branch (7.5), is a job:
+finisher, the finisher of a red gate at the lane's close), the `decide` unit's finisher of a parked branch (7.5), and
+the enqueue unit's finisher of a landing stop (role `stop`, `units/enqueue.md` step 4), is a job:
 `<coord>/jobs/<id>.json` with the subject, the role, the worktree and its lease, the brief, the head at the start, the
 runner's pid, the agent's session id, a heartbeat the runner writes each poll, the resumes so far and the outcome. The
 review lane's run record becomes this record; there is one shape for every role. `scripts/orchestrator/jobs.py` holds it
@@ -642,8 +693,12 @@ group's, so a group whose job is alive is never NOT STARTED, wherever its scratc
 
 ### 8.2 Alive, dead, resumed
 
-A job is alive while its runner's pid names that runner and its heartbeat is fresh. A job dead with no outcome is the
-lane's to recover, in the tick that sees it:
+A job is alive while its runner's pid names that runner and its heartbeat is fresh; a job that carries its agent's
+command and never started (`jobs.started`: no runner's pid, no start's log) runs no agent and is not alive. Such a
+job is DUE once `DUE_GRACE_S` (120 s) passed since its registration, its registrar's time to start it (`jobs.due`): the
+review lane's START starts it (`review_lane.due_starts`, `jobs.start_registered`, an ensure), within its MAX_AGENTS,
+under no stop, in ACT and with the quota line's `go`, a start that fails said and counted, never an end of the tick. A
+job dead with no outcome after a start is the lane's to recover, in the tick that sees it:
 
 1. The lane reads the worktree: the commits since the job's start head, and whether the tree is clean.
 2. It starts the job again (`resumes` + 1, at most 2): the same brief under a preamble the lane writes (the commits the
@@ -675,13 +730,24 @@ written READY. A branch whose newest job is a `decide` job that returned DONE (t
 branch, 7.5): closed at its tip whether or not the tip moved, gated like the first and written DONE (READY and ungated
 when a lane turned it back), once: the lane marks the job closed (`jobs.close_job`), and until then the job has the
 branch. A branch the survey reads HELD is none of them (7.5: no gate while the branch holding it goes on), and an
-abandoned or LANDED one is closed for nobody. For each, `close_tip` runs:
+abandoned or LANDED one is closed for nobody. Nor is a branch whose newest finisher job ended BLOCKED or PARKED
+(`jobs.ended_short` over `FINISHER_ROLES`): its agent stopped short of DONE, so the tip it left is no DONE of anyone's;
+the survey reads it parked (`Row.ended` keeps `lane_closes` false), the `decide` unit's until a newer job answers it.
+The job a close answers is the subject's newest finisher job when it returned DONE and is not closed (`jobs.answered`):
+its prose alone is the report's `## Finisher`, and the lane marks it closed. A subject whose worktree or tip cannot be
+read is said, never closed in silence. For each, `close_tip` runs:
 
-1. No live job and no lease held: otherwise wait for the job.
+1. No job of the subject without a result that is alive or that the lane starts or resumes, and no lease held:
+   otherwise wait for the job.
 2. The tree is clean and the tip is pushed (`publish`, as now).
 3. A GREEN gate record covers the tip (`enqueue.tested_locally`). If none does, the lane gates the worktree itself, the
-   way it gates a train (a detached gate, read back). A RED gate starts a finisher job with the reds. A turned-back
-   subject skips this step: its gate line reads that the next train gates it.
+   way it gates a train (a detached gate, read back). A RED gate registers a finisher job (`jobs.RealClose.finisher`,
+   role `red-gate`, one per tip: `red-<branch>-<tip12>`) with the finisher's command and, as its brief, the lane's
+   record of the red gate (`jobs.red_gate_record`: the gate's line, its run and log, the red cases of its trx files);
+   the review lane's START starts it (8.2), and its DONE is closed like any finisher's, the pushed head gated. A DONE
+   at a tip whose gate is still RED, or a RED with `RED_GATE_MAX` (2) red-gate jobs of the branch open, parks the
+   branch instead (the job PARKED: `ended_short`). A turned-back subject skips this step: its gate line reads that the
+   next train gates it.
 4. The lane writes the report: `**HEAD:**` the tip, `Status: DONE` (READY for a turned-back subject, in every header
    status line its turn-back wrote SPLIT), the gate's line, `## Commits since <old head>` from
    `git log`, and the job's prose under `## Finisher`. It commits nothing in the branch for this: the report lives in the

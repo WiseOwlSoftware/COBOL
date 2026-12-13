@@ -3,7 +3,8 @@
 (`fixtures.INCIDENTS`): a group bound by its job's registration, never by its prompt;
 a dead job resumed twice and then parked; the lane closing a tip past the report's head (the head read from the pushed
 branch, the worktree a finished job names); the DECISION class (an enqueued answer, the lead field); a bounce while the
-driver observes. Each replay fails on the code before the change (its control arm shows the old reading).
+driver observes; a RED gate at the lane's close, whose finisher job the review lane starts and the lane bounds. Each
+replay fails on the code before the change (its control arm shows the old reading).
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/jobs/test_jobs.py"""
 from __future__ import annotations
 
@@ -21,17 +22,21 @@ from standard_streams import ensure_utf8
 
 jobs = selftest_cases.subject(__file__)   # scripts/orchestrator/jobs.py
 import coord  # noqa: E402
+import gate_runs  # noqa: E402
 import land_lane  # noqa: E402
 import landing_driver  # noqa: E402
 import lane_health  # noqa: E402
 import next_unit  # noqa: E402
+import owner  # noqa: E402
 import progress  # noqa: E402
 import queue_facts  # noqa: E402
 import reports  # noqa: E402
+import review_lane  # noqa: E402
 
 from fixtures import INCIDENTS  # noqa: E402
 
 NOW = 1_797_000_000.0
+REPO = Path("repo")
 
 
 def _incident(name: str) -> dict:
@@ -403,6 +408,80 @@ def case_100_observe_reaches_no_effect_that_starts_a_process(expect):
                    wait_free=lambda rc, wt: (True, ""))
     expect.equal("CONTROL: the same tick acting starts the landing, the train step and the jobs step",
                  (len(started), len(trains), len(jobs_ran)), (1, 1, 1))
+
+
+# ── 8.3: a RED gate at the lane's close ─────────────────────────────────────────────────────────────────────────────
+#: The branch whose tip the lane gated to close it, and the tips its finishers pushed.
+RED = {"branch": "w7r-branch", "head": "0d0d0d0d0d0d", "tips": ("a7a7a7a7a7a7a7a7", "b7b7b7b7b7b7b7b7", "c7c7c7c7c7c7c7c7")}
+
+
+def _red_world(tag: str) -> tuple[Path, Path, Path]:
+    """A coordination directory, and a worktree whose run store holds one gate run that ended RED: its log and a trx
+    with the failed case N.T.Fail -> (cdir, worktree, run)."""
+    c = _cdir(tag)
+    wt = scratch_dir(f"jobs-{tag}-wt-")
+    run = wt / gate_runs.RUN_ROOT / "000007-20261213T093000Z"
+    run.mkdir(parents=True)
+    (run / gate_runs.LOG_FILE).write_text("=== GATE: RED\n", encoding="utf-8", newline="\n")
+    ns = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"
+    (run / "Unit.trx").write_text(f'<TestRun xmlns="{ns}"><TestDefinitions><UnitTest id="1" name="N.T.Pass"/><UnitTest '
+                                  f'id="2" name="N.T.Fail"/></TestDefinitions><Results><UnitTestResult testId="1" '
+                                  f'outcome="Passed"/><UnitTestResult testId="2" outcome="Failed"/></Results></TestRun>',
+                                  encoding="utf-8", newline="\n")
+    return c, wt, run
+
+
+def _red_subject(c: Path, wt: Path, tip: str) -> jobs.Subject:
+    return jobs.Subject(RED["branch"], str(wt), str(c / "scratch" / "reports" / "w7r-PB2-report.md"), RED["head"], tip,
+                        past_head=True)
+
+
+def case_110_a_red_gate_at_the_close_is_a_finisher_job_the_review_lane_starts_and_the_lane_bounds(expect):
+    c, wt, run = _red_world("red-gate")
+    tip = RED["tips"][0]
+    said: list[str] = []
+    jobs.RealClose(c, REPO, said.append).finisher(_red_subject(c, wt, tip), tip, f"run {run.name}: RED")
+    mine = [j for j in jobs.load(c) if j.subject == RED["branch"]]
+    brief = Path(mine[0].brief).read_text(encoding="utf-8") if mine and mine[0].brief else ""
+    expect.equal("a RED gate at the lane's close registers ONE finisher job carrying the agent's command and, as its "
+                 "brief, the lane's record of the red gate: its run's log and its red cases",
+                 [(j.role, bool(j.argv), "- N.T.Fail" in brief, str(run / gate_runs.LOG_FILE) in brief) for j in mine],
+                 [("red-gate", True, True, True)])
+    rows = [{"name": RED["branch"], "foreign": False, "state": "DECISION"}]
+    c2, wt2, _ = _red_world("red-gate-control")
+    old = jobs.register(c2, subject=RED["branch"], role="findings", worktree=str(wt2), branch=RED["branch"], head=tip,
+                        job_id=f"red-{RED['branch']}-{tip[:12]}", why="the lane's gate is RED")
+    later = old.started + jobs.HEARTBEAT_MAX_S + 1
+    expect.equal("CONTROL, the registration the code before made (a findings job with no command and no brief): no "
+                 "lane starts it and no recovery resumes it, so the branch waits for an agent nobody runs",
+                 (review_lane.due_starts(rows, jobs.load(c2), owner.mine(c2), dt.datetime.fromtimestamp(later, dt.timezone.utc)),
+                  jobs.recover(c2, old, Recover([]), later, said.append)), ([], "unstarted"))
+    job = mine[0]
+    at = lambda s: dt.datetime.fromtimestamp(job.started + s, dt.timezone.utc)  # noqa: E731
+    expect.equal("the review lane's START takes it once DUE_GRACE_S passes, never before: its registrar had the grace "
+                 "to start it", ([j.id for _, j in review_lane.due_starts(rows, mine, owner.mine(c), at(jobs.DUE_GRACE_S - 5))],
+                                 [j.id for _, j in review_lane.due_starts(rows, mine, owner.mine(c), at(jobs.DUE_GRACE_S + 5))]),
+                 ([], [job.id]))
+    expect.equal("... and the start runs the agent on the brief, once: an ENSURE",
+                 (jobs.start_registered(c, job.id, said.append, spawn=lambda argv, log: 4242),
+                  jobs.start_registered(c, job.id, said.append, spawn=lambda argv, log: 4243), jobs.get(c, job.id).pid),
+                 (0, 0, 4242))
+    jobs.finish(c, job.id, "DONE", prose="the finisher's fix")
+    jobs.RealClose(c, REPO, said.append).finisher(_red_subject(c, wt, tip), tip, f"run {run.name}: RED")
+    expect.equal("its DONE at a tip whose gate is still RED parks the branch (ended short: the `decide` unit's), and "
+                 "registers no second job at that tip",
+                 (jobs.get(c, job.id).outcome, getattr(jobs.ended_short(RED["branch"], jobs.load(c)), "id", None),
+                  len(jobs.load(c)), any(f"{job.id} PARKED" in s for s in said)), ("PARKED", job.id, 1, True))
+    c3, wt3, run3 = _red_world("red-gate-bound")
+    fx = jobs.RealClose(c3, REPO, said.append)
+    for t in RED["tips"]:   # each finisher pushes a new tip, and the gate of each is RED
+        fx.finisher(_red_subject(c3, wt3, t), t, f"run {run3.name}: RED")
+        for j in jobs.load(c3):
+            if j.outcome is None:
+                jobs.finish(c3, j.id, "DONE", prose=f"fixed at {t}")
+    ended = [(j.head, j.outcome) for j in jobs.load(c3)]
+    expect.equal("a new tip's RED gate gets a new job until RED_GATE_MAX are open; the next RED parks the newest",
+                 ended, [(RED["tips"][0], "DONE"), (RED["tips"][1], "PARKED")])
 
 
 if __name__ == "__main__":

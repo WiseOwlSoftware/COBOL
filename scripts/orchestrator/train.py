@@ -74,10 +74,14 @@ THE LANDING REFUSED. A released train that `enqueue.py land` refuses exit 6 (a l
 ENTRY) is STOPPED like any other branch (DESIGN-landing-pipeline.md section 7.4): its report, its members' reports, its
 gate record and its review stay as they are, and the review lane's refusal finisher fixes the TRAIN's branch from the
 refusing check's own lines (review_lane.py). Its commits are gated and reviewed, and the landing lane lands the train.
-Only a PARK dissolves it (`park_released`): when that finisher's recovery is exhausted, the released report is shelved
-(`.red`, a `## Parked` section), so the train carries nothing, and the planner offers each member, at the tip the train
-merged, to the next train. A member whose tip differs from the tip a live train merged is never carried by it
-(`live_trains`): its newer READY report rides the next train.
+Only a PARK dissolves it (`park_released`): when that finisher's recovery is exhausted, the members first: a train
+with commits of its OWN (`own_commits`: made on it after its build, a finisher's fix or a DEVLOG stamp, on no member and
+not on main) turns back each member that takes some (`parked_takers`: its report SPLIT under `## Train PARKED`, which
+names the train's branch, its head and the commits, so the lane's finisher job brings them into the member); then the
+released report is shelved (`.red`, a `## Parked` section), so the train carries nothing, and the planner offers each
+member not turned back, at the tip the train merged, to the next train. The train's branch is deleted only once no
+member's report takes its commits (DESIGN-landing-pipeline.md section 7.4, SHELVED). A member whose tip differs from the
+tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
 
 THE SOLO REFUSAL. `enqueue.py land <branch>` refuses a branch that is no train while READY branches (not inside it) wait
 (`solo_refusal`; the owner exempts one with `--solo "<reason>"`): a fix that lands alone pays a whole gate, review and
@@ -98,6 +102,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.append(str(HERE.parent))  # scripts/, for standard_streams
 import coord  # noqa: E402
+import devlog  # noqa: E402  (scripts/: a numbered entry's name, the mark of a DEVLOG stamp)
 import measured_params  # noqa: E402
 import owner as owner_mod  # noqa: E402  (THE owning account of a branch)
 import reports as reports_mod  # noqa: E402
@@ -827,7 +832,8 @@ def shelved_branches(reports_dir: pathlib.Path) -> dict[str, str]:
     """{train branch: its shelved report's file name} of every train whose report is shelved (`.red`: a RED train or
     bisection subset, or a released train parked: `shelve`) and that no live train report (pending or released,
     `train_reports`) names: the train is over and its members ride later trains on their own branches, so the survey
-    reads its branch SHELVED and `prune_worktrees.py --apply` removes it (DESIGN-landing-pipeline.md section 7.4)."""
+    reads its branch SHELVED and `prune_worktrees.py --apply` removes it once no member's report takes its own commits
+    (`park_released`; the survey's `takers`, DESIGN-landing-pipeline.md section 7.4)."""
     def branches(paths: Iterable[pathlib.Path]) -> dict[str, str]:
         out = {}
         for p in paths:
@@ -876,14 +882,129 @@ def released_report(train_branch: str, reports_dir: pathlib.Path) -> pathlib.Pat
     return None
 
 
+@dataclasses.dataclass(frozen=True)
+class OwnCommit:
+    """One commit of a train's own (`own_commits`): its sha and subject, the paths it changes, and whether it is a
+    DEVLOG stamp (it adds or renames a numbered entry, `devlog.ENTRY_NAME`: the train's one entry, which its members'
+    pending entries fold into)."""
+    sha: str
+    subject: str
+    paths: tuple[str, ...]
+    stamp: bool = False
+
+
+def train_tips(branch: str) -> list[str]:
+    """The tips of a train's branch that hold its commits: the local branch (the train's worktree commits there) and
+    origin's copy (a finisher pushes there), each that exists, once."""
+    out = []
+    for ref in (f"refs/heads/{branch}", f"refs/remotes/origin/{branch}"):
+        rc, sha = git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+        if rc == 0 and sha and sha not in out:
+            out.append(sha)
+    return out
+
+
+def own_commits(tips: Sequence[str], built: str, main: str = "refs/remotes/origin/main") -> list[OwnCommit]:
+    """THE TRAIN'S OWN COMMITS (DESIGN-landing-pipeline.md section 7.4), the one reader of them, from git: the non-merge
+    commits reachable from the train's `tips` (`train_tips`) and from neither its build's head (`built`, the report's
+    `**built:**`) nor `main`, oldest first. They were made on the train after its build (a finisher's fix, a DEVLOG
+    stamp) and exist on no member's branch: deleting the train's branch deletes them. TrainError GIT when git cannot
+    read them: a train whose commits cannot be read is never parked."""
+    if not tips:
+        return []
+    rc, out = git("log", "--no-merges", "--reverse", "--format=%x00%H%x09%s", "--name-status", *tips, f"^{built}",
+                  f"^{main}", "--")
+    if rc:
+        raise TrainError(TrainError.GIT, f"the train's own commits (past its build {built[:12]} and {main}) cannot be "
+                         f"read: {out}")
+    commits = []
+    for block in out.split("\x00")[1:]:
+        head, _, rest = block.partition("\n")
+        sha, _, subject = head.partition("\t")
+        changes = [line.split("\t") for line in rest.splitlines() if "\t" in line]
+        stamp = any(ch[0][:1] in "AR" and ch[-1].startswith(devlog.DIR + "/")
+                    and devlog.ENTRY_NAME.match(ch[-1].split("/", 1)[1]) for ch in changes)
+        commits.append(OwnCommit(sha.strip(), subject, tuple(p for ch in changes for p in ch[1:]), stamp))
+    return commits
+
+
+def parked_takers(members: Sequence[tuple[str, str | None]], base: str,
+                  own: Sequence[OwnCommit]) -> dict[str, list[OwnCommit]]:
+    """WHO TAKES A PARKED TRAIN'S OWN COMMITS (section 7.4): {member branch: the commits it takes, oldest first}, in the
+    report's member order. A train of one member: that member takes every commit (it merges the train's branch, which
+    contains its tip). A train of several: each member takes every commit that changes a path it changed against the
+    train's base (`git diff base...tip` at the tip the train merged; a commit that changes two members' paths is in
+    both), and a commit that changes no member's path goes to the first member, so no commit is left behind; a DEVLOG
+    stamp goes to nobody (each member keeps its own pending entry, which the train that lands it stamps). A member that
+    takes nothing is left out."""
+    if not own or not members:
+        return {}
+    if len(members) == 1:
+        return {members[0][0]: list(own)}
+    paths = {m: set(_changed_since(base, tip)) if tip else set() for m, tip in members}
+    out: dict[str, list[OwnCommit]] = {}
+    for c in own:
+        if c.stamp:
+            continue
+        for m in [m for m, _ in members if paths[m] & set(c.paths)] or [members[0][0]]:
+            out.setdefault(m, []).append(c)
+    return {m: out[m] for m, _ in members if m in out}
+
+
+#: How a member takes a parked train's commits (its `## Train PARKED` section's `**take:**`): the train's branch merged
+#: (a train of one member), or each listed commit cherry-picked (a train of several).
+TAKE_MERGE, TAKE_PICK = "merge", "cherry-pick"
+
+
+def parked_section(branch: str, head: str, why: str, taken: Sequence[OwnCommit], take: str) -> str:
+    """The lane's record under a member's `## Train PARKED` turn-back (`park_released`): the train's branch, its head
+    and how the member takes its commits on the first line (reports.PARKED_TRAIN_FIELD), why the lane parked the train, and
+    each commit the member takes, oldest first, by sha and subject."""
+    how = (f"merge the train's branch into this branch (`git merge {head[:12]}`: it contains the tip of this branch the "
+           "train merged); the train's stamped DEVLOG entry comes with it and keeps its number (the next stamp folds "
+           "into it: devlog.own_entries, fold_into_own)" if take == TAKE_MERGE else
+           "cherry-pick each commit below into this branch, oldest first (each changes a path this branch changed, or "
+           "no member's path and this branch is the train's first member)")
+    return (f"**train:** `{branch}` · **head:** `{head[:12]}` · **take:** `{take}`\n"
+            f"The lane parked the train ({why.strip()}) with commits of its own: made on it after its build, they are on no "
+            f"member's branch and not on main, and its branch is deleted once no member's report takes them. Take them: "
+            f"{how}; then merge origin/main.\n" + "\n".join(f"- `{c.sha[:12]}` {c.subject}" for c in taken))
+
+
 def park_released(train_branch: str, why: str, reports_dir: pathlib.Path) -> pathlib.Path | None:
     """PARK a released train (DESIGN-landing-pipeline.md section 7.4: the STOPPED row past its deadline, its finisher's
-    recovery exhausted): ENSURE its released report is shelved with a `## Parked` section quoting `why` (`shelve`), so the
-    train carries no member (`live_trains`) and the planner offers each one, at the tip the train merged, to the next
-    train. The members' own reports are left as they are. -> the shelved report, or None when `train_branch` has no
-    released train report (no train, or one already shelved)."""
+    recovery exhausted). An ENSURE, the members first and the shelving last, so a tick that dies between them leaves a
+    live train whose next park completes it:
+    1. the train's own commits (`own_commits` over `train_tips`) go to the members that take them (`parked_takers`):
+       each such member's newest report turns SPLIT under reports.TRAIN_PARKED (`turn_split`, `parked_section`), so it
+       is TURNED BACK and the lane's finisher job brings them into its branch before the train's branch is deleted;
+    2. the released report is shelved with a `## Parked` section quoting `why` and naming those members (`shelve`), so
+       the train carries no member (`live_trains`) and the planner offers each one not turned back, at the tip the
+       train merged, to the next train.
+    A train with no commit of its own turns nobody back. -> the shelved report, or None when `train_branch` has no
+    released train report (no train, or one already shelved). TrainError GIT when its commits cannot be read, NOT_READY
+    when a member that takes some has no newest report or one that is neither READY nor already turned back under
+    TRAIN_PARKED: nothing is shelved, and the review lane's next hold parks it again, saying why."""
     report = released_report(train_branch, reports_dir)
-    return shelve(report, why) if report is not None else None
+    if report is None:
+        return None
+    text = reports_mod.read_text(report)
+    built = re.search(r"\*\*built:\*\* `([^`]+)`", text) or re.search(r"\*\*HEAD:\*\* `([^`]+)`", text)
+    base = re.search(r"\*\*base:\*\* `([^`]+)`", text)
+    tips = train_tips(train_branch)
+    own = own_commits(tips, built.group(1)) if built else []
+    members = train_members(text)
+    takers = parked_takers(members, base.group(1) if base else "", own)
+    newest = newest_by_branch(reports_mod.load_reports(reports_dir))
+    take = TAKE_MERGE if len(members) == 1 else TAKE_PICK
+    for m, taken in takers.items():
+        if (rep := newest.get(m)) is None:
+            raise TrainError(TrainError.NOT_READY, f"member {m} takes {len(taken)} commit(s) of the parked train "
+                             f"{train_branch} and has no report to turn back")
+        turn_split(rep, reports_mod.TRAIN_PARKED, parked_section(train_branch, tips[0], why, taken, take))
+    went = (f"\nIts own commits ({len(own)}) went to {', '.join(f'`{m}`' for m in takers)}, each turned back under "
+            f"`{reports_mod.TRAIN_PARKED}`: its branch is kept until they take them." if takers else "")
+    return shelve(report, why + went)
 
 
 def shelve(report: pathlib.Path, why: str) -> pathlib.Path:
