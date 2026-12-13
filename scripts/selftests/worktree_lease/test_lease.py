@@ -292,7 +292,7 @@ def case_j_a_job_s_beat_reaches_its_lease_under_its_own_gate(expect):
     gate = wl.take(wt, "gate", "gate", "its agent's gate", wl.process_heartbeat(), present=job.id, coord_dir=cdir)
     old = time.time() - wl.JOB_QUIET_S - 120
     hb = pathlib.Path(job.heartbeat["files"][0])
-    hb.write_text("", encoding="utf-8")
+    hb.write_text("", encoding="utf-8", newline="\n")
     os.utime(hb, (old, old))
     stale = dataclasses.replace(job, taken=dt.datetime.fromtimestamp(old, dt.timezone.utc).isoformat(timespec="seconds"))
     wl._replace(wl.lock_path(wt), dataclasses.replace(gate, under=stale.reason()).reason())
@@ -313,7 +313,7 @@ def case_k_the_take_is_a_sign_of_life_beside_older_heartbeat_files(expect):
     for f in (*wl.heartbeat_file(wt, "PB1-job")["files"], *wl.implementer_heartbeat(wt)["files"]):
         pathlib.Path(f).parent.mkdir(parents=True, exist_ok=True)
         if not pathlib.Path(f).exists():
-            pathlib.Path(f).write_text("", encoding="utf-8")
+            pathlib.Path(f).write_text("", encoding="utf-8", newline="\n")
         os.utime(f, (old, old))
     job = wl.take(wt, "job", "PB1-job", "a resumed finisher", wl.heartbeat_file(wt, "PB1-job"), coord_dir=cdir)
     expect("a job's lease taken beside its older heartbeat file is alive from its take, and stale once quiet past its "
