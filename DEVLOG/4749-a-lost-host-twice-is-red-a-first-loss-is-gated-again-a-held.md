@@ -1,4 +1,4 @@
-## A lost host twice is RED, a first loss is gated again, a held release is told once, and a flake's close waits for its case (PB7074)
+## Entry 4749 — 2026-12-13 09:08 PST — A lost host twice is RED, a first loss is gated again, a held release is told once, and a flake's close waits for its case (PB7074)
 
 **PB7074: the rest of W2 (DESIGN-landing-pipeline.md section 3.1).** The UNOBSERVED class and the release rule had
 landed on the gate branch. Four parts were still missing: the hang and death arms of UNJUDGED TWICE, the hold after an
@@ -34,3 +34,4 @@ exhausted second run, the held release, and the close refusal.
   host death of 20261129T182540Z twice, the exhausted second run of 20261205T001210Z (one hold, the same train gated
   again), and the RepoDrift death of 20261203T021901Z observed and passed the second time (held, told once, released
   on the tick its defect is filed).
+
