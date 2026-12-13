@@ -881,7 +881,7 @@ cycle, a reviewer running -> FAST_S, CLEAN -> the next `land` step; FINDINGS and
 **One driver, many paths: the path records.** The decision of PB6579 reads "one driver per path"; the driver is one per
 coordination directory instead, because the paths share what serializes them anyway (one gate slot pool, one train
 cycle at a time, one `-ReviewAgents` cap) and because each lane already keeps a record PER PATH that names its step and its
-head: a train's `cycle.json`, a landing's attempt, a reviewer's or finisher's run, the survey row of a branch. Per-path
+head: a train's journal, a landing's attempt, a reviewer's or finisher's run, the survey row of a branch. Per-path
 processes would duplicate those records and race on the same locks. `landing_driver.paths` reads them into one list, a
 `PathStep` per path (its branch or `train <id>`, the step that moves it next: `gate`, `land`, `review`, `finish`, `merge
 watch` or `build`, its head, and why), each path named once (a train's members are its path). A path is in flight when a
@@ -2669,45 +2669,46 @@ adjudicates a finding the lens skeptics SPLIT on (`adjudicate-<pair>--c<j>.jsonl
 split, the majority decides the rest). `r2_collect.py --launch --mix new|old|ab` selects the mix (`ab`: even pairs new, odd pairs
 old, batch 2a's A/B), and `r2_cost.py --measure` records tokens per upheld finding per model family.
 
-**17.6 The train lane: the loop runs the whole cycle (`scripts/orchestrator/train_lane.py`).** The train's commands need a starter, or a READY branch waits for a
-train nothing builds and every non-train landing is refused exit 18 behind it. The train lane is a deterministic
-script, no model and no agent turn, stepped by every landing-lane tick, so by the landing driver's `land` step (section
-4.9.2: a gate that ends is read back and released within one FAST_S, the released branch reviewed by the same cycle's
-`review` step) (`land_lane.step_trains`, after the tick's stops and HALT,
-before it decides its landings, never fatal: a failed step is said and the landings go on). It runs ONE train cycle at a time
-per account (`<coord>/train-lane/<account lane>/cycle.json`, `train_lane.lane_dir`: a train carries only its own account's
-branches and its bisection reads that account's READY list, so only that account's driver steps, bisects or records it):
-**plan** when READY branches no live train carries wait and waiting buys nothing (this account's READY branches only: the lane's `ready()` reads the owners with `owner.Accounts.read`, and says each
-other account's or unknown-owner READY branch it passes over, `train_lane.foreign_skips`) (`train.train_due`, the one rule of when a train is built: N of them,
-or two or more, or ONE that has waited `model_rules.json` `train.lone_wait_min`, 40, the median gap between trains, or
-`train.docs_lone_wait_min`, 120, when its diff is only kb/, DEVLOG/ and docs/, `train.branch_docs_only`; a lone branch always goes
-after its bound, and docs-only branches ride the next train beside the others, so a train carries at least two branches or has waited);
-**build** (`train.select_train`, `train.build`, `train.record_built`); **gate** the train's worktree ONCE,
-`pwsh scripts/build-local.ps1 -Priority BelowNormal` started detached (scripts/detached.py) as a `landing`-class gate, so it waits for
-and holds a gate slot like every loop gate and outlives the tick, its outcome read back from the gate's own records (the worktree's
-gate lock: RUNNING; the newest verdict record at the gated head: GREEN, RED, or a reading such as NOT RUN that says nothing about the
-train); **GREEN**: `train.release_train`, then the review lane reviews the ONE branch and the landing lane lands it with one DEVLOG
-entry, and `record --outcome green` with the bisection's gates; **RED**: `train.shelve` (the `.pending` report becomes `.red`: no
-reader reads it, it carries nothing) and the bisection by halves (`train.bisect_next`), each half built and gated as a subset train
-`<id>-b<k>`; a GREEN subset is released as a train of its own, a RED one shelved, and the search ends on ONE branch, whose newest
-report `train.mark_red` turns SPLIT with the gate's evidence (the wave planner plans its finisher; it is no READY branch until a new
-report covers a new tip), `record --outcome red --bisect-gates K`; every other member is READY again and rides the next train. A
-member is named only by a gate that holds it and failed: one the search left by ELIMINATION (every half gated beside it GREEN) is
-gated alone first, and GREEN there ends the search NOT REPRODUCED, naming nobody, the account told to file the failure as a defect
-(a flake would otherwise be blamed on an innocent member). A gate
-with no verdict is relaunched once; the second time its report is shelved, the account's lane is told (the mailbox) and the lane
-holds an hour before it plans again (`hold.json`), so a host that kills gates is not retried every tick and no operator step is
-needed to resume. **HUNG** (DESIGN-test-build-ci.md section 3.14.16): the gate's hang watchdog killed a test host and
-nothing else was red. A hang is a sample, not a test's verdict, so the train's own hang names nobody: `on_hung` bisects it as a
-RED train from an UNCONFIRMED start (`train.bisect_next`'s `confirmed`), so a member is named only when a gate holding it hangs or
-reds again, and a train of one is gated again alone. A hang in main that comes and goes ends NOT REPRODUCED, and a GREEN
-subset meanwhile lands its members. The record's `hung[].paths` (the directories of the repository assemblies on the hung threads'
-stacks) go to the history and the finisher as evidence and clear nobody: a stack sample holds only the frames on a test thread, never
-the code that made the wait (the compiler that emitted a program blocking in the runtime, a child process), so a path rule would clear
-the guilty member and re-gate the same hanging train every hour. Outcomes go to `history.jsonl`; `train_lane.py status` prints the train in flight. A train the operator builds by
-hand is respected (`live_trains` carries its members). The drift test (scripts/selftests/orchestrator/train_lane) extracts every
-command the solo refusal, the landing lane's waits and a train report tell an operator to run and requires each in
-`train_lane.STARTED_BY`, its starter reached from `step`, and `step` reached from the landing lane's tick.
+**17.6 The train lane: the loop runs the whole cycle (`scripts/orchestrator/train_lane.py`).** The train's commands need a
+starter, or a READY branch waits for a train nothing builds and every non-train landing is refused exit 18 behind it. The
+train lane is a deterministic script, no model and no agent turn, stepped by every landing-lane tick, so by the landing
+driver's `land` step (section 4.9.2) (`land_lane.step_trains`, after the tick's stops and HALT, before it decides its
+landings). Its state machine is DESIGN-landing-pipeline.md section 7, built: each train is ONE append-only journal,
+`<coord>/train-lane/<account lane>/trains/<train id>.jsonl` (`train_state.py`: one writer, a sequence number per event, a
+torn last line ignored), and the open train's phase is the fold of its journal; no cycle or history file is written beside
+it (`hold.json` is the planner's own hold). Each phase's step (`train_lane.STEPS`) is an ENSURE that reads the world first
+and appends the event that enters the next phase, so a crash before the append repeats a step that finds its work done:
+**plan** (no open train; this account's READY branches only, `train_lane.foreign_skips` says the others) decides
+membership BY THE MERGE before any train exists (`train.select`, `git merge-tree` in memory onto origin/main and the members
+already chosen: clean, a member; conflicting with main, stale, its report SPLIT under `## Train merge CONFLICT`;
+conflicting only with a chosen member, it waits READY, journaled `waits-on`), and opens a train (`planned`, with the tips
+and the base) when `train.train_due` says the chosen are due (N of them, two or more, or ONE that has waited
+`model_rules.json` `train.lone_wait_min`, or `train.docs_lone_wait_min` when its diff is only kb/, DEVLOG/ and docs/);
+nobody chosen, no train. **PLANNED** `train.build` on the planned base (a train already built is adopted, a half-built one
+removed and built again; a merge that conflicts there is TrainError CONFLICT, the base moved: the train ends and the lane
+plans again, nothing dropped). **BUILT** ONE gate of the train's worktree, `pwsh scripts/build-local.ps1 -Priority
+BelowNormal` started detached as a `landing`-class gate, unless a gate of that worktree already runs or recorded since the
+phase began (that gate is the launch). **GATING** the outcome read back from the gate's own records. **GREEN**
+`train.release_train` (an ensure: a released report is the result), then **RELEASED**: recorded green, `finished`; the
+review lane reviews the ONE branch and the landing lane lands it with one DEVLOG entry. **RED** (and **HUNG**) the report
+shelved (`train.shelve_train`, an ensure), then the bisection by halves (`train.bisect_next`), each half planned, built and
+gated as a subset `<id>-b<k>` in the same journal; a GREEN subset is released, a RED one shelved, and the search ends
+(**LOCATED**) on ONE branch, whose newest report `train.mark_red` turns SPLIT (an ensure), or on nobody: NOT REPRODUCED
+(the account told to file the failure as a defect), or a subset member not READY. A member is named only by a gate
+that holds it and failed: one left by ELIMINATION is gated alone first. A HUNG train starts the search UNCONFIRMED (a hang
+is a sample, not a verdict); the hung tests and the code on their stacks go to the journal's `gate-read` as evidence and
+clear nobody. **UNJUDGED** a gate with no verdict is relaunched once; the second time the train is HELD an hour, kept with
+its worktree, and gated again from try 1. THE GUARD: a step that raises anything but KeyboardInterrupt (a TrainError, an
+OSError, a SystemExit) is journaled `fault` and ends the tick; FAULT_MAX (3) in a row in one phase PARK the train (its
+report shelved, the account told, the journal ended) and the next tick plans the next train, so a park never holds the
+lane; members parked twice at one phase with one error type ride no train until a kb/Work note carrying that
+`lane_fault` key is closed. `train.py` raises `train.TrainError`, never SystemExit, below `main`. `train_lane.py status`
+prints the open train and the last ones. A train the operator builds by hand is respected (`live_trains` carries its
+members). The drift test (scripts/selftests/orchestrator/train_lane) extracts every command the solo refusal, the landing
+lane's waits and a train report tell an operator to run and requires each in `train_lane.STARTED_BY`, its starter reached
+from `step`; holds each phase's step to its row of `train_lane.PHASE_EFFECTS`; and holds `no_exit_in_library`. The replay
+harness (`scripts/orchestrator/lane_replay.py`, its incidents under `scripts/orchestrator/testdata/lane_replay/`) replays
+the recorded incidents and sweeps a crash before and after every effect of every phase.
 
 **17.7 The gate's audits before READY and before the train's gate.** A train gates the merged tree, so one
 member's audit slip reds every member, and an implementer's cheap audits are the gate's own audits, not a hand-copied subset (work.py check, the semgrep verify,
