@@ -1332,6 +1332,20 @@ nothing. `real_step` takes no lock itself: each caller of it is a taker, and a d
 tick's `step_trains` and the verb's `hand_step`. `train_lane.py status` takes none because it writes nothing (an expired
 `hold.json` is removed by the planner's read inside the lock, never by `status`).
 
+Three rules bind the hand verbs that write what a tick writes.
+- **A stop stops every taker.** A step by hand reads the stops a tick reads, by the tick's own reader
+  (`land_lane.stop_reason`: the loop's STOP and fleet stop, the owner's global stop, the queue's HALT), before it takes the
+  lock, so a stop that stands costs no lock, and again once it holds it, for a stop written while it waited. A stop is
+  said with its file and the step exits 1, having written nothing; a person who wants to step removes the stop first. (A
+  tick under a stop observes; a step by hand does nothing.)
+- **A step that acts is one hand event.** It appends one line to `<coord>/landing/hand.jsonl` through
+  `lane_health.hand_event`, the writer of every lane verb run by hand (section 10), after its reads and before it steps; a
+  step that a stop or the lock refuses writes none.
+- **A verb that rewrites a record a tick also writes re-reads it under the record's lock.** `review_lane.py collect`
+  marks a hold collected through `land_lane.update`, which re-reads the hold under its own lock and sets `collected` only
+  on the hold the unit handled, the head it read. A hold the review tick replaced at a new head, or removed, since the unit
+  read it is left as the tick left it, never written over or written back, and `collect` says so and exits 1.
+
 The bound is measured from the landing driver's `steps.jsonl` over three days. The land step held the landing lane's
 lock 47.5 % of the time the driver ran: 2178 steps, median 34 s, 90th percentile 79 s, 99th 185 s, longest 407 s. The
 review step's median is 1 s and its longest 72 s. Half the other account's ticks met the lock and did nothing: 647 of
@@ -1484,7 +1498,8 @@ The driver therefore serves every account, acts on its own, and is started by th
   (the gate's, or OBSERVE's with the tick's why). A gate's minutes run from its launch to the tick that read its end,
   acting or observing (section 9.2), so a gate that ended while the driver did not act counts at most one tick period
   more than it ran. A lane verb run without the driver's `COBOL_LANE_ACTOR` in its environment (a hand `train.py`,
-  `land_lane.py rearm` or `clear-halt`, a hand lease) appends a `hand` event to `<coord>/landing/hand.jsonl`.
+  `train_lane.py step`, `land_lane.py rearm` or `clear-halt`, a hand lease) appends a `hand` event to
+  `<coord>/landing/hand.jsonl`.
 - **`scripts/orchestrator/lane_measure.py`** is the measurement of kb/Work PB7073 as a command: it reads the journals
   (and, for trains older than the journal, the retired `history.jsonl` with the gate logs) and prints the tables of
   section 1. Over the recorded logs to the train in flight at the export it prints 204 trains built, 128 green, 73 red,

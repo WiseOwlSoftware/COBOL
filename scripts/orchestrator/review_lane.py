@@ -1280,7 +1280,10 @@ def agent_work(cdir: pathlib.Path, now: dt.datetime | None = None) -> list[str]:
 
 
 def collect(cdir: pathlib.Path, branches: list[str], say: Say = print) -> int:
-    """The enqueue unit has handled these branches' holds."""
+    """The enqueue unit has handled these branches' holds. Each is marked through `land_lane.update`, which re-reads the
+    hold under its own lock and sets `collected` only on the hold that was handled (the head the unit read): a hold the tick
+    replaced at a new head, or removed, since it was read is left as the tick left it, never written over or written back,
+    and is said as not collected (exit 1)."""
     rc = 0
     for b in branches:
         mine_ = [h for h in coord.review_lane_holds(cdir) if h["branch"] == b and not h.get("collected")]
@@ -1288,8 +1291,13 @@ def collect(cdir: pathlib.Path, branches: list[str], say: Say = print) -> int:
             say(f"review lane: {b}: no uncollected hold")
             rc = 1
         for h in mine_:
-            coord.write_json(pathlib.Path(h["_path"]), {k: v for k, v in h.items() if k != "_path"} | {"collected": True})
-            say(f"review lane: {b}: hold collected")
+            path, head = pathlib.Path(h["_path"]), h.get("head")
+            land_lane.update(h, lambda fresh: {"collected": True} if path.is_file() and same_commit(fresh.get("head"), head) else {})
+            if h.get("collected"):
+                say(f"review lane: {b}: hold collected")
+            else:
+                say(f"review lane: {b}: its hold changed since it was read (the tick replaced or removed it): nothing collected")
+                rc = 1
     return rc
 
 
@@ -1662,6 +1670,39 @@ def self_test() -> int:
         expect("a finisher that moved the head is judged and holds nothing", not any(h["branch"] == "F2" for h in coord.review_lane_holds(c10)), str(coord.review_lane_holds(c10)))
         expect("`collect` clears a hold from the unit's work", collect(c10, ["F1"], say=lambda s: None) == 0
                and not [w for w in agent_work(c10, t0) if "F1" in w])
+        # `collect` marks the hold it read and no other: a hold the tick replaced at a new head, or removed, between the
+        # unit's read and its write is left as the tick left it (the listing is where the tick's write is planted)
+        listed = coord.review_lane_holds
+        for what, new_tip in (("replaced at a new head", "h2h2h2h"), ("removed", None)):
+            ch = fresh()
+            hold(ch, row("H1", "BOUNCED", "h1h1h1h"), "the unit's to handle", lambda _m: None)
+            path_h = pathlib.Path(listed(ch)[0]["_path"])
+            ticked: list[bool] = []
+
+            def listing_then_the_tick(cdir_: pathlib.Path, _ch: pathlib.Path = ch, _tip: str | None = new_tip,
+                                      _path: pathlib.Path = path_h, _ticked: list[bool] = ticked) -> list[dict[str, Any]]:
+                out = listed(cdir_)
+                if not _ticked:
+                    _ticked.append(True)
+                    _path.unlink()
+                    if _tip:
+                        hold(_ch, row("H1", "BOUNCED", _tip), "the tick's own", lambda _m: None)
+                return out
+            said_h: list[str] = []
+            coord.review_lane_holds = listing_then_the_tick
+            try:
+                rc_h = collect(ch, ["H1"], say=said_h.append)
+            finally:
+                coord.review_lane_holds = listed
+            now_h = coord.read_json(path_h, None)
+            expect(f"`collect` of a hold the tick {what} after the unit read it: exit 1, nothing collected, said",
+                   rc_h == 1 and any("its hold changed since it was read" in m for m in said_h), f"{rc_h} {said_h}")
+            if new_tip:
+                expect("the tick's new hold stands as the tick wrote it (its head, its words, uncollected)",
+                       isinstance(now_h, dict) and now_h.get("head") == new_tip and now_h.get("why") == "the tick's own"
+                       and now_h.get("collected") is False, str(now_h))
+            else:
+                expect("the hold the tick removed is not written back", now_h is None and not path_h.exists(), str(now_h))
         # the lane collects ONLY the exit-4 attempt; a DIRTY bounce's latest attempt is the ENQUEUED one, still owed
         # its leads and landing record. A finisher a loop stop cut off is started again, not held.
         c10b = fresh()
