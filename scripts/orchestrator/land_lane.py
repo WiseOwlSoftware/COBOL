@@ -96,12 +96,15 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                 the queue), exit 16 (STORE NOT PUBLISHED: the passes could not reach origin's store ref, kb/Work
                 PB5235), or a runner that DIED                   retried ONCE at this head (enqueue.md's own rule)
        exit 8 — QUEUE NOT ACTIVE                                   HALT (above); relaunched once the halt is cleared
-       anything else — CONFLICT 4, MERGE NOT COMPLETED BRANCH-CARRIED 5, a DEVLOG/register/prefix refusal 6,
-                UNREVIEWED 11, UNTESTED 14 (no recorded GREEN local gate covers the tip, kb/Work PB3612), an exit
-                2 or 9 retried once already                       STOPPED: never relaunched at this head unless
-                                                                   re-armed; the enqueue unit dispatches its finisher
-                                                                   or reviewer, and re-arms a stop resolved with no
-                                                                   new commit (`rearm`)
+       anything else — CONFLICT 4, MERGE NOT COMPLETED BRANCH-CARRIED 5, a landing check's refusal 6 (or
+                NO ENTRY), UNREVIEWED 11, UNTESTED 14 (no recorded GREEN local gate covers the tip, kb/Work PB3612),
+                an exit 2 or 9 retried once already               STOPPED: never relaunched at this head unless
+                                                                   re-armed; a train's branch as any other (no stop
+                                                                   dissolves a train). Exit 4 and exit 6 are the
+                                                                   review lane's finishers; the enqueue unit
+                                                                   dispatches every other stop's finisher or
+                                                                   reviewer, and re-arms a stop resolved with no new
+                                                                   commit (`rearm`)
      Before the candidates are decided, THE TRAIN LANE's step (`step_trains`, train_lane.py): it plans,
      builds, gates, releases, records and bisects the train the READY branches wait for, so an exit 18 waits on work the
      loop runs, and a branch a train took this tick is not waited on.
@@ -121,14 +124,16 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
      attempt (`watch`) and in landing_measure.py's record (`stalls`). A pull request the queue REMOVED (a merge-group
      red) is CLASSIFIED before anyone is blamed (the class section above `watch_step`): INFRA
      and RUNNER are re-queued once by the lane, no agent woken; GENUINE, MERGE, UNCLASSIFIED and a second red of the
-     landing end the watch BOUNCED with the class on its line, the enqueue unit's finisher; each red is recorded on the
+     landing end the watch BOUNCED with the class on its line, a BOUNCE stop (`bounce_stop`) whose ONE finisher the
+     review lane starts from that record, or, HELD for its cause's fix, the operator's alert; each red is recorded on the
      attempt (`watch.reds`) and in landing_measure.py's record (`reds`). Under a stop the watch reads but acts on nothing.
 `status` prints each branch's latest attempt; the enqueue unit reads it (units/enqueue.md step 3), sends each STOPPED
 attempt to a finisher or a reviewer, files the leads of each ENQUEUED one, and then `collect`s them. `agent_work` is
-next_unit.py's one reader: the enqueue unit starts only for agent work (a BOUNCED branch the lane is neither landing nor
-re-armed to land, a stopped attempt, an ENQUEUED one to collect), never merely because a handoff lists DONE branches the
-lane is landing. THE REVIEWS ARE NOT HERE: a branch WAITING FOR REVIEW, and the CONFLICT finisher of an exit 4 or of a
-pull request bounced DIRTY, are the REVIEW LANE's (review_lane.py), which the landing driver ticks right
+next_unit.py's one reader: the enqueue unit starts only for agent work (a BOUNCED branch no lane takes and the lane is
+neither landing nor re-armed to land, a stopped attempt, an ENQUEUED one to collect), never merely because a handoff
+lists DONE branches the lane is landing. THE REVIEWS ARE NOT HERE: a branch WAITING FOR REVIEW, the CONFLICT finisher of
+an exit 4 or of a pull request bounced DIRTY, the REFUSAL finisher of an exit 6, and the BOUNCE finisher of a pull
+request whose queue watch ended at a merge-group red (`bounce_stop`), are the REVIEW LANE's (review_lane.py), which the landing driver ticks right
 after this tick (its `review` step), on the survey this tick wrote (`survey-<lane>.json`, whose rows carry the `report` and `conflicts` it reads).
 
 Exit: 0 done (a tick already running included) · 1 the survey or a launch failed (printed; the supervisor never treats
@@ -154,9 +159,9 @@ import coord  # noqa: E402
 import owner  # noqa: E402  (THE owning account of a branch: the lane lands only its own)
 from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
-                     EXIT_REFUSED, EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path, refusing_output)  # noqa: E402  (the landing's contract)
+                     EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path)  # noqa: E402  (the landing's contract)
 from gate_slot import ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
-from detached import spawn_detached  # noqa: E402  (THE one way a process outlives its caller)
+from detached import open_shared_log, spawn_detached  # noqa: E402  (THE one way a process outlives its caller, THE one opener of the log it shares)
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line)
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -872,8 +877,9 @@ def _iso(t: str) -> dt.datetime | None:
 # them has: any part that is not the pipeline's makes it the finisher's, and the reason names every part.
 # INFRA and RUNNER are re-queued ONCE by the lane (enqueue.requeue, the only file that queues), no agent woken, and filed
 # against the pipeline (landing_measure.record_red: the `infrastructure` cause, with the class). GENUINE, MERGE and
-# UNCLASSIFIED end the watch BOUNCED, the enqueue unit's finisher, the class on the line; so does the second red of a
-# landing the lane already re-queued (a red twice in a row is never re-queued again: the lane stops there). There is no
+# UNCLASSIFIED end the watch BOUNCED, a BOUNCE stop (`bounce_stop`): the review lane's bounce finisher, started from the
+# watch's record, the class and why on its line; so does the second red of a landing the lane already re-queued (a red
+# twice in a row is never re-queued again: the lane stops there). There is no
 # flake retry inside `dotnet test`: a flake is a kb/Work defect fixed at its root, and this record holds its rate.
 # ONE RE-RUN PER CAUSE, NOT PER LANDING (kb/Work PB5483: rerunning things far too many times, often
 # in CI, rather than chasing down and fixing the ultimate issue, is the failure). A cause's key is a red case, a red check
@@ -888,6 +894,7 @@ REQUEUE_BOUNCE = "requeue-bounce"   # the WatchStep act that re-queues a bounce 
 HOLD_BOUNCE = "hold-for-fix"        # the WatchStep act that holds one whose cause was re-queued before (landing_measure.HOLD_FOR_FIX)
 CLASSIFY = "classify"               # the WatchStep act that asks for a bounce's class before the watch decides
 NAMED = 3                           # how many red cases a class's reason names
+BOUNCE_FINISHER = "the review lane's bounce finisher"   # who answers a watch that ended at a red (`bounce_stop`)
 
 
 # ── THE RED CHECKS OF A RUN: what failed beside its trx (the class section above) ───────────────────────────────────
@@ -1344,7 +1351,8 @@ def red_facts(att: dict[str, Any], pr: Any, fetch: Callable[[str, pathlib.Path],
 def bounce_step(w: dict[str, Any], pr: Any, cls: str, why: str, cases: frozenset[str] = frozenset(),
                 held: frozenset[str] = frozenset()) -> WatchStep:
     """THE WATCH'S DECISION ON A CLASSIFIED BOUNCE (pure): re-queue a PIPELINE_CLASSES red once per landing and once per
-    CAUSE, else end the watch BOUNCED for the enqueue unit's finisher. The removal GitHub reported is the bounce's
+    CAUSE, else end the watch BOUNCED: a BOUNCE stop (`bounce_stop`), the review lane's bounce finisher's, or, HELD for
+    its cause's fix, the operator's alert. The removal GitHub reported is the bounce's
     identity: the same one read again after the lane re-queued it means the re-queue did not hold. `cases`: the red's
     cases, its trx red cases and its red checks; `held`: the cases already re-queued with no fix landed (`landing_measure.requeued_unfixed`): a red that
     meets one is HELD for its fix (kb/Work PB5483), never re-run again."""
@@ -1352,22 +1360,22 @@ def bounce_step(w: dict[str, Any], pr: Any, cls: str, why: str, cases: frozenset
     prior = [r for r in w.get("reds") or [] if isinstance(r, dict)]
     text = f"pull request #{pr.number} is BOUNCED ({pr.bounced}) — {cls}: {why}"
     if any(r.get("removed") == pr.removed for r in prior):
-        return WatchStep(LEFT, f"{text}; the lane re-queued this bounce and it did not take: the enqueue unit's finisher",
+        return WatchStep(LEFT, f"{text}; the lane re-queued this bounce and it did not take: {BOUNCE_FINISHER}",
                          red=cls)
     requeued = any(r.get("act") == REQUEUE_BOUNCE for r in prior)
     if cls == lm.RUNNER and len(cases) > lm.FLAKE_CASES:
         # Review many cases that ran GREEN at the gate failing at once is no flake (a Linux, Release or runner
         # difference, or a broken runner): it is never re-run, opens no cause, and is the finisher's.
         return WatchStep(LEFT, f"{text}; {len(cases)} red cases at once is no flake (more than {lm.FLAKE_CASES}): never "
-                               "re-run (kb/Work PB5483): the enqueue unit's finisher", red=cls)
+                               f"re-run (kb/Work PB5483): {BOUNCE_FINISHER}", red=cls)
     if cls in lm.PIPELINE_CLASSES and not requeued and (again := sorted(cases & held)):
         return WatchStep(LEFT, f"{text}; HELD for the root fix of its cause ({', '.join(again[:NAMED])}): already re-queued "
                                "once with no fix landed, so never re-run again (kb/Work PB5483); the operator is alerted",
                          HOLD_BOUNCE, red=cls)
     if cls in lm.PIPELINE_CLASSES and not requeued:
         return WatchStep(WATCHING, f"{text}; re-queued once by the landing lane, no agent woken", REQUEUE_BOUNCE, red=cls)
-    return WatchStep(LEFT, f"{text}{'; the second red of a landing the lane already re-queued' if requeued else ''}: the "
-                           "enqueue unit's finisher", red=cls)
+    return WatchStep(LEFT, f"{text}{'; the second red of a landing the lane already re-queued' if requeued else ''}: "
+                           f"{BOUNCE_FINISHER}", red=cls)
 
 
 def watch_step(att: dict[str, Any], row_state: str | None, pr: Any, now: dt.datetime) -> WatchStep:
@@ -1379,8 +1387,9 @@ def watch_step(att: dict[str, Any], row_state: str | None, pr: Any, now: dt.date
                                                        without merging and without a failed run (a ruleset toggle, a
                                                        dequeue), and then it is a stalled read like any pull request
                                                        out of the queue
-      a required check FAILED before the queue, or   the watch ends: BOUNCED, the enqueue unit's finisher (
-        it conflicts with main (DIRTY)                 a conflict is the branch's: no re-run or reopen clears it)
+      a required check FAILED before the queue, or   the watch ends: BOUNCED, a failed check the enqueue unit's
+        it conflicts with main (DIRTY)                 finisher's, a conflict the review lane's conflict finisher's (a
+                                                       conflict is the branch's: no re-run or reopen clears it)
       the queue removed it (a merge-group red)       CLASSIFY: watch_queue reads its class
                                                        (`red_facts`, `classify_red`) and decides by `bounce_step`: an
                                                        INFRA or RUNNER red is re-queued once, every other class, and a
@@ -1417,7 +1426,8 @@ def watch_step(att: dict[str, Any], row_state: str | None, pr: Any, now: dt.date
         return WatchStep(IN_QUEUE, f"pull request #{pr.number} is in the merge queue")
     if pr.red or pr.conflicts:
         why = f"{pr.red.name} failed" if pr.red else "it conflicts with main: merge state DIRTY"
-        return WatchStep(LEFT, f"pull request #{pr.number} is BOUNCED ({why}): the enqueue unit's finisher")
+        owner = "the review lane's conflict finisher" if pr.conflicts else "the enqueue unit's finisher"
+        return WatchStep(LEFT, f"pull request #{pr.number} is BOUNCED ({why}): {owner}")
     if pr.bounced:
         return WatchStep(LEFT, f"pull request #{pr.number} is BOUNCED ({pr.bounced}): its class is read first", CLASSIFY)
     # Running only while its job is SEEN running: a job the jobs API could not read (job_status '') is unknown, and an
@@ -1750,7 +1760,7 @@ def classify_bounce(att: dict[str, Any], w: dict[str, Any], pr: Any, branch: str
         ok, detail = effects.requeue(pr.repo, pr.number, pr.head)
         if not ok:
             step = WatchStep(LEFT, f"pull request #{pr.number} is BOUNCED ({pr.bounced}) — {cls}: {why}; the lane's "
-                                   f"re-queue FAILED ({detail}): the enqueue unit's finisher", red=cls)
+                                   f"re-queue FAILED ({detail}): {BOUNCE_FINISHER}", red=cls)
     at = now.isoformat(timespec="seconds")
     w.update(state=step.state, why=step.why, pr=pr.number, at=at,
              reds=[*(w.get("reds") or []), {"run": facts.run, "class": cls, "why": why[:240],
@@ -1956,7 +1966,7 @@ def run_attempt(path: pathlib.Path) -> int:
     if not isinstance(rec, dict):
         print(f"land lane: {path} is not an attempt record")
         return 2
-    with open(rec["log"], "ab") as log:
+    with open_shared_log(rec["log"]) as log:
         rc = subprocess.run(rec["argv"], cwd=rec.get("cwd") or None, stdin=subprocess.DEVNULL, stdout=log,
                             stderr=subprocess.STDOUT).returncode
     current = update({**rec, "_path": str(path)},
@@ -1974,40 +1984,13 @@ def run_attempt(path: pathlib.Path) -> int:
         except (OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
             update(current, {"brief_error": f"{type(e).__name__}: {e}"[:300]})
             print(f"land lane: the conflict brief could not be written ({type(e).__name__}: {e})", flush=True)
-    if rc == EXIT_REFUSED:
-        refuse_train(path.resolve().parents[2], current)
     return rc
 
 
-def refuse_train(cdir: pathlib.Path, a: dict[str, Any]) -> None:
-    """A TRAIN refused exit 6 (a landing check its gate did not run) releases its members(train.refuse):
-    its report is shelved and each member rides the next train, or turns SPLIT when the refusal (its verdict line or the
-    refusing check's own output in its log, `enqueue.refusing_output`: never a passing check's warning) names a path the
-    member changes. Without this the released train stayed live for
-    ever (train.live_trains) and carried its members with it.
-    A branch that is no released train is left as it is (a finisher's stop). A failure is recorded on the attempt
-    (`refuse_error`), never raised: the outcome is already recorded."""
-    import train  # noqa: PLC0415  (it imports enqueue: only a refused attempt needs it)
-    why = (a.get("verdict") or "no verdict line") + f" (land-lane attempt {a.get('id')}, log {a.get('log')})"
-    try:
-        log = pathlib.Path(str(a.get("log"))) if a.get("log") else None
-        evidence = "\n".join(refusing_output(log.read_text(encoding="utf-8", errors="replace"))) \
-            if log is not None and log.is_file() else ""
-        done = train.refuse(str(a.get("branch")), why, coord.reports_dir(str(cdir)), evidence=evidence)
-    except (OSError, ValueError, SystemExit, subprocess.SubprocessError) as e:
-        update(a, {"refuse_error": f"{type(e).__name__}: {e}"[:300]})
-        print(f"land lane: the refused train could not release its members ({type(e).__name__}: {e})", flush=True)
-        return
-    if done is not None:
-        update(a, {"train_refused": {"shelved": str(done.shelved), "ready": done.ready, "split": done.split}})
-        print(f"land lane: train {a.get('branch')} refused: shelved {done.shelved.name}; READY again: "
-              f"{', '.join(done.ready) or 'none'}; SPLIT (the refusal names its path): {', '.join(done.split) or 'none'}",
-              flush=True)
-
-
 # ── what the enqueue unit and next_unit.py read ────────────────────────────────────────────────────────────────────
-ACTION = {STOPPED: "the enqueue unit's: step 4 finisher (a CONFLICT one is the review lane's: started with its brief and "
-                   "collected; UNREVIEWED: step 2 reviewer; a repeated exit 2 or 9: handoff)",
+ACTION = {STOPPED: "the enqueue unit's: step 4 finisher (a CONFLICT or REFUSAL one, exit 4 or 6, is the review lane's: "
+                   "started with the attempt's brief and collected; UNREVIEWED: step 2 reviewer; a repeated exit 2 or 9: "
+                   "handoff)",
           DONE: "the lane's queue watch follows its pull request into the merge queue; the enqueue unit's: file its "
                 "leads (step 5), complete its landing record (step 6b), then collect it",
           FREE: "the lane retries it at this head once what it waits on is free (exit 12: the worktree's gate lock is free and no Linux gate of the tree runs; exit 13: the worktree's land lock is free; exit 15: no open pull request owns a DEVLOG entry the branch carries)",
@@ -2044,6 +2027,43 @@ def view(cdir: pathlib.Path) -> Lane:
 
 
 @dataclasses.dataclass(frozen=True)
+class BounceStop:
+    """A BOUNCED row's stop (`bounce_stop`): the ENQUEUED attempt whose queue watch a merge-group red ended, and that red
+    as the watch recorded it (`classify_bounce`: run, class, why, act, ok, removed, at)."""
+    attempt: dict[str, Any]
+    red: dict[str, Any]
+
+    @property
+    def held(self) -> bool:
+        """The red was HELD for the fix of its cause (`bounce_step`'s HOLD_BOUNCE, recorded as the act
+        `landing_measure.HOLD_FOR_FIX`): it waits for that fix on main, the operator's alert, and no finisher answers it."""
+        import landing_measure as lm  # noqa: PLC0415  (the record's vocabulary of acts)
+        return self.red.get("act") == lm.HOLD_FOR_FIX
+
+
+def bounce_stop(row: dict[str, Any], atts: list[dict[str, Any]]) -> BounceStop | None:
+    """THE BOUNCE STOP of a survey row (DESIGN-landing-pipeline.md section 7.4, the BOUNCED row), or None: the survey reads
+    the branch BOUNCED, its pull request is not DIRTY and no conflict with a queued entry is foreseen (both the review
+    lane's conflict finisher's), the branch's latest landing attempt ENQUEUED it (exit 0) at the head the branch still
+    stands at, and that attempt's queue watch ENDED (`left`) at a merge-group red: the red `classify_bounce` recorded at
+    the watch's last reading. That red is one `bounce_step` leaves to a finisher (a class the lane does not re-queue, a
+    second red of a landing it re-queued, a removal its re-queue did not clear, too many red cases at once), a re-queue
+    that failed, or one HELD for its cause's fix (`BounceStop.held`). The review lane starts the finisher of a stop that
+    is not held (review_lane.bounce_cause); a held one is the operator's alert; neither is the enqueue unit's work
+    (`agent_work`). A watch that ended at no red (merged, alerted, its head moved, a required check failed before the
+    queue took the pull request) or that still reads (a red the lane re-queued) is no stop."""
+    last = atts[-1] if atts else None
+    if last is None or row.get("state") != "BOUNCED" or row.get("conflicts") or row.get("foreseen") \
+            or not finished(last) or classify(last) != DONE or row.get("tip") != last.get("end_head"):
+        return None
+    w = last.get("watch") or {}
+    reds = [r for r in w.get("reds") or [] if isinstance(r, dict)]
+    if w.get("state") != LEFT or not reds or not w.get("at") or reds[-1].get("at") != w["at"]:
+        return None
+    return BounceStop(last, reds[-1])
+
+
+@dataclasses.dataclass(frozen=True)
 class AgentWork:
     reasons: list[str]
     survey_age_min: float | None   # None: the lane has never surveyed
@@ -2051,13 +2071,16 @@ class AgentWork:
 
 def agent_work(cdir: pathlib.Path, now: dt.datetime | None = None) -> AgentWork:
     """What only the enqueue unit's agents (or its clerk and its records) can do: rows BOUNCED in a survey younger than
-    SURVEY_MAX_AGE_MIN (only while the lane is neither landing it nor re-armed to: its finisher already resolved it,
-    and not one GitHub bounced as DIRTY, which the REVIEW LANE's conflict finisher takes), STOPPED
-    attempts not yet collected (an exit 4 the review lane started a finisher for is collected by it), and ENQUEUED
-    attempts not yet collected (their leads and landing records). A row WAITING FOR REVIEW is the review lane's
-    (review_lane.agent_work reports what it could not do). A row the survey reads STOPPED is counted through its
-    attempt, never by its state: uncollected, it is the unit's work; collected, the unit has already dispatched its
-    owner."""
+    SURVEY_MAX_AGE_MIN that no lane takes (the lane is neither landing it nor re-armed to: its finisher already resolved
+    it; not one GitHub bounced as DIRTY or whose conflict with a queued entry the survey foresees, which the REVIEW
+    LANE's conflict finisher takes; and no BOUNCE stop, `bounce_stop`: the review lane's bounce finisher takes it, or,
+    held for its cause's fix, the operator), STOPPED attempts not yet collected (an exit 4 or 6 the review lane started a
+    finisher for is collected by it), and ENQUEUED attempts not yet collected (their leads and landing records: a
+    bounce finisher's start collects none). The BOUNCED rows left to the unit are those whose watch ended at no red: a
+    required check that FAILED on the head before the queue took it, or a pull request the lane did not queue at that
+    head. A row WAITING FOR REVIEW is the review lane's (review_lane.agent_work reports what it could not do). A row the
+    survey reads STOPPED is counted through its attempt, never by its state: uncollected, it is the unit's work;
+    collected, the unit has already dispatched its owner."""
     lane = view(cdir)
     age = lane.survey_age_min(now)
     reasons = []
@@ -2066,9 +2089,10 @@ def agent_work(cdir: pathlib.Path, now: dt.datetime | None = None) -> AgentWork:
     requeued = {a["branch"] for a, c in lane.latest if c == DONE and (a.get("watch") or {}).get("reds")
                 and (a.get("watch") or {}).get("state") not in WATCH_DONE}
     landing = {a["branch"] for a, c in lane.latest if c == "running"} | set(lane.rearms) | requeued
+    last = {a["branch"]: [a] for a, _ in lane.latest}
     if age is not None and age <= SURVEY_MAX_AGE_MIN:
         names = [r["name"] for r in lane.rows if r.get("state") == "BOUNCED" and r["name"] not in landing
-                 and not r.get("conflicts")]
+                 and not r.get("conflicts") and not r.get("foreseen") and bounce_stop(r, last.get(r["name"], [])) is None]
         if names:
             reasons.append(f"bounced: {', '.join(names)}")
     stopped = [f"{a['branch']} ({outcome(a)})" for a, c in lane.latest if c == STOPPED and not a.get("collected")]

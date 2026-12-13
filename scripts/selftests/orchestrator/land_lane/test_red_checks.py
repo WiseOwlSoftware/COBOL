@@ -28,6 +28,7 @@ import gate_host  # noqa: E402
 import gate_runs  # noqa: E402
 import landing_measure as lm  # noqa: E402  (scripts/orchestrator/: the record of the reds and their causes)
 import queue_facts  # noqa: E402
+import review_lane  # noqa: E402  (scripts/orchestrator/: the bounce finisher's brief)
 import self_tests  # noqa: E402  (scripts/: THE verdict file)
 
 AUDIT = ll.AUDIT
@@ -555,6 +556,27 @@ def case_008_a_stopped_job_died_where_it_stopped(expect):
            and "Windows script self-tests 1/2 at its step" in classify_red(whole)[1]
            and after.checks == {check_name(AUDIT, "LINE ENDINGS")} and classify_red(after)[0] == lm.RUNNER,
            f"{classify_red(whole)} {after.checks} {classify_red(after)}")
+
+
+def case_009_a_red_check_reaches_the_bounce_finisher_by_name(expect):
+    # Fixture run 9701: the branch's own self-test red in `audits (selftests)`, as the review lane's bounce finisher
+    # reads it: the watch's record, through the lane's one rule of a BOUNCE stop.
+    wt, head = _branch("w-brief", (PRUNE,))
+    _record(wt, head, {PRUNE: self_tests.GREEN})
+    fetch = _bounce(wt, 9701, 7, [
+        {"name": "audits (selftests)", "conclusion": "failure", "steps": [_step(41, SELF_TESTS_STEP)]},
+        CI_GATE], {"test-results-Linux-audits-selftests/self-tests.linux.default.json": _verdict(
+            "linux", {PRUNE: self_tests.RED}, f"=== SELF-TESTS: RED — 1 of 1 failed: {PRUNE} ===", 1, 9701)})
+    w, done = _watch(wt, head, "w-brief", 7, fetch)
+    att = {"id": "000007-20261213T100000Z-w-brief", "branch": "w-brief", "rc": 0, "pr": 7, "end_head": head,
+           "log": str(coord_dir / "w-brief.log"), "watch": w}
+    stop = ll.bounce_stop({"name": "w-brief", "state": "BOUNCED", "tip": head}, [att])
+    brief = review_lane.bounce_brief(stop, str(wt)) if stop is not None else ""
+    expect("a red whose red check is the branch's own self-test ends the watch at a BOUNCE stop, the review lane's bounce "
+           "finisher's, and its brief quotes the red's class and why with the check by name (`selftest::<path>`)",
+           stop is not None and not stop.held and ll.BOUNCE_FINISHER in w.get("why", "")
+           and f"GENUINE: 1 red check(s) the branch itself adds or changes ({check_name(SELFTEST, PRUNE)})" in brief
+           and not [d for d in done if d[0] == "requeue"], f"{stop} {w} {brief}")
 
 
 if __name__ == "__main__":
