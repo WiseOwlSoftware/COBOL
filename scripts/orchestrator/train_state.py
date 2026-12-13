@@ -23,7 +23,9 @@ THE PHASES (section 7.2), each entered by an event; train_lane.STEPS names the s
   PARKED    `parked`: terminal; FAULT_MAX faults in one phase
   FINISHED  `finished`: terminal
 A `fault` changes no phase: it counts. `marked`, `notified` and `flake` record an effect done, so a repeated step skips
-it.
+it. THE LEASES (DESIGN-landing-pipeline.md section 9.1): `leased` (a worktree's lease the train holds, its id),
+`unleased` (given back, or gone with its worktree) and `lease-refused` (another holder's live lease refused the take; the
+train waits on it, and the same refusal is journaled once) enter no phase either.
 """
 from __future__ import annotations
 
@@ -49,7 +51,7 @@ ENTERS = {"planned": PLANNED, "bisect": PLANNED, "build-failed": NOT_BUILT, "bui
 #: The gate-read classes and the phase each enters.
 READ_PHASE = {"GREEN": GREEN, "RED": RED, "HUNG": RED, "NONE": UNJUDGED}
 #: Events that record an effect done inside a phase, entering none.
-WITHIN = ("shelved", "marked", "notified", "fault", "flake")
+WITHIN = ("shelved", "marked", "notified", "fault", "flake", "leased", "unleased", "lease-refused")
 EVENTS = (*ENTERS, "gate-read", *WITHIN)
 
 
@@ -171,6 +173,8 @@ class State:
     outcome: str | None = None
     parked: dict[str, Any] | None = None
     events: int = 0
+    leases: dict[str, str] = dataclasses.field(default_factory=dict)   # worktree -> the id of the lease the train holds
+    refused: str | None = None           # the standing refusal of a take (`lease-refused`), until a lease is taken
 
     @property
     def terminal(self) -> bool:
@@ -241,6 +245,13 @@ def fold(events: Iterable[dict[str, Any]]) -> State | None:
         elif kind == "finished":
             st.outcome = ev.get("outcome")
             st.remainder = ev.get("remainder")
+        elif kind == "leased":
+            st.leases[str(ev["worktree"])] = str(ev["lease"])
+            st.refused = None
+        elif kind == "unleased":
+            st.leases.pop(str(ev["worktree"]), None)
+        elif kind == "lease-refused":
+            st.refused = str(ev.get("text"))
         phase = READ_PHASE.get(str(ev.get("class"))) if kind == "gate-read" else ENTERS.get(kind)
         if kind == "gate-read" and ev.get("class") == "HUNG" and st.bisect is not None and st.bisect.get("control"):
             # the base's control is a whole-population gate of main, and a hang is a sample, not its verdict

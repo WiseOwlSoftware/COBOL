@@ -2,6 +2,7 @@
 """probe.py — THE PROBE: named checks at one commit (docs/rearchitecture/DESIGN-landing-pipeline.md section 4).
 
     python scripts/probe.py run --worktree DIR --base SHA [--merge TIP ...] --check CHECK [--check ...] --answer FILE
+                                [--lease ID]
 
 A targeted helper like `preflight.py`, not a gate shape: it writes no gate record and nothing carries from it. The train
 lane (`train_lane.search`) starts it detached (`launch`) to answer one question of its search: do these checks pass at
@@ -18,6 +19,11 @@ another red stopped) or NOT RUN (the merge conflicted, the build failed). Only P
 search takes an unobserved check again once and then sends it to the whole-population control. The answer file is
 written whole when the probe ends ({"answers", "detail", "head"}); `answer` reads it, and a probe whose process died with
 no answer file answers UNOBSERVED for every check.
+
+THE LEASE (DESIGN-landing-pipeline.md section 9.1). A probe runs under the probe worktree's lease (scripts/worktree_lease.py,
+kind `probe`, its own process the heartbeat), nested over the lease the train lane holds the worktree under and hands
+it (`--lease`; MAIN RED's probe, started by the planner, takes its own alone): nothing else starts or commits in the
+worktree while it runs, and a worktree another holder works in answers NOT RUN, naming it.
 """
 from __future__ import annotations
 
@@ -103,12 +109,17 @@ def git(wt: pathlib.Path, *args: str) -> tuple[int, str]:
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
-def checkout(wt: pathlib.Path, base: str, merge: list[str], say: Say) -> str | None:
-    """The probe worktree at `base` with `merge` merged in order (created when absent); -> None, or why it is not there."""
+def create(wt: pathlib.Path, base: str) -> str | None:
+    """The probe worktree, created detached at `base` when absent; -> None, or why it is not there."""
     if not (wt / ".git").exists():
         rc, out = git(REPO, "worktree", "add", "--detach", str(wt), base)
         if rc:
             return f"git worktree add failed: {out}"
+    return None
+
+
+def checkout(wt: pathlib.Path, base: str, merge: list[str], say: Say) -> str | None:
+    """The probe worktree at `base` with `merge` merged in order; -> None, or why it is not there."""
     for args in (("merge", "--abort"), ("reset", "-q", "--hard"), ("clean", "-fdq"), ("checkout", "-q", "--detach", base)):
         rc, out = git(wt, *args)
         if rc and args[0] == "checkout":
@@ -122,8 +133,27 @@ def checkout(wt: pathlib.Path, base: str, merge: list[str], say: Say) -> str | N
     return None
 
 
-def run(wt: pathlib.Path, base: str, merge: list[str], checks: list[str], say: Say = print) -> dict:
-    """THE PROBE (module doc) -> {"answers": {check: answer}, "detail", "head"}."""
+def run(wt: pathlib.Path, base: str, merge: list[str], checks: list[str], say: Say = print,
+        lease: str | None = None) -> dict:
+    """THE PROBE (module doc) -> {"answers": {check: answer}, "detail", "head"}, under the probe worktree's lease (module
+    doc, THE LEASE), nested over `lease`, the train lane's."""
+    import worktree_lease  # noqa: PLC0415  (THE worktree lease)
+    if why := create(wt, base):
+        return {"answers": {c: NOT_RUN for c in checks}, "detail": why, "head": None}
+    try:
+        held = worktree_lease.hold(wt, "probe", f"probe.py run (pid {os.getpid()})", "a probe run", present=lease)
+    except worktree_lease.LeaseHeld as e:
+        return {"answers": {c: NOT_RUN for c in checks}, "detail": f"the probe worktree is another holder's: {e}",
+                "head": None}
+    try:
+        return run_leased(wt, base, merge, checks, say)
+    finally:
+        if held is not None:
+            held.release()
+
+
+def run_leased(wt: pathlib.Path, base: str, merge: list[str], checks: list[str], say: Say = print) -> dict:
+    """The probe's run under its lease (`run`)."""
     from gate_host import Host, host_env  # noqa: PLC0415  (the gate's own build and host)
     from gate_slot import GateSlots  # noqa: PLC0415
     import gate_slot  # noqa: PLC0415
@@ -162,8 +192,9 @@ def run(wt: pathlib.Path, base: str, merge: list[str], checks: list[str], say: S
 
 # ── the lane's side: start one detached, read its answer ──────────────────────────────────────────────────────────
 def launch(wt: pathlib.Path, req: dict, answer: pathlib.Path) -> int:
-    """Start the probe `req` asks ({base, merge: [[branch, tip]], checks}) DETACHED, its answer to `answer`. An ENSURE: a
-    probe whose answer is written, or whose process (`<answer>.pid`) lives, is that launch, and its pid is returned."""
+    """Start the probe `req` asks ({base, merge: [[branch, tip]], checks, lease}) DETACHED, its answer to `answer`, under
+    `lease`, the lane's lease of the worktree, when it holds one. An ENSURE: a probe whose answer is written, or whose
+    process (`<answer>.pid`) lives, is that launch, and its pid is returned."""
     from detached import pid_alive, spawn_detached  # noqa: PLC0415
     pidfile = answer.with_suffix(".pid")
     if pidfile.is_file():
@@ -172,7 +203,7 @@ def launch(wt: pathlib.Path, req: dict, answer: pathlib.Path) -> int:
             return pid
     answer.parent.mkdir(parents=True, exist_ok=True)
     argv = [sys.executable, str(REPO / "scripts" / "probe.py"), "run", "--worktree", str(wt), "--base", req["base"],
-            "--answer", str(answer)]
+            "--answer", str(answer), *(["--lease", str(req["lease"])] if req.get("lease") else [])]
     for _, tip in req.get("merge") or []:
         argv += ["--merge", tip]
     for c in req["checks"]:
@@ -204,10 +235,11 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--merge", action="append", default=[])
     r.add_argument("--check", action="append", required=True)
     r.add_argument("--answer", type=pathlib.Path, required=True)
+    r.add_argument("--lease", default=None, help="the train lane's lease of the probe worktree, which the probe nests under")
     a = ap.parse_args(argv)
     for c in a.check:
         split(c)
-    got = run(a.worktree.resolve(), a.base, a.merge, a.check)
+    got = run(a.worktree.resolve(), a.base, a.merge, a.check, lease=a.lease)
     tmp = a.answer.with_suffix(".tmp")
     tmp.write_text(json.dumps(got, indent=1), encoding="utf-8", newline="\n")
     tmp.replace(a.answer)
