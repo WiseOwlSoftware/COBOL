@@ -206,8 +206,8 @@ def case_009_split_on_an_unlanded_branch_is_a_finishe(expect):
           ("finisher", False))
     expect.equal("its pred cherry-picks the unlanded branch",
           bool(g5) and all(s in g5.pred for s in ("worktree-wf_ggg-4", "UNLANDED", "cherry-pick")), True)
-    expect.equal("done with a note not started still awaits landing", p5["awaiting_landing"].get("worktree-wf_hhh-5"),
-          ["PB7", "PB12"])
+    expect.equal("done with a note not started: only the note the branch carries awaits landing",
+          p5["awaiting_landing"].get("worktree-wf_hhh-5"), ["PB7"])
 
 
 def case_010_the_review_stamps_parse(expect):
@@ -4573,6 +4573,45 @@ def case_243_blockers_sharing_no_member_stay_their_own_groups(expect):
                  sorted(tuple(g.notes) for g in p["groups"]), [("PB9201",), ("PB9202",), ("PB9203",)])
     expect.equal("PB7085: the dependent waits, its reason naming its blockers' different chains",
                  ("different successor chains" in p["waiting"].get("PB9204", ""), cwait), (True, {}))
+
+
+def case_244_pb7087_a_finished_report_holds_only_the_notes_its_branch_carries(expect):
+    # A READY report on an unlanded branch lists four notes (its dispatch group); the branch's commits name one besides
+    # the lead. The lead and the named note await landing; the two untouched notes are the cluster arms' to plan.
+    ids = ("PB9301", "PB9302", "PB9303", "PB9304")
+    nt = {n: Note(n, "open", "tooling", f"{n} - a defect in tooling", [], "", 8) for n in ids}
+    cluster = [cl("docs/z.md", "PB9301"), cl("docs/y.md", "PB9302"), cl("docs/a.md", "PB9303"), cl("docs/b.md", "PB9304")]
+    rep = Report(pathlib.Path("w20262481a-PB9301-report.md"), 20262481, "w20262481a", "PB9301", "READY",
+                 list(ids), "worktree-wf_live-1", None, "9" * 12)
+    p = pw.plan(nt, cluster, [], [rep], lambda b: "UNLANDED", {"worktree-wf_live-1": ["PB9301", "PB9302"]}, RULES,
+                budget_points=100)
+    expect.equal("PB7087: only the lead and the commit-named note await landing",
+                 p["awaiting_landing"], {"worktree-wf_live-1": ["PB9301", "PB9302"]})
+    expect.equal("PB7087: the untouched group notes are planned",
+                 sorted(n for g in p["groups"] for n in g.notes), ["PB9303", "PB9304"])
+
+
+def case_245_pb7087_a_replayed_branch_still_holds_its_carried_notes(expect):
+    # The carried set is the branch's commit subjects as surveyed, read before plan_held drops the unlanded entry of a
+    # branch a carrier replays in full: such a branch's commit-named notes still await landing,
+    # never a finisher continuing the carrier over work already done; only the untouched group notes are planned.
+    ids = ("PB9301", "PB9302", "PB9303", "PB9304", "PB9399")
+    nt = {n: Note(n, "open", "tooling", f"{n} - a defect in tooling", [], "", 8) for n in ids}
+    cluster = [cl("docs/z.md", "PB9301"), cl("docs/y.md", "PB9302"), cl("docs/a.md", "PB9303"), cl("docs/b.md", "PB9304"),
+               cl("docs/t.md", "PB9399")]
+    b, t = "worktree-wf_live-1", "train-x"
+    rep = Report(pathlib.Path("w20262481a-PB9301-report.md"), 20262481, "w20262481a", "PB9301", "READY",
+                 ["PB9301", "PB9302", "PB9303", "PB9304"], b, None, "9" * 12)
+    trep = Report(pathlib.Path("w20262482a-PB9399-report.md"), 20262482, "w20262482a", "PB9399", "DONE",
+                  ["PB9399"], t, None, "8" * 12)
+    unl = {b: ["PB9301", "PB9302"], t: ["PB9301", "PB9302", "PB9399"]}
+    replay = {b: prune.Replay(t, (), ((t, 3),)), t: prune.Replay(None, ("f" * 12,), ())}.get
+    p = pw.plan(nt, cluster, [], [rep, trep], lambda _b: "UNLANDED", unl, RULES, budget_points=100, replay=replay)
+    expect.equal("PB7087: a branch a carrier replays in full still holds its lead and its commit-named note",
+                 p["awaiting_landing"], {b: ["PB9301", "PB9302"], t: ["PB9399"]})
+    expect.equal("PB7087: ... and no finisher continues the carrier; only the untouched notes are planned",
+                 ([g.continues for g in p["groups"] if g.continues], sorted(n for g in p["groups"] for n in g.notes)),
+                 ([], ["PB9303", "PB9304"]))
 
 
 if __name__ == "__main__":
