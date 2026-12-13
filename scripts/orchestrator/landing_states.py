@@ -39,6 +39,9 @@ class State:
 
 #: A tick of the landing driver at its idle wait: the deadlines below that say "2 ticks" are this many minutes.
 TICK_MIN = 5
+#: A branch whose report a lane turned SPLIT (reports.Report.turned_back): the lane's own finisher job owns it, and one
+#: start of that job runs at most its row's deadline (the review lane reads it as the job's `deadline_min`).
+TURNED_BACK = "TURNED BACK"
 
 STATES: dict[str, State] = {
     "IN FLIGHT": State("the dispatch's job (jobs.py: its heartbeat)", "its report, or the job's death",
@@ -60,6 +63,9 @@ STATES: dict[str, State] = {
                      "merged, or the job closes", 240, "the job's recovery (jobs.recover)"),
     "the tip is past the report's head": State("landing lane `close_tip` (jobs.py, section 8.3)",
                                                "the lane's head line covers the tip", 0, "immediate: no agent is asked"),
+    TURNED_BACK: State("review lane (a finisher job from the lane's own brief: `jobs.turn_back` START)",
+                       "its job returns DONE and `close_tip` writes READY at the tip", 240,
+                       "the job's recovery (jobs.recover), then DECISION: the lane parked it"),
     "DECISION": State("the `decide` unit and the operator", "a recorded decision", None, "⛔ every probe"),
     "PARKED": State("the `decide` unit and the operator", "a recorded decision", None, "⛔ every probe"),
     "OTHER ACCOUNT": State("the owning account's lanes", "that account's own states", None,

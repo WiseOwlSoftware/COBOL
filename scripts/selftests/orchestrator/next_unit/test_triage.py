@@ -137,15 +137,18 @@ def case_070_the_planner_continues_rule_has_one_home(expect):
     import reports
     expect.equal("plan_wave's unfinished IS reports.unfinished (one rule, no copy)", plan_wave.unfinished is reports.unfinished, True)
 
-    class _R:   # what unfinished reads of a Report: its status and its handed gate's state
-        def __init__(self, status, gate_state="NONE"):
-            self.status, self.gate_state = status, gate_state
+    class _R:   # what unfinished reads of a Report: its status, its handed gate's state and a lane's turn-back
+        def __init__(self, status, gate_state="NONE", turned_back=None):
+            self.status, self.gate_state, self.turned_back = status, gate_state, turned_back
 
     got = {(st, g): reports.unfinished(_R(st, g)) for st in ("DONE", "SPLIT", "NOT STARTED", "GATE-PENDING", "BLOCKED")
            for g in ("NONE", "RUNNING", "ENDED", "GREEN")}
     want = {k: k[0] in ("SPLIT", "NOT STARTED") or k[1] in ("RUNNING", "ENDED") for k in got}
     expect.equal("unfinished: SPLIT or NOT STARTED, or a handed gate RUNNING or ENDED (a GATE-PENDING one gone red)",
                  got, want)
+    expect.equal("... but a SPLIT a lane turned back (any heading of reports.TURN_BACKS) is the lane's finisher job's, "
+                 "never the planner's to continue",
+                 [reports.unfinished(_R("SPLIT", "NONE", h)) for h in reports.TURN_BACKS], [False] * 4)
 
     def _row(rep=None, named=(), state="DECISION"):
         return pw.Row("w1", "UNLANDED", [], [], 2, "wt", None, 0, 600.0, "x", report=rep, state=state, tip="t1",

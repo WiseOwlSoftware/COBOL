@@ -34,8 +34,8 @@ the next train. N is `measured_params.train_n`: 20 to start, then moved by the m
 
 THE MEMBERS, BY THE MERGE (DESIGN-landing-pipeline.md section 7.2). `select` merges each READY branch in memory (`git
 merge-tree`, no worktree) onto the base and the members already chosen: clean, a member; conflicting with the base, stale
-(its report turns SPLIT under `## Train merge CONFLICT`, MERGE_CONFLICT_SECTION, and the wave planner plans its finisher,
-which merges main); conflicting only with a chosen member, it stays READY and waits for that member.
+(its report turns SPLIT under `## Train merge CONFLICT`, reports.MERGE_CONFLICT: it is TURNED BACK, and the lane's
+finisher job merges main); conflicting only with a chosen member, it stays READY and waits for that member.
 
 THE BUILD. `build` makes the train branch `train-<id>` and its worktree from the base `select` merged onto, merges each
 member at its selected tip with a merge commit (never a rebase: the members' history stays); a merge that conflicts there
@@ -64,7 +64,8 @@ probes of the gate's failed checks at the base (a check failing there is MAIN RE
 prefixes of the merge; only a red no probe reproduces is searched with whole-population gates, the base's own and then
 halves (`bisect_next`: the first half gated as its own train, `build --members`; GREEN means the red is in the second
 half, RED means the first). Each named branch drops to the next train (`mark_red`: its report turns SPLIT with the
-evidence, so the wave planner plans its finisher, and it is no READY branch until a new report covers a new tip) while
+evidence, TURNED BACK, so the lane's finisher job takes it, and it is no READY branch until the lane writes READY at a
+new tip) while
 the rest are gated as the remainder train. A red train's or subset's report is shelved (`shelve`: `.pending` becomes
 `.red`, which no reader reads and no live train counts). `record` writes the train and its gates into landing_measure's
 train file, the figures N is moved by.
@@ -76,8 +77,8 @@ The landing lane calls `refuse` when such an attempt ends: the train's
 report is shelved (`.red`, a `## Refused at enqueue` section with the refusal), so it carries nothing, and each member is
 READY again for the next train, but a member the refusal NAMES (its verdict line or the landing's log spells a path the
 member changes, `path_offenders`, the pre-check's attribution) and still at the tip the train merged turns SPLIT with the
-refusal (retrying it unchanged would be refused again), so the wave planner plans its finisher. A refusal that names no
-member blames none: every landing check that reads the branch alone is also a gate audit, so the next train's pre-check or
+refusal (retrying it unchanged would be refused again), TURNED BACK, so the lane's finisher job takes it. A refusal
+that names no member blames none: every landing check that reads the branch alone is also a gate audit, so the next train's pre-check or
 gate meets a repeat and attributes it. And a member whose tip differs from
 the tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
 
@@ -117,8 +118,6 @@ PENDING = ".pending"
 SHELVED = ".red"
 TRAIN_BRANCH = re.compile(r"\*\*branch:\*\* `([^`]+)`")
 TRAIN_BASE = re.compile(r"\*\*base:\*\* `([0-9a-f]+)`")
-#: The section a train refused at enqueue carries in its shelved report (`refuse`).
-REFUSED = "## Refused at enqueue"
 GATE_PLACEHOLDER = ("NOT GATED YET: gate the train's worktree ONCE (`pwsh scripts/build-local.ps1 -Priority BelowNormal`), then "
                     "`python scripts/orchestrator/train.py release <train id>` publishes this report as DONE when the gate is GREEN.")
 
@@ -202,7 +201,7 @@ def ready_branches(reports: Sequence[Report], tip_of: Callable[[str], str | None
 class Selection:
     """What `select` decided for each READY branch (DESIGN-landing-pipeline.md section 7.2, membership by the merge): the
     members (`chosen`, in merge order), the branches stale against the base (`stale`: {branch: the conflict}; their
-    reports turn SPLIT under MERGE_CONFLICT_SECTION), the branches that conflict only with a chosen member (`waits`:
+    reports turn SPLIT under reports.MERGE_CONFLICT), the branches that conflict only with a chosen member (`waits`:
     {branch: that member}; they stay READY and are offered again when it lands or leaves), and the branches past the
     train size (`over`)."""
     base: str
@@ -219,10 +218,10 @@ Merge = Callable[[str, str], tuple[bool, str]]
 def select(ready: Sequence[Ready], n: int, base: str, merge: Merge) -> Selection:
     """THE MEMBERSHIP OF A TRAIN, decided by the merge before the train exists (section 7.2): each READY branch, oldest
     first, is merged in memory (`merge`, `git merge-tree`: no worktree, no train id) onto the base and the members already
-    chosen. Clean: a member. Conflicting with the base alone: stale against main (its finisher merges main). Clean on the
-    base but conflicting with the chosen: it waits for the first chosen member whose own merge it conflicts with. A shared
-    file holds nobody: only a merge that really conflicts does. When nobody is chosen, no train is
-    planned."""
+    chosen. Clean: a member. Conflicting with the base alone: stale against main (TURNED BACK: the lane's finisher job
+    merges main). Clean on the base but conflicting with the chosen: it waits for the first chosen member whose own merge
+    it conflicts with. A shared file holds nobody: only a merge that really conflicts does. When nobody is chosen, no
+    train is planned."""
     chosen: list[Ready] = []
     alone: dict[str, str] = {}     # member -> base merged with that member alone
     stale: dict[str, str] = {}
@@ -870,7 +869,7 @@ def refuse(train_branch: str, why: str, reports_dir: pathlib.Path,
     name paths the refusal does not concern) names a path the member changes against the train's base (`path_offenders`, the attribution the
     train's audit pre-check uses), and the member is still at the tip the train merged. A landing check is
     deterministic, so that member would be refused again unchanged: its own newest report turns SPLIT with the refusal
-    (`turn_split`) and the wave planner plans its finisher. A refusal that names no member blames none
+    (`turn_split`): it is TURNED BACK, and the lane's finisher job takes it. A refusal that names no member blames none
     (blaming every member of a twice-refused train would send finishers to branches with nothing to fix): every
     landing check that reads the branch alone is also a gate audit (gate_audits.AUDITS: WORK REGISTER, RETIRED NAMES,
     DIAGNOSTIC PREFIX, CODE READ LANDING), so the next train's pre-check or its gate meets the same red and attributes
@@ -893,10 +892,10 @@ def refuse(train_branch: str, why: str, reports_dir: pathlib.Path,
         own = newest.get(m)
         if m in named and own is not None and own.ready:
             hit, line = named[m]
-            turn_split(own, REFUSED, f"A train carried this branch at `{merged}` and `enqueue.py land` refused it as "
-                                     f"{train_branch} (exit 6, a landing check) naming {hit}, which this branch changes: "
-                                     f"`{line.strip()[:200]}`\n{why}\nFix the cause on this branch and report READY at "
-                                     f"the new head.")
+            turn_split(own, reports_mod.REFUSED,
+                       f"A train carried this branch at `{merged}` and `enqueue.py land` refused it as {train_branch} "
+                       f"(exit 6, a landing check) naming {hit}, which this branch changes: `{line.strip()[:200]}`\n{why}\n"
+                       "Fix the cause on this branch; the lane writes READY at the new head when its finisher job closes.")
             split.append(m)
         else:
             ready.append(m)
@@ -914,7 +913,7 @@ def shelve(report: pathlib.Path, why: str) -> pathlib.Path:
         text = text.replace(GATE_PLACEHOLDER, f"RED: {why}")
     elif report.name.endswith("-report.md") and TRAIN_FIELD.search(text):
         out = report.with_name(report.name + SHELVED)
-        text = text.rstrip("\n") + f"\n\n{REFUSED}\n{why}\n"
+        text = text.rstrip("\n") + f"\n\n{reports_mod.REFUSED}\n{why}\n"
     else:
         raise TrainError(TrainError.MALFORMED, f"{report}: not a train report")
     out.write_text(text, encoding="utf-8", newline="\n")
@@ -922,33 +921,27 @@ def shelve(report: pathlib.Path, why: str) -> pathlib.Path:
     return out
 
 
-#: The section `mark_red` appends to a member's report: a red gate's bisection ended on it, or (build's pre-check)
-#: an audit red named its path before any gate ran.
-GATE_RED_SECTION = "Train gate RED"
-AUDIT_RED_SECTION = "Train audits RED"
-#: A member whose merge into the train conflicts (build's _merge_members).
-MERGE_CONFLICT_SECTION = "Train merge CONFLICT"
-
-
-def mark_red(report: Report, why: str, section: str = GATE_RED_SECTION) -> None:
-    """The member a red train's bisection ended on drops to the next train: its own newest report turns
-    SPLIT (`turn_split`) with a `## <section>` section (`## Train gate RED`, or `## Train audits RED` for build's audit
-    pre-check) naming the evidence."""
-    turn_split(report, f"## {section}", why)
+def mark_red(report: Report, why: str, heading: str = reports_mod.GATE_RED) -> None:
+    """The member a red train's search named drops to the next train: its own newest report turns SPLIT (`turn_split`)
+    under `heading` (reports.GATE_RED, or reports.AUDIT_RED for build's audit pre-check) naming the evidence."""
+    turn_split(report, heading, why)
 
 
 def turn_split(report: Report, heading: str, why: str) -> None:
-    """The status READY of a member's own newest report becomes SPLIT, and a `heading` section says why, so the branch is
-    no READY branch any more (it rides no train until a new report covers a new tip) and the wave planner plans its
-    finisher, as for any SPLIT report whose branch holds unlanded work. An ENSURE (DESIGN-landing-pipeline.md section
-    7.3): a report that already carries `heading` is left as it is; TrainError NOT_READY when it carries neither the
-    heading nor READY."""
+    """THE TURN-BACK (DESIGN-landing-pipeline.md section 7.4, TURNED BACK): the status READY of a member's own newest
+    report becomes SPLIT and a `heading` section (one of reports.TURN_BACKS, the one vocabulary the report reader reads
+    a turn-back by) says why, so the branch is no READY branch any more and the lane's finisher job takes it; the lane
+    writes READY at its new head when that job closes. An ENSURE (section 7.3): a SPLIT report whose newest turn-back is
+    `heading` is left as it is, and a report the lane wrote READY again is turned back again under a new section;
+    TrainError NOT_READY when it is neither; ValueError for a heading outside the vocabulary."""
+    if heading not in reports_mod.TURN_BACKS:
+        raise ValueError(f"{heading!r} is no turn-back heading ({', '.join(reports_mod.TURN_BACKS)})")
     text = report.path.read_text(encoding="utf-8")
-    if f"\n{heading}\n" in text:
-        return
     lines = text.split("\n")
     header = reports_mod.header_lines(lines)
     found = reports_mod.status_line(header)
+    if found and found[1] == "SPLIT" and reports_mod.turn_backs(text)[-1:] == [heading]:
+        return
     if not found or found[1] != "READY":
         raise TrainError(TrainError.NOT_READY,
                          f"{report.path}: its status is {found[1] if found else 'unreadable'}, not READY")
@@ -1042,12 +1035,12 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     merge `ready` into it in order (a merge `select` proved clean that conflicts here is TrainError CONFLICT: the base
     moved, and the lane plans again; nothing is dropped), run the gate's audits on the merged train (`audits`, the
     pre-check) and drop each member a red audit names (`audit_offenders`): its READY report turns SPLIT (`mark`, default
-    `mark_red` under AUDIT_RED_SECTION, the one drop a red bisection also makes, so no later plan retakes the branch until
-    a new report covers a new tip and the wave planner plans its finisher), the train is rebuilt from its base without it
+    `mark_red` under reports.AUDIT_RED, the one drop a red bisection also makes, so no later plan retakes the branch until
+    the lane's finisher job closes it READY at a new tip), the train is rebuilt from its base without it
     and the audits run again; then write the train's report; -> (the branch, the merged members, {dropped branch: why}).
     A red no member explains is left to the gate. The train lane's build (train_lane.real_effects) and the `build` verb
     both come here."""
-    mark = mark or (lambda m, why: mark_red(m.report, why, AUDIT_RED_SECTION))
+    mark = mark or (lambda m, why: mark_red(m.report, why, reports_mod.AUDIT_RED))
     train_owner(ready)   # one account's branches, or nothing is built
     if (done := adopt(train_id, worktree, reports_dir, ready)) is not None:
         return done

@@ -210,6 +210,23 @@ def case_009_split_on_an_unlanded_branch_is_a_finishe(expect):
           p5["awaiting_landing"].get("worktree-wf_hhh-5"), ["PB7"])
 
 
+def case_009b_a_split_a_lane_turned_back_is_the_lane_s_never_a_planned_finisher(expect):
+    # 6b-bis. THE SAME SPLIT, TURNED BACK BY A LANE (DESIGN-landing-pipeline.md section 7.4): its implementer reported
+    #     READY and a train turned the report SPLIT under a lane's heading, so the lane's own finisher job owns the branch
+    #     (jobs.turn_back). The planner waits for it: a finisher planned here would be a second owner of one branch.
+    tb_reports = TMP / "reports-turned-back"
+    tb_reports.mkdir()
+    (tb_reports / "w1020d-PB5-report.md").write_text(
+        "SPLIT\n# PB5 group\n**Status:** SPLIT · **worktree:** `E:\\COBOL\\.claude\\worktrees\\wf_ggg-4` · "
+        "**branch:** `worktree-wf_ggg-4` · **HEAD:** `3333333cc`\n\n## Reproduced?\n\n## Train merge CONFLICT\n"
+        "its merge conflicts in src/X/Emitter.cs\n", encoding="utf-8", newline="\n")
+    returned(tb_reports)
+    p = pw.plan(notes, CLUSTERS, HALF, load_reports(tb_reports), lambda b: "UNLANDED", {}, RULES, budget_points=100)
+    expect.equal("a SPLIT a lane turned back plans no finisher: PB5 waits for the lane's finisher job",
+                 (next((g.kind for g in p["groups"] if "PB5" in g.notes), None),
+                  p["waiting"].get("PB5", "").startswith("TURNED BACK")), (None, True))
+
+
 def case_010_the_review_stamps_parse(expect):
     global RV_REPORTS, rv_reports
     # 6b'. A DONE BRANCH WHOSE REVIEW STAMPED FINDINGS IS A FINISHER (kb/Work PB3027): the land unit never fixes a review
