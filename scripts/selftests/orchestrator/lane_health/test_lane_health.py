@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Cases of lane_health.py over planted train journals: a healthy lane prints one plain line; each figure past its
 threshold prints ⛔ with the subject behind it, and MAIN RED always does; the two figures flow_numbers.py owns are read from its reading, never
-computed; a hand event is journaled only without the driver's actor mark.
+computed; a hand event is journaled only without the driver's actor mark; a lease stolen in the last 24 hours prints a
+line of its own, with its holder and its taker, and a hand take of a lease is counted.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/lane_health/test_lane_health.py"""
 from __future__ import annotations
 
@@ -182,6 +183,41 @@ def case_040_the_trains_older_than_the_journals_are_trains_of_the_window(expect)
         lh.lane_measure.trains = real
     expect.equal("a retired record last written before the window names no train of it, and no log is read to learn so",
                  (got, reads), ([], []))
+
+
+#: The lease journal's recorded steal (`<coord>/landing/leases.jsonl`, 2026-12-13T06:35:19Z): in the worktree of train
+#: 20261213T002418Z, gate run 000005 took over the lease of gate run 000004, whose process had died holding it.
+STOLEN = {"at": "2026-12-13T06:35:19+00:00", "event": "lease-stolen",
+          "worktree": "E:\\COBOL\\.claude\\worktrees\\train-20261213T002418Z", "lease": "L-2e363db45aa2", "kind": "gate",
+          "holder": "gate E:\\COBOL\\.claude\\worktrees\\train-20261213T002418Z (pid 136800, since 2026-12-12 22:35:19, run "
+                    "E:\\COBOL\\.claude\\worktrees\\train-20261213T002418Z\\TestResults\\build-local\\000005-20261213T063518Z)",
+          "stale": "a gate lease L-4f77bc62204b held by gate E:\\COBOL\\.claude\\worktrees\\train-20261213T002418Z (pid 65260, "
+                   "since 2026-12-12 22:34:22, run E:\\COBOL\\.claude\\worktrees\\train-20261213T002418Z\\TestResults\\"
+                   "build-local\\000004-20261213T063419Z) since 2026-12-13T06:34:22+00:00 (a gate run)"}
+
+
+def case_050_a_stolen_lease_prints_its_holder_and_its_taker(expect):
+    cdir, lane = _world()
+    _train(lane, "G0", NOW - 3600)
+    expect.equal("no lease journal, no lease line", len(lh.lines(cdir, NOW, RULES)), 1)
+    at = lh.event_time(STOLEN)
+    hand = {"at": "2026-12-13T07:00:00+00:00", "event": "hand", "worktree": "E:\\COBOL\\.claude\\worktrees\\x",
+            "hand": True, "verb": "worktree_lease.py take", "lease": "L-1", "why": "a look"}
+    (cdir / lh.LEASES).parent.mkdir(parents=True, exist_ok=True)
+    (cdir / lh.LEASES).write_text(json.dumps(hand) + "\n", encoding="utf-8", newline="\n")
+    expect.equal("hand takes and nothing stolen: no lease line", len(lh.lines(cdir, at + 3600, RULES)), 1)
+    (cdir / lh.LEASES).write_text(json.dumps(STOLEN) + "\n" + json.dumps(hand) + "\n", encoding="utf-8", newline="\n")
+    got = lh.lines(cdir, at + 3600, RULES)
+    expect.equal("the recorded steal: one more line, ⛔, counting it and the hand take, naming the worktree, the dead "
+                 "gate's lease it took over and the gate that took it",
+                 (len(got), got[-1].startswith("⛔ leases 24h: 1 stolen, 1 hand take(s) — train-20261213T002418Z: a gate "
+                                               "lease L-4f77bc62204b held by gate"),
+                  "(pid 65260" in got[-1], "→ taken by gate gate" in got[-1] and "(pid 136800" in got[-1]),
+                 (2, True, True, True))
+    expect.equal("a day later it is out of the window: no lease line", len(lh.lines(cdir, at + 2 * DAYS, RULES)), 1)
+    (cdir / lh.HAND).write_text(json.dumps(hand) + "\n", encoding="utf-8", newline="\n")
+    expect.equal("a hand take the lease journal writes (its time in `at` alone) is a hand event of the last 24 hours",
+                 lh.hand_count(cdir, lh.event_time(hand) + 60), 1)
 
 
 if __name__ == "__main__":
