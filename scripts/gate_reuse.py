@@ -42,6 +42,8 @@ class Carry:
     runs: list[str]
     passed: dict[str, Counter]
     red_hosts: set[str] = field(default_factory=set)   # assemblies whose host was RED in a run whose passes are carried
+    #: per assembly the cases a carried run left UNOBSERVED (its record's `unobserved`, DESIGN-landing-pipeline.md section 3.1)
+    unobserved: dict[str, set[str]] = field(default_factory=dict)
 
 
 class PassCarry:
@@ -93,6 +95,7 @@ class PassCarry:
             return None
         runs: list[str] = []
         red_hosts: set[str] = set()
+        unobserved: dict[str, set[str]] = {}
         passed = {asm: Counter() for asm in GATED_ASSEMBLIES}
         for p in reversed(run_dirs(self.run_root)):
             rec = read_record(p) if p != current else None
@@ -126,7 +129,12 @@ class PassCarry:
                 red_hosts |= {r["asm"] for r in hosts
                               if r.get("red") and r.get("asm") in found
                               and not self.red_explained(p, str(r.get("name") or r["asm"]))}
-        return Carry(runs, passed, red_hosts=red_hosts) if runs else None
+                # the cases it left UNOBSERVED at this key (DESIGN-landing-pipeline.md section 3.1): a case unobserved here and again is RED
+                left = rec.get("unobserved") if isinstance(rec.get("unobserved"), dict) else {}
+                for asm in found:
+                    if isinstance(left.get(asm), list):
+                        unobserved.setdefault(asm, set()).update(str(c) for c in left[asm])
+        return Carry(runs, passed, red_hosts=red_hosts, unobserved=unobserved) if runs else None
 
     def end_keys(self, out: Outcome) -> dict[str, str]:
         """EACH TARGET'S KEY AT THE END TREE: `out.keys` itself when the tree did not move; else the keys
@@ -225,7 +233,10 @@ class PassCarry:
         pre = rec.get("preflight") if isinstance(rec.get("preflight"), dict) else {}
         pre_ran = set(pre.get("hosts_s") or {}) if pre.get("verdict") == "GREEN" else set()
         ends: list[float] = []
-        for asm, stem in [(a, s) for a in GATED_ASSEMBLIES
+        # a target UP TO DATE at the run's start had no host and keeps the pass the store holds at its key: nothing of it is
+        # re-derived (the exclusive stage's target, keyed to the build files, is one in nearly every run, DESIGN-landing-pipeline.md section 3.2)
+        measured = [a for a in GATED_ASSEMBLIES if a not in (rec.get("up_to_date") or {})]
+        for asm, stem in [(a, s) for a in measured
                           for s in ([f"{PREFLIGHT_PREFIX}{a}"] if a in pre_ran else [])
                           + ([a] if a in hosts or a not in pre_ran else [])]:
             r, log, trx = hosts.get(asm), run / f"{stem}.log", run / f"{stem}.trx"
@@ -287,7 +298,7 @@ class PassCarry:
         new = {**rec, "tree_end": rec["tree"], "keys": keys, "audit_reds": audit}
         levels: dict[str, str] = {asm: f"refused: {why}" for asm, why in refused.items()}
         stored: dict[str, dict] = {}
-        for asm in GATED_ASSEMBLIES:
+        for asm in measured:
             if asm in refused:
                 found.append(f"{asm}: REFUSED, never stored or carried: {refused[asm]}")
                 continue
