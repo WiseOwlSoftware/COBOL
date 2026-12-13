@@ -5,6 +5,7 @@ gate slot, the audit processes, the build, the listings, the test hosts and thei
 from __future__ import annotations
 
 import concurrent.futures
+import dataclasses
 import locale
 import os
 import re
@@ -298,8 +299,13 @@ class Host:
         try:
             lane = lane_classification.CLASSIFICATION.classify(lane_classification.changed(self.repo, base, tree))
             if lane.name == "full":   # the suite lane is the local gate's alone (lane_classification.suite_lane)
-                lane = lane_classification.suite_lane(lane_classification.CLASSIFICATION,
-                                                      lane_classification.changed_status(self.repo, base, tree)) or lane
+                status = lane_classification.changed_status(self.repo, base, tree)
+                suite = lane_classification.suite_lane(lane_classification.CLASSIFICATION, status)
+                if suite is not None:
+                    return suite
+                why = lane_classification.suite_refusal(lane_classification.CLASSIFICATION, status)
+                if why and why != "it adds no conformance case":
+                    lane = dataclasses.replace(lane, reason=f"{lane.reason}; not the suite lane: {why}")
             return lane
         except (subprocess.CalledProcessError, OSError) as e:
             return lane_classification.Lane("full", f"the change could not be listed ({e}): the full lane", tooling=True,
