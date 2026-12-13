@@ -384,7 +384,8 @@ def locate(failed: Sequence[str], members: Sequence[str], probes: Sequence[Mappi
     """THE SEARCH OF A RED TRAIN (DESIGN-landing-pipeline.md section 4). Pure: the lane runs what it asks and journals each
     answer. `failed`: the checks of the train's red gate (F); `members`: in merge order; `probes`: every probe so far, each
     {target, members, answers: {check: PASS|FAIL|UNOBSERVED|NOT RUN}}; `control`: the base's whole-population gate once
-    read ({class, failed}); `probe_first`: False when no probe can answer (a HUNG gate is a sample, not a check), so the
+    read ({class: GREEN or RED, failed: the probe-spelled checks it failed}; a HUNG control is a sample the lane gates
+    again, never an answer); `probe_first`: False when no probe can answer (a HUNG gate is a sample, not a check), so the
     search starts at step 4; `confirmed`: False when the train's red is a sample (a hang), so even a train of one is
     gated again alone before its member is named; `offenders`: {member: (path, line)}, each member a finding line of the
     red gate names a changed path of (`path_offenders`, step 0): they are named at once, with no probe and no gate.
@@ -393,7 +394,7 @@ def locate(failed: Sequence[str], members: Sequence[str], probes: Sequence[Mappi
       {"control": True}                           the base's whole-population gate (4);
       {"halves": True}                            the train searched by halves with whole-population gates (4);
       {"located": {"named": {member: [checks]}, "beside": {member: [the members merged before it]}, "main": [checks],
-                   "why"}}.
+                   "main_red": whether the base itself is red (a RED control may name no probe-spelled check), "why"}}.
     Past step 0, a member is named only when a check passes at the base and fails with it, both observed by a probe. A probe's red on
     a check outside F is no answer to this search: only the checks of F are asked and read."""
     F = list(dict.fromkeys(failed))
@@ -437,15 +438,20 @@ def locate(failed: Sequence[str], members: Sequence[str], probes: Sequence[Mappi
             why = "a probe reproduced the red: " + "; ".join(said)
             if rest:
                 why += f"; no probe reproduced {', '.join(rest)}, which the remainder's gate tests again"
-            return {"located": {"named": named, "beside": beside, "main": main, "why": why}}
+            return {"located": {"named": named, "beside": beside, "main": main, "main_red": bool(main), "why": why}}
     # step 4: no probe reproduced the red, so the whole population is its control
     if control is None:
         return {"control": True}
+    if control.get("class") == "RED":
+        failed = list(control.get("failed") or [])
+        checks = [c for c in failed if c in F] or failed
+        return {"located": {"named": {}, "beside": {}, "main": checks, "main_red": True,
+                            "why": "the base's own whole-population gate is RED (MAIN RED)"
+                                   + ("" if checks else ", naming no check a probe can ask: the record clears when "
+                                                        "origin/main moves")}}
     if control.get("class") != "GREEN":
-        checks = [c for c in control.get("failed") or [] if c in F] or list(control.get("failed") or []) or [
-            f"the base's gate {control.get('class')}"]
-        return {"located": {"named": {}, "beside": {}, "main": checks,
-                            "why": f"the base's own whole-population gate is {control.get('class')} (MAIN RED)"}}
+        raise ValueError(f"the base's control reads {control.get('class')}: only a GREEN or RED control is an answer "
+                         "(a HUNG one is a sample, gated again)")
     if n == 1 and confirmed:
         return {"located": {"named": {members[0]: F or ["the train's gate"]}, "beside": {}, "main": [],
                             "why": "no probe reproduced the red; the base's whole-population gate is GREEN and this train "

@@ -13,7 +13,9 @@ unrelated trains.
 3. Probe prefixes of the merge by halves, and name the last member of the shortest failing prefix, "beside" the members
    before it.
 4. Only when no probe reproduces the red does the base get a whole-population gate (`<id>-c`, cached per base). RED there
-   is MAIN RED. GREEN there names the member of a train of one, or sends a longer train to halves. A half that is red only
+   is MAIN RED, recorded with only the probe-spelled checks that gate failed, never its reasons. HUNG there is a
+   sample: the control is gated again (UNJUDGED) and never cached. A MAIN RED record with no check clears when main
+   moves, since nothing can probe it. GREEN there names the member of a train of one, or sends a longer train to halves. A half that is red only
    on other checks is not a reproduction (PB6643, closed).
 5. Halves that all pass are a flake. A later train that fails only flaked checks is not searched until an open kb/Work
    defect names them.

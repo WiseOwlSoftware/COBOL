@@ -15,7 +15,7 @@ workstream (W1 to W11, section 12).
 |---|---|---|---|
 | The lane journal, the lane-health line and the measurement | 10 | W1 | BUILT (`gate-read` checks, `hand.jsonl`, `lane_measure.py`, `lane_health.py`, the probe's `lanes  :`; the figures of W2 to W6, W10 and W11 arrive with their events) |
 | An unjudged case or host is observed once more; UNJUDGED TWICE is RED; a case seen only the second time waits for its defect | 3.1 | W2 | UNOBSERVED and UNJUDGED TWICE BUILT; host-died re-run and held-release notice designed |
-| Locate by probe with a base control; MAIN RED stops the line | 4 | W3 | designed |
+| Locate by probe with a base control; MAIN RED stops the line | 4 | W3 | BUILT (`probe.py`, `train.locate`, the base control `<id>-c` cached in `controls/`, `main-red.json` and `train_lane.main_red_stands`; the finisher job for `main` waits for W9) |
 | Build-spawning tests run in their own keyed target, alone | 3.2 | W4 | BUILT |
 | The drift stage before the population; READY is a stamp | 5.1, 5.2 | W5 | designed |
 | The observer owns the process tree; the gate hands the tracked-file list | 3.3 | W6 | list BUILT; tree designed |
@@ -213,7 +213,10 @@ preflight's included, and each red audit, at most MAX_CHECKS).
    gate, which is a sample a probe cannot answer), the red needs the whole population beside it (an order, a shared
    resource), and a probe cannot be its control. The control is then a whole-population gate of B itself (`<id>-c`, a
    worktree detached at B with no member), once per base: its reading is cached in `<lane>/controls/<B>.json` for every
-   train built on B. RED there: MAIN RED. GREEN: the train's own gate against it is a full control. A train of one names
+   train built on B. RED there: MAIN RED, its checks the probe-spelled checks that gate failed (never its reasons: a leg
+   or a points record is no check a probe can ask). HUNG there is a sample, not B's verdict: the control is gated again
+   as a gate with no verdict is (UNJUDGED), never cached and never MAIN RED. GREEN: the train's own gate against it is a
+   full control. A train of one names
    its member (a HUNG one is gated again alone first); a longer train is searched by halves with whole-population gates,
    the one case that still pays them, and `lane_measure` counts each (`-b<k>` and `-c` are its attribution gates).
    When probes named somebody or MAIN RED, a check of F they did not reproduce is not searched further: it is said in
@@ -238,7 +241,8 @@ few minutes, one remainder gate, against the measured 3.6 gates per partly relea
 **MAIN RED stops the line.** A check that fails at the base means every train fails it. The lane writes
 `<coord>/train-lane/<account>/main-red.json` (the base, the checks, the probe's log), builds no train while it stands,
 tells the account's lane, and `lane_health` prints ⛔. The record clears when a probe of the checks at a newer
-`origin/main` passes (tried when `main` moves). The fix is the account's (`--fix-first`) where jobs (section 8) are not built; where they are, the lane
+`origin/main` passes (tried when `main` moves); a record whose control named no check a probe can ask clears when
+`main` moves, since nothing can be probed and the new base gets its own control from the next red train. The fix is the account's (`--fix-first`) where jobs (section 8) are not built; where they are, the lane
 dispatches a finisher job for `main` itself. A train LOCATED on MAIN RED plans no remainder: its members, unmarked, stay
 the oldest READY branches, so the first train planned when the record clears carries them on the new `main` (a remainder
 built on the red base would only fail again). The record's probe at a newer head that observes nothing PROBE_TRIES times
@@ -358,8 +362,8 @@ ignores a torn last line. `cycle.json` and `history.jsonl` are gone: the cycle i
 | GATING | `gate-launched` | `read_gate` | `gate-read` (run, class, minutes, checks) | the gate lock's holder dead and no record: `gate-read` class NONE |
 | GREEN | `gate-read` GREEN | `ensure_released` | `released` (report) | 2 ticks; fault |
 | RELEASED | `released` | `ensure_recorded` | `finished` green | 2 ticks; fault |
-| UNJUDGED | `gate-read` NOT RUN, HUNG or NONE | `ensure_gate` (try k+1) in the same worktree; after GATE_TRIES, `ensure_hold` (HOLD_MIN) and then try 1 again, the train kept | `gate-launched`; `held` | none: the hold is the wait, and `lane_health` prints ⛔ at the second hold of one train |
-| RED | `gate-read` RED (UNJUDGED TWICE included) or HUNG; `probe`; `control` | `ensure_shelved`, then `search` (`train.locate`) | `probe-launched`; `bisect` (the base's control `<id>-c`, or a half); `control` (cached); `located` (named, beside, main, flake) | 2 ticks; fault |
+| UNJUDGED | `gate-read` NOT RUN or NONE, or HUNG of the base's control `<id>-c` (a sample, never MAIN RED) | `ensure_gate` (try k+1) in the same worktree; after GATE_TRIES, `ensure_hold` (HOLD_MIN) and then try 1 again, the train kept | `gate-launched`; `held` | none: the hold is the wait, and `lane_health` prints ⛔ at the second hold of one train |
+| RED | `gate-read` RED (UNJUDGED TWICE included), or HUNG of the train or a half; `probe`; `control` | `ensure_shelved`, then `search` (`train.locate`) | `probe-launched`; `bisect` (the base's control `<id>-c`, or a half); `control` (cached); `located` (named, beside, main, main_red, flake) | 2 ticks; fault |
 | PROBING | `probe-launched` (target, members, checks, the answer file) | `read_probe` | `probe` (an answer per asked check) | PROBE_MAX_S; then fault: a probe that neither ends nor dies |
 | LOCATED | `located` | `ensure_marked`: each named member marked, MAIN RED written (`main-red.json`, notified `main-red`), a `flake` journaled, then `finish` and `ensure_remainder` | `finished` red, carrying the remainder's train id when there is one: the event ends this journal and the remainder's `planned` opens the next | 2 ticks; fault |
 | HELD | `held` (the hold, MAIN RED, or the driver in OBSERVE) | the step the train was in, when the cause clears | the cause's end | none: no deadline runs while a train is HELD |

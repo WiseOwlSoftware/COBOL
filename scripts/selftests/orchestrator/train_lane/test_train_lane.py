@@ -483,6 +483,52 @@ def case_076_a_red_no_probe_and_no_half_reproduces_is_a_flake_naming_nobody(expe
     expect.equal("the journal records the flake", [e["recurrent"] for e in flake], [False])
 
 
+def case_0770_a_hung_base_control_is_gated_again_never_main_red(expect):
+    # review R1-1: a HUNG control is a sample, not the base's verdict (DESIGN-landing-pipeline.md section 4, step 4)
+    w = World(["b-a", "b-b"])
+    w.hangs = [HANG]
+    w.verdicts = ["HUNG", "HUNG", "GREEN", "HUNG"]   # the train hangs; the control hangs, then is GREEN; [b-a] hangs again
+    w.run_out()
+    tid = w.built[0][0]
+    lane = tl.lane_dir(w.cdir, w.account)
+    events = w.events(tid)
+    ctl = [e for e in ts.read(ts.journal_path(lane, tid)) if e["event"] == "control"]
+    expect.equal("the hung control is gated again in its own worktree (one control built, launched twice), never "
+                 "journaled or cached as HUNG, no MAIN RED; its GREEN then sends the search on to [b-a], the red member",
+                 (w.controls, w.launched.count(str(w.d / f"{tid}-c")), [e["class"] for e in ctl],
+                  tl.coord.read_json(tl.control_path(lane, "base"), {}).get("class"), (lane / tl.MAIN_RED).exists(),
+                  w.marked, "located" in events),
+                 ([f"{tid}-c"], 2, ["GREEN"], "GREEN", False, ["b-a"], True))
+
+
+def case_0771_a_red_control_naming_no_check_stops_the_line_until_main_moves(expect):
+    # review R1-1: a control RED on a reason no probe can ask (a leg, a points record) never puts that reason among the
+    # checks MAIN RED probes; the record names no check and clears when main moves
+    w = World(["b-a", "b-b"])
+    w.verdicts = ["RED", "RED"]           # the train and the base's control, each red naming no probe-spelled check
+    w.run_out()
+    tid = w.built[0][0]
+    lane = tl.lane_dir(w.cdir, w.account)
+    rec = tl.coord.read_json(lane / tl.MAIN_RED, None)
+    ctl = tl.coord.read_json(tl.control_path(lane, "base"), {})
+    expect.equal("MAIN RED with no check, nobody marked, no remainder, no probe launched, the account told; the control "
+                 "keeps the gate's reasons apart from its checks",
+                 (rec["checks"], w.marked, len(w.built), w.probes, any("MAIN RED" in n for n in w.notes),
+                  ctl.get("failed"), "reasons" in ctl),
+                 ([], [], 1, {}, True, [], True))
+    w.step(2)
+    expect.equal("while main has not moved no train is planned, and that is said",
+                 (len(w.built), any("naming no check" in s for s in w.said)), (1, True))
+    w.head = "moved"
+    w.run_out()
+    events = [e["event"] for e in tl.ts.lane_events(lane)]
+    expect.equal("main moved: the record clears with no probe (nothing to ask), and the members ride a GREEN train on "
+                 "the new base",
+                 ((lane / tl.MAIN_RED).exists(), "main-red-cleared" in events, w.probes, len(w.built),
+                  [r[1] for r in w.records]),
+                 (False, True, {}, 2, ["red", "green"]))
+
+
 def case_077_a_hang_is_searched_from_the_base_control_whatever_code_its_stacks_name(expect):
     # b-a's compiler change makes a program that blocks in the runtime, so the
     # stacks name only src/WiseOwl.Cobol.Runtime/ and the test assembly; the stacks never clear a member
@@ -717,6 +763,15 @@ def case_0913_the_search_itself(expect):
                  {"halves": True})
     expect.equal("... and RED there is MAIN RED", train.locate(F, M, flake, {"class": "RED", "failed": ["Unit::X"]})
                  ["located"]["main"], ["Unit::X"])
+    got = train.locate(F, M, flake, {"class": "RED", "failed": []})["located"]
+    expect.equal("... a RED control naming no check is MAIN RED with no check to probe, never a placeholder string",
+                 (got["main"], got["main_red"], got["named"]), ([], True, {}))
+    try:
+        train.locate(F, M, flake, {"class": "HUNG", "failed": []})
+        hung = "answered"
+    except ValueError:
+        hung = "refused"
+    expect.equal("... a HUNG control is no answer: the lane gates it again, the search refuses it", hung, "refused")
     other = base_ok + [P("member", ["a"], {"Unit::X": "PASS", "Unit::Other": "FAIL"})] + alone(set())[1:]
     expect.equal("a different red in a probe decides nothing: a is not named for Unit::Other",
                  train.locate(F, M, other)["probe"]["target"], "prefix")
