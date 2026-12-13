@@ -1106,6 +1106,62 @@ def plan_record(p: dict[str, Any], waiting: Mapping[str, str]) -> dict[str, Any]
             "waiting": dict(waiting)}
 
 
+#: The weekly points a plannability reading plans with: above any wave's cost, so no group is skipped for its price.
+PLANNABLE_POINTS = 100_000
+
+
+@dataclasses.dataclass(frozen=True)
+class Plannable:
+    """What a plan says of a campaign's work: the notes of every group it places (`notes`, empty when nothing is
+    plannable) and, when it places none, what holds the rest (`why`)."""
+    notes: tuple[str, ...]
+    why: str
+
+    @property
+    def ok(self) -> bool:
+        return bool(self.notes)
+
+
+class PlanUnavailable(RuntimeError):
+    """The planner could not read the work (a stale checkout, an unnamed cluster, a failed run): nothing is said of it."""
+
+
+def plannability(record: Mapping[str, Any]) -> Plannable:
+    """THE ONE PREDICATE of plannable work, read from the plan as data (`plan_record`): a plan that places a group
+    (planned, or skipped for a cap or a predecessor) has plannable notes; one that places none says what holds them
+    (notes awaiting landing on unlanded branches; notes waiting on a collision, a dispatch, a blocker or an examination)."""
+    notes = tuple(n for g in (*record["planned"], *record["skipped"]) for n in g["notes"])
+    if notes:
+        return Plannable(notes, "")
+    awaiting = record["awaiting_landing"]
+    waiting = record["waiting"]
+    parts = []
+    if awaiting:
+        names = sorted(awaiting)
+        parts.append(f"{sum(len(v) for v in awaiting.values())} note(s) await landing on {len(names)} unlanded branch(es) "
+                     f"({', '.join(names[:3])}{', ...' if len(names) > 3 else ''})")
+    if waiting:
+        ids = sorted(waiting, key=work.id_order)
+        parts.append(f"{len(ids)} note(s) wait ({'; '.join(f'{i}: {waiting[i][:60]}' for i in ids[:3])}"
+                     f"{'; ...' if len(ids) > 3 else ''})")
+    return Plannable((), "the plan places no group: " + ("; ".join(parts) or "no note is ready"))
+
+
+def plannable_cluster(lead: str) -> Plannable:
+    """`plannability` of a dry-run campaign plan of `lead`, from a plan_wave.py run on this checkout: the one reading of
+    the in-flight work, the reports and the register. It forks git per branch (minutes on a busy tree), so the caller
+    asks only when the answer decides a unit. Raises PlanUnavailable when the run yields no plan."""
+    with tempfile.TemporaryDirectory(prefix="plannable-") as tmp:
+        out = pathlib.Path(tmp) / "plan.json"
+        run = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), "--cluster", lead,
+                              "--budget-points", str(PLANNABLE_POINTS), "--dry-run", "--json-out", str(out)],
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=REPO)
+        if run.returncode or not out.is_file():
+            tail = (run.stdout + run.stderr).strip().splitlines()[-1:] or ["no output"]
+            raise PlanUnavailable(f"plan_wave.py --cluster {lead} --dry-run exited {run.returncode}: {tail[0][:200]}")
+        return plannability(json.loads(out.read_text(encoding="utf-8")))
+
+
 def finished_main(path: pathlib.Path) -> int:
     """`--finished REPORT`: the one finished-report predicate (Report.finished) as an exit code, for the rolling wave,
     which has no Python of its own: 0 finished, 1 not (a SPLIT, BLOCKED or NOT STARTED report, a header with no status
