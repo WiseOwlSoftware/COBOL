@@ -28,9 +28,10 @@ who acts next:
                    A branch with NO clean stamp at its tip (no report, a FINDINGS stamp, or a finished report WAITING
                    FOR REVIEW) whose tip is contained in a fix-lane branch that is IN FLIGHT, waiting or STOPPED, or whose
                    own review ended FINDINGS (finisher_due: the planner plans its finisher) (a
-                   branch a review finisher merged, an unfinished or unreviewed predecessor; contained()) is IN FLIGHT
-                   too: an unreviewed checkpoint never lands alone, it lands through that branch (its row names it,
-                   `carrier`), and reads LANDED once it has. A branch reviewed CLEAN at its tip keeps its own
+                   branch a review finisher merged, an unfinished or unreviewed predecessor; contained()), or in a HAND
+                   INTEGRATION (a branch named `integration-<slug>`, in whatever state, until it lands or is abandoned)
+                   is IN FLIGHT too: an unreviewed checkpoint never lands alone, it lands through that branch (its row
+                   names it, `carrier`), and reads LANDED once it has. A branch reviewed CLEAN at its tip keeps its own
                    lifecycle, contained or not, EXCEPT a link of a one-file chain (chain_links(), kb/Work
                    PB4396: "One step per file"): a WAITING TO LAND branch that a dispatch still in the
                    ledger CONTINUES (its `continues`), or whose own dispatch left an OVERFLOW no later dispatch has
@@ -131,13 +132,15 @@ who acts next:
   READY            its newest fix-lane report says READY and its HEAD is the tip (reports.Report.ready; kb/Work PB6357): the
                    implementer's targeted tests and cheap audits passed, the whole-population gate has not run, and
                    the branch waits for a TRAIN (scripts/orchestrator/train.py), which merges N such branches, gates them
-                   once, has them reviewed once and lands them once. A READY branch a train branch contains is IN FLIGHT,
-                   carried by it, and reads LANDED once the train has. A READY report with no READY stamp at its HEAD
-                   (reports.Report.unstamped) is READY too, and its evidence says the train lane stamps it before a
-                   train carries it, or is stamping it now (its round, train_lane.stamp_rounds): the lane's work, never
-                   a decision, until the lane PARKS its stamp, which reads DECISION with the park's reason.
-  TURNED BACK      its newest report is SPLIT under a lane's turn-back heading (reports.TURN_BACKS: a train dropped it,
-                   its search named it red, or the landing refused it), whatever its age: the lane's own finisher job
+                   once, has them reviewed once and lands them once. A READY branch a train branch or a hand integration
+                   contains is IN FLIGHT, carried by it, and reads LANDED once that branch has. A READY report with no
+                   READY stamp at its HEAD (reports.Report.unstamped) is READY too, and its evidence says the train lane
+                   stamps it before a train carries it, or is stamping it now (its round, train_lane.stamp_rounds): the
+                   lane's work, never a decision, until the lane PARKS its stamp, which reads DECISION with the park's
+                   reason.
+  TURNED BACK      its newest report is SPLIT under a lane's turn-back heading (reports.is_turn_back: a train dropped it,
+                   its search named it red, or the landing refused it; or the train lane's READY stamp found its head
+                   red), whatever its age: the lane's own finisher job
                    owns it (jobs.turn_back; docs/rearchitecture/DESIGN-landing-pipeline.md section 7.4) until that job
                    closes it READY, or the lane parks it, when it reads DECISION.
   HELD             another live branch carrying the same note (its report's lead; a branch with no report, the open
@@ -1581,9 +1584,23 @@ def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], wo
     train.ready_branches takes no member a live train carries. So a READY member of a released train that reads DECISION
     is carried by that train, whose decision decides both, and never reads READY with no lane to take it. The survey
     indexes a released train's report alone: the members of the train the train lane is gating read READY, and the
-    landing driver names them once, as that train's path (landing_driver.paths)."""
+    landing driver names them once, as that train's path (landing_driver.paths).
+
+    A HAND INTEGRATION CARRIES IN EVERY STATE (DESIGN-landing-pipeline.md section 6.2): a row whose branch is named
+    `integration-<slug>` (landing_states.integration: the name is its one declaration, with or without a report), with
+    a tip, whose content is not landed and which no record abandons (abandon_records over `work_dir` and `cdir`, the
+    records abandon_record reads), carries every candidate whose tip its tip contains, one cut at that very commit
+    included (another integration there aside: two names for one commit carry nothing), however long it stands idle:
+    its own row reads IN FLIGHT, then DECISION, the operator's to decide, and that decision decides what it carries,
+    as a train's does its READY members. Once its content is on main what it carried reads LANDED by content; once it is
+    abandoned each returns to its own lifecycle. A branch of any other name with no report carries nothing: a
+    successor in flight never holds its READY predecessor (the hold above). THE ORDER, first match wins: a
+    carrier a report names, then (for a READY row) a train that lists it, then an integration, then the replay arm. A
+    candidate inside both a carrier a report names and an integration is that nearer carrier's, which lands it itself or
+    lands through the integration in turn."""
     carriers = [c for c in rows if c.report and c.tip and (c.state in CARRIER_STATES or finisher_due(c))]
     trains = [t for t in rows if t.report and t.report.members and t.tip and t.content not in LANDED_CONTENT]
+    integrations = [i for i in rows if landing_states.integration(i.name) and i.tip and i.content not in LANDED_CONTENT]
     candidates = []
     replayable = set()   # the candidates the replay arm reads too: the rows the planner plans a finisher from
     for r in rows:
@@ -1604,14 +1621,23 @@ def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], wo
     # origin/main (graph.beyond). With no origin/main (a repository that never fetched one) the graph excludes nothing:
     # every commit of the carrier's tip.
     replay = survey_replays(rows, reports, graph, work_dir, cdir) if replayable else {}
+    # an abandoned integration carries nothing (its record names the branch, which an origin row measures)
+    branch_of = {i.name: i.origin.removeprefix(ORIGIN_REFS) or i.name for i in integrations}
+    gone = abandon_records(sorted(set(branch_of.values())), work_dir, cdir) if integrations else {}
+    integrations = [i for i in integrations if branch_of[i.name] not in gone]
     by_name = {r.name: r for r in rows}
     for r in candidates:
         c = next((c for c in carriers if c.tip != r.tip and r.tip in graph.beyond(c.tip)), None)
         if c is None and r.state == 'READY':
             c = next((t for t in trains if r.name in t.report.members and r.tip in graph.beyond(t.tip)), None)
+        hand = c is None
+        if hand:
+            c = next((i for i in integrations if i is not r and r.tip in graph.beyond(i.tip)
+                      and not (i.tip == r.tip and landing_states.integration(r.name))), None)
         if c:
             r.state, r.carrier = 'IN FLIGHT', c.name
-            r.why = f'contained in {c.name} ({c.state}), which lands it; ' + evidence(r)
+            kind = 'a hand integration, ' if hand else ''
+            r.why = f'contained in {c.name} ({kind}{c.state}), which lands it; ' + evidence(r)
         elif r.name in replayable and (rp := replay.get(r.name)) and rp.carrier:
             r.state, r.carrier = 'IN FLIGHT', rp.carrier
             r.why = (f'replayed by {rp.carrier} ({by_name[rp.carrier].state}): every commit is also on that branch, '
@@ -3664,6 +3690,190 @@ def self_test() -> int:
                               in_flight_slugs=set(), min_age=180, live=live)
         check('is not a commit of this branch' in moved_old[1],
               f'CONTROL: with no coverage measured, the commit past the HEAD is misread: {moved_old}')
+        # A HAND INTEGRATION IS A CARRIER FROM THE MOMENT ITS BRANCH EXISTS, IN EVERY STATE (DESIGN-landing-pipeline.md
+        # section 6.2). The graph is the incident's: a READY branch merged into a hand integration, and the held
+        # train-20261213T182238Z (report DONE, a FINDINGS stamp at an older head, then its finisher's commit) taken as a
+        # parent. Read with no name declaring an integration (each CONTROL), the fresh report-less integration carries
+        # nothing, so the train lane offers the READY branch a train of its own, and the idle one reads DECISION and
+        # carries nothing, so the held train reads WAITING FOR REVIEW
+        import review_findings  # noqa: PLC0415  (scripts/orchestrator: the held train's findings file, by its writer)
+        import train_lane  # noqa: PLC0415  (scripts/orchestrator: the train lane's survey filter of its READY branches)
+        iscratch = ScratchRepo.init(tmp / 'integration-repo')
+        irepo = iscratch.path
+        iscratch.commit('base', {'src/A.cs': 'class Alpha {}\n'})
+        iscratch.origin(tmp / 'integration-origin.git')
+        iscratch.git('push', '-q', 'origin', 'main')
+        iscratch.git('fetch', '-q', 'origin')
+        pins, member, itrain = 'w20262477c-pins', 'w20262477a-member', 'train-20261213T182238Z'
+        hand, other = 'integration-all', 'acct1-pipeline-all'
+        iscratch.git('switch', '-q', '-c', pins, 'main')
+        iscratch.commit('PB1: the pins', {'src/Pins.cs': 'class PinsX {}\n'})
+        iscratch.git('switch', '-q', '-c', member, 'main')
+        iscratch.commit('PB2: the member', {'src/Member.cs': 'class MemberX {}\n'})
+        iscratch.git('switch', '-q', '-c', itrain, 'main')
+        iscratch.git('merge', '-q', '--no-ff', '-m', f'Train 20261213T182238Z: {member}', member)
+        reviewed = iscratch.git('rev-parse', 'HEAD')   # the head the train's review stamped FINDINGS
+        iscratch.commit('PB2: the finisher answers the findings', {'src/Member.cs': 'class MemberX { int A; }\n'})
+        itips = {b: iscratch.git('rev-parse', b) for b in (pins, member, itrain)}
+        iscratch.git('switch', '-q', '-c', hand, 'main')
+        iscratch.git('merge', '-q', '--no-ff', '-m', f'Merge {pins} into {hand}', pins)
+        iscratch.git('merge', '-q', '--no-ff', '-m', f'Merge {itrain} into {hand}', itrain)
+        iscratch.git('switch', '-q', 'main')
+        iscratch.git('push', '-q', 'origin', hand)
+        iscratch.git('fetch', '-q', 'origin')
+        icoord = tmp / 'integration-coord'
+        land_lane.lane_dir(icoord).mkdir(parents=True, exist_ok=True)
+        ifindings = icoord / 'scratch' / f'review-{itrain}.jsonl'
+        ifindings.parent.mkdir(parents=True, exist_ok=True)
+        review_findings.start(ifindings, 1, itrain, reviewed, 'w20262477t1-review')
+        review_findings.finding(ifindings, 1, json.dumps({'file': 'src/Member.cs', 'line': 1, 'category': 'c',
+                                                          'severity': 'high', 'summary': 's',
+                                                          'failure_scenario': 'f'}))
+        review_findings.verdict(ifindings, 1)
+        irdir = tmp / 'integration-reports'
+        irdir.mkdir()
+        for name, b in (('w20262477c-PB1-report.md', pins), ('w20262477a-PB2-report.md', member)):
+            (irdir / name).write_text(
+                f'# {b}\n\n**Status:** READY · **branch:** `{b}` · **HEAD:** `{itips[b]}` · **account:** '
+                f'`operator`\n**ready-check:** `{itips[b]}` · audits GREEN · preflight GREEN (3 classes)\n',
+                encoding='utf-8', newline='\n')
+        (irdir / 'w20262477t1-PB2-report.md').write_text(
+            f'# PB2 — train 20261213T182238Z\n\n**Status:** DONE · **Train:** `20261213T182238Z` · '
+            f'**branch:** `{itrain}` · **HEAD:** `{itips[itrain]}` · **account:** `operator`\n'
+            f'**Review:** FINDINGS 1 w20262477t1-review {reviewed} {ifindings.as_posix()}\n\n## Members\n'
+            f'- `{member}` (PB2, report w20262477a-PB2-report.md, tip `{itips[member][:12]}`)\n',
+            encoding='utf-8', newline='\n')
+        named = irdir / 'w20262477x-PB3-report.md'   # the hand's shape: a report naming the integration, no status
+
+        def name_integration(on: bool) -> None:
+            """The status-less report naming the integration, as the hand writes one (on), or none."""
+            named.unlink(missing_ok=True)
+            if on:
+                head = iscratch.git('rev-parse', hand)
+                named.write_text(f'# the integration\n\n**branch:** `{hand}` · **HEAD:** `{head}` · **account:** '
+                                 '`operator`\n', encoding='utf-8', newline='\n')
+
+        def idle(h: float, *branches: str) -> None:
+            """Each named branch's reflog (every reflog when none is named) last written `h` hours ago: the survey's
+            age of a branch no worktree holds."""
+            logs = irepo / '.git' / 'logs'
+            for p in ([logs / 'refs' / 'heads' / b for b in branches] if branches
+                      else [p for p in logs.rglob('*') if p.is_file()]):
+                os.utime(p, (hours(h), hours(h)))
+
+        def itip(b: str) -> str | None:
+            p = iscratch.run('rev-parse', '--verify', '--quiet', f'refs/heads/{b}^{{commit}}')
+            return p.stdout.strip() if p.returncode == 0 else None
+
+        def ilanded(b: str) -> bool:
+            return iscratch.run('merge-base', '--is-ancestor', f'refs/heads/{b}', 'origin/main').returncode == 0
+
+        def isurvey() -> tuple[dict[str, Row], list[str], list[str]]:
+            """The survey's rows; then the READY branches the train lane offers a train from them, read as
+            train_lane.real_effects' `ready` reads them (train.ready_branches, then train_lane.unheld over the survey
+            file the landing tick writes), and what it says."""
+            rows_now = survey(irepo, reports=report_index(irdir, lambda n: False), slugs=set(), min_age=180,
+                              stale_hours=24, live=live, coord_dir=icoord, prs=None, account=None)
+            coord.write_json(land_lane.survey_path(icoord), {
+                'at': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
+                'rows': land_lane.row_dicts(rows_now, None, icoord)})
+            taken_now, _ = train.ready_branches(load_reports(irdir), itip, ilanded,
+                                                train.live_trains(irdir, itip, ilanded),
+                                                accounts=owner_mod.Accounts('operator', (), {}.get))
+            said: list[str] = []
+            offered = [r.branch for r in train_lane.unheld(taken_now, icoord, said.append)]
+            return {r.name: r for r in rows_now}, offered, said
+
+        def undeclared() -> tuple[dict[str, Row], list[str], list[str]]:
+            """CONTROL: isurvey with no name declaring an integration (landing_states.integration answering False for
+            every name), so only a carrier a report names carries."""
+            declares = landing_states.integration
+            landing_states.integration = lambda name: False
+            try:
+                return isurvey()
+            finally:
+                landing_states.integration = declares
+
+        def reading(got: dict[str, Row], *names: str) -> list[tuple[str, str]]:
+            return [(got[b].state, got[b].carrier) for b in names]
+        # (a) THE TAKE: the integration just pushed, so its own row reads IN FLIGHT, and no report names it
+        idle(14)
+        idle(0, hand)
+        got, offered, said = isurvey()
+        check(reading(got, hand, pins, itrain, member)
+              == [('IN FLIGHT', ''), ('IN FLIGHT', hand), ('IN FLIGHT', hand), ('IN FLIGHT', itrain)]
+              and got[pins].why.startswith(f'contained in {hand} (a hand integration, IN FLIGHT), which lands it; ')
+              and offered == [] and any(s.startswith(f'train lane: {pins}: rides no train: contained in {hand} ')
+                                        for s in said),
+              f'(a) THE TAKE: the READY branch a fresh report-less integration merged reads IN FLIGHT, carried by it, '
+              f'and the train lane offers no train a READY branch; the held train is carried too, and its member by '
+              f'the train, the nearer carrier: {reading(got, hand, pins, itrain, member)}, {got[pins].why!r}, '
+              f'offered {offered}, said {said}')
+        got, offered, _ = undeclared()
+        check(reading(got, pins, itrain) == [('READY', ''), ('WAITING FOR REVIEW', '')] and offered == [pins],
+              f'(a) CONTROL, no name declaring an integration: the READY branch reads READY and the train lane offers '
+              f'it a train: {reading(got, pins, itrain)}, offered {offered}')
+        # (b) THE IDLE CARRIER: every branch idle past --min-age, so the integration's own row reads DECISION, with no
+        # report and with the status-less report naming it
+        idle(14)
+        for on in (False, True):
+            name_integration(on)
+            got, offered, _ = isurvey()
+            check(reading(got, hand, pins, itrain, member)
+                  == [('DECISION', ''), ('IN FLIGHT', hand), ('IN FLIGHT', hand), ('IN FLIGHT', itrain)]
+                  and got[itrain].why.startswith(f'contained in {hand} (a hand integration, DECISION), which lands it; ')
+                  and offered == [],
+                  f'(b) THE IDLE CARRIER ({"a status-less report names it" if on else "no report"}): the idle '
+                  f'integration reads DECISION and still carries the READY branch and the held train, which waits for '
+                  f'no reviewer: {reading(got, hand, pins, itrain, member)}, offered {offered}')
+        got, offered, _ = undeclared()
+        check(reading(got, hand, pins, itrain) == [('DECISION', ''), ('READY', ''), ('WAITING FOR REVIEW', '')]
+              and 'one cobol-reviewer reviews it' in got[itrain].why and offered == [pins],
+              f'(b) CONTROL, no name declaring an integration, a status-less report naming it: the idle integration '
+              f'carries nothing, so a reviewer is sent over the held train and a train offered the READY branch: '
+              f'{reading(got, hand, pins, itrain)}, offered {offered}')
+        # (c) THE CONTROL: the same graph, its carrier named otherwise and report-less
+        name_integration(False)
+        iscratch.git('branch', '-m', hand, other)
+        iscratch.git('push', '-q', 'origin', other, f':{hand}')
+        iscratch.git('fetch', '-q', '--prune', 'origin')
+        idle(14)
+        got, offered, _ = isurvey()
+        check(hand not in got and reading(got, other, pins, itrain, member)
+              == [('DECISION', ''), ('READY', ''), ('WAITING FOR REVIEW', ''), ('IN FLIGHT', itrain)]
+              and offered == [pins],
+              f'(c) THE CONTROL: a report-less branch of another name carries nothing (a successor in flight never '
+              f'holds its READY predecessor): {reading(got, other, pins, itrain, member)}, offered {offered}')
+        # (d) THE RELEASE: once a record abandons the integration (the landing lane's, then a kb/Work note's line),
+        # what it carried returns to its own lifecycle; once its content is on main, what it carried reads LANDED
+        iscratch.git('branch', '-m', other, hand)
+        iscratch.git('push', '-q', 'origin', hand, f':{other}')
+        iscratch.git('fetch', '-q', '--prune', 'origin')
+        idle(14)
+        record = land_lane.lane_dir(icoord) / land_lane.ABANDONED / f'{land_lane.slug(hand)}.md'
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text(landing_states.abandon_text(hand, 'the operator', 'each part lands on its own', []),
+                          encoding='utf-8', newline='\n')
+        got, offered, _ = isurvey()
+        check(reading(got, hand, pins, itrain) == [('DECISION', ''), ('READY', ''), ('WAITING FOR REVIEW', '')]
+              and got[hand].why.startswith('ABANDONED (') and offered == [pins],
+              f'(d) THE RELEASE, the landing lane\'s abandon record: a train is offered the READY branch and the held '
+              f'train waits for its reviewer: {reading(got, hand, pins, itrain)}, {got[hand].why!r}, '
+              f'offered {offered}')
+        record.unlink()
+        iscratch.write({'kb/Work/PB3.md': f'`{hand}` is ABANDONED: each part lands on its own.\n'})
+        got, offered, _ = isurvey()
+        check(reading(got, pins, itrain) == [('READY', ''), ('WAITING FOR REVIEW', '')] and offered == [pins],
+              f'(d) THE RELEASE, a kb/Work note\'s line (abandon_record reads both records): '
+              f'{reading(got, pins, itrain)}, offered {offered}')
+        iscratch.write({'kb/Work/PB3.md': None})
+        iscratch.git('merge', '-q', '--no-ff', '-m', f'Merge pull request #1 from {hand}', hand)
+        iscratch.git('push', '-q', 'origin', 'main')
+        iscratch.git('fetch', '-q', 'origin')
+        got, offered, _ = isurvey()
+        check(reading(got, hand, pins, itrain, member) == [('LANDED', '')] * 4 and offered == [],
+              f'(d) THE RELEASE, landed: once the integration\'s content is on main, everything it carried reads '
+              f'LANDED by content: {reading(got, hand, pins, itrain, member)}, offered {offered}')
     except ScratchRepoError as e:
         fails.append(f'the fixture could not be built, so nothing above it was measured: {e}')
     finally:
