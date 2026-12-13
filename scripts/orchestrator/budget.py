@@ -301,7 +301,9 @@ def grant_entry_problem(e: Any) -> str | None:
     if missing := [k for k in (GRANT_FIELDS if grant else END_FIELDS) if k not in e]:
         return f"it has no {', '.join(missing)}"
     for k in ("account", "set_by", *(("owner_words",) if grant else ())):
-        if not isinstance(e[k], str) or not e[k].strip():
+        if not isinstance(e[k], str):
+            return f"its {k} ({e[k]!r}) is not text"
+        if not e[k].strip():
             return f"its {k} is empty"
     if not grant and not isinstance(e["why"], str):
         return f"its why ({e['why']!r}) is not text"

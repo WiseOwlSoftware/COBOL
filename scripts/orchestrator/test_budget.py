@@ -403,6 +403,7 @@ try:
                        ("days out of range", {**entry, "days": 9}),
                        ("no owner's words", {k: v for k, v in entry.items() if k != "owner_words"}),
                        ("no account", {k: v for k, v in entry.items() if k != "account"}),
+                       ("an account that is no text", {**entry, "account": 1}),
                        ("an entry that is no object", "a grant")):
         plant(bad_dir, [entry, bad])
         malformed[label] = est(bad_dir)
@@ -457,6 +458,9 @@ check("grant: a malformed entry is named by its place and its account", malforme
       "ISO time with a zone")
 check("grant: an entry whose account cannot be read is a problem for every account",
       "(whose account cannot be read) is malformed: it has no account" in malformed["no account"]["grant_problem"], True)
+check("grant: an account that is no text is named as such, never as empty",
+      "(whose account cannot be read) is malformed: its account (1) is not text"
+      in malformed["an account that is no text"]["grant_problem"], True)
 check("grant: the line says the problem", " (GRANT FILE PROBLEM: " in budget.line(malformed["not a list"]), True)
 check("grant: another account's malformed entry moves nothing here", (other_malformed["decision"],
                                                                       other_malformed["grant"]), ("go", entry))
