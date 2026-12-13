@@ -41,6 +41,8 @@ from typing import Callable, Hashable, Iterable, Mapping, Sequence
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 from standard_streams import ensure_utf8  # noqa: E402
+import test_population  # noqa: E402  (the scrub rule: no caller's test channel narrows a settler's `dotnet test`)
+import filter_population  # noqa: E402  (the population guard: a settler's vstest filter names a real test)
 import git_batch  # noqa: E402  (scripts/: the blobs a settle commit changed, read to prove it only shrank)
 
 #: The commit message's first word. Review coverage excuses a commit whose message starts with it AND whose every change
@@ -146,6 +148,40 @@ def built_for(assemblies: Iterable[str], settlers: Sequence[Settler] = SETTLERS)
     return tuple(s for s in settlers if s.built is not None and s.built in wanted)
 
 
+#: vstest's filter flag: a settler whose command carries it runs a filtered `dotnet test`.
+FILTER = "--filter"
+
+
+def filter_refusal(s: Settler, wt: pathlib.Path, vstest: filter_population.Runner) -> str | None:
+    """Why `s` may not run, or None. A settler whose command is a filtered `dotnet test` first asks the population guard
+    (scripts/filter_population.py, `check`, through the discovery runner `vstest`) whether its filter names a test of the
+    project it runs: vstest answers a filter that matches nothing with a passing run of no test, which would read as
+    nothing to settle."""
+    if FILTER not in s.argv:
+        return None
+    project = next((a for a in s.argv[2:] if not a.startswith("-")), None)
+    if project is None or s.argv.index(FILTER) + 1 >= len(s.argv):
+        return "its filtered command names no project or no filter"
+    verdict = filter_population.check(s.argv[s.argv.index(FILTER) + 1], [str(wt / project)], [], run=vstest)
+    if verdict.rc == filter_population.RC_OK:
+        return None
+    return "its filter names no test it can run: " + " ".join(line.strip() for line in verdict.lines if line.strip())[:600]
+
+
+def _discovery(wt: pathlib.Path, env: Mapping[str, str], spawn: Callable[..., dict],
+               timeout_s: float) -> filter_population.Runner:
+    """The guard's discovery, run as the settler itself is: from the worktree, under its environment (in English, so
+    vstest's markers read), through the caller's `spawn`."""
+    def run(cmd: list[str]) -> tuple[int, str]:
+        try:
+            r = subprocess.run(cmd, cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                               timeout=timeout_s, **spawn(env={**env, "DOTNET_CLI_UI_LANGUAGE": "en"}))
+        except (OSError, subprocess.TimeoutExpired) as e:
+            return -1, f"{type(e).__name__}: {e}"
+        return r.returncode, (r.stdout or "") + (r.stderr or "")
+    return run
+
+
 class SettleError(Exception):
     """The worktree is not one a settler may run in (a merge in progress, an uncommitted path, no branch of work)."""
 
@@ -241,11 +277,14 @@ def _refusal(wt: pathlib.Path) -> str | None:
 
 def run(wt: pathlib.Path, *, settlers: Sequence[Settler] = MERGED, say: Callable[[str], None] = print,
         python: str = sys.executable, timeout_s: float = 1800, env: Mapping[str, str] | None = None,
-        spawn: Callable[..., dict] = dict, may_commit: Callable[[], str | None] | None = None) -> Settled:
+        spawn: Callable[..., dict] = dict, may_commit: Callable[[], str | None] | None = None,
+        vstest: filter_population.Runner | None = None) -> Settled:
     """Run `settlers` in `wt` and commit what they changed as ONE commit `settle: <names>`. Each command runs from the
-    worktree's root under `env` (None: this process's) and its own variables, with the subprocess keywords `spawn` adds
-    (a gate's slot); a settler that fails, writes outside its files or adds an entry to one (`shrinks`, against HEAD's
-    blob) has its writes put back. `may_commit`, asked once before the commit when anything changed, answers why not to
+    worktree's root under `env` (None: this process's) less every variable that narrows a `dotnet test` run
+    (`test_population.scrubbed_env`), and its own variables, with the subprocess keywords `spawn` adds
+    (a gate's slot); a filtered `dotnet test` whose filter names no test (`filter_refusal`, its discovery through
+    `vstest`, None: run like the settler) does not run; a settler that fails, writes outside its files or adds an entry
+    to one (`shrinks`, against HEAD's blob) has its writes put back. `may_commit`, asked once before the commit when anything changed, answers why not to
     commit (None: commit), and an answer puts every write back. SettleError when the worktree has a merge in progress,
     an uncommitted path, or no branch of work checked out (a detached HEAD, or main)."""
     if why := _refusal(wt):
@@ -254,9 +293,13 @@ def run(wt: pathlib.Path, *, settlers: Sequence[Settler] = MERGED, say: Callable
     for s in settlers:
         before = set(changed_paths(wt))
         command = [python if s.argv[0] == PYTHON else s.argv[0], *s.argv[1:]]
+        started = {**test_population.scrubbed_env(None if env is None else dict(env)), **dict(s.env)}
+        if (refused := filter_refusal(s, wt, vstest or _discovery(wt, started, spawn, timeout_s))) is not None:
+            out.failed[s.name] = refused
+            continue
         try:
             r = subprocess.run(command, cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                               timeout=timeout_s, **spawn(env={**(os.environ if env is None else env), **dict(s.env)}))
+                               timeout=timeout_s, **spawn(env=started))
             rc, said = r.returncode, (r.stdout + r.stderr).strip()
         except (OSError, subprocess.TimeoutExpired) as e:
             rc, said = -1, f"{type(e).__name__}: {e}"

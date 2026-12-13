@@ -4,8 +4,9 @@ computation on the merged tree; a second run changes nothing; a settler that wri
 entry has its writes put back; a merge in progress, an uncommitted path, main and a detached HEAD refuse; the commit
 waits for the caller's word; the table may hold no settler that writes a source file or may grow, and its edges row is
 the drift test's own ratchet command over the build of the target that reads the file; the edges file's identity
-excuses a fall and nothing else; and the design's merge (both branches lower a count 18 to 17, the tree holds 16) is
-settled to 16.
+excuses a fall and nothing else; the design's merge (both branches lower a count 18 to 17, the tree holds 16) is
+settled to 16; a filtered settler runs only when its filter names a test; and no caller's test channel reaches a
+settler's command.
 Run: python scripts/self_tests.py --only scripts/selftests/settle/test_settle.py"""
 from __future__ import annotations
 
@@ -149,7 +150,8 @@ def case_c_never_beside_a_conflict_nor_on_main(expect):
 def case_d_the_commit_waits_for_the_callers_word(expect):
     """`may_commit` (the gate's wait for the audits of the head it began with): asked once, only when a settler changed
     something; an answer puts every write back. The command runs under the environment and the keywords handed to
-    `run` (the gate's scrubbed environment, its slot's `spawn`)."""
+    `run` (the gate's environment, its slot's `spawn`), less every variable that narrows a `dotnet test` run, whatever
+    the caller hands it."""
     repo = _merged_world("word")
     head = repo.git("rev-parse", "HEAD")
     asked: list[str] = []
@@ -164,13 +166,17 @@ def case_d_the_commit_waits_for_the_callers_word(expect):
         spawned.append(kw)
         return kw
 
-    refused = st.run(repo.path, settlers=when_set, say=lambda s: None, env={"PLANTED_SETTLE": "1", **_base_env()},
+    channel = {"VSTEST_CONNECTION_TIMEOUT": "1", "WISEOWL_COBOL_GATE_PLANTED": "1", "RunSettingsFilePath": "x.runsettings"}
+    refused = st.run(repo.path, settlers=when_set, say=lambda s: None,
+                     env={"PLANTED_SETTLE": "1", **_base_env(), **channel},
                      spawn=spawn, may_commit=lambda: asked.append("refused") or "the audits at the head are RED")
     expect("the command ran under the environment handed to `run`, through its `spawn`, and its change asked the caller "
            "once; the caller's answer put every write back and committed nothing",
            refused.commit is None and refused.failed.get("commit") == "the audits at the head are RED"
            and asked == ["refused"] and spawned and spawned[0]["env"].get("PLANTED_SETTLE") == "1"
            and repo.git("rev-parse", "HEAD") == head and not st.changed_paths(repo.path), str(refused))
+    expect("a variable that narrows a `dotnet test` run, handed in the caller's environment, never reaches the command",
+           spawned and not set(channel) & set(spawned[0]["env"]), str(sorted(set(channel) & set(spawned[0]["env"]))))
     done = st.run(repo.path, settlers=when_set, say=lambda s: None, env={"PLANTED_SETTLE": "1", **_base_env()},
                   may_commit=lambda: None)
     expect("the caller's None lets the commit through", done.commit is not None and "commit" not in done.failed, str(done))
@@ -184,11 +190,12 @@ def _base_env() -> dict:
 def case_e_the_table(expect):
     expect("the real table holds no settler that writes a source file or may grow", st.table_findings() == [],
            str(st.table_findings()))
+    edges = next(s for s in st.SETTLERS if s.name == "architecture-edges")
     bad = (st.Settler("src", (st.PYTHON, "x.py"), ("scripts/x.py",), "p", _tokens),
            st.Settler("grow", (st.PYTHON, "x.py", "--grow"), ("d/",), "p", _tokens),
            st.Settler("none", (st.PYTHON, "x.py"), (), " ", _tokens), st.Settler("anon", (st.PYTHON, "x.py"), ("d/",), "p", None),
-           st.Settler("unread", ("dotnet", "test"), ("docs/unread.json",), "p", _tokens, built="RepoDrift"),
-           st.Settler("nobody", ("dotnet", "test"), ("docs/rearchitecture/architecture-edges.json",), "p", _tokens,
+           st.Settler("unread", edges.argv, ("docs/unread.json",), "p", _tokens, built="RepoDrift"),
+           st.Settler("nobody", edges.argv, ("docs/rearchitecture/architecture-edges.json",), "p", _tokens,
                       built="NoSuchAssembly"))
     found = st.table_findings(bad)
     expect("a settler that writes source, runs with --grow, names no file, carries no proof or names no entry identity "
@@ -198,7 +205,6 @@ def case_e_the_table(expect):
            and any("NoSuchAssembly" in f for f in found), str(found))
     expect("RuntimeAbi.pin has no settler: its counters are decisions",
            not any("RuntimeAbi" in w for s in st.SETTLERS for w in s.writes))
-    edges = next(s for s in st.SETTLERS if s.name == "architecture-edges")
     expect("a merge runs only the settlers that read the tree alone; the gate runs the edges ratchet when it tests "
            "RepoDrift, and no settler for a target that reads no settled file",
            edges not in st.MERGED and all(s.built is None for s in st.MERGED) and st.MERGED
@@ -390,6 +396,41 @@ def case_j_the_designs_merge_is_settled(expect):
     again = st.run(repo.path, settlers=planted, say=lambda s: None)
     expect("a second run changes nothing and commits nothing", again.commit is None and not again.failed
            and repo.git("rev-parse", "HEAD") == out.commit, str(again))
+
+
+def case_k_a_filtered_settler_asserts_its_population_first(expect):
+    """A settler whose command is a filtered vstest run runs only when the population guard finds a test its filter
+    names in the project it runs (vstest would answer a dead filter with a passing run of no test, read as nothing to
+    settle); the guard's discovery (its own `discovery_cmd`) names the project inside the worktree."""
+    import filter_population as fp
+    TERM = "FullyQualifiedName~Planted.Tests.EveryProductDependency"
+    asked: list[list[str]] = []
+
+    def vstest(live: bool):
+        def run(cmd: list[str]) -> tuple[int, str]:
+            asked.append(cmd)
+            if st.FILTER in cmd and not live:
+                return fp.listing(extra=fp.NO_MATCH)
+            return fp.listing("Planted.Tests.EveryProductDependency")
+        return run
+
+    def filtered(name: str) -> tuple:
+        return (st.Settler(name, (st.PYTHON, "settler.py", "tests/Planted", st.FILTER, TERM), ("baseline/",),
+                           "drops a token the source no longer holds; refuses one it does not list", _tokens),)
+
+    repo = _merged_world("population")
+    head = repo.git("rev-parse", "HEAD")
+    dead = st.run(repo.path, settlers=filtered("dead"), say=lambda s: None, vstest=vstest(False))
+    expect("a filter that names no test refuses the settler before it runs: nothing written, nothing committed",
+           dead.commit is None and dead.ran == [] and "DEAD FILTER TERM" in dead.failed.get("dead", "")
+           and repo.git("rev-parse", "HEAD") == head and not st.changed_paths(repo.path), str(dead))
+    expect("the guard asked vstest about the project inside the worktree, filtered by the settler's own filter",
+           asked and asked[0] == [*fp.discovery_cmd(str(repo.path / "tests/Planted"), False), st.FILTER, TERM],
+           str(asked[:1]))
+    live = st.run(repo.path, settlers=filtered("live"), say=lambda s: None, vstest=vstest(True))
+    expect("a filter that names a test lets the settler run and commit", live.commit is not None and live.ran == ["live"],
+           str(live))
+    expect("a settler with no filter asks the guard nothing", st.filter_refusal(PLANTED[0], repo.path, vstest(False)) is None)
 
 
 if __name__ == "__main__":
