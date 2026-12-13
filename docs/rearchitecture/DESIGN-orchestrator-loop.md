@@ -616,11 +616,15 @@ one period. **The timer is not bound to a unit**: `Step-Lane` runs from every pl
 loops, while a unit runs (`Invoke-Unit`), between units (the top of the loop, before the adoption and the budget read),
 through a budget hold (`Wait-Until`, which sleeps no longer than the time to the next call) and through a failure backoff
 (the same `Wait-Until`). `Wait-Until` checks STOP before it steps the timer, so no call starts once the loop's STOP or the
-owner's global stop exists, and neither `ensure` nor the driver starts anything under any stop file (step 3); a quota hold
-is no reason to stop the lane (it spends no unit's tokens). The driver lives as long as the supervisor process (4.9.2):
-the supervisor's exits (STOP, the circuit breaker's 4, an owner question's 5, `-MaxUnits`) end it within 5 s, and the
-landings it already started run on, detached. A tick an operator or the enqueue unit runs by hand still works beside the
-driver: `tick.lock`, an OS lock, lets one tick run at a time from anywhere, and a second says so and does nothing.
+owner's global stop exists, and the driver starts nothing under any stop file (step 3): it OBSERVES (4.9.2;
+DESIGN-landing-pipeline.md section 9.2), and so it does above the quota line and with no supervisor. The supervisor's
+exits (STOP, the circuit breaker's 4, an owner question's 5, `-MaxUnits`) turn its driver to OBSERVE within one cycle,
+the landings it already started run on, detached, and every removal the merge queue makes is journaled as `bounced` in
+`<coord>/landing/<branch slug>.jsonl` (`land_lane.journal_bounces`), watched attempt or not; `lane_health.py` prints each
+open bounce with its age. The tick's step 5 closes every tip past its finished report's head (`jobs.close_tip`,
+DESIGN-landing-pipeline.md section 8.3): the lane, not an agent, writes the report's head. A tick an operator or the enqueue unit runs by hand still works beside the
+driver: `tick.lock`, an OS lock, lets one tick run at a time from anywhere; a second waits for it up to its bound and
+then says so and does nothing (`land_lane.take_tick_lock`, DESIGN-landing-pipeline.md section 9.3).
 `test_orchestrate_lane.ps1` drives a failure backoff over a fake `python` that records each `ensure` (the Nth creates STOP:
 the wait ends and no further call starts), and `landing_rules.py --self-test` holds that `Step-Lane` is called from
 `Invoke-Unit`, `Wait-Until` (after its STOP check) and the loop, and that `orchestrate.ps1` names no lane's script. A tick:
@@ -954,14 +958,19 @@ next `ensure` starts a new one, which resumes each path at the step its own lane
 imports it too). `landing_measure.py summary` prints the steps recorded and every wait above a minute between two steps of
 one cycle as a DEFECT line (a wait between cycles is the driver's by design); `landing_measure.py gaps` prints only those.
 
-**The driver lives and dies with its supervisor.** `ensure` starts it only for the supervisor holding the loop lock
-(`orchestrate.lock`, judged by `coord.lock_held`, so a reused PID is no supervisor) and passes that holder's pid and
-`started_at` to `drive`. The driver ends, before each step and within POLL_S (5 s) of its wait, once the lock is gone (the
-supervisor exited by its circuit breaker, an owner question, `-MaxUnits` or Ctrl+C, none of which writes a stop file) or
-names another supervisor (Restart-Supervisor's successor, or a new start with other `-LandLaneSeconds` or `-ReviewAgents`).
-So no driver starts reviewers, finishers or landings with no supervisor alive, and a restarted supervisor's own `ensure`
-starts a driver on the adopted code with the successor's arguments. Under any stop (`land_lane.loop_stop`) the driver ends
-and starts no step.
+**The driver acts or observes (DESIGN-landing-pipeline.md section 9.2).** `ensure` needs no live supervisor: the
+supervisor calls it every lane period and the session-start hook (`scripts/hooks/session_start.py`, an attended operator
+or Mythos session) calls it too. It binds the driver to the supervisor holding the loop lock (`orchestrate.lock`, judged
+by `coord.lock_held`, so a reused PID is no supervisor), passing its pid and `started_at` to `drive`, or to none. Each
+cycle reads the driver's mode (`landing_driver.mode`): ACT while its own supervisor holds the lock, no stop stands
+(`land_lane.loop_stop`) and the quota's decision is `go` (`budget.py` at the supervisor's `--borrow-days`); otherwise
+OBSERVE, whose cycle is the landing tick with `--observe <why>` alone: it reaps, surveys, watches the merge queue and
+journals every bounce (4.9), and starts no agent, gate, train or landing. The driver ends, before each step and within
+POLL_S (5 s) of its wait, only once the lock names another live supervisor (Restart-Supervisor's successor, a new start
+with other `-LandLaneSeconds` or `-ReviewAgents`, or the first supervisor after an observing driver), whose own `ensure`
+starts a driver on the adopted code with its arguments. So no driver starts reviewers, finishers or landings with no
+supervisor alive, and none goes blind while the loop is stopped. `run.json` carries the mode and why; `lane_health.py`
+prints `driver OBSERVE (<why>)`.
 
 **The supervisor's git work shares no ref with the driver's ticks.** The `land` step's survey fetches the shared
 `refs/remotes/origin/main` at any moment a path is in flight, so the supervisor's adoption (4.10) and its ledger check
@@ -2731,7 +2740,9 @@ old, batch 2a's A/B), and `r2_cost.py --measure` records tokens per upheld findi
 starter, or a READY branch waits for a train nothing builds and every non-train landing is refused exit 18 behind it. The
 train lane is a deterministic script, no model and no agent turn, stepped by every landing-lane tick, so by the landing
 driver's `land` step (section 4.9.2) (`land_lane.step_trains`, after the tick's stops and HALT, before it decides its
-landings). Its state machine is DESIGN-landing-pipeline.md section 7, built: each train is ONE append-only journal,
+landings); a tick under a stop, HALT or OBSERVE runs its read-only half instead, which holds the open train and reads its
+gate or probe back, journaling the read alone and saying what the acting tick will do with it (`land_lane.observe_trains`,
+DESIGN-landing-pipeline.md section 9.2). Its state machine is DESIGN-landing-pipeline.md section 7, built: each train is ONE append-only journal,
 `<coord>/train-lane/<account lane>/trains/<train id>.jsonl` (`train_state.py`: one writer, a sequence number per event, a
 torn last line ignored), and the open train's phase is the fold of its journal; no cycle or history file is written beside
 it (`hold.json` is the planner's own hold). Each phase's step (`train_lane.STEPS`) is an ENSURE that reads the world first

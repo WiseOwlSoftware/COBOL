@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """The landing lane's planted worlds (DESIGN-orchestrator-loop.md section 16.2): `world()` makes the scratch
 directory every case of a process shares, `fresh` a coordination directory in it, `row` a survey row, `Fake` the planted survey,
-recording launcher and liveness oracle (no git, no GitHub, no process), `finish` the runner's own completion of an attempt and
-`wait_runners` the wait for every real runner to exit, `TrainStop` a released train's branch stopped short of main with
-the review lane's collaborators. No case and no expectation lives here."""
+recording launcher and liveness oracle (no git, no GitHub, no process), `LockClock` the clock a tick lock's wait runs on
+with its planted holder, `finish` the runner's own completion of an attempt and `wait_runners` the wait for every real
+runner to exit, `TrainStop` a released train's branch stopped short of main with the review lane's collaborators. No
+case and no expectation lives here."""
 from __future__ import annotations
 
 import selftest_cases
@@ -63,6 +64,7 @@ class Fake:
         self.effects: list[tuple] = []
         self.reds: dict[str, RedFacts] = {}        # each bounced branch's planted facts (red_facts)
         self.held: dict[str, dict] = {}            # the open causes (open_causes)
+        self.lock_clock: LockClock | None = None   # the tick lock's wait: planted, or the real clock and sleep
 
     def survey(self, repo: pathlib.Path, cdir: pathlib.Path) -> tuple[list, list[str], dict | None]:
         return self.rows, [r["name"] for r in self.rows if r["state"] == "WAITING TO LAND"], self.prs
@@ -93,10 +95,28 @@ class Fake:
     def tick(self, cdir: pathlib.Path) -> list[str]:
         before = len(self.started)
         out: list[str] = []
+        waits = {"clock": self.lock_clock, "sleep": self.lock_clock.sleep} if self.lock_clock else {}
         tick(cdir, root, survey=self.survey, start=self.start, alive=self.alive, wait_free=self.wait,
-             effects=self.watch_effects(), now=self.now, say=out.append)
+             effects=self.watch_effects(), now=self.now, say=out.append, **waits)
         self.said = out
         return self.started[before:]
+
+
+class LockClock:
+    """The clock and the sleep a tick lock's wait runs on (land_lane.take_tick_lock), so no case sleeps: each sleep moves
+    the clock. The planted `holder` lets the lock go once the wait has slept `release_after` seconds; None holds it past
+    any wait."""
+    def __init__(self, holder: Any, release_after: float | None):
+        self.t, self.holder, self.release_after = 0.0, holder, release_after
+
+    def __call__(self) -> float:
+        return self.t
+
+    def sleep(self, s: float) -> None:
+        self.t += s
+        if self.holder is not None and self.release_after is not None and self.t >= self.release_after:
+            self.holder.release()
+            self.holder = None
 
 
 def finish(cdir: pathlib.Path, branch: str, rc: int, verdict: str, end_head: str | None = None) -> None:

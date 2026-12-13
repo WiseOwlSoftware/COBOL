@@ -129,7 +129,8 @@ STATE, under `<coord>/review-lane/`:
   prompts/<id>.md   the prompt the agent was given (the forensic copy)
   holds/<slug>.json what only the enqueue unit or the operator can resolve: branch, head, why, at, collected
   last-tick.json    when the lane last ticked (`status` says a lane that is not ticking, the enqueue unit ticks it once)
-  tick.lock         an OS lock: one tick at a time
+  tick.lock         an OS lock: one tick at a time; a tick that finds it held waits for it up to the landing lane's
+                    bound (land_lane.take_tick_lock, DESIGN-landing-pipeline.md section 9.3)
 `agent_work` is next_unit.py's reader: the enqueue unit starts for a hold, or for review-lane work while the lane is not
 ticking.
 
@@ -156,12 +157,11 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 import owner  # noqa: E402  (THE owning account of a branch: the lane reviews only its own)
-import land_lane  # noqa: E402  (the lane record's one writer, its stops, its survey, its attempts)
+import land_lane  # noqa: E402  (the lane record's one writer, its stops, its survey, its attempts, the tick lock's take)
 import review_findings  # noqa: E402  (the one reader of the findings files)
 import train  # noqa: E402  (a released train's park: train.park_released)
 from enqueue import EXIT_REFUSED, refusing_output  # noqa: E402  (the landing's refusal and its one reader of the refusing lines)
 from detached import kill_tree, open_shared_log, spawn_detached  # noqa: E402  (THE one way a process outlives its caller, THE one opener of the log it shares)
-from gate_slot import ExclusiveLock  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
 RUNS = "runs"
@@ -904,13 +904,14 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *, claude: list[str] = ("claude
          publication_of: PublicationOf = publication, push: PushTip = push_tip,
          argv_for: Callable[[str], list[str]] | None = None,
          brief_for: Callable[[str], str] | None = None, files_for: Callable[[dict[str, Any]], list[str] | None] | None = None,
-         now: dt.datetime | None = None, say: Say = print) -> int:
+         now: dt.datetime | None = None, say: Say = print, clock: Callable[[], float] = time.monotonic,
+         sleep: Callable[[float], None] = time.sleep) -> int:
     now = now or land_lane.now_utc()
     d = lane_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
-    lock = ExclusiveLock.try_take(d / TICK_LOCK, f"review_lane.py tick (pid {os.getpid()}, {land_lane.now_utc():%Y-%m-%d %H:%M:%S}Z)")
+    lock = land_lane.take_tick_lock(d / TICK_LOCK, f"review_lane.py tick (pid {os.getpid()}, "
+                                    f"{land_lane.now_utc():%Y-%m-%d %H:%M:%S}Z)", "review lane", say, clock=clock, sleep=sleep)
     if lock is None:
-        say(f"review lane: a tick is already running ({ExclusiveLock.holder(d / TICK_LOCK)}); nothing done")
         return 0
     with lock:
         unreadable: list[str] = []
