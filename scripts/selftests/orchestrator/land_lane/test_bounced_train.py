@@ -31,7 +31,7 @@ import train
 
 ll = selftest_cases.subject(__file__)   # scripts/orchestrator/land_lane.py
 
-#: The recorded bounce: train 20261213T083925Z's landing attempt (`<coord>/land-lane/attempts/<ATTEMPT>.json`), which
+#: The recorded bounce: the landing attempt of `train-20261213T083925Z` (`<coord>/land-lane/attempts/<ATTEMPT>.json`), which
 #: queued pull request #2765; the train's report (its wave, its members at the tips it merged, its gate); its queue
 #: watch at each of the merge group's two reds (`FIRST`: the watch after the first, which the lane re-queued, as the
 #: lanes' log line of that tick reads it; `SECOND`: the record as it stands, the watch ended at the second red); the
