@@ -4,12 +4,13 @@
       *>    1985-SR-XIV.2.2.3-4, 1985-SR-XIV.2.2.3-6,
       *>    1985-SR-XIV.2.2.3-8, 1985-SR-XIV.2.2.3-9,
       *>    1985-SR-XIV.2.2.3-10, 1985-SR-XIV.2.2.3-11,
-      *>    1985-SR-XIV.2.2.3-12, 1985-SR-XIV.2.2.3-15]
+      *>    1985-SR-XIV.2.2.3-12, 1985-SR-XIV.2.2.3-15,
+      *>    1985-FMT-XIV.2.2.2]
       *> accept: [85]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB7035): the legal forms of the
-      *> syntax rules of §1985:XIV.2.2.3, one program with five CD
+      *> syntax rules of §1985:XIV.2.2.3, one program with six CD
       *> entries, all in the COMMUNICATION SECTION ("A CD entry must
       *> appear only in the Communication Section.").
       *>   CIN, FOR INITIAL INPUT, is the one CD with the INITIAL
@@ -41,6 +42,8 @@
       *>     references its error key and symbolic destination only
       *>     with a subscript ("data-name-4 and data-name-5 may be
       *>     referenced only by subscripting").
+      *>   CIO, FOR I-O, is the third format of §1985:XIV.2.2.2, with
+      *>     its terminal and status data-names.
       *> Expected: each MOVE is read back from its own data item (the
       *> queue and source areas, wider than the text, by their first
       *> positions).
@@ -77,6 +80,13 @@
            05 O1-DEST  PIC X(12).
        01  O1-REC-B.
            05 O1-ALL   PIC X(23).
+       CD  CIO FOR I-O
+           MESSAGE DATE IS IO-DATE
+           MESSAGE TIME IS IO-TIME
+           SYMBOLIC TERMINAL IS IO-TERM
+           TEXT LENGTH IS IO-LEN
+           END KEY IS IO-END
+           STATUS KEY IS IO-STAT.
        CD  COUT2 FOR OUTPUT
            DESTINATION COUNT IS O2-COUNT
            TEXT LENGTH IS O2-LEN
@@ -109,4 +119,7 @@
            MOVE O2-COUNT TO CNT-E.
            DISPLAY "COUT2 " O2-DEST (2) (1:5) " " O2-ERR (1) " "
                CNT-E.
+           MOVE "TM" TO IO-TERM.
+           MOVE "XX" TO IO-STAT.
+           DISPLAY "CIO " IO-TERM (1:2) " " IO-STAT.
            STOP RUN.
