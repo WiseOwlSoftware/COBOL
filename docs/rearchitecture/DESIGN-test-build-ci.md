@@ -3060,6 +3060,18 @@ Markdown a population reader walks may be read by one, so a `kb/` or `DEVLOG/` c
 Linux run of a notes-only change. the cases of `scripts/selftests/inert_lane/test_wiring.py` hold the CI job and the local lane's lack of
 a Linux step.
 
+**The suite lane (kb/Work PB7097, the local gate's alone).** A change that only ADDS conformance cases is a compiler
+test, so `classify` (CI's `changes` job) calls it the full lane and the merge group runs every population. The local gate
+reads it again (`gate_host.Host.lane`, `lane_classification.suite_lane`): when at least one path is an ADDED file under
+`conformance-suite/cases/` and every other path is an added case file, a `.json` or `.md` file under the records the cases
+grow (`SUITE_RECORDS`: the baselines, measurements, points, points inputs and status reads, the NIST crosswalk, `kb/Work/`
+and `DEVLOG/pending-`) or inert, it is the SUITE LANE (`lane=suite`). An edited or deleted case, a harness script, the
+compiler or any other test is not. The gate joins the audits (the generator's refusals, the points records and the coverage
+are among them), brings the generated suite up to date, builds the compiler's command-line project, and runs the added
+cases on it through the suite's own harness (`run.py --compiler wiseowl --test <id>...`, `Host.suite_cases`); it takes no
+slot and runs no whole population (`gate.py` `_suite`), and its record says `lane: suite`. Measured on a 1985 slice
+(15 added cases): 128 s, 110 s of it a cold build, where the full lane queued 40 minutes for a slot before its population.
+
 **The tooling lane (PIPELINE-REVIEW §13, owner decision "Build the approved lane").** A change whose every
 non-inert path lies in a tooling tree (`TOOLING_UNDER`: `scripts/`, `.github/`, `tools/`, `.claude/`) and under no
 `CODE_READS` entry, or is tooling under an INERT entry and under no READ entry (the watch proves no compiler
