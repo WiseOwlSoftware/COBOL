@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Cases of lane_health.py over planted train journals: a healthy lane prints one plain line; each figure past its
-threshold prints ⛔ with the subject behind it, and MAIN RED and a held release (its case and evidence) always do; the
+threshold prints ⛔ with the subject behind it, and MAIN RED (with who has it: the lane's finisher job for main, its
+state and its age against its deadline) and a held release (its case and evidence) always do; the
 two figures flow_numbers.py owns are asked of it over what its writers write (the train journals, the duplicate-work
 reading its `duplicate_reading` keeps) and never computed here, and one it cannot measure prints its reason; a hand
 event is journaled only without the driver's actor mark; the driver figure is each lane's own, and a lane nobody
@@ -10,6 +11,7 @@ under that hold still prints ⛔ with its case.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/lane_health/test_lane_health.py"""
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 import json
 import os
@@ -21,6 +23,7 @@ from standard_streams import ensure_utf8
 
 lh = selftest_cases.subject(__file__)   # scripts/orchestrator/lane_health.py
 import flow_numbers as fn  # noqa: E402
+import jobs  # noqa: E402
 import train_state as ts  # noqa: E402
 
 NOW = 1_797_000_000.0
@@ -147,6 +150,32 @@ def case_020_each_threshold_prints_its_stop_and_subject(expect):
     line = lh.lines(cdir3, NOW, RULES)[0]
     expect("MAIN RED (the lane's main-red.json) is always a stop, named with its base and checks",
            line.startswith("⛔ ") and "MAIN RED at abcdef123456: Unit::T.Main" in line, line)
+
+
+def case_022_main_red_names_the_job_that_has_it_its_state_and_its_age(expect):
+    cdir, lane = _world()
+    _train(lane, "G9", NOW - 7200)
+    base = "abcdef123456789"
+    lh.coord.write_json(lane / lh.MAIN_RED, {"base": base, "checks": ["Unit::T.Main"], "train": "R9"})
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect("no job has it yet: the stop says the fix is the one train, and that the review lane starts its job",
+           "MAIN RED at abcdef123456: Unit::T.Main (no train is planned but its fix; START: no job has it" in line, line)
+    jid, branch = jobs.main_id(base), jobs.main_branch(base)
+    job = jobs.Job(jid, branch, jobs.MAIN, NOW - 1800, NOW - 60, worktree="wt", branch=branch, pid=os.getpid(),
+                   argv=["claude"], deadline_min=240, account="mythos")
+    jobs.save(cdir, job)
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect("its job alive: the stop names the job, its state and its age against its deadline (the job record's)",
+           f"WAIT: job {jid} (main) is alive, 30 min old, its deadline 240 min a start" in line, line)
+    jobs.save(cdir, dataclasses.replace(job, outcome="BLOCKED", why="the check needs a decision"))
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect("its job parked: the stop names the parked job, and the red is the account's again",
+           line.startswith("⛔ ") and f"PARKED: job {jid} (main) ended BLOCKED (the check needs a decision): the red is "
+           "the account's again" in line, line)
+    jobs.save(cdir, dataclasses.replace(job, account="operator"))
+    line = lh.lines(cdir, NOW, RULES)[0]
+    expect("the other account's job: the stop names it as theirs, and this lane starts none",
+           f"THEIRS: account operator's job has it: job {jid} (main) is alive" in line, line)
 
 
 def case_025_the_planners_faults_and_an_unshelved_park_are_counted(expect):

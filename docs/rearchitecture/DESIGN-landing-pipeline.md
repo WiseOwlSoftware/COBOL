@@ -459,8 +459,9 @@ its tick from its own account's record (`review_lane.main_start`), first of its 
 the account), and only where its finishers start: in ACT
 (an observing tick is the landing tick alone, 9.2, which reads the job back and starts nothing), under no stop, with the
 quota line's `go`, and within MAX_AGENTS, which counts it (`jobs.lane_finishers_running`). `review_lane.start_main`
-creates the worktree (or adopts it), writes the brief beside the job record, registers the job with the finisher's
-command and its deadline, and starts it (`jobs.start_registered`).
+writes the brief beside the job record, registers the job with the finisher's command and its deadline, creates the
+worktree (or adopts the one that stands), and starts it (`jobs.start_registered`): a start that fails after the
+registration is the same job's START at the next tick, never a second job.
 
 **The fix lands while MAIN RED stands, and only it.** The planner plans no train while the record stands except the
 train whose only member is the READY branch of the red's job (`train_lane.plan`). It rides alone: no partner is asked

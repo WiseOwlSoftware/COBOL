@@ -161,13 +161,13 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
-import jobs  # noqa: E402  (a TURNED BACK branch's finisher is a job: its rule, its registration and its start)
+import jobs  # noqa: E402  (a TURNED BACK branch's finisher and MAIN RED's are jobs: their rules, registration and start)
 import landing_states  # noqa: E402  (section 7.4's states: a TURNED BACK row's deadline; 7.5's held branches)
 import owner  # noqa: E402  (THE owning account of a branch: the lane reviews only its own)
 import land_lane  # noqa: E402  (the lane record's one writer, its stops, its survey, its attempts, the tick lock's take)
 import reports as reports_mod  # noqa: E402  (the turn-back headings: reports.TURN_BACKS)
 import review_findings  # noqa: E402  (the one reader of the findings files)
-import train  # noqa: E402  (a released train's park: train.park_released)
+import train  # noqa: E402  (a released train's park, train.park_released; the branch of MAIN RED's fix, train.add_worktree)
 from enqueue import EXIT_REFUSED, refusing_output  # noqa: E402  (the landing's refusal and its one reader of the refusing lines)
 from detached import kill_tree, open_shared_log, spawn_detached  # noqa: E402  (THE one way a process outlives its caller, THE one opener of the log it shares)
 from standard_streams import ensure_utf8  # noqa: E402
@@ -1029,17 +1029,17 @@ def main_start(cdir: pathlib.Path, lane_jobs: list[jobs.Job], now: dt.datetime) 
 
 def start_main(cdir: pathlib.Path, repo: pathlib.Path, rec: dict[str, Any], job_id: str, argv: list[str],
                start: Callable[[list[str], pathlib.Path], int], now: dt.datetime, say: Say) -> jobs.Job:
-    """START the finisher job for `main` (DESIGN-landing-pipeline.md section 4.1): its branch made from origin/main at
-    the record's base in a worktree of its own (`train.add_worktree`, the lanes' one creator of a branch in a worktree;
-    adopted when it stands), the brief the lane writes from its record (`main_prompt`) beside the job record, the job
-    registered (jobs.register: an ENSURE on its id) with the agent's command and its deadline (`model_rules.json`
-    `train.main_fix_deadline_min`), and its first start (jobs.start_registered)."""
+    """START the finisher job for `main` (DESIGN-landing-pipeline.md section 4.1): the brief the lane writes from its
+    record (`main_prompt`) beside the job record, the job registered (jobs.register: an ENSURE on its id) with the
+    agent's command and its deadline (`model_rules.json` `train.main_fix_deadline_min`), then its branch made from
+    origin/main at the record's base in a worktree of its own (`train.add_worktree`, the lanes' one creator of a branch
+    in a worktree; adopted when it stands), and its first start (jobs.start_registered). A start that fails after the
+    registration leaves the job registered and never started: `jobs.main_red` reads START, and the next tick starts the
+    same job."""
     import train_lane  # noqa: PLC0415  (the record's evidence: the red train's journal)
     base = str(rec["base"])
     branch = jobs.main_branch(base)
     worktree = repo / ".claude" / "worktrees" / branch
-    if not (worktree / ".git").exists():
-        train.add_worktree(branch, worktree, base)
     scratch = scratch_path(cdir, MAIN, branch)
     scratch.mkdir(parents=True, exist_ok=True)   # the agent's own directory exists before it starts
     brief = jobs.jobs_dir(cdir) / f"{job_id}-brief.md"
@@ -1052,6 +1052,8 @@ def start_main(cdir: pathlib.Path, repo: pathlib.Path, rec: dict[str, Any], job_
                         scratch=str(scratch), brief=str(brief), head=base, job_id=job_id,
                         why=f"MAIN RED at {base[:12]}: {', '.join(rec['checks'])} fail at origin/main alone",
                         argv=argv, cwd=str(repo), deadline_min=int(coord.rules()["train"]["main_fix_deadline_min"]))
+    if not (worktree / ".git").exists():
+        train.add_worktree(branch, worktree, base)
     jobs.start_registered(cdir, job.id, say, start, now.timestamp())
     return jobs.get(cdir, job.id) or job
 
