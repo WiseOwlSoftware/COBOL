@@ -128,7 +128,8 @@ GREEN (a finisher gates the tip). The merge queue's `ci-gate` runs, on the exact
 target on Linux (Release) and, on Windows (Debug), each target with no pass at the merged tree's key on the store ref
 the landing publishes (kb/Work PB5235): it is the FIRST run of the merged tree, a true textual merge in
 a shared file included, and the landing lane classifies every red it bounces against this record
-(INFRA and RUNNER re-queued once, MERGE and GENUINE to a finisher). A gate of the worktree that
+(INFRA and RUNNER re-queued once, MERGE and GENUINE to a finisher; a red audit or self-test of the run's failed jobs'
+log is a red case too and is never re-queued, kb/Work PB7089). A gate of the worktree that
 runs when the landing would write it is exit 12, GATE BUSY, whatever record exists.
 
 ⛔ **THE RULE (owner decision; this skill states it, kb/Work PB6052): every case the merge group runs on Windows already ran green at the pushed head, on this host, under the
