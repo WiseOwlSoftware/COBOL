@@ -24,10 +24,12 @@ planner schedules its finisher); the lane's turn-back finisher job answers it, a
 `reports.TURN_BACKS` (7.4), and 17.6's sentence on the mark says what the code does.
 
 Replay: `test_train_lane.py` `case_0900` (planted effects) and `case_0901` (the real `ready`, `ready_at` and mark over a
-scratch repository, its reports and a planted survey holding the member) turn the held red member back once, with the
-newer-tip and landed controls passed over; both fail on the base with the member skipped. `test_held.py` `case_025` pins
-the other half: the held turned-back branch starts no finisher job, and the winner parked, the survey reads it TURNED BACK
-and the review lane starts its one job.
+scratch repository, its reports and a planted survey holding the member) turn the held red member back once, and pass over
+a member READY at a newer tip and one that landed. On the base code (`38b298783a`) with these case files the held member
+is skipped: `case_0900` wants it marked and reads it skipped, and `case_0901` reads its report still READY and the `marked`
+event a skip (4 of its 7 expectations fail, the newer-tip control's newer report turned SPLIT among them). `test_held.py`
+`case_025` pins the other half and passes on the base as on the branch: the held turned-back branch starts no finisher
+job, and the winner parked, the survey reads it TURNED BACK and the review lane starts its one job.
 
 Left (kb/Work PB7140): the halves' subset (`next_subset`) still reads the starters' list, so a held member ends the search
 naming nobody under a reason that omits the hold; the stamp's red mark of a held branch still waits for the hold's end
