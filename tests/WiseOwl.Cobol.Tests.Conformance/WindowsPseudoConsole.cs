@@ -111,8 +111,9 @@ internal static class WindowsPseudoConsole
     /// renders the child's writes asynchronously, and closing the pseudoconsole straight after the child exits drops what
     /// it has not rendered yet (measured: a whole run's text was lost). The child therefore ends by writing
     /// <paramref name="sentinel"/>, and the run waits for it to come back before it closes the console. A run past
-    /// <paramref name="budget"/> (the harness's one budget, <see cref="ObservationBudget.OneProcess"/>, unless the test of this
-    /// runner's own timeout path chooses one) records the stacks of the child's tree, kills the whole tree and throws.</summary>
+    /// <paramref name="budget"/> (<see cref="ObservationBudget.OneProcess"/> for a command that starts no child; a script states
+    /// its serial steps through <see cref="ObservationBudget.ForChildren"/>) records the stacks of the child's tree, kills the
+    /// whole tree and throws.</summary>
     public static (int ExitCode, string Vt) Run(string commandLine, string workDir, string input, string sentinel,
         ObservationBudget? budget = null)
     {
