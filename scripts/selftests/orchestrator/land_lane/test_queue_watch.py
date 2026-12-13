@@ -799,6 +799,15 @@ def case_024_pr_2746_a_red_self_test_is_a_red_case_never_infra(expect):
            and silent.failed == {"audit:LINE ENDINGS"} and classify_red(silent)[0] == lm.RUNNER,
            f"{unrun} {died} {no_log} {silent}")
     (dest / queue_facts.FAILED_LOG).write_text(log, encoding="utf-8", newline="\n")
+    import gate_audits  # noqa: PLC0415
+    by_step = gate_audits.ci_step_audits((REPO / gate_audits.CI_WORKFLOW).read_text(encoding="utf-8"))
+    spec = {k: v for k, v in by_step.items() if "verify_publishable" in k}
+    expect("ci_step_audits on the repository's workflow: each audit step names its one audit, the step that runs "
+           "verify_publishable.py --edition 1985 names SPEC CORRECTIONS 1985 alone (the shorter command is its prefix), "
+           "and every self-tests step names SELF-TESTS",
+           sorted(spec.values()) == [("SPEC CORRECTIONS",), ("SPEC CORRECTIONS 1985",)]
+           and all(v == ("SELF-TESTS",) for k, v in by_step.items() if "self_tests.py" in k)
+           and any(v == ("SELF-TESTS",) for v in by_step.values()), str(by_step))
 
 
 def case_025_pr_2746_the_watch_hands_the_bounce_to_its_owner(expect):

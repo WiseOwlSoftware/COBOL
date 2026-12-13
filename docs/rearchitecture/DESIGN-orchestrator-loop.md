@@ -741,7 +741,19 @@ fix), or an UNREVIEWED exit 11 whose tip step 2's reviewer has since stamped CLE
 run of the merged tree. **Every merge-queue red is classified** before anyone is blamed: the queue
 watch compares the failed run's red cases with that record, re-queues an INFRA or RUNNER red once with no agent,
 and leaves a MERGE, GENUINE or UNCLASSIFIED red, or a second red, BOUNCED to the enqueue unit's finisher
-(`land_lane.py`, the class section above `watch_step`; `landing_measure.py` records each).
+(`land_lane.py`, the class section above `watch_step`; `landing_measure.py` records each). A red case is a failed test
+of the run's results OR a red check of its failed jobs' log (`queue_facts.FAILED_LOG`, `failed_steps`; kb/Work PB7089):
+each self-test self_tests.py ran RED is `self-test:<path>`, and each audit a failed step runs
+(`gate_audits.ci_step_audits`) or names in a `=== <NAME>: RED` line is `audit:<NAME>` (`land_lane.check_reds`). A check
+classifies by the same record (GENUINE when the record's gate did not run it, `gate_audits.audits_run`; RUNNER when it
+ran GREEN there) and is NEVER re-queued: an audit or a self-test is deterministic, so a re-run meets it again (PR #2746
+re-queued a Linux-only self-test red read as INFRA and met it again). INFRA is a failed run with no red test and no red
+verdict; a run whose failed jobs' log was not fetched is UNCLASSIFIED. **Every BOUNCED end reaches its owner the same
+tick** (kb/Work PB7090): a merge-group red the lane does not re-queue, or a required check red before the queue, is
+handed to its finisher by `land_lane.finish_bounce` (`WatchEffects.bounced`): a bounced TRAIN is released as a refused
+one is (`train.refuse` under a `## Merge queue BOUNCED` section, below), any other branch's own report turns SPLIT from
+READY or DONE (`train.turn_split`), and the branch's owning account lane (the survey row's owner) gets one mailbox
+question with the pull request, run, class and reason. A HELD red alerts as before; a DIRTY bounce is the review lane's.
 
 **Measured** by `landing_measure.py summary`: DONE -> enqueued -> merged per pull request.
 
@@ -2162,7 +2174,7 @@ command), `.claude/skills/workstream/references/landing.md` and `units/enqueue.m
 |---|---|---|
 | `lane_state.py` | THE lane's state files under `<coord>/land-lane/`: attempt records (one writer per field), the re-arms, HALT, the tick lock, the survey copy (the lane directory's and HALT's names are `coord.LAND_LANE_DIR` and `coord.LAND_HALT`) | `ATTEMPTS`, `SURVEY`, `REARM`, `TICK_LOCK`, `EXIT_STATE`, `Git`, `lane_dir`, `now_utc`, `slug`, `ATTEMPT_NUMBER`, `attempt_order`, `attempts`, `by_branch`, `update`, `finished`, `classify`, `trailing`, `effective`, `last_verdict`, `queued_pr`, `rearm_path`, `rearms`, `drop_stale_rearms`, `rearm`, `rearm_hold`, `rearm_effect`, `stop_reason`, `loop_stop` |
 | `conflict_brief.py` | The conflict brief a finisher starts from | `CONFLICTS`, `NOTE_ID`, `MAIN`, `BRIEF_NOTES`, `_note_line`, `conflict_brief`, `brief_path`, `main_of`, `write_conflict_brief`, `show_conflict_brief` |
-| `lane_bounce.py` | THE class of a merge-queue red (the `gate` skill's THE RULE): its facts, the one pure decision, the watch's step on a classified bounce | `REQUEUE_BOUNCE`, `CLASSIFY`, `NAMED`, `RedFacts`, `classify_red`, `red_facts`, `bounce_step`, `classify_bounce` |
+| `lane_bounce.py` | THE class of a merge-queue red (the `gate` skill's THE RULE): its facts, the one pure decision, the watch's step on a classified bounce, the hand-over of a BOUNCED end | `REQUEUE_BOUNCE`, `CLASSIFY`, `FINISH`, `NAMED`, `AUDIT_CASE`, `SELF_TEST_CASE`, `SELF_TESTS`, `audit_of`, `check_reds`, `RedFacts`, `classify_red`, `classify_checks`, `red_evidence`, `red_facts`, `bounce_step`, `classify_bounce`, `BOUNCED_SECTION`, `finish_bounce` |
 | `lane_decide.py` | What the lane does with one branch: the decision from its attempts, the waits, the candidates | `WAITS`, `RETRYABLE`, `QUEUE_OWNED`, `SURVEY_MAX_AGE_MIN`, `Decision`, `decide`, `tip_of`, `runner_alive`, `survey_rows`, `row_dicts`, `gate_lock_free`, `land_lock_free`, `lock_free`, `predecessor_free`, `wait_free`, `candidates` |
 | `lane_watch.py` | The queue watch of a queued pull request and its remedies | `QUEUE_GRACE_MIN`, `WATCH_DONE`, `WatchStep`, `_iso`, `watch_step`, `WatchEffects`, `real_effects`, `watch_text`, `watch_queue`, `notify_account` |
 | `lane_status.py` | The read side: the view `next_unit.py` and the probe print, the agent work, status lines | `ACTION`, `Lane`, `view`, `AgentWork`, `agent_work`, `outcome`, `brief_text`, `status_lines`, `collect` |
@@ -2623,6 +2635,11 @@ The refusing check's lines are those after the last `enqueue.CHECK_MARK` line (`
 stops at the first refusal) up to enqueue's own refusal line (`enqueue.refusing_output`): a PASSING check's lines never
 count, since landing_check.py's in-flight overlap warnings name paths the refusal does not concern. A member whose tip differs from
 the tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
+**A train the merge queue bounced** with a red the landing lane does not re-queue (section 4.9) is released the same way
+(`land_lane.finish_bounce` calls `train.refuse` with the `## Merge queue BOUNCED` section): its report is shelved, a
+member a red line of the run's failed log names (a self-test's RED line, a `FAIL` line) turns SPLIT, the rest ride the
+next train, and the train's owning account is told, since a red only the merge group's Linux run meets is one no Windows
+pre-check or gate attributes.
 
 **17.2 N is measured (`measured_params.py`, `landing_measure.py`).** The owner's model: gates per fix ~ (1 + (1-(1-p)^N)
 log2 N) / N, which at p = 5 % is 0.22 at N = 12, 0.19 at 20, 0.16 at 30. N starts at `model_rules.json` `train.n_start`

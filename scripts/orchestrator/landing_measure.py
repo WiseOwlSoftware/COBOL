@@ -108,7 +108,8 @@ STALL_CAUSES = ("stuck-check-run", "not-queued", "closed")
 STALL_ACTS = ("rerun", "requeue", "alert")
 #: THE CLASS OF A MERGE-QUEUE RED (the rule of CLAUDE.md Testing), the record's vocabulary: the landing lane
 #: decides it (land_lane.classify_red) by comparing the failed run's red cases with the branch's GREEN gate record.
-#: INFRA: no test failed, or the run timed out. RUNNER: every red case ran GREEN in that record (or the record is the
+#: INFRA: no test failed and no failed job printed a red verdict, or the run timed out. RUNNER: every red case (a test,
+#: or an audit or self-test of the failed jobs' log, land_lane.check_reds) ran GREEN in that record (or the record is the
 #: inert lane's). MERGE: a red case is not in the branch's population at its head. GENUINE: a red case the gate listed
 #: but did not run. UNCLASSIFIED: the run's results or the record could not be read.
 INFRA, RUNNER, MERGE, GENUINE, UNCLASSIFIED = "INFRA", "RUNNER", "MERGE", "GENUINE", "UNCLASSIFIED"
