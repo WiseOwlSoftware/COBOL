@@ -341,6 +341,36 @@ def case_091_the_merge_of_a_train_member_is_read_from_the_train_lanes_history(ex
                  {k: v.hour for k, v in m.items()}, {"m1": 12, "m2": 13, "solo": 14, "train-T1-b1": 12, "train-T1": 13})
 
 
+def _no_git(argv):
+    raise AssertionError(f"this world asks no git: {argv}")
+
+
+def case_092_the_kept_duplicate_reading_is_read_one_way_by_the_brief_line_and_the_health_line(expect):
+    """`kept_duplicates` is the one reader of the full reading `duplicate_reading` keeps: `measure`'s brief reading and the
+    lanes' health line (lane_health.py) both ask it, so they cannot print two answers for one directory."""
+    root = scratch_dir("flow-dup-kept-")
+    why = fn.kept_duplicates(root, NOW)[fn.UNMEASURED]
+    expect("no full reading kept yet: UNMEASURED, saying to run the command", "run `python scripts/orchestrator/flow_numbers.py`" in why, why)
+    _report(root, "w20261211a-PB1-report.md", "first", "DONE", "a" * 40, T0)
+    _report(root, "w20261211b-PB1-report.md", "second", "DONE", "b" * 40, T0 + HOUR)
+    taken = NOW - dt.timedelta(hours=3)
+    full = fn.duplicate_reading(root, SINCE, taken, ["PB1", "PB2"], _no_git, _never, False)
+    kept = fn.kept_duplicates(root, NOW)
+    expect.equal("the full reading is one note on two branches; the kept reading carries it with its time and its age",
+                 (full["notes"], kept["notes"], kept["read_at"], kept["age_h"]), (1, 1, taken.isoformat(timespec="seconds"), 3.0))
+    expect.equal("`duplicate_reading` asked for the kept reading is `kept_duplicates`, so `--brief` and the health line agree",
+                 fn.duplicate_reading(root, SINCE, NOW, None, _no_git, None, True), kept)
+    brief = fn.measure(7, NOW, root, scratch_dir("flow-dup-kept-tele-"), run=lambda argv: (128, "no git here"), brief=True)
+    expect.equal("`measure`'s brief reading is the same figure", brief["duplicate_work"], kept)
+    path = root / fn.DUPLICATES_CACHE
+    for text in ("{not json", json.dumps({"at": "2026-12-09T09:00:00-08:00"}), json.dumps({"at": "yesterday", "duplicate_work": {}}),
+                 json.dumps(["not", "a", "reading"])):
+        path.write_text(text, encoding="utf-8", newline="\n")
+        why = fn.kept_duplicates(root, NOW).get(fn.UNMEASURED, "")
+        expect(f"a kept reading of {text[:24]!r} cannot be read: UNMEASURED naming the file, never a crash or a default",
+               why.startswith("the last full reading, ") and str(path) in why and "unreadable" in why, why)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

@@ -42,6 +42,10 @@ Over a window ending now (default 7 days):
      names) younger than IN_FLIGHT_MAX_H hours is in flight, counted in neither figure; an older one is a wedge and counts
      as no outcome.
 
+Numbers 5 and 6 have a second reader, the lanes' health line (lane_health.py): it asks `train_figures` over its own window
+and `kept_duplicates` (number 5 as the last full reading's, with its age) and prints what they answer, so this command
+and that line read each of the two figures one way.
+
 A number whose input cannot be read prints UNMEASURED and the reason; it is never a default.
 """
 from __future__ import annotations
@@ -393,16 +397,27 @@ def duplicate_figures(reports_dir: pathlib.Path, cdir: pathlib.Path, since: dt.d
     return fig
 
 
-def duplicate_reading(cdir: pathlib.Path, since: dt.datetime, now: dt.datetime, landed_ids: list[str] | None, run: Run,
-                      landed_at: LandedAt | None, kept_only: bool) -> dict:
-    """Number 5 as the full reading (about half a minute of git) or, with `kept_only` (`--brief`, `--no-plan`), the last
-    full reading's, with its age: the brief line must not run git per branch."""
-    if kept_only:
-        kept = coord.read_json(cdir / DUPLICATES_CACHE, None)
+def kept_duplicates(cdir: pathlib.Path, now: dt.datetime) -> dict:
+    """Number 5 as the last full reading's (`duplicate_reading` keeps it), with its age, and no git: what the brief line
+    and the lanes' health line (lane_health.py) print. A reading that cannot be read is UNMEASURED with its reason."""
+    path = cdir / DUPLICATES_CACHE
+    try:
+        kept = coord.read_json(path, None)
         if not kept:
             return unmeasured("no full reading yet: run `python scripts/orchestrator/flow_numbers.py`")
         age_h = (now - landing_measure.iso_time(kept["at"])).total_seconds() / 3600
         return {**kept["duplicate_work"], "read_at": kept["at"], "age_h": round(age_h, 1)}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return unmeasured(f"the last full reading, {path}, is unreadable ({type(e).__name__}: {e}): "
+                          "run `python scripts/orchestrator/flow_numbers.py`")
+
+
+def duplicate_reading(cdir: pathlib.Path, since: dt.datetime, now: dt.datetime, landed_ids: list[str] | None, run: Run,
+                      landed_at: LandedAt | None, kept_only: bool) -> dict:
+    """Number 5 as the full reading (about half a minute of git) or, with `kept_only` (`--brief`, `--no-plan`), the last
+    full reading's, with its age (`kept_duplicates`): the brief line must not run git per branch."""
+    if kept_only:
+        return kept_duplicates(cdir, now)
     fig = duplicate_figures(coord.reports_dir(str(cdir)), cdir, since, landed_ids, run, landed_at)
     if UNMEASURED not in fig:
         coord.write_json(cdir / DUPLICATES_CACHE, {"at": now.isoformat(timespec="seconds"), "duplicate_work": fig})
