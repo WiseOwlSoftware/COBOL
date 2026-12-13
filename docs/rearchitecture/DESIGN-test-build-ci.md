@@ -1069,7 +1069,7 @@ longest first by the committed weights file. The growth trigger reads the
   refuses such a record as it refuses any tip no GREEN record covers (exit 14), and the merge-group classifier reads the
   same table (§3.17.2: a red whose every case is the runner's host running out is INFRA).
 - **A non-observation is UNOBSERVED** (DESIGN-landing-pipeline.md section 3.1). A failed case whose text
-  carries `HarnessNonObservationException` (`gate.UNOBSERVED_MARK`) and that no host-resource signature took learned
+  carries `HarnessNonObservationException` (`gate_verdict.UNOBSERVED_MARK`) and that no host-resource signature took learned
   nothing about the tree (`Gate._unobserved`). A host whose every failed case is one, with a trx that explains its red, is
   no test red. When nothing else is red the verdict is `NOT RUN [unobserved]` (exit 2, ENVIRONMENT); beside a test red the
   gate is RED and the record keeps the cases apart (`unobserved`). The train lane gates the same tree again, and the pass
@@ -2270,7 +2270,7 @@ The population then runs less those classes too, and the population check reads 
 fails is `NOT RUN [population]`, as it is later. Its trx and log are `preflight-<assembly>.trx` and `.log`; the assembly's observation log
 is shared with its population host (the two run one after the other), so the hand-off check after the hosts reads both.
 
-**A red preflight** (a failed case, a host red with no failed case, or a declared class that ran no case: a stale
+**A red preflight** (a FAILED case, a host red that no case accounts for, or a declared class that ran no case: a stale
 declaration fails loudly) ends the gate at once: `=== BUILD-LOCAL GATE: RED — PREFLIGHT RED: Characterization
 <case> — fail-fast: a derived or pinned file is stale; the whole population did NOT run (preflight 14.9 s) · slot … ===`. The record's `preflight` holds the classes, the cases per assembly, each host's seconds, each
 host's run (`runs`: its exit code, red, seconds and file stem `preflight-<assembly>`), the verdict, the red cases and the
@@ -2282,6 +2282,17 @@ case to explain it (a fixture's cleanup that throws, a crash after the last resu
 exactly as a population host is (`carry` reads `preflight.runs`, and `red_explained` reads a host by its own stem): a
 re-gate at the same keys runs that assembly whole again, its preflight first, and never carries its passes around the
 host's red.
+
+**A preflight that could not judge is no verdict** (DESIGN-landing-pipeline.md section 3.1). Its failed cases are
+classed by the population's table (`gate_legs.read_preflight` through `gate_verdict.classed`, over the run's one
+judgement of its red hosts, `gate_legs.host_judgement`): a case a host-resource signature explains is UNJUDGED (host),
+one whose text carries the harness's non-observation mark is UNOBSERVED, and only the rest are FAILED. A preflight whose
+failed cases are all unjudged ends the gate at the preflight (`Gate._lost`) as `NOT RUN [host-exhausted]` or
+`NOT RUN [unobserved]` (exit 2), naming the cases, the stage and that the whole population did not run; the record
+keeps them (`unjudged` by host file stem, `unobserved` by assembly, `preflight.verdict`) with its tree and keys at the
+end, so the next gate of the tree runs only what this one did not pass, and is `RED — UNJUDGED TWICE` when a case is
+unobserved again. Beside a FAILED case the gate is `PREFLIGHT RED` naming only the FAILED cases, the unjudged ones
+apart; beside any other red (an exclusive stage's, a case lost twice, an audit's) it is RED with the loss named apart.
 
 **One line rule for the retry file.** The population's retry file (`only-<assembly>.txt`) is written on every code gate
 whose preflight ran, one listed name a line, and the host selects by exact display name (`GateOnly`, reading the file
@@ -2332,7 +2343,11 @@ case (RAN TWICE); a declared class that runs no case (RED); an audit red before 
 lane (no preflight); a re-gate after a preflight red, at the same keys and at changed ones; a preflight host red with
 every case Passed, whose re-gate at the same keys runs it again and is RED again; a preflight host that crashes, one that
 exits 0 with no trx and one that exits 0 a case short (each RED, nothing recorded); and the real targets file's
-declaration. `buildgraph.py --self-test` plants the drift rule's findings, and `test_population.py --self-test` the one
+declaration. The replay of a recorded RepoDrift preflight (`scripts/testdata/gate/`: four non-observations on a host
+100 % busy in both attempts of each) ends the gate at the preflight `NOT RUN [host-exhausted]`, and the next gate runs
+only those four and the population; the same four at 58 % busy end it `NOT RUN [unobserved]`, then
+`RED — UNJUDGED TWICE` when unobserved again and GREEN with `observed_again` when observed; a FAILED case, a declared
+class that ran no case, and an exclusive stage's test red beside them keep the gate RED. `buildgraph.py --self-test` plants the drift rule's findings, and `test_population.py --self-test` the one
 line rule.
 
 **An implementer runs the preflight before READY.** Four of six branches once reported READY and
@@ -2340,8 +2355,11 @@ their gates ended `PREFLIGHT RED` in seconds (a new architecture edge twice, an 
 costing a whole gate run and a fix round. `python scripts/preflight.py` runs the declared classes the way the gate does: it
 BUILDS first (`Host.build`), so the verdict is of the tree as it stands; it starts each declaring assembly's host with
 `Host.run_host` on the gate's retry file and `host_env`; and it reads the trx through `gate_legs.read_preflight`, the one copy of
-the RED rules the gate also uses (a failed case, a host red with no failed case, an unreadable trx, a declared class that ran no
-case). It prints one `=== PREFLIGHT: GREEN|RED ... ===` line naming each red class; an empty declaration is exit 2. It is a
+the RED rules the gate also uses (a FAILED case by the gate's table over the run's one judgement of its red hosts, a host red
+that no case accounts for, an unreadable trx, a declared class that ran no case). It prints one
+`=== PREFLIGHT: GREEN|RED|NOT RUN ... ===` line naming each red class; a run whose failed cases are all unjudged prints the
+gate's `NOT RUN [host-exhausted]` or `NOT RUN [unobserved]` and its words (`gate_verdict.unjudged_named`,
+`unobserved_named`), exit 2: no verdict, run it again; an empty declaration is exit 2. It is a
 targeted-test helper, not a gate mode: the ONE SHAPE audit (§3.17.3) forbids a second gate shape, and this records nothing and
 carries nothing into a gate. The implementer runs it LAST, on the committed head, beside `gate.py --audits-only`
 (`cobol-implementer.md` rule 8, enforced by `check_practices.py`); the dispatch-spec and report templates name it.

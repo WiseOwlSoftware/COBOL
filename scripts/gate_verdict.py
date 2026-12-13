@@ -16,6 +16,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 from test_population import TRX_NS, Population, trx_root  # noqa: E402
 from gate_audits import AUDITS, AUDIT_PREREQUISITES  # noqa: E402
+import host_resources  # noqa: E402  — THE host-resource signatures and their one judgement
 
 
 def result_outcomes(path) -> Counter:
@@ -32,8 +33,9 @@ VERDICT = "=== BUILD-LOCAL GATE: "
 
 #: THE PREFLIGHT'S WORD: a code-lane gate whose preflight (the declared classes whose red means a derived
 #: or pinned file is stale, scripts/build_targets.json) has a red case ends `RED — PREFLIGHT RED: <case> …`, and the
-#: whole population does not run; its record's `preflight` says what ran, how long and what was red, so a later
-#: measurement can count what the stage saved.
+#: whole population does not run; a preflight whose failed cases are all unjudged by the table of
+#: DESIGN-landing-pipeline.md section 3.1 (`classed`) ends there too, as a NOT RUN that names them. Its record's
+#: `preflight` says what ran, how long and what was red, so a later measurement can count what the stage saved.
 PREFLIGHT = "PREFLIGHT"
 #: The preflight's files in a run directory: `preflight-<assembly>.txt` (its retry file: one line per declared class),
 #: `.trx` and `.log`, beside the assembly's own population files.
@@ -64,6 +66,50 @@ def host_case(asm: str, event: str) -> str:
     `flaky_cases`, DESIGN-landing-pipeline.md section 3.1): `<assembly> host died` for a host that DIED, `<assembly>
     host hung` for a host that HUNG with no test frame on its stacks (a hang that names tests is named by them)."""
     return f"{asm} host {event}"
+
+
+#: ⛔ THE MARK OF A NON-OBSERVATION in a failed case's text (DESIGN-landing-pipeline.md section 3.1): the harness's own exception type
+#: (tests/_shared/ProcessObserver.cs), which it throws only after its own attempts, and which says the child never finished.
+UNOBSERVED_MARK = "HarnessNonObservationException"
+
+
+class Classed(NamedTuple):
+    """One red host's failed cases by THE TABLE of DESIGN-landing-pipeline.md section 3.1 (`classed`), each in one class."""
+    unjudged: tuple[str, ...]     #: UNJUDGED (host): a host-resource signature explains it (`host_resources.judge`)
+    unobserved: tuple[str, ...]   #: UNOBSERVED: no signature explains it and its text carries UNOBSERVED_MARK
+    failed: tuple[str, ...]       #: FAILED: every other failed case, a test red
+
+
+def classed(stem: str, texts: dict[str, str], judged: host_resources.Judgement) -> Classed:
+    """⛔ THE TABLE OVER ONE RED HOST'S FAILED CASES (DESIGN-landing-pipeline.md section 3.1), the one rule every stage
+    reads them by (the population's verdict, `gate.Gate._unobserved`; the preflight's reading, `gate_legs.read_preflight`):
+    `stem` is the host's file stem in its run, `texts` its failed cases' texts (`test_population.failed_texts`) and
+    `judged` the run's one judgement of its red hosts. A host-resource signature takes a case first; of the rest, a case
+    whose text carries UNOBSERVED_MARK is UNOBSERVED; every other one is FAILED."""
+    rest = judged.genuine.get(stem, ()) if judged.exhausted else tuple(sorted(texts))
+    unobserved = tuple(c for c in rest if UNOBSERVED_MARK in texts.get(c, ""))
+    return Classed(tuple(judged.unjudged.get(stem, ())) if judged.exhausted else (), unobserved,
+                   tuple(c for c in rest if c not in unobserved))
+
+
+def unobserved_named(unobserved: dict[str, list[str]]) -> str:
+    """THE WORDS OF A NOT RUN [unobserved] (`gate.Gate._unobserved_words`, scripts/preflight.py): how many cases the
+    harness could not observe, the first few as `<assembly>: <case>`, and that none is a pass or a test red."""
+    names = [f"{a}: {c}" for a, cs in unobserved.items() for c in cs]
+    return (f"UNOBSERVED: {len(names):,} case(s) the harness could not observe ({', '.join(names[:3])}"
+            f"{' …' if len(names) > 3 else ''}), never passed and no test red")
+
+
+def unjudged_named(judged: host_resources.Judgement, unjudged: dict[str, list[str]], listed: str = "") -> str:
+    """THE WORDS OF A NOT RUN [host-exhausted] (`gate.Gate._unjudged`, scripts/preflight.py): the resources named, how
+    many cases the host left unjudged and the first few (`unjudged`, by host; `*`: the whole of a host that could not
+    run), where every one is listed (`listed`), that none is a pass or a test red, and what to wait for."""
+    names = [f"{a}: {c}" for a, cs in unjudged.items() for c in cs]
+    whole = sorted(a for a, cs in unjudged.items() if "*" in cs)
+    hosts = f"; the whole of {', '.join(whole)} (its host could not run)" if whole else ""
+    return (f"HOST EXHAUSTED ({judged.named()}): {judged.unjudged_count():,} case(s) UNJUDGED{hosts} ("
+            f"{', '.join(n.split(': ', 1)[1] for n in names[:3])}{' …' if len(names) > 3 else ''}{listed}), never passed "
+            f"and no test red: wait for the host ({host_resources.wait_hint(judged.resources)})")
 
 
 #: A gate that MEASURED NOTHING about the change prints `NOT RUN [<cause>]`, the cause's TAG naming one row of

@@ -19,10 +19,11 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207)
 from gate_slot import Heartbeat  # noqa: E402
-from test_population import GATED_ASSEMBLIES, LINUX_GATE_RESULTS, PopulationError, UnreadableTrx, check as check_population, not_passed, read_trx, red_cases, red_classes  # noqa: E402
-from gate_verdict import NOT_RUN_CAUSES, PREFLIGHT_PREFIX, HostRun, Outcome  # noqa: E402
+from test_population import GATED_ASSEMBLIES, LINUX_GATE_RESULTS, PopulationError, UnreadableTrx, check as check_population, failed_texts, not_passed, read_trx, red_classes  # noqa: E402
+from gate_verdict import NOT_RUN_CAUSES, PREFLIGHT_PREFIX, HostRun, Outcome, classed  # noqa: E402
 from gate_host import CI_BOUNCE_RESULTS, Host, Spawn, host_env  # noqa: E402
-from gate_reuse import Carry  # noqa: E402
+from gate_reuse import Carry, PassCarry  # noqa: E402
+import host_resources  # noqa: E402  — THE host-resource signatures and their one judgement
 from gate_generated import Generations  # noqa: E402
 
 #: The mark a listed name cut short ends with (tests/_shared/Gate/GateOnly.cs `GateOnly.Truncation`, the same text): a line of a
@@ -55,38 +56,78 @@ def host_died(log: str) -> str | None:
     return m.group(0).strip() if m else None
 
 
+def red_stems(out: Outcome) -> list[str]:
+    """The file stems of a gate's red hosts so far: its population's and its exclusive stage's (`out.runs`, a stem is the
+    assembly) and its preflight's (`out.preflight["runs"]`, `preflight-<assembly>`)."""
+    return [r.asm for r in out.runs if r.red] + [str(p["name"]) for p in out.preflight.get("runs") or []
+                                                 if isinstance(p, dict) and p.get("red") and p.get("name")]
+
+
+def host_judgement(run: Path, stems: list[str]) -> tuple[host_resources.Judgement, dict[str, dict[str, str]]]:
+    """⛔ THE RUN'S ONE JUDGEMENT OF ITS RED HOSTS against the host (`host_resources.judge`), which every reader of a
+    failed case classes it by (`gate_verdict.classed`: the gate's verdict and stage ends, `Legs.preflight`,
+    scripts/preflight.py): for each red host's file stem in `run` (`red_stems`), its failed cases' texts, whether its trx
+    accounts for its red (`PassCarry.red_explained`) and its log; with each one's failed cases' texts. A trx that cannot
+    be read gives no texts: its red stays a test red, and the reader that reads it names the file."""
+    hosts = []
+    for stem in stems:
+        trx, log = run / f"{stem}.trx", run / f"{stem}.log"
+        try:
+            failures = failed_texts([trx]) if trx.is_file() else {}
+        except UnreadableTrx:
+            failures = {}
+        hosts.append(host_resources.HostEvidence(
+            stem, True, PassCarry.red_explained(run, stem), failures,
+            log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""))
+    return host_resources.judge(hosts), {h.asm: h.failures for h in hosts}
+
+
 class PreflightReading(NamedTuple):
-    """What one assembly's preflight host's trx says (`read_preflight`)."""
+    """What one assembly's preflight host's trx says (`read_preflight`), its failed cases each in one class of THE TABLE
+    of DESIGN-landing-pipeline.md section 3.1 (`gate_verdict.classed`)."""
     ran: int                  #: the cases it ran
-    failed: list[str]         #: its failed cases, by name
-    reds: list[str]           #: the RED reasons, each naming the assembly; empty when it is GREEN
-    red_classes: list[str]    #: the declared classes with a failed case or no case
+    failed: list[str]         #: its FAILED cases, the test reds, by name
+    reds: list[str]           #: the RED reasons, each naming the assembly; empty when it has none
+    red_classes: list[str]    #: the declared classes with a FAILED case or no case
+    unobserved: list[str]     #: its UNOBSERVED cases: the harness could not observe them, so neither a red nor a pass
+    unjudged: list[str]       #: its UNJUDGED (host) cases: a host-resource signature explains them, neither a red nor a
+                              #: pass; `*` when the host could not run at all (`Judgement.whole_host`)
 
 
-def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool, lost: bool, log: str) -> PreflightReading:
+def read_preflight(asm: str, classes: tuple[str, ...], trx: Path, host_red: bool, lost: bool, log: str,
+                   judged: host_resources.Judgement) -> PreflightReading:
     """THE PREFLIGHT'S RED RULES, in one place: the gate (`Legs.preflight`) and `scripts/preflight.py`
-    both read a host's trx through it. RED is a failed case, a host red with no failed case, a trx that cannot be read, or a
-    declared class that ran no case (a stale declaration fails loudly). A host LOST under the run (`lost`: it HUNG, or it
-    DIED, `host_died`) with no failed case is no red of the preflight: what it did not run it did not refuse. `log`: the
-    host's log name, for the reason."""
+    both read a host's trx through it. Its failed cases are classed by THE TABLE of DESIGN-landing-pipeline.md section
+    3.1 as the population's are (`gate_verdict.classed`, over `judged`, the run's one judgement, `host_judgement`): only a
+    FAILED case is a red; an UNJUDGED (host) or an UNOBSERVED one is named apart. RED is a FAILED case, a host red that no
+    case accounts for, a trx that cannot be read, or a declared class that ran no case (a stale declaration fails
+    loudly). A host's red is accounted for when it is the host's (`Judgement.host_is_the_hosts`), or when its failed cases
+    are all UNOBSERVED and its trx accounts for its red (`PassCarry.red_explained`), as `gate.Gate._unobserved` reads a
+    population host. A host LOST under the run (`lost`: it HUNG, or it DIED, `host_died`), or one the host could not run
+    (`Judgement.whole_host`), with no FAILED case is no red of the preflight: what it did not run it did not refuse.
+    `log`: the host's log name, for the reason."""
     try:
         ran = read_trx(trx).definitions if trx.is_file() else Counter()
-        failed = sorted(red_cases([trx])) if trx.is_file() else []
+        cases = classed(trx.stem, failed_texts([trx]) if trx.is_file() else {}, judged)
     except UnreadableTrx as e:
-        return PreflightReading(0, [], [f"{asm}: its preflight trx cannot be read ({e})"], [])
+        return PreflightReading(0, [], [f"{asm}: its preflight trx cannot be read ({e})"], [], [], [])
+    # the host's whole: the host ran out and its red no case explains, so every case it did not pass is unjudged
+    whole = trx.stem in judged.whole_host and judged.host_is_the_hosts(trx.stem)
+    failed, apart = list(cases.failed), (list(cases.unobserved), ["*"] if whole else list(cases.unjudged))
     reds: list[str] = []
     red_classes = [c for c in classes if any(in_classes(n, (c,)) for n in failed)]
     if failed:
         reds.append(f"{asm} {', '.join(failed[:3])}" + (f" and {len(failed) - 3} more" if len(failed) > 3 else ""))
-    elif lost:
-        return PreflightReading(sum(ran.values()), failed, [], [])
-    elif host_red:
+    elif lost or whole:
+        return PreflightReading(sum(ran.values()), failed, [], [], *apart)
+    elif host_red and not (judged.host_is_the_hosts(trx.stem)
+                           or (cases.unobserved and PassCarry.red_explained(trx.parent, trx.stem))):
         reds.append(f"{asm}: its preflight host ended red with no red case ({log})")
     if missing := [c for c in classes if not any(in_classes(n, (c,)) for n in ran)]:
         reds.append(f"{asm}: declared class(es) {', '.join(missing)} ran no case (scripts/build_targets.json "
                     "declares a class this assembly does not run)")
         red_classes += missing
-    return PreflightReading(sum(ran.values()), failed, reds, red_classes)
+    return PreflightReading(sum(ran.values()), failed, reds, red_classes, *apart)
 
 
 class Legs:
@@ -343,9 +384,11 @@ class Legs:
         the error?"): for each assembly of `todo` that declares preflight classes (scripts/build_targets.json,
         `Host.preflight`), one host, all CONCURRENTLY, each running exactly its declared classes (its retry file names each
         as `<class>.` and the truncation mark, so the host's one retry hook selects them without a listing). Returns the
-        RED reasons, each naming its assembly and red cases: a red case, a host red with no red case, or a declared class
-        that ran no case (the declaration names a class the assembly does not run: a stale declaration fails loudly);
-        empty when it is GREEN or nothing is declared. Records `out.preflight` and `preflight_s`; a RED audit that stops
+        RED reasons (`read_preflight`), each naming its assembly and red cases: a FAILED case, a host red no case accounts
+        for, or a declared class that ran no case (the declaration names a class the assembly does not run: a stale
+        declaration fails loudly); empty when it has none or nothing is declared. Records `out.preflight` (its `verdict`:
+        RED, else what it lost by the order of `gate.Gate._verdict`, HUNG, NOT RUN [host-exhausted], [host-died] or
+        [unobserved], else GREEN), each UNOBSERVED case in `out.unobserved` and `preflight_s`; a RED audit that stops
         its hosts leaves the caller to see it (`hosts_live.stopped_any`). An assembly an earlier run of this worktree
         passed cases of at its key (`carry`, a RETRY, kb/Work PB5099) has no preflight host: that run ran its preflight,
         and the retry runs only what it did not pass; unless a host of it was red with no red case to explain it
@@ -381,17 +424,26 @@ class Legs:
         record: dict = {"classes": {a: list(c) for a, c in declared.items()}, "cases": {},
                         "hosts_s": {r.asm: r.wall_s for r in runs}, "red": [],
                         "runs": [{**vars(r), "name": f"{PREFLIGHT_PREFIX}{r.asm}"} for r in runs]}
+        out.preflight = record
+        # ⛔ ITS FAILED CASES BY THE TABLE (DESIGN-landing-pipeline.md section 3.1), over the run's one judgement of its
+        # red hosts: only a FAILED case is a red; an UNJUDGED (host) or UNOBSERVED one ends the gate here as no verdict
+        judged, _ = host_judgement(run, red_stems(out))
+        exhausted = False
         for asm, classes in declared.items():
             trx = run / f"{PREFLIGHT_PREFIX}{asm}.trx"
             host = next((r for r in runs if r.asm == asm), None)
             read = read_preflight(asm, classes, trx, host is None or host.red,
-                                  host is not None and bool(host.hung or host.died), f"{PREFLIGHT_PREFIX}{asm}.log")
+                                  host is not None and bool(host.hung or host.died), f"{PREFLIGHT_PREFIX}{asm}.log", judged)
             record["cases"][asm] = read.ran
             record["red"] += [f"{asm}: {c}" for c in read.failed]
+            if read.unobserved:
+                out.unobserved[asm] = read.unobserved
+            exhausted = exhausted or bool(read.unjudged)
             reds += read.reds
-        record["verdict"], record["reasons"] = ("RED" if reds else "HUNG" if out.hung else NOT_RUN_CAUSES["host-died"].verdict
-                                                if any(r.died for r in runs) else "GREEN"), reds
-        out.preflight = record
+        record["verdict"], record["reasons"] = (
+            "RED" if reds else "HUNG" if out.hung else NOT_RUN_CAUSES["host-exhausted"].verdict if exhausted
+            else NOT_RUN_CAUSES["host-died"].verdict if any(r.died for r in runs)
+            else NOT_RUN_CAUSES["unobserved"].verdict if any(out.unobserved.get(a) for a in declared) else "GREEN"), reds
         if reds:
             out.timings["first_red_s"] = round(min((r.finished_s for r in runs if r.red), default=out.timings["preflight_s"]), 1)
         return reds

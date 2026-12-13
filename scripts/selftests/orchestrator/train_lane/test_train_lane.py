@@ -1075,6 +1075,41 @@ def case_107_a_held_release_journals_its_evidence_is_told_once_and_waits_for_its
                  ([tid], ["green"], 1))
 
 
+def case_108_a_gate_that_ends_at_its_preflight_with_nothing_judged_is_gated_again(expect):
+    """DESIGN-landing-pipeline.md section 3.1: a gate whose preflight's failed cases the table leaves unjudged ends there
+    NOT RUN [host-exhausted] or NOT RUN [unobserved], its record holding no red case. The lane reads that record of its
+    launch through `gate_outcome`, the loop's own reader, as no verdict: the gate-read is NONE with what the gate could not
+    judge, and the same tree is gated again in the same worktree (`regate`), never searched as a red."""
+    import dataclasses
+    import json
+    for verdict, more in (("NOT RUN [host-exhausted]", {"exhausted": ["cpu"], "unjudged": {"preflight-RepoDrift": ["R.DriftTests.A"]}}),
+                          ("NOT RUN [unobserved]", {"exhausted": [], "unobserved": {"RepoDrift": ["R.DriftTests.A"]}})):
+        d = scratch_dir("train-lane-preflight-end-")
+        repo = ScratchRepo.init(d / "wt")
+        repo.commit("base", {"a.txt": "a\n"})
+        head = repo.git("rev-parse", "HEAD")
+        w = World(["b-a"])
+        planted = w.effects
+        w.effects = lambda: dataclasses.replace(planted(), outcome=lambda g, now: tl.gate_outcome(
+            {**g, "worktree": str(d / "wt"), "head": head}, now))
+        w.step()
+        run = d / "wt" / "TestResults" / "build-local" / f"000001-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime(w.t))}"
+        run.mkdir(parents=True)
+        line = (f"=== BUILD-LOCAL GATE: {verdict} — 1 case(s) ... — in the PREFLIGHT: the whole population did NOT run · "
+                f"slot 1 of 2 · toolchain planted (run {run.name}) ===")
+        (run / "verdict.json").write_text(json.dumps({
+            "verdict": verdict, "line": line, "head": head, "reasons": [], "unobserved": {}, "unjudged": {},
+            "preflight": {"verdict": verdict, "red": [], "reasons": []}, **more}), encoding="utf-8", newline="\n")
+        w.step()
+        st = w.open()
+        reads = [e for e in ts.read(ts.journal_path(tl.lane_dir(w.cdir, w.account), st.train)) if e["event"] == "gate-read"]
+        expect.equal(f"a {verdict} at the preflight is no verdict: the gate-read is NONE, with the unjudged host it names; "
+                     "the same worktree is gated again and nothing is searched",
+                     ([(e["class"], e["unjudged"], e["run"]) for e in reads], len(w.launched), len(set(w.launched)),
+                      w.probes, st.phase),
+                     ([("NONE", sorted(more.get("unjudged") or {}), run.name)], 2, 1, {}, ts.GATING))
+
+
 def case_110_the_landing_lane_tick_steps_the_trains_after_its_stops(expect):
     d = scratch_dir("train-lane-tick-")
     cdir = d / "coord"

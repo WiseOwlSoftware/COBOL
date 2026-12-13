@@ -86,7 +86,7 @@ class FakeHost(Host):
                  trees: list[str | None] | None = None, base: str = "0" * 40, keys: dict[str, object] | None = None,
                  tools: str = "dotnet-sdk 10.0.403, python 3.15.2", store_dir: Path | None = None,
                  platform: str = "windows", graph: buildgraph.Graph | None = None, repo: Path | None = None,
-                 preflight: dict[str, tuple[str, ...]] | None = None):
+                 preflight: dict[str, tuple[str, ...]] | None = None, failures: dict[str, dict[str, str]] | None = None):
         """`trees`: the working tree the gate measures, call by call (its start, then its end; the last value
         repeats); `base`: the planted cut point; `keys`: each planted tree's inputs (`target_keys`, kb/Work PB5218): a
         string stands for every target (two trees with one string differ only in paths no target reads), a dict names it
@@ -97,7 +97,9 @@ class FakeHost(Host):
         keys are the real ones (`Host.generate`, `Host.target_keys`); `trees` then names that repository's real trees.
         Without them the graph is the real targets file, nothing is generated and the keys are planted. `preflight`: the
         planted preflight, each assembly's declared classes; by default the planted Characterization
-        whole, as the real targets file declares it (`PREFLIGHT`)."""
+        whole, as the real targets file declares it (`PREFLIGHT`). `failures`: per assembly, the cases that fail in
+        whichever of its hosts runs them, each with its failure's text (a recorded run's, `test_population.failed_texts`
+        of its trx); a case named and not run fails nowhere."""
         super().__init__(root)
         self.planted_graph = graph
         if repo is not None:
@@ -106,6 +108,7 @@ class FakeHost(Host):
         self.store_dir, self.platform_name = store_dir or root / "store", platform
         self.trees, self.base_sha = list(trees or ["tree-1"]), base
         self.planted_preflight = dict(self.PREFLIGHT if preflight is None else preflight)
+        self.failures = {a: dict(cs) for a, cs in (failures or {}).items()}
         #: Every host the gate started, in order, by its file name (`<assembly>` or `preflight-<assembly>`), and the
         #: cases each ran (a case runs once).
         self.hosts_run: list[str] = []
@@ -501,7 +504,8 @@ class FakeHost(Host):
             stem != asm and "drift-red" in self.plant and asm == "RepoDrift")   # a red drift-stage case (DESIGN-landing-pipeline.md section 5.1)
         if red:
             cases[0] = (cases[0][0], ["Failed"])
-        messages = self._exhaustion(asm)   # failed cases whose texts are the host's, or a genuine one
+        ran = {n for n, _ in cases}
+        messages = self._exhaustion(asm) | {c: t for c, t in self.failures.get(asm, {}).items() if c in ran}   # failed cases whose texts are the host's, or a genuine one
         if "exhausted-nostart" in self.plant and asm == "Unit":   # a host that could not start: no trx, the host's error
             (run / f"{stem}.log").write_text("Failed to create CoreCLR, HRESULT: 0x8007000E\n", encoding="utf-8",
                                             newline="\n")
